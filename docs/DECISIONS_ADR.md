@@ -269,7 +269,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-262 | App terminal sur Android seulement en V1 | Remplacée par ADR-280 |
 | ADR-263 | Langues : six langues, arabe compris | Acceptée ; Modifiée par ADR-266 |
 | ADR-264 | Libellés du catalogue : français obligatoire, traductions facultatives | Acceptée ; Modifiée par ADR-266 |
-| ADR-265 | Unité affichée : UV dans l'app festivalier et au TPE (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée le 22 novembre 2026 |
+| ADR-265 | Unité affichée : UV dans l'app festivalier et au TPE (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 |
 | ADR-266 | App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne | Acceptée, 22 novembre 2026 |
 | ADR-267 | Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation | Acceptée, 22 novembre 2026 |
 | ADR-268 | Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure | Acceptée, 22 novembre 2026 |
@@ -4267,11 +4267,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Décision D1 de l'inventaire de réconciliation, prise hors du registre (`claude/00_LISEZ_MOI.md` du projet Cashless, 18 et 22/11/2026). Numéro attribué le 23/11/2026 (`docs/adr_renumbering.yaml`).
 
-- **Statut** : Acceptée, 18 novembre 2026, complétée le 22 novembre 2026 (décisions de Fadel). **Un point reste ouvert** (unité de la caisse à catalogue, voir Conséquences).
+- **Statut** : Acceptée, 18 novembre 2026, complétée le 22 novembre 2026, puis le 23 novembre 2026 (décisions de Fadel).
 - **Contexte.** L'argent des portefeuilles est un crédit utilisable seulement dans le réseau de l'organisateur (ADR-48). L'afficher en FCFA le fait passer pour de la monnaie ; une unité propre rappelle qu'il s'agit de crédits, tout en gardant une conversion simple.
-- **Décision.** Les montants des portefeuilles s'affichent en **UV** dans l'app festivalier, avec le rappel « 1 UV = 1 FCFA » ; les montants d'argent réel (recharge, remboursement) y sont aussi donnés en FCFA. Le TPE (`KEYPAD_TPE`) encaisse et affiche aussi en UV, avec le même rappel. Le guichet et la borne affichent des FCFA. L'unité est un **affichage** : le grand livre, le contrat et la base restent en XOF, unités entières (ADR-09).
-- **Conséquences.** Modifie `SPEC_APP_FESTIVALIER.md` §7.7 (montants dans l'unité de la devise). Aucun changement du schéma ni du contrat. **Point ouvert** : la caisse à catalogue affiche des FCFA tant que Fadel n'a pas tranché ; un même montant affiché « 5 000 UV » au TPE et « 5 000 F » à la caisse voisine peut faire croire à deux unités (revue de cohérence n° 3, §D).
-- **Alternatives écartées.** Non consignées.
+- **Décision.** Les montants des portefeuilles s'affichent en **UV** dans l'app festivalier, avec le rappel « 1 UV = 1 FCFA » ; les montants d'argent réel (recharge, remboursement) y sont aussi donnés en FCFA. **Le 23 novembre 2026, l'UV est étendue à tous les écrans où le festivalier voit son solde ou paie avec : app festivalier, TPE (`KEYPAD_TPE`), caisse à catalogue (`CATALOG_POS`) et borne (solde affiché).** Les FCFA restent seulement pour l'argent réel qui entre ou sort (recharge en espèces ou mobile money, remboursement), au guichet et à la borne, toujours avec le rappel « 1 UV = 1 FCFA ». L'unité est un **affichage** : le grand livre, le contrat et la base restent en XOF, unités entières (ADR-09).
+- **Conséquences.** Modifie `SPEC_APP_FESTIVALIER.md` §7.7 (montants dans l'unité de la devise). Aucun changement du schéma ni du contrat. Le risque relevé par la revue de cohérence n° 3 (§D), un même montant affiché « 5 000 UV » au TPE et « 5 000 F » à la caisse voisine, est levé. Les prix du catalogue s'affichent en UV.
+- **Alternatives écartées.** UV dans l'app et au TPE seulement, FCFA ailleurs (deux unités côte à côte). FCFA partout (abandon de l'UV).
 - **Références.** `00_LISEZ_MOI.md` du projet ; `REVUE_COHERENCE_3.md` §D ; ADR-09, ADR-48 ; `SPEC_APP_FESTIVALIER.md` §7.7.
 
 ## ADR-266 — App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne
