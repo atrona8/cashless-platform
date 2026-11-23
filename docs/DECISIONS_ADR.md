@@ -269,7 +269,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-262 | App terminal sur Android seulement en V1 | Remplacée par ADR-280 |
 | ADR-263 | Langues : six langues, arabe compris | Acceptée ; Modifiée par ADR-266 |
 | ADR-264 | Libellés du catalogue : français obligatoire, traductions facultatives | Acceptée ; Modifiée par ADR-266 |
-| ADR-265 | Unité affichée : UV dans l'app festivalier et au TPE (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 |
+| ADR-265 | Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 |
 | ADR-266 | App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne | Acceptée, 22 novembre 2026 |
 | ADR-267 | Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation | Acceptée, 22 novembre 2026 |
 | ADR-268 | Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure | Acceptée, 22 novembre 2026 |
@@ -4263,7 +4263,7 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation) : les langues de traduction sont celles d'ADR-266 (en, es, it, pt), sans arabe.
 
-## ADR-265 — Unité affichée : UV dans l'app festivalier et au TPE (« 1 UV = 1 FCFA »)
+## ADR-265 — Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA »)
 
 > Décision D1 de l'inventaire de réconciliation, prise hors du registre (`claude/00_LISEZ_MOI.md` du projet Cashless, 18 et 22/11/2026). Numéro attribué le 23/11/2026 (`docs/adr_renumbering.yaml`).
 

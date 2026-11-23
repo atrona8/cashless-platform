@@ -42,7 +42,7 @@ mapping:
   - {new: ADR-262, source: T, old: ADR-98, reconstructed: true, title: 'App terminal sur Android seulement en V1'}
   - {new: ADR-263, source: T, old: ADR-99, reconstructed: true, title: 'Langues : six langues, arabe compris'}
   - {new: ADR-264, source: T, old: ADR-100, reconstructed: true, title: 'Libellés du catalogue : français obligatoire, traductions facultatives'}
-  - {new: ADR-265, source: D, old: D1, title: 'Unité affichée : UV dans l''app festivalier et au TPE (« 1 UV = 1 FCFA »)'}
+  - {new: ADR-265, source: D, old: D1, title: 'Unité affichée : UV pour le solde et les paiements, FCFA pour l''argent réel (« 1 UV = 1 FCFA »)'}
   - {new: ADR-266, source: D, old: D2, title: 'App terminal en cinq langues, sans arabe ; langue choisie à l''enrôlement, préférence de chaque personne'}
   - {new: ADR-267, source: D, old: D3, title: 'Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d''activation'}
   - {new: ADR-268, source: D, old: D4, title: 'Verrouillage par inactivité, et déverrouillage d''une session pendant une coupure'}
