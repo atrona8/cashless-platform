@@ -1,0 +1,60 @@
+# Table de renumérotation des décisions (ADR), réconciliation du 23/11/2026.
+# Référence : atrona8/cashless-platform, main@4ea39d7 (ADR-01 à 232 inchangées ; 175 à 179 jamais attribués).
+# Lire « ancien » dans la source indiquée : un même numéro ancien peut désigner une autre décision dans le dépôt.
+version: 1
+date: 2026-11-23
+reference_commit: 4ea39d70a23715772fa1bb431c715391c9918b8b
+sources:
+  F: {document: 'kit/docs/DECISIONS_ADR.md (projet Cashless)', date: 2026-11-17}
+  T: {document: 'SPEC_TERMINAUX_BORNES.md (synthèse, non normative)', date: 2026-10-20, note: 'fiches reconstituées, originaux non retrouvés'}
+  D: {document: 'claude/PROPOSITION_ADR_vendeurs_terminal.md et claude/00_LISEZ_MOI.md (projet Cashless)', date: 2026-11-23}
+  R: {document: 'claude/RECONCILIATION_conflits.md (projet Cashless)', date: 2026-11-23}
+mapping:
+  - {new: ADR-233, source: F, old: ADR-78, title: 'App festivalier : une seule app, habillée selon l''événement'}
+  - {new: ADR-234, source: F, old: ADR-79, title: 'App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements'}
+  - {new: ADR-235, source: F, old: ADR-80, title: 'App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1'}
+  - {new: ADR-236, source: F, old: ADR-81, title: 'App festivalier : messages par WhatsApp ou SMS, sans notifications de l''app en V1'}
+  - {new: ADR-237, source: F, old: ADR-82, title: 'App festivalier : page du PSP dans un onglet de navigateur par-dessus l''app, retour par lien du domaine'}
+  - {new: ADR-238, source: F, old: ADR-83, title: 'App festivalier sans réseau : dernier état connu, déclaration de perte mise en file'}
+  - {new: ADR-239, source: F, old: ADR-84, title: 'App festivalier en cinq langues : français, anglais, espagnol, italien, portugais'}
+  - {new: ADR-240, source: F, old: ADR-85, title: 'App festivalier publiée par une société de la plateforme'}
+  - {new: ADR-241, source: F, old: ADR-86, title: 'App festivalier : neuf modules, réalisés dans l''ordre, contre un serveur simulé'}
+  - {new: ADR-242, source: T, old: ADR-78, reconstructed: true, title: 'Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne'}
+  - {new: ADR-243, source: T, old: ADR-79, reconstructed: true, title: 'Borne : appareil dédié, bracelet identifié par lecture NFC seulement'}
+  - {new: ADR-244, source: T, old: ADR-80, reconstructed: true, title: 'Borne : solde affiché, recharge suivie jusqu''à son état final, écran effacé'}
+  - {new: ADR-245, source: T, old: ADR-81, reconstructed: true, title: 'Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture'}
+  - {new: ADR-246, source: T, old: ADR-82, reconstructed: true, title: 'Borne : limites contre les abus, côté serveur'}
+  - {new: ADR-247, source: T, old: ADR-83, reconstructed: true, title: 'Borne : maintenance par code à usage unique signé'}
+  - {new: ADR-248, source: T, old: ADR-84, reconstructed: true, title: 'App terminal : neuf modules'}
+  - {new: ADR-249, source: T, old: ADR-85, reconstructed: true, title: 'App terminal : ordre de réalisation, simulateur de puce, faux serveur'}
+  - {new: ADR-250, source: T, old: ADR-86, reconstructed: true, title: 'Générateur Dart maison du contrat'}
+  - {new: ADR-251, source: T, old: ADR-87, reconstructed: true, title: 'Client Dart sur un transport abstrait `ApiTransport`'}
+  - {new: ADR-252, source: T, old: ADR-88, reconstructed: true, title: 'Authentification par la pile réseau native et jeton lié'}
+  - {new: ADR-253, source: T, old: ADR-89, reconstructed: true, title: 'État de l''app : un Bloc par automate'}
+  - {new: ADR-254, source: T, old: ADR-90, reconstructed: true, title: 'Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne'}
+  - {new: ADR-255, source: T, old: ADR-91, reconstructed: true, title: 'Jeton d''approbation sur place (`createApprovalToken`)'}
+  - {new: ADR-256, source: T, old: ADR-92, reconstructed: true, title: 'Verrouillage : app propriétaire de l''appareil sur la borne, épinglage ailleurs'}
+  - {new: ADR-257, source: T, old: ADR-93, reconstructed: true, title: 'Type d''appareil cohérent avec le mode, contrôlé par la base'}
+  - {new: ADR-258, source: T, old: ADR-94, reconstructed: true, title: 'Reçus : affichés partout, imprimés au guichet en option'}
+  - {new: ADR-259, source: T, old: ADR-95, reconstructed: true, title: 'Déclaration de perte au guichet'}
+  - {new: ADR-260, source: T, old: ADR-96, reconstructed: true, title: 'Remise en stock d''un bracelet `POOL` au guichet'}
+  - {new: ADR-261, source: T, old: ADR-97, reconstructed: true, title: 'Confiance dans le serveur : autorité de certification de la plateforme seule'}
+  - {new: ADR-262, source: T, old: ADR-98, reconstructed: true, title: 'App terminal sur Android seulement en V1'}
+  - {new: ADR-263, source: T, old: ADR-99, reconstructed: true, title: 'Langues : six langues, arabe compris'}
+  - {new: ADR-264, source: T, old: ADR-100, reconstructed: true, title: 'Libellés du catalogue : français obligatoire, traductions facultatives'}
+  - {new: ADR-265, source: D, old: D1, title: 'Unité affichée : UV dans l''app festivalier et au TPE (« 1 UV = 1 FCFA »)'}
+  - {new: ADR-266, source: D, old: D2, title: 'App terminal en cinq langues, sans arabe ; langue choisie à l''enrôlement, préférence de chaque personne'}
+  - {new: ADR-267, source: D, old: D3, title: 'Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d''activation'}
+  - {new: ADR-268, source: D, old: D4, title: 'Verrouillage par inactivité, et déverrouillage d''une session pendant une coupure'}
+  - {new: ADR-269, source: D, old: D5, title: 'Déblocage d''un vendeur'}
+  - {new: ADR-270, source: D, old: D6, title: 'Superviseurs rattachés à l''organisateur, habilités par événement'}
+  - {new: ADR-271, source: D, old: D7, title: 'Appel d''un superviseur depuis un stand ou un guichet'}
+  - {new: ADR-272, source: D, old: D8, title: 'Historique et export des transactions sur le terminal'}
+  - {new: ADR-273, source: D, old: D9, title: 'Écrans « Mon compte » et « État du terminal »'}
+  - {new: ADR-274, source: D, old: D10, title: 'Commerçants rattachés à l''organisateur'}
+  - {new: ADR-275, source: D, old: D11, title: 'Code d''enrôlement des terminaux : 8 caractères, créé par l''organisateur'}
+  - {new: ADR-276, source: D, old: D12, title: 'Caissiers : compte en ligne géré par l''organisateur'}
+  - {new: ADR-277, source: D, old: D13, title: 'E-mails envoyés par le compte de messagerie du prestataire'}
+  - {new: ADR-278, source: D, old: D14, title: 'SMS : compte de la plateforme ou du prestataire, facturation par lots'}
+  - {new: ADR-279, source: D, old: D15, title: 'Un seul serveur d''identité, configuré par la plateforme'}
+  - {new: ADR-280, source: R, old: null, title: 'Réconciliation du 23/11/2026 : décisions K1 à K11 et M1'}
