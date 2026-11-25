@@ -350,7 +350,7 @@ Chaque transaction DOIT enregistrer la version de configuration qui a servi à l
 | `card_alert_cards_per_wallet` | Événement (colonne) | Prestataire | Nombre, 2 à 20 | 3 | Alerte `CARD_VELOCITY` à partir de ce nombre de cartes sur un portefeuille (ADR-77) |
 | `psp_fee_bearer` | Prestataire à événement (cascade) | Organisateur | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
 | `vendor_pin_mode` | Événement et participation (cascade) | Organisateur pour l'événement ; `MERCHANT_ADMIN` pour sa participation (ADR-267, décision Q2) | `GENERATED`, `SELF_CHOSEN` | `GENERATED` | Qui choisit le PIN d'un vendeur (§3.3, ADR-267) |
-| `cashier_access_method` | Événement | Organisateur (question Q5 de `CHANGEMENTS_2.0.md`) | `IN_PERSON`, `SMS`, `EMAIL` | `IN_PERSON` (proposé, Q5) | Remise du code d'activation d'un caissier (§3.3, ADR-276). `EMAIL` n'est proposé que si le prestataire a un compte d'envoi actif (ADR-277) |
+| `cashier_access_method` | Événement | Organisateur (décision Q5 du 25/11/2026) | `IN_PERSON`, `SMS`, `EMAIL` | `IN_PERSON` | Remise du code d'activation d'un caissier (§3.3, ADR-276). `EMAIL` n'est proposé que si le prestataire a un compte d'envoi actif (ADR-277) |
 | `enrollment_max_failures_per_hour` | Prestataire (cascade) | Prestataire | 3 à 20 | 6 | Codes d'enrôlement faux par heure ; au-delà, `429` par adresse et par clé de terminal, en plus des limites d'ADR-117 (ADR-275) |
 | `enrollment_alert_failures_per_hour` | Prestataire (cascade) | Prestataire | 5 à 200 | 20 | Au-delà, alerte au prestataire et aux organisateurs qui ont des codes valides, et audit (ADR-275) |
 | `kiosk_auth_keys_per_minute` | Événement (colonne) | Prestataire | Nombre ≥ 1 | 6 | Demandes de mot de passe d'une borne par minute ; au-delà, `429 RATE_LIMITED` et anomalie `KIOSK_RATE_LIMIT` (ADR-246) |
@@ -367,7 +367,7 @@ Chaque transaction DOIT enregistrer la version de configuration qui a servi à l
 | Taxes et arrondis | Législation (`rules`) | Plateforme | Taux en points de base, mode d'arrondi | 18 %, arrondi §5.5 (OP-N3) | Lignes de taxe |
 | Durée de conservation des données | Législation (`rules`) | Plateforme | Jours | Voir OP-N12 | Purge ou anonymisation (§13.5) |
 
-Les réglages ajoutés en 2.0 (`vendor_pin_mode` à `sms_mode`) ne sont pas encore dans le catalogue du dépôt ; ils y entrent avec leurs migrations. Bornes encore à fixer : `kiosk_auth_keys_*` (« nombre ≥ 1 » provisoire) et les réglages de session du personnel de §9.8 (question Q5).
+Les réglages ajoutés en 2.0 (`vendor_pin_mode` à `sms_mode`) ne sont pas encore dans le catalogue du dépôt ; ils y entrent avec leurs migrations. Bornes encore à fixer : `kiosk_auth_keys_*` (« nombre ≥ 1 » provisoire). Réglages de session du personnel, à écrire en §9.8 (décision Q5 du 25/11/2026) : `staff_session_idle_minutes` (10 min, de 1 à 30, réglé par le prestataire) et `staff_session_max_minutes` (720 min, de 60 à 720, réglé par le prestataire).
 
 ### 4.3 Contrats
 
@@ -386,7 +386,7 @@ Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifi
 | `THIRD_PARTY` | Compte cantonné ou établissement agréé, avec mandat (partie de type `THIRD_PARTY`, désignée par `event.funds_holder_party_id`) | Prestataire, selon le grand livre, avec validation de l'organisateur |
 | `ORGANIZER` | Organisateur | Organisateur |
 
-**Question Q3 de `CHANGEMENTS_2.0.md`.** La dernière colonne contredit la règle d'ADR-204, appliquée par le dépôt (§3.4, action `PAYOUT`) : le rôle qui initie et valide un versement dépend du **bénéficiaire**, pas du détenteur des fonds. En attendant la décision, le dépôt s'applique (§0.3).
+**Section à réécrire à l'étape §10-§11.** Les décisions du porteur des 24 et 25/11/2026 (question Q3 de `CHANGEMENTS_2.0.md`, remplacée) changent ce tableau : deux détenteurs d'argent par événement (le prestataire pour l'argent de l'app et de la borne, le détenteur choisi pour l'argent du guichet), versements programmés et validés selon le bénéficiaire, virement de compensation entre prestataire et organisateur. En attendant la réécriture, la règle d'ADR-204 du dépôt s'applique (§3.4, action `PAYOUT`).
 
 Le détenteur des fonds est la colonne `event.funds_holder`, qui fait foi ; aucune configuration de la cascade ne la remplace, et elle ne change plus après `DRAFT`. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit disponible du bénéficiaire dans le grand livre (`available = party_position`, ADR-204). Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
 
