@@ -293,6 +293,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-286 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
 | ADR-287 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
 | ADR-288 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
+| ADR-289 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4631,3 +4632,12 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** Une migration : les trois types, les `purpose` `OTHER_PAYMENT` et `COMPENSATION_TRANSIT`, un compte bancaire par titulaire, titulaire des `A-PSP-*` changé (aujourd'hui `funds_holder_id`, migration `0037`), gardes de `post_transaction` pour `TOPUP_OTHER`, la vue et la condition de clôture, des tests ; scénario de référence à étendre. SPEC §5.1 (G9), §5.2, §5.3, §5.4, §5.6, §5.7, §6.3, §11.4, §12.1.
 - **Alternatives écartées.** Question 1 : un compte « Autre » par caisse du guichet (B), un seul compte (C). Question 2 : `TOPUP_CASH` avec un champ « moyen » (B), type général `TOPUP_DESK` (C). Question 3 : une seule écriture à la confirmation (B), compensation hors grand livre (C).
 - **Références.** ADR-63, ADR-133, ADR-137, ADR-163, ADR-282, ADR-283, ADR-284, ADR-285, ADR-286 ; SPEC §5, §6.3, §11.4, §12.1.
+
+## ADR-289 — Caution payée à part (mode D) : espèces seulement, rendue en espèces
+
+- **Statut** : Acceptée, 26 novembre 2026 (décision de Fadel, question 9 de l'étape §7 de la SPEC 2.0, option A). Modifie SPEC 1.2 §5.3 (`DEPOSIT_TAKEN`, `DEPOSIT_REFUNDED`) et §7.9.
+- **Contexte.** La SPEC 1.2 permettait de payer une caution de mode D en espèces ou par mobile money, et de la rendre par le même canal (`A-CAISSE` ou `A-PSP`). Le dépôt ne sert que les espèces, sur la session de caisse du guichet (mission des bracelets, C-007 ; mission des caisses). Depuis ADR-282, le guichet ne lance plus de paiement PSP, et la SPEC ne disait pas si le moyen « Autre » vaut pour une caution.
+- **Décision.** Une caution de mode D (`SEPARATE`) se paie **en espèces seulement**, au guichet, sur la session de caisse ouverte du terminal (`take_deposit_for_session`), et se rend **en espèces** au guichet de retour (`refund_deposit_for_session`). Le moyen « Autre » et le paiement dans l'app ne valent pas pour une caution. Qui ne veut pas payer à part choisit un lot en mode C (`FROM_BALANCE`).
+- **Conséquences.** Aucun code à changer : la SPEC rejoint le dépôt. Une caution de mode D reste chez le détenteur du guichet (`A-CAISSE`) et n'entre pas dans la compensation (ADR-284). SPEC §5.3, §7.9.
+- **Alternatives écartées.** Espèces ou « Autre », rendue en espèces (B) ; espèces, « Autre » ou app, rendue par le même canal (C). B pourra être ajoutée plus tard sans rien défaire.
+- **Références.** ADR-53, ADR-91, ADR-282, ADR-283, ADR-284 ; `kitty-specs/bracelets-nfc-01M4TD3W/spec.md` C-007 ; `apps/api/src/media/lifecycle/deposit.service.ts`.
