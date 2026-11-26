@@ -79,9 +79,9 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-67 | Casse réversible pendant 5 ans | Acceptée |
 | ADR-68 | Assiette des frais du prestataire choisie dans chaque contrat | Acceptée |
 | ADR-69 | Pas d'outil de gestion de flotte (MDM) | Acceptée |
-| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée |
+| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-282 et ADR-284 |
 | ADR-71 | Corrections de la revue de cohérence n° 2 | Acceptée |
-| ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée |
+| ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée ; Modifiée par ADR-282 |
 | ADR-73 | Date limite de synchronisation : 72 h après la fin, contrôlée en base | Acceptée |
 | ADR-74 | Validation à deux personnes : jeton sur place au guichet, demande et approbation au back-office | Acceptée |
 | ADR-75 | Bornes des réclamations tardives contrôlées par la base | Acceptée |
@@ -91,7 +91,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-79 | Clés d'idempotence conservées 30 jours | Acceptée |
 | ADR-80 | Rôle de base distinct pour les écritures de plateforme | Acceptée |
 | ADR-81 | Profils de législation gérés par la plateforme ; colonnes de configuration ajoutées au schéma | Acceptée |
-| ADR-82 | Configuration : rôle strict par réglage, règle de frais portée par les lignes, dates d'effet par défaut | Acceptée |
+| ADR-82 | Configuration : rôle strict par réglage, règle de frais portée par les lignes, dates d'effet par défaut | Acceptée ; Modifiée par ADR-281 |
 | ADR-83 | Quatre processus à droits séparés sur les clés, et une commande d'administration | Acceptée |
 | ADR-84 | Rôles de base distincts : seuls les processus des clés lisent les chiffrés | Acceptée (OP-N44 levé par la mission 5a le 21/10/2026) |
 | ADR-85 | Rôle `PERSONALIZER` dédié | Acceptée |
@@ -208,7 +208,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-201 | Mission 9b : renforcements de la phase 1 de base (WP02, WP03, WP04, WP05) | Acceptée |
 | ADR-202 | Mission 9b : rapprochement automatique par signe et montant (renforcement) | Acceptée |
 | ADR-203 | Mission 9b : recrédit d'un `FAILED` et rapprochement, verrou de `refund_request` (levée d'OP-N126) ; arbitrages de la route 15 | Acceptée |
-| ADR-204 | Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147) | Acceptée |
+| ADR-204 | Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147) | Acceptée ; Modifiée par ADR-285 et ADR-286 |
 | ADR-205 | Mission 9b : étapes de clôture (régularisation `NET_OF_REFUNDS`, casse `OPERATOR`, verrous, portée) (OP-N141) | Acceptée |
 | ADR-206 | Mission 9b : réclamations tardives (charge revalidée, LEGAL refusé, CASH, remboursement sans frais) (OP-N138) | Acceptée |
 | ADR-207 | Mission 9b : remboursement tardif en mobile money vers un autre numéro, sans code de vérification (OP-N139) | Acceptée |
@@ -249,7 +249,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-242 | Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne | Acceptée |
 | ADR-243 | Borne : appareil dédié, bracelet identifié par lecture NFC seulement | Acceptée |
 | ADR-244 | Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé | Acceptée ; Modifiée par ADR-268 |
-| ADR-245 | Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture | Acceptée |
+| ADR-245 | Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture | Acceptée ; Modifiée par ADR-282 |
 | ADR-246 | Borne : limites contre les abus, côté serveur | Acceptée |
 | ADR-247 | Borne : maintenance par code à usage unique signé | Acceptée |
 | ADR-248 | App terminal : neuf modules | Acceptée |
@@ -285,6 +285,13 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-278 | SMS : compte de la plateforme ou du prestataire, facturation par lots | Acceptée, 23 novembre 2026 |
 | ADR-279 | Un seul serveur d'identité, configuré par la plateforme | Acceptée, 23 novembre 2026 |
 | ADR-280 | Réconciliation du 23/11/2026 : décisions K1 à K11 et M1 | Acceptée, 23 novembre 2026 |
+| ADR-281 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 |
+| ADR-282 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
+| ADR-283 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
+| ADR-284 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 |
+| ADR-285 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
+| ADR-286 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
+| ADR-287 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -971,6 +978,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 
 > Note du 2 octobre 2026 : la protection contre les contestations carte (3-D Secure, plafond par carte et par jour, alerte multi-cartes) est fixée par ADR-77.
 
+> Note du 26/11/2026 : modifiée par ADR-282 et ADR-284. L'argent des achats d'UV dans l'app festivalier et à la borne est encaissé sur le compte PSP du prestataire, quel que soit le détenteur des fonds ; le détenteur des fonds de l'événement ne détient plus que l'argent du guichet, et une compensation équilibre les deux.
+
 ## ADR-71 — Corrections de la revue de cohérence n° 2
 
 - **Statut** : Acceptée, 2 octobre 2026. Complète ADR-50, ADR-51, ADR-59, ADR-63, ADR-67 et ADR-68. Ne tranche aucune des questions Q1 à Q6 de la revue (POINTS_OUVERTS §9).
@@ -997,6 +1006,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 - **Conséquences.** Pas de ressaisie à chaque événement ; impossible d'encaisser sur le compte d'une autre partie. Une table de plus (S26b). Un changement en cours d'événement ne vaut que pour les recharges suivantes, chacune gardant sa configuration (`psp_topup`).
 - **Alternatives écartées.** A : un seul détenteur des fonds pour tous les événements d'un organisateur (perte de souplesse). B : configuration par événement (ressaisie, risque d'erreur).
 - **Références.** SPEC §11.1, §14.2 (S26, S26b) ; ADR-70 ; openapi `receivePspWebhook`.
+
+> Note du 26/11/2026 : modifiée par ADR-282. Les configurations PSP de l'app et de la borne sont celles du prestataire ; la règle « titulaire de la configuration = détenteur des fonds » ne vaut plus que pour ce que le détenteur encaisse lui-même.
 
 ## ADR-73 — Date limite de synchronisation : 72 h après la fin, contrôlée en base
 
@@ -1111,6 +1122,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
   5. **Après la mise en service.** Pendant `LIVE`, réglages, participations et règles de frais d'un événement passent par deux personnes ; au-delà de `LIVE`, ils ne se modifient plus (`409`). Deux demandes en attente sur le même événement : la seconde échoue une fois la première exécutée.
 - **Conséquences.** Le rejeu du scénario de référence sur une configuration construite par l'API donne les lignes et les soldes de `scenario_reference.json`, chaque ligne de frais citant sa règle.
 - **Références.** SPEC §4.1, §4.2, §5.6, §9.8, §12.1 ; `apps/api/src/configuration/settings-catalog.ts`, `sql-config-resolver.ts`, `cascade.service.ts` ; `apps/api/test/scenario/api-config-replay.spec.ts`.
+
+> Note du 26/11/2026 : modifiée par ADR-281 (Q2). Exception nommée au point 1 : `vendor_pin_mode` est réglé par l'`ORGANIZER_ADMIN` au niveau de l'événement et par le `MERCHANT_ADMIN` au niveau de sa participation, sans seconde personne même pendant `LIVE`.
 
 ## ADR-83 — Quatre processus à droits séparés sur les clés, et une commande d'administration
 
@@ -3210,6 +3223,8 @@ Décisions du porteur n° 4 (rôle), n° 8 et n° 9 du 17/11/2026 ; consigné pa
 - **Défaut relevé par WP14, corrigé par ADR-211.** Le masque d'`approval.mapper.ts` couvre `payload` mais non `result` : le numéro d'un `WALLET_REFUND` exécuté est en clair dans l'audit et `GET /approval-requests` (OP-N147), à soumettre au porteur.
 - **Tests.** `payouts/payout-batch.spec.ts`, `payout-confirm.spec.ts`, `payout-export.spec.ts`, `entitlements.spec.ts` ; `invariants-cloture/payment-data-exposure.spec.ts`.
 
+> Note du 26/11/2026 : modifiée par ADR-285 et ADR-286. Les versements sont préparés par le système à leur date (plus d'auteur humain) puis validés ; la redevance de la plateforme est validée par la plateforme, non plus par l'`OPERATOR_ADMIN` ; le droit disponible et l'export restent.
+
 ## ADR-205 — Mission 9b : étapes de clôture (régularisation `NET_OF_REFUNDS`, casse `OPERATOR`, verrous, portée) (OP-N141)
 
 **Mise à jour du 18/11/2026 (mission 11a)** : OP-N141 est levé par la mission 11a (plafond de
@@ -4026,6 +4041,8 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation) : le dépôt porte déjà `tap_id` dans `PspTopupRequest` ; la décision est conforme à l'existant.
 
+> Note du 26/11/2026 : modifiée par ADR-282. Le guichet ne lance plus de recharge PSP (moyens « Espèces » et « Autre ») ; `initiatePspTopup` avec `tap_id` ne sert plus qu'à la borne.
+
 ## ADR-246 — Borne : limites contre les abus, côté serveur
 
 > Anciennement ADR-82 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
@@ -4487,3 +4504,116 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** Aucune décision déjà codée dans le dépôt n'est défaite. Les ajouts au contrat et au schéma sont reportés dans la SPEC 2.0, `openapi.yaml` et de nouvelles migrations. Condition à vérifier au choix du serveur d'identité : RFC 8705.
 - **Alternatives écartées.** Pour chaque point, les options écartées sont dans `claude/RECONCILIATION_conflits.md` du projet Cashless.
 - **Références.** ADR-74, ADR-93, ADR-106, ADR-107, ADR-113, ADR-117, ADR-121, ADR-217, ADR-222 ; ADR-233 à ADR-279 ; `docs/adr_renumbering.yaml`, `docs/CHANGEMENTS_2.0.md`.
+
+> Note du 26/11/2026 : la phrase « aucune décision déjà codée dans le dépôt n'est défaite » souffre une exception, décidée par Fadel le 24/11/2026 (ADR-281, Q1) : les droits de l'`OPERATOR_ADMIN` sur les commerçants, vendeurs, superviseurs et caissiers, et la portée `ORGANIZER` de `SUPERVISOR` et `CASHIER`, sont retirés (renforcement).
+
+## ADR-281 — SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5)
+
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, une par une, sur les questions de `docs/CHANGEMENTS_2.0.md` §6). Modifie ADR-82 (exception nommée) ; précise ADR-254, ADR-267, ADR-270, ADR-274, ADR-276 ; fait exception à ADR-280 (« aucune décision déjà codée n'est défaite ») pour Q1.
+- **Contexte.** La rédaction des §0 à §4 de la SPEC 2.0 a relevé cinq contradictions ou trous entre les sources (ADR contre contrat du dépôt, ADR contre ADR, SPEC 1.2 contre ADR). La règle de §0.3 interdit de trancher en silence. Q3 (qui initie un versement) a été remplacée par une décision plus large (ADR-285 et ADR-286).
+- **Décision.**
+  1. **Q1, option A — droits du prestataire sur le personnel des événements.** L'`ORGANIZER_ADMIN` seul crée les commerçants, crée et gère les caissiers, et attribue `SUPERVISOR` et `CASHIER` ; les vendeurs sont créés par le `MERCHANT_ADMIN` du commerçant, ou par l'`ORGANIZER_ADMIN` pour un commerçant interne. L'`OPERATOR_ADMIN` reçoit `403 FORBIDDEN` pour ces actions et pour l'attribution de `MERCHANT_ADMIN`. `SUPERVISOR` et `CASHIER` ne s'attribuent qu'avec la portée `EVENT`, un événement à la fois ; la portée `ORGANIZER` est refusée pour ces deux rôles (`422 VALIDATION_FAILED`).
+  2. **Q2, option A — `vendor_pin_mode`.** Exception nommée à la règle « un rôle par réglage » d'ADR-82 : l'`ORGANIZER_ADMIN` règle ce réglage au niveau de l'événement, le `MERCHANT_ADMIN` au niveau de sa participation, sans seconde personne même pendant `LIVE` (le réglage ne touche pas l'argent et ne vaut que pour les PIN créés ou réinitialisés ensuite).
+  3. **Q4, option A — effet des ADR postérieures.** Règle 4 de SPEC §0.3 : une ADR acceptée après la date de version de la SPEC, qui dit modifier une section, s'applique dès son acceptation ; la section est alignée à la révision suivante. Une ADR antérieure n'a d'effet que par ce que la SPEC en reprend.
+  4. **Q5, option A — réglages de session du personnel.** `staff_session_idle_minutes` : 10 min par défaut, de 1 à 30, réglé par le prestataire. `staff_session_max_minutes` : 720 min par défaut, de 60 à 720, réglé par le prestataire. `cashier_access_method` : réglé par l'organisateur, `IN_PERSON` par défaut.
+- **Conséquences.**
+  - Q1 restreint des droits déjà codés : `grantRole`, `createMerchant` et `createVendor` acceptent encore l'`OPERATOR_ADMIN`, et `grantRole` la portée `ORGANIZER` pour ces rôles. Contrat, code et tests sont à aligner (restriction de droits, donc renforcement au sens de la règle 1 de `CLAUDE.md`), avec un test de refus pour chaque cas.
+  - Q2 : le catalogue des réglages porte un second rôle pour `vendor_pin_mode` au niveau participation, et le test des bornes du catalogue le couvre.
+  - Q5 : deux colonnes de `event` avec `CHECK`, servies dans `DeviceConfig.terminal_settings` (SPEC §9.8, à écrire).
+- **Alternatives écartées.** Q1 : dépôt gardé et ADR-270, 276 corrigées (B) ; restriction limitée à `SUPERVISOR` et `CASHIER` (C). Q2 : organisateur seul (B) ; demande validée par l'organisateur (C). Q4 : la SPEC modifiée dans le même commit que chaque ADR (B) ; ADR sans effet avant la révision de la SPEC (C). Q5 : valeurs fixes non réglables (B).
+- **Références.** SPEC §0.3, §3.2, §3.3, §4.1, §4.2 ; `docs/CHANGEMENTS_2.0.md` §6 ; ADR-82, ADR-254, ADR-267, ADR-270, ADR-274, ADR-276, ADR-280 ; openapi `grantRole`, `createMerchant`, `createVendor`.
+
+## ADR-282 — Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre »
+
+- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E1 à E3 et E5). Modifie ADR-70 (point 1), ADR-72 (titulaire de la configuration) et ADR-245 (recharge PSP au guichet).
+- **Contexte.** ADR-70 et ADR-72 font encaisser toutes les recharges mobile money et carte sur les comptes du détenteur des fonds de l'événement, et ADR-245 permet au guichet de lancer une recharge PSP liée au bracelet lu. Le porteur distingue l'achat d'UV dans l'app festivalier, encaissé par le prestataire, de l'achat au guichet, qui est une opération de caisse comme une autre.
+- **Décision.**
+  1. **Dans l'app festivalier** (Wave, Orange Money, carte) : l'argent est encaissé sur **le compte du prestataire** chez le PSP, quel que soit le détenteur des fonds de l'événement. Le paiement est confirmé par le PSP (webhook, interrogation), comme aujourd'hui.
+  2. **À la borne** (`SELF_TOPUP_KIOSK`) : comme dans l'app. Le festivalier paie sur son téléphone, l'argent arrive sur le compte PSP du prestataire, le paiement est confirmé par le PSP (option A).
+  3. **Au guichet**, hors app : opération de caisse. Le caissier choisit le moyen **« Espèces »** ou **« Autre »** (paiement reçu hors du système : Wave ou Orange Money sur le téléphone du festivalier, carte sur un TPE bancaire, virement…). En « Autre », il valide l'achat après avoir reçu le paiement, avec les contrôles d'ADR-283. **Le guichet ne lance plus de paiement PSP.**
+- **Conséquences.**
+  - Les configurations PSP de l'app et de la borne sont celles du prestataire ; la règle d'ADR-72 « titulaire de la configuration = détenteur des fonds » ne vaut plus que pour ce que le détenteur encaisse lui-même. Le modèle `psp_configuration` / `event_psp_selection` est à revoir (SPEC §11.1, §14.2 S26, S26b).
+  - `initiatePspTopup` avec `tap_id` (ADR-245) ne sert plus qu'à la borne ; le mode `TOPUP_DESK` ne l'appelle plus.
+  - Nouveau moyen de paiement « Autre » pour `TOPUP_CASH` ou un type voisin, avec son compte d'argent (à fixer à l'étape §5 de la SPEC 2.0) ; le moyen « Espèces » est inchangé.
+  - L'argent d'un même événement est à deux endroits : voir ADR-284.
+- **Alternatives écartées.** Borne côté guichet, sur le compte PSP du détenteur des fonds (deux comptes PSP par événement) ; pas de borne en V1.
+- **Références.** SPEC §1.2, §8.5, §11.1, §11.2, §14.2 (S26, S26b) ; ADR-70, ADR-72, ADR-242, ADR-245, ADR-283, ADR-284 ; `claude/reconciliation/DECISIONS_EN_COURS_versements_encaissements.md` (projet Cashless), E1 à E3, E5.
+
+## ADR-283 — Moyen « Autre » au guichet : seuil, preuve, plafond et comptage
+
+- **Statut** : Acceptée, 25 novembre 2026 (décision de Fadel, E6, option A), valeurs confirmées le 26 novembre 2026.
+- **Contexte.** En « Autre » (ADR-282), l'argent arrive hors du tiroir et hors du système : seul le caissier atteste l'avoir reçu. Sans contrôle, un caissier peut créditer des UV sans paiement. Saisir une référence complète à chaque achat ralentirait le guichet aux heures de pointe.
+- **Décision.**
+  1. Le caissier choisit le **détail du moyen** : Wave, Orange Money, carte sur TPE, virement, autre.
+  2. En dessous d'un **seuil** (`other_payment_proof_threshold`, 10 000 F par défaut), rien d'autre à saisir.
+  3. Au-dessus du seuil, une **preuve** est exigée, au choix du caissier : **photo du reçu** (écran de confirmation du téléphone du festivalier ou ticket du TPE, prise en un geste) ou **quatre derniers caractères** de la référence du paiement.
+  4. Au-delà d'un **plafond** (`other_payment_supervisor_threshold`, 50 000 F par défaut), un superviseur valide sur place, par jeton d'approbation (`createApprovalToken`, ADR-255).
+  5. Seuil et plafond sont réglés par l'organisateur, par événement.
+  6. Les paiements « Autre » entrent dans la **session de caisse** : à la fermeture, le caissier déclare le total reçu par moyen ; un écart est imputé comme un écart d'espèces (`cash_diff_bearer`).
+  7. Le relevé du compte qui a reçu l'argent est **rapproché** ligne à ligne (montant, heure, quatre caractères ou photo).
+  8. « Autre » est **refusé sans réseau**.
+  9. La photo est protégée comme une donnée personnelle (elle montre le nom et le numéro du festivalier) et **effacée 90 jours après le rapprochement**.
+- **Conséquences.** Nouveaux réglages de l'événement (seuil, plafond), nouvelle action du jeton d'approbation, champ de preuve sur l'opération, stockage chiffré des photos avec purge, comptage par moyen à la fermeture de caisse (SPEC §8.5, §11.2, §11.3, §13.5).
+- **Alternatives écartées.** Seuil et quatre caractères sans photo (B) : aucune donnée personnelle gardée, mais un peu plus lent. Saisie différée seulement (C) : contrôle tardif, cumul de paiements non justifiés avant la fermeture. Référence complète à chaque achat : trop lent.
+- **Références.** SPEC §8.5, §11.2, §11.3, §13.5 ; ADR-255, ADR-276, ADR-282 ; `DECISIONS_EN_COURS_versements_encaissements.md`, E6.
+
+## ADR-284 — Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur
+
+- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E4 et E7, option A). Modifie ADR-70 (point 1) et SPEC §4.4 (un seul détenteur des fonds par événement).
+- **Contexte.** Avec ADR-282, l'argent d'un même événement est à deux endroits : chez le prestataire pour l'app et la borne, chez le détenteur choisi pour l'événement (souvent l'organisateur) pour le guichet. Il fallait dire qui paie qui.
+- **Décision.**
+  1. **Deux détenteurs.** Le prestataire détient l'argent encaissé dans l'app et à la borne ; le détenteur des fonds choisi pour l'événement (`event.funds_holder`) détient l'argent du guichet (espèces et « Autre »).
+  2. **Chacun paie d'abord avec ce qu'il détient.** Le prestataire paie la redevance de la plateforme et se paie lui-même ; l'organisateur (ou le détenteur choisi) paie ses commerçants et se paie lui-même.
+  3. **Un seul virement de compensation.** Le système calcule le solde entre les deux et prépare **un seul virement** de l'un vers l'autre. Il suit les règles des versements (délai, validation par celui qui paie, blocage ; ADR-285 et ADR-286).
+  4. **Remboursements des festivaliers.** Par mobile money : payés par le prestataire, avec l'argent de l'app ; en espèces au guichet : payés par le détenteur du guichet. Le prestataire garde de quoi payer les remboursements en ligne à venir, et la compensation en tient compte.
+  5. **Recalcul final** à la fin de la période de remboursement, après la casse.
+- **Conséquences.** Les comptes `A-*` du grand livre ont deux titulaires dans un même événement ; le calcul de la compensation, son écriture et son contrôle à la clôture sont à spécifier (SPEC §4.4, §5.2, §5.3, §11.4, §12.1). Un commerçant reçoit un seul virement, toujours de l'organisateur ; l'organisateur peut attendre la compensation avant de pouvoir le payer.
+- **Alternatives écartées.** Le prestataire détient tout, l'organisateur lui remet l'argent du guichet (B) ; l'organisateur reste seul détenteur, le prestataire lui reverse l'argent de l'app (C) ; le prestataire paie directement les commerçants avec l'argent de l'app (deux payeurs pour un même commerçant).
+- **Références.** SPEC §4.4, §5.2, §11.4, §12.1 ; ADR-70, ADR-204, ADR-282, ADR-285, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, E4, E7.
+
+## ADR-285 — Versements programmés : délais en cascade, départ, calendrier des jours ouvrés
+
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V1 à V4, V6, V12, V14, V15). Modifie SPEC §1.3 (« versements automatiques hors V1 ») et §11.4 (versements préparés à la main) ; remplace la question Q3 de `docs/CHANGEMENTS_2.0.md`.
+- **Contexte.** Dans le dépôt (ADR-204), une personne prépare un lot de versements et une seconde le valide. Le porteur veut que chacun sache à l'avance quand il est payé, selon une politique fixée par celui qui le paie.
+- **Décision.**
+  1. **Préparation automatique.** À sa date, le système prépare lui-même le versement, du droit disponible du bénéficiaire. Le virement reste fait hors du système, par une personne du détenteur de l'argent, qui le confirme (option B). Pas de virement par l'API d'un PSP en V1.
+  2. **Délai.** Juste après la fin de l'événement, ou N jours ouvrés ou calendaires après.
+  3. **Qui fixe le délai.**
+     - Plateforme et prestataire : la plateforme, avec une politique par défaut et une politique propre à chaque prestataire si elle le veut.
+     - Organisateurs : leur prestataire, avec une valeur par défaut dans ses préférences, appliquée à tous ses organisateurs et modifiable organisateur par organisateur.
+     - Commerçants internes et externes : leur organisateur, même mécanisme.
+  4. **Départ du délai** (option A). Date du versement = fin de l'événement (`ends_at`) + délai, **jamais avant le passage en règlement** (`SETTLING`) ; si le règlement est plus tardif, le versement est préparé à cette date.
+  5. **Calendrier** (option A). Un calendrier par pays, tenu par la plateforme : week-ends, jours fériés fixes, fêtes à date variable saisies chaque année, avec un rappel automatique en début d'année. Un prestataire peut y ajouter ses jours fermés. L'événement prend le calendrier de son pays. En jours calendaires, un versement qui tombe un jour fermé est préparé ce jour-là, et le virement réel se fait au jour ouvré suivant.
+  6. **Commerçant interne** (option C). L'organisateur choisit, stand par stand : « ajouté à mon versement » (défaut ; le relevé garde le détail par stand) ou « versement séparé vers un autre compte ».
+- **Conséquences.** Nouveaux réglages en cascade (délai, type de jours), nouvelle table de calendrier par pays et de jours fermés par prestataire, tâche planifiée de préparation, champ de destination par stand interne. Les droits disponibles et l'export d'ADR-204 restent.
+- **Alternatives écartées.** Virement automatique par l'API d'un PSP (A) : connexion bancaire nouvelle et erreur en argent réel ; mixte (C). Départ au passage en règlement (date inconnue à l'avance) ; départ à la fin de l'événement sans attendre, avec versement complémentaire. Week-ends seulement ; calendrier par prestataire. Un seul versement pour l'organisateur sans choix (A) ; un versement par stand interne (B).
+- **Références.** SPEC §1.3, §4.2, §11.4, §12.1 ; ADR-204, ADR-284, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V1 à V4, V6, V12, V14, V15.
+
+## ADR-286 — Versements : validation, confirmation, échec et blocage
+
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V5, V7 à V11). Modifie ADR-204 (qui valide la redevance de la plateforme, préparation automatique) ; garde ADR-214.
+- **Contexte.** La préparation devient automatique (ADR-285). Il fallait dire quels contrôles humains restent, et comment retenir un versement en cas de doute.
+- **Décision.**
+  1. **Validation avant le virement**, toujours : le versement préparé attend la validation d'une personne habilitée, puis passe « à payer ».
+  2. **Qui valide.** L'organisateur pour ses commerçants internes et externes et pour lui-même ; le prestataire pour lui-même ; celui qui paie pour le virement de compensation (ADR-284) ; **la plateforme pour sa redevance** (option A) : une personne de la plateforme valide, puis le prestataire fait le virement et le confirme. La plateforme reçoit un accès limité à ces seuls versements. (Seule la ligne de la redevance a reçu une réponse explicite ; le reste du tableau proposé le 25/11/2026 est retenu sans objection.)
+  3. **Confirmation du virement réglable** : `payout_confirmation_mode` = `ONE_PERSON` (défaut) ou `TWO_PERSONS`, réglé comme les délais (option A) : la plateforme pour les versements des prestataires et le sien, le prestataire pour ses organisateurs, l'organisateur pour ses commerçants.
+  4. **Échec d'un virement** (`PAYOUT_FAILED`, droit rendu) : toujours noté par une personne distincte de celles qui ont validé et confirmé (ADR-214 gardée, non réglable).
+  5. **Blocage vers le bas.** La plateforme bloque un versement prévu d'un prestataire, le prestataire celui d'un organisateur, l'organisateur celui d'un commerçant. Motif obligatoire, visible du bénéficiaire ; une personne bloque, la même partie débloque ; journal d'audit ; le versement repart au passage suivant (option A).
+- **Conséquences.** L'action `PAYOUT` des demandes d'approbation porte la validation d'un versement préparé par le système (plus d'auteur humain) ; un rôle de plateforme sur ces seuls versements ; un statut « bloqué » avec motif ; un réglage `payout_confirmation_mode`. SPEC §3.4 et §11.4 sont à réécrire.
+- **Alternatives écartées.** Deux personnes à chaque étape sans réglage ; le prestataire valide la redevance avec une alerte (B) ; pas de validation pour la redevance (C). Blocage limité dans le temps (B) ; déblocage à deux (C).
+- **Références.** SPEC §3.4, §11.4 ; ADR-74, ADR-204, ADR-214, ADR-284, ADR-285, ADR-287 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V5, V7 à V11.
+
+## ADR-287 — Contestation d'un versement vers le haut, selon la confiance
+
+- **Statut** : Acceptée, 25 novembre 2026 (décision de Fadel, V13, option A), durée maximale confirmée le 26 novembre 2026.
+- **Contexte.** Le blocage d'ADR-286 va toujours vers le bas. Un organisateur qui conteste les frais de son prestataire, ou un prestataire qui conteste la redevance, n'avait aucun moyen d'agir, alors qu'avec la compensation (ADR-284) c'est parfois lui qui paie.
+- **Décision.**
+  1. Réglage `upward_dispute_mode`, un par relation :
+     - `NONE` : rien ; le versement part à sa date ;
+     - `CONTEST` (défaut) : le payeur marque le versement « contesté », avec un motif ; alerte au bénéficiaire et à la plateforme ; le versement part quand même ;
+     - `BLOCK` : le payeur bloque le versement, avec un motif ; alerte immédiate à la plateforme, qui peut lever le blocage ; levée automatique après **15 jours**, sauf prolongation par la plateforme.
+  2. **Réglé par celui qui reçoit l'argent**, partenaire par partenaire : le prestataire pour chacun de ses organisateurs (valeur par défaut dans ses préférences), la plateforme pour chaque prestataire (redevance).
+  3. Un désaccord fondé se corrige par une écriture `ADJUSTMENT` validée à deux.
+- **Conséquences.** Un réglage par relation, un statut « contesté », un blocage à durée limitée avec levée automatique, des alertes.
+- **Alternatives écartées.** Réglé par la plateforme pour toutes les relations (B) ; fixé dans le contrat, versionné (C). Pas de contestation vers le haut ; blocage vers le haut sans limite.
+- **Références.** SPEC §11.4 ; ADR-284, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V13.
