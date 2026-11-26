@@ -4,8 +4,8 @@
 |---|---|
 | Objet | Liste, section par section, des écarts entre `SPECIFICATION.md` 1.2 (2 octobre 2026) et 2.0, avec l'ADR qui justifie chacun. Sert aux missions Spec-kitty pour savoir ce qui change. Non normatif : la SPEC fait foi. |
 | Référence | Dépôt `atrona8/cashless-platform`, `main@4ea39d7` (23/11/2026), plus les ADR-233 à 280 de la réconciliation (ADR-280 M1). |
-| État | **Étapes 1 à 3 sur 7 : §0 à §4** (24/11/2026), **§5-§6 et §7** (26/11/2026). §8 à §17 : texte de la 1.2, à reprendre (ordre : §8, §9, §10-§11, §12-§13, §14-§17). |
-| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§8). |
+| État | **Étapes 1 à 4 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7 et §8** (26/11/2026). §9 à §17 : texte de la 1.2, à reprendre (ordre : §9, §10-§11, §12-§13, §14-§17). |
+| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§9). |
 
 ## 1. En-tête et §0
 
@@ -92,7 +92,17 @@
 | §7.10 | Terminal iOS sans mot de passe ; travaux de clé à deux ; fuite du secret des codes : rotation | ADR-102, ADR-228, ADR-280 K5 | Dépôt |
 | §5.3 | `DEPOSIT_TAKEN` et `DEPOSIT_REFUNDED` en mode D : `A-CAISSE` seulement | ADR-289 | Dépôt |
 
-## 8. Questions posées au porteur (une à la fois)
+## 8. §8 Terminaux et encaissement
+
+| Section | Changement | Source | État |
+|---|---|---|---|
+| §8.1 | `TOPUP_DESK` : « Espèces » ou « Autre », jamais de PSP, Android seulement, **jamais hors ligne** (recharge espèces hors ligne interdite en base ; passerelle en espèces seulement). Nouveau mode **`SELF_TOPUP_KIOSK`** : borne sans personnel, NFC, paiement sur le téléphone du festivalier, toujours en ligne, opérations limitées, limites contre les abus, maintenance par code signé. Type d'appareil cohérent avec le mode. Libellés du catalogue : français obligatoire | ADR-137, ADR-163, ADR-242 à 247, ADR-256, ADR-257, ADR-264, ADR-268, ADR-280 K5, ADR-282, ADR-283 | Refus hors ligne, borne, type d'appareil : dépôt ; guichet sans PSP, « Autre », `createDeviceMaintenanceCode` : à servir |
+| §8.2 | iOS en QR seulement, en caisse et TPE ; enrôlement par l'`ORGANIZER_ADMIN`, code de 8 caractères, limites et audit ; verrouillage selon l'appareil ; `serial` unique par prestataire ; trois preuves d'authentification ; autorité de certification de la plateforme seule ; `DEVICE_REVOKED` ; personnel (§3.3) ; reçus ; historique et écrans du terminal | ADR-106, ADR-107, ADR-109, ADR-113, ADR-115, ADR-117, ADR-256, ADR-258, ADR-261, ADR-267, ADR-268, ADR-272, ADR-273, ADR-275, ADR-276, ADR-280 K1, K5, K8, K10 | Serveur : dépôt (sauf code de 8 caractères et création réservée à l'organisateur : à servir) ; apps : à servir |
+| §8.3 | Confirmation par le **code PIN de paiement** vérifié par le serveur, sans biométrie | ADR-235 | À servir |
+| §8.5 | Achats d'UV en trois lieux : app et borne sur le compte PSP du prestataire, guichet en « Espèces » ou « Autre » (détail du moyen, preuve, superviseur, comptage par moyen, rapprochement, photo effacée à 90 jours) ; onglet de navigateur pour la page du PSP ; payeur d'un remboursement selon le canal ; titulaire vérifié obligatoire ; `FAILED` par une troisième personne ; réclamation tardive vers un autre numéro (limite) ; seuil des espèces sur le cumul ; quota de codes commun (limite) ; app festivalier : une app habillée, cinq langues, PIN de paiement, six messages WhatsApp ou SMS, dernier état connu, perte mise en file | ADR-132, ADR-190, ADR-191, ADR-193, ADR-194, ADR-207, ADR-226, ADR-230, ADR-233 à 238, ADR-259, ADR-280 K7, ADR-282 à 284, ADR-288 | Remboursements et guichet espèces : dépôt ; « Autre », PSP du prestataire, PIN, messages, app : à servir |
+| §3.4, §4.2 | Achat « Autre » au-delà de `other_payment_supervisor_threshold` validé sur place ; réglages `other_payment_proof_threshold` (10 000) et `other_payment_supervisor_threshold` (50 000), par l'organisateur | ADR-283 | À servir |
+
+## 9. Questions posées au porteur (une à la fois)
 
 En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288 ; Q9 dans ADR-289.
 
@@ -108,6 +118,6 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | Q8 | Écriture de la compensation entre détenteurs | ADR-284 (un seul virement) sans écriture fixée | **A** deux temps avec un compte de transit, position par détenteur contrôlée à la clôture. **B** une écriture à la confirmation. **C** hors grand livre | A : dit à tout moment où est l'argent, y compris en transit | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.1, §5.2, §5.3 |
 | Q9 | Paiement d'une caution de mode D | SPEC 1.2 §7.9 (espèces ou mobile money, rendue par le même canal) **contre** le dépôt (espèces seulement, C-007) et ADR-282 (le guichet ne lance plus de PSP) | **A** espèces seulement, rendue en espèces. **B** espèces ou « Autre », rendue en espèces. **C** espèces, « Autre » ou app, rendue par le même canal | A : petit montant rendu au guichet de retour ; le mode C existe pour qui ne veut pas payer à part ; B reste possible plus tard | **A**, Fadel, 26/11/2026. ADR-289 ; SPEC §5.3, §7.9 |
 
-## 9. Opérations citées qui ne sont pas encore au contrat
+## 10. Opérations citées qui ne sont pas encore au contrat
 
-À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents`, `resolveClaimCode` (ADR-234) ; route de guichet de recherche des bracelets d'une personne, par code imprimé ou par numéro avec code à usage unique (ADR-259, ADR-280 K7, nom à fixer). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.
+À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents`, `resolveClaimCode` (ADR-234) ; route de guichet de recherche des bracelets d'une personne, par code imprimé ou par numéro avec code à usage unique (ADR-259, ADR-280 K7, nom à fixer) ; `createDeviceMaintenanceCode` (ADR-247) ; achat d'UV au guichet en « Autre » avec détail du moyen et preuve (ADR-283, ADR-288 : extension de `createCashTopup` ou opération propre, à fixer) ; code PIN de paiement du festivalier (création, changement, réinitialisation, en-tête `X-Customer-Pin`, ADR-235) ; déclaration par moyen à la fermeture de caisse (`closeCashSession`, ADR-283). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.
