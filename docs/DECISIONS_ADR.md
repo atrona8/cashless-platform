@@ -292,6 +292,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-285 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
 | ADR-286 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
 | ADR-287 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
+| ADR-288 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4617,3 +4618,16 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** Un réglage par relation, un statut « contesté », un blocage à durée limitée avec levée automatique, des alertes.
 - **Alternatives écartées.** Réglé par la plateforme pour toutes les relations (B) ; fixé dans le contrat, versionné (C). Pas de contestation vers le haut ; blocage vers le haut sans limite.
 - **Références.** SPEC §11.4 ; ADR-284, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V13.
+
+## ADR-288 — Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs
+
+- **Statut** : Acceptée, 26 novembre 2026 (décisions de Fadel, questions 1 à 3 de l'étape §5-§6 de la SPEC 2.0, option A chaque fois). Précise ADR-282, ADR-283 et ADR-284.
+- **Contexte.** ADR-282 à ADR-284 créent le moyen « Autre » au guichet et deux détenteurs d'argent par événement, sans fixer leurs comptes ni leurs écritures dans le grand livre.
+- **Décision.**
+  1. **Comptes du moyen « Autre ».** Un compte d'argent par moyen et par événement : `A-AUTRE-WAVE`, `A-AUTRE-OM`, `A-AUTRE-TPE`, `A-AUTRE-VIREMENT`, `A-AUTRE-DIVERS` (`family = ASSET`, `purpose = OTHER_PAYMENT`), dont le titulaire est le détenteur du guichet. Chaque compte correspond à un compte de réception réel et se rapproche avec son relevé (ADR-283 point 7). Le suivi par caissier se lit par la session de caisse du guichet portée par chaque ligne.
+  2. **Type `TOPUP_OTHER`.** Débit `A-AUTRE-<moyen>`, crédit `L-WAL-P`. Rattaché à une session de caisse du guichet ouverte par l'auteur. Source `ONLINE` seule : refusé dans un lot hors ligne et au rejeu de la passerelle. Détail du moyen, preuve et jeton de superviseur selon ADR-283. Plafonds de §6.3 comme pour les autres recharges, sans découpage : un dépassement est refusé. Les règles propres aux espèces (ADR-63, ADR-137, ADR-163, comptage du tiroir) ne s'y appliquent jamais.
+  3. **Compensation.** Deux types : `HOLDER_COMPENSATION` à l'initiation (débit `A-COMP-TRANSIT`, crédit du compte bancaire du payeur) et `HOLDER_COMPENSATION_CONFIRMED` à l'arrivée (débit du compte bancaire du bénéficiaire, crédit `A-COMP-TRANSIT`). Un échec se corrige par la contre-passation (`REVERSAL`) de l'initiation. `A-COMP-TRANSIT` (`purpose = COMPENSATION_TRANSIT`) n'a pas de titulaire. Chaque détenteur a son compte bancaire `A-BANQUE-<titulaire>` ; les comptes `A-PSP-<canal>` ont pour titulaire le prestataire (ADR-282).
+  4. **Position par détenteur.** Vue `holder_position` : argent détenu par chaque titulaire de comptes `A-*` moins les droits qu'il paie (§11.4). Avant `CLOSED`, chaque position vaut zéro et `A-COMP-TRANSIT` est à zéro (condition de clôture, `CL019`). Si le détenteur des fonds est le prestataire, les deux détenteurs se confondent et aucune compensation n'est écrite.
+- **Conséquences.** Une migration : les trois types, les `purpose` `OTHER_PAYMENT` et `COMPENSATION_TRANSIT`, un compte bancaire par titulaire, titulaire des `A-PSP-*` changé (aujourd'hui `funds_holder_id`, migration `0037`), gardes de `post_transaction` pour `TOPUP_OTHER`, la vue et la condition de clôture, des tests ; scénario de référence à étendre. SPEC §5.1 (G9), §5.2, §5.3, §5.4, §5.6, §5.7, §6.3, §11.4, §12.1.
+- **Alternatives écartées.** Question 1 : un compte « Autre » par caisse du guichet (B), un seul compte (C). Question 2 : `TOPUP_CASH` avec un champ « moyen » (B), type général `TOPUP_DESK` (C). Question 3 : une seule écriture à la confirmation (B), compensation hors grand livre (C).
+- **Références.** ADR-63, ADR-133, ADR-137, ADR-163, ADR-282, ADR-283, ADR-284, ADR-285, ADR-286 ; SPEC §5, §6.3, §11.4, §12.1.
