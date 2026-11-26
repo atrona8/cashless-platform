@@ -4,8 +4,8 @@
 |---|---|
 | Objet | Liste, section par section, des écarts entre `SPECIFICATION.md` 1.2 (2 octobre 2026) et 2.0, avec l'ADR qui justifie chacun. Sert aux missions Spec-kitty pour savoir ce qui change. Non normatif : la SPEC fait foi. |
 | Référence | Dépôt `atrona8/cashless-platform`, `main@4ea39d7` (23/11/2026), plus les ADR-233 à 280 de la réconciliation (ADR-280 M1). |
-| État | **Étape 1 sur 6 : §0 à §4** (24/11/2026). §5 à §17 : texte de la 1.2, à reprendre (ordre : §5-§6, §7, §8, §9, §10-§11, §12-§13, §14-§17). |
-| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§6). |
+| État | **Étapes 1 et 2 sur 7 : §0 à §4** (24/11/2026) **et §5-§6** (26/11/2026). §7 à §17 : texte de la 1.2, à reprendre (ordre : §7, §8, §9, §10-§11, §12-§13, §14-§17). |
+| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§7). |
 
 ## 1. En-tête et §0
 
@@ -54,9 +54,32 @@
 | §4.3 | Qui écrit chaque contrat ; immuable pour tout rôle ; versions approuvées à deux | ADR-80, ADR-81, ADR-82 | Dépôt |
 | §4.4 | `funds_holder_party_id` ; figé après `DRAFT` ; droit **disponible** (`party_position`). **Contradiction de la colonne « Qui peut initier un versement » avec ADR-204** | ADR-81, ADR-204 ; Q3 remplacée par ADR-282 à ADR-287 | Section à réécrire à l'étape §10-§11 |
 
-## 6. Questions posées au porteur (une à la fois)
+## 6. §5 Grand livre et §6 Portefeuilles
 
-En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut).
+| Section | Changement | Source | État |
+|---|---|---|---|
+| §5.1 | Deux détenteurs dans un même pool ; invariant **G9** : position de chaque détenteur nulle et transit de compensation à zéro avant `CLOSED` | ADR-284, ADR-288 | À servir |
+| §5.2 | `A-PSP-<canal>` : titulaire le prestataire (aujourd'hui `funds_holder_id`, migration `0037`), négatif permis (déjà posé par `0037`). Nouveaux comptes `A-AUTRE-<moyen>` (`OTHER_PAYMENT`) et `A-COMP-TRANSIT` (`COMPENSATION_TRANSIT`) ; `A-BANQUE` devient un compte par détenteur. Définition de « caisse » (poste du guichet) et de « point de vente » (stand d'un commerçant) | ADR-77, ADR-133, ADR-282, ADR-284, ADR-288 ; question Q6 | `A-PSP` négatif : dépôt. Le reste : à servir |
+| §5.3 | `TOPUP` limité à l'app et à la borne ; `TOPUP_CASH` interdit hors ligne, jamais rejeté pour un plafond au rejeu de la passerelle ; **nouveaux types** `TOPUP_OTHER`, `HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED` ; `REVERSAL` admis pour un `WALLET_REFUND` `BACKOFFICE` et pour une compensation échouée ; `OPERATOR_FEE` : régularisation plafonnée ; `CASH_DEPOSIT` à deux ; `CHARGEBACK` et causes de blocage ; `WALLET_REFUND` : payeur selon le moyen, seuil sur le cumul des espèces, tardif sans frais ; `BREAKAGE` vers `OPERATOR` à 100 % ; comptes d'argent par titulaire dans `PSP_SETTLEMENT`, `CASH_DEPOSIT`, `PAYOUT_CONFIRMED` | ADR-133, ADR-134, ADR-137, ADR-163, ADR-189, ADR-190, ADR-205, ADR-206, ADR-220, ADR-282, ADR-284, ADR-288 ; questions Q7, Q8 | ADR-133 à 220 : dépôt. Nouveaux types et comptes : à servir |
+| §5.4 | Étape 4 de `post_transaction` : `TOPUP_OTHER` dans `EVENT_CLOSING`, refusé hors `ONLINE` (`CL066`) | ADR-288 | À servir |
+| §5.6 | `TOPUP_OTHER` dans l'assiette `TOPUP_AMOUNT` (recharge payée) ; frais PSP de portée `PSP_CONFIGURATION` ; `fee_rule_id` sur les lignes ; régularisation `NET_OF_REFUNDS` en une transaction, plafonnée aux frais bruts | ADR-82, ADR-133, ADR-205, ADR-220, ADR-288 | Dépôt ; `TOPUP_OTHER` : à servir |
+| §5.7 | Table complétée de `CL025` à `CL065` (dépôt) et `CL066` réservé ; lien vers `sqlstate-map.ts` ; un SQLSTATE non traduit donne `500` | Migrations `0022` à `0097` ; ADR-123, ADR-134, ADR-137, ADR-226, ADR-288 | Dépôt ; `CL066` : à servir |
+| §5.8 | Scénario de référence à étendre : achat « Autre », deux détenteurs, compensation dont une échouée | ADR-288 | À servir |
+| §6.1 | Causes de blocage : `other_block`, déblocage après contestation à deux, refusé si autre cause | ADR-133, ADR-134 | Dépôt |
+| §6.3 | `TOPUP_OTHER` dans les deux plafonds ; exception du rejeu de la passerelle (à signaler au juriste) ; `create_kyc_verification`, agent identifié par l'authentification, pièce expirée refusée, agent titulaire par égalité de numéro (deux cas non détectés). Point 5 déjà amendé le 23/11/2026 | ADR-163, ADR-226, ADR-227, ADR-231, ADR-288 | Dépôt ; `TOPUP_OTHER` : à servir |
+| §6.5 | Point 7 : réversibilité avec deux détenteurs, point ouvert | ADR-11, ADR-284 | Point ouvert |
+
+**Points ouverts relevés à l'étape §5-§6** (à poser aux étapes qui les traitent) :
+
+1. **Caution payée en « Autre ».** `DEPOSIT_TAKEN` en mode D débite `A-CAISSE` ou `A-PSP` ; rien ne dit si une caution peut être payée en « Autre » au guichet. Étape §7-§8.
+2. **Remboursement par virement bancaire au back-office.** ADR-284 fixe le payeur pour le mobile money (prestataire) et les espèces (détenteur du guichet), pas pour le virement. La SPEC écrit « compte bancaire du payeur » sans le désigner. Étape §11.
+3. **Réversibilité (§6.5 point 7).** L'argent de l'app et de la borne est chez le prestataire (ADR-282). Si le juriste refuse l'exemption, faut-il aussi pouvoir confier cet argent à un établissement agréé ? Avis du juriste.
+4. **`CL058` non traduit.** L'inscription d'une passerelle sans grand livre unique renvoie `500` au lieu d'un code métier. À corriger dans `sqlstate-map.ts` (renforcement de lisibilité, sans changement de droit).
+5. **Configurations PSP.** Le titulaire des configurations de l'app et de la borne devient le prestataire (ADR-282) ; `psp_configuration` et `event_psp_selection` sont à revoir à l'étape §11.
+
+## 7. Questions posées au porteur (une à la fois)
+
+En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288.
 
 | # | Sujet | Sources en conflit | Options | Recommandation | Décision |
 |---|---|---|---|---|---|
@@ -65,7 +88,10 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | Q3 | Qui initie un versement | SPEC 1.2 §4.4 (selon le détenteur des fonds) **contre** ADR-204 et le code (selon le bénéficiaire) | **A** §4.4 alignée sur ADR-204 : le détenteur ne change que le titulaire des comptes `A-*`. **B** règle du détenteur rétablie, code à changer. **C** ADR-204, plus la validation de l'organisateur exigée pour tout versement d'un événement `THIRD_PARTY` | A : décision du porteur du 17/11/2026, déjà codée et testée | **Remplacée** par une décision plus large des 24 et 25/11/2026 (versements programmés, deux détenteurs d'argent, compensation) : consignées dans ADR-282 à ADR-287 (décisions V1 à V15 et E1 à E7 de `claude/reconciliation/DECISIONS_EN_COURS_versements_encaissements.md`, projet Cashless) ; à écrire en §1.3, §3.4, §4.4, §11 et §12 |
 | Q4 | Effet d'une ADR acceptée après la SPEC | Pratique du dépôt (ADR-107, ADR-204 : « SPEC amendée », « à aligner à la prochaine révision ») **contre** §0.3 de la 1.2, qui ne cite pas les ADR | **A** règle 4 de §0.3 telle qu'écrite. **B** pas de règle : chaque ADR modifie la SPEC dans le même commit. **C** pas de règle, et une ADR ne vaut rien tant que la SPEC n'est pas modifiée | A : décrit ce qui se fait déjà, sans obliger à réviser la SPEC à chaque ADR | **A**, Fadel, 24/11/2026. Règle 4 de §0.3 adoptée |
 | Q5 | Réglages du personnel sans bornes ni rôle | ADR-254, ADR-276 donnent `staff_session_idle_minutes` (10 min) et une session de 12 h au plus, sans bornes ; ADR-276 ne dit pas qui règle `cashier_access_method` ni son défaut | **A** `staff_session_idle_minutes` 1 à 30 min, `staff_session_max_minutes` 60 à 720 min (défaut 720), réglés par le prestataire ; `cashier_access_method` réglé par l'organisateur, défaut `IN_PERSON`. **B** valeurs fixes (10 min, 12 h), non réglables. **C** autres bornes | A : mêmes bornes que `vendor_idle_minutes`, 12 h comme les vendeurs | **A**, Fadel, 25/11/2026. SPEC §4.2 mise à jour ; §9.8 à écrire |
+| Q6 | Compte d'argent du moyen « Autre » | ADR-282 et ADR-283 (rapprochement avec le relevé, comptage par caissier) sans compte fixé | **A** un compte par moyen et par événement. **B** un compte par caisse du guichet. **C** un seul compte | A : le rapprochement, qui protège contre la fraude, porte sur des comptes qui correspondent au réel | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.2 |
+| Q7 | Écriture d'un achat « Autre » | Règles des espèces (ADR-63, ADR-137, ADR-163) **contre** celles d'« Autre » (ADR-283 : en ligne seul, preuve, superviseur) | **A** nouveau type `TOPUP_OTHER`. **B** `TOPUP_CASH` avec un champ « moyen ». **C** type général `TOPUP_DESK` | A : la base garantit seule la différence, sans test de champ dans chaque règle | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.3, §5.4, §6.3 |
+| Q8 | Écriture de la compensation entre détenteurs | ADR-284 (un seul virement) sans écriture fixée | **A** deux temps avec un compte de transit, position par détenteur contrôlée à la clôture. **B** une écriture à la confirmation. **C** hors grand livre | A : dit à tout moment où est l'argent, y compris en transit | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.1, §5.2, §5.3 |
 
-## 7. Opérations citées qui ne sont pas encore au contrat
+## 8. Opérations citées qui ne sont pas encore au contrat
 
 À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents` (ADR-234). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.

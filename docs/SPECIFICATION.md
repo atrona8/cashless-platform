@@ -14,7 +14,7 @@
 | 1.1 | 30 septembre 2026 | Corrections de la revue de cohérence n° 1. Décisions du 1er et du 2 octobre intégrées ensuite sous le même numéro (ADR-49 à ADR-70 : clôture, remboursements, passerelle, PSP, codes à usage unique, casse réversible). |
 | 1.2 | 2 octobre 2026 | Corrections de la revue de cohérence n° 2 (`REVUE_COHERENCE_2.md`, ADR-71) : clôture par partie (§12.1), comptes de casse en négatif permis (§5.2), `consume_tap` et `SIGNATURE_MISSING` (§7.6), rendu des espèces dues (`refund_cash_due`, §8.5), caution qui suit le bracelet remplacé (§7.8), borne des numéros de séquence (§9.5), codes `CL020` à `CL022` (§5.7), scellement étendu (§13.7), §17 en deux tables. Questions Q1 à Q6 en attente (`POINTS_OUVERTS.md` §9). |
 | 1.2 | 2 octobre 2026 (suite) | Q1 à Q6 tranchées (ADR-72 à ADR-77). Contestations carte (ADR-77, §11.1, §12.1). Remboursement vers un autre numéro (ADR-76, §8.5). Bornes des réclamations tardives en base (ADR-75, `CL024`). Double validation par l'API (ADR-74) : jeton d'approbation sur place au guichet, demande puis approbation au back-office (§3.2), table `approval_request` (§14.1), code `CL023` (§5.7) ; `approved_by` du corps ignoré. |
-| 2.0 | 24 novembre 2026 (en cours) | Version consolidée (réconciliation du 23/11/2026, ADR-280 M1) : la 1.2, plus les décisions des missions 1 à 11a (ADR-78 à 232, amendements de `kitty-specs/*/spec.md`) et les ADR-233 à 280 (app festivalier, terminaux et bornes, vendeurs, caissiers, superviseurs, messagerie, serveur d'identité). Référence du dépôt : `main@4ea39d7`. **Première étape : §0 à §4** (fichiers normatifs, règle de priorité, périmètre iOS et borne, arborescence réelle, processus à droits séparés, rôles et actions à deux, cascade et nouveaux réglages). Écarts : `CHANGEMENTS_2.0.md`. |
+| 2.0 | 24 novembre 2026 (en cours) | Version consolidée (réconciliation du 23/11/2026, ADR-280 M1) : la 1.2, plus les décisions des missions 1 à 11a (ADR-78 à 232, amendements de `kitty-specs/*/spec.md`) et les ADR-233 à 280 (app festivalier, terminaux et bornes, vendeurs, caissiers, superviseurs, messagerie, serveur d'identité). Référence du dépôt : `main@4ea39d7`. **Première étape : §0 à §4** (fichiers normatifs, règle de priorité, périmètre iOS et borne, arborescence réelle, processus à droits séparés, rôles et actions à deux, cascade et nouveaux réglages). **Deuxième étape : §5 et §6** (codes d'erreur `CL025` à `CL066`, moyen « Autre », deux détenteurs et compensation, ADR-288 ; ADR des missions sur le grand livre et les portefeuilles). Écarts : `CHANGEMENTS_2.0.md`. |
 
 ## 0. Comment utiliser ce document
 
@@ -394,7 +394,7 @@ Le détenteur des fonds est la colonne `event.funds_holder`, qui fait foi ; aucu
 
 ### 5.1 Invariants
 
-Le système tient un grand livre en partie double par **pool de fonds** : une réserve d'argent réel dans une seule devise, avec la liste de tous ceux qui ont un droit sur cet argent.
+Le système tient un grand livre en partie double par **pool de fonds** : une réserve d'argent réel dans une seule devise, avec la liste de tous ceux qui ont un droit sur cet argent. L'argent d'un pool peut être chez **deux détenteurs** : le prestataire pour l'app et la borne, le détenteur des fonds de l'événement pour le guichet (ADR-282, ADR-284). Chaque compte d'argent porte son titulaire.
 
 | # | Invariant | Garanti par |
 |---|---|---|
@@ -406,6 +406,7 @@ Le système tient un grand livre en partie double par **pool de fonds** : une r�
 | G6 | Montants entiers en unités mineures (`bigint`), jamais de flottant | Types SQL, §5.5 |
 | G7 | Un compte non autorisé en négatif ne passe jamais du mauvais côté | Contrôle agrégé par compte dans `post_transaction` ; vue `hot_account_side_check` pour les comptes chauds |
 | G8 | Solde en cache = recalcul | Vue `balance_drift` |
+| G9 | Avant `CLOSED`, chaque détenteur détient exactement ce qu'il doit payer, et l'argent en transit entre détenteurs est revenu à zéro (ADR-288) | Vue `holder_position` et condition de clôture (`CL019`) |
 
 Unités mineures : exposant ISO 4217 de la devise (XOF 0, XAF 0, EUR 2, USD 2).
 
@@ -417,10 +418,12 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 
 | Code (modèle) | `family` | `purpose` | Titulaire | Granularité | Solde normal | Négatif permis | Chaud |
 |---|---|---|---|---|---|---|---|
-| `A-PSP-<canal>` | ASSET | `PSP` | Détenteur des fonds | Un par canal (Wave, Orange Money, carte) | D | Non | Oui |
-| `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur des fonds | Un par caisse de recharge | D | Non | Non |
-| `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur des fonds | Espèces comptées, non déposées | D | Non | Non |
-| `A-BANQUE` | ASSET | `BANK` | Détenteur des fonds | Compte bancaire du pool | D | Non | Non |
+| `A-PSP-<canal>` | ASSET | `PSP` | Prestataire (ADR-282) | Un par canal (Wave, Orange Money, carte) : achats dans l'app et à la borne | D | Oui : contestation carte (ADR-77, ADR-133). Posé par la base à la création (migration `0037`) | Oui |
+| `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur du guichet (`event.funds_holder`) | Un par caisse du guichet : espèces du tiroir | D | Non | Non |
+| `A-AUTRE-<moyen>` | ASSET | `OTHER_PAYMENT` | Détenteur du guichet | Un par moyen « Autre » : `WAVE`, `OM`, `TPE`, `VIREMENT`, `DIVERS` ; rapproché avec le relevé du compte de réception (ADR-283, ADR-288) | D | Non | Non |
+| `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur du guichet | Espèces comptées, non déposées | D | Non | Non |
+| `A-BANQUE-<titulaire>` | ASSET | `BANK` | Chaque détenteur | Un par détenteur : `A-BANQUE-OPE` pour le prestataire, `A-BANQUE-<détenteur>` pour le détenteur du guichet ; un seul si les deux se confondent (ADR-288) | D | Non | Non |
+| `A-COMP-TRANSIT` | ASSET | `COMPENSATION_TRANSIT` | Aucun (transit) | Compensation initiée entre les deux détenteurs, non confirmée (ADR-288) | D | Non | Non |
 | `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits payés, remboursables | C | Non | **Jamais** |
 | `L-WAL-<id>-X` | CLAIM | `WALLET_PROMO` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits offerts, non remboursables | C | Non | **Jamais** |
 | `L-MCH-<id>` | CLAIM | `MERCHANT` | Commerçant | Un par participation | C | Oui (droit de place supérieur aux ventes ; compte chaud). Posé par la base à la création | Oui, toujours par défaut (ADR-62) |
@@ -452,7 +455,9 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `L-VERS-ENCOURS` | CLAIM | `PAYOUT_PENDING` | Aucun (transit) | Versements initiés, non confirmés | C | Non | Non |
 | `S-ATTENTE` | SUSPENSE | `SUSPENSE` | Aucun | Anomalies en cours d'analyse | D | Oui ; DOIT revenir à 0 avant `SETTLING` | Non |
 
-`allow_negative` des comptes `MERCHANT`, `ORG_CASSE`, `OPE_CASSE` et `LEGAL_BREAKAGE` est posé par le déclencheur de création des comptes (`account_merchant_hot`), quelle que soit la valeur demandée. La colonne « Titulaire » donne `owner_party_id` : les comptes « Aucun » (et les portefeuilles) sont contrôlés compte par compte à la clôture, les autres par partie (§12.1).
+`allow_negative` des comptes `PSP` est posé à la création des comptes PSP (migration `0037`). `allow_negative` des comptes `MERCHANT`, `ORG_CASSE`, `OPE_CASSE` et `LEGAL_BREAKAGE` est posé par le déclencheur de création des comptes (`account_merchant_hot`), quelle que soit la valeur demandée. La colonne « Titulaire » donne `owner_party_id` : les comptes « Aucun » (et les portefeuilles) sont contrôlés compte par compte à la clôture, les autres par partie (§12.1). Pour les comptes d'argent, le titulaire est le détenteur : la position de chaque détenteur (`holder_position`) est l'argent qu'il détient moins les droits qu'il paie (§11.4, ADR-284, ADR-288).
+
+**Caisse et point de vente.** Dans cette spécification, une **caisse** est toujours un poste du guichet tenu par un caissier (`CASHIER`) ; sa **session de caisse** va de l'ouverture à la fermeture du poste. Le poste d'un commerçant est un **point de vente** ou un **stand** : aucun argent réel n'y entre, et un commerçant n'a aucun compte d'argent.
 
 **Comptes chauds.** Un compte `hot` n'a ni solde en cache ni verrou : son solde se calcule à la lecture et son sens est contrôlé périodiquement (vue `hot_account_side_check`). Un portefeuille NE DOIT JAMAIS être chaud (contrainte de la base). Un compte chaud doit être autorisé en négatif, sauf les comptes d'argent et les comptes `ORG_*`, `OPE_*`, `PLT_*` (contrainte de la base). Changer `hot` après coup est permis : en passant de chaud à froid, le solde en cache est recalculé depuis les lignes ; de froid à chaud, il est supprimé (déclencheur `account_hot_switch`). Un stand à très fort volume PEUT avoir un compte commerçant par terminal, agrégés dans les rapports.
 
@@ -462,8 +467,9 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 
 | Type | Quand | Débit | Crédit | Règles |
 |---|---|---|---|---|
-| `TOPUP` | Recharge mobile money ou carte confirmée par le PSP | `A-PSP-<canal>` (brut) | `L-WAL-P` | Source `PSP_WEBHOOK`. Même transaction : ligne de frais PSP, débit du payeur (`L-ORG-FPSP` ou `L-OPE-FPSP`), crédit `A-PSP-<canal>`. Si `psp_fee_bearer = CUSTOMER` : crédit `L-WAL-P` du net, crédit `L-ORG-FFEST` + `L-ORG-TVA` des frais |
-| `TOPUP_CASH` | Recharge en espèces | `A-CAISSE-<n>` | `L-WAL-P` ; hors ligne au-delà d'un plafond : `L-WAL-P` jusqu'à la marge de recharge, `L-ESP-A-RENDRE` pour le reste (ADR-63) | Rattachée à une session de caisse. **Marge de recharge** = `wallet_topup_headroom(portefeuille, occurred_at)` : montant qu'une recharge peut encore créditer au regard du plafond de solde et du plafond mensuel (NULL = aucun plafond). `occurred_at` est obligatoire (hors ligne : date corrigée). La fonction verrouille le solde du portefeuille jusqu'à la fin de la transaction : elle DOIT être appelée dans la même transaction que l'écriture découpée. Le reste ouvre une anomalie `CASH_TOPUP_OVER_LIMIT` qui DOIT porter `media_id` et `amount` (part créditée sur `L-ESP-A-RENDRE`) |
+| `TOPUP` | Achat d'UV dans l'app festivalier ou à la borne, confirmé par le PSP (ADR-282). Le guichet ne lance plus de paiement PSP | `A-PSP-<canal>` du prestataire (brut) | `L-WAL-P` | Source `PSP_WEBHOOK`. Même transaction : ligne de frais PSP, débit du payeur (`L-ORG-FPSP` ou `L-OPE-FPSP`), crédit `A-PSP-<canal>`. Si `psp_fee_bearer = CUSTOMER` : crédit `L-WAL-P` du net, crédit `L-ORG-FFEST` + `L-ORG-TVA` des frais |
+| `TOPUP_CASH` | Achat d'UV en espèces au guichet | `A-CAISSE-<n>` | `L-WAL-P` ; au rejeu de la passerelle au-delà d'un plafond : `L-WAL-P` jusqu'à la marge de recharge, `L-ESP-A-RENDRE` pour le reste (ADR-63, ADR-163) | Rattachée à une session de caisse. Interdite dans un lot hors ligne (`OFFLINE_NOT_ALLOWED`, ADR-137) ; au rejeu de la passerelle, jamais rejetée pour un plafond (ADR-163, à signaler au juriste). **Marge de recharge** = `wallet_topup_headroom(portefeuille, occurred_at)` : montant qu'une recharge peut encore créditer au regard du plafond de solde et du plafond mensuel (NULL = aucun plafond). `occurred_at` est obligatoire (hors ligne : date corrigée). La fonction verrouille le solde du portefeuille jusqu'à la fin de la transaction : elle DOIT être appelée dans la même transaction que l'écriture découpée. Le reste ouvre une anomalie `CASH_TOPUP_OVER_LIMIT` qui DOIT porter `media_id` et `amount` (part créditée sur `L-ESP-A-RENDRE`) |
+| `TOPUP_OTHER` | Achat d'UV au guichet payé hors du système, moyen « Autre » (ADR-282, ADR-283, ADR-288) | `A-AUTRE-<moyen>` | `L-WAL-P` | Rattachée à une session de caisse ouverte par l'auteur. Source `ONLINE` seule : refusée hors ligne et au rejeu de la passerelle. Porte le détail du moyen ; au-dessus de `other_payment_proof_threshold`, une preuve (photo du reçu ou quatre derniers caractères de la référence) ; au-dessus de `other_payment_supervisor_threshold`, un jeton d'approbation d'un superviseur. Plafonds de §6.3 sans découpage : dépassement refusé. Aucune règle propre aux espèces |
 | `PROMO_CREDIT` | Crédits offerts (staff, invités, lot préchargé) | `L-ORG-PROMO` | `L-WAL-X` | Financés dès l'émission. Préchargement d'un lot : une transaction par bracelet, à son activation, clé `preload:<bracelet>:<n° de rattachement>` (§7.7) |
 | `PROMO_EXPIRY` | Crédits offerts non utilisés à l'échéance | `L-WAL-X` | `L-ORG-PROMO` | Solde intégral du compte offert |
 | `ACTIVATION_FEE` | Activation d'un support, si l'événement a un frais | `L-WAL-P` | `L-ORG-FFEST` (HT) + `L-ORG-TVA` | Une caution n'est pas un frais (voir `DEPOSIT_*`) |
@@ -471,22 +477,24 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `DEPOSIT_REFUNDED` | Bracelet rendu | `L-ORG-CAUTION` | Mode C : `L-WAL-P` ; mode D : `A-CAISSE` ou `A-PSP` | Écrite par `refund_deposit` |
 | `DEPOSIT_FORFEITED` | Lot clos, bracelet jamais rendu | `L-ORG-CAUTION` | `L-ORG-CAUTION-ACQ` | Écrite par `forfeit_deposit` |
 | `PURCHASE` | Vente (en ligne, hors ligne synchronisée, passerelle) | `L-WAL-X` puis `L-WAL-P` selon `spend_order` ; hors ligne, part non couverte en `S-ATTENTE` | `L-MCH` | Même transaction : commission, débit `L-MCH` (TTC), crédit `L-ORG-COM` (HT) + `L-ORG-TVA`. Aucune ligne de commission si le taux vaut 0 |
-| `REVERSAL` | Annulation d'une transaction | Inverse exact des lignes d'origine | | `reverses_id` obligatoire (contrainte). Jamais de recalcul. Non soumise au plafond de solde (§6.3) |
+| `REVERSAL` | Annulation d'une transaction | Inverse exact des lignes d'origine | | `reverses_id` obligatoire (contrainte). Une seule par transaction (index `journal_transaction_reverses_once`, `ALREADY_REVERSED`). Jamais de recalcul. Non soumise au plafond de solde (§6.3). Admise après `OPEN` pour un `WALLET_REFUND` de source `BACKOFFICE` (paiement manuel échoué, ADR-189) et pour un `HOLDER_COMPENSATION` échoué (ADR-288) ; un grand livre `LOCKED` la refuse toujours |
 | `PITCH_FEE` | Droit de place, à la clôture | `L-MCH` (TTC) | `L-ORG-PLACE` (HT) + `L-ORG-TVA` | Selon `merchant_participation.pitch_fee_mode` (§12.1) : montant total (`DEDUCT_OR_DEBT`), plafonné au solde du commerçant (`DEDUCT_CAPPED`), ou aucune écriture (`PREPAID`) |
 | `MERCHANT_DEBT_TRANSFER` | Clôture, commerçant en solde négatif (droit de place supérieur aux ventes, mode `DEDUCT_OR_DEBT`) | `L-ORG-CREANCES` | `L-MCH` | Ramène le commerçant à 0 ; la dette devient une créance de l'organisateur, recouvrée hors système ; relevé « reste dû » envoyé au commerçant |
-| `OPERATOR_FEE` | Frais du prestataire | `L-ORG-FPREST` (TTC) | `L-OPE-FRAIS` (HT) + `L-OPE-TVA` | En temps réel ou à la clôture selon la règle. Avec `NET_OF_REFUNDS` : régularisation de sens inverse avant `CLOSED` (§5.6) |
+| `OPERATOR_FEE` | Frais du prestataire | `L-ORG-FPREST` (TTC) | `L-OPE-FRAIS` (HT) + `L-OPE-TVA` | En temps réel ou à la clôture selon la règle. Avec `NET_OF_REFUNDS` : régularisation de sens inverse avant `CLOSED`, en une transaction, dont l'écart ne dépasse pas les frais bruts (§5.6, ADR-205, ADR-220) |
 | `PLATFORM_FEE` | Redevance de la plateforme, si `IN_POOL` | `L-OPE-REDEV` (TTC) | `L-PLT-REDEV` (HT) + `L-PLT-TVA` | Assiette : frais HT du prestataire |
 | `ANOMALY_RESOLUTION` | Décision sur une anomalie | `L-ORG-PERTES` ou `L-OPE-PERTES`, selon `offline_loss_bearer` | `S-ATTENTE` | Source `BACKOFFICE` obligatoire (contrainte), deux personnes |
 | `CASH_CLOSE` | Fermeture d'une session de caisse | `A-TRANSIT` (compté) + `L-ORG-PERTES` ou `L-OPE-PERTES` si manque | `A-CAISSE-<n>` (théorique) | Surplus : sens inverse. Payeur selon `cash_diff_bearer` |
-| `CASH_DEPOSIT` | Dépôt des espèces en banque | `A-BANQUE` | `A-TRANSIT` | |
-| `PSP_SETTLEMENT` | Versement net d'un PSP sur le compte bancaire | `A-BANQUE` | `A-PSP-<canal>` | Rapproché avec le relevé du PSP |
-| `CHARGEBACK` | Contestation d'une recharge par carte | `L-WAL-P` (jusqu'au solde) + compte de pertes de la partie désignée par `contract.chargeback_bearer` (`L-ORG-PERTES` par défaut, ou `L-OPE-PERTES`) pour le reste | `A-PSP-<canal>` | Portefeuille bloqué si le solde ne suffit pas (ADR-77). Après le verrouillage : back-office, demande d'approbation `LATE_CHARGEBACK`, bornes `check_late_claim` |
-| `WALLET_REFUND` | Remboursement du solde payé, ou rendu des espèces dues | `L-WAL-P` ; espèces dues : `L-ESP-A-RENDRE` | `A-BANQUE` ou `A-PSP` ou `A-CAISSE` ; espèces dues : `A-CAISSE` seulement ; frais : `L-ORG-FFEST` + `L-ORG-TVA` | Seuls les crédits payés sont remboursables. Le rendu des espèces dues est écrit par `refund_cash_due` (§8.5), qui clôt les anomalies `CASH_TOPUP_OVER_LIMIT` du bracelet |
+| `CASH_DEPOSIT` | Dépôt des espèces en banque | `A-BANQUE-<détenteur du guichet>` | `A-TRANSIT` | Demande d'approbation `CASH_DEPOSIT`, deux personnes (ADR-133) |
+| `PSP_SETTLEMENT` | Versement net d'un PSP sur le compte bancaire du prestataire | `A-BANQUE-OPE` | `A-PSP-<canal>` | Rapproché avec le relevé du PSP |
+| `CHARGEBACK` | Contestation d'une recharge par carte | `L-WAL-P` (jusqu'au solde) + compte de pertes de la partie désignée par `contract.chargeback_bearer` (`L-ORG-PERTES` par défaut, ou `L-OPE-PERTES`) pour le reste | `A-PSP-<canal>` (peut passer en négatif, ADR-133) | Portefeuille bloqué si le solde ne suffit pas (ADR-77) ; ce blocage ne lève jamais un blocage d'une autre cause (ADR-134, §6.1). Après le verrouillage : back-office, demande d'approbation `LATE_CHARGEBACK`, bornes `check_late_claim` |
+| `WALLET_REFUND` | Remboursement du solde payé, ou rendu des espèces dues | `L-WAL-P` ; espèces dues : `L-ESP-A-RENDRE` | Mobile money : `A-PSP-<canal>` ou `A-BANQUE-OPE` (payé par le prestataire) ; espèces au guichet : `A-CAISSE-<n>` (payé par le détenteur du guichet) (ADR-284) ; virement bancaire au back-office : `A-BANQUE-<titulaire>` du payeur ; espèces dues : `A-CAISSE` seulement ; frais : `L-ORG-FFEST` + `L-ORG-TVA` | Seuls les crédits payés sont remboursables. Au guichet, le seuil de la seconde personne porte sur le total des espèces sorties (ADR-190). Réclamation tardive sur un grand livre `LOCKED` : sans frais, deux lignes (ADR-206). Le rendu des espèces dues est écrit par `refund_cash_due` (§8.5), qui clôt les anomalies `CASH_TOPUP_OVER_LIMIT` du bracelet |
 | `BREAKAGE_REVERSAL` | Réclamation tardive après la casse (ADR-67) | Chaque bénéficiaire de la casse, en proportion de sa part de la casse initiale : `L-ORG-CASSE` + `L-OPE-CASSE`, ou `L-LEGAL-CASSE` | `L-WAL-P` | Source `BACKOFFICE`, deux personnes ; accepté seulement après une casse sur le même portefeuille, jusqu'à `late_claims_until` une fois le grand livre verrouillé. Bornes (ADR-75) : un seul portefeuille crédité, comptes de casse débités au prorata de la casse d'origine (± 1), total ≤ casse prise ; sinon `CL024` |
-| `BREAKAGE` | Fin du délai de remboursement | `L-WAL-P`, `L-ESP-A-RENDRE` | `L-ORG-CASSE` + `L-OPE-CASSE`, ou `L-LEGAL-CASSE` | Partage selon `breakage_organizer_bps` (§5.5) ; destination bornée par la loi |
+| `BREAKAGE` | Fin du délai de remboursement | `L-WAL-P`, `L-ESP-A-RENDRE` | `L-ORG-CASSE` + `L-OPE-CASSE`, ou `L-LEGAL-CASSE` | Partage selon `breakage_organizer_bps` (§5.5) ; avec `breakage_destination = OPERATOR`, 100 % à `L-OPE-CASSE` et `breakage_organizer_bps` ignoré (ADR-205) ; destination bornée par la loi |
 | `PAYOUT_INITIATED` | Ordre de versement | `L-MCH`, `L-*-VERS` ou `L-LEGAL-CASSE` | `L-VERS-ENCOURS` | Montant ≤ droit net ; le droit est gelé |
-| `PAYOUT_CONFIRMED` | Confirmation de la banque ou du PSP | `L-VERS-ENCOURS` | `A-BANQUE` ou `A-PSP` | L'argent ne quitte le pool qu'ici |
+| `PAYOUT_CONFIRMED` | Confirmation de la banque ou du PSP | `L-VERS-ENCOURS` | `A-BANQUE-<titulaire>` ou `A-PSP-<canal>` du payeur (ADR-284) | L'argent ne quitte le pool qu'ici |
 | `PAYOUT_FAILED` | Échec du versement | `L-VERS-ENCOURS` | Compte d'origine | Le droit est recrédité |
+| `HOLDER_COMPENSATION` | Initiation du virement de compensation entre les deux détenteurs (ADR-284, ADR-288) | `A-COMP-TRANSIT` | `A-BANQUE-<titulaire>` du payeur | Montant calculé par `holder_position` (§11.4). Validation et délai des versements (ADR-285, ADR-286). Aucun droit ne change. Échec : `REVERSAL` de cette transaction |
+| `HOLDER_COMPENSATION_CONFIRMED` | Arrivée du virement de compensation | `A-BANQUE-<titulaire>` du bénéficiaire | `A-COMP-TRANSIT` | Liée à son initiation ; une seule confirmation par initiation |
 | `ADJUSTMENT` | Correction manuelle | Libre | Libre | Source `BACKOFFICE` obligatoire (contrainte), deux personnes, motif |
 
 Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC`, `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
@@ -532,7 +540,8 @@ Signature : `post_transaction(p_ledger, p_type, p_key, p_occurred, p_source, p_l
 3. INSERT journal_transaction … ON CONFLICT (ledger, key) DO NOTHING
      conflit, même h      -> renvoyer la transaction existante
      conflit, h différent -> IDEMPOTENCY_KEY_REUSED
-4. grand livre LOCKED -> LEDGER_LOCKED ; CLOSING et source ONLINE et type TOPUP/TOPUP_CASH/PURCHASE -> EVENT_CLOSING
+4. grand livre LOCKED -> LEDGER_LOCKED ; CLOSING et source ONLINE et type TOPUP/TOPUP_CASH/TOPUP_OTHER/PURCHASE -> EVENT_CLOSING
+   TOPUP_OTHER de source autre que ONLINE -> CL066 OFFLINE_NOT_ALLOWED (ADR-288)
    occurred_at <= locked_until -> PERIOD_CLOSED
    debit_authority = EDGE et débit de portefeuille hors EDGE_SYNC -> DEBIT_AUTHORITY_EDGE
 5. chaque compte : de ce grand livre et actif        sinon VALIDATION_FAILED
@@ -593,16 +602,16 @@ Tous les frais utilisent la table `fee_rule`, pour les quatre flux : plateforme 
 | `trigger` | `REALTIME` (lignes dans la transaction déclencheuse) ou `CLOSING` (calcul à la clôture) |
 | `valid_from`, `valid_to`, `version` | Une règle ne se modifie pas ; elle se remplace |
 
-L'assiette `TOPUP_AMOUNT` compte les recharges **payées** (`TOPUP`, `TOPUP_CASH`), jamais les crédits offerts. Déduire ou non les remboursements se règle dans chaque contrat prestataire–organisateur, par le seul champ `contract.operator_fee_basis` (ADR-68) :
+L'assiette `TOPUP_AMOUNT` compte les recharges **payées** (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`), jamais les crédits offerts. Les frais d'un canal de paiement sont des règles de portée `PSP_CONFIGURATION` (§11.1, ADR-133), qui remplacent la convention provisoire d'ADR-82 §3. Chaque ligne produite par une règle porte son `fee_rule_id` (ADR-82 §2), sauf les crédits de `OPERATOR_FEE` (somme de plusieurs règles), les droits de place et les cautions. Déduire ou non les remboursements se règle dans chaque contrat prestataire–organisateur, par le seul champ `contract.operator_fee_basis` (ADR-68) :
 
 - `GROSS` (défaut) : recharges payées brutes ;
-- `NET_OF_REFUNDS` : recharges payées moins les remboursements `WALLET_REFUND` de la période. Les frais sont d'abord calculés au règlement (`SETTLING`), sur les remboursements connus à cette date. À la fin de la fenêtre de remboursement, avant `CLOSED`, une régularisation est écrite : `OPERATOR_FEE` de sens inverse, du montant des frais sur les remboursements faits depuis. Le contrôle par partie de `CLOSED` (§12.1) oblige à solder cette régularisation.
+- `NET_OF_REFUNDS` : recharges payées moins les remboursements `WALLET_REFUND` de la période. Les frais sont d'abord calculés au règlement (`SETTLING`), sur les remboursements connus à cette date. À la fin de la fenêtre de remboursement, avant `CLOSED`, une régularisation est écrite : `OPERATOR_FEE` de sens inverse, en une transaction, du montant des frais sur les remboursements faits depuis (frais bruts − frais nets, même règle min, max et fixe). L'écart ne dépasse jamais les frais bruts (ADR-205, ADR-220). Le contrôle par partie de `CLOSED` (§12.1) oblige à solder cette régularisation.
 
 La taxe sur les ventes des commerçants eux-mêmes ne passe pas par le pool : chaque commerçant la déclare à partir de son relevé.
 
 ### 5.7 Erreurs métier du moteur
 
-Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (jamais le texte du message) en code stable `ProblemCode` (RFC 9457), et NE DOIT JAMAIS renvoyer le message SQL brut.
+Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (jamais le texte du message) en code stable `ProblemCode` (RFC 9457), et NE DOIT JAMAIS renvoyer le message SQL brut. La table de traduction est `apps/api/src/errors/sqlstate-map.ts` ; un SQLSTATE absent de la table donne `INTERNAL_ERROR` (500). Les codes `CL001` à `CL065` sont définis au commit `4ea39d7` ; `CL066` est réservé par ADR-288. Un nouveau code exige une ligne dans ce tableau.
 
 | Situation | SQLSTATE | `ProblemCode` | Effet |
 |---|---|---|---|
@@ -614,7 +623,7 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Date dans une période close | `CL005` | `PERIOD_CLOSED` | Refus |
 | Débit central pendant l'autorité de la passerelle | `CL006` | `DEBIT_AUTHORITY_EDGE` | Refus ; le terminal se tourne vers la passerelle |
 | Solde insuffisant (compte du mauvais côté) | `CL007` | `INSUFFICIENT_FUNDS` | Refus en ligne ; hors ligne, la part non couverte va en `S-ATTENTE` |
-| Plafond de solde dépassé (`TOPUP`, `TOPUP_CASH`, `ADJUSTMENT`) | `CL008` | `WALLET_LIMIT_EXCEEDED` | Refus |
+| Plafond de solde dépassé (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`, `ADJUSTMENT`) | `CL008` | `WALLET_LIMIT_EXCEEDED` | Refus |
 | Plafond mensuel de recharge dépassé | `CL009` | `MONTHLY_TOPUP_LIMIT_EXCEEDED` | Refus |
 | Lot hors ligne déjà en cours pour ce terminal (un lot resté `PROCESSING` plus de 15 min est d'abord passé `REJECTED`, raison `ABANDONED`) ; levée d'un trou couvert par un lot en cours | `CL010` | `BATCH_IN_PROGRESS` | Refus ; le terminal attend le résultat du lot en cours |
 | Lot vide ou de plus de 500 opérations | `CL011` | `BATCH_TOO_LARGE` | Refus |
@@ -633,6 +642,36 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Passage (`tap_id`) déjà utilisé par une autre écriture, ou écriture `ONLINE` plus de `tap_replay_window_seconds` après la lecture | `CL022` | `TAP_UNUSABLE` | Refus ; le terminal relit le bracelet |
 | Demande d'approbation expirée, déjà décidée, ou décidée par son auteur ; passage d'état ou modification interdits (`decide_approval_request`, garde de `approval_request`) | `CL023` | `APPROVAL_INVALID` (409) | Refus ; une demande expirée passe `EXPIRED` (la fonction renvoie NULL, l'API répond 409) ; l'auteur refait une demande si besoin |
 | Annulation de casse ou réclamation tardive hors bornes (`check_late_claim`, ADR-75) | `CL024` | `LATE_CLAIM_INVALID` (409) | Refus ; corriger les lignes (prorata, portefeuille, montant) |
+| Code d'enrôlement inconnu ou déjà utilisé ; code expiré | `CL025` ; `CL026` | `ENROLLMENT_CODE_INVALID` ; `ENROLLMENT_CODE_EXPIRED` (422) | Refus ; l'administrateur génère un nouveau code (§8.2) |
+| Mode de terminal non permis (par exemple `PAIRED_TPE`) | `CL027` | `DEVICE_MODE_NOT_ALLOWED` (422) | Refus |
+| Numéro de série déjà porté par un terminal actif | `CL028` | `DEVICE_SERIAL_IN_USE` (409) | Refus |
+| Objet dans un état qui ne permet pas l'action (catalogue d'un événement clos, session de caisse, configuration PSP, déblocage d'un portefeuille bloqué pour une autre cause, ADR-134…) | `CL029` | `CONFLICT_STATE` (409) | Refus ; le détail nomme l'état |
+| Terminal suspendu | `CL030` | `DEVICE_SUSPENDED` (403) | Refus |
+| Enrôlement sur un événement clos | `CL031` | `ENROLLMENT_EVENT_CLOSED` (422) | Refus |
+| Session de vendeur invalide ; code PIN refusé | `CL032` ; `CL033` | `VENDOR_SESSION_INVALID` (409) ; `VENDOR_PIN_INVALID` (401) | Refus |
+| Lignes de vente invalides (1 à 200 lignes) | `CL034` | `SALE_LINES_INVALID` (422) | Refus |
+| Vente déjà annulée | `CL035` (et unicité `journal_transaction_reverses_once`) | `ALREADY_REVERSED` (409) | Refus |
+| Annulation refusée (seule une vente du terminal, ADR-123) ; fenêtre d'annulation passée | `CL036` ; `CL040` | `REVERSAL_NOT_ALLOWED` (422) ; `REVERSAL_WINDOW_EXPIRED` (409) | Refus |
+| Demande de paiement qui n'est plus en attente | `CL037` | `PAYMENT_REQUEST_NOT_PENDING` (409) | Refus |
+| Bracelet bloqué ; portefeuille non actif | `CL038` ; `CL039` | `MEDIA_BLOCKED` ; `WALLET_BLOCKED` (422) | Refus |
+| Fermeture d'une session de caisse par la personne qui l'a comptée | `CL041` | `FORBIDDEN` (403) | Refus ; une autre personne ferme |
+| Aucune configuration PSP utilisable (jamais de repli) | `CL042` | `PSP_NOT_CONFIGURED` (409) | Refus |
+| Contestation au-delà du montant net crédité, ligne de relevé déjà rapprochée ; contestation non permise pour cette recharge | `CL043` ; `CL044` | `CONFLICT_STATE` (409) | Refus |
+| Politique hors ligne d'une autre portée ; version attendue différente | `CL045` ; `CL046` | `NOT_FOUND` (404) ; `CONFLICT_STATE` (409) | Refus, sans révéler l'existence |
+| Recharge espèces hors ligne demandée (ADR-137) | `CL047` | `VALIDATION_FAILED` (422) | Refus |
+| Brouillon de snapshot mal formé | `CL048` | `INTERNAL_ERROR` (500) | Refus et alarme : défaut du producteur |
+| Version de snapshot non servie à ce terminal ; aucun snapshot disponible | `CL049` ; `CL050` | `SNAPSHOT_VERSION_UNKNOWN` ; `CONFLICT_STATE` (409) | Refus |
+| Terminal non éligible au hors ligne | `CL051` | `OFFLINE_NOT_ALLOWED` (403) | Refus |
+| Import du journal d'un terminal non révoqué ; empreinte des lots différente ou import déjà appliqué | `CL052` ; `CL053` | `CONFLICT_STATE` (409) | Refus |
+| Troisième clé de signature valide pour un signataire | `CL054` | `CONFLICT_STATE` (409) | Refus |
+| Versement supérieur au droit net disponible, versements en cours déduits | `CL055` | `PAYOUT_EXCEEDS_ENTITLEMENT` (409) | Refus |
+| Modification d'un lot hors des champs permis ; demande de remboursement insérée hors état initial | `CL056` ; `CL057` | `CONFLICT_STATE` (409) | Refus |
+| Inscription d'une passerelle : grand livre de l'événement introuvable ou ambigu | `CL058` | Non traduit à `4ea39d7` : `INTERNAL_ERROR` (500) | Refus ; traduction à ajouter |
+| Assertion App Attest refusée (prestataire absent, compteur hors plage, appareil refusé) | `CL059` | Traduit par le module d'attestation (`ios-app-attest-assertion.ts`) | Refus |
+| Identification : compte festivalier exigé ; agent titulaire ; pièce ou motif invalide ; identification déjà révoquée (ADR-226) | `CL060` ; `CL061` ; `CL062` ; `CL063` | `ACCOUNT_REQUIRED` (422) ; `FORBIDDEN` (403) ; `VALIDATION_FAILED` (422) ; `CONFLICT_STATE` (409) | Refus |
+| Réémission de codes : un bracelet au moins n'est pas réémissible | `CL064` | Commande d'exploitation (`cashless_claimadmin`), hors API | Refus de tout le fichier |
+| Numéro imprimé déjà pris | `CL065` | `PRINTED_NUMBER_TAKEN`, traduit par le service des codes (`claim-codes.service.ts`) | Refus de la ligne |
+| `TOPUP_OTHER` de source autre que `ONLINE` (ADR-288) | `CL066` (à créer par la migration d'ADR-288) | `OFFLINE_NOT_ALLOWED` (403) | Refus ; défense de la base, l'API ne construit jamais ce cas |
 | Objet d'un autre prestataire, ou inexistant | `P0002` (`no_data_found`) | `NOT_FOUND` | Même réponse dans les deux cas, sans détail |
 | Écriture manuelle sans seconde personne, type inconnu, contre-passation sans original | `23514` (`check_violation`) | `FORBIDDEN` ou `VALIDATION_FAILED` selon la contrainte | Refus |
 
@@ -644,7 +683,7 @@ Un lot hors ligne dont la chaîne est rompue n'est pas une erreur SQL : `open_of
 
 `scenario_reference.json` décrit un événement complet : 48 transactions (recharges Wave, Orange Money et carte, espèces, crédits offerts, frais d'activation, ventes, annulation, vente hors ligne avec dépassement, cautions en mode C et D, clôture de caisse, résolution d'anomalie, dépôts, versements PSP, droits de place, frais, redevance, versements dont un échec, remboursements, casse partagée, expiration des crédits offerts, versements finaux). Il donne les soldes attendus de chaque compte après la transaction 23 (fin du festival) et après la dernière (fin de clôture). Le rejeu pgTAP mène ensuite l'événement jusqu'à `CLOSED` et le grand livre jusqu'à `LOCKED` : des comptes d'une même partie restent non nuls (par exemple `L-ORG-COM` à −4 745 et `L-ORG-VERS` à +39 225), mais le droit net de chaque partie vaut 0 (§12.1).
 
-L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d'intégration, et obtenir exactement ces soldes. Le rejouer une seconde fois NE DOIT créer aucune transaction.
+L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d'intégration, et obtenir exactement ces soldes. Le rejouer une seconde fois NE DOIT créer aucune transaction. Le scénario ne couvre encore ni `TOPUP_OTHER` ni la compensation entre détenteurs : il DOIT être étendu avec la migration d'ADR-288 (un achat « Autre », deux détenteurs, une compensation dont une initiation échouée).
 
 ## 6. Portefeuilles
 
@@ -653,6 +692,8 @@ L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d
 Le portefeuille (`wallet`) porte les droits du festivalier ; le support (`media`) n'est qu'un identifiant. Un support perdu se bloque et un nouveau support est rattaché au même portefeuille, **sans écriture comptable** : ni préchargement du nouveau support, ni contrôle des modes d'activation ; la caution suit le nouveau support (§7.8, `replace_media`).
 
 Un portefeuille a deux comptes : `WALLET_PAID` (remboursable) et `WALLET_PROMO` (non remboursable). Solde disponible = somme des deux (`wallet_spendable`). Statuts : `ACTIVE`, `BLOCKED`, `CLOSED`. L'API DOIT refuser tout débit en ligne d'un portefeuille `BLOCKED` ou `CLOSED` (`WALLET_BLOCKED`) ; ce contrôle est applicatif, `post_transaction` ne le fait pas.
+
+**Causes de blocage** (ADR-134). Un portefeuille bloqué après une contestation carte porte le marqueur `psp_chargeback.wallet_blocked` ; un blocage d'une autre cause (perte, fraude, décision du back-office) pose `wallet.other_block` (déclencheur `wallet_block_cause_guard`). Le déblocage après contestation (`WALLET_UNBLOCK`, deux `ORGANIZER_ADMIN`, ADR-133) est refusé tant que `other_block` est posé (`CL029`). Seule `block_wallet_after_chargeback` annonce l'origine « contestation ».
 
 ### 6.2 Ordre de consommation
 
@@ -669,7 +710,9 @@ Le profil de législation porte, tous optionnels :
 | `unidentified_monthly_limit` | Total des recharges du mois civil UTC, non identifié |
 | `identified_monthly_limit` | Total des recharges du mois civil UTC, identifié |
 
-Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel ne compte que `TOPUP` et `TOPUP_CASH`. Le profil appliqué est celui de l'événement, à défaut le dernier profil du pays de l'émetteur.
+Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel ne compte que `TOPUP`, `TOPUP_CASH` et `TOPUP_OTHER`. Le profil appliqué est celui de l'événement, à défaut le dernier profil du pays de l'émetteur.
+
+**Exception du rejeu de la passerelle** (ADR-163, à signaler au juriste). Une recharge espèces rejouée par la passerelle n'est jamais rejetée pour un plafond : elle est écrite en deux parts (portefeuille jusqu'à la marge, reste en `L-ESP-A-RENDRE`) avec une anomalie `CASH_TOPUP_OVER_LIMIT` résolue à deux. Entre la recharge locale et le rejeu, le solde vu par la passerelle peut dépasser temporairement un plafond réglementaire ; la levée de ce risque attend l'avis écrit du juriste (recette V1).
 
 Les montants à configurer pour le Sénégal restent à confirmer par le juriste (§6.5, ADR-48). En attendant, les valeurs de §17.2 sont provisoires et NE DOIVENT PAS être présentées comme validées.
 
@@ -677,8 +720,8 @@ Les montants à configurer pour le Sénégal restent à confirmer par le juriste
 
 1. Le festivalier a un compte avec un numéro de téléphone vérifié.
 2. Un agent (`CASHIER` ou `ORGANIZER_ADMIN`) contrôle une pièce d'identité et saisit : type de pièce, pays d'émission, **4 derniers caractères** du numéro, date d'expiration. Ni photo, ni numéro complet, sauf si le profil de législation l'exige (`rules.kyc_storage`).
-3. Le passage est enregistré dans `kyc_verification` (schéma de référence, en ajout seul) : client, portefeuille présenté, méthode (`DESK` en V1 ; `ONLINE` réservé pour un futur service de vérification en ligne), agent, date, données de la pièce, statut (`VERIFIED`, `REVOKED`).
-4. Un agent NE PEUT PAS identifier un portefeuille dont il est titulaire.
+3. Le passage est enregistré dans `kyc_verification` (schéma de référence, en ajout seul) par la fonction `create_kyc_verification` (`SECURITY DEFINER`, migration `0096`, ADR-226) ; l'agent est la personne authentifiée, jamais une donnée du corps de la requête ; une pièce déjà expirée est refusée (`CL062`) : client, portefeuille présenté, méthode (`DESK` en V1 ; `ONLINE` réservé pour un futur service de vérification en ligne), agent, date, données de la pièce, statut (`VERIFIED`, `REVOKED`).
+4. Un agent NE PEUT PAS identifier un portefeuille dont il est titulaire (`CL061`). Il est reconnu titulaire quand le numéro vérifié du festivalier est égal à son propre numéro (`app_user.phone`) ; deux cas restent non détectés (OP-N163, ADR-231).
 5. Une identification se révoque par **deux personnes** : une demande d'approbation `KYC_REVOCATION` (`OPERATOR_ADMIN` ou `ORGANIZER_ADMIN`), avec un motif de 10 caractères au moins, approuvée par une autre personne habilitée que l'auteur de la demande ; l'exécution enregistre l'auteur de la demande et le motif (seule modification permise de `kyc_verification`) ; les plafonds non identifiés s'appliquent alors aux opérations suivantes de tous les portefeuilles du client. *Amendé le 23/11/2026 (décision du porteur, ADR-227, OP-N164) pour s'aligner sur `openapi.yaml` (`revokeKycVerification`) ; l'énoncé d'origine disait « un administrateur PEUT révoquer ».*
 6. Tous les portefeuilles du client (événements, devises) sont `VERIFIED` tant qu'une identification est valide et sa pièce non expirée ; à l'expiration, ils redeviennent `NONE` sans tâche planifiée, puisque le niveau est calculé à chaque recharge (`check_wallet_limits`, à la date de l'opération).
 
@@ -705,7 +748,7 @@ Le système est conçu pour que les crédits restent un **instrument à usage li
 4. **Pas de rémunération ni de crédit.** Un solde ne produit aucun intérêt ; un portefeuille ne passe jamais en négatif (hors part non couverte du hors ligne, portée par le compte d'attente).
 5. **Durée limitée.** La validité des crédits suit `refund_deadline` et la casse (§12) ; les portefeuilles durables (`wallet_scope = ORGANIZER`) suivent `inactivity_breakage_days`.
 6. **Plafonds paramétrables** par profil de législation (§6.3), sans valeur codée en dur.
-7. **Réversibilité.** Si le juriste conclut que l'exemption ne s'applique pas, le détenteur des fonds (§4.4, ADR-11) DOIT pouvoir être un établissement agréé partenaire sans changer le grand livre ni les API.
+7. **Réversibilité.** Si le juriste conclut que l'exemption ne s'applique pas, le détenteur des fonds (§4.4, ADR-11) DOIT pouvoir être un établissement agréé partenaire sans changer le grand livre ni les API. Avec deux détenteurs (ADR-284), l'application de cette règle à l'argent encaissé par le prestataire dans l'app et à la borne est un **point ouvert**, à trancher avec l'avis du juriste (`CHANGEMENTS_2.0.md`).
 
 ## 7. Bracelets NFC
 
