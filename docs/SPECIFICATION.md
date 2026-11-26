@@ -14,7 +14,7 @@
 | 1.1 | 30 septembre 2026 | Corrections de la revue de cohérence n° 1. Décisions du 1er et du 2 octobre intégrées ensuite sous le même numéro (ADR-49 à ADR-70 : clôture, remboursements, passerelle, PSP, codes à usage unique, casse réversible). |
 | 1.2 | 2 octobre 2026 | Corrections de la revue de cohérence n° 2 (`REVUE_COHERENCE_2.md`, ADR-71) : clôture par partie (§12.1), comptes de casse en négatif permis (§5.2), `consume_tap` et `SIGNATURE_MISSING` (§7.6), rendu des espèces dues (`refund_cash_due`, §8.5), caution qui suit le bracelet remplacé (§7.8), borne des numéros de séquence (§9.5), codes `CL020` à `CL022` (§5.7), scellement étendu (§13.7), §17 en deux tables. Questions Q1 à Q6 en attente (`POINTS_OUVERTS.md` §9). |
 | 1.2 | 2 octobre 2026 (suite) | Q1 à Q6 tranchées (ADR-72 à ADR-77). Contestations carte (ADR-77, §11.1, §12.1). Remboursement vers un autre numéro (ADR-76, §8.5). Bornes des réclamations tardives en base (ADR-75, `CL024`). Double validation par l'API (ADR-74) : jeton d'approbation sur place au guichet, demande puis approbation au back-office (§3.2), table `approval_request` (§14.1), code `CL023` (§5.7) ; `approved_by` du corps ignoré. |
-| 2.0 | 24 novembre 2026 (en cours) | Version consolidée (réconciliation du 23/11/2026, ADR-280 M1) : la 1.2, plus les décisions des missions 1 à 11a (ADR-78 à 232, amendements de `kitty-specs/*/spec.md`) et les ADR-233 à 280 (app festivalier, terminaux et bornes, vendeurs, caissiers, superviseurs, messagerie, serveur d'identité). Référence du dépôt : `main@4ea39d7`. **Première étape : §0 à §4** (fichiers normatifs, règle de priorité, périmètre iOS et borne, arborescence réelle, processus à droits séparés, rôles et actions à deux, cascade et nouveaux réglages). **Deuxième étape : §5 et §6** (codes d'erreur `CL025` à `CL066`, moyen « Autre », deux détenteurs et compensation, ADR-288 ; ADR des missions sur le grand livre et les portefeuilles). Écarts : `CHANGEMENTS_2.0.md`. |
+| 2.0 | 24 novembre 2026 (en cours) | Version consolidée (réconciliation du 23/11/2026, ADR-280 M1) : la 1.2, plus les décisions des missions 1 à 11a (ADR-78 à 232, amendements de `kitty-specs/*/spec.md`) et les ADR-233 à 280 (app festivalier, terminaux et bornes, vendeurs, caissiers, superviseurs, messagerie, serveur d'identité). Référence du dépôt : `main@4ea39d7`. **Première étape : §0 à §4** (fichiers normatifs, règle de priorité, périmètre iOS et borne, arborescence réelle, processus à droits séparés, rôles et actions à deux, cascade et nouveaux réglages). **Deuxième étape : §5 et §6** (codes d'erreur `CL025` à `CL066`, moyen « Autre », deux détenteurs et compensation, ADR-288 ; ADR des missions sur le grand livre et les portefeuilles). **Troisième étape : §7** (plates-formes, travaux de clé, mot de passe jamais en clair, lecture embarquée, lots par fonctions, remise en stock, liste noire, perte, codes imprimés et rotation, caution de mode D en espèces, ADR-289). Écarts : `CHANGEMENTS_2.0.md`. |
 
 ## 0. Comment utiliser ce document
 
@@ -473,8 +473,8 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `PROMO_CREDIT` | Crédits offerts (staff, invités, lot préchargé) | `L-ORG-PROMO` | `L-WAL-X` | Financés dès l'émission. Préchargement d'un lot : une transaction par bracelet, à son activation, clé `preload:<bracelet>:<n° de rattachement>` (§7.7) |
 | `PROMO_EXPIRY` | Crédits offerts non utilisés à l'échéance | `L-WAL-X` | `L-ORG-PROMO` | Solde intégral du compte offert |
 | `ACTIVATION_FEE` | Activation d'un support, si l'événement a un frais | `L-WAL-P` | `L-ORG-FFEST` (HT) + `L-ORG-TVA` | Une caution n'est pas un frais (voir `DEPOSIT_*`) |
-| `DEPOSIT_TAKEN` | Caution encaissée | Mode C : `L-WAL-P` ; mode D : `A-CAISSE-<n>` ou `A-PSP-<canal>` | `L-ORG-CAUTION` | Écrite par `take_deposit` ; mode C avec solde insuffisant : statut `DUE`, aucune écriture |
-| `DEPOSIT_REFUNDED` | Bracelet rendu | `L-ORG-CAUTION` | Mode C : `L-WAL-P` ; mode D : `A-CAISSE` ou `A-PSP` | Écrite par `refund_deposit` |
+| `DEPOSIT_TAKEN` | Caution encaissée | Mode C : `L-WAL-P` ; mode D : `A-CAISSE-<n>`, espèces seulement (ADR-289) | `L-ORG-CAUTION` | Écrite par `take_deposit` (mode D : `take_deposit_for_session`, session de caisse ouverte) ; mode C avec solde insuffisant : statut `DUE`, aucune écriture |
+| `DEPOSIT_REFUNDED` | Bracelet rendu | `L-ORG-CAUTION` | Mode C : `L-WAL-P` ; mode D : `A-CAISSE`, en espèces (ADR-289) | Écrite par `refund_deposit` (mode D : `refund_deposit_for_session`) |
 | `DEPOSIT_FORFEITED` | Lot clos, bracelet jamais rendu | `L-ORG-CAUTION` | `L-ORG-CAUTION-ACQ` | Écrite par `forfeit_deposit` |
 | `PURCHASE` | Vente (en ligne, hors ligne synchronisée, passerelle) | `L-WAL-X` puis `L-WAL-P` selon `spend_order` ; hors ligne, part non couverte en `S-ATTENTE` | `L-MCH` | Même transaction : commission, débit `L-MCH` (TTC), crédit `L-ORG-COM` (HT) + `L-ORG-TVA`. Aucune ligne de commission si le taux vaut 0 |
 | `REVERSAL` | Annulation d'une transaction | Inverse exact des lignes d'origine | | `reverses_id` obligatoire (contrainte). Une seule par transaction (index `journal_transaction_reverses_once`, `ALREADY_REVERSED`). Jamais de recalcul. Non soumise au plafond de solde (§6.3). Admise après `OPEN` pour un `WALLET_REFUND` de source `BACKOFFICE` (paiement manuel échoué, ADR-189) et pour un `HOLDER_COMPENSATION` échoué (ADR-288) ; un grand livre `LOCKED` la refuse toujours |
@@ -758,6 +758,8 @@ Les bracelets sont des MIFARE Ultralight EV1 **MF0UL11** (48 octets utilisateur,
 
 Le serveur ne stocke jamais l'identité en clair : il stocke `media.token_hash = SHA-256(identité)`.
 
+**Plates-formes** (ADR-280 K5). Seuls les terminaux Android lisent et écrivent la puce. Un terminal iOS n'est jamais enrôlé en `TOPUP_DESK` ni en `SELF_TOPUP_KIOSK`, ne reçoit aucun mot de passe de bracelet et identifie le festivalier par QR seulement. L'app festivalier ne lit jamais la puce (ADR-42). La borne identifie le bracelet par lecture NFC seulement, jamais par le QR ni par le code imprimé (ADR-243).
+
 ### 7.2 Format B, version 1.0
 
 28 octets, pages 4 à 10. La page 4 est lisible sans mot de passe ; les pages 5 à 10 sont protégées en lecture et en écriture.
@@ -803,7 +805,9 @@ Vecteur (clé de test `00 01 … 1f`, `operator_id = 00000000-0000-0000-0000-000
 
 Table `tag_key` : une clé par (prestataire, index), `status` `ACTIVE` / `DECRYPT_ONLY` / `RETIRED`, `scope` `SHARED` ou `DEDICATED`. Une nouvelle série de bracelets utilise un nouvel index ; les anciennes clés passent en `DECRYPT_ONLY`.
 
-Les terminaux NE DOIVENT JAMAIS détenir de clé maître. Seuls les postes de personnalisation, dans un environnement contrôlé, et le service du contrôle quotidien (§7.4) appellent `GenerateMac`.
+Les terminaux NE DOIVENT JAMAIS détenir de clé maître. Seuls le processus de personnalisation, au service des postes dans un environnement contrôlé, et le service du contrôle quotidien (§7.4) appellent `GenerateMac`.
+
+**Travaux de clé** (ADR-102). Créer, faire tourner, désactiver ou retirer une clé de bracelet est un travail (`tag_key_job`) qui exige une demande d'approbation à deux (`OPERATOR_ADMIN` auteur et valideur distincts). Aucun rôle n'insère directement un travail : `enqueue_tag_key_job` (API, demande `APPROVED`) et `enqueue_tag_key_child_job` (personnalisation) fixent eux-mêmes son contenu, et chaque exécutant vérifie la demande (`tag_key_job_refusal`) avant tout appel au KMS.
 
 ### 7.4 Stockage chiffré de PWD et PACK
 
@@ -819,27 +823,32 @@ Les terminaux NE DOIVENT JAMAIS détenir de clé maître. Seuls les postes de pe
 - AAD : `"CASHLESS/PWDPACK/v1" || media.id (16) || operator_id (16) || key_index (2) || nfc_uid (7)`.
 - La base refuse un bracelet NFC personnalisé sans chiffré, ou un chiffré de mauvaise longueur.
 - Construction d'un snapshot : un seul `Decrypt` de la DEK, déchiffrement local, effacement de la DEK en mémoire à la fin.
-- Contrôle quotidien : recalculer par `GenerateMac` un échantillon de 100 bracelets et comparer ; alerte en cas d'écart.
+- Contrôle quotidien : recalculer par `GenerateMac` un échantillon de 100 bracelets et comparer en temps constant ; un passage par prestataire et par 24 h. Un écart donne un compte rendu `MISMATCH` et une ligne d'audit par bracelet, pas une anomalie ; une panne du service de clés donne `ERROR` et un nouvel essai au passage suivant (ADR-92).
 - Rotation de DEK : nouvelle version `ACTIVE`, ancienne en `DECRYPT_ONLY`, rechiffrement en tâche de fond.
-- Droits IAM (tableau des processus, §2.3) : le **service des clés de bracelet**, qui sert `POST /media/auth-keys` et construit les snapshots, a `kms:Decrypt` sur la clé d'emballage ; seuls le service de personnalisation et le service du contrôle quotidien ont `kms:GenerateMac` sur la clé de dérivation. Le rôle de l'API publique n'a aucun de ces droits.
+- Droits IAM (tableau des processus, §2.3) : le **service des clés de bracelet**, qui sert `POST /media/auth-keys` et construit les snapshots, a `kms:Decrypt` sur la clé d'emballage ; seuls le service de personnalisation et le service du contrôle quotidien ont `kms:GenerateMac` sur la clé de dérivation. Le rôle de l'API publique n'a aucun de ces droits, et seuls les processus des clés lisent les colonnes chiffrées (ADR-84).
+- **Mot de passe jamais en clair hors du processus qui le calcule** (ADR-86) : il voyage chiffré pour une clé publique à usage unique du poste ou du terminal (ECDH P-256) et n'entre jamais dans le registre d'idempotence ; une DEK déchiffrée reste en mémoire 5 minutes au plus (réglable), effacée à l'expiration et à l'arrêt ; la personnalisation n'a pas `kms:Decrypt` et scelle les mots de passe sous une clé de données de session (`GenerateDataKey`) ; tout tampon en clair est mis à zéro après usage.
 
 Vecteur (valeurs de test) : DEK `10 11 … 2f`, nonce `00 01 … 0b`, `media.id = 40000000-0000-0000-0000-000000000001`, clair `28 3e 8c 48 42 8c` → `pwd_pack_enc = 000102030405060708090a0bf282e1ec76777dd9d1a82c60ad37fdcb0c2afc4a80b2`.
 
 ### 7.5 Personnalisation
 
-1. Lire l'UID (7 octets) et la signature d'originalité NXP (`READ_SIG`, `3Ch`) ; refuser une puce dont la signature est invalide. Enregistrer le résultat (`media.signature_ok`).
+La personnalisation est faite par une personne qui a le rôle `PERSONALIZER` (portée prestataire, aucun autre droit), seule à appeler `registerPersonalizedMedia` et `associateClaimCode` ; chaque bracelet est tracé avec son auteur (ADR-85).
+
+1. Lire l'UID (7 octets) et la signature d'originalité NXP (`READ_SIG`, `3Ch`) ; refuser une puce dont la signature est invalide. Enregistrer le résultat (`media.signature_ok`). La signature est vérifiée par le poste, pas par le serveur (OP-N46).
 2. Générer l'identité (16 octets aléatoires), prendre l'index de clé actif du lot, écrire les pages 4 à 10, relire et vérifier le CRC.
 3. Obtenir `PWD` et `PACK` du KMS ; écrire `PWD` (page `0x12`) et `PACK` (page `0x13`), puis `AUTH0 = 5`, `PROT = 1`, `AUTHLIM = 0`. S'authentifier avec le nouveau mot de passe avant toute relecture de contrôle.
-4. Enregistrer côté serveur : `token_hash`, `nfc_uid`, version, `key_index`, `signature_ok`, `originality_sig_sha256` (SHA-256 de la signature lue, ADR-59), `pwd_pack_enc`, `pwd_pack_dek_id`, `personalized_at`, `batch_id`, statut `PERSONALIZED`.
+4. Enregistrer côté serveur (`registerPersonalizedMedia`) : `token_hash`, `nfc_uid`, version, `key_index`, `signature_ok`, `originality_sig_sha256` (SHA-256 de la signature lue, ADR-59), `pwd_pack_enc`, `pwd_pack_dek_id`, `personalized_at`, `batch_id`, statut `PERSONALIZED`. Associer le code imprimé à la puce (`associateClaimCode`, ou import du fichier de l'imprimeur, §7.8).
 5. Verrouiller selon la politique de réutilisation du lot. `SINGLE_USE` et `PERSONAL` : pages 4 à 8 et configuration. `POOL` : page 4 et configuration seulement (l'identité sera réécrite). Pages 9 et 10 jamais verrouillées. **Le verrouillage est irréversible** : l'outil DOIT demander une confirmation avant la première série.
 
 ### 7.6 Lecture à chaque passage (Android)
+
+La lecture complète (`TapInput` : `nfc_uid`, `token_hash`, `counter`, `key_index`, `pack_verified`, signature, `occurred_at`) est envoyée avec la requête qui l'utilise : `activateMedia` (`tap`) et `replaceMedia` (`new_media_tap`) la portent obligatoirement, et le serveur la vérifie dans la transaction ; une requête qui ne porte qu'un `tap_id` est refusée (`422`, ADR-103). À la borne, la recharge PSP est lancée avec le `tap_id` d'une lecture, consommée par l'écriture du webhook : une recharge par lecture (ADR-245, modifiée par ADR-282 : le guichet ne lance plus de recharge PSP).
 
 Le terminal DOIT utiliser le mode lecteur Android (`NfcA.transceive`, sans vérification NDEF) et envoyer les commandes brutes :
 
 1. UID, puis `FAST_READ` (`3Ah`) de la page 4 : version et index. Refuser un majeur inconnu.
 1 bis. `READ_SIG` (`3Ch`) à **chaque passage** (ADR-59) : vérifier la signature d'originalité NXP pour l'UID lu (clé publique NXP embarquée) et refuser une signature invalide ; hors ligne, comparer aussi son empreinte à `originality_sig_sha256` du snapshot. `GET_VERSION` n'est pas utilisé au paiement.
-2. `PWD` et `PACK` pour (index, UID) : depuis le snapshot local, ou en ligne par `POST /media/auth-keys`. Hors ligne et absent du snapshot : refuser. Un terminal sans droit au hors ligne (politique effective `offline_enabled = false`, dont tout téléphone personnel) n'est pas tenu d'avoir un snapshot : il obtient `PWD` et `PACK` par `POST /media/auth-keys`.
+2. `PWD` et `PACK` pour (index, UID) : depuis le snapshot local, ou en ligne par `POST /media/auth-keys` (`getMediaAuthKey`, service des clés de bracelet, réponse chiffrée pour le terminal, ADR-86). Hors ligne et absent du snapshot : refuser. Un terminal sans droit au hors ligne (politique effective `offline_enabled = false`, dont tout téléphone personnel) n'est pas tenu d'avoir un snapshot : il obtient `PWD` et `PACK` par `POST /media/auth-keys`.
 3. `PWD_AUTH` (`1Bh`) ; vérifier que le `PACK` renvoyé est celui attendu.
 4. `FAST_READ` des pages 5 à 10 ; vérifier le CRC sur les pages 4 à 9.
 5. `INCR_CNT` (`A5h`) puis `READ_CNT` (`39h`) sur le compteur 2 (celui des vecteurs du banc de mesure) ; la valeur lue accompagne l'opération.
@@ -847,7 +856,7 @@ Le terminal DOIT utiliser le mode lecteur Android (`NfcA.transceive`, sans véri
 
 Le serveur appelle `register_tap`, puis `post_transaction`, puis `consume_tap`. `register_tap` contrôle : terminal du même prestataire que le bracelet ; identité ; liaison avec l'UID ; signature identique à celle de la personnalisation ; validité du lot et de l'événement ; unicité du compteur. Elle renvoie `TABLE(result text, tap_id bigint)` : le résultat et l'identifiant du passage enregistré (`tap_id` est NULL quand aucun passage n'est enregistré, par exemple sur un refus avant trace).
 
-**Un passage sert à une seule écriture** (`consume_tap(tap_id, transaction_id)`). L'écriture rattache son passage par `consume_tap`, dans la même transaction SQL que `post_transaction`. La fonction est idempotente pour la même écriture. Elle refuse avec `CL022 TAP_UNUSABLE` un passage déjà utilisé par une autre écriture, ou une écriture `ONLINE` qui arrive plus de `tap_replay_window_seconds` après la réception de la lecture. Une opération de lot hors ligne consomme son passage quel que soit le délai de synchronisation. Avec `tap_replay_window_seconds = 0`, la base garde un délai d'une seconde : le parcours en deux temps (`POST /taps`, puis paiement) n'est alors plus utilisable en pratique, seul le parcours en un aller-retour reste possible.
+**Un passage sert à une seule écriture** (`consume_tap(tap_id, transaction_id)`). L'écriture rattache son passage par `consume_tap`, dans la même transaction SQL que `post_transaction`. La fonction est idempotente pour la même écriture. Elle refuse avec `CL022 TAP_UNUSABLE` un passage lié à une demande de rattachement (ADR-90, migrations `0024` et `0026`), un passage déjà utilisé par une autre écriture, ou une écriture `ONLINE` qui arrive plus de `tap_replay_window_seconds` après la réception de la lecture. Une opération de lot hors ligne consomme son passage quel que soit le délai de synchronisation. Avec `tap_replay_window_seconds = 0`, la base garde un délai d'une seconde : le parcours en deux temps (`POST /taps`, puis paiement) n'est alors plus utilisable en pratique, seul le parcours en un aller-retour reste possible.
 
 **Frontières de transaction SQL** (paiement en ligne) :
 
@@ -877,7 +886,7 @@ Les commandes `INCR_CNT` et `READ_CNT` et le comportement de la puce après un r
 
 ### 7.7 Lots de bracelets
 
-Les bracelets sont commandés, personnalisés et livrés par lots (`media_batch`). Un lot appartient à un organisateur ; il est réservé à un événement (`event_id`) ou réutilisable sur tous les événements de l'organisateur (`event_id` vide).
+Les bracelets sont commandés, personnalisés et livrés par lots (`media_batch`). Un lot naît `ORDERED` par `create_media_batch` (auteur obligatoire, historique « Création du lot ») ; il se modifie par `update_media_batch` (liste blanche de champs, `CL056`) et change de statut par `set_media_batch_status` ; l'API n'écrit jamais directement dans `media_batch` (ADR-216, OP-N60 levé). Un lot appartient à un organisateur ; il est réservé à un événement (`event_id`) ou réutilisable sur tous les événements de l'organisateur (`event_id` vide).
 
 | Champ | Valeurs | Règle |
 |---|---|---|
@@ -891,9 +900,9 @@ Les bracelets sont commandés, personnalisés et livrés par lots (`media_batch`
 
 **Validité au passage** (`register_tap`, avant toute trace) : lot `ACTIVE`, sinon `BATCH_INACTIVE` ; organisateur du terminal = organisateur du lot, et si le lot est réservé, événement du terminal = événement du lot, sinon `WRONG_EVENT`. Hors ligne, le snapshot transmet `batch_event_id` et `batch_status` et le terminal applique la même règle.
 
-**Préchargement.** Pour un lot à `preload_promo_amount` > 0, `activate_media` appelle `preload_media` : une transaction `PROMO_CREDIT` par bracelet et par rattachement (`L-ORG-PROMO` au débit, `L-WAL-X` au crédit), idempotente. Le portefeuille DOIT avoir un compte `WALLET_PROMO`. `preload_batch(lot, limite DEFAULT 500)` précharge en rattrapage, par tranches, au plus `limite` bracelets actifs du lot qui ne l'ont pas été, et renvoie leur nombre : l'appelant relance jusqu'à 0. Un lot sans préchargement est refusé (`CL020`).
+**Préchargement.** Pour un lot à `preload_promo_amount` > 0, `activate_media` appelle `preload_media` : une transaction `PROMO_CREDIT` par bracelet et par rattachement (`L-ORG-PROMO` au débit, `L-WAL-X` au crédit), idempotente. Le portefeuille DOIT avoir un compte `WALLET_PROMO`. `preload_batch(lot, limite DEFAULT 500)` (`catchUpBatchPreload`) précharge en rattrapage, par tranches, au plus `limite` bracelets actifs du lot qui ne l'ont pas été, et renvoie leur nombre : l'appelant relance jusqu'à 0. Un lot sans préchargement est refusé (`CL020`).
 
-**Clé dédiée.** Pour un grand événement, un lot PEUT utiliser une clé maître réservée à cet événement (`tag_key.scope = DEDICATED`, `dedicated_event_id`). La base impose la cohérence (clé dédiée seulement pour les lots de son événement ; un bracelet porte l'index de son lot ; une clé non active ne personnalise pas de nouveau lot). Après l'événement, `retire_dedicated_key` (possible quand tous les lots de la clé sont clos) passe la clé et sa DEK en `RETIRED`, efface les mots de passe stockés et retire les bracelets ; l'application DOIT ensuite désactiver la clé dans KMS (`DisableKey`, puis `ScheduleKeyDeletion`) et renseigner `kms_disabled_at`.
+**Clé dédiée.** Pour un grand événement, un lot PEUT utiliser une clé maître réservée à cet événement (`tag_key.scope = DEDICATED`, `dedicated_event_id`). La base impose la cohérence (clé dédiée seulement pour les lots de son événement ; un bracelet porte l'index de son lot ; une clé non active ne personnalise pas de nouveau lot). Après l'événement, `retire_dedicated_key` (possible quand tous les lots de la clé sont clos ; travail de clé approuvé à deux, exécuté par le processus de personnalisation, ADR-102) passe la clé et sa DEK en `RETIRED`, efface les mots de passe stockés et retire les bracelets ; l'application DOIT ensuite désactiver la clé dans KMS (`DisableKey`, puis `ScheduleKeyDeletion`) et renseigner `kms_disabled_at`.
 
 **Cycle de vie d'un lot** (passages usuels ; la table `media_batch_transition` fait foi ; tracés dans `media_batch_status_history`) :
 
@@ -911,13 +920,13 @@ stateDiagram-v2
   CLOSED --> [*]
 ```
 
-`close_batch` retire les bracelets encore en circulation et acquiert les cautions non rendues (`DEPOSIT_FORFEITED`). Les portefeuilles restent remboursables. Pour un gros lot, les cautions s'acquièrent d'abord par tranches : `forfeit_batch_deposits(lot, limite DEFAULT 500)` renvoie le nombre de cautions restantes, et l'appelant relance jusqu'à 0. `close_batch` refuse (`CL020`) s'il reste plus de 500 cautions détenues.
+`close_batch` retire les bracelets encore en circulation et acquiert les cautions non rendues (`DEPOSIT_FORFEITED`). Les portefeuilles restent remboursables. Pour un gros lot, les cautions s'acquièrent d'abord par tranches : `forfeit_batch_deposits(lot, limite DEFAULT 500)` renvoie le nombre de cautions restantes, et l'appelant relance jusqu'à 0. `close_batch` refuse (`CL020`) s'il reste plus de 500 cautions détenues. La tenue de ces traitements par tranches sur un lot de 5 000 bracelets reste à prouver en recette V1 (ADR-98, OP-N61).
 
-**Inventaire** (vue `batch_inventory`) : commandés, enregistrés, en stock, remis, actifs, suspendus, en liste noire, remplacés, rendus, en fin de vie, manquants au registre. Le back-office DOIT l'afficher par lot.
+**Inventaire** (vue `batch_inventory`, `getMediaBatchInventory`) : commandés, enregistrés, en stock, remis, actifs, suspendus, en liste noire, remplacés, rendus, en fin de vie, manquants au registre. Le back-office DOIT l'afficher par lot.
 
 ### 7.8 Cycle de vie d'un bracelet
 
-Le diagramme montre les passages usuels. La liste complète est la table `media_transition` du schéma, qui fait foi (elle inclut par exemple la mise en liste noire depuis `ISSUED` ou `SUSPENDED`, et `DESTROYED`). Chaque changement est tracé dans `media_status_history` (raison, auteur, valideur, date).
+Le diagramme montre les passages usuels. La liste complète est la table `media_transition` du schéma, qui fait foi (elle inclut par exemple la mise en liste noire depuis `ISSUED` ou `SUSPENDED`, et `DESTROYED`). Chaque changement est tracé dans `media_status_history` (raison, auteur, valideur, date), que l'API ne peut ni modifier ni effacer (ADR-94). Le statut d'un bracelet change seulement par les fonctions de la base ; `media_set_status` ne pose que `SUSPENDED` et `BLACKLISTED` (ADR-216).
 
 ```mermaid
 stateDiagram-v2
@@ -961,10 +970,11 @@ stateDiagram-v2
 |---|---|
 | `activate_media(bracelet, portefeuille)` | Remise puis rattachement ; ligne dans `media_assignment` (bracelet, portefeuille, devise, identité, dates) ; refuse un mode d'activation non autorisé par l'événement. Si le lot n'est réservé à aucun événement, l'événement DOIT être donné (sinon refus), pour que le mode soit toujours contrôlé |
 | `release_media` | Restitution ; refusée (`CL020`) tant qu'un portefeuille du bracelet n'est pas soldé, que sa caution est détenue, ou qu'une anomalie `CASH_TOPUP_OVER_LIMIT` du bracelet est ouverte (espèces dues à rendre d'abord par `refund_cash_due`). Les soldes sont verrouillés pendant le contrôle |
-| `reassign_pool_media(bracelet, empreinte de la nouvelle identité)` | Lots `POOL` seulement. Le terminal écrit la nouvelle identité (pages 5 à 8, puis CRC) et envoie son SHA-256. L'ancienne rejoint `media_identity_history` ; tout passage avec elle renvoie `CLONE_SUSPECTED` et ouvre une anomalie `RETIRED_IDENTITY` |
-| `replace_media(ancien, nouveau)` | Ancien en `REPLACED` ; le nouveau reprend tous les portefeuilles, sans écriture comptable ; même organisateur. L'ancien DOIT être `ACTIVE` ou `SUSPENDED` ; le nouveau DOIT être neuf : `PERSONALIZED` ou `ISSUED`, sans portefeuille ni caution. **La caution suit le bracelet** : une caution `HELD` ou `DUE` passe au nouveau bracelet (l'ancien repasse à `NONE`) ; avec une caution `HELD`, le nouveau DOIT venir d'un lot de même mode de caution. Refus : `CL020`. Le rattachement du nouveau bracelet passe par un chemin interne : pas de préchargement (`preload_media` n'est pas appelé, les crédits offerts restent sur le portefeuille) et pas de contrôle des modes d'activation de l'événement |
+| `reassign_pool_media(bracelet, empreinte de la nouvelle identité)` | Route `reassignPoolMedia`, distincte de la restitution (ADR-93) : lot `POOL` et bracelet `RELEASED` seulement (`409` sinon), rôle `CASHIER` ou `SUPERVISOR` sur un terminal du guichet, clé d'idempotence obligatoire, jamais hors ligne. Le terminal tire la nouvelle identité, l'enregistre dans son journal local avant d'écrire la puce (pages 5 à 8, puis CRC), relit, puis envoie son SHA-256 ; un renvoi avec la même identité est accepté sans erreur (ADR-260, ADR-280 K6). L'empreinte ne doit être ni celle d'un bracelet, ni une identité passée (`409`). L'ancienne rejoint `media_identity_history` ; tout passage avec elle renvoie `CLONE_SUSPECTED` et ouvre une anomalie `RETIRED_IDENTITY` |
+| `replace_media(ancien, nouveau)` | Ancien en `REPLACED` ; le nouveau reprend tous les portefeuilles, sans écriture comptable ; même organisateur. L'ancien DOIT être `ACTIVE` ou `SUSPENDED` ; le nouveau DOIT être neuf : `PERSONALIZED` ou `ISSUED`, sans portefeuille ni caution. **La caution suit le bracelet** : une caution `HELD` ou `DUE` passe au nouveau bracelet (l'ancien repasse à `NONE`) ; avec une caution `HELD`, le nouveau DOIT venir d'un lot de même mode de caution. Les anomalies `CASH_TOPUP_OVER_LIMIT` ouvertes suivent aussi le nouveau bracelet : les espèces dues se rendent une fois (migration `0082`, ADR-100). Refus : `CL020`. Le rattachement du nouveau bracelet passe par un chemin interne : pas de préchargement (`preload_media` n'est pas appelé, les crédits offerts restent sur le portefeuille) et pas de contrôle des modes d'activation de l'événement |
 | `recover_media` | Bracelet retrouvé : `RETIRED` si `lost_media_policy = END_OF_LIFE`, `ACTIVE` si `REACTIVATE` |
-| `reinstate_media` | Sortie de liste noire ; refusée si auteur = valideur |
+| `reinstate_media` | Sortie de liste noire (`requestMediaReinstatement`) : seulement avec une demande d'approbation `REINSTATE_MEDIA` approuvée, du même prestataire, pour ce bracelet et l'épisode de liste noire en cours, dont l'auteur et le valideur sont ceux de l'appel, distincts, et le valideur `SUPERVISOR` ; contrôlé par la base (migration `0017`, ADR-94) |
+| Perte | Suspension par `reportMediaLost` (guichet) ou `reportMyMediaLost` (app festivalier, possible sans réseau : mise en file, blocage à l'heure de réception par le serveur, ADR-238). Au guichet, une route de recherche retrouve les bracelets d'une personne par le code imprimé ou par le numéro de son compte avec un code à usage unique ; la liste n'est rendue qu'après la preuve (ADR-259, ADR-280 K7) |
 | `close_batch` | Clôture d'un lot (voir §7.7) |
 
 **Modes d'activation** (`event.activation_modes`) :
@@ -982,11 +992,12 @@ stateDiagram-v2
 
 Règles :
 
+- **Prestataire retrouvé depuis le code** (ADR-234) : l'empreinte du code est unique sur toute la plateforme ; `resolveClaimCode` (fonction de niveau plateforme `resolve_claim_code`, exception bornée à §13.1) ne renvoie que le prestataire, l'organisateur et l'événement. Sans bracelet, le festivalier choisit son festival dans la liste publique (`listPublicEvents`, réglage `app_listing`).
 - Code : 10 caractères tirés d'un générateur cryptographique, alphabet de 32 caractères sans ambiguïté (`23456789ABCDEFGHJKLMNPQRSTUVWXYZ`, sans `0`, `1`, `I` ni `O`), soit 50 bits, affiché en deux groupes (`K7QM-4XH9RT`). La saisie ignore les tirets, les espaces et la casse.
-- Le code est généré **à la commande du lot** (ADR-56), par un générateur cryptographique, indépendamment de l'identité de la puce et de l'UID. Le serveur l'envoie au fournisseur d'impression dans le fichier de commande, puis ne conserve que son empreinte. À la personnalisation, le poste scanne le QR imprimé sur le bracelet et associe le code à la puce (`claim_code_hash` du bracelet) ; si le fournisseur encode lui-même les puces, il renvoie le fichier de correspondance code ↔ UID, importé par le back-office. Un code non associé à une puce à la clôture du lot est invalidé.
-- Un code sert une seule fois pour le rattachement (`claim_code_used_at`) ; avant cela, il permet aussi la consultation anonyme du solde en lecture seule (§8.5). Au plus 5 essais par compte et par heure, et 20 par appareil et par jour ; au-delà, blocage temporaire et alerte.
+- Le code est généré **à la commande du lot** (ADR-56), par un générateur cryptographique, indépendamment de l'identité de la puce et de l'UID. Le serveur l'envoie au fournisseur d'impression dans le fichier de commande, puis ne conserve que son empreinte : `HMAC-SHA256(CLAIM_CODE_HMAC_KEY, …)`, secret hors de la base, de 32 octets au moins, obligatoire en production (ADR-87). Chaque empreinte porte la version du secret (`key_version`) ; une empreinte d'une autre version compte comme absente. La rotation du secret est immédiate, sans double empreinte : `reissue_claim_codes`, sous le rôle `cashless_claimadmin` (commande d'exploitation, hors de portée de l'API), produit un fichier de réémission à cinq colonnes (`rank,code,url,uid,printed_number`) ; l'API refuse de démarrer si sa version du secret est inférieure à la plus haute en base (ADR-228). Changer le secret sans monter la version rend les codes inconnus sans signaler la cause : limite acceptée jusqu'à la mission 12b (ADR-232). Chaque bracelet peut porter un **numéro imprimé** (`media.printed_number`, unique, `CL065`), lu dans le fichier de l'imprimeur et montré au festivalier (ADR-225, ADR-230). À la personnalisation, le poste scanne le QR imprimé sur le bracelet et associe le code à la puce (`claim_code_hash` du bracelet) ; si le fournisseur encode lui-même les puces, il renvoie le fichier de correspondance code ↔ UID, importé par le back-office. Un code non associé à une puce à la clôture du lot est invalidé.
+- Un code sert une seule fois pour le rattachement (`claim_code_used_at`, `claimMedia`) ; avant cela, il permet aussi la consultation anonyme du solde en lecture seule (`lookupBalanceByClaimCode`, réduite à ce que rend `public_balance_lookup` : devise, solde disponible, statut, et date, type et montant des 10 derniers mouvements ; fonction `SECURITY DEFINER` accordée au seul rôle de l'API, ADR-87, ADR-90 ; §8.5). Un code valide d'un bracelet jamais activé l'active sur un portefeuille du festivalier si l'événement autorise `SELF_APP`, que le lot sert un seul événement et qu'il n'a pas de caution payée à part (ADR-90). Au plus 5 essais par compte et par heure, et 20 par appareil et par jour ; au-delà, blocage temporaire et alerte.
 - Réponse identique pour un code inconnu et un code déjà utilisé (pas d'énumération possible).
-- **Bracelet déjà approvisionné** (ADR-57). Si le portefeuille anonyme du bracelet a un solde disponible non nul, le rattachement dans l'app n'est pas fait : il crée une **demande en attente** (valable 24 h, 3 au plus par bracelet) et l'app affiche un code de confirmation à 6 chiffres. Le code imprimé n'est pas consommé. La demande est confirmée au guichet (`confirmMediaClaim`) : le terminal lit le bracelet (même bracelet que la demande) et l'agent saisit le code de confirmation (5 essais au plus). Le portefeuille est alors rattaché au client, sans mouvement d'argent ; le code imprimé est consommé et les autres demandes sont annulées. Un tiers qui a seulement vu le code ne peut donc rien faire d'un bracelet qui contient de l'argent. Un bracelet à solde nul se rattache directement.
+- **Bracelet déjà approvisionné** (ADR-57). Si le portefeuille anonyme du bracelet a un solde disponible non nul, le rattachement dans l'app n'est pas fait : il crée une **demande en attente** (valable 24 h, 3 au plus par bracelet) et l'app affiche un code de confirmation à 6 chiffres. Le code imprimé n'est pas consommé. La demande est confirmée au guichet (`confirmMediaClaim`) : le terminal lit le bracelet (même bracelet que la demande) et l'agent saisit le code de confirmation (5 essais au plus). La lecture ne confirme qu'une demande et ne sert ensuite à aucune écriture (`consume_tap_for_claim`, ADR-90). Le portefeuille est alors rattaché au client, sans mouvement d'argent ; le code imprimé est consommé et les autres demandes sont annulées. Un tiers qui a seulement vu le code ne peut donc rien faire d'un bracelet qui contient de l'argent. Un bracelet à solde nul se rattache directement.
 - La consultation anonyme du solde par un tiers qui a vu le code (lecture seule, sans donnée personnelle, jusqu'au rattachement) est un risque accepté (ADR-57).
 - Lots `POOL` : le code imprimé ne change pas à la réattribution, donc il est invalidé à la première utilisation ; les rattachements suivants se font par un terminal au guichet (l'app festivalier ne lit jamais la puce, ADR-42).
 
@@ -997,11 +1008,11 @@ Facultative, définie par lot (`deposit_amount`, `deposit_mode`). Suivi par brac
 | Mode | Encaissement | Retour du bracelet |
 |---|---|---|
 | C `FROM_BALANCE` | Prélevée sur le solde **payé** (les crédits offerts ne financent pas une caution). Solde payé insuffisant : `DUE` | Recréditée sur le portefeuille, puis remboursée avec le solde |
-| D `SEPARATE` | Payée à part (espèces, mobile money) sur un compte d'argent | Rendue par le même canal |
+| D `SEPARATE` | Payée à part, **en espèces seulement**, au guichet, sur la session de caisse ouverte du terminal ; ni « Autre » ni paiement dans l'app (ADR-289) | Rendue en espèces au guichet de retour |
 
-**Caution due.** Après chaque écriture qui crédite le portefeuille payé d'un bracelet dont la caution est `DUE` (`TOPUP` reçu par webhook, `TOPUP_CASH`), l'API DOIT appeler `take_deposit`, dans une transaction distincte.
+**Caution due.** Après chaque écriture qui crédite le portefeuille payé d'un bracelet dont la caution est `DUE` (`TOPUP` reçu par webhook, `TOPUP_CASH`, `TOPUP_OTHER`), l'API DOIT appeler `take_deposit`, dans une transaction distincte.
 
-**Guichet de retour**, ordre imposé :
+**Guichet de retour**, ordre imposé, en **une seule transaction** (`releaseMedia` avec `settle_balance` et `refund_deposit_by`, ADR-91) ; le seuil de la seconde personne porte sur le total des espèces sorties (caution de mode D, solde payé, espèces dues, ADR-190) :
 
 1. rendre la caution (`refund_deposit`) ;
 2. expirer les crédits offerts restants de ce portefeuille (`PROMO_EXPIRY`, clé `promo-expiry:<portefeuille>:<n° de rattachement>`) ;
@@ -1021,8 +1032,9 @@ Le traitement fiscal d'une caution acquise est ouvert (OP-N3).
 | Blocage par épuisement des essais | `AUTHLIM = 0` |
 | Vandalisme (réécriture) | Protection en écriture et verrouillage après personnalisation |
 | Incrément malveillant du compteur | Les sauts vers l'avant sont acceptés |
-| Vol d'un terminal | Pas de clé maître sur le terminal ; mots de passe du seul événement, chiffrés par l'Android Keystore ; code PIN ; révocation à distance |
-| Fuite d'une clé maître | Nouvel index pour les séries suivantes ; bracelets concernés identifiés par `media.key_index` |
+| Vol d'un terminal | Pas de clé maître sur le terminal ; mots de passe du seul événement, chiffrés par l'Android Keystore ; aucun mot de passe sur un terminal iOS ; code PIN ; révocation à distance |
+| Fuite d'une clé maître | Nouvel index pour les séries suivantes, travail de clé approuvé à deux (ADR-102) ; bracelets concernés identifiés par `media.key_index` |
+| Fuite du secret des codes imprimés | Rotation immédiate par réémission (`cashless_claimadmin`, ADR-228) |
 
 ## 8. Terminaux et encaissement
 

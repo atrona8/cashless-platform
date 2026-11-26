@@ -4,8 +4,8 @@
 |---|---|
 | Objet | Liste, section par section, des écarts entre `SPECIFICATION.md` 1.2 (2 octobre 2026) et 2.0, avec l'ADR qui justifie chacun. Sert aux missions Spec-kitty pour savoir ce qui change. Non normatif : la SPEC fait foi. |
 | Référence | Dépôt `atrona8/cashless-platform`, `main@4ea39d7` (23/11/2026), plus les ADR-233 à 280 de la réconciliation (ADR-280 M1). |
-| État | **Étapes 1 et 2 sur 7 : §0 à §4** (24/11/2026) **et §5-§6** (26/11/2026). §7 à §17 : texte de la 1.2, à reprendre (ordre : §7, §8, §9, §10-§11, §12-§13, §14-§17). |
-| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§7). |
+| État | **Étapes 1 à 3 sur 7 : §0 à §4** (24/11/2026), **§5-§6 et §7** (26/11/2026). §8 à §17 : texte de la 1.2, à reprendre (ordre : §8, §9, §10-§11, §12-§13, §14-§17). |
+| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§8). |
 
 ## 1. En-tête et §0
 
@@ -71,15 +71,30 @@
 
 **Points ouverts relevés à l'étape §5-§6** (à poser aux étapes qui les traitent) :
 
-1. **Caution payée en « Autre ».** `DEPOSIT_TAKEN` en mode D débite `A-CAISSE` ou `A-PSP` ; rien ne dit si une caution peut être payée en « Autre » au guichet. Étape §7-§8.
+1. ~~**Caution payée en « Autre ».**~~ **Réglé le 26/11/2026** (question Q9, ADR-289) : caution de mode D en espèces seulement, rendue en espèces.
 2. **Remboursement par virement bancaire au back-office.** ADR-284 fixe le payeur pour le mobile money (prestataire) et les espèces (détenteur du guichet), pas pour le virement. La SPEC écrit « compte bancaire du payeur » sans le désigner. Étape §11.
 3. **Réversibilité (§6.5 point 7).** L'argent de l'app et de la borne est chez le prestataire (ADR-282). Si le juriste refuse l'exemption, faut-il aussi pouvoir confier cet argent à un établissement agréé ? Avis du juriste.
 4. **`CL058` non traduit.** L'inscription d'une passerelle sans grand livre unique renvoie `500` au lieu d'un code métier. À corriger dans `sqlstate-map.ts` (renforcement de lisibilité, sans changement de droit).
 5. **Configurations PSP.** Le titulaire des configurations de l'app et de la borne devient le prestataire (ADR-282) ; `psp_configuration` et `event_psp_selection` sont à revoir à l'étape §11.
 
-## 7. Questions posées au porteur (une à la fois)
+## 7. §7 Bracelets NFC
 
-En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288.
+| Section | Changement | Source | État |
+|---|---|---|---|
+| §7.1 | Plates-formes : seuls les terminaux Android lisent la puce ; iOS en QR seulement, sans mot de passe ; app festivalier sans lecture ; borne par lecture NFC seulement | ADR-42, ADR-243, ADR-280 K5 | Refus iOS en base : dépôt ; apps : à servir |
+| §7.3 | Travaux de clé approuvés à deux, insérés par des fonctions de la base, vérifiés par chaque exécutant avant le KMS | ADR-102 | Dépôt |
+| §7.4 | Contrôle quotidien : compte rendu `MISMATCH` et audit, pas d'anomalie ; seuls les processus des clés lisent les chiffrés ; mot de passe chiffré en transport (ECDH P-256), DEK en mémoire 5 min au plus, personnalisation sans `kms:Decrypt`, tampons mis à zéro | ADR-84, ADR-86, ADR-92 | Dépôt |
+| §7.5 | Rôle `PERSONALIZER` ; signature d'originalité vérifiée par le poste ; `registerPersonalizedMedia`, `associateClaimCode` | ADR-85 ; OP-N46 | Dépôt |
+| §7.6 | Lecture complète (`TapInput`) embarquée dans `activateMedia` et `replaceMedia` ; recharge PSP de la borne avec `tap_id` (plus au guichet) ; `getMediaAuthKey` ; `consume_tap` refuse une lecture liée à une demande de rattachement | ADR-86, ADR-90, ADR-103, ADR-245, ADR-282 | Dépôt ; retrait du guichet : à servir |
+| §7.7 | Lots par fonctions (`create_media_batch`, `update_media_batch`, `set_media_batch_status`) ; retrait de clé dédiée approuvé à deux ; preuve des tranches sur 5 000 bracelets en recette | ADR-98, ADR-102, ADR-216 | Dépôt ; preuve des tranches : à servir (mission 13) |
+| §7.8 | Historique des statuts non modifiable par l'API ; `media_set_status` limité ; remise en stock `POOL` (`reassignPoolMedia`, identité tirée par le terminal et journalisée, renvoi idempotent, jamais hors ligne) ; espèces dues suivant le bracelet remplacé ; sortie de liste noire contrôlée par la base ; perte au guichet et dans l'app (sans réseau) ; route de recherche des bracelets au guichet ; prestataire retrouvé depuis le code (`resolveClaimCode`) ; empreinte à clé des codes, version du secret, rotation par réémission, numéro imprimé ; consultation anonyme réduite ; activation depuis l'app ; lecture de confirmation à usage unique | ADR-87, ADR-90, ADR-93, ADR-94, ADR-100, ADR-216, ADR-225, ADR-228, ADR-230, ADR-232, ADR-234, ADR-238, ADR-259, ADR-260, ADR-280 K6, K7 | Dépôt ; `resolveClaimCode`, route de recherche, `declared_on_device_at` : à servir |
+| §7.9 | Caution de mode D **en espèces seulement**, rendue en espèces ; `TOPUP_OTHER` déclenche la prise d'une caution due ; guichet de retour en une transaction, seuil sur le cumul des espèces sorties | ADR-91, ADR-190, ADR-288, ADR-289 ; question Q9 | Dépôt ; `TOPUP_OTHER` : à servir |
+| §7.10 | Terminal iOS sans mot de passe ; travaux de clé à deux ; fuite du secret des codes : rotation | ADR-102, ADR-228, ADR-280 K5 | Dépôt |
+| §5.3 | `DEPOSIT_TAKEN` et `DEPOSIT_REFUNDED` en mode D : `A-CAISSE` seulement | ADR-289 | Dépôt |
+
+## 8. Questions posées au porteur (une à la fois)
+
+En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288 ; Q9 dans ADR-289.
 
 | # | Sujet | Sources en conflit | Options | Recommandation | Décision |
 |---|---|---|---|---|---|
@@ -91,7 +106,8 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | Q6 | Compte d'argent du moyen « Autre » | ADR-282 et ADR-283 (rapprochement avec le relevé, comptage par caissier) sans compte fixé | **A** un compte par moyen et par événement. **B** un compte par caisse du guichet. **C** un seul compte | A : le rapprochement, qui protège contre la fraude, porte sur des comptes qui correspondent au réel | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.2 |
 | Q7 | Écriture d'un achat « Autre » | Règles des espèces (ADR-63, ADR-137, ADR-163) **contre** celles d'« Autre » (ADR-283 : en ligne seul, preuve, superviseur) | **A** nouveau type `TOPUP_OTHER`. **B** `TOPUP_CASH` avec un champ « moyen ». **C** type général `TOPUP_DESK` | A : la base garantit seule la différence, sans test de champ dans chaque règle | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.3, §5.4, §6.3 |
 | Q8 | Écriture de la compensation entre détenteurs | ADR-284 (un seul virement) sans écriture fixée | **A** deux temps avec un compte de transit, position par détenteur contrôlée à la clôture. **B** une écriture à la confirmation. **C** hors grand livre | A : dit à tout moment où est l'argent, y compris en transit | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.1, §5.2, §5.3 |
+| Q9 | Paiement d'une caution de mode D | SPEC 1.2 §7.9 (espèces ou mobile money, rendue par le même canal) **contre** le dépôt (espèces seulement, C-007) et ADR-282 (le guichet ne lance plus de PSP) | **A** espèces seulement, rendue en espèces. **B** espèces ou « Autre », rendue en espèces. **C** espèces, « Autre » ou app, rendue par le même canal | A : petit montant rendu au guichet de retour ; le mode C existe pour qui ne veut pas payer à part ; B reste possible plus tard | **A**, Fadel, 26/11/2026. ADR-289 ; SPEC §5.3, §7.9 |
 
-## 8. Opérations citées qui ne sont pas encore au contrat
+## 9. Opérations citées qui ne sont pas encore au contrat
 
-À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents` (ADR-234). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.
+À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents`, `resolveClaimCode` (ADR-234) ; route de guichet de recherche des bracelets d'une personne, par code imprimé ou par numéro avec code à usage unique (ADR-259, ADR-280 K7, nom à fixer). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.
