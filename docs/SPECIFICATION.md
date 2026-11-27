@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. Chaque passage modifié en 2.0 cite l'ADR qui le justifie ; `CHANGEMENTS_2.0.md` liste les écarts avec la 1.2, section par section. |
-| Version | **2.0 en cours de rédaction** — 24 novembre 2026. §0 à §4 sont en 2.0 ; §5 à §17 sont encore le texte de la 1.2, complété par les ADR-78 à 280 en attendant leur révision (§0.3, règle 4). |
+| Version | **2.0 en cours de rédaction** — 24 novembre 2026. §0 à §13 sont en 2.0 (avec la simplification d'ADR-292, 27 novembre 2026) ; §14 à §17 sont encore le texte de la 1.2, complété par les ADR-78 à 292 en attendant leur révision (§0.3, règle 4). |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais. Textes d'interface : back-office en français et en anglais ; app terminal et app festivalier en français, anglais, espagnol, italien et portugais (ADR-239, ADR-266). |
 
 **Journal des modifications.**
@@ -345,7 +345,7 @@ Chaque transaction DOIT enregistrer la version de configuration qui a servi à l
 | `other_payment_supervisor_threshold` | Événement (colonne) | Organisateur (ADR-283) | Montant ≥ 0 | 50 000 XOF | Achat d'UV en « Autre » au guichet : au-delà, validation sur place par un superviseur (§3.4, §8.5) |
 | `tap_replay_window_seconds` | Événement (colonne) | Prestataire | 0 à 600 s (0 = désactivé) | 120 s | Délai dans lequel un renvoi réseau de la même lecture est reconnu (§7.6, ADR-50) |
 | `spend_order` | Plateforme à événement (cascade) | Organisateur | `PROMO_FIRST`, `PAID_FIRST` | `PROMO_FIRST` | Ordre de débit entre crédits offerts et payés |
-| `deposit_policy` | Événement (colonne) | Organisateur (ADR-292) | `REFUNDABLE`, `NONE`, `NON_REFUNDABLE` | `REFUNDABLE` | Caution des bracelets : rendue au retour (modes C et D du lot), pas de caution, ou jamais rendue (prix du bracelet) (§7.9) |
+| `deposit_policy` | Événement (colonne) | Organisateur (ADR-292) | `REFUNDABLE`, `NONE`, `NON_REFUNDABLE` | `REFUNDABLE` | Caution des bracelets : rendue au retour (mode D seulement), pas de caution, ou jamais rendue (prix du bracelet) (§7.9) |
 | `sync_deadline_hours` | Événement (colonne) | Prestataire | Heures, 1 à 720 | 72 | Date limite de synchronisation = fin de l'événement (`ends_at`, à défaut passage en `CLOSING`) + ce délai (`event_sync_deadline`, ADR-73, §12.1) |
 | `card_topup_daily_max_per_card` | Prestataire | Prestataire | Montant | 100 000 | Achat d'UV par carte dans l'app : plafond par carte et par jour (ADR-77, §11.1) ; réglage du prestataire, faute d'événement (ADR-292) |
 | `card_alert_cards_per_wallet` | Prestataire | Prestataire | Nombre, 2 à 20 | 3 | Alerte `CARD_VELOCITY` à partir de ce nombre de cartes sur un portefeuille (ADR-77) |
@@ -421,7 +421,7 @@ Unités mineures : exposant ISO 4217 de la devise (XOF 0, XAF 0, EUR 2, USD 2).
 
 Le grand livre ne contient que des comptes d'**argent** (`ASSET`, solde normal débiteur), des comptes de **droits** (`CLAIM`) et un compte d'**attente** (`SUSPENSE`). Les produits et charges d'une partie sont des sous-comptes de ses droits, identifiés par leur `purpose`. Le droit net d'une partie est la somme de ses sous-comptes (vue `party_position`).
 
-Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_party_id`, `wallet_id` (portefeuilles), `participation_id` (commerçants), `normal_side`, `allow_negative`, `hot`. Les comptes DOIVENT être créés à la demande (création du grand livre, activation d'un portefeuille, création d'une participation). La colonne « Grand livre » du modèle est implicite : les comptes `A-PSP-*`, `L-APP-*` et `L-LIAISON-*` ne vivent que dans le grand livre de l'app, avec `A-DETENTEUR-OPE`, `L-OPE-FRAIS`, `L-OPE-TVA`, `L-OPE-FPSP` et `L-OPE-PERTES` ; tous les autres, dans celui d'un événement.
+Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_party_id`, `wallet_id` (portefeuilles), `participation_id` (commerçants), `normal_side`, `allow_negative`, `hot`. Les comptes DOIVENT être créés à la demande (création du grand livre, activation d'un portefeuille, création d'une participation). Grand livre de chaque compte : `A-PSP-*`, `L-APP-*`, `L-LIAISON-*` et `L-OPE-FPSP` ne vivent que dans le grand livre de l'app ; `A-DETENTEUR-OPE`, `L-OPE-FRAIS`, `L-OPE-TVA` et `L-OPE-PERTES` existent dans les deux sortes ; tous les autres, `A-LIAISON-APP` compris, ne vivent que dans celui d'un événement.
 
 | Code (modèle) | `family` | `purpose` | Titulaire | Granularité | Solde normal | Négatif permis | Chaud |
 |---|---|---|---|---|---|---|---|
@@ -1238,7 +1238,7 @@ Option d'infrastructure activée par événement : un mini-PC sur le site, sur l
 - **Mêmes modules, pas même moteur** (ADR-164) : la passerelle tient une base PostgreSQL locale au schéma réduit (série de migrations propre) ; les règles pures sont partagées en TypeScript (`packages/shared-rules`) et prouvées par les mêmes scénarios de référence ; seul le central tient la comptabilité.
 - **Internet disponible** : elle relaie vers le central et garde une copie des soldes et des mots de passe des bracelets de l'événement (flux de réplication).
 - **Internet coupé** : après bascule, elle devient **la seule autorité** qui débite les portefeuilles de l'événement (`ledger.debit_authority = EDGE`). Les terminaux restent « en ligne » sur elle, sans plafond hors ligne.
-- Pendant `EDGE`, le central n'accepte que les **crédits** (recharges web, webhooks PSP) et refuse tout débit de portefeuille (`DEBIT_AUTHORITY_EDGE`).
+- Pendant `EDGE`, le central n'accepte que les **crédits** et refuse tout débit de portefeuille (`DEBIT_AUTHORITY_EDGE`).
 - **Ce que sert la passerelle** (ADR-52) : ventes, annulations, recharges en espèces ; au guichet, activation d'un bracelet sans frais prélevés sur le solde et caution payée en espèces, transmises ensuite au central dans la file `EDGE_SYNC`. Les conditions de caution et d'activation et l'ordre de dépense sont répliqués ; sans eux, la passerelle refuse (ADR-172, ADR-185). La passerelle refuse une recharge en espèces qui dépasserait un plafond ; le cas résiduel du rejeu suit §6.3 (ADR-292, remplace ADR-163). L'achat en « Autre » n'est pas servi (ADR-288). Restent indisponibles pendant `EDGE` : caution prélevée sur le solde, frais d'activation prélevés sur le solde, restitution d'un bracelet, paiements par QR et envois depuis l'app (détail : `sync_protocol.md` §9.6).
 - **Bascule** : par les fonctions de bascule du schéma (S12, §14.1) : `grant_edge_authority`, `ack_edge_handover`, `fail_edge_grant`, `request_edge_release`, `complete_edge_release`, `force_central_authority`. Elles seules changent l'autorité, en appelant la fonction interne `set_debit_authority`, qui prend un verrou exclusif (les écritures prennent le même verrou en partagé), attend les écritures en vol et incrémente `authority_epoch`. L'application NE DOIT PAS appeler `set_debit_authority` (§13.1). L'état `RELEASING` du handover est posé par l'API à la réception de `POST /edge/handovers/{id}/release`, avant la vérification du rattrapage. Les requêtes de débit portent `X-Authority-Epoch` ; une passerelle qui voit une époque supérieure à la sienne DOIT cesser de débiter (`STALE_AUTHORITY_EPOCH`).
 - **Retour** : la passerelle cesse de débiter, vide sa file vers le central (`POST /edge/sync-batches`, source `EDGE_SYNC`, clés d'origine des terminaux, et dans `metadata` : `origin_key`, `origin_occurred_at`, `origin_mode`, §5.4), puis le central reprend l'autorité. L'autorité DOIT être revenue au central avant le passage de l'événement en `RECONCILING` (`CL019`, §12.1).
@@ -1374,7 +1374,7 @@ Une caisse du guichet (`A-CAISSE-<série>`) existe par terminal `TOPUP_DESK`, cr
 
 ### 11.3 Rapprochements
 
-Chaque relevé PSP (grand livre de l'app) ou d'un compte de réception « Autre » est importé dans `external_statement_line` et rapproché ligne à ligne avec une transaction (`matched_tx_id`). Une ligne est unique par compte, source et référence externe (ADR-200). Le rapprochement automatique n'a lieu que si la ligne a le signe du mouvement net et un montant égal au net ou au brut (ADR-202). Un compte `A-PSP-*` est rapproché quand toutes ses lignes le sont et que les soldes concordent. Les relevés des comptes des détenteurs (Wave, banque) ne sont pas importés : la plateforme n'y accède pas (ADR-292).
+Chaque relevé PSP (grand livre de l'app) ou d'un compte de réception « Autre » est importé dans `external_statement_line` et rapproché ligne à ligne avec une transaction (`matched_tx_id`). Une ligne est unique par compte, source et référence externe (ADR-200). Le rapprochement automatique n'a lieu que si la ligne a le signe du mouvement net et un montant égal au net ou au brut (ADR-202). Un compte `A-PSP-*` est rapproché quand toutes ses lignes le sont et que les soldes concordent. La plateforme n'accède à aucun compte d'un détenteur (ADR-292) : le relevé d'un compte de réception « Autre » est un export fourni par le détenteur pour la durée de l'événement ; ses autres mouvements, et ceux de ses autres comptes, ne sont pas suivis.
 
 **Comptes « Autre »** (ADR-283, ADR-288) : chaque compte `A-AUTRE-<moyen>` se rapproche avec le relevé du compte réel qui a reçu l'argent ; un achat validé sans ligne au relevé est un écart à expliquer ; une perte confirmée s'écrit par `ADJUSTMENT`, à deux, au débit du payeur désigné par `cash_diff_bearer` et au crédit de `A-DETENTEUR-<détenteur>`. Le rapprochement se fait achat par achat, même après la fermeture de la session (ADR-292). La photo d'un reçu est effacée 90 jours après le rapprochement (§13.5).
 
@@ -1438,7 +1438,7 @@ stateDiagram-v2
   DRAFT --> LIVE: configuration validée
   LIVE --> CLOSING: fin des ventes
   CLOSING --> RECONCILING: terminaux synchronisés
-  RECONCILING --> SETTLING: caisses, PSP, anomalies soldés
+  RECONCILING --> SETTLING: caisses, achats « Autre », anomalies soldés
   SETTLING --> CLOSED: casse passée, frais calculés, versements faits, positions soldées
 ```
 
@@ -1447,7 +1447,7 @@ stateDiagram-v2
 1. vérifie que le passage est prévu (diagramme ci-dessus, sans retour en arrière ; sinon `CL018`) ;
 2. prend d'abord le verrou consultatif exclusif d'autorité de chaque grand livre de l'événement (portée `EVENT`, dans l'ordre des identifiants), ce qui attend les écritures en vol, puis verrouille les lignes des grands livres en `FOR NO KEY UPDATE`. `grant_edge_authority` et `force_central_authority` suivent le même ordre (verrous consultatifs, puis lignes), pour éviter les interblocages ;
 3. vérifie les conditions que la base sait calculer (sinon `CL019`, le message nomme la condition), voir ci-dessous ;
-4. met à jour le statut des grands livres : `DRAFT` à `LIVE` → `OPEN` ; `CLOSING` à `SETTLING` → `CLOSING` ; `CLOSED` → `LOCKED` par `lock_settled_ledger` si toutes les positions sont soldées, sinon `CLOSING` avec `locked_until` posé (voir « Clôture avec soldes restants ») ;
+4. met à jour le statut des grands livres : `DRAFT` à `LIVE` → `OPEN` ; `CLOSING` à `SETTLING` → `CLOSING` ; `CLOSED` → `LOCKED` par `lock_settled_ledger` si toutes les positions sont soldées, sinon `CLOSING` avec `locked_until` posé (voir « Clôture avec casse due au compte légal ») ;
 5. enregistre le passage dans `event_status_history` (auteur, date, total des soldes restants à la clôture).
 
 Conditions calculées par la base :
