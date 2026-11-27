@@ -294,6 +294,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-287 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
 | ADR-288 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
 | ADR-289 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
+| ADR-290 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4641,3 +4642,16 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** Aucun code à changer : la SPEC rejoint le dépôt. Une caution de mode D reste chez le détenteur du guichet (`A-CAISSE`) et n'entre pas dans la compensation (ADR-284). SPEC §5.3, §7.9.
 - **Alternatives écartées.** Espèces ou « Autre », rendue en espèces (B) ; espèces, « Autre » ou app, rendue par le même canal (C). B pourra être ajoutée plus tard sans rien défaire.
 - **Références.** ADR-53, ADR-91, ADR-282, ADR-283, ADR-284 ; `kitty-specs/bracelets-nfc-01M4TD3W/spec.md` C-007 ; `apps/api/src/media/lifecycle/deposit.service.ts`.
+
+## ADR-290 — Configurations PSP du prestataire, moyens activés événement par événement
+
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 12 de l'étape §10-§11 de la SPEC 2.0). Modifie ADR-70 (point 3) et ADR-72.
+- **Contexte.** Depuis ADR-282, tout achat d'UV payé par un PSP (app festivalier, borne) est encaissé sur le compte du prestataire ; le guichet n'utilise plus de PSP. Le dépôt rattache encore les configurations PSP à l'organisateur et exige que leur titulaire soit le détenteur des fonds (ADR-72, migration `0037`).
+- **Décision.**
+  1. **Le prestataire définit ses moyens de paiement** : chaque configuration PSP (moyen, fournisseur, identifiants rangés dans le coffre, statut) lui appartient et il en est le titulaire. Il peut en avoir plusieurs par moyen et par pays.
+  2. **Activation par événement.** Pour chaque événement, le prestataire active les moyens convenus avec l'organisateur, et pour chacun la configuration à utiliser (`event_psp_selection`). Un moyen non activé n'est pas proposé dans l'app ni à la borne, et toute recharge par ce moyen est refusée (`PSP_NOT_CONFIGURED`). Il n'y a plus de configuration par défaut appliquée sans choix.
+  3. Exemple visé : un organisateur sponsorisé par Orange Money obtient un événement où seul Orange Money est activé, sans Wave, PayDunya ni Stripe.
+  4. Les règles existantes restent : activation d'une configuration à deux personnes ; changement de sélection pendant `LIVE` à deux personnes ; une recharge garde la configuration avec laquelle elle a été lancée (`psp_topup`).
+- **Conséquences.** Migration : `psp_configuration.organizer_id` retiré ou facultatif, titulaire = prestataire vérifié par la base, repli sur la configuration par défaut supprimé, `event_psp_selection` réglé par l'`OPERATOR_ADMIN`. Contrat et back-office : écran d'activation des moyens par événement. SPEC §4.2, §8.5, §11.1, §14.2.
+- **Alternatives écartées.** Configurations par organisateur avec le prestataire pour titulaire (identifiants copiés chez chaque organisateur) ; une configuration unique par prestataire et par moyen, sans choix par événement.
+- **Références.** ADR-70, ADR-72, ADR-77, ADR-82, ADR-133, ADR-282 ; migration `0037`.
