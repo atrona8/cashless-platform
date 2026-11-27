@@ -294,9 +294,10 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-287 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
 | ADR-288 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
 | ADR-289 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
-| ADR-290 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 |
+| ADR-290 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 ; point 2 remplacé par ADR-293 |
 | ADR-291 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 ; sans objet depuis ADR-292 |
 | ADR-292 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 |
+| ADR-293 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4647,7 +4648,7 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 ## ADR-290 — Configurations PSP du prestataire, moyens activés événement par événement
 
-- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 12 de l'étape §10-§11 de la SPEC 2.0). Modifie ADR-70 (point 3) et ADR-72.
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 12 de l'étape §10-§11 de la SPEC 2.0). Modifie ADR-70 (point 3) et ADR-72. Point 2 (activation par événement) et point 3 remplacés par ADR-293.
 - **Contexte.** Depuis ADR-282, tout achat d'UV payé par un PSP (app festivalier, borne) est encaissé sur le compte du prestataire ; le guichet n'utilise plus de PSP. Le dépôt rattache encore les configurations PSP à l'organisateur et exige que leur titulaire soit le détenteur des fonds (ADR-72, migration `0037`).
 - **Décision.**
   1. **Le prestataire définit ses moyens de paiement** : chaque configuration PSP (moyen, fournisseur, identifiants rangés dans le coffre, statut) lui appartient et il en est le titulaire. Il peut en avoir plusieurs par moyen et par pays.
@@ -4683,3 +4684,15 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** SPEC §1, §3, §4.2, §4.4, §5, §6, §7.8, §7.9, §8, §9, §10.4, §11, §12, §13 réécrites ; §14 à §17 à reprendre. Code du dépôt à retirer : mission des remboursements (demandes, canaux, réclamations tardives, `refund_cash_due`), mode borne dans `device`. Code à écrire : grand livre de l'app, liaison, envoi vers un bracelet, choix de caution par événement. **Risque réglementaire** : un solde permanent utilisable chez plusieurs organisateurs sort des conditions « un réseau = un émetteur » et « durée limitée » de l'instrument à usage limité (§6.5) ; avis écrit du juriste exigé avant de servir le portefeuille de l'app. La perte des UV non consommées est aussi à faire valider (droit de la consommation).
 - **Alternatives écartées.** Transfert entre festivaliers (proposé puis retiré par le porteur) ; portefeuille de l'app limité à un organisateur (S1 = B) ; caution unique imposée (S2) ; rendu des espèces dues (S3 = B) ; retour des UV d'un bracelet vers l'app (S4 = B) ; un seul grand livre par prestataire (S5 = B) ; suivi compte par compte de l'argent du détenteur (Q13 initiale).
 - **Références.** ADR-48, ADR-53, ADR-63, ADR-67, ADR-163, ADR-242 à 247, ADR-282 à 291 ; document d’avis « Simplification du système : risque réglementaire et questions ouvertes » du 27/11/2026.
+
+## ADR-293 — Moyens de paiement de l'app réglés par le prestataire, sans choix par événement
+
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question Q14 = B). Remplace les points 2 et 3 d'ADR-290 ; garde ses points 1 et 4.
+- **Contexte.** ADR-290 faisait activer par le prestataire, pour chaque événement, les moyens PSP convenus avec l'organisateur (par exemple Orange Money seul pour un événement sponsorisé). Depuis ADR-292, un paiement PSP ne se fait plus que dans l'app et crédite le portefeuille de l'app, qui n'est lié à aucun événement : l'activation par événement n'a plus d'objet. Le guichet, seul lieu de paiement propre à un événement, n'utilise aucun PSP.
+- **Décision.**
+  1. Le prestataire règle **une fois**, pour l'app, les moyens proposés et, pour chacun, la configuration PSP à utiliser, par devise (`app_psp_selection` : prestataire, devise, moyen → configuration). Le changement demande deux personnes. Un moyen sans sélection n'est pas proposé, et un achat par ce moyen est refusé (`PSP_NOT_CONFIGURED`). Pas de configuration par défaut appliquée sans choix.
+  2. **Aucun choix de moyen par événement**, ni dans l'app ni au guichet (les moyens « Autre » restent ceux de §8.5). Un accord de sponsoring se gère hors du système.
+  3. Une recharge garde la configuration avec laquelle elle a été lancée (`psp_topup`).
+- **Conséquences.** `event_psp_selection` retirée ; action d'approbation `EVENT_PSP_SELECTION` remplacée par `APP_PSP_SELECTION`. SPEC §3.4, §10.4, §11.1, §14.2, §17. Contrat et back-office : écran des moyens de l'app du prestataire.
+- **Alternatives écartées.** Moyens « Autre » du guichet choisis par événement (Q14 = A) ; achat dans l'app rattaché à un événement choisi (Q14 = C, contournable).
+- **Références.** ADR-70, ADR-72, ADR-82, ADR-282, ADR-290, ADR-292.

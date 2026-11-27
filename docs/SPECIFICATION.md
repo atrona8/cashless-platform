@@ -285,7 +285,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
 | `ADJUSTMENT`, `ANOMALY_RESOLUTION` | Écriture manuelle (`source = BACKOFFICE`), indemnisation d'un commerçant | Rôle de l'opération (back-office) |
 | `WALLET_UNBLOCK` | Déblocage d'un portefeuille après contestation (`requestWalletUnblock`, ADR-133) | Rôle de l'opération (back-office) |
 | `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26) | Rôle de l'opération (back-office) |
-| `EVENT_PSP_SELECTION` | Changement de configuration PSP d'un événement pendant `LIVE` (`setEventPspSelection`, S26b) | `ORGANIZER_ADMIN` |
+| `APP_PSP_SELECTION` | Changement de la configuration PSP d'un moyen de l'app (ADR-293 ; remplace `EVENT_PSP_SELECTION`, opération à nommer) | `OPERATOR_ADMIN` |
 | `EVENT_GO_LIVE` | Passage d'un événement en `LIVE` (`transitionEventStatus`) | `ORGANIZER_ADMIN` (ADR-82) |
 | `EVENT_SETTINGS_CHANGE`, `EVENT_OPERATOR_SETTINGS_CHANGE` | Réglages d'un événement `LIVE` (`updateEvent`), de l'organisateur ou du prestataire | Rôle qui règle le réglage (ADR-82) |
 | `PARTICIPATION_CHANGE` | Participation d'un événement `LIVE` (`createParticipation`, `updateParticipation`) | `ORGANIZER_ADMIN` |
@@ -1333,7 +1333,7 @@ Le prestataire de la session est déduit de l'identité authentifiée, jamais d'
 | QR commerçant | Création, consultation, paiement depuis l'app, annulation |
 | App festivalier | Code à usage unique, jetons, profil, portefeuilles, historique, bracelets, rattachement, perte, QR client, portefeuille de l'app (achat, envoi vers un bracelet) |
 | Versements et compensation (back-office) | Versements préparés, validation, blocage, contestation, confirmation, échec, export ; compensation entre détenteurs ; calendriers (§11.4, §11.5) |
-| Moyens de paiement (back-office) | Configurations PSP du prestataire, activation par événement (§11.1) |
+| Moyens de paiement (back-office) | Configurations PSP du prestataire, moyens de l'app (§11.1) |
 | Demandes d'approbation (back-office) | Liste, consultation, approbation et exécution, refus (§3.4) |
 | Passerelle | Autorité de débit, bascule, canal de contrôle, réplication, resynchronisation |
 
@@ -1347,10 +1347,10 @@ Il manque au contrat, et l'agent DOIT ajouter : les endpoints du back-office (or
 
 **Encaissement** (ADR-282, ADR-292). Tout achat d'UV payé par un PSP se fait dans l'app festivalier, vers le portefeuille de l'app, et est encaissé sur **le compte du prestataire** (grand livre de l'app, §6.6). Le guichet ne lance jamais de paiement PSP (§8.5).
 
-**Configurations** (ADR-290, modifie ADR-70 point 3 et ADR-72) :
+**Configurations** (ADR-290, ADR-293, modifient ADR-70 point 3 et ADR-72) :
 
 - Le prestataire définit ses moyens de paiement : chaque configuration PSP (`psp_configuration` : moyen, fournisseur, identifiants rangés dans Secrets Manager, statut) lui appartient, et il en est le titulaire ; il peut en avoir plusieurs par moyen et par pays. L'activation d'une configuration demande deux personnes.
-- **Pour chaque événement**, le prestataire active les moyens convenus avec l'organisateur, et pour chacun la configuration à utiliser (`event_psp_selection`, réglé par l'`OPERATOR_ADMIN` ; à deux pendant `LIVE`). Un moyen non activé n'est pas proposé, et une recharge par ce moyen est refusée (`PSP_NOT_CONFIGURED`, `CL042`). **Point ouvert (Q14)** : un achat dans l'app alimente le portefeuille de l'app, qui n'est lié à aucun événement (ADR-292) ; l'effet de l'activation par événement sur ces achats est à trancher. Il n'y a pas de configuration par défaut appliquée sans choix. Exemple : un événement sponsorisé par Orange Money n'active que lui.
+- **Moyens de l'app** (ADR-293) : le prestataire règle une fois, par devise, les moyens proposés dans l'app et, pour chacun, la configuration à utiliser (`app_psp_selection`, réglée par l'`OPERATOR_ADMIN`, changement à deux personnes). Un moyen sans sélection n'est pas proposé, et un achat par ce moyen est refusé (`PSP_NOT_CONFIGURED`, `CL042`). Il n'y a pas de configuration par défaut appliquée sans choix. Aucun choix de moyen par événement : un accord de sponsoring se gère hors du système.
 - Une recharge garde la configuration avec laquelle elle a été lancée (`psp_topup`).
 - Le dépôt rattache encore les configurations à l'organisateur et exige « titulaire = détenteur des fonds » (migration `0037`) : à aligner.
 
@@ -1683,7 +1683,7 @@ L'agent DOIT ajouter les éléments suivants par migrations, avec la RLS forcée
 | S20 | `cash_session` | Caisse, agent, ouverture, fermeture, compté, théorique, transaction de fermeture | §11.2 |
 | S21 | `api_idempotency` | Clé, portée, empreinte de la requête, statut, réponse, expiration | §10.2 |
 | S26 | `psp_configuration` | Par organisateur et par moyen (`WAVE`, `ORANGE_MONEY`, `CARD`) : fournisseur (`WAVE`, `ORANGE_MONEY`, `PAYDUNYA`, `STRIPE`, extensible), titulaire (détenteur des fonds), référence des secrets dans Secrets Manager, statut (`DRAFT`, `ACTIVE`, `SUSPENDED`), validité, auteur et valideur ; plusieurs configurations actives possibles par organisateur et par moyen (titulaires différents), dont **au plus une par défaut** (`is_default`) ; `psp_topup` porte la configuration utilisée (ADR-70, ADR-72) | §11.1 |
-| S26b | `event_psp_selection` | Par événement et par moyen : configuration S26 retenue (clé `(event_id, method)`). Contrôles à l'écriture, en base (déclencheur ou contrainte) : la configuration appartient à l'organisateur de l'événement, est `ACTIVE`, et son titulaire = `ledger.funds_holder_id` de l'événement. Sans ligne : configuration par défaut de l'organisateur, soumise au même contrôle au moment de la recharge (sinon `PSP_NOT_CONFIGURED`). Changement pendant `LIVE` : auteur et valideur ; il ne vaut que pour les recharges suivantes | §11.1 |
+| S26b | `app_psp_selection` (remplace `event_psp_selection`, ADR-293) | Par prestataire, devise et moyen : configuration S26 retenue. Contrôles à l'écriture, en base : la configuration appartient au prestataire et est `ACTIVE`. Sans ligne : moyen non proposé (`PSP_NOT_CONFIGURED`), jamais de repli. Changement : auteur et valideur ; il ne vaut que pour les achats suivants. Texte complet à l'étape §14 | §11.1 |
 | S22 | `account_mapping` | Entité, `purpose`, type de transaction, compte légal, version | §12.3 |
 
 Les noms sont indicatifs ; les contenus minimaux sont normatifs.
@@ -1728,7 +1728,7 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 
 | Point | Valeur à implémenter | Paramètre |
 |---|---|---|
-| OP-B1 Paiements | Décidé (ADR-70) : titulaire = détenteur des fonds ; Wave et Orange Money en direct ; carte configurée par organisateur (PayDunya ou Stripe en V1). En attendant les accès de test : faux PSP | `psp_configuration` (S26), Secrets Manager |
+| OP-B1 Paiements | Décidé (ADR-70, ADR-290, ADR-293) : configurations du prestataire, titulaire le prestataire ; Wave et Orange Money en direct ; carte par PayDunya ou Stripe en V1 ; moyens de l'app réglés par le prestataire. En attendant les accès de test : faux PSP | `psp_configuration` (S26), Secrets Manager |
 | OP-B2 Envoi des codes à usage unique | Décidé (ADR-66) : WhatsApp puis SMS, deux fournisseurs SMS. Fournisseurs à choisir sur devis ; en attendant, port `OtpSender` avec chaîne de canaux et faux fournisseurs | Port `OtpSender` |
 | Casse (partie d'OP-N3) | Décidé (ADR-292, remplace ADR-67) : casse au début du règlement, définitive | — |
 | OP-N6 Assiette des frais du prestataire | Décidé (ADR-68, ADR-292) : brut seulement | `contract.operator_fee_basis` |
@@ -1748,7 +1748,7 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 | OP-N3 Taxes, caution acquise, SYSCOHADA | TVA 18 % TTC sur frais et commissions ; caution acquise sans taxe ; correspondance SYSCOHADA indicative (§12.3) | `jurisdiction_profile.rules`, `account_mapping` | Expert-comptable |
 | `sync_deadline_hours` | Décidé (ADR-73) : 72 h après la fin de l'événement, contrôlé au passage à `SETTLING` | `event.sync_deadline_hours`, `event_sync_deadline` | — |
 | OP-N9 Contestations carte | Décidé (ADR-77, ADR-292) : dans le grand livre de l'app, supportées par le prestataire au-delà du solde | `card_topup_daily_max_per_card`, `card_alert_cards_per_wallet` (prestataire) | — |
-| Rattachement de la configuration PSP | Décidé (ADR-72) : configurations de l'organisateur, choix par événement (S26b), défaut de l'organisateur sinon | `psp_configuration`, `event_psp_selection` | — |
+| Rattachement de la configuration PSP | Décidé (ADR-290, ADR-293) : configurations du prestataire, une sélection par moyen et par devise pour l'app, sans choix par événement ni défaut | `psp_configuration`, `app_psp_selection` | — |
 | Double validation par l'API | Décidé (ADR-74) : jeton d'approbation sur place au guichet (5 min), demande puis approbation au back-office (24 h) | `X-Approval-Token`, `approval_request` | — |
 | OP-N11 Région | `eu-west-3` (Paris), provisoire (ADR-65) | Paramètre de déploiement, par prestataire | Mesure de latence et juriste |
 | OP-N12 Conservation | 5 ans pour les écritures ; données personnelles anonymisées 13 mois après la dernière activité | `rules.retention_days` | Juriste |
