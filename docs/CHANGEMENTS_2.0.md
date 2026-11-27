@@ -4,8 +4,8 @@
 |---|---|
 | Objet | Liste, section par section, des écarts entre `SPECIFICATION.md` 1.2 (2 octobre 2026) et 2.0, avec l'ADR qui justifie chacun. Sert aux missions Spec-kitty pour savoir ce qui change. Non normatif : la SPEC fait foi. |
 | Référence | Dépôt `atrona8/cashless-platform`, `main@4ea39d7` (23/11/2026), plus les ADR-233 à 280 de la réconciliation (ADR-280 M1). |
-| État | **Étapes 1 à 5 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7, §8 et §9** (26/11/2026). §10 à §17 : texte de la 1.2, à reprendre (ordre : §10-§11, §12-§13, §14-§17). |
-| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§10). |
+| État | **Étapes 1 à 6 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7, §8 et §9** (26/11/2026), **§10-§11** (27/11/2026, Q10 et Q11 en attente). §12 à §17 : texte de la 1.2, à reprendre (ordre : §12-§13, §14-§17). |
+| Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§11). |
 
 ## 1. En-tête et §0
 
@@ -72,10 +72,10 @@
 **Points ouverts relevés à l'étape §5-§6** (à poser aux étapes qui les traitent) :
 
 1. ~~**Caution payée en « Autre ».**~~ **Réglé le 26/11/2026** (question Q9, ADR-289) : caution de mode D en espèces seulement, rendue en espèces.
-2. **Remboursement par virement bancaire au back-office.** ADR-284 fixe le payeur pour le mobile money (prestataire) et les espèces (détenteur du guichet), pas pour le virement. La SPEC écrit « compte bancaire du payeur » sans le désigner. Étape §11.
+2. **Remboursement par virement bancaire au back-office.** Posé comme question Q11 (en attente) ; SPEC §11.6 : « à fixer ».
 3. **Réversibilité (§6.5 point 7).** L'argent de l'app et de la borne est chez le prestataire (ADR-282). Si le juriste refuse l'exemption, faut-il aussi pouvoir confier cet argent à un établissement agréé ? Avis du juriste.
 4. **`CL058` non traduit.** L'inscription d'une passerelle sans grand livre unique renvoie `500` au lieu d'un code métier. À corriger dans `sqlstate-map.ts` (renforcement de lisibilité, sans changement de droit).
-5. **Configurations PSP.** Le titulaire des configurations de l'app et de la borne devient le prestataire (ADR-282) ; `psp_configuration` et `event_psp_selection` sont à revoir à l'étape §11.
+5. ~~**Configurations PSP.**~~ **Réglé le 27/11/2026** (question Q12, ADR-290) : configurations du prestataire, moyens activés par événement.
 
 ## 7. §7 Bracelets NFC
 
@@ -114,9 +114,29 @@
 | §9.7 | Mêmes modules (base locale réduite, `shared-rules`) ; réplication des conditions de caution, d'activation et de l'ordre de dépense ; espèces au rejeu ; pas de « Autre » ; ventes `EDGE_ONLINE` plafonnées (50 000 / 500 000 XOF) ; jeton expiré toléré au guichet ; époque `STALE` ; rendu bloqué ; pas de rejeu depuis une passerelle perdue ; inscription par une personne avec délai de 30 min ; ordres locaux à deux ; purge ; clés simulées jusqu'à la 12b | ADR-155 à 165, ADR-167 à 173, ADR-182, ADR-185, ADR-186, ADR-188, ADR-288 | Dépôt (sauf « Autre » refusé : à servir) |
 | §9.8 | Réglages jamais modifiables sur le terminal ; nouveaux réglages `vendor_idle_minutes`, `kiosk_idle_seconds`, `staff_session_idle_minutes`, `staff_session_max_minutes` ; règles du verrouillage | ADR-268, ADR-276, ADR-281 (Q5) | À servir |
 
-## 10. Questions posées au porteur (une à la fois)
+## 10. §10 API et §11 Argent réel (avec §1.3, §3.4, §4.2, §4.4)
 
-En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288 ; Q9 dans ADR-289.
+| Section | Changement | Source | État |
+|---|---|---|---|
+| §1.3 | « Versements automatiques » hors V1 devient « virement par API » hors V1 : le système prépare les versements | ADR-285 | À servir |
+| §3.4 | Action `PAYOUT` : validation d'un versement préparé ; `PLATFORM_ADMIN` pour la redevance ; payeur pour la compensation ; confirmation selon `payout_confirmation_mode` ; échec par une personne distincte | ADR-204, ADR-214, ADR-286 | À servir (dépôt : ADR-204) |
+| §4.2 | Nouveaux réglages `payout_delay`, `payout_day_type`, `payout_confirmation_mode`, `upward_dispute_mode`, `internal_payout_destination` ; valeurs par défaut des délais à fixer par la plateforme | ADR-285 à 287 | À servir |
+| §4.4 | **Réécrite** : deux détenteurs (prestataire pour l'app et la borne, détenteur des fonds pour le guichet) ; `funds_holder` ne désigne plus que le détenteur du guichet ; plus de colonne « qui initie un versement » | ADR-282, ADR-284 à 286, ADR-290 | À servir |
+| §10.1 | `Accept-Language` : `fr`, `en` (back-office) ; `fr`, `en`, `es`, `it`, `pt` (apps) | ADR-239, ADR-266 | À servir |
+| §10.2 | Empreinte sur le chemin concret, clé liée à l'appelant ; PIN sous dérivé argon2 | ADR-116, ADR-126 | Dépôt |
+| §10.3 | Personnel par le serveur d'identité (seul émetteur), `X-Staff-Authorization` ; festivaliers et `X-Customer-Pin` ; terminaux : trois preuves ensemble, grâce de 60 s, `DEVICE_REVOKED` ; jeton d'approbation signé par le serveur d'identité via `createApprovalToken` | ADR-107, ADR-108, ADR-113, ADR-115, ADR-235, ADR-255, ADR-276, ADR-279, ADR-280 K3, K4, K10 | Terminaux : dépôt ; serveur d'identité, PIN du festivalier, jeton par l'API : à servir |
+| §10.4 | Groupes ajoutés : personnel, « Autre » et sessions de caisse, identification, versements et compensation, moyens de paiement, code de maintenance | ADR-226, ADR-247, ADR-276, ADR-283, ADR-285, ADR-290 | À servir |
+| §11.1 | Encaissement PSP sur le compte du prestataire ; **configurations du prestataire, moyens activés par événement**, sans défaut ; adaptateurs réels reportés ; `A-PSP` négatif ; pays de l'événement | ADR-70, ADR-72, ADR-77, ADR-131, ADR-133, ADR-282, ADR-290 ; question Q12 | À servir (dépôt : configurations de l'organisateur, migration `0037`) |
+| §11.2 | Une caisse par terminal du guichet, écriture refusée sans session, comptage à l'aveugle, fermeture par un superviseur ; déclaration par moyen « Autre » ; dépôt à deux | ADR-132, ADR-133, ADR-276, ADR-283 | Dépôt ; « Autre » : à servir |
+| §11.3 | Unicité des lignes, rapprochement par signe et montant, verrous avec les remboursements, ligne tardive (limite) ; comptes « Autre » et photo effacée à 90 jours | ADR-200, ADR-202, ADR-203, ADR-212, ADR-283 | Dépôt ; « Autre » : à servir |
+| §11.4 | **Réécrite** : versements préparés par le système, date (fin + délai, jamais avant `SETTLING`), calendrier par pays, réglages par relation, stand interne, cycle (préparé, bloqué, validé, confirmé, échec), contestation vers le haut, export et IBAN chiffré | ADR-204, ADR-214, ADR-218, ADR-285 à 287 | À servir (dépôt : lots d'ADR-204) |
+| §11.5 | **Nouvelle** : compensation entre les deux détenteurs, position par détenteur, un virement, recalcul final ; réserve pour les remboursements en ligne **à fixer (Q10)** | ADR-284, ADR-288 | À servir |
+| §11.6 | **Nouvelle** (ex-fin de §11.4) : remboursements ; payeur selon le canal ; virement bancaire **à fixer (Q11)** | ADR-189, ADR-191, ADR-284 | Dépôt ; payeurs : à servir |
+| §14.2 | S26 et S26b encore décrits « par organisateur » : à réécrire à l'étape §14-§17 | ADR-290 | À faire |
+
+## 11. Questions posées au porteur (une à la fois)
+
+En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288 ; Q9 dans ADR-289 ; Q12 dans ADR-290. Q10 et Q11 sont en attente.
 
 | # | Sujet | Sources en conflit | Options | Recommandation | Décision |
 |---|---|---|---|---|---|
@@ -129,7 +149,10 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | Q7 | Écriture d'un achat « Autre » | Règles des espèces (ADR-63, ADR-137, ADR-163) **contre** celles d'« Autre » (ADR-283 : en ligne seul, preuve, superviseur) | **A** nouveau type `TOPUP_OTHER`. **B** `TOPUP_CASH` avec un champ « moyen ». **C** type général `TOPUP_DESK` | A : la base garantit seule la différence, sans test de champ dans chaque règle | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.3, §5.4, §6.3 |
 | Q8 | Écriture de la compensation entre détenteurs | ADR-284 (un seul virement) sans écriture fixée | **A** deux temps avec un compte de transit, position par détenteur contrôlée à la clôture. **B** une écriture à la confirmation. **C** hors grand livre | A : dit à tout moment où est l'argent, y compris en transit | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.1, §5.2, §5.3 |
 | Q9 | Paiement d'une caution de mode D | SPEC 1.2 §7.9 (espèces ou mobile money, rendue par le même canal) **contre** le dépôt (espèces seulement, C-007) et ADR-282 (le guichet ne lance plus de PSP) | **A** espèces seulement, rendue en espèces. **B** espèces ou « Autre », rendue en espèces. **C** espèces, « Autre » ou app, rendue par le même canal | A : petit montant rendu au guichet de retour ; le mode C existe pour qui ne veut pas payer à part ; B reste possible plus tard | **A**, Fadel, 26/11/2026. ADR-289 ; SPEC §5.3, §7.9 |
+| Q10 | Réserve du prestataire pour les remboursements en ligne | ADR-284 point 4 (« le prestataire garde de quoi payer ») sans montant | **A** tous les soldes payés restants. **B** un pourcentage réglable. **C** aucune réserve | A : personne n'avance d'argent | **En attente** (mise de côté par Fadel le 26/11/2026). SPEC §11.5 : « à fixer » |
+| Q11 | Payeur d'un remboursement par virement bancaire | ADR-284 point 4 (mobile money : prestataire ; espèces : guichet) sans le virement | **A** le prestataire. **B** le détenteur du guichet. **C** choisi à chaque demande | A : une seule règle, le guichet rend les espèces, le reste est payé par le prestataire | **En attente** (mise de côté par Fadel le 26/11/2026). SPEC §11.6 : « à fixer » |
+| Q12 | Propriété des configurations PSP | ADR-72 et le dépôt (configurations de l'organisateur, titulaire = détenteur des fonds) **contre** ADR-282 (encaissement PSP sur le compte du prestataire) | **A** configurations du prestataire, choix par événement. **B** par organisateur, titulaire le prestataire. **C** une seule par prestataire et par moyen | A | **A précisée**, Fadel, 27/11/2026 : le prestataire définit ses configurations et, pour chaque événement, active les moyens convenus avec l'organisateur (par exemple Orange Money seul pour un événement sponsorisé). ADR-290 ; SPEC §11.1 |
 
-## 11. Opérations citées qui ne sont pas encore au contrat
+## 12. Opérations citées qui ne sont pas encore au contrat
 
-À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents`, `resolveClaimCode` (ADR-234) ; route de guichet de recherche des bracelets d'une personne, par code imprimé ou par numéro avec code à usage unique (ADR-259, ADR-280 K7, nom à fixer) ; `createDeviceMaintenanceCode` (ADR-247) ; achat d'UV au guichet en « Autre » avec détail du moyen et preuve (ADR-283, ADR-288 : extension de `createCashTopup` ou opération propre, à fixer) ; code PIN de paiement du festivalier (création, changement, réinitialisation, en-tête `X-Customer-Pin`, ADR-235) ; déclaration par moyen à la fermeture de caisse (`closeCashSession`, ADR-283). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.
+À ajouter à `openapi.yaml` à l'étape du contrat : `activateVendor`, `changeVendorPin`, `unlockVendor` (ADR-267, ADR-269) ; `createStaffSession`, `resendCashierAccess`, `unlockCashier` (ADR-276) ; `createApprovalToken` (ADR-255) ; `listPublicEvents`, `resolveClaimCode` (ADR-234) ; route de guichet de recherche des bracelets d'une personne, par code imprimé ou par numéro avec code à usage unique (ADR-259, ADR-280 K7, nom à fixer) ; `createDeviceMaintenanceCode` (ADR-247) ; achat d'UV au guichet en « Autre » avec détail du moyen et preuve (ADR-283, ADR-288 : extension de `createCashTopup` ou opération propre, à fixer) ; code PIN de paiement du festivalier (création, changement, réinitialisation, en-tête `X-Customer-Pin`, ADR-235) ; déclaration par moyen à la fermeture de caisse (`closeCashSession`, ADR-283) ; versements préparés par le système (validation, blocage avec motif, contestation, confirmation à deux), calendriers par pays et jours fermés du prestataire, compensation entre détenteurs (ADR-285 à 288) ; activation des moyens de paiement par événement par le prestataire (ADR-290). Les autres opérations des ADR-233 à 279 seront relevées aux étapes suivantes.
