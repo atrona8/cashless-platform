@@ -295,6 +295,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-288 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
 | ADR-289 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
 | ADR-290 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 |
+| ADR-291 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4655,3 +4656,12 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** Migration : `psp_configuration.organizer_id` retiré ou facultatif, titulaire = prestataire vérifié par la base, repli sur la configuration par défaut supprimé, `event_psp_selection` réglé par l'`OPERATOR_ADMIN`. Contrat et back-office : écran d'activation des moyens par événement. SPEC §4.2, §8.5, §11.1, §14.2.
 - **Alternatives écartées.** Configurations par organisateur avec le prestataire pour titulaire (identifiants copiés chez chaque organisateur) ; une configuration unique par prestataire et par moyen, sans choix par événement.
 - **Références.** ADR-70, ADR-72, ADR-77, ADR-82, ADR-133, ADR-282 ; migration `0037`.
+
+## ADR-291 — Remboursement par virement bancaire payé par le prestataire
+
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 11 de l'étape §10-§11 de la SPEC 2.0, option A). Précise ADR-284 point 4.
+- **Contexte.** ADR-284 fixe le payeur d'un remboursement par mobile money (le prestataire) et en espèces au guichet (le détenteur du guichet), pas celui d'un virement bancaire, créé au back-office, en général pour un gros montant.
+- **Décision.** Un remboursement par virement bancaire est payé par **le prestataire**, depuis son compte bancaire (`A-BANQUE-OPE`), comme le mobile money. Règle unique : le guichet rend les espèces ; tout autre remboursement est payé par le prestataire. La compensation et le recalcul final (ADR-284) corrigent les écarts entre les deux détenteurs.
+- **Conséquences.** `WALLET_REFUND` de canal `BANK_TRANSFER` crédite `A-BANQUE-OPE` ; la position du prestataire en tient compte. SPEC §5.3, §11.5, §11.6.
+- **Alternatives écartées.** Payé par le détenteur du guichet (B) ; payeur choisi à chaque demande (C).
+- **Références.** ADR-53, ADR-76, ADR-284, ADR-288.

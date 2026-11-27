@@ -4,7 +4,7 @@
 |---|---|
 | Objet | Liste, section par section, des écarts entre `SPECIFICATION.md` 1.2 (2 octobre 2026) et 2.0, avec l'ADR qui justifie chacun. Sert aux missions Spec-kitty pour savoir ce qui change. Non normatif : la SPEC fait foi. |
 | Référence | Dépôt `atrona8/cashless-platform`, `main@4ea39d7` (23/11/2026), plus les ADR-233 à 280 de la réconciliation (ADR-280 M1). |
-| État | **Étapes 1 à 6 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7, §8 et §9** (26/11/2026), **§10-§11** (27/11/2026, Q10 et Q11 en attente). §12 à §17 : texte de la 1.2, à reprendre (ordre : §12-§13, §14-§17). |
+| État | **Étapes 1 à 6 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7, §8 et §9** (26/11/2026), **§10-§11** (27/11/2026, Q10 en attente). §12 à §17 : texte de la 1.2, à reprendre (ordre : §12-§13, §14-§17). |
 | Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§11). |
 
 ## 1. En-tête et §0
@@ -72,7 +72,7 @@
 **Points ouverts relevés à l'étape §5-§6** (à poser aux étapes qui les traitent) :
 
 1. ~~**Caution payée en « Autre ».**~~ **Réglé le 26/11/2026** (question Q9, ADR-289) : caution de mode D en espèces seulement, rendue en espèces.
-2. **Remboursement par virement bancaire au back-office.** Posé comme question Q11 (en attente) ; SPEC §11.6 : « à fixer ».
+2. ~~**Remboursement par virement bancaire au back-office.**~~ **Réglé le 27/11/2026** (question Q11, ADR-291) : payé par le prestataire.
 3. **Réversibilité (§6.5 point 7).** L'argent de l'app et de la borne est chez le prestataire (ADR-282). Si le juriste refuse l'exemption, faut-il aussi pouvoir confier cet argent à un établissement agréé ? Avis du juriste.
 4. **`CL058` non traduit.** L'inscription d'une passerelle sans grand livre unique renvoie `500` au lieu d'un code métier. À corriger dans `sqlstate-map.ts` (renforcement de lisibilité, sans changement de droit).
 5. ~~**Configurations PSP.**~~ **Réglé le 27/11/2026** (question Q12, ADR-290) : configurations du prestataire, moyens activés par événement.
@@ -131,12 +131,12 @@
 | §11.3 | Unicité des lignes, rapprochement par signe et montant, verrous avec les remboursements, ligne tardive (limite) ; comptes « Autre » et photo effacée à 90 jours | ADR-200, ADR-202, ADR-203, ADR-212, ADR-283 | Dépôt ; « Autre » : à servir |
 | §11.4 | **Réécrite** : versements préparés par le système, date (fin + délai, jamais avant `SETTLING`), calendrier par pays, réglages par relation, stand interne, cycle (préparé, bloqué, validé, confirmé, échec), contestation vers le haut, export et IBAN chiffré | ADR-204, ADR-214, ADR-218, ADR-285 à 287 | À servir (dépôt : lots d'ADR-204) |
 | §11.5 | **Nouvelle** : compensation entre les deux détenteurs, position par détenteur, un virement, recalcul final ; réserve pour les remboursements en ligne **à fixer (Q10)** | ADR-284, ADR-288 | À servir |
-| §11.6 | **Nouvelle** (ex-fin de §11.4) : remboursements ; payeur selon le canal ; virement bancaire **à fixer (Q11)** | ADR-189, ADR-191, ADR-284 | Dépôt ; payeurs : à servir |
+| §11.6 | **Nouvelle** (ex-fin de §11.4) : remboursements ; payeur selon le canal ; virement bancaire payé par le prestataire (Q11, ADR-291) | ADR-189, ADR-191, ADR-284, ADR-291 | Dépôt ; payeurs : à servir |
 | §14.2 | S26 et S26b encore décrits « par organisateur » : à réécrire à l'étape §14-§17 | ADR-290 | À faire |
 
 ## 11. Questions posées au porteur (une à la fois)
 
-En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288 ; Q9 dans ADR-289 ; Q12 dans ADR-290. Q10 et Q11 sont en attente.
+En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.3). Les décisions prises sont consignées au registre : Q1, Q2, Q4 et Q5 dans ADR-281 ; celles qui remplacent Q3 dans ADR-282 à ADR-287 (encaissement des achats d'UV, moyen « Autre », deux détenteurs d'argent et compensation, versements programmés, validation et blocage, contestation vers le haut) ; Q6 à Q8 dans ADR-288 ; Q9 dans ADR-289 ; Q12 dans ADR-290 ; Q11 dans ADR-291. Q10 est en attente (document de consultation transmis le 27/11/2026).
 
 | # | Sujet | Sources en conflit | Options | Recommandation | Décision |
 |---|---|---|---|---|---|
@@ -150,7 +150,7 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | Q8 | Écriture de la compensation entre détenteurs | ADR-284 (un seul virement) sans écriture fixée | **A** deux temps avec un compte de transit, position par détenteur contrôlée à la clôture. **B** une écriture à la confirmation. **C** hors grand livre | A : dit à tout moment où est l'argent, y compris en transit | **A**, Fadel, 26/11/2026. ADR-288 ; SPEC §5.1, §5.2, §5.3 |
 | Q9 | Paiement d'une caution de mode D | SPEC 1.2 §7.9 (espèces ou mobile money, rendue par le même canal) **contre** le dépôt (espèces seulement, C-007) et ADR-282 (le guichet ne lance plus de PSP) | **A** espèces seulement, rendue en espèces. **B** espèces ou « Autre », rendue en espèces. **C** espèces, « Autre » ou app, rendue par le même canal | A : petit montant rendu au guichet de retour ; le mode C existe pour qui ne veut pas payer à part ; B reste possible plus tard | **A**, Fadel, 26/11/2026. ADR-289 ; SPEC §5.3, §7.9 |
 | Q10 | Réserve du prestataire pour les remboursements en ligne | ADR-284 point 4 (« le prestataire garde de quoi payer ») sans montant | **A** tous les soldes payés restants. **B** un pourcentage réglable. **C** aucune réserve | A : personne n'avance d'argent | **En attente** (mise de côté par Fadel le 26/11/2026). SPEC §11.5 : « à fixer » |
-| Q11 | Payeur d'un remboursement par virement bancaire | ADR-284 point 4 (mobile money : prestataire ; espèces : guichet) sans le virement | **A** le prestataire. **B** le détenteur du guichet. **C** choisi à chaque demande | A : une seule règle, le guichet rend les espèces, le reste est payé par le prestataire | **En attente** (mise de côté par Fadel le 26/11/2026). SPEC §11.6 : « à fixer » |
+| Q11 | Payeur d'un remboursement par virement bancaire | ADR-284 point 4 (mobile money : prestataire ; espèces : guichet) sans le virement | **A** le prestataire. **B** le détenteur du guichet. **C** choisi à chaque demande | A : une seule règle, le guichet rend les espèces, le reste est payé par le prestataire | **A**, Fadel, 27/11/2026. ADR-291 ; SPEC §5.3, §8.5, §11.6 |
 | Q12 | Propriété des configurations PSP | ADR-72 et le dépôt (configurations de l'organisateur, titulaire = détenteur des fonds) **contre** ADR-282 (encaissement PSP sur le compte du prestataire) | **A** configurations du prestataire, choix par événement. **B** par organisateur, titulaire le prestataire. **C** une seule par prestataire et par moyen | A | **A précisée**, Fadel, 27/11/2026 : le prestataire définit ses configurations et, pour chaque événement, active les moyens convenus avec l'organisateur (par exemple Orange Money seul pour un événement sponsorisé). ADR-290 ; SPEC §11.1 |
 
 ## 12. Opérations citées qui ne sont pas encore au contrat
