@@ -180,7 +180,7 @@ non levé, puis avec l'adaptateur levé.
 
 | ID | Title | Constraint | Category | Priority | Status |
 |---|---|---|---|---|---|
-| C-001 | Contrat d'API stable | `openapi.yaml` ne change pas. | Contrat | High | Open |
+| C-001 | Contrat d'API stable | `openapi.yaml` ne change que par un ajout rétrocompatible décidé par le porteur le 30/11/2026 (D5 du plan) : réponse `503 SERVICE_UNAVAILABLE` (réessayer) sur `enrollDevice` et `refreshDeviceToken`. Rien d'autre ne change. | Contrat | High | Open |
 | C-002 | Clés jamais hors de KMS | Aucune clé privée de l'autorité ou des jetons n'est générée, lue ou stockée hors de KMS, ni dans le code, l'environnement ou un fichier (SPEC §13.2). | Sécurité | High | Open |
 | C-003 | Réutiliser l'adaptateur KMS de la 12b-1 | Les appels à KMS passent par les ports et l'adaptateur existants (`SignPort`, `KeyAdminPort`). Toute nouvelle dépendance suit `docs/08-pile-logicielle.md`. | Architecture | High | Open |
 | C-004 | Aucun faux en production | Les faux restent refusés au démarrage en production, et le test qui le prouve reste en place (règle 2 de `CLAUDE.md`). | Sécurité | High | Open |
