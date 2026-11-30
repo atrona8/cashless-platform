@@ -298,6 +298,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-291 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 ; sans objet depuis ADR-292 |
 | ADR-292 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 |
 | ADR-293 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 |
+| ADR-294 | Simplifications des parcours et passerelle locale reportée en V2 | Acceptée, 30 novembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4696,3 +4697,23 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Conséquences.** `event_psp_selection` retirée ; action d'approbation `EVENT_PSP_SELECTION` remplacée par `APP_PSP_SELECTION`. SPEC §3.4, §10.4, §11.1, §14.2, §17. Contrat et back-office : écran des moyens de l'app du prestataire.
 - **Alternatives écartées.** Moyens « Autre » du guichet choisis par événement (Q14 = A) ; achat dans l'app rattaché à un événement choisi (Q14 = C, contournable).
 - **Références.** ADR-70, ADR-72, ADR-82, ADR-282, ADR-290, ADR-292.
+
+## ADR-294 — Simplifications des parcours et passerelle locale reportée en V2
+
+- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel des 27 et 30 novembre 2026, revue de cohérence n° 4, questions P1 à P10 ; P8 en attente). Remplace ADR-52, ADR-155 à 188 et ADR-163 pour la V1 (passerelle) ; remplace ADR-15 (plusieurs devises sur un bracelet) ; modifie ADR-31 (identité réglable), ADR-36, ADR-56, ADR-64, ADR-90 (activation depuis l'app) et ADR-292 (point 7).
+- **Contexte.** Après la simplification d'ADR-292, une revue de cohérence de la SPEC (§0 à §13) a relevé des règles devenues inutiles ou contradictoires (bracelet à plusieurs devises, lieux permanents sans modèle) et des parcours à simplifier. La passerelle locale a fait l'objet d'une note de décision (« Disponibilité du système et utilité de la passerelle locale », 27/11/2026).
+- **Décision.**
+  1. **Un bracelet = un événement** (P1 = A). Un bracelet porte un seul portefeuille, celui d'un événement. Il n'est réutilisé qu'au travers d'un lot `POOL`, remis en stock au guichet. Disparaissent : le bracelet à plusieurs devises (`attach_wallet`, rattachement par devise) et la politique de réutilisation `PERSONAL`.
+  2. **Paiement par QR depuis l'app = portefeuille de l'app seulement** (P2 = A). Le bracelet paie en le présentant au terminal.
+  3. **Rattachement d'un bracelet approvisionné** (P3 = A) : la confirmation au guichet est gardée (ADR-57).
+  4. **Pas de restitution sans caution rendue** (P4 = A). Avec `deposit_policy` `NONE` ou `NON_REFUNDABLE`, le festivalier garde son bracelet ; son solde passe en casse à la fin de l'événement. Seuls les bracelets d'un lot `POOL` repassent au guichet pour être remis en stock.
+  5. **Activation au premier crédit** (P5 = A). Le bracelet s'active seul à son premier crédit : achat au guichet (`TOPUP_CASH`, `TOPUP_OTHER`) ou envoi depuis l'app (`APP_LOAD`). Le réglage `activation_modes` disparaît. Le rattachement à un compte dans l'app reste possible avant ce premier crédit ; il n'active rien.
+  6. **Frais d'activation gardés** (P6 = B), prélevés sur le premier crédit.
+  7. **Lieux permanents hors V1** (P7 = A, précisée) : la V1 sert des événements datés seulement, y compris pour le portefeuille de l'app.
+  8. **Identité** (P9 = A) : bracelet anonyme toujours permis, compte facultatif ; le réglage `identity_mode` disparaît. Le compte reste exigé pour ce qui passe par l'app.
+  9. **Passerelle locale reportée en V2** (P10). Elle sort de la V1 : aucune passerelle ne peut être inscrite, l'autorité de débit reste au central (`CENTRAL`), la source `EDGE_SYNC`, les codes `CL006`, `CL014`, `CL016`, `CL017`, `CL058`, l'action `FORCE_CENTRAL_AUTHORITY` et l'anomalie `EDGE_REPLAY_FAILED` ne peuvent pas se produire. Le code du dépôt (`apps/gateway`, `tools/edge-admin`) et les objets du schéma sont gardés, désactivés. Pendant une coupure du site, les stands vendent hors ligne dans leurs limites et le guichet s'arrête. Le cas résiduel de dépassement d'un plafond au rejeu disparaît : une recharge en espèces n'est écrite qu'au central (`CASH_TOPUP_OVER_LIMIT` retiré).
+  10. **Corrections de cohérence** : la matrice des statuts (§12.1) ne régit que les grands livres d'événement ; le grand livre de l'app accepte tous ses types. Le déblocage après contestation carte (`WALLET_UNBLOCK`) revient à deux `OPERATOR_ADMIN`.
+  11. **En attente** : P8, repli si le juriste refuse le portefeuille de l'app (achat dans l'app directement sur un bracelet rattaché).
+- **Conséquences.** SPEC §1, §2, §3.4, §4.2, §5, §6, §7.7 à §7.9, §8, §9, §12, §13, §14, §17 mises à jour. Mesures de disponibilité proposées dans la note (connexion de secours indépendante du réseau mobile, limites hors ligne non nulles par défaut, etc.) : à décider par l'ingénieur produit. Points pour le juriste : plafonds comptés par portefeuille et non par personne ; émetteur des UV de l'app une fois envoyées sur un bracelet.
+- **Alternatives écartées.** Bracelet à plusieurs événements (P1 = B) ; choix de la source du paiement par QR (P2 = B) ; rattachement libre d'un bracelet approvisionné (P3 = B) ; restitution pour tous les événements (P4 = B) ; trois modes d'activation (P5 = B) ; frais d'activation retirés (P6 = A) ; lieux traités comme des événements à durée fixe (P7 = B) ; compte exigible par l'organisateur (P9 = B) ; passerelle de secours ou permanente en V1, recharge en espèces hors ligne, tout en ligne (note du 27/11/2026).
+- **Références.** ADR-15, ADR-31, ADR-36, ADR-52, ADR-56, ADR-57, ADR-64, ADR-90, ADR-133, ADR-137, ADR-155 à 188, ADR-292, ADR-293 ; `claude/reconciliation/REVUE_COHERENCE_4_simplifications.md` (projet Cashless).

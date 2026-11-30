@@ -76,7 +76,7 @@ Chaque point ouvert a un identifiant dans `POINTS_OUVERTS.md` :
 
 ### 1.1 Ce que le système fait
 
-Un système de paiement fermé (cashless) pour des événements (festivals, concerts) et des lieux (cinémas, hôtels, supermarchés). Un festivalier achète des UV, sur le portefeuille de son app ou sur le bracelet d'un événement, et paie avec le bracelet NFC ou un QR code. Les UV d'un bracelet sont liées à son événement : non consommées à la fin, elles sont perdues ; celles de l'app restent, sans date de fin. Il n'y a pas de remboursement de solde (ADR-292). Le système tient la comptabilité en partie double de chaque réserve d'argent, calcule les frais de chaque intervenant et prépare les versements.
+Un système de paiement fermé (cashless) pour des événements datés (festivals, concerts ; les lieux permanents sont hors V1, ADR-294). Un festivalier achète des UV, sur le portefeuille de son app ou sur le bracelet d'un événement, et paie avec le bracelet NFC ou un QR code. Les UV d'un bracelet sont liées à son événement : non consommées à la fin, elles sont perdues ; celles de l'app restent, sans date de fin. Il n'y a pas de remboursement de solde (ADR-292). Le système tient la comptabilité en partie double de chaque réserve d'argent, calcule les frais de chaque intervenant et prépare les versements.
 
 Les UV d'un bracelet ne servent que dans le réseau de l'organisateur de l'événement ; celles de l'app servent chez tous les organisateurs du prestataire (ADR-48, ADR-292, §6.6). Partout où le festivalier voit son solde ou paie avec (app festivalier, caisse à catalogue, TPE), les montants s'affichent en **UV**, avec le rappel « 1 UV = 1 FCFA » ; l'argent réel qui entre (achat d'UV) s'affiche en FCFA. C'est un affichage seulement : le grand livre, le contrat et la base restent en XOF, unités entières (ADR-09, ADR-265).
 
@@ -91,7 +91,7 @@ Les UV d'un bracelet ne servent que dans le réseau de l'organisateur de l'évé
 | Back-office web | React, Next.js (versions : `docs/08-pile-logicielle.md`, ADR-78) | Interfaces plateforme, prestataire, organisateur, commerçant, superviseur |
 | App terminal | Flutter (Android et iOS ; ADR-280 K5) | Caisse à catalogue, TPE clavier, guichet de recharge (pas de borne, ADR-292). Sur iOS : caisse à catalogue et TPE seulement, en QR, toujours en ligne (§1.3) |
 | App festivalier | Flutter (Android, iOS) | Seule interface festivalier en V1 (pas de portail web). Une seule app pour tous les prestataires, habillée selon l'événement (ADR-233), publiée par une société de la plateforme (ADR-240) |
-| Passerelle locale | NestJS empaqueté en Docker | Mêmes modules que l'API centrale (ADR-164), base PostgreSQL locale |
+| Passerelle locale | **Reportée en V2** (ADR-294) : code gardé dans le dépôt, désactivé | NestJS empaqueté en Docker, mêmes modules que l'API centrale (ADR-164) |
 
 ### 1.3 Hors périmètre V1
 
@@ -108,6 +108,8 @@ Les UV d'un bracelet ne servent que dans le réseau de l'organisateur de l'évé
 - Connexion OAuth aux comptes de messagerie des prestataires : mot de passe d'application en V1 (ADR-277).
 - Puces anti-clonage cryptographiques (Ultralight AES, NTAG 424 DNA). Le champ de version du bracelet permet de les ajouter plus tard.
 - Conversion de devises à l'intérieur d'un grand livre.
+- **Passerelle locale** (§9.7) : reportée en V2 (ADR-294). Pendant une coupure d'Internet du site, les stands vendent hors ligne dans leurs limites et le guichet s'arrête.
+- **Lieux permanents** (cinémas, hôtels, supermarchés) : hors V1, y compris pour le portefeuille de l'app (ADR-294).
 
 ## 2. Architecture et organisation du code
 
@@ -166,7 +168,7 @@ Un seul code, plusieurs processus. Chaque processus a son point d'entrée, ses s
 | PIN des vendeurs (`main.vendor-pin.ts`, boucle locale) | `cashless_pin` | `VENDOR_PIN_SECRET` ; seul à lire l'empreinte d'un PIN de vendeur | Vérifie le PIN, ouvre la session de vendeur ; appel de l'API signé (HMAC, anti-rejeu) (ADR-121, ADR-217). Vérifie aussi le code d'activation et le changement de PIN des vendeurs (ADR-267) |
 | Interrogation des PSP (`main.psp-poller.ts`) | `cashless_app` | Secrets des configurations PSP | Suivi des recharges PSP sans webhook |
 | Maintenance (`main.maintenance.ts`) | `cashless_maint` | Aucun | Purges, contrôles permanents, alertes d'exploitation (ADR-198, ADR-199) |
-| Passerelle locale (`apps/gateway`, `main.edge.ts`) | `cashless_edge` | Clés du site (ADR-155, ADR-167, ADR-168) | §9.7 |
+| Passerelle locale (`apps/gateway`, `main.edge.ts`) — V2, désactivée en V1 (ADR-294) | `cashless_edge` | Clés du site (ADR-155, ADR-167, ADR-168) | §9.7 |
 | Administration des clés (`main.key-admin.ts`, commande lancée à la demande) | `cashless_keyadmin` | Création et désactivation d'une clé du KMS | Hors des processus permanents (ADR-83) |
 | Outils d'exploitation | `cashless_claimadmin`, `cashless_edgeadmin` | Selon l'outil | Réémission des codes de rattachement (ADR-228) ; inscription d'une passerelle (`tools/edge-admin`, ADR-160, ADR-221) |
 
@@ -256,7 +258,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
 - activation ou suspension d'une configuration PSP (S26, auteur et valideur) ;
 - sortie de liste noire (`reinstate_media`, refusée par la base si auteur = valideur) ;
 - levée d'un trou de séquence (`waive_seq_gap`, opération `waiveSeqGap` ; contrainte du registre) ;
-- reprise forcée de l'autorité de débit (`force_central_authority`) ;
+- reprise forcée de l'autorité de débit (`force_central_authority`, V2 : passerelle, ADR-294) ;
 - annulation d'une vente au back-office (`SALE_REVERSAL`, ADR-122, ADR-129) ; déblocage d'un portefeuille après contestation (`WALLET_UNBLOCK`) (ADR-133) ;
 - révocation d'une identification (`revokeKycVerification`, ADR-227) ;
 - caution rendue en espèces au guichet au-delà de `event.cash_refund_single_max` (§7.9, ADR-190) ;
@@ -283,7 +285,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
 |---|---|---|
 | `PAYOUT` | Versement : validation d'un versement préparé par le système (dépôt : `requestPayoutBatch`), confirmation (`confirmPayout`) | Selon le bénéficiaire (ADR-286) : `ORGANIZER_ADMIN` pour les commerçants et l'organisateur, `OPERATOR_ADMIN` pour le prestataire, **`PLATFORM_ADMIN` pour la redevance** (le prestataire vire et confirme), celui qui paie pour la compensation (§11.4, §11.5). Dépôt : `OPERATOR_ADMIN` pour la plateforme, lot mixte à deux rôles (ADR-204), à aligner |
 | `ADJUSTMENT`, `ANOMALY_RESOLUTION` | Écriture manuelle (`source = BACKOFFICE`), indemnisation d'un commerçant | Rôle de l'opération (back-office) |
-| `WALLET_UNBLOCK` | Déblocage d'un portefeuille après contestation (`requestWalletUnblock`, ADR-133) | Rôle de l'opération (back-office) |
+| `WALLET_UNBLOCK` | Déblocage d'un portefeuille de l'app après contestation (`requestWalletUnblock`, ADR-133) | `OPERATOR_ADMIN` (ADR-294) |
 | `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26) | Rôle de l'opération (back-office) |
 | `APP_PSP_SELECTION` | Changement de la configuration PSP d'un moyen de l'app (ADR-293 ; remplace `EVENT_PSP_SELECTION`, opération à nommer) | `OPERATOR_ADMIN` |
 | `EVENT_GO_LIVE` | Passage d'un événement en `LIVE` (`transitionEventStatus`) | `ORGANIZER_ADMIN` (ADR-82) |
@@ -297,7 +299,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
 | `REINSTATE_MEDIA` | Sortie de liste noire depuis le back-office (`requestMediaReinstatement`) | `SUPERVISOR` |
 | `WAIVE_SEQ_GAP` | Levée d'un trou de séquence (`waiveSeqGap`) | `SUPERVISOR` |
 | `DEVICE_JOURNAL_IMPORT` | Import du journal d'un terminal révoqué (`importDeviceJournal`) | `SUPERVISOR` |
-| `FORCE_CENTRAL_AUTHORITY` | Reprise forcée de l'autorité de débit (`requestDebitAuthorityChange`, `force = true`) | `OPERATOR_ADMIN` |
+| `FORCE_CENTRAL_AUTHORITY` | Reprise forcée de l'autorité de débit (`requestDebitAuthorityChange`, `force = true`) ; V2, sans objet sans passerelle (ADR-294) | `OPERATOR_ADMIN` |
 | `KYC_REVOCATION` | Révocation d'une identification (`revokeKycVerification`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` (ADR-227) |
 | `SALE_REVERSAL` | Annulation d'une vente au back-office (`reversePayment`, source `BACKOFFICE`) | Demandée par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne (ADR-122, ADR-129) |
 
@@ -331,8 +333,6 @@ Chaque transaction DOIT enregistrer la version de configuration qui a servi à l
 | `app_wallet_enabled` | Plateforme | Plateforme | Booléen | Faux | Sert le portefeuille de l'app (§6.6). Reste faux tant que l'avis écrit du juriste manque (§6.5, ADR-292) |
 | `funds_holder` | Événement (colonne, `DRAFT` seulement) | Organisateur | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. La colonne `event.funds_holder` fait foi ; ce n'est pas un réglage de la cascade (§4.4). `THIRD_PARTY` exige `funds_holder_party_id` (ADR-81) |
 | `issuer` | Événement (colonne, `DRAFT` seulement, ADR-81) | Organisateur | `ORGANIZER`, `OPERATOR` | `ORGANIZER` | Qui doit les crédits aux festivaliers ; détermine le régime légal |
-| `identity_mode` | Événement (colonne) | Organisateur | `ANONYMOUS_ALLOWED`, `ACCOUNT_REQUIRED` | `ANONYMOUS_ALLOWED` | Compte festivalier facultatif ou obligatoire dès l'activation |
-| `activation_modes` | Événement (colonne) | Organisateur | Sous-ensemble de `DESK`, `SELF_APP`, `FIRST_TOPUP` | `{DESK}` | Modes d'activation autorisés (§7.8) |
 | `lost_media_policy` | Événement (colonne) | Organisateur | `END_OF_LIFE`, `REACTIVATE` | `END_OF_LIFE` | Sort d'un bracelet perdu puis retrouvé |
 | `cash_refund_single_max` | Événement (colonne) | Organisateur, dans la limite de `cash_refund_single_max_cap` | Montant ≥ 0 (unités mineures) | 50 000 XOF | Caution rendue en espèces au guichet : une seule personne jusqu'à ce montant, deux au-delà (§7.9, ADR-190, ADR-292) |
 | `cash_refund_single_max_cap` | Prestataire (cascade) | Prestataire | Montant ≥ 0 | Aucun | Maximum de `cash_refund_single_max` pour les événements du prestataire |
@@ -479,15 +479,15 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `APP_PURCHASE` | Paiement par QR depuis l'app, côté événement | `A-LIAISON-APP` | `L-MCH` | Liée à un `APP_SPEND`. Même transaction : commission, comme `PURCHASE` |
 | `APP_LOAD` | Envoi d'UV de l'app vers un bracelet, côté événement | `A-LIAISON-APP` | `L-WAL-P` du bracelet | Liée à un `APP_SPEND`. Plafonds de §6.3 : dépassement refusé. Les UV suivent la règle du bracelet et ne reviennent jamais dans l'app (ADR-292) |
 | `LIAISON_SETTLEMENT` | Règlement de la liaison : l'argent des UV venues de l'app passe du grand livre de l'app à celui de l'événement (ADR-292) | App : `L-LIAISON-<événement>` ; événement : `A-DETENTEUR-OPE` | App : `A-DETENTEUR-OPE`, ou `A-PSP-<canal>` si le PSP n'a pas encore versé ; événement : `A-LIAISON-APP` | Deux transactions liées, même montant (G10). Au début du règlement (`SETTLING`) pour tout le solde ; plus tôt, au choix du prestataire |
-| `TOPUP_CASH` | Achat d'UV en espèces au guichet | `A-CAISSE-<n>` | `L-WAL-P` | Rattachée à une session de caisse. Interdite dans un lot hors ligne (`OFFLINE_NOT_ALLOWED`, ADR-137). Plafonds de §6.3 sans découpage : dépassement refusé ; la passerelle vérifie le plafond au moment de la recharge, et le cas résiduel du rejeu suit §6.3 (ADR-292, remplace ADR-163). **Marge de recharge** = `wallet_topup_headroom(portefeuille, occurred_at)` : montant qu'une recharge peut encore créditer au regard du plafond de solde et du plafond mensuel (NULL = aucun plafond). `occurred_at` est obligatoire. La fonction verrouille le solde du portefeuille jusqu'à la fin de la transaction : elle DOIT être appelée dans la même transaction que l'écriture |
+| `TOPUP_CASH` | Achat d'UV en espèces au guichet | `A-CAISSE-<n>` | `L-WAL-P` | Rattachée à une session de caisse. Interdite dans un lot hors ligne (`OFFLINE_NOT_ALLOWED`, ADR-137). Plafonds de §6.3 sans découpage : dépassement refusé, toujours par le central (ADR-292, ADR-294, remplacent ADR-163). **Marge de recharge** = `wallet_topup_headroom(portefeuille, occurred_at)` : montant qu'une recharge peut encore créditer au regard du plafond de solde et du plafond mensuel (NULL = aucun plafond). `occurred_at` est obligatoire. La fonction verrouille le solde du portefeuille jusqu'à la fin de la transaction : elle DOIT être appelée dans la même transaction que l'écriture |
 | `TOPUP_OTHER` | Achat d'UV au guichet payé hors du système, moyen « Autre » (ADR-282, ADR-283, ADR-288) | `A-AUTRE-<moyen>` | `L-WAL-P` | Rattachée à une session de caisse ouverte par l'auteur. Source `ONLINE` seule : refusée hors ligne et au rejeu de la passerelle. Porte le détail du moyen ; au-dessus de `other_payment_proof_threshold`, une preuve (photo du reçu ou quatre derniers caractères de la référence) ; au-dessus de `other_payment_supervisor_threshold`, un jeton d'approbation d'un superviseur. Plafonds de §6.3 sans découpage : dépassement refusé. Aucune règle propre aux espèces |
 | `PROMO_CREDIT` | Crédits offerts (staff, invités, lot préchargé) | `L-ORG-PROMO` | `L-WAL-X` | Financés dès l'émission. Préchargement d'un lot : une transaction par bracelet, à son activation, clé `preload:<bracelet>:<n° de rattachement>` (§7.7) |
 | `PROMO_EXPIRY` | Crédits offerts non utilisés à l'échéance | `L-WAL-X` | `L-ORG-PROMO` | Solde intégral du compte offert |
-| `ACTIVATION_FEE` | Activation d'un support, si l'événement a un frais | `L-WAL-P` | `L-ORG-FFEST` (HT) + `L-ORG-TVA` | Une caution n'est pas un frais (voir `DEPOSIT_*`) |
+| `ACTIVATION_FEE` | Activation d'un bracelet, si l'événement a un frais : prélevé sur le premier crédit, qui active le bracelet (ADR-294) | `L-WAL-P` | `L-ORG-FFEST` (HT) + `L-ORG-TVA` | Une caution n'est pas un frais (voir `DEPOSIT_*`) |
 | `DEPOSIT_TAKEN` | Caution encaissée | Mode C : `L-WAL-P` ; mode D : `A-CAISSE-<n>`, espèces seulement (ADR-289) | `L-ORG-CAUTION` ; caution jamais rendue (`deposit_policy = NON_REFUNDABLE`) : `L-ORG-CAUTION-ACQ` (ADR-292) | Écrite par `take_deposit` (mode D : `take_deposit_for_session`, session de caisse ouverte) ; mode C avec solde insuffisant : statut `DUE`, aucune écriture |
 | `DEPOSIT_REFUNDED` | Bracelet rendu, caution rendue (`REFUNDABLE`) | `L-ORG-CAUTION` | `A-CAISSE`, en espèces : mode D seulement (ADR-289, ADR-292) | Écrite par `refund_deposit` (mode D : `refund_deposit_for_session`) |
 | `DEPOSIT_FORFEITED` | Lot clos, bracelet jamais rendu | `L-ORG-CAUTION` | `L-ORG-CAUTION-ACQ` | Écrite par `forfeit_deposit` |
-| `PURCHASE` | Vente (en ligne, hors ligne synchronisée, passerelle) | `L-WAL-X` puis `L-WAL-P` selon `spend_order` ; hors ligne, part non couverte en `S-ATTENTE` | `L-MCH` | Même transaction : commission, débit `L-MCH` (TTC), crédit `L-ORG-COM` (HT) + `L-ORG-TVA`. Aucune ligne de commission si le taux vaut 0 |
+| `PURCHASE` | Vente au bracelet (en ligne, hors ligne synchronisée) | `L-WAL-X` puis `L-WAL-P` selon `spend_order` ; hors ligne, part non couverte en `S-ATTENTE` | `L-MCH` | Même transaction : commission, débit `L-MCH` (TTC), crédit `L-ORG-COM` (HT) + `L-ORG-TVA`. Aucune ligne de commission si le taux vaut 0 |
 | `REVERSAL` | Annulation d'une transaction | Inverse exact des lignes d'origine | | `reverses_id` obligatoire (contrainte). Une seule par transaction (index `journal_transaction_reverses_once`, `ALREADY_REVERSED`). Jamais de recalcul. Non soumise au plafond de solde (§6.3). Admise après `OPEN` pour un `HOLDER_COMPENSATION` échoué (ADR-288) ; un grand livre `LOCKED` la refuse toujours. Une transaction liée (`APP_SPEND` et sa jumelle, `LIAISON_SETTLEMENT`) s'annule avec sa jumelle, dans la même transaction SQL (ADR-292) |
 | `PITCH_FEE` | Droit de place, à la clôture | `L-MCH` (TTC) | `L-ORG-PLACE` (HT) + `L-ORG-TVA` | Selon `merchant_participation.pitch_fee_mode` (§12.1) : montant total (`DEDUCT_OR_DEBT`), plafonné au solde du commerçant (`DEDUCT_CAPPED`), ou aucune écriture (`PREPAID`) |
 | `MERCHANT_DEBT_TRANSFER` | Clôture, commerçant en solde négatif (droit de place supérieur aux ventes, mode `DEDUCT_OR_DEBT`) | `L-ORG-CREANCES` | `L-MCH` | Ramène le commerçant à 0 ; la dette devient une créance de l'organisateur, recouvrée hors système ; relevé « reste dû » envoyé au commerçant |
@@ -505,7 +505,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `HOLDER_COMPENSATION_CONFIRMED` | Arrivée du virement de compensation | `A-DETENTEUR-<titulaire>` du bénéficiaire | `A-COMP-TRANSIT` | Liée à son initiation ; une seule confirmation par initiation |
 | `ADJUSTMENT` | Correction manuelle | Libre | Libre | Source `BACKOFFICE` obligatoire (contrainte), deux personnes, motif |
 
-Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC`, `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
+Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC` (V2 : passerelle, jamais en V1, ADR-294), `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
 
 **Exemple normatif.** Vente de 6 000 XOF chez un commerçant externe, commission 12 % TTC, taxe 18 % : une transaction de cinq lignes.
 
@@ -696,11 +696,11 @@ L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d
 
 ### 6.1 Portefeuille et support
 
-Le portefeuille (`wallet`) porte les droits du festivalier ; le support (`media`) n'est qu'un identifiant. Un support perdu se bloque et un nouveau support est rattaché au même portefeuille, **sans écriture comptable** : ni préchargement du nouveau support, ni contrôle des modes d'activation ; la caution suit le nouveau support (§7.8, `replace_media`).
+Le portefeuille (`wallet`) porte les droits du festivalier ; le support (`media`) n'est qu'un identifiant. Un support perdu se bloque et un nouveau support est rattaché au même portefeuille, **sans écriture comptable** : ni préchargement du nouveau support, ni frais d'activation ; la caution suit le nouveau support (§7.8, `replace_media`).
 
 Un portefeuille de bracelet (`wallet.kind = MEDIA`) a deux comptes : `WALLET_PAID` (crédits payés) et `WALLET_PROMO` (crédits offerts) ; le portefeuille de l'app (`wallet.kind = APP`) n'en a qu'un, `APP_WALLET` (§6.6). Solde disponible = somme des deux (`wallet_spendable`). Statuts : `ACTIVE`, `BLOCKED`, `CLOSED`. L'API DOIT refuser tout débit en ligne d'un portefeuille `BLOCKED` ou `CLOSED` (`WALLET_BLOCKED`) ; ce contrôle est applicatif, `post_transaction` ne le fait pas.
 
-**Causes de blocage** (ADR-134). Un portefeuille bloqué après une contestation carte porte le marqueur `psp_chargeback.wallet_blocked` ; un blocage d'une autre cause (perte, fraude, décision du back-office) pose `wallet.other_block` (déclencheur `wallet_block_cause_guard`). Le déblocage après contestation (`WALLET_UNBLOCK`, deux `ORGANIZER_ADMIN`, ADR-133) est refusé tant que `other_block` est posé (`CL029`). Seule `block_wallet_after_chargeback` annonce l'origine « contestation ».
+**Causes de blocage** (ADR-134). Un portefeuille bloqué après une contestation carte porte le marqueur `psp_chargeback.wallet_blocked` ; un blocage d'une autre cause (perte, fraude, décision du back-office) pose `wallet.other_block` (déclencheur `wallet_block_cause_guard`). Le déblocage après contestation (`WALLET_UNBLOCK`, deux `OPERATOR_ADMIN`, ADR-133, ADR-294) est refusé tant que `other_block` est posé (`CL029`). Seule `block_wallet_after_chargeback` annonce l'origine « contestation ».
 
 ### 6.2 Ordre de consommation
 
@@ -719,7 +719,7 @@ Le profil de législation porte, tous optionnels :
 
 Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`, `APP_LOAD`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel ne compte que `TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER` et `APP_LOAD`, portefeuille par portefeuille. Le profil appliqué est celui de l'événement, à défaut le dernier profil du pays de l'émetteur ; pour le portefeuille de l'app, celui du pays du prestataire (ADR-292).
 
-**Rejeu de la passerelle** (ADR-292, remplace ADR-163). La passerelle refuse une recharge en espèces qui dépasserait un plafond, sur le solde et le cumul qu'elle connaît (§9.7). Si le rejeu révèle malgré tout un dépassement (solde changé ailleurs entre-temps), la recharge est écrite en entier, car les espèces sont dans la caisse, et ouvre une anomalie `CASH_TOPUP_OVER_LIMIT` suivie par le back-office. Il n'y a plus d'espèces à rendre (`L-ESP-A-RENDRE` et `refund_cash_due` retirés). Ce risque résiduel est à signaler au juriste.
+**Plafonds au guichet** (ADR-292, ADR-294, remplacent ADR-163). Une recharge en espèces ou en « Autre » n'est écrite qu'au central, qui refuse tout dépassement d'un plafond. Il n'y a plus d'espèces à rendre (`L-ESP-A-RENDRE` et `refund_cash_due` retirés) ni de dépassement au rejeu (`CASH_TOPUP_OVER_LIMIT` retiré).
 
 Les montants à configurer pour le Sénégal restent à confirmer par le juriste (§6.5, ADR-48). En attendant, les valeurs de §17.2 sont provisoires et NE DOIVENT PAS être présentées comme validées.
 
@@ -734,16 +734,9 @@ Les montants à configurer pour le Sénégal restent à confirmer par le juriste
 
 L'interface DOIT prévoir la vérification en ligne (méthode `ONLINE`, fournisseur derrière une interface) sans l'implémenter en V1.
 
-### 6.4 Plusieurs devises
+### 6.4 Un bracelet, un événement
 
-Un grand livre reste mono-devise. Un organisateur PEUT avoir des événements dans plusieurs devises ; un même bracelet porte alors un portefeuille par devise :
-
-- `media_assignment.currency` : au plus un rattachement ouvert par bracelet et par devise (index unique) ;
-- `media_wallet(bracelet, devise)` retrouve le portefeuille ; un terminal ne voit que la devise de son événement ;
-- `attach_wallet` ajoute un portefeuille d'une autre devise à un bracelet actif ;
-- `release_media` passe en casse le solde payé restant de **tous** les portefeuilles du bracelet (§7.8) ; `replace_media` les transfère tous.
-
-Une redevance facturée hors grand livre est totalisée par devise. Aucune conversion n'est faite dans le système.
+Un bracelet porte un seul portefeuille, celui d'un événement, dans la devise de son grand livre (ADR-294, remplace ADR-15). Un organisateur PEUT avoir des événements dans plusieurs devises : chacun a ses bracelets. Un bracelet n'est réutilisé qu'au travers d'un lot `POOL`, remis en stock au guichet (§7.8). `attach_wallet` et le rattachement par devise sont retirés ; `media_assignment.currency` reste, égale à celle du grand livre.
 
 ### 6.5 Réseau limité (ADR-48)
 
@@ -859,7 +852,7 @@ La personnalisation est faite par une personne qui a le rôle `PERSONALIZER` (po
 2. Générer l'identité (16 octets aléatoires), prendre l'index de clé actif du lot, écrire les pages 4 à 10, relire et vérifier le CRC.
 3. Obtenir `PWD` et `PACK` du KMS ; écrire `PWD` (page `0x12`) et `PACK` (page `0x13`), puis `AUTH0 = 5`, `PROT = 1`, `AUTHLIM = 0`. S'authentifier avec le nouveau mot de passe avant toute relecture de contrôle.
 4. Enregistrer côté serveur (`registerPersonalizedMedia`) : `token_hash`, `nfc_uid`, version, `key_index`, `signature_ok`, `originality_sig_sha256` (SHA-256 de la signature lue, ADR-59), `pwd_pack_enc`, `pwd_pack_dek_id`, `personalized_at`, `batch_id`, statut `PERSONALIZED`. Associer le code imprimé à la puce (`associateClaimCode`, ou import du fichier de l'imprimeur, §7.8).
-5. Verrouiller selon la politique de réutilisation du lot. `SINGLE_USE` et `PERSONAL` : pages 4 à 8 et configuration. `POOL` : page 4 et configuration seulement (l'identité sera réécrite). Pages 9 et 10 jamais verrouillées. **Le verrouillage est irréversible** : l'outil DOIT demander une confirmation avant la première série.
+5. Verrouiller selon la politique de réutilisation du lot. `SINGLE_USE` : pages 4 à 8 et configuration. `POOL` : page 4 et configuration seulement (l'identité sera réécrite). Pages 9 et 10 jamais verrouillées. **Le verrouillage est irréversible** : l'outil DOIT demander une confirmation avant la première série.
 
 ### 7.6 Lecture à chaque passage (Android)
 
@@ -917,11 +910,11 @@ Les bracelets sont commandés, personnalisés et livrés par lots (`media_batch`
 | `preload_promo_amount` | ≥ 0 | Crédits offerts posés sur chaque bracelet du lot à son activation |
 | `deposit_amount`, `deposit_mode` | 0 ou montant ; `FROM_BALANCE` (C) ou `SEPARATE` (D) | Une caution a toujours un mode, et inversement |
 | `key_mode` | `SHARED`, `DEDICATED` | Clé dédiée : lot réservé à un événement, usage unique |
-| `reuse_policy` | `SINGLE_USE`, `PERSONAL`, `POOL` | Clés dédiées : `SINGLE_USE` imposé |
+| `reuse_policy` | `SINGLE_USE`, `POOL` (`PERSONAL` retiré, ADR-294) | Clés dédiées : `SINGLE_USE` imposé |
 
 **Validité au passage** (`register_tap`, avant toute trace) : lot `ACTIVE`, sinon `BATCH_INACTIVE` ; organisateur du terminal = organisateur du lot, et si le lot est réservé, événement du terminal = événement du lot, sinon `WRONG_EVENT`. Hors ligne, le snapshot transmet `batch_event_id` et `batch_status` et le terminal applique la même règle.
 
-**Préchargement.** Pour un lot à `preload_promo_amount` > 0, `activate_media` appelle `preload_media` : une transaction `PROMO_CREDIT` par bracelet et par rattachement (`L-ORG-PROMO` au débit, `L-WAL-X` au crédit), idempotente. Le portefeuille DOIT avoir un compte `WALLET_PROMO`. `preload_batch(lot, limite DEFAULT 500)` (`catchUpBatchPreload`) précharge en rattrapage, par tranches, au plus `limite` bracelets actifs du lot qui ne l'ont pas été, et renvoie leur nombre : l'appelant relance jusqu'à 0. Un lot sans préchargement est refusé (`CL020`).
+**Préchargement.** Pour un lot à `preload_promo_amount` > 0, `activate_media` appelle `preload_media` : une transaction `PROMO_CREDIT` par bracelet (`L-ORG-PROMO` au débit, `L-WAL-X` au crédit), idempotente. Le portefeuille DOIT avoir un compte `WALLET_PROMO`. `preload_batch(lot, limite DEFAULT 500)` (`catchUpBatchPreload`) précharge en rattrapage, par tranches, au plus `limite` bracelets actifs du lot qui ne l'ont pas été, et renvoie leur nombre : l'appelant relance jusqu'à 0. Un lot sans préchargement est refusé (`CL020`).
 
 **Clé dédiée.** Pour un grand événement, un lot PEUT utiliser une clé maître réservée à cet événement (`tag_key.scope = DEDICATED`, `dedicated_event_id`). La base impose la cohérence (clé dédiée seulement pour les lots de son événement ; un bracelet porte l'index de son lot ; une clé non active ne personnalise pas de nouveau lot). Après l'événement, `retire_dedicated_key` (possible quand tous les lots de la clé sont clos ; travail de clé approuvé à deux, exécuté par le processus de personnalisation, ADR-102) passe la clé et sa DEK en `RETIRED`, efface les mots de passe stockés et retire les bracelets ; l'application DOIT ensuite désactiver la clé dans KMS (`DisableKey`, puis `ScheduleKeyDeletion`) et renseigner `kms_disabled_at`.
 
@@ -981,32 +974,25 @@ stateDiagram-v2
 
 | Politique | Usage | Règles |
 |---|---|---|
-| `SINGLE_USE` (défaut) | Bracelets tissu, lots à clé dédiée | Un événement, une personne ; retiré à la clôture du lot |
-| `PERSONAL` | Cartes de fidélité, abonnements | Une personne, plusieurs événements de l'organisateur ; jamais remis à un autre |
+| `SINGLE_USE` (défaut) | Bracelets tissu, lots à clé dédiée | Un événement, une personne ; le festivalier le garde, sauf caution rendue ; retiré à la clôture du lot |
 | `POOL` | Badges d'hôtel, bracelets silicone | Réattribuable après restitution ; **identité réécrite** à chaque réattribution |
 
 **Opérations** (fonctions SQL, à exposer par l'API) :
 
 | Fonction | Règle |
 |---|---|
-| `activate_media(bracelet, portefeuille)` | Remise puis rattachement ; ligne dans `media_assignment` (bracelet, portefeuille, devise, identité, dates) ; refuse un mode d'activation non autorisé par l'événement. Si le lot n'est réservé à aucun événement, l'événement DOIT être donné (sinon refus), pour que le mode soit toujours contrôlé |
-| `release_media` | Restitution ; refusée (`CL020`) tant qu'un portefeuille du bracelet n'a pas un solde nul (après la casse du guichet de retour, §7.9) ou que sa caution est détenue. Les soldes sont verrouillés pendant le contrôle |
+| `activate_media(bracelet, portefeuille)` | Remise puis rattachement ; ligne dans `media_assignment` (bracelet, portefeuille, devise, identité, dates) ; appelée par le **premier crédit** du bracelet (`TOPUP_CASH`, `TOPUP_OTHER`, `APP_LOAD`), dans la même transaction (ADR-294) ; prélève le frais d'activation s'il y en a un. Si le lot n'est réservé à aucun événement, l'événement DOIT être donné (sinon refus) |
+| `release_media` | Restitution, seulement pour une caution rendue ou un lot `POOL` (ADR-294) ; refusée (`CL020`) tant qu'un portefeuille du bracelet n'a pas un solde nul (après la casse du guichet de retour, §7.9) ou que sa caution est détenue. Les soldes sont verrouillés pendant le contrôle |
 | `reassign_pool_media(bracelet, empreinte de la nouvelle identité)` | Route `reassignPoolMedia`, distincte de la restitution (ADR-93) : lot `POOL` et bracelet `RELEASED` seulement (`409` sinon), rôle `CASHIER` ou `SUPERVISOR` sur un terminal du guichet, clé d'idempotence obligatoire, jamais hors ligne. Le terminal tire la nouvelle identité, l'enregistre dans son journal local avant d'écrire la puce (pages 5 à 8, puis CRC), relit, puis envoie son SHA-256 ; un renvoi avec la même identité est accepté sans erreur (ADR-260, ADR-280 K6). L'empreinte ne doit être ni celle d'un bracelet, ni une identité passée (`409`). L'ancienne rejoint `media_identity_history` ; tout passage avec elle renvoie `CLONE_SUSPECTED` et ouvre une anomalie `RETIRED_IDENTITY` |
-| `replace_media(ancien, nouveau)` | Ancien en `REPLACED` ; le nouveau reprend tous les portefeuilles, sans écriture comptable ; même organisateur. L'ancien DOIT être `ACTIVE` ou `SUSPENDED` ; le nouveau DOIT être neuf : `PERSONALIZED` ou `ISSUED`, sans portefeuille ni caution. **La caution suit le bracelet** : une caution `HELD` ou `DUE` passe au nouveau bracelet (l'ancien repasse à `NONE`) ; avec une caution `HELD`, le nouveau DOIT venir d'un lot de même mode de caution. Les anomalies ouvertes du bracelet le suivent (migration `0082`, ADR-100). Refus : `CL020`. Le rattachement du nouveau bracelet passe par un chemin interne : pas de préchargement (`preload_media` n'est pas appelé, les crédits offerts restent sur le portefeuille) et pas de contrôle des modes d'activation de l'événement |
+| `replace_media(ancien, nouveau)` | Ancien en `REPLACED` ; le nouveau reprend le portefeuille, sans écriture comptable ; même organisateur. L'ancien DOIT être `ACTIVE` ou `SUSPENDED` ; le nouveau DOIT être neuf : `PERSONALIZED` ou `ISSUED`, sans portefeuille ni caution. **La caution suit le bracelet** : une caution `HELD` ou `DUE` passe au nouveau bracelet (l'ancien repasse à `NONE`) ; avec une caution `HELD`, le nouveau DOIT venir d'un lot de même mode de caution. Les anomalies ouvertes du bracelet le suivent (migration `0082`, ADR-100). Refus : `CL020`. Le rattachement du nouveau bracelet passe par un chemin interne : pas de préchargement (`preload_media` n'est pas appelé, les crédits offerts restent sur le portefeuille) |
 | `recover_media` | Bracelet retrouvé : `RETIRED` si `lost_media_policy = END_OF_LIFE`, `ACTIVE` si `REACTIVATE` |
 | `reinstate_media` | Sortie de liste noire (`requestMediaReinstatement`) : seulement avec une demande d'approbation `REINSTATE_MEDIA` approuvée, du même prestataire, pour ce bracelet et l'épisode de liste noire en cours, dont l'auteur et le valideur sont ceux de l'appel, distincts, et le valideur `SUPERVISOR` ; contrôlé par la base (migration `0017`, ADR-94) |
 | Perte | Suspension par `reportMediaLost` (guichet) ou `reportMyMediaLost` (app festivalier, possible sans réseau : mise en file, blocage à l'heure de réception par le serveur, ADR-238). Au guichet, une route de recherche retrouve les bracelets d'une personne par le code imprimé ou par le numéro de son compte avec un code à usage unique ; la liste n'est rendue qu'après la preuve (ADR-259, ADR-280 K7) |
 | `close_batch` | Clôture d'un lot (voir §7.7) |
 
-**Modes d'activation** (`event.activation_modes`) :
+**Activation** (ADR-294, remplace les modes `DESK`, `SELF_APP`, `FIRST_TOPUP`). Le bracelet est remis à l'entrée ou au guichet (`ISSUED`) et s'active seul à son premier crédit : achat au guichet ou envoi d'UV depuis l'app vers un bracelet rattaché. Le rattachement à un compte dans l'app reste possible avant ce premier crédit ; il n'active rien. L'app festivalier ne lit jamais la puce (ADR-42).
 
-| Mode | Déroulement |
-|---|---|
-| `DESK` | Par le staff, à l'entrée ou au guichet |
-| `SELF_APP` | Par le festivalier dans l'app : scan du QR imprimé sur le bracelet, ou saisie du code imprimé sous le QR (voir « Code de rattachement » ci-dessous). L'app festivalier ne lit jamais la puce (ADR-42) |
-| `FIRST_TOPUP` | Automatiquement à la première recharge |
-
-**Code de rattachement imprimé** (ADR-36, ADR-56). Chaque bracelet d'un lot `PUBLIC` porte, imprimés, quels que soient les modes d'activation de l'événement (le code sert aussi au rattachement d'un bracelet activé au guichet et à la consultation anonyme du solde) ; les lots `STAFF` et `VIP` n'en portent pas :
+**Code de rattachement imprimé** (ADR-36, ADR-56). Chaque bracelet d'un lot `PUBLIC` porte, imprimés (le code sert aussi au rattachement d'un bracelet déjà activé et à la consultation anonyme du solde) ; les lots `STAFF` et `VIP` n'en portent pas :
 
 - un **QR code** contenant `https://<domaine>/c/<code>` (ouvre l'app, ou la page de téléchargement si l'app est absente) ;
 - le **même code en clair** sous le QR, pour la saisie manuelle.
@@ -1016,7 +1002,7 @@ Règles :
 - **Prestataire retrouvé depuis le code** (ADR-234) : l'empreinte du code est unique sur toute la plateforme ; `resolveClaimCode` (fonction de niveau plateforme `resolve_claim_code`, exception bornée à §13.1) ne renvoie que le prestataire, l'organisateur et l'événement. Sans bracelet, le festivalier choisit son festival dans la liste publique (`listPublicEvents`, réglage `app_listing`).
 - Code : 10 caractères tirés d'un générateur cryptographique, alphabet de 32 caractères sans ambiguïté (`23456789ABCDEFGHJKLMNPQRSTUVWXYZ`, sans `0`, `1`, `I` ni `O`), soit 50 bits, affiché en deux groupes (`K7QM-4XH9RT`). La saisie ignore les tirets, les espaces et la casse.
 - Le code est généré **à la commande du lot** (ADR-56), par un générateur cryptographique, indépendamment de l'identité de la puce et de l'UID. Le serveur l'envoie au fournisseur d'impression dans le fichier de commande, puis ne conserve que son empreinte : `HMAC-SHA256(CLAIM_CODE_HMAC_KEY, …)`, secret hors de la base, de 32 octets au moins, obligatoire en production (ADR-87). Chaque empreinte porte la version du secret (`key_version`) ; une empreinte d'une autre version compte comme absente. La rotation du secret est immédiate, sans double empreinte : `reissue_claim_codes`, sous le rôle `cashless_claimadmin` (commande d'exploitation, hors de portée de l'API), produit un fichier de réémission à cinq colonnes (`rank,code,url,uid,printed_number`) ; l'API refuse de démarrer si sa version du secret est inférieure à la plus haute en base (ADR-228). Changer le secret sans monter la version rend les codes inconnus sans signaler la cause : limite acceptée jusqu'à la mission 12b (ADR-232). Chaque bracelet peut porter un **numéro imprimé** (`media.printed_number`, unique, `CL065`), lu dans le fichier de l'imprimeur et montré au festivalier (ADR-225, ADR-230). À la personnalisation, le poste scanne le QR imprimé sur le bracelet et associe le code à la puce (`claim_code_hash` du bracelet) ; si le fournisseur encode lui-même les puces, il renvoie le fichier de correspondance code ↔ UID, importé par le back-office. Un code non associé à une puce à la clôture du lot est invalidé.
-- Un code sert une seule fois pour le rattachement (`claim_code_used_at`, `claimMedia`) ; avant cela, il permet aussi la consultation anonyme du solde en lecture seule (`lookupBalanceByClaimCode`, réduite à ce que rend `public_balance_lookup` : devise, solde disponible, statut, et date, type et montant des 10 derniers mouvements ; fonction `SECURITY DEFINER` accordée au seul rôle de l'API, ADR-87, ADR-90 ; §8.5). Un code valide d'un bracelet jamais activé l'active sur un portefeuille du festivalier si l'événement autorise `SELF_APP`, que le lot sert un seul événement et qu'il n'a pas de caution payée à part (ADR-90). Au plus 5 essais par compte et par heure, et 20 par appareil et par jour ; au-delà, blocage temporaire et alerte.
+- Un code sert une seule fois pour le rattachement (`claim_code_used_at`, `claimMedia`) ; avant cela, il permet aussi la consultation anonyme du solde en lecture seule (`lookupBalanceByClaimCode`, réduite à ce que rend `public_balance_lookup` : devise, solde disponible, statut, et date, type et montant des 10 derniers mouvements ; fonction `SECURITY DEFINER` accordée au seul rôle de l'API, ADR-87, ADR-90 ; §8.5). Un code valide d'un bracelet sans solde le rattache au compte du festivalier, sans l'activer (ADR-90, modifiée par ADR-294). Au plus 5 essais par compte et par heure, et 20 par appareil et par jour ; au-delà, blocage temporaire et alerte.
 - Réponse identique pour un code inconnu et un code déjà utilisé (pas d'énumération possible).
 - **Bracelet déjà approvisionné** (ADR-57). Si le portefeuille anonyme du bracelet a un solde disponible non nul, le rattachement dans l'app n'est pas fait : il crée une **demande en attente** (valable 24 h, 3 au plus par bracelet) et l'app affiche un code de confirmation à 6 chiffres. Le code imprimé n'est pas consommé. La demande est confirmée au guichet (`confirmMediaClaim`) : le terminal lit le bracelet (même bracelet que la demande) et l'agent saisit le code de confirmation (5 essais au plus). La lecture ne confirme qu'une demande et ne sert ensuite à aucune écriture (`consume_tap_for_claim`, ADR-90). Le portefeuille est alors rattaché au client, sans mouvement d'argent ; le code imprimé est consommé et les autres demandes sont annulées. Un tiers qui a seulement vu le code ne peut donc rien faire d'un bracelet qui contient de l'argent. Un bracelet à solde nul se rattache directement.
 - La consultation anonyme du solde par un tiers qui a vu le code (lecture seule, sans donnée personnelle, jusqu'au rattachement) est un risque accepté (ADR-57).
@@ -1041,7 +1027,7 @@ Sans remboursement de solde, une caution de mode C ne peut plus être rendue : e
 
 **Caution due.** Après chaque écriture qui crédite le portefeuille payé d'un bracelet dont la caution est `DUE` (`APP_LOAD`, `TOPUP_CASH`, `TOPUP_OTHER`), l'API DOIT appeler `take_deposit`, dans une transaction distincte.
 
-**Guichet de retour**, ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91) ; le seuil de la seconde personne porte sur la caution rendue en espèces (`cash_refund_single_max`, ADR-190) :
+**Guichet de retour**, seulement pour une caution rendue (`REFUNDABLE`) ou un bracelet d'un lot `POOL` ; avec `NONE` ou `NON_REFUNDABLE`, le festivalier garde son bracelet et son solde passe en casse à la fin de l'événement (ADR-294). Ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91) ; le seuil de la seconde personne porte sur la caution rendue en espèces (`cash_refund_single_max`, ADR-190) :
 
 1. rendre la caution, si elle est détenue et rendue (`refund_deposit`) ;
 2. expirer les crédits offerts restants de ce portefeuille (`PROMO_EXPIRY`, clé `promo-expiry:<portefeuille>:<n° de rattachement>`) ;
@@ -1072,7 +1058,7 @@ Le traitement fiscal d'une caution acquise est ouvert (OP-N3).
 |---|---|---|---|
 | `CATALOG_POS` | Caisse à catalogue d'articles | Bracelet NFC (Android), QR (Android et iOS) | Selon la politique, NFC seulement |
 | `KEYPAD_TPE` | Saisie d'un montant | Bracelet NFC (Android), QR | Selon la politique, NFC seulement |
-| `TOPUP_DESK` | Guichet de recharge et de retour (Android seulement) | Achat d'UV en « Espèces » ou en « Autre » (paiement reçu hors du système : Wave, Orange Money, carte sur TPE, virement, divers) ; caution en espèces ; restitution ; activation, remplacement, perte, remise en stock. Le guichet ne lance jamais de paiement PSP (ADR-282) et ne rembourse aucun solde (ADR-292) | Jamais sans réseau : la recharge espèces hors ligne est interdite en base (`cash_topup_offline` toujours faux, `CL047`, ADR-137) et « Autre » est refusé sans réseau (ADR-283). Avec une passerelle locale, le guichet travaille en ligne avec elle, en espèces seulement (§9.7) |
+| `TOPUP_DESK` | Guichet de recharge et de retour (Android seulement) | Achat d'UV en « Espèces » ou en « Autre » (paiement reçu hors du système : Wave, Orange Money, carte sur TPE, virement, divers) ; caution en espèces ; restitution ; activation, remplacement, perte, remise en stock. Le guichet ne lance jamais de paiement PSP (ADR-282) et ne rembourse aucun solde (ADR-292) | Jamais sans réseau : la recharge espèces hors ligne est interdite en base (`cash_topup_offline` toujours faux, `CL047`, ADR-137) et « Autre » est refusé sans réseau (ADR-283). Sans passerelle en V1 (ADR-294), une coupure d'Internet du site arrête le guichet |
 | `PAIRED_TPE` (V2) | TPE associé à une caisse tierce. Hors V1 : la base n'accepte pas ce mode, et toute création de code d'enrôlement ou tout enrôlement dans ce mode DOIT être refusé (`422 DEVICE_MODE_NOT_ALLOWED`) | — | — |
 
 Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43). La base impose un type d'appareil cohérent avec le mode (`device_kind_mode_check`) : `POS` pour `CATALOG_POS` et `KEYPAD_TPE`, `TOPUP` pour `TOPUP_DESK` (ADR-257) ; elle refuse un appareil iOS en `TOPUP_DESK` (ADR-280 K5). Le mode `SELF_TOPUP_KIOSK` est retiré (ADR-292) : la migration le supprime de la liste des modes et révoque les terminaux encore enrôlés dans ce mode.
@@ -1105,7 +1091,7 @@ Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43). La base impose un
 - **`MERCHANT_QR`** : le terminal affiche un QR dynamique (montant, jeton à usage unique, expiration 60 s). Le festivalier le scanne dans l'app et confirme par son **code PIN de paiement** (6 chiffres, vérifié par le serveur, `X-Customer-Pin`), sans biométrie en V1 (ADR-235).
 - **`CUSTOMER_QR`** : l'app affiche, après saisie du code PIN de paiement (ADR-235), un QR à usage unique (60 s, `createCustomerQrToken`) que le terminal scanne. L'app NE DOIT PAS précharger de jetons : le téléphone du festivalier et le terminal DOIVENT être en ligne (ADR-64). Un festivalier qui ne peut pas payer par l'app paie avec son bracelet.
 - Les deux sens sont toujours autorisés, sans réglage par événement (ADR-64).
-- Le serveur ne stocke que le SHA-256 du jeton (`payment_request.nonce_hash`, unique). Le festivalier choisit dans l'app ce qui paie : le portefeuille de l'app (`APP_SPEND` et `APP_PURCHASE`, §6.6, ADR-292) ou le portefeuille d'un bracelet de cet événement rattaché à son compte (`PURCHASE`, comme une vente NFC).
+- Le serveur ne stocke que le SHA-256 du jeton (`payment_request.nonce_hash`, unique). Le QR paie toujours avec le portefeuille de l'app (`APP_SPEND` et `APP_PURCHASE`, §6.6, ADR-292, ADR-294) ; le bracelet paie en le présentant au terminal.
 
 ### 8.4 Caisses tierces : intentions de paiement (V2, hors périmètre V1)
 
@@ -1126,7 +1112,7 @@ Capture : en V1, seule la capture automatique (`AUTOMATIC`) existe : la vente es
 - **Envoi vers un bracelet** (ADR-292) : depuis le portefeuille de l'app, vers un bracelet rattaché au compte, d'un événement `OPEN` d'un organisateur du prestataire, confirmé par le code PIN. Les UV deviennent celles de l'événement du bracelet (`APP_LOAD`), perdues si elles ne sont pas consommées, et ne reviennent jamais dans l'app. Plafonds du portefeuille du bracelet (§6.3).
 - **Pas de remboursement** (ADR-292). Ni le solde d'un bracelet ni celui de l'app ne se rembourse, par aucun canal. Les UV d'un bracelet non consommées à la fin de l'événement passent en casse (§12) ; seule une caution rendue sort en espèces (§7.9). L'app et le guichet le disent au festivalier avant chaque achat d'UV pour un bracelet.
 - **Protection des codes à usage unique (OTP)** : 3 envois au plus par numéro sur 15 min, 10 demandes par adresse IP et par heure, 5 essais par code puis blocage de 30 min ; au-delà, `429 OTP_RATE_LIMITED` (contrat OpenAPI). Le quota est commun à tous les usages d'un numéro : un tiers peut l'épuiser (disponibilité, pas de perte de fonds), limite acceptée (ADR-193).
-- **Identité** (`event.identity_mode`) : bracelet anonyme autorisé avec rattachement facultatif à un compte, ou compte obligatoire dès l'activation. Identification au guichet pour les plafonds : §6.3 (ADR-226).
+- **Identité** (ADR-294, modifie ADR-31) : bracelet anonyme toujours permis, rattachement à un compte facultatif ; le compte est exigé pour ce qui passe par l'app. Identification au guichet pour les plafonds : §6.3 (ADR-226).
 
 **App festivalier** (ADR-42, ADR-233 à 241). Une seule app, publiée par une société de la plateforme, habillée selon l'événement (`branding`), en cinq langues (français, anglais, espagnol, italien, portugais) ; le prestataire est retrouvé depuis le code imprimé ou choisi dans la liste publique des événements (§7.8, ADR-234) ; une session par prestataire. Détail : `SPEC_APP_FESTIVALIER.md`.
 
@@ -1138,9 +1124,9 @@ Capture : en V1, seule la capture automatique (`AUTOMATIC`) existe : la vente es
 - **Bracelet perdu** : la déclaration dans l'app (`reportMyMediaLost`) suspend le bracelet **immédiatement** (`SUSPENDED`, nouveau snapshot en moins de 5 s). Sans réseau, elle est mise en file et envoyée au retour du réseau avec sa clé d'idempotence ; le blocage part de l'heure de réception par le serveur (`declared_on_device_at` gardé pour information) ; l'app dit aussitôt d'aller au guichet pour un blocage immédiat (ADR-238). L'app propose aussitôt de payer par QR client en attendant, si le téléphone a du réseau (ADR-64) ; sinon, le festivalier va au guichet pour un nouveau bracelet. Le nouveau bracelet, remis au guichet, reprend le même portefeuille (`replace_media`), sans écriture comptable. La déclaration reste possible au guichet (`reportMediaLost` ; recherche des bracelets d'une personne par code imprimé ou par numéro avec code à usage unique, §7.8, ADR-259, ADR-280 K7).
 - **Sans compte** (bracelet anonyme) : consultation en **lecture seule** du solde et des 10 derniers mouvements, en scannant le QR ou en saisissant le code imprimé (`POST /public/balance-lookups`). Aucune autre action : achat dans l'app, envoi vers un bracelet, perte et paiement QR exigent un compte, dont la création rattache le bracelet. Dès que le bracelet est rattaché à un compte, la consultation par code est refusée (même réponse qu'un code inconnu) : il faut se connecter. La consultation ne consomme pas le code de rattachement ; elle est limitée à 20 par code et 60 par adresse IP, par heure.
 
-## 9. En ligne, hors ligne et passerelle locale
+## 9. En ligne et hors ligne
 
-`sync_protocol.md` est normatif et détaille toutes les règles de cette section. En cas de doute, il fait foi, sauf sur la recharge en espèces hors ligne : elle est retirée (ADR-137), et les passages de `sync_protocol.md` qui la prévoient (§5.4, §7.5, §8, §11 cas 22 et 39) sont à mettre en accord.
+**V1 sans passerelle** (ADR-294) : l'autorité de débit reste toujours au central ; les règles de la passerelle (§9.7, et les passages correspondants de `sync_protocol.md`) valent pour la V2. `sync_protocol.md` est normatif et détaille toutes les règles de cette section. En cas de doute, il fait foi, sauf sur la recharge en espèces hors ligne : elle est retirée (ADR-137), et les passages de `sync_protocol.md` qui la prévoient (§5.4, §7.5, §8, §11 cas 22 et 39) sont à mettre en accord.
 
 **Hors du hors ligne** : un terminal iOS n'est jamais hors ligne et ne reçoit aucun snapshot (ADR-280 K5) ; un téléphone personnel non plus (§8.2). L'app festivalier non plus : paiement et envoi depuis le portefeuille de l'app sont toujours en ligne (§6.6).
 
@@ -1152,7 +1138,7 @@ En ligne, chaque vente est autorisée par le serveur, sur le solde réel. Hors l
 |---|---|---|---|
 | En ligne | Serveur (`register_tap` puis `post_transaction`) | Grand livre | Aucune |
 | Hors ligne | Terminal, sur son snapshot | Snapshot moins les ventes hors ligne de ce terminal | `max_per_media_per_device` × nombre de terminaux isolés, par bracelet ; somme des `max_total_per_device`, par événement |
-| Passerelle active | Passerelle locale, seule autorité de débit | Copie des soldes répliquée | Aucune (une seule autorité), sauf le risque résiduel accepté d'une reprise forcée alors que la passerelle est encore vivante et isolée (`sync_protocol.md` §9.7, point 4). Passerelle compromise : `min(somme des soldes de l'événement ; T × H × plafond par terminal et par heure ; passages réels × plafond par vente)` par cycle `EDGE` (ADR-159, §9.7) |
+| Passerelle active (V2) | Passerelle locale, seule autorité de débit | Copie des soldes répliquée | Sans objet en V1 (ADR-294) ; en V2 : aucune, sauf la reprise forcée et la passerelle compromise (ADR-159, §9.7) |
 
 ### 9.2 Invariants du protocole
 
@@ -1231,9 +1217,11 @@ Une opération `REJECTED` pour non-conformité (plafonds dépassés, snapshot tr
 
 Horodatage : `occurred_at` est l'heure réelle, corrigée par l'heure de confiance du terminal ; une heure future ou antérieure au snapshot utilisé est ramenée à une borne, avec une anomalie `CLOCK_SKEW` et l'original conservé dans `metadata.device_occurred_at`. Tolérance d'horloge : 120 s.
 
-### 9.7 Passerelle locale
+### 9.7 Passerelle locale (V2)
 
-Option d'infrastructure activée par événement : un mini-PC sur le site, sur le réseau local des terminaux.
+**Reportée en V2** (ADR-294). En V1, aucune passerelle ne peut être inscrite ; ce qui suit décrit la V2 et le code gardé, désactivé, dans le dépôt. Pendant une coupure d'Internet du site, les stands vendent hors ligne dans leurs limites et le guichet s'arrête. La décision s'appuie sur la note « Disponibilité du système et utilité de la passerelle locale » (27/11/2026), qui compare une passerelle absente, de secours ou permanente.
+
+V2 : option d'infrastructure activée par événement, un mini-PC sur le site, sur le réseau local des terminaux.
 
 - **Mêmes modules, pas même moteur** (ADR-164) : la passerelle tient une base PostgreSQL locale au schéma réduit (série de migrations propre) ; les règles pures sont partagées en TypeScript (`packages/shared-rules`) et prouvées par les mêmes scénarios de référence ; seul le central tient la comptabilité.
 - **Internet disponible** : elle relaie vers le central et garde une copie des soldes et des mots de passe des bracelets de l'événement (flux de réplication).
@@ -1491,11 +1479,12 @@ Les autres conditions (caisses comptées, achats « Autre » rapprochés, termin
 |---|---|---|---|
 | `DRAFT` | `OPEN` | `PROMO_CREDIT` (préchargements), `DEPOSIT_*` en mode D si le guichet ouvre avant | Configuration complète et valide (détenteur des fonds, contrat, profil de législation) |
 | `LIVE` | `OPEN` | Tous ; `BREAKAGE` seulement à la restitution d'un bracelet (§7.9) | Décision de l'organisateur |
-| `CLOSING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`), `REVERSAL`, `CASH_CLOSE`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `LIAISON_SETTLEMENT` ; la base refuse les recharges, ventes, paiements et envois depuis l'app `ONLINE` | Ventes arrêtées ; la remontée des terminaux est contrôlée plus tard, au passage à `SETTLING` (ADR-73) |
-| `RECONCILING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`) et leurs `REVERSAL`, `CASH_CLOSE`, `ANOMALY_RESOLUTION`, `ADJUSTMENT`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `LIAISON_SETTLEMENT` | Autorité de débit `CENTRAL` (base) ; caisses à 0 ; achats « Autre » rapprochés ou expliqués ; `S-ATTENTE` = 0 ; avant la date limite de synchronisation, tous les terminaux à jour (base, ADR-73) |
+| `CLOSING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC` ; `EDGE_SYNC` en V2), `REVERSAL`, `CASH_CLOSE`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `LIAISON_SETTLEMENT` ; la base refuse les recharges, ventes, paiements et envois depuis l'app `ONLINE` | Ventes arrêtées ; la remontée des terminaux est contrôlée plus tard, au passage à `SETTLING` (ADR-73) |
+| `RECONCILING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC` ; `EDGE_SYNC` en V2) et leurs `REVERSAL`, `CASH_CLOSE`, `ANOMALY_RESOLUTION`, `ADJUSTMENT`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `LIAISON_SETTLEMENT` | Autorité de débit `CENTRAL` (base) ; caisses à 0 ; achats « Autre » rapprochés ou expliqués ; `S-ATTENTE` = 0 ; avant la date limite de synchronisation, tous les terminaux à jour (base, ADR-73) |
 | `SETTLING` | `CLOSING` | D'abord `BREAKAGE`, `DEPOSIT_FORFEITED`, `PROMO_EXPIRY` ; puis `LIAISON_SETTLEMENT`, `PITCH_FEE`, `MERCHANT_DEBT_TRANSFER`, `OPERATOR_FEE`, `PLATFORM_FEE`, `PAYOUT_*`, `HOLDER_COMPENSATION*`, `DEPOSIT_REFUNDED`, `ADJUSTMENT` | Droit net nul pour les commerçants, le prestataire et la plateforme ; `L-VERS-ENCOURS` = 0 ; liaison soldée ; positions soldées (règle ci-dessus), hors casse due au compte légal |
 | `CLOSED` | `LOCKED` ; ou `CLOSING` s'il reste la casse due au compte légal | `LOCKED` : rien. `CLOSING` : seulement `PAYOUT_*` depuis `L-LEGAL-CASSE` | — (`lock_settled_ledger` quand ce solde est à 0) |
 
+Cette matrice ne régit que les grands livres d'événement. Le grand livre de l'app n'a pas de statut d'événement : il accepte tous ses types (`TOPUP`, `APP_SPEND`, `LIAISON_SETTLEMENT`, `PSP_SETTLEMENT`, `CHARGEBACK`, `ADJUSTMENT`, `REVERSAL`) ; le côté événement d'une paire liée suit la matrice (ADR-294).
 
 **Droit de place** (ADR-40). Chaque participation d'un commerçant externe a un mode, choisi par l'organisateur (`merchant_participation.pitch_fee_mode`, défaut `DEDUCT_OR_DEBT`) :
 
@@ -1536,7 +1525,7 @@ Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 | Trous de séquence | Registre des numéros | À chaque synchronisation |
 | Échantillon de mots de passe stockés = recalcul KMS | §7.4 | Quotidien |
 
-**Types d'anomalie** (`anomaly.kind`). Liste fermée, imposée par une contrainte `CHECK` ; ajouter un type exige une migration, une ligne dans ce tableau et un test. `LATE_CHARGEBACK` et `KIOSK_RATE_LIMIT` sont retirés (ADR-292).
+**Types d'anomalie** (`anomaly.kind`). Liste fermée, imposée par une contrainte `CHECK` ; ajouter un type exige une migration, une ligne dans ce tableau et un test. `LATE_CHARGEBACK` et `KIOSK_RATE_LIMIT` sont retirés (ADR-292), ainsi que `CASH_TOPUP_OVER_LIMIT` (ADR-294) ; les types propres à la passerelle ne se produisent qu'en V2.
 
 | Type | Sens |
 |---|---|
@@ -1555,12 +1544,11 @@ Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 | `LATE_OFFLINE_SYNC` | Opération hors ligne ou de passerelle synchronisée après le début du règlement (`SETTLING`) : vente ou annulation non écrite, à écrire par le back-office ; recharge ou caution en espèces écrite et signalée (§12.1, synchronisations tardives) |
 | `PSP_MISMATCH` | Notification PSP qui ne correspond pas à la recharge initiée (configuration, montant ou devise) : rien n'est écrit (§11.1) |
 | `PSP_TOPUP_OVER_LIMIT` | Achat d'UV par carte ou mobile reçu mais refusé par un plafond réglementaire : non crédité, paiement annulé auprès du PSP (ce n'est pas un remboursement de solde) (§11.1) |
-| `EDGE_REPLAY_FAILED` | Activation ou caution en espèces décidée par la passerelle et impossible à rejouer au central : espèces au compte d'attente (sync_protocol §9.6) |
+| `EDGE_REPLAY_FAILED` (V2) | Activation ou caution en espèces décidée par la passerelle et impossible à rejouer au central : espèces au compte d'attente (sync_protocol §9.6) |
 | `CARD_VELOCITY` | Plusieurs cartes différentes (au moins `card_alert_cards_per_wallet`) ont rechargé un même portefeuille de l'app (§11.1, ADR-77) |
 | `SIGNATURE_MISMATCH` | Signature d'originalité lue différente de celle enregistrée à la personnalisation : une autre puce se fait passer pour le bracelet (§7.6, ADR-59). Aussi : opération hors ligne reçue sans signature pour une puce qui en a une enregistrée (opération gardée, sans liste noire) |
 | `PERIOD_CLOSED_OPERATION` | Opération de lot rejetée parce que sa date est dans une période close ou que le grand livre est `LOCKED` ; le terminal n'est pas fautif, traitement manuel au back-office (`sync_protocol.md` §7.2, contrôles de période) |
 | `CASH_DIFF` | Écart de caisse (compté différent du théorique) à la fermeture d'une session (§11.2) |
-| `CASH_TOPUP_OVER_LIMIT` | Recharge en espèces rejouée par la passerelle au-delà d'un plafond réglementaire (cas résiduel, §6.3) : écrite en entier, suivie par le back-office, à signaler au juriste. Porte `media_id` et `amount` (ADR-292 : plus d'espèces à rendre) |
 
 ### 12.3 Relevés et exports
 
@@ -1602,7 +1590,7 @@ La recharge n'est pas du chiffre d'affaires, ni les ventes des commerçants exte
 
 - Clés maîtres et clés de signature dans AWS KMS ; jamais dans le code, les variables d'environnement ou la base en clair.
 - Rôles IAM séparés (§2.3) : API publique (sans `kms:Decrypt` ni `kms:GenerateMac` sur les clés des bracelets) ; service des clés de bracelet (`/media/auth-keys` et snapshots, `kms:Decrypt`) ; service de personnalisation ; service du contrôle quotidien ; service de signature.
-- Exception : la clé de signature des snapshots de la passerelle n'est pas dans le KMS (§9.4).
+- Exception (V2) : la clé de signature des snapshots de la passerelle n'est pas dans le KMS (§9.4).
 - Secrets applicatifs (identifiants PSP, secrets de webhooks) dans AWS Secrets Manager, rattachés au prestataire, titulaire des configurations PSP (ADR-290).
 - Clés des terminaux dans l'Android Keystore (non exportables) ; données locales chiffrées (SQLCipher).
 
@@ -1625,7 +1613,7 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 Un audit externe en deux temps est prévu (ADR-44) :
 
 1. **Revue de conception**, dès maintenant, sur les documents : cloisonnement entre prestataires, gestion des clés KMS, format et protection des bracelets, protocole hors ligne et passerelle. Ses conclusions peuvent modifier cette spécification.
-2. **Test d'intrusion** de l'API, de l'app terminal, de l'app festivalier et de la passerelle, avant le premier événement pilote. Aucun argent réel ne DOIT être encaissé avant la correction des failles jugées critiques ou élevées.
+2. **Test d'intrusion** de l'API, de l'app terminal, et de l'app festivalier (la passerelle en V2), avant le premier événement pilote. Aucun argent réel ne DOIT être encaissé avant la correction des failles jugées critiques ou élevées.
 
 Les outils automatiques de sécurité en CI (dépendances vulnérables, analyse statique, détection de secrets) ne sont pas exigés à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16).
 
@@ -1654,7 +1642,7 @@ Les éléments critiques du protocole hors ligne, de la passerelle et du scellem
 | S6 | `device_seq_registry` | Registre en ajout seul ; `record_device_seq` (idempotent, CL002 si autre contenu, avance la plage continue, clôt `SEQ_GAP`), `device_missing_seqs`, `waive_seq_gap` (deux personnes ; `CL010` si un lot en cours couvre le numéro) ; borne `max_seq_jump()` (10 000, `CL021`) | §9.5 |
 | S7 | `offline_batch` | `open_offline_batch` (idempotent sur `batch_id`, un lot en cours, 1 à 500 opérations, chaînage, anomalies `SEQ_GAP` et `CHAIN_BROKEN`), `complete_offline_batch` (chaque numéro a un résultat final) ; lot `PROCESSING` depuis plus de 15 min passé `REJECTED` (`ABANDONED`) à l'ouverture du suivant ; borne `CL021` | Reprise d'un lot |
 | S8 | `offline_snapshot` (en-tête) et `snapshot_signing_key` | En-tête complet stocké et contrôlé (version croissante, delta sur base connue, époque courante, clé centrale active) ; ajout seul ; une clé active par signataire | §9.4 |
-| S9 | `offline_snapshot_rows` (vue) | Une ligne par rattachement ouvert et par devise ; `last_counter`, statut du portefeuille, mot de passe chiffré | §9.4 |
+| S9 | `offline_snapshot_rows` (vue) | Une ligne par rattachement ouvert (un seul par bracelet, ADR-294) ; `last_counter`, statut du portefeuille, mot de passe chiffré | §9.4 |
 | S10 | `offline_policy_history`, `device_config_served` | Version de politique et historique automatiques ; `record_config_served` (`config_id` stable), `policy_in_force` | §9.5, contrôle « plafonds en vigueur » |
 | S11 | `effective_offline_policy` | Terminal sans événement : une politique, hors ligne interdit (testé) | §9.3 |
 | S12 | `debit_authority_handover`, `edge_gateway` (colonnes) | Transitions contrôlées ; `grant_edge_authority` (filigrane), `ack_edge_handover`, `fail_edge_grant`, `request_edge_release`, `complete_edge_release`, `force_central_authority` (deux personnes, passerelle révoquée) ; elles seules appellent la fonction interne `set_debit_authority` (§13.1) | §9.7 |
@@ -1701,7 +1689,7 @@ S23 : retiré (numéro non réutilisé).
 | Charge | Cible V1 (ADR-45) : 200 terminaux par événement, 50 ventes par seconde sur l'ensemble du site, 20 par seconde sur un même stand. Le test de charge DOIT démontrer **deux fois** cette cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand) pendant 30 minutes, sans interblocage, sans écart dans `balance_drift`, en respectant les objectifs de latence « serveur seul » ci-dessous |
 | Latence (ADR-60) | Paiement en ligne, du bracelet présenté au succès affiché, découpé en trois tranches. **De bout en bout** : p95 ≤ 1,2 s, p99 ≤ 2 s. **NFC** (lecture, séquence de paiement) : p95 ≤ 300 ms (niveau « recommandé » d'ADR-39). **Réseau + serveur** (un seul aller-retour, `POST /payments` avec la lecture intégrée, jusqu'à la réponse reçue par le terminal) : p95 ≤ 800 ms, p99 ≤ 1,5 s. **Serveur seul** (de la réception de la requête par l'API à l'envoi de la réponse) : p95 ≤ 200 ms, p99 ≤ 500 ms, y compris pendant le test de charge. Le parcours nominal en ligne DOIT être un seul aller-retour pour le paiement lui-même. Il n'exige pas de snapshot : un terminal sans droit au hors ligne (§7.6, étape 2) obtient d'abord `PWD` et `PACK` par `POST /media/auth-keys`, appel qui n'entre pas dans la tranche « réseau + serveur ». Le chiffre de bout en bout est à confirmer par la mesure de latence réseau depuis Dakar (OP-N11) ; au-delà de 3 s sans réponse, le terminal bascule hors ligne (§9.8) |
 | Lecture NFC | Deux niveaux par modèle de téléphone, mesurés par le banc (ADR-39). « Recommandé » : 95 % des lectures en 300 ms ou moins et au plus 2 % d'échecs au premier essai. « Toléré » : 500 ms et 5 %. Le back-office DOIT tenir la liste des modèles avec leur niveau et signaler à l'organisateur un terminal enrôlé dont le modèle est « toléré » ou non testé |
-| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE` ; le hors ligne et la passerelle couvrent le reste |
+| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE` ; le hors ligne des stands couvre le reste (passerelle en V2, ADR-294) |
 | Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de quelques millions de lignes |
 | Langues | Toutes les interfaces en français et en anglais |
 | Observabilité | Journaux structurés avec `X-Request-Id`, métriques (latence, erreurs, taille des files hors ligne), alertes des contrôles §12.2 |
@@ -1772,7 +1760,7 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 | Passage (`tap_id`) | Lecture d'un bracelet enregistrée par `register_tap` ; sert à une seule écriture (`consume_tap`, §7.6) |
 | Portefeuille de l'app | Portefeuille du compte du festivalier, par prestataire et par devise, sans date de fin ; paie chez tous les organisateurs du prestataire et recharge leurs bracelets (§6.6) |
 | Liaison | Comptes `L-LIAISON-<événement>` (app) et `A-LIAISON-APP` (événement) qui relient les deux grands livres (G10) |
-| Passerelle | Serveur local d'un site qui peut prendre l'autorité de débit pendant une coupure |
+| Passerelle | Serveur local d'un site qui peut prendre l'autorité de débit pendant une coupure (V2, ADR-294) |
 | Époque d'autorité | Entier incrémenté à chaque bascule de l'autorité de débit |
 | `seq` | Numéro d'opération d'un terminal, unique et croissant |
 | PSP | Prestataire de services de paiement (Wave, Orange Money, carte) |
