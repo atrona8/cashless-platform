@@ -129,3 +129,12 @@ lance avec `LC_ALL=C LANG=C`**.
   - **Tous (U2)** : le mode dégradé (D4) se juge sur la machine d'états de `<M>/data-model.md` : `UNVERIFIED` au
     démarrage si KMS est injoignable ; `MISMATCH` en fond ; 503 et alarme hors de `READY` ; refus de démarrer sur une
     clé absente, désactivée, d'un autre type ou discordante.
+- **Mutations : au premier plan seulement** (incident WP01, 30/11/2026 : un script en arrière-plan bloqué a laissé un
+  contrôle à `if (false)` dans la lane). Sauvegarde du fichier, jest borné à 120 s, `cmp` après rétablissement,
+  `git status --short` vide avant tout commit et à la fin.
+- **WP03 (relecture de WP01, approuvé le 30/11/2026)** : `readAuthorityBundle` accepte une autorité **expirée**. Prouve
+  par un test qu'une autorité active expirée n'émet aucun certificat (échéance bornée, FR-012).
+- **WP08** : fichiers à faire relire par une personne, en plus : `device-keys/public-keys.ts`, `deviceKeysSettings`
+  de `config/config.ts`, `contract-additions-9b.spec.ts`, `receive-psp-webhook-12b1.spec.ts`, `check.test.mjs`.
+  Limite à consigner : refus des clés privées dans les fichiers limité aux formes connues. Mutation B64URL_32 de
+  `public-keys.ts` survivante selon l'implémenteur, **non confirmée** par le relecteur.
