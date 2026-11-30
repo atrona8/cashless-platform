@@ -147,3 +147,8 @@ lance avec `LC_ALL=C LANG=C`**.
   `AccessDenied` et limitation de débit dégradent (503, alarme 12) au lieu de refuser le démarrage ; clé refusée par KMS
   en fond : 500 et alarme 12 ; région `eu-west-3` par défaut si `config.aws` manque. À relire par une personne :
   `device-signing-keys.ts`, `kms.module.ts`, `ecdsa-der.ts`, `key-check.ts`, `device-keys.module.ts`, `architecture.spec.ts`.
+- **WP02 approuvé (cycle 2, 30/11/2026)**. **WP03 et WP04** : aucun fichier de `src/` ne nomme `createDeviceKeysParts`,
+  `createDeviceSigningKeys`, `buildDeviceKeysRuntime`, `createDeviceSigningKms` ni `bindDeviceSigningKeys` ; injecter
+  `DEVICE_SIGNING_KEYS`. Les tests, eux, peuvent les importer. **WP06 et WP07** : ne démarrent pas avant la décision du
+  porteur sur l'exemption (ou non) de `cli/device-keys.ts` et de l'essai. **WP08** : limite résiduelle de la borne (accès
+  calculé par chaîne, `require(...)['create'+'…']`, non vu).
