@@ -152,3 +152,15 @@ lance avec `LC_ALL=C LANG=C`**.
   `DEVICE_SIGNING_KEYS`. Les tests, eux, peuvent les importer. **WP06 et WP07** : ne démarrent pas avant la décision du
   porteur sur l'exemption (ou non) de `cli/device-keys.ts` et de l'essai. **WP08** : limite résiduelle de la borne (accès
   calculé par chaîne, `require(...)['create'+'…']`, non vu).
+- **WP06 (livraison de WP04, 30/11/2026)** : deux suites hors carte sont rouges une fois WP02 à WP04 réunis, parce que
+  la cause du refus en production a changé (le refus reste) :
+  - `test/integration/…/processes.spec.ts` (3 cas : API publique, clés de bracelet, cause du refus) : en production,
+    `tag-keys` lit le JWKS au chemin fictif de `DEVICE_PRODUCTION` et refuse en `DeviceKeysConfigError` au lieu de
+    `FakeInProductionError` ;
+  - `enrollment.spec.ts`, cas « faux d'attestation en production » : `DeviceKeysModule` refuse d'abord faute de
+    `DEVICE_CA_KEY_REF`.
+  **Retouches hors carte autorisées à WP06**, à nommer dans la note de lane : ces deux suites et
+  `test/support/tls.ts`. Règle : **garder l'intention de chaque test**. Le refus testé doit rester celui que le test
+  nomme (fournir des gabarits réels de faisceau, JWKS et références pour que la cause visée soit atteinte), et non
+  accepter « une erreur quelconque ». Ajouter un cas qui prouve que `tag-keys` refuse encore en production un faux
+  qu'il porte (attestation, KMS des bracelets), puisqu'il ne porte plus de faux signataire.
