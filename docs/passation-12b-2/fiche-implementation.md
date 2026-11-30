@@ -190,3 +190,10 @@ lance avec `LC_ALL=C LANG=C`**.
   **WP08** : `createDeviceCa` ne passe en réel que si `deviceKeys === 'real'` est posé (absent = faux, refusé en
   production), alors que le signataire des jetons applique « absent = réel en production » ; même refus final, écart de
   forme à consigner.
+- **WP07 approuvé (30/11/2026)**. Pour **WP08**, à consigner :
+  - **Limite antérieure de la borne d'architecture** : `imports()` ne lit que `from '…'` ; un import pour effet
+    (`import '../cli/device-keys'`) ou un `import()` dynamique échappe au graphe d'atteignabilité (mutations A1 et A7
+    survivantes). Elle s'ajoute à l'accès calculé par chaîne (relecture de WP02). Proposition : la lever en mission 13.
+  - `create-token-key` : deux exécutions simultanées peuvent perdre une entrée du JWKS (clé KMS restée active sans
+    entrée) ; une seule personne lance la commande, procédure à écrire dans `quickstart.md` (WP08).
+  - À relire par une personne : `cli/device-keys.ts`, ajouts d'`architecture.spec.ts` (exemption de la décision A).
