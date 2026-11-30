@@ -210,6 +210,7 @@ Décisions de Fadel sur les questions restantes après la SPEC complète. En cas
 | §4.2, §11.4, §17 | Délai des versements par défaut dans le profil du pays : 3 jours ouvrés au départ | ADR-296 | À servir |
 | §11.4, §11.5 | **Celui qui paie valide** ; exceptions : redevance validée par la plateforme, versement d'un commerçant toujours validé par l'organisateur ; versement à soi-même écrit par le système ; détenteur `THIRD_PARTY` : le prestataire valide l'organisateur, l'organisateur les commerçants ; un commerçant est payé directement par le détenteur du guichet | ADR-296 (5 = B, V3 = A, V4 = C), modifie ADR-286 | À servir |
 | §6.7 | Interrupteurs de l'organisateur : ne font que fermer, grisés quand le mode les rend sans effet | ADR-296 (V1 = A) | À servir (back-office) |
+| §6.7, §5.3, §8.5, §11.1, §11.4, §12.2, §1.1 | Vérification du 30/11 : en achat direct, tout ce que l'écriture contrôlera est contrôlé avant le lancement du paiement ; toute impossibilité d'écrire `APP_LOAD` à la confirmation (pas seulement la sortie de `LIVE`) suit la règle du paiement trop tard ; stand interne ajouté au versement de l'organisateur validé avec lui ; §1.1 restreint au mode `APP_WALLET` | ADR-296 | À servir |
 | §12.1, §14 (S38), §17 | Rappels confirmés ; envoyés par e-mail et notification du back-office | ADR-296 | À servir |
 | §14 | S39 (usages de l'app et défauts par pays) ; retrait de `app_wallet_enabled` | ADR-296 | À servir |
 
