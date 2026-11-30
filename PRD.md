@@ -304,6 +304,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   rôle `cashless_pin`, inscription d'une passerelle qui rend son grand livre (OP-N116 levé, ADR-221)
   ; aucun faux en production (processus `vendor-pin` et anneau de clés d'IBAN refusent le démarrage
   sans leur secret).
+- Mission 12b-2 (décision du porteur du 30/11/2026) : autorité des terminaux et signataire des jetons d'appareil sur
+  AWS KMS (lève OP-N73, ADR-119) ; jetons ES256 et certificats clients des terminaux signés par des clés qui ne quittent
+  jamais le KMS ; rotation sans couper les terminaux enrôlés ; refus en production jusqu'à l'essai réel, levée de la
+  garde pour ces deux ports seulement. (§8.2, §13.2, §13.4)
 
 ## 3. Hors périmètre (V1)
 
@@ -441,6 +445,7 @@ Découpage validé le 07/10/2026 (détail et commandes dans `PROMPTS-A-ENVOYER.m
 12b-1. Adaptateurs conformes aux documentations des fournisseurs déjà choisis (26/11/2026) (nous ; **adaptateurs écrits, en attente de la fusion et des essais réels** : lots
     WP01 à WP13, ADR-237 à ADR-240, OP-N199 à OP-N212, report aux missions 12, 12b et 13). Levés côté code, en attente de
     l'essai : OP-N41, OP-N89, OP-N131 et les adaptateurs Wave, PayDunya, Stripe et coffre d'OP-N81.
+12b-2. Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS (30/11/2026) (nous ; lève OP-N73)
 12b. Intégrations réelles (services externes), avant la recette
 13. Recette V1
 

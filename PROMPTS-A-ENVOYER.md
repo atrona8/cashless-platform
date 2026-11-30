@@ -964,6 +964,36 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 12b-2 — Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS
+
+> **Décidée par le porteur le 30/11/2026**, pendant la refonte des specs d'argent (OP-B3) : avancer sur ce qui ne dépend
+> pas du modèle d'argent. Lève **OP-N73** (ADR-119) : `DeviceCaPort` et `TokenSignerPort` n'ont que des faux, refusés en
+> production ; les processus public et `tag-keys` refusent de démarrer tant que le signataire est un faux (OP-N209).
+> Réutilise l'adaptateur AWS KMS de la 12b-1 (`SignPort`, clés `ECC_NIST_P256`, `apps/api/src/kms/aws/`).
+>
+> **Dans le périmètre** : adaptateur réel du signataire des jetons d'appareil (JWT ES256, `kid`, signature `kms:Sign`
+> convertie du DER au format JOSE `r||s`) ; adaptateur réel de l'autorité des terminaux (certificat client signé par une
+> clé KMS, mêmes règles d'émission que `issueDeviceCertificate` : sujet imposé, P-256, série de 128 bits) ; certificat de
+> l'autorité ; rotation de `kid` et de l'autorité sans couper les terminaux enrôlés ; commande d'essai par service ; garde
+> de production levée pour ces deux ports seulement, par la liste `PRODUCTION_ENABLED_SERVICES` et une PR relue.
+> **Hors périmètre** : autorité et clés de la passerelle (OP-N100, OP-N101, matériel non choisi), serveur d'identité OIDC,
+> fournisseurs OTP, tout ce qui touche à l'argent (OP-B3).
+>
+> **À trancher au specify** : (1) autorité auto-signée par une clé KMS ou AWS Private CA (coût mensuel, révocation
+> fournie) ; (2) durée de vie du certificat de l'autorité et des certificats des terminaux ; (3) période de recouvrement
+> lors d'une rotation (deux autorités dans `caCertificatesPem()`, deux `kid` publiés) ; (4) droits IAM du rôle qui signe
+> (SPEC §13.2 : rôle dédié, `kms:Sign` sur ces deux clés seulement).
+
+- [ ] /spec-kitty.specify Adaptateurs réels de l'autorité des terminaux (`DeviceCaPort`) et du signataire des jetons d'appareil (`TokenSignerPort`) sur AWS KMS (SPECIFICATION §8.2, §13.2, §13.4 ; ADR-107, ADR-119 ; OP-N73, OP-N209) : jetons ES256 signés par `kms:Sign` (DER vers `r||s`), certificats clients des terminaux signés par une clé KMS selon les règles d'émission existantes, rotation sans couper les terminaux enrôlés, commande d'essai par service, garde de production levée pour ces deux ports seulement après essai réel et PR relue. Clés jamais hors du KMS ; aucun faux en production.
+- [ ] /spec-kitty.plan Réutiliser `AwsKms` et `SignPort` de la 12b-1 (aucune nouvelle dépendance sans `docs/08-pile-logicielle.md`) ; vecteurs de test : signature ECDSA vérifiée par `jose` et `@peculiar/x509` contre la clé publique ; aucun appel réseau en test (KMS local simulé, comme la 12b-1) ; tests de borne d'OP-N73 (`device-latency.spec.ts`, `production-guard.spec.ts`) adaptés sans élargir la limite ; contrat `openapi.yaml` inchangé.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 12b-1 (27/11/2026, ADR-240 ; mission 13 décidée par le porteur le 27/11/2026 pour OP-N207, OP-N208, OP-N211)** :
