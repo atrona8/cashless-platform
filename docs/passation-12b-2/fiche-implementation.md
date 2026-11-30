@@ -185,3 +185,8 @@ lance avec `LC_ALL=C LANG=C`**.
   mutation qui l'élargit survit, sans effet : le type de clé est fixé à l'import) ; `jku`, `x5u`, `jwk` de l'en-tête
   ignorés, sans test permanent. **WP06** : `enrollment.spec.ts` a **2** cas rouges (dont « API publique :
   vérificateur dans son graphe »), pas 1 ; `TOKEN_VERIFICATION_KEYS` n'y est pas surchargé.
+- **WP03 renvoyé (cycle 1, 30/11/2026)** : la durée d'un certificat de terminal doit être bornée par l'autorité
+  **active**, et aucun test ne le distinguait du faisceau (les deux autorités de test avaient la même durée). Pour
+  **WP08** : `createDeviceCa` ne passe en réel que si `deviceKeys === 'real'` est posé (absent = faux, refusé en
+  production), alors que le signataire des jetons applique « absent = réel en production » ; même refus final, écart de
+  forme à consigner.
