@@ -177,3 +177,11 @@ lance avec `LC_ALL=C LANG=C`**.
     résout le conflit de fusion (union des deux entrées).
   - **WP08** : ADR-241 (ou numéro corrigé, voir la SPEC 2.0) consigne cette décision ; OP-N213 cite la liste fermée ;
     risque : deux commandes de plus savent signer, pour qui a les droits AWS et le code.
+- **Fichiers temporaires (incident du 30/11/2026, relectures parallèles de WP03 et WP04)** : chaque agent écrit ses
+  scripts et sauvegardes **dans un sous-dossier à son nom** du scratchpad (`<scratchpad>/wpXX-implementation/` ou
+  `wpXX-relecture/`), jamais à sa racine ; avant chaque mutation, `cmp` de la sauvegarde avec `git show HEAD:<chemin>`
+  de **sa** lane. Un script d'un autre agent a fait tourner des mutations dans la mauvaise lane.
+- **WP04 approuvé (30/11/2026)**. Mineurs pour **WP08** : la liste des algorithmes acceptés n'a pas de test propre (la
+  mutation qui l'élargit survit, sans effet : le type de clé est fixé à l'import) ; `jku`, `x5u`, `jwk` de l'en-tête
+  ignorés, sans test permanent. **WP06** : `enrollment.spec.ts` a **2** cas rouges (dont « API publique :
+  vérificateur dans son graphe »), pas 1 ; `TOKEN_VERIFICATION_KEYS` n'y est pas surchargé.
