@@ -208,7 +208,8 @@ Décisions de Fadel sur les questions restantes après la SPEC complète. En cas
 | §5.2, §5.3, §6.7, §11.1, §12.2 | **Achat direct sur un bracelet** : `TOPUP` crédite `L-LIAISON-<événement>`, liée à `APP_LOAD` ; QR payé par le bracelet en `MEDIA_TOPUP_QR` (`PURCHASE`) ; paiement confirmé trop tard : `L-APP-A-REMBOURSER`, anomalie `APP_DIRECT_LATE_PAYMENT`, remboursement hors système | ADR-296 | À servir |
 | §8.5 | `createDeskTopup` (moyen `CASH` ou `OTHER`) remplace `createCashTopup` | ADR-296 | À servir (contrat) |
 | §4.2, §11.4, §17 | Délai des versements par défaut dans le profil du pays : 3 jours ouvrés au départ | ADR-296 | À servir |
-| §11.4 | **Celui qui paie valide** ; redevance validée par la plateforme ; versement à soi-même écrit par le système ; détenteur `THIRD_PARTY` : point ouvert | ADR-296, modifie ADR-286 | À servir |
+| §11.4, §11.5 | **Celui qui paie valide** ; exceptions : redevance validée par la plateforme, versement d'un commerçant toujours validé par l'organisateur ; versement à soi-même écrit par le système ; détenteur `THIRD_PARTY` : le prestataire valide l'organisateur, l'organisateur les commerçants ; un commerçant est payé directement par le détenteur du guichet | ADR-296 (5 = B, V3 = A, V4 = C), modifie ADR-286 | À servir |
+| §6.7 | Interrupteurs de l'organisateur : ne font que fermer, grisés quand le mode les rend sans effet | ADR-296 (V1 = A) | À servir (back-office) |
 | §12.1, §14 (S38), §17 | Rappels confirmés ; envoyés par e-mail et notification du back-office | ADR-296 | À servir |
 | §14 | S39 (usages de l'app et défauts par pays) ; retrait de `app_wallet_enabled` | ADR-296 | À servir |
 
@@ -266,6 +267,10 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | Q-R3 | Opération de l'achat « Autre » au guichet | ADR-283 (extension ou opération propre) | **A** `createDeskTopup` remplace `createCashTopup`. **B** deux opérations. **C** extension sans renommage | A | **A**, Fadel, 30/11/2026. ADR-296 ; SPEC §8.5 |
 | Q-R4 | Délai par défaut des versements | ADR-285 (à fixer par la plateforme) | **A** 3 jours ouvrés. **B** 7 jours calendaires. **C** 0 jour ; défaut porté par le profil du pays | A | **A**, dans le profil du pays (réponse « 3 »), Fadel, 30/11/2026. ADR-296 ; SPEC §4.2, §11.4 |
 | Q-R5 | Qui valide un versement | ADR-286 point 2 (confirmé pour la redevance seulement) | **A** tableau tel quel. **B** celui qui paie. **C** les deux | B | **B**, redevance gardée à la plateforme, Fadel, 30/11/2026. ADR-296 ; SPEC §11.4 |
+| V1 | Restriction de l'app par l'organisateur | ADR-296 point 2 (choix de Claude à valider) | **A** deux interrupteurs. **B** mode plus étroit par événement. **C** un seul interrupteur | A | **A**, avec interrupteur grisé quand le mode le rend sans effet, Fadel, 30/11/2026. ADR-296 ; SPEC §6.7 |
+| V2 | Nom du réglage du mode de l'app | `device.app_mode` existe déjà | **A** `customer_app_mode`. **B** `app_mode`. **C** autre | A | **A**, Fadel, 30/11/2026. ADR-296 ; SPEC §4.2 |
+| V3 | Validation quand le détenteur du guichet est `THIRD_PARTY` | ADR-296 point 6 (le tiers n'a pas de compte) | **A** organisateur pour les commerçants, prestataire pour l'organisateur. **B** accès du tiers. **C** organisateur pour tout | A | **A**, Fadel, 30/11/2026. ADR-296 ; SPEC §11.4 |
+| V4 | Paiement des commerçants quand le prestataire détient l'argent du guichet | §11.5 point 5 **contre** ADR-296 point 6 | **A** le prestataire paie et valide. **B** via l'organisateur. **C** le prestataire paie, l'organisateur valide | A | **C**, Fadel, 30/11/2026. ADR-296 ; SPEC §11.4, §11.5 |
 
 ## 13 bis. §14 à §17 (étape 8, 30/11/2026)
 

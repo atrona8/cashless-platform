@@ -286,7 +286,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
 
 | Action | Opération | Rôle exigé (auteur et valideur) |
 |---|---|---|
-| `PAYOUT` | Versement : validation d'un versement préparé par le système (dépôt : `requestPayoutBatch`), confirmation (`confirmPayout`) | Selon le bénéficiaire (ADR-286) : `ORGANIZER_ADMIN` pour les commerçants et l'organisateur, `OPERATOR_ADMIN` pour le prestataire, **`PLATFORM_ADMIN` pour la redevance** (le prestataire vire et confirme), celui qui paie pour la compensation (§11.4, §11.5). Dépôt : `OPERATOR_ADMIN` pour la plateforme, lot mixte à deux rôles (ADR-204), à aligner |
+| `PAYOUT` | Versement : validation d'un versement préparé par le système (dépôt : `requestPayoutBatch`), confirmation (`confirmPayout`) | Celui qui paie (ADR-296, remplace ADR-286 point 2) : `ORGANIZER_ADMIN` pour les commerçants, toujours ; `OPERATOR_ADMIN` pour l'organisateur quand le prestataire ou un tiers détient l'argent du guichet ; système pour un versement à soi-même ; **`PLATFORM_ADMIN` pour la redevance** (le prestataire vire et confirme) ; celui qui paie pour la compensation (§11.4, §11.5). Dépôt : `OPERATOR_ADMIN` pour la plateforme, lot mixte à deux rôles (ADR-204), à aligner |
 | `ADJUSTMENT`, `ANOMALY_RESOLUTION` | Écriture manuelle (`source = BACKOFFICE`), indemnisation d'un commerçant | Grand livre d'un événement : `ORGANIZER_ADMIN` de l'événement ; grand livre de l'app : `OPERATOR_ADMIN` (ADR-295) |
 | `WALLET_UNBLOCK` | Déblocage d'un portefeuille de l'app après contestation (`requestWalletUnblock`, ADR-133) | `OPERATOR_ADMIN` (ADR-294) |
 | `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26) | `OPERATOR_ADMIN` (ADR-290, ADR-295) |
@@ -781,7 +781,7 @@ Ce que l'app festivalier peut faire dépend du pays du prestataire, parce que la
 
 1. **Le pays** : le profil de législation liste les modes permis (`jurisdiction_profile.app_modes_allowed`). Tant que l'avis écrit du juriste manque, il ne permet que `NONE`.
 2. **Le prestataire** choisit un mode dans cette liste (`customer_app_mode`, §4.2) ; par défaut, le plus large permis, dans l'ordre `NONE` < `MEDIA_TOPUP` < `MEDIA_TOPUP_QR` < `APP_WALLET`.
-3. **L'organisateur** peut fermer, pour son événement, l'achat ou l'envoi depuis l'app vers ses bracelets (`app_load_allowed`) et le paiement par QR à ses stands (`app_qr_allowed`).
+3. **L'organisateur** peut fermer, pour son événement, l'achat ou l'envoi depuis l'app vers ses bracelets (`app_load_allowed`) et le paiement par QR à ses stands (`app_qr_allowed`). Ces interrupteurs ne peuvent que fermer : un usage n'est permis que si le mode le permet **et** que l'interrupteur est ouvert. Le back-office grise un interrupteur sans effet dans le mode du prestataire et dit pourquoi ; un changement de mode ne les modifie pas.
 
 | Mode | Achat d'UV dans l'app | Paiement par QR | Solde dans l'app |
 |---|---|---|---|
@@ -1414,16 +1414,16 @@ Chaque relevé PSP (grand livre de l'app) ou d'un compte de réception « Autre 
 
 **Calendrier** (ADR-285) : un calendrier par pays, tenu par la plateforme (week-ends, jours fériés fixes, fêtes à date variable saisies chaque année, avec un rappel automatique en début d'année) ; un prestataire peut y ajouter ses jours fermés ; l'événement prend le calendrier de son pays.
 
-**Qui valide** (ADR-296, remplace ADR-286 point 2) : **celui qui paie valide tout versement qui sort de chez lui**, et personne ne valide l'argent qu'il se verse. Le payeur est le détenteur de l'argent versé (§11.5) : le détenteur du guichet pour l'organisateur et les commerçants, le prestataire pour lui-même et pour la redevance. Exception gardée : la redevance de la plateforme est validée par la plateforme. Un versement d'une partie à elle-même (l'argent est déjà chez elle) est écrit et confirmé par le système, sans validation humaine, comme à l'arrêté mensuel du grand livre de l'app (§6.6). Détenteur `THIRD_PARTY` : le tiers agit sur mandat ; la validation est faite par la partie désignée dans le mandat, **point ouvert**.
+**Qui valide** (ADR-296, remplace ADR-286 point 2) : **celui qui paie valide tout versement qui sort de chez lui**, et personne ne valide l'argent qu'il se verse. Le payeur est le détenteur de l'argent versé (§11.5) : le détenteur du guichet pour l'organisateur et les commerçants, le prestataire pour lui-même et pour la redevance. Deux exceptions : la redevance de la plateforme est validée par la plateforme ; le versement d'un commerçant est toujours validé par l'organisateur, qui connaît ses commerçants, quel que soit le détenteur qui paie. Un versement d'une partie à elle-même (l'argent est déjà chez elle) est écrit et confirmé par le système, sans validation humaine, comme à l'arrêté mensuel du grand livre de l'app (§6.6). Détenteur `THIRD_PARTY` : le prestataire valide le versement de l'organisateur, l'organisateur ceux des commerçants, et le tiers vire sur instruction.
 
 **Réglages par relation** (cascade, §4.2) :
 
-| Bénéficiaire | Délai et confirmation réglés par | Validé par (ADR-286) | Bloqué par (ADR-286) | Contestation vers le haut réglée par (ADR-287) |
+| Bénéficiaire | Délai et confirmation réglés par | Validé par (ADR-286, ADR-296) | Bloqué par (ADR-286) | Contestation vers le haut réglée par (ADR-287) |
 |---|---|---|---|---|
 | Plateforme (redevance) | Plateforme | **Plateforme** (accès limité à ces versements) ; le prestataire vire et confirme | — | Plateforme, pour chaque prestataire |
 | Prestataire | Plateforme (défaut, et valeur par prestataire) | Celui qui paie : le système pour un versement à lui-même ; le détenteur du guichet pour la compensation (ADR-296) | Plateforme | — |
-| Organisateur | Prestataire (défaut dans ses préférences, valeur par organisateur) | Détenteur du guichet : le prestataire (`OPERATOR`) ; le système, si l'organisateur détient l'argent (ADR-296) | Prestataire | Prestataire, pour chaque organisateur |
-| Commerçant externe | Organisateur (même mécanisme) | Détenteur du guichet : l'organisateur (`ORGANIZER`) ou le prestataire (`OPERATOR`) (ADR-296) | Organisateur | — |
+| Organisateur | Prestataire (défaut dans ses préférences, valeur par organisateur) | Le prestataire, si le détenteur du guichet est `OPERATOR` ou `THIRD_PARTY` ; le système, si l'organisateur détient l'argent (ADR-296) | Prestataire | Prestataire, pour chaque organisateur |
+| Commerçant externe | Organisateur (même mécanisme) | Organisateur, toujours ; le détenteur du guichet vire et confirme (ADR-296) | Organisateur | — |
 | Commerçant interne | Organisateur | Comme un commerçant externe (ADR-296) | Organisateur | — |
 | Compensation entre détenteurs (§11.5) | Comme le versement de l'organisateur | Celui qui paie | Selon le bénéficiaire | — |
 
@@ -1453,7 +1453,7 @@ Le dépôt sert encore le cycle d'ADR-204 (lot préparé par une personne, `requ
 2. **Chacun paie d'abord avec ce qu'il détient.** Le prestataire paie la redevance de la plateforme et se paie lui-même ; le détenteur du guichet paie les commerçants et l'organisateur, et rend les cautions de mode D.
 3. **Position par détenteur** (vue `holder_position`) : argent qu'il détient moins les droits qu'il paie. Aucune réserve n'est gardée pour des remboursements (question Q10 sans objet, ADR-292).
 4. **Un seul virement** de celui dont la position est positive vers l'autre, préparé à la date du versement de l'organisateur et soumis aux règles des versements (§11.4 : validation par celui qui paie, blocage). Écritures : `HOLDER_COMPENSATION` à l'initiation, `HOLDER_COMPENSATION_CONFIRMED` à l'arrivée, `REVERSAL` de l'initiation en cas d'échec (§5.3). Aucun droit ne change.
-5. Un commerçant reçoit un seul virement, toujours de l'organisateur ; l'organisateur peut attendre la compensation avant de pouvoir le payer.
+5. Un commerçant reçoit un seul virement, du détenteur du guichet, sans passer par l'organisateur ; ce versement est validé par l'organisateur (§11.4, ADR-296).
 6. **Fin.** La casse est écrite au début du règlement, avant le calcul des positions : un seul virement suffit d'ordinaire ; un second n'est préparé que si une écriture plus tardive (synchronisation, ajustement) change une position. Avant `CLOSED`, chaque position vaut zéro, et `A-LIAISON-APP` comme `A-COMP-TRANSIT` sont à zéro (G9, G10, §12.1).
 
 ### 11.6 Remboursements des festivaliers
