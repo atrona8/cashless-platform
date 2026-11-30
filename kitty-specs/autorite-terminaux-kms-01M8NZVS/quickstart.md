@@ -9,7 +9,7 @@ d'autorité, pour l'auto-signature seulement) :
 
 ```bash
 npm run device-keys -w @cashless/api -- create-ca --out ca-2026.pem          # clé KMS + certificat auto-signé
-npm run device-keys -w @cashless/api -- create-token-key --out jwks.json      # clé KMS + JWKS (ajout à l'existant)
+npm run device-keys -w @cashless/api -- create-token-key --jwks jwks.json      # clé KMS + JWKS (ajout à l'existant)
 ```
 
 La commande affiche l'ARN de chaque clé, l'empreinte du certificat et le `kid`. Elle n'écrit jamais de clé privée.

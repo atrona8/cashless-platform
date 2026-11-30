@@ -1,0 +1,118 @@
+# Fiche commune — implémentation et relecture des lots (mission 12b-2)
+
+- **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform` (`<R>`).
+- **Mission** : `autorite-terminaux-kms-01M8NZVS` (`<M>` = `<R>/kitty-specs/<mission>`).
+- **Branche** : planification et fusion sur `feat/autorite-terminaux-kms`.
+
+Ne relis pas CLAUDE.md, README ni la SPECIFICATION en entier : l'essentiel est ici. **Toute commande `spec-kitty` se
+lance avec `LC_ALL=C LANG=C`**.
+
+## Démarrer
+
+1. Lance la commande du lot :
+   ```
+   cd <R>
+   LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission autorite-terminaux-kms-01M8NZVS
+   ```
+   Pour une relecture, c'est `… action review WPxx …`. La commande affiche le prompt du lot : c'est la source du lot.
+   Lis aussi `<M>/interfaces.md`, qui fait foi sur les noms.
+   **Prends le lot (claim) avant ton premier commit** : un commit fait avant n'est pas attribuable.
+2. Travaille **uniquement** dans le worktree de la lane (`<R>/.worktrees/autorite-terminaux-kms-01M8NZVS-lane-x`).
+   Fais `cd <lane> || exit 1` avant toute commande. Écrire dans le checkout principal est une faute grave.
+3. Si ta lane dépend d'autres lanes, lance d'abord `bash <R>/docs/passation-12b-2/scripts/merge-deps.sh <lettre>`.
+4. Si `node_modules/@cashless/{api,contracts,ledger-sql,shared-rules}` manque dans la lane :
+   - `mkdir -p node_modules/@cashless` ;
+   - puis crée les liens `ln -s ../../apps/api` et `../../packages/{shared-rules,contracts,ledger-sql}`.
+
+## Ce que fait la mission
+
+- **Deux adaptateurs réels** remplacent les faux de l'autorité des terminaux (`DeviceCaPort`) et du signataire des
+  jetons d'appareil (`TokenSignerPort`), qui sont refusés en production (OP-N73). Leurs clés P-256 vivent dans AWS
+  KMS, et on réutilise `AwsKms` de la 12b-1.
+- **Signataire lié** : le processus public ne reçoit qu'un signataire lié aux deux seules clés configurées (écart
+  C-006, accepté par le porteur).
+- **Clés publiques** : elles viennent de la configuration (faisceau d'autorités, JWKS). La vérification est locale.
+- **Recouvrement** : une seule clé active par usage ; les clés retirées restent acceptées.
+- **Démarrage dégradé** si KMS est injoignable (D4).
+- **Contrat** : `503 SERVICE_UNAVAILABLE` est ajouté à `enrollDevice` et `refreshDeviceToken` (D5, WP05 seul).
+- **Garde de production** : les services `device-ca` et `device-token-signer` restent hors de
+  `PRODUCTION_ENABLED_SERVICES`, qui est vide.
+
+## Règles du projet (résumé obligatoire)
+
+- **Sécurité (règle 1)** : tout écart qui affaiblit la sécurité est soumis au porteur **avant d'être codé**. Cela
+  couvre un droit plus large, un contrôle retiré, un secret plus exposé ou un faux gardé. Décris-le dans ton compte
+  rendu (risque, options), ne le code pas, et continue le reste. Un renforcement se fait, puis se signale.
+- **C-006** : c'est le seul élargissement accepté. Le processus public signe avec les seules clés configurées, par
+  `DeviceSigningKeys`. Tout autre accès à KMS depuis le public est une faute bloquante.
+- **Aucune clé privée** hors KMS : rien dans le code, l'environnement, un fichier, un journal ou un compte rendu. En
+  test, les clés privées vivent dans `FakeKms` ou en mémoire.
+- **Aucun faux en production** (règle 2). Les tests de refus existants restent verts sans changement d'attente.
+- **Aucune migration**, aucun `.sql` modifié, aucun `GRANT`. **Aucune dépendance nouvelle** : on utilise `jose`,
+  `@peculiar/x509`, `@peculiar/asn1-x509`, `@peculiar/asn1-schema` et `@aws-sdk/client-kms`, déjà présents.
+- **Sources** : tests exécutables > `openapi.yaml` > SPECIFICATION > PRD. Dans la mission, `interfaces.md` fait foi.
+- **Fichiers** : seulement les `owned_files` du lot, plus les retouches de compilation nommées dans la note de lane.
+  Lignes de 100 caractères au plus.
+- **Chaque contrôle ajouté a une mutation vérifiée** : retire-le, constate l'échec du test, remets-le, et note la
+  mutation.
+- **Tests sans réseau** : `FakeKms`, ou le faux serveur `test/support/fake-servers/kms.ts`. Jamais AWS.
+
+## Base de données (Docker, partagée)
+
+- **Serveur** : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`. **`cashless_test` est réservée à l'orchestrateur.**
+  Chaque lot utilise sa propre base, `cashless_wpXX`. Avant tout test, vérifie que `docker ps` montre
+  `cashless-platform-pg17` ; sinon, arrête-toi.
+- **Remise à zéro**, depuis la lane : `PGDATABASE=cashless_wpXX bash packages/ledger-sql/scripts/reset-db.sh`.
+- **Jest**, depuis `apps/api` de la lane, **dans le même appel Bash** :
+  1. `export PGDATABASE=cashless_wpXX; source ../../tools/dev-db/env.sh; env | grep DATABASE_URL` : **toutes** les
+     URL doivent viser ta base ;
+  2. puis `SKIP_LATENCY=1 npx jest <chemin> --runInBand --forceExit`.
+- **Interdits** : jamais de batterie complète, jamais de test en tâche de fond. Ne touche jamais à l'**API partagée du
+  porteur** (ngrok, `exports/cashless-api`). Aucun `pkill`.
+- **Instabilités connues** : `claim-code-order.spec.ts`, `auth-keys.spec.ts`, `transverse/migrate-lock.spec.ts`,
+  `vendor-pin-bounds.spec.ts`.
+
+## Fin d'implémentation
+
+1. Lance `npx eslint <tes fichiers>`, `npx prettier --check <tes fichiers>` et
+   `npx tsc --noEmit -p apps/api/tsconfig.json`.
+2. Dans la lane : `git add <tes fichiers>`, puis `git commit -m "feat(WPxx): …"`. Termine le message par
+   `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Jamais de push.
+3. Lance `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission autorite-terminaux-kms-01M8NZVS`.
+4. Lance `bash <R>/docs/passation-12b-2/scripts/align-lane.sh <lettre>` avant `move-task`. Si la garde `kitty-specs`
+   bloque : **pas de `--force`**, signale-le.
+5. Lance `LC_ALL=C LANG=C spec-kitty agent tasks move-task WPxx --to for_review --mission autorite-terminaux-kms-01M8NZVS
+   --note "…"`. La note dit : retouches hors carte, écarts, mutations.
+6. Écris un compte rendu final de 25 lignes au plus :
+   - commits et fichiers ;
+   - retouches hors carte ;
+   - écarts, en disant s'ils renforcent ou affaiblissent la sécurité ;
+   - points soumis au porteur ;
+   - fichiers à faire relire par une personne ;
+   - preuves.
+
+## Relecture (agent distinct de l'implémenteur)
+
+- **Tente de casser** :
+  - signer avec une référence non configurée ;
+  - atteindre `SIGN_PORT` ou `KMS_PROVIDER` depuis le public ;
+  - un DER non canonique ou trop long accepté ;
+  - un jeton ou un certificat remis sans vérification ;
+  - une règle d'émission changée (sujet, extensions, série, `notBefore`) ;
+  - une échéance qui dépasse l'autorité active ;
+  - un `kid` inconnu vérifié cryptographiquement au lieu d'être refusé avant ;
+  - une clé retirée qui signe ;
+  - deux clés actives acceptées ;
+  - une clé privée dans un fichier acceptée ;
+  - un code d'enrôlement ou un jeton de renouvellement consommé sur un échec KMS ;
+  - un faux ou un réel non levé qui démarre en production ;
+  - un secret dans un journal ;
+  - un appel réseau réel en test.
+- **Gardes transverses à relancer** : `test/unit/architecture.spec.ts`, `test/unit/production-guard.spec.ts`,
+  `test/unit/device-ca.spec.ts`, `test/unit/device-token.spec.ts`, `test/integration/devices/`.
+- **Verdict** : `… move-task WPxx --to approved --note "…"`, ou `--to planned --review-feedback-file <fichier>`. Pas de
+  `--force`. Compte rendu final de 20 lignes au plus.
+
+## Consignes issues de l'analyse et des relectures
+
+(Complété par l'orchestrateur au fil de la mission.)

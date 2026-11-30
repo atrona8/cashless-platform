@@ -11,7 +11,6 @@
 | `DEVICE_TOKEN_ACTIVE_KID` | `real` | — | doit figurer dans le JWKS |
 | `DEVICE_TOKEN_KEY_REF` | `real`, processus public | — | ARN ou alias KMS de la clé active |
 | `DEVICE_KEYS_KMS_TIMEOUT_MS` | `real` | `5000` | 500 à 30 000 (NFR-004) |
-| `DEVICE_CA_VALIDITY_DAYS` | commande `device-keys` | `1825` | doit dépasser `DEVICE_CERT_VALIDITY_DAYS` |
 
 Les réglages AWS existants (`AWS_REGION`, `AWS_ENDPOINT_URL` hors production) sont réutilisés.
 
