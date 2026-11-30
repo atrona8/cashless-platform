@@ -4,7 +4,7 @@
 |---|---|
 | Objet | Liste, section par section, des écarts entre `SPECIFICATION.md` 1.2 (2 octobre 2026) et 2.0, avec l'ADR qui justifie chacun. Sert aux missions Spec-kitty pour savoir ce qui change. Non normatif : la SPEC fait foi. |
 | Référence | Dépôt `atrona8/cashless-platform`, `main@4ea39d7` (23/11/2026), plus les ADR-233 à 280 de la réconciliation (ADR-280 M1). |
-| État | **Étapes 1 à 6 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7, §8 et §9** (26/11/2026), **§10-§11** (27/11/2026). **Simplification d'ADR-292** (27/11/2026) appliquée à §0 à §13 (section 11 ci-dessous) ; Q10 et Q11 sans objet ; Q14 = B (ADR-293). **Simplifications des parcours et passerelle reportée en V2** (ADR-294, 30/11/2026, section 11 bis) ; **revue n° 5** (ADR-295, 30/11/2026, section 11 ter) ; P8 en attente. §14 à §17 : texte de la 1.2, à reprendre. |
+| État | **Étapes 1 à 8 sur 8 : §0 à §4** (24/11/2026), **§5-§6, §7, §8 et §9** (26/11/2026), **§10-§11** (27/11/2026). **Simplification d'ADR-292** (27/11/2026) appliquée à §0 à §13 (section 11 ci-dessous) ; Q10 et Q11 sans objet ; Q14 = B (ADR-293). **Simplifications des parcours et passerelle reportée en V2** (ADR-294, 30/11/2026, section 11 bis) ; **revue n° 5** (ADR-295, 30/11/2026, section 11 ter) ; P8 en attente. **§14 à §17** (30/11/2026, section 13 bis). |
 | Légende | **Dépôt** : déjà implémenté au commit de référence, la SPEC rattrape le code. **À servir** : décision prise, pas encore dans le code, le contrat ou le schéma. **Question** : contradiction posée au porteur (§12). |
 
 ## 1. En-tête et §0
@@ -248,6 +248,19 @@ En attendant chaque décision, la SPEC applique le comportement du dépôt (§0.
 | R11 | Frais du prestataire dans le grand livre de l'app | ADR-292 (grand livre jamais clos) | **A** arrêté mensuel avec redevance. **B** sans redevance. **C** pas d'arrêté | A | **A**, Fadel, 30/11/2026. ADR-295 ; SPEC §6.6 |
 | R12 | Portefeuille de l'app dormant et conservation des données | ADR-292 **contre** §13.5 | **A** anonymisé, solde gelé. **B** jamais anonymisé avec un solde. **C** casse | B | **B**, Fadel, 30/11/2026. ADR-295 ; SPEC §13.5 |
 | R13 | Qui fait avancer la clôture | §12.1 (seul `LIVE` réglé) | **A** organisateur, `SETTLING` et `CLOSED` à deux. **B** automatique. **C** prestataire | A | **A avec rappels et escalade**, Fadel, 30/11/2026. ADR-295 ; SPEC §12.1 |
+
+## 13 bis. §14 à §17 (étape 8, 30/11/2026)
+
+| Section | Changement | Source | État |
+|---|---|---|---|
+| §14 | Réorganisée : existant du schéma de référence (§14.1) ; tables déjà créées par les migrations `0002` à `0088`, avec ce que la 2.0 y change (§14.2) ; ajouts S26b à S38 (§14.3) ; retraits (§14.4) ; objets V2 gardés désactivés ou non créés (§14.5). Le dépôt n'étant pas en production, les retraits se font sans reprise de données | ADR-280, ADR-290, ADR-292 à 295 | À servir (migrations à partir de `0100`) |
+| §14.3 | Grand livre de l'app (`ledger.scope_type = APP`, `wallet.kind`), transactions liées (`link_id`), positions des détenteurs, activation et caution (`media.claimed_customer_id`, `deposit_policy`), retrait au règlement, arrêté mensuel, versements programmés, listes fermées (actions, anomalies), PIN et messages du festivalier, personnel, achats « Autre », rappels de clôture | ADR-283 à 295 | À servir |
+| §14.4 | Retraits : remboursements, espèces dues, `CASH_DEPOSIT`, modes d'activation, identité, `wallet_scope`, réglages de contrat sans objet, `PERSONAL`, `DUE`, rattachement par devise, `event_psp_selection`, casse en négatif ; `cash_refund_single_max` renommé `deposit_cash_return_single_max` (aussi en §3.4, §4.2, §7.9) | ADR-292 à 295 | À servir |
+| §14.5 | Passerelle : objets gardés, inscription refusée par une garde en base ; caisses tierces non créées | ADR-43, ADR-294 | À servir |
+| §8.1 | Le mode `SELF_TOPUP_KIOSK` n'a jamais été au schéma du dépôt : rien à retirer, à ne pas ajouter | ADR-292 | Dépôt |
+| §15 | Charge avec paiements QR et `liaison_drift` ; disponibilité pendant une coupure (guichet, QR et app arrêtés) ; langues des apps ; volumétrie du grand livre de l'app | ADR-45, ADR-239, ADR-266, ADR-294 | À servir |
+| §16 | Suites pgTAP alignées sur la 2.0 ; scénario refait ; tests de bout en bout des parcours 2.0 ; test du portefeuille de l'app désactivé ; passerelle hors des tests V1 | ADR-292 à 295 | À servir |
+| §17 | Valeurs décidées complétées (frais de l'app, passerelle, date limite de synchronisation, rappels, arrêté mensuel) et déplacées depuis « à confirmer » ; à confirmer : portefeuille de l'app, émetteur des UV de l'app, délais de versement, conservation | ADR-73 à 77, ADR-285, ADR-292 à 295 | — |
 
 ## 13. Opérations citées qui ne sont pas encore au contrat
 

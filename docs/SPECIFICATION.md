@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. Chaque passage modifié en 2.0 cite l'ADR qui le justifie ; `CHANGEMENTS_2.0.md` liste les écarts avec la 1.2, section par section. |
-| Version | **2.0 en cours de rédaction** — 24 novembre 2026. §0 à §13 sont en 2.0 (avec les simplifications et la revue n° 5 des ADR-292 à 295, du 27 au 30 novembre 2026) ; §14 à §17 sont encore le texte de la 1.2, complété par les ADR-78 à 295 en attendant leur révision (§0.3, règle 4). |
+| Version | **2.0 en cours de rédaction** — 24 novembre 2026. Toutes les sections sont en 2.0, avec les simplifications et la revue n° 5 des ADR-292 à 295 (27 au 30 novembre 2026) ; §14 à §17 réécrites le 30 novembre 2026. |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais. Textes d'interface : back-office en français et en anglais ; app terminal et app festivalier en français, anglais, espagnol, italien et portugais (ADR-239, ADR-266). |
 
 **Journal des modifications.**
@@ -15,7 +15,7 @@
 | 1.2 | 2 octobre 2026 | Corrections de la revue de cohérence n° 2 (`REVUE_COHERENCE_2.md`, ADR-71) : clôture par partie (§12.1), comptes de casse en négatif permis (§5.2), `consume_tap` et `SIGNATURE_MISSING` (§7.6), rendu des espèces dues (`refund_cash_due`, §8.5), caution qui suit le bracelet remplacé (§7.8), borne des numéros de séquence (§9.5), codes `CL020` à `CL022` (§5.7), scellement étendu (§13.7), §17 en deux tables. Questions Q1 à Q6 en attente (`POINTS_OUVERTS.md` §9). |
 | 1.2 | 2 octobre 2026 (suite) | Q1 à Q6 tranchées (ADR-72 à ADR-77). Contestations carte (ADR-77, §11.1, §12.1). Remboursement vers un autre numéro (ADR-76, §8.5). Bornes des réclamations tardives en base (ADR-75, `CL024`). Double validation par l'API (ADR-74) : jeton d'approbation sur place au guichet, demande puis approbation au back-office (§3.2), table `approval_request` (§14.1), code `CL023` (§5.7) ; `approved_by` du corps ignoré. |
 | 2.0 | 24 novembre 2026 (en cours) | Version consolidée (réconciliation du 23/11/2026, ADR-280 M1) : la 1.2, plus les décisions des missions 1 à 11a (ADR-78 à 232, amendements de `kitty-specs/*/spec.md`) et les ADR-233 à 280 (app festivalier, terminaux et bornes, vendeurs, caissiers, superviseurs, messagerie, serveur d'identité). Référence du dépôt : `main@4ea39d7`. **Première étape : §0 à §4** (fichiers normatifs, règle de priorité, périmètre iOS et borne, arborescence réelle, processus à droits séparés, rôles et actions à deux, cascade et nouveaux réglages). **Deuxième étape : §5 et §6** (codes d'erreur `CL025` à `CL066`, moyen « Autre », deux détenteurs et compensation, ADR-288 ; ADR des missions sur le grand livre et les portefeuilles). **Troisième étape : §7** (plates-formes, travaux de clé, mot de passe jamais en clair, lecture embarquée, lots par fonctions, remise en stock, liste noire, perte, codes imprimés et rotation, caution de mode D en espèces, ADR-289). **Quatrième étape : §8** (guichet en « Espèces » ou « Autre » sans PSP, borne `SELF_TOPUP_KIOSK`, enrôlement par l'organisateur, verrouillage, authentification, reçus, PIN de paiement, messages, app sans réseau ; seuils « Autre » en §3.4 et §4.2). **Cinquième étape : §9** (recharge espèces hors ligne retirée, production des snapshots en deux processus, exposition, passerelle aux mêmes modules, ventes `EDGE_ONLINE` plafonnées, inscription, purge, réglages de verrouillage en §9.8). **Sixième étape : §10 et §11**, avec §1.3, §3.4 et §4.4 (authentification, idempotence, groupes d'opérations ; PSP du prestataire activés par événement, ADR-290 ; caisses, rapprochements ; versements programmés, compensation, remboursements ; question Q10 en attente ; Q11 tranchée, ADR-291). **Simplification du 27/11/2026 (ADR-292)**, appliquée à §0 à §13 : plus de borne ni de remboursement de solde ; UV d'un bracelet perdues à la fin de l'événement ; portefeuille de l'app permanent, dans un grand livre de l'app relié aux événements par une liaison ; caution au choix de l'organisateur ; argent du détenteur sur un seul compte ; Q10 et Q11 sans objet. Écarts : `CHANGEMENTS_2.0.md`. |
-| 2.0 | 30 novembre 2026 (suite) | ADR-293 (moyens de l'app réglés par le prestataire) ; ADR-294 (un bracelet = un événement, activation au premier crédit, passerelle reportée en V2) ; ADR-295 (revue n° 5 : ce document prime sur les fichiers normatifs ; activation, caution, retrait des bracelets, clôture à deux personnes avec rappels, frais et arrêté mensuel du portefeuille de l'app). |
+| 2.0 | 30 novembre 2026 (suite) | ADR-293 (moyens de l'app réglés par le prestataire) ; ADR-294 (un bracelet = un événement, activation au premier crédit, passerelle reportée en V2) ; ADR-295 (revue n° 5 : ce document prime sur les fichiers normatifs ; activation, caution, retrait des bracelets, clôture à deux personnes avec rappels, frais et arrêté mensuel du portefeuille de l'app). **Huitième étape : §14 à §17** (schéma existant, ajouts, retraits et objets V2 ; exigences ; critères d'acceptation ; valeurs par défaut). |
 
 ## 0. Comment utiliser ce document
 
@@ -264,7 +264,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
 - reprise forcée de l'autorité de débit (`force_central_authority`, V2 : passerelle, ADR-294) ;
 - annulation d'une vente au back-office (`SALE_REVERSAL`, ADR-122, ADR-129) ; déblocage d'un portefeuille après contestation (`WALLET_UNBLOCK`) (ADR-133) ;
 - révocation d'une identification (`revokeKycVerification`, ADR-227) ;
-- caution rendue en espèces au guichet au-delà de `event.cash_refund_single_max` (§7.9, ADR-190) ;
+- caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9, ADR-190) ;
 - fermeture d'une session de caisse, par un `SUPERVISOR` qui n'a fait aucun comptage de la session (ADR-276) ;
 - achat d'UV au guichet en moyen « Autre » au-delà de `event.other_payment_supervisor_threshold` (ADR-283).
 
@@ -276,7 +276,7 @@ Les actions suivantes DOIVENT être validées par une seconde personne, distinct
    - envoyé dans l'en-tête `X-Approval-Token`.
 
    Le serveur DOIT vérifier la signature, l'expiration, que le `jti` n'a pas servi, `act` et `act_hash`, `sub` ≠ appelant et le rôle du valideur (`SUPERVISOR` de l'événement, ou `ORGANIZER_ADMIN`) ; le valideur transmis à la base est le `sub` du jeton. Aucun jeton dont le valideur est la personne connectée sur le terminal. Jeton absent alors qu'il est requis : `403 APPROVAL_REQUIRED`. Jeton invalide, expiré, déjà utilisé, d'une autre action ou de la même personne : `403 APPROVAL_INVALID`. Opérations concernées :
-   - caution rendue en espèces au guichet au-delà de `event.cash_refund_single_max` (§7.9) : `releaseMedia` ;
+   - caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9) : `releaseMedia` ;
    - annulation d'une vente hors de la fenêtre du terminal ou d'un autre vendeur (`SUPERVISOR` seul, ADR-122) ;
    - sortie de liste noire faite sur place au guichet (`reinstate_media`, rôle `SUPERVISOR`), quand l'opération sera ajoutée au contrat ;
    - fermeture d'une session de caisse au guichet (`closeCashSession`, ADR-276, ADR-280 K4) ;
@@ -337,8 +337,8 @@ Chaque transaction DOIT enregistrer la version de configuration qui a servi à l
 | `funds_holder` | Événement (colonne, `DRAFT` seulement) | Organisateur | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. La colonne `event.funds_holder` fait foi ; ce n'est pas un réglage de la cascade (§4.4). `THIRD_PARTY` exige `funds_holder_party_id` (ADR-81) |
 | `issuer` | Événement (colonne, `DRAFT` seulement, ADR-81) | Organisateur | `ORGANIZER`, `OPERATOR` | `ORGANIZER` | Qui doit les crédits aux festivaliers ; détermine le régime légal |
 | `lost_media_policy` | Événement (colonne) | Organisateur | `END_OF_LIFE`, `REACTIVATE` | `END_OF_LIFE` | Sort d'un bracelet perdu puis retrouvé |
-| `cash_refund_single_max` | Événement (colonne) | Organisateur, dans la limite de `cash_refund_single_max_cap` | Montant ≥ 0 (unités mineures) | 50 000 XOF | Caution rendue en espèces au guichet : une seule personne jusqu'à ce montant, deux au-delà (§7.9, ADR-190, ADR-292) |
-| `cash_refund_single_max_cap` | Prestataire (cascade) | Prestataire | Montant ≥ 0 | Aucun | Maximum de `cash_refund_single_max` pour les événements du prestataire |
+| `deposit_cash_return_single_max` (ex-`cash_refund_single_max`, ADR-295) | Événement (colonne) | Organisateur, dans la limite de `deposit_cash_return_single_max_cap` | Montant ≥ 0 (unités mineures) | 50 000 XOF | Caution rendue en espèces au guichet : une seule personne jusqu'à ce montant, deux au-delà (§7.9, ADR-190, ADR-292) |
+| `deposit_cash_return_single_max_cap` | Prestataire (cascade) | Prestataire | Montant ≥ 0 | Aucun | Maximum de `deposit_cash_return_single_max` pour les événements du prestataire |
 | `other_payment_proof_threshold` | Événement (colonne) | Organisateur (ADR-283) | Montant ≥ 0 | 10 000 XOF | Achat d'UV en « Autre » au guichet : au-dessus, preuve exigée (photo du reçu ou quatre derniers caractères de la référence) (§8.5) |
 | `payout_delay` | Relation (cascade : plateforme pour la plateforme et les prestataires, prestataire pour ses organisateurs, organisateur pour ses commerçants) | Selon la relation (ADR-285) | 0 (juste après la fin) ou N jours | À fixer par la plateforme | Délai entre la fin de l'événement et la date du versement (§11.4) |
 | `payout_day_type` | Comme `payout_delay` | Comme `payout_delay` | `BUSINESS`, `CALENDAR` | À fixer par la plateforme | Jours ouvrés (calendrier du pays) ou calendaires (§11.4) |
@@ -1003,7 +1003,7 @@ stateDiagram-v2
 - **Cas général** : il s'active seul à son premier crédit payé, achat au guichet ou envoi d'UV depuis l'app vers un bracelet rattaché.
 - **Lot à crédits offerts** (`preload_promo_amount` > 0) **ou à caution de mode D** : il s'active seulement au guichet, quand le caissier le lit à sa remise (`activateMedia`), ce qui pose les crédits offerts ; la caution de mode D est encaissée dans la même opération. Un envoi depuis l'app vers ce bracelet est refusé tant qu'il n'est pas actif (`MEDIA_NOT_ACTIVATED`).
 - **Premier crédit payé** du rattachement (`TOPUP_CASH`, `TOPUP_OTHER`, `APP_LOAD`), qu'il active le bracelet ou non : les frais d'activation, puis une caution de mode C, y sont prélevés dans la même transaction SQL. Il DOIT les couvrir ensemble, sinon il est refusé (`CL068 FIRST_CREDIT_TOO_LOW`) ; le guichet et l'app affichent ce minimum avant la saisie.
-- **Rattachement avant activation** : le rattachement à un compte dans l'app (code imprimé) reste possible avant l'activation et n'active rien. Le bracelet garde le compte rattaché (colonne à créer, §14) ; l'activation crée le portefeuille de ce compte.
+- **Rattachement avant activation** : le rattachement à un compte dans l'app (code imprimé) reste possible avant l'activation et n'active rien. Le bracelet garde le compte rattaché (`media.claimed_customer_id`, §14.3, S30) ; l'activation crée le portefeuille de ce compte.
 - **Fin** : au début du règlement de son événement, tout bracelet encore rattaché passe `RETIRED`, après la casse de son solde ; il est ensuite refusé partout (`RETIRED`).
 
 **Code de rattachement imprimé** (ADR-36, ADR-56). Chaque bracelet d'un lot `PUBLIC` porte, imprimés (le code sert aussi au rattachement d'un bracelet déjà activé et à la consultation anonyme du solde) ; les lots `STAFF` et `VIP` n'en portent pas :
@@ -1039,7 +1039,7 @@ Sans remboursement de solde, une caution de mode C ne peut plus être rendue : e
 | C `FROM_BALANCE` | Prélevée sur le premier crédit payé, avec les frais d'activation (les crédits offerts ne financent pas une caution) ; crédit insuffisant : refusé (ADR-295) | Jamais rendue (`NON_REFUNDABLE` seulement) |
 | D `SEPARATE` | Payée à part, **en espèces seulement**, au guichet, à l'activation du bracelet, sur la session de caisse ouverte du terminal ; ni « Autre » ni paiement dans l'app (ADR-289) | Rendue en espèces au guichet de retour si `REFUNDABLE` ; jamais sinon |
 
-**Guichet de retour**, seulement pour une caution rendue (`REFUNDABLE`) ou un bracelet d'un lot `POOL`, ouvert pendant `LIVE`, `CLOSING` et `RECONCILING` (ADR-295) ; avec `NONE` ou `NON_REFUNDABLE`, le festivalier garde son bracelet et son solde passe en casse à la fin de l'événement (ADR-294). Ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91) ; le seuil de la seconde personne porte sur la caution rendue en espèces (`cash_refund_single_max`, ADR-190) :
+**Guichet de retour**, seulement pour une caution rendue (`REFUNDABLE`) ou un bracelet d'un lot `POOL`, ouvert pendant `LIVE`, `CLOSING` et `RECONCILING` (ADR-295) ; avec `NONE` ou `NON_REFUNDABLE`, le festivalier garde son bracelet et son solde passe en casse à la fin de l'événement (ADR-294). Ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91) ; le seuil de la seconde personne porte sur la caution rendue en espèces (`deposit_cash_return_single_max`, ADR-190) :
 
 1. rendre la caution, si elle est détenue et rendue (`refund_deposit`) ;
 2. expirer les crédits offerts restants de ce portefeuille (`PROMO_EXPIRY`, clé `promo-expiry:<portefeuille>:<n° de rattachement>`) ;
@@ -1073,7 +1073,7 @@ Le traitement fiscal d'une caution acquise est ouvert (OP-N3).
 | `TOPUP_DESK` | Guichet de recharge et de retour (Android seulement) | Achat d'UV en « Espèces » ou en « Autre » (paiement reçu hors du système : Wave, Orange Money, carte sur TPE, virement, divers) ; caution en espèces ; restitution ; activation des bracelets à crédits offerts ou à caution de mode D, remplacement, perte, remise en stock. Le guichet ne lance jamais de paiement PSP (ADR-282) et ne rembourse aucun solde (ADR-292) | Jamais sans réseau : la recharge espèces hors ligne est interdite en base (`cash_topup_offline` toujours faux, `CL047`, ADR-137) et « Autre » est refusé sans réseau (ADR-283). Sans passerelle en V1 (ADR-294), une coupure d'Internet du site arrête le guichet |
 | `PAIRED_TPE` (V2) | TPE associé à une caisse tierce. Hors V1 : la base n'accepte pas ce mode, et toute création de code d'enrôlement ou tout enrôlement dans ce mode DOIT être refusé (`422 DEVICE_MODE_NOT_ALLOWED`) | — | — |
 
-Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43). La base impose un type d'appareil cohérent avec le mode (`device_kind_mode_check`) : `POS` pour `CATALOG_POS` et `KEYPAD_TPE`, `TOPUP` pour `TOPUP_DESK` (ADR-257) ; elle refuse un appareil iOS en `TOPUP_DESK` (ADR-280 K5). Le mode `SELF_TOPUP_KIOSK` est retiré (ADR-292) : la migration le supprime de la liste des modes et révoque les terminaux encore enrôlés dans ce mode.
+Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43). La base impose un type d'appareil cohérent avec le mode (`device_kind_mode_check`) : `POS` pour `CATALOG_POS` et `KEYPAD_TPE`, `TOPUP` pour `TOPUP_DESK` (ADR-257) ; elle refuse un appareil iOS en `TOPUP_DESK` (ADR-280 K5). Le mode `SELF_TOPUP_KIOSK` est retiré (ADR-292) ; il n'a jamais été ajouté au schéma du dépôt et NE DOIT PAS l'être (§14.4).
 
 **Catalogue (mode `CATALOG_POS`).**
 
@@ -1240,7 +1240,7 @@ V2 : option d'infrastructure activée par événement, un mini-PC sur le site, s
 - **Internet coupé** : après bascule, elle devient **la seule autorité** qui débite les portefeuilles de l'événement (`ledger.debit_authority = EDGE`). Les terminaux restent « en ligne » sur elle, sans plafond hors ligne.
 - Pendant `EDGE`, le central n'accepte que les **crédits** et refuse tout débit de portefeuille (`DEBIT_AUTHORITY_EDGE`).
 - **Ce que sert la passerelle** (ADR-52) : ventes, annulations, recharges en espèces ; au guichet, activation d'un bracelet sans frais prélevés sur le solde et caution payée en espèces, transmises ensuite au central dans la file `EDGE_SYNC`. Les conditions de caution et d'activation et l'ordre de dépense sont répliqués ; sans eux, la passerelle refuse (ADR-172, ADR-185). La passerelle refuse une recharge en espèces qui dépasserait un plafond ; le cas résiduel du rejeu est à décider avec la V2 (ADR-294). L'achat en « Autre » n'est pas servi (ADR-288). Restent indisponibles pendant `EDGE` : caution prélevée sur le solde, frais d'activation prélevés sur le solde, restitution d'un bracelet, paiements par QR et envois depuis l'app (détail : `sync_protocol.md` §9.6).
-- **Bascule** : par les fonctions de bascule du schéma (S12, §14.1) : `grant_edge_authority`, `ack_edge_handover`, `fail_edge_grant`, `request_edge_release`, `complete_edge_release`, `force_central_authority`. Elles seules changent l'autorité, en appelant la fonction interne `set_debit_authority`, qui prend un verrou exclusif (les écritures prennent le même verrou en partagé), attend les écritures en vol et incrémente `authority_epoch`. L'application NE DOIT PAS appeler `set_debit_authority` (§13.1). L'état `RELEASING` du handover est posé par l'API à la réception de `POST /edge/handovers/{id}/release`, avant la vérification du rattrapage. Les requêtes de débit portent `X-Authority-Epoch` ; une passerelle qui voit une époque supérieure à la sienne DOIT cesser de débiter (`STALE_AUTHORITY_EPOCH`).
+- **Bascule** : par les fonctions de bascule du schéma (S12, §14.5) : `grant_edge_authority`, `ack_edge_handover`, `fail_edge_grant`, `request_edge_release`, `complete_edge_release`, `force_central_authority`. Elles seules changent l'autorité, en appelant la fonction interne `set_debit_authority`, qui prend un verrou exclusif (les écritures prennent le même verrou en partagé), attend les écritures en vol et incrémente `authority_epoch`. L'application NE DOIT PAS appeler `set_debit_authority` (§13.1). L'état `RELEASING` du handover est posé par l'API à la réception de `POST /edge/handovers/{id}/release`, avant la vérification du rattrapage. Les requêtes de débit portent `X-Authority-Epoch` ; une passerelle qui voit une époque supérieure à la sienne DOIT cesser de débiter (`STALE_AUTHORITY_EPOCH`).
 - **Retour** : la passerelle cesse de débiter, vide sa file vers le central (`POST /edge/sync-batches`, source `EDGE_SYNC`, clés d'origine des terminaux, et dans `metadata` : `origin_key`, `origin_occurred_at`, `origin_mode`, §5.4), puis le central reprend l'autorité. L'autorité DOIT être revenue au central avant le passage de l'événement en `RECONCILING` (`CL019`, §12.1).
 - **Ordre de verrouillage** : les fonctions de bascule et `set_event_status` prennent d'abord les verrous consultatifs, puis les lignes (`FOR NO KEY UPDATE`), pour ne pas s'interbloquer avec les écritures.
 - **Ventes décidées par la passerelle** (`EDGE_ONLINE`, ADR-159, ADR-182, ADR-188) : le contrat ne relaie pas la signature du terminal. Au rejeu, le central exige la preuve du bracelet (compteur strictement croissant, UID, signature de passage vérifiée par `edge_tap_proof`), applique un plafond par vente (50 000 XOF) et par terminal et par heure (500 000 XOF), valeurs de plateforme à revoir en recette (part au-delà en compte d'attente, alerte), et rogne la part débitée au solde central sous verrou ; `pack_verified` n'est cru que d'une passerelle authentifiée (OP-N122).
@@ -1649,11 +1649,13 @@ Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands
 
 Le scellement n'intervient pas dans l'écriture des transactions et ne ralentit pas les ventes. Un grand livre qui passe `LOCKED` reçoit un scellement final (`seal_ledger(grand_livre, interval '0')`, appelé par `lock_settled_ledger`).
 
-## 14. Compléments de schéma
+## 14. Schéma : existant, ajouts et retraits
+
+Le schéma en vigueur est le schéma de référence plus les migrations `0001` à `0099` du commit `4ea39d7` (§0.2). Cette section dit ce qui existe déjà, ce que la 2.0 change, ajoute ou retire, et ce qui reste en V2. Chaque changement passe par une nouvelle migration (à partir de `0100`), avec la RLS forcée, `operator_id`, les gardes `assert_tenant` et des tests pgTAP pour chaque contrainte. Un test ou une migration du dépôt qui contredit ce document est modifié en citant l'ADR de la règle (§0.3, ADR-295). Le dépôt n'est pas en production : un retrait se fait directement, sans reprise de données. Les noms des nouveaux objets sont indicatifs ; les contenus minimaux sont normatifs.
 
 ### 14.1 Déjà dans le schéma de référence
 
-Les éléments critiques du protocole hors ligne, de la passerelle et du scellement sont écrits dans `schema_grand_livre_cashless.sql` (section 18, ADR-47), avec la RLS forcée, `operator_id`, les gardes `assert_tenant` et leurs tests pgTAP. L'agent NE DOIT PAS les réécrire ; il les appelle depuis l'API et peut les compléter par migrations sans en affaiblir les contrôles.
+Les éléments critiques du protocole hors ligne, de la passerelle et du scellement sont écrits dans `schema_grand_livre_cashless.sql` (section 18, ADR-47), avec leurs tests pgTAP. L'agent NE DOIT PAS les réécrire ; il les appelle depuis l'API et peut les compléter par migrations sans en affaiblir les contrôles.
 
 | # | Élément | Contenu | Utilisé par |
 |---|---|---|---|
@@ -1664,68 +1666,103 @@ Les éléments critiques du protocole hors ligne, de la passerelle et du scellem
 | S9 | `offline_snapshot_rows` (vue) | Une ligne par rattachement ouvert (un seul par bracelet, ADR-294) ; `last_counter`, statut du portefeuille, mot de passe chiffré | §9.4 |
 | S10 | `offline_policy_history`, `device_config_served` | Version de politique et historique automatiques ; `record_config_served` (`config_id` stable), `policy_in_force` | §9.5, contrôle « plafonds en vigueur » |
 | S11 | `effective_offline_policy` | Terminal sans événement : une politique, hors ligne interdit (testé) | §9.3 |
-| S12 | `debit_authority_handover`, `edge_gateway` (colonnes) | Transitions contrôlées ; `grant_edge_authority` (filigrane), `ack_edge_handover`, `fail_edge_grant`, `request_edge_release`, `complete_edge_release`, `force_central_authority` (deux personnes, passerelle révoquée) ; elles seules appellent la fonction interne `set_debit_authority` (§13.1) | §9.7 |
-| S13 | `edge_sync_registry` | `record_edge_seq` : ordre strict, idempotent, chaîne calculée par le central, clé d'origine unique | §9.7 |
 | S24 | `kyc_verification` | Ajout seul (seule la révocation, avec auteur et motif) ; 4 derniers caractères seulement ; `customer_kyc_level`, `wallet_kyc_level` calculés (ADR-54), utilisés par `check_wallet_limits` | §6.3 |
-| S25 | `ledger_seal` | `seal_ledger`, `verify_ledger_seals`, `ledger_seal_genesis`, vue `ledgers_to_seal` ; ajout seul, `external_ref` renseignée une fois | §13.7 |
-| — | Statut de l'événement (schéma, section 19) | `event_status_transition`, `event_status_history`, `set_event_status`, `ledger_unsettled`, `lock_settled_ledger` (ADR-51, ADR-71) | §12.1 |
-| — | Passages et marge de recharge | `register_tap` (renvoie `tap_id`), `consume_tap`, `wallet_topup_headroom` ; `refund_cash_due` à retirer (ADR-292) | §7.6, §6.3 |
-| — | `approval_request` (schéma, section 18h) | Demandes d'approbation du back-office (ADR-74) : action (liste fermée), objet visé, paramètres figés, auteur, expiration 24 h, statut (`PENDING`, `APPROVED`, `REJECTED`, `EXPIRED`, `EXECUTED`, `FAILED`), valideur ≠ auteur, transaction exécutée ou raison de l'échec ; `decide_approval_request` ; garde (contenu figé, passages permis) ; `CL023` | §3.2 |
+| S25 | `ledger_seal` | `seal_ledger`, `verify_ledger_seals`, `ledger_seal_genesis`, vue `ledgers_to_seal` ; ajout seul, `external_ref` renseignée une fois ; le grand livre de l'app est scellé comme les autres | §13.7 |
+| — | Statut de l'événement (schéma, section 19) | `event_status_transition`, `event_status_history`, `set_event_status`, `ledger_unsettled`, `lock_settled_ledger` (ADR-51, ADR-71) ; contrôles de clôture à compléter (S31) | §12.1 |
+| — | Passages et marge de recharge | `register_tap` (renvoie `tap_id`), `consume_tap`, `wallet_topup_headroom` | §7.6, §6.3 |
+| — | `approval_request` (schéma, section 18h) | Demandes d'approbation du back-office (ADR-74) : action (liste fermée), objet visé, paramètres figés, auteur, expiration 24 h, statut (`PENDING`, `APPROVED`, `REJECTED`, `EXPIRED`, `EXECUTED`, `FAILED`), valideur ≠ auteur, transaction exécutée ou raison de l'échec ; `decide_approval_request` ; garde ; `CL023`. Liste des actions à mettre à jour (S34) | §3.4 |
+| — | `payout`, `external_statement_line`, `anomaly`, `media_batch`, `jurisdiction_profile` | Tables du schéma de référence ; `payout` et `anomaly` sont étendues par S33 et S34 | §11, §12 |
 
-### 14.2 À implémenter par l'agent
+### 14.2 Déjà dans les migrations du dépôt
 
-L'agent DOIT ajouter les éléments suivants par migrations, avec la RLS forcée, `operator_id` et des tests pgTAP pour chaque contrainte.
+| # | Élément (migration) | Contenu au commit `4ea39d7` | Changement exigé par la 2.0 |
+|---|---|---|---|
+| S1 | `app_user`, `role_assignment` (`0003`) | Personnes, rôles et portées (§3.2) | `SUPERVISOR` et `CASHIER` en portée `EVENT` seulement ; pas de cumul des deux sur un même événement ; l'`OPERATOR_ADMIN` n'attribue plus ces rôles, mais attribue `PERSONALIZER` (ADR-281 Q1, ADR-295) |
+| S2 | `vendor`, sessions de vendeur (`0031`) | Vendeur, empreinte du PIN, session ouverte en ligne | Code d'activation et PIN choisi (`vendor_pin_mode`), changement de PIN, blocage et déblocage (ADR-267, ADR-269) |
+| S3 | `audit_log` (`0004`) | Ajout seul | — |
+| S5 | `device_enrollment_code`, `device_refresh_token` (`0022`) | Code d'enrôlement et jeton de rafraîchissement | Code de 8 caractères, créé par l'`ORGANIZER_ADMIN` seul ; limites d'échecs (ADR-275) |
+| S14 | `psp_topup`, `psp_event` (`0038`) | Recharge PSP en attente et webhook brut | Achat vers le portefeuille de l'app seulement ; montant demandé, surcoût ou frais de service selon `customer_fee_mode` ; plafond contrôlé à la demande ; passage `EXPIRED` → `SUCCEEDED` permis pour un paiement confirmé en retard (ADR-292, ADR-295) |
+| S16 | `refund_request` (`0081`) | Demandes de remboursement | **À retirer** (§14.4) |
+| S17 | `customer_identity`, `otp_challenge` (`0080`) | Compte par numéro vérifié, défi à usage unique | Code PIN de paiement (S35) ; un compte par prestataire (ADR-234, ADR-235) |
+| S18 | `catalog_category`, `catalog_item`, `sale_line` (`0032`) | Catalogue et lignes de vente | Libellé français obligatoire, traductions facultatives (ADR-264) |
+| S19 | `claim_code`, `media_claim`, `claim_attempt`, colonnes de `media` (`0010`) | Codes imprimés, demandes de rattachement, essais | Compte rattaché avant activation (S30) ; le code imprimé ne fait plus que rattacher (ADR-294) |
+| S20 | `cash_session` (`0036`) | Session de caisse, comptage, fermeture | Déclaration par moyen « Autre » ; fermeture par un `SUPERVISOR` qui n'a pas compté ; `CASH_CLOSE` vers `A-DETENTEUR-<détenteur>` (ADR-276, ADR-283, ADR-292) |
+| S21 | `api_idempotency` (`0002`) | Magasin d'idempotence | — |
+| S22 | `account_mapping` (`0088`) | Correspondance comptable | Entrées pour le grand livre de l'app et les nouveaux types (§12.3) |
+| S26 | `psp_configuration` (`0037`) | Configurations PSP rattachées à l'organisateur, titulaire = détenteur des fonds, une par défaut | Configurations du **prestataire**, titulaire le prestataire ; plus de configuration par défaut (`is_default` retiré) ; activation et suspension à deux (ADR-290, ADR-293) |
+| — | `tag_key_job` (`0012`), `approval_token_use` (`0033`) | Travaux de clé ; jetons d'approbation déjà utilisés | — |
+
+### 14.3 À ajouter par migration
 
 | # | Élément | Contenu minimal | Utilisé par |
 |---|---|---|---|
-| S1 | `app_user`, `role_assignment` | Utilisateur (e-mail ou téléphone, statut), rôle (§3.2) et portée (plateforme, prestataire, organisateur, événement, commerçant) | Back-office, double validation |
-| S2 | `vendor` | Vendeur d'un commerçant, empreinte du code PIN (argon2id), statut | Terminal |
-| S3 | `audit_log` | Ajout seul : acteur, action, objet, avant, après, valideur, date, origine | §13.3 |
-| S5 | `device_enrollment_code`, `device_refresh_token` | Empreinte du code, portée, mode, expiration, usage unique ; empreinte du jeton, expiration, révocation | Enrôlement |
-| S14 | `psp_topup`, `psp_event` | Recharge PSP en attente (portefeuille, PSP, montant, frais, statut `PENDING`/`SUCCEEDED`/`FAILED`/`EXPIRED`, référence PSP) ; webhook brut (signature valide, reçu, traité) | §11.1 |
-| S16 | `refund_request` | Retirée (ADR-292) : à supprimer par migration, avec ses canaux et sa liaison aux versements | §11.6 |
-| S17 | `customer_identity`, `otp_challenge` | Téléphone E.164 vérifié ; défi (empreinte du code, expiration, tentatives) | §8.5 |
-| S18 | `catalog_category`, `catalog_item`, `sale_line` | Catégorie (point de vente, libellés FR/EN, ordre) ; article (catégorie, libellés FR/EN, prix TTC, taux de taxe en points de base, actif) ; lignes d'une vente (transaction, article, quantité, prix unitaire TTC, taux de taxe, total) | Caisse à catalogue (§8.1) |
-| S19 | `claim_code`, `media_claim`, `media` (colonnes) | Demandes de rattachement en attente (`media_claim` : compte, bracelet, statut `PENDING`/`CONFIRMED`/`EXPIRED`/`CANCELLED`, empreinte du code de confirmation, essais, expiration, terminal et agent de confirmation, ADR-57) ; codes générés à la commande : lot, empreinte du code normalisé (unique), bracelet associé (NULL jusqu'à la personnalisation), date d'association ; `media.claim_code_hash`, `claim_code_used_at`, `claim_attempts` ; table `claim_attempt` (compte, appareil, date, résultat) pour limiter les essais | §7.8 |
-| S20 | `cash_session` | Caisse, agent, ouverture, fermeture, compté, théorique, transaction de fermeture | §11.2 |
-| S21 | `api_idempotency` | Clé, portée, empreinte de la requête, statut, réponse, expiration | §10.2 |
-| S26 | `psp_configuration` | Par organisateur et par moyen (`WAVE`, `ORANGE_MONEY`, `CARD`) : fournisseur (`WAVE`, `ORANGE_MONEY`, `PAYDUNYA`, `STRIPE`, extensible), titulaire (détenteur des fonds), référence des secrets dans Secrets Manager, statut (`DRAFT`, `ACTIVE`, `SUSPENDED`), validité, auteur et valideur ; plusieurs configurations actives possibles par organisateur et par moyen (titulaires différents), dont **au plus une par défaut** (`is_default`) ; `psp_topup` porte la configuration utilisée (ADR-70, ADR-72) | §11.1 |
-| S26b | `app_psp_selection` (remplace `event_psp_selection`, ADR-293) | Par prestataire, devise et moyen : configuration S26 retenue. Contrôles à l'écriture, en base : la configuration appartient au prestataire et est `ACTIVE`. Sans ligne : moyen non proposé (`PSP_NOT_CONFIGURED`), jamais de repli. Changement : auteur et valideur ; il ne vaut que pour les achats suivants. Texte complet à l'étape §14 | §11.1 |
-| S22 | `account_mapping` | Entité, `purpose`, type de transaction, compte légal, version | §12.3 |
+| S26b | `app_psp_selection` (remplace `event_psp_selection`) | Par prestataire, devise et moyen : configuration S26 retenue (appartenant au prestataire, `ACTIVE`, contrôlé en base) et `customer_fee_mode` (`SURCHARGE` par défaut, `SERVICE_FEE`). Sans ligne : moyen non proposé (`PSP_NOT_CONFIGURED`), jamais de repli. Changement à deux (`APP_PSP_SELECTION`), valable pour les achats suivants (ADR-293, ADR-295) | §11.1 |
+| S27 | Grand livre et portefeuille de l'app | `ledger.scope_type` accepte `APP` (portée : le prestataire ; unique par prestataire et devise ; titulaire de l'argent le prestataire ; émetteur provisoirement le prestataire, à confirmer par le juriste) ; `wallet.kind` (`MEDIA`, `APP`) ; un portefeuille `APP` par client, prestataire et devise (unique), avec un seul compte `APP_WALLET` ; comptes du grand livre de l'app (§5.2) créés à sa création (ADR-292) | §5.1, §6.6 |
+| S28 | Transactions liées et nouveaux types | `journal_transaction.link_id` ; types `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT`, `TOPUP_OTHER`, `HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED` ajoutés à la liste fermée ; `post_linked_pair` (deux transactions dans la même transaction SQL, une annulation annule la paire) ; vue `liaison_drift` ; comptes `A-LIAISON-APP`, `L-LIAISON-<événement>` (froid), `A-AUTRE-<moyen>`, `A-DETENTEUR-<titulaire>`, `A-COMP-TRANSIT`, et leur grand livre (§5.2) ; `CL066` à `CL068` (ADR-288, ADR-292, ADR-295) | §5.2 à §5.4 |
+| S29 | Détenteurs et compensation | Vue `holder_position` ; compensation en deux temps (`HOLDER_COMPENSATION`, confirmation, annulation en cas d'échec) ; contrôles de `set_event_status` vers `CLOSED` : `A-LIAISON-APP`, `A-COMP-TRANSIT` et chaque position de détenteur à zéro (ADR-284, ADR-288, ADR-295) | §11.5, §12.1 |
+| S30 | Activation et caution | `media.claimed_customer_id` (compte rattaché avant activation) ; `activate_media` appelée au guichet pour un lot à crédits offerts ou à caution de mode D, sinon par le premier crédit payé, dans la même transaction ; frais d'activation et caution de mode C pris sur ce crédit, refus `CL068` s'il ne les couvre pas ; `media.deposit_status` sans `DUE` ; `event.deposit_policy` (`REFUNDABLE`, `NONE`, `NON_REFUNDABLE`, modifiable en `DRAFT` seulement) et ses contrôles avec la caution du lot (ADR-292, ADR-294, ADR-295) | §7.8, §7.9 |
+| S31 | Fin de l'événement | Au passage en `SETTLING`, dans `set_event_status` : retrait (`RETIRED`) de tout bracelet encore rattaché à l'événement, après la casse ; `BREAKAGE` d'une restitution accepté en `CLOSING` et `RECONCILING` ; `LIAISON_SETTLEMENT` accepté au seul début du règlement (ADR-295) | §12.1 |
+| S32 | Arrêté mensuel du grand livre de l'app | `app_ledger_period` (grand livre, mois, statut, transactions de redevance et de versement), unique par grand livre et par mois, idempotent ; versement du prestataire à lui-même confirmé par le système (ADR-295) | §6.6 |
+| S33 | Versements programmés | `payout` étendu : date prévue, statuts (préparé, bloqué avec motif, contesté, à payer, `CONFIRMED`, `FAILED`), valideur, confirmateurs, préparation sans auteur humain ; calendrier par pays et jours fermés du prestataire ; réglages `payout_delay`, `payout_day_type`, `payout_confirmation_mode`, `upward_dispute_mode`, `internal_payout_destination` (ADR-285 à 287) | §11.4 |
+| S34 | Listes fermées | `approval_request.action` : ajouter `APP_PSP_SELECTION`, `EVENT_SETTLE`, `EVENT_CLOSE`, `OFFLINE_LIMITS_CHANGE` ; retirer `EVENT_PSP_SELECTION`, `WALLET_REFUND`, `LATE_CLAIM`, `LATE_CHARGEBACK`, `CASH_DEPOSIT`. `anomaly.kind` : ajouter `APP_TOPUP_OVER_LIMIT` ; retirer `LATE_CHARGEBACK`, `KIOSK_RATE_LIMIT`, `CASH_TOPUP_OVER_LIMIT`, `PSP_TOPUP_OVER_LIMIT` et les anomalies d'espèces dues (ADR-292, ADR-294, ADR-295) | §3.4, §12.2 |
+| S35 | Festivalier | Code PIN de paiement (empreinte argon2id, essais, blocages) ; boîte d'envoi des quatre messages, alimentée dans la transaction métier (ADR-235, ADR-236, ADR-292) | §8.5 |
+| S36 | Personnel et messagerie | Code d'activation des caissiers (empreinte, usage unique, 72 h, 5 essais) ; compte d'envoi des e-mails du prestataire (référence dans Secrets Manager) ; mode SMS (ADR-276 à 278) | §3.3 |
+| S37 | Achats « Autre » | Détail du moyen, preuve (photo chiffrée, effacée 90 jours après le rapprochement, ou quatre derniers caractères de la référence), jeton d'approbation au-delà du seuil ; rapprochement achat par achat (ADR-283, ADR-288) | §8.5, §11.3 |
+| S38 | Rappels de clôture | `event_reminder` : événement, étape attendue, nombre de rappels, dernier envoi, escalade au prestataire (ADR-295) | §12.1 |
 
-Les noms sont indicatifs ; les contenus minimaux sont normatifs.
+### 14.4 À retirer par migration
+
+| Retrait | Remplacé par | Source |
+|---|---|---|
+| `refund_request` (S16), ses canaux, sa liaison aux versements ; types `WALLET_REFUND`, `BREAKAGE_REVERSAL` ; statut d'événement `REFUND_WINDOW` ; `late_claims_until`, `check_late_claim` | Plus de remboursement ; casse définitive (§12.1) | ADR-292 |
+| `refund_cash_due`, compte `L-ESP-A-RENDRE`, anomalies et gardes d'espèces dues (migration `0082` comprise) | Refus au plafond (§6.3) | ADR-292, ADR-294 |
+| Type `CASH_DEPOSIT` | `A-DETENTEUR-<détenteur>` à la fermeture de caisse | ADR-292 |
+| `event.activation_modes`, `event.identity_mode` | Activation de §7.8 ; anonymat toujours permis | ADR-294, ADR-295 |
+| `wallet_scope` et `ledger.scope_type = ORGANIZER` | Un grand livre par événement ; portefeuille de l'app | ADR-292, ADR-295 |
+| `contract.chargeback_bearer`, `contract.operator_fee_basis` | Contestations au prestataire ; assiette brute | ADR-292, ADR-295 |
+| `media_batch.reuse_policy = PERSONAL` | `SINGLE_USE`, `POOL` | ADR-294 |
+| `media.deposit_status = DUE` | Premier crédit couvrant frais et caution | ADR-295 |
+| `attach_wallet`, `media_wallet` ; index `media_assignment_one_open (media_id, currency)` | Un rattachement ouvert par bracelet : index unique sur `media_id` | ADR-294 |
+| `event_psp_selection`, `psp_configuration.is_default` | `app_psp_selection` (S26b) | ADR-290, ADR-293 |
+| `allow_negative` forcé des comptes de casse dans le déclencheur de création des comptes | Casse sans négatif | ADR-292 |
+| Nom `event.cash_refund_single_max` (et `_cap`) | `deposit_cash_return_single_max` : il ne porte que sur la caution rendue en espèces | ADR-295 |
+
+Le mode `SELF_TOPUP_KIOSK` n'a jamais été ajouté au schéma du dépôt (`device.app_mode`) : rien à retirer, et il NE DOIT PAS être ajouté.
+
+### 14.5 V2 : à garder désactivé ou à ne pas implémenter
+
+- **Passerelle locale** (ADR-294) : S12 (`debit_authority_handover`, colonnes de `edge_gateway`, fonctions de bascule), S13 (`edge_sync_registry`), clés de site et source `EDGE_SYNC` restent dans le schéma, désactivés. Une migration DOIT refuser toute inscription de passerelle en V1 (garde sur `edge_gateway`), avec un test ; l'autorité de débit reste `CENTRAL`.
+- **Caisses tierces** (ADR-43) : S15 (`payment_intent`, `webhook_endpoint`, `webhook_delivery`) n'est pas créé en V1.
 
 S23 : retiré (numéro non réutilisé).
-
-**V2, à ne pas implémenter en V1** (ADR-43) :
-
-- S15 : `payment_intent`, `webhook_endpoint`, `webhook_delivery`. Intention (montant, devise, point de vente, capture, statut, transaction, expiration, référence externe) ; abonnement (URL, secret, événements) ; envois (boîte d'envoi, tentatives, reprise exponentielle). Utilisé par §8.4.
 
 ## 15. Exigences non fonctionnelles
 
 | Sujet | Exigence |
 |---|---|
-| Charge | Cible V1 (ADR-45) : 200 terminaux par événement, 50 ventes par seconde sur l'ensemble du site, 20 par seconde sur un même stand. Le test de charge DOIT démontrer **deux fois** cette cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand) pendant 30 minutes, sans interblocage, sans écart dans `balance_drift`, en respectant les objectifs de latence « serveur seul » ci-dessous |
+| Charge | Cible V1 (ADR-45) : 200 terminaux par événement, 50 ventes par seconde sur l'ensemble du site, 20 par seconde sur un même stand. Le test de charge DOIT démontrer **deux fois** cette cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand) pendant 30 minutes, sans interblocage, sans écart dans `balance_drift` ni `liaison_drift`, en respectant les objectifs de latence « serveur seul » ci-dessous. Une part des ventes DOIT passer par QR depuis l'app (transactions liées) |
 | Latence (ADR-60) | Paiement en ligne, du bracelet présenté au succès affiché, découpé en trois tranches. **De bout en bout** : p95 ≤ 1,2 s, p99 ≤ 2 s. **NFC** (lecture, séquence de paiement) : p95 ≤ 300 ms (niveau « recommandé » d'ADR-39). **Réseau + serveur** (un seul aller-retour, `POST /payments` avec la lecture intégrée, jusqu'à la réponse reçue par le terminal) : p95 ≤ 800 ms, p99 ≤ 1,5 s. **Serveur seul** (de la réception de la requête par l'API à l'envoi de la réponse) : p95 ≤ 200 ms, p99 ≤ 500 ms, y compris pendant le test de charge. Le parcours nominal en ligne DOIT être un seul aller-retour pour le paiement lui-même. Il n'exige pas de snapshot : un terminal sans droit au hors ligne (§7.6, étape 2) obtient d'abord `PWD` et `PACK` par `POST /media/auth-keys`, appel qui n'entre pas dans la tranche « réseau + serveur ». Le chiffre de bout en bout est à confirmer par la mesure de latence réseau depuis Dakar (OP-N11) ; au-delà de 3 s sans réponse, le terminal bascule hors ligne (§9.8) |
 | Lecture NFC | Deux niveaux par modèle de téléphone, mesurés par le banc (ADR-39). « Recommandé » : 95 % des lectures en 300 ms ou moins et au plus 2 % d'échecs au premier essai. « Toléré » : 500 ms et 5 %. Le back-office DOIT tenir la liste des modèles avec leur niveau et signaler à l'organisateur un terminal enrôlé dont le modèle est « toléré » ou non testé |
-| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE` ; le hors ligne des stands couvre le reste (passerelle en V2, ADR-294) |
-| Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de quelques millions de lignes |
-| Langues | Toutes les interfaces en français et en anglais |
-| Observabilité | Journaux structurés avec `X-Request-Id`, métriques (latence, erreurs, taille des files hors ligne), alertes des contrôles §12.2 |
+| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE`. Pendant une coupure, les stands vendent hors ligne dans leurs limites ; le guichet, les paiements par QR et l'app s'arrêtent (passerelle en V2, ADR-294) |
+| Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de quelques millions de lignes ; le grand livre de l'app, qui ne se clôt jamais, est le premier concerné |
+| Langues | Back-office en français et en anglais ; apps terminal et festivalier en français, anglais, espagnol, italien et portugais (ADR-239, ADR-266) |
+| Observabilité | Journaux structurés avec `X-Request-Id`, métriques (latence, erreurs, taille des files hors ligne), alertes des contrôles §12.2 et des rappels de clôture (§12.1) |
 | Sauvegardes | Sauvegardes chiffrées, copiées dans une seconde région, restauration testée |
 
 ## 16. Critères d'acceptation
 
 La V1 est acceptée quand :
 
-1. Les deux suites pgTAP passent en CI sous PostgreSQL 17 (400 et 64 assertions ; le scénario va jusqu'à `CLOSED` et `LOCKED`), ainsi que les tests pgTAP des compléments du §14.2.
+1. Toutes les suites pgTAP passent en CI sous PostgreSQL 17 : suite de référence et suites du dépôt, alignées sur la 2.0 (§0.3), et tests des migrations de §14.3 à §14.5.
 2. Les 19 cas du moteur (§5.5) passent en tests unitaires TypeScript.
-3. Le scénario de référence rejoué par l'API donne exactement les soldes attendus, et un second rejeu ne crée rien.
+3. Le scénario de référence, refait pour les ADR-292 à 295 (§5.8 : grand livre de l'app et liaison, paiement et envoi depuis l'app, achat « Autre », deux détenteurs et compensation dont une échouée, casse et retrait des bracelets au règlement, arrêté mensuel de l'app), est rejoué par l'API avec exactement les soldes attendus ; un second rejeu ne crée rien.
 4. Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement.
 5. Test de charge (§15) réussi, à deux fois la cible.
-6. Test de coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements.
-7. Les tests minimaux de `sync_protocol.md` §13 passent (rejeu de lots, panne au milieu d'un lot, bascules sous charge, horloges faussées, bracelet bloqué pendant un isolement).
+6. Test de coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements ; le guichet refuse toute opération pendant la coupure.
+7. Les tests minimaux de `sync_protocol.md` §13 passent, hors passerelle (V2) : rejeu de lots, panne au milieu d'un lot, horloges faussées, bracelet bloqué pendant un isolement.
 8. Un utilisateur d'un prestataire ne peut lire ni modifier aucun objet d'un autre prestataire, par aucune route de l'API (test automatisé sur toutes les routes).
+9. Les parcours de la 2.0 sont testés de bout en bout : activation au premier crédit, au guichet pour un lot préchargé et pour un lot à caution de mode D ; refus d'un premier crédit trop petit ; envoi depuis l'app vers un bracelet rattaché ; restitution après la fin des ventes ; clôture à deux avec les rappels ; aucune passerelle inscriptible.
+10. Avec `app_wallet_enabled` faux, aucun achat dans l'app, aucun paiement par QR ni aucun envoi n'aboutit, et aucun repli n'existe (test).
 
 ## 17. Valeurs par défaut
 
@@ -1735,30 +1772,36 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 
 | Point | Valeur à implémenter | Paramètre |
 |---|---|---|
-| OP-B1 Paiements | Décidé (ADR-70, ADR-290, ADR-293) : configurations du prestataire, titulaire le prestataire ; Wave et Orange Money en direct ; carte par PayDunya ou Stripe en V1 ; moyens de l'app réglés par le prestataire. En attendant les accès de test : faux PSP | `psp_configuration` (S26), Secrets Manager |
+| OP-B1 Paiements | Décidé (ADR-70, ADR-290, ADR-293) : configurations du prestataire, titulaire le prestataire ; Wave et Orange Money en direct ; carte par PayDunya ou Stripe en V1 ; moyens de l'app réglés par le prestataire. En attendant les accès de test : faux PSP | `psp_configuration` (S26), `app_psp_selection` (S26b), Secrets Manager |
+| Frais des achats dans l'app | `SURCHARGE` par défaut ; `SERVICE_FEE` au choix du prestataire, par moyen (ADR-295) | `app_psp_selection.customer_fee_mode` |
 | OP-B2 Envoi des codes à usage unique | Décidé (ADR-66) : WhatsApp puis SMS, deux fournisseurs SMS. Fournisseurs à choisir sur devis ; en attendant, port `OtpSender` avec chaîne de canaux et faux fournisseurs | Port `OtpSender` |
-| Casse (partie d'OP-N3) | Décidé (ADR-292, remplace ADR-67) : casse au début du règlement, définitive | — |
-| OP-N6 Assiette des frais du prestataire | Décidé (ADR-68, ADR-292) : brut seulement | `contract.operator_fee_basis` |
+| Casse (partie d'OP-N3) | Décidé (ADR-292, remplace ADR-67) : casse au début du règlement, définitive, avec le retrait des bracelets (ADR-295) | — |
+| OP-N6 Assiette des frais du prestataire | Décidé (ADR-68, ADR-292) : brut seulement ; réglage retiré (ADR-295) | — |
 | OP-N7 MDM | Décidé (ADR-69) : pas de MDM ; téléphone personnel jamais hors ligne (`personal_phone`, §8.2) | — |
-| Caution rendue en espèces à une personne | 50 000 XOF (ADR-53, ADR-190), réglé par l'organisateur dans la limite fixée par le prestataire | `event.cash_refund_single_max` |
+| Passerelle locale | Reportée en V2 (ADR-294) : aucune inscription en V1 | Garde sur `edge_gateway` (§14.5) |
+| Caution rendue en espèces à une personne | 50 000 XOF (ADR-53, ADR-190), réglé par l'organisateur dans la limite fixée par le prestataire | `event.deposit_cash_return_single_max` (ex-`cash_refund_single_max`, §14.4) |
 | Renvoi d'une lecture, validité d'un `tap_id` en ligne | 120 s, de 0 à 600 s (ADR-50) | `event.tap_replay_window_seconds` |
 | Saut maximal de numéro de séquence | 10 000 (ADR-71) | `max_seq_jump()` (plateforme) |
 | Lot hors ligne abandonné | 15 min en `PROCESSING` (ADR-71) | Schéma (`open_offline_batch`) |
 | Taille d'une tranche (préchargement, cautions acquises) | 500 bracelets par appel (ADR-71) | Paramètre `p_limit` |
+| Date limite de synchronisation | 72 h après la fin de l'événement, contrôlée au passage à `SETTLING` (ADR-73) | `event.sync_deadline_hours`, `event_sync_deadline` |
+| OP-N9 Contestations carte | Dans le grand livre de l'app, supportées par le prestataire au-delà du solde (ADR-77, ADR-292) | `card_topup_daily_max_per_card`, `card_alert_cards_per_wallet` (prestataire) |
+| Double validation par l'API | Jeton d'approbation sur place au guichet (5 min), demande puis approbation au back-office (24 h) (ADR-74) | `X-Approval-Token`, `approval_request` |
+| Rappels de clôture | Une heure après `ends_at`, puis toutes les 6 h ; chaque jour quand l'étape suivante est possible ; escalade au prestataire après trois rappels (ADR-295) | Valeurs de plateforme |
+| Arrêté du grand livre de l'app | Le premier jour de chaque mois (UTC), pour le mois écoulé (ADR-295) | Valeur de plateforme |
 | Validation de la puce (décidée par ADR-39 ; en attente de l'action 1 de POINTS_OUVERTS §7) | Séquence de lecture du §7.6, compteur 2, jusqu'au résultat de la validation ; le code de lecture NFC attend ce résultat | Réglages de lecture par modèle de téléphone |
 
 ### 17.2 Valeurs à confirmer
 
 | Point | Défaut provisoire | Paramètre | Qui confirme |
 |---|---|---|---|
-| Plafonds réglementaires (ADR-48) | Sénégal : 200 000 XOF par mois non identifié, 2 000 000 identifié ; pas de plafond de solde | `jurisdiction_profile` | Juriste |
+| Plafonds réglementaires (ADR-48) | Sénégal : 200 000 XOF par mois non identifié, 2 000 000 identifié ; pas de plafond de solde ; comptés par portefeuille (D4) | `jurisdiction_profile` | Juriste |
+| Portefeuille de l'app (ADR-292) | Non servi (`app_wallet_enabled` faux) ; repli P8 en attente | `app_wallet_enabled` | Juriste, puis porteur (P8) |
+| Émetteur des UV de l'app (D5) | Le prestataire, pour le grand livre de l'app | `ledger.issuer_id` (S27) | Juriste |
 | OP-N3 Taxes, caution acquise, SYSCOHADA | TVA 18 % TTC sur frais et commissions ; caution acquise sans taxe ; correspondance SYSCOHADA indicative (§12.3) | `jurisdiction_profile.rules`, `account_mapping` | Expert-comptable |
-| `sync_deadline_hours` | Décidé (ADR-73) : 72 h après la fin de l'événement, contrôlé au passage à `SETTLING` | `event.sync_deadline_hours`, `event_sync_deadline` | — |
-| OP-N9 Contestations carte | Décidé (ADR-77, ADR-292) : dans le grand livre de l'app, supportées par le prestataire au-delà du solde | `card_topup_daily_max_per_card`, `card_alert_cards_per_wallet` (prestataire) | — |
-| Rattachement de la configuration PSP | Décidé (ADR-290, ADR-293) : configurations du prestataire, une sélection par moyen et par devise pour l'app, sans choix par événement ni défaut | `psp_configuration`, `app_psp_selection` | — |
-| Double validation par l'API | Décidé (ADR-74) : jeton d'approbation sur place au guichet (5 min), demande puis approbation au back-office (24 h) | `X-Approval-Token`, `approval_request` | — |
+| `payout_delay`, `payout_day_type` | À fixer par la plateforme (ADR-285) | Réglages de §4.2 | Plateforme |
 | OP-N11 Région | `eu-west-3` (Paris), provisoire (ADR-65) | Paramètre de déploiement, par prestataire | Mesure de latence et juriste |
-| OP-N12 Conservation | 5 ans pour les écritures ; données personnelles anonymisées 13 mois après la dernière activité | `rules.retention_days` | Juriste |
+| OP-N12 Conservation | 5 ans pour les écritures ; données personnelles anonymisées 13 mois après la dernière activité, sauf un compte de l'app dont le solde n'est pas nul (ADR-295) | `rules.retention_days` | Juriste |
 | OP-N13 Signature des snapshots | ECDSA P-256 dans KMS, algorithme indiqué dans l'en-tête | `snapshot_signing_key.algorithm` | Agent (vérification technique) |
 
 ## Annexe A — Glossaire
@@ -1784,3 +1827,6 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 | `seq` | Numéro d'opération d'un terminal, unique et croissant |
 | PSP | Prestataire de services de paiement (Wave, Orange Money, carte) |
 | HT, TTC | Hors taxe, toutes taxes comprises |
+| Activation | Passage d'un bracelet à `ACTIVE`, avec création de son portefeuille : au premier crédit payé, ou au guichet pour un lot préchargé ou à caution de mode D (§7.8) |
+| Premier crédit payé | Premier `TOPUP_CASH`, `TOPUP_OTHER` ou `APP_LOAD` d'un rattachement ; il paie les frais d'activation et une caution de mode C (§7.8) |
+| Arrêté mensuel | Calcul mensuel de la redevance et versement du prestataire à lui-même dans le grand livre de l'app (§6.6) |
