@@ -164,3 +164,16 @@ lance avec `LC_ALL=C LANG=C`**.
   nomme (fournir des gabarits réels de faisceau, JWKS et références pour que la cause visée soit atteinte), et non
   accepter « une erreur quelconque ». Ajouter un cas qui prouve que `tag-keys` refuse encore en production un faux
   qu'il porte (attestation, KMS des bracelets), puisqu'il ne porte plus de faux signataire.
+- **Décision du porteur (30/11/2026, option A) : exemptions nommées de la borne C-006 pour les commandes hors
+  processus.** Les commandes qui doivent signer hors du processus public peuvent nommer une fabrique de signataire,
+  par une **liste fermée** dans `architecture.spec.ts`, sous trois conditions testées : (1) le fichier n'est atteint par
+  **aucune racine de processus** (`ROOTS`) ; (2) la commande refuse de tourner si `NODE_ENV=production` ; (3) elle ne
+  signe qu'avec la clé qu'elle vient de créer (WP07) ou les clés configurées (WP06).
+  - **WP07** : ajoute `cli/device-keys.ts` à la liste (retouche hors carte nommée d'`architecture.spec.ts`), avec les
+    trois tests et une mutation (fichier retiré de la liste → rouge ; fichier atteint depuis une racine → rouge).
+  - **WP06** : essaie d'abord sans exemption (essai par un contexte Nest qui injecte `DEVICE_SIGNING_KEYS`, sans nommer
+    de fabrique). Seulement si c'est impossible, ajoute `external-services/trial/device-keys-trial.ts` à la même liste,
+    aux mêmes conditions, et dis pourquoi dans la note de lane. Les deux lots touchent la même liste : l'orchestrateur
+    résout le conflit de fusion (union des deux entrées).
+  - **WP08** : ADR-241 (ou numéro corrigé, voir la SPEC 2.0) consigne cette décision ; OP-N213 cite la liste fermée ;
+    risque : deux commandes de plus savent signer, pour qui a les droits AWS et le code.
