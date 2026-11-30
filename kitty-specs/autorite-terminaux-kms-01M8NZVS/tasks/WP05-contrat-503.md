@@ -11,6 +11,9 @@ branch_strategy: >-
   Planning artifacts for this mission were generated on feat/autorite-terminaux-kms. During
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must
   merge back into feat/autorite-terminaux-kms unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-autorite-terminaux-kms-01M8NZVS
+base_commit: a960580c1c3c4be0937fd7a1688233839bc2bc5b
+created_at: '2026-11-30T11:38:46.570076+00:00'
 subtasks: [T021, T022, T023]
 phase: Phase 1 - Fondations
 agent: claude
