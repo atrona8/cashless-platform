@@ -1,6 +1,6 @@
 ---
 work_package_id: WP02
-title: 'Signataire lié aux clés des terminaux, conversion DER et vérification des clés'
+title: Signataire lié aux clés des terminaux, conversion DER et vérification des clés
 dependencies:
 - WP01
 requirement_refs:
@@ -19,18 +19,28 @@ branch_strategy: >-
   Planning artifacts for this mission were generated on feat/autorite-terminaux-kms. During
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must
   merge back into feat/autorite-terminaux-kms unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-autorite-terminaux-kms-01M8NZVS
+base_commit: f8ebbbea03dff095f1c3dd4cf8b334b84a791a22
+created_at: '2026-11-30T12:29:42.903783+00:00'
 subtasks: [T006, T007, T008, T009, T010]
 phase: Phase 1 - Fondations
 agent: claude
-model: sonnet
 history:
 - timestamp: '2026-11-30T12:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
 authoritative_surface: apps/api/src/device-keys/
+create_intent:
+- apps/api/src/device-keys/ecdsa-der.ts
+- apps/api/src/device-keys/device-signing-keys.ts
+- apps/api/src/device-keys/key-check.ts
+- apps/api/src/device-keys/device-keys.module.ts
+- apps/api/test/unit/device-keys/ecdsa-der.spec.ts
+- apps/api/test/unit/device-keys/device-signing-keys.spec.ts
+- apps/api/test/unit/device-keys/key-check.spec.ts
+execution_mode: code_change
+model: sonnet
 owned_files:
 - apps/api/src/device-keys/ecdsa-der.ts
 - apps/api/src/device-keys/device-signing-keys.ts
@@ -41,14 +51,7 @@ owned_files:
 - apps/api/test/unit/device-keys/device-signing-keys.spec.ts
 - apps/api/test/unit/device-keys/key-check.spec.ts
 - apps/api/test/unit/architecture.spec.ts
-create_intent:
-- apps/api/src/device-keys/ecdsa-der.ts
-- apps/api/src/device-keys/device-signing-keys.ts
-- apps/api/src/device-keys/key-check.ts
-- apps/api/src/device-keys/device-keys.module.ts
-- apps/api/test/unit/device-keys/ecdsa-der.spec.ts
-- apps/api/test/unit/device-keys/device-signing-keys.spec.ts
-- apps/api/test/unit/device-keys/key-check.spec.ts
+role: implementer
 tags: []
 tracker_refs: []
 ---
