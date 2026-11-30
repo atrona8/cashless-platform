@@ -13,6 +13,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 
 | Point | Sujet | Bloque le code | Bloque la production | Qui décide |
 |---|---|---|---|---|
+| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | **Oui** (domaines d'argent) | **Oui** | Porteur du projet, avec le juriste |
 | OP-N3 | Taxes, caution acquise, correspondance SYSCOHADA (la casse est tranchée : ADR-67) | Non | **Oui** | Expert-comptable |
 | OP-N11 | Région d'hébergement AWS : Paris (`eu-west-3`) retenue à titre provisoire (ADR-65) | Non | **Oui** (confirmation) | Mesure de latence et juriste |
 | OP-N12 | Durées de conservation des données | Non | **Oui** | Juriste |
@@ -197,6 +198,23 @@ Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés)
 ## 1. Points qui bloquent le code
 
 Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
+
+### OP-B3 — Régime réglementaire de l'argent : refonte des specs (ouvert le 30/11/2026)
+
+- **Constat** : le modèle de crédits prépayés stockés repose sur l'exemption « réseau limité » (SPEC §6.5, ADR-48,
+  acceptée **sous condition** d'avis juridique). Selon le porteur, ce modèle tombe sous la réglementation de la
+  monnaie électronique (BCEAO) : les opérations ne peuvent pas se faire comme prévu. ADR-48 notait déjà que
+  l'existence d'une exclusion « réseau limité » dans l'instruction BCEAO n° 001-01-2024 n'était pas établie.
+- **Bloque le code** : oui, pour tout ce qui touche aux soldes, recharges, paiements, remboursements, casse,
+  versements et clôture. Ne bloque pas les domaines indépendants (identité, rôles, bracelets, terminaux, passerelle
+  hors écritures, audit, infrastructure), à confirmer par l'analyse d'impact.
+- **Bloque la production** : oui.
+- **Qui décide** : le porteur (refonte des specs), avec le juriste.
+- **En attendant** : mission 11c (résolutions des anomalies d'argent) **en pause** (voir
+  `docs/passation-11c/fiche-implementation.md`) ; aucune nouvelle mission sur l'argent avant les nouvelles specs.
+  Analyse d'impact : `docs/ANALYSE-IMPACT-REGLEMENTAIRE.md`.
+- **Levée** : nouvelles specs publiées, ADR qui remplace ou modifie ADR-48, puis mise à jour de `SPECIFICATION.md`,
+  `PRD.md` et `PROMPTS-A-ENVOYER.md`.
 
 ## 2. Points qui ne bloquent pas le code
 
