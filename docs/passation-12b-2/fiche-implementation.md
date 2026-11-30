@@ -138,3 +138,12 @@ lance avec `LC_ALL=C LANG=C`**.
   de `config/config.ts`, `contract-additions-9b.spec.ts`, `receive-psp-webhook-12b1.spec.ts`, `check.test.mjs`.
   Limite à consigner : refus des clés privées dans les fichiers limité aux formes connues. Mutation B64URL_32 de
   `public-keys.ts` survivante selon l'implémenteur, **non confirmée** par le relecteur.
+- **WP02 (relecture du 30/11/2026, rouvert pour un cycle 2 de preuves)**. Pour **WP03 et WP04** : importer
+  `DeviceKeysModule` et les types de `device-signing-keys.ts`, jamais `kms.module` ; garde de production dans les
+  fabriques, avant `onModuleInit` ; vérification locale du certificat (WP03) et du jeton (WP04) avant remise. En test
+  `real`, le signataire naît `UNVERIFIED` : poser `parts.state.status='READY'`. `architecture.spec.ts` reste à WP02.
+  **WP04** : `tag-keys` n'atteint de `device-keys/` que `public-keys.ts`.
+- **WP08, à consigner** : `TAG_JOB_POLL_SECONDS=0` rend le 503 définitif après un démarrage sans KMS (échec sûr) ;
+  `AccessDenied` et limitation de débit dégradent (503, alarme 12) au lieu de refuser le démarrage ; clé refusée par KMS
+  en fond : 500 et alarme 12 ; région `eu-west-3` par défaut si `config.aws` manque. À relire par une personne :
+  `device-signing-keys.ts`, `kms.module.ts`, `ecdsa-der.ts`, `key-check.ts`, `device-keys.module.ts`, `architecture.spec.ts`.
