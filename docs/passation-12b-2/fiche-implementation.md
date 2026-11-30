@@ -197,3 +197,14 @@ lance avec `LC_ALL=C LANG=C`**.
   - `create-token-key` : deux exécutions simultanées peuvent perdre une entrée du JWKS (clé KMS restée active sans
     entrée) ; une seule personne lance la commande, procédure à écrire dans `quickstart.md` (WP08).
   - À relire par une personne : `cli/device-keys.ts`, ajouts d'`architecture.spec.ts` (exemption de la décision A).
+- **WP06 approuvé (30/11/2026)** : essais **sans** exemption de la borne (la décision A ne vise que `cli/device-keys.ts`).
+  Pour **WP08**, à consigner : (1) la garde `DEVICE_CA_GUARD` du module est redondante avec celle de la fabrique et
+  aucun test permanent ne la prouve sur le graphe public (mutation survivante) ; (2) le dossier temporaire de l'essai
+  n'est pas prouvé effacé (matériel public seulement) ; (3) `processes.spec.ts` prouve le refus de l'API publique par un
+  autre faux (WhatsApp) ; la cause « signataire des jetons » est prouvée par `device-latency.spec.ts` et
+  `production-guard.spec.ts` ; (4) `enrollment.spec.ts` et `device-latency.spec.ts` simulent la liste des services levés
+  (`jest.mock`, local au fichier). À relire par une personne : `device-keys-trial.ts`, `rotation.spec.ts`,
+  `device-ca.module.ts`, `bootstrap.ts` et les trois suites de refus retouchées.
+- **WP08, numérotation** : garde **ADR-241** et **OP-N213** (côté `main`). La SPEC 2.0 (PR #31, brouillon) réutilise
+  ADR-233 à 241 avec un autre sens ; la renumérotation sera décidée avec le porteur et son supérieur. Signale ce point
+  dans l'ADR et dans la passation, sans renuméroter.
