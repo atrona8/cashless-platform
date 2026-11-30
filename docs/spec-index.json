@@ -1605,5 +1605,81 @@
       "Crédit unique"
     ],
     "source": "kitty-specs/adaptateurs-fournisseurs-choisis-01M8BXJA/spec.md"
+  },
+  {
+    "mission": "autorite-terminaux-kms-01M8NZVS",
+    "titre_cas_usage": "Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS",
+    "statut": "planifiée : plan finalisé le 30/11/2026, non implémenté",
+    "user_stories": [
+      {
+        "titre": "Enrôler un terminal",
+        "detail": "En tant que terminal, je veux m'enrôler et recevoir un certificat client signé par une clé d'autorité qui ne quitte jamais KMS, afin de me connecter en TLS mutuel ; si KMS est indisponible, l'enrôlement échoue proprement, sans état partiel et sans consommer le code."
+      },
+      {
+        "titre": "Jetons signés dans KMS",
+        "detail": "En tant que terminal enrôlé, je veux obtenir et renouveler des jetons d'appareil signés en ES256 par une clé KMS, vérifiés localement par le serveur sans appel à KMS ; un jeton forgé ou modifié est refusé."
+      },
+      {
+        "titre": "Rotation sans coupure",
+        "detail": "En tant qu'exploitant, je veux créer une nouvelle clé d'autorité ou de jetons et l'activer sans réenrôler le parc : l'ancienne ne signe plus mais reste acceptée pendant le recouvrement."
+      },
+      {
+        "titre": "Essai puis production",
+        "detail": "En tant qu'exploitant, je veux lancer un essai réel contre KMS puis lever, par une PR relue, la garde de production de ces deux services seulement, afin que les processus public et tag-keys démarrent en production (lève OP-N73)."
+      }
+    ],
+    "entites_cles": [
+      "Autorité des terminaux",
+      "Certificat client",
+      "Clé de jetons",
+      "Jeton d'appareil",
+      "Clé active et clé retirée",
+      "Liste des services levés"
+    ],
+    "resultat_mesurable": "Les processus public et tag-keys démarrent en production avec les adaptateurs levés et 100 % refusent avec un faux ou un adaptateur non levé ; 100 % des certificats et jetons émis se vérifient avec les seules clés publiques et 100 % des forgés sont refusés ; 100 % des terminaux enrôlés avant une rotation restent acceptés ; 0 clé privée hors KMS ; vérification d'un jeton moins de 1 ms de plus en médiane, enrôlement sous 1 s au 95e centile avec un KMS à 50 ms",
+    "hypotheses": [
+      "Certificat d'autorité valable 5 ans par défaut, toujours plus long qu'un certificat de terminal (730 jours au plus)",
+      "Durées de vie des jetons et des certificats inchangées",
+      "Région AWS eu-west-3 provisoire (OP-N11), réglée par configuration",
+      "Compte AWS de l'essai réel indisponible pendant la mission : essai lancé par l'exploitant après",
+      "Terminaux enrôlés en test sous l'autorité factice non migrés (aucun en production)",
+      "La passerelle garde son propre signataire et sa propre autorité (OP-N100, OP-N101)"
+    ],
+    "contraintes": [
+      "Contrat d'API stable : seul ajout rétrocompatible D5, réponse 503 SERVICE_UNAVAILABLE sur enrollDevice et refreshDeviceToken",
+      "Aucune clé privée de l'autorité ou des jetons hors de KMS",
+      "Adaptateur KMS de la 12b-1 réutilisé, aucune dépendance ajoutée",
+      "Aucun faux en production",
+      "Écart accepté C-006 : le processus public signe avec les deux clés seulement, à consigner (point ouvert, ADR, test de borne)",
+      "Révocation inchangée : statut du terminal et empreinte du certificat en base",
+      "Hors périmètre : AWS Private CA, passerelle, serveur d'identité, envoi des codes, modèle d'argent (OP-B3)"
+    ],
+    "cas_limites": [
+      "Certificat d'autorité discordant avec la clé KMS déclarée : refus de démarrer",
+      "Clé KMS désactivée ou non P-256",
+      "Signature malformée renvoyée par KMS : rien n'est remis",
+      "Échéance demandée au-delà de celle de l'autorité active : refusée",
+      "Deux clés actives (ou aucune) déclarées : démarrage refusé",
+      "Jeton d'une clé sortie de la liste : refusé sans appel KMS",
+      "KMS lent : limite de temps de 5 s, échec propre",
+      "KMS injoignable au démarrage : démarrage dégradé, 503 et alarme"
+    ],
+    "fonctionnel": [
+      "Autorité réelle dans KMS aux règles d'émission inchangées",
+      "Signataire réel des jetons ES256 (DER vers r||s), vérification locale",
+      "Concordance des clés au démarrage, une seule clé active par usage",
+      "Recouvrement des autorités et des clés de jetons",
+      "Échec propre sans état partiel",
+      "Commandes d'essai par service, garde de production levée service par service",
+      "Création des clés par l'administration, échéance bornée par l'autorité, consignation de l'écart C-006"
+    ],
+    "non_fonctionnel": [
+      "Aucun appel réseau vers AWS en test",
+      "Vérification d'un jeton sous 1 ms de plus en médiane",
+      "Enrôlement sous 1 s au 95e centile",
+      "Appel KMS abandonné au-delà de 5 s",
+      "Aucun secret dans les journaux, erreurs et sorties d'essai"
+    ],
+    "source": "kitty-specs/autorite-terminaux-kms-01M8NZVS/spec.md"
   }
 ]
