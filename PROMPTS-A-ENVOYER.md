@@ -984,13 +984,13 @@ vendeurs et le catalogue : la mission les ajoute.
 > lors d'une rotation (deux autorités dans `caCertificatesPem()`, deux `kid` publiés) ; (4) droits IAM du rôle qui signe
 > (SPEC §13.2 : rôle dédié, `kms:Sign` sur ces deux clés seulement).
 
-- [ ] /spec-kitty.specify Adaptateurs réels de l'autorité des terminaux (`DeviceCaPort`) et du signataire des jetons d'appareil (`TokenSignerPort`) sur AWS KMS (SPECIFICATION §8.2, §13.2, §13.4 ; ADR-107, ADR-119 ; OP-N73, OP-N209) : jetons ES256 signés par `kms:Sign` (DER vers `r||s`), certificats clients des terminaux signés par une clé KMS selon les règles d'émission existantes, rotation sans couper les terminaux enrôlés, commande d'essai par service, garde de production levée pour ces deux ports seulement après essai réel et PR relue. Clés jamais hors du KMS ; aucun faux en production.
+- [x] /spec-kitty.specify (30/11/2026, mission `autorite-terminaux-kms-01M8NZVS`, spec `a59f11c3` : 14 FR, 5 NFR, 7 C ; décisions du porteur : autorité auto-signée à clé KMS, rotation par recouvrement, signature par le processus public, écart C-006 à consigner) Adaptateurs réels de l'autorité des terminaux (`DeviceCaPort`) et du signataire des jetons d'appareil (`TokenSignerPort`) sur AWS KMS (SPECIFICATION §8.2, §13.2, §13.4 ; ADR-107, ADR-119 ; OP-N73, OP-N209) : jetons ES256 signés par `kms:Sign` (DER vers `r||s`), certificats clients des terminaux signés par une clé KMS selon les règles d'émission existantes, rotation sans couper les terminaux enrôlés, commande d'essai par service, garde de production levée pour ces deux ports seulement après essai réel et PR relue. Clés jamais hors du KMS ; aucun faux en production.
 - [ ] /spec-kitty.plan Réutiliser `AwsKms` et `SignPort` de la 12b-1 (aucune nouvelle dépendance sans `docs/08-pile-logicielle.md`) ; vecteurs de test : signature ECDSA vérifiée par `jose` et `@peculiar/x509` contre la clé publique ; aucun appel réseau en test (KMS local simulé, comme la 12b-1) ; tests de borne d'OP-N73 (`device-latency.spec.ts`, `production-guard.spec.ts`) adaptés sans élargir la limite ; contrat `openapi.yaml` inchangé.
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [ ] spec-kitty next --agent claude --mission autorite-terminaux-kms-01M8NZVS
+- [ ] /spec-kitty.review --mission autorite-terminaux-kms-01M8NZVS
+- [ ] /spec-kitty.accept --mission autorite-terminaux-kms-01M8NZVS
+- [ ] spec-kitty consolidate --mission autorite-terminaux-kms-01M8NZVS
 
 ---
 
