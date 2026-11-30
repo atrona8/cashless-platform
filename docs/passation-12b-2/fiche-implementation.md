@@ -208,3 +208,6 @@ lance avec `LC_ALL=C LANG=C`**.
 - **WP08, numérotation** : garde **ADR-241** et **OP-N213** (côté `main`). La SPEC 2.0 (PR #31, brouillon) réutilise
   ADR-233 à 241 avec un autre sens ; la renumérotation sera décidée avec le porteur et son supérieur. Signale ce point
   dans l'ADR et dans la passation, sans renuméroter.
+- **Relecteurs, toujours** : relancer aussi les suites de borne des **autres** lots que le diff peut toucher
+  (`test/unit/device-tokens/`, `test/unit/device-keys/`, `architecture`, `production-guard`, `processes`). WP06 a été
+  approuvé avec `verification-keys.spec.ts` (borne de WP04) rouge ; vu à la fusion dans la lane h, WP06 rouvert.
