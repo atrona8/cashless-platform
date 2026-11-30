@@ -116,3 +116,16 @@ lance avec `LC_ALL=C LANG=C`**.
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+- **Analyse (30/11/2026, verdict `ready`, `755554fe`)** :
+  - **WP02 (U1)** : dans `architecture.spec.ts`, le test « l'API publique n'atteint aucun fichier du service de clés
+    qui donne un port » (l. ~160-173) ne s'assouplit que pour **trois fichiers exactement** : `kms/kms.module.ts`,
+    `kms/kms.ports.ts` et `kms/fake-kms.ts`, et seulement parce qu'ils sont atteints par
+    `device-keys/device-keys.module.ts` (une mutation le prouve). Aucun fichier hors de `kms/` atteint par le public
+    ne nomme `KmsModule` ni un jeton de port, `SIGN_PORT` compris : `device-keys/` utilise le **type** `SignPort`,
+    jamais le jeton. Le test « le droit de signer n'est atteignable que depuis snapshot-signer » (l. ~208) **ne
+    change pas** et reste vert.
+  - **WP06 (I1)** : tu ne touches pas `architecture.spec.ts` (il est à WP02). T026 = `public-process-ports.spec.ts`
+    seul. Les étapes du corps de ton prompt qui réécrivent le test (b) sont caduques.
+  - **Tous (U2)** : le mode dégradé (D4) se juge sur la machine d'états de `<M>/data-model.md` : `UNVERIFIED` au
+    démarrage si KMS est injoignable ; `MISMATCH` en fond ; 503 et alarme hors de `READY` ; refus de démarrer sur une
+    clé absente, désactivée, d'un autre type ou discordante.
