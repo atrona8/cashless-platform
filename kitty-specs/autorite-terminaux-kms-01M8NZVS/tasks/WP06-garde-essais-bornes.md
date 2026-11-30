@@ -20,6 +20,9 @@ branch_strategy: >-
   Planning artifacts for this mission were generated on feat/autorite-terminaux-kms. During
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must
   merge back into feat/autorite-terminaux-kms unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-autorite-terminaux-kms-01M8NZVS
+base_commit: 34908fa21070fad97ebd54e0d5728431ebd8d1ce
+created_at: '2026-11-30T15:31:48.585192+00:00'
 subtasks: [T024, T025, T026, T027, T028]
 phase: Phase 3 - Production et outillage
 agent: claude
