@@ -220,6 +220,12 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
   Analyse d'impact : `docs/ANALYSE-IMPACT-REGLEMENTAIRE.md`.
 - **Levée** : nouvelles specs publiées, ADR qui remplace ou modifie ADR-48, puis mise à jour de `SPECIFICATION.md`,
   `PRD.md` et `PROMPTS-A-ENVOYER.md`.
+- **État au 01/12/2026** : nouvelles specs reçues (SPEC 2.0, 30/11/2026), entrées comme cible sans valeur normative
+  (`docs/SPECIFICATION-2.0-CIBLE.md`, ADR-307) ; ADR-48 (réseau limité) gardé par la SPEC 2.0, sous la même condition
+  d'avis juridique ; le portefeuille de l'app et tout mode de l'app autre que `NONE` restent fermés en production sans
+  l'avis écrit du juriste. Missions de la refonte : A à I (`PROMPTS-A-ENVOYER.md`). La levée de « bloque le code »
+  pour ces missions reste à confirmer par le porteur ; `ANALYSE-IMPACT-REGLEMENTAIRE.md` est à revalider contre la
+  SPEC 2.0 (synthèse : `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md`).
 
 ## 2. Points qui ne bloquent pas le code
 
