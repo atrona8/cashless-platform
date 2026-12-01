@@ -1682,5 +1682,67 @@
       "Aucun secret dans les journaux, erreurs et sorties d'essai"
     ],
     "source": "kitty-specs/autorite-terminaux-kms-01M8NZVS/spec.md"
+  },
+  {
+    "mission": "passerelle-v2-01M8S54V",
+    "titre_cas_usage": "Passerelle locale reportée en V2 (mission A de la refonte SPEC 2.0)",
+    "statut": "planifiée : plan finalisé le 01/12/2026 (non implémenté)",
+    "user_stories": [
+      {
+        "titre": "Aucune passerelle inscrite",
+        "detail": "En tant qu'exploitant habilité, quand j'inscris une passerelle pour un événement, l'inscription est refusée avec un motif qui nomme le report en V2, rien n'est écrit et l'autorité de débit reste au central."
+      },
+      {
+        "titre": "Opérations de passerelle refusées",
+        "detail": "En tant que client authentifié, quand j'appelle une bascule d'autorité vers une passerelle ou une opération de réplication, l'API refuse avec une réponse stable (422 GATEWAY_V2_ONLY pour la bascule) et le contrat marque ces opérations V2."
+      },
+      {
+        "titre": "Démarrage refusé en production",
+        "detail": "En tant qu'exploitant, quand je lance le processus de la passerelle en configuration de production, il refuse de démarrer avant d'ouvrir un port, en nommant le report en V2."
+      },
+      {
+        "titre": "Recharge espèces hors ligne refusée",
+        "detail": "En tant que terminal, quand je transmets un lot avec une recharge en espèces hors ligne, elle est refusée sans écriture et les ventes et annulations du lot sont traitées comme avant."
+      },
+      {
+        "titre": "Documentation normative alignée",
+        "detail": "En tant que développeur d'une équipe cliente, je lis dans sync_protocol.md et SPECIFICATION.md une V1 sans passerelle : autorité toujours au central, hors ligne des stands limité aux ventes et annulations."
+      }
+    ],
+    "entites_cles": [
+      "Passerelle",
+      "Autorité de débit",
+      "Politique hors ligne",
+      "Lot de terminal",
+      "Interrupteur de test (gateway_v2_switch)"
+    ],
+    "resultat_mesurable": "100 % des inscriptions de passerelle, des appels aux six opérations et des recharges espèces hors ligne refusés ; 100 % des événements à l'autorité central ; 100 % des démarrages en production refusés ; 100 % des scénarios de vente et d'annulation hors ligne inchangés",
+    "hypotheses": [
+      "Aucune passerelle n'existe en production : pas de reprise de données",
+      "getDebitAuthority reste servie et répond toujours central",
+      "La recharge en espèces en ligne au guichet reste inchangée jusqu'à la mission C"
+    ],
+    "contraintes": [
+      "Aucun fichier, objet de base ou test de la passerelle supprimé",
+      "Migration nouvelle seulement (0103), aucun .sql généré modifié",
+      "Contrat : seulement marquage V2, GATEWAY_V2_ONLY et deprecated (ADR-307)",
+      "Aucun faux ni fonction désactivée en production, prouvé par test",
+      "Écart D1 (interrupteur de test) soumis avant d'être codé, consigné par point ouvert et ADR-308"
+    ],
+    "cas_limites": [
+      "Passerelle déjà inscrite dans une base de test : ne peut plus obtenir l'autorité, la ligne n'est pas supprimée",
+      "Lot ne contenant que des recharges en espèces hors ligne : chaque opération refusée, pas d'erreur globale",
+      "Ancien snapshot portant encore le réglage de recharge hors ligne : refus au serveur",
+      "Tests de la passerelle lancés à la main hors production : le processus démarre"
+    ],
+    "fonctionnel": [
+      "FR-001 à FR-011 : garde en base, autorité au central, opérations refusées, contrat marqué V2, démarrage refusé, recharge espèces hors ligne refusée, réglage obsolète, protocole et SPEC alignés, CI sans la passerelle, dette OP-N100 à N113 reclassée V2"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 hors ligne des stands inchangé",
+      "NFR-002 aucune écriture sur un refus",
+      "NFR-003 durée de la CI non allongée"
+    ],
+    "source": "kitty-specs/passerelle-v2-01M8S54V/spec.md"
   }
 ]

@@ -119,6 +119,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "passerelle-v2-01M8S54V": {
+      "statut": "planifiée : plan finalisé le 01/12/2026 (non implémenté)",
+      "verifie_le": "2026-12-01T17:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }
