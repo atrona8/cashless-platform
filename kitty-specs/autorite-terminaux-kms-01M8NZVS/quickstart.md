@@ -14,6 +14,9 @@ npm run device-keys -w @cashless/api -- create-token-key --jwks jwks.json      #
 
 La commande affiche l'ARN de chaque clé, l'empreinte du certificat et le `kid`. Elle n'écrit jamais de clé privée.
 
+**Une seule personne lance `create-token-key` à la fois** : deux exécutions simultanées peuvent perdre une entrée du JWKS
+(OP-N215).
+
 ## 2. Droits IAM du processus public (écart C-006)
 
 ```json
@@ -49,3 +52,16 @@ npm run essai -w @cashless/api -- device-token-signer
      politique IAM.
    - **Autorité** : après l'échéance du dernier certificat qu'elle a signé (730 jours au plus), retirer l'ancienne du
      faisceau.
+
+### Clé compromise (sans recouvrement)
+
+Le code n'impose aucune durée à une clé retirée (OP-N217, bloque la production) : tant qu'elle figure dans le faisceau ou
+le JWKS, ce qu'elle a signé est accepté.
+
+1. Créer la nouvelle clé et la désigner active.
+2. Dans le même déploiement, retirer l'ancienne du faisceau ou du JWKS, sur **tous** les processus (API publique et
+   `tag-keys`), et de la politique IAM ; désactiver la clé dans KMS.
+3. Redémarrer, puis vérifier qu'un jeton ou un certificat signé par l'ancienne clé est refusé.
+4. Conséquence : les terminaux concernés renouvellent leur jeton, ou se réenrôlent si l'autorité est compromise.
+
+À jouer en recette (mission 13) avant toute mise en production.

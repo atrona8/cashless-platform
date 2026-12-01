@@ -211,3 +211,10 @@ lance avec `LC_ALL=C LANG=C`**.
 - **Relecteurs, toujours** : relancer aussi les suites de borne des **autres** lots que le diff peut toucher
   (`test/unit/device-tokens/`, `test/unit/device-keys/`, `architecture`, `production-guard`, `processes`). WP06 a été
   approuvé avec `verification-keys.spec.ts` (borne de WP04) rouge ; vu à la fusion dans la lane h, WP06 rouvert.
+- **Décisions du porteur (01/12/2026), WP08 cycle 2** : OP-N213 ne bloque pas la production, réexamen à l'audit de la
+  mission 13 ; OP-N214 et OP-N216 ne bloquent pas, mission 13 ; OP-N215 ne bloque pas, mission 13 (le point 2,
+  `AccessDenied` qui dégrade, est accepté, avec un test à écrire en mission 13), **sauf** son point 6 (clé retirée sans
+  borne codée), sorti en **OP-N217 : bloque la production** jusqu'à une borne codée ou une procédure de retrait testée
+  en recette (mission 13 ; procédure : `quickstart.md`, « Clé compromise »). Numérotation : ADR-241 et ADR-242 gardés,
+  la SPEC 2.0 se décale ensuite (ses ADR 233 à 296 sont prévus en 243 à 306). `quickstart.md` et
+  `contracts/configuration.md` sont justes : le constat contraire de `preuves.md` est périmé.
