@@ -6,6 +6,8 @@ module.exports = {
   rootDir: '.',
   roots: ['<rootDir>/test'],
   testMatch: ['**/*.spec.ts'],
+  // Mission adaptateurs-fournisseurs-choisis (WP01) : aucun appel réseau externe en test (127.0.0.1, ::1, localhost seuls).
+  setupFiles: ['<rootDir>/test/support/no-external-network.ts'],
   // `canonicalize` (JCS, RFC 8785), `jose` (JWT, OIDC) et `cbor2` (objet App Attest, avec sa
   // dépendance `@cto.af/wtf8`) ne sont publiés qu'en module ES : SWC les convertit en CommonJS.
   // `SKIP_LATENCY=1` : les mesures de temps (latence NFR-003 et NFR-006, indistinction des codes NFR-007) sont écartées
@@ -28,6 +30,8 @@ module.exports = {
   // Mission serveur-app-festivalier (WP07) : `claim-rotation` pose des lignes en version 2 du secret des codes de
   // rattachement ; cette version est globale à la base et une API de version inférieure refuse de démarrer : seule.
   // WP08 : `cli/reissue-claim-codes` pose aussi des versions > 1 (commande lancée en version 2) : seule, même étape.
+  // Mission remboursement-partiel-especes (WP05) : `media/partial-cash-refund-concurrency` lance 20 envois simultanés et
+  // mesure le p95 (NFR-001, NFR-002) : seule, en série, après la passe parallèle.
   testPathIgnorePatterns: [
     '/node_modules/',
     ...(process.env.SKIP_LATENCY
@@ -57,6 +61,9 @@ module.exports = {
           'vendors/vendor-pin-latency',
           'media/claim-rotation',
           'cli/reissue-claim-codes',
+          'media/partial-cash-refund-concurrency',
+          // Mission routes-backoffice (WP10) : ≈ 1 300 appels, base partagée.
+          'end-to-end/x-roles-matrix',
         ]
       : []),
   ],

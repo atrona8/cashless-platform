@@ -437,16 +437,25 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 9c — Remboursement partiel en espèces au guichet, sans restitution du bracelet
 
+> **État (24/11/2026) : mission `remboursement-partiel-especes-01M84932` livrée : lots WP01 à WP06 approuvés, acceptée, consolidée (`4365e93b`), revue post-fusion PASS WITH NOTES, dans `main` par la PR #26 le 26/11/2026 (`29ee220f`).** Décisions du porteur du 23/11/2026 : cumul par portefeuille (renforcement), bracelets anonymes avec frais à chaque rendu, le prestataire autorise et l'organisateur active, montant saisi débité et espèces nettes des frais, ajouts au contrat acceptés : ADR-233. Limites OP-N173 à OP-N184 : ADR-234, `docs/POINTS_OUVERTS.md` §13. Preuves : `docs/passation-9c/preuves.md`. `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
+
 > **Décidée par le porteur le 23/11/2026** : aujourd'hui, au guichet, le solde payé ne se rend en espèces qu'en rendant le
 > bracelet (`releaseMedia`, guichet de retour). Le porteur veut permettre au festivalier de récupérer **tout ou partie** de
 > son solde payé en espèces **en gardant son bracelet**, et que ce soit **l'organisateur qui décide**, événement par
 > événement, si c'est permis. Ajout au contrat partagé (route et réglage d'événement nouveaux, rétrocompatibles) :
 > soumis au porteur au plan, avant d'être codé. Écart actuel entre `SPECIFICATION.md` §8.5 (« sur présentation du
 > bracelet ») et le contrat (restitution obligatoire), relevé le 23/11/2026 : cette mission le résout.
+>
+> **Décisions existantes à respecter** (`DECISIONS_ADR.md`) : **ADR-53** point 3 permet déjà le remboursement en espèces
+> « sur présentation du bracelet lu par le terminal », bracelet anonyme compris, sans exiger la restitution ; **ADR-91** a
+> rangé ce rendu dans le seul guichet de retour (`releaseMedia`) : la 9c réalise donc ADR-53. **ADR-190** (renforcement du
+> 16/11/2026) compare le seuil de la seconde personne au **cumul** des espèces sorties pour empêcher le fractionnement :
+> des remboursements partiels répétés ne doivent pas le contourner (cumul par bracelet et par période à trancher au
+> specify). **ADR-195** (OP-N128) : `approved_by` porté par l'écriture et cumul relu sous verrou du portefeuille.
 
-- [ ] /spec-kitty.specify Remboursement partiel en espèces au guichet sans restitution du bracelet. Un nouveau réglage d'événement, réglé par l'organisateur (`ORGANIZER_ADMIN`) et désactivé par défaut, permet au guichet (terminal `TOPUP_DESK`, personne `CASHIER` ou `SUPERVISOR`, session de caisse ouverte) de rendre en espèces un montant choisi, au plus le solde payé du portefeuille du bracelet lu (lecture `POST /taps` valide) ; le bracelet reste actif et rattaché. Écriture `WALLET_REFUND` depuis la caisse de la session, frais de remboursement éventuels selon la règle de frais ; les crédits offerts ne sont jamais rendus et ne bougent pas ; caution non touchée. Seconde personne au-delà de `event.cash_refund_single_max` (jeton d'approbation sur place, comme `releaseMedia`). Ouvert aux bracelets anonymes comme le guichet de retour. Refus explicite si le réglage est désactivé. Indisponible pendant `EDGE`. Plafonds et contrôles anti-fraude à préciser (nombre de remboursements partiels par bracelet et par jour ?). Sections : SPECIFICATION §7.9, §8.5, §11.2 ; ADR-53, ADR-74.
-- [ ] /spec-kitty.plan Route nouvelle et champ d'événement nouveau seulement, rétrocompatibles, présentés au porteur avant d'être codés (contrat stable depuis le 05/11/2026) ; inscrits dans `contract-baseline.json` ; aucune route existante modifiée. Écriture par une fonction `DEFINER` de la base, idempotente ; contrôle de la session de caisse comme `releaseMedia`. Amendement de `SPECIFICATION.md` §8.5 (remboursement sans restitution, si l'organisateur l'a permis).
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.specify Remboursement partiel en espèces au guichet sans restitution du bracelet. Un nouveau réglage d'événement, réglé par l'organisateur (`ORGANIZER_ADMIN`) et désactivé par défaut, permet au guichet (terminal `TOPUP_DESK`, personne `CASHIER` ou `SUPERVISOR`, session de caisse ouverte) de rendre en espèces un montant choisi, au plus le solde payé du portefeuille du bracelet lu (lecture `POST /taps` valide) ; le bracelet reste actif et rattaché. Écriture `WALLET_REFUND` depuis la caisse de la session, frais de remboursement éventuels selon la règle de frais ; les crédits offerts ne sont jamais rendus et ne bougent pas ; caution non touchée. Seconde personne au-delà de `event.cash_refund_single_max` (jeton d'approbation sur place, comme `releaseMedia`). Ouvert aux bracelets anonymes comme le guichet de retour. Refus explicite si le réglage est désactivé. Indisponible pendant `EDGE`. Plafonds et contrôles anti-fraude à préciser (nombre de remboursements partiels par bracelet et par jour ?). Seuil de la seconde personne appliqué au cumul des rendus partiels du bracelet (ADR-190), pour qu'un fractionnement ne l'évite pas. Sections : SPECIFICATION §7.9, §8.5, §11.2 ; ADR-53, ADR-74, ADR-91, ADR-190, ADR-195.
+- [x] /spec-kitty.plan Route nouvelle et champ d'événement nouveau seulement, rétrocompatibles, présentés au porteur avant d'être codés (contrat stable depuis le 05/11/2026) ; inscrits dans `contract-baseline.json` ; aucune route existante modifiée. Écriture par une fonction `DEFINER` de la base, idempotente ; contrôle de la session de caisse comme `releaseMedia`. Amendement de `SPECIFICATION.md` §8.5 (remboursement sans restitution, si l'organisateur l'a permis).
+- [x] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
@@ -647,6 +656,27 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 11 — Back-office web (déléguée)
 
+> **Hérité de la 11b (25/11/2026, ADR-235, ADR-236, OP-N185 à OP-N198 ; OP-N170 levé)** : routes servies, à coder contre
+> `packages/contracts/openapi.yaml` (types générés) : `getStaffProfile` (`GET /staff/me`, menus et droits d'écran),
+> `listEventSales` et `getSale` (ventes, pagination par curseur opaque, `limit` au plus 200), `listAnomalies` et
+> `classifyAnomaly` (classer « traitée » sans écriture d'argent ; lire `classifiable` au lieu de recopier la liste des
+> types ; `422` avec `reason = ANOMALY_KIND_NOT_CLASSIFIABLE`, `409 CONFLICT_STATE`), `searchMedia`, `getWalletOverview`,
+> `searchCustomerByPhone` (numéro E.164 dans le corps, masqué en réponse, `429 RATE_LIMITED` avec `Retry-After`),
+> `listPhoneModels`, `upsertPhoneModel`, `deletePhoneModel`, et `device_model` / `nfc_level` sur les fiches de terminaux
+> (signalement, jamais un blocage). **`x-roles`** de chaque opération : masquer les actions que la personne ne peut pas
+> faire ; huit opérations sans route n'en ont pas (OP-N188). Écrans à construire : tableau des ventes et détail, liste des
+> anomalies et classement (les 13 types non classables s'affichent sans action : OP-N185), recherche (bracelet, portefeuille,
+> numéro), liste des modèles de téléphone, signalement NFC. Limites à connaître : une personne de la plateforme s'appelle
+> « Administration de la plateforme » (OP-N191) ; les ventes sans attribution sont invisibles (OP-N192) ; niveau NFC sans
+> historique (OP-N190). Détail : `docs/passation-11b/note-equipes.md`.
+
+> **Hérité de la 9c (23/11/2026, ADR-233, ADR-234, OP-N173, OP-N175)** : réglages du rendu partiel en espèces :
+> l'organisateur (`ORGANIZER_ADMIN`) active `cash_partial_refund_enabled` pour chaque événement (`updateEvent`, demande à
+> deux personnes en `LIVE`), le prestataire (`OPERATOR_ADMIN`) autorise par la clé `cash_partial_refund_allowed` de la
+> configuration du prestataire. L'activation sans autorisation est refusée (`422`, règle
+> `operator.cash_partial_refund_allowed`) : **l'écran affiche un message propre**, le serveur n'en a qu'un de repli
+> (OP-N175). Un `REVERSAL` d'un rendu partiel ne diminue pas le cumul du jour (OP-N173).
+
 > **Déléguée à une équipe cliente (29/10/2026).** Code contre `packages/contracts/openapi.yaml` ; types TypeScript
 > générés par `@cashless/contracts`. Les routes des missions 1 à 6 sont servies ; les écrans de la politique hors
 > ligne (7), de la clôture et des versements (9) s'ajoutent quand ces missions sont fusionnées. Les dettes serveur
@@ -675,7 +705,69 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.accept --mission back-office
 - [ ] spec-kitty merge --mission back-office
 
+## Mission 11b — Routes serveur manquantes au back-office
+
+> **Décidée par le porteur le 23/11/2026** (« ce dont on a besoin pour faire un back-office »), après la 9c et avant la
+> mission 11 déléguée. Manques relevés par le dossier de design du back-office (16/11/2026, revu le 17/11/2026) et
+> vérifiés dans `openapi.yaml` le 23/11/2026 : aucune de ces opérations n'existe. Ajouts au contrat partagé, rétrocompatibles,
+> soumis au porteur au plan avant d'être codés. Le dossier de design lui-même est à reverser au dépôt (perdu du
+> checkout le 23/11/2026, copie en ligne) ; ses points ouverts prendront OP-N170 et OP-N171.
+
+- [x] /spec-kitty.specify Routes serveur dont le back-office web a besoin et que le contrat ne sert pas : (1) profil de la personne connectée du personnel, avec ses rôles et leurs portées (plateforme, prestataire, organisateur, événement, commerçant), pour construire menus et droits d'écran ; (2) rôles autorisés de chaque opération lisibles par machine (extension `x-roles` dans `openapi.yaml`) ; (3) liste filtrée et paginée des ventes et des paiements (par événement, point de vente, commerçant, vendeur, période), avec le détail d'une vente et ses lignes ; (4) liste filtrée des anomalies et leur résolution (liste fermée des types, SPECIFICATION §12.2), à deux personnes si la résolution touche l'argent ; (5) recherche : bracelet par UID ou par code imprimé, portefeuille, festivalier (par numéro vérifié), utile aussi au guichet pour l'identification (KYC) ; (6) modèles de téléphone et niveau de lecture NFC (référentiel des terminaux, SPECIFICATION §15 « Lecture NFC »). Cloisonnement par prestataire et par portée, aucune donnée personnelle au-delà du besoin, audit des recherches.
+- [x] /spec-kitty.plan Opérations et extension `x-roles` nouvelles seulement, présentées au porteur avant d'être codées ; inscrites dans `contract-baseline.json` ; aucune route existante modifiée. Lectures par vues ou fonctions de la base sous RLS ; latence et pagination bornées ; recherche limitée en débit.
+- [x] /spec-kitty.tasks (24/11/2026 : 11 lots, T001-T044)
+- [x] spec-kitty next --agent claude --mission routes-backoffice-01M86KT6 (WP01 à WP11 approuvés les 24 et 25/11/2026 par des relecteurs distincts)
+- [x] /spec-kitty.review --mission routes-backoffice-01M86KT6 (25/11/2026, 11 lots sur 11)
+- [x] /spec-kitty.accept --mission routes-backoffice-01M86KT6 (26/11/2026, `bf409ffa`)
+- [x] spec-kitty consolidate --mission routes-backoffice-01M86KT6 (26/11/2026, squash `7a56d09b` sur `feat/routes-backoffice` ; revue post-fusion PASS WITH NOTES, `0d9e9d83`, 0 bloquant ; dans `main` par la PR #27 le 26/11/2026, `825263fc`)
+
+> **État au 25/11/2026 (WP11).** Lots WP01 à WP10 livrés : `GET /staff/me`, `x-roles` sur 226 opérations (huit sans route :
+> OP-N188), ventes (`listEventSales`, `getSale`), anomalies (`listAnomalies`, `classifyAnomaly`), recherche (`searchMedia`,
+> `getWalletOverview`, `searchCustomerByPhone`), modèles de téléphone (`listPhoneModels`, `upsertPhoneModel`,
+> `deletePhoneModel`), `device_model` et `nfc_level`. **OP-N170 levé** (ADR-235). Limites : ADR-236, OP-N185 à OP-N198 ;
+> **OP-N194 levé le 25/11/2026** avant la fusion (trois tests et garde de consignation étendu). Limites reportées : OP-N185, OP-N186, OP-N187, OP-N188, OP-N189, OP-N190, OP-N191, OP-N192, OP-N193, OP-N194, OP-N195, OP-N196, OP-N197, OP-N198 (détail au §15 de `docs/POINTS_OUVERTS.md`).
+> Preuves : `docs/passation-11b/preuves.md` ; note aux équipes : `docs/passation-11b/note-equipes.md`. Aucun écran (C-006).
+
+## Mission 11c — Résolutions d'anomalie qui écrivent de l'argent
+
+> **Validée par le porteur le 25/11/2026** ; OP-N185 **bloque la production** (confirmé). Hérite d'OP-N185
+> (résolutions d'argent reportées, **type par type**) et d'OP-N196 (auteur du classement non vérifié par la base). La 11b
+> classe seulement les 10 types sans argent en attente (`classifyAnomaly`, `anomaly_classifiable`) ; aucune écriture au grand
+> livre. SPECIFICATION §12.2 (colonne « Classable »), ADR-235, ADR-236 ; approbation à deux personnes : `ANOMALY_RESOLUTION`
+> (§10.3).
+
+- [ ] /spec-kitty.specify Résolution des anomalies dont le traitement écrit de l'argent (SPECIFICATION §12.2, colonne « Classable » = Non ; §9.5, §9.6, §11.1, §11.2 ; ADR-63, ADR-133, ADR-235). Types concernés, un par un : `OFFLINE_SHORTFALL`, `VOID_CONFLICT`, `ONLINE_CONFIRMED_MISSING`, `NON_COMPLIANT_OPERATION`, `LATE_OFFLINE_SYNC`, `PSP_MISMATCH`, `PSP_TOPUP_OVER_LIMIT`, `PSP_TOPUP_NOT_CREDITED`, `EDGE_REPLAY_FAILED`, `LATE_CHARGEBACK`, `PERIOD_CLOSED_OPERATION`, `CASH_TOPUP_OVER_LIMIT` ; `SEQ_GAP` garde `waiveSeqGap`. Pour chaque type : la voie existante de la base (fonction, écriture, approbation à deux), la route à ajouter au contrat, ou la décision de ne rien faire. Corriger OP-N196 : `classify_anomaly` vérifie que l'auteur appartient au prestataire. Aucun type d'anomalie ajouté ni retiré.
+- [ ] /spec-kitty.plan Résolutions par fonctions de la base `SECURITY DEFINER`, jamais par `UPDATE anomaly` direct (droit retiré à `cashless_app` par la 11b, `post-roles.sql` § 15a) ; écriture au grand livre par les constructeurs existants, seconde personne par `ANOMALY_RESOLUTION` quand la politique l'exige ; ajouts au contrat rétrocompatibles présentés au porteur avant d'être codés, inscrits dans `contract-baseline.json`, avec `x-roles` ; aucun code d'erreur nouveau sans décision ; matrice `x-roles` et balayage d'isolement étendus ; tout droit nouveau de `cashless_app` nommé dans un ADR.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
 ## Mission 12 — App terminal (déléguée)
+
+> **Hérité de la 12b-1 (27/11/2026, ADR-239, OP-N202, OP-N203 ; décisions du porteur du 26/11/2026)** : (1) **Apple** : contrôler
+> `apple_validation_category_01` et `apple_bundle_version_01` de `authData.extensions` (étapes 10 et 11 de la validation de
+> l'attestation) et la catégorie et la version de l'assertion (7 et 8), **avec un vecteur réel d'Apple** ; d'ici là, une attestation
+> de catégorie invalide est acceptée (écart ouvert) ; test dans `apps/api/test/unit/attestation/ios.spec.ts` ; mineur : refuser
+> l'aaguid de production en environnement `development`. Mettre à jour OP-N203 et le test de `consignation.spec.ts` à la levée.
+> (2) **Android** : écrire le test qui refuse une chaîne RKP (extension `1.3.6.1.4.1.11129.2.1.30`) expirée sous la racine d'usine
+> `f92009e853b6b045` (exclusion codée, sans test : mutation survivante) et confirmer l'OID sur une chaîne réelle ;
+> test dans `apps/api/test/unit/attestation/android.spec.ts` ; l'exception reste limitée à cette racine (OP-N202).
+
+> **Hérité de la 11b (25/11/2026, ADR-235, OP-N186)** : l'app envoie le modèle du téléphone, champ facultatif
+> `device_model { manufacturer, model }`, dans `DeviceEnrollmentRequest` et `HeartbeatRequest` ; valeur informative, non
+> vérifiée ; une valeur absente, inconnue ou mal formée ne fait jamais refuser l'enrôlement ni l'usage (C-003). Le niveau
+> NFC du modèle (`nfc_level`) est affiché au back-office seulement. Détail : `docs/passation-11b/note-equipes.md`.
+
+> **Hérité de la 9c (23/11/2026, ADR-233, ADR-234)** : écran du guichet de rendu partiel
+> (`POST /media/{media_id}/partial-cash-refunds`, `refundPartialCash`, terminal `TOPUP_DESK`, session de caisse ouverte) :
+> saisir le montant **débité** ; afficher les espèces à remettre (montant moins frais, réponse `201` : `amount_debited`,
+> `fee`, `cash_handed`, `day_cumulative`) ; demander la seconde personne sur `403 APPROVAL_REQUIRED` (cumul du jour du
+> **portefeuille**, tous bracelets, montant compris) ; distinguer `422 REFUND_NOT_ALLOWED` (raison
+> `PARTIAL_CASH_REFUND_DISABLED`), `422 AMOUNT_OUT_OF_RANGE`, `422 INSUFFICIENT_FUNDS`, `422 WALLET_BLOCKED` (non listé
+> dans la description de l'opération, OP-N176), `409 CONFLICT_STATE` (session fermée), `409 DEBIT_AUTHORITY_EDGE`. Les
+> espèces dues ne sont pas rendues par cet écran (OP-N174). Détail : `docs/passation-9c/note-equipes.md`.
 
 > **Déléguée à une équipe cliente (29/10/2026).** Partie en ligne dès maintenant (routes des missions 5a, 5b, 6
 > servies) ; hors ligne après les missions 7 et 8 ; lecture NFC après les actions 1 et 2. Côté serveur : OP-N46 en
@@ -733,6 +825,24 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] spec-kitty merge --mission app-terminal
 
 ## Mission 12b — Intégrations réelles (services externes)
+
+> **Précision du 30/11/2026 (mission 12b-2, ADR-241 et ADR-242)** : l'autorité des terminaux et le
+> signataire des jetons d'appareil (OP-N73), nommés « 12b » dans la précision suivante, ont leurs
+> adaptateurs réels (AWS KMS) écrits par la 12b-2 ; **OP-N73 est levé côté code, en attente de
+> l'essai réel** (`device-ca`, `device-token-signer`, comptes rendus d'essai, PR relue ; procédure :
+> `docs/SERVICES-EXTERNES.md` §2.3). Le reste de la liste ci-dessous est inchangé. Écart accepté :
+> OP-N213 (C-006) ; limites : OP-N214 à OP-N217.
+
+> **Précision du 27/11/2026 (mission 12b-1, ADR-237 à ADR-240)** : la 12b-1 a écrit les adaptateurs Wave, PayDunya, Stripe, du
+> coffre des secrets des PSP, d'AWS KMS (cinq ports) et de la copie S3 des scellements ; **leur essai réel et la levée de la garde
+> de production, service par service, restent à faire** (OP-N206, OP-N209 : commande `npm run essai -w @cashless/api --
+> <service>`, puis PR relue). **Reste à la 12b (« 12b » sans suffixe)** : Orange Money (documentation non publique, D1), fournisseurs
+> OTP, serveur d'identité OIDC (OP-N56, OP-N171), signature NXP (OP-N46), matériel de clés de la passerelle (OP-N100, OP-N101),
+> autorité des terminaux et signataire des jetons d'appareil (OP-N73 : les processus public et `tag-keys` refusent de démarrer en
+> production tant qu'il est un faux), notificateur d'alertes (OP-N132), clé de l'IBAN par le KMS (OP-N150), secrets applicatifs
+> dans le coffre (OP-N154), banque. PayDunya : écarts OP-N199 à OP-N201 à réexaminer à l'essai en bac à sable ; **OP-N212** : l'exemple de hash publié par PayDunya
+> (réponse `confirm`, IPN) n'est pas `sha512(clé principale)` (vérifié le 27/11/2026) : à confirmer à l'essai réel, avant toute mise en
+> production de PayDunya.
 
 > **Hérité de la 10a (23/11/2026, OP-N172, ADR-232)** : rendre impossible ou refuser au démarrage un changement du
 > secret des codes de rattachement sans hausse de sa version (aujourd'hui seule la baisse est refusée). Avec le KMS réel,
@@ -814,7 +924,137 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.accept --mission integrations-reelles
 - [ ] spec-kitty merge --mission integrations-reelles
 
+## Mission 12b-1 — Adaptateurs conformes aux documentations des fournisseurs déjà choisis
+
+> **Décidée par le porteur le 26/11/2026** : « si les placeholders des services externes ne prennent pas en compte leur
+> fonctionnement, rends-les conformes à leur documentation en ligne, pour qu'il ne reste qu'à mettre les identifiants et
+> les clés. Pour les fournisseurs pas encore décidés, ne rien faire. » Première partie de la 12b, sans accès extérieur.
+> Constat du 26/11/2026 : le port `PspAdapter` est calqué sur Stripe (HMAC sur `t.corps`, ±300 s, deux secrets) ; Wave
+> signe `t + corps` **sans séparateur**, plusieurs `v1=` en rotation (docs.wave.com/webhook) ; PayDunya prouve l'origine
+> de son IPN par `data[hash] = sha512(clé maître)`, en formulaire, sans corps signé ni horodatage (SDK officiels
+> `paydunyadev/*`, le site de documentation refusant la lecture automatique).
+>
+> **Décisions du porteur du 26/11/2026** : (1) notification PayDunya = simple signal : valeur vérifiée, puis crédit
+> seulement après relecture du statut par `checkout-invoice/confirm/{token}` (appel authentifié par nos clés) ; écart à
+> consigner (OP et ADR) ; (2) garde de production : chaque adaptateur reste **refusé en production** jusqu'à un essai
+> réussi contre le vrai service (commande d'essai fournie par service), levée service par service par une modification
+> relue ; (3) mission Spec Kitty.
+>
+> **Dans le périmètre** : Wave (Checkout API, webhooks signés, relevé `GET /v1/transactions`, remboursement), PayDunya
+> (facture `checkout-invoice/create`, confirmation, IPN), Stripe (PaymentIntents, 3-D Secure, `Stripe-Signature`,
+> remboursement, relevé `balance_transactions` ; éligibilité XOF/Sénégal à vérifier par le porteur), AWS Secrets Manager
+> (`PspSecretStore`), AWS KMS (`MacPort`, `DataKeyPort`, `DecryptPort`, `SignPort`, `KeyAdminPort`), S3 Object Lock
+> (`SealExternalCopy`). Vérifier aussi que l'attestation Android et Apple App Attest, déjà branchées, suivent les
+> documentations de Google et d'Apple.
+> **Hors périmètre (fournisseur non choisi ou documentation non publique)** : Orange Money (documentation derrière un
+> compte du portail Sonatel `developer.orange-sonatel.com` ; à ajouter dès que le porteur la fournit), SMS et WhatsApp,
+> serveur d'identité OIDC, matériel de clés de la passerelle, banque. Les faux de ces services restent tels quels.
+
+> **État au 27/11/2026 (WP13, consignation ; ADR-237 à ADR-240, OP-N199 à OP-N212)** : adaptateurs Wave, PayDunya, Stripe,
+> coffre AWS Secrets Manager, AWS KMS et copie S3 Object Lock écrits (lots WP01 à WP12), **aucun en production** :
+> `PRODUCTION_ENABLED_SERVICES` est vide (OP-N209) ; chaque service se lève après sa commande d'essai réelle, par une PR relue
+> (D6 ; paramètres à poser : `docs/SERVICES-EXTERNES.md`, étapes : `quickstart.md` de la mission, preuves :
+> `docs/passation-12b-1/preuves.md`, note aux équipes : `docs/passation-12b-1/note-equipes.md`). Écarts de sécurité décidés par le
+> porteur le 26/11/2026 : preuve d'origine PayDunya fixe (OP-N199), carte PayDunya non créditée (OP-N200), PayDunya sans relevé
+> (OP-N201), exception Android des certificats d'usine expirés (OP-N202), contrôle Apple reporté (OP-N203). Limites : OP-N204
+> (Wave sans clé d'idempotence), OP-N205 (bornes en mémoire de chaque processus), OP-N206 (« à confirmer à l'essai »), OP-N207
+> (garde réseau des tests contournable par `lookup`), OP-N208 (litige Stripe relu), OP-N210 et OP-N211 (mineurs). **Levés côté code,
+> en attente de l'essai** : OP-N41, OP-N89, OP-N131 et la partie « Wave, PayDunya, Stripe, coffre » d'OP-N81.
+
+- [x] /spec-kitty.specify (26/11/2026, mission `adaptateurs-fournisseurs-choisis-01M8BXJA`, spec `d2ac2dcb` : 16 FR, 5 NFR, 6 C ; Stripe inclus, remboursement OP-N82 hors plateforme) Adaptateurs réels, conformes aux documentations publiques, des fournisseurs déjà choisis (SPECIFICATION §10.3, §11.1, §13.2, §13.7, ADR-65, ADR-70, ADR-72, ADR-131) : Wave, PayDunya, Stripe derrière `PspAdapter` (le port suit chaque fournisseur : mécanisme de notification propre, rotation, tolérance) ; AWS Secrets Manager, AWS KMS et S3 Object Lock derrière leurs ports. Seuls identifiants et clés restent à poser. Refus en production maintenu jusqu'à l'essai réel de chaque service ; une commande d'essai par service. PayDunya : notification = signal, crédit après confirmation par l'API.
+- [x] /spec-kitty.plan (26/11/2026, plan `64a7f01c` ; décisions du porteur : levée de la garde par liste dans le code et PR relue, règle 3-D Secure gardée pour la carte PayDunya, rétention 10 ans des copies de scellement, ajout rétrocompatible au contrat de `receivePspWebhook` ; `axios` 1.21.1, SDK AWS 3.1172.0) Dépendances (`@aws-sdk/client-kms`, `@aws-sdk/client-secrets-manager`, `@aws-sdk/client-s3`, client HTTP) vérifiées et épinglées selon `docs/08-pile-logicielle.md` ; vecteurs de signature tirés des documentations (exemples officiels) ; aucun appel réseau en test (serveurs locaux simulant les réponses documentées) ; écart PayDunya consigné (OP, ADR, test de borne).
+- [x] /spec-kitty.tasks (26/11/2026, `4d7f0752` : 13 lots, T001-T059, 13 lanes a…m ; fiche `docs/passation-12b-1/fiche-implementation.md`, `interfaces.md`) ; analyze : 1re passe `blocked` (I1 règle de production, 4 moyens), corrections `426cdf0c`, 2e passe `ready` (`f6b1eb72`)
+- [ ] spec-kitty next --agent claude --mission adaptateurs-fournisseurs-choisis-01M8BXJA
+- [ ] /spec-kitty.review --mission adaptateurs-fournisseurs-choisis-01M8BXJA
+- [ ] /spec-kitty.accept --mission adaptateurs-fournisseurs-choisis-01M8BXJA
+- [ ] spec-kitty consolidate --mission adaptateurs-fournisseurs-choisis-01M8BXJA
+
+---
+
+## Mission 12b-2 — Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS
+
+> **Décidée par le porteur le 30/11/2026**, pendant la refonte des specs d'argent (OP-B3) : avancer sur ce qui ne dépend
+> pas du modèle d'argent. Lève **OP-N73** (ADR-119) : `DeviceCaPort` et `TokenSignerPort` n'ont que des faux, refusés en
+> production ; les processus public et `tag-keys` refusent de démarrer tant que le signataire est un faux (OP-N209).
+> Réutilise l'adaptateur AWS KMS de la 12b-1 (`SignPort`, clés `ECC_NIST_P256`, `apps/api/src/kms/aws/`).
+>
+> **Dans le périmètre** : adaptateur réel du signataire des jetons d'appareil (JWT ES256, `kid`, signature `kms:Sign`
+> convertie du DER au format JOSE `r||s`) ; adaptateur réel de l'autorité des terminaux (certificat client signé par une
+> clé KMS, mêmes règles d'émission que `issueDeviceCertificate` : sujet imposé, P-256, série de 128 bits) ; certificat de
+> l'autorité ; rotation de `kid` et de l'autorité sans couper les terminaux enrôlés ; commande d'essai par service ; garde
+> de production levée pour ces deux ports seulement, par la liste `PRODUCTION_ENABLED_SERVICES` et une PR relue.
+> **Hors périmètre** : autorité et clés de la passerelle (OP-N100, OP-N101, matériel non choisi), serveur d'identité OIDC,
+> fournisseurs OTP, tout ce qui touche à l'argent (OP-B3).
+>
+> **À trancher au specify** : (1) autorité auto-signée par une clé KMS ou AWS Private CA (coût mensuel, révocation
+> fournie) ; (2) durée de vie du certificat de l'autorité et des certificats des terminaux ; (3) période de recouvrement
+> lors d'une rotation (deux autorités dans `caCertificatesPem()`, deux `kid` publiés) ; (4) droits IAM du rôle qui signe
+> (SPEC §13.2 : rôle dédié, `kms:Sign` sur ces deux clés seulement).
+
+> **Hérité / limites (ADR-241, ADR-242 ; consignation de WP08 du 30/11/2026)** : (1) **OP-N213,
+> écart C-006** (le processus public détient `kms:Sign` et `kms:GetPublicKey` sur les deux clés de
+> la mission, et sur aucune autre ; décision du porteur du 30/11/2026, D3) : mission qui le lève :
+> **mission 13**, réexamen à l'audit de sécurité externe (SPEC §13.6) ; « bloque la production » :
+> `Non` (décision du porteur du 01/12/2026) ; tests de borne : `architecture.spec.ts` (borne C-006, liste fermée de la décision A
+> : `cli/device-keys.ts`), `device-signing-keys.spec.ts`, `public-process-ports.spec.ts` ; (2)
+> **OP-N73 levé côté code, en attente de l'essai réel** : services `device-ca` et
+> `device-token-signer` à lever (hors de `PRODUCTION_ENABLED_SERVICES`, vide) ; (3) **essais réels à
+> faire par le porteur** : `npm run essai -w @cashless/api -- device-ca` et `--
+> device-token-signer`, comptes rendus `docs/essais/<service>.json`, PR relue qui ajoute les deux
+> services à la liste (procédure : `docs/SERVICES-EXTERNES.md` §2.3) ; **aucun essai n'a eu lieu
+> contre AWS** ; (4) **OP-N214 à OP-N217** (limites : bornes de preuve du test d'architecture,
+> démarrage dégradé et clés, mineurs, clé retirée sans borne codée) : classées par le porteur le
+> 01/12/2026, mission 13 ; **OP-N217 bloque la production** ; (5) **fichiers à faire
+> relire par une personne** : liste au §17 de `docs/POINTS_OUVERTS.md` et dans
+> `docs/passation-12b-2/preuves.md`.
+
+- [x] /spec-kitty.specify (30/11/2026, mission `autorite-terminaux-kms-01M8NZVS`, spec `a59f11c3` : 14 FR, 5 NFR, 7 C ; décisions du porteur : autorité auto-signée à clé KMS, rotation par recouvrement, signature par le processus public, écart C-006 à consigner) Adaptateurs réels de l'autorité des terminaux (`DeviceCaPort`) et du signataire des jetons d'appareil (`TokenSignerPort`) sur AWS KMS (SPECIFICATION §8.2, §13.2, §13.4 ; ADR-107, ADR-119 ; OP-N73, OP-N209) : jetons ES256 signés par `kms:Sign` (DER vers `r||s`), certificats clients des terminaux signés par une clé KMS selon les règles d'émission existantes, rotation sans couper les terminaux enrôlés, commande d'essai par service, garde de production levée pour ces deux ports seulement après essai réel et PR relue. Clés jamais hors du KMS ; aucun faux en production.
+- [x] /spec-kitty.plan (30/11/2026, plan `edb09e8a`, artefacts `7285b072` ; décisions du porteur : D4 démarrage en mode dégradé si KMS injoignable, D5 ajout rétrocompatible de `503 SERVICE_UNAVAILABLE` à `enrollDevice` et `refreshDeviceToken` ; signataire lié aux seules clés des terminaux dans le public, clés publiques en configuration, `tag-keys` sans droit KMS) Réutiliser `AwsKms` et `SignPort` de la 12b-1 (aucune nouvelle dépendance sans `docs/08-pile-logicielle.md`) ; vecteurs de test : signature ECDSA vérifiée par `jose` et `@peculiar/x509` contre la clé publique ; aucun appel réseau en test (KMS local simulé, comme la 12b-1) ; tests de borne d'OP-N73 (`device-latency.spec.ts`, `production-guard.spec.ts`) adaptés sans élargir la limite ; contrat `openapi.yaml` inchangé.
+- [x] /spec-kitty.tasks (30/11/2026, `bf0f3bc7` : 8 lots, T001-T034, lanes a…h ; `interfaces.md`, fiche `docs/passation-12b-2/fiche-implementation.md`)
+- [x] spec-kitty next --agent claude --mission autorite-terminaux-kms-01M8NZVS (30/11-01/12/2026, boucle CLI, 8 lots sur 8 approuvés)
+- [x] /spec-kitty.review --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, relecteurs distincts par lot ; WP02, WP03, WP06, WP08 au cycle 2 ; addendum post-review `c3348736`)
+- [x] /spec-kitty.accept --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, `56779085`, après la PR #32 dans `main`)
+- [x] spec-kitty consolidate --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, 1er essai, squash `efd691cb`, code = tête testée de la lane h `b5fab3c2` + PR #32)
+
+---
+
 ## Mission 13 — Recette V1
+
+> **Hérité de la 12b-2 (30/11/2026, ADR-241 et ADR-242 ; classements décidés par le porteur le
+> 01/12/2026)** : OP-N213 (écart C-006 : le processus public détient `kms:Sign` et
+> `kms:GetPublicKey` sur les deux clés des terminaux ; ne bloque pas la production ; réexamen à
+> l'audit de sécurité externe, SPEC §13.6 ; test de borne `architecture.spec.ts` (b) de WP02 et
+> `public-process-ports.spec.ts` de WP06), OP-N214 (ne bloque pas : lever les limites de preuve du
+> test d'architecture, graphe d'import complet pour l'import pour effet, l'`import()` dynamique et
+> l'accès calculé par chaîne, et un test permanent de `DEVICE_CA_GUARD` sur le graphe public),
+> OP-N215 (démarrage dégradé, clés : ne bloque pas ; `AccessDenied` et limitation de débit qui
+> dégradent sont acceptés, **test à écrire en mission 13**), OP-N216 (mineurs : ne bloque pas), et
+> **OP-N217 (clé retirée parce que compromise, sans borne codée : bloque la production)** : le code
+> n'impose aucune durée à une clé retirée, qui reste acceptée tant qu'elle est dans le faisceau ou
+> le JWKS ; à lever par une borne codée **ou** par la procédure de retrait (`quickstart.md` de la
+> 12b-2, « Clé compromise ») jouée et testée en recette ; essais réels et levée des services `device-ca` et
+> `device-token-signer` (porteur, avant la recette).
+
+> **Hérité de la 12b-1 (27/11/2026, ADR-240 ; mission 13 décidée par le porteur le 27/11/2026 pour OP-N207, OP-N208, OP-N211)** :
+> OP-N205 (mesurer à la recette, avec plusieurs instances, la borne « une relecture par recharge et par minute » ; **la décision
+> sur un état partagé en base revient ensuite au porteur** ; aucune mission affectée), OP-N207 (durcir la garde réseau des tests : refuser
+> `options.lookup` ou contrôler l'adresse résolue, **proposé, en attente du porteur** ; test `apps/api/test/unit/support/no-external-network.spec.ts`), OP-N208
+> (litige Stripe relu : prouver l'absence de transaction ouverte pendant `resolvePaymentReference`, borne d'une résolution par
+> minute face à la reprise des 24 h, mutation survivante de `expireUnmatchedDispute`), OP-N211 (mineurs des relectures).
+
+> **Hérité de la 11b (25/11/2026, ADR-236)** : relevé des limites OP-N185 à OP-N198 : jouer la matrice `x-roles` complète
+> et les trois recharges PSP non jouées, les 99 opérations sans rôle déclaré abouti en 2xx et le `SUPERVISOR` des
+> approbations (OP-N187) ; mesurer NFR-001 de `listAnomalies`, `getWalletOverview`, `searchCustomerByPhone` et rejouer
+> `searchMedia` hors `SKIP_LATENCY` (OP-N195) ; volumétrie de recette de la liste des ventes (`enable_sort = off`, chemin rapide
+> des annulées, filtres combinés : OP-N193) ; ventes sans attribution invisibles du back-office (OP-N192) ; trois tests
+> manquants et garde de consignation étendu (OP-N194, levé avant la fusion) ; reformatage des lignes de plus de 100
+> caractères (OP-N198).
+
+> **Hérité de la 9c (23/11/2026, ADR-234)** : relevé des limites OP-N173 à OP-N184 : mesurer le choix de l'index
+> partiel `journal_transaction_partial_refund_idx` à volume réel (OP-N182) ; tests « paiement suivant accepté »
+> et `VENDOR` explicite (OP-N180) ; fiabiliser le test de concurrence du verrou du solde payé, détecté 4 fois sur 5
+> (OP-N181) ; filtre `p.amount > 0` sans test (OP-N183) ; recette des phases d'événement (OP-N179) ; décision sur la
+> déduction d'un `REVERSAL` du cumul (OP-N173) ; reformatage des lignes de plus de 100 caractères (OP-N184).
 
 > **Hérité de la 10a (20/11/2026, ADR-228, ADR-230, ADR-231)** : (1) exécuter
 > `docs/procedure-rotation-codes-rattachement.md` **sur un lot réel** (rotation, réémission par la commande, ancien

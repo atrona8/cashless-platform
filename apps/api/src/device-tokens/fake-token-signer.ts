@@ -15,11 +15,15 @@ import { DEVICE_TOKEN_ALG, DEVICE_TOKEN_TYP, type TokenSignerPort } from './toke
 export class FakeTokenSigner implements TokenSignerPort {
   readonly isFake = true;
 
+  private readonly jwks: ReadonlyMap<string, JWK>;
+
   private constructor(
     private readonly privateKey: CryptoKey,
     private readonly jwk: JWK,
     readonly kid: string,
-  ) {}
+  ) {
+    this.jwks = new Map([[kid, jwk]]);
+  }
 
   static async create(): Promise<FakeTokenSigner> {
     const { publicKey, privateKey } = await generateKeyPair(DEVICE_TOKEN_ALG, {
@@ -42,5 +46,10 @@ export class FakeTokenSigner implements TokenSignerPort {
 
   publicJwk(): JWK {
     return { ...this.jwk };
+  }
+
+  /** Un seul `kid` : celui de la clé en mémoire. */
+  publicJwks(): ReadonlyMap<string, JWK> {
+    return this.jwks;
   }
 }

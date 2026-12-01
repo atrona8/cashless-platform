@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "mission_slug": "autorite-terminaux-kms-01M8NZVS",
+  "mission_id": "01M8NZVSQKH6PWSW59CDJTQCAP",
+  "mission_branch": "kitty/mission-autorite-terminaux-kms-01M8NZVS",
+  "target_branch": "feat/autorite-terminaux-kms",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/api/src/config/config.ts",
+        "apps/api/src/device-keys/public-keys.ts",
+        "apps/api/src/external-services/services.ts",
+        "apps/api/test/support/device-keys-fixtures.ts",
+        "apps/api/test/support/tls.ts",
+        "apps/api/test/unit/config-device-authorities.spec.ts",
+        "apps/api/test/unit/config.spec.ts",
+        "apps/api/test/unit/device-keys/public-keys.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/test/unit/contracts/device-keys-503.spec.ts",
+        "packages/contracts/dart/lib/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/src/device-keys/device-keys.module.ts",
+        "apps/api/src/device-keys/device-signing-keys.ts",
+        "apps/api/src/device-keys/ecdsa-der.ts",
+        "apps/api/src/device-keys/key-check.ts",
+        "apps/api/src/kms/kms.module.ts",
+        "apps/api/test/unit/architecture.spec.ts",
+        "apps/api/test/unit/device-keys/device-signing-keys.spec.ts",
+        "apps/api/test/unit/device-keys/ecdsa-der.spec.ts",
+        "apps/api/test/unit/device-keys/key-check.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/device-ca/**",
+        "apps/api/src/devices/enrollment/enrollment.service.ts",
+        "apps/api/src/processes/bootstrap.ts",
+        "apps/api/test/integration/devices/enrollment-kms.spec.ts",
+        "apps/api/test/unit/device-ca.spec.ts",
+        "apps/api/test/unit/device-ca/**",
+        "apps/api/test/unit/enrollment-not-after.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/device-tokens/**",
+        "apps/api/src/devices/tokens/**",
+        "apps/api/src/processes/public.module.ts",
+        "apps/api/test/integration/devices/token-refresh-kms.spec.ts",
+        "apps/api/test/unit/device-token.spec.ts",
+        "apps/api/test/unit/device-tokens/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/external-services/trial/**",
+        "apps/api/test/integration/devices/rotation.spec.ts",
+        "apps/api/test/integration/end-to-end/device-latency.spec.ts",
+        "apps/api/test/unit/device-keys/public-process-ports.spec.ts",
+        "apps/api/test/unit/external-services/trial/device-keys-trial.spec.ts",
+        "apps/api/test/unit/production-guard.spec.ts",
+        "docs/essais/README.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/package.json",
+        "apps/api/src/cli/device-keys.ts",
+        "apps/api/test/unit/cli/device-keys.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SERVICES-EXTERNES.md",
+        "docs/passation-12b-2/note-equipes.md",
+        "docs/passation-12b-2/preuves.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-e",
+        "lane-f",
+        "lane-g"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-11-30T11:22:35.402685+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "82e760cf0891f55c64050f77895082c16b614e79"
+}

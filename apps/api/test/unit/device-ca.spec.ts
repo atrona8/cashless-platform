@@ -9,6 +9,7 @@ import { AsnConvert } from '@peculiar/asn1-schema';
 import { Certificate } from '@peculiar/asn1-x509';
 import * as x509 from '@peculiar/x509';
 import { APP_CONFIG } from '../../src/config/config';
+import { joseToDer } from '../../src/device-keys/ecdsa-der';
 import { DeviceCaModule, createDeviceCa } from '../../src/device-ca/device-ca.module';
 import {
   DeviceCsrError,
@@ -62,7 +63,10 @@ async function testAuthority() {
     signingAlgorithm: ECDSA_SHA256,
     extensions: [new x509.BasicConstraintsExtension(true, 0, true)],
   });
-  return { cert, signingKey: keys.privateKey };
+  // Retouche de compilation (WP03) : l'autorité signe désormais par une fonction rendant du DER.
+  const sign = async (tbs: Uint8Array) =>
+    joseToDer(Buffer.from(await webcrypto.subtle.sign(ECDSA_SHA256, keys.privateKey, tbs)));
+  return { cert, sign };
 }
 
 describe('FakeDeviceCa.issue', () => {

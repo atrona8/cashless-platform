@@ -162,14 +162,24 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
     const asText = (col: string, type: string): string =>
       type === 'bytea' ? `encode("${col}", 'escape')` : `"${col}"::text`;
 
-    /** Occurrences de chacun des PIN dans toute la base : `schema.table.colonne` → PIN. */
+    /**
+     * Occurrences de chacun des PIN dans toute la base : `schema.table.colonne` → PIN.
+     * Avant la recherche, les empreintes sont retirées de chaque valeur : suites d'au moins 32
+     * caractères hexadécimaux (HMAC, SHA-256, ex. `api_idempotency.request_hash` ou une empreinte
+     * dans `journal_transaction.metadata`) et UUID. Elles contiennent par hasard une suite de 6
+     * chiffres (faux positifs vus le 26 et le 27/11/2026), jamais un PIN en clair. Tout le reste
+     * compte, y compris un PIN collé à des lettres (`abc418263def`).
+     */
+    const UUID_RE = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
     async function findInDatabase(pins: string[]): Promise<string[]> {
       const found: string[] = [];
       for (const { schema, tbl, col, type } of await textColumns()) {
         const expr = asText(col, type);
+        const stripped = `regexp_replace(regexp_replace(${expr}, '${UUID_RE}', '', 'g'),
+          '[0-9a-fA-F]{32,}', '', 'g')`;
         const hits = await ownerRows<{ n: string }>(
           `SELECT count(*) AS n FROM "${schema}"."${tbl}"
-            WHERE ${pins.map((_, i) => `${expr} LIKE $${i + 1}`).join(' OR ')}`,
+            WHERE (${pins.map((_, i) => `${stripped} LIKE $${i + 1}`).join(' OR ')})`,
           pins.map((p) => `%${p}%`),
         );
         if (Number(hits[0]!.n) > 0) found.push(`${schema}.${tbl}.${col}`);

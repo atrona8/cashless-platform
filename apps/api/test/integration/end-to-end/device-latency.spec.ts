@@ -50,7 +50,8 @@ import {
 import { RealDeviceIdentity } from '../../../src/device-identity/real-device-identity';
 import { DeviceTokenService } from '../../../src/device-tokens/device-token.service';
 import { FakeTokenSigner } from '../../../src/device-tokens/fake-token-signer';
-import { FakeInProductionError } from '../../../src/kms/production-guard';
+import { PRODUCTION_ENABLED_SERVICES } from '../../../src/external-services/production-enabled';
+import { FakeInProductionError, UntriedInProductionError } from '../../../src/kms/production-guard';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { PublicProcessModule } from '../../../src/processes/public.module';
 import { DEV_NOTIFICATION_FABRICATOR } from '../../../src/psp/psp.tokens';
@@ -73,10 +74,24 @@ import {
   type MediaWorld,
   type SeededMedia,
 } from '../../support/media-fixtures';
+import { makeAuthorityBundle, makeTokenJwks } from '../../support/device-keys-fixtures';
 import { DEVICE_PRODUCTION } from '../../support/tls';
 import { TestTerminal, type ProofOptions } from '../../support/test-terminal';
 
+// Mission 12b-2 (WP06, T028). En production, le graphe du processus public porte les gardes de `device-ca` et de
+// `device-token-signer`, levées dans les FABRIQUES des modules : un port remplacé après coup ne les évite pas. Pour
+// composer le graphe, la liste des services levés est donc, POUR CE FICHIER SEULEMENT, un tableau que le test remplit à
+// la compilation puis vide avant `assertProcessIsSafe` (cas « réel non listé »). La vraie liste reste vide :
+// `production-enabled.spec.ts` le prouve sur le vrai module.
+jest.mock('../../../src/external-services/production-enabled', () => ({
+  ...jest.requireActual('../../../src/external-services/production-enabled'),
+  PRODUCTION_ENABLED_SERVICES: [],
+}));
+
 jest.setTimeout(300_000);
+
+/** Le tableau du MOCK ci-dessus (jamais celui du code) : vidé et rempli par les cas. */
+const mockEnabled = PRODUCTION_ENABLED_SERVICES as unknown as string[];
 
 const CALLS = 200;
 const ENROLLMENTS = 40;
@@ -315,15 +330,48 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     DEV_NOTIFICATION_FABRICATOR,
   ];
   const saved = process.env.DEVICE_IDENTITY_FAKE;
-  beforeEach(() => delete process.env.DEVICE_IDENTITY_FAKE);
+  // Gabarits RÉELS du faisceau et du JWKS (`DEVICE_KEYS` vaut `real` en production) : sans eux, le refus viendrait d'un
+  // réglage illisible, non du faux que chaque cas pose.
+  let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
+  let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
+  beforeAll(async () => {
+    authorities = await makeAuthorityBundle(1);
+    tokenKeys = await makeTokenJwks(1);
+  });
+  beforeEach(() => {
+    delete process.env.DEVICE_IDENTITY_FAKE;
+    mockEnabled.splice(0, mockEnabled.length, 'device-ca', 'device-token-signer');
+  });
+  afterEach(() => mockEnabled.splice(0, mockEnabled.length));
   afterAll(() => {
+    authorities.dispose();
+    tokenKeys.dispose();
     if (saved === undefined) delete process.env.DEVICE_IDENTITY_FAKE;
     else process.env.DEVICE_IDENTITY_FAKE = saved;
   });
 
   /** API publique en production : chaque port réel-neutre, sauf `fake` posé sur son jeton. */
   const compile = (fake?: { token: symbol; provider: object }, neutral: symbol[] = NEUTRAL) => {
-    const config: AppConfig = { ...loadConfig(), production: true };
+    // Règle I1 : en production `fake` est refusé ; `real` hors PRODUCTION_ENABLED_SERVICES donne
+    // un PSP et un coffre indisponibles (démarrage permis). Les seuls faux sont ceux posés ici.
+    const config: AppConfig = {
+      ...loadConfig(),
+      production: true,
+      externalModes: {
+        psp: 'real',
+        pspSecrets: 'real',
+        kms: 'real',
+        sealCopy: 'real',
+        deviceKeys: 'real',
+      },
+      deviceCaCertFile: authorities.file,
+      deviceCaFakeKeyFile: null,
+      deviceCaActiveCertSha256: authorities.activeSha256,
+      deviceCaKeyRef: 'arn:aws:kms:eu-west-3:1:key/device-ca',
+      deviceTokenPublicKeysFile: tokenKeys.file,
+      deviceTokenActiveKid: tokenKeys.activeKid,
+      deviceTokenKeyRef: 'arn:aws:kms:eu-west-3:1:key/device-token',
+    };
     const builder = Test.createTestingModule({ imports: [PublicProcessModule] })
       .overrideProvider(APP_CONFIG)
       .useValue(config);
@@ -374,6 +422,44 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       await app.close();
     }
   });
+
+  // Mission 12b-2 : un adaptateur RÉEL (non factice, `service` posé) dont le service n'est pas dans la liste du code est
+  // refusé comme un faux, et seul son service est nommé. La liste est vidée APRÈS la composition (voir le haut du fichier).
+  it.each<[string, symbol, 'device-ca' | 'device-token-signer', object]>([
+    [
+      'device-ca',
+      DEVICE_CA,
+      'device-ca',
+      { ...realLike[DEVICE_CA], isFake: false, service: 'device-ca' },
+    ],
+    [
+      'device-token-signer',
+      TOKEN_SIGNER,
+      'device-token-signer',
+      { ...realLike[TOKEN_SIGNER], isFake: false, service: 'device-token-signer' },
+    ],
+  ])(
+    'réel de %s absent de la liste : démarrage refusé, le service est nommé',
+    async (_n, token, service, provider) => {
+      const app = await compile({ token, provider });
+      try {
+        mockEnabled.splice(0, mockEnabled.length);
+        let error: unknown;
+        try {
+          assertProcessIsSafe(app);
+        } catch (caught) {
+          error = caught;
+        }
+        expect(error).toBeInstanceOf(UntriedInProductionError);
+        expect((error as Error).message).toContain(service);
+        // Listé : la garde laisse passer (le contrôle n'est pas vide de sens).
+        mockEnabled.push(service);
+        expect(() => assertProcessIsSafe(app)).not.toThrow();
+      } finally {
+        await app.close();
+      }
+    },
+  );
 
   it('simulation de paiement PSP seule : démarrage refusé, et seule cette simulation est nommée', async () => {
     // Le fabricant du module de développement se construit lui-même : il refuse en production sans remplaçant.

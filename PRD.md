@@ -139,6 +139,13 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   pour chaque événement (désactivé par défaut) ; seconde personne au-delà de `event.cash_refund_single_max` ; crédits
   offerts et caution non touchés. Aujourd'hui le solde ne se rend en espèces qu'à la restitution (`releaseMedia`) : écart
   avec SPECIFICATION §8.5 relevé le 23/11/2026, résolu par cette mission (route et réglage nouveaux, soumis au porteur).
+  Réalise ADR-53 (point 3) ; seuil de la seconde personne appliqué au cumul des rendus partiels (ADR-190).
+  **Livrée (mission 9c `remboursement-partiel-especes-01M84932`, 23/11/2026)** : lots WP01 à WP05 approuvés,
+  consignation WP06. Décisions du porteur du 23/11/2026 (ADR-233) : cumul du jour **par portefeuille** (tous bracelets ;
+  renforcement du choix initial par bracelet) ; bracelets anonymes acceptés, frais à chaque rendu ; le prestataire
+  autorise (`cash_partial_refund_allowed`), l'organisateur active (`event.cash_partial_refund_enabled`) ; le montant saisi
+  est débité, les espèces remises sont nettes des frais ; ajouts au contrat acceptés (`refundPartialCash`). Limites
+  OP-N173 à OP-N184 (ADR-234). `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
 - App festivalier : compte par téléphone, rattachement, perte, consultation anonyme du solde. (§8.5)
 - Gestion des clients par une application cliente (décision du porteur du 05/11/2026, mission 10c) : l'application
   s'authentifie de serveur à serveur, crée ou retrouve un client par son identifiant externe, liste, recherche,
@@ -221,12 +228,44 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Un PIN de vendeur n'entre dans l'empreinte d'idempotence que sous un dérivé argon2 (ADR-126, 26/10/2026, mission 5b).
 - Authentification par type d'appelant ; jeton d'approbation pour la seconde personne au guichet. (§10.3)
 - Endpoints back-office à ajouter au contrat (organisateurs, événements, catalogues, lots, clôture, versements…). (§10.4)
+  Routes absentes, vérifiées le 23/11/2026, confiées à la mission 11b (décision du porteur du 23/11/2026) et **livrées le
+  25/11/2026** (ADR-235, ADR-236 ; OP-N170 levé) : profil et rôles de la personne connectée (`getStaffProfile`), `x-roles`
+  lisible par machine sur 226 opérations (huit sans route : OP-N188), liste et détail des ventes (`listEventSales`,
+  `getSale`), liste des anomalies et classement « traitée » sans écriture d'argent pour 10 types sur 23 (`listAnomalies`,
+  `classifyAnomaly`), recherche (`searchMedia`, `getWalletOverview`, `searchCustomerByPhone`, numéro exact, masqué, limité
+  en débit, audité sans le numéro), modèles de téléphone et niveau NFC (`listPhoneModels`, `upsertPhoneModel`,
+  `deletePhoneModel`, `device_model`, `nfc_level`). **Reporté : la résolution des anomalies qui écrivent de l'argent**
+  (13 types, OP-N185 : bloque la production, confirmé le 25/11/2026), mission 11c validée (`PROMPTS-A-ENVOYER.md`). Limites
+  consignées : OP-N185, OP-N186, OP-N187, OP-N188, OP-N189, OP-N190, OP-N191, OP-N192, OP-N193, OP-N194, OP-N195, OP-N196, OP-N197, OP-N198 ; OP-N194 levé avant la fusion.
 
 ### 2.8 Argent réel : PSP, caisses, rapprochements, versements (§11)
 - Configurations PSP par organisateur, choix par événement ; interface commune d'adaptateur et faux par fournisseur
   (mission 6). Adaptateurs Wave, Orange Money, PayDunya, Stripe et coffre AWS des secrets : mission « Adaptateurs
   PSP réels », dès les accès de test obtenus (décision du porteur du 27/10/2026, OP-N81, ADR-131) ; d'ici là, aucune
   recharge en ligne en production. Remboursement au payeur d'un paiement non crédité : hors plateforme (OP-N82). (§11.1)
+- Mission 12b-1 (décision du porteur du 26/11/2026) : adaptateurs Wave, PayDunya et Stripe conformes à leur
+  documentation publique (le port suit le mécanisme de notification de chaque fournisseur), coffre AWS Secrets Manager,
+  KMS et S3 Object Lock ; il ne reste qu'identifiants et clés à poser. Chaque adaptateur reste refusé en production
+  jusqu'à un essai réel réussi. PayDunya : notification traitée comme un signal, crédit après confirmation par son API.
+  Orange Money attend sa documentation (portail Sonatel, accès par compte). (§11.1, §13.2, §13.7)
+  **Consignée le 27/11/2026 (ADR-237 à ADR-240, OP-N199 à OP-N212 ; preuves : `docs/passation-12b-1/preuves.md`).**
+  Rien n'est en production : `PRODUCTION_ENABLED_SERVICES` est vide, chaque service est levé après son essai réel
+  (commande `npm run essai -w @cashless/api -- <service>`) par une PR relue (OP-N209, OP-N206). Écarts de sécurité décidés
+  par le porteur le 26/11/2026 : preuve d'origine PayDunya fixe (OP-N199, ADR-238), carte PayDunya non créditée faute de
+  preuve 3-D Secure (OP-N200), PayDunya sans relevé ni annulation, rapprochement manuel (OP-N201) ; exception Android des
+  certificats d'usine expirés sous la seule racine Google `f92009e853b6b045` (OP-N202, ADR-239) ; contrôle des extensions
+  `apple_validation_category_01` et `apple_bundle_version_01` d'App Attest reporté à la mission 12 avec un vecteur réel
+  d'Apple (OP-N203, ADR-239). Limites : Wave sans clé d'idempotence (OP-N204), relectures et `expires_at` en mémoire de
+  chaque processus (OP-N205), points « à confirmer à l'essai » (OP-N206), garde réseau des tests contournable par
+  `lookup` (OP-N207), litige Stripe relu (OP-N208, décision du porteur : un litige non rattaché garde la voie « sans
+  correspondance » jusqu'à l'anomalie à 24 h), mineurs de l'essai et des relectures (OP-N210, OP-N211). Contrat : ajout
+  rétrocompatible D9 à `receivePspWebhook` (ADR-237). Stripe : seul `authenticated` vaut un succès 3-D Secure
+  (`attempt_acknowledged` : non crédité, lecture stricte d'ADR-77). Héritages : mission 12 (OP-N202, OP-N203), mission 12b
+  (Orange Money, OTP, OIDC, matériel de la passerelle, autorité des terminaux : OP-N73), mission 13 (OP-N207, OP-N208, OP-N211, décision du porteur du 27/11/2026) ; OP-N205 : mesure à la recette avec plusieurs
+  instances, puis décision du porteur (aucune mission affectée). OP-N203 ne bloque pas la production (décision du 27/11/2026) ;
+  OP-N202 ne bloque pas la production non plus (décision du porteur du 27/11/2026). OP-N212 (recherche du 27/11/2026) :
+  l'exemple de hash publié par PayDunya (`sha512(clé principale)` ne le redonne pas) est à confirmer à l'essai réel (mission 12b),
+  avant toute mise en production de PayDunya (déjà hors de `PRODUCTION_ENABLED_SERVICES`).
 - Sessions de caisse d'espèces, écarts. (§11.2)
 - Rapprochement ligne à ligne des relevés. (§11.3)
 - Versements manuels en V1, à deux personnes, export CSV. (§11.4)
@@ -265,6 +304,31 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   rôle `cashless_pin`, inscription d'une passerelle qui rend son grand livre (OP-N116 levé, ADR-221)
   ; aucun faux en production (processus `vendor-pin` et anneau de clés d'IBAN refusent le démarrage
   sans leur secret).
+- Mission 12b-2 (décision du porteur du 30/11/2026) : autorité des terminaux et signataire des jetons d'appareil sur
+  AWS KMS (lève OP-N73, ADR-119) ; jetons ES256 et certificats clients des terminaux signés par des clés qui ne quittent
+  jamais le KMS ; rotation sans couper les terminaux enrôlés ; refus en production jusqu'à l'essai réel, levée de la
+  garde pour ces deux ports seulement. (§8.2, §13.2, §13.4)
+  **Livrée côté code et consignée le 30/11/2026 (ADR-241 et ADR-242, OP-N213 à OP-N217 ; preuves :
+  `docs/passation-12b-2/preuves.md`).** Les clés P-256 de l'autorité (auto-signée, sans AWS Private
+  CA, révocation inchangée) et des jetons vivent dans AWS KMS ; la vérification des certificats et
+  des jetons est locale (faisceau d'autorités et JWKS en configuration) ; rotation par recouvrement
+  (une seule clé active par usage, les retirées acceptées jusqu'à l'échéance). Démarrage dégradé si
+  KMS est injoignable : `503 SERVICE_UNAVAILABLE` à l'enrôlement et au renouvellement, alarme,
+  reprise en fond (ajout rétrocompatible au contrat, `Retry-After`) ; clé absente, désactivée, d'un
+  autre type ou discordante : refus de démarrer. **OP-N73 est levé côté code, en attente de l'essai
+  réel** : `device-ca` et `device-token-signer` restent refusés en production tant qu'ils ne sont
+  pas dans `PRODUCTION_ENABLED_SERVICES` (vide), après essai réel et PR relue ; aucun essai n'a eu
+  lieu contre AWS. `tag-keys` démarre en production avec le seul JWKS (ce n'est pas un faux, aucun
+  droit KMS). **Écart de sécurité décidé par le porteur le 30/11/2026 (D3, C-006, OP-N213)** : le
+  processus public détient `kms:Sign` et `kms:GetPublicKey` sur les deux clés de la mission, et sur
+  aucune autre ; mission qui le lève : **mission 13**, réexamen à l'audit de sécurité externe ;
+  « bloque la production » : `Non` (décision du porteur du 01/12/2026). Décision A (30/11/2026) : liste fermée de commandes hors
+  processus qui peuvent nommer le signataire lié (`cli/device-keys.ts` seul utilisé). Limites,
+  classées par le porteur le 01/12/2026 : OP-N214 (bornes de preuve du test d'architecture), OP-N215
+  (démarrage dégradé, clés ; `AccessDenied` qui dégrade accepté, test à écrire) et OP-N216
+  (mineurs) ne bloquent pas la production, mission 13 ; **OP-N217 (clé retirée parce que
+  compromise, sans borne codée) bloque la production** : mission 13, levée par une borne codée ou
+  par la procédure de retrait (`quickstart.md`, « Clé compromise ») testée en recette.
 
 ## 3. Hors périmètre (V1)
 
@@ -389,10 +453,22 @@ Découpage validé le 07/10/2026 (détail et commandes dans `PROMPTS-A-ENVOYER.m
        Limites consignées : OP-N133 à OP-N138, OP-N140 à OP-N145, OP-N148 (reste d'OP-N126 : alerte dédiée en 12b, ADR-212), OP-N149 (balayage d'isolation entre organisateurs d'un même prestataire, 13) ; renforcements : OP-N146 (dont le renommage des enums Dart, ADR-213) ; OP-N147 levé (ADR-211). Note aux équipes clientes :
        `docs/REPONSE-ENDPOINTS-BACKOFFICE-9B.md`.
    9c. Remboursement partiel en espèces au guichet sans restitution du bracelet, permis par l'organisateur (ajoutée le
-       23/11/2026, décision du porteur ; après 9a, indépendante de 10c).
+       23/11/2026, décision du porteur ; après 9a, indépendante de 10c). **Livrée** (lots WP01 à WP06, ADR-233 et ADR-234, report aux
+       missions 11, 12 et 13).
 10. App festivalier, coupée le 29/10/2026 : 10a serveur (nous), 10b app (déléguée) ; 10a fusionnée dans `main` le 23/11/2026 (PR #24, `ee5099a7`)
 11. Back-office web (déléguée) ; 11a durcissements serveur hérités (nous)
+    11b. Routes serveur manquantes au back-office (nous ; ajoutée le 23/11/2026, après la 9c, avant la mission 11). **Livrée**
+       (lots WP01 à WP11, ADR-235 et ADR-236, OP-N185 à OP-N198, report aux missions 11, 11c, 12 et 13).
+    11c. Résolutions d'anomalie qui écrivent de l'argent (nous ; proposée à la fin de la 11b et validée par le
+       porteur le 25/11/2026 ; hérite d'OP-N185 et d'OP-N196 : les 13 types non classables, type par type, et le contrôle de l'auteur du
+       classement par la base).
 12. App terminal (déléguée ; NFC après la validation sur vrais bracelets)
+12b-1. Adaptateurs conformes aux documentations des fournisseurs déjà choisis (26/11/2026) (nous ; **adaptateurs écrits, en attente de la fusion et des essais réels** : lots
+    WP01 à WP13, ADR-237 à ADR-240, OP-N199 à OP-N212, report aux missions 12, 12b et 13). Levés côté code, en attente de
+    l'essai : OP-N41, OP-N89, OP-N131 et les adaptateurs Wave, PayDunya, Stripe et coffre d'OP-N81.
+12b-2. Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS (30/11/2026) (nous ;
+    lève OP-N73 **côté code, en attente de l'essai réel** ; écart C-006 : OP-N213 ; lots WP01 à WP08,
+    ADR-241 et ADR-242, OP-N213 à OP-N217, report aux missions 12b et 13)
 12b. Intégrations réelles (services externes), avant la recette
 13. Recette V1
 

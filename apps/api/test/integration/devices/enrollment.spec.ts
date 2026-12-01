@@ -34,6 +34,7 @@ import {
 } from '../../../src/customer-identity/customer-identity.port';
 import { FakeInProductionError } from '../../../src/kms/production-guard';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
+import { makeAuthorityBundle, makeTokenJwks } from '../../support/device-keys-fixtures';
 import { PublicProcessModule } from '../../../src/processes/public.module';
 import {
   OTP_SMS_FALLBACK_PROVIDER,
@@ -66,6 +67,15 @@ import {
   type RouteServer,
   type TerminalResponse,
 } from '../../support/test-terminal';
+
+// Retouche hors carte (WP06) : le graphe du processus public en production porte désormais la garde de `device-ca`
+// (`UntriedInProductionError` tant que le service n'est pas listé). Le describe « aucun faux d'attestation en
+// production » isole le vérificateur d'attestation : il liste donc les deux services pour CE fichier seulement. Le refus
+// du réel non listé reste prouvé ailleurs (`production-guard.spec.ts`, `processes.spec.ts`, `device-latency.spec.ts`).
+jest.mock('../../../src/external-services/production-enabled', () => ({
+  ...jest.requireActual('../../../src/external-services/production-enabled'),
+  PRODUCTION_ENABLED_SERVICES: ['device-ca', 'device-token-signer'],
+}));
 
 x509.cryptoProvider.set(webcrypto as never);
 
@@ -849,8 +859,41 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
       throw new Error('non appelé');
     },
   };
+  // Mission 12b-2 : en production, `DEVICE_KEYS` absent vaut `real` ; le graphe du processus public lit alors le
+  // faisceau et le JWKS. Gabarits RÉELS (un faisceau, un JWKS, des références fictives) pour que la cause que ce test
+  // vise, le vérificateur d'attestation, soit atteinte et non un refus de réglage des clés (WP06, retouche hors carte).
+  let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
+  let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
+  beforeAll(async () => {
+    authorities = await makeAuthorityBundle(1);
+    tokenKeys = await makeTokenJwks(1);
+  });
+  afterAll(() => {
+    authorities.dispose();
+    tokenKeys.dispose();
+  });
   const compile = (attestation?: object) => {
-    const config: AppConfig = { ...loadConfig(), production: true, androidAttestationRoots: null };
+    // Règle I1 : `real` hors PRODUCTION_ENABLED_SERVICES = PSP et coffre indisponibles, démarrage
+    // permis ; `fake` serait refusé (et nommé) avant le faux d'attestation que ce test isole.
+    const config: AppConfig = {
+      ...loadConfig(),
+      production: true,
+      androidAttestationRoots: null,
+      externalModes: {
+        psp: 'real',
+        pspSecrets: 'real',
+        kms: 'real',
+        sealCopy: 'real',
+        deviceKeys: 'real',
+      },
+      deviceCaCertFile: authorities.file,
+      deviceCaFakeKeyFile: null,
+      deviceCaActiveCertSha256: authorities.activeSha256,
+      deviceCaKeyRef: 'arn:aws:kms:eu-west-3:1:key/device-ca',
+      deviceTokenPublicKeysFile: tokenKeys.file,
+      deviceTokenActiveKid: tokenKeys.activeKid,
+      deviceTokenKeyRef: 'arn:aws:kms:eu-west-3:1:key/device-token',
+    };
     const builder = Test.createTestingModule({ imports: [PublicProcessModule] })
       .overrideProvider(APP_CONFIG)
       .useValue(config)

@@ -66,6 +66,8 @@ export interface AppConfig {
    * 0 : aucun proxy, l'adresse est celle de la connexion. Obligatoire en production, aucun défaut.
    */
   trustProxyHops: number;
+  /** Recherches par numéro par personne et par minute (`STAFF_PHONE_SEARCH_PER_MINUTE`, 1 à 1000, 20). */
+  staffPhoneSearchPerMinute: number;
 
   // ----- Mission identite-enrolement-terminaux (research R-03, R-07, R-09, R-13) -----
   /**
@@ -85,6 +87,21 @@ export interface AppConfig {
    * Présente en production : refus de démarrer.
    */
   deviceCaFakeKeyFile: string | null;
+  /**
+   * Empreinte SHA-256 (64 hex minuscules) du certificat de l'autorité ACTIVE dans le faisceau
+   * `DEVICE_CA_CERT_FILE` (`DEVICE_CA_ACTIVE_CERT_SHA256`) ; exigée en mode `real`, sinon `null`.
+   */
+  deviceCaActiveCertSha256: string | null;
+  /** Référence KMS (ARN ou alias) de la clé de l'autorité active (`DEVICE_CA_KEY_REF`) ; exigée par la fabrique de WP02. */
+  deviceCaKeyRef: string | null;
+  /** JWKS des clés publiques de jetons d'appareil (`DEVICE_TOKEN_PUBLIC_KEYS_FILE`) ; exigé en mode `real`. Jamais lu par `loadConfig`. */
+  deviceTokenPublicKeysFile: string | null;
+  /** `kid` de la clé de jetons ACTIVE (`DEVICE_TOKEN_ACTIVE_KID`) ; exigé en mode `real`. */
+  deviceTokenActiveKid: string | null;
+  /** Référence KMS (ARN ou alias) de la clé de jetons active (`DEVICE_TOKEN_KEY_REF`) ; exigée par la fabrique de WP02. */
+  deviceTokenKeyRef: string | null;
+  /** Délai d'un appel KMS des clés des terminaux (`DEVICE_KEYS_KMS_TIMEOUT_MS`, 500 à 30 000, défaut 5000). */
+  deviceKeysKmsTimeoutMs: number;
   /** Émetteur (`iss`) des jetons d'appareil (`DEVICE_TOKEN_ISSUER`, contracts/device-tokens.md). */
   deviceTokenIssuer: string;
   /**
@@ -168,6 +185,36 @@ export interface AppConfig {
    * production seulement.
    */
   deviceRequestAuthorities: string[];
+  /**
+   * Mode des quatre services externes (mission 12b-1) : `PSP_ADAPTERS`, `PSP_SECRET_STORE`, `KMS_BACKEND`,
+   * `SEAL_COPY`. Hors production : `fake` par défaut. En production : absent = `real`, `fake` posé = refus de
+   * démarrer ; la liste `PRODUCTION_ENABLED_SERVICES` (WP10) décide ensuite si le service réel tourne.
+   */
+  externalModes: ExternalModes;
+  /** Délai d'un appel sortant vers un PSP (`PSP_HTTP_TIMEOUT_MS`, 1 000 à 30 000 ms, défaut 10 000). */
+  pspHttpTimeoutMs: number;
+  /** Adresses de base des API des PSP (`WAVE_API_BASE`, `PAYDUNYA_API_BASE`, `STRIPE_API_BASE`). */
+  pspBases: { wave: string; paydunya: string; stripe: string };
+  /** Adresses de retour par défaut de Wave (`WAVE_DEFAULT_SUCCESS_URL`, `WAVE_DEFAULT_ERROR_URL`). */
+  waveDefaultUrls: { success: string | null; error: string | null };
+  /** AWS : région (`AWS_REGION`) et adresse de service de test (`AWS_ENDPOINT_URL`, refusée en production). */
+  aws: { region: string; endpoint: string | null };
+  /** Copie externe des scellements : seau (`SEAL_COPY_BUCKET`) et rétention (`SEAL_COPY_RETENTION_DAYS`). */
+  sealCopy: { bucket: string | null; retentionDays: number };
+}
+
+export type ExternalMode = 'fake' | 'real';
+export interface ExternalModes {
+  psp: ExternalMode;
+  pspSecrets: ExternalMode;
+  kms: ExternalMode;
+  sealCopy: ExternalMode;
+  /**
+   * Mission 12b-2 (`DEVICE_KEYS`) : autorité des terminaux et signataire des jetons. Toujours posé par `loadConfig` ;
+   * absent dans les configurations construites à la main, donc traité comme le chemin actuel (`real` en production,
+   * `fake` ailleurs).
+   */
+  deviceKeys?: ExternalMode;
 }
 
 export const IOS_APP_ATTEST_ENVIRONMENTS = ['production', 'development'] as const;
@@ -1013,6 +1060,182 @@ export function corsAllowAll(env: NodeJS.ProcessEnv = process.env): boolean {
   return true;
 }
 
+/** Mode d'un service externe : `fake` par défaut hors production ; en production, absent = `real`, `fake` refusé. */
+function externalMode(env: NodeJS.ProcessEnv, name: string, production: boolean): ExternalMode {
+  const value = env[name];
+  if (value === undefined || value === '') return production ? 'real' : 'fake';
+  if (value !== 'fake' && value !== 'real')
+    throw new Error(`${name} : « fake » ou « real » attendu`);
+  if (production && value === 'fake')
+    throw new Error(`${name} : « fake » refusé en production (aucun faux en production)`);
+  return value;
+}
+
+/**
+ * Adresse de base d'un PSP : `https:` exigé ; hors production, `http://127.0.0.1` ou `http://localhost` permis (faux
+ * serveurs de test). Sans identifiants, requête ni fragment ; la barre finale est retirée.
+ */
+function pspBase(env: NodeJS.ProcessEnv, name: string, fallback: string, production: boolean) {
+  return httpsUrl(env, name, production, true) ?? fallback;
+}
+
+function httpsUrl(
+  env: NodeJS.ProcessEnv,
+  name: string,
+  production: boolean,
+  allowLocalHttp: boolean,
+): string | null {
+  const value = env[name];
+  if (value === undefined || value === '') return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`${name} : URL invalide`);
+  }
+  const local = url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+  const localHttp = allowLocalHttp && !production && url.protocol === 'http:' && local;
+  if (url.protocol !== 'https:' && !localHttp)
+    throw new Error(
+      `${name} : https attendu${allowLocalHttp && !production ? ' (http://127.0.0.1 permis hors production)' : ''}`,
+    );
+  if (url.username || url.password || url.search || url.hash)
+    throw new Error(`${name} : ni identifiants, ni requête, ni fragment attendus`);
+  return value.replace(/\/+$/, '');
+}
+
+/** Référence KMS : forme seulement (non vide, sans espace, 2 048 caractères au plus) ; la valeur n'est jamais citée. */
+function kmsKeyRef(env: NodeJS.ProcessEnv, name: string): string | null {
+  const value = env[name];
+  if (value === undefined || value === '') return null;
+  if (value.length > 2048 || /\s/.test(value))
+    throw new Error(`${name} : référence de clé invalide (sans espace, 2048 caractères au plus)`);
+  return value;
+}
+
+/**
+ * Réglages de l'autorité des terminaux et du signataire des jetons (mission 12b-2, `interfaces.md` §2). Aucun
+ * fichier n'est lu ici : le contenu est contrôlé par `readAuthorityBundle` et `readTokenJwks`. Les `…_KEY_REF` ne sont
+ * exigées que par la fabrique du processus public (`loadConfig` ne connaît pas le processus).
+ */
+function deviceKeysSettings(
+  env: NodeJS.ProcessEnv,
+  real: boolean,
+): Pick<
+  AppConfig,
+  | 'deviceCaActiveCertSha256'
+  | 'deviceCaKeyRef'
+  | 'deviceTokenPublicKeysFile'
+  | 'deviceTokenActiveKid'
+  | 'deviceTokenKeyRef'
+  | 'deviceKeysKmsTimeoutMs'
+> {
+  const sha = env.DEVICE_CA_ACTIVE_CERT_SHA256 || null;
+  if (sha !== null && !/^[0-9a-fA-F]{64}$/.test(sha))
+    throw new Error('DEVICE_CA_ACTIVE_CERT_SHA256 : 64 caractères hexadécimaux attendus');
+  const keysFile = env.DEVICE_TOKEN_PUBLIC_KEYS_FILE || null;
+  const activeKid = env.DEVICE_TOKEN_ACTIVE_KID || null;
+  if (real) {
+    if (!env.DEVICE_CA_CERT_FILE)
+      throw new Error(
+        'DEVICE_CA_CERT_FILE manquant : faisceau des autorités obligatoire (DEVICE_KEYS=real)',
+      );
+    if (sha === null)
+      throw new Error(
+        'DEVICE_CA_ACTIVE_CERT_SHA256 manquant : empreinte de l’autorité active obligatoire (DEVICE_KEYS=real)',
+      );
+    if (keysFile === null)
+      throw new Error(
+        'DEVICE_TOKEN_PUBLIC_KEYS_FILE manquant : JWKS des clés de jetons obligatoire (DEVICE_KEYS=real)',
+      );
+    if (activeKid === null)
+      throw new Error(
+        'DEVICE_TOKEN_ACTIVE_KID manquant : kid de la clé active obligatoire (DEVICE_KEYS=real)',
+      );
+    if (env.DEVICE_CA_FAKE_KEY_FILE)
+      throw new Error('DEVICE_CA_FAKE_KEY_FILE posé : clé de test interdite avec DEVICE_KEYS=real');
+  }
+  return {
+    deviceCaActiveCertSha256: sha === null ? null : sha.toLowerCase(),
+    deviceCaKeyRef: kmsKeyRef(env, 'DEVICE_CA_KEY_REF'),
+    deviceTokenPublicKeysFile: keysFile,
+    deviceTokenActiveKid: activeKid,
+    deviceTokenKeyRef: kmsKeyRef(env, 'DEVICE_TOKEN_KEY_REF'),
+    deviceKeysKmsTimeoutMs: optionalInt(env, 'DEVICE_KEYS_KMS_TIMEOUT_MS', {
+      min: 500,
+      max: 30000,
+      default: 5000,
+    }),
+  };
+}
+
+/** Réglages des services externes (mission 12b-1, `interfaces.md` §2). Aucun secret : ils vivent dans le coffre. */
+function externalServiceSettings(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+): Pick<
+  AppConfig,
+  | 'externalModes'
+  | 'pspHttpTimeoutMs'
+  | 'pspBases'
+  | 'waveDefaultUrls'
+  | 'aws'
+  | 'sealCopy'
+  | 'deviceCaActiveCertSha256'
+  | 'deviceCaKeyRef'
+  | 'deviceTokenPublicKeysFile'
+  | 'deviceTokenActiveKid'
+  | 'deviceTokenKeyRef'
+  | 'deviceKeysKmsTimeoutMs'
+> {
+  const externalModes: ExternalModes = {
+    psp: externalMode(env, 'PSP_ADAPTERS', production),
+    pspSecrets: externalMode(env, 'PSP_SECRET_STORE', production),
+    kms: externalMode(env, 'KMS_BACKEND', production),
+    sealCopy: externalMode(env, 'SEAL_COPY', production),
+    deviceKeys: externalMode(env, 'DEVICE_KEYS', production),
+  };
+  const endpoint = env.AWS_ENDPOINT_URL;
+  if (production && endpoint !== undefined && endpoint !== '')
+    throw new Error('AWS_ENDPOINT_URL posé : adresse de service de test interdite en production');
+  const bucket = env.SEAL_COPY_BUCKET || null;
+  // Posé explicitement seulement : en production, `real` par défaut sans seau est refusé plus loin (garde de
+  // WP10 : copie des scellements non activée ou seau absent = démarrage refusé), pas ici, pour ne pas empêcher
+  // le démarrage des processus qui n'en ont pas besoin (comportement actuel).
+  if (env.SEAL_COPY === 'real' && bucket === null)
+    throw new Error('SEAL_COPY_BUCKET manquant : seau exigé quand SEAL_COPY=real');
+  return {
+    externalModes,
+    ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
+    pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
+      min: 1000,
+      max: 30000,
+      default: 10000,
+    }),
+    pspBases: {
+      wave: pspBase(env, 'WAVE_API_BASE', 'https://api.wave.com', production),
+      paydunya: pspBase(env, 'PAYDUNYA_API_BASE', 'https://app.paydunya.com/api/v1', production),
+      stripe: pspBase(env, 'STRIPE_API_BASE', 'https://api.stripe.com', production),
+    },
+    waveDefaultUrls: {
+      success: httpsUrl(env, 'WAVE_DEFAULT_SUCCESS_URL', production, false),
+      error: httpsUrl(env, 'WAVE_DEFAULT_ERROR_URL', production, false),
+    },
+    aws: {
+      region: env.AWS_REGION || 'eu-west-3',
+      endpoint: endpoint === undefined || endpoint === '' ? null : endpoint,
+    },
+    sealCopy: {
+      bucket,
+      retentionDays: optionalInt(env, 'SEAL_COPY_RETENTION_DAYS', {
+        min: 1,
+        max: 36500,
+        default: 3650,
+      }),
+    },
+  };
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const production = nodeEnv(env.NODE_ENV) === 'production';
   const databaseUrl = env.DATABASE_URL_APP;
@@ -1080,10 +1303,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     tagWrappingKeyRef: tagWrappingKeyRef(env.TAG_WRAPPING_KEY_REF, production),
     claimCodeDomain: claimCodeDomain(env.CLAIM_CODE_DOMAIN, production),
     trustProxyHops: trustProxyHops(env.TRUST_PROXY_HOPS, production),
+    staffPhoneSearchPerMinute: optionalInt(env, 'STAFF_PHONE_SEARCH_PER_MINUTE', {
+      min: 1,
+      max: 1000,
+      default: 20,
+    }),
     ...deviceSettings(env, production, claimKey),
     vendorPinUrl: vendorPinUrl(env.VENDOR_PIN_URL, production),
     pinDatabaseUrl: tagUrl('DATABASE_URL_PIN'),
     ...ibanKeyring(env, production),
+    ...externalServiceSettings(env, production),
   };
 }
 

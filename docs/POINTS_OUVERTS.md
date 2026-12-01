@@ -19,7 +19,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N13 | Algorithme de signature des snapshots | Non | Non | Agent (vérification technique) |
 | OP-N36 | Capture différée dans la cible V2 (reporté au cadrage V2) | Non | Non | Porteur du projet, avec le premier partenaire de caisse |
 | OP-N37 | Outils de sécurité en CI (reporté) | Non | Non | Porteur du projet |
-| OP-N41 | Service de clés des bracelets : faux seulement, adaptateur AWS KMS à écrire | Non | **Oui** | Mission 12b (déplacée de la mission 7 le 29/10/2026, ADR-138), après OP-N11 |
+| OP-N41 | Service de clés des bracelets : faux seulement, adaptateur AWS KMS à écrire | Non | **Oui** | Mission 12b (déplacée de la mission 7 le 29/10/2026, ADR-138), après OP-N11. **Mission 12b-1 (27/11/2026, ADR-237) : levé côté code (`AwsKms`, cinq ports), en attente de l'essai réel** (`-- kms`, puis service `kms` dans `PRODUCTION_ENABLED_SERVICES`) |
 | OP-N42 | Identité du terminal — **levé** le 21/10/2026 par la mission 5a (jeton lié, mTLS et signature de chaque requête, ADR-107 ; `device-auth-matrix.spec.ts`, `production-guard.spec.ts`) | Non | Non | — |
 | OP-N43 | Identité du festivalier : **jeton d'accès réel disponible depuis le 10/11/2026** (`/customer-auth/*`, `TokenCustomerIdentity`, hors Spec Kitty, ADR-180) ; en production le jeton seul est cru (en-têtes `X-Test-*` ignorés), hors production les en-têtes restent admis en l'absence d'`Authorization`. KYC au guichet et OP-N47 **levés par la mission 10a le 20/11/2026** (ADR-226, ADR-228) ; reste l'envoi réel du code (OP-N120, mission 12b) | Non | **Oui** (tant qu'OP-N120 n'est pas levé : le faux envoyeur refuse le démarrage en production) | Mission 12b (la 10a a levé le reste, 20/11/2026) |
 | OP-N44 | `EXECUTE` hérité de `PUBLIC` — **levé** le 21/10/2026 par la mission 5a (droits rôle par rôle, `tests_execute_grants.sql`) | Non | Non | — |
@@ -51,7 +51,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N70 | Suites de la mission 4 sous le faux d'identité du terminal — **levé** le 21/10/2026 par WP18 de la mission 5a (chaque route de terminal en HTTPS réel, test de couverture : `device-auth-matrix.spec.ts`) | Non | Non | — |
 | OP-N71 | Idempotence : rejeu sur une autre ressource et entre personnes — **levé** le 21/10/2026 par WP18 de la mission 5a (chemin concret et appelant dans l'empreinte, ADR-116 ; `admin.spec.ts`, `request-hash.spec.ts`) ; même consigne de déploiement qu'OP-N54 | Non | Non | Exploitation (consigne de déploiement) |
 | OP-N72 | Enrôlement : chaque refus d'un code inconnu prend le verrou de la chaîne d'audit de la plateforme, et la limite par adresse (/64 en IPv6) ne borne pas un attaquant qui dispose de nombreuses adresses ; aucune limite en amont (répartiteur) sur `POST /v1/device-enrollments` (ADR-117) | Non | Non (limite résiduelle acceptée) | Mission 13 (recette V1) : proposée par l'agent, confirmée par le porteur le 21/10/2026 |
-| OP-N73 | Autorité des terminaux (`DEVICE_CA`) et signataire des jetons d'appareil (`TOKEN_SIGNER`) : faux seulement, aucun adaptateur réel (C-004 de la mission 5a, ADR-119) | Non | **Oui** (démarrage refusé en production) | Mission 12b, avec OP-N41 (déplacée de la mission 7 le 29/10/2026, ADR-138) |
+| OP-N73 | Autorité des terminaux (`DEVICE_CA`) et signataire des jetons d'appareil (`TOKEN_SIGNER`) : faux seulement, aucun adaptateur réel (C-004 de la mission 5a, ADR-119) | Non | **Oui** (démarrage refusé en production) | Mission 12b, avec OP-N41 (déplacée de la mission 7 le 29/10/2026, ADR-138). **Reste à la 12b** : la 12b-1 (OP-N41) ne livre pas l'autorité des terminaux ni le signataire des jetons d'appareil, toujours des faux refusés en production. **Mise à jour du 30/11/2026 (mission 12b-2, ADR-241) : levé côté code, en attente de l'essai réel** (`device-ca` et `device-token-signer` : adaptateurs sur AWS KMS écrits ; le point n'est retiré qu'après les deux essais réels et la PR relue qui ajoute les deux services à `PRODUCTION_ENABLED_SERVICES`). Écart accepté par le porteur : OP-N213 |
 | OP-N74 | Enrôlement sur un code lié à un événement clos ou à un point de vente supprimé — **levé** le 26/10/2026 par la mission 5b (migration `0035_enrollment_event_state.sql` : `create_device_enrollment_code` et `enroll_device` refusent `CLOSED` pour tout mode et, dès `CLOSING`, `CATALOG_POS`/`KEYPAD_TPE`, et un point de vente absent de l'événement du code ; `tests_enrollment_event_state.sql`, ADR-120) | Non | Non | — |
 | OP-N76 | **LEVÉ le 19/11/2026 par la mission 11a** : processus `vendor-pin` et rôle `cashless_pin`, seuls à lire l'empreinte et ouvrir la session ; `cashless_app` sans `EXECUTE` ; API sans `VENDOR_PIN_SECRET`, appel signé HMAC sans repli, anti-rejeu (`vendor-pin-process.spec.ts`, `vendor-sessions.spec.ts`, `tests_11a_rights.sql` ; ADR-217). Reste nommé : PIN en transit (OP-N151) | Non | Non (levé) | Levé |
 | OP-N75 | Purges des nonces et des essais d'enrôlement exécutées par `cashless_app` — **levé** le 04/11/2026 par la mission 7 (rôle `cashless_maint` et processus `maintenance`, `post-roles.sql` §8g ; ADR-114 ; `tests_device_purge_window.sql`, `tests_execute_grants.sql`) | Non | Non | — |
@@ -59,15 +59,15 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N78 | `vendor_pin_check` (registre des essais de PIN des vendeurs) sans fonction de purge : la table grossit sans limite (relecture WP07 de la mission 5b ; ADR-127) | Non | Non (décision du porteur du 26/10/2026) | Mission 13 (recette V1) |
 | OP-N79 | **LEVÉ le 18/11/2026 par la mission 11a** : clé étrangère `sale_attribution_session_vendor_fk` sur `(vendor_session_id, vendor_id)` (migration 0090 ; `tests_vendor_session_key.sql` ; ADR-216) | Non | Non (levé) | Levé |
 | OP-N80 | Ouverture de session de vendeur : le verrou d'essai de PIN (`SessionLock`) tient une connexion du pool dédié pendant toute la requête (argon2 compris) ; au-delà de `poolSize` terminaux qui ouvrent une session en même temps, `pool.connect` attend 10 s puis rend `500` au lieu de `429` (relecture WP09 cycle 3, mission 5b) | Non | Non (dimensionnement, aucun droit élargi) | Mission 13 (recette V1) : mesure en charge, puis taille du pool ou `429` ; report accepté par le porteur le 26/10/2026 (ADR-130) |
-| OP-N81 | Adaptateurs PSP réels (Wave, Orange Money, PayDunya, Stripe) et coffre des secrets AWS non livrés : la mission 6 ne livre que l'interface commune, un faux par fournisseur et un faux coffre, refusés au démarrage en production (ADR-131) | Non | **Oui** (aucune recharge en ligne en production) | Mission « Adaptateurs PSP réels », dès les accès de test obtenus (action 11) ; décision du porteur du 27/10/2026 |
-| OP-N82 | Paiement réussi chez le PSP mais non crédité (plafond, 3-D Secure, plafond de carte, grand livre fermé) : remboursement au payeur fait hors de la plateforme (tableau de bord du PSP), clôturé par résolution d'anomalie à deux ; aucun canal intégré | Non | Non (rien n'est crédité ; argent suivi par l'anomalie) | Mission « Adaptateurs PSP réels » (remboursement par l'adaptateur). **Partie rapprochement levée le 17/11/2026 par la mission 9b** (anomalies PSP prises en compte par le contrôle « grand livre = relevé », ADR-210) |
+| OP-N81 | Adaptateurs PSP réels (Wave, Orange Money, PayDunya, Stripe) et coffre des secrets AWS non livrés : la mission 6 ne livre que l'interface commune, un faux par fournisseur et un faux coffre, refusés au démarrage en production (ADR-131) | Non | **Oui** (aucune recharge en ligne en production) | Mission « Adaptateurs PSP réels », dès les accès de test obtenus (action 11) ; décision du porteur du 27/10/2026. **Mission 12b-1 (27/11/2026, ADR-237) : Wave, PayDunya, Stripe et coffre AWS des secrets des PSP levés côté code, en attente de l'essai réel ; Orange Money reste à la 12b** (D1) |
+| OP-N82 | Paiement réussi chez le PSP mais non crédité (plafond, 3-D Secure, plafond de carte, grand livre fermé) : remboursement au payeur fait hors de la plateforme (tableau de bord du PSP), clôturé par résolution d'anomalie à deux ; aucun canal intégré | Non | Non (rien n'est crédité ; argent suivi par l'anomalie) | Mission « Adaptateurs PSP réels » (remboursement par l'adaptateur) ; **12b-1 : inchangé, remboursement au payeur hors plateforme (D5)**. **Partie rapprochement levée le 17/11/2026 par la mission 9b** (anomalies PSP prises en compte par le contrôle « grand livre = relevé », ADR-210) |
 | OP-N83 | Cause d'un blocage de portefeuille : corrigée par la migration `0042` (WP14 cycle 2, décision du porteur du 29/10/2026) ; reste : un chemin qui écrit lui-même `ACTIVE` lève aussi la cause de contestation | Non | Non | Levé pour l'ordre des événements ; ADR-134 |
 | OP-N84 | LEVÉ le 29/10/2026 (WP14 cycle 2) : `take_deposit`, `refund_deposit`, `refund_cash_due` ne sont plus accordées à `cashless_app` | Non | Non | Levé ; ADR-135 |
 | OP-N85 | Caution due non prise si le processus s'arrête entre le COMMIT du crédit et l'appel qui la prend (fenêtre étroite, reprise au rejeu d'une autre notification seulement) | Non | Non | Mission 13 (recette V1) ou lot de reprise ; ADR-135 |
 | OP-N86 | Droits de `cashless_app` plus larges que nécessaire : `psp_poll_candidates(int)` et `psp_events_to_retry(int)` (0038) voient les recharges et notifications de tous les prestataires ; le `psp-poller` tourne sous `cashless_app` sans rôle dédié ; INSERT direct sur `anomaly` gardé (5 sites de la mission 6) | Non | Non (limite connue, bornée par tests) | Mission 13 (recette V1) : rôle dédié au `psp-poller`, retrait des deux fonctions et de l'INSERT sur `anomaly` au profit d'une fonction de la base ; décision du porteur du 29/10/2026 (ADR-136) |
 | OP-N87 | `posting_cash_desk_guard` (0036) lit `cash_desk` sous RLS forcée : la garde « aucune espèce sans session » ne vaut que si le propriétaire de la fonction contourne la RLS ; sinon elle laisse passer sans bruit | Non | Non (dépend du déploiement, borné par un test) | Mission 13 (déploiement) : rôle propriétaire contrôlé, ou garde qui refuse si la recherche est impossible ; décision du porteur du 29/10/2026 (ADR-136) |
 | OP-N88 | Soldes lus sans verrou avant l'écriture : `CHARGEBACK` verrouille le solde payé en détournant `wallet_topup_headroom` (correctif de la PR #8) ; `PURCHASE` (mission 5b) lit encore les soldes promo et payé sans verrou | Non | Non (aucun argent créé : la base refuse le découvert ; refus à tort sous concurrence) | Mission 13 : fonction SQL dédiée qui verrouille les comptes de l'écriture dans l'ordre des identifiants avant la lecture, utilisée par `CHARGEBACK` et `PURCHASE` ; décision du porteur du 29/10/2026 |
-| OP-N89 | Signature des snapshots hors ligne et clés de contenu par un faux KMS (`SignPort`, `DataKeyPort` simulés) : aucun snapshot servi en production avant la mission 12b (plan de la mission 7, ADR-138) | Non | **Oui** (démarrage refusé en production) | Mission 12b |
+| OP-N89 | Signature des snapshots hors ligne et clés de contenu par un faux KMS (`SignPort`, `DataKeyPort` simulés) : aucun snapshot servi en production avant la mission 12b (plan de la mission 7, ADR-138) | Non | **Oui** (démarrage refusé en production) | Mission 12b. **Mission 12b-1 (27/11/2026, ADR-237) : levé côté code (`SignPort`, `DataKeyPort`, `DecryptPort` sur `AwsKms`), en attente de l'essai réel** |
 | OP-N90 | Rejet réessayable d'un lot (4e `CL007`) : un numéro sans résultat final admis à la clôture du lot sur une trace `offline_batch_retry` écrite par la base (écart à l'invariant I2, décision du porteur du 30/10/2026, ADR-139) | Non | Non (alerte à 24 h) | — (écart permanent, revu en mission 13) |
 | OP-N91 | Droits ajoutés au contrat de la mission 7 : `cashless_snapsign` exécute `discard_offline_snapshot_draft` et `mark_offline_retry_alerted` ; `cashless_snapcontent` jette ses brouillons ; `cashless_app` lit les identifiants des imports de journal en cours de tous les prestataires (`device_journal_imports_processing`) (décisions du porteur du 30/10/2026, ADR-140) | Non | Non | — (écart permanent, revu en mission 13) |
 | OP-N92 | Clés de signature des snapshots : `cashless_keyadmin` lit cinq colonnes de `snapshot_signing_key`, `cashless_snapsign` exécute `snapshot_public_keys`, rotation sans approbation à deux et acteur non vérifié (décisions du porteur des 30/10 et 02/11/2026, ADR-142 et ADR-143) | Non | Non (limite acceptée) | Mission 13 (recette V1), avec OP-N56 |
@@ -107,7 +107,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N128 | **LEVÉ le 17/11/2026 par la mission 9b** : `approved_by` porté par l'écriture, cumul sous verrou du portefeuille (`journey.spec.ts` OP-N128 (a), `release-cumul-lock.spec.ts`, ADR-210) (avant : Guichet enchaîné : `approved_by` nul sur la caution seule au-dessus du seuil ; cumul lu sous le verrou du bracelet) | Non | Non | Levé
 | OP-N129 | Décision du titulaire : lien du contrat (`otp_request_id`, `refund_request_id`) — **levé** le 16/11/2026 par la mission 9a (décision 14 : l'envoyeur de codes les reçoit ; `holder-link.spec.ts`, `journey.spec.ts`) | Non | Non | — |
 | OP-N130 | **LEVÉ le 17/11/2026 par la mission 9b** : déclencheur `refund_request_transition_guard`, montant et frais figés après `PROCESSING` (`tests_refund_transitions.sql`, 169 assertions ; ADR-210) (avant : Remboursement : l'ordre des états d'une demande n'est gardé que par l'API ; la base laisse `cashless_app` modifier les colonnes de transition) | Non | Non | Levé
-| OP-N131 | Copie externe des scellements simulée jusqu'à la 12b : un scellement et sa copie sont dans la même base (mission 9b, WP12, décision du porteur du 17/11/2026, ADR-197) | Non | Oui (le faux refuse le démarrage en production) | Mission 12b |
+| OP-N131 | Copie externe des scellements simulée jusqu'à la 12b : un scellement et sa copie sont dans la même base (mission 9b, WP12, décision du porteur du 17/11/2026, ADR-197) | Non | Oui (le faux refuse le démarrage en production) | Mission 12b. **Mission 12b-1 (27/11/2026, ADR-237) : levé côté code (`S3SealCopy`, COMPLIANCE, 10 ans), en attente de l'essai réel** |
 | OP-N132 | Alertes d'exploitation sans envoi à une personne : audit, `pg_notify` et journal seulement (mission 9b, WP12, C-010, ADR-198) | Non | Oui | Mission 12b |
 | OP-N133 | Propriétaire des fonctions `ops_*` : superutilisateur ou `BYPASSRLS` exigé ; `pg_read_all_stats` à lui accorder (mission 9b, WP05 et WP06, ADR-199) | Non | Oui (réglage de déploiement) | Mission 12b |
 | OP-N134 | Relevé importé : `closing_balance` déclaré jamais recoupé avec la somme des lignes (mission 9b, WP02, ADR-200) | Non | Non | À proposer au porteur |
@@ -146,7 +146,54 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N167 | Commande `reissue-claim-codes` : fichier de codes en clair (orphelin si le processus est tué entre le fichier et la base, conservé si l'issue du COMMIT est incertaine), disque plein et COMMIT d'issue incertaine sans test, spec d'intégration absent de la passe parallèle (mission 10a, ADR-228) | Non | Non | Mission 13 (recette : procédure jouée sur un lot réel) |
 | OP-N168 | `pending_offline_notice` : approximation assumée (tous statuts de lot comptent, dernier lot du terminal sur le grand livre du portefeuille, grands livres ORGANIZER et OPERATOR_BILLING toujours faux) (mission 10a, ADR-230) | Non | Non | Mission 13 (recette) |
 | OP-N169 | Mineurs de la 10a : course `CL065` non testée, personnalisation sans test du cas d'ancien code, `seed-demo` sans version de code, version du secret globale à la base (suite en série), compteurs d'adresse remis à zéro à la rotation, lignes de plus de 100 caractères (mission 10a, ADR-231) | Non | Non | Mission 13 |
+| OP-N170 | Back-office : routes de lecture absentes du contrat (profil « qui suis-je » du personnel avec rôles et portées, liste des ventes et paiements, liste et résolution des anomalies, recherche de bracelet, portefeuille ou festivalier, modèles de téléphone et niveau NFC, extension `x-roles`) ; manques 1, 2, 3, 5, 6 et 8 de `docs/DOSSIER-DESIGN-BACKOFFICE.md` | Non | **Oui** (back-office inutilisable pour piloter un événement) | Mission 11b (décision du porteur du 23/11/2026) — **levé** le 25/11/2026 par la mission 11b (11 opérations, `x-roles`, ADR-235) |
+| OP-N171 | Back-office : créer une personne exige son `issuer` et son `subject` OIDC, aucun parcours d'invitation (manque 7 de `docs/DOSSIER-DESIGN-BACKOFFICE.md`) | Non | Non | Mission 12b (lié au choix du serveur d'identité) |
 | OP-N172 | Secret des codes de rattachement : rien ne vérifie qu'un changement de `CLAIM_CODE_HMAC_KEY` s'accompagne d'une hausse de `CLAIM_CODE_HMAC_KEY_VERSION` (seule une baisse de version est refusée au démarrage) ; un secret changé sans hausse rend inutilisables les codes émis, sans message clair (revue post-fusion de la 10a, M-5 ; consigné sur décision du porteur du 23/11/2026, ADR-232 ; numéros OP-N170 et OP-N171 réservés au dossier du back-office) | Non | Non | Mission 12b (secret porté par le KMS réel) |
+| OP-N173 | Rendu partiel en espèces : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul du jour (choix prudent : le seuil de la seconde personne est atteint plus vite) (mission 9c, ADR-234) | Non | Non | Mission 13 (recette) |
+| OP-N174 | Rendu partiel en espèces : les espèces dues (`L-ESP-A-RENDRE`) ne sont pas rendues par ce chemin (L2) ; `refundCashDue` reste la seule voie (mission 9c, ADR-234) | Non | Non | Sans objet (voulu, C-002 : guichet de retour inchangé) |
+| OP-N175 | Rendu partiel en espèces : le refus `operator.cash_partial_refund_allowed` n'a pas de message localisé propre (message de repli qui cite la règle) (mission 9c, ADR-234) | Non | Non | Mission 11 (back-office, messages d'écran) |
+| OP-N176 | Rendu partiel en espèces : `422 WALLET_BLOCKED` n'est pas listé dans la description de `refundPartialCash` (code existant du catalogue, contrat gelé) (mission 9c, ADR-234) | Non | Non | Mission 12 (écran du guichet) ; description à compléter par un ajout rétrocompatible signalé au porteur |
+| OP-N177 | Rendu partiel en espèces : une `refund_policy` sans `channels` est refusée (renforcement par rapport au guichet de retour) (mission 9c, ADR-234) | Non | Non | Sans objet (renforcement voulu) ; mission 13 pour confirmer en recette |
+| OP-N178 | Rendu partiel en espèces : pas de contrôle explicite du mode `TOPUP_DESK`, comme le guichet de retour (la session de caisse ouverte exigée n'existe que pour ce mode) (mission 9c, ADR-234) | Non | Non | Sans objet (aligné sur le guichet de retour) |
+| OP-N179 | Rendu partiel en espèces : les phases d'événement sont tenues par la matrice du moteur (`status-matrix.ts`), non par le code de l'opération : `WALLET_REFUND` `ONLINE` permis de `LIVE` à `CLOSED` non verrouillé, refusé en `DRAFT` (mission 9c, ADR-234) | Non | Non | Mission 13 (recette des phases) |
+| OP-N180 | Rendu partiel en espèces : deux tests absents, « paiement suivant accepté » (US1) et `VENDOR` explicite (mission 9c, ADR-234) | Non | Non | Mission 13 |
+| OP-N181 | Rendu partiel en espèces : la mutation du verrou du solde payé n'est détectée qu'environ 4 fois sur 5 (test de concurrence probabiliste) (mission 9c, ADR-234) | Non | Non | Mission 13 |
+| OP-N182 | Rendu partiel en espèces : le choix de l'index partiel `journal_transaction_partial_refund_idx` n'est pas mesuré à volume réel (sur 73 lignes le planificateur prend un autre index) (mission 9c, ADR-234) | Non | Non | Mission 13 (volume de recette) |
+| OP-N183 | Rendu partiel en espèces : le filtre `p.amount > 0` du cumul est défensif et n'est couvert par aucun test (sa mutation ne fait échouer aucun test) (mission 9c, ADR-234) | Non | Non | Mission 13 |
+| OP-N184 | Rendu partiel en espèces : des lignes de plus de 100 caractères (reformatage à la fusion) (mission 9c, ADR-234) | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
+| OP-N185 | Résolutions d'anomalie qui écrivent de l'argent : seuls 10 types sont classables sans écriture ; les 13 autres (dont `PSP_TOPUP_NOT_CREDITED`, `CASH_TOPUP_OVER_LIMIT`, `OFFLINE_SHORTFALL`) ne se traitent pas depuis le back-office et leur classement est refusé (mission 11b, ADR-236) | Non | **Oui** (confirmé par le porteur le 25/11/2026) | Mission 11c (résolutions d'anomalie, report type par type ; mission validée le 25/11/2026) |
+| OP-N186 | Le modèle de téléphone est déclaré par le terminal et n'est pas vérifié : un terminal compromis peut se déclarer d'un modèle « recommandé » ; le niveau est informatif et ne refuse jamais rien (C-003) (mission 11b, ADR-236) | Non | Non | Mission 12 (si l'attestation du terminal porte le modèle) |
+| OP-N187 | Matrice `x-roles` par échantillon (1 281 appels, 7 rôles du personnel) : un rôle oublié mais refusé à juste titre n'est pas détecté ; `initiatePspTopup`, `getPspTopup`, `cancelPspTopup` non jouées ; 99 opérations sans rôle déclaré abouti en 2xx ; `SUPERVISOR` d'`approveApprovalRequest` et `rejectApprovalRequest` déclaré par union d'actions ; `DEVICE`, `VENDOR`, `CUSTOMER`, `GATEWAY` non rejoués (mission 11b, ADR-236) | Non | Non | Mission 13 (recette) |
+| OP-N188 | Huit opérations sans route dans `apps/api/src` restent sans `x-roles` (`createPaymentIntent`, `getPaymentIntent`, `capturePaymentIntent`, `cancelPaymentIntent`, `listDevicePaymentIntents`, `listWebhookEndpoints`, `createWebhookEndpoint`, `deleteWebhookEndpoint`) : liste `DOUBTS_ACCEPTED` (mission 11b, ADR-236) | Non | Non | Mission qui écrit ces routes (elle déclare leurs rôles et vide la liste) |
+| OP-N189 | Recherche par numéro : la limite de débit est par personne, pas par numéro (plusieurs comptes complices contournent) ; l'audit ne garde pas le numéro, donc « qui a cherché ce numéro » ne se retrouve pas (mission 11b, ADR-236) | Non | Non | Décision du porteur (mission 12b si une empreinte devient acceptable) |
+| OP-N190 | Niveau NFC calculé à la lecture, sans historique (un changement de la liste change le niveau de tous les terminaux, sans trace) ; `nfcLevelFor` est asynchrone et prend un client SQL, contre la signature de `interfaces.md` §4 (mission 11b, ADR-236) | Non | Non | Mission 11 (écran) |
+| OP-N191 | Une personne de la plateforme reçoit le nom affiché fixe « Administration de la plateforme » (sa ligne `app_user` est invisible sous la RLS) (mission 11b, ADR-236 ; écart fonctionnel) | Non | Non | Mission 11 ou 12b |
+| OP-N192 | Ventes sans `sale_attribution` (canal inconnu, ventes de back-office) : absentes de la liste et `GET /sales/{id}` en `404` ; elles restent invisibles du back-office (mission 11b, décision du porteur du 25/11/2026, ADR-236) | Non | Non | Mission 13 (recette) |
+| OP-N193 | Liste des ventes : `SET LOCAL enable_sort = off` et chemin rapide « annulées » en deux temps dépendent du planificateur et des statistiques ; `REVERSED` combiné à `merchant_id`, `pos_id`, `vendor_id` ou `MERCHANT_ADMIN` reste sur la requête générale (non mesuré) ; le test de plan garde son propre SQL (mission 11b, ADR-236) | Non | Non | Mission 13 (volume de recette) |
+| OP-N194 | **Levé le 25/11/2026** (correctif d'intégration avant la fusion, décision du porteur) : test à deux événements de `reversedQuery`, assertion « aucun identifiant de A » du `404` de la liste sans filtre, cas `PLATFORM_ADMIN` rattaché à un prestataire pour la recherche par numéro, garde de consignation étendu à OP-N185–OP-N198 (mission 11b, ADR-236) | Non | Non | — (levé) |
+| OP-N195 | NFR-001 non mesuré pour `listAnomalies`, `getWalletOverview` et `searchCustomerByPhone` ; les chiffres de `searchMedia` et des ventes viennent de notes de lane, hors passe `SKIP_LATENCY` ; p95 `REVERSED` variable selon la charge de la machine (mission 11b, ADR-236) | Non | Non | Mission 13 |
+| OP-N196 | `classify_anomaly` ne vérifie pas que `p_actor` appartient au prestataire : l'API passe toujours l'identité de la session, mais une application compromise pourrait écrire un autre auteur (mission 11b, ADR-236) | Non | Non | Mission 11c |
+| OP-N197 | Écarts de forme et de documentation de la 11b (liste au §15) (mission 11b, ADR-236) | Non | Non | Mission 11 |
+| OP-N198 | Lignes de plus de 100 caractères dans plusieurs fichiers de la 11b (WP07, WP08 ; reformatage à la fusion) (mission 11b, ADR-236) | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
+| OP-N199 | PayDunya : la preuve d'origine d'une notification est une valeur fixe (`data[hash]` = SHA-512 de la clé maître), sans signature du contenu ni horodatage : qui connaît la valeur forge un signal ; effet borné à une relecture authentifiée (`checkout-invoice/confirm/{token}`), au plus une par recharge et par minute et par processus ; aucun crédit sur le signal (mission 12b-1, D2, ADR-238 ; **écart de sécurité décidé par le porteur le 26/11/2026**) | Non | Non (écart accepté ; PayDunya reste refusé en production jusqu'à l'essai : OP-N209) | Aucune mission tant que PayDunya ne signe pas son contenu ; réexamen à l'essai réel (porteur) |
+| OP-N200 | PayDunya : une recharge par carte est reçue mais non créditée (la confirmation ne porte ni preuve 3-D Secure ni empreinte : `threeDs: 'NOT_PERFORMED'`, règle d'ADR-77 gardée) ; anomalie, remboursement au payeur hors plateforme (OP-N82) (mission 12b-1, D7, ADR-238) | Non | Non (conséquence fonctionnelle acceptée) | Porteur, après l'essai de PayDunya en bac à sable |
+| OP-N201 | PayDunya : ni relevé, ni annulation, ni remboursement documentés ; `readStatement` rend une liste vide, `cancel` rend `cancelled: false` ; rapprochement des paiements PayDunya manuel (mission 12b-1, ADR-238) | Non | Non | Porteur ; levé si PayDunya publie un relevé (mission à ouvrir) |
+| OP-N202 | Attestation Android : les certificats d'usine expirés sont acceptés sous la seule racine Google `f92009e853b6b045` (assouplissement décidé par le porteur le 26/11/2026) ; l'exclusion des chaînes RKP (extension `1.3.6.1.4.1.11129.2.1.30`) n'a **aucun test** (mutation survivante) (mission 12b-1, WP12, ADR-239) | Non | Non (**Décision du porteur : 27/11/2026** : ne bloque pas la production ; l'assouplissement est décidé le 26/11/2026) | Mission 12 (test RKP, OID à confirmer à l'essai) |
+| OP-N203 | Attestation Apple (App Attest) : `apple_validation_category_01` et `apple_bundle_version_01` de `authData.extensions` ne sont pas contrôlés (étapes 10 et 11, assertion 7 et 8) : une attestation de catégorie invalide est acceptée aujourd'hui ; mineur : l'aaguid de production est admis en environnement `development` (mission 12b-1, WP12, ADR-239) | Non | Non (**Décision du porteur : 27/11/2026** : ne bloque pas la production ; écart ouvert jusqu'à la mission 12, décision du 26/11/2026 ; l'accès iOS à `/media/auth-keys` reste refusé : OP-N64) | Mission 12, avec un vecteur réel d'Apple |
+| OP-N204 | Wave : aucune clé d'idempotence documentée pour la création d'une session ; sur délai ou 5xx/429, la reprise passe par la recherche `client_reference` (filtrée sur la référence, montant et devise égaux), jamais par une seconde création à l'aveugle (mission 12b-1, WP05, ADR-240) | Non | Non | Essai réel de Wave (porteur) ; levé si Wave documente une clé |
+| OP-N205 | Relectures et `expires_at` Stripe tenus **en mémoire de chaque processus** : la borne « une relecture par recharge et par minute » est multipliée par le nombre d'instances ; perdue au redémarrage (filet : interrogation des recharges `PENDING` de plus de 2 min) ; mémoires bornées (10 000 et 5 000 entrées) (mission 12b-1, WP03, WP07, ADR-240) | Non | Non | Mesure à la recette avec plusieurs instances, puis décision du porteur (état partagé en base si nécessaire, décision du 27/11/2026) ; aucune mission affectée |
+| OP-N206 | Points « à confirmer à l'essai » de la mission 12b-1 (liste au §16) : levés ou consignés par la commande d'essai de chaque service avant d'ajouter le service à `PRODUCTION_ENABLED_SERVICES` (mission 12b-1, ADR-240) | Non | **Oui** (par service, via la garde : OP-N209) | Essais réels du porteur, service par service |
+| OP-N207 | Garde réseau des tests (`test/support/no-external-network.ts`) contournable par `http.request({ host: 'localhost', lookup: <personnalisé> })` ; rien dans la mission ne l'utilise (mission 12b-1, WP01, ADR-240) | Non | Non | Mission 13 (décision du porteur du 27/11/2026) ; durcissement proposé (en attente du porteur) : refuser `options.lookup` ou contrôler l'adresse résolue |
+| OP-N208 | Litige Stripe rattaché par relecture : aucun test ne prouve l'absence de transaction ouverte pendant `resolvePaymentReference` ; la borne d'une résolution par minute peut coïncider avec la reprise des 24 h (litige rattachable devenu anomalie `UNMATCHED_EXPIRED` : échec sûr, à traiter à la main) ; mutation survivante sur le contrôle « déjà vu » de `expireUnmatchedDispute` (code antérieur) (mission 12b-1, WP03, ADR-240) | Non | Non | Mission 13 (décision du porteur du 27/11/2026) |
+| OP-N209 | Aucun service réel de la 12b-1 ne tourne en production : `PRODUCTION_ENABLED_SERVICES` est vide (D3, D6) ; PSP et coffre : indisponibles (démarrage permis) ; KMS et copie des scellements : démarrage refusé. Les processus public et `tag-keys` refusent aussi de démarrer tant que le signataire des jetons d'appareil est un faux (OP-N73) ; **mise à jour du 30/11/2026 (mission 12b-2, ADR-241) : `device-ca` et `device-token-signer` s'ajoutent au périmètre de la garde par service (le réel non listé : `UntriedInProductionError` nommant le service ; le faux : `FakeInProductionError`) ; `tag-keys` démarre en production avec le seul JWKS, ce n'est pas un faux ; deux services de plus restent hors liste** ; limite : la preuve d'injection du test d'architecture des sites de construction ne porte que sur `S3SealCopy` (mission 12b-1, WP10, ADR-240) | Non | **Oui** | Essai réel de chaque service, puis PR relue qui l'ajoute à la liste (D6) |
+| OP-N210 | Commande d'essai : sans `--retention-days`, l'objet S3 de test prend la rétention de la configuration (3 650 jours, COMPLIANCE, irrévocable) ; si la désactivation des clés KMS de test échoue, leurs références ne sont pas affichées (à retrouver dans la console AWS) ; le compte rendu `psp.paydunya.sandbox` ne vaut pas preuve du service réel (mission 12b-1, WP11, ADR-240) | Non | Non | Porteur, à l'essai |
+| OP-N211 | Mineurs des relectures de la 12b-1, sans effet de sécurité connu (liste au §16) (mission 12b-1, ADR-240) | Non | Non | Mission 13 (décision du porteur du 27/11/2026) |
+| OP-N212 | PayDunya : la page `developers.paydunya.com/doc/FR/http_json` publie une clé principale d'exemple et des hash d'exemple (réponse `confirm`, IPN) ; `sha512(clé)` ne redonne aucun des deux (vérifié localement le 27/11/2026, plusieurs variantes) ; l'adaptateur compare `data[hash]` au SHA-512 de la clé principale, selon le texte de la documentation : **à confirmer à l'essai réel** (mission 12b-1, recherche du 27/11/2026, ADR-238) | Non | **Oui, pour la mise en production de PayDunya** (PayDunya est déjà hors de `PRODUCTION_ENABLED_SERVICES`, OP-N209) ; décision du porteur du 27/11/2026 | Mission 12b (essai réel de `psp.paydunya`) |
+| OP-N213 | Écart de sécurité accepté (C-006) : le processus public détient `kms:Sign` et `kms:GetPublicKey` sur les deux clés des terminaux (autorité et jetons, actives et retirées), et sur aucune autre ; une API publique compromise peut faire signer des certificats et des jetons tant qu'elle reste compromise, sans emporter les clés (mission 12b-2, ADR-241 ; **écart accepté par le porteur le 30/11/2026**, D3) | Non | Non (**décision du porteur du 01/12/2026**) | Réexamen à l'audit de sécurité externe (mission 13), **décision du porteur du 01/12/2026** |
+| OP-N214 | Limites de preuve du test d'architecture de la mission 12b-2 : import pour effet, `import()` dynamique et accès calculé par chaîne non vus ; fabriques bornées par leur nom ; `DEVICE_CA_GUARD` sans test sur le graphe public (liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**) | Mission 13 (**décision du porteur du 01/12/2026**) |
+| OP-N215 | Démarrage dégradé, recouvrement et clés de la mission 12b-2 : `TAG_JOB_POLL_SECONDS=0` rend le `503` définitif, `AccessDenied` et limitation de débit dégradent au lieu de refuser, clé refusée en fond (500), région par défaut, déni de service par KMS bloqué (A6), clé retirée sans borne codée (A3, sortie en OP-N217), refus des clés privées limité aux formes connues, course de `create-token-key` (liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**, hors point (6) : OP-N217) | Mission 13 (**décision du porteur du 01/12/2026** ; point (2) accepté, test à écrire en mission 13) |
+| OP-N216 | Mineurs des relectures de la 12b-2, sans effet de sécurité connu (mutations survivantes, dossier d'essai, écart de forme du mode des deux fabriques, texte « MÊME clé » du contrat ; liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**) | Mission 13 (**décision du porteur du 01/12/2026**) |
+| OP-N217 | Clé retirée parce que compromise : le code n'impose aucune durée à une clé retirée, qui reste acceptée (certificats et jetons qu'elle a signés) tant qu'elle figure dans le faisceau ou le JWKS ; sortie d'OP-N215 (6) (mission 12b-2, ADR-242 ; **décision du porteur du 01/12/2026**) | Non | **Oui** (**décision du porteur du 01/12/2026**) | Mission 13 ; condition de levée : borne codée, **ou** procédure de retrait (`quickstart.md`, « Clé compromise ») jouée et testée en recette |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -220,7 +267,7 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | OP-N45 | Les routes de la mission sont servies par trois processus (`x-process` du contrat) ; rien, dans le dépôt, n'aiguille une requête vers le bon | Une route de clés exposée par erreur sur l'API publique répondrait 404 (elle n'y est pas chargée) ; le risque est une indisponibilité, pas une fuite | Test d'isolation : chaque opération n'est servie que par son processus | **Mission 13** (recette V1) : aiguillage décrit et vérifié sur l'environnement de recette (confirmé par le porteur le 15/10/2026 ; ADR-101) | L'aiguillage par chemin est décrit et déployé ; `POST /media/auth-keys` et `/media-personalizations` n'atteignent que leur processus |
 | OP-N46 | À la personnalisation, la signature d'originalité NXP est vérifiée par le poste, pas par le serveur, qui n'en garde que l'empreinte (comparée à chaque lecture) | Un poste compromis enregistre une puce contrefaite comme authentique | Rôle `PERSONALIZER` dédié ; toute personnalisation est tracée avec son auteur | **Mission 12** (app terminal), avec l'auditeur sécurité (ADR-44) (confirmé par le porteur le 15/10/2026 ; ADR-101) | Le kit fournit la clé publique NXP et des vecteurs de signature, et le serveur vérifie lui aussi |
 | OP-N47 | Changer `CLAIM_CODE_HMAC_KEY` invalide toutes les empreintes de codes existantes ; aucune procédure de rotation | Une fuite de ce secret ne se répare qu'en réimprimant les codes | Le secret est hors de la base, obligatoire en production, 32 octets au moins | **Mission 10** (app festivalier) : proposée par l'agent le 16/10/2026, **à confirmer par le porteur** (ADR-104) ; elle reprend les flux qui lisent ces empreintes (rattachement, code de confirmation, consultation anonyme) | **Ancienne condition, écartée par la décision du porteur du 20/11/2026 :** une procédure de rotation (double empreinte pendant une période) est écrite et testée : un code émis sous l'ancien secret se rattache pendant la période, plus après. **LEVÉ le 20/11/2026 par la mission 10a, par une rotation immédiate (aucune période de double empreinte).** Mécanisme réel : `CLAIM_CODE_HMAC_KEY_VERSION` ; colonnes `media.claim_key_version`, `claim_code.key_version`, `media_claim.key_version` et signatures versionnées (migration `0097`) ; une empreinte d'une autre version compte comme absente ; démarrage de l'API refusé si la version est inférieure à `claim_key_version_max()` ; `reissue_claim_codes` et `reissuable_media` ; rôle `cashless_claimadmin` (`post-roles.sql` §14) ; commande `apps/api/src/cli/reissue-claim-codes.ts` ; procédure `docs/procedure-rotation-codes-rattachement.md`. **Test de levée :** `apps/api/test/integration/media/claim-rotation.spec.ts` (ancien code refusé comme inconnu, NFR-002), `apps/api/test/integration/cli/reissue-claim-codes.spec.ts` (« SC-003 »), `packages/ledger-sql/tests/tests_claim_key_version.sql`. **Test de borne inversé :** un ancien code ne se rattache plus après la rotation (l'ancienne condition exigeait qu'il se rattache pendant la période) ; ces mêmes tests échouent si une période de double empreinte réapparaît. **Mutations :** voir ADR-228 et `docs/passation-10a/preuves.md` (FR-007, FR-008). Limites : OP-N167 |
-| OP-N81 | Les PSP et le coffre des secrets sont des faux (un par fournisseur, `apps/api/src/psp/`) : un faux PSP produit des notifications signées avec des secrets de test | Crédits de portefeuille fabriqués par quiconque connaît le faux ; secrets de test au lieu de secrets par détenteur des fonds | Chaque faux porte `isFake` ; `assertProcessIsSafe` refuse le démarrage en production (processus public et `psp-poller`), test `production-guard.spec.ts` | Mission « Adaptateurs PSP réels » | Adaptateurs essayés contre le bac à sable de chaque PSP, coffre AWS réel, faux retirés de la production (ADR-131) |
+| OP-N81 | Les PSP et le coffre des secrets sont des faux (un par fournisseur, `apps/api/src/psp/`) : un faux PSP produit des notifications signées avec des secrets de test | Crédits de portefeuille fabriqués par quiconque connaît le faux ; secrets de test au lieu de secrets par détenteur des fonds | Chaque faux porte `isFake` ; `assertProcessIsSafe` refuse le démarrage en production (processus public et `psp-poller`), test `production-guard.spec.ts` | Mission « Adaptateurs PSP réels » | Adaptateurs essayés contre le bac à sable de chaque PSP, coffre AWS réel, faux retirés de la production (ADR-131). 12b-1 (ADR-237) : adaptateurs Wave, PayDunya, Stripe et coffre écrits, en attente de l'essai ; Orange Money reste à la 12b |
 | OP-N83 | CORRIGÉ en cycle 2 de WP14 (migration `0042`) : `wallet.other_block` tenu par le déclencheur `wallet_block_cause_guard` ; le déblocage « contestation » refuse (CL029) dès qu'une autre cause est active, quel que soit l'ordre | Un chemin de blocage qui écrirait `ACTIVE` lui-même lève aussi la contestation (comportement voulu : une personne habilitée de l'autre cause) | `unblock_wallet` refuse si `other_block` ; `block_wallet_after_chargeback` ne marque pas si `other_block` ; `tests_psp_topups.sql` (perte puis contestation, contestation puis perte, cause tierce puis deux contestations) ; `wallet-unblock.spec.ts` | Mission 13 (revue) | Un futur chemin de blocage (perte, fraude) à relire : il doit écrire `BLOCKED` sans annoncer l'origine « contestation » |
 | OP-N84 | LEVÉ le 29/10/2026 (WP14 cycle 2, décision du porteur) : `take_deposit(uuid,uuid)`, `refund_deposit(uuid,uuid)`, `refund_cash_due(...)` retirées de `post-roles.sql` (section 4) ; le moteur passe par `take_deposit_for_session`, `refund_deposit_for_session`, `refund_cash_due_for_session` et, sans compte désigné (mode `FROM_BALANCE`), par `take_deposit_from_balance` / `refund_deposit_from_balance` (0041) | Aucun : droit plus étroit que celui retiré | `tests_cash_psp_rights.sql` (`[A8-DETTE levée]` : EXECUTE refusé), `tests_execute_grants.sql`, `engine.spec.ts` (compte désigné refusé) | Levé | Aucune ; fonctions à faire relire par une personne |
 | OP-N85 | Reprise de la caution due : faite à l'écriture d'un crédit suivant, jamais seule | Un bracelet crédité sans sa caution due prise tant qu'aucun autre crédit n'arrive | Le travailleur de reprise (WP12) rejoue l'événement ; la caution est idempotente | Mission 13 (recette V1) | Reprise des cautions `DUE` par le travailleur, avec un test qui tue le processus entre COMMIT et `afterCommit` |
@@ -949,6 +996,15 @@ d'adaptateur AWS »), jamais nommé en dette. **Bloque la production : oui ; lev
   code et de l'environnement, SPEC §13.2), garde levée pour ces deux ports seulement.
 - **Test qui échoue si la limite s'élargit** : `apps/api/test/integration/end-to-end/device-latency.spec.ts` (« faux de
   … seul : démarrage refusé », pour l'autorité et pour le signataire), `apps/api/test/unit/production-guard.spec.ts`.
+
+- **Mise à jour du 30/11/2026 (mission 12b-2, ADR-241) : levé côté code, en attente de l'essai
+  réel.** Les deux adaptateurs réels existent (`apps/api/src/device-ca/kms-device-ca.ts`,
+  `apps/api/src/device-tokens/kms-token-signer.ts`), clés P-256 dans AWS KMS ; ils restent refusés
+  en production tant que `device-ca` et `device-token-signer` ne sont pas dans
+  `PRODUCTION_ENABLED_SERVICES` (vide). Le point n'est retiré qu'après les deux essais réels (`npm
+  run essai -w @cashless/api -- device-ca`, `-- device-token-signer`) et la PR relue qui lève la
+  garde ; **aucun essai n'a eu lieu contre AWS**. Écart accepté en échange : OP-N213 (§17). Le texte
+  d'origine ci-dessus est conservé.
 
 ### OP-N74 — Enrôlement sur un événement clos ou un point de vente supprimé (21 octobre 2026)
 
@@ -3104,3 +3160,675 @@ relecteurs (voir `docs/passation-10a/preuves.md`). **Non figé, consigné comme 
 `wallet_pending_offline_notice` (OP-N168) ; (c) course `CL065` (OP-N169) ; (d) `scope_type = 'EVENT'` de `0098`
 prouvé seulement depuis le cycle 2 de WP03 ; (e) délais réels de 10 s et 20 s (faux seulement, minuteries
 simulées) : mission 12b ; (f) auteur de la révocation non contrôlé par la base (OP-N165).
+
+---
+
+## 13. Mission 9c (rendu partiel en espèces au guichet) : consignation du 23/11/2026
+
+Écrit par WP06 à partir des notes de lane de WP01 à WP05 (journal d'états de la mission), des comptes rendus de
+relecture et des décisions du porteur du 23/11/2026. Mission Spec Kitty `remboursement-partiel-especes-01M84932`.
+Décision : ADR-233 ; limites : ADR-234 (OP-N173 à OP-N184). OP-N170 et OP-N171 restent réservés au dossier du
+back-office. **Preuves par FR, NFR, SC et contrainte** : `docs/passation-9c/preuves.md`. Aucun écart n'affaiblit la
+sécurité : le cumul par portefeuille et le refus d'une `refund_policy` sans `channels` la renforcent. Aucun droit
+nouveau pour `cashless_app`.
+
+### Lots de la mission
+
+| Lot | Contenu | Migrations et tests principaux |
+|---|---|---|
+| WP01 | Colonne `event.cash_partial_refund_enabled`, index partiel du cumul | `0100` ; `tests_cash_partial_refund.sql` |
+| WP02 | Contrat : `refundPartialCash`, deux schémas, propriété d'`Event` et d'`EventUpdate`, baseline | `contract-additions-9b.spec.ts` ; `check.mjs` |
+| WP03 | Réglages : catalogue, règle croisée `operator.cash_partial_refund_allowed` | `integration/configuration/partial-refund-settings.spec.ts` |
+| WP04 | Cumul du jour du portefeuille et seconde personne | `integration/media/partial-refund-threshold.spec.ts` |
+| WP05 | Opération `refundPartialCash` (contrôleur, service, audit) | `integration/media/partial-cash-refund.spec.ts`, `partial-cash-refund-concurrency.spec.ts` |
+| WP06 | Spécification, ADR, points ouverts, preuves | aucun code |
+
+### Décisions du porteur du 23/11/2026 (ADR-233)
+
+Cumul par portefeuille (renforcement du choix initial par bracelet) ; bracelets anonymes acceptés, frais à chaque
+rendu ; le prestataire autorise, l'organisateur active ; montant saisi débité, espèces remises nettes des frais ;
+ajouts au contrat acceptés. `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
+
+### Limites et écarts (ADR-234)
+
+Chaque entrée : **Bloque la production : non.** Mission qui la lève et condition dans le tableau de la section 2.
+
+- **OP-N173.** WP04 : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul (choix prudent, seuil atteint plus
+  vite). Test de borne : `partial-refund-threshold.spec.ts` (somme exacte du brut des rendus). **Condition de levée :**
+  décision du porteur de déduire les annulations, avec test.
+- **OP-N174.** Limite L2 : les espèces dues ne sont pas rendues par ce chemin. **Absence de test assumée** (absence de
+  fonction) ; `refundCashDue` reste la seule voie (C-002).
+- **OP-N175.** WP03 (relecture) : pas de message localisé propre pour `operator.cash_partial_refund_allowed`.
+  Test de borne : `partial-refund-settings.spec.ts` (« sans autorisation du prestataire : 422 »).
+- **OP-N176.** WP05 : `422 WALLET_BLOCKED` absent de la description de `refundPartialCash` (`interfaces.md` le
+  donne). Test : `partial-cash-refund.spec.ts` (« portefeuille bloqué : 422 WALLET_BLOCKED »). Le contrat est gelé :
+  tout ajout est rétrocompatible et signalé au porteur avant.
+- **OP-N177.** WP05 : `refund_policy` sans `channels` refusée (renforcement). Test :
+  `partial-cash-refund.spec.ts` (« politique fermée ou sans canal CASH : même refus »).
+- **OP-N178.** WP05 : pas de contrôle explicite du mode `TOPUP_DESK` (comme le guichet de retour) ; la session
+  ouverte exigée n'existe que pour ce mode, ce qui évite un `DEVICE_MODE_NOT_ALLOWED` hors contrat. Test :
+  `partial-cash-refund.spec.ts` (« terminal sans session de caisse ouverte : 409 »).
+- **OP-N179.** WP05 : phases d'événement tenues par la matrice du moteur (`status-matrix.ts`), non par le code de
+  l'opération ; aucun contrôle ajouté, donc aucune mutation possible dans le code du lot. Test :
+  `partial-cash-refund.spec.ts` (« phase de l'événement refusée : 422 ; phase permise (clôture) »). **Condition de
+  levée :** décision du porteur d'un contrôle de phase propre à l'opération.
+- **OP-N180.** WP05 (relecture) : tests absents « paiement suivant accepté » (US1, le bracelet ACTIVE et le solde
+  sont relus seulement) et `VENDOR` explicite. **Absence assumée.**
+- **OP-N181.** WP05 (relecture) : mutation du verrou `lockWalletPaidBalance` détectée 4 fois sur 5 seulement. Test :
+  `partial-cash-refund-concurrency.spec.ts` (20 envois, exactement 10 rendus ; 20 envois sur deux bracelets,
+  maximum 5 000, exactement 5). Le verrou du bracelet suffit à une file unique par bracelet ; seul le cas de deux
+  bracelets du même portefeuille exerce le verrou du portefeuille.
+- **OP-N182.** WP01 et WP04 : le plan retenu par le planificateur n'est mesuré que sur 73 lignes (index
+  `journal_transaction_ledger_id_occurred_at_idx`) ; l'index partiel n'est pris qu'en forçant les réglages.
+  Test de borne : `tests_cash_partial_refund.sql` (existence de l'index), qui ne prouve pas son choix à volume
+  réel.
+- **OP-N183.** WP04 : filtre `p.amount > 0` défensif, sa mutation ne fait échouer aucun test ; juste puisque les
+  débits du portefeuille payé sont positifs. **Absence assumée.**
+- **OP-N184.** Lignes de plus de 100 caractères dans plusieurs fichiers du lot (reformatage à la fusion).
+- **Faits consignés sans OP.** (a) WP03 : la création d'événement ignore `cash_partial_refund_enabled`
+  (`EventCreate` inchangé, défaut `false` conservé ; test `partial-refund-settings.spec.ts`, « la création ne peut pas
+  activer le réglage »). (b) WP04 : écart à `interfaces.md`, paramètre `ledgerId` ajouté aux signatures de
+  `partialRefundDayTotal` et de `requireApprovalOverDailyCumul` (index partiel en tête `ledger_id`), accepté par
+  l'orchestrateur ; WP05 passe le grand livre du terminal ; test : `partial-refund-threshold.spec.ts` (« le grand livre
+  filtre »).
+- **Mission qui les lève.** 11, 12 et 13 selon le tableau de la section 2. **Report.** `PROMPTS-A-ENVOYER.md` (11,
+  12, 13) et `PRD.md`.
+
+### Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`)
+
+L'agent qui a écrit le code ne vaut pas relecture indépendante. Droits de la base, argent, contrat :
+
+- `apps/api/src/media/lifecycle/partial-refund.service.ts` (ordre des verrous, cumul, droits, frais, écriture de la
+  caisse) ;
+- `apps/api/src/media/lifecycle/partial-refund-threshold.ts` (cumul du jour du portefeuille, seconde personne, lu sous
+  le verrou du solde payé) ;
+- `packages/ledger-sql/migrations/0100_event_cash_partial_refund.sql` (colonne, index partiel, aucun `GRANT`) ;
+- `apps/api/src/configuration/bounds-validator.ts` (règle croisée `operator.cash_partial_refund_allowed`) ;
+- `apps/api/src/configuration/settings-catalog.ts` (matrice des droits de réglage : `setBy` `OPERATOR_ADMIN` pour
+  `cash_partial_refund_allowed`, `ORGANIZER_ADMIN` pour `cash_partial_refund_enabled`) ;
+- `packages/contracts/openapi.yaml`, `tools/contract-stability/contract-baseline.json` et le test de gel
+  `apps/api/test/unit/contracts/contract-additions-9b.spec.ts` (décision du porteur).
+
+Exhaustivité revérifiée le 23/11/2026 par `git diff --name-only $(git merge-base main HEAD)..HEAD` : les autres
+fichiers modifiés hors tests et documentation sont de câblage sans droit ni secret
+(`partial-refund.controller.ts`, `return.module.ts`, `audit.service.ts` : une valeur d'union,
+`MEDIA_PARTIAL_CASH_REFUNDED`), de configuration d'essai (`jest.config.cjs`, `.github/workflows/ledger-tests.yml` :
+étape seule de la concurrence) ou générés (`packages/contracts/generated/openapi.ts`, fichiers Dart de
+`packages/contracts/dart/`).
+
+### Tests de borne écrits avec la mission et ce qui reste non figé
+
+Mutations rejouées par les relecteurs (voir `docs/passation-9c/preuves.md`). **Non figé, consigné comme limite :**
+(a) OP-N180 ; (b) OP-N181 ; (c) OP-N182 ; (d) OP-N183 ; (e) OP-N174.
+
+## 14. Dossier de design du back-office : consignation du 24/11/2026
+
+Numéros réservés le 23/11/2026 et consignés le 24/11/2026, au reversement du dossier
+(`docs/DOSSIER-DESIGN-BACKOFFICE.md`, copie du document de travail en ligne).
+
+- **OP-N170.** Manques 1, 2, 3, 5, 6 et 8 du dossier (« Manques de l'API »), vérifiés absents de `openapi.yaml` le
+  23/11/2026. Le dossier les rangeait sous OP-N164, numéro repris entre-temps par la mission 10a. Levée : mission 11b. **Levé le 25/11/2026** (ADR-235 ; fiche au §15).
+- **OP-N171.** Manque 7 : pas de parcours d'invitation d'une personne du personnel ; sa création exige `issuer` et
+  `subject` OIDC. Lié au choix du serveur d'identité (PRD §4). Levée : mission 12b.
+
+---
+
+## 15. Mission 11b (routes serveur du back-office) : consignation du 25/11/2026
+
+Écrit par WP11 à partir des notes de lane de WP01 à WP10 (journal d'états de la mission), des comptes rendus de relecture
+et des décisions du porteur des 24 et 25/11/2026. Mission Spec Kitty `routes-backoffice-01M86KT6`. Décisions :
+ADR-235 ; limites : ADR-236 (OP-N185 à OP-N198). **OP-N170 levé.** OP-N171 (invitation du personnel) reste à la mission
+12b. **Preuves par FR, NFR, SC et contrainte** : `docs/passation-11b/preuves.md`. **Note aux équipes** :
+`docs/passation-11b/note-equipes.md`. Aucun écart n'affaiblit la sécurité sans décision du porteur ; les renforcements sont
+dans ADR-235. **Droits nouveaux de `cashless_app`**, nommés dans ADR-235 : `SELECT` sur `sale_overview`,
+`anomaly_overview`, `phone_model` ; `EXECUTE` sur `classify_anomaly`, `anomaly_classifiable`, `normalize_phone_model`,
+`set_device_model`.
+
+### Lots de la mission
+
+| Lot | Contenu | Migrations et tests principaux |
+|---|---|---|
+| WP01 | Classement d'anomalie (`classify_anomaly`), modèles de téléphone, `set_device_model`, droits (D4) | `0101` ; `post-roles.sql` § 15 ; `tests_backoffice_writes.sql` |
+| WP02 | Vues `sale_overview` et `anomaly_overview`, index des ventes | `0102` ; `post-roles.sql` § 16 ; `tests_backoffice_read_views.sql` |
+| WP03 | Contrat : 11 opérations, schémas, `device_model`, `nfc_level`, baseline | `contract-additions-9b.spec.ts` ; `check.mjs` |
+| WP04 | `x-roles` sur 226 opérations, garde de présence | `x-roles.test.mjs` ; `check.mjs` |
+| WP05 | Profil du personnel `GET /staff/me`, balayage d'isolement | `staff-profile.spec.ts` ; `backoffice-isolation.spec.ts` |
+| WP06 | Ventes (liste, détail, pagination, latence) | `sales.spec.ts`, `sales-pagination.spec.ts`, `sales-latency.spec.ts` |
+| WP07 | Anomalies (liste, classement) | `anomalies.spec.ts`, `anomalies-classification.spec.ts`, `anomalies-concurrency.spec.ts` |
+| WP08 | Recherche (bracelet, portefeuille, numéro), débit, audit | `search.spec.ts`, `search-customer.spec.ts`, `search-rate-limit.spec.ts` |
+| WP09 | Modèles de téléphone, niveau NFC, `device_model` des terminaux | `phone-models.spec.ts`, `phone-models-devices.spec.ts` |
+| WP10 | Matrice de fidélité de `x-roles` | `x-roles-matrix.spec.ts` |
+| WP11 | Spécification, ADR, points ouverts, preuves | aucun code |
+
+### Décisions du porteur (ADR-235)
+
+D1 à D10 du 24/11/2026 (types classables tenus par la base, modèle déclaré par le terminal, matrice échantillon, retrait du
+droit direct de clore une anomalie, audit sans numéro, table de plateforme, aucun code d'erreur nouveau). Du 25/11/2026 :
+libellé fixe de la plateforme, ventes sans attribution exclues, `x-roles` alignés sur le code (3 rôles retirés), gel
+`contract-additions-9b.spec.ts` retouché au plus juste, `x-roles.test.mjs` en CI. `SPECIFICATION.md` §12.2 et §15 amendés
+le 24/11/2026 **sans changer le numéro de version**. **Contradiction §12.2 :** le schéma compte 23 types, le tableau en
+listait 22 (et non 21 comme le disait `research.md`) : seul `PSP_TOPUP_NOT_CREDITED` manquait, `CASH_TOPUP_OVER_LIMIT`
+y figurait déjà ; le schéma prime (§0.3), aucun type ajouté ni retiré de la base (C-005).
+
+### Limites et écarts (ADR-236)
+
+- **OP-N185.** Résolutions d'argent reportées, **type par type** : les 13 types non classables sont `OFFLINE_SHORTFALL`,
+  `VOID_CONFLICT`, `ONLINE_CONFIRMED_MISSING`, `NON_COMPLIANT_OPERATION`, `LATE_OFFLINE_SYNC`, `PSP_MISMATCH`,
+  `PSP_TOPUP_OVER_LIMIT`, `PSP_TOPUP_NOT_CREDITED`, `EDGE_REPLAY_FAILED`, `LATE_CHARGEBACK`, `PERIOD_CLOSED_OPERATION`,
+  `CASH_TOPUP_OVER_LIMIT` et `SEQ_GAP` (levé par `waiveSeqGap`, deux personnes, qui garde sa voie). `PSP_TOPUP_NOT_CREDITED` :
+  remboursement au payeur hors plateforme (OP-N82). `CASH_TOPUP_OVER_LIMIT` : se clôt au rendu (`refund_cash_due`).
+  Le refus est testé (`anomalies-classification.spec.ts`). Condition de levée : une route de résolution par type, avec
+  écriture au grand livre et seconde personne si la politique l'exige.
+- **OP-N186.** Modèle déclaré, non vérifié. Test : `phone-models-devices.spec.ts` (« C-003 : valeur inconnue, mal formée ou
+  énorme : toujours enrôlé, jamais 4xx »). Condition : attestation du terminal portant le modèle, ou limite acceptée.
+- **OP-N187.** Matrice par échantillon (D3). **Chiffres** : 1 281 appels, 186 opérations jouées, 7 rôles du personnel
+  (note de lane de WP10, ~25 s) au lieu des ~470 de D3 ; 99 opérations sans rôle déclaré abouti en 2xx (un rôle déclaré
+  recevant un 403 autre que `FORBIDDEN` y passerait sans bruit) ; `initiatePspTopup`, `getPspTopup`, `cancelPspTopup` non
+  jouées (401 de la garde du terminal ; preuve restante : `topup-isolation`). Trois dérives trouvées par la matrice
+  (`listCashSessions`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`) alignées sur le code le 25/11/2026 :
+  renforcement, voir ADR-235. Condition : matrice complète à la recette.
+- **OP-N188.** Huit opérations sans route : voir la ligne du tableau. Test : `x-roles.test.mjs` (la liste est explicite ; une
+  opération qui n'est plus douteuse doit en sortir).
+- **OP-N189.** Débit par personne ; audit sans numéro. Tests : `search-rate-limit.spec.ts`, `search-customer.spec.ts`
+  (« NFR-006 : le numéro n'apparaît ni en audit, ni en journal, ni en réponse en clair »).
+- **OP-N190.** Niveau NFC sans historique ; `nfcLevelFor(client, manufacturer?, model?)` asynchrone avec client SQL
+  (WP09), contre `nfcLevelFor(manufacturer?, model?)` de `interfaces.md` §4. Le commentaire de `TenantTx.withoutTenant`
+  (seul usage prévu : fonction `SECURITY DEFINER`) est devenu inexact : `PhoneModelsService.read` l'emploie pour lire
+  `phone_model`, car `cashless_platform` n'a pas `SELECT` sur cette table (D9).
+- **OP-N191.** Nom affiché de la plateforme (décision du porteur du 25/11/2026) : le vrai nom reste à lire par une voie
+  autorisée (fonction `SECURITY DEFINER` hors `0101` et `0102`, ou module chargé par `AppModule`). Pas d'ADR propre : écart
+  fonctionnel, non de sécurité (mais cité dans ADR-236).
+- **OP-N192.** Ventes sans `sale_attribution` : exclues de la liste (`sales.spec.ts`, « vente sans attribution (canal nul) :
+  absente de la liste, et la page reste conforme » ; mutation : 6 tests rouges), `404` pour le détail (relecture de WP06,
+  cycle 4 : mutation, 1 rouge). Le contrat reste inchangé (`channel` requis).
+- **OP-N193.** `SET LOCAL enable_sort = off` : contournement du planificateur, dépend des statistiques, à réévaluer si la
+  volumétrie change. Chemin rapide `REVERSED` : teste `EXISTS sale_attribution` tandis que la vue teste `channel IS NOT
+  NULL` (équivalent tant que `channel` est non nul en table). Forme en deux temps : `IN (sous-requête)` mesurait 900 ms,
+  `= ANY(ARRAY(...))` environ 37 ms. `REVERSED` combiné à `merchant_id`, `pos_id`, `vendor_id` ou `MERCHANT_ADMIN` : requête
+  générale, non mesurée. Le test de plan de `sales-latency.spec.ts` garde son propre SQL pour les annulées.
+- **OP-N194 (levé le 25/11/2026).** Tests ajoutés avant la fusion, sans code de production, chacun avec sa mutation rejouée
+  puis annulée : (1) `sales-pagination.spec.ts`, « deux événements du même prestataire : aucune vente de l'autre, pages
+  pleines, has_more exact » (retrait de `t.event_id = $1` de la CTE de `reversedQuery` : 8 tests rouges dans le fichier, dont
+  celui-ci) ; (2) `sales.spec.ts`, « hors portée : 404 » : aucun identifiant de A dans le corps de l'erreur de la liste
+  sans filtre et du détail (détail de l'erreur qui rend un identifiant de commerçant de A : rouge) ; (3)
+  `search-customer.spec.ts`, « PLATFORM_ADMIN rattaché à un prestataire : 403 quand même, sans audit » (`PLATFORM_ADMIN` ajouté
+  à `CUSTOMER_ROLES` : rouge ; la base refuse de rattacher ce rôle, le test le rattache en contournant le déclencheur avec
+  `session_replication_role = replica`) ; (4) `consignation.spec.ts` couvre OP-N185 à OP-N198 et ADR-235, ADR-236.
+- **OP-N195.** NFR-001 : `searchMedia` mesuré à 30 ms de p95 sur 200 000 bracelets (note de lane de WP08 ; test de
+  `search.spec.ts` écarté par `SKIP_LATENCY`, à rejouer hors `SKIP_LATENCY` avant la clôture) ; `getWalletOverview`,
+  `searchCustomerByPhone`, `listAnomalies` : **non établi**.
+- **OP-N196.** `classify_anomaly` : l'auteur vient de la session (test, corps, en-tête et paramètre forgés ignorés) ; la base
+  ne vérifie pas son prestataire ; seule `cashless_app` peut exécuter la fonction. Test : `anomalies-classification.spec.ts`
+  (« l'auteur est toujours la personne de la session »). Condition : contrôle de l'auteur dans la fonction.
+- **OP-N197.** Écarts de forme et de documentation, sans effet sur la sécurité : (a) les erreurs `CL066` à `CL069` sont
+  traduites dans `anomalies.service.ts` et non dans `sqlstate-map.ts`, dont l'en-tête (et celui de `0101`) dit « lot
+  WP07 » : corriger le commentaire de `0101` n'est pas permis (migration existante), cette note en tient lieu ;
+  (b) `reason: ANOMALY_KIND_NOT_CLASSIFIABLE` est une extension de premier niveau du `422`, pas « dans le détail » comme le
+  disait `interfaces.md` ; (c) `media_id` sort dans `Anomaly` (conforme au contrat) ; `detail` et `ledger_id` ne sortent pas ;
+  (d) `searchMedia` rend `400` (contrat) et non `422` (prompt de T029) ; un code imprimé mal formé rend une liste vide ;
+  (e) `GET /staff/me` d'une personne sans rôle actif répond `200` avec `assignments` vide ; (f) `contracts/backoffice-routes.md`
+  dit 230 entrées de référence au 24/11/2026, WP04 en compte 226 annotées et 8 douteuses : écart de décompte non expliqué ;
+  (g) **anomalie sans grand livre (`ledger_id IS NULL`, signal de sécurité d'un bracelet sans portefeuille) : seul
+  `OPERATOR_ADMIN` du prestataire la lit et la classe** ; `ORGANIZER_ADMIN` ne la voit pas dans la liste et reçoit `404` au
+  classement (analyse F3, `anomalies.spec.ts`, `anomalies-classification.spec.ts`) ; elle n'a ni événement, ni montant, ni devise.
+- **OP-N198.** Lignes de plus de 100 caractères : 21 lignes de commentaire de WP07 et 42 lignes de WP08 (relectures).
+
+### Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`)
+
+L'agent qui a écrit le code ne vaut pas relecture indépendante. Clés, droits de la base, cryptographie, donnée personnelle :
+
+- `packages/ledger-sql/post-roles.sql` § 15 et § 16 (retrait de `UPDATE (status, resolution_tx_id)`, `GRANT` de
+  `cashless_app`, `REVOKE` sur les vues) ;
+- `packages/ledger-sql/migrations/0101_anomaly_classification_phone_models.sql` (cinq fonctions `SECURITY DEFINER`,
+  `search_path = public, pg_temp`, contraintes de classement, verrou `FOR UPDATE`) et
+  `packages/ledger-sql/migrations/0102_backoffice_read_views.sql` (vues `security_invoker`, index) ;
+- `apps/api/src/search/search-scope.ts` (portée de la recherche, hors portée = vide ou `404`) et
+  `apps/api/src/search/search-rate-limit.ts` (débit compté en base sur l'audit) ; `apps/api/src/search/search.service.ts`
+  et `phone-mask.ts` (numéro de téléphone : jamais en audit, masqué en réponse) ;
+- `apps/api/src/anomalies/anomalies.service.ts` et `anomaly-scope.guard.ts` (portée, auteur de la session, traduction des
+  erreurs `CL066` à `CL069`) ;
+- `apps/api/src/devices/phone-models/phone-models.service.ts` (connexion de plateforme, `withoutTenant`),
+  `declare-device-model.ts` (sous `SAVEPOINT`, C-003), et les retouches de `enrollment.service.ts` et
+  `heartbeat.controller.ts` (chemins d'authentification des terminaux) ;
+- `apps/api/src/sales/sales.service.ts` (filtre de portée du commerçant dans la requête, `enable_sort = off`) ;
+- `apps/api/src/staff-profile/staff-profile.service.ts` (profil de l'appelant seulement) ;
+- `packages/contracts/openapi.yaml`, `tools/contract-stability/contract-baseline.json` et
+  `tools/contract-stability/x-roles/roles.json` (table des rôles déclarés, source de la matrice) ; le test de gel
+  `apps/api/test/unit/contracts/contract-additions-9b.spec.ts` (retouche de WP04 et de WP10, exemption `x-roles`).
+
+Exhaustivité revérifiée le 25/11/2026 par `git diff --name-only $(git merge-base HEAD feat/routes-backoffice)..HEAD` : les
+autres fichiers modifiés hors tests et documentation sont de câblage sans droit ni secret (modules et contrôleurs,
+`audit.service.ts` : cinq valeurs d'union, `config.ts` : `STAFF_PHONE_SEARCH_PER_MINUTE`), de configuration d'essai
+(`jest.config.cjs`, `ledger-tests.yml`, `package.json` : `check:stability`) ou générés (`packages/contracts/generated/`,
+`packages/contracts/dart/`).
+
+### Tests de borne écrits avec la mission et ce qui reste non figé
+
+Mutations rejouées par les relecteurs (voir `docs/passation-11b/preuves.md`). **Non figé, consigné comme limite :**
+OP-N185, OP-N187, OP-N188, OP-N190, OP-N191, OP-N193, OP-N195, OP-N197.
+
+## 16. Mission 12b-1 (adaptateurs des fournisseurs déjà choisis) : consignation du 27/11/2026
+
+Écrit par WP13 à partir des notes de lane de WP01 à WP12 (journal d'états de la mission, `status.events.jsonl`), des comptes
+rendus de relecture (`tasks/WPxx-*/review-cycle-N.md`) et des décisions du porteur du 26/11/2026. Mission Spec Kitty
+`adaptateurs-fournisseurs-choisis-01M8BXJA`. Décisions : ADR-237 ; PayDunya : ADR-238 ; attestations : ADR-239 ; limites :
+ADR-240 (OP-N199 à OP-N212). **Preuves par FR, NFR, SC et contrainte** : `docs/passation-12b-1/preuves.md`. **Note aux
+équipes et au porteur** : `docs/passation-12b-1/note-equipes.md`. Comparaison aux documentations d'Android et d'Apple :
+`docs/passation-12b-1/attestations-comparaison.md`. **Aucune migration, aucun `.sql` généré modifié (C-006), aucun droit
+nouveau de la base.**
+
+**Libellés « 12b » précisés (T056), rien d'effacé.** « 12b-1 » nomme ce que cette mission livre : adaptateurs conformes de
+Wave, PayDunya et Stripe, coffre AWS Secrets Manager (secrets des PSP), AWS KMS (cinq ports), copie S3 Object Lock des
+scellements, garde de production par service, commande d'essai par service. « 12b » (reste) nomme ce que la 12b-1 ne livre
+pas : Orange Money (documentation non publique, D1), fournisseurs OTP (WhatsApp, SMS), serveur d'identité OIDC (OP-N56,
+OP-N171), signature NXP (OP-N46), matériel de clés de la passerelle (OP-N100, OP-N101, OP-N113), notificateur d'alertes
+(OP-N132), secrets applicatifs dans le coffre (OP-N154), clé de l'IBAN par le KMS (OP-N150), autorité des terminaux et
+signataire des jetons d'appareil (OP-N73), banque. **Levés côté code, en attente de l'essai réel** (le point n'est retiré
+qu'après l'essai et la PR qui lève la garde) : OP-N41 (service de clés, cinq ports), OP-N89 (signature et clés de contenu
+des snapshots), OP-N131 (copie externe des scellements), et la partie « adaptateurs Wave, PayDunya, Stripe et coffre des
+secrets des PSP » d'OP-N81. OP-N82 : inchangé (le remboursement au payeur reste hors plateforme, D5).
+
+### Lots de la mission
+
+| Lot | Contenu | Tests principaux (sous `apps/api/test/`) |
+|---|---|---|
+| WP01 | Socle : `axios` 1.21.1 et SDK AWS 3.1172.0 épinglés, client HTTP commun (délai, essais bornés, journal sans secret), réglages, garde réseau des tests | `unit/psp/psp-http.spec.ts`, `support/no-external-network.ts` |
+| WP02 | Port PSP à deux verdicts (`NOTIFICATION`, `SIGNAL`), signature HMAC paramétrée | `unit/psp/hmac-signature.spec.ts`, `unit/psp/fake-signal-psp-adapter.spec.ts` |
+| WP03 | Réception d'un signal, relecture asynchrone, litige Stripe relu | `integration/topups/signal-relecture.spec.ts`, `integration/topups/dispute-relecture.spec.ts`, `unit/webhooks/after-response.spec.ts` |
+| WP04 | Contrat D9 : `receivePspWebhook` en formulaire, description par fournisseur | `unit/contracts/receive-psp-webhook-12b1.spec.ts`, `unit/contracts/contract-additions-9b.spec.ts` |
+| WP05 | Adaptateur Wave | `unit/psp/wave/wave-adapter.spec.ts` |
+| WP06 | Adaptateur PayDunya | `unit/psp/paydunya/paydunya-adapter.spec.ts` |
+| WP07 | Adaptateur Stripe | `unit/psp/stripe/stripe-adapter.spec.ts` |
+| WP08 | Coffre AWS Secrets Manager | `unit/psp/aws/secrets-manager-store.spec.ts` |
+| WP09 | AWS KMS (cinq ports) et copie S3 Object Lock | `unit/kms/aws/aws-kms.spec.ts`, `unit/sealing/s3-seal-copy.spec.ts` |
+| WP10 | Garde de production par service, sélection faux / réel | `unit/external-services/production-enabled.spec.ts`, `unit/production-guard.spec.ts`, `unit/processes.spec.ts`, `integration/topups/real-adapters-credit.spec.ts` |
+| WP11 | Commande d'essai par service | `unit/external-services/trial/trial.spec.ts` |
+| WP12 | Attestations Android et Apple comparées aux documentations | `unit/attestation/android.spec.ts` |
+| WP13 | Consignation, preuves, note aux équipes | `integration/invariants-cloture/consignation.spec.ts` |
+
+### Retouches hors carte relevées (notes de lane)
+
+WP02 (compilation, signature de `PspSecretBinding` et verdicts) : `webhook-verifier.ts`, `webhook-intake.service.ts`,
+`psp-topup-poller.worker.ts`, `psp-topups.service.ts`, `psp-simulation.service.ts` et des tests de `integration/webhooks/` ;
+le refus provisoire de `SIGNAL` dans `webhook-verifier.ts` a été remplacé par WP03. WP03 : `rejections.spec.ts`,
+`verifier.spec.ts`, `event-dispatcher.ts` (résolution du litige, à surveiller à la fusion), `dispute-relecture.spec.ts` et
+`unit/webhooks/after-response.spec.ts` (nouveaux, hors `owned_files`). WP04 : `tools/contract-stability/check.test.mjs`
+(313 entrées admises) et `contract-additions-9b.spec.ts` (trois pointeurs D9 exacts). WP07 : `psp-adapter.port.ts`
+(méthode facultative `resolvePaymentReference`). WP10 : `kms/aws/aws-kms-client.ts` (nouveau), `processes.spec.ts`,
+`crypto-production.spec.ts`, `psp-production.spec.ts`, et les marques de `s3-seal-copy.ts`, `paydunya-adapter.ts`,
+`aws-kms.ts`. WP12 : `android-key-attestation.ts` (exception, cycle 2). `contracts/psp-fournisseurs.md` (tableau :
+`attempt_acknowledged`, litige, session `open` après un refus) est corrigé par l'orchestrateur, non par WP13.
+
+### Écarts qui renforcent la sécurité, faits puis consignés (règle 1 de `CLAUDE.md`)
+
+Détail dans ADR-237. Corps brut d'un signal non conservé (WP03) ; session Stripe d'une autre recharge : `UNKNOWN`, `cancel`
+vrai seulement si la session est `expired`, relevé de plus de 100 pages en erreur, jamais tronqué (WP07) ; recherche Wave
+filtrée sur la référence, reprise à montant et devise égaux, relevé borné à 31 jours (WP05) ; secret PayDunya dont
+`notification` diffère de `credentials.master_key` refusé `REF_INVALID` (WP08, analyse L4) ; refus d'un faux au niveau des
+fabriques de production et marques sur les six adaptateurs (WP10) ; sortie de la commande d'essai refusée si elle porte une
+valeur lue, une référence ou un compartiment (WP11) ; `AWS_ENDPOINT_URL` et adresses de PSP non `https` refusés en
+production (WP01).
+
+### Limites et écarts (ADR-237 à ADR-240)
+
+- **OP-N199.** Preuve d'origine PayDunya fixe (D2). **Écart de sécurité décidé par le porteur le 26/11/2026.** Risque : qui
+  connaît le SHA-512 de la clé maître (ou lit une notification passée) forge un signal ; l'effet est borné à une relecture
+  authentifiée au plus par recharge et par minute et par processus (`CONFIRM_MIN_INTERVAL_MS`), sans montant ni crédit.
+  Compensations : le signal ne porte ni montant ni devise ; le crédit n'a lieu que sur `getStatus` (appel à
+  `checkout-invoice/confirm/{token}` avec les clés de la configuration), au montant confirmé, devise de la configuration (XOF) ;
+  comparaison du hash à temps constant. **Tests de borne** : `paydunya-adapter.spec.ts` (« borne OP PayDunya (D2) » : « un signal
+  valide ne porte aucun montant, aucune devise, aucune carte », « signal « completed » mais confirmation pending : rien n'est
+  PAID »), `signal-relecture.spec.ts` (« 100 signaux d'identifiants distincts : une relecture (borne par minute), un seul
+  crédit », « signal valide mais montant différent chez le PSP : aucune écriture, anomalie PSP_MISMATCH », « signal à preuve
+  fausse : 401, rien conservé, aucun appel à getStatus »), `real-adapters-credit.spec.ts` (PayDunya). Condition de levée :
+  PayDunya signe son contenu ; réexamen à l'essai réel.
+- **OP-N200.** Carte PayDunya non créditée (D7). Conséquence : le festivalier qui paie par carte via PayDunya voit sa recharge
+  « reçue, non créditée » et une anomalie est ouverte ; remboursement hors plateforme (OP-N82). Tests :
+  `paydunya-adapter.spec.ts` (« carte jamais déclarée 3-D Secure (D7) »), `real-adapters-credit.spec.ts` (« PayDunya : 100
+  signaux identiques, une relecture, aucun crédit (carte sans 3-D Secure, D7) »). Condition de levée : l'essai en bac à sable
+  montre une preuve 3-D Secure dans la confirmation ; décision du porteur.
+- **OP-N201.** PayDunya sans relevé ni annulation. Test : `paydunya-adapter.spec.ts` (« sans appel : non annulé, relevé non pris
+  en charge »). Le rapprochement « grand livre = relevé » ne voit aucune ligne PayDunya : à faire à la main (anomalies PSP
+  existantes, OP-N82).
+- **OP-N202.** Exception Android. Risque : un certificat intermédiaire ou racine expiré, sous la racine d'usine Google
+  `f92009e853b6b045` (reconnue par le SHA-256 de sa clé publique, `GOOGLE_FACTORY_ROOT_SPKI_SHA256`), est accepté ; sont
+  inchangés : chaîne vérifiée cryptographiquement, racine configurée, liste de révocation, validité de la feuille, début de
+  validité futur refusé. Le certificat racine lui-même est exempté de sa date de fin (il est dans la racine exemptée). Une chaîne
+  qui porte l'extension de provisionnement RKP est censée n'avoir aucune exception (plus strict que la décision) : **aucun test
+  ne le prouve** (mutation survivante) et l'OID reste à confirmer à l'essai. Tests de borne : `android.spec.ts` (« exception des
+  certificats d'usine expirés (racine Google f92009e853b6b045 seule) » : intermédiaire expiré accepté, feuille expirée refusée,
+  pas encore valide refusé, certificat révoqué refusé). Test manquant : une chaîne RKP expirée sous la racine d'exception est
+  refusée (à écrire en mission 12 dans `apps/api/test/unit/attestation/android.spec.ts`, hors carte de WP13). **Décision du
+  porteur : 27/11/2026** : ne bloque pas la production.
+- **OP-N203.** Apple : contrôle de `apple_validation_category_01` et `apple_bundle_version_01` reporté en mission 12 avec un vecteur
+  réel d'Apple (décision du porteur du 26/11/2026). **Décision du porteur : 27/11/2026** : ne bloque pas la production ; écart ouvert jusqu'à la mission 12. Test de borne manquant : à écrire en mission 12
+  (`apps/api/test/unit/attestation/ios.spec.ts`, hors carte) ; en attendant, `consignation.spec.ts` échoue si le code de
+  `ios-app-attest.ts` lit ces extensions sans que cette fiche soit mise à jour.
+- **OP-N204.** Wave sans clé d'idempotence. Tests : `wave-adapter.spec.ts` (« délai à la création : recherche, une seule
+  création, session ouverte rendue », « délai et aucune session trouvée : erreur, jamais de seconde création », « recherche :
+  ignore une session d'une autre référence (getStatus et cancel) »).
+- **OP-N205.** Bornes en mémoire de chaque processus (`PspStatusConfirmer.lastRun`, `CONFIRM_MEMORY_MAX` 10 000 ;
+  `StripePspAdapter.expiryByTopup`, 5 000 entrées, clé d'idempotence de Stripe gardée 24 h). Avec N instances, la borne devient N
+  relectures par minute et par recharge ; un redémarrage perd `expires_at` : une reprise après redémarrage dans les 24 h peut
+  alors envoyer la même `Idempotency-Key` avec un autre corps, ce que Stripe refuse en `idempotency_error` (commentaire de
+  `expiresAtSeconds` dans `stripe-adapter.ts`) ; effet non essayé contre le vrai Stripe. Tests :
+  `signal-relecture.spec.ts` (« deux signaux de la même recharge à 1 s d'écart : une seule relecture »),
+  `stripe-adapter.spec.ts` (« expires_at stable pour un même pspTopupId : reprise = même corps, même clé »). Le multiplicateur
+  d'instances n'est pas testé (limite de méthode).
+- **OP-N206.** « À confirmer à l'essai » (constantes commentées dans les adaptateurs) : **Wave** : statuts hors documentation,
+  forme exacte de l'erreur `{code, message}`, type des montants du relevé, signature des requêtes (`t + corps`, doc silencieuse sur
+  le chemin pour un `GET`) ; **PayDunya** : échéance de facture 30 min (`PAYDUNYA_INVOICE_TTL_MS`), statuts `cancelled` et `failed`,
+  devise XOF, hash IPN ; **Stripe** : XOF sans décimale, éligibilité d'un marchand établi au Sénégal (D4), litige correlé par
+  `payment_intent` ; **Secrets Manager** : forme réelle du JSON du secret, nom d'erreur `AccessDenied` ; **KMS** : `GetPublicKey` sur
+  une clé réelle, clé utilisable aussitôt après sa création ; **S3** : réponse réelle 412 (`PreconditionFailed`), objet de test
+  verrouillé COMPLIANCE ; **essais** : montant minimal de 100 XOF par PSP, relevés vides, clés de test désactivées mais jamais
+  supprimées (décision humaine), `httpStatus` absent des étapes AWS ; **attestations** : présence des deux racines Google et de la
+  racine Apple dans la configuration de production, format réel de `extensions` d'`authData`, OID RKP, liste de révocation réelle.
+  Test de borne : `production-enabled.spec.ts` (tout service listé a un compte rendu réussi dans `docs/essais/<service>.json`).
+- **OP-N207.** Garde réseau contournable par `lookup` : aucun test ne l'exerce ; test manquant à écrire (par exemple
+  apps/api/test/unit/support/no-external-network.spec.ts (fichier à créer), hors carte). `psp-http.spec.ts` couvre la forme usuelle.
+- **OP-N208.** Litige Stripe : décision du porteur du 26/11/2026 (cycle 3 de WP03) : un litige non rattaché garde la voie « sans
+  correspondance » (`UNMATCHED`, nouvelles tentatives, anomalie `UNMATCHED_EXPIRED` à 24 h par `expireUnmatched`), comme les autres
+  litiges ; la proposition du cycle 2 (journal seul, événement marqué traité) retirait ce contrôle et a été refusée. Tests :
+  `dispute-relecture.spec.ts` (« non rattaché (résolution `null`) : UNMATCHED, jamais traité, aucune écriture », « non rattaché
+  après 24 h : anomalie UNMATCHED_EXPIRED, une seule fois », « rattaché à une tentative suivante : répartiteur appelé une seule
+  fois »). Limites : voir OP-N208 au tableau (transaction ouverte non prouvée par un test, borne d'une résolution par minute
+  face à la reprise des 24 h, mutation survivante de `expireUnmatchedDispute`).
+- **OP-N209.** Aucun service réel en production. Limite : la preuve d'injection du test d'architecture des sites de construction ne porte que sur `S3SealCopy` (fiche de WP10). Tests : `production-enabled.spec.ts` (liste vide aujourd'hui ; chaque service listé
+  exige un compte rendu réussi sans secret ; aucun nom hors périmètre), `production-guard.spec.ts`, `processes.spec.ts` (classe
+  d'erreur exacte et élément fautif par processus), `psp-providers.spec.ts`.
+  **Mise à jour du 30/11/2026 (mission 12b-2, ADR-241, §17)** : `device-ca` et `device-token-signer`
+  s'ajoutent au périmètre de la garde par service (réel non listé : `UntriedInProductionError`
+  nommant le service) ; `tag-keys` démarre en production avec le seul JWKS (matériel public, ce
+  n'est pas un faux) ; deux services de plus restent hors liste.
+- **OP-N210.** Mineurs de la commande d'essai (WP11, relecture du 27/11/2026).
+- **OP-N211.** Mineurs des relectures (sans effet de sécurité connu) : WP08, segment `.` du nom du secret sans test (mutation
+  survivante), `Content-Type` de la requête non vérifié par le faux serveur, version précédente mise en cache jusqu'à 60 s mais
+  neutralisée par `previousValidUntil` chez les consommateurs ; WP09, signature DER vérifiée seulement dans son enveloppe (`0x30`,
+  longueur, au plus 72 octets), SPKI de 91 octets sans test de longueur isolé, réponse 412 de S3 avec la même empreinte sans
+  contrôle du verrou de l'objet existant, `Decrypt` sans contrôle du `KeyId` rendu ; WP12, `Cache-Control` de la liste de
+  révocation de Google non lu (rafraîchissement fixe d'une heure, refus au-delà de 24 h : échec fermé) ; WP01, huit retraits de
+  `dev: true` dans `package-lock.json` (dépendances transitives d'`axios` devenues de production) ; WP03, relecture liée à `finish`
+  avant la correction sur `close` (filet de 2 min) ; orchestrateur, `integration/webhooks/receive.spec.ts` a échoué une fois (3 tests,
+  « request entity too large ») sur la lane l, vert en relance isolée.
+
+- **OP-N212.** PayDunya, incohérence de l'exemple de hash (recherche du 27/11/2026 dans les sources officielles, décision du
+  porteur du même jour). La page https://developers.paydunya.com/doc/FR/http_json publie une clé principale d'exemple et des
+  hash d'exemple (réponse `confirm` et IPN). `sha512(clé)` ne redonne aucun des deux, vérifié localement le 27/11/2026 avec
+  plusieurs variantes. L'adaptateur (`apps/api/src/psp/paydunya/paydunya-adapter.ts`) compare `data[hash]` au SHA-512 de la clé
+  principale, selon le texte de la documentation. À confirmer à l'essai réel, avant toute mise en production de PayDunya ;
+  mission qui le lève : l'essai réel (12b). Reste ouvert : bloque la mise en production de PayDunya, mais PayDunya est déjà
+  hors de `PRODUCTION_ENABLED_SERVICES` (OP-N209). Voir ADR-238.
+
+### Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`)
+
+L'agent qui a écrit le code ne vaut pas relecture indépendante. Clés, cryptographie, secrets, droits :
+
+- `apps/api/src/attestation/android-key-attestation.ts`, `ios-app-attest.ts`, `ios-app-attest-assertion.ts` (exception de
+  validité, extensions Apple non contrôlées) ;
+- `apps/api/src/psp/hmac-signature.ts` (séparateur, entrées inconnues, deux secrets sans sortie anticipée) ;
+- `apps/api/src/psp/paydunya/paydunya-adapter.ts` (preuve IPN), `psp/stripe/stripe-adapter.ts` (signature, 3-D Secure),
+  `psp/aws/secrets-manager-store.ts` (isolement des détenteurs, secrets) ;
+- `apps/api/src/kms/aws/aws-kms.ts`, `sealing/s3-seal-copy.ts` (MAC, clés de données, signature, verrou COMPLIANCE) ;
+- `apps/api/src/topups/psp/psp-status-confirmer.ts` et `webhooks/event-dispatcher.ts` (crédit sur relecture, litige, bornes) ;
+- `apps/api/src/kms/production-guard.ts`, `external-services/production-enabled.ts`, `kms/kms.module.ts`,
+  `sealing/sealing.module.ts`, `psp/psp.providers.ts` (garde de production) ;
+- `apps/api/src/external-services/trial/psp-trial.ts`, `aws-trial.ts`, `main.ts`, `report.ts` (aucun secret en sortie) ;
+- `apps/api/test/support/no-external-network.ts` et `package-lock.json` (chaîne d'approvisionnement) ;
+- `tools/contract-stability/contract-baseline.json` (trois entrées D9, ADR-237) ;
+- `docs/POINTS_OUVERTS.md` §16 et `docs/DECISIONS_ADR.md` ADR-237 à ADR-240.
+
+### Tests de borne écrits avec la mission et ce qui reste non figé
+
+Mutations rejouées par les relecteurs (voir `docs/passation-12b-1/preuves.md`). **Test de borne manquant, consigné comme limite
+:** OP-N202 (chaîne RKP), OP-N203 (extensions Apple), OP-N207 (`lookup`), OP-N205 (multiplicateur d'instances), OP-N208 (transaction
+ouverte pendant la résolution). **Non figé par nature :** OP-N206, OP-N210, OP-N211.
+
+
+---
+
+## 17. Mission 12b-2 (autorité des terminaux et signataire des jetons d'appareil sur AWS KMS) : consignation du 30/11/2026
+
+Écrit par WP08 à partir des notes de lane de WP01 à WP07 (journal d'états de la mission,
+`status.events.jsonl`), des comptes rendus de relecture (`tasks/WPxx-*/review-cycle-N.md`) et des
+décisions du porteur du 30/11/2026. Mission Spec Kitty `autorite-terminaux-kms-01M8NZVS`. Décisions
+: ADR-241 (D1 à D5, décision A) ; limites : ADR-242 (OP-N214 à OP-N217) ; écart C-006 : OP-N213.
+**Classements décidés par le porteur le 01/12/2026** (cycle 2 de WP08) : voir chaque point.
+**Preuves par FR, NFR, SC et contrainte** : `docs/passation-12b-2/preuves.md`. **Note aux équipes et
+au porteur** : `docs/passation-12b-2/note-equipes.md`. **Aucune migration, aucun `.sql` modifié,
+aucun droit nouveau de la base, aucune dépendance nouvelle.** **Numérotation** (décidée
+par le porteur le 01/12/2026) : ADR-241 et ADR-242 sont gardés ; les ADR de la SPEC 2.0 (PR #31,
+brouillon, ADR-233 à ADR-296) se décalent ensuite (prévus en ADR-243 à ADR-306). Rien n'est
+renuméroté côté `main`.
+
+**Libellés « 12b » précisés, rien d'effacé.** « 12b-2 » nomme ce que cette mission livre :
+adaptateur réel de l'autorité des terminaux (`DeviceCaPort`) et du signataire des jetons d'appareil
+(`TokenSignerPort`) sur AWS KMS, recouvrement des clés, démarrage dégradé, commande de création des
+clés, essais `device-ca` et `device-token-signer`, ajout `503` au contrat. « 12b » (reste) nomme ce
+que ni la 12b-1 ni la 12b-2 ne livrent : Orange Money, fournisseurs OTP, serveur d'identité OIDC,
+signature NXP, matériel de clés de la passerelle (OP-N100, OP-N101, OP-N113), notificateur d'alertes
+(OP-N132), secrets applicatifs dans le coffre (OP-N154), clé de l'IBAN par le KMS (OP-N150), banque.
+**OP-N73 : levé côté code par la mission 12b-2, en attente de l'essai réel** (le point n'est retiré
+qu'après les essais `device-ca` et `device-token-signer` et la PR qui ajoute les deux services à
+`PRODUCTION_ENABLED_SERVICES`, vide aujourd'hui). **Aucun essai n'a eu lieu contre AWS.**
+
+### Lots de la mission
+
+| Lot | Contenu | Tests principaux (sous `apps/api/test/`) |
+|---|---|---|
+| WP01 | Réglages (`DEVICE_KEYS`, références, fichiers, délai), deux services déclarés, lecture et contrôles du faisceau d'autorités et du JWKS | `unit/device-keys/public-keys.spec.ts`, `unit/config.spec.ts` |
+| WP02 | Conversion DER vers `r\|\|s`, signataire lié aux références configurées, vérification de démarrage et de fond (états `READY`, `UNVERIFIED`, `MISMATCH`), borne C-006 | `unit/device-keys/ecdsa-der.spec.ts`, `unit/device-keys/device-signing-keys.spec.ts`, `unit/device-keys/key-check.spec.ts`, `unit/architecture.spec.ts` |
+| WP03 | Autorité réelle (`KmsDeviceCa`), émission par signataire abstrait, faisceau en TLS, échéance bornée par l'autorité active, `503` à l'enrôlement | `unit/device-ca/kms-device-ca.spec.ts`, `unit/device-ca/issue-equivalence.spec.ts`, `unit/device-ca/mtls-bundle.spec.ts`, `integration/devices/enrollment-kms.spec.ts`, `unit/enrollment-not-after.spec.ts` |
+| WP04 | Signataire réel des jetons (`KmsTokenSigner`), vérification multi-`kid`, vérificateur seul pour `tag-keys`, `503` au renouvellement | `unit/device-tokens/kms-token-signer.spec.ts`, `unit/device-tokens/verification-keys.spec.ts`, `integration/devices/token-refresh-kms.spec.ts` |
+| WP05 | Contrat : `503 SERVICE_UNAVAILABLE` sur `enrollDevice` et `refreshDeviceToken` (D5) | `unit/contracts/device-keys-503.spec.ts` |
+| WP06 | Essais `device-ca` et `device-token-signer`, garde de production, borne à l'injection, rotation de bout en bout | `unit/external-services/trial/device-keys-trial.spec.ts`, `unit/production-guard.spec.ts`, `unit/device-keys/public-process-ports.spec.ts`, `integration/devices/rotation.spec.ts`, `integration/end-to-end/device-latency.spec.ts` |
+| WP07 | Commande `device-keys` (`create-ca`, `create-token-key`), exemption nommée de la décision A | `unit/cli/device-keys.spec.ts`, `unit/architecture.spec.ts` |
+| WP08 | Consignation, preuves, note aux équipes | `integration/invariants-cloture/consignation.spec.ts` |
+
+### Retouches hors carte relevées (notes de lane)
+
+WP03 : `unit/device-ca.spec.ts` (compilation seule). WP05 :
+`unit/contracts/contract-additions-9b.spec.ts` et `unit/contracts/receive-psp-webhook-12b1.spec.ts`
+(exemption des quatre pointeurs D5, rien d'autre), `tools/contract-stability/check.test.mjs` (313
+devient 317). WP06 : `unit/processes.spec.ts` (public : cause du refus par un autre faux, WhatsApp ;
+`tag-keys` : service `kms` non listé et cas du faux KMS), `integration/devices/enrollment.spec.ts`
+(gabarits réels, liste des services levés simulée par `jest.mock` local au fichier),
+`integration/end-to-end/device-latency.spec.ts` (cas réel non listé),
+`unit/external-services/trial/trial.spec.ts` (six services devient huit). WP07 :
+`unit/architecture.spec.ts` (liste fermée d'exemption, décision A). WP01, WP02 et WP04 : aucune
+(`support/tls.ts`, réglages fictifs de `DEVICE_PRODUCTION`, est dans le lot de WP01).
+
+### Écarts qui renforcent la sécurité, faits puis consignés (règle 1 de `CLAUDE.md`)
+
+Détail dans ADR-241. Auto-signature de l'autorité contrôlée par sujet égal à l'émetteur **et**
+signature propre, plus strict que le prompt (WP01) ; `r` ou `s` ≥ n de P-256 refusés par la
+conversion DER (WP02, cycle 2) ; `kid` inconnu refusé avant la cryptographie (WP04) ; certificat et
+jeton vérifiés localement avant d'être remis au terminal (WP03, WP04) ; garde de production dans les
+fabriques, avant l'initialisation (WP03, WP04) ; compte rendu d'essai tronqué à 16 caractères, sans
+empreinte ni `kid` entiers (WP06) ; commande de clés refusée en production avant toute lecture
+d'argument ou de réglage, fichier de sortie jamais écrasé, validité exigée supérieure à
+`DEVICE_CERT_VALIDITY_DAYS`, clé désactivée si l'écriture échoue (WP07) ; message de plus de 4 096
+octets refusé avant l'appel à KMS (WP02).
+
+### Limites et écarts (ADR-241 et ADR-242)
+
+- **OP-N213.** Écart de sécurité C-006, **accepté par le porteur le 30/11/2026 avant d'être codé**
+  (D3). Risque : une API publique compromise peut faire signer des certificats de terminaux et des
+  jetons d'appareil tant qu'elle reste compromise, sans pouvoir emporter les clés ; le certificat
+  n'est utile que si le terminal existe en base avec cette empreinte, ce qu'une API compromise peut
+  aussi écrire (`research.md` A1). Avec la décision A, une commande de plus (`cli/device-keys.ts`)
+  sait signer, pour qui détient les droits AWS de l'administration des clés et le code. Raison : un
+  processus de signature dédié a été écarté par le porteur. Droits exacts : `kms:Sign` et
+  `kms:GetPublicKey` sur les seuls ARN actifs et retirés des deux clés ; `tag-keys` n'a aucun droit
+  ; barrière du code : un signataire lié, sans méthode qui prenne une référence. **Mission qui le
+  lève : mission 13, réexamen à l'audit de sécurité externe (SPEC §13.6), décision du porteur du
+  01/12/2026.** Condition de levée : processus de signature dédié (ou
+  HSM) qui retire le droit au public, et suppression du test de borne (b) au profit de l'ancien.
+  **Bloque la production : Non, décision du porteur du 01/12/2026** (risque accepté par D3 ;
+  réexamen à l'audit de sécurité de la mission 13). **Liste fermée des exemptions de la décision A**
+  (`FACTORY_EXEMPT`, `architecture.spec.ts`) : `cli/device-keys.ts` seul est utilisé ;
+  `external-services/trial/device-keys-trial.ts`, nommé par la décision, n'a pas eu besoin de
+  l'exemption (essai par `DEVICE_SIGNING_KEYS`, aucune fabrique nommée). **Tests de borne** :
+  `architecture.spec.ts` (« l'API publique n'atteint le service de clés que par
+  device-keys/device-keys.module.ts » ; « device-keys/ ne nomme jamais le module du service de clés,
+  KMS_PROVIDER ni un jeton de port » ; « aucun fichier de src/ hors device-keys.module.ts (et des
+  définitions) ne nomme une fabrique du signataire lié » ; « exemption des commandes hors processus
+  : liste fermée, nécessaire, jamais atteinte par une racine » ; « commande device-keys (exemptée) :
+  refus en production avant toute lecture, signataire lié à la seule clé créée »),
+  `device-signing-keys.spec.ts` (« KMS ne reçoit que les deux références configurées, quel que soit
+  l'argument »), `public-process-ports.spec.ts` (aucun port dans les modules de clés du public ni
+  dans `PublicProcessModule`), `verification-keys.spec.ts` (« TOKEN_SIGNER n'est pas résoluble,
+  verify fonctionne, issue lève une erreur interne » pour `tag-keys`). **Mutations rejouées** (notes
+  de lane et relectures) : référence non configurée signée, références du signataire modifiées après
+  coup, `SIGN_PORT` ou `KMS_PROVIDER` injectables dans le public, exemption élargie (fichier retiré
+  de la liste, fichier atteint depuis une racine, fabrique nommée en plus),
+  `device-keys/public-keys.ts` qui importe le service de clés : toutes rouges, sauf les survivantes
+  d'OP-N214. Voir `docs/passation-12b-2/preuves.md`.
+- **OP-N214.** Limites de preuve du test d'architecture et de la garde (**décision du porteur du
+  01/12/2026** : ne bloque pas la production ; les lever en mission 13). (1) `imports()` de `architecture.spec.ts` ne lit que les
+  `from '…'` : un import pour effet (`import '../cli/device-keys'`) ou un `import()` dynamique
+  échappe au graphe d'atteignabilité (mutations A1 et A7 survivantes, relecture de WP07) ; limite
+  **antérieure** à la mission. (2) Un accès calculé par chaîne (`require(...)['create'+'…']`) n'est
+  pas vu (relecture de WP02). (3) L'interdiction des fabriques du signataire lié repose sur leur nom
+  (cinq noms listés) ; l'interdiction vaut pour les fichiers de `src/`, pas pour les tests, qui
+  peuvent les importer. (4) La garde `DEVICE_CA_GUARD` du module de l'autorité est redondante avec
+  celle de la fabrique et aucun test permanent ne la prouve sur le graphe public (mutation
+  survivante, relecture de WP06) ; la garde de la fabrique, elle, est prouvée
+  (`kms-device-ca.spec.ts`, `production-guard.spec.ts`). (5) La liste fermée des importeurs de
+  `device-token-signing.module` (`processes/public.module.ts` et la commande d'essai) est elle aussi
+  bornée par `from '…'` (`verification-keys.spec.ts`). **Tests de borne** : ceux d'OP-N213 ;
+  **absence assumée** pour (1), (2) et (4) (test manquant, proposition de les écrire en mission 13
+  avec un graphe d'import complet, par exemple l'analyse du compilateur TypeScript).
+- **OP-N215.** Démarrage dégradé, recouvrement et clés (**décision du porteur du 01/12/2026** : ne
+  bloque pas la production ; mission 13 ; le point (6) en sort, OP-N217). (1)
+  `TAG_JOB_POLL_SECONDS=0` rend le `503` **définitif** après un démarrage sans KMS (aucune reprise
+  de fond : échec sûr, jamais un faux succès) ; test : `device-signing-keys.spec.ts` (« UNVERIFIED
+  puis reprise »), `key-check.spec.ts` (calendrier de reprise) ; **absence assumée** pour la valeur
+  `0` seule. (2) `AccessDenied` et la limitation de débit de KMS à la vérification de démarrage
+  **dégradent** (503 et alarme 12) au lieu de refuser le démarrage : seules une clé inconnue,
+  désactivée, d'un autre type ou discordante refuse ; **accepté par le porteur le 01/12/2026**
+  (le point ne bloque pas la production) ; **test à écrire en mission 13** (un test distinct pour
+  `AccessDenied` et pour la limitation de débit, absent aujourd'hui). (3) Une clé refusée par KMS **en fond** donne `500` (pas `503`) et l'alarme 12
+  jusqu'à une vérification réussie ; tests : `key-check.spec.ts` (« refus de clé de KMS en fond »),
+  `token-refresh-kms.spec.ts` (« une erreur de clé de KMS n'est pas rendue en 503 »). (4) La région
+  AWS vaut `eu-west-3` si `config.aws` manque (OP-N11, provisoire). (5) **Déni de service par KMS
+  bloqué au démarrage** (`research.md` A6) : un attaquant qui bloque KMS empêche l'enrôlement et le
+  renouvellement (`503`, alarme), sans élargissement de droit ; accepté par D4 ; test :
+  `key-check.spec.ts` (« KMS injoignable : UNVERIFIED, démarrage réussi »). (6) **Clé retirée gardée
+  sans borne codée** (`research.md` A3) : **sorti en OP-N217, qui bloque la production** (décision
+  du porteur du 01/12/2026) ; le numéro (6) est gardé ici pour renvoi. (7) Le refus d'une clé privée dans un fichier de réglage est limité aux formes connues
+  (`PRIVATE KEY`, y compris `EC` et `ENCRYPTED`, et champs privés RFC 7518 d'un JWK) ; le vrai
+  garde-fou est que le mode `real` ne lit jamais de clé privée ; test : `public-keys.spec.ts`. (8)
+  `create-token-key` : **deux exécutions simultanées** peuvent perdre une entrée du JWKS (lecture,
+  modification, écriture sans verrou ; clé KMS restée active sans entrée au fichier) ; procédure :
+  **une seule personne lance la commande à la fois** (`docs/SERVICES-EXTERNES.md` §2.3 ;
+  `quickstart.md` de la mission le dit aussi : « une seule personne à la fois ») ; **absence assumée**
+  de test de concurrence.
+- **OP-N216.** Mineurs des relectures de la 12b-2, sans effet de sécurité connu (**décision du porteur
+  du 01/12/2026** : ne bloque pas la production ; mission 13). WP01 : mutation `B64URL_32`
+  de `public-keys.ts` survivante selon l'implémenteur (redondante avec l'aller-retour base64url et
+  `createPublicKey`), **non confirmée par le relecteur** ; deux mutations survivantes sans effet
+  (plusieurs autorités actives dans le faisceau, inatteignable puisque les doublons sont refusés
+  avant) ; texte parasite entre deux blocs PEM toléré ; `readAuthorityBundle` accepte une autorité
+  expirée, mais une autorité **active** expirée n'émet aucun certificat (`kms-device-ca.spec.ts`, «
+  autorité active expirée : aucun certificat, aucun appel à KMS (FR-012) »). WP03 : `createDeviceCa`
+  ne passe en réel que si `deviceKeys === 'real'` est posé (absent = faux, refusé en production),
+  alors que le signataire des jetons applique « absent = réel en production » : **écart de forme**,
+  même refus final. WP04 : la liste des algorithmes acceptés n'a pas de test propre (la mutation qui
+  l'élargit survit, sans effet : le type de clé est fixé à l'import) ; `jku`, `x5u` et `jwk` de
+  l'en-tête sont ignorés, sans test permanent. WP06 : le dossier temporaire de l'essai n'est pas
+  prouvé effacé (matériel public seulement) ; `processes.spec.ts` prouve le refus de l'API publique
+  par un autre faux (WhatsApp), la cause « signataire des jetons » l'étant par
+  `device-latency.spec.ts` et `production-guard.spec.ts` ; `enrollment.spec.ts` et
+  `device-latency.spec.ts` simulent la liste des services levés (`jest.mock`, local au fichier).
+  WP07 : mutation survivante de l'option `wx` de l'écriture du fichier (couvert par `existsSync` et
+  le lien). WP05 : le texte de la réponse commune `ServiceUnavailable` parle de « MÊME clé »,
+  imprécis pour ces deux opérations. WP08 (relecture du cycle 2, **décision du porteur du
+  01/12/2026** de le consigner ici) : deux faiblesses de `consignation.spec.ts`, qui tue 4 mutations
+  sur 6 : raccourcir le titre d'ADR-242 (qui cite OP-N214 à OP-N217) ou changer la référence
+  « `rotation.spec.ts` (cas 4) » de la consignation d'OP-N217 ne fait rougir aucun test.
+  **Absence assumée** de test pour chacun.
+- **OP-N217.** Clé retirée parce que compromise, sortie d'OP-N215 (6) par la **décision du porteur
+  du 01/12/2026**. **Bloque la production : Oui.** Risque : le code n'impose aucune durée à une clé
+  retirée ; une clé retirée parce qu'elle est compromise reste acceptée (certificats et jetons
+  qu'elle a signés) tant qu'elle figure dans le faisceau ou le JWKS ; l'écart tient à la seule
+  procédure d'exploitation. **Mission qui le lève : mission 13.** Condition de levée : une borne
+  codée (durée ou liste de retrait appliquée par le code), **ou** la procédure de retrait
+  (`quickstart.md` de la mission, « Clé compromise » : nouvelle clé active, ancienne retirée du
+  faisceau ou du JWKS sur tous les processus et de la politique IAM, clé désactivée dans KMS,
+  redémarrage, refus vérifié) jouée et testée en recette. **Test de borne existant** (il échoue si la
+  limite s'élargit au-delà de quatre autorités ou quatre clés acceptées à la fois ; il ne borne pas
+  la durée) : `public-keys.spec.ts` (« 5 entrées : refus » pour l'autorité, « 5 clés : refus » pour
+  le JWKS) ; une clé sortie de la liste est refusée : `rotation.spec.ts` (cas 4) ; une clé retirée ne
+  signe plus : `rotation.spec.ts` (cas 3). Aucun test ne borne la durée de la clé retirée :
+  **absence assumée**, c'est ce que lève la condition ci-dessus. Rattaché à ADR-242, reporté dans
+  `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 13).
+
+### OP-N73, OP-N209 et `tag-keys`
+
+- **OP-N73 : levé côté code, en attente de l'essai réel.** Texte d'origine conservé à sa fiche.
+- **OP-N209 mis à jour.** `device-ca` et `device-token-signer` s'ajoutent au périmètre de la garde
+  par service : le réel non listé est refusé en production (`UntriedInProductionError` nommant le
+  service), le faux aussi (`FakeInProductionError`) ; `PRODUCTION_ENABLED_SERVICES` reste vide.
+- **`tag-keys` démarre en production avec le seul JWKS : ce n'est pas un faux** (aucun signataire
+  construit, `isFake` absent, aucun droit KMS, vérification locale des jetons par `readTokenJwks`).
+  Deux services de plus restent hors liste : `device-ca` et `device-token-signer`.
+
+### Limite de `check-baseline-decision.mjs` (antérieure à la mission)
+
+Si `contract-baseline.json` diffère de celui de `main`, la garde exige la ligne « Décision du
+porteur : <date> ADR-<n> » dans le dernier commit qui touche le fichier **ou n'importe où dans
+`DECISIONS_ADR.md`** (première occurrence). La ligne d'ADR-237 la satisfait déjà : la garde ne
+prouve donc pas D5 ; la ligne d'ADR-241 est la trace voulue, prouvée par `grep` dans
+`docs/passation-12b-2/preuves.md` et par `consignation.spec.ts`.
+
+### Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`)
+
+L'agent qui a écrit le code ne vaut pas relecture indépendante. **Clés et cryptographie** :
+
+- `apps/api/src/device-keys/ecdsa-der.ts` (DER vers `r||s`, refus de toute forme non canonique),
+  `device-signing-keys.ts` (signataire lié, références figées), `key-check.ts` (concordance, états),
+  `public-keys.ts` (faisceau, JWKS, refus des clés privées), `device-keys.module.ts` (fabriques,
+  garde) ;
+- `apps/api/src/device-ca/device-ca.port.ts` (règles d'émission, signataire abstrait),
+  `kms-device-ca.ts`, `device-ca.module.ts` ;
+- `apps/api/src/device-tokens/kms-token-signer.ts`, `device-token.service.ts` (choix du `kid`),
+  `device-token-signing.module.ts` ;
+- `apps/api/src/kms/kms.module.ts` (`createDeviceSigningKms`) ;
+- `apps/api/src/cli/device-keys.ts` (création des clés, auto-signature, exemption de la décision A)
+  ;
+- `deviceKeysSettings` de `apps/api/src/config/config.ts`.
+
+**Bornes de sécurité** :
+
+- `apps/api/test/unit/architecture.spec.ts` (borne C-006, liste fermée d'exemption) ;
+- `apps/api/src/external-services/trial/device-keys-trial.ts`, `apps/api/src/processes/bootstrap.ts`
+  ;
+- `apps/api/test/integration/devices/rotation.spec.ts`,
+  `apps/api/test/unit/device-keys/public-process-ports.spec.ts` ;
+- les trois suites de refus retouchées : `apps/api/test/unit/processes.spec.ts`,
+  `apps/api/test/integration/devices/enrollment.spec.ts`,
+  `apps/api/test/integration/end-to-end/device-latency.spec.ts` ;
+- `apps/api/src/devices/enrollment/enrollment.service.ts`,
+  `apps/api/src/devices/tokens/refresh.service.ts` (code d'enrôlement et jeton de renouvellement non
+  consommés sur un échec de KMS).
+
+**Contrat** :
+
+- `tools/contract-stability/contract-baseline.json`, `packages/contracts/openapi.yaml` (neuf
+  lignes), `apps/api/test/unit/contracts/contract-additions-9b.spec.ts`,
+  `apps/api/test/unit/contracts/receive-psp-webhook-12b1.spec.ts`,
+  `tools/contract-stability/check.test.mjs` ;
+- `docs/POINTS_OUVERTS.md` §17 et `docs/DECISIONS_ADR.md` ADR-241 et ADR-242.
+
+**À faire par une personne avant tout essai** : relire la politique IAM de
+`docs/SERVICES-EXTERNES.md` §2.3 (droits `kms:Sign` et `kms:GetPublicKey` limités aux ARN des deux
+clés).
+
+### Tests de borne écrits avec la mission et ce qui reste non figé
+
+Mutations rejouées par les implémenteurs et les relecteurs (voir `docs/passation-12b-2/preuves.md`).
+**Test de borne manquant, consigné comme limite :** OP-N214 (1), (2) et (4) ; OP-N215 (1), (2) (test à
+écrire en mission 13), (8) ; OP-N217 (la durée, condition de levée) ; OP-N216 (liste). **Non figé par nature :** le comportement réel de KMS (`GetPublicKey` sur une
+clé réelle, clé utilisable aussitôt après sa création, nom exact de l'erreur `AccessDenied`) : à
+confirmer par l'essai réel, avec les points d'OP-N206.

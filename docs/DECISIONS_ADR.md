@@ -79,9 +79,9 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-67 | Casse réversible pendant 5 ans | Acceptée |
 | ADR-68 | Assiette des frais du prestataire choisie dans chaque contrat | Acceptée |
 | ADR-69 | Pas d'outil de gestion de flotte (MDM) | Acceptée |
-| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-282 et ADR-284 |
+| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-292 et ADR-294 |
 | ADR-71 | Corrections de la revue de cohérence n° 2 | Acceptée |
-| ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée ; Modifiée par ADR-282 |
+| ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée ; Modifiée par ADR-292 |
 | ADR-73 | Date limite de synchronisation : 72 h après la fin, contrôlée en base | Acceptée |
 | ADR-74 | Validation à deux personnes : jeton sur place au guichet, demande et approbation au back-office | Acceptée |
 | ADR-75 | Bornes des réclamations tardives contrôlées par la base | Acceptée |
@@ -91,7 +91,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-79 | Clés d'idempotence conservées 30 jours | Acceptée |
 | ADR-80 | Rôle de base distinct pour les écritures de plateforme | Acceptée |
 | ADR-81 | Profils de législation gérés par la plateforme ; colonnes de configuration ajoutées au schéma | Acceptée |
-| ADR-82 | Configuration : rôle strict par réglage, règle de frais portée par les lignes, dates d'effet par défaut | Acceptée ; Modifiée par ADR-281 |
+| ADR-82 | Configuration : rôle strict par réglage, règle de frais portée par les lignes, dates d'effet par défaut | Acceptée ; Modifiée par ADR-291 |
 | ADR-83 | Quatre processus à droits séparés sur les clés, et une commande d'administration | Acceptée |
 | ADR-84 | Rôles de base distincts : seuls les processus des clés lisent les chiffrés | Acceptée (OP-N44 levé par la mission 5a le 21/10/2026) |
 | ADR-85 | Rôle `PERSONALIZER` dédié | Acceptée |
@@ -128,7 +128,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-116 | Idempotence : chemin concret et appelant dans la clé (OP-N71) | Acceptée (décision du porteur du 21/10/2026) ; mise en œuvre par WP18 |
 | ADR-117 | Enrôlement : audit de tous les refus, limites sans oracle, atomiques (OP-N72) | Acceptée (décisions du porteur du 21/10/2026) |
 | ADR-118 | Configuration servie durcie en base (migration 0029), deux contradictions tranchées | Acceptée (décisions du porteur du 21/10/2026) |
-| ADR-119 | Autorité des terminaux et signataire des jetons d'appareil : faux seulement (OP-N73), levée par la mission 7 | Acceptée (décision du porteur du 21/10/2026) |
+| ADR-119 | Autorité des terminaux et signataire des jetons d'appareil : faux seulement (OP-N73), levée par la mission 7 | Acceptée (décision du porteur du 21/10/2026) ; mise à jour du 30/11/2026 (ADR-241) : levé côté code, en attente de l'essai réel |
 | ADR-120 | Enrôlement sur un événement clos ou un point de vente supprimé (OP-N74) : écart consigné, **levé le 26/10/2026 par la mission 5b** (migration 0035) | Acceptée (décision du porteur du 21/10/2026), levée |
 | ADR-121 | PIN des vendeurs vérifié dans l'API, session ouverte par la base sur la transaction de l'API (OP-N76) : limite acceptée, levée avec OP-N56 | Acceptée (décision du porteur du 22/10/2026) |
 | ADR-122 | Annulation au back-office : `SALE_REVERSAL` demandable par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` | Acceptée, 22 octobre 2026 |
@@ -208,7 +208,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-201 | Mission 9b : renforcements de la phase 1 de base (WP02, WP03, WP04, WP05) | Acceptée |
 | ADR-202 | Mission 9b : rapprochement automatique par signe et montant (renforcement) | Acceptée |
 | ADR-203 | Mission 9b : recrédit d'un `FAILED` et rapprochement, verrou de `refund_request` (levée d'OP-N126) ; arbitrages de la route 15 | Acceptée |
-| ADR-204 | Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147) | Acceptée ; Modifiée par ADR-285 et ADR-286 |
+| ADR-204 | Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147) | Acceptée ; Modifiée par ADR-295 et ADR-296 |
 | ADR-205 | Mission 9b : étapes de clôture (régularisation `NET_OF_REFUNDS`, casse `OPERATOR`, verrous, portée) (OP-N141) | Acceptée |
 | ADR-206 | Mission 9b : réclamations tardives (charge revalidée, LEGAL refusé, CASH, remboursement sans frais) (OP-N138) | Acceptée |
 | ADR-207 | Mission 9b : remboursement tardif en mobile money vers un autre numéro, sans code de vérification (OP-N139) | Acceptée |
@@ -237,72 +237,83 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-230 | Mission 10a : `/me`, numéro imprimé et avis de solde provisoire par terminal et grand livre | Acceptée |
 | ADR-231 | Mission 10a : décisions du porteur du 20/11/2026 et limites résiduelles (OP-N163 à OP-N169) | Acceptée |
 | ADR-232 | Mission 10a : changement du secret des codes sans hausse de version, limite consignée (OP-N172) | Acceptée |
-| ADR-233 | App festivalier : une seule app, habillée selon l'événement | Acceptée, 17 novembre 2026 |
-| ADR-234 | App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements | Acceptée, 17 novembre 2026 |
-| ADR-235 | App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1 | Acceptée, 17 novembre 2026 |
-| ADR-236 | App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1 | Acceptée, 17 novembre 2026 |
-| ADR-237 | App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine | Acceptée, 17 novembre 2026 |
-| ADR-238 | App festivalier sans réseau : dernier état connu, déclaration de perte mise en file | Acceptée, 17 novembre 2026 |
-| ADR-239 | App festivalier en cinq langues : français, anglais, espagnol, italien, portugais | Acceptée, 17 novembre 2026 ; Modifiée par ADR-266 |
-| ADR-240 | App festivalier publiée par une société de la plateforme | Acceptée, 17 novembre 2026 |
-| ADR-241 | App festivalier : neuf modules, réalisés dans l'ordre, contre un serveur simulé | Acceptée, 17 novembre 2026 |
-| ADR-242 | Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne | Acceptée |
-| ADR-243 | Borne : appareil dédié, bracelet identifié par lecture NFC seulement | Acceptée |
-| ADR-244 | Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé | Acceptée ; Modifiée par ADR-268 |
-| ADR-245 | Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture | Acceptée ; Modifiée par ADR-282 |
-| ADR-246 | Borne : limites contre les abus, côté serveur | Acceptée |
-| ADR-247 | Borne : maintenance par code à usage unique signé | Acceptée |
-| ADR-248 | App terminal : neuf modules | Acceptée |
-| ADR-249 | App terminal : ordre de réalisation, simulateur de puce, faux serveur | Acceptée |
-| ADR-250 | Générateur Dart maison du contrat | Abandonnée le 23/11/2026, remplacée par ADR-280 (K11) |
-| ADR-251 | Client Dart sur un transport abstrait `ApiTransport` | Acceptée ; Modifiée par ADR-280 |
-| ADR-252 | Authentification par la pile réseau native et jeton lié | Acceptée ; Modifiée par ADR-280 |
-| ADR-253 | État de l'app : un Bloc par automate | Acceptée |
-| ADR-254 | Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne | Acceptée ; Modifiée par ADR-280 |
-| ADR-255 | Jeton d'approbation sur place (`createApprovalToken`) | Acceptée ; Modifiée par ADR-280 |
-| ADR-256 | Verrouillage : app propriétaire de l'appareil sur la borne, épinglage ailleurs | Acceptée |
-| ADR-257 | Type d'appareil cohérent avec le mode, contrôlé par la base | Acceptée |
-| ADR-258 | Reçus : affichés partout, imprimés au guichet en option | Acceptée |
-| ADR-259 | Déclaration de perte au guichet | Acceptée ; Modifiée par ADR-280 |
-| ADR-260 | Remise en stock d'un bracelet `POOL` au guichet | Acceptée ; Modifiée par ADR-280 |
-| ADR-261 | Confiance dans le serveur : autorité de certification de la plateforme seule | Acceptée |
-| ADR-262 | App terminal sur Android seulement en V1 | Remplacée par ADR-280 |
-| ADR-263 | Langues : six langues, arabe compris | Acceptée ; Modifiée par ADR-266 |
-| ADR-264 | Libellés du catalogue : français obligatoire, traductions facultatives | Acceptée ; Modifiée par ADR-266 |
-| ADR-265 | Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 |
-| ADR-266 | App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne | Acceptée, 22 novembre 2026 |
-| ADR-267 | Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation | Acceptée, 22 novembre 2026 |
-| ADR-268 | Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure | Acceptée, 22 novembre 2026 |
-| ADR-269 | Déblocage d'un vendeur | Acceptée, 22 novembre 2026, adaptée le 23 novembre 2026 |
-| ADR-270 | Superviseurs rattachés à l'organisateur, habilités par événement | Acceptée, 22 novembre 2026 |
-| ADR-271 | Appel d'un superviseur depuis un stand ou un guichet | Acceptée, 22 novembre 2026 |
-| ADR-272 | Historique et export des transactions sur le terminal | Acceptée, 22 novembre 2026 |
-| ADR-273 | Écrans « Mon compte » et « État du terminal » | Acceptée, 22 novembre 2026 |
-| ADR-274 | Commerçants rattachés à l'organisateur | Acceptée, 22 novembre 2026 |
-| ADR-275 | Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur | Acceptée, 22 novembre 2026 |
-| ADR-276 | Caissiers : compte en ligne géré par l'organisateur | Acceptée, 23 novembre 2026 |
-| ADR-277 | E-mails envoyés par le compte de messagerie du prestataire | Acceptée, 23 novembre 2026 |
-| ADR-278 | SMS : compte de la plateforme ou du prestataire, facturation par lots | Acceptée, 23 novembre 2026 |
-| ADR-279 | Un seul serveur d'identité, configuré par la plateforme | Acceptée, 23 novembre 2026 |
-| ADR-280 | Réconciliation du 23/11/2026 : décisions K1 à K11 et M1 | Acceptée, 23 novembre 2026 |
-| ADR-281 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 |
-| ADR-282 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
-| ADR-283 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
-| ADR-284 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 |
-| ADR-285 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
-| ADR-286 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
-| ADR-287 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
-| ADR-288 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
-| ADR-289 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
-| ADR-290 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 ; point 2 remplacé par ADR-293 |
-| ADR-291 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 ; sans objet depuis ADR-292 |
-| ADR-292 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 |
-| ADR-293 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 |
-| ADR-294 | Simplifications des parcours et passerelle locale reportée en V2 | Acceptée, 30 novembre 2026 |
-| ADR-295 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 |
-| ADR-296 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
+| ADR-233 | Mission 9c : rendu partiel en espèces au guichet, autorisé par le prestataire, activé par l'organisateur | Acceptée ; retrait décidé par ADR-307 (mission B) |
+| ADR-234 | Mission 9c : limites et écarts relevés (OP-N173 à OP-N184) | Acceptée ; retrait décidé par ADR-307 (mission B) |
+| ADR-235 | Mission 11b : routes serveur du back-office, décisions du porteur du 24/11/2026 | Acceptée |
+| ADR-236 | Mission 11b : limites et écarts relevés (OP-N185 à OP-N198) | Acceptée |
+| ADR-237 | Mission 12b-1 : adaptateurs des fournisseurs choisis, décisions du porteur du 26/11/2026 | Acceptée |
+| ADR-238 | Mission 12b-1 : PayDunya, preuve d'origine fixe, carte non créditée, rapprochement manuel (OP-N199 à OP-N201) | Acceptée |
+| ADR-239 | Mission 12b-1 : attestations Android (exception) et Apple (contrôles reportés), OP-N202 et OP-N203 | Acceptée |
+| ADR-240 | Mission 12b-1 : limites et écarts relevés (OP-N204 à OP-N211) | Acceptée |
+| ADR-241 | Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil sur AWS KMS, décisions du porteur du 30/11/2026 | Acceptée |
+| ADR-242 | Mission 12b-2 : limites et écarts relevés (OP-N214 à OP-N217) | Acceptée |
+| ADR-243 | App festivalier : une seule app, habillée selon l'événement | Acceptée, 17 novembre 2026 |
+| ADR-244 | App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements | Acceptée, 17 novembre 2026 |
+| ADR-245 | App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1 | Acceptée, 17 novembre 2026 |
+| ADR-246 | App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1 | Acceptée, 17 novembre 2026 |
+| ADR-247 | App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine | Acceptée, 17 novembre 2026 |
+| ADR-248 | App festivalier sans réseau : dernier état connu, déclaration de perte mise en file | Acceptée, 17 novembre 2026 |
+| ADR-249 | App festivalier en cinq langues : français, anglais, espagnol, italien, portugais | Acceptée, 17 novembre 2026 ; Modifiée par ADR-276 |
+| ADR-250 | App festivalier publiée par une société de la plateforme | Acceptée, 17 novembre 2026 |
+| ADR-251 | App festivalier : neuf modules, réalisés dans l'ordre, contre un serveur simulé | Acceptée, 17 novembre 2026 |
+| ADR-252 | Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne | Acceptée |
+| ADR-253 | Borne : appareil dédié, bracelet identifié par lecture NFC seulement | Acceptée |
+| ADR-254 | Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé | Acceptée ; Modifiée par ADR-278 |
+| ADR-255 | Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture | Acceptée ; Modifiée par ADR-292 |
+| ADR-256 | Borne : limites contre les abus, côté serveur | Acceptée |
+| ADR-257 | Borne : maintenance par code à usage unique signé | Acceptée |
+| ADR-258 | App terminal : neuf modules | Acceptée |
+| ADR-259 | App terminal : ordre de réalisation, simulateur de puce, faux serveur | Acceptée |
+| ADR-260 | Générateur Dart maison du contrat | Abandonnée le 23/11/2026, remplacée par ADR-290 (K11) |
+| ADR-261 | Client Dart sur un transport abstrait `ApiTransport` | Acceptée ; Modifiée par ADR-290 |
+| ADR-262 | Authentification par la pile réseau native et jeton lié | Acceptée ; Modifiée par ADR-290 |
+| ADR-263 | État de l'app : un Bloc par automate | Acceptée |
+| ADR-264 | Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne | Acceptée ; Modifiée par ADR-290 |
+| ADR-265 | Jeton d'approbation sur place (`createApprovalToken`) | Acceptée ; Modifiée par ADR-290 |
+| ADR-266 | Verrouillage : app propriétaire de l'appareil sur la borne, épinglage ailleurs | Acceptée |
+| ADR-267 | Type d'appareil cohérent avec le mode, contrôlé par la base | Acceptée |
+| ADR-268 | Reçus : affichés partout, imprimés au guichet en option | Acceptée |
+| ADR-269 | Déclaration de perte au guichet | Acceptée ; Modifiée par ADR-290 |
+| ADR-270 | Remise en stock d'un bracelet `POOL` au guichet | Acceptée ; Modifiée par ADR-290 |
+| ADR-271 | Confiance dans le serveur : autorité de certification de la plateforme seule | Acceptée |
+| ADR-272 | App terminal sur Android seulement en V1 | Remplacée par ADR-290 |
+| ADR-273 | Langues : six langues, arabe compris | Acceptée ; Modifiée par ADR-276 |
+| ADR-274 | Libellés du catalogue : français obligatoire, traductions facultatives | Acceptée ; Modifiée par ADR-276 |
+| ADR-275 | Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 |
+| ADR-276 | App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne | Acceptée, 22 novembre 2026 |
+| ADR-277 | Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation | Acceptée, 22 novembre 2026 |
+| ADR-278 | Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure | Acceptée, 22 novembre 2026 |
+| ADR-279 | Déblocage d'un vendeur | Acceptée, 22 novembre 2026, adaptée le 23 novembre 2026 |
+| ADR-280 | Superviseurs rattachés à l'organisateur, habilités par événement | Acceptée, 22 novembre 2026 |
+| ADR-281 | Appel d'un superviseur depuis un stand ou un guichet | Acceptée, 22 novembre 2026 |
+| ADR-282 | Historique et export des transactions sur le terminal | Acceptée, 22 novembre 2026 |
+| ADR-283 | Écrans « Mon compte » et « État du terminal » | Acceptée, 22 novembre 2026 |
+| ADR-284 | Commerçants rattachés à l'organisateur | Acceptée, 22 novembre 2026 |
+| ADR-285 | Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur | Acceptée, 22 novembre 2026 |
+| ADR-286 | Caissiers : compte en ligne géré par l'organisateur | Acceptée, 23 novembre 2026 |
+| ADR-287 | E-mails envoyés par le compte de messagerie du prestataire | Acceptée, 23 novembre 2026 |
+| ADR-288 | SMS : compte de la plateforme ou du prestataire, facturation par lots | Acceptée, 23 novembre 2026 |
+| ADR-289 | Un seul serveur d'identité, configuré par la plateforme | Acceptée, 23 novembre 2026 |
+| ADR-290 | Réconciliation du 23/11/2026 : décisions K1 à K11 et M1 | Acceptée, 23 novembre 2026 |
+| ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307 |
+| ADR-292 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
+| ADR-293 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
+| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 |
+| ADR-295 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
+| ADR-296 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
+| ADR-297 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
+| ADR-298 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
+| ADR-299 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
+| ADR-300 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 ; point 2 remplacé par ADR-303 |
+| ADR-301 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 ; sans objet depuis ADR-302 |
+| ADR-302 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 |
+| ADR-303 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 |
+| ADR-304 | Simplifications des parcours et passerelle locale reportée en V2 | Acceptée, 30 novembre 2026 |
+| ADR-305 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 ; Modifiée par ADR-307 |
+| ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
+| ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
 
-> Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-233 à 280 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
+> Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
 ---
 
@@ -704,7 +715,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 - **Références.** SPEC §7.8, §8.5 ; `openapi.yaml` (`lookupBalanceByClaimCode`, `claimMedia`).
 - **Note du 2 octobre 2026 (revue 2).** Modifiée aussi par ADR-57 : le rattachement par code d'un bracelet dont le portefeuille a un solde n'est pas immédiat ; il crée une demande confirmée au guichet. La dépendance à OP-B2 est levée : les codes partent par WhatsApp puis SMS (ADR-66).
 
-> Note du 23/11/2026 (réconciliation) : Précisée par ADR-233 à ADR-241 (app festivalier, anciennement ADR-78 à 86 du registre du projet). La déclaration de perte peut aussi être faite sans réseau et envoyée au retour du réseau (ADR-238) ; le paiement par QR se confirme par un code PIN, sans biométrie en V1 (ADR-235).
+> Note du 23/11/2026 (réconciliation) : Précisée par ADR-243 à ADR-251 (app festivalier, anciennement ADR-78 à 86 du registre du projet). La déclaration de perte peut aussi être faite sans réseau et envoyée au retour du réseau (ADR-248) ; le paiement par QR se confirme par un code PIN, sans biométrie en V1 (ADR-245).
 
 ## ADR-43 — Caisses tierces reportées en V2
 
@@ -987,7 +998,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 
 > Note du 2 octobre 2026 : la protection contre les contestations carte (3-D Secure, plafond par carte et par jour, alerte multi-cartes) est fixée par ADR-77.
 
-> Note du 26/11/2026 : modifiée par ADR-282 et ADR-284. L'argent des achats d'UV dans l'app festivalier et à la borne est encaissé sur le compte PSP du prestataire, quel que soit le détenteur des fonds ; le détenteur des fonds de l'événement ne détient plus que l'argent du guichet, et une compensation équilibre les deux.
+> Note du 26/11/2026 : modifiée par ADR-292 et ADR-294. L'argent des achats d'UV dans l'app festivalier et à la borne est encaissé sur le compte PSP du prestataire, quel que soit le détenteur des fonds ; le détenteur des fonds de l'événement ne détient plus que l'argent du guichet, et une compensation équilibre les deux.
 
 ## ADR-71 — Corrections de la revue de cohérence n° 2
 
@@ -1016,7 +1027,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 - **Alternatives écartées.** A : un seul détenteur des fonds pour tous les événements d'un organisateur (perte de souplesse). B : configuration par événement (ressaisie, risque d'erreur).
 - **Références.** SPEC §11.1, §14.2 (S26, S26b) ; ADR-70 ; openapi `receivePspWebhook`.
 
-> Note du 26/11/2026 : modifiée par ADR-282. Les configurations PSP de l'app et de la borne sont celles du prestataire ; la règle « titulaire de la configuration = détenteur des fonds » ne vaut plus que pour ce que le détenteur encaisse lui-même.
+> Note du 26/11/2026 : modifiée par ADR-292. Les configurations PSP de l'app et de la borne sont celles du prestataire ; la règle « titulaire de la configuration = détenteur des fonds » ne vaut plus que pour ce que le détenteur encaisse lui-même.
 
 ## ADR-73 — Date limite de synchronisation : 72 h après la fin, contrôlée en base
 
@@ -1039,7 +1050,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 - **Alternatives écartées.** A seul (demande puis approbation partout, recommandation de la revue) : trop lent au guichet, où le festivalier attend pendant qu'une seconde personne valide depuis le back-office. B seul (jeton d'approbation sur place partout) : exige la présence physique de la seconde personne au back-office, au même moment que l'auteur.
 - **Références.** SPEC §3.2, §5.7, §8.5, §14.1 ; openapi `ApprovalToken`, `ApprovalRequest`, `listApprovalRequests`, `getApprovalRequest`, `approveApprovalRequest`, `rejectApprovalRequest` ; schéma `approval_request`, `decide_approval_request` ; `REVUE_COHERENCE_2.md` (API-B1, Q3).
 
-> Note du 23/11/2026 (réconciliation) : Le jeton d'approbation sur place s'obtient par `createApprovalToken`, qui passe par l'API ; le serveur d'identité reste le seul à le signer, la vérification ci-dessus ne change pas. La fermeture de caisse s'ajoute aux actions (ADR-255, ADR-276, ADR-280 K4).
+> Note du 23/11/2026 (réconciliation) : Le jeton d'approbation sur place s'obtient par `createApprovalToken`, qui passe par l'API ; le serveur d'identité reste le seul à le signer, la vérification ci-dessus ne change pas. La fermeture de caisse s'ajoute aux actions (ADR-265, ADR-286, ADR-290 K4).
 
 ## ADR-75 — Bornes des réclamations tardives contrôlées par la base
 
@@ -1132,7 +1143,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 - **Conséquences.** Le rejeu du scénario de référence sur une configuration construite par l'API donne les lignes et les soldes de `scenario_reference.json`, chaque ligne de frais citant sa règle.
 - **Références.** SPEC §4.1, §4.2, §5.6, §9.8, §12.1 ; `apps/api/src/configuration/settings-catalog.ts`, `sql-config-resolver.ts`, `cascade.service.ts` ; `apps/api/test/scenario/api-config-replay.spec.ts`.
 
-> Note du 26/11/2026 : modifiée par ADR-281 (Q2). Exception nommée au point 1 : `vendor_pin_mode` est réglé par l'`ORGANIZER_ADMIN` au niveau de l'événement et par le `MERCHANT_ADMIN` au niveau de sa participation, sans seconde personne même pendant `LIVE`.
+> Note du 26/11/2026 : modifiée par ADR-291 (Q2). Exception nommée au point 1 : `vendor_pin_mode` est réglé par l'`ORGANIZER_ADMIN` au niveau de l'événement et par le `MERCHANT_ADMIN` au niveau de sa participation, sans seconde personne même pendant `LIVE`.
 
 ## ADR-83 — Quatre processus à droits séparés sur les clés, et une commande d'administration
 
@@ -1257,7 +1268,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 - **Conséquences.** `contracts/media-lifecycle.md` est en retard sur `openapi.yaml` pour ce point ; `openapi.yaml` prime (SPEC §0.3). Aucun changement de code.
 - **Références.** SPEC §7.8 ; `apps/api/src/media/lifecycle/release.controller.ts`, `release.service.ts` ; `openapi.yaml` (`reassignPoolMedia`).
 
-> Note du 23/11/2026 (réconciliation) : La route est gardée (ADR-280 K6) : le terminal enregistre l'identité dans son journal avant d'écrire la puce, et un renvoi avec la même identité est accepté sans erreur (ADR-260).
+> Note du 23/11/2026 (réconciliation) : La route est gardée (ADR-290 K6) : le terminal enregistre l'identité dans son journal avant d'écrire la puce, et un renvoi avec la même identité est accepté sans erreur (ADR-270).
 
 ## ADR-94 — Sortie de liste noire vérifiée par la base (demande approuvée concordante)
 
@@ -1609,7 +1620,7 @@ d'Apple exigé avant la mission 12 ; voir ADR-222. Le texte ci-dessous reste l'h
 - **Références.** `kitty-specs/identite-enrolement-terminaux-01M52R6H/research.md` R-06 ; décision
   `DM-01M59SD0YNWKK8R4EKT2T7THJK` ; OP-N64.
 
-> Note du 23/11/2026 (réconciliation) : Les terminaux et les apps des utilisateurs fonctionnent sur iOS et Android ; sur iOS, pas de fonction qui exige la NFC, et pas d'enrôlement en `TOPUP_DESK` ni en `SELF_TOPUP_KIOSK` (ADR-280 K5, ADR-262 remplacée).
+> Note du 23/11/2026 (réconciliation) : Les terminaux et les apps des utilisateurs fonctionnent sur iOS et Android ; sur iOS, pas de fonction qui exige la NFC, et pas d'enrôlement en `TOPUP_DESK` ni en `SELF_TOPUP_KIOSK` (ADR-290 K5, ADR-272 remplacée).
 
 ## ADR-107 — Terminaux : trois preuves exigées ensemble
 
@@ -1625,7 +1636,7 @@ d'Apple exigé avant la mission 12 ; voir ADR-222. Le texte ci-dessous reste l'h
   contrat refusée pour chaque preuve absente, fausse, expirée, d'un autre terminal, rejouée ou d'une autre autorité.
 - **Références.** OP-N42 ; ADR-88 ; décisions `DM-01M52R88ZPZEA0NXVSDY9PBXW5`, `DM-01M59SAEYDXFK29HMMFBTJ96KS`.
 
-> Note du 23/11/2026 (réconciliation) : Les trois preuves sont confirmées (ADR-280 K10). Côté app : la clé de signature des requêtes peut rester dans le stockage matériel ordinaire si StrongBox est trop lente ; le banc NFC mesure ce coût (ADR-252).
+> Note du 23/11/2026 (réconciliation) : Les trois preuves sont confirmées (ADR-290 K10). Côté app : la clé de signature des requêtes peut rester dans le stockage matériel ordinaire si StrongBox est trop lente ; le banc NFC mesure ce coût (ADR-262).
 
 ## ADR-108 — Rafraîchissement d'un jeton d'appareil : grâce de 60 s pour le même terminal
 
@@ -1740,7 +1751,7 @@ d'Apple exigé avant la mission 12 ; voir ADR-222. Le texte ci-dessous reste l'h
   terminal ; WP18 les étend à l'identité réelle (une route par contrôleur en HTTPS, test de couverture). Borne iOS de
   `POST /media/auth-keys` : `422 DEVICE_MODE_NOT_ALLOWED` (statut de `openapi.yaml`), `device-lifecycle.md` corrigé.
 
-> Note du 23/11/2026 (réconciliation) : Le jeton de la personne au guichet est obtenu par `createStaffSession`, qui passe par l'API ; le serveur d'identité reste le seul émetteur, lié au certificat du terminal (RFC 8705) ; cet en-tête et ses contrôles ne changent pas (ADR-276, ADR-279, ADR-280 K3).
+> Note du 23/11/2026 (réconciliation) : Le jeton de la personne au guichet est obtenu par `createStaffSession`, qui passe par l'API ; le serveur d'identité reste le seul émetteur, lié au certificat du terminal (RFC 8705) ; cet en-tête et ses contrôles ne changent pas (ADR-286, ADR-289, ADR-290 K3).
 
 ## ADR-114 — Purges des nonces et des essais d'enrôlement exécutées par l'API publique
 
@@ -1850,7 +1861,7 @@ d'Apple exigé avant la mission 12 ; voir ADR-222. Le texte ci-dessous reste l'h
   chaîne d'audit de la plateforme (migration 0027).
 - **Références.** FR-025 ; R-16 ; WP03 et WP14 de la mission 5a ; ADR-114.
 
-> Note du 23/11/2026 (réconciliation) : Le code d'enrôlement passe à 8 caractères (40 bits) et seul l'`ORGANIZER_ADMIN` le crée ; ces limites restent, avec deux réglages de plus (ADR-275, ADR-280 K8).
+> Note du 23/11/2026 (réconciliation) : Le code d'enrôlement passe à 8 caractères (40 bits) et seul l'`ORGANIZER_ADMIN` le crée ; ces limites restent, avec deux réglages de plus (ADR-285, ADR-290 K8).
 
 ## ADR-118 — Relectures de WP15 et WP17 : configuration servie durcie en base, deux contradictions tranchées
 
@@ -1881,6 +1892,11 @@ d'Apple exigé avant la mission 12 ; voir ADR-222. Le texte ci-dessous reste l'h
 - **Références.** FR-018, FR-019 ; R-10, R-14 ; relectures WP15 et WP17 (cycle 1) de la mission 5a ; ADR-108, ADR-115.
 
 ## ADR-119 — Autorité des terminaux et signataire des jetons d'appareil : faux seulement jusqu'à la mission 7
+
+**Mise à jour du 30/11/2026 (ADR-241) : levé côté code par la mission 12b-2, en attente de l'essai
+réel.** Le texte ci-dessous est conservé tel quel ; la dette n'est retirée qu'après les essais
+`device-ca` et `device-token-signer` et la PR relue qui ajoute ces deux services à
+`PRODUCTION_ENABLED_SERVICES`.
 
 - **Statut** : Acceptée, 21 octobre 2026 (décision du porteur après la relecture de WP18, mission 5a, OP-N73). Dette
   nommée (règle 3 de `CLAUDE.md`) ; **bloque la production**.
@@ -1939,7 +1955,7 @@ voir ADR-217. Le texte ci-dessous reste l'historique.
   `0031_vendors.sql` (`begin_vendor_pin_check`), `tests_vendors.sql`, `contracts/vendors.md`.
 - **Références.** OP-N76, OP-N56 ; `kitty-specs/terminaux-paiement-en-ligne-01M52QB9/contracts/vendors.md`.
 
-> Note du 23/11/2026 (réconciliation) : La session de vendeur reste ouverte en ligne par le serveur (ADR-280 K1). S'y ajoutent : déverrouillage hors ligne d'une session déjà ouverte par empreinte de session (ADR-268), déblocage sans changer le PIN (`unlockVendor`, ADR-269), PIN tiré ou choisi et habilitation par point de vente (ADR-267).
+> Note du 23/11/2026 (réconciliation) : La session de vendeur reste ouverte en ligne par le serveur (ADR-290 K1). S'y ajoutent : déverrouillage hors ligne d'une session déjà ouverte par empreinte de session (ADR-278), déblocage sans changer le PIN (`unlockVendor`, ADR-279), PIN tiré ou choisi et habilitation par point de vente (ADR-277).
 
 ## ADR-122 — Annulation au back-office : `SALE_REVERSAL` demandable par un `SUPERVISOR` ou un `ORGANIZER_ADMIN`
 
@@ -2114,7 +2130,7 @@ décrites ci-dessous ; l'ouverture de session passe par le processus `vendor-pin
 - **Décision.** La mission 6 livre les ports `PspAdapter` et `PspSecretStore`, un faux par fournisseur et un faux
   coffre, tous refusés au démarrage en production. Adaptateurs réels et coffre AWS : mission dédiée, dès les accès de
   test obtenus. **Bloque la production : oui pour les recharges en ligne** (non servies) ; espèces non concernées.
-- **Condition de levée.** OP-N81.
+- **Condition de levée.** OP-N81. **Mise à jour du 27/11/2026 (mission 12b-1, ADR-237) :** Wave, PayDunya, Stripe et le coffre AWS des secrets des PSP sont écrits (« 12b-1 »), en attente de l'essai réel ; Orange Money et les fournisseurs non décidés restent à la mission 12b.
 - **Conséquences.** Test de borne : `production-guard.spec.ts`. Reports dans `PROMPTS-A-ENVOYER.md` (mission
   « Adaptateurs PSP réels ») et `PRD.md`.
 - **Références.** OP-N81, ADR-70, ADR-125 ; `kitty-specs/recharges-caisses-psp-01M5YEBA/research.md` R-08, R-09, R-17.
@@ -2245,7 +2261,7 @@ décrites ci-dessous ; l'ouverture de session passe par le processus `vendor-pin
 - **Statut** : Acceptée, 30 octobre 2026 (décision du porteur du 29/10/2026, DM `01M645SWY4PETSJE3PJ7YXKYTP`).
 - **Risque.** Faux snapshots signés par une clé dérivée du code si le faux atteignait la production.
 - **Raison.** Aucun accès AWS avant la mission 12b.
-- **Mission de levée.** 12b. **Condition.** Adaptateur AWS de `SignPort`, `DataKeyPort`, `DecryptPort`, rôle IAM par
+- **Mission de levée.** 12b (**12b-1 le 27/11/2026, ADR-237 : levé côté code, en attente de l'essai réel**). **Condition.** Adaptateur AWS de `SignPort`, `DataKeyPort`, `DecryptPort`, rôle IAM par
   processus.
 - **Test de borne.** Démarrage refusé en production pour `snapshot-content` et `snapshot-signer` ; `403
   OFFLINE_NOT_ALLOWED` sans clé `ACTIVE`. Report : PROMPTS-A-ENVOYER et PRD (mission 12b).
@@ -3147,7 +3163,7 @@ Décision du porteur : 17/11/2026 (décision n° 3, specify). Consignée par WP1
 - **Décision.** `createSealCopy` rend un `FakeSealCopy` hors production ; en production, la construction et le démarrage du processus `maintenance` sont refusés (« la copie externe des scellements est un faux »). La vérification quotidienne contrôle la chaîne locale.
 - **Risque.** Un scellement et sa copie sont dans la même base : un administrateur de la base peut réécrire les deux.
 - **Test de la limite.** `unit/production-guard.spec.ts` (faux refusé en production, garde de démarrage nommant le faux) ; `integration/maintenance/process-guard.spec.ts`.
-- **Mission qui le lève.** Mission 12b. **Condition de levée.** Adaptateur réel essayé ; le faux reste refusé en production.
+- **Mission qui le lève.** Mission 12b (**12b-1 le 27/11/2026, ADR-237 : adaptateur `S3SealCopy` écrit, levé côté code, en attente de l'essai réel**). **Condition de levée.** Adaptateur réel essayé ; le faux reste refusé en production.
 - **Références.** OP-N131 ; C-006 ; research R-11.
 
 ## ADR-198 — Mission 9b : alertes d'exploitation sans envoi à une personne (OP-N132)
@@ -3232,7 +3248,7 @@ Décisions du porteur n° 4 (rôle), n° 8 et n° 9 du 17/11/2026 ; consigné pa
 - **Défaut relevé par WP14, corrigé par ADR-211.** Le masque d'`approval.mapper.ts` couvre `payload` mais non `result` : le numéro d'un `WALLET_REFUND` exécuté est en clair dans l'audit et `GET /approval-requests` (OP-N147), à soumettre au porteur.
 - **Tests.** `payouts/payout-batch.spec.ts`, `payout-confirm.spec.ts`, `payout-export.spec.ts`, `entitlements.spec.ts` ; `invariants-cloture/payment-data-exposure.spec.ts`.
 
-> Note du 26/11/2026 : modifiée par ADR-285 et ADR-286. Les versements sont préparés par le système à leur date (plus d'auteur humain) puis validés ; la redevance de la plateforme est validée par la plateforme, non plus par l'`OPERATOR_ADMIN` ; le droit disponible et l'export restent.
+> Note du 26/11/2026 : modifiée par ADR-295 et ADR-296. Les versements sont préparés par le système à leur date (plus d'auteur humain) puis validés ; la redevance de la plateforme est validée par la plateforme, non plus par l'`OPERATOR_ADMIN` ; le droit disponible et l'export restent.
 
 ## ADR-205 — Mission 9b : étapes de clôture (régularisation `NET_OF_REFUNDS`, casse `OPERATOR`, verrous, portée) (OP-N141)
 
@@ -3825,9 +3841,296 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Test.** Aucun test de borne : limite déclarée non figée, comme OP-N167 à OP-N169. Seule la baisse de version est figée (refus au démarrage, `claims.service.ts`).
 - **Report.** `PROMPTS-A-ENVOYER.md` (12b) et `PRD.md`.
 
-## ADR-233 — App festivalier : une seule app, habillée selon l'événement
+## ADR-233 — Mission 9c : rendu partiel en espèces au guichet, autorisé par le prestataire, activé par l'organisateur
 
-> Anciennement ADR-78 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 23/11/2026.
+
+- **Statut** : Acceptée. Réalise ADR-53 point 3 (espèces « sur présentation du bracelet lu par le terminal », bracelet anonyme compris), que ADR-91 avait rangé dans le seul guichet de retour. Renvoie à ADR-190 (seuil de la seconde personne comparé au cumul) et ADR-195 (cumul relu sous le verrou du solde payé).
+- **Contexte.** Le solde payé ne se rendait en espèces qu'avec la restitution du bracelet (`releaseMedia`). Le porteur veut que le festivalier récupère une partie de son solde en gardant son bracelet, et que la fonction soit permise événement par événement.
+- **Décision.** Opération `refundPartialCash` (`POST /media/{media_id}/partial-cash-refunds`, guichet `TOPUP_DESK`, `CASHIER` ou `SUPERVISOR`, session de caisse ouverte) qui écrit un `WALLET_REFUND` marqué `partial_cash_refund` sans libérer le bracelet. Deux réglages, faux par défaut : `cash_partial_refund_allowed` (clé de cascade du prestataire, `OPERATOR_ADMIN`) et `event.cash_partial_refund_enabled` (colonne, migration `0100`, `ORGANIZER_ADMIN`) ; l'activation sans autorisation est refusée (`422`, règle `operator.cash_partial_refund_allowed`). Refus sans code nouveau : `422 REFUND_NOT_ALLOWED` avec la raison `PARTIAL_CASH_REFUND_DISABLED`.
+- **Décisions du porteur (23/11/2026).** (a) **Cumul par portefeuille** (tous bracelets, jour UTC), **renforcement** par rapport au choix initial par bracelet : un portefeuille à plusieurs bracelets ne multiplie pas le seuil ; (b) bracelets anonymes acceptés, frais à chaque rendu ; (c) le prestataire autorise, l'organisateur active ; (d) le montant saisi est débité (brut), les espèces remises sont nettes des frais ; (e) ajouts au contrat acceptés, et seulement eux (opération, deux schémas, propriété facultative d'`Event` et d'`EventUpdate`, phrase de description de la clé de cascade ; `contract-baseline.json` et test de gel `contract-additions-9b.spec.ts`).
+- **Conséquences.** Aucun droit nouveau pour `cashless_app` (migration `0100` : colonne et index partiel seulement). `SPECIFICATION.md` §8.5 et §17 amendés le 23/11/2026 **sans changer le numéro de version** (décision du porteur). Le guichet de retour est inchangé.
+- **Alternatives écartées.** Deux colonnes d'événement (le prestataire devrait régler chaque événement) ; clé de cascade de l'organisateur (activation pour tous ses événements) ; paramètre `amount` sur `releaseMedia` (mélange restitution et rendu) ; saisie du net remis (le moteur devrait inverser les frais) ; cumul par bracelet (un portefeuille à plusieurs bracelets multiplie le seuil) ; inclure le guichet de retour dans le cumul (change un comportement existant) ; code d'erreur nouveau (énumération gelée).
+- **Références.** SPEC §8.5, §17 ; ADR-53, ADR-91, ADR-190, ADR-195, ADR-234 ; `research.md` D1 à D6 de la mission.
+- **Report.** `PROMPTS-A-ENVOYER.md` (11, 12, 13) et `PRD.md`. **Fichiers à faire relire.** `docs/POINTS_OUVERTS.md` §13.
+
+## ADR-234 — Mission 9c : limites et écarts relevés (OP-N173 à OP-N184)
+
+Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`).
+
+- **Statut** : Acceptée. Renvoie à ADR-233. Aucune limite ne bloque la production ; **aucune n'élargit un droit** ni ne retire un contrôle de sécurité. Les renforcements (cumul par portefeuille, `refund_policy` sans `channels` refusée) sont consignés comme tels.
+- **Limites (résumé).** OP-N173 : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul (choix prudent, seuil plus vite atteint ; renforcement ; `partial-refund-threshold.spec.ts`). OP-N174 : les espèces dues ne sont pas rendues par ce chemin (L2 ; guichet de retour et `refundCashDue` inchangés, C-002 ; absence de test assumée, c'est une absence de fonction). OP-N175 : pas de message localisé propre pour `operator.cash_partial_refund_allowed` (message de repli, la règle est citée ; `partial-refund-settings.spec.ts`). OP-N176 : `422 WALLET_BLOCKED` absent de la description de `refundPartialCash` (code existant du catalogue, contrat gelé ; `partial-cash-refund.spec.ts`). OP-N177 : une `refund_policy` sans `channels` est refusée (renforcement ; `partial-cash-refund.spec.ts`). OP-N178 : pas de contrôle explicite du mode `TOPUP_DESK`, comme le guichet de retour (la session ouverte exigée n'existe que pour ce mode ; `partial-cash-refund.spec.ts`). OP-N179 : phases d'événement tenues par la matrice du moteur (`status-matrix.ts`) : `WALLET_REFUND` `ONLINE` permis de `LIVE` à `CLOSED` non verrouillé, refusé en `DRAFT` (`partial-cash-refund.spec.ts`). OP-N180 : tests absents « paiement suivant accepté » (US1) et `VENDOR` explicite (absence assumée). OP-N181 : mutation du verrou du solde payé détectée environ 4 fois sur 5 (test de concurrence probabiliste ; `partial-cash-refund-concurrency.spec.ts`). OP-N182 : choix de l'index partiel non mesuré à volume réel (`tests_cash_partial_refund.sql` fige l'existence de l'index, pas son choix par le planificateur). OP-N183 : filtre `p.amount > 0` défensif, couvert par aucun test (mutation sans échec, absence assumée). OP-N184 : lignes de plus de 100 caractères (reformatage à la fusion).
+- **Missions qui les lèvent.** OP-N173 à OP-N177, OP-N179 : 12 (écran du guichet, messages) et 13 (recette) ; OP-N180 à OP-N183 : 13 ; OP-N178 : sans objet (voulu, aligné sur le guichet de retour) ; OP-N184 : fusion (Prettier). Conditions dans `docs/POINTS_OUVERTS.md` §13.
+- **Test qui échoue si la limite s'élargit.** Cité à chaque point ; **absence assumée** pour OP-N174, OP-N180, OP-N182, OP-N183.
+- **Report.** `PROMPTS-A-ENVOYER.md` (11, 12, 13) et `PRD.md`.
+
+## ADR-235 — Mission 11b : routes serveur du back-office, décisions du porteur du 24/11/2026
+
+Consignation du 25/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 24/11/2026 (`research.md` D1 à D10 de la mission `routes-backoffice-01M86KT6`) et du 25/11/2026 (relectures). Lève OP-N170.
+
+- **Statut** : Acceptée. Renvoie à ADR-232 à ADR-234 (format) et à ADR-236 (limites). **Aucune écriture au grand livre** (C-002) : la mission ne crée ni transaction ni écriture ; les résolutions d'anomalie qui écrivent de l'argent sont reportées (OP-N185).
+- **Contexte.** Le back-office web (mission 11, déléguée) a besoin de routes que le contrat ne servait pas : profil du personnel, rôles autorisés par opération, ventes, anomalies, recherche, modèles de téléphone (manques 1, 2, 3, 5, 6 et 8 du dossier de design, OP-N170).
+- **Décisions du porteur (24/11/2026).**
+  - **D1.** Dix types d'anomalie sont **classables** (`CASH_DIFF`, `CLOCK_SKEW`, `CARD_VELOCITY`, `IDEMPOTENCY_CONFLICT`, `CHAIN_BROKEN`, `COUNTER_DUPLICATE`, `COUNTER_TIME_INVERSION`, `UID_MISMATCH`, `RETIRED_IDENTITY`, `SIGNATURE_MISMATCH`) : aucun ne laisse d'argent en attente. La liste est **tenue par la base** (`anomaly_classifiable`, migration `0101`) ; l'API la lit (`classifiable`) et ne la recopie pas. Les 13 autres types (dont `PSP_TOPUP_NOT_CREDITED` et `CASH_TOPUP_OVER_LIMIT`) sont refusés au classement : OP-N185. C-005 tenue : aucun type ajouté ni retiré.
+  - **D2.** Le modèle du téléphone est **déclaré par le terminal** (`device_model`, facultatif). **Exception à C-001**, limitée à deux requêtes (`DeviceEnrollmentRequest`, `HeartbeatRequest`) et à deux réponses (`DeviceAdminDetail`, élément de `DevicePage`, avec `nfc_level`). Valeur informative, **non vérifiée** (OP-N186), qui ne refuse jamais un enrôlement (C-003).
+  - **D3.** `x-roles` est contrôlé par une **matrice échantillon** : pour chaque opération, un appel avec un rôle déclaré (jamais 403 pour droit) et un appel avec un rôle non déclaré (403). Limites : OP-N187.
+  - **D4 (renforcement).** Le classement passe par `classify_anomaly(p_anomaly, p_reason, p_actor)` (`SECURITY DEFINER`, migration `0101`), qui refuse un type non classable, une anomalie non ouverte et un motif vide, et ne touche jamais `resolution_tx_id`. **WP01 a retenu le retrait du droit**, non le déclencheur : `post-roles.sql` § 15a retire `UPDATE (status, resolution_tx_id)` sur `anomaly` à `cashless_app`. Preuve : aucun `UPDATE anomaly` dans `apps/api/src` (grep vide), `has_column_privilege('cashless_app', 'anomaly', 'status', 'UPDATE')` faux après remise à zéro ; les clôtures existantes passent par des fonctions `SECURITY DEFINER` (`waive_seq_gap`, `refund_cash_due`, `replace_media`, `record_device_seq`, les fonctions PSP, etc.). L'`INSERT` direct est conservé (statu quo). **Conséquence relevée par la batterie (26/11/2026) :** un `SELECT ... FOR UPDATE` sur `anomaly` exige aussi `UPDATE` ; celui de `cash-due.service.ts` (redondant : `refund_cash_due` verrouille et re-somme) est retiré, D4 tient, et `architecture.spec.ts` échoue si un verrou ou une écriture directe sur `anomaly` revient dans `src/`. Tests : `tests_backoffice_writes.sql`, `anomalies-classification.spec.ts` (bloc « D4 »).
+  - **D5.** Ventes et anomalies sont lues par des **vues `security_invoker`** (`sale_overview`, `anomaly_overview`, migration `0102`) sous la RLS du prestataire ; le filtre de portée est dans la requête SQL. Pagination par curseur opaque, `limit` au plus 200.
+  - **D6.** Un `MERCHANT_ADMIN` ne voit que les ventes de ses commerçants, filtre dans la requête.
+  - **D7.** `POST /search/customers` : numéro dans le corps, E.164 strict, égalité exacte ; **audit sans le numéro** (ni clair ni empreinte, donc aucun secret nouveau) ; numéro masqué en réponse. Limite : OP-N189.
+  - **D8.** 20 recherches par minute et par personne (`STAFF_PHONE_SEARCH_PER_MINUTE`), comptées en base sur l'audit ; `429 RATE_LIMITED` avec `Retry-After`.
+  - **D9.** Modèles de téléphone dans une **table de plateforme** (`phone_model`, sans prestataire), écrite par `upsert_phone_model` et `delete_phone_model` (rôle de plateforme seul), lue par `cashless_app`. Niveau calculé à la lecture (`RECOMMENDED`, `TOLERATED`, `UNTESTED`) : OP-N190.
+  - **D10.** **Aucun code d'erreur nouveau** : `422 VALIDATION_FAILED` avec `reason = ANOMALY_KIND_NOT_CLASSIFIABLE`, `409 CONFLICT_STATE`, `429 RATE_LIMITED`, `404 NOT_FOUND`.
+- **Droits nouveaux de `cashless_app`, nommés (analyse F1).** `SELECT` sur `sale_overview`, `anomaly_overview` (vues `security_invoker` : la RLS de l'appelant s'applique, tables sous-jacentes déjà lisibles) et sur `phone_model` ; `EXECUTE` sur `classify_anomaly`, `anomaly_classifiable`, `normalize_phone_model` et `set_device_model` (migration `0101`, droits posés dans `post-roles.sql` § 15 et § 16, rejoué après `roles.sql`). **`cashless_app` n'a ni `INSERT`, ni `UPDATE`, ni `DELETE` sur `phone_model` ni sur les deux vues** (`REVOKE` en § 15b et § 16, testé par `phone-models.spec.ts`, « cashless_app : ni INSERT, ni UPDATE, ni DELETE sur phone_model », et `tests_backoffice_read_views.sql`). `upsert_phone_model` et `delete_phone_model` ne sont exécutables que par `cashless_platform`, qui n'a **pas** `SELECT` sur `phone_model`. Ces droits relèvent de D5 et D9 (décidés par le porteur) ; **un droit plus large que la ligne « aucun droit nouveau » de la fiche de lot** : le dire ici évite qu'il passe pour un oubli. Test de borne : `tests_execute_grants.sql` (liste exacte des fonctions exécutables), `tests_offline_rights.sql`.
+- **`set_device_model`** (écart de WP01 à `interfaces.md`, accepté). Au lieu de nouvelles signatures d'`enroll_device` et `record_device_heartbeat` (qui auraient cassé `tests_device_app_attest.sql`, `tests_device_enrollment.sql`, `tests_enrollment_event_state.sql` et obligé à recopier un corps `SECURITY DEFINER` sensible), une fonction `set_device_model(p_device, p_manufacturer, p_model)` est appelée par l'API dans la même transaction, sous `SAVEPOINT` (C-003 : un échec n'empêche jamais l'enrôlement). Valeurs normalisées par la base ; `NULL` n'efface pas la valeur connue ; refus pour un terminal d'un autre prestataire ou révoqué.
+- **`search_path = public, pg_temp`** (écart de WP01 à `interfaces.md`, neutre à renforçant) : `tests_definer_search_path.sql` exige `pg_temp` en dernier ; `interfaces.md` disait « jamais `pg_temp` », ce qui aurait fait échouer le garde existant.
+- **Renforcements, faits puis consignés (règle 1).** (a) **`PLATFORM_ADMIN` exclu de `searchCustomerByPhone`** (décidé aux tâches le 24/11/2026) : une recherche sans prestataire porterait sur tous les prestataires ; refus `403` sans ligne d'audit (`search-customer.spec.ts`, « PLATFORM_ADMIN, CASHIER, VENDOR, MERCHANT_ADMIN : 403 »). (b) **Retrait de l'`UPDATE` de `cashless_app` sur `anomaly`** (D4, ci-dessus). (c) **Trois rôles retirés de `x-roles`** (décision du 25/11/2026, après la matrice de WP10) : `CASHIER` de `listCashSessions`, `OPERATOR_ADMIN` de `setOrganizerOfflinePolicy` et `setEventOfflinePolicy` ; le contrat déclarait un rôle que le service refusait : on aligne la déclaration sur le code, aucun droit n'est élargi ni retiré au serveur ; trois empreintes de `contract-baseline.json` recalculées. (d) **`REVOKE INSERT, UPDATE, DELETE, TRUNCATE` sur les deux vues** (`post-roles.sql` § 16, `roles.sql` rendant ces droits à toute relation). (e) **`x-roles.test.mjs` ajouté à `check:stability`** (`package.json`) et à `.github/workflows/ledger-tests.yml` : `check.mjs` ne voit pas la perte de `x-roles`, ce test est le seul garde. (f) **Ventes de `MERCHANT_ADMIN` limitées aux attributions de portée `MERCHANT`**, et ventes sans attribution exclues (OP-N192).
+- **Ajouts au contrat** (`contracts/backoffice-routes.md`, A1 à A6, tous rétrocompatibles ; `contract-baseline.json` final : 310 entrées admises = 84 d'avant la mission + 226 nouvelles, soit 32 de WP03 (10 chemins, 18 schémas, 4 propriétés) et 194 extensions `x-roles` ; les empreintes de 20 des 84 entrées d'avant et de 11 des 32 de WP03 ont été recalculées par WP04 et WP10 (décompte par comparaison de `contract-baseline.json` aux commits `9645bbd6`, `8515ada6` et à l'état de la lane k) ; ligne « Décision du porteur » dans le commit de WP03, contrôle `check-baseline-decision`). **11 opérations** : `getStaffProfile`, `listEventSales`, `getSale`, `listAnomalies`, `classifyAnomaly`, `searchMedia`, `getWalletOverview`, `searchCustomerByPhone`, `listPhoneModels`, `upsertPhoneModel`, `deletePhoneModel` ; extension `x-roles` sur 226 opérations (forme (a) retenue par le porteur) ; huit opérations sans route restent sans `x-roles` (OP-N188). `SaleDetail` est autonome (correction de WP04 : un `allOf` sur `SaleSummary`, qui porte `additionalProperties: false`, aurait fait rejeter `lines` par un validateur strict).
+- **Décisions du porteur du 25/11/2026.** Libellé fixe « Administration de la plateforme » pour une personne de la plateforme (OP-N191) ; ventes sans attribution exclues de la liste et détail en `404` (OP-N192) ; dérives de `x-roles` alignées sur le code (ci-dessus) ; test de gel `contract-additions-9b.spec.ts` retouché au plus juste (clé `x-roles` sous une opération seulement).
+- **Alternatives écartées.** Classement par `UPDATE` direct de l'application ; déclencheur `anomaly_resolve_guard` (la liste D1 aurait été tenue deux fois) ; matrice `x-roles` complète (plus de 2 000 appels) ; registre unique des rôles (refonte de toutes les missions) ; `x-operation-roles` en table de premier niveau (forme (b)) ; recherche de numéro par `GET` (le numéro serait dans l'URL et les journaux d'accès) ; empreinte du numéro en audit (un secret de plus à gérer) ; liste des modèles propre à chaque prestataire ; modèle saisi par un administrateur ; nouveaux codes d'erreur.
+- **Références.** SPEC §12.2 (23 types, colonne « Classable ») et §15 « Lecture NFC », amendés le 24/11/2026 **sans changer le numéro de version** (décision du porteur) ; ADR-133 (`PSP_TOPUP_NOT_CREDITED`), ADR-233, ADR-234, ADR-236 ; `research.md` D1 à D10.
+- **Report.** `PROMPTS-A-ENVOYER.md` (11, 11b, 11c) et `PRD.md`. **Fichiers à faire relire par une personne.** `docs/POINTS_OUVERTS.md` §15.
+
+## ADR-236 — Mission 11b : limites et écarts relevés (OP-N185 à OP-N198)
+
+Consignation du 25/11/2026 (règle 3 de `CLAUDE.md`).
+
+- **Statut** : Acceptée. Renvoie à ADR-235. **Aucune limite n'élargit un droit** ni ne retire un contrôle de sécurité sans décision du porteur ; les renforcements sont consignés dans ADR-235. Deux limites touchent à un contrôle de sécurité et sont nommées comme telles : OP-N189 (limite de débit par personne, pas par numéro) et OP-N196 (la base ne vérifie pas l'auteur d'un classement).
+- **Limites (résumé).** OP-N185 : les résolutions d'anomalie qui écrivent de l'argent (13 types non classables) ne sont pas livrées ; la mission n'écrit rien au grand livre (C-002) ; **absence de test de borne assumée**, le refus est testé (`anomalies-classification.spec.ts`, `it.each(['OFFLINE_SHORTFALL', 'PSP_TOPUP_NOT_CREDITED', 'CASH_TOPUP_OVER_LIMIT'])`). OP-N186 : le modèle déclaré par le terminal n'est pas vérifié (`phone-models-devices.spec.ts`, « C-003 »). OP-N187 : la matrice `x-roles` est un échantillon (1 281 appels) : un rôle oublié mais refusé à juste titre n'est pas détecté ; trois opérations de recharge PSP non jouées, 99 opérations sans rôle déclaré abouti en 2xx, `SUPERVISOR` d'`approveApprovalRequest` et `rejectApprovalRequest` par union d'actions (`x-roles-matrix.spec.ts`). OP-N188 : huit opérations sans route sans `x-roles` (`x-roles.test.mjs`, liste `DOUBTS_ACCEPTED`). OP-N189 : limite de débit par personne ; audit sans numéro (`search-rate-limit.spec.ts`, `search-customer.spec.ts`). OP-N190 : niveau NFC calculé à la lecture, sans historique (`phone-models-devices.spec.ts`). OP-N191 : nom affiché de la plateforme fixe (`staff-profile.spec.ts`). OP-N192 : ventes sans attribution invisibles (`sales.spec.ts`). OP-N193 : liste des ventes qui dépend du planificateur (`sales-latency.spec.ts`, absent de la passe `SKIP_LATENCY`). OP-N194 : **levé le 25/11/2026** par un correctif d'intégration avant la fusion (trois tests et extension de `consignation.spec.ts`). OP-N195 : NFR-001 non mesuré pour les anomalies, la fiche d'un portefeuille et la recherche par numéro. OP-N196 : `classify_anomaly` ne vérifie pas que l'auteur appartient au prestataire (`anomalies-classification.spec.ts`, « l'auteur est toujours la personne de la session »). OP-N197 : écarts de forme et de documentation, dont une anomalie sans grand livre (`ledger_id IS NULL`) que seul `OPERATOR_ADMIN` lit et classe (`ORGANIZER_ADMIN` : absente de la liste, `404` au classement ; `anomalies.spec.ts`, `anomalies-classification.spec.ts`). OP-N198 : lignes de plus de 100 caractères.
+- **Missions qui les lèvent.** OP-N185, OP-N196 : mission 11c (résolutions d'anomalie ; elle étend `classify_anomaly` et ses voies, et vérifie l'auteur) ; OP-N186 : mission 12 (app terminal) si l'attestation du terminal porte le modèle, sinon limite permanente à ré-accepter ; OP-N187, OP-N195 : mission 13 (recette) ; OP-N188 : la mission qui écrit les routes `posClient` (elle déclare leurs rôles) ; OP-N189 : décision du porteur, avec la mission 12b (si une empreinte du numéro devient acceptable avec le KMS réel) ; OP-N190 : mission 11 (écran) ; OP-N191 : mission 11 ou 12b (lecture du vrai nom de la personne de la plateforme) ; OP-N192, OP-N193 : mission 13 (volumétrie de recette) ; OP-N194 : levé avant la fusion (décision du porteur du 25/11/2026) ; OP-N197 : mission 11 ; OP-N198 : fusion (Prettier, décision du 14/10/2026). Conditions dans `docs/POINTS_OUVERTS.md` §15.
+- **Test qui échoue si la limite s'élargit.** Cité à chaque point ; **absence assumée** pour OP-N185 (absence de fonction), OP-N187 (limite de méthode), OP-N190, OP-N191, OP-N193, OP-N195, OP-N197 et OP-N198.
+- **Garde.** `consignation.spec.ts` vérifie la présence de chaque OP-N185 à OP-N198 (tableau, fiche du §15, reprise par ADR-236) et leur report dans `PRD.md` et `PROMPTS-A-ENVOYER.md`.
+- **Report.** `PROMPTS-A-ENVOYER.md` (11, 11c, 12, 13) et `PRD.md`.
+
+## ADR-237 — Mission 12b-1 : adaptateurs des fournisseurs choisis, décisions du porteur du 26/11/2026
+
+Décision du porteur : 26/11/2026 ADR-237
+
+Consignation du 27/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 26/11/2026 (`plan.md` D1 à D9 de la mission `adaptateurs-fournisseurs-choisis-01M8BXJA`, puis décisions prises aux relectures). Réalise en code, sans accès extérieur, ce que préparaient ADR-70, ADR-131 (OP-N81), ADR-138 (OP-N89) et ADR-197 (OP-N131).
+
+- **Statut** : Acceptée. Renvoie à ADR-238 (PayDunya), ADR-239 (attestations) et ADR-240 (limites). **Aucune migration, aucun `.sql` généré modifié (C-006), aucun droit nouveau de la base, aucune écriture au grand livre hors du chemin de crédit existant.**
+- **Contexte.** Les faux des services externes ne suivaient pas le fonctionnement des fournisseurs : le port `PspAdapter` était calqué sur Stripe (HMAC sur `t.corps`, ±300 s, deux secrets), alors que Wave signe `t + corps` sans séparateur et que PayDunya prouve l'origine de son IPN par `data[hash]`, en formulaire, sans corps signé ni horodatage. Le porteur a demandé des adaptateurs conformes aux documentations publiques, pour qu'il ne reste qu'à poser identifiants et clés.
+- **Décisions du porteur (26/11/2026).**
+  - **D1.** Orange Money hors périmètre (documentation derrière un compte du portail Sonatel) ; ses faux et ceux des codes SMS et WhatsApp, du serveur d'identité, du matériel de la passerelle et de la banque restent tels quels (SC-004).
+  - **D2.** Notification PayDunya = signal ; crédit seulement après relecture authentifiée par `checkout-invoice/confirm/{token}` : ADR-238, OP-N199.
+  - **D3 et D6.** Refus en production jusqu'à l'essai réel de chaque service ; **liste unique dans le code** (`PRODUCTION_ENABLED_SERVICES`, `external-services/production-enabled.ts`), vide, modifiée par une PR relue jointe au compte rendu d'essai (`docs/essais/<service>.json`). Règle de production, qui fait foi (analyse I1) : réglage absent = `real` ; `fake` posé = refus ; `real` hors liste : PSP et coffre indisponibles (démarrage permis), KMS et copie des scellements refusent de démarrer. OP-N209.
+  - **D4.** Stripe inclus ; éligibilité d'un marchand établi au Sénégal et devise XOF sans décimale à vérifier par le porteur à l'essai (OP-N206).
+  - **D5.** Aucun remboursement au payeur par la plateforme (OP-N82 inchangé).
+  - **D7.** Carte PayDunya sans preuve 3-D Secure : non créditée, règle d'ADR-77 gardée : ADR-238, OP-N200.
+  - **D8.** Rétention des copies de scellement : 10 ans (`SEAL_COPY_RETENTION_DAYS`, 3 650 par défaut), mode COMPLIANCE, réglable.
+  - **D9 (contrat, ajout rétrocompatible, C-001).** `receivePspWebhook` gagne : le contenu `application/x-www-form-urlencoded` (objet libre, réservé à `paydunya`), une description par fournisseur de la preuve d'origine, et une description de `pspHmac` qui dit que Stripe signe `t + "." + corps_brut`, que Wave signe `t` suivi du corps brut sans séparateur, et que PayDunya prouve son origine par `data[hash]`. Le contenu JSON, `x-roles`, la sécurité et les paramètres de l'opération sont inchangés. `contract-baseline.json` passe de 310 à 313 entrées admises (trois pointeurs exacts), la ligne « Décision du porteur » ci-dessus est celle que lit `check-baseline-decision.mjs` ; types TypeScript et Dart regénérés. Tests : `receive-psp-webhook-12b1.spec.ts` (le contenu JSON existant est inchangé ; le formulaire est réservé à `paydunya` ; rien d'autre ne change), `contract-additions-9b.spec.ts` (exemptions D9 exactes, quatrième changement refusé), `check.test.mjs` (313). **Fichier à faire relire par une personne : `tools/contract-stability/contract-baseline.json`.**
+- **Décisions du porteur aux relectures (26/11/2026).**
+  - **Stripe, 3-D Secure (lecture stricte d'ADR-77).** Seul `authenticated` vaut `SUCCEEDED` ; `attempt_acknowledged` devient `NOT_PERFORMED` (recharge reçue, non créditée, anomalie existante). Renforcement par rapport à `research.md` R-06, qui rangeait `attempt_acknowledged` parmi les succès. Test : `stripe-adapter.spec.ts` (table de valeurs, `attempt_acknowledged` → `NOT_PERFORMED`).
+  - **Stripe, litige rattaché par relecture.** `charge.dispute.created` est une notification de kind `DISPUTE`, `confirmationRequired: true`, référence = `payment_intent` ; le port gagne une méthode facultative `resolvePaymentReference?` ; WP03 conserve le litige à relire, le résout hors transaction (borne d'une résolution par minute) puis le passe au répartiteur de litiges existant. **Non rattaché : voie « sans correspondance » conservée** (`UNMATCHED`, nouvelles tentatives, anomalie `UNMATCHED_EXPIRED` à 24 h par `expireUnmatched`), comme les autres litiges ; la proposition du cycle 2 (journal seul, événement marqué traité) retirait ce contrôle et a été refusée (règle 1). Tests : `dispute-relecture.spec.ts`. Limites : OP-N208.
+  - **Stripe, session `open` après un refus** : reste `PENDING` (le payeur peut réessayer) ; `contracts/psp-fournisseurs.md` corrigé par l'orchestrateur.
+  - **Relecture sur `close`** de la réponse (connexion coupée avant `finish`), une seule fois ; borne par minute posée seulement après une relecture aboutie (`APPLIED` ou `PENDING`), libérée après `FAILED` (WP03, cycle 2).
+  - **Secret PayDunya (analyse L4).** `notification` différent de `credentials.master_key` : `REF_INVALID` (WP08).
+- **Renforcements, faits puis consignés (règle 1).** Liste dans `docs/POINTS_OUVERTS.md` §16 (corps brut d'un signal non conservé, session Stripe d'une autre recharge refusée, recherche Wave filtrée, faux refusé à la fabrique, sortie d'essai sans secret, adresses non `https` refusées en production). Aucun écart qui affaiblit la sécurité n'a été codé sans décision du porteur : ceux qui l'affaiblissent sont ADR-238 et ADR-239.
+- **Alternatives écartées.** Croire la notification PayDunya (refusé par le porteur) ; relire le statut pendant la réception (réponse sous 2 s au contrat, Wave exige un `2xx` sous 5 s, le répartiteur est sans appel réseau) ; migration `0103` remplaçant `psp_poll_candidates` (plus lourde, même effet à 2 min près) ; bibliothèques officielles Stripe et PayDunya (surface large) ; `fetch` natif (pile arrêtée par ADR-78 : `axios`).
+- **Références.** SPEC §10.3, §11.1, §13.2, §13.7 ; ADR-70, ADR-77, ADR-78, ADR-131, ADR-138, ADR-197 ; `kitty-specs/adaptateurs-fournisseurs-choisis-01M8BXJA/` (`plan.md`, `research.md`, `interfaces.md`).
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-1, 12, 12b, 13) et `PRD.md` §2.8 et §8. **Fichier à faire relire par une personne.** `tools/contract-stability/contract-baseline.json`.
+
+## ADR-238 — Mission 12b-1 : PayDunya, preuve d'origine fixe, carte non créditée, rapprochement manuel (OP-N199 à OP-N201)
+
+Consignation du 27/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 26/11/2026 (D2, D7). **Écart de sécurité décidé par le porteur avant d'être codé.**
+
+- **Statut** : Acceptée. Renvoie à ADR-237. **L'écart D2 affaiblit un contrôle** (la règle du port exigeait une signature du contenu).
+- **Contexte.** PayDunya ne signe pas le contenu de ses notifications : l'IPN est un formulaire dont le champ `data[hash]` vaut le SHA-512 de la clé maître (module WooCommerce officiel et SDK `paydunyadev/*`, le site de documentation refusant la lecture automatique). La documentation ne dit ni horodatage, ni relevé, ni annulation, ni preuve 3-D Secure dans la confirmation.
+- **Décision.** (1) **D2 / OP-N199** : la notification est un `SIGNAL` (identifiant `paydunya:<token>:<statut>`, référence, aucun montant, aucune devise, aucune carte) ; `data[hash]` est comparé à temps constant ; **aucun crédit sur le signal** : le crédit vient de `getStatus` (`GET checkout-invoice/confirm/{token}` avec les trois clés de la configuration), au montant confirmé, devise de la configuration. (2) **D7 / OP-N200** : la confirmation ne porte pas de preuve 3-D Secure : `threeDs: 'NOT_PERFORMED'`, `fingerprint: null` ; la recharge par carte est reçue, non créditée, avec une anomalie. (3) **OP-N201** : `readStatement` rend une liste vide, `cancel` rend `cancelled: false` ; rapprochement manuel.
+- **Risque.** OP-N199 : qui connaît la valeur fixe (clé maître, ou hash lu dans une notification passée) forge un signal. Le signal ne crédite rien ; il déclenche une relecture authentifiée, au plus une par recharge et par minute et par processus : au pire une charge d'appels vers PayDunya. Une clé maître compromise permet bien davantage que ce signal (la clé sert aussi à relire le statut). OP-N200 : paiements par carte PayDunya non crédités jusqu'à preuve 3-D Secure. OP-N201 : aucun contrôle automatique de l'argent reçu côté PayDunya.
+- **Raison.** Fonctionnement de PayDunya (aucune signature du contenu) ; le porteur préfère un écart nommé à un fournisseur écarté.
+- **Mission qui le lève.** OP-N199 : aucune tant que PayDunya ne signe pas son contenu ; à réexaminer à l'essai réel (porteur). OP-N200 : réexamen après l'essai en bac à sable (porteur). OP-N201 : mission à ouvrir si PayDunya publie un relevé.
+- **Condition de levée.** OP-N199 : signature du contenu par PayDunya, ou décision du porteur d'accepter la limite en production. OP-N200 : preuve 3-D Secure lisible dans la confirmation. OP-N201 : relevé documenté.
+- **Test de borne (échoue si la limite s'élargit).** Un crédit sans confirmation, un signal qui porte un montant, une relecture au-delà de la borne, une carte jugée authentifiée sans preuve : `paydunya-adapter.spec.ts` (« borne OP PayDunya (D2) », « carte jamais déclarée 3-D Secure (D7) », « sans appel : non annulé, relevé non pris en charge »), `signal-relecture.spec.ts` (« 100 signaux d'identifiants distincts : une relecture (borne par minute), un seul crédit », « signal à preuve fausse : 401, rien conservé, aucun appel à getStatus »), `real-adapters-credit.spec.ts`. Mutations vérifiées (notes de lane de WP06 et WP03, rejouées en partie par les relecteurs) : comparaison `timingSafeEqual` remplacée par `!==`, verdict `NOTIFICATION` au lieu de `SIGNAL`, JSON accepté, `threeDs: 'SUCCEEDED'`, secret précédent utilisé, montant non entier, secret précédent de signal, borne par minute : tests rouges.
+- **Garde de production.** PayDunya reste refusé en production tant que `psp.paydunya` n'est pas dans `PRODUCTION_ENABLED_SERVICES` (OP-N209) ; l'essai en bac à sable `psp.paydunya.sandbox` est refusé par la liste et ne vaut pas preuve du service réel.
+- **Incohérence de l'exemple de hash (OP-N212).** La documentation de PayDunya publie des hash d'exemple que `sha512(clé principale d'exemple)` ne redonne pas (vérifié le 27/11/2026). **Risque** : si l'algorithme réel diffère du texte de la doc, l'adaptateur refuse toute notification valide (échec fermé : aucun crédit, seulement des anomalies) ; aucun risque de crédit indu, le crédit venant toujours de la confirmation authentifiée (D2). **Raison** : la doc est la seule source et ne se vérifie pas. **Mission qui le lève** : l'essai réel (12b). **Condition de levée** : une notification réelle de PayDunya vérifiée par l'adaptateur, consignée dans le compte rendu d'essai, avant d'ajouter PayDunya à `PRODUCTION_ENABLED_SERVICES` (aujourd'hui vide).
+- **Références.** SPEC §11.1 ; ADR-77, ADR-131, ADR-237 ; `research.md` R-05.
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-1, 12b, 13) et `PRD.md` §2.8. **Fichier à faire relire par une personne.** `apps/api/src/psp/paydunya/paydunya-adapter.ts`.
+
+## ADR-239 — Mission 12b-1 : attestations Android (exception) et Apple (contrôles reportés), OP-N202 et OP-N203
+
+Consignation du 27/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 26/11/2026 (WP12, cycles 1 et 2). **Écarts de sécurité décidés par le porteur avant d'être codés.**
+
+- **Statut** : Acceptée. Renvoie à ADR-237, ADR-106 (App Attest) et ADR-110 (Android).
+- **Contexte.** WP12 a comparé `android-key-attestation.ts`, `google-revocation-cache.ts`, `ios-app-attest.ts` et `ios-app-attest-assertion.ts` aux documentations de Google et d'Apple (`docs/passation-12b-1/attestations-comparaison.md`). Deux écarts de sécurité ressortent.
+- **Décision.** (1) **Android, OP-N202 : assouplissement codé.** Google demande de continuer à faire confiance aux chaînes de la racine d'usine `f92009e853b6b045` malgré une validité échue (appareils d'avant 2021) ; le code contrôlait toute période de validité. Exception limitée à cette seule racine, reconnue par le SHA-256 de sa clé publique (`GOOGLE_FACTORY_ROOT_SPKI_SHA256`) : la période de validité des certificats autres que la feuille n'est plus exigée sous elle. **Inchangés** : chaîne vérifiée cryptographiquement, racine configurée, liste de révocation, validité de la feuille, début de validité futur refusé. Le certificat racine lui-même est exempté de sa date de fin. **Plus strict que la décision** : une chaîne qui porte l'extension de provisionnement RKP (`1.3.6.1.4.1.11129.2.1.30`) n'a aucune exception, la documentation exigeant la validité des certificats RKP ; l'OID est à confirmer à l'essai et **aucun test ne prouve cette exclusion** (mutation survivante). (2) **Apple, OP-N203 : aucun code.** `apple_validation_category_01` (0 invalide ; 7, 8 et 9 inadaptées) et `apple_bundle_version_01` de `authData.extensions` (étapes 10 et 11 de la validation) ainsi que l'assertion 7 et 8 ne sont pas contrôlés : une attestation de catégorie invalide est acceptée aujourd'hui. Le porteur décide un contrôle en mission 12, avec un vecteur réel d'Apple ; d'ici là, écart ouvert. **Décision du porteur : 27/11/2026** : OP-N203 ne bloque pas la production, écart ouvert jusqu'à la mission 12. **OP-N202 ne bloque pas la production, décision du porteur du 27/11/2026.** Mineur : l'aaguid de production reste admis en environnement `development` (plus souple que la documentation, hors production seulement).
+- **Risque.** OP-N202 : un certificat expiré de la racine d'usine est accepté ; l'effet est limité aux appareils dont la chaîne remonte à cette racine et reste soumis à la révocation. Une erreur sur l'empreinte figée, ou une seconde racine ajoutée, élargirait l'exception. OP-N203 : un terminal iOS dont l'attestation porte une catégorie de validation invalide est enrôlé ; l'accès iOS à `/media/auth-keys` reste refusé (OP-N64).
+- **Raison.** OP-N202 : la documentation de Google l'impose pour les appareils anciens. OP-N203 : le contrôle exige un vecteur réel d'Apple, indisponible pendant la mission.
+- **Mission qui le lève.** **Mission 12** pour les deux : test d'exclusion RKP et confirmation de l'OID (OP-N202) ; contrôle des deux extensions Apple avec un vecteur réel, et assertion 7 et 8 (OP-N203).
+- **Condition de levée.** OP-N202 : test qui refuse une chaîne RKP expirée sous la racine d'exception, OID confirmé sur une chaîne réelle. OP-N203 : contrôle des deux extensions, vecteur réel d'Apple dans les tests.
+- **Test de borne.** OP-N202 : `android.spec.ts` (« exception des certificats d'usine expirés (racine Google f92009e853b6b045 seule) » : intermédiaire expiré accepté, feuille expirée refusée, pas encore valide refusé, certificat révoqué refusé) ; mutations de borne de WP12 (cycle 2, relues par le relecteur) : exception étendue à toute racine, puis à la feuille, tests rouges ; `consignation.spec.ts` échoue si une seconde racine entre dans l'exception par défaut. **Manque** : test de l'exclusion RKP (à écrire en mission 12 dans `android.spec.ts`, hors carte de WP13). OP-N203 : **manque** (test à écrire en mission 12 dans `ios.spec.ts`, hors carte de WP13) ; `consignation.spec.ts` échoue si `ios-app-attest.ts` lit ces extensions sans que OP-N203 soit mise à jour.
+- **Références.** ADR-106, ADR-110 ; documentation de Google (Key Attestation) et d'Apple (« Validating apps that connect to your server »), lues le 26/11/2026.
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission 12) et `PRD.md` §2.8 (mission 12). **Fichiers à faire relire par une personne.** `android-key-attestation.ts`, `ios-app-attest.ts`, `ios-app-attest-assertion.ts`.
+
+## ADR-240 — Mission 12b-1 : limites et écarts relevés (OP-N204 à OP-N211)
+
+Consignation du 27/11/2026 (règle 3 de `CLAUDE.md`).
+
+- **Statut** : Acceptée. Renvoie à ADR-237. **Aucune limite n'élargit un droit** ni ne retire un contrôle de sécurité sans décision du porteur ; les deux écarts qui affaiblissent la sécurité sont dans ADR-238 et ADR-239. Une limite touche à un contrôle de sécurité de test : OP-N207 (garde réseau des tests contournable).
+- **Limites (résumé).** OP-N204 : Wave sans clé d'idempotence, reprise par recherche (`wave-adapter.spec.ts`). OP-N205 : relectures et `expires_at` Stripe en mémoire de chaque processus, borne multipliée par le nombre d'instances (`signal-relecture.spec.ts`, `stripe-adapter.spec.ts`). OP-N206 : points « à confirmer à l'essai », levés par les essais (`production-enabled.spec.ts`). OP-N207 : garde réseau contournable par `lookup`. OP-N208 : limites du litige Stripe relu (`dispute-relecture.spec.ts`). OP-N209 : `PRODUCTION_ENABLED_SERVICES` vide, aucun service réel en production (`production-enabled.spec.ts`, `production-guard.spec.ts`, `processes.spec.ts`). OP-N210 : mineurs de la commande d'essai. OP-N211 : mineurs des relectures.
+- **Missions qui les lèvent.** OP-N204 : essai réel de Wave (porteur) ; OP-N205 : mesure à la recette avec plusieurs instances, puis décision du porteur (état partagé en base si nécessaire, décision du 27/11/2026), aucune mission affectée ; OP-N206, OP-N209, OP-N210 : essais réels du porteur, service par service, puis PR relue (D6) ; OP-N207, OP-N208, OP-N211 : mission 13 (décision du porteur du 27/11/2026). Conditions dans `docs/POINTS_OUVERTS.md` §16.
+- **Test qui échoue si la limite s'élargit.** Cité à chaque point ; **absence assumée** pour OP-N205 (multiplicateur d'instances), OP-N206, OP-N207 (test manquant, à écrire : apps/api/test/unit/support/no-external-network.spec.ts (fichier à créer), hors carte de WP13), OP-N208 (transaction ouverte pendant `resolvePaymentReference`, vérifiée par lecture), OP-N210, OP-N211. Le test de borne de la garde (OP-N209, dont la limite : preuve d'injection du test d'architecture sur `S3SealCopy` seul) : `production-enabled.spec.ts` échoue si un service est listé sans compte rendu d'essai réussi sans secret, si un nom inconnu ou hors périmètre apparaît.
+- **Garde.** `consignation.spec.ts` (mission 12b-1) vérifie la présence de chaque OP-N199 à OP-N212 (tableau, fiche du §16, reprise par ADR-238, ADR-239 ou ADR-240) et leur report dans `PRD.md` et `PROMPTS-A-ENVOYER.md`, la présence d'ADR-237 à ADR-240, la ligne « Décision du porteur » d'ADR-237 lue par `check-baseline-decision.mjs`, l'existence des tests cités, l'exception Android à une seule racine et l'absence de contrôle des extensions Apple.
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-1, 12, 12b, 13) et `PRD.md` §2.8. **Fichiers à faire relire par une personne.** Liste au §16 de `docs/POINTS_OUVERTS.md`.
+
+## ADR-241 — Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil sur AWS KMS, décisions du porteur du 30/11/2026
+
+Décision du porteur : 30/11/2026 ADR-241
+
+Consignation du 30/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 30/11/2026
+(`plan.md` D1 à D5 de la mission `autorite-terminaux-kms-01M8NZVS`, décision A prise à
+l'implémentation). Réalise en code, sans accès extérieur, ce que préparaient ADR-107 et ADR-119
+(OP-N73) : les deux faux de l'autorité des terminaux et du signataire des jetons d'appareil ont
+chacun un adaptateur réel dont la clé P-256 vit dans AWS KMS.
+
+- **Statut** : Acceptée. Renvoie à ADR-242 (limites, OP-N214 à OP-N217). **Aucune migration, aucun
+  `.sql` généré modifié, aucun droit nouveau de la base, aucune dépendance nouvelle.**
+- **Numérotation (décidée par le porteur le 01/12/2026).** ADR-241 et ADR-242 sont gardés. La
+  SPEC 2.0 (PR #31, brouillon) réutilisait ADR-233 à ADR-241 avec un autre sens : ses ADR 233 à 296
+  se décalent ensuite (prévus en ADR-243 à ADR-306). La ligne « Décision du porteur » ci-dessus et
+  le `_comment` de `contract-baseline.json` citent `ADR-241` et restent justes.
+- **Contexte.** `DeviceCaPort` et `TokenSignerPort` n'avaient que des faux (OP-N73, ADR-119),
+  refusés en production : les processus public et `tag-keys` ne démarraient pas en production
+  (OP-N209). Le porteur a décidé le 30/11/2026, pendant la refonte du modèle d'argent (OP-B3),
+  d'avancer sur ce qui n'en dépend pas. La mission réutilise `AwsKms` et `SignPort` de la 12b-1
+  (ADR-237).
+- **Décisions du porteur (30/11/2026).**
+  - **D1.** Autorité des terminaux auto-signée, clé P-256 dans KMS, qui n'en sort jamais. AWS
+    Private CA n'est pas retenu (coût). La révocation reste celle d'aujourd'hui : statut du terminal
+    et empreinte du certificat en base (C-007) ; aucune liste de révocation ni OCSP.
+  - **D2.** Rotation par recouvrement : une seule clé active par usage (autorité, jetons) ; les clés
+    retirées ne signent jamais, mais leurs signatures restent acceptées (faisceau d'autorités du TLS
+    mutuel, JWKS des jetons) jusqu'à l'échéance de leurs certificats ou jetons ; aucun terminal
+    n'est coupé. Une clé sort de la liste par la configuration, puis un redémarrage.
+  - **D3.** Le processus public détient `kms:Sign` et `kms:GetPublicKey` sur les seules clés de
+    cette mission (actives et retirées) : écart de sécurité C-006, voir ci-dessous. Un processus de
+    signature dédié a été écarté par le porteur.
+  - **D4.** Démarrage dégradé. KMS injoignable ou lent au démarrage : le processus démarre en état
+    `UNVERIFIED`, l'enrôlement et le renouvellement répondent `503` avec une alarme, nouvelle
+    tentative en fond (30 s, puis croissante jusqu'à 5 min ; contrôle de fond toutes les 10 min une
+    fois `READY`). Clé absente, désactivée, d'un autre type ou discordante avec le certificat ou le
+    JWKS déclaré : refus de démarrer, en nommant le réglage ; discordance trouvée en fond : état
+    `MISMATCH`, `503` et alarme (`data-model.md`).
+  - **D5 (contrat, ajout rétrocompatible, C-001).** `enrollDevice` et `refreshDeviceToken` gagnent
+    la réponse `503 SERVICE_UNAVAILABLE` (réessayer, en-tête `Retry-After`) et une phrase finale
+    dans leur description (reprise de l'enrôlement ou du renouvellement). Rien d'autre ne change ;
+    `x-roles` inchangé. `contract-baseline.json` passe de 313 à 317 entrées admises (deux réponses,
+    deux descriptions) ; types TypeScript regénérés, Dart inchangé. Tests :
+    `device-keys-503.spec.ts`, `contract-additions-9b.spec.ts` et `receive-psp-webhook-12b1.spec.ts`
+    (retouchés pour ces quatre pointeurs exacts), `check.test.mjs` (317). La ligne « Décision du
+    porteur » ci-dessus est celle que lit `check-baseline-decision.mjs`. **Fichier à faire relire
+    par une personne : `tools/contract-stability/contract-baseline.json`.** Le texte générique de la
+    réponse commune `ServiceUnavailable` parle de « MÊME clé » (idempotence) : il est inchangé et
+    imprécis pour ces deux opérations (voir `docs/passation-12b-2/note-equipes.md`).
+  - **Décision A (30/11/2026, option A, prise pendant l'implémentation).** Exemptions nommées de la
+    borne C-006 pour les commandes hors processus : une **liste fermée** (`FACTORY_EXEMPT` dans
+    `apps/api/test/unit/architecture.spec.ts`) de fichiers qui peuvent nommer une fabrique du
+    signataire lié, sous trois conditions testées : (1) le fichier n'est atteint par aucune racine
+    de processus ; (2) la commande refuse de tourner si `NODE_ENV=production` ; (3) elle ne signe
+    qu'avec la clé qu'elle vient de créer ou avec les clés configurées. Fichiers nommés par la
+    décision : `cli/device-keys.ts` et `external-services/trial/device-keys-trial.ts`. **État livré
+    : une seule entrée est utilisée, `cli/device-keys.ts`** (commande `create-ca` : auto-signature
+    par un signataire lié à la clé qu'elle vient de créer). L'essai (`device-keys-trial.ts`) n'a pas
+    eu besoin de l'exemption : il passe par un contexte Nest qui injecte `DEVICE_SIGNING_KEYS` et ne
+    nomme aucune fabrique (`device-keys-trial.spec.ts`, « le dossier d'essai ne nomme aucune
+    fabrique du signataire lié ni de port de signature »). Tout ajout à la liste exige une décision
+    du porteur et un ADR.
+- **Écart de sécurité C-006 (OP-N213), accepté par le porteur le 30/11/2026 avant d'être codé (règle
+  1).**
+  - **Risque.** Une API publique compromise peut faire signer des certificats de terminaux et des
+    jetons d'appareil tant qu'elle reste compromise, sans pouvoir emporter les clés. Le certificat
+    n'est utile que si le terminal existe en base avec cette empreinte, ce qu'une API compromise
+    peut aussi écrire : le risque est consigné tel quel, sans le minimiser (`research.md` A1). Avec
+    la décision A, une commande de plus (`cli/device-keys.ts`) sait signer, pour qui détient les
+    droits AWS de l'administration des clés et le code.
+  - **Raison.** Un processus de signature dédié a été écarté par le porteur (D3).
+  - **Droits exacts.** `kms:Sign` et `kms:GetPublicKey` sur les seuls ARN actifs et retirés des deux
+    clés (politique IAM de `quickstart.md` §2). Le processus `tag-keys` n'a aucun droit KMS.
+    Barrière du code : le public ne reçoit qu'un signataire lié (`DeviceSigningKeys`), sans méthode
+    qui prenne une référence ; ni `SIGN_PORT` ni `KMS_PROVIDER` ne se résolvent dans son module.
+  - **Mission qui le lève.** **Mission 13** : réexamen à l'audit de sécurité externe (SPEC §13.6),
+    **décision du porteur du 01/12/2026**.
+  - **Condition de levée.** Processus de signature dédié (ou HSM) qui retire le droit de signer au
+    public, et suppression du test de borne (b) au profit de l'ancien (« le public n'atteint pas KMS
+    »).
+  - **Classement « bloque la production ».** `Non`, **décision du porteur du 01/12/2026** (risque
+    accepté par D3 ; réexamen à l'audit de sécurité de la mission 13).
+  - **Test de borne** (échoue si la limite s'élargit) : `architecture.spec.ts` (le public n'atteint
+    le service de clés que par `device-keys/device-keys.module.ts` ; `device-keys/` ne nomme ni le
+    module de KMS ni un jeton de port ; aucune fabrique du signataire lié hors
+    `device-keys.module.ts` et de la liste fermée ; liste fermée atteinte par aucune racine, refus
+    de production de la commande) ; `device-signing-keys.spec.ts` (« KMS ne reçoit que les deux
+    références configurées, quel que soit l'argument ») ; `public-process-ports.spec.ts` (aucun port
+    dans les modules de clés du public ni dans `PublicProcessModule`) ; `verification-keys.spec.ts`
+    (`tag-keys` n'a aucun signataire). Mutations : voir `docs/passation-12b-2/preuves.md`.
+- **`tag-keys` démarre en production avec le seul JWKS.** Ce n'est pas un faux : aucun signataire
+  n'est construit (`isFake` absent), `tag-keys` n'a aucun droit KMS, et il vérifie les jetons
+  localement par `readTokenJwks` (matériel public). Il refuse toujours en production un faux qu'il
+  porte (attestation, KMS des bracelets). Tests : `verification-keys.spec.ts` (« TOKEN_SIGNER n'est
+  pas résoluble, verify fonctionne, issue lève une erreur interne »), `processes.spec.ts`.
+- **OP-N73 levé côté code, en attente de l'essai réel.** `device-ca` et `device-token-signer`
+  restent hors de `PRODUCTION_ENABLED_SERVICES`, qui reste vide : le réel non listé est refusé en
+  production (`UntriedInProductionError` nommant le service), le faux aussi
+  (`FakeInProductionError`). Le point n'est retiré qu'après les deux essais réels (`npm run essai -w
+  @cashless/api -- device-ca` et `-- device-token-signer`, comptes rendus
+  `docs/essais/<service>.json`) et la PR relue qui ajoute les deux services à la liste. **Aucun
+  essai n'a eu lieu contre AWS.**
+- **Renforcements, faits puis consignés (règle 1).** Liste dans `docs/POINTS_OUVERTS.md` §17
+  (auto-signature de l'autorité contrôlée par sujet égal à l'émetteur et signature propre ;
+  vérification locale du certificat et du jeton avant remise ; refus de tout DER non canonique et de
+  `r` ou `s` ≥ n ; `kid` inconnu refusé avant la cryptographie ; commande de clés refusée en
+  production avant toute lecture ; compte rendu d'essai tronqué à 16 caractères). Aucun écart qui
+  affaiblit la sécurité n'a été codé sans décision du porteur.
+- **Alternatives écartées.** AWS Private CA (coût, D1) ; processus de signature dédié (D3) ;
+  fournisseur `SubtleCrypto` mandataire global (partagé avec l'attestation Android, `research.md`
+  R-03) ; clé de l'autorité ou des jetons hors de KMS (SPEC §13.2).
+- **Références.** SPEC §8.2, §13.2, §13.4 ; ADR-107, ADR-119, ADR-237 ;
+  `kitty-specs/autorite-terminaux-kms-01M8NZVS/` (`plan.md`, `research.md`, `interfaces.md`,
+  `quickstart.md`).
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-2, 12b, 13) et `PRD.md` §2.11. **Fichiers à faire relire
+  par une personne.** Liste au §17 de `docs/POINTS_OUVERTS.md` et dans
+  `docs/passation-12b-2/preuves.md`.
+
+## ADR-242 — Mission 12b-2 : limites et écarts relevés (OP-N214 à OP-N217)
+
+Consignation du 30/11/2026 (règle 3 de `CLAUDE.md`), classements **décidés par le porteur le
+01/12/2026**. Limites consignées : OP-N214 (bornes de preuve du test d'architecture), OP-N215
+(démarrage dégradé, recouvrement, clés), OP-N216 (mineurs des relectures) et OP-N217 (clé retirée
+parce que compromise, sans borne codée).
+
+- **Statut** : Acceptée (décision du porteur du 01/12/2026 sur les classements ci-dessous). Renvoie
+  à ADR-241. **Aucune limite n'élargit un droit** ni ne retire un contrôle de sécurité : ce sont des
+  preuves absentes ou des cas non couverts, relevés par les relectures de WP01 à WP07.
+- **Limites (résumé).** OP-N214 : bornes de preuve du test d'architecture (import pour effet,
+  `import()` dynamique, accès calculé par chaîne non vus ; fabriques bornées par leur nom ; liste
+  d'exemption fermée). OP-N215 : démarrage dégradé, recouvrement et clés (`TAG_JOB_POLL_SECONDS=0`,
+  `AccessDenied`, limitation de débit, clé refusée en fond, région par défaut, clé retirée gardée
+  sans borne codée (sortie en OP-N217), refus des clés privées limité aux formes connues, déni de
+  service par KMS bloqué au démarrage). OP-N217 : clé retirée parce que compromise, qui reste acceptée
+  tant qu'elle figure dans le faisceau ou le JWKS, le code n'imposant aucune durée. OP-N216 : mineurs de relecture sans effet de sécurité connu (mutations survivantes,
+  dossier d'essai, course de `create-token-key`, écart de forme du mode des deux fabriques).
+- **Missions qui les lèvent et classements (décision du porteur du 01/12/2026).** OP-N214 : ne bloque
+  pas la production, mission 13 (la lever par un graphe d'import complet). OP-N215 : ne bloque pas,
+  mission 13 ; le point (2), `AccessDenied` et limitation de débit qui dégradent, est accepté, avec un
+  test à écrire en mission 13. OP-N216 : ne bloque pas, mission 13. **OP-N217 : bloque la
+  production (Oui)**, mission 13 ; risque : une clé retirée parce que compromise reste acceptée
+  tant qu'elle est dans le faisceau ou le JWKS ; condition de levée : une borne codée, **ou** la
+  procédure de retrait (`quickstart.md`, « Clé compromise ») testée en recette.
+- **Test qui échoue si la limite s'élargit.** Cité à chaque point au §17 de `docs/POINTS_OUVERTS.md`
+  ; **absence assumée** dite là où il n'y en a pas. Pour OP-N217 : `public-keys.spec.ts` (« 5
+  entrées : refus », « 5 clés : refus ») borne le nombre de clés acceptées à quatre, et
+  `rotation.spec.ts` (cas 3 et 4) prouve qu'une clé retirée ne signe plus et qu'une clé sortie de la
+  liste est refusée ; aucun test ne borne la durée, ce que lève la condition de levée.
+- **Garde.** `consignation.spec.ts` vérifie la présence d'OP-N213 à OP-N217 (tableau, fiche du §17,
+  reprise par ADR-241 ou ADR-242, report dans `PRD.md` et `PROMPTS-A-ENVOYER.md`), le classement
+  (bloque ou non, mission) de chacun, d'ADR-241 et ADR-242, de la ligne « Décision du porteur » d'ADR-241 et de la mention « levé côté code »
+  d'OP-N73.
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-2, 12b, 13) et `PRD.md` §2.11. **Fichiers à faire relire
+  par une personne.** Liste au §17 de `docs/POINTS_OUVERTS.md`.
+
+## ADR-243 — App festivalier : une seule app, habillée selon l'événement
+
+> Anciennement ADR-78 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026 (point 1 de `CONTEXTE_APP_FESTIVALIER.md` §3, option C).
 - **Contexte.** Le contrat d'API prévoit une app multi-prestataires (`operator_code`). Un festivalier doit pourtant reconnaître son festival, et un prestataire peut un jour vouloir une app à son nom. Une app par prestataire multiplie les fiches et les validations Apple et Google. Elle oblige aussi à publier une nouvelle version pour chaque nouveau domaine de lien.
@@ -3836,11 +4139,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.** A : une app sans habillage (le festivalier ne reconnaît pas son festival). B : une app par prestataire dès la V1 (fiches, validations et versions multipliées, sans demande d'un prestataire).
 - **Références.** SPEC §1.2, §4.1, §8.5 ; `SPEC_APP_FESTIVALIER.md` §1 ; openapi `Branding`, `Wallet.event.branding`.
 
-> Note du 23/11/2026 (réconciliation) : le comptage « 464 assertions » est celui du kit du projet, pas celui du dépôt. La question laissée ouverte (« comment l'app connaît le prestataire avant la connexion ») est tranchée par ADR-234.
+> Note du 23/11/2026 (réconciliation) : le comptage « 464 assertions » est celui du kit du projet, pas celui du dépôt. La question laissée ouverte (« comment l'app connaît le prestataire avant la connexion ») est tranchée par ADR-244.
 
-## ADR-234 — App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements
+## ADR-244 — App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements
 
-> Anciennement ADR-79 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-79 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026 (option B).
 - **Contexte.** Un compte festivalier appartient à un prestataire, et `requestCustomerOtp` exige `operator_code`. Pourtant le lien imprimé (`/c/<code>`) et la saisie manuelle ne donnent pas le prestataire, et `lookupBalanceByClaimCode` doit déjà le retrouver depuis le code seul. Le schéma n'a d'ailleurs aucune colonne pour le code public du prestataire.
@@ -3858,9 +4161,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation, conflit K9) : le code public du prestataire n'est pas une colonne `party.public_code` ; il est déjà stocké dans la table `operator_public_code` et lu par `operator_by_public_code` (migration 0080, servie le 10/11/2026), que la décision réutilise. Le reste de la décision (`resolveClaimCode`, `resolve_claim_code`, `listPublicEvents`, `app_listing`) s'ajoute sans conflit.
 
-## ADR-235 — App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1
+## ADR-245 — App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1
 
-> Anciennement ADR-80 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-80 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026 (option A). Modifie SPEC §8.3 : « code PIN ou biométrie » devient « code PIN ».
 - **Contexte.** La confirmation d'un paiement par QR se faisait « par code PIN ou biométrie », sans règle de création, de stockage, de vérification ni de blocage. Une session volée, ou un téléphone déverrouillé laissé sans surveillance, ne doit pas suffire pour payer. Beaucoup de téléphones d'entrée de gamme n'ont ni empreinte ni code de déverrouillage.
@@ -3877,9 +4180,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   - C : PIN avec biométrie en raccourci. Plus pratique, mais plus de travail en V1 ; il reste possible plus tard.
 - **Références.** SPEC §8.3, §8.5, §14.2 (S17, S21) ; `SPEC_APP_FESTIVALIER.md` §3 ; openapi `setMyPin`, `CustomerPin`, `CustomerProfile`, `payPaymentRequest`, `createCustomerQrToken`, `createMyRefundRequest`, `ProblemCode`.
 
-## ADR-236 — App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1
+## ADR-246 — App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1
 
-> Anciennement ADR-81 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-81 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026.
 - **Contexte.** Plusieurs événements arrivent sans que le festivalier regarde l'app : recharge confirmée ou échouée après la réponse du PSP, bracelet suspendu, remboursement qui avance, demande de remboursement vers un autre numéro (48 h pour bloquer, ADR-76), code PIN changé. Le kit ne prévoyait aucun message, sauf les codes à usage unique.
@@ -3895,15 +4198,15 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.**
   - Notifications de l'app pour tout, avec ou sans SMS en doublon pour les messages critiques : elles dépendent de l'installation de l'app et du réglage des notifications.
   - Un message pour chaque paiement : trop de messages, coûteux et agaçant.
-- **Références.** SPEC §8.5, §11.1, §14.2 ; ADR-66, ADR-76, ADR-235 ; `SPEC_APP_FESTIVALIER.md` §4 ; openapi `updateMe`, `CustomerProfile`.
+- **Références.** SPEC §8.5, §11.1, §14.2 ; ADR-66, ADR-76, ADR-245 ; `SPEC_APP_FESTIVALIER.md` §4 ; openapi `updateMe`, `CustomerProfile`.
 
-## ADR-237 — App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine
+## ADR-247 — App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine
 
-> Anciennement ADR-82 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-82 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026 (option C).
 - **Contexte.** Pour une recharge par carte, le festivalier saisit sa carte puis confirme auprès de sa banque (3-D Secure, ADR-77), sur une page de PayDunya ou de Stripe. Il fallait choisir où elle s'ouvre et comment l'app attend la confirmation, qui n'arrive qu'au webhook. Le contrat laissait l'app fournir une adresse de retour à schéma propre (`cashless://`), qu'une autre app peut intercepter.
-- **Décision.** La page du PSP s'ouvre dans un onglet de navigateur par-dessus l'app : Chrome Custom Tabs sur Android, `SFSafariViewController` sur iOS. Les liens Wave et Orange Money peuvent ouvrir leur app. Les vues web intégrées sont interdites, et il n'y a pas de SDK de carte natif. Le serveur fixe l'adresse de retour `https://<domaine de l'app>/t/<topup_id>` (App Link et Universal Link). L'app suit la recharge par `getPspTopup` pendant 2 min, puis renvoie au message WhatsApp ou SMS d'ADR-236.
+- **Décision.** La page du PSP s'ouvre dans un onglet de navigateur par-dessus l'app : Chrome Custom Tabs sur Android, `SFSafariViewController` sur iOS. Les liens Wave et Orange Money peuvent ouvrir leur app. Les vues web intégrées sont interdites, et il n'y a pas de SDK de carte natif. Le serveur fixe l'adresse de retour `https://<domaine de l'app>/t/<topup_id>` (App Link et Universal Link). L'app suit la recharge par `getPspTopup` pendant 2 min, puis renvoie au message WhatsApp ou SMS d'ADR-246.
 - **Conséquences.**
   - Le festivalier voit l'adresse du vrai site, et les pages des banques fonctionnent.
   - Il reste dans l'app, qui ne voit jamais les données de carte.
@@ -3913,11 +4216,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.**
   - A : page dans une vue web de l'app. L'adresse est invisible, certaines pages de banque échouent, et l'app pourrait lire la saisie.
   - B : navigateur externe. Le festivalier peut ne pas revenir dans l'app.
-- **Références.** SPEC §8.5, §11.1 ; ADR-70, ADR-72, ADR-77, ADR-236 ; `SPEC_APP_FESTIVALIER.md` §5 ; openapi `initiatePspTopup`, `PspTopupRequest.return_url`, `getPspTopup`.
+- **Références.** SPEC §8.5, §11.1 ; ADR-70, ADR-72, ADR-77, ADR-246 ; `SPEC_APP_FESTIVALIER.md` §5 ; openapi `initiatePspTopup`, `PspTopupRequest.return_url`, `getPspTopup`.
 
-## ADR-238 — App festivalier sans réseau : dernier état connu, déclaration de perte mise en file
+## ADR-248 — App festivalier sans réseau : dernier état connu, déclaration de perte mise en file
 
-> Anciennement ADR-83 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-83 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026 (options B et C combinées).
 - **Contexte.** Sur un festival, le réseau mobile manque souvent. Rien ne se paie sans réseau dans l'app (ADR-64), mais le festivalier veut voir son solde, et un bracelet perdu dans une zone sans réseau doit être bloqué au plus vite.
@@ -3934,13 +4237,13 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   - A : écran « Pas de connexion » seul : aucun repère pour le festivalier.
   - B seule : perte impossible à déclarer sans réseau.
   - Prendre l'heure du téléphone comme heure de blocage : permettrait d'antidater une déclaration.
-- **Références.** SPEC §8.5 ; sync_protocol §7.3 ; ADR-42, ADR-64, ADR-235, ADR-236 ; `SPEC_APP_FESTIVALIER.md` §6 ; openapi `reportMyMediaLost`, `Wallet.balance_as_of`, `Wallet.pending_offline_notice`.
+- **Références.** SPEC §8.5 ; sync_protocol §7.3 ; ADR-42, ADR-64, ADR-245, ADR-246 ; `SPEC_APP_FESTIVALIER.md` §6 ; openapi `reportMyMediaLost`, `Wallet.balance_as_of`, `Wallet.pending_offline_notice`.
 
-## ADR-239 — App festivalier en cinq langues : français, anglais, espagnol, italien, portugais
+## ADR-249 — App festivalier en cinq langues : français, anglais, espagnol, italien, portugais
 
-> Anciennement ADR-84 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-84 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
-- **Statut** : Acceptée, 17 novembre 2026. Modifiée par ADR-266. Modifie SPEC §15 pour l'app festivalier seulement : « français et anglais » devient « français, anglais, espagnol, italien et portugais ».
+- **Statut** : Acceptée, 17 novembre 2026. Modifiée par ADR-276. Modifie SPEC §15 pour l'app festivalier seulement : « français et anglais » devient « français, anglais, espagnol, italien et portugais ».
 - **Contexte.** Le kit prévoyait toutes les interfaces en français et en anglais. Le porteur du projet vise aussi des festivaliers venus d'autres pays ; le wolof a été envisagé puis écarté pour la V1.
 - **Décision.**
   - L'app festivalier, ses textes venant du serveur et ses messages WhatsApp et SMS existent en cinq langues : français, anglais, espagnol, italien et portugais.
@@ -3958,16 +4261,16 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.**
   - Français et anglais seulement : ne sert pas les visiteurs hispanophones, italophones et lusophones.
   - Wolof dès la V1 : écarté par le porteur du projet.
-- **Références.** SPEC §10.1, §15 ; ADR-66, ADR-236 ; `SPEC_APP_FESTIVALIER.md` §7 ; openapi `AcceptLanguage`, `CustomerProfile.locale`, `updateMe`.
+- **Références.** SPEC §10.1, §15 ; ADR-66, ADR-246 ; `SPEC_APP_FESTIVALIER.md` §7 ; openapi `AcceptLanguage`, `CustomerProfile.locale`, `updateMe`.
 
-> Note du 23/11/2026 (réconciliation) : modifiée par ADR-266 pour l'app terminal, qui passe elle aussi à ces cinq langues (sans arabe). Le back-office reste en français et en anglais.
+> Note du 23/11/2026 (réconciliation) : modifiée par ADR-276 pour l'app terminal, qui passe elle aussi à ces cinq langues (sans arabe). Le back-office reste en français et en anglais.
 
-## ADR-240 — App festivalier publiée par une société de la plateforme
+## ADR-250 — App festivalier publiée par une société de la plateforme
 
-> Anciennement ADR-85 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-85 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026 (option A).
-- **Contexte.** L'app doit être publiée sur le Google Play Store et l'App Store sous un compte développeur dont le nom s'affiche comme éditeur. Apple et Google demandent en général qu'une app qui manipule de l'argent soit publiée par une organisation. L'app est unique pour tous les prestataires (ADR-233).
+- **Contexte.** L'app doit être publiée sur le Google Play Store et l'App Store sous un compte développeur dont le nom s'affiche comme éditeur. Apple et Google demandent en général qu'une app qui manipule de l'argent soit publiée par une organisation. L'app est unique pour tous les prestataires (ADR-243).
 - **Décision.** L'app est publiée par une société de la plateforme, avec des comptes développeur « organisation » (Apple Developer Program, Google Play Console) appuyés sur un numéro D-U-N-S. Deux administrateurs au moins, avec double authentification. Publication automatique par clés d'API à droits limités. Signature Android gérée par Google, avec une copie de secours de la clé d'envoi.
 - **Conséquences.**
   - L'éditeur affiché est neutre vis-à-vis des prestataires.
@@ -3976,18 +4279,18 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   - Les identifiants de l'app dépendent du domaine de la plateforme et ne changeront plus.
   - Aucun changement du contrat ni du schéma.
 - **Alternatives écartées.**
-  - B : compte d'un prestataire. L'app appartiendrait à un seul prestataire, contrairement à ADR-233.
+  - B : compte d'un prestataire. L'app appartiendrait à un seul prestataire, contrairement à ADR-243.
   - C : compte personnel. Risque de refus pour une app financière, et nom personnel affiché.
-- **Références.** ADR-233, ADR-237 ; `SPEC_APP_FESTIVALIER.md` §8.1.
+- **Références.** ADR-243, ADR-247 ; `SPEC_APP_FESTIVALIER.md` §8.1.
 
-> Note du 23/11/2026 (réconciliation) : l'app terminal est elle aussi publiée sur iOS et Android (décision K5 du 23/11/2026, ADR-262), sous le même compte d'éditeur.
+> Note du 23/11/2026 (réconciliation) : l'app terminal est elle aussi publiée sur iOS et Android (décision K5 du 23/11/2026, ADR-272), sous le même compte d'éditeur.
 
-## ADR-241 — App festivalier : neuf modules, réalisés dans l'ordre, contre un serveur simulé
+## ADR-251 — App festivalier : neuf modules, réalisés dans l'ordre, contre un serveur simulé
 
-> Anciennement ADR-86 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 233 à 241) changent, le reste est le texte d'origine.
+> Anciennement ADR-86 du registre du projet Cashless (`kit/docs/DECISIONS_ADR.md`, 17/11/2026), absente du dépôt. Renumérotée le 23/11/2026 (`docs/adr_renumbering.yaml`) : seuls le numéro et les renvois à ADR-78 à 86 (devenus 243 à 251) changent, le reste est le texte d'origine.
 
 - **Statut** : Acceptée, 17 novembre 2026.
-- **Contexte.** Les décisions ADR-233 à ADR-240 fixent ce que fait l'app. Il fallait un découpage et un ordre de réalisation, et un moyen d'avancer sans attendre l'API centrale.
+- **Contexte.** Les décisions ADR-243 à ADR-250 fixent ce que fait l'app. Il fallait un découpage et un ordre de réalisation, et un moyen d'avancer sans attendre l'API centrale.
 - **Décision.**
   - Neuf modules : socle, compte, solde et historique, bracelets, consultation sans compte, recharge, paiement QR, remboursement, publication.
   - Ils sont réalisés dans cet ordre : voir son argent, puis en faire entrer, puis en faire sortir.
@@ -3998,9 +4301,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   - Le contrat d'API devient la référence des tests de l'app.
   - Le nom et le domaine (§8.2) peuvent attendre jusqu'au module 9.
 - **Alternatives écartées.** Commencer par le paiement QR : c'est la fonction la plus risquée, et elle dépend du compte, du PIN et des portefeuilles.
-- **Références.** SPEC §2.1, §2.2 (types générés) ; ADR-233 à ADR-240 ; `SPEC_APP_FESTIVALIER.md` §9.
+- **Références.** SPEC §2.1, §2.2 (types générés) ; ADR-243 à ADR-250 ; `SPEC_APP_FESTIVALIER.md` §9.
 
-## ADR-242 — Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne
+## ADR-252 — Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne
 
 > Anciennement ADR-78 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Le contexte et les alternatives ne sont remplis que là où la synthèse les donne. Numéro attribué le 23/11/2026 (`docs/adr_renumbering.yaml`).
 
@@ -4009,11 +4312,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** Un quatrième mode d'app, `SELF_TOPUP_KIOSK` : borne de recharge sans personnel. Le festivalier pose son bracelet, choisit un montant et un moyen (Wave, Orange Money, carte) et paie sur son propre téléphone en scannant le QR affiché. **Jamais d'espèces.** **Toujours en ligne** : la base force `offline_enabled = false` et `cash_topup_offline = false`, pas de snapshot ; sans réseau, la borne affiche « borne indisponible » ; elle est exclue de l'état de remontée à la clôture. Opérations permises : lecture (`getMediaAuthKey`, `createTap`), recharge (`initiatePspTopup` avec `tap_id`, `getPspTopup`) et opérations communes des terminaux ; toute autre écriture est refusée (`422 DEVICE_MODE_NOT_ALLOWED`). Pas de session de vendeur.
 - **Conséquences.** Nouvelle valeur `SELF_TOPUP_KIOSK` de `DeviceAppMode`. Aucune donnée de carte ne passe par la borne. Bornes avec espèces reportées en V2 si le terrain le justifie.
 - **Alternatives écartées.** Non conservé (seule mention de la synthèse : bornes avec espèces reportées en V2).
-- **Références.** Synthèse §1.2, §1.3, P8, FR-080 à FR-083 ; ADR-243 à ADR-247 ; openapi `DeviceAppMode`, `initiatePspTopup`, `getPspTopup`.
+- **Références.** Synthèse §1.2, §1.3, P8, FR-080 à FR-083 ; ADR-253 à ADR-257 ; openapi `DeviceAppMode`, `initiatePspTopup`, `getPspTopup`.
 
-> Note du 23/11/2026 (réconciliation, K5) : la borne exige la lecture NFC (ADR-243) ; un appareil iOS ne peut pas être enrôlé dans ce mode (ADR-280). L'écran s'efface selon `event.kiosk_idle_seconds` (ADR-268).
+> Note du 23/11/2026 (réconciliation, K5) : la borne exige la lecture NFC (ADR-253) ; un appareil iOS ne peut pas être enrôlé dans ce mode (ADR-290). L'écran s'efface selon `event.kiosk_idle_seconds` (ADR-278).
 
-## ADR-243 — Borne : appareil dédié, bracelet identifié par lecture NFC seulement
+## ADR-253 — Borne : appareil dédié, bracelet identifié par lecture NFC seulement
 
 > Anciennement ADR-79 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4022,22 +4325,22 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** La borne est un appareil de recharge dédié (`kind = TOPUP`), Android avec NFC, jamais un téléphone personnel, avec l'app propriétaire de l'appareil en verrouillage complet (contrainte `device_kiosk_check`), fixé dans un boîtier antivol. Le bracelet n'y est identifié que par lecture NFC, jamais par le QR ni par le code imprimé.
 - **Conséquences.** Un passant qui a vu le code imprimé d'un bracelet ne peut pas consulter son solde à la borne. Le contrôle d'authenticité de la puce (signature d'originalité, ADR-59) s'applique à chaque recharge.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse FR-080, FR-084 ; ADR-242, ADR-256.
+- **Références.** Synthèse FR-080, FR-084 ; ADR-252, ADR-266.
 
-## ADR-244 — Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé
+## ADR-254 — Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé
 
 > Anciennement ADR-80 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-268 (délai d'inactivité).
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-278 (délai d'inactivité).
 - **Contexte.** Une borne est vue par les personnes qui attendent derrière le festivalier.
 - **Décision.** Après la lecture, la borne affiche le solde (payé, offert). Elle suit la recharge jusqu'à un état final (`SUCCEEDED`, `FAILED`, `EXPIRED`, `CANCELLED`) et affiche le nouveau solde (`PspTopup.wallet`). Aucun historique de mouvements n'est affiché. L'écran s'efface après une courte inactivité.
 - **Conséquences.** `PspTopup` porte le nouveau solde du portefeuille.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse P8, FR-085 ; ADR-242.
+- **Références.** Synthèse P8, FR-085 ; ADR-252.
 
-> Note du 23/11/2026 (réconciliation) : le délai d'effacement est le réglage `event.kiosk_idle_seconds` (ADR-268).
+> Note du 23/11/2026 (réconciliation) : le délai d'effacement est le réglage `event.kiosk_idle_seconds` (ADR-278).
 
-## ADR-245 — Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture
+## ADR-255 — Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture
 
 > Anciennement ADR-81 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4050,9 +4353,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation) : le dépôt porte déjà `tap_id` dans `PspTopupRequest` ; la décision est conforme à l'existant.
 
-> Note du 26/11/2026 : modifiée par ADR-282. Le guichet ne lance plus de recharge PSP (moyens « Espèces » et « Autre ») ; `initiatePspTopup` avec `tap_id` ne sert plus qu'à la borne.
+> Note du 26/11/2026 : modifiée par ADR-292. Le guichet ne lance plus de recharge PSP (moyens « Espèces » et « Autre ») ; `initiatePspTopup` avec `tap_id` ne sert plus qu'à la borne.
 
-## ADR-246 — Borne : limites contre les abus, côté serveur
+## ADR-256 — Borne : limites contre les abus, côté serveur
 
 > Anciennement ADR-82 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4061,9 +4364,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** Le serveur limite chaque borne à `kiosk_auth_keys_per_minute` (6 par défaut) demandes de mot de passe par minute ; au-delà, `429 RATE_LIMITED` et anomalie `KIOSK_RATE_LIMIT`. Au-delà de `kiosk_auth_keys_per_hour_suspend` (60 par défaut) par heure, la borne est suspendue automatiquement. Une seule recharge en attente à la fois (`409 TOPUP_ALREADY_PENDING`). Réglages du prestataire.
 - **Conséquences.** Nouveau type d'anomalie ; deux réglages de l'événement.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse FR-086, §11 ; ADR-242.
+- **Références.** Synthèse FR-086, §11 ; ADR-252.
 
-## ADR-247 — Borne : maintenance par code à usage unique signé
+## ADR-257 — Borne : maintenance par code à usage unique signé
 
 > Anciennement ADR-83 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4072,9 +4375,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** Un superviseur génère au back-office un code de maintenance pour une borne précise (`createDeviceMaintenanceCode`) : usage unique, 15 min au plus, signé par le serveur, affiché en QR. Un geste caché ouvre la lecture du code par la caméra ; la borne vérifie seule la signature avec `DeviceConfig.maintenance_keys`, même sans réseau. L'écran de maintenance donne l'état, le réglage du Wi-Fi, le test du NFC, le redémarrage de l'app et la sortie de l'épinglage ; il se referme à la sortie ou après 5 min d'inactivité. Chaque usage est déclaré au signal de vie suivant (`HeartbeatRequest.maintenance_uses`) et tracé.
 - **Conséquences.** Nouvelle opération, nouveaux champs de configuration et de signal de vie.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse P9, FR-087 ; ADR-242, ADR-256.
+- **Références.** Synthèse P9, FR-087 ; ADR-252, ADR-266.
 
-## ADR-248 — App terminal : neuf modules
+## ADR-258 — App terminal : neuf modules
 
 > Anciennement ADR-84 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4083,11 +4386,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** L'app terminal est découpée en neuf modules : socle ; enrôlement et configuration ; NFC et format B ; journal et numérotation ; encaissement en ligne ; hors ligne ; QR ; guichet ; borne. Chaque module ne dépend que du socle et des modules de rang inférieur, et a ses propres tests.
 - **Conséquences.** Découpage repris par les missions Spec-kitty de l'app terminal.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse §6.1 ; ADR-249.
+- **Références.** Synthèse §6.1 ; ADR-259.
 
-> Note du 23/11/2026 (réconciliation) : la connexion des vendeurs (module 2) suit ADR-254 modifiée par ADR-280 (session ouverte en ligne). Le module NFC n'est pas construit sur iOS (ADR-280, K5).
+> Note du 23/11/2026 (réconciliation) : la connexion des vendeurs (module 2) suit ADR-264 modifiée par ADR-290 (session ouverte en ligne). Le module NFC n'est pas construit sur iOS (ADR-290, K5).
 
-## ADR-249 — App terminal : ordre de réalisation, simulateur de puce, faux serveur
+## ADR-259 — App terminal : ordre de réalisation, simulateur de puce, faux serveur
 
 > Anciennement ADR-85 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4096,39 +4399,39 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** Ordre : modules 1, 2, 4, 3, 5, 7, 8, 9 — la version pilote, toujours en ligne — puis 6 (hors ligne). Le module NFC est développé sur le simulateur de puce du banc ; l'app est testée contre un faux serveur tiré du contrat tant que l'API centrale n'est pas disponible.
 - **Conséquences.** Le pilote se fait sans hors ligne.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse §6.2, FR-026 ; ADR-39, ADR-248.
+- **Références.** Synthèse §6.2, FR-026 ; ADR-39, ADR-258.
 
-## ADR-250 — Générateur Dart maison du contrat
+## ADR-260 — Générateur Dart maison du contrat
 
 > Anciennement ADR-86 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : **Abandonnée le 23/11/2026, remplacée par ADR-280 (K11).** Acceptée à l'origine (date non conservée, au plus tard le 20 octobre 2026).
+- **Statut** : **Abandonnée le 23/11/2026, remplacée par ADR-290 (K11).** Acceptée à l'origine (date non conservée, au plus tard le 20 octobre 2026).
 - **Contexte.** Non conservé.
 - **Décision (d'origine).** Générateur maison `packages/contracts/gen_dart.py` : Dart pur, conversion JSON et client des 76 opérations V1 ; la CI vérifie l'écart et compile.
 - **Conséquences (d'origine).** Non conservé.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse §6.3 ; ADR-251.
+- **Références.** Synthèse §6.3 ; ADR-261.
 
-> Note du 23/11/2026 (réconciliation, K11) : ce générateur n'a jamais existé dans le dépôt. Les types Dart viennent du générateur du dépôt (`packages/contracts/scripts/generate-dart.sh`, `swagger_parser`, `json_serializable`) ; voir ADR-280.
+> Note du 23/11/2026 (réconciliation, K11) : ce générateur n'a jamais existé dans le dépôt. Les types Dart viennent du générateur du dépôt (`packages/contracts/scripts/generate-dart.sh`, `swagger_parser`, `json_serializable`) ; voir ADR-290.
 
-## ADR-251 — Client Dart sur un transport abstrait `ApiTransport`
+## ADR-261 — Client Dart sur un transport abstrait `ApiTransport`
 
 > Anciennement ADR-87 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-280 (K11).
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-290 (K11).
 - **Contexte.** Non conservé.
 - **Décision (d'origine).** Le client Dart des opérations est généré et s'appuie sur un transport abstrait `ApiTransport`, pour que la pile réseau native (mTLS) et le faux serveur des tests se branchent sans changer le client.
 - **Conséquences.** Non conservé.
 - **Alternatives écartées.** Non conservé.
-- **Références.** Synthèse §6.3 ; ADR-250, ADR-252.
+- **Références.** Synthèse §6.3 ; ADR-260, ADR-262.
 
 > Note du 23/11/2026 (réconciliation, K11) : le client n'est plus généré. Chaque app écrit un client mince sur `ApiTransport`, à partir des types générés par le dépôt ; aucun type n'est écrit à la main.
 
-## ADR-252 — Authentification par la pile réseau native et jeton lié
+## ADR-262 — Authentification par la pile réseau native et jeton lié
 
 > Anciennement ADR-88 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-280 (K10).
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-290 (K10).
 - **Contexte.** Non conservé.
 - **Décision (d'origine).** mTLS avec le certificat d'enrôlement et jeton d'appareil lié au certificat (`cnf.x5t#S256`, RFC 8705) ; toutes les requêtes passent par la pile réseau native d'Android ; connexions réutilisées ; la clé du Keystore ne signe qu'à l'ouverture d'une connexion (aucun coût de signature par paiement).
 - **Conséquences.** Non conservé.
@@ -4137,7 +4440,7 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation, K10) : la règle du dépôt s'applique (ADR-107) : trois preuves ensemble, mTLS, jeton lié à la clé de signature (`cnf.jkt`) et signature RFC 9421 de chaque requête. La pile réseau native reste. La clé de signature des requêtes peut être dans le stockage matériel ordinaire si StrongBox est trop lente ; le banc NFC mesure ce coût. Sur iOS, la clé est dans le Secure Enclave et liée à App Attest (ADR-106, ADR-222).
 
-## ADR-253 — État de l'app : un Bloc par automate
+## ADR-263 — État de l'app : un Bloc par automate
 
 > Anciennement ADR-89 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4148,33 +4451,33 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse §6.3, §10.
 
-## ADR-254 — Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne
+## ADR-264 — Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne
 
 > Anciennement ADR-90 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-280 (K1, K3), ADR-267 et ADR-276.
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-290 (K1, K3), ADR-277 et ADR-286.
 - **Contexte.** Le kit disait « vendeur par code PIN » et les opérations du guichet exigeaient un jeton de personne, mais aucune opération ne décrivait la connexion d'un vendeur ou d'un caissier sur un terminal enrôlé, ni la vérification du PIN, ni la façon dont l'identité de la personne accompagne les requêtes de l'appareil (point T-01).
 - **Décision (d'origine).** Vendeurs : PIN vérifié sur le terminal à partir des empreintes argon2id de `DeviceConfig.vendors`, même hors ligne ; 5 PIN faux = blocage 15 min ; `vendor_id` sur chaque vente, annulation, QR commerçant et opération hors ligne (champ chaîné). Caissiers et superviseurs : session ouverte en ligne (`createStaffSession`), jeton de personne lié au certificat du terminal, 12 h au plus, verrouillage après 10 min d'inactivité ; la session survit à une coupure, aucune ouverture sans réseau ; jamais sur une borne.
 - **Conséquences.** Non conservé.
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse §2, FR-014, FR-015, T-01.
 
-> Note du 23/11/2026 (réconciliation, K1 et K3) : la session d'un vendeur s'ouvre en ligne, PIN vérifié par le serveur (processus `vendor-pin`, ADR-121, ADR-217) ; hors ligne, seul le déverrouillage d'une session déjà ouverte sur le terminal est possible, par une empreinte propre à la session. `DeviceConfig.vendors` ne porte plus d'empreinte. Le jeton d'un caissier ou d'un superviseur est délivré par le serveur d'identité, via `createStaffSession`, et passe dans `X-Staff-Authorization` (ADR-113). Voir ADR-267, ADR-269, ADR-276, ADR-280.
+> Note du 23/11/2026 (réconciliation, K1 et K3) : la session d'un vendeur s'ouvre en ligne, PIN vérifié par le serveur (processus `vendor-pin`, ADR-121, ADR-217) ; hors ligne, seul le déverrouillage d'une session déjà ouverte sur le terminal est possible, par une empreinte propre à la session. `DeviceConfig.vendors` ne porte plus d'empreinte. Le jeton d'un caissier ou d'un superviseur est délivré par le serveur d'identité, via `createStaffSession`, et passe dans `X-Staff-Authorization` (ADR-113). Voir ADR-277, ADR-279, ADR-286, ADR-290.
 
-## ADR-255 — Jeton d'approbation sur place (`createApprovalToken`)
+## ADR-265 — Jeton d'approbation sur place (`createApprovalToken`)
 
 > Anciennement ADR-91 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-280 (K4).
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-290 (K4).
 - **Contexte.** La seconde personne saisit son code sur le terminal et un serveur d'identité délivre le jeton (ADR-74), mais l'échange avec ce serveur n'était pas décrit (point T-02).
 - **Décision.** Opération `createApprovalToken` : identifiant et code PIN de la seconde personne vérifiés en ligne ; rôle `SUPERVISOR` ou `ORGANIZER_ADMIN`, jamais l'auteur ; jeton de 5 min, à usage unique, lié à l'action, envoyé dans `X-Approval-Token` ; `403 APPROVAL_REQUIRED` ou `APPROVAL_INVALID` sinon. Sert au remboursement en espèces au-delà de `cash_refund_single_max` et à l'annulation au-delà de la fenêtre.
 - **Conséquences.** Non conservé.
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse FR-045, FR-066, T-02 ; ADR-74.
 
-> Note du 23/11/2026 (réconciliation, K4) : l'API fait vérifier le code par le serveur d'identité et rend le jeton signé par celui-ci ; la vérification d'ADR-74 ne change pas. La fermeture de caisse s'ajoute aux actions qui exigent ce jeton (ADR-276).
+> Note du 23/11/2026 (réconciliation, K4) : l'API fait vérifier le code par le serveur d'identité et rend le jeton signé par celui-ci ; la vérification d'ADR-74 ne change pas. La fermeture de caisse s'ajoute aux actions qui exigent ce jeton (ADR-286).
 
-## ADR-256 — Verrouillage : app propriétaire de l'appareil sur la borne, épinglage ailleurs
+## ADR-266 — Verrouillage : app propriétaire de l'appareil sur la borne, épinglage ailleurs
 
 > Anciennement ADR-92 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4187,7 +4490,7 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation, K5) : sur iOS (caisse et TPE seulement), l'équivalent de l'épinglage est l'Accès guidé du système, activé à la main ; `lock_task_active` le déclare. Point à préciser dans la spécification des terminaux.
 
-## ADR-257 — Type d'appareil cohérent avec le mode, contrôlé par la base
+## ADR-267 — Type d'appareil cohérent avec le mode, contrôlé par la base
 
 > Anciennement ADR-93 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4198,9 +4501,9 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse FR-016, T-04.
 
-> Note du 23/11/2026 (réconciliation, K5) : la base refuse aussi un appareil iOS en `TOPUP_DESK` et `SELF_TOPUP_KIOSK` (ADR-280).
+> Note du 23/11/2026 (réconciliation, K5) : la base refuse aussi un appareil iOS en `TOPUP_DESK` et `SELF_TOPUP_KIOSK` (ADR-290).
 
-## ADR-258 — Reçus : affichés partout, imprimés au guichet en option
+## ADR-268 — Reçus : affichés partout, imprimés au guichet en option
 
 > Anciennement ADR-94 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4211,11 +4514,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse FR-047, FR-072, T-05.
 
-## ADR-259 — Déclaration de perte au guichet
+## ADR-269 — Déclaration de perte au guichet
 
 > Anciennement ADR-95 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-280 (K7).
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-290 (K7).
 - **Contexte.** La SPEC disait la perte déclarable au guichet, mais seule l'app festivalier avait une opération (point T-06).
 - **Décision (d'origine).** Déclaration d'un bracelet absent par `createLostMediaReport` puis `confirmLostMediaReport` : par le code imprimé (bracelet non rattaché) ou par le compte et un code à usage unique envoyé au numéro ; suspension immédiate, puis remplacement.
 - **Conséquences.** Non conservé.
@@ -4224,11 +4527,11 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation, K7) : la suspension passe par la route existante `reportMediaLost` ; une seule route de guichet est ajoutée, pour retrouver les bracelets par le code imprimé ou par le numéro du compte avec un code à usage unique ; la liste n'est rendue qu'après la preuve. Pas de `createLostMediaReport` ni de `confirmLostMediaReport`.
 
-## ADR-260 — Remise en stock d'un bracelet `POOL` au guichet
+## ADR-270 — Remise en stock d'un bracelet `POOL` au guichet
 
 > Anciennement ADR-96 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-280 (K6).
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-290 (K6).
 - **Contexte.** La synthèse croyait que `reassign_pool_media` n'était exposée par aucune opération (point T-07) ; la route `reassignPoolMedia` existait dans le dépôt depuis le 15/10/2026 (ADR-93 du dépôt).
 - **Décision (d'origine).** En deux temps : `startPoolReassignment` (identité tirée par le serveur, chiffrée pour le terminal, la même pendant 5 min), écriture des pages 5 à 8 et du CRC, relecture, `confirmPoolReassignment` ; bracelet `ISSUED` puis activation ; jamais hors ligne.
 - **Conséquences.** Non conservé.
@@ -4237,7 +4540,7 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation, K6) : la route `reassignPoolMedia` du dépôt est gardée. Le terminal tire l'identité, l'enregistre dans son journal local avant d'écrire la puce, relit, puis appelle la route ; un renvoi avec la même identité est accepté sans erreur. Jamais hors ligne.
 
-## ADR-261 — Confiance dans le serveur : autorité de certification de la plateforme seule
+## ADR-271 — Confiance dans le serveur : autorité de certification de la plateforme seule
 
 > Anciennement ADR-97 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
@@ -4250,46 +4553,46 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 
 > Note du 23/11/2026 (réconciliation, K5) : la règle vaut aussi pour l'app terminal sur iOS.
 
-## ADR-262 — App terminal sur Android seulement en V1
+## ADR-272 — App terminal sur Android seulement en V1
 
 > Anciennement ADR-98 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : **Remplacée par ADR-280 (K5) le 23/11/2026.** Acceptée à l'origine (date non conservée, au plus tard le 20 octobre 2026).
+- **Statut** : **Remplacée par ADR-290 (K5) le 23/11/2026.** Acceptée à l'origine (date non conservée, au plus tard le 20 octobre 2026).
 - **Contexte.** Le mTLS sur iOS, pour des terminaux QR seulement, posait question (point T-09).
 - **Décision (d'origine).** Terminaux Android seulement en V1 ; terminaux iOS en V2.
 - **Conséquences.** Non conservé.
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse §1.3, NFR-07, §6.3, T-09.
 
-> Note du 23/11/2026 (réconciliation, K5) : décision de Fadel : les terminaux et les apps des utilisateurs fonctionnent sur iOS et Android (Flutter) ; sur iOS, pas de fonction qui exige la NFC. Voir ADR-280. Le dépôt allait déjà dans ce sens (ADR-106, ADR-222).
+> Note du 23/11/2026 (réconciliation, K5) : décision de Fadel : les terminaux et les apps des utilisateurs fonctionnent sur iOS et Android (Flutter) ; sur iOS, pas de fonction qui exige la NFC. Voir ADR-290. Le dépôt allait déjà dans ce sens (ADR-106, ADR-222).
 
-## ADR-263 — Langues : six langues, arabe compris
+## ADR-273 — Langues : six langues, arabe compris
 
 > Anciennement ADR-99 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-266.
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-276.
 - **Contexte.** Langues de la borne (point T-11).
 - **Décision (d'origine).** Français (défaut et repli), anglais, espagnol, italien, portugais et arabe pour toutes les interfaces ; choix de la langue sur chaque interface (dès l'accueil de la borne, retour au français quand l'écran s'efface) ; arabe en mise en page miroir, montants et numéros en chiffres occidentaux ; messages du serveur dans la langue demandée (`Accept-Language`).
 - **Conséquences.** Chaque écran conçu et testé dans les deux sens d'écriture ; polices couvrant l'alphabet arabe ; traductions relues par une personne de langue maternelle.
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse FR-013, NFR-06, T-11.
 
-> Note du 23/11/2026 (réconciliation) : ADR-266 retire l'arabe : l'app terminal et la borne ont cinq langues (fr, en, es, it, pt), comme l'app festivalier (ADR-239).
+> Note du 23/11/2026 (réconciliation) : ADR-276 retire l'arabe : l'app terminal et la borne ont cinq langues (fr, en, es, it, pt), comme l'app festivalier (ADR-249).
 
-## ADR-264 — Libellés du catalogue : français obligatoire, traductions facultatives
+## ADR-274 — Libellés du catalogue : français obligatoire, traductions facultatives
 
 > Anciennement ADR-100 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-266.
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-276.
 - **Contexte.** Le contrat ne porte qu'un libellé (`CatalogItem.name`), alors que SPEC §8.1 et la table S18 en demandent deux (français et anglais) ; avec plusieurs langues, il fallait une règle (point T-13).
 - **Décision.** Libellé en français obligatoire, traductions facultatives dans les autres langues de l'app terminal, affichées dans la langue choisie ou en français à défaut.
 - **Conséquences.** `CatalogItem` reçoit des traductions facultatives.
 - **Alternatives écartées.** Non conservé.
 - **Références.** Synthèse FR-040, T-13 ; ADR-35.
 
-> Note du 23/11/2026 (réconciliation) : les langues de traduction sont celles d'ADR-266 (en, es, it, pt), sans arabe.
+> Note du 23/11/2026 (réconciliation) : les langues de traduction sont celles d'ADR-276 (en, es, it, pt), sans arabe.
 
-## ADR-265 — Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA »)
+## ADR-275 — Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA »)
 
 > Décision D1 de l'inventaire de réconciliation, prise hors du registre (`claude/00_LISEZ_MOI.md` du projet Cashless, 18 et 22/11/2026). Numéro attribué le 23/11/2026 (`docs/adr_renumbering.yaml`).
 
@@ -4300,27 +4603,27 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Alternatives écartées.** UV dans l'app et au TPE seulement, FCFA ailleurs (deux unités côte à côte). FCFA partout (abandon de l'UV).
 - **Références.** `00_LISEZ_MOI.md` du projet ; `REVUE_COHERENCE_3.md` §D ; ADR-09, ADR-48 ; `SPEC_APP_FESTIVALIER.md` §7.7.
 
-## ADR-266 — App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne
+## ADR-276 — App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne
 
 > Décision D2 (proposition d'ADR « Vendeurs, caissiers et superviseurs sur les terminaux » du projet Cashless, §2.14, 22/11/2026). Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel). Modifie ADR-263 (six langues, arabe compris), ADR-264 (langues des libellés du catalogue) et ADR-239 (le terminal restait en français et en anglais).
-- **Contexte.** La synthèse des terminaux prévoyait six langues, arabe compris, avec la mise en page miroir. L'app festivalier en a cinq, sans arabe (ADR-239).
+- **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel). Modifie ADR-273 (six langues, arabe compris), ADR-274 (langues des libellés du catalogue) et ADR-249 (le terminal restait en français et en anglais).
+- **Contexte.** La synthèse des terminaux prévoyait six langues, arabe compris, avec la mise en page miroir. L'app festivalier en a cinq, sans arabe (ADR-249).
 - **Décision.**
   - Cinq langues sur l'app terminal, guichet et borne compris : français (défaut et repli), anglais, espagnol, portugais, italien. Pas d'arabe, donc pas de mise en page miroir.
   - La langue du terminal se choisit dès l'enrôlement (drapeau dans la barre des écrans d'enrôlement) et vaut pour tout le terminal, écran de connexion compris ; l'écran de connexion n'a pas de choix de langue.
   - Après sa connexion, chaque vendeur ou caissier peut changer de langue dans « Mon compte » ; ce choix est gardé sur le terminal comme sa préférence, jamais envoyé au serveur ; à la déconnexion, le terminal revient à sa langue.
   - La borne revient au français à l'accueil.
   - Les langues sont montrées avec un drapeau : France, Royaume-Uni, Espagne, Portugal, Italie.
-- **Conséquences.** `Accept-Language` accepte `fr`, `en`, `es`, `it`, `pt` pour les opérations des terminaux (comme ADR-239 pour l'app festivalier). Les traductions des libellés du catalogue (ADR-264) sont en `en`, `es`, `it`, `pt`. Le back-office reste en français et en anglais.
-- **Alternatives écartées.** Six langues avec l'arabe (ADR-263) : mise en page miroir et polices à prévoir sans demande confirmée.
-- **Références.** Proposition §2.14 ; ADR-239, ADR-263, ADR-264.
+- **Conséquences.** `Accept-Language` accepte `fr`, `en`, `es`, `it`, `pt` pour les opérations des terminaux (comme ADR-249 pour l'app festivalier). Les traductions des libellés du catalogue (ADR-274) sont en `en`, `es`, `it`, `pt`. Le back-office reste en français et en anglais.
+- **Alternatives écartées.** Six langues avec l'arabe (ADR-273) : mise en page miroir et polices à prévoir sans demande confirmée.
+- **Références.** Proposition §2.14 ; ADR-249, ADR-273, ADR-274.
 
-## ADR-267 — Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation
+## ADR-277 — Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation
 
-> Décision D3 (proposition, §2.1 à §2.10 et §2.15, 22/11/2026), **écrite selon la décision K2 de la réconciliation** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D3 (proposition, §2.1 à §2.10 et §2.15, 22/11/2026), **écrite selon la décision K2 de la réconciliation** (ADR-290). Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée, 22 novembre 2026 (décisions de Fadel, Q1 à Q3), adaptée au dépôt le 23 novembre 2026 (K1, K2). Complète ADR-121, ADR-217 et ADR-254.
+- **Statut** : Acceptée, 22 novembre 2026 (décisions de Fadel, Q1 à Q3), adaptée au dépôt le 23 novembre 2026 (K1, K2). Complète ADR-121, ADR-217 et ADR-264.
 - **Contexte.** Le dépôt a déjà les vendeurs : un vendeur appartient à un commerçant (`/merchants/{id}/vendors`), l'administrateur tape son PIN de 6 chiffres à la création, la session s'ouvre en ligne (`openVendorSession`), PIN vérifié par le processus `vendor-pin`, et 5 essais bloquent le vendeur (ADR-121, ADR-217). Il manquait : sur quels points de vente un vendeur peut travailler, qui choisit le PIN, comment éviter les PIN trop simples.
 - **Décision.**
   1. **Rattachement.** Un vendeur appartient à un seul commerçant (inchangé). Il est géré par le `MERCHANT_ADMIN` du commerçant, ou par l'`ORGANIZER_ADMIN` pour un commerçant interne.
@@ -4331,55 +4634,55 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
      - `SELF_CHOSEN` : le vendeur est créé sans PIN ; le serveur tire un **code d'activation** de 8 chiffres (usage unique, 72 h, 5 essais), affiché une seule fois ; à sa première connexion, le vendeur saisit ce code puis choisit son PIN (`activateVendor`, en ligne, vérifié par le processus `vendor-pin`). Le vendeur peut ensuite changer son PIN sur le terminal, en ligne (`changeVendorPin`, ancien puis nouveau code ; un ancien code faux compte comme un essai faux).
      - L'administrateur ne tape plus jamais le PIN : `VendorCreate.pin` est retiré.
      - Changement de mode en cours d'événement : les PIN existants restent valables ; le nouveau mode vaut pour les créations et les réinitialisations suivantes.
-  5. **Ouverture de session en ligne** (K1) : en mode `GENERATED` comme en `SELF_CHOSEN`, la première connexion et chaque ouverture de session exigent le réseau. Hors ligne, voir ADR-268 (déverrouillage d'une session déjà ouverte).
+  5. **Ouverture de session en ligne** (K1) : en mode `GENERATED` comme en `SELF_CHOSEN`, la première connexion et chaque ouverture de session exigent le réseau. Hors ligne, voir ADR-278 (déverrouillage d'une session déjà ouverte).
   6. **Vendeur sur les opérations.** Chaque vente, annulation, QR commerçant et opération hors ligne porte le vendeur de la session ; en ligne, le serveur vérifie qu'il est actif et habilité sur le point de vente du terminal (`403 VENDOR_NOT_ALLOWED`).
   7. **Retrait** : un vendeur désactivé (`setVendorStatus`) ne peut plus ouvrir de session ; sa session ouverte est refusée à la requête suivante. Hors ligne, une opération faite dans une session ouverte avant le retrait est acceptée (jugée sur la configuration détenue, comme les plafonds, sync_protocol §7.2).
 - **Conséquences.** Nouveaux réglage, table d'habilitation, opérations `activateVendor`, `changeVendorPin`, codes `PIN_TOO_WEAK`, `VENDOR_NOT_ALLOWED`, `VENDOR_ACTIVATION_INVALID`. Le terminal ne reçoit **aucune empreinte** de PIN (K1). L'heure de la dernière connexion de chaque vendeur sur un terminal et ses préférences restent sur le terminal.
-- **Alternatives écartées.** PIN vérifié sur le terminal à partir des empreintes de tous les vendeurs (proposition d'origine, ADR-254) : un terminal volé livrerait tous les PIN (K1). Administrateur qui tape le PIN (dépôt) : il connaît le code de ses vendeurs.
-- **Références.** Proposition §2.1 à §2.10, §2.15 ; ADR-121, ADR-217, ADR-254, ADR-268, ADR-274, ADR-280 ; openapi `createVendor`, `listTerminalVendors`, `openVendorSession`.
+- **Alternatives écartées.** PIN vérifié sur le terminal à partir des empreintes de tous les vendeurs (proposition d'origine, ADR-264) : un terminal volé livrerait tous les PIN (K1). Administrateur qui tape le PIN (dépôt) : il connaît le code de ses vendeurs.
+- **Références.** Proposition §2.1 à §2.10, §2.15 ; ADR-121, ADR-217, ADR-264, ADR-278, ADR-284, ADR-290 ; openapi `createVendor`, `listTerminalVendors`, `openVendorSession`.
 
-## ADR-268 — Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure
+## ADR-278 — Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure
 
-> Décision D4 (proposition, §2.11, 22 et 23/11/2026), **écrite selon la décision K1** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D4 (proposition, §2.11, 22 et 23/11/2026), **écrite selon la décision K1** (ADR-290). Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel, Q4), adaptée le 23 novembre 2026 (K1). Modifie ADR-244.
+- **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel, Q4), adaptée le 23 novembre 2026 (K1). Modifie ADR-254.
 - **Contexte.** Seuls les caissiers avaient un délai d'inactivité (`staff_session_idle_minutes`). Un terminal laissé ouvert au comptoir permet à n'importe qui d'encaisser au nom du vendeur.
 - **Décision.**
   - Deux réglages de l'événement, bornés par la base et servis dans `DeviceConfig.terminal_settings`, jamais réglables sur le terminal : `vendor_idle_minutes` (5 min, de 1 à 30, réglé par l'organisateur) pour la caisse et le TPE ; `kiosk_idle_seconds` (30 s, de 15 à 120, réglé par le prestataire) pour la borne. `staff_session_idle_minutes` (10 min) reste celui des caissiers.
   - Caisse et TPE : le compte à rebours repart à chaque toucher et à chaque lecture ; il est suspendu pendant une opération en cours (attente du bracelet, QR, issue inconnue, validation d'un superviseur). Au verrouillage, l'écran de connexion s'ouvre avec le vendeur présélectionné ; le panier est rendu au même vendeur, vidé si un autre se connecte.
-  - **Le verrouillage ne ferme pas la session** ouverte côté serveur (K1). En ligne, le PIN de déverrouillage est vérifié par le serveur. **Pendant une coupure**, il est vérifié sur une **empreinte de session** : à l'ouverture de la session, le terminal calcule une empreinte argon2id du PIN saisi, avec un sel tiré pour l'occasion, et la garde dans sa base chiffrée ; elle est effacée à la fin de la session (déconnexion, 12 h au plus, retrait, révocation). 5 PIN faux hors ligne ferment la session sur ce terminal ; les échecs sont déclarés au signal de vie suivant. Même règle que les caissiers (ADR-276).
+  - **Le verrouillage ne ferme pas la session** ouverte côté serveur (K1). En ligne, le PIN de déverrouillage est vérifié par le serveur. **Pendant une coupure**, il est vérifié sur une **empreinte de session** : à l'ouverture de la session, le terminal calcule une empreinte argon2id du PIN saisi, avec un sel tiré pour l'occasion, et la garde dans sa base chiffrée ; elle est effacée à la fin de la session (déconnexion, 12 h au plus, retrait, révocation). 5 PIN faux hors ligne ferment la session sur ce terminal ; les échecs sont déclarés au signal de vie suivant. Même règle que les caissiers (ADR-286).
   - Borne : s'applique aux écrans où le festivalier agit, pas pendant le suivi d'une recharge ; au retour à l'accueil, la langue revient au français et aucune donnée ne reste à l'écran. L'écran de maintenance garde 5 min fixes.
 - **Conséquences.** Deux colonnes de `event` avec `CHECK`. Un terminal volé ne contient que l'empreinte de la session ouverte, pour 12 h au plus.
 - **Alternatives écartées.** Réglage sur le terminal (le vendeur pourrait supprimer le verrouillage). Pas de déverrouillage hors ligne (le vendeur perd sa session à chaque coupure).
-- **Références.** Proposition §2.11 ; ADR-61, ADR-244, ADR-267, ADR-276, ADR-280.
+- **Références.** Proposition §2.11 ; ADR-61, ADR-254, ADR-277, ADR-286, ADR-290.
 
-## ADR-269 — Déblocage d'un vendeur
+## ADR-279 — Déblocage d'un vendeur
 
-> Décision D5 (proposition, §2.12, 22/11/2026), **écrite selon la décision K1** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D5 (proposition, §2.12, 22/11/2026), **écrite selon la décision K1** (ADR-290). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 22 novembre 2026, adaptée le 23 novembre 2026 (K1).
 - **Contexte.** Dans le dépôt, 5 essais bloquent le vendeur côté serveur (« compter d'abord », ADR-121) et seul un nouveau PIN (`setVendorPin`) le débloque. Un vendeur bloqué en plein service attend que son administrateur lui donne un nouveau code.
 - **Décision.**
   - Nouvelle opération `unlockVendor`, qui lève le blocage **sans toucher au PIN**. Appelants : `MERCHANT_ADMIN` (ses vendeurs), `ORGANIZER_ADMIN` (vendeurs des commerçants de ses événements), `SUPERVISOR` (vendeurs des points de vente de son événement, pendant l'événement).
-  - Deux façons : au back-office ; ou sur le terminal bloqué, « Débloquer avec un superviseur », avec un jeton d'approbation (`createApprovalToken`, `act = unlockVendor`, ADR-255) ; la personne qui débloque n'est jamais le vendeur.
-  - Le blocage est tenu par le serveur et vaut sur tous les terminaux (K1). Le blocage local d'une session pendant une coupure (ADR-268) ferme la session ; il n'y a rien à débloquer hors ligne.
+  - Deux façons : au back-office ; ou sur le terminal bloqué, « Débloquer avec un superviseur », avec un jeton d'approbation (`createApprovalToken`, `act = unlockVendor`, ADR-265) ; la personne qui débloque n'est jamais le vendeur.
+  - Le blocage est tenu par le serveur et vaut sur tous les terminaux (K1). Le blocage local d'une session pendant une coupure (ADR-278) ferme la session ; il n'y a rien à débloquer hors ligne.
   - Chaque déblocage est écrit au journal d'audit (qui, rôle, vendeur, terminal, quand, d'où).
 - **Conséquences.** Une opération de plus ; `act = unlockVendor` ajouté aux actions des jetons d'approbation.
 - **Alternatives écartées.** Code de déblocage signé utilisable hors ligne (coûteux pour une attente de 15 min, proposition §6).
-- **Références.** Proposition §2.12 ; ADR-121, ADR-255, ADR-267, ADR-268.
+- **Références.** Proposition §2.12 ; ADR-121, ADR-265, ADR-277, ADR-278.
 
-## ADR-270 — Superviseurs rattachés à l'organisateur, habilités par événement
+## ADR-280 — Superviseurs rattachés à l'organisateur, habilités par événement
 
 > Décision D6 (proposition, §2.13, 22/11/2026). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel, Q5).
 - **Contexte.** Le rôle `SUPERVISOR` porte sur un événement (SPEC §3.2), mais rien ne disait qui le donne ni de qui il dépend.
 - **Décision.** Le rôle `SUPERVISOR` est donné par l'`ORGANIZER_ADMIN`, sur un ou plusieurs de ses événements (portée `EVENT`), jusqu'au passage en `CLOSED` ou un retrait plus tôt ; ni le prestataire ni un commerçant ne le donne. Le superviseur agit sur tous les stands, guichets et bornes de l'événement, jamais sur un autre événement. Il valide sur place (annulation hors délai, remboursement en espèces au-delà du plafond, sortie de liste noire, fermeture d'une session de caisse) et au back-office (trou de séquence, import d'un journal, sortie de liste noire) ; il génère les codes de maintenance des bornes ; il consulte et débloque vendeurs et caissiers ; il prend en charge les appels des stands. Il ne gère ni vendeurs, ni caissiers, ni catalogues, ni commerçants, ni réglages, ni versements. Il reste un compte du serveur d'identité ; sur un terminal, il agit seulement par jeton d'approbation.
-- **Conséquences.** L'attribution passe par la route existante `grantRole` (portée `EVENT`) et `revokeRole` du dépôt ; l'`ORGANIZER_ADMIN` ne peut attribuer que `SUPERVISOR` et `CASHIER` sur ses événements. Un compte ne peut pas être `SUPERVISOR` et `CASHIER` sur le même événement (ADR-276).
+- **Conséquences.** L'attribution passe par la route existante `grantRole` (portée `EVENT`) et `revokeRole` du dépôt ; l'`ORGANIZER_ADMIN` ne peut attribuer que `SUPERVISOR` et `CASHIER` sur ses événements. Un compte ne peut pas être `SUPERVISOR` et `CASHIER` sur le même événement (ADR-286).
 - **Alternatives écartées.** Superviseur rattaché au prestataire ou au commerçant (proposition §6).
-- **Références.** Proposition §2.13 ; SPEC §3.2 ; ADR-74, ADR-255, ADR-276 ; openapi `grantRole`, `revokeRole`.
+- **Références.** Proposition §2.13 ; SPEC §3.2 ; ADR-74, ADR-265, ADR-286 ; openapi `grantRole`, `revokeRole`.
 
-## ADR-271 — Appel d'un superviseur depuis un stand ou un guichet
+## ADR-281 — Appel d'un superviseur depuis un stand ou un guichet
 
 > Décision D7 (proposition, §2.16, 22/11/2026). Numéro attribué le 23/11/2026.
 
@@ -4388,20 +4691,20 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** Depuis « Mon compte », le vendeur ou le caissier choisit un motif (annuler une vente, bracelet refusé, problème de terminal, autre besoin) et envoie l'appel (`createSupervisorCall`, route de terminal, en ligne seulement) : événement, point de vente, terminal, personne, motif, heure. Les superviseurs de l'événement le voient au back-office (`listSupervisorCalls`) et le prennent en charge (`acknowledgeSupervisorCall`) ; le terminal affiche « Appel envoyé », puis « Pris en charge par … » au signal de vie suivant. Un seul appel ouvert par terminal ; un nouvel appel remplace le précédent.
 - **Conséquences.** Une table et trois opérations. Les notifications sur le téléphone du superviseur sont hors de cette décision.
 - **Alternatives écartées.** Non consignées.
-- **Références.** Proposition §2.16 ; ADR-270.
+- **Références.** Proposition §2.16 ; ADR-280.
 
-## ADR-272 — Historique et export des transactions sur le terminal
+## ADR-282 — Historique et export des transactions sur le terminal
 
 > Décision D8 (proposition, §2.17, 22/11/2026). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel, Q7, option C).
 - **Contexte.** Un vendeur veut voir ses ventes du jour et en garder une trace.
 - **Décision.** Onglet « Ventes » : nombre et total du jour, 5 dernières transactions, « Voir plus ». Liste complète filtrée par type et par date, parmi les jours gardés sur le terminal (`local_retention_days`) ; au-delà, le back-office. Les données viennent du journal local : consultation et export marchent hors ligne. Export en PDF ou CSV par la feuille de partage du système : heure, type, montant, moyen, état, reçu, vendeur ; **aucun nom, numéro ni identifiant de bracelet de festivalier**. Le vendeur ne voit et n'exporte que **ses propres** ventes ; la vue du stand reste au back-office. Chaque export est noté dans le journal local et déclaré au signal de vie (`HeartbeatRequest.exports` : heure, personne, période, nombre de lignes).
-- **Conséquences.** Champ du signal de vie. Sur iOS (ADR-280, K5), le partage passe par la feuille de partage d'iOS.
+- **Conséquences.** Champ du signal de vie. Sur iOS (ADR-290, K5), le partage passe par la feuille de partage d'iOS.
 - **Alternatives écartées.** Vue de tout le stand sur le terminal (le journal local ne connaît que ce terminal).
 - **Références.** Proposition §2.17 ; ADR-61.
 
-## ADR-273 — Écrans « Mon compte » et « État du terminal »
+## ADR-283 — Écrans « Mon compte » et « État du terminal »
 
 > Décision D9 (proposition, §2.18 et §3, 22/11/2026). Numéro attribué le 23/11/2026.
 
@@ -4410,22 +4713,22 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
 - **Décision.** « Mon compte » est un onglet de la barre du bas (colonne de gauche en paysage) : profil (nom, stand, heure de connexion) ; « Mon service » (annuler ma dernière vente dans la fenêtre, ventes à envoyer) ; « Préférences » (langue, son et vibration, taille du texte, changer mon PIN en mode `SELF_CHOSEN`) ; « Aide » (appeler un superviseur, mémo) ; « Se déconnecter ». « Changer de vendeur » est supprimé. « État du terminal » concerne l'appareil : il s'ouvre en touchant la pastille de connexion de la barre du haut, sur tous les écrans, sans PIN ; ses informations ne sont pas sensibles.
 - **Conséquences.** Décision d'interface, sans effet sur le contrat ni sur la base.
 - **Alternatives écartées.** Non consignées.
-- **Références.** Proposition §2.18, §3 ; ADR-267, ADR-271, ADR-272.
+- **Références.** Proposition §2.18, §3 ; ADR-277, ADR-281, ADR-282.
 
-## ADR-274 — Commerçants rattachés à l'organisateur
+## ADR-284 — Commerçants rattachés à l'organisateur
 
-> Décision D10 (proposition, §2.19, 22/11/2026), **écrite selon la décision K2** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D10 (proposition, §2.19, 22/11/2026), **écrite selon la décision K2** (ADR-290). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 22 novembre 2026 (décision de Fadel, Q8), adaptée le 23 novembre 2026 (K2). Modifie SPEC §3.1.
 - **Contexte.** SPEC §3.1 rattache le commerçant au prestataire. Dans le dépôt, seul un commerçant interne est relié à son organisateur (`party.parent_id`).
 - **Décision.** Un commerçant est une entité de l'organisateur qui regroupe un ou plusieurs points de vente ; il est créé par l'`ORGANIZER_ADMIN` et ne participe qu'aux événements de cet organisateur. Commerçant interne (`INTERNAL`) : recettes à l'organisateur, pas d'administrateur propre, l'`ORGANIZER_ADMIN` gère son catalogue et ses vendeurs. Commerçant externe (`EXTERNAL`) : organisation tierce, recettes à elle, comptabilité séparée (compte `L-MCH` de sa participation, relevé, versement) ; l'`ORGANIZER_ADMIN` invite son premier `MERCHANT_ADMIN` par e-mail, qui gère ensuite ses vendeurs et peut inviter d'autres administrateurs. Un même commerçant chez deux organisateurs = deux commerçants distincts. Pas d'entité « zone ».
 - **Conséquences.** **K2 :** le rattachement utilise `party.parent_id`, étendu à tous les commerçants (obligatoire pour un `MERCHANT`, une partie `ORGANIZER` du même prestataire), et non une nouvelle colonne `organizer_id` ; contrainte : une participation ne lie un commerçant qu'à un événement de son organisateur. `merchant_participation.link_type` et `payout_to` restent.
 - **Alternatives écartées.** Commerçant rattaché au prestataire (SPEC §3.1) : ne correspond pas à l'usage (bar du festival, zones d'un hôtel).
-- **Références.** Proposition §2.19 ; SPEC §3.1 ; ADR-40, ADR-267, ADR-280.
+- **Références.** Proposition §2.19 ; SPEC §3.1 ; ADR-40, ADR-277, ADR-290.
 
-## ADR-275 — Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur
+## ADR-285 — Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur
 
-> Décision D11 (proposition, §2.20, 22 et 23/11/2026), **écrite selon la décision K8** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D11 (proposition, §2.20, 22 et 23/11/2026), **écrite selon la décision K8** (ADR-290). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 22 novembre 2026 (décisions de Fadel, Q9 et Q10), adaptée le 23 novembre 2026 (K8 : 8 caractères au lieu de 6).
 - **Contexte.** Dans le dépôt, le code a 12 caractères (60 bits), il est créé par l'`OPERATOR_ADMIN` ou l'`ORGANIZER_ADMIN`, et `enrollDevice` est limité par code et par adresse (ADR-117) ; ces limites ne sont pas atomiques, ce que le dépôt accepte grâce aux 60 bits. Le code est pénible à saisir à la main.
@@ -4436,67 +4739,67 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   - En plus : `enrollment_max_failures_per_hour` (6, de 3 à 20 ; au-delà, `429` par adresse et par clé de terminal) et `enrollment_alert_failures_per_hour` (20, de 5 à 200 ; au-delà, alerte au prestataire et aux organisateurs qui ont des codes valides, et audit), réglés par le prestataire (portée `OPERATOR`).
 - **Conséquences.** Avec 40 bits, la limite non atomique d'ADR-117 reste sans effet pratique (K8). Le format du contrat (`EnrollmentCode.code`) passe à 8 caractères.
 - **Alternatives écartées.** 6 caractères (proposition d'origine) : environ un milliard de codes, la limite non atomique devenait une faille (K8). 12 caractères : saisie pénible.
-- **Références.** Proposition §2.20 ; ADR-69, ADR-117, ADR-280 ; openapi `createDeviceEnrollmentCode`, `enrollDevice`.
+- **Références.** Proposition §2.20 ; ADR-69, ADR-117, ADR-290 ; openapi `createDeviceEnrollmentCode`, `enrollDevice`.
 
-## ADR-276 — Caissiers : compte en ligne géré par l'organisateur
+## ADR-286 — Caissiers : compte en ligne géré par l'organisateur
 
-> Décision D12 (proposition, §2.21, 23/11/2026), **écrite selon les décisions K3 et K4** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D12 (proposition, §2.21, 23/11/2026), **écrite selon les décisions K3 et K4** (ADR-290). Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée, 23 novembre 2026 (décisions de Fadel, Q11 à Q13), adaptée le même jour (K3, K4). Précise ADR-254.
+- **Statut** : Acceptée, 23 novembre 2026 (décisions de Fadel, Q11 à Q13), adaptée le même jour (K3, K4). Précise ADR-264.
 - **Contexte.** Le dépôt exige au guichet le jeton de la personne, délivré par le serveur d'identité (`X-Staff-Authorization`, ADR-113), mais ne disait pas qui crée le compte d'un caissier, comment il se connecte au guichet, ni comment on le retire ou le débloque.
 - **Décision.**
   1. **Gestion.** L'`ORGANIZER_ADMIN`, et lui seul, crée, modifie, habilite, réactive et retire le compte d'un caissier : compte du serveur d'identité, rôle `CASHIER`, sans accès au back-office ; nom affiché (40 caractères), état, et selon la méthode d'accès une adresse e-mail ou un numéro. Le `SUPERVISOR` consulte et débloque.
-  2. **Premier accès.** Réglage d'événement `cashier_access_method` : `IN_PERSON` (code affiché une fois au back-office), `SMS` ou `EMAIL`. Code d'activation de 8 chiffres, usage unique, 72 h, 5 essais, vérifié en ligne, jamais envoyé aux guichets. Au guichet : toucher son nom, saisir le code, choisir son PIN. `resendCashierAccess` renvoie un nouveau code par l'une des trois méthodes, annule le précédent, et retire le PIN existant (réinitialisation). Contenu de l'e-mail et du SMS : proposition §2.21, point 2. Envois : ADR-277 (e-mail), ADR-278 (SMS).
-  3. **PIN** de 6 chiffres, mêmes règles qu'ADR-267, empreinte gardée par le serveur d'identité seulement ; changement en ligne (`changeCashierPin`).
+  2. **Premier accès.** Réglage d'événement `cashier_access_method` : `IN_PERSON` (code affiché une fois au back-office), `SMS` ou `EMAIL`. Code d'activation de 8 chiffres, usage unique, 72 h, 5 essais, vérifié en ligne, jamais envoyé aux guichets. Au guichet : toucher son nom, saisir le code, choisir son PIN. `resendCashierAccess` renvoie un nouveau code par l'une des trois méthodes, annule le précédent, et retire le PIN existant (réinitialisation). Contenu de l'e-mail et du SMS : proposition §2.21, point 2. Envois : ADR-287 (e-mail), ADR-288 (SMS).
+  3. **PIN** de 6 chiffres, mêmes règles qu'ADR-277, empreinte gardée par le serveur d'identité seulement ; changement en ligne (`changeCashierPin`).
   4. **Blocage** : 5 PIN faux = 15 min, compté par le serveur, sur tous les guichets ; `unlockCashier` par l'`ORGANIZER_ADMIN` ou un `SUPERVISOR` (au guichet avec un jeton d'approbation, `act = unlockCashier`) ; écrit à l'audit.
   5. **Retrait** : coupe aussitôt les sessions ouvertes (jeton révoqué, `401` à la requête suivante) ; une opération déjà envoyée se termine ; la session de caisse reste ouverte et un superviseur la ferme. Hors ligne, effet au retour du réseau.
   6. **Habilitation** par événement (`grantRole`, portée `EVENT`), jusqu'à `CLOSED`.
   7. **Connexion** (K3) : le guichet reçoit `DeviceConfig.cashiers` (identifiant, nom, état `ACTIVE`, `TO_ACTIVATE` ou `LOCKED` avec l'heure de fin), **sans empreinte**. Le caissier touche son nom et tape son PIN ; le guichet appelle `createStaffSession` (route de terminal) ; **l'API fait vérifier le PIN par le serveur d'identité et rend le jeton délivré par celui-ci**, lié au certificat du terminal (RFC 8705), 12 h au plus ; il passe ensuite dans `X-Staff-Authorization`, avec les contrôles inchangés d'ADR-113. Sans réseau, pas de connexion.
-  8. **Verrouillage** après `staff_session_idle_minutes` ; déverrouillage en ligne par le serveur, hors ligne sur une empreinte de session (règle d'ADR-268).
+  8. **Verrouillage** après `staff_session_idle_minutes` ; déverrouillage en ligne par le serveur, hors ligne sur une empreinte de session (règle d'ADR-278).
   9. **Relève** : une session de caisse appartient à qui l'a ouverte (`CashSession.opened_by`) ; les opérations en espèces ne désignent qu'une session du caissier connecté (`409 CONFLICT_STATE`). À la relève, le sortant compte, un superviseur ferme (`closeCashSession`, au back-office ou au guichet avec un jeton d'approbation `act = closeCashSession`, K4), l'entrant ouvre une nouvelle session.
   10. **Identification d'un festivalier.** La règle de l'agent titulaire du dépôt s'applique (refus quand le numéro vérifié du compte est celui de l'agent, ADR-227). En plus, anomalie `KYC_SELF_SUSPECTED` quand le caissier qui a identifié un portefeuille y fait ensuite, pendant l'événement, des opérations en espèces dont le total dépasse `cash_refund_single_max`.
   11. Un compte ne peut pas être `CASHIER` et `SUPERVISOR` sur le même événement (contrainte en base, `409 CONFLICT_STATE`) ; aucun jeton d'approbation dont le valideur est le caissier connecté.
-- **Conséquences.** Le serveur d'identité doit permettre : compte sans e-mail, connexion par nom et PIN depuis un terminal authentifié, jeton lié au certificat (RFC 8705), blocage, révocation immédiate, rôles par événement (ADR-279). Nouvelles opérations : `createCashier`, `listCashiers`, `updateCashier`, `disableCashier`, `resendCashierAccess`, `activateCashier`, `changeCashierPin`, `unlockCashier`, `createStaffSession`.
+- **Conséquences.** Le serveur d'identité doit permettre : compte sans e-mail, connexion par nom et PIN depuis un terminal authentifié, jeton lié au certificat (RFC 8705), blocage, révocation immédiate, rôles par événement (ADR-289). Nouvelles opérations : `createCashier`, `listCashiers`, `updateCashier`, `disableCashier`, `resendCashierAccess`, `activateCashier`, `changeCashierPin`, `unlockCashier`, `createStaffSession`.
 - **Alternatives écartées.** Caissiers créés et connectés comme les vendeurs, PIN vérifié sur le terminal (proposition §6). Jetons de personne signés par l'API (K3).
-- **Références.** Proposition §2.21 ; ADR-74, ADR-113, ADR-227, ADR-254, ADR-255, ADR-268, ADR-270, ADR-277 à ADR-280.
+- **Références.** Proposition §2.21 ; ADR-74, ADR-113, ADR-227, ADR-264, ADR-265, ADR-278, ADR-280, ADR-287 à ADR-290.
 
-## ADR-277 — E-mails envoyés par le compte de messagerie du prestataire
+## ADR-287 — E-mails envoyés par le compte de messagerie du prestataire
 
 > Décision D13 (proposition, §2.21 point 2, 23/11/2026). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 23 novembre 2026 (décisions de Fadel, Q15, Q16).
-- **Contexte.** La méthode `EMAIL` du premier accès des caissiers (ADR-276) exige un expéditeur.
+- **Contexte.** La méthode `EMAIL` du premier accès des caissiers (ADR-286) exige un expéditeur.
 - **Décision.** L'`OPERATOR_ADMIN` enregistre un compte d'envoi par prestataire (adresse et nom d'expédition, serveur SMTP et port, identifiant, mot de passe) ; le mot de passe va dans AWS Secrets Manager, rattaché au prestataire, jamais réaffiché ni journalisé. Connexion chiffrée obligatoire (TLS implicite sur 465 ou STARTTLS sur 587). Gmail et Microsoft 365 : mot de passe d'application ; OAuth en V2. Le formulaire rappelle SPF et DKIM. Un e-mail d'essai à l'`OPERATOR_ADMIN` active le compte. Échec d'envoi : le caissier reste « Accès à envoyer », l'organisateur renvoie ou change de méthode. Sans compte actif, `EMAIL` n'est pas proposée. Usage limité aux codes d'activation des caissiers, élargissable plus tard (invitation d'un administrateur de commerçant).
 - **Conséquences.** Table `operator_mail_account` ; opérations `getOperatorMailAccount`, `setOperatorMailAccount`, `testOperatorMailAccount`.
 - **Alternatives écartées.** Non consignées.
-- **Références.** Proposition §2.21 point 2 ; SPEC §13.2 ; ADR-276.
+- **Références.** Proposition §2.21 point 2 ; SPEC §13.2 ; ADR-286.
 
-## ADR-278 — SMS : compte de la plateforme ou du prestataire, facturation par lots
+## ADR-288 — SMS : compte de la plateforme ou du prestataire, facturation par lots
 
 > Décision D14 (proposition, §2.21 point 2, 23/11/2026). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 23 novembre 2026 (décision de Fadel, Q17).
-- **Contexte.** La méthode `SMS` du premier accès des caissiers (ADR-276) exige un compte d'envoi. La chaîne des codes à usage unique des festivaliers (ADR-66, ADR-229) est distincte.
+- **Contexte.** La méthode `SMS` du premier accès des caissiers (ADR-286) exige un compte d'envoi. La chaîne des codes à usage unique des festivaliers (ADR-66, ADR-229) est distincte.
 - **Décision.** La plateforme a son compte chez un fournisseur. Réglage de plateforme `sms_operator_choice` (`PLATFORM_ONLY` ou `OPERATOR_CHOICE`, par le `PLATFORM_ADMIN`) ; réglage du prestataire `sms_mode` (`PLATFORM` ou `OWN`, quand la plateforme le permet). En `OWN`, le prestataire enregistre fournisseur, identifiants (Secrets Manager) et nom d'expéditeur ; un SMS d'essai l'active. Changement de mode à tout moment, pour les envois suivants ; si la plateforme repasse en `PLATFORM_ONLY`, les prestataires en `OWN` passent en `PLATFORM` et sont avertis, leur compte reste enregistré. Compte de la plateforme facturé après coup, par lots entiers entamés, au mois civil, hors grand livre ; tarifs et compteur du mois visibles à la configuration. Chaque SMS est enregistré (prestataire, compte, date, objet, jamais le code). Échec : comme l'e-mail ; pas de bascule d'un compte `OWN` en panne vers la plateforme ; alerte au prestataire. Fournisseurs `OWN` : ceux qui ont un adaptateur.
 - **Conséquences.** Tables `operator_sms_account`, `sms_dispatch` ; opérations `getPlatformSmsSettings`, `setPlatformSmsSettings`, `getOperatorSmsSettings`, `setOperatorSmsSettings`, `testOperatorSmsAccount`, `listOperatorSmsInvoices`.
 - **Alternatives écartées.** Non consignées.
-- **Références.** Proposition §2.21 point 2 ; ADR-66, ADR-229, ADR-276.
+- **Références.** Proposition §2.21 point 2 ; ADR-66, ADR-229, ADR-286.
 
-## ADR-279 — Un seul serveur d'identité, configuré par la plateforme
+## ADR-289 — Un seul serveur d'identité, configuré par la plateforme
 
-> Décision D15 (proposition, §2.21 point 4, 23/11/2026), **lue avec les décisions K3 et K4** (ADR-280). Numéro attribué le 23/11/2026.
+> Décision D15 (proposition, §2.21 point 4, 23/11/2026), **lue avec les décisions K3 et K4** (ADR-290). Numéro attribué le 23/11/2026.
 
 - **Statut** : Acceptée, 23 novembre 2026 (décision de Fadel, Q14).
 - **Contexte.** Le dépôt suppose un serveur d'identité OIDC (ADR-74, ADR-113) sans dire qui le configure.
 - **Décision.** Un seul serveur pour toute la plateforme, configuré au back-office de la plateforme par le `PLATFORM_ADMIN` (adresse OIDC, identifiant client, secret dans Secrets Manager) ; les comptes de chaque prestataire y sont séparés par `operator_id`. Le produit n'est pas imposé. Exigences : compte sans e-mail obligatoire, code d'activation et ses trois méthodes, connexion par nom et PIN depuis un terminal authentifié, blocage, révocation immédiate, rôles par événement, et (K3) **jetons liés au certificat du terminal (RFC 8705)**. Il est le **seul émetteur** des jetons de personne et des jetons d'approbation (K3, K4).
 - **Conséquences.** Le choix du produit se vérifie contre cette liste.
 - **Alternatives écartées.** Un serveur par prestataire. Jetons signés par l'API (K3, K4).
-- **Références.** Proposition §2.21 point 4 ; ADR-74, ADR-113, ADR-276, ADR-280.
+- **Références.** Proposition §2.21 point 4 ; ADR-74, ADR-113, ADR-286, ADR-290.
 
-## ADR-280 — Réconciliation du 23/11/2026 : décisions K1 à K11 et M1
+## ADR-290 — Réconciliation du 23/11/2026 : décisions K1 à K11 et M1
 
-- **Statut** : Acceptée, 23 novembre 2026 (décisions de Fadel, une par une). Modifie ADR-251, ADR-252, ADR-254, ADR-255, ADR-259, ADR-260 ; remplace ADR-250 et ADR-262 ; précise ADR-267, ADR-268, ADR-269, ADR-274, ADR-275, ADR-276, ADR-279.
-- **Contexte.** Trois séries de décisions avaient été prises hors du dépôt, sur des numéros déjà pris par lui : l'app festivalier (registre du projet, ex-ADR-78 à 86), les terminaux et bornes (synthèse du 20/10/2026, ex-ADR-78 à 100) et des décisions récentes non numérotées. La réconciliation prend pour référence le dépôt `atrona8/cashless-platform`, `main@4ea39d7` du 23/11/2026, renumérote ces séries en ADR-233 à 279 (`docs/adr_renumbering.yaml`) et tranche leurs conflits avec le dépôt (`claude/RECONCILIATION_conflits.md` du projet Cashless).
+- **Statut** : Acceptée, 23 novembre 2026 (décisions de Fadel, une par une). Modifie ADR-261, ADR-262, ADR-264, ADR-265, ADR-269, ADR-270 ; remplace ADR-260 et ADR-272 ; précise ADR-277, ADR-278, ADR-279, ADR-284, ADR-285, ADR-286, ADR-289.
+- **Contexte.** Trois séries de décisions avaient été prises hors du dépôt, sur des numéros déjà pris par lui : l'app festivalier (registre du projet, ex-ADR-78 à 86), les terminaux et bornes (synthèse du 20/10/2026, ex-ADR-78 à 100) et des décisions récentes non numérotées. La réconciliation prend pour référence le dépôt `atrona8/cashless-platform`, `main@4ea39d7` du 23/11/2026, renumérote ces séries en ADR-243 à 289 (`docs/adr_renumbering.yaml`) et tranche leurs conflits avec le dépôt (`claude/RECONCILIATION_conflits.md` du projet Cashless).
 - **Décision.**
   1. **K1, PIN des vendeurs.** La session d'un vendeur s'ouvre en ligne, PIN vérifié par le serveur (ADR-121, ADR-217 inchangées). Hors ligne, seul le déverrouillage d'une session déjà ouverte sur le terminal, par une empreinte propre à la session (12 h au plus). Aucune empreinte des PIN des vendeurs n'est servie aux terminaux.
   2. **K2, création des vendeurs.** Socle du dépôt gardé (vendeur d'un commerçant, routes existantes) ; ajouts : habilitation par point de vente, modes `GENERATED` et `SELF_CHOSEN`, refus des PIN trop simples, code d'activation vérifié par `vendor-pin`. Rattachement des commerçants à l'organisateur par extension de `party.parent_id`.
@@ -4505,21 +4808,21 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   5. **K5, plates-formes.** Les terminaux et les apps des utilisateurs fonctionnent sur iOS et Android (Flutter) ; sur iOS, pas de fonction qui exige la NFC : `CATALOG_POS` et `KEYPAD_TPE` en QR seulement, toujours en ligne ; un appareil iOS n'est jamais enrôlé en `TOPUP_DESK` ni en `SELF_TOPUP_KIOSK`. La mission 12 branche App Attest et lève le refus des terminaux iOS (ADR-106, ADR-222).
   6. **K6, remise en stock `POOL`.** Route `reassignPoolMedia` gardée ; le terminal tire l'identité, l'enregistre dans son journal avant d'écrire la puce, relit, puis appelle la route ; renvoi idempotent avec la même identité.
   7. **K7, perte au guichet.** Suspension par `reportMediaLost` ; une route de guichet de recherche des bracelets, par le code imprimé ou par le numéro du compte avec un code à usage unique ; liste rendue après la preuve seulement.
-  8. **K8, code d'enrôlement.** 8 caractères (40 bits), deux groupes de 4 ; reste d'ADR-275.
+  8. **K8, code d'enrôlement.** 8 caractères (40 bits), deux groupes de 4 ; reste d'ADR-285.
   9. **K9, code public du prestataire.** Table `operator_public_code` du dépôt gardée.
   10. **K10, authentification des terminaux.** Trois preuves d'ADR-107 gardées ; la clé de signature des requêtes peut rester dans le stockage matériel ordinaire si StrongBox est trop lente ; le banc NFC mesure ce coût.
   11. **K11, code Dart.** Types produits par le générateur du dépôt (`generate-dart.sh`) ; client mince écrit par chaque app sur `ApiTransport` ; aucun type écrit à la main.
-  12. **M1, spécification.** Une SPEC 2.0 consolidée : la 1.2, plus les changements des ADR-78 à 232, les amendements des missions (`kitty-specs/*/spec.md`) et les ADR-233 à 280 ; chaque passage modifié cite son ADR ; `docs/CHANGEMENTS_2.0.md` liste les écarts avec la 1.2.
+  12. **M1, spécification.** Une SPEC 2.0 consolidée : la 1.2, plus les changements des ADR-78 à 232, les amendements des missions (`kitty-specs/*/spec.md`) et les ADR-243 à 290 ; chaque passage modifié cite son ADR ; `docs/CHANGEMENTS_2.0.md` liste les écarts avec la 1.2.
 - **Conséquences.** Aucune décision déjà codée dans le dépôt n'est défaite. Les ajouts au contrat et au schéma sont reportés dans la SPEC 2.0, `openapi.yaml` et de nouvelles migrations. Condition à vérifier au choix du serveur d'identité : RFC 8705.
 - **Alternatives écartées.** Pour chaque point, les options écartées sont dans `claude/RECONCILIATION_conflits.md` du projet Cashless.
-- **Références.** ADR-74, ADR-93, ADR-106, ADR-107, ADR-113, ADR-117, ADR-121, ADR-217, ADR-222 ; ADR-233 à ADR-279 ; `docs/adr_renumbering.yaml`, `docs/CHANGEMENTS_2.0.md`.
+- **Références.** ADR-74, ADR-93, ADR-106, ADR-107, ADR-113, ADR-117, ADR-121, ADR-217, ADR-222 ; ADR-243 à ADR-289 ; `docs/adr_renumbering.yaml`, `docs/CHANGEMENTS_2.0.md`.
 
-> Note du 26/11/2026 : la phrase « aucune décision déjà codée dans le dépôt n'est défaite » souffre une exception, décidée par Fadel le 24/11/2026 (ADR-281, Q1) : les droits de l'`OPERATOR_ADMIN` sur les commerçants, vendeurs, superviseurs et caissiers, et la portée `ORGANIZER` de `SUPERVISOR` et `CASHIER`, sont retirés (renforcement).
+> Note du 26/11/2026 : la phrase « aucune décision déjà codée dans le dépôt n'est défaite » souffre une exception, décidée par Fadel le 24/11/2026 (ADR-291, Q1) : les droits de l'`OPERATOR_ADMIN` sur les commerçants, vendeurs, superviseurs et caissiers, et la portée `ORGANIZER` de `SUPERVISOR` et `CASHIER`, sont retirés (renforcement).
 
-## ADR-281 — SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5)
+## ADR-291 — SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5)
 
-- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, une par une, sur les questions de `docs/CHANGEMENTS_2.0.md` §6). Modifie ADR-82 (exception nommée) ; précise ADR-254, ADR-267, ADR-270, ADR-274, ADR-276 ; fait exception à ADR-280 (« aucune décision déjà codée n'est défaite ») pour Q1.
-- **Contexte.** La rédaction des §0 à §4 de la SPEC 2.0 a relevé cinq contradictions ou trous entre les sources (ADR contre contrat du dépôt, ADR contre ADR, SPEC 1.2 contre ADR). La règle de §0.3 interdit de trancher en silence. Q3 (qui initie un versement) a été remplacée par une décision plus large (ADR-285 et ADR-286).
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, une par une, sur les questions de `docs/CHANGEMENTS_2.0.md` §6). Modifie ADR-82 (exception nommée) ; précise ADR-264, ADR-277, ADR-280, ADR-284, ADR-286 ; fait exception à ADR-290 (« aucune décision déjà codée n'est défaite ») pour Q1.
+- **Contexte.** La rédaction des §0 à §4 de la SPEC 2.0 a relevé cinq contradictions ou trous entre les sources (ADR contre contrat du dépôt, ADR contre ADR, SPEC 1.2 contre ADR). La règle de §0.3 interdit de trancher en silence. Q3 (qui initie un versement) a été remplacée par une décision plus large (ADR-295 et ADR-296).
 - **Décision.**
   1. **Q1, option A — droits du prestataire sur le personnel des événements.** L'`ORGANIZER_ADMIN` seul crée les commerçants, crée et gère les caissiers, et attribue `SUPERVISOR` et `CASHIER` ; les vendeurs sont créés par le `MERCHANT_ADMIN` du commerçant, ou par l'`ORGANIZER_ADMIN` pour un commerçant interne. L'`OPERATOR_ADMIN` reçoit `403 FORBIDDEN` pour ces actions et pour l'attribution de `MERCHANT_ADMIN`. `SUPERVISOR` et `CASHIER` ne s'attribuent qu'avec la portée `EVENT`, un événement à la fois ; la portée `ORGANIZER` est refusée pour ces deux rôles (`422 VALIDATION_FAILED`).
   2. **Q2, option A — `vendor_pin_mode`.** Exception nommée à la règle « un rôle par réglage » d'ADR-82 : l'`ORGANIZER_ADMIN` règle ce réglage au niveau de l'événement, le `MERCHANT_ADMIN` au niveau de sa participation, sans seconde personne même pendant `LIVE` (le réglage ne touche pas l'argent et ne vaut que pour les PIN créés ou réinitialisés ensuite).
@@ -4529,34 +4832,34 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   - Q1 restreint des droits déjà codés : `grantRole`, `createMerchant` et `createVendor` acceptent encore l'`OPERATOR_ADMIN`, et `grantRole` la portée `ORGANIZER` pour ces rôles. Contrat, code et tests sont à aligner (restriction de droits, donc renforcement au sens de la règle 1 de `CLAUDE.md`), avec un test de refus pour chaque cas.
   - Q2 : le catalogue des réglages porte un second rôle pour `vendor_pin_mode` au niveau participation, et le test des bornes du catalogue le couvre.
   - Q5 : deux colonnes de `event` avec `CHECK`, servies dans `DeviceConfig.terminal_settings` (SPEC §9.8, à écrire).
-- **Alternatives écartées.** Q1 : dépôt gardé et ADR-270, 276 corrigées (B) ; restriction limitée à `SUPERVISOR` et `CASHIER` (C). Q2 : organisateur seul (B) ; demande validée par l'organisateur (C). Q4 : la SPEC modifiée dans le même commit que chaque ADR (B) ; ADR sans effet avant la révision de la SPEC (C). Q5 : valeurs fixes non réglables (B).
-- **Références.** SPEC §0.3, §3.2, §3.3, §4.1, §4.2 ; `docs/CHANGEMENTS_2.0.md` §6 ; ADR-82, ADR-254, ADR-267, ADR-270, ADR-274, ADR-276, ADR-280 ; openapi `grantRole`, `createMerchant`, `createVendor`.
+- **Alternatives écartées.** Q1 : dépôt gardé et ADR-280, 286 corrigées (B) ; restriction limitée à `SUPERVISOR` et `CASHIER` (C). Q2 : organisateur seul (B) ; demande validée par l'organisateur (C). Q4 : la SPEC modifiée dans le même commit que chaque ADR (B) ; ADR sans effet avant la révision de la SPEC (C). Q5 : valeurs fixes non réglables (B).
+- **Références.** SPEC §0.3, §3.2, §3.3, §4.1, §4.2 ; `docs/CHANGEMENTS_2.0.md` §6 ; ADR-82, ADR-264, ADR-277, ADR-280, ADR-284, ADR-286, ADR-290 ; openapi `grantRole`, `createMerchant`, `createVendor`.
 
-## ADR-282 — Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre »
+## ADR-292 — Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre »
 
-- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E1 à E3 et E5). Modifie ADR-70 (point 1), ADR-72 (titulaire de la configuration) et ADR-245 (recharge PSP au guichet).
-- **Contexte.** ADR-70 et ADR-72 font encaisser toutes les recharges mobile money et carte sur les comptes du détenteur des fonds de l'événement, et ADR-245 permet au guichet de lancer une recharge PSP liée au bracelet lu. Le porteur distingue l'achat d'UV dans l'app festivalier, encaissé par le prestataire, de l'achat au guichet, qui est une opération de caisse comme une autre.
+- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E1 à E3 et E5). Modifie ADR-70 (point 1), ADR-72 (titulaire de la configuration) et ADR-255 (recharge PSP au guichet).
+- **Contexte.** ADR-70 et ADR-72 font encaisser toutes les recharges mobile money et carte sur les comptes du détenteur des fonds de l'événement, et ADR-255 permet au guichet de lancer une recharge PSP liée au bracelet lu. Le porteur distingue l'achat d'UV dans l'app festivalier, encaissé par le prestataire, de l'achat au guichet, qui est une opération de caisse comme une autre.
 - **Décision.**
   1. **Dans l'app festivalier** (Wave, Orange Money, carte) : l'argent est encaissé sur **le compte du prestataire** chez le PSP, quel que soit le détenteur des fonds de l'événement. Le paiement est confirmé par le PSP (webhook, interrogation), comme aujourd'hui.
   2. **À la borne** (`SELF_TOPUP_KIOSK`) : comme dans l'app. Le festivalier paie sur son téléphone, l'argent arrive sur le compte PSP du prestataire, le paiement est confirmé par le PSP (option A).
-  3. **Au guichet**, hors app : opération de caisse. Le caissier choisit le moyen **« Espèces »** ou **« Autre »** (paiement reçu hors du système : Wave ou Orange Money sur le téléphone du festivalier, carte sur un TPE bancaire, virement…). En « Autre », il valide l'achat après avoir reçu le paiement, avec les contrôles d'ADR-283. **Le guichet ne lance plus de paiement PSP.**
+  3. **Au guichet**, hors app : opération de caisse. Le caissier choisit le moyen **« Espèces »** ou **« Autre »** (paiement reçu hors du système : Wave ou Orange Money sur le téléphone du festivalier, carte sur un TPE bancaire, virement…). En « Autre », il valide l'achat après avoir reçu le paiement, avec les contrôles d'ADR-293. **Le guichet ne lance plus de paiement PSP.**
 - **Conséquences.**
   - Les configurations PSP de l'app et de la borne sont celles du prestataire ; la règle d'ADR-72 « titulaire de la configuration = détenteur des fonds » ne vaut plus que pour ce que le détenteur encaisse lui-même. Le modèle `psp_configuration` / `event_psp_selection` est à revoir (SPEC §11.1, §14.2 S26, S26b).
-  - `initiatePspTopup` avec `tap_id` (ADR-245) ne sert plus qu'à la borne ; le mode `TOPUP_DESK` ne l'appelle plus.
+  - `initiatePspTopup` avec `tap_id` (ADR-255) ne sert plus qu'à la borne ; le mode `TOPUP_DESK` ne l'appelle plus.
   - Nouveau moyen de paiement « Autre » pour `TOPUP_CASH` ou un type voisin, avec son compte d'argent (à fixer à l'étape §5 de la SPEC 2.0) ; le moyen « Espèces » est inchangé.
-  - L'argent d'un même événement est à deux endroits : voir ADR-284.
+  - L'argent d'un même événement est à deux endroits : voir ADR-294.
 - **Alternatives écartées.** Borne côté guichet, sur le compte PSP du détenteur des fonds (deux comptes PSP par événement) ; pas de borne en V1.
-- **Références.** SPEC §1.2, §8.5, §11.1, §11.2, §14.2 (S26, S26b) ; ADR-70, ADR-72, ADR-242, ADR-245, ADR-283, ADR-284 ; `claude/reconciliation/DECISIONS_EN_COURS_versements_encaissements.md` (projet Cashless), E1 à E3, E5.
+- **Références.** SPEC §1.2, §8.5, §11.1, §11.2, §14.2 (S26, S26b) ; ADR-70, ADR-72, ADR-252, ADR-255, ADR-293, ADR-294 ; `claude/reconciliation/DECISIONS_EN_COURS_versements_encaissements.md` (projet Cashless), E1 à E3, E5.
 
-## ADR-283 — Moyen « Autre » au guichet : seuil, preuve, plafond et comptage
+## ADR-293 — Moyen « Autre » au guichet : seuil, preuve, plafond et comptage
 
 - **Statut** : Acceptée, 25 novembre 2026 (décision de Fadel, E6, option A), valeurs confirmées le 26 novembre 2026.
-- **Contexte.** En « Autre » (ADR-282), l'argent arrive hors du tiroir et hors du système : seul le caissier atteste l'avoir reçu. Sans contrôle, un caissier peut créditer des UV sans paiement. Saisir une référence complète à chaque achat ralentirait le guichet aux heures de pointe.
+- **Contexte.** En « Autre » (ADR-292), l'argent arrive hors du tiroir et hors du système : seul le caissier atteste l'avoir reçu. Sans contrôle, un caissier peut créditer des UV sans paiement. Saisir une référence complète à chaque achat ralentirait le guichet aux heures de pointe.
 - **Décision.**
   1. Le caissier choisit le **détail du moyen** : Wave, Orange Money, carte sur TPE, virement, autre.
   2. En dessous d'un **seuil** (`other_payment_proof_threshold`, 10 000 F par défaut), rien d'autre à saisir.
   3. Au-dessus du seuil, une **preuve** est exigée, au choix du caissier : **photo du reçu** (écran de confirmation du téléphone du festivalier ou ticket du TPE, prise en un geste) ou **quatre derniers caractères** de la référence du paiement.
-  4. Au-delà d'un **plafond** (`other_payment_supervisor_threshold`, 50 000 F par défaut), un superviseur valide sur place, par jeton d'approbation (`createApprovalToken`, ADR-255).
+  4. Au-delà d'un **plafond** (`other_payment_supervisor_threshold`, 50 000 F par défaut), un superviseur valide sur place, par jeton d'approbation (`createApprovalToken`, ADR-265).
   5. Seuil et plafond sont réglés par l'organisateur, par événement.
   6. Les paiements « Autre » entrent dans la **session de caisse** : à la fermeture, le caissier déclare le total reçu par moyen ; un écart est imputé comme un écart d'espèces (`cash_diff_bearer`).
   7. Le relevé du compte qui a reçu l'argent est **rapproché** ligne à ligne (montant, heure, quatre caractères ou photo).
@@ -4564,23 +4867,23 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   9. La photo est protégée comme une donnée personnelle (elle montre le nom et le numéro du festivalier) et **effacée 90 jours après le rapprochement**.
 - **Conséquences.** Nouveaux réglages de l'événement (seuil, plafond), nouvelle action du jeton d'approbation, champ de preuve sur l'opération, stockage chiffré des photos avec purge, comptage par moyen à la fermeture de caisse (SPEC §8.5, §11.2, §11.3, §13.5).
 - **Alternatives écartées.** Seuil et quatre caractères sans photo (B) : aucune donnée personnelle gardée, mais un peu plus lent. Saisie différée seulement (C) : contrôle tardif, cumul de paiements non justifiés avant la fermeture. Référence complète à chaque achat : trop lent.
-- **Références.** SPEC §8.5, §11.2, §11.3, §13.5 ; ADR-255, ADR-276, ADR-282 ; `DECISIONS_EN_COURS_versements_encaissements.md`, E6.
+- **Références.** SPEC §8.5, §11.2, §11.3, §13.5 ; ADR-265, ADR-286, ADR-292 ; `DECISIONS_EN_COURS_versements_encaissements.md`, E6.
 
-## ADR-284 — Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur
+## ADR-294 — Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur
 
 - **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E4 et E7, option A). Modifie ADR-70 (point 1) et SPEC §4.4 (un seul détenteur des fonds par événement).
-- **Contexte.** Avec ADR-282, l'argent d'un même événement est à deux endroits : chez le prestataire pour l'app et la borne, chez le détenteur choisi pour l'événement (souvent l'organisateur) pour le guichet. Il fallait dire qui paie qui.
+- **Contexte.** Avec ADR-292, l'argent d'un même événement est à deux endroits : chez le prestataire pour l'app et la borne, chez le détenteur choisi pour l'événement (souvent l'organisateur) pour le guichet. Il fallait dire qui paie qui.
 - **Décision.**
   1. **Deux détenteurs.** Le prestataire détient l'argent encaissé dans l'app et à la borne ; le détenteur des fonds choisi pour l'événement (`event.funds_holder`) détient l'argent du guichet (espèces et « Autre »).
   2. **Chacun paie d'abord avec ce qu'il détient.** Le prestataire paie la redevance de la plateforme et se paie lui-même ; l'organisateur (ou le détenteur choisi) paie ses commerçants et se paie lui-même.
-  3. **Un seul virement de compensation.** Le système calcule le solde entre les deux et prépare **un seul virement** de l'un vers l'autre. Il suit les règles des versements (délai, validation par celui qui paie, blocage ; ADR-285 et ADR-286).
+  3. **Un seul virement de compensation.** Le système calcule le solde entre les deux et prépare **un seul virement** de l'un vers l'autre. Il suit les règles des versements (délai, validation par celui qui paie, blocage ; ADR-295 et ADR-296).
   4. **Remboursements des festivaliers.** Par mobile money : payés par le prestataire, avec l'argent de l'app ; en espèces au guichet : payés par le détenteur du guichet. Le prestataire garde de quoi payer les remboursements en ligne à venir, et la compensation en tient compte.
   5. **Recalcul final** à la fin de la période de remboursement, après la casse.
 - **Conséquences.** Les comptes `A-*` du grand livre ont deux titulaires dans un même événement ; le calcul de la compensation, son écriture et son contrôle à la clôture sont à spécifier (SPEC §4.4, §5.2, §5.3, §11.4, §12.1). Un commerçant reçoit un seul virement, toujours de l'organisateur ; l'organisateur peut attendre la compensation avant de pouvoir le payer.
 - **Alternatives écartées.** Le prestataire détient tout, l'organisateur lui remet l'argent du guichet (B) ; l'organisateur reste seul détenteur, le prestataire lui reverse l'argent de l'app (C) ; le prestataire paie directement les commerçants avec l'argent de l'app (deux payeurs pour un même commerçant).
-- **Références.** SPEC §4.4, §5.2, §11.4, §12.1 ; ADR-70, ADR-204, ADR-282, ADR-285, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, E4, E7.
+- **Références.** SPEC §4.4, §5.2, §11.4, §12.1 ; ADR-70, ADR-204, ADR-292, ADR-295, ADR-296 ; `DECISIONS_EN_COURS_versements_encaissements.md`, E4, E7.
 
-## ADR-285 — Versements programmés : délais en cascade, départ, calendrier des jours ouvrés
+## ADR-295 — Versements programmés : délais en cascade, départ, calendrier des jours ouvrés
 
 - **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V1 à V4, V6, V12, V14, V15). Modifie SPEC §1.3 (« versements automatiques hors V1 ») et §11.4 (versements préparés à la main) ; remplace la question Q3 de `docs/CHANGEMENTS_2.0.md`.
 - **Contexte.** Dans le dépôt (ADR-204), une personne prépare un lot de versements et une seconde le valide. Le porteur veut que chacun sache à l'avance quand il est payé, selon une politique fixée par celui qui le paie.
@@ -4596,26 +4899,26 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   6. **Commerçant interne** (option C). L'organisateur choisit, stand par stand : « ajouté à mon versement » (défaut ; le relevé garde le détail par stand) ou « versement séparé vers un autre compte ».
 - **Conséquences.** Nouveaux réglages en cascade (délai, type de jours), nouvelle table de calendrier par pays et de jours fermés par prestataire, tâche planifiée de préparation, champ de destination par stand interne. Les droits disponibles et l'export d'ADR-204 restent.
 - **Alternatives écartées.** Virement automatique par l'API d'un PSP (A) : connexion bancaire nouvelle et erreur en argent réel ; mixte (C). Départ au passage en règlement (date inconnue à l'avance) ; départ à la fin de l'événement sans attendre, avec versement complémentaire. Week-ends seulement ; calendrier par prestataire. Un seul versement pour l'organisateur sans choix (A) ; un versement par stand interne (B).
-- **Références.** SPEC §1.3, §4.2, §11.4, §12.1 ; ADR-204, ADR-284, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V1 à V4, V6, V12, V14, V15.
+- **Références.** SPEC §1.3, §4.2, §11.4, §12.1 ; ADR-204, ADR-294, ADR-296 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V1 à V4, V6, V12, V14, V15.
 
-## ADR-286 — Versements : validation, confirmation, échec et blocage
+## ADR-296 — Versements : validation, confirmation, échec et blocage
 
 - **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V5, V7 à V11). Modifie ADR-204 (qui valide la redevance de la plateforme, préparation automatique) ; garde ADR-214.
-- **Contexte.** La préparation devient automatique (ADR-285). Il fallait dire quels contrôles humains restent, et comment retenir un versement en cas de doute.
+- **Contexte.** La préparation devient automatique (ADR-295). Il fallait dire quels contrôles humains restent, et comment retenir un versement en cas de doute.
 - **Décision.**
   1. **Validation avant le virement**, toujours : le versement préparé attend la validation d'une personne habilitée, puis passe « à payer ».
-  2. **Qui valide.** L'organisateur pour ses commerçants internes et externes et pour lui-même ; le prestataire pour lui-même ; celui qui paie pour le virement de compensation (ADR-284) ; **la plateforme pour sa redevance** (option A) : une personne de la plateforme valide, puis le prestataire fait le virement et le confirme. La plateforme reçoit un accès limité à ces seuls versements. (Seule la ligne de la redevance a reçu une réponse explicite ; le reste du tableau proposé le 25/11/2026 est retenu sans objection.)
+  2. **Qui valide.** L'organisateur pour ses commerçants internes et externes et pour lui-même ; le prestataire pour lui-même ; celui qui paie pour le virement de compensation (ADR-294) ; **la plateforme pour sa redevance** (option A) : une personne de la plateforme valide, puis le prestataire fait le virement et le confirme. La plateforme reçoit un accès limité à ces seuls versements. (Seule la ligne de la redevance a reçu une réponse explicite ; le reste du tableau proposé le 25/11/2026 est retenu sans objection.)
   3. **Confirmation du virement réglable** : `payout_confirmation_mode` = `ONE_PERSON` (défaut) ou `TWO_PERSONS`, réglé comme les délais (option A) : la plateforme pour les versements des prestataires et le sien, le prestataire pour ses organisateurs, l'organisateur pour ses commerçants.
   4. **Échec d'un virement** (`PAYOUT_FAILED`, droit rendu) : toujours noté par une personne distincte de celles qui ont validé et confirmé (ADR-214 gardée, non réglable).
   5. **Blocage vers le bas.** La plateforme bloque un versement prévu d'un prestataire, le prestataire celui d'un organisateur, l'organisateur celui d'un commerçant. Motif obligatoire, visible du bénéficiaire ; une personne bloque, la même partie débloque ; journal d'audit ; le versement repart au passage suivant (option A).
 - **Conséquences.** L'action `PAYOUT` des demandes d'approbation porte la validation d'un versement préparé par le système (plus d'auteur humain) ; un rôle de plateforme sur ces seuls versements ; un statut « bloqué » avec motif ; un réglage `payout_confirmation_mode`. SPEC §3.4 et §11.4 sont à réécrire.
 - **Alternatives écartées.** Deux personnes à chaque étape sans réglage ; le prestataire valide la redevance avec une alerte (B) ; pas de validation pour la redevance (C). Blocage limité dans le temps (B) ; déblocage à deux (C).
-- **Références.** SPEC §3.4, §11.4 ; ADR-74, ADR-204, ADR-214, ADR-284, ADR-285, ADR-287 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V5, V7 à V11.
+- **Références.** SPEC §3.4, §11.4 ; ADR-74, ADR-204, ADR-214, ADR-294, ADR-295, ADR-297 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V5, V7 à V11.
 
-## ADR-287 — Contestation d'un versement vers le haut, selon la confiance
+## ADR-297 — Contestation d'un versement vers le haut, selon la confiance
 
 - **Statut** : Acceptée, 25 novembre 2026 (décision de Fadel, V13, option A), durée maximale confirmée le 26 novembre 2026.
-- **Contexte.** Le blocage d'ADR-286 va toujours vers le bas. Un organisateur qui conteste les frais de son prestataire, ou un prestataire qui conteste la redevance, n'avait aucun moyen d'agir, alors qu'avec la compensation (ADR-284) c'est parfois lui qui paie.
+- **Contexte.** Le blocage d'ADR-296 va toujours vers le bas. Un organisateur qui conteste les frais de son prestataire, ou un prestataire qui conteste la redevance, n'avait aucun moyen d'agir, alors qu'avec la compensation (ADR-294) c'est parfois lui qui paie.
 - **Décision.**
   1. Réglage `upward_dispute_mode`, un par relation :
      - `NONE` : rien ; le versement part à sa date ;
@@ -4625,34 +4928,34 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   3. Un désaccord fondé se corrige par une écriture `ADJUSTMENT` validée à deux.
 - **Conséquences.** Un réglage par relation, un statut « contesté », un blocage à durée limitée avec levée automatique, des alertes.
 - **Alternatives écartées.** Réglé par la plateforme pour toutes les relations (B) ; fixé dans le contrat, versionné (C). Pas de contestation vers le haut ; blocage vers le haut sans limite.
-- **Références.** SPEC §11.4 ; ADR-284, ADR-286 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V13.
+- **Références.** SPEC §11.4 ; ADR-294, ADR-296 ; `DECISIONS_EN_COURS_versements_encaissements.md`, V13.
 
-## ADR-288 — Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs
+## ADR-298 — Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs
 
-- **Statut** : Acceptée, 26 novembre 2026 (décisions de Fadel, questions 1 à 3 de l'étape §5-§6 de la SPEC 2.0, option A chaque fois). Précise ADR-282, ADR-283 et ADR-284.
-- **Contexte.** ADR-282 à ADR-284 créent le moyen « Autre » au guichet et deux détenteurs d'argent par événement, sans fixer leurs comptes ni leurs écritures dans le grand livre.
+- **Statut** : Acceptée, 26 novembre 2026 (décisions de Fadel, questions 1 à 3 de l'étape §5-§6 de la SPEC 2.0, option A chaque fois). Précise ADR-292, ADR-293 et ADR-294.
+- **Contexte.** ADR-292 à ADR-294 créent le moyen « Autre » au guichet et deux détenteurs d'argent par événement, sans fixer leurs comptes ni leurs écritures dans le grand livre.
 - **Décision.**
-  1. **Comptes du moyen « Autre ».** Un compte d'argent par moyen et par événement : `A-AUTRE-WAVE`, `A-AUTRE-OM`, `A-AUTRE-TPE`, `A-AUTRE-VIREMENT`, `A-AUTRE-DIVERS` (`family = ASSET`, `purpose = OTHER_PAYMENT`), dont le titulaire est le détenteur du guichet. Chaque compte correspond à un compte de réception réel et se rapproche avec son relevé (ADR-283 point 7). Le suivi par caissier se lit par la session de caisse du guichet portée par chaque ligne.
-  2. **Type `TOPUP_OTHER`.** Débit `A-AUTRE-<moyen>`, crédit `L-WAL-P`. Rattaché à une session de caisse du guichet ouverte par l'auteur. Source `ONLINE` seule : refusé dans un lot hors ligne et au rejeu de la passerelle. Détail du moyen, preuve et jeton de superviseur selon ADR-283. Plafonds de §6.3 comme pour les autres recharges, sans découpage : un dépassement est refusé. Les règles propres aux espèces (ADR-63, ADR-137, ADR-163, comptage du tiroir) ne s'y appliquent jamais.
-  3. **Compensation.** Deux types : `HOLDER_COMPENSATION` à l'initiation (débit `A-COMP-TRANSIT`, crédit du compte bancaire du payeur) et `HOLDER_COMPENSATION_CONFIRMED` à l'arrivée (débit du compte bancaire du bénéficiaire, crédit `A-COMP-TRANSIT`). Un échec se corrige par la contre-passation (`REVERSAL`) de l'initiation. `A-COMP-TRANSIT` (`purpose = COMPENSATION_TRANSIT`) n'a pas de titulaire. Chaque détenteur a son compte bancaire `A-BANQUE-<titulaire>` ; les comptes `A-PSP-<canal>` ont pour titulaire le prestataire (ADR-282).
+  1. **Comptes du moyen « Autre ».** Un compte d'argent par moyen et par événement : `A-AUTRE-WAVE`, `A-AUTRE-OM`, `A-AUTRE-TPE`, `A-AUTRE-VIREMENT`, `A-AUTRE-DIVERS` (`family = ASSET`, `purpose = OTHER_PAYMENT`), dont le titulaire est le détenteur du guichet. Chaque compte correspond à un compte de réception réel et se rapproche avec son relevé (ADR-293 point 7). Le suivi par caissier se lit par la session de caisse du guichet portée par chaque ligne.
+  2. **Type `TOPUP_OTHER`.** Débit `A-AUTRE-<moyen>`, crédit `L-WAL-P`. Rattaché à une session de caisse du guichet ouverte par l'auteur. Source `ONLINE` seule : refusé dans un lot hors ligne et au rejeu de la passerelle. Détail du moyen, preuve et jeton de superviseur selon ADR-293. Plafonds de §6.3 comme pour les autres recharges, sans découpage : un dépassement est refusé. Les règles propres aux espèces (ADR-63, ADR-137, ADR-163, comptage du tiroir) ne s'y appliquent jamais.
+  3. **Compensation.** Deux types : `HOLDER_COMPENSATION` à l'initiation (débit `A-COMP-TRANSIT`, crédit du compte bancaire du payeur) et `HOLDER_COMPENSATION_CONFIRMED` à l'arrivée (débit du compte bancaire du bénéficiaire, crédit `A-COMP-TRANSIT`). Un échec se corrige par la contre-passation (`REVERSAL`) de l'initiation. `A-COMP-TRANSIT` (`purpose = COMPENSATION_TRANSIT`) n'a pas de titulaire. Chaque détenteur a son compte bancaire `A-BANQUE-<titulaire>` ; les comptes `A-PSP-<canal>` ont pour titulaire le prestataire (ADR-292).
   4. **Position par détenteur.** Vue `holder_position` : argent détenu par chaque titulaire de comptes `A-*` moins les droits qu'il paie (§11.4). Avant `CLOSED`, chaque position vaut zéro et `A-COMP-TRANSIT` est à zéro (condition de clôture, `CL019`). Si le détenteur des fonds est le prestataire, les deux détenteurs se confondent et aucune compensation n'est écrite.
 - **Conséquences.** Une migration : les trois types, les `purpose` `OTHER_PAYMENT` et `COMPENSATION_TRANSIT`, un compte bancaire par titulaire, titulaire des `A-PSP-*` changé (aujourd'hui `funds_holder_id`, migration `0037`), gardes de `post_transaction` pour `TOPUP_OTHER`, la vue et la condition de clôture, des tests ; scénario de référence à étendre. SPEC §5.1 (G9), §5.2, §5.3, §5.4, §5.6, §5.7, §6.3, §11.4, §12.1.
 - **Alternatives écartées.** Question 1 : un compte « Autre » par caisse du guichet (B), un seul compte (C). Question 2 : `TOPUP_CASH` avec un champ « moyen » (B), type général `TOPUP_DESK` (C). Question 3 : une seule écriture à la confirmation (B), compensation hors grand livre (C).
-- **Références.** ADR-63, ADR-133, ADR-137, ADR-163, ADR-282, ADR-283, ADR-284, ADR-285, ADR-286 ; SPEC §5, §6.3, §11.4, §12.1.
+- **Références.** ADR-63, ADR-133, ADR-137, ADR-163, ADR-292, ADR-293, ADR-294, ADR-295, ADR-296 ; SPEC §5, §6.3, §11.4, §12.1.
 
-## ADR-289 — Caution payée à part (mode D) : espèces seulement, rendue en espèces
+## ADR-299 — Caution payée à part (mode D) : espèces seulement, rendue en espèces
 
 - **Statut** : Acceptée, 26 novembre 2026 (décision de Fadel, question 9 de l'étape §7 de la SPEC 2.0, option A). Modifie SPEC 1.2 §5.3 (`DEPOSIT_TAKEN`, `DEPOSIT_REFUNDED`) et §7.9.
-- **Contexte.** La SPEC 1.2 permettait de payer une caution de mode D en espèces ou par mobile money, et de la rendre par le même canal (`A-CAISSE` ou `A-PSP`). Le dépôt ne sert que les espèces, sur la session de caisse du guichet (mission des bracelets, C-007 ; mission des caisses). Depuis ADR-282, le guichet ne lance plus de paiement PSP, et la SPEC ne disait pas si le moyen « Autre » vaut pour une caution.
+- **Contexte.** La SPEC 1.2 permettait de payer une caution de mode D en espèces ou par mobile money, et de la rendre par le même canal (`A-CAISSE` ou `A-PSP`). Le dépôt ne sert que les espèces, sur la session de caisse du guichet (mission des bracelets, C-007 ; mission des caisses). Depuis ADR-292, le guichet ne lance plus de paiement PSP, et la SPEC ne disait pas si le moyen « Autre » vaut pour une caution.
 - **Décision.** Une caution de mode D (`SEPARATE`) se paie **en espèces seulement**, au guichet, sur la session de caisse ouverte du terminal (`take_deposit_for_session`), et se rend **en espèces** au guichet de retour (`refund_deposit_for_session`). Le moyen « Autre » et le paiement dans l'app ne valent pas pour une caution. Qui ne veut pas payer à part choisit un lot en mode C (`FROM_BALANCE`).
-- **Conséquences.** Aucun code à changer : la SPEC rejoint le dépôt. Une caution de mode D reste chez le détenteur du guichet (`A-CAISSE`) et n'entre pas dans la compensation (ADR-284). SPEC §5.3, §7.9.
+- **Conséquences.** Aucun code à changer : la SPEC rejoint le dépôt. Une caution de mode D reste chez le détenteur du guichet (`A-CAISSE`) et n'entre pas dans la compensation (ADR-294). SPEC §5.3, §7.9.
 - **Alternatives écartées.** Espèces ou « Autre », rendue en espèces (B) ; espèces, « Autre » ou app, rendue par le même canal (C). B pourra être ajoutée plus tard sans rien défaire.
-- **Références.** ADR-53, ADR-91, ADR-282, ADR-283, ADR-284 ; `kitty-specs/bracelets-nfc-01M4TD3W/spec.md` C-007 ; `apps/api/src/media/lifecycle/deposit.service.ts`.
+- **Références.** ADR-53, ADR-91, ADR-292, ADR-293, ADR-294 ; `kitty-specs/bracelets-nfc-01M4TD3W/spec.md` C-007 ; `apps/api/src/media/lifecycle/deposit.service.ts`.
 
-## ADR-290 — Configurations PSP du prestataire, moyens activés événement par événement
+## ADR-300 — Configurations PSP du prestataire, moyens activés événement par événement
 
-- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 12 de l'étape §10-§11 de la SPEC 2.0). Modifie ADR-70 (point 3) et ADR-72. Point 2 (activation par événement) et point 3 remplacés par ADR-293.
-- **Contexte.** Depuis ADR-282, tout achat d'UV payé par un PSP (app festivalier, borne) est encaissé sur le compte du prestataire ; le guichet n'utilise plus de PSP. Le dépôt rattache encore les configurations PSP à l'organisateur et exige que leur titulaire soit le détenteur des fonds (ADR-72, migration `0037`).
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 12 de l'étape §10-§11 de la SPEC 2.0). Modifie ADR-70 (point 3) et ADR-72. Point 2 (activation par événement) et point 3 remplacés par ADR-303.
+- **Contexte.** Depuis ADR-292, tout achat d'UV payé par un PSP (app festivalier, borne) est encaissé sur le compte du prestataire ; le guichet n'utilise plus de PSP. Le dépôt rattache encore les configurations PSP à l'organisateur et exige que leur titulaire soit le détenteur des fonds (ADR-72, migration `0037`).
 - **Décision.**
   1. **Le prestataire définit ses moyens de paiement** : chaque configuration PSP (moyen, fournisseur, identifiants rangés dans le coffre, statut) lui appartient et il en est le titulaire. Il peut en avoir plusieurs par moyen et par pays.
   2. **Activation par événement.** Pour chaque événement, le prestataire active les moyens convenus avec l'organisateur, et pour chacun la configuration à utiliser (`event_psp_selection`). Un moyen non activé n'est pas proposé dans l'app ni à la borne, et toute recharge par ce moyen est refusée (`PSP_NOT_CONFIGURED`). Il n'y a plus de configuration par défaut appliquée sans choix.
@@ -4660,50 +4963,50 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   4. Les règles existantes restent : activation d'une configuration à deux personnes ; changement de sélection pendant `LIVE` à deux personnes ; une recharge garde la configuration avec laquelle elle a été lancée (`psp_topup`).
 - **Conséquences.** Migration : `psp_configuration.organizer_id` retiré ou facultatif, titulaire = prestataire vérifié par la base, repli sur la configuration par défaut supprimé, `event_psp_selection` réglé par l'`OPERATOR_ADMIN`. Contrat et back-office : écran d'activation des moyens par événement. SPEC §4.2, §8.5, §11.1, §14.2.
 - **Alternatives écartées.** Configurations par organisateur avec le prestataire pour titulaire (identifiants copiés chez chaque organisateur) ; une configuration unique par prestataire et par moyen, sans choix par événement.
-- **Références.** ADR-70, ADR-72, ADR-77, ADR-82, ADR-133, ADR-282 ; migration `0037`.
+- **Références.** ADR-70, ADR-72, ADR-77, ADR-82, ADR-133, ADR-292 ; migration `0037`.
 
-## ADR-291 — Remboursement par virement bancaire payé par le prestataire
+## ADR-301 — Remboursement par virement bancaire payé par le prestataire
 
-- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 11 de l'étape §10-§11 de la SPEC 2.0, option A). Précise ADR-284 point 4.
-- **Contexte.** ADR-284 fixe le payeur d'un remboursement par mobile money (le prestataire) et en espèces au guichet (le détenteur du guichet), pas celui d'un virement bancaire, créé au back-office, en général pour un gros montant.
-- **Décision.** Un remboursement par virement bancaire est payé par **le prestataire**, depuis son compte bancaire (`A-BANQUE-OPE`), comme le mobile money. Règle unique : le guichet rend les espèces ; tout autre remboursement est payé par le prestataire. La compensation et le recalcul final (ADR-284) corrigent les écarts entre les deux détenteurs.
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question 11 de l'étape §10-§11 de la SPEC 2.0, option A). Précise ADR-294 point 4.
+- **Contexte.** ADR-294 fixe le payeur d'un remboursement par mobile money (le prestataire) et en espèces au guichet (le détenteur du guichet), pas celui d'un virement bancaire, créé au back-office, en général pour un gros montant.
+- **Décision.** Un remboursement par virement bancaire est payé par **le prestataire**, depuis son compte bancaire (`A-BANQUE-OPE`), comme le mobile money. Règle unique : le guichet rend les espèces ; tout autre remboursement est payé par le prestataire. La compensation et le recalcul final (ADR-294) corrigent les écarts entre les deux détenteurs.
 - **Conséquences.** `WALLET_REFUND` de canal `BANK_TRANSFER` crédite `A-BANQUE-OPE` ; la position du prestataire en tient compte. SPEC §5.3, §11.5, §11.6.
 - **Alternatives écartées.** Payé par le détenteur du guichet (B) ; payeur choisi à chaque demande (C).
-- **Références.** ADR-53, ADR-76, ADR-284, ADR-288.
+- **Références.** ADR-53, ADR-76, ADR-294, ADR-298.
 
-## ADR-292 — Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent
+## ADR-302 — Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent
 
-- **Statut** : Acceptée, 27 novembre 2026 (décisions de Fadel ; questions S1 à S5 et Q13 du même jour). Remplace ADR-242 à 247 et la partie « borne » d'ADR-243, 245, 256, 257, 268, 282, 290 ; ADR-53, ADR-63 (espèces dues), ADR-67, ADR-75, ADR-76, ADR-163 (part « espèces à rendre »), les décisions de la mission des remboursements (ADR-189 à 207, sauf ce qui touche les cautions et les versements), ADR-284 points 4 et 5 (réserve et payeurs des remboursements), ADR-291 ; modifie ADR-48 (§6.5), ADR-282, ADR-284, ADR-288 et ADR-289. Rend les questions Q10 et Q11 sans objet. Points 3 et 6 précisés le même jour (confirmations C1 et C2 = A).
+- **Statut** : Acceptée, 27 novembre 2026 (décisions de Fadel ; questions S1 à S5 et Q13 du même jour). Remplace ADR-252 à 257 et la partie « borne » d'ADR-253, 255, 266, 267, 278, 292, 300 ; ADR-53, ADR-63 (espèces dues), ADR-67, ADR-75, ADR-76, ADR-163 (part « espèces à rendre »), les décisions de la mission des remboursements (ADR-189 à 207, sauf ce qui touche les cautions et les versements), ADR-294 points 4 et 5 (réserve et payeurs des remboursements), ADR-301 ; modifie ADR-48 (§6.5), ADR-292, ADR-294, ADR-298 et ADR-299. Rend les questions Q10 et Q11 sans objet. Points 3 et 6 précisés le même jour (confirmations C1 et C2 = A).
 - **Contexte.** Le porteur juge le système trop compliqué et décide de le simplifier.
 - **Décision.**
   1. **Plus de borne.** Le mode `SELF_TOPUP_KIOSK` et tout ce qui le sert (limites, maintenance par code signé, réglages `kiosk_*`) sont retirés. On achète des UV dans l'app festivalier ou au guichet (« Espèces » ou « Autre »).
   2. **Plus de remboursement de solde.** Les UV d'un bracelet sont liées à son événement : non consommées à la fin de l'événement, elles sont perdues (casse, partagée selon le contrat). Plus de demande de remboursement (mobile money, virement, espèces), plus de période de remboursement, plus de réclamation tardive ni de casse réversible. `breakage_destination = NONE` disparaît.
   3. **Portefeuille de l'app** : lié au compte du festivalier, pas à un événement ; sans date de fin ; alimenté par les achats dans l'app (PSP, sur le compte du prestataire). Il paie chez tous les organisateurs du prestataire (paiement par QR) et peut recharger les bracelets de ces organisateurs (S1 = A) rattachés au compte du festivalier (précisé le 27/11/2026, confirmation C2 = A : vers le bracelet d'un autre, ce serait un transfert). **Aucun transfert entre festivaliers.** Aucun retour vers de l'argent.
   4. **Envoi vers un bracelet** : des UV envoyées de l'app vers un bracelet deviennent des UV de l'événement du bracelet et suivent sa règle (perdues si non consommées). Elles ne reviennent jamais dans l'app (S4 = A).
-  5. **Grand livre de l'app** (S5 = A) : un grand livre par prestataire et par devise tient les portefeuilles de l'app et l'argent des achats dans l'app (`A-PSP-<canal>`). Chaque paiement ou envoi vers un bracelet depuis l'app écrit deux transactions liées, une dans chaque grand livre, par un compte de liaison par événement ; une transaction ne touche toujours qu'un grand livre (G2). La compensation entre détenteurs (ADR-284) solde la liaison.
-  6. **Cautions** (S2) : l'organisateur choisit, pour chaque événement, entre une caution **rendue** au retour du bracelet, **pas de caution**, ou une caution **jamais rendue** (prix du bracelet, acquise dès l'encaissement). Précisé le 27/11/2026 (confirmation C1 = A) : une caution rendue se paie à part, en espèces, et se rend en espèces (mode D, ADR-289) ; une caution prélevée sur le solde (mode C) n'est permise que si elle n'est jamais rendue, car sans remboursement de solde elle ne rendrait rien.
+  5. **Grand livre de l'app** (S5 = A) : un grand livre par prestataire et par devise tient les portefeuilles de l'app et l'argent des achats dans l'app (`A-PSP-<canal>`). Chaque paiement ou envoi vers un bracelet depuis l'app écrit deux transactions liées, une dans chaque grand livre, par un compte de liaison par événement ; une transaction ne touche toujours qu'un grand livre (G2). La compensation entre détenteurs (ADR-294) solde la liaison.
+  6. **Cautions** (S2) : l'organisateur choisit, pour chaque événement, entre une caution **rendue** au retour du bracelet, **pas de caution**, ou une caution **jamais rendue** (prix du bracelet, acquise dès l'encaissement). Précisé le 27/11/2026 (confirmation C1 = A) : une caution rendue se paie à part, en espèces, et se rend en espèces (mode D, ADR-299) ; une caution prélevée sur le solde (mode C) n'est permise que si elle n'est jamais rendue, car sans remboursement de solde elle ne rendrait rien.
   7. **Plafonds au guichet** (S3 = A) : une recharge qui dépasserait un plafond réglementaire est refusée, y compris par la passerelle locale, qui vérifie le plafond au moment de la recharge. Plus d'« espèces à rendre » (`L-ESP-A-RENDRE`, `refund_cash_due`).
   8. **Suivi de l'argent du détenteur** (Q13) : la plateforme n'accède jamais aux comptes Wave ou bancaires des détenteurs. Elle contrôle chaque achat « Autre » contre le relevé du compte qui l'a reçu, puis ne suit plus sur quel compte réel se trouve l'argent : à la fermeture d'une session de caisse, les espèces comptées et les totaux « Autre » rejoignent un seul compte d'argent du détenteur (`A-DETENTEUR-<titulaire>`), d'où partent les versements. Le dépôt des espèces en banque n'est plus suivi.
 - **Conséquences.** SPEC §1, §3, §4.2, §4.4, §5, §6, §7.8, §7.9, §8, §9, §10.4, §11, §12, §13 réécrites ; §14 à §17 à reprendre. Code du dépôt à retirer : mission des remboursements (demandes, canaux, réclamations tardives, `refund_cash_due`), mode borne dans `device`. Code à écrire : grand livre de l'app, liaison, envoi vers un bracelet, choix de caution par événement. **Risque réglementaire** : un solde permanent utilisable chez plusieurs organisateurs sort des conditions « un réseau = un émetteur » et « durée limitée » de l'instrument à usage limité (§6.5) ; avis écrit du juriste exigé avant de servir le portefeuille de l'app. La perte des UV non consommées est aussi à faire valider (droit de la consommation).
 - **Alternatives écartées.** Transfert entre festivaliers (proposé puis retiré par le porteur) ; portefeuille de l'app limité à un organisateur (S1 = B) ; caution unique imposée (S2) ; rendu des espèces dues (S3 = B) ; retour des UV d'un bracelet vers l'app (S4 = B) ; un seul grand livre par prestataire (S5 = B) ; suivi compte par compte de l'argent du détenteur (Q13 initiale).
-- **Références.** ADR-48, ADR-53, ADR-63, ADR-67, ADR-163, ADR-242 à 247, ADR-282 à 291 ; document d’avis « Simplification du système : risque réglementaire et questions ouvertes » du 27/11/2026.
+- **Références.** ADR-48, ADR-53, ADR-63, ADR-67, ADR-163, ADR-252 à 257, ADR-292 à 301 ; document d’avis « Simplification du système : risque réglementaire et questions ouvertes » du 27/11/2026.
 
-## ADR-293 — Moyens de paiement de l'app réglés par le prestataire, sans choix par événement
+## ADR-303 — Moyens de paiement de l'app réglés par le prestataire, sans choix par événement
 
-- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question Q14 = B). Remplace les points 2 et 3 d'ADR-290 ; garde ses points 1 et 4.
-- **Contexte.** ADR-290 faisait activer par le prestataire, pour chaque événement, les moyens PSP convenus avec l'organisateur (par exemple Orange Money seul pour un événement sponsorisé). Depuis ADR-292, un paiement PSP ne se fait plus que dans l'app et crédite le portefeuille de l'app, qui n'est lié à aucun événement : l'activation par événement n'a plus d'objet. Le guichet, seul lieu de paiement propre à un événement, n'utilise aucun PSP.
+- **Statut** : Acceptée, 27 novembre 2026 (décision de Fadel, question Q14 = B). Remplace les points 2 et 3 d'ADR-300 ; garde ses points 1 et 4.
+- **Contexte.** ADR-300 faisait activer par le prestataire, pour chaque événement, les moyens PSP convenus avec l'organisateur (par exemple Orange Money seul pour un événement sponsorisé). Depuis ADR-302, un paiement PSP ne se fait plus que dans l'app et crédite le portefeuille de l'app, qui n'est lié à aucun événement : l'activation par événement n'a plus d'objet. Le guichet, seul lieu de paiement propre à un événement, n'utilise aucun PSP.
 - **Décision.**
   1. Le prestataire règle **une fois**, pour l'app, les moyens proposés et, pour chacun, la configuration PSP à utiliser, par devise (`app_psp_selection` : prestataire, devise, moyen → configuration). Le changement demande deux personnes. Un moyen sans sélection n'est pas proposé, et un achat par ce moyen est refusé (`PSP_NOT_CONFIGURED`). Pas de configuration par défaut appliquée sans choix.
   2. **Aucun choix de moyen par événement**, ni dans l'app ni au guichet (les moyens « Autre » restent ceux de §8.5). Un accord de sponsoring se gère hors du système.
   3. Une recharge garde la configuration avec laquelle elle a été lancée (`psp_topup`).
 - **Conséquences.** `event_psp_selection` retirée ; action d'approbation `EVENT_PSP_SELECTION` remplacée par `APP_PSP_SELECTION`. SPEC §3.4, §10.4, §11.1, §14.2, §17. Contrat et back-office : écran des moyens de l'app du prestataire.
 - **Alternatives écartées.** Moyens « Autre » du guichet choisis par événement (Q14 = A) ; achat dans l'app rattaché à un événement choisi (Q14 = C, contournable).
-- **Références.** ADR-70, ADR-72, ADR-82, ADR-282, ADR-290, ADR-292.
+- **Références.** ADR-70, ADR-72, ADR-82, ADR-292, ADR-300, ADR-302.
 
-## ADR-294 — Simplifications des parcours et passerelle locale reportée en V2
+## ADR-304 — Simplifications des parcours et passerelle locale reportée en V2
 
-- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel des 27 et 30 novembre 2026, revue de cohérence n° 4, questions P1 à P10 ; P8 en attente). Remplace ADR-52, ADR-155 à 188 et ADR-163 pour la V1 (passerelle) ; remplace ADR-15 (plusieurs devises sur un bracelet) ; modifie ADR-31 (identité réglable), ADR-36, ADR-56, ADR-64, ADR-90 (activation depuis l'app) et ADR-292 (point 7).
-- **Contexte.** Après la simplification d'ADR-292, une revue de cohérence de la SPEC (§0 à §13) a relevé des règles devenues inutiles ou contradictoires (bracelet à plusieurs devises, lieux permanents sans modèle) et des parcours à simplifier. La passerelle locale a fait l'objet d'une note de décision (« Disponibilité du système et utilité de la passerelle locale », 27/11/2026).
+- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel des 27 et 30 novembre 2026, revue de cohérence n° 4, questions P1 à P10 ; P8 en attente). Remplace ADR-52, ADR-155 à 188 et ADR-163 pour la V1 (passerelle) ; remplace ADR-15 (plusieurs devises sur un bracelet) ; modifie ADR-31 (identité réglable), ADR-36, ADR-56, ADR-64, ADR-90 (activation depuis l'app) et ADR-302 (point 7).
+- **Contexte.** Après la simplification d'ADR-302, une revue de cohérence de la SPEC (§0 à §13) a relevé des règles devenues inutiles ou contradictoires (bracelet à plusieurs devises, lieux permanents sans modèle) et des parcours à simplifier. La passerelle locale a fait l'objet d'une note de décision (« Disponibilité du système et utilité de la passerelle locale », 27/11/2026).
 - **Décision.**
   1. **Un bracelet = un événement** (P1 = A). Un bracelet porte un seul portefeuille, celui d'un événement. Il n'est réutilisé qu'au travers d'un lot `POOL`, remis en stock au guichet. Disparaissent : le bracelet à plusieurs devises (`attach_wallet`, rattachement par devise) et la politique de réutilisation `PERSONAL`.
   2. **Paiement par QR depuis l'app = portefeuille de l'app seulement** (P2 = A). Le bracelet paie en le présentant au terminal.
@@ -4718,12 +5021,12 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   11. **En attente** : P8, repli si le juriste refuse le portefeuille de l'app (achat dans l'app directement sur un bracelet rattaché).
 - **Conséquences.** SPEC §1, §2, §3.4, §4.2, §5, §6, §7.7 à §7.9, §8, §9, §12, §13, §14, §17 mises à jour. Mesures de disponibilité proposées dans la note (connexion de secours indépendante du réseau mobile, limites hors ligne non nulles par défaut, etc.) : à décider par l'ingénieur produit. Points pour le juriste : plafonds comptés par portefeuille et non par personne ; émetteur des UV de l'app une fois envoyées sur un bracelet.
 - **Alternatives écartées.** Bracelet à plusieurs événements (P1 = B) ; choix de la source du paiement par QR (P2 = B) ; rattachement libre d'un bracelet approvisionné (P3 = B) ; restitution pour tous les événements (P4 = B) ; trois modes d'activation (P5 = B) ; frais d'activation retirés (P6 = A) ; lieux traités comme des événements à durée fixe (P7 = B) ; compte exigible par l'organisateur (P9 = B) ; passerelle de secours ou permanente en V1, recharge en espèces hors ligne, tout en ligne (note du 27/11/2026).
-- **Références.** ADR-15, ADR-31, ADR-36, ADR-52, ADR-56, ADR-57, ADR-64, ADR-90, ADR-133, ADR-137, ADR-155 à 188, ADR-292, ADR-293 ; `claude/reconciliation/REVUE_COHERENCE_4_simplifications.md` (projet Cashless).
+- **Références.** ADR-15, ADR-31, ADR-36, ADR-52, ADR-56, ADR-57, ADR-64, ADR-90, ADR-133, ADR-137, ADR-155 à 188, ADR-302, ADR-303 ; `claude/reconciliation/REVUE_COHERENCE_4_simplifications.md` (projet Cashless).
 
-## ADR-295 — Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app
+## ADR-305 — Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app
 
-- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel sur la revue de cohérence n° 5, questions R1 à R13). Modifie ADR-281 (décision Q4 : règle de priorité), ADR-49, ADR-57, ADR-73, ADR-82, ADR-90, ADR-91, ADR-292 (points 3, 5 et 6) et ADR-294 (points 4 et 5).
-- **Contexte.** La revue n° 5 (`claude/reconciliation/REVUE_COHERENCE_5.md`, projet Cashless) a cherché ce qu'une IA qui code la SPEC à la lettre ferait de travers. Les simplifications d'ADR-292 et ADR-294 avaient retiré des règles sans dire ce qui les remplace dans les cas limites, et la règle de priorité faisait primer sur la SPEC des fichiers qui portent encore les flux retirés.
+- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel sur la revue de cohérence n° 5, questions R1 à R13). Modifie ADR-291 (décision Q4 : règle de priorité), ADR-49, ADR-57, ADR-73, ADR-82, ADR-90, ADR-91, ADR-302 (points 3, 5 et 6) et ADR-304 (points 4 et 5).
+- **Contexte.** La revue n° 5 (`claude/reconciliation/REVUE_COHERENCE_5.md`, projet Cashless) a cherché ce qu'une IA qui code la SPEC à la lettre ferait de travers. Les simplifications d'ADR-302 et ADR-304 avaient retiré des règles sans dire ce qui les remplace dans les cas limites, et la règle de priorité faisait primer sur la SPEC des fichiers qui portent encore les flux retirés.
 - **Décision.**
   1. **Priorité** (R1 = C). La SPEC passe au premier rang, au-dessus des tests, du schéma, du contrat et de `sync_protocol.md`. Un fichier normatif qui la contredit est en défaut et s'aligne par une migration ou une modification qui cite l'ADR. Un écart qui affaiblit la sécurité reste soumis au porteur avant d'être codé.
   2. **Lots préchargés** (R2 = A). Un bracelet d'un lot à crédits offerts s'active à sa remise au guichet : le caissier le lit, ce qui l'active et pose les crédits offerts.
@@ -4740,29 +5043,46 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décision du porteur a
   13. **Corrections sans décision** (revue n° 5) : état « portefeuille de l'app désactivé » écrit ; compte `L-LIAISON` froid ; types refusés en `CLOSING` ; contrôles des positions des détenteurs à la clôture ; `deposit_policy` figé après `DRAFT` ; rôles et noms d'actions ; codes d'erreur ; résidus de la borne, de la passerelle et des remboursements.
 - **Conséquences.** SPEC §0, §3, §4, §5, §6, §7, §8, §9, §11, §12, §13 mises à jour. Schéma : `media_assignment` ou `media` porte le compte rattaché avant activation ; `deposit_status` sans `DUE` ; actions `EVENT_SETTLE`, `EVENT_CLOSE`, `OFFLINE_LIMITS_CHANGE` ; `app_psp_selection.customer_fee_mode` ; comptes de versement et de redevance dans le grand livre de l'app ; anomalie `APP_TOPUP_OVER_LIMIT`. Tests, contrat et `sync_protocol.md` à aligner (point 1).
 - **Alternatives écartées.** Règle de transition seulement (R1 = A) ; activation en masse des lots préchargés (R2 = B) ; caution de mode C due (R4 = A) ; lots `SINGLE_USE` toujours réservés (R6 = B) ; achat non crédité rendu hors système (R8 = B) ; règlement anticipé avec annulation par l'argent du prestataire (R9 = B) ; frais par événement (R10 bis = C) ; casse des portefeuilles de l'app dormants (R12 = C) ; clôture automatique (R13 = B).
-- **Références.** ADR-49, ADR-57, ADR-73, ADR-82, ADR-90, ADR-91, ADR-205, ADR-281, ADR-292, ADR-293, ADR-294.
+- **Références.** ADR-49, ADR-57, ADR-73, ADR-82, ADR-90, ADR-91, ADR-205, ADR-291, ADR-302, ADR-303, ADR-304.
 
-## ADR-296 — Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels
+## ADR-306 — Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels
 
-- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel sur les questions restantes après la SPEC 2.0 complète). Règle P8 (ADR-292, ADR-294 point 11). Remplace le réglage `app_wallet_enabled` (ADR-292). Modifie ADR-286 point 2 (qui valide un versement) et ADR-295 point 12 (rappels).
-- **Contexte.** Il restait cinq questions : les délais des rappels de clôture, P8 (repli si le juriste refuse le portefeuille de l'app), l'opération de l'API pour l'achat « Autre » au guichet, les valeurs par défaut des versements, et la ligne « qui valide » d'ADR-286, confirmée seulement pour la redevance.
+- **Statut** : Acceptée, 30 novembre 2026 (décisions de Fadel sur les questions restantes après la SPEC 2.0 complète). Règle P8 (ADR-302, ADR-304 point 11). Remplace le réglage `app_wallet_enabled` (ADR-302). Modifie ADR-296 point 2 (qui valide un versement) et ADR-305 point 12 (rappels).
+- **Contexte.** Il restait cinq questions : les délais des rappels de clôture, P8 (repli si le juriste refuse le portefeuille de l'app), l'opération de l'API pour l'achat « Autre » au guichet, les valeurs par défaut des versements, et la ligne « qui valide » d'ADR-296, confirmée seulement pour la redevance.
 - **Décision.**
   1. **Rappels de clôture** (question 1 = A). Délais confirmés : une heure après `ends_at`, puis toutes les 6 h ; chaque jour dès que l'étape suivante est possible ; alerte à l'`OPERATOR_ADMIN` après trois rappels sans action. Chaque rappel part **par e-mail et par une notification dans le back-office**.
   2. **Usages de l'app selon le pays** (P8 ; questions 2 = B, 2 bis = C, 2 ter = B). Un **mode de l'app** (`customer_app_mode`), quatre valeurs construites en V1, de la plus étroite à la plus large :
      - `NONE` : l'app ne vend rien et le QR ne paie rien ; achats d'UV au guichet seulement ;
      - `MEDIA_TOPUP` : achat d'UV dans l'app **directement sur un bracelet rattaché** au compte, sans solde dans l'app ; QR refusé ;
      - `MEDIA_TOPUP_QR` : comme `MEDIA_TOPUP`, et le QR de l'app paie avec le solde d'un bracelet rattaché de l'événement du commerçant ;
-     - `APP_WALLET` : portefeuille de l'app (ADR-292).
+     - `APP_WALLET` : portefeuille de l'app (ADR-302).
      Le **profil de législation** du pays liste les modes permis (`app_modes_allowed`, `NONE` seul tant que l'avis écrit du juriste manque) ; le **prestataire** en choisit un (défaut : le plus large permis) ; l'**organisateur** peut fermer, pour son événement, l'achat ou l'envoi depuis l'app vers ses bracelets et le paiement par QR à ses stands.
   3. **Paiement confirmé trop tard en achat direct** (question 2 quater = B). Si le PSP confirme un achat direct alors que le bracelet ne peut plus être crédité (événement sorti de `LIVE` ; par la vérification du 30/11, aussi bracelet bloqué, perdu ou retiré, interrupteur fermé ou premier crédit devenu insuffisant entre le lancement et la confirmation ; tout est contrôlé avant le lancement), l'argent reste dû au festivalier dans le grand livre de l'app (`L-APP-A-REMBOURSER`), une anomalie `APP_DIRECT_LATE_PAYMENT` est ouverte, et le prestataire rembourse à la main, hors du système, puis l'écrit par un `ADJUSTMENT` à deux. Ce n'est pas un remboursement de solde : les UV n'ont jamais existé.
   4. **Achat d'UV au guichet** (question 3 = A). Une seule opération `createDeskTopup` remplace `createCashTopup`, avec un champ moyen (`CASH` ou `OTHER`) ; elle écrit `TOPUP_CASH` ou `TOPUP_OTHER`.
   5. **Délai des versements** (question 4 = A). La valeur par défaut de `payout_delay` et `payout_day_type` est portée par le profil de législation du pays : 3 jours ouvrés au départ. Chaque niveau de la cascade peut la changer pour ceux qu'il paie.
-  6. **Qui valide un versement** (question 5 = B). **Celui qui paie valide tout versement qui sort de chez lui** : personne ne valide l'argent qu'il se verse. Exception gardée : la redevance de la plateforme, validée par la plateforme (ADR-286). Un versement d'une partie à elle-même (l'argent est déjà chez elle) est écrit et confirmé par le système, sans validation humaine, comme l'arrêté mensuel du grand livre de l'app (ADR-295).
+  6. **Qui valide un versement** (question 5 = B). **Celui qui paie valide tout versement qui sort de chez lui** : personne ne valide l'argent qu'il se verse. Exception gardée : la redevance de la plateforme, validée par la plateforme (ADR-296). Un versement d'une partie à elle-même (l'argent est déjà chez elle) est écrit et confirmé par le système, sans validation humaine, comme l'arrêté mensuel du grand livre de l'app (ADR-305).
   7. **Validations complémentaires** (même jour, questions V1 à V4) :
      - V1 = A : la restriction de l'organisateur est faite de deux interrupteurs, `app_load_allowed` et `app_qr_allowed`, ouverts par défaut ; ils ne peuvent que fermer un usage permis par le mode ; le back-office grise un interrupteur sans effet dans le mode du prestataire et dit pourquoi ;
      - V2 = A : le réglage s'appelle `customer_app_mode` (`device.app_mode` existe déjà pour les terminaux) ;
      - V3 = A : détenteur du guichet `THIRD_PARTY` : l'organisateur valide les versements aux commerçants, le prestataire celui de l'organisateur ; le tiers vire sur instruction ;
      - V4 = C : les commerçants sont payés par le détenteur du guichet, en un seul virement ; leur versement est **toujours validé par l'organisateur**, quel que soit le détenteur. Exception au point 6, comme la redevance.
 - **Conséquences.** SPEC §1.1, §3.4, §4.2, §5.2, §5.3, §5.7, §6.5, §6.6, §6.7, §8.3, §8.5, §9, §11.1, §11.4, §11.5, §12.1, §12.2, §14, §16, §17 mises à jour. Schéma : `jurisdiction_profile.app_modes_allowed`, `default_payout_delay`, `default_payout_day_type` ; réglages de la cascade `customer_app_mode` (prestataire), `app_load_allowed` et `app_qr_allowed` (événement) ; compte `L-APP-A-REMBOURSER` ; anomalie `APP_DIRECT_LATE_PAYMENT` ; `app_wallet_enabled` retiré. Contrat : `createDeskTopup` ; code `APP_USE_NOT_ALLOWED` remplace `APP_WALLET_DISABLED`.
-- **Alternatives écartées.** Rappels plus serrés ou quotidiens seulement (1 = B, C). Pas de repli (2 = B initial), repli unique sans réglage par pays, deux ou trois modes seulement (2 = A, C) ; mode imposé par le pays (2 bis = B). Annulation automatique auprès du PSP (2 quater = A) ; crédit quand même, perdu en casse (2 quater = C). Deux opérations au guichet, ou `createCashTopup` étendue sans renommage (3 = B, C). 7 jours calendaires ou 0 jour par défaut (4 = B, C). Tableau d'ADR-286 tel quel (5 = A) ; double validation (5 = C). Mode choisi par l'organisateur ou interrupteur unique (V1 = B, C) ; nom `app_mode` (V2 = B) ; accès du tiers au back-office ou validation de tout par l'organisateur (V3 = B, C) ; commerçants payés par l'organisateur après compensation, ou validés par le payeur (V4 = B, A).
-- **Références.** ADR-48, ADR-73, ADR-277, ADR-283, ADR-285, ADR-286, ADR-292, ADR-293, ADR-294, ADR-295 ; `CHANGEMENTS_2.0.md` §12.
+- **Alternatives écartées.** Rappels plus serrés ou quotidiens seulement (1 = B, C). Pas de repli (2 = B initial), repli unique sans réglage par pays, deux ou trois modes seulement (2 = A, C) ; mode imposé par le pays (2 bis = B). Annulation automatique auprès du PSP (2 quater = A) ; crédit quand même, perdu en casse (2 quater = C). Deux opérations au guichet, ou `createCashTopup` étendue sans renommage (3 = B, C). 7 jours calendaires ou 0 jour par défaut (4 = B, C). Tableau d'ADR-296 tel quel (5 = A) ; double validation (5 = C). Mode choisi par l'organisateur ou interrupteur unique (V1 = B, C) ; nom `app_mode` (V2 = B) ; accès du tiers au back-office ou validation de tout par l'organisateur (V3 = B, C) ; commerçants payés par l'organisateur après compensation, ou validés par le payeur (V4 = B, A).
+- **Références.** ADR-48, ADR-73, ADR-287, ADR-293, ADR-295, ADR-296, ADR-302, ADR-303, ADR-304, ADR-305 ; `CHANGEMENTS_2.0.md` §12.
+
+## ADR-307 — SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c
+
+Décisions du porteur du 01/12/2026, consignées à l'étape 0 de la SPEC 2.0 (`docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §7 et §8.1).
+
+- **Statut** : Acceptée, 1er décembre 2026. Modifie ADR-291 (décision Q4, règle de priorité) et ADR-305 (point 1, R1 = C) : leur règle de priorité ne s'applique pas tant que la SPEC 2.0 n'est pas incorporée.
+- **Contexte.** La SPEC 2.0 (patchs reçus le 30/11/2026, PR #31) part de `main` du 23/11/2026 (`4ea39d7`), antérieur aux missions 9c, 11b, 12b-1 et 12b-2. Elle place la SPEC au premier rang (ADR-305, R1) et reprend les numéros ADR-233 à 296, déjà pris dans `main`. Le code, les tests et le contrat suivent encore la SPEC 1.2.
+- **Décision.**
+  1. **Incorporation au fur et à mesure.** La SPEC 2.0 ne passe pas immédiatement au-dessus des tests et du contrat : l'ordre de `CLAUDE.md` reste valable (tests exécutables > schéma, contrat, protocole > SPEC > `PRD.md`). Elle entre dans le dépôt comme **cible**, dans `docs/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative**. `docs/SPECIFICATION.md` reste la SPEC en vigueur. Chaque mission de la refonte (A à I, `PROMPTS-A-ENVOYER.md`) reporte ses sections dans `SPECIFICATION.md` et aligne tests, schéma et contrat **dans la même mission**.
+  2. **ADR de la SPEC 2.0.** Ils entrent au registre comme décisions acceptées, **sans effet avant l'incorporation** de leurs sections dans `SPECIFICATION.md`. La règle 4 du §0.3 de la SPEC 2.0 (ADR applicables dès leur acceptation) est écartée jusque-là. Les mentions « Modifiée par ADR-2xx/30x » portées sur des ADR antérieurs prennent effet à la même condition.
+  3. **Numérotation continue.** Les ADR de `main` (jusqu'à ADR-242) ne bougent pas ; ceux des patchs, 233 à 296, deviennent **243 à 306** (+10), dans `DECISIONS_ADR.md`, `SPECIFICATION-2.0-CIBLE.md`, `CHANGEMENTS_2.0.md` et `adr_renumbering.yaml`. ADR-307 est le premier numéro libre ensuite.
+  4. **Retraits du contrat autorisés**, par exception à la consigne du 05/11/2026, pour la seule liste « À retirer » de `CHANGEMENTS-PRODUIT-SPEC-2.0.md` §5.1. Chaque mission met à jour `contract-baseline.json` en citant cet ADR ; les équipes clientes sont prévenues avant la fusion. Cette autorisation ne vaut pas accord sur les points de sécurité du §7.4 du même document, soumis au porteur au plan de chaque mission (règle du 13/10/2026).
+  5. **Retrait de la mission 9c** (rendu partiel en espèces, ADR-233 et ADR-234) avec les remboursements de solde, dans la mission B.
+- **Conséquences.** Aucun code, aucun test ni aucun contrat ne change à cette étape. Les numéros de migration de la SPEC 2.0 (à partir de `0100`, déjà pris) sont remplacés au premier numéro libre par chaque mission. OP-B3 et `ANALYSE-IMPACT-REGLEMENTAIRE.md` sont à revalider. L'avis écrit du juriste reste requis pour tout mode de l'app autre que `NONE` en production.
+- **Alternatives écartées.** SPEC 2.0 au premier rang dès son entrée (R1 = C appliqué tout de suite : la SPEC contredirait le code jusqu'à la fin des missions A à I) ; remplacer `SPECIFICATION.md` immédiatement ; renuméroter les ADR de `main` (233 à 242).
+- **Références.** ADR-48, ADR-233, ADR-234, ADR-291, ADR-305 ; `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` ; `docs/CHANGEMENTS_2.0.md` ; `docs/adr_renumbering.yaml` ; OP-B3.
+- **Report.** `PROMPTS-A-ENVOYER.md` (missions A à I) et `PRD.md`.
