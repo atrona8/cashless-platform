@@ -71,6 +71,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-01T16:40:31.871179Z",
+      "decision_id": "01M8S7NCVZTJCKY9P3NE5BK0A6",
+      "final_answer": "Production absolue, interrupteur de test r\u00e9serv\u00e9 au propri\u00e9taire de la base",
+      "input_key": "guard_reversibility",
+      "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
+      "mission_slug": "passerelle-v2-01M8S54V",
+      "opened_by": "cli",
+      "options": [
+        "Refus absolu partout",
+        "Production absolue, interrupteur de test r\u00e9serv\u00e9 au propri\u00e9taire de la base",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Gardes de la passerelle : refus absolu partout (les tests de la passerelle ne tournent plus avant la V2), ou refus absolu en production et interrupteur r\u00e9serv\u00e9 au propri\u00e9taire de la base pour les bases de test (tests lan\u00e7ables \u00e0 la main) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-01T16:47:44.169876Z",
+      "resolved_by": null,
+      "slot_key": "plan.guards.reversibility",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
