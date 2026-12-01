@@ -24,6 +24,6 @@ Restent en texte :
 
 Voir `docs/05-sequence-diagrams.md`, flux : « Enrôlement d'un terminal » et « Requête signée d'un terminal » (flux globaux inchangés ; la signature par KMS et la branche `503` sont ajoutées en complément).
 
-## Nécessaire pour cette mission ? Oui : interaction nouvelle et sensible entre l'API et KMS, avec une branche d'échec qui change la réponse au terminal (proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur).
-## Complet ? Oui : flux d'enrôlement et branche KMS injoignable dessinés, renouvellement, vérification, démarrage et rotation en texte, recalés sur le code (proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur).
-## Validé par : proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur.
+## Nécessaire pour cette mission ? Oui : interaction nouvelle et sensible entre l'API et KMS, avec une branche d'échec qui change la réponse au terminal (proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026).
+## Complet ? Oui : flux d'enrôlement et branche KMS injoignable dessinés, renouvellement, vérification, démarrage et rotation en texte, recalés sur le code (proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026).
+## Validé par : proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026.

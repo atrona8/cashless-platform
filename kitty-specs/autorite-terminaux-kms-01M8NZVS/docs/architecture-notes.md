@@ -41,6 +41,6 @@
 
 Contribue à : `docs/04-architecture-diagram.md`, table « Détail par mission » et « Décisions d'architecture notables ». Vue C4 inchangée (aucun conteneur nouveau). Contribue aussi à `docs/03-context-diagram.md` (AWS KMS : autorité des terminaux et jetons, code prêt, refusé en production) et à `docs/07-api-reference.md` (ajout D5).
 
-## Nécessaire pour cette mission ? Oui : cinq décisions du porteur, écart de sécurité C-006 et fichiers à faire relire à tracer, même sans conteneur nouveau (proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur).
-## Complet ? Oui : composants, décisions D1 à D5, écarts et relectures listés, recalés sur le code (proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur).
-## Validé par : proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur.
+## Nécessaire pour cette mission ? Oui : cinq décisions du porteur, écart de sécurité C-006 et fichiers à faire relire à tracer, même sans conteneur nouveau (proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026).
+## Complet ? Oui : composants, décisions D1 à D5, écarts et relectures listés, recalés sur le code (proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026).
+## Validé par : proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026.

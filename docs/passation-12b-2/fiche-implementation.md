@@ -218,3 +218,6 @@ lance avec `LC_ALL=C LANG=C`**.
   en recette (mission 13 ; procédure : `quickstart.md`, « Clé compromise »). Numérotation : ADR-241 et ADR-242 gardés,
   la SPEC 2.0 se décale ensuite (ses ADR 233 à 296 sont prévus en 243 à 306). `quickstart.md` et
   `contracts/configuration.md` sont justes : le constat contraire de `preuves.md` est périmé.
+- **Décision du porteur (01/12/2026), à écrire dans OP-N216** (`docs/POINTS_OUVERTS.md` §17, code dans la lane h) : deux
+  faiblesses de `consignation.spec.ts` vues à la relecture du cycle 2 de WP08 ; le titre d'ADR-242 raccourci et la
+  référence « `rotation.spec.ts` (cas 4) » changée ne font rougir aucun test.

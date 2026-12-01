@@ -26,6 +26,6 @@ Hors périmètre : AWS Private CA (écarté, coût), liste de révocation ou OCS
 
 Contribue à : `docs/02-use-case-diagram.md`, domaine « Terminaux » (enrôlement et jeton d'appareil, qui passent du faux au réel) et aux actions du porteur de « Argent réel : PSP, caisses, rapprochements, versements » pour l'essai et la levée de la garde ; aucun domaine nouveau, aucun renommage ni fusion de cas d'usage globaux.
 
-## Nécessaire pour cette mission ? Oui : six cas d'usage (deux du terminal, quatre de l'exploitant), dont le refus propre en cas d'indisponibilité de KMS qui change le contrat (proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur).
-## Complet ? Oui : acteurs terminal et exploitant, six cas d'usage, hors périmètre listé, diagramme relu en image ; rattachement au domaine « Terminaux » confirmé à la review (proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur).
-## Validé par : proposition de l'Agent recalée à la review le 01/12/2026, en attente de confirmation du porteur.
+## Nécessaire pour cette mission ? Oui : six cas d'usage (deux du terminal, quatre de l'exploitant), dont le refus propre en cas d'indisponibilité de KMS qui change le contrat (proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026).
+## Complet ? Oui : acteurs terminal et exploitant, six cas d'usage, hors périmètre listé, diagramme relu en image ; rattachement au domaine « Terminaux » confirmé à la review (proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026).
+## Validé par : proposition de l'Agent recalée à la review, confirmée par le porteur le 01/12/2026.
