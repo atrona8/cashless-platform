@@ -1,13 +1,12 @@
 # État de reprise — mission 12b-2 (01/12/2026)
 
-- **8 lots sur 8 approuvés** (WP08 au cycle 2, `b7d7cab8`). Addendum post-review fait (`c3348736`), nécessité et
-  complétude confirmées par le porteur. Rien n'est poussé sur cette branche.
-- **En attente (décision du porteur)** : PR #32 (`fix/dates-releve-psp-tests`, tests seulement) dans `main`, puis fusion
-  de `main` dans la branche de la mission, avant l'acceptation.
-- **Batterie du 01/12 sur la lane h** : Jest API 383 suites vertes, 13 rouges (relevés, clôture, scénario : CL019, date
-  du relevé de test) ; pgTAP : `scenario_reference_test.sql` rouge (même cause) ; passerelle 72 suites vertes ; lint,
-  types, format, contrat, fichiers générés verts. Rejouer les suites rouges après la fusion.
-- **Reste avant `accept`** : ajout à OP-N216 (fin de `fiche-implementation.md`) ; matrice d'acceptation (14 critères
-  `pending`, worktree de coordination) ; puis `accept`, `consolidate`, revue post-fusion. Ni push ni PR sans accord.
+- **Acceptée** (`56779085`) après la fusion de la PR #32 dans `main` (`7785b0ca`) et la fusion de `main` dans la
+  branche (`1692a3db`). Suites rejouées après la #32 (closing, statements, scenario, invariants-cloture) : 20 suites
+  vertes, 275 tests. Matrice d'acceptation : 14 critères `pass`.
+- **Consolidée au 1er essai** (squash `efd691cb`) : chaînage `--no-ff` a, e, b, c, d, f, g, h ; comptes rendus de
+  relecture recopiés sur la branche ; ligne d'état de `PROMPTS-A-ENVOYER.md` retirée le temps de la fusion puis
+  rétablie. Code de la branche = tête testée de la lane h (`b5fab3c2`) + PR #32.
+- **Après la consolidation** : ajout à OP-N216 écrit (`consignation.spec.ts` : 161 verts) ; état de la mission cochée
+  dans `PROMPTS-A-ENVOYER.md`.
+- **Reste** : PR vers `main` (fusion sur accord du porteur), revue post-fusion, CI de la PR.
 - **Relecture par une personne** : liste du §17 de `docs/POINTS_OUVERTS.md` (clés, cryptographie, bornes).
-- **Base de test** : `colima start` puis `docker start cashless-platform-pg17` si elle est éteinte.

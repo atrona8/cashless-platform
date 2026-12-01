@@ -3743,7 +3743,11 @@ octets refusé avant l'appel à KMS (WP02).
   `device-latency.spec.ts` simulent la liste des services levés (`jest.mock`, local au fichier).
   WP07 : mutation survivante de l'option `wx` de l'écriture du fichier (couvert par `existsSync` et
   le lien). WP05 : le texte de la réponse commune `ServiceUnavailable` parle de « MÊME clé »,
-  imprécis pour ces deux opérations. **Absence assumée** de test pour chacun.
+  imprécis pour ces deux opérations. WP08 (relecture du cycle 2, **décision du porteur du
+  01/12/2026** de le consigner ici) : deux faiblesses de `consignation.spec.ts`, qui tue 4 mutations
+  sur 6 : raccourcir le titre d'ADR-242 (qui cite OP-N214 à OP-N217) ou changer la référence
+  « `rotation.spec.ts` (cas 4) » de la consignation d'OP-N217 ne fait rougir aucun test.
+  **Absence assumée** de test pour chacun.
 - **OP-N217.** Clé retirée parce que compromise, sortie d'OP-N215 (6) par la **décision du porteur
   du 01/12/2026**. **Bloque la production : Oui.** Risque : le code n'impose aucune durée à une clé
   retirée ; une clé retirée parce qu'elle est compromise reste acceptée (certificats et jetons
