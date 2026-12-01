@@ -1,0 +1,78 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-01T15:57:06.769322Z",
+      "decision_id": "01M8S55WTHA0FDBN2HWPBNPZPC",
+      "final_answer": "Garde en base + refus des op\u00e9rations V2 + refus de d\u00e9marrer en production",
+      "input_key": "disable_depth",
+      "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
+      "mission_slug": "passerelle-v2-01M8S54V",
+      "opened_by": "cli",
+      "options": [
+        "Garde en base + refus des op\u00e9rations V2 + refus de d\u00e9marrer en production",
+        "Garde en base seule, contrat marqu\u00e9 V2",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Jusqu'o\u00f9 d\u00e9sactiver la passerelle en V1 : garde en base seule, ou aussi refus \u00e0 l'ex\u00e9cution des op\u00e9rations V2 et du d\u00e9marrage du processus passerelle en production ?",
+      "rationale": null,
+      "resolved_at": "2026-12-01T16:28:52.650818Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.disable-depth",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-01T16:29:11.700839Z",
+      "decision_id": "01M8S70MMMRT5X0P9W6BFDK9QE",
+      "final_answer": "Retirer dans le code d\u00e8s A (lot refus\u00e9, r\u00e9glage retir\u00e9)",
+      "input_key": "offline_cash_topup",
+      "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
+      "mission_slug": "passerelle-v2-01M8S54V",
+      "opened_by": "cli",
+      "options": [
+        "Retirer dans le code d\u00e8s A (lot refus\u00e9, r\u00e9glage retir\u00e9)",
+        "Protocole seulement, code en mission C",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "La recharge esp\u00e8ces hors ligne d'un terminal (TOPUP_CASH en lot, r\u00e9glage cash_topup_offline) : la retirer dans le code d\u00e8s la mission A, ou seulement dans sync_protocol.md et laisser le code \u00e0 la mission C ?",
+      "rationale": null,
+      "resolved_at": "2026-12-01T16:29:47.612929Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.offline-cash-topup",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-01T16:29:55.268748Z",
+      "decision_id": "01M8S71Z64NHDVEE3HR3FS96D8",
+      "final_answer": "Retirer de la CI",
+      "input_key": "gateway_e2e_job",
+      "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
+      "mission_slug": "passerelle-v2-01M8S54V",
+      "opened_by": "cli",
+      "options": [
+        "Garder en CI, hors crit\u00e8res V1",
+        "Retirer de la CI",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Job CI gateway-e2e : le garder en CI comme non-r\u00e9gression du code V2 (hors crit\u00e8res V1), ou le retirer de la CI ?",
+      "rationale": null,
+      "resolved_at": "2026-12-01T16:34:42.310883Z",
+      "resolved_by": null,
+      "slot_key": "specify.ci.gateway-e2e",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
+  "version": 1
+}
