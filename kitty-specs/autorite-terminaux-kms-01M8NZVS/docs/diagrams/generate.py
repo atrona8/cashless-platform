@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan du 30/11/2026, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Relue le 01/12/2026, non fusionnée','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan du 30/11/2026, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Relue le 01/12/2026, non fusionnée','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -95,7 +95,7 @@ files.append(usecase('usecase-autorite-terminaux-kms','Autorité des terminaux s
  [('S’enrôler (certificat signé KMS)','primary'),('Renouveler son jeton (signé KMS)','primary'),('Créer les clés','accent'),('Faire tourner les clés','accent'),('Lancer l’essai réel','accent'),('Lever la garde de production','accent')],
  [('Terminal','S’enrôler (certificat signé KMS)'),('Terminal','Renouveler son jeton (signé KMS)'),
   ('Exploitant','Créer les clés'),('Exploitant','Faire tourner les clés'),('Exploitant','Lancer l’essai réel'),('Exploitant','Lever la garde de production')],
- note="Plan du 30/11/2026, rien n’est codé. Décisions du porteur : autorité auto-signée dans KMS, rotation par recouvrement (aucun terminal coupé),\nprocessus public autorisé à signer avec ces deux clés seulement (écart C-006), refus de démarrer en production tant que la garde n’est pas levée.",H=800))
+ note="Code relu le 01/12/2026, aucun essai réel. Décisions du porteur : autorité auto-signée dans KMS, rotation par recouvrement (aucun terminal coupé),\nprocessus public autorisé à signer avec ces deux clés seulement (écart C-006), refus de démarrer en production tant que la garde n’est pas levée.",H=800))
 files.append(sequence('sequence-enrolement-kms','Enrôlement : certificat puis jeton signés par KMS','La clé ne quitte jamais KMS ; KMS injoignable : 503, code d’enrôlement non consommé',
  [P('t','Terminal','data'),P('a','API publique','primary'),P('k','AWS KMS','accent'),P('d','Base')],
  [('t','a','Enrôlement : code, preuves, demande de certificat'),('a','a','Demande et preuves vérifiées, sans appel KMS','self'),
@@ -103,6 +103,6 @@ files.append(sequence('sequence-enrolement-kms','Enrôlement : certificat puis j
   ('a','a','Certificat relu et vérifié localement','self'),  ('a','k','Signer le jeton (clé de jetons active)'),('k','a','Signature DER, convertie en r||s','ret'),
   ('a','d','Valider : terminal enrôlé, code consommé'),
   ('a','t','Certificat client et jeton d’appareil','ret'),
-  ('#else','alt KMS injoignable, lent ou réponse invalide'),('a','t','503 SERVICE_UNAVAILABLE, réessayer','bad'),('a','d','Rien écrit, code non consommé','self'),('#close',)],
- note="Plan du 30/11/2026 (D4, D5). Le certificat est signé avant la transaction ; le jeton dans la transaction, qui s’annule en cas d’échec. Le renouvellement suit la branche du jeton."))
+  ('#else','alt KMS injoignable ou trop lent'),('a','t','503 SERVICE_UNAVAILABLE, réessayer','bad'),('a','d','Rien écrit, code non consommé','self'),('#close',)],
+ note="Code relu le 01/12/2026 (D4, D5). Réponse invalide ou clé refusée par KMS : 500, rien n’est remis.\nLe certificat est signé avant la transaction ; le jeton dans la transaction, qui s’annule en cas d’échec. Le renouvellement suit la branche du jeton."))
 for f in files: print(r.render(f))

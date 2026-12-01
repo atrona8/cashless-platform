@@ -18,7 +18,7 @@
 <polyline points="448,770.0 1000,903.3333333333334" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,903.3333333333334 978.7564481732207,909.0527306602328 983.7093530619882,888.5477044207356" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Autorité des terminaux sur KMS : qui s’enrôle, qui pose les clés</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Certificat client et jeton d’appareil signés par des clés AWS KMS ; refus en production jusqu’à l’essai réel</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan du 30/11/2026, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Relue le 01/12/2026, non fusionnée</text>
 <text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
 <text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
 <text x="275.0" y="374.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal</text>
@@ -29,7 +29,7 @@
 <text x="1225.0" y="641.6166666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Faire tourner les clés</text>
 <text x="1225.0" y="774.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lancer l’essai réel</text>
 <text x="1225.0" y="908.2833333333334" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lever la garde de production</text>
-<text x="60" y="1011.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 30/11/2026, rien n’est codé. Décisions du porteur : autorité auto-signée dans KMS, rotation par recouvrement (aucun terminal coupé),</text>
+<text x="60" y="1011.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Code relu le 01/12/2026, aucun essai réel. Décisions du porteur : autorité auto-signée dans KMS, rotation par recouvrement (aucun terminal coupé),</text>
 <text x="60" y="1043.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">processus public autorisé à signer avec ces deux clés seulement (écart C-006), refus de démarrer en production tant que la garde n’est pas levée.</text>
 </g>
 </svg>

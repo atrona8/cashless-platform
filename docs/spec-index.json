@@ -1609,7 +1609,7 @@
   {
     "mission": "autorite-terminaux-kms-01M8NZVS",
     "titre_cas_usage": "Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS",
-    "statut": "planifiée : plan finalisé le 30/11/2026, non implémenté",
+    "statut": "relue le 01/12/2026 (8 lots sur 8 approuvés, WP08 cycle 2 `b7d7cab8`), non acceptée, non fusionnée (code dans la lane h)",
     "user_stories": [
       {
         "titre": "Enrôler un terminal",
@@ -1650,14 +1650,15 @@
       "Aucune clé privée de l'autorité ou des jetons hors de KMS",
       "Adaptateur KMS de la 12b-1 réutilisé, aucune dépendance ajoutée",
       "Aucun faux en production",
-      "Écart accepté C-006 : le processus public signe avec les deux clés seulement, à consigner (point ouvert, ADR, test de borne)",
+      "Écart accepté C-006 : le processus public signe avec les deux clés seulement (OP-N213, ADR-241)",
+      "Clé retirée sans durée codée : bloque la production (OP-N217)",
       "Révocation inchangée : statut du terminal et empreinte du certificat en base",
       "Hors périmètre : AWS Private CA, passerelle, serveur d'identité, envoi des codes, modèle d'argent (OP-B3)"
     ],
     "cas_limites": [
       "Certificat d'autorité discordant avec la clé KMS déclarée : refus de démarrer",
       "Clé KMS désactivée ou non P-256",
-      "Signature malformée renvoyée par KMS : rien n'est remis",
+      "Signature malformée renvoyée par KMS : 500, rien n'est remis",
       "Échéance demandée au-delà de celle de l'autorité active : refusée",
       "Deux clés actives (ou aucune) déclarées : démarrage refusé",
       "Jeton d'une clé sortie de la liste : refusé sans appel KMS",

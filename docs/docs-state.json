@@ -114,10 +114,10 @@
       "spec_index_a_jour": true
     },
     "autorite-terminaux-kms-01M8NZVS": {
-      "statut": "planifiée : plan finalisé le 30/11/2026 (non implémenté)",
-      "verifie_le": "2026-11-30T11:07:00Z",
+      "statut": "relue le 01/12/2026 (8 lots sur 8 approuvés, WP08 cycle 2 `b7d7cab8`), non acceptée, non fusionnée (code dans la lane h)",
+      "verifie_le": "2026-12-01T11:15:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   }

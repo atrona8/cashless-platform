@@ -28,7 +28,7 @@
 <polyline points="695.6666666666666,974.72 193.0,974.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,974.72 212.3068163615882,964.1726381507076 212.3068163615882,985.2673618492925" fill="#047857" stroke="#047857" stroke-width="1"/>
 <rect x="240.9333333333333" y="937.72" width="404.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="64,1018.72 1920.0,1018.72" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
-<rect x="70" y="1024.72" width="464" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="70" y="1024.72" width="334" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="695.6666666666666,1126.72 193.0,1126.72" fill="none" stroke="#DC2626" stroke-width="2"/><polygon points="193.0,1126.72 212.3068163615882,1116.1726381507076 212.3068163615882,1137.2673618492925" fill="#DC2626" stroke="#DC2626" stroke-width="1"/>
 <rect x="256.5333333333333" y="1089.72" width="373.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="707.6666666666666,1202.72 1727.0,1202.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,1202.72 1707.6931836384117,1213.2673618492925 1707.6931836384117,1192.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
@@ -36,7 +36,7 @@
 <rect x="64" y="410.71999999999997" width="1856.0" height="825.28" rx="0" ry="0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Enrôlement : certificat puis jeton signés par KMS</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">La clé ne quitte jamais KMS ; KMS injoignable : 503, code d’enrôlement non consommé</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan du 30/11/2026, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Relue le 01/12/2026, non fusionnée</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API publique</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">AWS KMS</text>
@@ -60,11 +60,12 @@
 <text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
 <text x="443.3333333333333" y="955.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Certificat client et jeton d’appareil</text>
 <text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
-<text x="74" y="1042.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#64748B" text-anchor="start">alt KMS injoignable, lent ou réponse invalide</text>
+<text x="74" y="1042.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#64748B" text-anchor="start">alt KMS injoignable ou trop lent</text>
 <text x="443.3333333333333" y="1107.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">503 SERVICE_UNAVAILABLE, réessayer</text>
 <text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
 <text x="1218.3333333333335" y="1183.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Rien écrit, code non consommé</text>
 <text x="34.0" y="1205.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">11</text>
-<text x="60" y="1333.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 30/11/2026 (D4, D5). Le certificat est signé avant la transaction ; le jeton dans la transaction, qui s’annule en cas d’échec. Le renouvellement suit la branche du jeton.</text>
+<text x="60" y="1321.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Code relu le 01/12/2026 (D4, D5). Réponse invalide ou clé refusée par KMS : 500, rien n’est remis.</text>
+<text x="60" y="1346.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Le certificat est signé avant la transaction ; le jeton dans la transaction, qui s’annule en cas d’échec. Le renouvellement suit la branche du jeton.</text>
 </g>
 </svg>
