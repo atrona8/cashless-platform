@@ -437,6 +437,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 9c — Remboursement partiel en espèces au guichet, sans restitution du bracelet
 
+> **Retrait décidé par le porteur le 01/12/2026 (ADR-307)** : la 9c part avec les remboursements de solde dans la mission B (SPEC 2.0).
+
 > **État (24/11/2026) : mission `remboursement-partiel-especes-01M84932` livrée : lots WP01 à WP06 approuvés, acceptée, consolidée (`4365e93b`), revue post-fusion PASS WITH NOTES, dans `main` par la PR #26 le 26/11/2026 (`29ee220f`).** Décisions du porteur du 23/11/2026 : cumul par portefeuille (renforcement), bracelets anonymes avec frais à chaque rendu, le prestataire autorise et l'organisateur active, montant saisi débité et espèces nettes des frais, ajouts au contrat acceptés : ADR-233. Limites OP-N173 à OP-N184 : ADR-234, `docs/POINTS_OUVERTS.md` §13. Preuves : `docs/passation-9c/preuves.md`. `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
 
 > **Décidée par le porteur le 23/11/2026** : aujourd'hui, au guichet, le solde payé ne se rend en espèces qu'en rendant le
@@ -730,6 +732,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 11c — Résolutions d'anomalie qui écrivent de l'argent
 
+> **01/12/2026 (ADR-307)** : ne pas reprendre en l'état ; sa partie utile est refondue dans les missions B et C (SPEC 2.0).
+
 > **Validée par le porteur le 25/11/2026** ; OP-N185 **bloque la production** (confirmé). Hérite d'OP-N185
 > (résolutions d'argent reportées, **type par type**) et d'OP-N196 (auteur du classement non vérifié par la base). La 11b
 > classe seulement les 10 types sans argent en attente (`classifyAnomaly`, `anomaly_classifiable`) ; aucune écriture au grand
@@ -1015,6 +1019,139 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.review --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, relecteurs distincts par lot ; WP02, WP03, WP06, WP08 au cycle 2 ; addendum post-review `c3348736`)
 - [x] /spec-kitty.accept --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, `56779085`, après la PR #32 dans `main`)
 - [x] spec-kitty consolidate --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, 1er essai, squash `efd691cb`, code = tête testée de la lane h `b5fab3c2` + PR #32)
+
+---
+
+## Refonte SPEC 2.0 — étape 0 et missions A à I
+
+> **Décidée par le porteur le 01/12/2026 (ADR-307).** La SPEC 2.0 reçue le 30/11/2026 entre comme cible, sans valeur
+> normative (`docs/SPECIFICATION-2.0-CIBLE.md`) ; elle est incorporée mission par mission. Étape 0 (documentation seulement) : PR #31
+> (ADR des patchs renumérotés 243 à 306, ADR-307, synthèse `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md`). Ordre et
+> dépendances : `CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3. Toujours bloquant : avis écrit du juriste (OP-B3).
+
+## Mission A — Passerelle locale reportée en V2 (SPEC 2.0)
+
+> Dépend de : Étape 0.
+
+- [ ] /spec-kitty.specify Passerelle locale reportée en V2 (SPEC 2.0 §9, ADR-304 P10) : code gardé et désactivé ; inscription d'une passerelle refusée par une garde en base ; autorité de débit toujours `CENTRAL` ; opérations de la passerelle marquées V2 dans `openapi.yaml` (gardées, pas retirées) ; `sync_protocol.md` aligné (recharge espèces hors ligne retirée : §5.4, §7.5, §8, §11 cas 22 et 39) ; job `gateway-e2e` sorti des tests V1 ; hors ligne des stands gardé dans ses limites.
+- [ ] /spec-kitty.plan Étape 0. Garde en base prouvée par pgTAP ; aucun objet de la passerelle supprimé. Limites héritées de la mission 8 (OP-N100 à OP-N113) : les reclasser V2 dans `POINTS_OUVERTS.md` sans les lever. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : passerelle-v2-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission B — Retrait des remboursements (SPEC 2.0)
+
+> Dépend de : Étape 0.
+
+- [ ] /spec-kitty.specify Retrait des remboursements de solde (SPEC 2.0 §2, ADR-302, ADR-307 point 5) : demandes et approbations de remboursement, `WALLET_REFUND`, `LATE_CLAIM`, `refund_request`, réclamations tardives, `REFUND_WINDOW`, `late_claims_until`, `check_late_claim`, `LATE_CHARGEBACK`, espèces à rendre (`refund_cash_due`, `L-ESP-A-RENDRE`), `settle_balance` de `releaseMedia`, rendu partiel en espèces de la mission 9c (ADR-233, ADR-234) ; casse définitive à la fin de l'événement ; dépassement de plafond du guichet refusé.
+- [ ] /spec-kitty.plan Étape 0. Retraits du contrat autorisés (ADR-307). Reprendre ce qui reste utile de la mission 11c (en pause, `docs/passation-11c/`) dans B et C ; OP-N155 (IBAN de `refund_request`) à reclasser. Les tests d'un domaine retiré partent avec son code. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : retrait-remboursements-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission C — Guichet et deux détenteurs (SPEC 2.0)
+
+> Dépend de : B.
+
+- [ ] /spec-kitty.specify Guichet sans PSP et deux détenteurs (SPEC 2.0 §5, §8.5, §11 ; ADR-292 à ADR-294, ADR-298) : `createDeskTopup` (moyens `CASH` et `OTHER`) remplace `createCashTopup` ; comptes « Autre » par moyen et par événement (preuve au-delà de 10 000, superviseur au-delà de 50 000, photo effacée à 90 jours) ; compte `A-DETENTEUR-<titulaire>` à la place de `CASH_DEPOSIT`, `A-TRANSIT` et `A-BANQUE-*` ; fermeture de caisse par moyen ; positions des détenteurs et invariant G9.
+- [ ] /spec-kitty.plan B. Point de sécurité §7.4 à soumettre : retrait de `CASH_DEPOSIT` à deux (dépôt en banque plus suivi, ADR-302). Adaptateurs PSP gardés pour H : entre C et H, aucun achat PSP servi. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : guichet-deux-detenteurs-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission D — Bracelet, activation et caution (SPEC 2.0)
+
+> Dépend de : B.
+
+- [ ] /spec-kitty.specify Bracelet, activation et caution (SPEC 2.0 §6, §7 ; ADR-304, ADR-305) : un bracelet = un événement (retrait de `attach_wallet`, `media_wallet`, politique `PERSONAL`) ; activation au premier crédit payé ou au guichet (crédits offerts, caution de mode D), retrait de `activation_modes` et `identity_mode` ; `media.claimed_customer_id` ; `deposit_policy` figée après `DRAFT` ; `CL068 FIRST_CREDIT_TOO_LOW` ; pas de restitution sans caution rendue ; bracelet encore rattaché retiré au début du règlement ; `deposit_cash_return_single_max`.
+- [ ] /spec-kitty.plan B. Point de sécurité §7.4 à soumettre : compte exigible par l'organisateur retiré, anonymat toujours permis (ADR-304). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : bracelet-activation-caution-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission E — Personnel et droits (SPEC 2.0)
+
+> Dépend de : Étape 0.
+
+- [ ] /spec-kitty.specify Personnel et droits (SPEC 2.0 §3 ; ADR-291, Q1 et Q2) : commerçant rattaché à l'organisateur (`party.parent_id`) ; l'organisateur seul crée commerçants, superviseurs et caissiers, portée `EVENT` seule (réduction de droits) ; rôle `PERSONALIZER` ; connexion du personnel (`activateVendor`, `changeVendorPin`, `unlockVendor`, `createStaffSession`, `resendCashierAccess`, `unlockCashier`) ; `createApprovalToken` ; `WALLET_UNBLOCK` à deux `OPERATOR_ADMIN` ; action `OFFLINE_LIMITS_CHANGE` ; nouveaux réglages (`vendor_pin_mode`, `cashier_access_method`, `staff_session_*`, `vendor_idle_minutes`, `enrollment_*_failures_per_hour`).
+- [ ] /spec-kitty.plan Étape 0 ; peut aller en parallèle. Point de sécurité §7.4 à soumettre : `vendor_pin_mode` réglé par le commerçant seul, même en `LIVE` (exception aux deux personnes, ADR-291). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : personnel-droits-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission F — Versements et compensation (SPEC 2.0)
+
+> Dépend de : C.
+
+- [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.
+- [ ] /spec-kitty.plan C. Reprend en partie la mission 9b. Point de sécurité §7.4 à soumettre : versement à soi-même confirmé par le système, sans validation humaine (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : versements-compensation-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission G — Clôture à deux et rappels (SPEC 2.0)
+
+> Dépend de : F.
+
+- [ ] /spec-kitty.specify Clôture par l'organisateur (SPEC 2.0 §12 ; ADR-305 R13, ADR-306) : `SETTLING` et `CLOSED` à deux (`EVENT_SETTLE`, `EVENT_CLOSE`) ; rappels 1 h, 6 h puis quotidiens, escalade au prestataire après 3, par e-mail et notification du back-office ; contrôle `liaison_drift` avant clôture ; clôture avec solde restant pour le seul compte légal.
+- [ ] /spec-kitty.plan F. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : cloture-deux-rappels-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
+
+> Dépend de : C, D, F, G.
+
+- [ ] /spec-kitty.specify Grand livre de l'app et modes par pays (SPEC 2.0 §5, §6 ; ADR-302, ADR-303, ADR-305, ADR-306) : `ledger.kind = APP` par prestataire et devise ; `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT` (paires, `post_linked_pair`, `link_id`) ; liaison et invariant G10 ; `customer_app_mode` par pays (`NONE`, `MEDIA_TOPUP`, `MEDIA_TOPUP_QR`, `APP_WALLET`) ; configurations PSP et moyens de l'app du prestataire (`setAppPspSelection`, `customer_fee_mode`) ; arrêté mensuel avec redevance ; achat direct sur un bracelet.
+- [ ] /spec-kitty.plan C, D, F, G. **Aucun mode autre que `NONE` en production sans l'avis écrit du juriste** (OP-B3). Points de sécurité §7.4 à soumettre : arrêté mensuel confirmé par le système ; achat direct payé trop tard remboursé à la main hors système ; achat dans l'app au-delà du plafond crédité ; compte de l'app avec un solde jamais anonymisé (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : grand-livre-app-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission I — App festivalier (SPEC 2.0)
+
+> Dépend de : H.
+
+- [ ] /spec-kitty.specify Serveur de l'app festivalier 2.0 (SPEC 2.0 §6, §10 ; ADR-243 à ADR-251) : code PIN de paiement (`X-Customer-Pin`, création, changement, réinitialisation) ; QR payé par le portefeuille de l'app ou par le bracelet selon le mode ; envoi vers les seuls bracelets du compte ; quatre messages WhatsApp ou SMS ; cinq langues ; interrupteurs `app_load_allowed` et `app_qr_allowed` de l'organisateur ; `listPublicEvents`, `resolveClaimCode`.
+- [ ] /spec-kitty.plan H. Recadre les missions 10b et 10c avant toute suite. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : app-festivalier-2-0-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
 
 ---
 

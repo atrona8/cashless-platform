@@ -5,6 +5,12 @@
 > Il ne remplace aucun de ces fichiers : en cas de doute ou de contradiction, **la règle de priorité de
 > SPECIFICATION §0.3 s'applique** (tests exécutables > schéma SQL, OpenAPI, protocole de synchronisation > SPECIFICATION > ce PRD).
 > Chaque section renvoie à la section normative (`§n`) qui porte le détail complet.
+>
+> **SPEC 2.0 (cible, ADR-307, décision du porteur du 01/12/2026).** La SPEC 2.0 reçue le 30/11/2026 est dans
+> `docs/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative** : ce PRD et `SPECIFICATION.md` décrivent encore la V1
+> en vigueur. Les changements (plus de remboursement de solde, deux détenteurs, guichet sans PSP, un bracelet par
+> événement, versements préparés, passerelle en V2, grand livre et modes de l'app par pays) sont incorporés par les
+> missions A à I (§8 ; synthèse : `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md`).
 
 ## 1. Vision produit
 
@@ -619,6 +625,27 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   mission 5b, décision du porteur du 23/10/2026) ; essai d'`@peculiar/asn1-android` 2.10.0 et d'App Attest réel sur
   les appareils cibles ; à la mise en production, purge des lignes `api_idempotency` antérieures à T + 720 h (OP-N54,
   OP-N71) et réglage de `DEVICE_REQUEST_AUTHORITIES` (ADR-113).
+
+Refonte SPEC 2.0, décidée par le porteur le 01/12/2026 (ADR-307 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre
+et dépendances dans `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
+ADR des patchs renumérotés 243 à 306. Puis :
+
+- A. Passerelle locale reportée en V2 (garde en base, contrat marqué V2, `sync_protocol.md` aligné) ;
+- B. Retrait des remboursements de solde, de la mission 9c et des espèces à rendre ; casse définitive (retraits du
+  contrat autorisés, ADR-307) ;
+- C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
+- D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ;
+- E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ;
+- F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ;
+- G. Clôture par l'organisateur, `SETTLING` et `CLOSED` à deux, rappels et escalade ;
+- H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ;
+- I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
+
+Points de sécurité à soumettre au porteur au plan de chaque mission (règle du 13/10/2026) :
+`CHANGEMENTS-PRODUIT-SPEC-2.0.md` §7.4 (C : `CASH_DEPOSIT` à deux retiré ; D : compte exigible retiré ; E :
+`vendor_pin_mode` par le commerçant seul ; F et H : confirmations par le système, achat direct remboursé hors système,
+plafond de l'app dépassable, compte de l'app jamais anonymisé). **Aucun mode de l'app autre que `NONE` en production sans
+l'avis écrit du juriste (OP-B3).** La mission 11c n'est pas reprise en l'état (refondue dans B et C).
 
 ## 9. Notes non classées
 
