@@ -127,7 +127,10 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
     owner(
       `INSERT INTO statement_import (operator_id, ledger_id, account_id, source, file_sha256, statement_date,
                                     closing_balance, currency, imported_by, lines_created, lines_existing, lines_matched)
-       SELECT $1, $2, a.id, 'test', md5(a.id::text) || md5(a.code), current_date + 1,
+       SELECT $1, $2, a.id, 'test', md5(a.id::text) || md5(a.code),
+              -- Relevé postérieur à la dernière opération : le scénario a des dates fixes (décembre 2026).
+              greatest(current_date + 1, (SELECT max(t.occurred_at)::date + 1
+                                            FROM journal_transaction t WHERE t.ledger_id = $2)),
               (SELECT coalesce(sum(p.amount), 0) FROM posting p WHERE p.account_id = a.id), 'XOF', $3, 0, 0, 0
          FROM account a WHERE a.ledger_id = $2 AND a.code LIKE 'A-PSP-%'
            AND EXISTS (SELECT 1 FROM posting p WHERE p.account_id = a.id)`,
