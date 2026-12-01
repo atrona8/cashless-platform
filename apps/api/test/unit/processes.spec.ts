@@ -9,7 +9,14 @@ import { NO_OPERATOR, TenantTx } from '../../src/db/tenant-tx';
 import { DEVICE_IDENTITY } from '../../src/device-identity/device-identity.port';
 import { FakeKms } from '../../src/kms/fake-kms';
 import { KMS_PROVIDER } from '../../src/kms/kms.module';
-import { DATA_KEY_PORT, DECRYPT_PORT, KEY_ADMIN_PORT, MAC_PORT } from '../../src/kms/kms.ports';
+import {
+  DATA_KEY_PORT,
+  DECRYPT_PORT,
+  KEY_ADMIN_PORT,
+  MAC_PORT,
+  SIGN_PORT,
+} from '../../src/kms/kms.ports';
+import { DEVICE_CA, TOKEN_SIGNER } from '../../src/security/port-tokens';
 import { FakeInProductionError, UntriedInProductionError } from '../../src/kms/production-guard';
 import { assertProcessIsSafe } from '../../src/processes/bootstrap';
 import { KeyAdminProcessModule } from '../../src/processes/key-admin.module';
@@ -22,6 +29,7 @@ import { VendorPinProcessModule } from '../../src/processes/vendor-pin.module';
 import { WorkerRegistry } from '../../src/processes/worker';
 import { createKeyProcess, createTestApp, type KeyProcessName } from '../support/app';
 import { FakeIdp } from '../support/fake-idp';
+import { makeAuthorityBundle, makeTokenJwks } from '../support/device-keys-fixtures';
 import { DEVICE_PRODUCTION } from '../support/tls';
 
 const PORTS = {
@@ -171,6 +179,27 @@ describe('aucun faux en production (démarrage réel)', () => {
     // Mission identite-enrolement-terminaux : réglages des terminaux obligatoires en production.
     ...DEVICE_PRODUCTION,
   };
+  // Mission 12b-2 (WP06, retouche hors carte) : en production `DEVICE_KEYS` absent vaut `real`. Gabarits RÉELS (un
+  // faisceau, un JWKS) et références fictives : sans eux, `DeviceKeysConfigError` (réglage illisible) masquerait la
+  // cause que chaque cas de ce bloc nomme.
+  let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
+  let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
+  beforeAll(async () => {
+    authorities = await makeAuthorityBundle(1);
+    tokenKeys = await makeTokenJwks(1);
+    Object.assign(PRODUCTION, {
+      DEVICE_CA_CERT_FILE: authorities.file,
+      DEVICE_CA_ACTIVE_CERT_SHA256: authorities.activeSha256,
+      DEVICE_CA_KEY_REF: 'arn:aws:kms:eu-west-3:1:key/device-ca',
+      DEVICE_TOKEN_PUBLIC_KEYS_FILE: tokenKeys.file,
+      DEVICE_TOKEN_ACTIVE_KID: tokenKeys.activeKid,
+      DEVICE_TOKEN_KEY_REF: 'arn:aws:kms:eu-west-3:1:key/device-token',
+    });
+  });
+  afterAll(() => {
+    authorities.dispose();
+    tokenKeys.dispose();
+  });
   const saved = { ...process.env };
   beforeEach(() => Object.assign(process.env, PRODUCTION));
   afterEach(() => {
@@ -180,18 +209,19 @@ describe('aucun faux en production (démarrage réel)', () => {
 
   // Cause exacte du refus par processus : classe d'erreur, et l'élément fautif (faux nommé, ou service non essayé).
   it.each([
+    // Mission 12b-2 : le signataire des jetons n'est plus un faux en production (`DEVICE_KEYS` vaut `real`, le faux est
+    // refusé dès la configuration). Ancienne cause : « le signataire des jetons d'appareil est un faux » ; elle reste
+    // prouvée par `production-guard.spec.ts`, `device-latency.spec.ts` et `device-keys/device-tokens` (fabriques).
+    // Nouvelle cause du public : le premier faux que le graphe rencontre est celui des codes WhatsApp (préexistant).
     [
       'API publique',
       PublicProcessModule,
       FakeInProductionError,
-      /le signataire des jetons d’appareil est un faux/,
+      /l’envoi des codes par WhatsApp est un faux/,
     ],
-    [
-      'clés de bracelet',
-      TagKeysProcessModule,
-      FakeInProductionError,
-      /le signataire des jetons d’appareil est un faux/,
-    ],
+    // Nouvelle cause de `tag-keys` : il ne porte plus de signataire (il ne lit que le JWKS) ; ce qui le refuse est le
+    // service de clés des bracelets réel, non listé. Le faux qu'il peut encore porter est prouvé juste après.
+    ['clés de bracelet', TagKeysProcessModule, UntriedInProductionError, /kms n'a pas été essayé/],
     [
       'personnalisation',
       PersonalizationProcessModule,
@@ -238,6 +268,25 @@ describe('aucun faux en production (démarrage réel)', () => {
       );
     expect(error).toBeInstanceOf(FakeInProductionError);
     expect(error?.message).not.toMatch(/adaptateurs PSP|coffre/);
+  });
+
+  // Mission 12b-2 (WP06) : `tag-keys` ne porte plus de signataire de jetons (il vérifie par le JWKS) ; le faux qu'il
+  // peut encore porter en production, celui du service de clés des bracelets, reste refusé et nommé. Aucun port de
+  // l'autorité ni du signataire n'existe dans ce processus.
+  it('clés de bracelet : un faux service de clés qu’il porte fait refuser la production, nommé', async () => {
+    const module = await Test.createTestingModule({ imports: [TagKeysProcessModule] })
+      .overrideProvider(KMS_PROVIDER)
+      .useValue(new FakeKms())
+      .compile();
+    try {
+      expect(() => assertProcessIsSafe(module)).toThrow(FakeInProductionError);
+      expect(() => assertProcessIsSafe(module)).toThrow(/service de clés/);
+      expect(has(module, TOKEN_SIGNER)).toBe(false);
+      expect(has(module, DEVICE_CA)).toBe(false);
+      expect(has(module, SIGN_PORT)).toBe(false);
+    } finally {
+      await module.close();
+    }
   });
 
   it.each([

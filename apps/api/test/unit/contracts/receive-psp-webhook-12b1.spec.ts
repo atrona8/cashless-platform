@@ -37,6 +37,13 @@ function fingerprintWithoutD9(spec: Obj): string {
   delete op.description;
   delete ((op.requestBody as Obj).content as Obj)[FORM];
   delete (((copy.components as Obj).securitySchemes as Obj).pspHmac as Obj).description;
+  // Mission 12b-2 (D5) : deux réponses 503 et la phrase finale de deux descriptions, gelées par `device-keys-503.spec.ts`.
+  for (const path of ['/device-enrollments', '/device-tokens/refresh']) {
+    const post = ((copy.paths as Obj)[path] as Obj).post as Obj;
+    delete (post.responses as Obj)['503'];
+    const text = post.description as string;
+    post.description = text.slice(0, text.indexOf('`503 SERVICE_UNAVAILABLE`'));
+  }
   return createHash('sha256').update(canonical(copy)).digest('hex');
 }
 

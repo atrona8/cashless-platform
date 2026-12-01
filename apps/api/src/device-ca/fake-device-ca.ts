@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import * as x509 from '@peculiar/x509';
+import { joseToDer } from '../device-keys/ecdsa-der';
 import {
   issueDeviceCertificate,
   randomSerial,
@@ -67,16 +68,19 @@ export class FakeDeviceCa implements DeviceCaPort {
   }
 
   issue(csr: Pkcs10, subject: DeviceSubject, notAfter: Date): Promise<IssuedDeviceCertificate> {
-    return issueDeviceCertificate(
-      { cert: this.cert, signingKey: this.signingKey },
-      csr,
-      subject,
-      notAfter,
-    );
+    // WebCrypto rend `r||s` : converti en DER (X9.62) pour passer par la même fonction que l'adaptateur KMS.
+    const sign = async (tbs: Uint8Array): Promise<Uint8Array> =>
+      joseToDer(Buffer.from(await webcrypto.subtle.sign(ECDSA_SHA256, this.signingKey, tbs)));
+    return issueDeviceCertificate({ cert: this.cert, sign }, csr, subject, notAfter);
   }
 
   caCertificatesPem(): string[] {
     return [this.cert.toString('pem')];
+  }
+
+  /** Le faux n'a qu'une autorité : elle est l'active. */
+  activeCaCertificatePem(): string {
+    return this.cert.toString('pem');
   }
 
   /** Une clé qui ne correspond pas au certificat émettrait des certificats que le serveur refuserait : on s'arrête. */

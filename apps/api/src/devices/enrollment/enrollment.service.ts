@@ -31,6 +31,7 @@ import { APP_CONFIG, type AppConfig } from '../../config/config';
 import { TenantTx } from '../../db/tenant-tx';
 // `device-ca.port` règle aussi le fournisseur WebCrypto de `@peculiar/x509`.
 import { DEVICE_CA, DeviceCsrError, type DeviceCaPort } from '../../device-ca/device-ca.port';
+import { DeviceKeysUnavailableError } from '../../device-keys/device-signing-keys';
 import { DeviceTokenService } from '../../device-tokens/device-token.service';
 import { enrollmentCodeHash } from '../../enrollment-code/enrollment-code';
 import { ProblemException } from '../../errors/problem';
@@ -131,6 +132,10 @@ export class EnrollmentService {
       if (isAppAttestKeyReplay(caught)) {
         attempt.reason = 'clé App Attest déjà enrôlée';
         error = attestationFailed();
+      } else if (caught instanceof DeviceKeysUnavailableError) {
+        // Clés des terminaux indisponibles (certificat OU jeton) : refus temporaire, ni essai compté ni code
+        // consommé (`recordRefusal` ignore les statuts ≥ 500 ; la transaction de l'enrôlement est annulée).
+        error = new ProblemException('SERVICE_UNAVAILABLE', { headers: { 'Retry-After': '5' } });
       }
       await this.recordRefusal(error, attempt, context);
       throw error;
@@ -164,7 +169,10 @@ export class EnrollmentService {
       certificate = await this.ca.issue(
         csr,
         { deviceId, operatorId: codeRow.operator_id },
-        certificateNotAfter(now, this.config.deviceCertValidityDays, this.ca.caCertificatesPem()),
+        // L'échéance est bornée par l'autorité ACTIVE seule : une retirée ne la raccourcit ni ne la prolonge.
+        certificateNotAfter(now, this.config.deviceCertValidityDays, [
+          this.ca.activeCaCertificatePem(),
+        ]),
       );
     } catch (error) {
       if (!(error instanceof DeviceCsrError)) throw error;

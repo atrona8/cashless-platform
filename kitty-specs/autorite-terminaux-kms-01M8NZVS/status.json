@@ -1,0 +1,291 @@
+{
+  "event_count": 79,
+  "last_event_id": "01M8RVQCT20DD4F4M5KVV5KKEG",
+  "materialized_at": "2026-12-01T13:11:54.435009+00:00",
+  "mission_number": "11",
+  "mission_slug": "autorite-terminaux-kms-01M8NZVS",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 8,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPNASA72ZZV6V1SEJBD78",
+      "last_transition_at": "2026-12-01T13:11:30.393662+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commits 1d4db1ca, 9ef0e7f7. Hors carte : aucune (tls.ts est dans le lot ; DEVICE_PRODUCTION reçoit DEVICE_CA_ACTIVE_CERT_SHA256, DEVICE_TOKEN_PUBLIC_KEYS_FILE, DEVICE_TOKEN_ACTIVE_KID fictifs, SANS les ...KEY_REF : config.spec.ts parcourt ce bloc comme liste de réglages obligatoires). ExternalModes.deviceKeys optionnel ; KEY_REF non exigées par loadConfig (WP02). 8 suites DEVICE_PRODUCTION vertes ; trial.spec.ts (compte 6 services) rouge attendu jusqu'à WP06. Mutations: 45 jouées, 43 tuées ; survivantes sans effet: actives>1 du faisceau (inatteignable, doublons refusés avant), B64URL_32 (redondante avec aller-retour base64url + createPublicKey) ; 'sujet=émetteur' survivait, test renamed-self ajouté puis tuée. Écart sécurité: aucun (contrôle d'auto-signature plus strict que le prompt: sujet=émetteur ET signature propre). eslint/prettier/tsc: 0/0/0.",
+        "Review passed: diff config.ts/public-keys.ts sans controle retire, 24 mutations rejouees (23 tuees, 1 inapplicable), aucune residuelle; limites notees: echeance non controlee (WP03), texte parasite entre blocs tolere"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP01-configuration-materiel-public/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP01-configuration-materiel-public/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 42666,
+      "shell_pid_created_at": "1796041504.396225",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPW5JAZEB9PDS2X1Z6BN0",
+      "last_transition_at": "2026-12-01T13:11:37.394480+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP02 pret. Retouches hors carte: aucune. Ecarts: (1) createDeviceSigningKeys/createDeviceKeysParts dans device-keys.module.ts (pas device-signing-keys.ts) pour que kms.module/kms.ports/fake-kms n'aient que device-keys.module.ts comme importeur; (2) test 'aucun processus autre que public/key-admin n'atteint device-keys/' exempte public-keys.ts (lecture du materiel public, WP04 tag-keys); (3) alarmes 12 DEVICE_KEYS_UNVERIFIED et 13 DEVICE_KEYS_MISMATCH. Mutations: voir compte rendu.",
+        "Relecture WP02 : C-006 tenu (references figees, usage inconnu refuse, DEVICE_KEYS_RUNTIME non exporte), architecture.spec sans assertion perdue, ecdsa-der fuzz 12000 signatures + 200000 mutations sans forme non canonique, machine D4 conforme, reprise de fond prouvee en processus reel (serve + WorkerRegistry + faux KMS), 22 mutations rejouees. Constats mineurs consignes: M20/M21 survivantes (chemin real concordant non teste), TAG_JOB_POLL_SECONDS=0 laisse UNVERIFIED definitif, helpers createDeviceKeysParts/createDeviceSigningKeys non bornes par l'architecture, public-keys exempte sans preuve transitive, r/s>=n accepte par derToJose (verification locale en aval).",
+        "Cycle 2: fabriques du signataire lie nommees seulement par device-keys.module.ts (+definitions); public-keys.ts n'atteint que lui-meme; test mode real sur faux KMS (READY, reprise, refus de cle); derToJose refuse r,s >= n de P-256.",
+        "Cycle 2 : mineurs 1, 2, 3, 5 leves. Mutations A3, A4, M20, M21 d'origine tuees ; ordre n (constante exacte, n-1 accepte, n refuse) verifie par 4 mutations et fuzz 12000 signatures reelles. Residuel mineur : l'interdiction des fabriques repose sur le nom (acces calcule par chaine non vu)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP02-signataire-lie/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP02-signataire-lie/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 68243,
+      "shell_pid_created_at": "1796044390.918251",
+      "subtasks": {
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPZGH1K5MBGQMTNMPCPBJ",
+      "last_transition_at": "2026-12-01T13:11:40.817396+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "KmsDeviceCa + issueDeviceCertificate à signataire abstrait + createSelfSignedAuthority ; 503 cert et jeton ; ca TLS = faisceau entier ; échéance par l'active. Retouche hors carte : device-ca.spec.ts (compilation seule). Mutations vues : vérif locale, csr.verify, garde device-ca, active expirée, ca TLS, BasicConstraints, notBefore, traduction 503. Reste rouge : enrollment.spec.ts (test 'faux d'attestation en production', hors carte) car DeviceCaModule importe DeviceKeysModule. Non prouvé : échéance via service avec faisceau mixte.",
+        "Cycle 2 : test FR-012 par le service (active lointaine+retirée proche, et inverse) ; mutation caCertificatesPem() tuée ; mTLS réel avec le faisceau (retirée acceptée, hors faisceau refusée).",
+        "Cycle 2: M17 (faisceau entier pour l'échéance) et variante retirée seule tuées par un test via le service réel, deux sens; mtls-bundle: poignée de main réelle, active/retirée acceptées, hors faisceau refusé, mutation ca=active tuée; src identique à 04ebd485; enrollment-kms, device-ca/, enrollment-not-after verts (51). Consigner: (A) mode deviceKeys absent = faux en production (refus sûr), (B) enrollment.spec à WP06."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP03-autorite-reelle/review-cycle-2.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP03-autorite-reelle/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 95365,
+      "shell_pid_created_at": "1796052558.026227",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQ2XGA6YRVXZC3D4YXX35",
+      "last_transition_at": "2026-12-01T13:11:44.304927+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP04 prêt. Mutations tuées: vérif avant remise (2 rouges), kid inconnu (4), traduction 503 (3), cache clés (1); M3 export TOKEN_SIGNER non compilable (0 test, pas une preuve). NFR-002 réel 0.28 ms vs faux 0.26 ms. ROUGES hors carte: processes.spec.ts (3 cas production: tag-keys/public lisent le JWKS fictif de DEVICE_PRODUCTION, ou DEVICE_CA_KEY_REF manque) et enrollment.spec 'faux d attestation' (DEVICE_CA_KEY_REF exigé par DeviceKeysModule): fixtures tls.ts/specs hors owned_files, à arbitrer. tag-keys démarre en production avec le seul JWKS (WP08 consigne).",
+        "Relecture 1926350d : approuve. 14 mutations rejouees (vérif avant remise, kid inconnu, typ, cache, base64url, en-tete, export TOKEN_SIGNER, import tag-keys, garde production, 503, transaction non annulee, fuite jeton) toutes detectees sauf algorithms elargi (masque par le type de cle, mineur). Suites hors carte processes.spec (3) et enrollment.spec (2) : refus en production conserve, cause changee, aucun cas ne demarre en production ; confiees a WP06. A faire relire : kms-token-signer.ts, device-token.service.ts (keyOf), device-token-signing.module.ts."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP04-signataire-jetons/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP04-signataire-jetons/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 81134,
+      "shell_pid_created_at": "1796051632.238893",
+      "subtasks": {
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPRS5CH3XYB2KW4EGGTTZ",
+      "last_transition_at": "2026-12-01T13:11:33.925321+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP05: 503 sur enrollDevice et refreshDeviceToken (commit 9f8a5071, ligne 'Decision du porteur : 30/11/2026 ADR-241'). Hors carte (tests de gel casses par l'ajout, a valider): contract-additions-9b.spec.ts et receive-psp-webhook-12b1.spec.ts (exemption/retrait des 4 pointeurs D5), tools/contract-stability/check.test.mjs (313->317). Description: phrase finale ajoutee (resolution orchestrateur), donc 2 entrees 'description' en plus des 2 'response' dans la base. Texte ServiceUnavailable 'MEME cle' inchange: a dire dans la note WP08. WP08 ecrit la ligne ADR-241 + test. contract-baseline.json a faire relire par une personne. Mutations: retrait 503 refresh, 1 car. description enroll, 503 sur getDeviceConfig (test rouge), entree de base retiree (check.mjs sort 2). Dart: SDK present, aucun diff dart/lib.",
+        "Review passed: diff openapi.yaml vs e47fd7d8 = 9 lignes (2x 503 par $ref ServiceUnavailable + phrase finale des 2 descriptions); generated/openapi.ts +7, Dart inchange (check ok); baseline: 4 entrees exactes ajoutees, reste identique (JSON trie), check.mjs 0 (317/0), check-baseline-decision 0 (30/11/2026 ADR-241), npm run check contracts ok, jest contracts 28/28, node --test tools ok; retouches 9b/12b-1/check.test visant exactement les 4 pointeurs; mutations rejouees (description alteree: 2 tests rouges; entree baseline retiree: refus). A relire par une personne: contract-baseline.json."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP05-contrat-503/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP05-contrat-503/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 33531,
+      "shell_pid_created_at": "1796039621.83759",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQ69YJCV4NPAT6N8MA32Y",
+      "last_transition_at": "2026-12-01T13:11:47.774465+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP06 : essais device-ca et device-token-signer SANS exemption de la borne C-006 (contexte Nest sur DeviceCaModule/DeviceTokenSigningModule, aucune fabrique nommee) ; garde (production-guard.spec), public-process-ports.spec, rotation.spec (API real contre faux KMS HTTP), device-latency (2 cas reels non listes), trial.spec 6->8. Retouches hors carte : processes.spec (public: cause WhatsApp ; tag-keys: Untried kms + cas faux KMS), enrollment.spec (gabarits reels + jest.mock liste), trial.spec. Mutations M1-M9 vues. A relire : device-keys-trial.ts, architecture.spec (inchange).",
+        "Review WP06 passed. Retouches hors carte (processes, enrollment, device-latency, trial.spec) : intention gardee, ancienne cause du public prouvee par device-latency (mutations bootstrap TOKEN_SIGNER/DEVICE_CA rouges). 19 mutations rejouees. Mineurs a consigner (WP08) : nettoyage du dossier temporaire de l'essai sans test ; DEVICE_CA_GUARD du module sans test de graphe.",
+        "Cycle 2 : verification-keys.spec liste fermee exacte (public.module + device-keys-trial.ts, decision A), preuve d'inatteignabilite par les racines et refus production dans device-keys-trial.spec ; mutation vue.",
+        "Cycle 2 OK : liste fermee exacte (public.module + device-keys-trial), controle tag-keys rouge, inatteignabilite par import 'from' prouvee, refus production teste a l'execution. Limite connue : import pour effet/dynamique non vu (A: borne WP02)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP06-garde-essais-bornes/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP06-garde-essais-bornes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 18118,
+      "shell_pid_created_at": "1796054573.867537",
+      "subtasks": {
+        "T024": "done",
+        "T025": "done",
+        "T026": "done",
+        "T027": "done",
+        "T028": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQ9G0B04870E2KGRT6YKX",
+      "last_transition_at": "2026-12-01T13:11:51.040272+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "device-keys create-ca/create-token-key (commit 4fdac34e). Retouche hors carte : test/unit/architecture.spec.ts (liste fermée FACTORY_EXEMPT=['cli/device-keys.ts'], 2 tests ajoutés, pseudo-chemin du contrôle existant renommé cli/autre.ts). Aucun écart de sécurité. Mutations : d dans JWKS, refus prod, signataire autre ref, validité, désactivation, liste d'exemption, import depuis racine, fabrique en plus : toutes rouges ; survivant : wx de writeNewFile (couvert par existsSync/link). À relire : src/cli/device-keys.ts.",
+        "Relecture 4fdac34e : decision A respectee (liste fermee, aucune assertion retiree), refus production avant tout, signataire lie a la seule cle creee, aucune cle privee, 12 mutations sur 14 tuees. Mineurs : course read-modify-write du JWKS, import sans from non vu par la borne (anterieur)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP07-commande-cles/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP07-commande-cles/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 2923,
+      "shell_pid_created_at": "1796053149.856379",
+      "subtasks": {
+        "T029": "done",
+        "T030": "done",
+        "T031": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQCT20DD4F4M5KVV5KKEG",
+      "last_transition_at": "2026-12-01T13:11:54.435009+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP08 : consignation de la 12b-2. OP-N213 (C-006, proposition en attente du porteur), OP-N214 à OP-N216 (limites), ADR-241 (D1 à D5, décision A, ligne Décision du porteur 30/11/2026 ADR-241) et ADR-242, OP-N73 et ADR-119 levés côté code en attente de l'essai réel, OP-N209 mis à jour, §17, SERVICES-EXTERNES, PRD, PROMPTS, preuves.md, note-equipes.md, consignation.spec.ts (bloc 12b-2, 6 mutations rouges). Retouche hors carte : bloc 12b-1 de consignation.spec.ts (plafond OP-N212 passé à OP-N216). Écart à signaler : la décision A nomme deux exemptions mais seule cli/device-keys.ts est utilisée. À corriger par l'orchestrateur : quickstart.md (--out/--jwks, procédure create-token-key) et contracts/configuration.md (DEVICE_CA_VALIDITY_DAYS). Fichiers à faire relire : listés dans preuves.md et §17. Aucun essai AWS.",
+        "Relecture WP08 : approuvé. Documents conformes au code (OP-N73 levé côté code en attente de l'essai, C-006/OP-N213, liste fermée FACTORY_EXEMPT à 1 entrée, OP-N214 à N216 en propositions). consignation.spec 150 verts, 3 mutations rouges. Mineurs : statut 'Acceptée' d'ADR-242 alors que OP-N214-216 sont des propositions ; la garde ne protège pas leur libellé 'proposition' ; numérotation ADR à rafraîchir (décision du 01/12 : ADR-241/242 conservés).",
+        "Cycle 2 : classements du porteur du 01/12/2026 reportés (OP-N213 à OP-N216 ne bloquent pas, mission 13 ; OP-N217 nouveau, bloque la production), garde de classement dans consignation.spec.ts (8 mutations), numérotation ADR gardée, preuves corrigées. Aucune retouche hors carte, aucun écart de sécurité. Test de borne d'OP-N217 : public-keys.spec.ts (5 entrées/5 clés refusées) et rotation.spec.ts cas 3 et 4, existants.",
+        "Cycle 2 approuve (b7d7cab8) : 7 points du retour verifies ; classements du porteur du 01/12/2026 seuls ecrits ; OP-N217 Oui partout ; bornes public-keys.spec (5 entrees, 5 cles) rougissent sur MAX=5 et >= ; consignation 161 verts, 4 mutations sur 6 tuees ; aucun src/contrat/.sql/kitty-specs touche. Mineurs : titre ADR-242 et cas rotation cites non gardes."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP08-consignation/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP08-consignation/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 18249,
+      "shell_pid_created_at": "1796123324.946621",
+      "subtasks": {
+        "T032": "done",
+        "T033": "done",
+        "T034": "done"
+      }
+    }
+  }
+}

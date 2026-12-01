@@ -148,6 +148,12 @@ export const DEVICE_PRODUCTION = {
   TLS_CERT_FILE: '/etc/cashless/tls/server.crt',
   TLS_KEY_FILE: '/etc/cashless/tls/server.key',
   DEVICE_CA_CERT_FILE: '/etc/cashless/tls/device-ca.crt',
+  // Mission 12b-2 : `DEVICE_KEYS` absent = `real` en production, donc les réglages du mode réel (valeurs fictives,
+  // fichiers jamais lus par `loadConfig`). Les `…_KEY_REF` n'y sont pas : `loadConfig` ne les exige pas (la fabrique du
+  // processus public, WP02), et ce bloc est parcouru par `config.spec.ts` comme une liste de réglages obligatoires.
+  DEVICE_CA_ACTIVE_CERT_SHA256: 'ab'.repeat(32),
+  DEVICE_TOKEN_PUBLIC_KEYS_FILE: '/etc/cashless/tls/device-token-keys.jwks.json',
+  DEVICE_TOKEN_ACTIVE_KID: 'kid-fictif-actif',
   DEVICE_TOKEN_ISSUER: 'https://api.cashless.example',
   DEVICE_TOKEN_TTL_SECONDS: '900',
   DEVICE_REFRESH_TOKEN_TTL_DAYS: '30',

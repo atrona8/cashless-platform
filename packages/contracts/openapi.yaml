@@ -328,6 +328,8 @@ paths:
         et le code n'est pas consommé.
         Limites : 10 essais par code et par heure, 30 essais par adresse et par heure ; au-delà `429 RATE_LIMITED`
         avec `Retry-After`. Chaque essai, réussi ou non, compte.
+        `503 SERVICE_UNAVAILABLE` : les clés de l'autorité des terminaux sont momentanément indisponibles ; rien
+        n'est écrit et le code n'est pas consommé. Réessayer l'enrôlement avec le même code, après `Retry-After`.
       security: []
       parameters:
         - $ref: '#/components/parameters/RequestId'
@@ -405,6 +407,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /device-tokens/refresh:
     post:
@@ -428,6 +432,9 @@ paths:
           d'appareil de la famille sont refusés dès la requête suivante et le terminal doit être ré-enrôlé ;
         - jeton inconnu, expiré, révoqué ou preuve invalide : `401 REFRESH_TOKEN_INVALID`.
         Un appareil `SUSPENDED` ou `REVOKED` reçoit `403 DEVICE_SUSPENDED` / `DEVICE_REVOKED`.
+        `503 SERVICE_UNAVAILABLE` : le signataire des jetons est momentanément indisponible ; le jeton de
+        rafraîchissement n'est pas consommé. Réessayer le renouvellement avec le même jeton de rafraîchissement et
+        un nouveau nonce, après `Retry-After`.
       security:
         - deviceMtls: []
       x-edge-available: true
@@ -482,6 +489,8 @@ paths:
                 code: CONFLICT_STATE
                 request_id: 0f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b
                 retryable: true
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /device/config:
     get:

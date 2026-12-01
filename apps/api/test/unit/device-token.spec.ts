@@ -182,6 +182,7 @@ describe('DeviceTokenService', () => {
         {
           kid: 'k1',
           publicJwk: () => jwk,
+          publicJwks: () => new Map([['k1', jwk]]),
           sign: (claims) =>
             new SignJWT(claims)
               .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ })
@@ -247,5 +248,38 @@ describe('fabrique du signataire', () => {
         imports: [{ module: ProductionConfig, global: true }, DeviceTokensModule],
       }).compile(),
     ).rejects.toThrow(FakeInProductionError);
+  });
+});
+
+describe('DeviceTokenService : signataire et clés de vérification séparés (mission 12b-2)', () => {
+  const entry = {
+    deviceId: '0b6f2a54-3d1e-4c7a-9f3b-1a2b3c4d5e6f',
+    operatorId: '7c1d9e20-5a4b-4f6c-8d2e-9a8b7c6d5e4f',
+    serial: 'SN-0001',
+    eventId: null,
+    signingSpki: p256Spki().spki,
+    familyId: 'f1e2d3c4-b5a6-4978-8695-a4b3c2d1e0f9',
+  };
+
+  it('issue() sans signataire lève une erreur interne ; verify() avec les seules clés fonctionne', async () => {
+    const signer = await FakeTokenSigner.create();
+    const { token } = await new DeviceTokenService(signer, CONFIG).issue(entry);
+    const verifierOnly = new DeviceTokenService(null, CONFIG, signer);
+    await expect(verifierOnly.issue(entry)).rejects.toThrow(/aucun signataire/);
+    await expect(verifierOnly.verify(token)).resolves.toMatchObject({ deviceId: entry.deviceId });
+  });
+
+  it('ni signataire ni clés : refus à la construction', () => {
+    expect(() => new DeviceTokenService(null, CONFIG)).toThrow();
+  });
+
+  it('un kid retiré mais déclaré reste accepté, un kid non déclaré est refusé', async () => {
+    const [a, b] = [await FakeTokenSigner.create(), await FakeTokenSigner.create()];
+    const keys = { publicJwks: () => new Map([[a.kid, a.publicJwk()]]) };
+    const service = new DeviceTokenService(null, CONFIG, keys);
+    const tokenA = (await new DeviceTokenService(a, CONFIG).issue(entry)).token;
+    const tokenB = (await new DeviceTokenService(b, CONFIG).issue(entry)).token;
+    await expect(service.verify(tokenA)).resolves.toBeDefined();
+    await expect(service.verify(tokenB)).rejects.toThrow(DeviceTokenError);
   });
 });

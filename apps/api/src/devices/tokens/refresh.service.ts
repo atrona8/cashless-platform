@@ -20,7 +20,9 @@
 //      signé AVANT la validation (un échec de signature annule l'échange) ; IN_PROGRESS → 409
 //      (à réessayer) ; REUSED → audit `DEVICE_TOKEN_REUSE` dans la transaction qui valide la
 //      révocation de la famille, puis 401 une fois validée ; INVALID → 401 ; SUSPENDED → 403
-//      DEVICE_SUSPENDED ; REVOKED (révocation validée entre l'étape 2 et l'échange) → 403.
+//      DEVICE_SUSPENDED ; REVOKED (révocation validée entre l'étape 2 et l'échange) → 403. Clés de signature
+//      indisponibles : transaction annulée (jeton de renouvellement NON consommé), 503 `Retry-After: 5` ; le nonce,
+//      lui, reste consommé (le client réessaie avec un nouveau nonce et le même jeton).
 //
 // Nonce : le corps du contrat ne porte pas d'heure de création ; le nonce est consommé avec l'heure
 // de la base (`now()`), il reste donc en table au moins 2 × tolérance + 300 s (purge), bien plus
@@ -37,6 +39,7 @@ import {
   DeviceTokenService,
   type IssuedDeviceToken,
 } from '../../device-tokens/device-token.service';
+import { DeviceKeysUnavailableError } from '../../device-keys/device-signing-keys';
 import { ProblemException } from '../../errors/problem';
 import { requestIdOf } from '../../http/request-id.middleware';
 import { newRefreshToken, refreshTokenHash } from '../enrollment/refresh-token';
@@ -185,7 +188,47 @@ export class DeviceTokenRefreshService {
     certSha256: Buffer,
   ): Promise<RefreshResponse> {
     const next = newRefreshToken();
-    const result = await this.tx.run<{
+    // La traduction en 503 se fait HORS de la transaction : l'exception la traverse, la rotation est annulée.
+    const result = await this.exchange(device, tokenHash, certSha256, req, next).catch(
+      (error: unknown) => {
+        if (error instanceof DeviceKeysUnavailableError)
+          throw new ProblemException('SERVICE_UNAVAILABLE', { headers: { 'Retry-After': '5' } });
+        throw error;
+      },
+    );
+    if (result.token)
+      return {
+        access_token: result.token.token,
+        token_type: 'Bearer',
+        expires_in: result.token.expiresIn,
+        refresh_token: next,
+      };
+    switch (result.outcome) {
+      case 'IN_PROGRESS':
+        throw new ProblemException('CONFLICT_STATE', {
+          status: 409,
+          detail: 'Échange déjà en cours pour ce jeton de rafraîchissement ; réessayer.',
+          extensions: { retryable: true },
+        });
+      case 'SUSPENDED':
+        throw new ProblemException('DEVICE_SUSPENDED');
+      case 'REVOKED':
+        throw new ProblemException('DEVICE_REVOKED');
+      default:
+        // REUSED (famille révoquée et audit validés) ou INVALID.
+        throw this.refuse(req, 6, `échange refusé (${result.outcome})`, device.id);
+    }
+  }
+
+  /** Transaction de l'échange : rotation et jeton d'appareil, validés ensemble ou annulés ensemble. */
+  private exchange(
+    device: RefreshDevice,
+    tokenHash: Buffer,
+    certSha256: Buffer,
+    req: Request,
+    next: string,
+  ): Promise<{ outcome: Outcome; token?: IssuedDeviceToken }> {
+    return this.tx.run<{
       outcome: Outcome;
       token?: IssuedDeviceToken;
     }>(device.operator_id, async (client) => {
@@ -218,28 +261,6 @@ export class DeviceTokenRefreshService {
       });
       return { outcome: row.outcome, token };
     });
-    if (result.token)
-      return {
-        access_token: result.token.token,
-        token_type: 'Bearer',
-        expires_in: result.token.expiresIn,
-        refresh_token: next,
-      };
-    switch (result.outcome) {
-      case 'IN_PROGRESS':
-        throw new ProblemException('CONFLICT_STATE', {
-          status: 409,
-          detail: 'Échange déjà en cours pour ce jeton de rafraîchissement ; réessayer.',
-          extensions: { retryable: true },
-        });
-      case 'SUSPENDED':
-        throw new ProblemException('DEVICE_SUSPENDED');
-      case 'REVOKED':
-        throw new ProblemException('DEVICE_REVOKED');
-      default:
-        // REUSED (famille révoquée et audit validés) ou INVALID.
-        throw this.refuse(req, 6, `échange refusé (${result.outcome})`, device.id);
-    }
   }
 
   /** Décision 23 (WP12) : expose les familles de l'événement si son grand livre est sous autorité `EDGE`. */

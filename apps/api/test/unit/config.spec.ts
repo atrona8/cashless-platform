@@ -946,6 +946,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       pspSecrets: 'fake',
       kms: 'fake',
       sealCopy: 'fake',
+      deviceKeys: 'fake',
     });
     expect(config.pspHttpTimeoutMs).toBe(10000);
     expect(config.pspBases).toEqual({
@@ -966,6 +967,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       pspSecrets: 'real',
       kms: 'real',
       sealCopy: 'real',
+      deviceKeys: 'real',
     });
     expect(config.sealCopy.bucket).toBe('scellements');
   });
@@ -1061,5 +1063,139 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
     expect(() => loadConfig({ ...LOCAL, WAVE_DEFAULT_ERROR_URL: 'http://127.0.0.1/ko' })).toThrow(
       /WAVE_DEFAULT_ERROR_URL/,
     );
+  });
+});
+
+describe('loadConfig : DEVICE_KEYS (mission 12b-2, WP01)', () => {
+  const REAL_LOCAL = {
+    ...LOCAL,
+    DEVICE_KEYS: 'real',
+    DEVICE_CA_CERT_FILE: '/etc/cashless/tls/device-ca.crt',
+    DEVICE_CA_ACTIVE_CERT_SHA256: 'ab'.repeat(32),
+    DEVICE_TOKEN_PUBLIC_KEYS_FILE: '/etc/cashless/tls/jwks.json',
+    DEVICE_TOKEN_ACTIVE_KID: 'kid-actif',
+  };
+
+  it('production sans DEVICE_KEYS : real ; DEVICE_KEYS=fake refusé', () => {
+    expect(loadConfig(PRODUCTION).externalModes.deviceKeys).toBe('real');
+    expect(() => loadConfig({ ...PRODUCTION, DEVICE_KEYS: 'fake' })).toThrow(
+      /DEVICE_KEYS : « fake » refusé en production/,
+    );
+    expect(() => loadConfig({ ...PRODUCTION, DEVICE_KEYS: 'autre' })).toThrow(/DEVICE_KEYS :/);
+  });
+
+  it('hors production : fake par défaut, real accepté', () => {
+    expect(loadConfig(LOCAL).externalModes.deviceKeys).toBe('fake');
+    expect(loadConfig({ ...LOCAL, DEVICE_KEYS: 'fake' }).externalModes.deviceKeys).toBe('fake');
+    expect(loadConfig(REAL_LOCAL).externalModes.deviceKeys).toBe('real');
+  });
+
+  it('fake : les réglages du mode réel restent absents sans refus', () => {
+    const config = loadConfig(LOCAL);
+    expect(config.deviceCaActiveCertSha256).toBeNull();
+    expect(config.deviceCaKeyRef).toBeNull();
+    expect(config.deviceTokenPublicKeysFile).toBeNull();
+    expect(config.deviceTokenActiveKid).toBeNull();
+    expect(config.deviceTokenKeyRef).toBeNull();
+    expect(config.deviceKeysKmsTimeoutMs).toBe(5000);
+  });
+
+  it.each([
+    'DEVICE_CA_CERT_FILE',
+    'DEVICE_CA_ACTIVE_CERT_SHA256',
+    'DEVICE_TOKEN_PUBLIC_KEYS_FILE',
+    'DEVICE_TOKEN_ACTIVE_KID',
+  ])('real : %s manquant → refus qui nomme le réglage', (name) => {
+    const { [name]: _removed, ...without } = REAL_LOCAL as Record<string, string>;
+    expect(() => loadConfig(without)).toThrow(new RegExp(`${name} manquant`));
+    expect(() => loadConfig({ ...REAL_LOCAL, [name]: '' })).toThrow(new RegExp(`${name} manquant`));
+  });
+
+  it('production : chaque réglage du mode réel est exigé (DEVICE_KEYS absent)', () => {
+    for (const name of [
+      'DEVICE_CA_ACTIVE_CERT_SHA256',
+      'DEVICE_TOKEN_PUBLIC_KEYS_FILE',
+      'DEVICE_TOKEN_ACTIVE_KID',
+    ]) {
+      const { [name]: _removed, ...without } = PRODUCTION as Record<string, string>;
+      expect(() => loadConfig(without)).toThrow(new RegExp(`${name} manquant`));
+    }
+    const config = loadConfig(PRODUCTION);
+    expect(config.deviceCaActiveCertSha256).toBe('ab'.repeat(32));
+    expect(config.deviceTokenActiveKid).toBe('kid-fictif-actif');
+  });
+
+  it('empreinte : 63, 65 caractères ou non hexadécimale → refus ; majuscules normalisées', () => {
+    for (const bad of ['a'.repeat(63), 'a'.repeat(65), 'g'.repeat(64)])
+      expect(() => loadConfig({ ...REAL_LOCAL, DEVICE_CA_ACTIVE_CERT_SHA256: bad })).toThrow(
+        /DEVICE_CA_ACTIVE_CERT_SHA256 : 64 caractères hexadécimaux/,
+      );
+    expect(
+      loadConfig({ ...REAL_LOCAL, DEVICE_CA_ACTIVE_CERT_SHA256: 'AB'.repeat(32) })
+        .deviceCaActiveCertSha256,
+    ).toBe('ab'.repeat(32));
+  });
+
+  it('empreinte mal formée refusée aussi en fake (la valeur n’est jamais reproduite)', () => {
+    let message = '';
+    try {
+      loadConfig({ ...LOCAL, DEVICE_CA_ACTIVE_CERT_SHA256: 'zz-secret' });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toMatch(/DEVICE_CA_ACTIVE_CERT_SHA256/);
+    expect(message).not.toContain('zz-secret');
+  });
+
+  it('DEVICE_KEYS_KMS_TIMEOUT_MS : 500 à 30000, défaut 5000', () => {
+    for (const bad of ['499', '30001', 'abc'])
+      expect(() => loadConfig({ ...LOCAL, DEVICE_KEYS_KMS_TIMEOUT_MS: bad })).toThrow(
+        /DEVICE_KEYS_KMS_TIMEOUT_MS/,
+      );
+    expect(loadConfig({ ...LOCAL, DEVICE_KEYS_KMS_TIMEOUT_MS: '500' }).deviceKeysKmsTimeoutMs).toBe(
+      500,
+    );
+    expect(
+      loadConfig({ ...LOCAL, DEVICE_KEYS_KMS_TIMEOUT_MS: '30000' }).deviceKeysKmsTimeoutMs,
+    ).toBe(30000);
+    expect(loadConfig(LOCAL).deviceKeysKmsTimeoutMs).toBe(5000);
+    // Facultatif en production aussi (hors boundedInt) : PRODUCTION ne le pose pas et se charge.
+    expect(loadConfig(PRODUCTION).deviceKeysKmsTimeoutMs).toBe(5000);
+  });
+
+  it('DEVICE_CA_FAKE_KEY_FILE avec DEVICE_KEYS=real hors production → refus', () => {
+    expect(() => loadConfig({ ...REAL_LOCAL, DEVICE_CA_FAKE_KEY_FILE: '/x/ca.key' })).toThrow(
+      /DEVICE_CA_FAKE_KEY_FILE posé/,
+    );
+    expect(loadConfig({ ...LOCAL, DEVICE_CA_FAKE_KEY_FILE: '/x/ca.key' }).deviceCaFakeKeyFile).toBe(
+      '/x/ca.key',
+    );
+  });
+
+  it.each(['DEVICE_CA_KEY_REF', 'DEVICE_TOKEN_KEY_REF'])(
+    '%s : forme contrôlée seulement (non exigée par loadConfig)',
+    (name) => {
+      expect(loadConfig(REAL_LOCAL)).toMatchObject({
+        deviceCaKeyRef: null,
+        deviceTokenKeyRef: null,
+      });
+      const ok = 'arn:aws:kms:eu-west-3:1:key/abc';
+      const config = loadConfig({ ...REAL_LOCAL, [name]: ok });
+      expect(Object.values(config)).toContain(ok);
+      for (const bad of ['a b', 'a'.repeat(2049)]) {
+        let message = '';
+        try {
+          loadConfig({ ...REAL_LOCAL, [name]: bad });
+        } catch (error) {
+          message = (error as Error).message;
+        }
+        expect(message).toMatch(new RegExp(`${name} : référence de clé invalide`));
+        expect(message).not.toContain(bad);
+      }
+    },
+  );
+
+  it('loadConfig ne lit aucun fichier : chemins fictifs acceptés', () => {
+    expect(loadConfig(REAL_LOCAL).deviceTokenPublicKeysFile).toBe('/etc/cashless/tls/jwks.json');
   });
 });

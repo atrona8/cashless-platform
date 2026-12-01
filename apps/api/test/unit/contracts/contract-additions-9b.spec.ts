@@ -153,6 +153,13 @@ const ADDED_BY_12B1 = [
   "paths['/webhooks/{provider}/{psp_config_id}'].post.requestBody.content.application/x-www-form-urlencoded : clé ajoutée",
   'components.securitySchemes.pspHmac.description : valeur modifiée',
 ];
+/** Mission 12b-2 (D5, ADR-241) : quatre pointeurs exacts, voir `device-keys-503.spec.ts`. */
+const ADDED_BY_12B2 = [
+  "paths['/device-enrollments'].post.description : valeur modifiée",
+  "paths['/device-enrollments'].post.responses.503 : clé ajoutée",
+  "paths['/device-tokens/refresh'].post.description : valeur modifiée",
+  "paths['/device-tokens/refresh'].post.responses.503 : clé ajoutée",
+];
 const ADDED_BY_11B = [
   'components.schemas.DeviceAdmin.properties.device_model : clé ajoutée',
   'components.schemas.DeviceAdmin.properties.nfc_level : clé ajoutée',
@@ -320,7 +327,8 @@ describe('contrat de la mission 9b (C-002)', () => {
           !ADDED_BY_10A.includes(entry) &&
           !ADDED_BY_9C.includes(entry) &&
           !ADDED_BY_11B.includes(entry) &&
-          !ADDED_BY_12B1.includes(entry),
+          !ADDED_BY_12B1.includes(entry) &&
+          !ADDED_BY_12B2.includes(entry),
       ),
     ).toEqual([]);
   });
@@ -654,7 +662,8 @@ describe('contrat de la mission 9b (C-002)', () => {
         !ADDED_BY_10A.includes(e) &&
         !ADDED_BY_9C.includes(e) &&
         !ADDED_BY_11B.includes(e) &&
-        !ADDED_BY_12B1.includes(e),
+        !ADDED_BY_12B1.includes(e) &&
+        !ADDED_BY_12B2.includes(e),
     );
     expect(refused.length).toBeGreaterThan(0);
   });

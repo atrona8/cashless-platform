@@ -13,6 +13,7 @@ import { NestFactory } from '@nestjs/core';
 import { mountApiDocs } from '../docs/api-docs';
 import { API_PREFIX, APP_CONFIG, corsAllowAll, loadConfig, type AppConfig } from '../config/config';
 import { CUSTOMER_IDENTITY } from '../customer-identity/customer-identity.port';
+import { readAuthorityBundle } from '../device-keys/public-keys';
 import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
 import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
@@ -124,15 +125,28 @@ export type TlsServerOptions = NonNullable<NestApplicationOptions['httpsOptions'
  * autorités publiques. TLS 1.3 minimum : aucune renégociation.
  */
 export function tlsServerOptions(
-  config: Pick<AppConfig, 'tlsCertFile' | 'tlsKeyFile' | 'deviceCaCertFile'>,
+  config: Pick<AppConfig, 'tlsCertFile' | 'tlsKeyFile' | 'deviceCaCertFile'> &
+    Partial<Pick<AppConfig, 'deviceCaActiveCertSha256'>> & {
+      externalModes?: Partial<AppConfig['externalModes']>;
+    },
 ): TlsServerOptions | undefined {
   if (config.tlsCertFile === null || config.tlsKeyFile === null) return undefined;
   if (config.deviceCaCertFile === null)
     throw new Error('DEVICE_CA_CERT_FILE manquant : autorité des terminaux exigée avec TLS');
+  // Mode `real` : le faisceau est validé, puis TOUTES les autorités (active et retirées) font confiance au TLS
+  // mutuel : les terminaux déjà enrôlés sous une retirée ne sont pas coupés (SC-003).
+  let ca: string | Buffer;
+  if (config.externalModes?.deviceKeys === 'real') {
+    if (config.deviceCaActiveCertSha256 == null)
+      throw new Error('DEVICE_CA_ACTIVE_CERT_SHA256 manquant : exigé en mode real avec TLS');
+    ca = readAuthorityBundle(config.deviceCaCertFile, config.deviceCaActiveCertSha256)
+      .map((authority) => authority.pem)
+      .join('\n');
+  } else ca = readFileSync(config.deviceCaCertFile);
   return {
     key: readFileSync(config.tlsKeyFile),
     cert: readFileSync(config.tlsCertFile),
-    ca: readFileSync(config.deviceCaCertFile),
+    ca,
     requestCert: true,
     rejectUnauthorized: false,
     minVersion: 'TLSv1.3',
