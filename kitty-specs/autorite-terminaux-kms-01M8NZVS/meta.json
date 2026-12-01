@@ -26,6 +26,7 @@
   "purpose_context": "Les certificats et les jetons des terminaux de paiement sont aujourd'hui signés par des faux, refusés en production (OP-N73, ADR-119). Cette mission branche ces deux signatures sur AWS KMS, déjà utilisé par la mission 12b-1, afin que les clés ne quittent jamais le service de clés et que les terminaux puissent être mis en service réel. Elle ne dépend pas du modèle d'argent, en refonte (OP-B3).",
   "purpose_tldr": "Remplacer les faux de l'autorité des terminaux et du signataire des jetons d'appareil par des clés AWS KMS, pour lever un blocage de la mise en production.",
   "slug": "autorite-terminaux-kms-01M8NZVS",
+  "status_phase": "1",
   "target_branch": "feat/autorite-terminaux-kms",
   "topology": "coord",
   "vcs": "git",
