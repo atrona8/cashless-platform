@@ -54,3 +54,30 @@ describe('certificateNotAfter', () => {
     expect(() => certificateNotAfter(NOW, 365, [])).toThrow(/sans certificat/);
   });
 });
+
+// Mission 12b-2 (WP03, FR-012) : l'échéance est bornée par l'autorité ACTIVE seule. Le service passe
+// `[ca.activeCaCertificatePem()]` (et non le faisceau) ; l'appel du service est prouvé en intégration
+// (`test/integration/devices/enrollment-kms.spec.ts`).
+describe('certificateNotAfter : faisceau actif + retirée', () => {
+  it('active lointaine + retirée proche : DEVICE_CERT_VALIDITY_DAYS, la retirée ne raccourcit pas', async () => {
+    const active = await authority(
+      new Date(NOW.getTime() - DAY),
+      new Date(NOW.getTime() + 3650 * DAY),
+    );
+    const retired = await authority(
+      new Date(NOW.getTime() - DAY),
+      new Date(NOW.getTime() + 10 * DAY),
+    );
+    expect(certificateNotAfter(NOW, 365, [active]).getTime()).toBe(NOW.getTime() + 365 * DAY);
+    // Le faisceau entier raccourcirait à tort : c'est ce que l'appelant ne doit pas faire.
+    expect(certificateNotAfter(NOW, 365, [active, retired]).getTime()).toBe(
+      NOW.getTime() + 10 * DAY,
+    );
+  });
+
+  it('active proche + retirée lointaine : fin de l’active, la retirée ne prolonge pas', async () => {
+    const end = new Date(NOW.getTime() + 100 * DAY);
+    const active = await authority(new Date(NOW.getTime() - DAY), end);
+    expect(certificateNotAfter(NOW, 365, [active]).getTime()).toBe(end.getTime());
+  });
+});

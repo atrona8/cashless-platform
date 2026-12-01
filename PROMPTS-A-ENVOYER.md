@@ -826,6 +826,13 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 12b — Intégrations réelles (services externes)
 
+> **Précision du 30/11/2026 (mission 12b-2, ADR-241 et ADR-242)** : l'autorité des terminaux et le
+> signataire des jetons d'appareil (OP-N73), nommés « 12b » dans la précision suivante, ont leurs
+> adaptateurs réels (AWS KMS) écrits par la 12b-2 ; **OP-N73 est levé côté code, en attente de
+> l'essai réel** (`device-ca`, `device-token-signer`, comptes rendus d'essai, PR relue ; procédure :
+> `docs/SERVICES-EXTERNES.md` §2.3). Le reste de la liste ci-dessous est inchangé. Écart accepté :
+> OP-N213 (C-006) ; limites : OP-N214 à OP-N217.
+
 > **Précision du 27/11/2026 (mission 12b-1, ADR-237 à ADR-240)** : la 12b-1 a écrit les adaptateurs Wave, PayDunya, Stripe, du
 > coffre des secrets des PSP, d'AWS KMS (cinq ports) et de la copie S3 des scellements ; **leur essai réel et la levée de la garde
 > de production, service par service, restent à faire** (OP-N206, OP-N209 : commande `npm run essai -w @cashless/api --
@@ -964,7 +971,69 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 12b-2 — Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS
+
+> **Décidée par le porteur le 30/11/2026**, pendant la refonte des specs d'argent (OP-B3) : avancer sur ce qui ne dépend
+> pas du modèle d'argent. Lève **OP-N73** (ADR-119) : `DeviceCaPort` et `TokenSignerPort` n'ont que des faux, refusés en
+> production ; les processus public et `tag-keys` refusent de démarrer tant que le signataire est un faux (OP-N209).
+> Réutilise l'adaptateur AWS KMS de la 12b-1 (`SignPort`, clés `ECC_NIST_P256`, `apps/api/src/kms/aws/`).
+>
+> **Dans le périmètre** : adaptateur réel du signataire des jetons d'appareil (JWT ES256, `kid`, signature `kms:Sign`
+> convertie du DER au format JOSE `r||s`) ; adaptateur réel de l'autorité des terminaux (certificat client signé par une
+> clé KMS, mêmes règles d'émission que `issueDeviceCertificate` : sujet imposé, P-256, série de 128 bits) ; certificat de
+> l'autorité ; rotation de `kid` et de l'autorité sans couper les terminaux enrôlés ; commande d'essai par service ; garde
+> de production levée pour ces deux ports seulement, par la liste `PRODUCTION_ENABLED_SERVICES` et une PR relue.
+> **Hors périmètre** : autorité et clés de la passerelle (OP-N100, OP-N101, matériel non choisi), serveur d'identité OIDC,
+> fournisseurs OTP, tout ce qui touche à l'argent (OP-B3).
+>
+> **À trancher au specify** : (1) autorité auto-signée par une clé KMS ou AWS Private CA (coût mensuel, révocation
+> fournie) ; (2) durée de vie du certificat de l'autorité et des certificats des terminaux ; (3) période de recouvrement
+> lors d'une rotation (deux autorités dans `caCertificatesPem()`, deux `kid` publiés) ; (4) droits IAM du rôle qui signe
+> (SPEC §13.2 : rôle dédié, `kms:Sign` sur ces deux clés seulement).
+
+> **Hérité / limites (ADR-241, ADR-242 ; consignation de WP08 du 30/11/2026)** : (1) **OP-N213,
+> écart C-006** (le processus public détient `kms:Sign` et `kms:GetPublicKey` sur les deux clés de
+> la mission, et sur aucune autre ; décision du porteur du 30/11/2026, D3) : mission qui le lève :
+> **mission 13**, réexamen à l'audit de sécurité externe (SPEC §13.6) ; « bloque la production » :
+> `Non` (décision du porteur du 01/12/2026) ; tests de borne : `architecture.spec.ts` (borne C-006, liste fermée de la décision A
+> : `cli/device-keys.ts`), `device-signing-keys.spec.ts`, `public-process-ports.spec.ts` ; (2)
+> **OP-N73 levé côté code, en attente de l'essai réel** : services `device-ca` et
+> `device-token-signer` à lever (hors de `PRODUCTION_ENABLED_SERVICES`, vide) ; (3) **essais réels à
+> faire par le porteur** : `npm run essai -w @cashless/api -- device-ca` et `--
+> device-token-signer`, comptes rendus `docs/essais/<service>.json`, PR relue qui ajoute les deux
+> services à la liste (procédure : `docs/SERVICES-EXTERNES.md` §2.3) ; **aucun essai n'a eu lieu
+> contre AWS** ; (4) **OP-N214 à OP-N217** (limites : bornes de preuve du test d'architecture,
+> démarrage dégradé et clés, mineurs, clé retirée sans borne codée) : classées par le porteur le
+> 01/12/2026, mission 13 ; **OP-N217 bloque la production** ; (5) **fichiers à faire
+> relire par une personne** : liste au §17 de `docs/POINTS_OUVERTS.md` et dans
+> `docs/passation-12b-2/preuves.md`.
+
+- [x] /spec-kitty.specify (30/11/2026, mission `autorite-terminaux-kms-01M8NZVS`, spec `a59f11c3` : 14 FR, 5 NFR, 7 C ; décisions du porteur : autorité auto-signée à clé KMS, rotation par recouvrement, signature par le processus public, écart C-006 à consigner) Adaptateurs réels de l'autorité des terminaux (`DeviceCaPort`) et du signataire des jetons d'appareil (`TokenSignerPort`) sur AWS KMS (SPECIFICATION §8.2, §13.2, §13.4 ; ADR-107, ADR-119 ; OP-N73, OP-N209) : jetons ES256 signés par `kms:Sign` (DER vers `r||s`), certificats clients des terminaux signés par une clé KMS selon les règles d'émission existantes, rotation sans couper les terminaux enrôlés, commande d'essai par service, garde de production levée pour ces deux ports seulement après essai réel et PR relue. Clés jamais hors du KMS ; aucun faux en production.
+- [x] /spec-kitty.plan (30/11/2026, plan `edb09e8a`, artefacts `7285b072` ; décisions du porteur : D4 démarrage en mode dégradé si KMS injoignable, D5 ajout rétrocompatible de `503 SERVICE_UNAVAILABLE` à `enrollDevice` et `refreshDeviceToken` ; signataire lié aux seules clés des terminaux dans le public, clés publiques en configuration, `tag-keys` sans droit KMS) Réutiliser `AwsKms` et `SignPort` de la 12b-1 (aucune nouvelle dépendance sans `docs/08-pile-logicielle.md`) ; vecteurs de test : signature ECDSA vérifiée par `jose` et `@peculiar/x509` contre la clé publique ; aucun appel réseau en test (KMS local simulé, comme la 12b-1) ; tests de borne d'OP-N73 (`device-latency.spec.ts`, `production-guard.spec.ts`) adaptés sans élargir la limite ; contrat `openapi.yaml` inchangé.
+- [x] /spec-kitty.tasks (30/11/2026, `bf0f3bc7` : 8 lots, T001-T034, lanes a…h ; `interfaces.md`, fiche `docs/passation-12b-2/fiche-implementation.md`)
+- [x] spec-kitty next --agent claude --mission autorite-terminaux-kms-01M8NZVS (30/11-01/12/2026, boucle CLI, 8 lots sur 8 approuvés)
+- [x] /spec-kitty.review --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, relecteurs distincts par lot ; WP02, WP03, WP06, WP08 au cycle 2 ; addendum post-review `c3348736`)
+- [x] /spec-kitty.accept --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, `56779085`, après la PR #32 dans `main`)
+- [x] spec-kitty consolidate --mission autorite-terminaux-kms-01M8NZVS (01/12/2026, 1er essai, squash `efd691cb`, code = tête testée de la lane h `b5fab3c2` + PR #32)
+
+---
+
 ## Mission 13 — Recette V1
+
+> **Hérité de la 12b-2 (30/11/2026, ADR-241 et ADR-242 ; classements décidés par le porteur le
+> 01/12/2026)** : OP-N213 (écart C-006 : le processus public détient `kms:Sign` et
+> `kms:GetPublicKey` sur les deux clés des terminaux ; ne bloque pas la production ; réexamen à
+> l'audit de sécurité externe, SPEC §13.6 ; test de borne `architecture.spec.ts` (b) de WP02 et
+> `public-process-ports.spec.ts` de WP06), OP-N214 (ne bloque pas : lever les limites de preuve du
+> test d'architecture, graphe d'import complet pour l'import pour effet, l'`import()` dynamique et
+> l'accès calculé par chaîne, et un test permanent de `DEVICE_CA_GUARD` sur le graphe public),
+> OP-N215 (démarrage dégradé, clés : ne bloque pas ; `AccessDenied` et limitation de débit qui
+> dégradent sont acceptés, **test à écrire en mission 13**), OP-N216 (mineurs : ne bloque pas), et
+> **OP-N217 (clé retirée parce que compromise, sans borne codée : bloque la production)** : le code
+> n'impose aucune durée à une clé retirée, qui reste acceptée tant qu'elle est dans le faisceau ou
+> le JWKS ; à lever par une borne codée **ou** par la procédure de retrait (`quickstart.md` de la
+> 12b-2, « Clé compromise ») jouée et testée en recette ; essais réels et levée des services `device-ca` et
+> `device-token-signer` (porteur, avant la recette).
 
 > **Hérité de la 12b-1 (27/11/2026, ADR-240 ; mission 13 décidée par le porteur le 27/11/2026 pour OP-N207, OP-N208, OP-N211)** :
 > OP-N205 (mesurer à la recette, avec plusieurs instances, la borne « une relecture par recharge et par minute » ; **la décision

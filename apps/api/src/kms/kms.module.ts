@@ -10,7 +10,7 @@ import type { ExternalService } from '../external-services/services';
 import { AwsKms } from './aws/aws-kms';
 import { createAwsKmsClient } from './aws/aws-kms-client';
 import { FakeKms } from './fake-kms';
-import { KMS_PORT_TOKENS, type KmsCapability } from './kms.ports';
+import { KMS_PORT_TOKENS, type KmsCapability, type SignPort } from './kms.ports';
 import { FakeInProductionError, KMS_PROVIDER, UntriedInProductionError } from './production-guard';
 
 // Le jeton est défini dans `production-guard.ts` : le démarrage commun (`processes/bootstrap.ts`, chargé par TOUS les
@@ -43,6 +43,36 @@ export function createKms(
   const ports = new AwsKms(createAwsKmsClient({ aws })).forCapabilities(capabilities);
   // `service` et `isFake` : la garde de production lit ces deux marques ; l'objet reste un simple jeu de fermetures.
   return Object.freeze({ ...ports, isFake: false, service: 'kms' as const });
+}
+
+export type DeviceSigningKmsConfig = Pick<AppConfig, 'production'> &
+  Partial<Pick<AppConfig, 'aws'>> & { externalModes?: Partial<AppConfig['externalModes']> };
+
+/** Mode des clés des terminaux : réglage absent = `real` en production, `fake` ailleurs (interfaces.md §4). */
+function deviceKeysMode(config: DeviceSigningKmsConfig): 'fake' | 'real' {
+  return config.externalModes?.deviceKeys ?? (config.production ? 'real' : 'fake');
+}
+
+/**
+ * Écart C-006 (accepté par le porteur, 30/11/2026) : l'unique voie par laquelle `device-keys/` atteint KMS. Ne rend
+ * que `sign` et `publicKey` (jamais `SIGN_PORT`, `KMS_PROVIDER`, ni un droit d'administration) ; aucun module Nest
+ * global. Le choix de la clé (une des deux références configurées) est fait par `DeviceSigningKeys`, pas ici. La garde
+ * des services `device-ca` et `device-token-signer` est faite par leurs fabriques (WP03, WP04), pas par `kms`.
+ */
+export function createDeviceSigningKms(
+  config: DeviceSigningKmsConfig,
+): Pick<SignPort, 'sign' | 'publicKey'> {
+  if (deviceKeysMode(config) === 'fake') {
+    if (config.production)
+      throw new FakeInProductionError(['le signataire des clés des terminaux']);
+    const fake = new FakeKms();
+    return Object.freeze({
+      sign: (ref: string, message: Uint8Array) => fake.sign(ref, message),
+      publicKey: (ref: string) => fake.publicKey(ref),
+    });
+  }
+  const aws = config.aws ?? { region: 'eu-west-3', endpoint: null };
+  return new AwsKms(createAwsKmsClient({ aws })).forCapabilities(['sign']);
 }
 
 @Module({})

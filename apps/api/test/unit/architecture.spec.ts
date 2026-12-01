@@ -76,9 +76,27 @@ describe('architecture', () => {
 
   // ----- Mission bracelets-nfc : séparation des droits sur le service de clés (SPECIFICATION §3.2, NFR-005) -----
 
+  type SourceFile = { path: string; text: string };
+  /** Fichier visé par l'import `source` écrit dans `from` (chemin relatif de src/), ou null (paquet externe). */
+  function resolveImport(
+    from: string,
+    source: string,
+    byPath: Map<string, SourceFile>,
+  ): string | null {
+    if (!source.startsWith('.')) return null;
+    const parts = from.split('/').slice(0, -1);
+    for (const segment of source.split('/')) {
+      if (segment === '.' || segment === '') continue;
+      if (segment === '..') parts.pop();
+      else parts.push(segment);
+    }
+    const base = parts.join('/');
+    return byPath.has(`${base}.ts`) ? `${base}.ts` : `${base}/index.ts`;
+  }
+
   /** Fichiers atteignables depuis `entry` en suivant les imports relatifs (analyse statique). */
-  function reachable(entry: string): Set<string> {
-    const byPath = new Map(files.map((file) => [file.path, file]));
+  function reachable(entry: string, list: readonly SourceFile[] = files): Set<string> {
+    const byPath = new Map(list.map((file) => [file.path, file]));
     const seen = new Set<string>();
     const queue = [entry];
     while (queue.length > 0) {
@@ -87,20 +105,27 @@ describe('architecture', () => {
       const file = byPath.get(current);
       if (!file) continue;
       seen.add(current);
-      const dir = current.split('/').slice(0, -1);
       for (const source of imports(file.text)) {
-        if (!source.startsWith('.')) continue;
-        const parts = [...dir];
-        for (const segment of source.split('/')) {
-          if (segment === '.' || segment === '') continue;
-          if (segment === '..') parts.pop();
-          else parts.push(segment);
-        }
-        const base = parts.join('/');
-        queue.push(byPath.has(`${base}.ts`) ? `${base}.ts` : `${base}/index.ts`);
+        const target = resolveImport(current, source, byPath);
+        if (target !== null) queue.push(target);
       }
     }
     return seen;
+  }
+
+  /** Fichiers de `from` (dans `among`) qui importent directement `target`. */
+  function directImporters(
+    list: readonly SourceFile[],
+    among: ReadonlySet<string>,
+    target: string,
+  ): string[] {
+    const byPath = new Map(list.map((file) => [file.path, file]));
+    return list
+      .filter((file) => among.has(file.path))
+      .filter((file) =>
+        imports(file.text).some((source) => resolveImport(file.path, source, byPath) === target),
+      )
+      .map((file) => file.path);
   }
 
   const BASE_ROOTS = {
@@ -157,19 +182,225 @@ describe('architecture', () => {
   const code = (text: string): string =>
     text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-  it('l’API publique n’atteint aucun fichier du service de clés qui donne un port', () => {
+  // Écart C-006 (accepté par le porteur, 30/11/2026 ; mission 12b-2, interfaces.md §8) : le public ne reçoit que le
+  // signataire lié de `device-keys/`. Exemption ÉTROITE et figée : ces trois fichiers du service de clés, et
+  // seulement par `device-keys/device-keys.module.ts`. L'agrandir exige une décision du porteur et un ADR.
+  const KMS_EXEMPT = ['kms/kms.module.ts', 'kms/kms.ports.ts', 'kms/fake-kms.ts'] as const;
+  const KMS_ENTRY = 'device-keys/device-keys.module.ts';
+  const TOKENS_AND_MODULE =
+    /KmsModule|MAC_PORT|DATA_KEY_PORT|DECRYPT_PORT|KEY_ADMIN_PORT|SIGN_PORT/;
+
+  /** Ce que `entry` atteint du service de clés en violation de la borne C-006 (liste vide : borne respectée). */
+  function publicKmsViolations(list: readonly SourceFile[], entry: string): string[] {
+    const seen = reachable(entry, list);
+    const found: string[] = [];
+    for (const target of KMS_EXEMPT)
+      for (const importer of directImporters(list, seen, target))
+        if (importer !== KMS_ENTRY && !importer.startsWith('kms/'))
+          found.push(`${importer} importe ${target}`);
+    for (const path of seen) {
+      if ((KMS_EXEMPT as readonly string[]).includes(path)) continue;
+      const text = code(list.find((f) => f.path === path)!.text);
+      if (TOKENS_AND_MODULE.test(text)) found.push(`${path} nomme le module ou un jeton de port`);
+    }
+    return found;
+  }
+
+  it('l’API publique n’atteint le service de clés que par device-keys/device-keys.module.ts', () => {
     const seen = reachable(ROOTS.public);
     expect(seen.has('app.module.ts')).toBe(true);
-    // claim-hash (empreinte des codes), production-guard et zeroize ne donnent aucun droit de clé.
-    const forbidden = ['kms/kms.ports.ts', 'kms/fake-kms.ts', 'kms/kms.module.ts'];
-    expect(forbidden.filter((path) => seen.has(path))).toEqual([]);
+    // Les trois fichiers exemptés ne sont atteints que si le seul importeur permis l'est.
+    if (KMS_EXEMPT.some((path) => seen.has(path))) expect(seen.has(KMS_ENTRY)).toBe(true);
+    expect(publicKmsViolations(files, ROOTS.public)).toEqual([]);
+    // Le seul importeur de kms.module.ts atteint par le public est device-keys.module.ts (vide tant que WP03 et
+    // WP04 ne l'importent pas).
+    const importers = directImporters(files, seen, 'kms/kms.module.ts');
+    expect(importers.filter((path) => path !== KMS_ENTRY)).toEqual([]);
+  });
+
+  it('device-keys/ ne nomme jamais le module du service de clés, KMS_PROVIDER ni un jeton de port', () => {
+    const inDir = files.filter((file) => file.path.startsWith('device-keys/'));
+    expect(inDir.length).toBeGreaterThanOrEqual(5);
     expect(
-      [...seen].filter((path) =>
-        /KmsModule|MAC_PORT|DATA_KEY_PORT|DECRYPT_PORT|KEY_ADMIN_PORT|SIGN_PORT/.test(
-          code(files.find((f) => f.path === path)!.text),
-        ),
-      ),
+      inDir
+        .filter((file) =>
+          new RegExp(`${TOKENS_AND_MODULE.source}|KMS_PROVIDER`).test(code(file.text)),
+        )
+        .map((file) => file.path),
     ).toEqual([]);
+  });
+
+  // Fabriques du signataire lié : un second signataire lié à d'autres références élargirait l'écart C-006. Seuls
+  // leur définition et `device-keys.module.ts` les nomment. WP07 (`cli/device-keys.ts`) aura besoin d'un signataire
+  // lié à la clé qu'il crée : il n'est PAS exempté d'avance (décision du porteur et ADR à prévoir).
+  const SIGNER_FACTORIES =
+    /\b(createDeviceKeysParts|createDeviceSigningKeys|buildDeviceKeysRuntime|createDeviceSigningKms|bindDeviceSigningKeys)\b/;
+  const FACTORY_FILES = [
+    'device-keys/device-keys.module.ts',
+    'device-keys/device-signing-keys.ts',
+    'kms/kms.module.ts',
+  ];
+  // Décision du porteur (30/11/2026, option A) : LISTE FERMÉE de commandes hors processus qui nomment une fabrique du
+  // signataire lié. Trois conditions, testées plus bas : aucune racine de `ROOTS` ne les atteint, elles refusent de
+  // tourner si NODE_ENV=production, elles ne signent qu'avec la clé qu'elles viennent de créer. Toute entrée de plus
+  // exige une décision du porteur et un ADR.
+  const FACTORY_EXEMPT: readonly string[] = ['cli/device-keys.ts'];
+  const factoryNamers = (
+    list: readonly SourceFile[],
+    exempt: readonly string[] = FACTORY_EXEMPT,
+  ): string[] =>
+    list
+      .filter((file) => !FACTORY_FILES.includes(file.path))
+      .filter((file) => !exempt.includes(file.path))
+      .filter((file) => SIGNER_FACTORIES.test(code(file.text)))
+      .map((file) => file.path);
+
+  it('aucun fichier de src/ hors device-keys.module.ts (et des définitions) ne nomme une fabrique du signataire lié', () => {
+    expect(factoryNamers(files)).toEqual([]);
+    for (const name of [
+      'createDeviceKeysParts',
+      'createDeviceSigningKeys',
+      'buildDeviceKeysRuntime',
+      'createDeviceSigningKms',
+      'bindDeviceSigningKeys',
+    ])
+      expect(
+        factoryNamers([...files, { path: 'cli/autre.ts', text: `const f = ${name}(x);` }]),
+      ).toEqual(['cli/autre.ts']);
+    // Les trois fichiers exemptés nomment bien chacun leur fabrique (l'assertion n'est pas vide de sens).
+    for (const path of FACTORY_FILES)
+      expect(SIGNER_FACTORIES.test(code(files.find((f) => f.path === path)!.text))).toBe(true);
+  });
+
+  it('exemption des commandes hors processus : liste fermée, nécessaire, jamais atteinte par une racine', () => {
+    expect(FACTORY_EXEMPT).toContain('cli/device-keys.ts');
+    for (const path of FACTORY_EXEMPT) {
+      // Chaque entrée existe et nomme bien une fabrique (sinon l'exemption ne sert à rien).
+      const file = files.find((f) => f.path === path);
+      expect(file).toBeDefined();
+      expect(SIGNER_FACTORIES.test(code(file!.text))).toBe(true);
+      // Condition 1 : aucune racine de processus ne l'atteint, et aucun fichier ne l'importe.
+      for (const root of Object.values(ROOTS)) expect(reachable(root).has(path)).toBe(false);
+      expect(directImporters(files, new Set(files.map((f) => f.path)), path)).toEqual([]);
+    }
+    // Sans l'exemption, la commande serait signalée : la liste est bien ce qui la permet.
+    expect(factoryNamers(files, [])).toEqual([...FACTORY_EXEMPT].sort());
+    // Contrôle : un fichier hors liste qui nomme une fabrique reste attrapé.
+    expect(
+      factoryNamers([
+        ...files,
+        { path: 'cli/autre.ts', text: 'const f = bindDeviceSigningKeys(x);' },
+      ]),
+    ).toEqual(['cli/autre.ts']);
+    // Contrôle : un fichier exempté atteint depuis une racine est attrapé.
+    const mutated = files.map((file) =>
+      file.path === ROOTS.public
+        ? { ...file, text: `${file.text}\nimport { m } from '../cli/device-keys';` }
+        : file,
+    );
+    expect(reachable(ROOTS.public, mutated).has('cli/device-keys.ts')).toBe(true);
+  });
+
+  it('commande device-keys (exemptée) : refus en production avant toute lecture, signataire lié à la seule clé créée', () => {
+    const text = code(files.find((f) => f.path === 'cli/device-keys.ts')!.text);
+    // Condition 2 : le refus précède la lecture des arguments, des réglages et tout appel à KMS (test de comportement :
+    // test/unit/cli/device-keys.spec.ts).
+    const main = text.slice(text.indexOf('export async function main'));
+    const refusal = main.indexOf("=== 'production'");
+    expect(refusal).toBeGreaterThan(0);
+    for (const later of ['parseArgs(', 'loadConfig(', 'createKms(', 'createDeviceSigningKms('])
+      expect(main.indexOf(later)).toBeGreaterThan(refusal);
+    // Condition 3 : une seule fabrique, liée à la référence créée ; ni référence configurée, ni autre fabrique.
+    expect(text.match(/\bbindDeviceSigningKeys\(/g)).toHaveLength(1);
+    expect(text).toMatch(/refs:\s*\{\s*ca:\s*ref,\s*token:\s*ref\s*\}/);
+    expect(text).not.toMatch(
+      /createDeviceKeysParts|createDeviceSigningKeys|buildDeviceKeysRuntime|deviceCaKeyRef|deviceTokenKeyRef/,
+    );
+  });
+
+  it('device-keys/public-keys.ts n’atteint que lui-même (aucun accès transitif au service de clés)', () => {
+    expect([...reachable('device-keys/public-keys.ts')]).toEqual(['device-keys/public-keys.ts']);
+    for (const target of ['../kms/kms.ports', './device-signing-keys', './device-keys.module']) {
+      const mutated = files.map((file) =>
+        file.path === 'device-keys/public-keys.ts'
+          ? { ...file, text: `${file.text}\nimport { z } from '${target}';` }
+          : file,
+      );
+      expect(reachable('device-keys/public-keys.ts', mutated).size).toBeGreaterThan(1);
+    }
+  });
+
+  it('C-006 (contrôle) : un importeur du service de clés hors device-keys.module.ts est attrapé', () => {
+    const root = 'x/root.ts';
+    const withRoot = (extra: SourceFile[], extraImports: string[]): SourceFile[] => [
+      ...files.filter((file) => !extra.some((e) => e.path === file.path)),
+      ...extra,
+      {
+        path: root,
+        text: `import { p } from '../processes/public.module';\n${extraImports.map((i, n) => `import { e${n} } from '${i}';`).join('\n')}`,
+      },
+    ];
+    expect(publicKmsViolations(withRoot([], []), root)).toEqual([]);
+    for (const [path, target] of [
+      ['device-ca/x.ts', '../kms/kms.module'],
+      ['device-tokens/x.ts', '../kms/kms.module'],
+      ['device-ca/y.ts', '../kms/kms.ports'],
+      ['device-tokens/y.ts', '../kms/fake-kms'],
+    ] as const) {
+      const evil = { path, text: `import { x } from '${target}';` };
+      const violations = publicKmsViolations(
+        withRoot([evil], [`../${path.replace('.ts', '')}`]),
+        root,
+      );
+      expect(violations).toContain(`${path} importe ${target.replace('../', '') + '.ts'}`);
+    }
+    // Cas permis (WP03, WP04) : un fichier qui importe device-keys.module.ts et device-signing-keys.ts.
+    const allowed = {
+      path: 'device-ca/ok.ts',
+      text: "import { a } from '../device-keys/device-keys.module';\nimport { b } from '../device-keys/device-signing-keys';",
+    };
+    expect(publicKmsViolations(withRoot([allowed], ['../device-ca/ok']), root)).toEqual([]);
+    // Le module d'un processus à droits de clés atteint par le public : importe kms.module.ts.
+    const tagKeys = files.find((file) => file.path === 'processes/tag-keys.module.ts')!;
+    expect(
+      publicKmsViolations(withRoot([tagKeys], ['../processes/tag-keys.module']), root).length,
+    ).toBeGreaterThan(0);
+    // device-keys.module.ts lui-même est permis ; mais un fichier de device-keys/ qui nomme SIGN_PORT ne l'est pas.
+    const named = { path: 'device-keys/key-check.ts', text: 'const t = SIGN_PORT;' };
+    expect(publicKmsViolations(withRoot([named], ['../device-keys/key-check']), root)).toContain(
+      'device-keys/key-check.ts nomme le module ou un jeton de port',
+    );
+  });
+
+  /** Fichiers de `device-keys/` que les processus qui n'ont pas droit à ce signataire atteignent. */
+  function deviceKeysReachers(
+    list: readonly SourceFile[],
+    roots: Record<string, string>,
+  ): string[] {
+    const found: string[] = [];
+    for (const [name, root] of Object.entries(roots)) {
+      if (name === 'public' || name === 'key-admin') continue;
+      // `public-keys.ts` (lecture du matériel public, aucun droit de clé) est permis aux vérificateurs de jetons.
+      for (const path of reachable(root, list))
+        if (path.startsWith('device-keys/') && path !== 'device-keys/public-keys.ts')
+          found.push(`${name} : ${path}`);
+    }
+    return found;
+  }
+
+  it('aucun processus autre que public et key-admin n’atteint le signataire de device-keys/', () => {
+    expect(deviceKeysReachers(files, ROOTS)).toEqual([]);
+    const mutated = files.map((file) =>
+      file.path === ROOTS['tag-keys']
+        ? { ...file, text: `${file.text}\nimport { k } from '../device-keys/device-keys.module';` }
+        : file,
+    );
+    expect(deviceKeysReachers(mutated, ROOTS)).toContain(
+      'tag-keys : device-keys/device-keys.module.ts',
+    );
+    // Le matériel public ne touche jamais le service de clés.
+    const publicKeys = files.find((file) => file.path === 'device-keys/public-keys.ts')!;
+    expect(imports(publicKeys.text).filter((source) => /kms/.test(source))).toEqual([]);
   });
 
   it.each(PROCESS_NAMES)('processus %s : demande exactement ses droits de clé', (name) => {
@@ -505,14 +736,18 @@ describe('architecture', () => {
     expect(importersOf(files, '@aws-sdk/client-s3', 'sealing/')).toEqual([]);
   });
 
-  it('(b) aucun module chargé par le processus public (main.ts) n’importe src/kms/aws/', () => {
+  it('(b) le processus public n’atteint src/kms/aws/ que par kms/kms.module.ts, lui-même seulement par device-keys.module.ts', () => {
     for (const entry of ['main.ts', ROOTS.public]) {
       const seen = reachable(entry);
       expect(seen.size).toBeGreaterThan(10);
-      expect([...seen].filter((path) => path.startsWith('kms/aws/'))).toEqual([]);
-      expect(seen.has('kms/kms.module.ts')).toBe(false);
+      // L'atteignabilité transitive par kms.module.ts est permise (écart C-006) ; tout autre accès ne l'est pas.
+      if ([...seen].some((path) => path.startsWith('kms/aws/')))
+        expect(seen.has('kms/kms.module.ts')).toBe(true);
+      expect(
+        directImporters(files, seen, 'kms/kms.module.ts').filter((path) => path !== KMS_ENTRY),
+      ).toEqual([]);
     }
-    // Seul kms.module.ts atteint le client réel, et c'est lui que le public n'atteint pas.
+    // Seul kms.module.ts atteint le client réel (test (a), inchangé en substance).
     const users = files
       .filter((file) => !file.path.startsWith('kms/aws/'))
       .filter((file) =>

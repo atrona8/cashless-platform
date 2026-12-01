@@ -87,6 +87,21 @@ export interface AppConfig {
    * Présente en production : refus de démarrer.
    */
   deviceCaFakeKeyFile: string | null;
+  /**
+   * Empreinte SHA-256 (64 hex minuscules) du certificat de l'autorité ACTIVE dans le faisceau
+   * `DEVICE_CA_CERT_FILE` (`DEVICE_CA_ACTIVE_CERT_SHA256`) ; exigée en mode `real`, sinon `null`.
+   */
+  deviceCaActiveCertSha256: string | null;
+  /** Référence KMS (ARN ou alias) de la clé de l'autorité active (`DEVICE_CA_KEY_REF`) ; exigée par la fabrique de WP02. */
+  deviceCaKeyRef: string | null;
+  /** JWKS des clés publiques de jetons d'appareil (`DEVICE_TOKEN_PUBLIC_KEYS_FILE`) ; exigé en mode `real`. Jamais lu par `loadConfig`. */
+  deviceTokenPublicKeysFile: string | null;
+  /** `kid` de la clé de jetons ACTIVE (`DEVICE_TOKEN_ACTIVE_KID`) ; exigé en mode `real`. */
+  deviceTokenActiveKid: string | null;
+  /** Référence KMS (ARN ou alias) de la clé de jetons active (`DEVICE_TOKEN_KEY_REF`) ; exigée par la fabrique de WP02. */
+  deviceTokenKeyRef: string | null;
+  /** Délai d'un appel KMS des clés des terminaux (`DEVICE_KEYS_KMS_TIMEOUT_MS`, 500 à 30 000, défaut 5000). */
+  deviceKeysKmsTimeoutMs: number;
   /** Émetteur (`iss`) des jetons d'appareil (`DEVICE_TOKEN_ISSUER`, contracts/device-tokens.md). */
   deviceTokenIssuer: string;
   /**
@@ -194,6 +209,12 @@ export interface ExternalModes {
   pspSecrets: ExternalMode;
   kms: ExternalMode;
   sealCopy: ExternalMode;
+  /**
+   * Mission 12b-2 (`DEVICE_KEYS`) : autorité des terminaux et signataire des jetons. Toujours posé par `loadConfig` ;
+   * absent dans les configurations construites à la main, donc traité comme le chemin actuel (`real` en production,
+   * `fake` ailleurs).
+   */
+  deviceKeys?: ExternalMode;
 }
 
 export const IOS_APP_ATTEST_ENVIRONMENTS = ['production', 'development'] as const;
@@ -1083,19 +1104,96 @@ function httpsUrl(
   return value.replace(/\/+$/, '');
 }
 
+/** Référence KMS : forme seulement (non vide, sans espace, 2 048 caractères au plus) ; la valeur n'est jamais citée. */
+function kmsKeyRef(env: NodeJS.ProcessEnv, name: string): string | null {
+  const value = env[name];
+  if (value === undefined || value === '') return null;
+  if (value.length > 2048 || /\s/.test(value))
+    throw new Error(`${name} : référence de clé invalide (sans espace, 2048 caractères au plus)`);
+  return value;
+}
+
+/**
+ * Réglages de l'autorité des terminaux et du signataire des jetons (mission 12b-2, `interfaces.md` §2). Aucun
+ * fichier n'est lu ici : le contenu est contrôlé par `readAuthorityBundle` et `readTokenJwks`. Les `…_KEY_REF` ne sont
+ * exigées que par la fabrique du processus public (`loadConfig` ne connaît pas le processus).
+ */
+function deviceKeysSettings(
+  env: NodeJS.ProcessEnv,
+  real: boolean,
+): Pick<
+  AppConfig,
+  | 'deviceCaActiveCertSha256'
+  | 'deviceCaKeyRef'
+  | 'deviceTokenPublicKeysFile'
+  | 'deviceTokenActiveKid'
+  | 'deviceTokenKeyRef'
+  | 'deviceKeysKmsTimeoutMs'
+> {
+  const sha = env.DEVICE_CA_ACTIVE_CERT_SHA256 || null;
+  if (sha !== null && !/^[0-9a-fA-F]{64}$/.test(sha))
+    throw new Error('DEVICE_CA_ACTIVE_CERT_SHA256 : 64 caractères hexadécimaux attendus');
+  const keysFile = env.DEVICE_TOKEN_PUBLIC_KEYS_FILE || null;
+  const activeKid = env.DEVICE_TOKEN_ACTIVE_KID || null;
+  if (real) {
+    if (!env.DEVICE_CA_CERT_FILE)
+      throw new Error(
+        'DEVICE_CA_CERT_FILE manquant : faisceau des autorités obligatoire (DEVICE_KEYS=real)',
+      );
+    if (sha === null)
+      throw new Error(
+        'DEVICE_CA_ACTIVE_CERT_SHA256 manquant : empreinte de l’autorité active obligatoire (DEVICE_KEYS=real)',
+      );
+    if (keysFile === null)
+      throw new Error(
+        'DEVICE_TOKEN_PUBLIC_KEYS_FILE manquant : JWKS des clés de jetons obligatoire (DEVICE_KEYS=real)',
+      );
+    if (activeKid === null)
+      throw new Error(
+        'DEVICE_TOKEN_ACTIVE_KID manquant : kid de la clé active obligatoire (DEVICE_KEYS=real)',
+      );
+    if (env.DEVICE_CA_FAKE_KEY_FILE)
+      throw new Error('DEVICE_CA_FAKE_KEY_FILE posé : clé de test interdite avec DEVICE_KEYS=real');
+  }
+  return {
+    deviceCaActiveCertSha256: sha === null ? null : sha.toLowerCase(),
+    deviceCaKeyRef: kmsKeyRef(env, 'DEVICE_CA_KEY_REF'),
+    deviceTokenPublicKeysFile: keysFile,
+    deviceTokenActiveKid: activeKid,
+    deviceTokenKeyRef: kmsKeyRef(env, 'DEVICE_TOKEN_KEY_REF'),
+    deviceKeysKmsTimeoutMs: optionalInt(env, 'DEVICE_KEYS_KMS_TIMEOUT_MS', {
+      min: 500,
+      max: 30000,
+      default: 5000,
+    }),
+  };
+}
+
 /** Réglages des services externes (mission 12b-1, `interfaces.md` §2). Aucun secret : ils vivent dans le coffre. */
 function externalServiceSettings(
   env: NodeJS.ProcessEnv,
   production: boolean,
 ): Pick<
   AppConfig,
-  'externalModes' | 'pspHttpTimeoutMs' | 'pspBases' | 'waveDefaultUrls' | 'aws' | 'sealCopy'
+  | 'externalModes'
+  | 'pspHttpTimeoutMs'
+  | 'pspBases'
+  | 'waveDefaultUrls'
+  | 'aws'
+  | 'sealCopy'
+  | 'deviceCaActiveCertSha256'
+  | 'deviceCaKeyRef'
+  | 'deviceTokenPublicKeysFile'
+  | 'deviceTokenActiveKid'
+  | 'deviceTokenKeyRef'
+  | 'deviceKeysKmsTimeoutMs'
 > {
   const externalModes: ExternalModes = {
     psp: externalMode(env, 'PSP_ADAPTERS', production),
     pspSecrets: externalMode(env, 'PSP_SECRET_STORE', production),
     kms: externalMode(env, 'KMS_BACKEND', production),
     sealCopy: externalMode(env, 'SEAL_COPY', production),
+    deviceKeys: externalMode(env, 'DEVICE_KEYS', production),
   };
   const endpoint = env.AWS_ENDPOINT_URL;
   if (production && endpoint !== undefined && endpoint !== '')
@@ -1108,6 +1206,7 @@ function externalServiceSettings(
     throw new Error('SEAL_COPY_BUCKET manquant : seau exigé quand SEAL_COPY=real');
   return {
     externalModes,
+    ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
     pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
       min: 1000,
       max: 30000,

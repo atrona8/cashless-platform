@@ -60,6 +60,13 @@ import {
 } from '../../src/security/port-tokens';
 import { FakeEdgeCa } from '../../src/edge/ca/fake-edge-ca';
 import { DEVICE_PRODUCTION, testTls } from '../support/tls';
+import { KmsDeviceCa } from '../../src/device-ca/kms-device-ca';
+import { assertDeviceCaAllowed, createDeviceCa } from '../../src/device-ca/device-ca.module';
+import { KmsTokenSigner } from '../../src/device-tokens/kms-token-signer';
+import { createDeviceTokenSigner } from '../../src/device-tokens/device-token-signing.module';
+import { createDeviceSigningKeys } from '../../src/device-keys/device-keys.module';
+import type { DeviceAuthority, DeviceTokenPublicKey } from '../../src/device-keys/public-keys';
+import { makeAuthorityBundle, makeTokenJwks } from '../support/device-keys-fixtures';
 
 const PRODUCTION = { production: true };
 const LOCAL = { production: false };
@@ -482,6 +489,22 @@ describe('faux adaptateur à signal (FakeSignalPspAdapter) : refusé en producti
 describe('marques des adaptateurs réels (interfaces §6) lues par la garde de démarrage', () => {
   const http = new PspHttpClient({ pspHttpTimeoutMs: 5000 });
   const cfg = loadConfig({ NODE_ENV: 'test', SEAL_COPY: 'real', SEAL_COPY_BUCKET: 'b-test' });
+  const deviceKeys = createDeviceSigningKeys(
+    {
+      production: false,
+      externalModes: { deviceKeys: 'real' } as ExternalModes,
+      deviceCaKeyRef: 'fake-kms:ecc:device-ca',
+      deviceTokenKeyRef: 'fake-kms:ecc:device-token',
+    },
+    new FakeKms(),
+  );
+  const stubAuthority = {
+    cert: {},
+    pem: '',
+    sha256: '',
+    active: true,
+  } as unknown as DeviceAuthority;
+  const stubTokenKey = { kid: 'k', jwk: { kty: 'EC' }, active: true } as DeviceTokenPublicKey;
   const real: Array<[string, object, string]> = [
     ['Wave', new WavePspAdapter(http, cfg), 'psp.wave'],
     ['PayDunya', new PayDunyaPspAdapter(http, cfg), 'psp.paydunya'],
@@ -493,6 +516,13 @@ describe('marques des adaptateurs réels (interfaces §6) lues par la garde de d
     ],
     ['KMS', new AwsKms(new KMSClient({ region: 'eu-west-3' })), 'kms'],
     ['copie', new S3SealCopy(new S3Client({ region: 'eu-west-3' }), cfg), 'seal-copy'],
+    // Mission 12b-2 : construits sur le faux de WP02 (aucun appel à KMS), matériel public minimal.
+    ['autorité des terminaux', new KmsDeviceCa(deviceKeys, [stubAuthority]), 'device-ca'],
+    [
+      'signataire des jetons',
+      new KmsTokenSigner(deviceKeys, [stubTokenKey]),
+      'device-token-signer',
+    ],
   ];
 
   it.each(real)(
@@ -569,4 +599,93 @@ describe('garde de démarrage : un service réel non listé est refusé comme un
     );
     expect(() => assertProcessIsSafe(processWith(false, SIGN_PORT, kms) as never)).not.toThrow();
   });
+});
+
+describe('mission 12b-2 : device-ca et device-token-signer, garde de production (FR-011, C-004)', () => {
+  const REAL = { externalModes: { deviceKeys: 'real' as const } };
+  const CA_FILES = { deviceCaCertFile: null, deviceCaFakeKeyFile: null } as const;
+
+  it('production : le faux de l’autorité est refusé, qu’il vienne du mode ou de l’absence de mode', () => {
+    for (const config of [
+      { production: true, ...CA_FILES },
+      { production: true, ...CA_FILES, externalModes: { deviceKeys: 'fake' } },
+    ])
+      expect(() => assertDeviceCaAllowed(config as never)).toThrow(FakeInProductionError);
+    expect(() => assertDeviceCaAllowed({ production: false } as never)).not.toThrow();
+  });
+
+  it('production : l’autorité réelle est refusée tant que device-ca n’est pas listé (liste du code vide)', async () => {
+    const config = { production: true, ...CA_FILES, ...REAL };
+    expect(() => assertDeviceCaAllowed(config)).toThrow(UntriedInProductionError);
+    expect(() => assertDeviceCaAllowed(config)).toThrow(/device-ca/);
+    // Listé seulement par le paramètre de test : la garde ne refuse plus.
+    expect(() => assertDeviceCaAllowed(config, ['device-ca'])).not.toThrow();
+    // Le service de l'autre n'ouvre rien.
+    expect(() => assertDeviceCaAllowed(config, ['device-token-signer'])).toThrow(
+      UntriedInProductionError,
+    );
+    // La fabrique refuse AVANT toute lecture de fichier ou appel à KMS.
+    await expect(createDeviceCa(config)).rejects.toBeInstanceOf(UntriedInProductionError);
+  });
+
+  it('production : le faux signataire de jetons est refusé, le réel ne l’est que s’il est listé', async () => {
+    const jwks = await makeTokenJwks(1);
+    try {
+      const real = {
+        production: true,
+        ...REAL,
+        deviceTokenPublicKeysFile: jwks.file,
+        deviceTokenActiveKid: jwks.activeKid,
+      } as unknown as Parameters<typeof createDeviceTokenSigner>[0];
+      // Sans JWKS : c'est le faux, refusé.
+      expect(() => createDeviceTokenSigner({ production: true } as never, null)).toThrow(
+        FakeInProductionError,
+      );
+      expect(() => createDeviceTokenSigner(real, deviceKeysFor())).toThrow(
+        UntriedInProductionError,
+      );
+      expect(() => createDeviceTokenSigner(real, deviceKeysFor(), ['device-ca'])).toThrow(
+        UntriedInProductionError,
+      );
+      await expect(
+        createDeviceTokenSigner(real, deviceKeysFor(), ['device-token-signer']),
+      ).resolves.toMatchObject({ isFake: false, service: 'device-token-signer' });
+    } finally {
+      jwks.dispose();
+    }
+  });
+
+  it('hors production, le réel et le faux sont acceptés sans la liste', async () => {
+    const bundle = await makeAuthorityBundle(1);
+    try {
+      const config = {
+        production: false,
+        deviceCaCertFile: bundle.file,
+        deviceCaFakeKeyFile: null,
+        deviceCaActiveCertSha256: bundle.activeSha256,
+        ...REAL,
+      };
+      await expect(createDeviceCa(config, deviceKeysFor())).resolves.toMatchObject({
+        isFake: false,
+        service: 'device-ca',
+      });
+    } finally {
+      bundle.dispose();
+    }
+    await expect(createDeviceCa({ production: false, ...CA_FILES })).resolves.toMatchObject({
+      isFake: true,
+    });
+  });
+
+  function deviceKeysFor() {
+    return createDeviceSigningKeys(
+      {
+        production: false,
+        externalModes: { deviceKeys: 'real' } as ExternalModes,
+        deviceCaKeyRef: 'fake-kms:ecc:device-ca',
+        deviceTokenKeyRef: 'fake-kms:ecc:device-token',
+      },
+      new FakeKms(),
+    );
+  }
 });

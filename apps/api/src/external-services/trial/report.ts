@@ -6,6 +6,8 @@ import { PspHttpError } from '../../psp/http/psp-http';
 import { PspProviderError } from '../../psp/psp-errors';
 import { PspSecretError } from '../../psp/psp-secret-store.port';
 import { KmsKeyError, KmsUnavailableError } from '../../kms/kms.ports';
+import { DeviceKeyError, DeviceKeysUnavailableError } from '../../device-keys/device-signing-keys';
+import { DeviceKeysConfigError } from '../../device-keys/public-keys';
 
 export interface TrialStep {
   name: string;
@@ -21,7 +23,15 @@ export interface TrialReport {
   startedAt: string;
   steps: TrialStep[];
   ok: boolean;
+  /**
+   * Repères non secrets (mission 12b-2) : les 16 premiers caractères de l'empreinte du certificat d'essai et du `kid`,
+   * jamais entiers (`Recorder.note` les tronque).
+   */
+  evidence?: Record<string, string>;
 }
+
+/** Longueur des empreintes et `kid` écrits dans le compte rendu (sous le seuil de `SECRET_LOOKING`). */
+export const EVIDENCE_MAX_LENGTH = 16;
 
 /** Échec logique d'une étape (résultat inattendu) : le code est un motif court choisi par le code, jamais un texte reçu. */
 export class StepFailure extends Error {
@@ -38,6 +48,9 @@ const safe = (value: unknown, fallback: string): string =>
 /** Motif court d'une erreur : ni message libre du fournisseur, ni URL, ni identifiant, ni corps. */
 export function reasonOf(error: unknown): string {
   if (error instanceof StepFailure) return safe(error.code, 'echec');
+  if (error instanceof DeviceKeysConfigError) return 'cles.reglage';
+  if (error instanceof DeviceKeysUnavailableError) return 'cles.indisponibles';
+  if (error instanceof DeviceKeyError) return 'cles.refusees';
   if (error instanceof PspProviderError) return `psp.${error.kind.toLowerCase()}`;
   if (error instanceof PspHttpError)
     return `http.${error.kind.toLowerCase()}.${safe(error.code, 'inconnu')}`;
@@ -63,11 +76,18 @@ export interface StatusProbe {
 /** Enregistre les étapes ; une étape dont une dépendance n'est pas `ok` est sautée (`ok: false`, motif `sautee`). */
 export class Recorder {
   readonly steps: TrialStep[] = [];
+  /** Repères tronqués (voir `TrialReport.evidence`). */
+  readonly evidence: Record<string, string> = {};
 
   constructor(
     private readonly probe: StatusProbe | null = null,
     private readonly clock: () => number = () => Date.now(),
   ) {}
+
+  /** Note un repère : la valeur est TRONQUÉE à 16 caractères avant d'entrer dans le compte rendu. */
+  note(key: string, value: string): void {
+    this.evidence[key] = value.slice(0, EVIDENCE_MAX_LENGTH);
+  }
 
   succeeded(name: string): boolean {
     return this.steps.some((step) => step.name === name && step.ok);

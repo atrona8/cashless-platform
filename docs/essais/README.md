@@ -11,7 +11,8 @@ réglage ne la modifie (décisions du porteur D3 et D6, 26/11/2026). Le test
 `apps/api/test/unit/external-services/production-enabled.spec.ts` exige, pour chaque service listé, un compte rendu
 réussi dans ce dossier.
 
-Services : `psp.wave`, `psp.paydunya`, `psp.stripe`, `psp.secrets`, `kms`, `seal-copy`. Hors périmètre, jamais listables :
+Services : `psp.wave`, `psp.paydunya`, `psp.stripe`, `psp.secrets`, `kms`, `seal-copy`, et, depuis la mission 12b-2,
+`device-ca` (autorité des terminaux) et `device-token-signer` (signataire des jetons d'appareil). Hors périmètre, jamais listables :
 `psp.orange-money` (D1), `otp.whatsapp`, `otp.sms`, `otp.sms-fallback`, `oidc`, `edge.hardware-keystore`, `bank`.
 
 ## Forme d'un compte rendu
@@ -27,6 +28,11 @@ Services : `psp.wave`, `psp.paydunya`, `psp.stripe`, `psp.secrets`, `kms`, `seal
   "ok": true
 }
 ```
+
+Les deux services de la mission 12b-2 ajoutent un champ facultatif `evidence` : les 16 premiers caractères de
+l'empreinte SHA-256 du certificat d'essai (`certificat-sha256`) et du `kid` (`kid`), jamais entiers (la borne refuse toute
+chaîne de 30 caractères ou plus). `npm run essai -w @cashless/api -- device-ca` et `-- device-token-signer` créent deux
+clés de test `ECC_NIST_P256` dans KMS, les désactivent à la fin, et refusent `NODE_ENV=production`.
 
 `service` porte le nom du fichier ; `ok` est vrai seulement si toutes les étapes le sont ; `httpStatus` est facultatif.
 

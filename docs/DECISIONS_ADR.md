@@ -128,7 +128,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-116 | Idempotence : chemin concret et appelant dans la clé (OP-N71) | Acceptée (décision du porteur du 21/10/2026) ; mise en œuvre par WP18 |
 | ADR-117 | Enrôlement : audit de tous les refus, limites sans oracle, atomiques (OP-N72) | Acceptée (décisions du porteur du 21/10/2026) |
 | ADR-118 | Configuration servie durcie en base (migration 0029), deux contradictions tranchées | Acceptée (décisions du porteur du 21/10/2026) |
-| ADR-119 | Autorité des terminaux et signataire des jetons d'appareil : faux seulement (OP-N73), levée par la mission 7 | Acceptée (décision du porteur du 21/10/2026) |
+| ADR-119 | Autorité des terminaux et signataire des jetons d'appareil : faux seulement (OP-N73), levée par la mission 7 | Acceptée (décision du porteur du 21/10/2026) ; mise à jour du 30/11/2026 (ADR-241) : levé côté code, en attente de l'essai réel |
 | ADR-120 | Enrôlement sur un événement clos ou un point de vente supprimé (OP-N74) : écart consigné, **levé le 26/10/2026 par la mission 5b** (migration 0035) | Acceptée (décision du porteur du 21/10/2026), levée |
 | ADR-121 | PIN des vendeurs vérifié dans l'API, session ouverte par la base sur la transaction de l'API (OP-N76) : limite acceptée, levée avec OP-N56 | Acceptée (décision du porteur du 22/10/2026) |
 | ADR-189 | Mission 9a : contre-passation d'un `WALLET_REFUND` de source `BACKOFFICE` acceptée partout où `WALLET_REFUND` l'est ; renforcements de la mission | Acceptée (décision du porteur du 13/11/2026) |
@@ -1697,6 +1697,11 @@ d'Apple exigé avant la mission 12 ; voir ADR-222. Le texte ci-dessous reste l'h
 - **Références.** FR-018, FR-019 ; R-10, R-14 ; relectures WP15 et WP17 (cycle 1) de la mission 5a ; ADR-108, ADR-115.
 
 ## ADR-119 — Autorité des terminaux et signataire des jetons d'appareil : faux seulement jusqu'à la mission 7
+
+**Mise à jour du 30/11/2026 (ADR-241) : levé côté code par la mission 12b-2, en attente de l'essai
+réel.** Le texte ci-dessous est conservé tel quel ; la dette n'est retirée qu'après les essais
+`device-ca` et `device-token-signer` et la PR relue qui ajoute ces deux services à
+`PRODUCTION_ENABLED_SERVICES`.
 
 - **Statut** : Acceptée, 21 octobre 2026 (décision du porteur après la relecture de WP18, mission 5a, OP-N73). Dette
   nommée (règle 3 de `CLAUDE.md`) ; **bloque la production**.
@@ -3768,3 +3773,158 @@ Consignation du 27/11/2026 (règle 3 de `CLAUDE.md`).
 - **Test qui échoue si la limite s'élargit.** Cité à chaque point ; **absence assumée** pour OP-N205 (multiplicateur d'instances), OP-N206, OP-N207 (test manquant, à écrire : apps/api/test/unit/support/no-external-network.spec.ts (fichier à créer), hors carte de WP13), OP-N208 (transaction ouverte pendant `resolvePaymentReference`, vérifiée par lecture), OP-N210, OP-N211. Le test de borne de la garde (OP-N209, dont la limite : preuve d'injection du test d'architecture sur `S3SealCopy` seul) : `production-enabled.spec.ts` échoue si un service est listé sans compte rendu d'essai réussi sans secret, si un nom inconnu ou hors périmètre apparaît.
 - **Garde.** `consignation.spec.ts` (mission 12b-1) vérifie la présence de chaque OP-N199 à OP-N212 (tableau, fiche du §16, reprise par ADR-238, ADR-239 ou ADR-240) et leur report dans `PRD.md` et `PROMPTS-A-ENVOYER.md`, la présence d'ADR-237 à ADR-240, la ligne « Décision du porteur » d'ADR-237 lue par `check-baseline-decision.mjs`, l'existence des tests cités, l'exception Android à une seule racine et l'absence de contrôle des extensions Apple.
 - **Report.** `PROMPTS-A-ENVOYER.md` (12b-1, 12, 12b, 13) et `PRD.md` §2.8. **Fichiers à faire relire par une personne.** Liste au §16 de `docs/POINTS_OUVERTS.md`.
+
+## ADR-241 — Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil sur AWS KMS, décisions du porteur du 30/11/2026
+
+Décision du porteur : 30/11/2026 ADR-241
+
+Consignation du 30/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur du 30/11/2026
+(`plan.md` D1 à D5 de la mission `autorite-terminaux-kms-01M8NZVS`, décision A prise à
+l'implémentation). Réalise en code, sans accès extérieur, ce que préparaient ADR-107 et ADR-119
+(OP-N73) : les deux faux de l'autorité des terminaux et du signataire des jetons d'appareil ont
+chacun un adaptateur réel dont la clé P-256 vit dans AWS KMS.
+
+- **Statut** : Acceptée. Renvoie à ADR-242 (limites, OP-N214 à OP-N217). **Aucune migration, aucun
+  `.sql` généré modifié, aucun droit nouveau de la base, aucune dépendance nouvelle.**
+- **Numérotation (décidée par le porteur le 01/12/2026).** ADR-241 et ADR-242 sont gardés. La
+  SPEC 2.0 (PR #31, brouillon) réutilisait ADR-233 à ADR-241 avec un autre sens : ses ADR 233 à 296
+  se décalent ensuite (prévus en ADR-243 à ADR-306). La ligne « Décision du porteur » ci-dessus et
+  le `_comment` de `contract-baseline.json` citent `ADR-241` et restent justes.
+- **Contexte.** `DeviceCaPort` et `TokenSignerPort` n'avaient que des faux (OP-N73, ADR-119),
+  refusés en production : les processus public et `tag-keys` ne démarraient pas en production
+  (OP-N209). Le porteur a décidé le 30/11/2026, pendant la refonte du modèle d'argent (OP-B3),
+  d'avancer sur ce qui n'en dépend pas. La mission réutilise `AwsKms` et `SignPort` de la 12b-1
+  (ADR-237).
+- **Décisions du porteur (30/11/2026).**
+  - **D1.** Autorité des terminaux auto-signée, clé P-256 dans KMS, qui n'en sort jamais. AWS
+    Private CA n'est pas retenu (coût). La révocation reste celle d'aujourd'hui : statut du terminal
+    et empreinte du certificat en base (C-007) ; aucune liste de révocation ni OCSP.
+  - **D2.** Rotation par recouvrement : une seule clé active par usage (autorité, jetons) ; les clés
+    retirées ne signent jamais, mais leurs signatures restent acceptées (faisceau d'autorités du TLS
+    mutuel, JWKS des jetons) jusqu'à l'échéance de leurs certificats ou jetons ; aucun terminal
+    n'est coupé. Une clé sort de la liste par la configuration, puis un redémarrage.
+  - **D3.** Le processus public détient `kms:Sign` et `kms:GetPublicKey` sur les seules clés de
+    cette mission (actives et retirées) : écart de sécurité C-006, voir ci-dessous. Un processus de
+    signature dédié a été écarté par le porteur.
+  - **D4.** Démarrage dégradé. KMS injoignable ou lent au démarrage : le processus démarre en état
+    `UNVERIFIED`, l'enrôlement et le renouvellement répondent `503` avec une alarme, nouvelle
+    tentative en fond (30 s, puis croissante jusqu'à 5 min ; contrôle de fond toutes les 10 min une
+    fois `READY`). Clé absente, désactivée, d'un autre type ou discordante avec le certificat ou le
+    JWKS déclaré : refus de démarrer, en nommant le réglage ; discordance trouvée en fond : état
+    `MISMATCH`, `503` et alarme (`data-model.md`).
+  - **D5 (contrat, ajout rétrocompatible, C-001).** `enrollDevice` et `refreshDeviceToken` gagnent
+    la réponse `503 SERVICE_UNAVAILABLE` (réessayer, en-tête `Retry-After`) et une phrase finale
+    dans leur description (reprise de l'enrôlement ou du renouvellement). Rien d'autre ne change ;
+    `x-roles` inchangé. `contract-baseline.json` passe de 313 à 317 entrées admises (deux réponses,
+    deux descriptions) ; types TypeScript regénérés, Dart inchangé. Tests :
+    `device-keys-503.spec.ts`, `contract-additions-9b.spec.ts` et `receive-psp-webhook-12b1.spec.ts`
+    (retouchés pour ces quatre pointeurs exacts), `check.test.mjs` (317). La ligne « Décision du
+    porteur » ci-dessus est celle que lit `check-baseline-decision.mjs`. **Fichier à faire relire
+    par une personne : `tools/contract-stability/contract-baseline.json`.** Le texte générique de la
+    réponse commune `ServiceUnavailable` parle de « MÊME clé » (idempotence) : il est inchangé et
+    imprécis pour ces deux opérations (voir `docs/passation-12b-2/note-equipes.md`).
+  - **Décision A (30/11/2026, option A, prise pendant l'implémentation).** Exemptions nommées de la
+    borne C-006 pour les commandes hors processus : une **liste fermée** (`FACTORY_EXEMPT` dans
+    `apps/api/test/unit/architecture.spec.ts`) de fichiers qui peuvent nommer une fabrique du
+    signataire lié, sous trois conditions testées : (1) le fichier n'est atteint par aucune racine
+    de processus ; (2) la commande refuse de tourner si `NODE_ENV=production` ; (3) elle ne signe
+    qu'avec la clé qu'elle vient de créer ou avec les clés configurées. Fichiers nommés par la
+    décision : `cli/device-keys.ts` et `external-services/trial/device-keys-trial.ts`. **État livré
+    : une seule entrée est utilisée, `cli/device-keys.ts`** (commande `create-ca` : auto-signature
+    par un signataire lié à la clé qu'elle vient de créer). L'essai (`device-keys-trial.ts`) n'a pas
+    eu besoin de l'exemption : il passe par un contexte Nest qui injecte `DEVICE_SIGNING_KEYS` et ne
+    nomme aucune fabrique (`device-keys-trial.spec.ts`, « le dossier d'essai ne nomme aucune
+    fabrique du signataire lié ni de port de signature »). Tout ajout à la liste exige une décision
+    du porteur et un ADR.
+- **Écart de sécurité C-006 (OP-N213), accepté par le porteur le 30/11/2026 avant d'être codé (règle
+  1).**
+  - **Risque.** Une API publique compromise peut faire signer des certificats de terminaux et des
+    jetons d'appareil tant qu'elle reste compromise, sans pouvoir emporter les clés. Le certificat
+    n'est utile que si le terminal existe en base avec cette empreinte, ce qu'une API compromise
+    peut aussi écrire : le risque est consigné tel quel, sans le minimiser (`research.md` A1). Avec
+    la décision A, une commande de plus (`cli/device-keys.ts`) sait signer, pour qui détient les
+    droits AWS de l'administration des clés et le code.
+  - **Raison.** Un processus de signature dédié a été écarté par le porteur (D3).
+  - **Droits exacts.** `kms:Sign` et `kms:GetPublicKey` sur les seuls ARN actifs et retirés des deux
+    clés (politique IAM de `quickstart.md` §2). Le processus `tag-keys` n'a aucun droit KMS.
+    Barrière du code : le public ne reçoit qu'un signataire lié (`DeviceSigningKeys`), sans méthode
+    qui prenne une référence ; ni `SIGN_PORT` ni `KMS_PROVIDER` ne se résolvent dans son module.
+  - **Mission qui le lève.** **Mission 13** : réexamen à l'audit de sécurité externe (SPEC §13.6),
+    **décision du porteur du 01/12/2026**.
+  - **Condition de levée.** Processus de signature dédié (ou HSM) qui retire le droit de signer au
+    public, et suppression du test de borne (b) au profit de l'ancien (« le public n'atteint pas KMS
+    »).
+  - **Classement « bloque la production ».** `Non`, **décision du porteur du 01/12/2026** (risque
+    accepté par D3 ; réexamen à l'audit de sécurité de la mission 13).
+  - **Test de borne** (échoue si la limite s'élargit) : `architecture.spec.ts` (le public n'atteint
+    le service de clés que par `device-keys/device-keys.module.ts` ; `device-keys/` ne nomme ni le
+    module de KMS ni un jeton de port ; aucune fabrique du signataire lié hors
+    `device-keys.module.ts` et de la liste fermée ; liste fermée atteinte par aucune racine, refus
+    de production de la commande) ; `device-signing-keys.spec.ts` (« KMS ne reçoit que les deux
+    références configurées, quel que soit l'argument ») ; `public-process-ports.spec.ts` (aucun port
+    dans les modules de clés du public ni dans `PublicProcessModule`) ; `verification-keys.spec.ts`
+    (`tag-keys` n'a aucun signataire). Mutations : voir `docs/passation-12b-2/preuves.md`.
+- **`tag-keys` démarre en production avec le seul JWKS.** Ce n'est pas un faux : aucun signataire
+  n'est construit (`isFake` absent), `tag-keys` n'a aucun droit KMS, et il vérifie les jetons
+  localement par `readTokenJwks` (matériel public). Il refuse toujours en production un faux qu'il
+  porte (attestation, KMS des bracelets). Tests : `verification-keys.spec.ts` (« TOKEN_SIGNER n'est
+  pas résoluble, verify fonctionne, issue lève une erreur interne »), `processes.spec.ts`.
+- **OP-N73 levé côté code, en attente de l'essai réel.** `device-ca` et `device-token-signer`
+  restent hors de `PRODUCTION_ENABLED_SERVICES`, qui reste vide : le réel non listé est refusé en
+  production (`UntriedInProductionError` nommant le service), le faux aussi
+  (`FakeInProductionError`). Le point n'est retiré qu'après les deux essais réels (`npm run essai -w
+  @cashless/api -- device-ca` et `-- device-token-signer`, comptes rendus
+  `docs/essais/<service>.json`) et la PR relue qui ajoute les deux services à la liste. **Aucun
+  essai n'a eu lieu contre AWS.**
+- **Renforcements, faits puis consignés (règle 1).** Liste dans `docs/POINTS_OUVERTS.md` §17
+  (auto-signature de l'autorité contrôlée par sujet égal à l'émetteur et signature propre ;
+  vérification locale du certificat et du jeton avant remise ; refus de tout DER non canonique et de
+  `r` ou `s` ≥ n ; `kid` inconnu refusé avant la cryptographie ; commande de clés refusée en
+  production avant toute lecture ; compte rendu d'essai tronqué à 16 caractères). Aucun écart qui
+  affaiblit la sécurité n'a été codé sans décision du porteur.
+- **Alternatives écartées.** AWS Private CA (coût, D1) ; processus de signature dédié (D3) ;
+  fournisseur `SubtleCrypto` mandataire global (partagé avec l'attestation Android, `research.md`
+  R-03) ; clé de l'autorité ou des jetons hors de KMS (SPEC §13.2).
+- **Références.** SPEC §8.2, §13.2, §13.4 ; ADR-107, ADR-119, ADR-237 ;
+  `kitty-specs/autorite-terminaux-kms-01M8NZVS/` (`plan.md`, `research.md`, `interfaces.md`,
+  `quickstart.md`).
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-2, 12b, 13) et `PRD.md` §2.11. **Fichiers à faire relire
+  par une personne.** Liste au §17 de `docs/POINTS_OUVERTS.md` et dans
+  `docs/passation-12b-2/preuves.md`.
+
+## ADR-242 — Mission 12b-2 : limites et écarts relevés (OP-N214 à OP-N217)
+
+Consignation du 30/11/2026 (règle 3 de `CLAUDE.md`), classements **décidés par le porteur le
+01/12/2026**. Limites consignées : OP-N214 (bornes de preuve du test d'architecture), OP-N215
+(démarrage dégradé, recouvrement, clés), OP-N216 (mineurs des relectures) et OP-N217 (clé retirée
+parce que compromise, sans borne codée).
+
+- **Statut** : Acceptée (décision du porteur du 01/12/2026 sur les classements ci-dessous). Renvoie
+  à ADR-241. **Aucune limite n'élargit un droit** ni ne retire un contrôle de sécurité : ce sont des
+  preuves absentes ou des cas non couverts, relevés par les relectures de WP01 à WP07.
+- **Limites (résumé).** OP-N214 : bornes de preuve du test d'architecture (import pour effet,
+  `import()` dynamique, accès calculé par chaîne non vus ; fabriques bornées par leur nom ; liste
+  d'exemption fermée). OP-N215 : démarrage dégradé, recouvrement et clés (`TAG_JOB_POLL_SECONDS=0`,
+  `AccessDenied`, limitation de débit, clé refusée en fond, région par défaut, clé retirée gardée
+  sans borne codée (sortie en OP-N217), refus des clés privées limité aux formes connues, déni de
+  service par KMS bloqué au démarrage). OP-N217 : clé retirée parce que compromise, qui reste acceptée
+  tant qu'elle figure dans le faisceau ou le JWKS, le code n'imposant aucune durée. OP-N216 : mineurs de relecture sans effet de sécurité connu (mutations survivantes,
+  dossier d'essai, course de `create-token-key`, écart de forme du mode des deux fabriques).
+- **Missions qui les lèvent et classements (décision du porteur du 01/12/2026).** OP-N214 : ne bloque
+  pas la production, mission 13 (la lever par un graphe d'import complet). OP-N215 : ne bloque pas,
+  mission 13 ; le point (2), `AccessDenied` et limitation de débit qui dégradent, est accepté, avec un
+  test à écrire en mission 13. OP-N216 : ne bloque pas, mission 13. **OP-N217 : bloque la
+  production (Oui)**, mission 13 ; risque : une clé retirée parce que compromise reste acceptée
+  tant qu'elle est dans le faisceau ou le JWKS ; condition de levée : une borne codée, **ou** la
+  procédure de retrait (`quickstart.md`, « Clé compromise ») testée en recette.
+- **Test qui échoue si la limite s'élargit.** Cité à chaque point au §17 de `docs/POINTS_OUVERTS.md`
+  ; **absence assumée** dite là où il n'y en a pas. Pour OP-N217 : `public-keys.spec.ts` (« 5
+  entrées : refus », « 5 clés : refus ») borne le nombre de clés acceptées à quatre, et
+  `rotation.spec.ts` (cas 3 et 4) prouve qu'une clé retirée ne signe plus et qu'une clé sortie de la
+  liste est refusée ; aucun test ne borne la durée, ce que lève la condition de levée.
+- **Garde.** `consignation.spec.ts` vérifie la présence d'OP-N213 à OP-N217 (tableau, fiche du §17,
+  reprise par ADR-241 ou ADR-242, report dans `PRD.md` et `PROMPTS-A-ENVOYER.md`), le classement
+  (bloque ou non, mission) de chacun, d'ADR-241 et ADR-242, de la ligne « Décision du porteur » d'ADR-241 et de la mention « levé côté code »
+  d'OP-N73.
+- **Report.** `PROMPTS-A-ENVOYER.md` (12b-2, 12b, 13) et `PRD.md` §2.11. **Fichiers à faire relire
+  par une personne.** Liste au §17 de `docs/POINTS_OUVERTS.md`.

@@ -1,6 +1,6 @@
 # Services externes à gérer
 
-État au 27/11/2026 (missions 1 à 10a, 11a et 9c livrées ; 11b consolidée, pas encore dans `main` ; **mission 12b-1 : adaptateurs écrits (lots WP01 à WP12), consignation par WP13 ; état « adaptateur conforme, à essayer » : aucun service n'est encore essayé contre le vrai service, aucun n'est autorisé en production**). Liste de tout ce qui vient de l'extérieur du dépôt : comptes à ouvrir, accès à obtenir, et comment
+État au 27/11/2026 (missions 1 à 10a, 11a et 9c livrées ; 11b consolidée, pas encore dans `main` ; **mission 12b-1 : adaptateurs écrits (lots WP01 à WP12), consignation par WP13 ; état « adaptateur conforme, à essayer » : aucun service n'est encore essayé contre le vrai service, aucun n'est autorisé en production** ; **mission 12b-2 (30/11/2026) : autorité des terminaux (`device-ca`) et signataire des jetons d'appareil (`device-token-signer`) écrits sur AWS KMS, état « adaptateur conforme, à essayer », aucun essai contre AWS, aucun autorisé en production**). Liste de tout ce qui vient de l'extérieur du dépôt : comptes à ouvrir, accès à obtenir, et comment
 chaque service se branche dans le code. Sources : `docs/POINTS_OUVERTS.md` (§ 7, actions du porteur),
 `docs/SPECIFICATION.md` (§ 10.3, § 11.1, § 13.2, § 13.7), `docs/08-pile-logicielle.md`, `PROMPTS-A-ENVOYER.md`
 (missions 11b, 12b-1 et 12b). Ce fichier résume, il ne remplace pas ces sources : en cas d'écart, elles font foi.
@@ -10,8 +10,11 @@ contre le vrai service, le code utilise un faux, et la configuration de producti
 faux. **Depuis la mission 12b-1 (« 12b-1 » : les six services ci-dessous marqués ainsi), l'adaptateur réel existe mais
 reste refusé en production tant que son service n'est pas dans `PRODUCTION_ENABLED_SERVICES`**
 (`apps/api/src/external-services/production-enabled.ts`, vide ; OP-N209). « 12b » (sans suffixe) désigne ce que la
-12b-1 ne livre pas : Orange Money, OTP, OIDC, signature NXP, matériel de la passerelle, autorité des terminaux et
-signataire des jetons d'appareil, banque. Aucun secret (clé, identifiant, mot de passe) n'entre dans le dépôt, une variable d'environnement en clair ou un
+12b-1 ne livre pas : Orange Money, OTP, OIDC, signature NXP, matériel de la passerelle, banque ;
+l'autorité des terminaux et le signataire des jetons d'appareil (OP-N73), nommés « 12b » avant, sont
+livrés par la **12b-2** (même règle : adaptateurs réels, refusés en production tant que `device-ca`
+et `device-token-signer` ne sont pas dans la liste). Aucun secret (clé, identifiant, mot de passe)
+n'entre dans le dépôt, une variable d'environnement en clair ou un
 message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets Manager (SPEC § 13.2).
 
 ## 1. Vue d'ensemble
@@ -20,7 +23,7 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 |---|---|---|---|---|---|---|
 | 1 | Compte AWS (région) | Héberger tout le reste | Région `eu-west-3` provisoire (OP-N11, ADR-65) | Porteur | Après mesure de latence (action 3) et avis du juriste | Tous les services AWS |
 | 2 | AWS RDS PostgreSQL 17 | Base centrale | PostgreSQL 17 local en Docker | Porteur + nous | Quelques jours | Mise en ligne |
-| 3 | AWS KMS | Clés des bracelets, snapshots, autorité des terminaux, jetons d'appareil | Faux (`fake-kms`), refusés en production ; **12b-1 : adaptateur `AwsKms` conforme, à essayer** (`-- kms`) ; autorité des terminaux et signataire des jetons d'appareil : toujours des faux (12b, OP-N73) | Porteur (compte, essai) + nous (12b-1 livrée côté code) | Après le compte AWS | Bracelets, hors ligne, terminaux en production |
+| 3 | AWS KMS | Clés des bracelets, snapshots, autorité des terminaux, jetons d'appareil | Faux (`fake-kms`), refusés en production ; **12b-1 : adaptateur `AwsKms` conforme, à essayer** (`-- kms`) ; autorité des terminaux et signataire des jetons d'appareil : faux en 12b-1 (OP-N73) ; **12b-2 : deux services de plus, `device-ca` et `device-token-signer`, adaptateurs conformes, à essayer** (`-- device-ca`, `-- device-token-signer`) | Porteur (compte, clés, IAM, essais) + nous (12b-1 et 12b-2 livrées côté code) | Après le compte AWS | Bracelets, hors ligne, terminaux en production |
 | 4 | AWS Secrets Manager | Identifiants PSP et secrets de webhooks, par détenteur des fonds | Faux coffre, refusé en production ; **12b-1 : adaptateur `AwsSecretsManagerStore` conforme, à essayer** (`-- psp.secrets`) ; secrets applicatifs (PIN, HMAC, IBAN) : 12b | Porteur (secrets, essai) + nous (12b-1 livrée côté code) | Après le compte AWS | Paiements réels |
 | 5 | AWS S3 Object Lock (compte distinct) | Copie du scellement du journal, en écriture unique | Faux (`sealing/fake-seal-copy.ts`), refusé en production ; **12b-1 : adaptateur `S3SealCopy` conforme, à essayer** (`-- seal-copy`) | Porteur (second compte, essai) + nous | Après le compte AWS | Scellement hors base (SPEC § 13.7) |
 | 6 | AWS CloudWatch (+ OpenTelemetry) | Journaux et mesures | Journal JSON local | Nous | À la mise en ligne | Exploitation |
@@ -51,7 +54,10 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 - **Comment** : un rôle IAM **par processus** (SPEC § 3.2, § 13.2) : API publique (sans `kms:Decrypt` ni
   `kms:GenerateMac` sur les clés des bracelets), service des clés de bracelet, personnalisation, contrôle quotidien,
   signature des snapshots (`snapshot-signer` : `kms:Sign` seul), contenu des snapshots (`snapshot-content`). Aucune
-  clé d'accès AWS longue durée sur un poste ; les processus prennent leur rôle.
+  clé d'accès AWS longue durée sur un poste ; les processus prennent leur rôle. **Mission 12b-2
+  (écart C-006, OP-N213)** : le rôle de l'API publique porte `kms:Sign` et `kms:GetPublicKey` sur
+  les deux clés des terminaux (autorité et jetons), actives et retirées, et sur aucune autre ;
+  `tag-keys` n'a aucun droit sur ces clés (§ 2.3).
 - **Mission** : 12b (« Intégrations réelles »). La 12b-1 ne crée aucun compte ni rôle : elle lit la région par `AWS_REGION` (`eu-west-3` par défaut, OP-N11) et prend les identifiants dans la chaîne par défaut du SDK (rôle du processus), jamais une clé d'accès en configuration ; `AWS_ENDPOINT_URL` (adresse de service de test) est refusée en production.
 
 ### 2.2 RDS PostgreSQL 17
@@ -70,7 +76,62 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
   autorité des terminaux et signataire des jetons d'appareil (OP-N73).
 - **Aujourd'hui** : faux (`apps/api/src/kms/fake-kms.ts`, clés dérivées d'une graine écrite dans le code). La garde de
   démarrage refuse ce faux en production (`production-guard.spec.ts`).
-- **Mission 12b-1 (27/11/2026) : adaptateur écrit (`apps/api/src/kms/aws/aws-kms.ts`), état « conforme à la documentation, à essayer ».** Cinq ports (MAC `HMAC_SHA_256`, clé de données `AES_256`, déchiffrement, signature `ECDSA_SHA_256` en DER, administration), un client par processus qui n'expose que les ports de son rôle ; message de plus de 4 096 octets refusé avant l'appel. **À poser (rien à coder)** : un rôle IAM par processus avec les seuls droits de son rôle (`kms:GenerateMac`, `kms:GenerateDataKey`, `kms:Decrypt`, `kms:Sign`, `kms:GetPublicKey`, `kms:CreateKey`, `kms:DisableKey` selon le processus), les clés créées par `key-admin`, `AWS_REGION`, et `KMS_BACKEND=real` (absent en production = `real`). **Essai** : `npm run essai -w @cashless/api -- kms` (crée des clés de test, MAC, clé de données aller-retour, signature vérifiée, désactive les clés ; les clés de test restent désactivées, jamais supprimées : décision humaine). **Levée de la garde (D6)** : ajouter `'kms'` à `PRODUCTION_ENABLED_SERVICES`, avec `docs/essais/kms.json`, dans une PR relue. Le faux reste refusé en production ; l'adaptateur aussi tant que `kms` n'est pas listé. Restent des faux (12b) : autorité des terminaux et signataire des jetons d'appareil (OP-N73).
+- **Mission 12b-1 (27/11/2026) : adaptateur écrit (`apps/api/src/kms/aws/aws-kms.ts`), état « conforme à la documentation, à essayer ».** Cinq ports (MAC `HMAC_SHA_256`, clé de données `AES_256`, déchiffrement, signature `ECDSA_SHA_256` en DER, administration), un client par processus qui n'expose que les ports de son rôle ; message de plus de 4 096 octets refusé avant l'appel. **À poser (rien à coder)** : un rôle IAM par processus avec les seuls droits de son rôle (`kms:GenerateMac`, `kms:GenerateDataKey`, `kms:Decrypt`, `kms:Sign`, `kms:GetPublicKey`, `kms:CreateKey`, `kms:DisableKey` selon le processus), les clés créées par `key-admin`, `AWS_REGION`, et `KMS_BACKEND=real` (absent en production = `real`). **Essai** : `npm run essai -w @cashless/api -- kms` (crée des clés de test, MAC, clé de données aller-retour, signature vérifiée, désactive les clés ; les clés de test restent désactivées, jamais supprimées : décision humaine). **Levée de la garde (D6)** : ajouter `'kms'` à `PRODUCTION_ENABLED_SERVICES`, avec `docs/essais/kms.json`, dans une PR relue. Le faux reste refusé en production ; l'adaptateur aussi tant que `kms` n'est pas listé. Autorité des terminaux et signataire des jetons d'appareil (OP-N73) : mission 12b-2, ci-dessous.
+- **Mission 12b-2 (30/11/2026) : deux services de plus, `device-ca` (autorité des terminaux) et
+  `device-token-signer` (signataire des jetons d'appareil), état « adaptateur conforme, à essayer
+  ».** Clés P-256 dans KMS, qui n'en sortent jamais ; autorité auto-signée (pas d'AWS Private CA) ;
+  révocation inchangée (statut du terminal et empreinte du certificat en base) ; vérification des
+  jetons et des certificats **en local**, avec le faisceau d'autorités et le JWKS, sans appel à KMS.
+  Adaptateurs : `apps/api/src/device-ca/kms-device-ca.ts`,
+  `apps/api/src/device-tokens/kms-token-signer.ts`, clés liées par `apps/api/src/device-keys/`.
+  Décisions : ADR-241 ; limites : OP-N213 à OP-N217 (OP-N217 bloque la production : clé retirée parce que compromise, voir « Clé compromise » du `quickstart.md` de la mission). **Aucun essai n'a eu lieu contre AWS.**
+  - **Étape 1, créer les clés et le matériel public** (hors production, processus d'administration
+    des clés, droits `kms:CreateKey`, `kms:GetPublicKey` et `kms:Sign` sur la clé d'autorité pour
+    l'auto-signature seulement) : `npm run device-keys -w @cashless/api -- create-ca --out
+    <fichier.pem> [--validity-days N]` (défaut 1 825 jours ; refus si N ≤
+    `DEVICE_CERT_VALIDITY_DAYS`) puis `npm run device-keys -w @cashless/api -- create-token-key
+    --jwks <fichier.json>` (le fichier est créé, ou complété jusqu'à quatre clés). La commande
+    affiche la référence de la clé, l'empreinte du certificat et le `kid`, n'écrit **jamais** de clé
+    privée, n'écrase jamais un fichier existant et **refuse de tourner si `NODE_ENV=production`**.
+    **Une seule personne lance `create-token-key` à la fois** : deux exécutions simultanées peuvent
+    perdre une entrée du JWKS (clé KMS restée active sans entrée au fichier ; OP-N215).
+  - **Étape 2, droits IAM du processus public (écart C-006)** : `Allow` sur les actions `kms:Sign`
+    et `kms:GetPublicKey`, ressources = les ARN de la clé d'autorité (active et retirées) et de la
+    clé de jetons (active et retirées), et aucun autre droit KMS. Le processus `tag-keys` ne reçoit
+    **aucun** droit sur ces clés. Aucun ARN réel dans le dépôt. Politique à faire relire par une
+    personne avant le premier essai.
+  - **Étape 3, réglages** (`contracts/configuration.md` de la mission) : `DEVICE_KEYS=real` (défaut
+    en production ; `fake` refusé en production), `DEVICE_CA_CERT_FILE` (faisceau PEM de 1 à 4
+    autorités), `DEVICE_CA_ACTIVE_CERT_SHA256` (empreinte hexadécimale de l'autorité active),
+    `DEVICE_CA_KEY_REF` (ARN ou alias de sa clé), `DEVICE_TOKEN_PUBLIC_KEYS_FILE` (JWKS de 1 à 4
+    clés publiques, jamais de champ privé), `DEVICE_TOKEN_ACTIVE_KID`, `DEVICE_TOKEN_KEY_REF`,
+    `DEVICE_KEYS_KMS_TIMEOUT_MS` (500 à 30 000, défaut 5 000). `DEVICE_CA_FAKE_KEY_FILE` est refusé
+    en mode `real`. Les réglages AWS existants (`AWS_REGION`) sont réutilisés. Au démarrage, le
+    processus public confronte les deux clés actives à KMS : clé absente, désactivée, d'un autre
+    type ou discordante, refus de démarrer ; KMS injoignable, démarrage dégradé (`503` à
+    l'enrôlement et au renouvellement, alarme, reprise en fond).
+  - **Étape 4, essai** (hors production) : `npm run essai -w @cashless/api -- device-ca` puis `npm
+    run essai -w @cashless/api -- device-token-signer`. L'essai crée deux clés de test, émet un
+    certificat ou un jeton jetable, le vérifie, puis **désactive** les clés (jamais supprimées :
+    décision humaine). Le compte rendu ne porte que des étapes et deux repères tronqués à 16
+    caractères. Il exige `kms:CreateKey`, `kms:Sign`, `kms:GetPublicKey` et `kms:DisableKey` dans le
+    compte de l'essai.
+  - **Étape 5, levée (par service)** : commiter `docs/essais/device-ca.json` et
+    `docs/essais/device-token-signer.json`, ajouter les deux services à
+    `PRODUCTION_ENABLED_SERVICES` dans la **même PR**, mettre à jour `production-enabled.spec.ts`,
+    faire relire la PR par une personne. Sans cela, l'adaptateur réel est refusé en production
+    (`UntriedInProductionError` nommant le service) ; le faux l'est toujours.
+  - **Rotation (recouvrement)** : créer la nouvelle clé (étape 1) ; ajouter son certificat au
+    faisceau ou sa clé publique au JWKS ; ajouter son ARN à la politique IAM ; désigner la nouvelle
+    clé active (`DEVICE_CA_ACTIVE_CERT_SHA256` et `DEVICE_CA_KEY_REF`, ou `DEVICE_TOKEN_ACTIVE_KID`
+    et `DEVICE_TOKEN_KEY_REF`) puis redémarrer : l'ancienne ne signe plus mais reste acceptée. Fin
+    du recouvrement : pour les jetons, après la durée d'un jeton plus la tolérance d'horloge,
+    retirer l'ancienne clé du JWKS et de la politique IAM ; pour l'autorité, après l'échéance du
+    dernier certificat qu'elle a signé (730 jours au plus), la retirer du faisceau. Le code n'impose
+    aucune durée au recouvrement (OP-N217, bloque la production) ; pour une clé compromise, suivre « Clé compromise » du `quickstart.md` de la mission.
+  - **À confirmer à l'essai** (avec OP-N206) : `GetPublicKey` sur une clé réelle, clé utilisable
+    aussitôt après sa création, nom exact de l'erreur `AccessDenied`, valeur de la région (OP-N11,
+    provisoire).
 - **Comment** : créer les clés dans KMS, donner leur référence à l'API (par exemple `SNAPSHOT_SIGNING_KEY_REF`), écrire
   les adaptateurs AWS derrière les ports existants (écrits par la mission 12b-1), puis lever la garde de production
   **service par service** (`kms`), seulement pour un adaptateur essayé contre le vrai KMS.
@@ -221,10 +282,13 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
 3. **Mission 12b-1 (adaptateurs écrits le 27/11/2026)** : adaptateurs conformes de Wave, PayDunya, Stripe, Secrets Manager, KMS et S3, **à essayer par le porteur** (§ 5) ; puis, hors de cette mission, les fournisseurs non décidés (Orange Money, SMS, WhatsApp, OIDC, matériel de la passerelle, banque : « 12b »). Chaque adaptateur réel est essayé contre le bac à sable du service, puis la garde
    de production est levée service par service.
 
-## 5. Passer un service de la 12b-1 en production (porteur, FR-015)
+## 5. Passer un service de la 12b-1 ou de la 12b-2 en production (porteur, FR-015)
 
-Pour chacun des six services (`psp.wave`, `psp.paydunya`, `psp.stripe`, `psp.secrets`, `kms`, `seal-copy`), il ne reste
-que des identifiants, des clés et des références : aucune étape de code.
+Pour chacun des huit services (`psp.wave`, `psp.paydunya`, `psp.stripe`, `psp.secrets`, `kms`,
+`seal-copy` pour la 12b-1 ; `device-ca`, `device-token-signer` pour la 12b-2), il ne reste que des
+identifiants, des clés et des références : aucune étape de code. Les deux services de la 12b-2 se
+lèvent **séparément** ; leur procédure complète est au § 2.3 (créer les clés par la commande
+`device-keys`, droits IAM, réglages, essai, levée, rotation).
 
 1. **Poser** les identifiants et les clés (§ 2.3 à 2.10) dans AWS Secrets Manager (PSP) ou le compte AWS (KMS, S3), un rôle
    IAM par processus.

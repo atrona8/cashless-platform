@@ -7,6 +7,9 @@ export const EXTERNAL_SERVICES = [
   'psp.secrets',
   'kms',
   'seal-copy',
+  // Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil.
+  'device-ca',
+  'device-token-signer',
 ] as const;
 export type ExternalService = (typeof EXTERNAL_SERVICES)[number];
 

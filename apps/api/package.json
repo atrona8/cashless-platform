@@ -18,6 +18,7 @@
     "start:key-admin": "node --require tsx/cjs dist/main.key-admin.js",
     "start:snapshot-content": "node --require tsx/cjs dist/main.snapshot-content.js",
     "essai": "tsx src/external-services/trial/main.ts",
+    "device-keys": "tsx src/cli/device-keys.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest"
   },

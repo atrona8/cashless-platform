@@ -304,6 +304,31 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   rôle `cashless_pin`, inscription d'une passerelle qui rend son grand livre (OP-N116 levé, ADR-221)
   ; aucun faux en production (processus `vendor-pin` et anneau de clés d'IBAN refusent le démarrage
   sans leur secret).
+- Mission 12b-2 (décision du porteur du 30/11/2026) : autorité des terminaux et signataire des jetons d'appareil sur
+  AWS KMS (lève OP-N73, ADR-119) ; jetons ES256 et certificats clients des terminaux signés par des clés qui ne quittent
+  jamais le KMS ; rotation sans couper les terminaux enrôlés ; refus en production jusqu'à l'essai réel, levée de la
+  garde pour ces deux ports seulement. (§8.2, §13.2, §13.4)
+  **Livrée côté code et consignée le 30/11/2026 (ADR-241 et ADR-242, OP-N213 à OP-N217 ; preuves :
+  `docs/passation-12b-2/preuves.md`).** Les clés P-256 de l'autorité (auto-signée, sans AWS Private
+  CA, révocation inchangée) et des jetons vivent dans AWS KMS ; la vérification des certificats et
+  des jetons est locale (faisceau d'autorités et JWKS en configuration) ; rotation par recouvrement
+  (une seule clé active par usage, les retirées acceptées jusqu'à l'échéance). Démarrage dégradé si
+  KMS est injoignable : `503 SERVICE_UNAVAILABLE` à l'enrôlement et au renouvellement, alarme,
+  reprise en fond (ajout rétrocompatible au contrat, `Retry-After`) ; clé absente, désactivée, d'un
+  autre type ou discordante : refus de démarrer. **OP-N73 est levé côté code, en attente de l'essai
+  réel** : `device-ca` et `device-token-signer` restent refusés en production tant qu'ils ne sont
+  pas dans `PRODUCTION_ENABLED_SERVICES` (vide), après essai réel et PR relue ; aucun essai n'a eu
+  lieu contre AWS. `tag-keys` démarre en production avec le seul JWKS (ce n'est pas un faux, aucun
+  droit KMS). **Écart de sécurité décidé par le porteur le 30/11/2026 (D3, C-006, OP-N213)** : le
+  processus public détient `kms:Sign` et `kms:GetPublicKey` sur les deux clés de la mission, et sur
+  aucune autre ; mission qui le lève : **mission 13**, réexamen à l'audit de sécurité externe ;
+  « bloque la production » : `Non` (décision du porteur du 01/12/2026). Décision A (30/11/2026) : liste fermée de commandes hors
+  processus qui peuvent nommer le signataire lié (`cli/device-keys.ts` seul utilisé). Limites,
+  classées par le porteur le 01/12/2026 : OP-N214 (bornes de preuve du test d'architecture), OP-N215
+  (démarrage dégradé, clés ; `AccessDenied` qui dégrade accepté, test à écrire) et OP-N216
+  (mineurs) ne bloquent pas la production, mission 13 ; **OP-N217 (clé retirée parce que
+  compromise, sans borne codée) bloque la production** : mission 13, levée par une borne codée ou
+  par la procédure de retrait (`quickstart.md`, « Clé compromise ») testée en recette.
 
 ## 3. Hors périmètre (V1)
 
@@ -441,6 +466,9 @@ Découpage validé le 07/10/2026 (détail et commandes dans `PROMPTS-A-ENVOYER.m
 12b-1. Adaptateurs conformes aux documentations des fournisseurs déjà choisis (26/11/2026) (nous ; **adaptateurs écrits, en attente de la fusion et des essais réels** : lots
     WP01 à WP13, ADR-237 à ADR-240, OP-N199 à OP-N212, report aux missions 12, 12b et 13). Levés côté code, en attente de
     l'essai : OP-N41, OP-N89, OP-N131 et les adaptateurs Wave, PayDunya, Stripe et coffre d'OP-N81.
+12b-2. Autorité des terminaux et signataire des jetons d'appareil sur AWS KMS (30/11/2026) (nous ;
+    lève OP-N73 **côté code, en attente de l'essai réel** ; écart C-006 : OP-N213 ; lots WP01 à WP08,
+    ADR-241 et ADR-242, OP-N213 à OP-N217, report aux missions 12b et 13)
 12b. Intégrations réelles (services externes), avant la recette
 13. Recette V1
 

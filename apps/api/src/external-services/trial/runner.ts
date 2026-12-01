@@ -3,6 +3,7 @@
 // vrai service depuis un poste d'exploitation, jamais depuis un processus de production.
 import type { AppConfig } from '../../config/config';
 import { runKmsTrial, runSealCopyTrial } from './aws-trial';
+import { runDeviceKeysTrial } from './device-keys-trial';
 import type { TrialContext, TrialOptions } from './context';
 import { isPspService, runPspTrial, runSecretsTrial } from './psp-trial';
 import type { Recorder, TrialReport } from './report';
@@ -53,7 +54,13 @@ export async function runTrial(
     ...deps.config,
     production: false,
     pspBases: bases,
-    externalModes: { psp: 'real', pspSecrets: 'real', kms: 'real', sealCopy: 'real' },
+    externalModes: {
+      psp: 'real',
+      pspSecrets: 'real',
+      kms: 'real',
+      sealCopy: 'real',
+      deviceKeys: 'real',
+    },
   };
   const ctx: TrialContext = {
     config,
@@ -68,6 +75,8 @@ export async function runTrial(
   if (isPspService(service)) rec = await runPspTrial(ctx, service);
   else if (service === 'psp.secrets') rec = await runSecretsTrial(ctx);
   else if (service === 'kms') rec = await runKmsTrial(ctx);
+  else if (service === 'device-ca' || service === 'device-token-signer')
+    rec = await runDeviceKeysTrial(ctx, service);
   else rec = await runSealCopyTrial(ctx);
   const name = reportServiceName(service, sandboxUsed);
   return {
@@ -76,6 +85,7 @@ export async function runTrial(
       startedAt,
       steps: rec.steps,
       ok: rec.steps.length > 0 && rec.steps.every((step) => step.ok),
+      ...(Object.keys(rec.evidence).length === 0 ? {} : { evidence: rec.evidence }),
     },
     seen: ctx.seen,
   };

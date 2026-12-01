@@ -3,12 +3,13 @@
 // `serial` et `event_id` sont recopiés pour le contrat mais jamais crus — la garde relit le terminal en base à chaque
 // requête, ainsi que la révocation de la famille.
 import { createPublicKey, randomBytes } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import {
   calculateJwkThumbprint,
   decodeProtectedHeader,
   importJWK,
   jwtVerify,
+  type JWK,
   type JWTPayload,
 } from 'jose';
 import { APP_CONFIG, type AppConfig } from '../config/config';
@@ -16,7 +17,9 @@ import {
   DEVICE_TOKEN_ALG,
   DEVICE_TOKEN_TYP,
   TOKEN_SIGNER,
+  TOKEN_VERIFICATION_KEYS,
   type TokenSignerPort,
+  type TokenVerificationKeys,
 } from './token-signer.port';
 
 export const DEVICE_TOKEN_AUDIENCE = 'cashless-device';
@@ -77,16 +80,31 @@ const nonEmpty = (value: unknown): value is string => typeof value === 'string' 
 
 @Injectable()
 export class DeviceTokenService {
+  /** Clés importées, par objet JWK (le JWKS est lu au démarrage : une rotation exige un redémarrage, R-04). */
+  private readonly imported = new WeakMap<object, Awaited<ReturnType<typeof importJWK>>>();
+  private readonly signer: TokenSignerPort | null;
+  private readonly keys: TokenVerificationKeys;
+
   constructor(
-    @Inject(TOKEN_SIGNER) private readonly signer: TokenSignerPort,
+    // Absent hors du processus public : seul celui-ci signe (mission 12b-2, C-006). `null`, jamais `undefined`.
+    @Optional() @Inject(TOKEN_SIGNER) signer: TokenSignerPort | null,
     @Inject(APP_CONFIG)
     private readonly config: Pick<
       AppConfig,
       'deviceTokenIssuer' | 'deviceTokenTtlSeconds' | 'clockToleranceSeconds'
     >,
-  ) {}
+    @Inject(TOKEN_VERIFICATION_KEYS) keys?: TokenVerificationKeys,
+  ) {
+    this.signer = signer ?? null;
+    const verification = keys ?? this.signer;
+    if (verification === null) throw new Error('DeviceTokenService : aucune clé de vérification');
+    this.keys = verification;
+  }
 
   async issue(input: DeviceTokenInput, now: Date = new Date()): Promise<IssuedDeviceToken> {
+    // Défaut de câblage, pas une indisponibilité : jamais un 503.
+    if (this.signer === null)
+      throw new Error('DeviceTokenService : aucun signataire dans ce processus');
     const iat = Math.floor(now.getTime() / 1000);
     const expiresIn = this.config.deviceTokenTtlSeconds;
     const jti = randomBytes(16).toString('base64url');
@@ -111,12 +129,24 @@ export class DeviceTokenService {
     };
   }
 
-  /** Claims d'un jeton valide, ou `DeviceTokenError` : ES256 seul, `kid` du signataire, `typ`, `iss`, `aud`, `exp`. */
+  /** Clé de vérification du `kid` : `kid` chaîne non vide présent dans le JWKS, sinon refus (aucune cryptographie). */
+  private async keyOf(kid: unknown): Promise<Awaited<ReturnType<typeof importJWK>>> {
+    if (!nonEmpty(kid)) throw new Error('kid absent');
+    const jwk: JWK | undefined = this.keys.publicJwks().get(kid);
+    if (jwk === undefined) throw new Error('kid inconnu');
+    let key = this.imported.get(jwk);
+    if (key === undefined) {
+      key = await importJWK(jwk, DEVICE_TOKEN_ALG);
+      this.imported.set(jwk, key);
+    }
+    return key;
+  }
+
+  /** Claims d'un jeton valide, ou `DeviceTokenError` : ES256 seul, `kid` déclaré, `typ`, `iss`, `aud`, `exp`. */
   async verify(token: string): Promise<DeviceTokenClaims> {
     try {
-      // Refus avant toute vérification cryptographique : un `kid` étranger n'est pas une clé de ce signataire.
-      if (decodeProtectedHeader(token).kid !== this.signer.kid) throw new Error('kid inconnu');
-      const key = await importJWK(this.signer.publicJwk(), DEVICE_TOKEN_ALG);
+      // Refus avant toute vérification cryptographique : un `kid` étranger n'est la clé d'aucune autorité déclarée.
+      const key = await this.keyOf(decodeProtectedHeader(token).kid);
       const { payload } = await jwtVerify(token, key, {
         algorithms: [DEVICE_TOKEN_ALG],
         typ: DEVICE_TOKEN_TYP,

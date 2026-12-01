@@ -1,0 +1,157 @@
+{
+  "mission_slug": "autorite-terminaux-kms-01M8NZVS",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "FR-001 \u2014 autorit\u00e9 r\u00e9elle dans KMS",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/device-ca/kms-device-ca.spec.ts`, `api/integration/devices/enrollment-kms.spec.ts` ; commande : `npx jest test/unit/device-ca test/integration/devices/enrollment-kms.spec.ts` ; r\u00e9sultat : verts (relanc\u00e9) ; certificat v\u00e9rifi\u00e9 contre l'autorit\u00e9 active seule ; **non prouv\u00e9 contre un vrai KMS**",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "FR-002 \u2014 r\u00e8gles d'\u00e9mission inchang\u00e9es",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/device-ca/issue-equivalence.spec.ts`, `kms-device-ca.spec.ts` (\u00ab un CSR refus\u00e9 n'appelle jamais KMS (FR-002) \u00bb) ; commande : `npx jest test/unit/device-ca` ; r\u00e9sultat : verts (relanc\u00e9) ; comparaison champ par champ de l'ancienne et de la nouvelle voie",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "FR-003 \u2014 signataire r\u00e9el, DER vers `r\\|\\|s`",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/device-keys/ecdsa-der.spec.ts`, `api/unit/device-tokens/kms-token-signer.spec.ts` ; commande : `npx jest test/unit/device-keys test/unit/device-tokens` ; r\u00e9sultat : verts (relanc\u00e9) ; `r` ou `s` courts, DER non canonique et `r`, `s` \u2265 n refus\u00e9s ; v\u00e9rifi\u00e9 par `jose`",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP02, WP04. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "FR-004 \u2014 v\u00e9rification locale",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/device-tokens/verification-keys.spec.ts` ; commande : `npx jest test/unit/device-tokens` ; r\u00e9sultat : verts (relanc\u00e9) ; `kid` inconnu refus\u00e9 avant la cryptographie, `tag-keys` sans signataire ni droit KMS",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP04. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "FR-005 \u2014 concordance au d\u00e9marrage",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/device-keys/key-check.spec.ts`, `device-signing-keys.spec.ts` (mode `real`), `public-keys.spec.ts` ; commande : `npx jest test/unit/device-keys` ; r\u00e9sultat : verts (relanc\u00e9) ; cl\u00e9 absente, d\u00e9sactiv\u00e9e, discordante : d\u00e9marrage refus\u00e9 en nommant le r\u00e9glage ; **non prouv\u00e9 contre un vrai KMS** (OP-N206)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP01, WP02. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "FR-006 \u2014 recouvrement des autorit\u00e9s",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/device-ca/mtls-bundle.spec.ts`, `api/integration/devices/rotation.spec.ts` (cas 1 et 4), `public-keys.spec.ts` ; commande : `npx jest test/unit/device-ca test/integration/devices/rotation.spec.ts` ; r\u00e9sultat : verts (relanc\u00e9) ; poign\u00e9e de main TLS r\u00e9elle : active et retir\u00e9e accept\u00e9es, hors faisceau refus\u00e9e",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP01, WP03, WP06. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "FR-007 \u2014 recouvrement des cl\u00e9s de jetons",
+      "proof_type": "automated_test",
+      "evidence": "`verification-keys.spec.ts` (\u00ab recouvrement de cl\u00e9s \u00bb), `rotation.spec.ts` (cas 2), `token-refresh-kms.spec.ts` (\u00ab rotation \u00bb) ; commande : `npx jest test/unit/device-tokens test/integration/devices` ; r\u00e9sultat : verts (relanc\u00e9)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP04, WP06. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "FR-008 \u2014 une seule cl\u00e9 active",
+      "proof_type": "automated_test",
+      "evidence": "`public-keys.spec.ts`, `kms-device-ca.spec.ts` (\u00ab refuse un faisceau sans exactement une autorit\u00e9 active \u00bb), `rotation.spec.ts` (cas 3) ; commande : `npx jest test/unit/device-keys test/unit/device-ca test/integration/devices/rotation.spec.ts` ; r\u00e9sultat : verts (relanc\u00e9) ; une cl\u00e9 retir\u00e9e pos\u00e9e en active est refus\u00e9e au d\u00e9marrage",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP01, WP03, WP06. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "FR-009 \u2014 \u00e9chec propre",
+      "proof_type": "automated_test",
+      "evidence": "`api/integration/devices/enrollment-kms.spec.ts`, `token-refresh-kms.spec.ts`, `device-signing-keys.spec.ts` (d\u00e9lai) ; commande : `npx jest test/integration/devices test/unit/device-keys` ; r\u00e9sultat : verts (relanc\u00e9) ; 503 avec `Retry-After`, code d'enr\u00f4lement et jeton de renouvellement non consomm\u00e9s, nonce consomm\u00e9, aucun refus audit\u00e9 ni r\u00e9vocation sur un 503",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP02, WP03, WP04. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "FR-010 \u2014 commandes d'essai",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/external-services/trial/device-keys-trial.spec.ts`, `trial.spec.ts` ; commande : `npx jest test/unit/external-services/trial` ; r\u00e9sultat : verts (relanc\u00e9) ; compte rendu sans secret, rep\u00e8res tronqu\u00e9s \u00e0 16 caract\u00e8res, cl\u00e9s de test d\u00e9sactiv\u00e9es, refus en production ; **aucun essai r\u00e9el**",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP06. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "FR-011 \u2014 garde de production par service",
+      "proof_type": "automated_test",
+      "evidence": "`production-guard.spec.ts`, `device-latency.spec.ts`, `kms-device-ca.spec.ts` (\u00ab createDeviceCa : modes et garde \u00bb), `verification-keys.spec.ts` (garde du signataire), `processes.spec.ts` ; commande : `npx jest test/unit/production-guard.spec.ts test/unit/device-ca test/unit/device-tokens test/integration/end-to-end/device-latency.spec.ts` ; r\u00e9sultat : verts (relanc\u00e9) ; faux refus\u00e9 (`FakeInProductionError`), r\u00e9el non list\u00e9 refus\u00e9 (`UntriedInProductionError`), liste vide ; limites : OP-N214 (4), OP-N216",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03, WP04, WP06. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "FR-012 \u2014 \u00e9ch\u00e9ance born\u00e9e par l'autorit\u00e9",
+      "proof_type": "automated_test",
+      "evidence": "`kms-device-ca.spec.ts` (\u00ab autorit\u00e9 active expir\u00e9e \u00bb, \u00ab \u00e9ch\u00e9ance au-del\u00e0 de l'autorit\u00e9 active \u00bb), `enrollment-kms.spec.ts` (\u00ab FR-012 par le service \u00bb), `enrollment-not-after.spec.ts` ; commande : `npx jest test/unit/device-ca test/integration/devices/enrollment-kms.spec.ts test/unit/enrollment-not-after.spec.ts` ; r\u00e9sultat : verts (relanc\u00e9) ; born\u00e9e par l'autorit\u00e9 **active**, jamais par une retir\u00e9e (cycle 2 de WP03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "FR-013 \u2014 cr\u00e9ation des cl\u00e9s par l'administration",
+      "proof_type": "automated_test",
+      "evidence": "`api/unit/cli/device-keys.spec.ts` ; commande : `npx jest test/unit/cli/device-keys.spec.ts` ; r\u00e9sultat : verts (relanc\u00e9) ; **non essay\u00e9 contre AWS** ; course de deux ex\u00e9cutions : OP-N215 (8)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP07. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "FR-014 \u2014 consignation de l'\u00e9cart C-006",
+      "proof_type": "automated_test",
+      "evidence": "`consignation.spec.ts` (bloc 12b-2), `architecture.spec.ts`, `device-signing-keys.spec.ts`, `public-process-ports.spec.ts` ; commande : `npx jest test/integration/invariants-cloture/consignation.spec.ts test/unit/architecture.spec.ts test/unit/device-keys` ; r\u00e9sultat : verts (relanc\u00e9) ; OP-N213, ADR-241, mutations ci-dessus",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; preuves relanc\u00e9es par WP08 (docs/passation-12b-2/preuves.md, lane h b5fab3c2), report par l'orchestrateur",
+      "verified_at": "2026-12-01T11:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP08. Limites consign\u00e9es : OP-N206, OP-N207, OP-N213 \u00e0 OP-N217 (OP-N217 bloque la production)."
+    }
+  ],
+  "negative_invariants": [],
+  "battery": {
+    "date": "2026-12-01",
+    "head": "lane h b5fab3c2",
+    "jest_api": "383 suites vertes, 13 rouges (relev\u00e9s, cl\u00f4ture, sc\u00e9nario : CL019, date du relev\u00e9 PSP de test ant\u00e9rieure \u00e0 d\u00e9cembre 2026) \u2014 cause hors mission, corrig\u00e9e par la PR #32 ; \u00e0 rejouer apr\u00e8s fusion de main ; REJOU\u00c9ES le 01/12 apr\u00e8s fusion de la PR #32 (7785b0ca) : fichiers de la #32 appliqu\u00e9s sans commit sur la lane h, cashless_test remise \u00e0 z\u00e9ro, closing + statements + scenario + invariants-cloture (seules suites utilisant les fichiers corrig\u00e9s) : 20 suites vertes, 1 ignor\u00e9e, 275 tests verts",
+    "pgtap": "scenario_reference_test.sql rouge (m\u00eame cause) ; \u00e0 rejouer apr\u00e8s fusion de main ; mission sans changement sous packages/ledger-sql, scenario_reference_test.sql vert dans la CI de la PR #32 ; pgTAP complet laiss\u00e9 \u00e0 la CI de la PR de la mission",
+    "passerelle": "72 suites vertes",
+    "lint_typecheck_format_contrat_generes": "verts"
+  }
+}

@@ -89,6 +89,8 @@ export type paths = {
          *     et le code n'est pas consommé.
          *     Limites : 10 essais par code et par heure, 30 essais par adresse et par heure ; au-delà `429 RATE_LIMITED`
          *     avec `Retry-After`. Chaque essai, réussi ou non, compte.
+         *     `503 SERVICE_UNAVAILABLE` : les clés de l'autorité des terminaux sont momentanément indisponibles ; rien
+         *     n'est écrit et le code n'est pas consommé. Réessayer l'enrôlement avec le même code, après `Retry-After`.
          */
         post: operations["enrollDevice"];
         delete?: never;
@@ -123,6 +125,9 @@ export type paths = {
          *       d'appareil de la famille sont refusés dès la requête suivante et le terminal doit être ré-enrôlé ;
          *     - jeton inconnu, expiré, révoqué ou preuve invalide : `401 REFRESH_TOKEN_INVALID`.
          *     Un appareil `SUSPENDED` ou `REVOKED` reçoit `403 DEVICE_SUSPENDED` / `DEVICE_REVOKED`.
+         *     `503 SERVICE_UNAVAILABLE` : le signataire des jetons est momentanément indisponible ; le jeton de
+         *     rafraîchissement n'est pas consommé. Réessayer le renouvellement avec le même jeton de rafraîchissement et
+         *     un nouveau nonce, après `Retry-After`.
          */
         post: operations["refreshDeviceToken"];
         delete?: never;
@@ -10388,6 +10393,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     refreshDeviceToken: {
@@ -10460,6 +10466,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getDeviceConfig: {

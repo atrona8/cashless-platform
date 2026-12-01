@@ -1,0 +1,157 @@
+{
+  "event_count": 79,
+  "last_event_id": "01M8RVQCT20DD4F4M5KVV5KKEG",
+  "materialized_at": "2026-12-01T13:11:54.435009+00:00",
+  "mission_number": "",
+  "mission_slug": "autorite-terminaux-kms-01M8NZVS",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 8,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPNASA72ZZV6V1SEJBD78",
+      "last_transition_at": "2026-12-01T13:11:30.393662+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP01-configuration-materiel-public/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP01-configuration-materiel-public/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 22211,
+      "shell_pid_created_at": "1796038666.751876"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPW5JAZEB9PDS2X1Z6BN0",
+      "last_transition_at": "2026-12-01T13:11:37.394480+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP02-signataire-lie/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP02-signataire-lie/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 63409,
+      "shell_pid_created_at": "1796044060.655037"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPZGH1K5MBGQMTNMPCPBJ",
+      "last_transition_at": "2026-12-01T13:11:40.817396+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP03-autorite-reelle/review-cycle-2.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP03-autorite-reelle/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 92828,
+      "shell_pid_created_at": "1796052343.160605"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQ2XGA6YRVXZC3D4YXX35",
+      "last_transition_at": "2026-12-01T13:11:44.304927+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP04-signataire-jetons/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP04-signataire-jetons/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 70193,
+      "shell_pid_created_at": "1796044594.791407"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVPRS5CH3XYB2KW4EGGTTZ",
+      "last_transition_at": "2026-12-01T13:11:33.925321+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP05-contrat-503/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP05-contrat-503/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 22211,
+      "shell_pid_created_at": "1796038666.751876"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQ69YJCV4NPAT6N8MA32Y",
+      "last_transition_at": "2026-12-01T13:11:47.774465+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP06-garde-essais-bornes/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP06-garde-essais-bornes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 14910,
+      "shell_pid_created_at": "1796054382.461087"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQ9G0B04870E2KGRT6YKX",
+      "last_transition_at": "2026-12-01T13:11:51.040272+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP07-commande-cles/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP07-commande-cles/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 96841,
+      "shell_pid_created_at": "1796052686.003259"
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8RVQCT20DD4F4M5KVV5KKEG",
+      "last_transition_at": "2026-12-01T13:11:54.435009+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/autorite-terminaux-kms-01M8NZVS-coord/kitty-specs/autorite-terminaux-kms-01M8NZVS/tasks/WP08-consignation/review-cycle-1.md",
+        "reference": "review-cycle://autorite-terminaux-kms-01M8NZVS/WP08-consignation/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 14161,
+      "shell_pid_created_at": "1796122986.268855"
+    }
+  }
+}
