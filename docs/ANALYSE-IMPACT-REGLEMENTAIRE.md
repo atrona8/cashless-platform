@@ -1,6 +1,6 @@
 # Analyse d'impact — refonte réglementaire du modèle d'argent
 
-État au 30/11/2026. Point ouvert : **OP-B3** (`docs/POINTS_OUVERTS.md`). Document de travail pour la réécriture des
+État au 30/11/2026, revalidé contre la SPEC 2.0 le 01/12/2026 (§8). Point ouvert : **OP-B3** (`docs/POINTS_OUVERTS.md`). Document de travail pour la réécriture des
 specs. Il ne tranche **aucune question juridique** : il dit ce que le code fait aujourd'hui, ce qui dépend du modèle
 d'argent, et ce que coûterait chaque orientation possible.
 
@@ -139,6 +139,68 @@ Le socle représente plus de la moitié du code de l'API et environ la moitié d
 - Les domaines **Indépendants** peuvent avancer : durcissements, CI, points ouverts de sécurité et d'infrastructure
   (par exemple OP-N45 et OP-N120), reformatage du code à 100 caractères.
 - Dès que l'orientation est connue : faire valider ce tableau contre la nouvelle spec, puis découper les missions.
+
+## 8. Revalidation contre la SPEC 2.0 (01/12/2026)
+
+La SPEC 2.0 (reçue le 30/11/2026, cible sans valeur normative : `docs/SPECIFICATION-2.0-CIBLE.md`, ADR-307) répond
+aux questions du §6. Les jugements du §3 sont repris ci-dessous ; ils servent à cadrer les missions A à I
+(`PROMPTS-A-ENVOYER.md`, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3).
+
+### 8.1 Réponses de la SPEC 2.0 aux questions du §6
+
+1. **Orientation** : ni A ni B. Le modèle de crédits stockés est **gardé** sous l'hypothèse du réseau limité (SPEC 2.0
+   §6.5, ADR-48 maintenue, toujours à confirmer par le juriste), **resserré** : plus aucun remboursement ni retrait de
+   solde (règle 3), UV d'un bracelet perdues à la fin de l'événement (règle 5). La sortie par un établissement agréé
+   (règle 7, ADR-11) reste prévue ; avec deux détenteurs, son application à l'argent de l'app est un point ouvert.
+2. **Hors ligne** : gardé pour les stands, dans leurs limites ; la **passerelle locale est reportée en V2** (ADR-304) ;
+   le guichet, le QR et l'app s'arrêtent pendant une coupure d'Internet du site.
+3. **Espèces** : encore converties en UV au guichet (`createDeskTopup`, moyens `CASH` et `OTHER`), toujours en ligne,
+   encaissées par le **détenteur du guichet** (ADR-292, ADR-294).
+4. **Casse** : définitive à la fin de l'événement ; partage selon `breakage_organizer_bps` (inchangé) ; plus de
+   réclamation tardive (ADR-302).
+5. **Crédits offerts** : gardés (lots préchargés, activation au guichet, ADR-305 R2).
+6. **KYC et plafonds** : paramétrables par profil de législation (SPEC 2.0 §6.3 et §6.5 règle 6), sans valeur codée
+   en dur ; le comptage des plafonds par portefeuille est à faire confirmer par le juriste.
+7. **Portefeuille durable** : `wallet_scope` réduit à `EVENT` ; la durée longue passe au **portefeuille de l'app**
+   (grand livre `APP` par prestataire), **exception** aux règles 1 et 5, fermée en production sans avis écrit du juriste
+   (mode `APP_WALLET`).
+8. **Code existant** : la refonte part de `main`, migrations au premier numéro libre, **sans reprise de données**
+   (SPEC 2.0 §14 ; le dépôt n'est pas en production).
+
+### 8.2 Jugements du §3 revus
+
+| Domaine | Jugement au 30/11 | Avec la SPEC 2.0 | Mission |
+|---|---|---|---|
+| Moteur à double entrée, scellement, audit | Indépendant | Indépendant ; ajout des transactions liées (`link_id`, `post_linked_pair`) et de G9, G10 | C, H |
+| Identité, rôles, double validation | Indépendant | **À adapter** : réduction de droits (Q1), `PERSONALIZER`, connexion du personnel, `EVENT_SETTLE`, `EVENT_CLOSE`, `OFFLINE_LIMITS_CHANGE` | E, G |
+| Bracelets : format, clés, lots | Indépendant | Indépendant pour le format et les clés ; **À adapter** pour le cycle de vie (un bracelet = un événement, activation, retrait au règlement) | D |
+| Terminaux : enrôlement, PKI, KMS | Indépendant | Indépendant (enrôlement par l'`ORGANIZER_ADMIN`, code de 8 caractères : à vérifier contre le code) | E |
+| Commerçants, catalogue | Indépendant | **À adapter** : commerçant rattaché à l'organisateur (`party.parent_id`) | E |
+| Adaptateurs PSP, webhooks | Indépendant | Gardés ; branchés sur le compte PSP **du prestataire** et l'app seulement ; retirés du guichet | C, H |
+| Configuration, profils de législation | À adapter | À adapter : `customer_app_mode` par pays, réglages retirés et ajoutés (§2 de la synthèse) | B à H |
+| KYC | À adapter | À adapter peu : anonymat toujours permis (ADR-304) | D, I |
+| Caisses d'espèces | À adapter | À adapter : fermeture par moyen, `A-DETENTEUR`, plus de `CASH_DEPOSIT` | C |
+| Versements, rapprochements | À adapter | **Cœur de F** : versements préparés, calendriers, compensation entre détenteurs | F |
+| Caution | À adapter | À adapter : `deposit_policy`, mode C au premier crédit, mode D en espèces | D |
+| Contestations, annulations | À adapter | À adapter : `CHARGEBACK` dans le grand livre de l'app | H |
+| Hors ligne, passerelle | À adapter | Hors ligne des stands **gardé** ; passerelle **désactivée** (garde en base, contrat V2) | A |
+| Portefeuilles | Cœur | Gardés, réduits (un portefeuille par bracelet) ; portefeuille de l'app ajouté | D, H |
+| Recharges | Cœur | Guichet sans PSP ; achats PSP dans l'app ou en achat direct | C, H |
+| Paiement par débit | Cœur | **Gardé** tel quel pour le bracelet ; QR selon le mode de l'app | I |
+| Remboursement du solde | Cœur | **Retiré** (avec la 9c) | B |
+| Casse, réclamations tardives | Cœur | Casse gardée, réclamations tardives retirées | B |
+| Crédits offerts | Cœur | Gardés | — |
+| Clôture | À adapter | À adapter : par l'organisateur, à deux, rappels, `liaison_drift` | G |
+| App festivalier | À adapter | À adapter : PIN de paiement, portefeuille de l'app, modes par pays | I |
+| Données de référence | À refaire | À refaire à chaque mission (générateurs seulement) | B à H |
+
+### 8.3 Ce qui reste ouvert
+
+- **Avis écrit du juriste** : réseau limité (ADR-48), exceptions du portefeuille de l'app, perte des UV non consommées
+  (droit de la consommation), plafonds par portefeuille. Sans lui, seul le mode `NONE` en production.
+- **Réversibilité avec deux détenteurs** (SPEC 2.0 §6.5 règle 7) et **délais de conservation** (§17) : points ouverts
+  de la SPEC 2.0.
+- **OP-B3** : la levée de « bloque le code » pour les missions A à I est une décision du porteur.
 
 ## Sources
 

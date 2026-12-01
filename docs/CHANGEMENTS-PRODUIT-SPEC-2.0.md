@@ -311,7 +311,7 @@ Liste relevée à la lecture ; chaque mission la complète à son plan.
    `ANALYSE-IMPACT-REGLEMENTAIRE.md`.
 
 **Fait le 01/12/2026** (PR #31) : points 1 et 2 (ADR-307), point 3 pour `PROMPTS-A-ENVOYER.md` et `PRD.md` ;
-revalidation d'OP-B3 et de l'analyse d'impact à faire.
+analyse d'impact revalidée (`ANALYSE-IMPACT-REGLEMENTAIRE.md` §8) ; levée d'OP-B3 pour le code à confirmer par le porteur.
 
 ### 8.2 Méthode, identique pour chaque mission
 
