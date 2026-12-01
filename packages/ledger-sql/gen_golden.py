@@ -164,7 +164,8 @@ def steps_sql(names):
 PSP_STATEMENTS = (f"DO $R$ DECLARE a record; BEGIN FOR a IN SELECT id, code FROM account WHERE ledger_id = '{LEDGER}' "
                   f"AND code LIKE 'A-PSP-%' LOOP PERFORM import_statement_lines(jsonb_build_object('ledger_id', '{LEDGER}', "
                   f"'account_id', a.id, 'source', a.code, 'file_sha256', md5(a.code) || md5(a.code || 'x'), "
-                  f"'statement_date', (current_date + 1)::text, 'closing_balance', "
+                  f"'statement_date', greatest(current_date + 1, (SELECT max(t.occurred_at)::date + 1 FROM journal_transaction t "
+                  f"WHERE t.ledger_id = '{LEDGER}'))::text, 'closing_balance', "
                   f"(SELECT coalesce(sum(p.amount), 0) FROM posting p WHERE p.account_id = a.id), 'currency', 'XOF', "
                   f"'imported_by', '{USER1}'), '[]'::jsonb); END LOOP; END $R$;")
 for st in ("LIVE", "CLOSING", "RECONCILING", "SETTLING", "REFUND_WINDOW", "CLOSED"):
