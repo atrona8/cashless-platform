@@ -13,6 +13,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 
 | Point | Sujet | Bloque le code | Bloque la production | Qui décide |
 |---|---|---|---|---|
+| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | **Oui** (domaines d'argent) | **Oui** | Porteur du projet, avec le juriste |
 | OP-N3 | Taxes, caution acquise, correspondance SYSCOHADA (la casse est tranchée : ADR-67) | Non | **Oui** | Expert-comptable |
 | OP-N11 | Région d'hébergement AWS : Paris (`eu-west-3`) retenue à titre provisoire (ADR-65) | Non | **Oui** (confirmation) | Mesure de latence et juriste |
 | OP-N12 | Durées de conservation des données | Non | **Oui** | Juriste |
@@ -160,7 +161,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N181 | Rendu partiel en espèces : la mutation du verrou du solde payé n'est détectée qu'environ 4 fois sur 5 (test de concurrence probabiliste) (mission 9c, ADR-234) | Non | Non | Mission 13 |
 | OP-N182 | Rendu partiel en espèces : le choix de l'index partiel `journal_transaction_partial_refund_idx` n'est pas mesuré à volume réel (sur 73 lignes le planificateur prend un autre index) (mission 9c, ADR-234) | Non | Non | Mission 13 (volume de recette) |
 | OP-N183 | Rendu partiel en espèces : le filtre `p.amount > 0` du cumul est défensif et n'est couvert par aucun test (sa mutation ne fait échouer aucun test) (mission 9c, ADR-234) | Non | Non | Mission 13 |
-| OP-N184 | Rendu partiel en espèces : des lignes de plus de 100 caractères (reformatage à la fusion) (mission 9c, ADR-234) | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
+| OP-N184 | Rendu partiel en espèces : des lignes de plus de 100 caractères (reformatage à la fusion) (mission 9c, ADR-234) — **levé le 30/11/2026** : `npm run format:check` passe sur `main` ; restent des commentaires et chaînes que Prettier ne coupe pas, laissés selon la recommandation du 16/10/2026 | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
 | OP-N185 | Résolutions d'anomalie qui écrivent de l'argent : seuls 10 types sont classables sans écriture ; les 13 autres (dont `PSP_TOPUP_NOT_CREDITED`, `CASH_TOPUP_OVER_LIMIT`, `OFFLINE_SHORTFALL`) ne se traitent pas depuis le back-office et leur classement est refusé (mission 11b, ADR-236) | Non | **Oui** (confirmé par le porteur le 25/11/2026) | Mission 11c (résolutions d'anomalie, report type par type ; mission validée le 25/11/2026) |
 | OP-N186 | Le modèle de téléphone est déclaré par le terminal et n'est pas vérifié : un terminal compromis peut se déclarer d'un modèle « recommandé » ; le niveau est informatif et ne refuse jamais rien (C-003) (mission 11b, ADR-236) | Non | Non | Mission 12 (si l'attestation du terminal porte le modèle) |
 | OP-N187 | Matrice `x-roles` par échantillon (1 281 appels, 7 rôles du personnel) : un rôle oublié mais refusé à juste titre n'est pas détecté ; `initiatePspTopup`, `getPspTopup`, `cancelPspTopup` non jouées ; 99 opérations sans rôle déclaré abouti en 2xx ; `SUPERVISOR` d'`approveApprovalRequest` et `rejectApprovalRequest` déclaré par union d'actions ; `DEVICE`, `VENDOR`, `CUSTOMER`, `GATEWAY` non rejoués (mission 11b, ADR-236) | Non | Non | Mission 13 (recette) |
@@ -174,7 +175,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N195 | NFR-001 non mesuré pour `listAnomalies`, `getWalletOverview` et `searchCustomerByPhone` ; les chiffres de `searchMedia` et des ventes viennent de notes de lane, hors passe `SKIP_LATENCY` ; p95 `REVERSED` variable selon la charge de la machine (mission 11b, ADR-236) | Non | Non | Mission 13 |
 | OP-N196 | `classify_anomaly` ne vérifie pas que `p_actor` appartient au prestataire : l'API passe toujours l'identité de la session, mais une application compromise pourrait écrire un autre auteur (mission 11b, ADR-236) | Non | Non | Mission 11c |
 | OP-N197 | Écarts de forme et de documentation de la 11b (liste au §15) (mission 11b, ADR-236) | Non | Non | Mission 11 |
-| OP-N198 | Lignes de plus de 100 caractères dans plusieurs fichiers de la 11b (WP07, WP08 ; reformatage à la fusion) (mission 11b, ADR-236) | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
+| OP-N198 | Lignes de plus de 100 caractères dans plusieurs fichiers de la 11b (WP07, WP08 ; reformatage à la fusion) (mission 11b, ADR-236) — **levé le 30/11/2026** : `npm run format:check` passe sur `main` ; restent des commentaires et chaînes que Prettier ne coupe pas, laissés selon la recommandation du 16/10/2026 | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
 | OP-N199 | PayDunya : la preuve d'origine d'une notification est une valeur fixe (`data[hash]` = SHA-512 de la clé maître), sans signature du contenu ni horodatage : qui connaît la valeur forge un signal ; effet borné à une relecture authentifiée (`checkout-invoice/confirm/{token}`), au plus une par recharge et par minute et par processus ; aucun crédit sur le signal (mission 12b-1, D2, ADR-238 ; **écart de sécurité décidé par le porteur le 26/11/2026**) | Non | Non (écart accepté ; PayDunya reste refusé en production jusqu'à l'essai : OP-N209) | Aucune mission tant que PayDunya ne signe pas son contenu ; réexamen à l'essai réel (porteur) |
 | OP-N200 | PayDunya : une recharge par carte est reçue mais non créditée (la confirmation ne porte ni preuve 3-D Secure ni empreinte : `threeDs: 'NOT_PERFORMED'`, règle d'ADR-77 gardée) ; anomalie, remboursement au payeur hors plateforme (OP-N82) (mission 12b-1, D7, ADR-238) | Non | Non (conséquence fonctionnelle acceptée) | Porteur, après l'essai de PayDunya en bac à sable |
 | OP-N201 | PayDunya : ni relevé, ni annulation, ni remboursement documentés ; `readStatement` rend une liste vide, `cancel` rend `cancelled: false` ; rapprochement des paiements PayDunya manuel (mission 12b-1, ADR-238) | Non | Non | Porteur ; levé si PayDunya publie un relevé (mission à ouvrir) |
@@ -202,6 +203,23 @@ Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés)
 ## 1. Points qui bloquent le code
 
 Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
+
+### OP-B3 — Régime réglementaire de l'argent : refonte des specs (ouvert le 30/11/2026)
+
+- **Constat** : le modèle de crédits prépayés stockés repose sur l'exemption « réseau limité » (SPEC §6.5, ADR-48,
+  acceptée **sous condition** d'avis juridique). Selon le porteur, ce modèle tombe sous la réglementation de la
+  monnaie électronique (BCEAO) : les opérations ne peuvent pas se faire comme prévu. ADR-48 notait déjà que
+  l'existence d'une exclusion « réseau limité » dans l'instruction BCEAO n° 001-01-2024 n'était pas établie.
+- **Bloque le code** : oui, pour tout ce qui touche aux soldes, recharges, paiements, remboursements, casse,
+  versements et clôture. Ne bloque pas les domaines indépendants (identité, rôles, bracelets, terminaux, passerelle
+  hors écritures, audit, infrastructure), à confirmer par l'analyse d'impact.
+- **Bloque la production** : oui.
+- **Qui décide** : le porteur (refonte des specs), avec le juriste.
+- **En attendant** : mission 11c (résolutions des anomalies d'argent) **en pause** (voir
+  `docs/passation-11c/fiche-implementation.md`) ; aucune nouvelle mission sur l'argent avant les nouvelles specs.
+  Analyse d'impact : `docs/ANALYSE-IMPACT-REGLEMENTAIRE.md`.
+- **Levée** : nouvelles specs publiées, ADR qui remplace ou modifie ADR-48, puis mise à jour de `SPECIFICATION.md`,
+  `PRD.md` et `PROMPTS-A-ENVOYER.md`.
 
 ## 2. Points qui ne bloquent pas le code
 
