@@ -128,3 +128,8 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   non scannée tant qu'elle n'est pas livrée », levée « scan rétabli en CI avant toute livraison (mission V2) », test de
   borne = `apps/gateway/test/startup/ci-workflow.spec.ts` (règle « image ou Trivy présents sans décision ») ; report
   dans PROMPTS et PRD. Mineurs : `.github/CI.md` l. 157 dépasse 100 caractères (à laisser, fichier hors carte de WP06).
+- **WP02 approuvé (02/12/2026, lane-b `a643457b`)**. Pour **WP03** : `GATEWAY_V2_ONLY` est dans le `ProblemCode`
+  régénéré ; l'entrée `CL070` de `sqlstate-map.ts` est à toi. Pour **WP06** : ADR-308 cite les 16 pointeurs
+  `ADDED_BY_A` (`contract-additions-9b.spec.ts`), la baseline (334 entrées admises) et D3/D5 ; noter que les missions
+  suivantes qui touchent le contrat mettent à jour ces compteurs et `gateway-v2-strip.ts` ; le test de non-retrait
+  compare à `main` par un SHA figé (`e47fd7d8`), à rafraîchir si `main` avance avant la fusion.
