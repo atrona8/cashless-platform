@@ -5226,7 +5226,7 @@ Trivy), mises en œuvre par la mission A (`passerelle-v2-01M8S54V`, lots WP01 à
   - OP-N220 (image de la passerelle non scannée tant qu'elle n'est pas livrée) : mission V2 de la passerelle ; scan
     rétabli
     en CI avant toute livraison.
-  - OP-N221 (droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit) : à décider par le porteur.
+  - OP-N221 (droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit) : non bloquant, étude hors mission (décision du porteur du 02/12/2026).
 - **Alternatives écartées.** Refus absolu partout, sans interrupteur (tests de la passerelle morts, V2 repartant d'un
   code
   non vérifié) ; interrupteur global (instabilité des suites parallèles) ; paramètre de session (réglable par tout rôle

@@ -206,7 +206,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   Tout le code de la passerelle est gardé. Écarts consignés : un interrupteur de test par prestataire, ouvrable par le
   seul propriétaire de la base (OP-N218, risque accepté par le porteur le 01/12/2026) ; collision des SQLSTATE avec la
   SPEC 2.0 cible (OP-N219, missions B à H) ; scan Trivy de l'image de la passerelle retiré de la CI (OP-N220, décision du
-  porteur du 02/12/2026) ; droit `INSERT` de `cashless_app` sur `ledger` (OP-N221, à décider par le porteur). OP-N100 à
+  porteur du 02/12/2026) ; droit `INSERT` de `cashless_app` sur `ledger` (OP-N221, non bloquant, étude hors mission : décision du porteur du 02/12/2026). OP-N100 à
   OP-N113 : reclassés V2, non levés.
 - **V2** : passerelle locale qui prend l'autorité de débit pendant une coupure (bascule, époque, reprise forcée). (§9.7)
   Décisions du porteur du 05/11/2026 (mission 8) : bascule demandée par un admin par anticipation, jamais prise par la
@@ -645,7 +645,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - A. Passerelle locale reportée en V2 (garde en base, contrat marqué V2, `sync_protocol.md` aligné) ; mission
   `passerelle-v2-01M8S54V`, ADR-308. **Dette transmise** : OP-N218 et OP-N220 à la mission V2 de la passerelle
   (`PROMPTS-A-ENVOYER.md`, non planifiée en V1) ; OP-N219 (collision des SQLSTATE `CL066` à `CL068`) aux missions B à H,
-  avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) au porteur ;
+  avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) : non bloquant, étude hors mission (porteur, 02/12/2026) ;
 - B. Retrait des remboursements de solde, de la mission 9c et des espèces à rendre ; casse définitive (retraits du
   contrat autorisés, ADR-307) ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;

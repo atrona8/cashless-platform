@@ -208,7 +208,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N218 | Interrupteur de test de la passerelle (`gateway_v2_switch`, par prestataire) ouvrable par le propriétaire de la base, donc par qui détient le compte propriétaire de la production : la base accepte alors l'inscription d'une passerelle, l'accord `EDGE` et un grand livre `EDGE` pour ce prestataire (mission A, ADR-308 ; **risque accepté par le porteur le 01/12/2026**, amendement « par prestataire » du 02/12/2026) | Non | Non (le processus `edge` de l'API et la passerelle refusent de démarrer en production) | Mission V2 de la passerelle |
 | OP-N219 | Collision des SQLSTATE : `CL065` à `CL069` sont pris sur `main` (0097, 0101), `CL070` l'est par la mission A ; la SPEC 2.0 cible réserve `CL066`, `CL067` et `CL068` à d'autres refus (ADR-298, ADR-302, ADR-305) (mission A, ADR-308) | Non | Non | Missions B à H, avant leurs migrations |
 | OP-N220 | Scan Trivy de l'image de la passerelle retiré de la CI avec le job `gateway-e2e` : l'image n'est pas livrée en V1 (mission A, ADR-308 ; **décision du porteur du 02/12/2026**) | Non | Non | Mission V2 de la passerelle |
-| OP-N221 | Droit `INSERT` de `cashless_app` sur `ledger` (et sur d'autres tables du kit, `roles.sql`) : la garde de 0103 ne couvre que l'autorité de débit ; retrait à étudier hors mission (relecture de WP01, mission A, ADR-308) | Non | À décider par le porteur | Porteur (étude hors mission) |
+| OP-N221 | Droit `INSERT` de `cashless_app` sur `ledger` (et sur d'autres tables du kit, `roles.sql`) : la garde de 0103 ne couvre que l'autorité de débit ; retrait à étudier hors mission (relecture de WP01, mission A, ADR-308) | Non | Non bloquant (décision du porteur du 02/12/2026) | Étude hors mission, puis mission dédiée |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -3964,7 +3964,7 @@ Mission A, lot WP05 ; **décision du porteur du 02/12/2026** ; ADR-308. **Bloque
 
 ### OP-N221 — Droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit (2 décembre 2026)
 
-Mission A, relecture de WP01 (cycle 1) ; ADR-308. **Bloque la production : à décider par le porteur.**
+Mission A, relecture de WP01 (cycle 1) ; ADR-308. **Bloque la production : non** (décision du porteur du 02/12/2026).
 
 - **Constat.** `roles.sql` donne à `cashless_app` le droit `INSERT` sur `ledger`, colonnes `debit_authority`,
   `authority_epoch` et `edge_gateway_id` comprises : l'API pouvait créer un grand livre déjà sous autorité `EDGE`, sans
@@ -3974,13 +3974,14 @@ Mission A, relecture de WP01 (cycle 1) ; ADR-308. **Bloque la production : à d�
   kit qui reçoivent des droits par défaut) toute autre colonne que la garde ne regarde pas.
 - **Raison.** Le retrait du droit est écarté dans la mission A : l'API peut en dépendre (`interfaces.md` § 1.4 bis) ; sa
   mesure demande une étude hors mission.
-- **Mission qui le lève.** À fixer par le porteur (étude hors mission).
+- **Mission qui le lève.** Étude hors mission (mesure des écritures directes de l'API), puis mission dédiée au retrait
+  des droits en trop ; non numérotée à ce jour (décision du porteur du 02/12/2026).
 - **Condition de levée.** Droit retiré, ou chaque écriture directe de `cashless_app` sur ces tables remplacée par une
   fonction de la base, avec la suite de l'API verte.
 - **Test de borne.** `tests_gateway_v2_guard.sql` (section 6 : « ledger EDGE par cashless_app, fermé : CL070 », « ledger
   avec edge_gateway_id par cashless_app, fermé : CL070 », « ledger CENTRAL par cashless_app : accepté ») : il borne
   l'autorité, pas le droit ; aucun test ne borne le droit `INSERT` lui-même : **absence assumée**.
-- **Report.** `PRD.md` ; **à proposer au porteur** (aucune mission désignée à ce jour).
+- **Report.** `PRD.md` ; étude hors mission décidée par le porteur le 02/12/2026 (aucune mission numérotée à ce jour).
 
 ### Tests de borne écrits avec la mission et ce qui reste non figé
 
