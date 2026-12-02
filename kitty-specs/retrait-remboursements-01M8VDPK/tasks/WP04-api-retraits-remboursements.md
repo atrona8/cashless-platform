@@ -14,6 +14,9 @@ branch_strategy: >-
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes
   must merge back into feat/retrait-remboursements unless the human explicitly redirects the
   landing branch.
+base_branch: kitty/mission-retrait-remboursements-01M8VDPK
+base_commit: 17e023c9b678fd6980f22967cdc3645374df94bb
+created_at: '2026-12-02T16:47:36.015496+00:00'
 subtasks: [T018, T019, T020, T021, T022, T023]
 phase: Phase 2 - Serveur
 agent: claude
@@ -23,36 +26,10 @@ history:
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/chargebacks/
-create_intent: [apps/api/test/support/otp-fixtures.ts, apps/api/test/support/http-call.ts,
-  apps/api/test/support/customer-fixtures.ts, apps/api/test/support/locked-ledger-fixtures.ts,
-  apps/api/test/integration/chargebacks/late-chargeback-refused.spec.ts]
+create_intent: [apps/api/test/support/otp-fixtures.ts, apps/api/test/support/http-call.ts, apps/api/test/support/customer-fixtures.ts, apps/api/test/support/locked-ledger-fixtures.ts, apps/api/test/integration/chargebacks/late-chargeback-refused.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/api/src/refunds/**, apps/api/src/late-claims/**, apps/api/src/chargebacks/**,
-  apps/api/src/processes/maintenance-refund-promotion.ts,
-  apps/api/src/processes/maintenance.module.ts, apps/api/src/app.module.ts,
-  apps/api/src/customer-app/me.service.ts, apps/api/src/customer-auth/**,
-  apps/api/src/kyc/kyc-revocation.controller.ts,
-  apps/api/src/statements/account-mappings.service.ts,
-  apps/api/src/statements/statement-categories.ts, apps/api/src/debit-authority/debit-paths.ts,
-  apps/api/src/errors/sqlstate-map.ts, apps/api/src/http/messages.fr.json,
-  apps/api/src/http/messages.en.json, apps/api/src/anomalies/anomalies.dto.ts,
-  apps/api/test/integration/refunds/**, apps/api/test/integration/late-claims/**,
-  apps/api/test/integration/chargebacks/**, apps/api/test/integration/customer-auth/**,
-  apps/api/test/integration/kyc/**, apps/api/test/integration/customer-app/me-refund.spec.ts,
-  apps/api/test/integration/customer-app/me.spec.ts,
-  apps/api/test/integration/invariants-cloture/concurrency.spec.ts,
-  apps/api/test/integration/invariants-cloture/limits-9b.spec.ts,
-  apps/api/test/integration/invariants-cloture/payment-data-exposure.spec.ts,
-  apps/api/test/integration/reconciliation/statement-fixtures.ts,
-  apps/api/test/integration/reconciliation/match-statement-line.spec.ts,
-  apps/api/test/integration/debit-authority/debit-paths-refused.spec.ts,
-  apps/api/test/integration/backoffice/anomalies-classification.spec.ts,
-  apps/api/test/integration/maintenance/purge.spec.ts, apps/api/test/unit/customer-auth/**,
-  apps/api/test/unit/errors/sqlstate-map.spec.ts,
-  apps/api/test/unit/approval/action-registry.spec.ts, apps/api/test/support/otp-fixtures.ts,
-  apps/api/test/support/http-call.ts, apps/api/test/support/customer-fixtures.ts,
-  apps/api/test/support/locked-ledger-fixtures.ts]
+owned_files: [apps/api/src/refunds/**, apps/api/src/late-claims/**, apps/api/src/chargebacks/**, apps/api/src/processes/maintenance-refund-promotion.ts, apps/api/src/processes/maintenance.module.ts, apps/api/src/app.module.ts, apps/api/src/customer-app/me.service.ts, apps/api/src/customer-auth/**, apps/api/src/kyc/kyc-revocation.controller.ts, apps/api/src/statements/account-mappings.service.ts, apps/api/src/statements/statement-categories.ts, apps/api/src/debit-authority/debit-paths.ts, apps/api/src/errors/sqlstate-map.ts, apps/api/src/http/messages.fr.json, apps/api/src/http/messages.en.json, apps/api/src/anomalies/anomalies.dto.ts, apps/api/test/integration/refunds/**, apps/api/test/integration/late-claims/**, apps/api/test/integration/chargebacks/**, apps/api/test/integration/customer-auth/**, apps/api/test/integration/kyc/**, apps/api/test/integration/customer-app/me-refund.spec.ts, apps/api/test/integration/customer-app/me.spec.ts, apps/api/test/integration/invariants-cloture/concurrency.spec.ts, apps/api/test/integration/invariants-cloture/limits-9b.spec.ts, apps/api/test/integration/invariants-cloture/payment-data-exposure.spec.ts, apps/api/test/integration/reconciliation/statement-fixtures.ts, apps/api/test/integration/reconciliation/match-statement-line.spec.ts, apps/api/test/integration/debit-authority/debit-paths-refused.spec.ts, apps/api/test/integration/backoffice/anomalies-classification.spec.ts, apps/api/test/integration/maintenance/purge.spec.ts, apps/api/test/unit/customer-auth/**, apps/api/test/unit/errors/sqlstate-map.spec.ts, apps/api/test/unit/approval/action-registry.spec.ts, apps/api/test/support/otp-fixtures.ts, apps/api/test/support/http-call.ts, apps/api/test/support/customer-fixtures.ts, apps/api/test/support/locked-ledger-fixtures.ts]
 role: implementer
 tags: []
 tracker_refs: []
