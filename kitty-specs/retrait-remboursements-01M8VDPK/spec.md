@@ -62,18 +62,19 @@ d'écrire une écriture de remboursement de solde directement par la base : refu
 ### User Story 2 - La restitution du bracelet ne rend que la caution (Priority: P1)
 
 Au guichet, un festivalier rend son bracelet. Le caissier lui rend la caution si elle est remboursable ; le solde
-restant n'est pas remboursé et reste sur le portefeuille jusqu'à la casse. Le rendu partiel en espèces sans
-restitution du bracelet (mission 9c) n'existe plus.
+payé restant n'est pas remboursé : il passe en casse au guichet, après que le terminal a affiché les UV perdues, puis
+le bracelet est restitué à solde nul (SPEC 2.0 §7.9 ; amendé au plan, Decision Moment `01M8VGHAPJ29KN0ND5YT6RFCWA`).
+Le rendu partiel en espèces sans restitution du bracelet (mission 9c) n'existe plus.
 
 **Why this priority**: c'est le geste le plus fréquent du guichet en fin d'événement.
 
 **Independent Test**: restituer un bracelet crédité avec une caution remboursable : seule la caution sort ; le solde
-du portefeuille est inchangé.
+payé passe en casse et le portefeuille est à zéro.
 
 **Acceptance Scenarios**:
 
 1. **Given** un bracelet avec 3 000 UV et une caution remboursable de 1 000 FCFA, **When** le caissier enregistre la
-   restitution, **Then** 1 000 FCFA de caution sont rendus et le solde reste à 3 000 UV.
+   restitution, **Then** 1 000 FCFA de caution sont rendus, 3 000 UV passent en casse et le portefeuille est à zéro.
 2. **Given** un bracelet crédité, **When** le caissier tente un rendu partiel en espèces, **Then** l'opération
    n'existe plus.
 
@@ -160,7 +161,8 @@ définitive ; les équipes clientes sont prévenues des routes retirées avant l
   de données (méthode commune) ; le statut disparaît et un tel événement n'est pas pris en charge.
 - Une demande de remboursement en cours au moment de la migration : idem, aucune reprise.
 - Une recharge au guichet pile au plafond : acceptée (le refus porte sur le dépassement strict).
-- Un bracelet restitué sans caution : rien ne sort, le solde reste jusqu'à la casse.
+- Un bracelet restitué sans caution : rien ne sort ; son solde payé passe en casse au guichet (la restriction du
+  guichet de retour aux cautions rendues relève de la mission D).
 - Une casse sur un portefeuille déjà à zéro : aucune écriture.
 - Un lot hors ligne qui porterait une opération retirée : refusé comme un type inconnu.
 
@@ -171,8 +173,8 @@ définitive ; les équipes clientes sont prévenues des routes retirées avant l
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |---|---|---|---|---|---|---|
 | FR-001 | Demandes de remboursement retirées | En tant que porteur, je veux que les demandes de remboursement de solde, leurs canaux, leur approbation, leur confirmation et leur liaison aux versements disparaissent de la base, du serveur et du contrat (SPEC 2.0 §14.4, ADR-302). (US1) | High | Open | [build] | no |
-| FR-002 | Écriture de remboursement de solde retirée | En tant que porteur, je veux que le type d'écriture de remboursement de solde n'existe plus, pour qu'aucun rôle ne puisse en écrire, même directement en base. (US1) | High | Open | [build] | no |
-| FR-003 | Restitution limitée à la caution | En tant que caissier, je veux que la restitution d'un bracelet rende seulement la caution remboursable et laisse le solde sur le portefeuille jusqu'à la casse. (US2) | High | Open | [build] | no |
+| FR-002 | Écriture de remboursement de solde retirée | En tant que porteur, je veux que le type d'écriture de remboursement de solde n'existe plus, pour qu'aucun rôle ne puisse en écrire, même directement en base (amendé au plan : la valeur reste dans la base pour l'historique, toute nouvelle écriture est refusée ; elle disparaît du contrat et du serveur). (US1) | High | Open | [build] | no |
+| FR-003 | Restitution limitée à la caution | En tant que caissier, je veux que la restitution d'un bracelet rende seulement la caution remboursable et passe le solde payé restant en casse avant la restitution à solde nul (amendé au plan, SPEC 2.0 §7.9). (US2) | High | Open | [build] | no |
 | FR-004 | Rendu partiel en espèces retiré | En tant que porteur, je veux que le rendu partiel en espèces sans restitution du bracelet (mission 9c, ADR-233, ADR-234) disparaisse. (US2) | High | Open | [build] | no |
 | FR-005 | Casse définitive au début du règlement | En tant qu'organisateur, je veux que la casse soit écrite au début du règlement, une seule fois, et jamais annulée (SPEC 2.0 §12.1, ADR-302 qui remplace ADR-67 et ADR-75). (US3) | High | Open | [build] | no |
 | FR-006 | Réclamations tardives et annulation de casse retirées | En tant que porteur, je veux que les réclamations tardives, leur date limite, leur contrôle et l'annulation de casse disparaissent. (US3) | High | Open | [build] | no |
@@ -180,8 +182,8 @@ définitive ; les équipes clientes sont prévenues des routes retirées avant l
 | FR-008 | Casse sans négatif | En tant que porteur, je veux que les comptes de casse ne puissent plus passer en négatif (SPEC 2.0 §14.4). (US3) | Medium | Open | [build] | no |
 | FR-009 | Recharge au guichet au-delà du plafond refusée | En tant que caissier, je veux qu'une recharge qui ferait dépasser le plafond du bracelet soit refusée avant toute écriture, avec un motif stable, au lieu de créer des espèces à rendre. (US4) | High | Open | [build] | no |
 | FR-010 | Espèces à rendre retirées | En tant que porteur, je veux que les espèces à rendre, leur compte, leur remboursement, leurs gardes et leurs anomalies disparaissent (SPEC 2.0 §14.4, migration 0082 comprise). (US4) | High | Open | [build] | no |
-| FR-011 | Listes fermées alignées | En tant que back-office, je veux que les actions d'approbation `WALLET_REFUND`, `LATE_CLAIM`, `LATE_CHARGEBACK` et les anomalies `LATE_CHARGEBACK`, `CASH_TOPUP_OVER_LIMIT` et d'espèces dues disparaissent des listes fermées (S34). (US5) | Medium | Open | [build] | no |
-| FR-012 | Contestation tardive retirée | En tant que porteur, je veux que la demande de contestation carte tardive disparaisse. (US5) | Medium | Open | [build] | no |
+| FR-011 | Listes fermées alignées | En tant que back-office, je veux que les actions d'approbation `WALLET_REFUND`, `LATE_CLAIM`, `LATE_CHARGEBACK` et les anomalies `LATE_CHARGEBACK`, `CASH_TOPUP_OVER_LIMIT` et d'espèces dues disparaissent des listes fermées (S34 ; amendé au plan : en base, valeurs gardées pour l'historique et refusées aux nouvelles lignes). (US5) | Medium | Open | [build] | no |
+| FR-012 | Contestation tardive retirée | En tant que porteur, je veux que la demande de contestation carte tardive disparaisse ; une contestation reçue après le verrouillage est refusée et reste dans le webhook brut (écart accepté au plan, OP-N222, ADR-309). (US5) | Medium | Open | [build] | no |
 | FR-013 | Contrat aligné | En tant qu'équipe cliente, je veux que chaque opération, champ, statut et valeur d'énumération retirés le soient du contrat, inscrits dans la baseline de stabilité avec la décision (ADR-307), et que les types générés suivent. (US6) | High | Open | [build] | no |
 | FR-014 | Documents normatifs alignés | En tant que porteur, je veux que `SPECIFICATION.md` reprenne les passages 2.0 de la mission, que les points ouverts liés soient reclassés ou levés, et qu'une note aux équipes liste les opérations retirées. (US6) | Medium | Open | [build] | no |
 
