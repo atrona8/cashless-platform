@@ -8,6 +8,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-web
 merge_target_branch: feat/back-office-web
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-web. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-web unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-web-01M8W82D
+base_commit: cb77432bd1c2da27713754bc7a82a6f68d22a0ff
+created_at: '2026-12-02T22:21:01.933878+00:00'
 subtasks: [T007, T008, T009, T010]
 phase: Phase 1 - Fondations
 agent: claude
