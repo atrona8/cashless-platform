@@ -12,8 +12,8 @@ cd apps/api && SKIP_LATENCY=1 npx jest test/unit/production-guard.spec.ts test/u
 
 1. Base de test neuve, puis ouvrir l'interrupteur **en propriétaire de la base** (jamais en production) :
    ```sql
-   INSERT INTO gateway_v2_switch (singleton, enabled) VALUES (true, true)
-     ON CONFLICT (singleton) DO UPDATE SET enabled = true, changed_at = now();
+   INSERT INTO gateway_v2_switch (operator_id, enabled) VALUES ('<prestataire de test>', true)
+     ON CONFLICT (operator_id) DO UPDATE SET enabled = true, changed_at = now();
    ```
 2. Lancer les preuves de bout en bout comme le faisait la CI (sans `tools/dev-db/env.sh`) :
    ```bash

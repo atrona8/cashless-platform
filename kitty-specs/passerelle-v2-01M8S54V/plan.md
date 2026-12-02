@@ -95,10 +95,12 @@ PROMPTS-A-ENVOYER.md, PRD.md                        (report)
 
 ### IC-01 — Garde en base
 
-- Nouvelle table `gateway_v2_switch` (une ligne au plus, booléen `enabled`, défaut fermé), propriété du propriétaire de
-  la base, **aucun GRANT** à un rôle applicatif ; fonction `gateway_v2_enabled()` SECURITY DEFINER, lecture seule.
-- `register_edge_gateway` et `edge_grant_authority` (et tout autre chemin qui donne l'autorité à une passerelle, à
-  inventorier au lot) refusent par **CL070** quand l'interrupteur est fermé. Remplacement par `CREATE OR REPLACE` dans
+- Nouvelle table `gateway_v2_switch` (une ligne par prestataire, booléen `enabled`, absence = fermé ; amendement du
+  02/12/2026), propriété du propriétaire de la base, **aucun droit de table** à un rôle applicatif ; fonctions
+  `gateway_v2_enabled(operator)` et `gateway_v2_any_enabled()` SECURITY DEFINER, lecture seule.
+- `register_edge_gateway`, `edge_grant_authority` et `edge_ack_handover` (seules enveloppes exécutables par un rôle
+  applicatif sur ce chemin ; fonctions brutes du kit non gardées, appelées par la suite de référence) refusent par
+  **CL070** quand l'interrupteur du prestataire est fermé. Remplacement par `CREATE OR REPLACE` dans
   la migration 0103 : corps d'origine repris à l'identique après la garde.
 - pgTAP : refus fermé, acceptation ouvert, aucun rôle `cashless_*` ne peut écrire la table ni exécuter de fonction
   d'écriture, autorité toujours `CENTRAL` après refus, aucune ligne écrite (NFR-002).
@@ -114,8 +116,8 @@ PROMPTS-A-ENVOYER.md, PRD.md                        (report)
 
 ### IC-03 — Démarrage des processus
 
-- `main.edge.ts` (processus central `edge`) : refus en configuration de production, et hors production tant que
-  l'interrupteur est fermé, avant d'ouvrir un port.
+- `main.edge.ts` (processus central `edge`) : refus en configuration de production, et hors production tant
+  qu'aucun interrupteur n'est ouvert (`gateway_v2_any_enabled()`), avant d'ouvrir un port.
 - `apps/gateway` : refus en configuration de production par la garde de démarrage existante (`startup-guard.ts`).
 - Tests : `production-guard`/`processes` de l'API et garde de démarrage de la passerelle.
 - FR-005, C-004.

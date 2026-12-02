@@ -30,6 +30,11 @@
 - **Rationale**: un paramètre de session (GUC) serait réglable par n'importe quel rôle connecté ; une table sans droit
   ne l'est que par le propriétaire. Le processus `edge` refuse en plus de démarrer en production, quelle que soit la
   valeur de l'interrupteur.
+- **Amendement du 02/12/2026 (/spec-kitty.tasks)** : interrupteur **par prestataire** (`operator_id` en clé). Raison :
+  les suites Jest partagent une base et tournent en parallèle ; une ligne globale ouverte par une suite de la
+  passerelle rendrait instables les tests du refus. Renforcement (ouverture plus étroite), consigné dans ADR-308.
+  Les fonctions brutes du kit ne sont pas gardées : la suite de référence générée les appelle en propriétaire, et
+  aucun rôle applicatif ne peut les exécuter (`post-roles.sql` §9c).
 - **Risque accepté (porteur, 01/12/2026)**: une personne qui détient le compte propriétaire de la base de production
   peut ouvrir la garde en base ; le refus de démarrer en production reste. Consigné par OP-N218 et ADR-308.
 
