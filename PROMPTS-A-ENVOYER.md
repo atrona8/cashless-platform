@@ -1067,13 +1067,13 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
-- [ ] /spec-kitty.specify Retrait des remboursements de solde (SPEC 2.0 §2, ADR-302, ADR-307 point 5) : demandes et approbations de remboursement, `WALLET_REFUND`, `LATE_CLAIM`, `refund_request`, réclamations tardives, `REFUND_WINDOW`, `late_claims_until`, `check_late_claim`, `LATE_CHARGEBACK`, espèces à rendre (`refund_cash_due`, `L-ESP-A-RENDRE`), `settle_balance` de `releaseMedia`, rendu partiel en espèces de la mission 9c (ADR-233, ADR-234) ; casse définitive à la fin de l'événement ; dépassement de plafond du guichet refusé.
+- [x] /spec-kitty.specify Retrait des remboursements de solde (SPEC 2.0 §2, ADR-302, ADR-307 point 5) : demandes et approbations de remboursement, `WALLET_REFUND`, `LATE_CLAIM`, `refund_request`, réclamations tardives, `REFUND_WINDOW`, `late_claims_until`, `check_late_claim`, `LATE_CHARGEBACK`, espèces à rendre (`refund_cash_due`, `L-ESP-A-RENDRE`), `settle_balance` de `releaseMedia`, rendu partiel en espèces de la mission 9c (ADR-233, ADR-234) ; casse définitive à la fin de l'événement ; dépassement de plafond du guichet refusé.
 - [x] /spec-kitty.plan Étape 0. Retraits du contrat autorisés (ADR-307). Reprendre ce qui reste utile de la mission 11c (en pause, `docs/passation-11c/`) dans B et C ; OP-N155 (IBAN de `refund_request`) à reclasser. Les tests d'un domaine retiré partent avec son code. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [x] /spec-kitty.tasks (02/12/2026)
 - [x] spec-kitty next --agent claude --mission retrait-remboursements-01M8VDPK (02/12/2026)
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [x] /spec-kitty.review --mission retrait-remboursements-01M8VDPK (02/12/2026, 10/10 approuvés)
+- [x] /spec-kitty.accept --mission retrait-remboursements-01M8VDPK (02/12/2026, `925e665e`)
+- [x] spec-kitty consolidate --mission retrait-remboursements-01M8VDPK (02/12/2026, `b81e66bd` sur feat ; PR vers main à ouvrir)
 
 ---
 
