@@ -323,15 +323,6 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   (décidé par le porteur du projet le 08/10/2026)
 
 ### 2.11 Sécurité et données personnelles (§13)
-- **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K) : un utilisateur a un profil avec date de
-  naissance, sexe, numéro de téléphone (vérifié) et photo facultative ; liste à compléter par le porteur. **Contradiction
-  avec la SPEC 2.0 §13.5** (minimisation : un compte n'a qu'un numéro vérifié), qui prime : ADR à écrire avant le code.
-  **Tranché le 02/12/2026** : festivaliers et personnel ; date de naissance pour le contrôle d'âge (vente d'alcool),
-  les statistiques anonymisées et l'information ; téléphone vérifié, date de naissance et sexe obligatoires, photo
-  facultative ; adresse ajoutée (obligatoire ou non, format et finalité à trancher) ; le bracelet anonyme reste sans
-  donnée personnelle. Reste à trancher : la suite de la liste ; finalité de chaque champ ; champs obligatoires ; qui
-  lit le profil ; stockage chiffré et effacement de la photo ; conservation (`rules.retention_days`, OP-N12). Avis du
-  juriste (données personnelles) avant la production.
 - RLS par prestataire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.
 - Durcissement serveur de la mission 11a : droits de `cashless_app` réduits (aucun droit de table ou
   de colonne ajouté, un seul `EXECUTE` nouveau hors lots : `advance_app_attest_counter`, OP-N152),
@@ -688,9 +679,6 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
   à tout moment dans le grand livre de l'app, héritée de B) ;
 - I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
-- K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
-  photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
-  production.
 
 Points de sécurité à soumettre au porteur au plan de chaque mission (règle du 13/10/2026) :
 `CHANGEMENTS-PRODUIT-SPEC-2.0.md` §7.4 (C : `CASH_DEPOSIT` à deux retiré ; D : compte exigible retiré ; E :
