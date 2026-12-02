@@ -146,7 +146,7 @@ Profil et droits, `<A>/src/lib/staff/staff-context.tsx` (client) :
 ```ts
 export function StaffProvider(props: { children: React.ReactNode }): JSX.Element;  // charge getStaffProfile (react-query)
 export function useStaff(): { profile: components['schemas']['StaffProfile']; roles: ReadonlySet<string>;
-  operatorId: string; can(op: OperationId): boolean };
+  operatorId: string; can(op: OperationId): boolean; onForbidden(): void };  // onForbidden : analyse C2
 ```
 `<A>/src/lib/roles.ts` : `canCall(roles: ReadonlySet<string>, op: OperationId): boolean` (intersection avec
 `OPERATION_ROLES[op]`). Aucun filtrage par portée.

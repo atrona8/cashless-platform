@@ -45,6 +45,8 @@ npm run e2e -w @cashless/back-office       # parcours de démo (Playwright) cont
 
 ## 5. Parcours de démonstration (04/12/2026)
 
+Navigateur : **Chrome** (ou Firefox). Safari refuse un cookie `Secure` sur `http://localhost` (analyse C3).
+
 1. Personne organisatrice (FR) : connexion → événements → détail `LIVE` → ventes (page suivante, détail) → anomalies
    (classer une anomalie classable) → finances (relevé organisateur, soldes restants, caisses, export comptable).
 2. Personne du prestataire (EN) : connexion → terminaux (badge NFC) → modèles → recherche (bracelet, numéro) →

@@ -40,7 +40,7 @@ back-office garde les jetons et relaie une **liste fermée** d'opérations vers 
 | WP02 | Keycloak (royaume de démo) et `seed-staff.ts` | — |
 | WP03 | Configuration, garde de production, session, connexion, déconnexion, rafraîchissement | WP01 |
 | WP04 | Relais `/api/bff/[operation]` | WP03 |
-| WP05 | Coquille : client du relais, profil, menus, langues, erreurs, formats, composants communs | WP01 |
+| WP05 | Coquille : client du relais, profil, menus, langues, erreurs, formats, composants communs | WP01, WP03 |
 | WP06 | Écrans événements, ventes, anomalies | WP05 |
 | WP07 | Écrans recherche, terminaux, modèles, demandes | WP05 |
 | WP08 | Écrans finances de l'événement | WP05 |
