@@ -2787,6 +2787,9 @@ export type paths = {
          *     dans un état qui ne permet pas l'action) est refusée : `409 HANDOVER_INVALID_STATE` (`CL013`).
          *     Seules les fonctions de bascule (`grant_edge_authority`, `request_edge_release`,
          *     `force_central_authority`…) changent l'autorité ; `set_debit_authority` est interne.
+         *     La cible `EDGE` est réservée à la V2 (SPEC 2.0, ADR-304) : tant que la passerelle locale n'est pas
+         *     livrée, elle est refusée par `422 GATEWAY_V2_ONLY` (`CL070`), sans demande d'approbation ni écriture.
+         *     La reprise forcée vers le central (`target = CENTRAL`, `force = true`) reste disponible en V1.
          */
         post: operations["requestDebitAuthorityChange"];
         delete?: never;
@@ -2804,7 +2807,8 @@ export type paths = {
         };
         /**
          * Canal de contrôle de la passerelle (long-polling)
-         * @description La passerelle interroge en continu (long-polling `wait` ≤ 25 s) ; sert aussi de battement de cœur
+         * @description Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
+         *     La passerelle interroge en continu (long-polling `wait` ≤ 25 s) ; sert aussi de battement de cœur
          *     (`edge_gateway.last_seen_at`). Renvoie la bascule en cours la concernant, ou `handover: null`.
          */
         get: operations["getCurrentEdgeHandover"];
@@ -2827,7 +2831,8 @@ export type paths = {
         put?: never;
         /**
          * La passerelle confirme avoir pris l'autorité (TO_EDGE)
-         * @description Envoyé quand la passerelle a appliqué la réplication jusqu'à `central_watermark_posting_id`.
+         * @description Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
+         *     Envoyé quand la passerelle a appliqué la réplication jusqu'à `central_watermark_posting_id`.
          *     La passerelle NE DOIT débiter qu'après la réponse 200 de cet appel (`ack_edge_handover`).
          *     Refus : handover qui n'est pas `GRANTED` (`409 HANDOVER_INVALID_STATE`, `CL013`) ; filigrane non
          *     atteint (`409 EDGE_NOT_CAUGHT_UP`, `CL014`) ; époque différente (`409 STALE_AUTHORITY_EPOCH`, `CL015`).
@@ -2850,7 +2855,8 @@ export type paths = {
         put?: never;
         /**
          * La passerelle rend l'autorité (TO_CENTRAL)
-         * @description Envoyé après arrêt des débits locaux et envoi de toutes les opérations (`final_edge_seq`). À la
+         * @description Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
+         *     Envoyé après arrêt des débits locaux et envoi de toutes les opérations (`final_edge_seq`). À la
          *     réception de la demande, AVANT toute vérification, l'API passe le handover en `RELEASING`
          *     (sync_protocol.md §9.3, étape 5). Le central vérifie ensuite la continuité 1..final_edge_seq et la
          *     chaîne de hachage, puis rebascule `CENTRAL` (époque +1, `complete_edge_release`).
@@ -2875,7 +2881,8 @@ export type paths = {
         };
         /**
          * Flux de réplication central → passerelle
-         * @description Changements depuis `after_posting_id` : soldes des portefeuilles modifiés (crédits centraux :
+         * @description Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
+         *     Changements depuis `after_posting_id` : soldes des portefeuilles modifiés (crédits centraux :
          *     recharges PSP, espèces en ligne, contre-passations), changements de statut des bracelets et des lots,
          *     nouveaux bracelets et PWD/PACK (chiffrés pour la clé d'accord de la passerelle). La passerelle
          *     mémorise `last_replicated_posting_id`.
@@ -2900,7 +2907,8 @@ export type paths = {
         put?: never;
         /**
          * Resynchronisation passerelle → central (EDGE_SYNC)
-         * @description Même structure que `submitOfflineBatch`, numérotée par `edge_seq` (séquence propre à la passerelle).
+         * @description Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
+         *     Même structure que `submitOfflineBatch`, numérotée par `edge_seq` (séquence propre à la passerelle).
          *     Chaque opération conserve la clé d'origine du terminal (`<serial>:<seq>`) : une opération déjà reçue
          *     directement du terminal est `DUPLICATE`. Écriture avec `source = EDGE_SYNC`, seule source autorisée
          *     à débiter un portefeuille quand `debit_authority = EDGE`. Un lot dont `epoch` n'est pas l'époque
@@ -5337,6 +5345,7 @@ export type components = {
          *     - `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.
          *     - `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.
          *     - `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).
+         *     - `GATEWAY_V2_ONLY` (422, `CL070`) : passerelle locale reportée en V2 (ADR-304) ; SQLSTATE `CL070`.
          *     - `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).
          *     - `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.
          *     - `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte
@@ -5392,7 +5401,7 @@ export type components = {
          *       bénéficiaire, versements en cours déduits (mission 9b).
          * @enum {string}
          */
-        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "REFUND_NOT_ALLOWED" | "REFUND_WINDOW_CLOSED" | "REFUND_ALREADY_OPEN" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "LATE_CLAIM_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT";
+        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "REFUND_NOT_ALLOWED" | "REFUND_WINDOW_CLOSED" | "REFUND_ALREADY_OPEN" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "LATE_CLAIM_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY";
         PageMeta: {
             next_cursor: string | null;
             has_more: boolean;
@@ -5698,7 +5707,9 @@ export type components = {
              */
             max_snapshot_age_seconds: number;
             /**
-             * @description Toujours `false` : aucune recharge en espèces hors ligne (décision du porteur, R-02). Le type reste
+             * @deprecated
+             * @description Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).
+             *     Toujours `false` : aucune recharge en espèces hors ligne (décision du porteur, R-02). Le type reste
              *     `boolean` tant que `DeviceConfigService` (lot WP07) n'écrit pas le littéral `false` : un type littéral
              *     casserait `typecheck` de l'API, hors de ce lot.
              */
@@ -5724,7 +5735,9 @@ export type components = {
             /** @description Âge maximal du snapshot, de 0 à 24 h. */
             max_snapshot_age_seconds?: number | null;
             /**
-             * @description Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces
+             * @deprecated
+             * @description Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).
+             *     Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces
              *     hors ligne (décision du porteur, R-02). Absente = hérite (donc `false`) ; jamais `null`.
              * @constant
              */
@@ -17763,6 +17776,29 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            /**
+             * @description `GATEWAY_V2_ONLY` : la cible `EDGE` est réservée à la V2 (passerelle locale reportée, ADR-304).
+             *     Aucune demande d'approbation n'est créée et rien n'est écrit.
+             */
+            422: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "https://docs.cashless.test/problems/GATEWAY_V2_ONLY",
+                     *       "title": "Passerelle locale réservée à la V2",
+                     *       "status": 422,
+                     *       "code": "GATEWAY_V2_ONLY",
+                     *       "detail": "La passerelle locale est reportée en V2 ; la cible EDGE est refusée.",
+                     *       "request_id": "0f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     getCurrentEdgeHandover: {

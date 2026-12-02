@@ -1032,10 +1032,21 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission A — Passerelle locale reportée en V2 (SPEC 2.0)
 
 > Dépend de : Étape 0.
+>
+> **État (02/12/2026)** : mission Spec Kitty `passerelle-v2-01M8S54V` ; WP01 à WP05 approuvés, WP06 (documents et dette)
+> rendu. ADR-308. **Dette consignée par la mission** (règle 3 de `CLAUDE.md`) : **OP-N218** (interrupteur de test
+> `gateway_v2_switch` ouvrable par le propriétaire de la base ; risque accepté par le porteur le 01/12/2026 ; bloque la
+> production : non ; levée : mission V2 de la passerelle, ci-dessous) ; **OP-N219** (collision des SQLSTATE avec la SPEC
+> 2.0 cible : consigne dans chacune des missions B à H) ; **OP-N220** (scan Trivy de l'image de la passerelle retiré de
+> la CI, décision du porteur du 02/12/2026 ; bloque la production : non ; levée : mission V2 de la passerelle) ;
+> **OP-N221** (droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit, retrait à étudier hors mission ;
+> bloque la production : à décider par le porteur). OP-N100 à OP-N113 reclassés V2, non levés. Contrat : cinq
+> opérations `/edge/*` marquées `x-release: V2`, `422 GATEWAY_V2_ONLY`, `cash_topup_offline` obsolète et toujours faux
+> (note aux équipes : `docs/passation-A/note-equipes.md`, à envoyer avant la fusion).
 
-- [ ] /spec-kitty.specify Passerelle locale reportée en V2 (SPEC 2.0 §9, ADR-304 P10) : code gardé et désactivé ; inscription d'une passerelle refusée par une garde en base ; autorité de débit toujours `CENTRAL` ; opérations de la passerelle marquées V2 dans `openapi.yaml` (gardées, pas retirées) ; `sync_protocol.md` aligné (recharge espèces hors ligne retirée : §5.4, §7.5, §8, §11 cas 22 et 39) ; job `gateway-e2e` sorti des tests V1 ; hors ligne des stands gardé dans ses limites.
-- [ ] /spec-kitty.plan Étape 0. Garde en base prouvée par pgTAP ; aucun objet de la passerelle supprimé. Limites héritées de la mission 8 (OP-N100 à OP-N113) : les reclasser V2 dans `POINTS_OUVERTS.md` sans les lever. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.specify Passerelle locale reportée en V2 (SPEC 2.0 §9, ADR-304 P10) : code gardé et désactivé ; inscription d'une passerelle refusée par une garde en base ; autorité de débit toujours `CENTRAL` ; opérations de la passerelle marquées V2 dans `openapi.yaml` (gardées, pas retirées) ; `sync_protocol.md` aligné (recharge espèces hors ligne retirée : §5.4, §7.5, §8, §11 cas 22 et 39) ; job `gateway-e2e` sorti des tests V1 ; hors ligne des stands gardé dans ses limites.
+- [x] /spec-kitty.plan Étape 0. Garde en base prouvée par pgTAP ; aucun objet de la passerelle supprimé. Limites héritées de la mission 8 (OP-N100 à OP-N113) : les reclasser V2 dans `POINTS_OUVERTS.md` sans les lever. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
+- [x] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : passerelle-v2-…]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
@@ -1046,6 +1057,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission B — Retrait des remboursements (SPEC 2.0)
 
 > Dépend de : Étape 0.
+
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
 - [ ] /spec-kitty.specify Retrait des remboursements de solde (SPEC 2.0 §2, ADR-302, ADR-307 point 5) : demandes et approbations de remboursement, `WALLET_REFUND`, `LATE_CLAIM`, `refund_request`, réclamations tardives, `REFUND_WINDOW`, `late_claims_until`, `check_late_claim`, `LATE_CHARGEBACK`, espèces à rendre (`refund_cash_due`, `L-ESP-A-RENDRE`), `settle_balance` de `releaseMedia`, rendu partiel en espèces de la mission 9c (ADR-233, ADR-234) ; casse définitive à la fin de l'événement ; dépassement de plafond du guichet refusé.
 - [ ] /spec-kitty.plan Étape 0. Retraits du contrat autorisés (ADR-307). Reprendre ce qui reste utile de la mission 11c (en pause, `docs/passation-11c/`) dans B et C ; OP-N155 (IBAN de `refund_request`) à reclasser. Les tests d'un domaine retiré partent avec son code. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1061,6 +1074,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : B.
 
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL066` à `OFFLINE_NOT_ALLOWED` (ADR-298), déjà pris sur `main` par la 11b (0101, anomalie introuvable) : choisir un numéro libre avant la migration et corriger la cible.
+
 - [ ] /spec-kitty.specify Guichet sans PSP et deux détenteurs (SPEC 2.0 §5, §8.5, §11 ; ADR-292 à ADR-294, ADR-298) : `createDeskTopup` (moyens `CASH` et `OTHER`) remplace `createCashTopup` ; comptes « Autre » par moyen et par événement (preuve au-delà de 10 000, superviseur au-delà de 50 000, photo effacée à 90 jours) ; compte `A-DETENTEUR-<titulaire>` à la place de `CASH_DEPOSIT`, `A-TRANSIT` et `A-BANQUE-*` ; fermeture de caisse par moyen ; positions des détenteurs et invariant G9.
 - [ ] /spec-kitty.plan B. Point de sécurité §7.4 à soumettre : retrait de `CASH_DEPOSIT` à deux (dépôt en banque plus suivi, ADR-302). Adaptateurs PSP gardés pour H : entre C et H, aucun achat PSP servi. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
@@ -1074,6 +1089,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission D — Bracelet, activation et caution (SPEC 2.0)
 
 > Dépend de : B.
+
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL068` à `FIRST_CREDIT_TOO_LOW` (ADR-305), déjà pris sur `main` par la 11b (0101, anomalie déjà traitée) : choisir un numéro libre avant la migration et corriger la cible et le texte de cette mission.
 
 - [ ] /spec-kitty.specify Bracelet, activation et caution (SPEC 2.0 §6, §7 ; ADR-304, ADR-305) : un bracelet = un événement (retrait de `attach_wallet`, `media_wallet`, politique `PERSONAL`) ; activation au premier crédit payé ou au guichet (crédits offerts, caution de mode D), retrait de `activation_modes` et `identity_mode` ; `media.claimed_customer_id` ; `deposit_policy` figée après `DRAFT` ; `CL068 FIRST_CREDIT_TOO_LOW` ; pas de restitution sans caution rendue ; bracelet encore rattaché retiré au début du règlement ; `deposit_cash_return_single_max`.
 - [ ] /spec-kitty.plan B. Point de sécurité §7.4 à soumettre : compte exigible par l'organisateur retiré, anonymat toujours permis (ADR-304). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1089,6 +1106,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : Étape 0.
 
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
+
 - [ ] /spec-kitty.specify Personnel et droits (SPEC 2.0 §3 ; ADR-291, Q1 et Q2) : commerçant rattaché à l'organisateur (`party.parent_id`) ; l'organisateur seul crée commerçants, superviseurs et caissiers, portée `EVENT` seule (réduction de droits) ; rôle `PERSONALIZER` ; connexion du personnel (`activateVendor`, `changeVendorPin`, `unlockVendor`, `createStaffSession`, `resendCashierAccess`, `unlockCashier`) ; `createApprovalToken` ; `WALLET_UNBLOCK` à deux `OPERATOR_ADMIN` ; action `OFFLINE_LIMITS_CHANGE` ; nouveaux réglages (`vendor_pin_mode`, `cashier_access_method`, `staff_session_*`, `vendor_idle_minutes`, `enrollment_*_failures_per_hour`).
 - [ ] /spec-kitty.plan Étape 0 ; peut aller en parallèle. Point de sécurité §7.4 à soumettre : `vendor_pin_mode` réglé par le commerçant seul, même en `LIVE` (exception aux deux personnes, ADR-291). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
@@ -1102,6 +1121,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission F — Versements et compensation (SPEC 2.0)
 
 > Dépend de : C.
+
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
 - [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.
 - [ ] /spec-kitty.plan C. Reprend en partie la mission 9b. Point de sécurité §7.4 à soumettre : versement à soi-même confirmé par le système, sans validation humaine (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1117,6 +1138,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : F.
 
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
+
 - [ ] /spec-kitty.specify Clôture par l'organisateur (SPEC 2.0 §12 ; ADR-305 R13, ADR-306) : `SETTLING` et `CLOSED` à deux (`EVENT_SETTLE`, `EVENT_CLOSE`) ; rappels 1 h, 6 h puis quotidiens, escalade au prestataire après 3, par e-mail et notification du back-office ; contrôle `liaison_drift` avant clôture ; clôture avec solde restant pour le seul compte légal.
 - [ ] /spec-kitty.plan F. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
@@ -1130,6 +1153,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
 
 > Dépend de : C, D, F, G.
+
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL067` à `APP_WALLET_SCOPE` (ADR-302), déjà pris sur `main` par la 11b (0101, anomalie non classable) : choisir un numéro libre avant la migration et corriger la cible.
 
 - [ ] /spec-kitty.specify Grand livre de l'app et modes par pays (SPEC 2.0 §5, §6 ; ADR-302, ADR-303, ADR-305, ADR-306) : `ledger.kind = APP` par prestataire et devise ; `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT` (paires, `post_linked_pair`, `link_id`) ; liaison et invariant G10 ; `customer_app_mode` par pays (`NONE`, `MEDIA_TOPUP`, `MEDIA_TOPUP_QR`, `APP_WALLET`) ; configurations PSP et moyens de l'app du prestataire (`setAppPspSelection`, `customer_fee_mode`) ; arrêté mensuel avec redevance ; achat direct sur un bracelet.
 - [ ] /spec-kitty.plan C, D, F, G. **Aucun mode autre que `NONE` en production sans l'avis écrit du juriste** (OP-B3). Points de sécurité §7.4 à soumettre : arrêté mensuel confirmé par le système ; achat direct payé trop tard remboursé à la main hors système ; achat dans l'app au-delà du plafond crédité ; compte de l'app avec un solde jamais anonymisé (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1245,6 +1270,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > OP-N99 (FR-024 : câblage des refus `LEDGER_LOCKED` et `SYNC_DEADLINE_PASSED` depuis le lecteur de conformité à
 > prouver par deux cas d'intégration, refus et aucune écriture).
 >
+> **Reclassé V2 par la mission A (02/12/2026, ADR-308)** : les points de la passerelle ci-dessous (OP-N100 à OP-N113) ne
+> sont pas levés mais ne se lèvent plus en V1 : leur levée passe à la mission V2 de la passerelle.
+>
 > **Hérité de la mission 8 (05/11/2026, ADR-159, ADR-162 à ADR-165)** : OP-N104 (perte maximale `EDGE_ONLINE` : mesurer sur une passerelle
 > hostile, ou relayer la signature du terminal) ; OP-N122 (le central croit `pack_verified` des ventes relayées sans pouvoir le vérifier : même
 > levée qu'OP-N104, preuve signée du terminal relayée et vérifiée, ADR-188) ; OP-N107 (procédure de rétablissement après passerelle perdue) ; OP-N108 (avis écrit du
@@ -1323,6 +1351,27 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.review --mission recette-v1
 - [ ] /spec-kitty.accept --mission recette-v1
 - [ ] spec-kitty merge --mission recette-v1
+
+---
+
+## Mission V2 — Passerelle locale (reprise)
+
+> Mission **non planifiée en V1** : reprise de la passerelle locale quand la V2 sera décidée. Dépend de : mission A
+> (ADR-304, ADR-308) et de la recette V1. À spécifier alors ; l'entrée ci-dessous porte la dette que la mission A lui
+> transmet (règle 3 de `CLAUDE.md`).
+>
+> **Dette héritée de la mission A** : **OP-N218** (l'interrupteur `gateway_v2_switch` est ouvrable par le propriétaire de
+> la base ; levée : suppression de l'interrupteur ou garde de production en base) ; **OP-N220** (scan Trivy de l'image de
+> la passerelle retiré de la CI ; levée : scan rétabli en CI avant toute livraison de la passerelle) ; OP-N100 à OP-N113
+> (reclassés V2, à lever ou à reprendre un à un).
+
+- [ ] /spec-kitty.specify Reprise de la passerelle locale en V2 (SPEC 2.0 §9.7, ADR-304) : retrait de la garde `CL070` et de l'interrupteur `gateway_v2_switch` (ou garde de production en base, OP-N218), retrait des refus `GATEWAY_V2_ONLY` et de `x-release: V2`, retour du job `gateway-e2e` avec le scan Trivy de l'image (OP-N220), reprise des points OP-N100 à OP-N113.
+- [ ] /spec-kitty.plan Mission A. Décider d'abord de la livraison de l'image de la passerelle ; aucune livraison sans scan en CI. Les tests de la passerelle gardés par la mission A (`apps/gateway/test/`, `test/integration/edge/`, `tests_edge_*.sql`) sont le point de départ.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : passerelle-v2-reprise-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ---
 

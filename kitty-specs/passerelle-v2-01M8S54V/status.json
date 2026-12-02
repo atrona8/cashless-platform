@@ -1,0 +1,220 @@
+{
+  "event_count": 52,
+  "last_event_id": "01M8VC75V28G5N0F4XQ70DP05F",
+  "materialized_at": "2026-12-02T12:38:37.667122+00:00",
+  "mission_number": "12",
+  "mission_slug": "passerelle-v2-01M8S54V",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 6,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6NJ3ARBACNPJ1KX0S2C3",
+      "last_transition_at": "2026-12-02T12:38:20.995472+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Migration 0103 (interrupteur gateway_v2_switch par prestataire, FK party(id) car pas de table operator ; gardes CL070 sur register_edge_gateway, edge_grant_authority, edge_ack_handover : diff des corps = 3 lignes ajoutees, 0 retiree, par fonction). post-roles.sql s.17. Suite tests_gateway_v2_guard.sql (27). Suites adaptees : ouverture de l'interrupteur dans tests_edge_gateway/handover/replication ; listes figees ajoutees dans tests_execute_grants (2 fonctions) et HORS CARTE tests_offline_rights.sql (liste des tables, 1 ligne : gateway_v2_switch). pgTAP complet 95 suites vertes ; rejeu cluster vierge OK. Mutations : garde retiree des 3 enveloppes, any_enabled au lieu de enabled(op), GRANT INSERT cashless_app : toutes rouges, restaurees (cmp). Relire : 0103 et post-roles.sql s.17.",
+        "Cycle 2 : declencheur BEFORE INSERT ledger_insert_central_only (DEFINER, REVOKE PUBLIC) dans 0103 selon 1.4 bis ; 12 cas pgTAP ajoutes (EDGE/edge_gateway_id refuses CL070 en proprietaire et cashless_app, CENTRAL inchange, ouvert pour A seulement, fonction non executable) ; HORS CARTE tests_definer_trigger_writers.sql (1 entree). Mutation declencheur retire : 8 cas rouges, restaure (cmp). pgTAP 95 suites vertes, rejeu vierge OK.",
+        "Cycle 2 OK (87516b6e). Declencheur ledger_insert_central_only conforme a interfaces.md 1.4 bis: EDGE ou edge_gateway_id refuses CL070 interrupteur ferme (proprietaire et cashless_app), CENTRAL inchange, par prestataire, fonction non executable, aucun UPDATE applicatif sur ledger. Reste du lot inchange (diff 4773df00..87516b6e). 95 suites vertes (guard 39), Jest transverse 97/97. Mutation: declencheur retire -> 8 echecs sur 39."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP01-garde-base/review-cycle-2.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP01-garde-base/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 2458,
+      "shell_pid_created_at": "1796198117.596012",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6RXMA583Y4NZDDN6GYX7",
+      "last_transition_at": "2026-12-02T12:38:24.437067+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Contrat marqué V2 : 5 x-release, 422 GATEWAY_V2_ONLY, cash_topup_offline deprecated, baseline 334 admises, types TS et Dart régénérés. Hors carte : check.test.mjs (317->334), contract-additions-9b/device-keys-503/receive-psp-webhook-12b1 (listes ou empreintes étendues à la mission A), gateway-v2-strip.ts (aide). Mutations vérifiées (x-release, champ retiré).",
+        "Relecture WP02 : openapi.yaml additions seules (interfaces.md s3), types TS/Dart a jour (check), baseline cite ADR-307/308, check.mjs 334/0, node --test 42 vert, jest contracts 42 vert, typecheck et lint verts, 2 mutations detectees. Notes : SHA fige e47fd7d8 ; strip hors carte tronque la description debit-authority apres la phrase ajoutee."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP02-contrat-v2/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP02-contrat-v2/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 85330,
+      "shell_pid_created_at": "1796196719.387373",
+      "subtasks": {
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6ZF0T72N81Q48MDS69T5",
+      "last_transition_at": "2026-12-02T12:38:31.136684+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Refus amont dans change() via gateway_v2_enabled(operatorId) ; CL070 -> 422 GATEWAY_V2_ONLY ; fixtures : openGatewayV2 (edge-fixtures, DebitWorld, debit-paths-refused) pour le prestataire du test seulement, aucune attente changee ; retouche hors carte : src/http/messages.{en,fr}.json (catalogue exige par un test unitaire) ; mutations : amont retire -> cas 1 rouge (detail), CL070 retire -> cas 5 rouge ; FR-006 : offline/processing + batches-run verts",
+        "Relecture WP03 (345d563c) : garde apres role et avant tout effet, branches CENTRAL/force inchangees, fixtures par prestataire de test, aucune attente existante modifiee, 356+209 tests verts, mutation (retrait de la garde) detectee, cmp OK. Retouche messages.{en,fr}.json justifiee (ProblemCode sans message sinon)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP03-api-refus-bascule/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP03-api-refus-bascule/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 11026,
+      "shell_pid_created_at": "1796199755.023453",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC72M74QKRDWWSBYXP6440",
+      "last_transition_at": "2026-12-02T12:38:34.376206+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Hors carte: apps/api/test/support/edge-fixtures.ts (prestataire dedie au demarrage, ouvert une fois par processus Jest, echec non masque) et apps/gateway/test/startup/dev-key-file.spec.ts (la regle GATEWAY_V2 refuse aussi request/enroll/migrate en production: controle positif hors production, controles serveur par fonction de garde). Les refus existants (faux EDGE_CA, TLS) de edge-process-start.spec.ts mettent de cote la seule garde V2 par jest.mock partiel (mockImplementationOnce), cause visee conservee. Mutations: appel serve retire -> 2 cas rouges; appel hors production retire -> cas interrupteur illisible rouge; regle GATEWAY_V2 retiree -> 2 cas rouges. Tout restaure (cmp).",
+        "Cycle 2: temps 2 et DELTA_PURGE prouves par assertRuntimeSafe (mutations deltaPurgeProvided:true et evaluateServerRules retire: rouges, restaurees); mock V2 borne (mockReset + implementation reelle, consommation verifiee) ; test de non-moquabilite du refus V2 dans src/.",
+        "Cycle 2 : mutations deltaPurge/evaluateServerRules/process.env rouges, tsc/lint/tests verts"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP04-demarrage-refuse/review-cycle-2.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP04-demarrage-refuse/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 28029,
+      "shell_pid_created_at": "1796204821.029637",
+      "subtasks": {
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6W66AEA45PVG588K8MGD",
+      "last_transition_at": "2026-12-02T12:38:27.782893+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Job gateway-e2e et scan Trivy de l'image retires (decision porteur 02/12). ci-workflow.spec.ts deplace dans test/startup, attentes reecrites (24 tests verts). Mutations: job gateway-e2e rajoute -> rouge; action non epinglee -> rouge. CI.md mis a jour. Hors carte: aucune. Duree du job retire: environ 12 min (plan).",
+        "Relecture WP05 : job gateway-e2e seul retire (ledger intact, diff limite a un commentaire et au job), Trivy seul controle retire (decision porteur 02/12), garde deplacee dans test/startup tournant dans npm test (24 verts), mutations SHA setup-python et job gateway-e2e rétabli detectees puis restaurees (cmp), e2e/ intact hors deplacement, CI.md a jour."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP05-ci-sans-passerelle/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP05-ci-sans-passerelle/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 73884,
+      "shell_pid_created_at": "1796196047.162729",
+      "subtasks": {
+        "T020": "done",
+        "T021": "done",
+        "T022": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC75V28G5N0F4XQ70DP05F",
+      "last_transition_at": "2026-12-02T12:38:37.667122+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Documents normatifs, ADR-308, OP-N218 à N221, PROMPTS, PRD, note aux équipes. Retouches hors carte : aucune.",
+        "Relecture WP06 (commit 184db792, docs seulement) : noms de suites, cas, fonctions, codes cites dans ADR-308 et OP-N218 a N221 verifies par grep dans la lane ; consignes de la fiche couvertes ; OP-N100 a N113 reclasses V2 non leves ; note-equipes exacte vs openapi.yaml. Mineurs non bloquants : ADR-308 ne cite pas e47fd7d8 et dit 'a rafraichir' alors que l'orchestrateur a decide de ne pas repointer ; quelques mentions de la passerelle hors section 9 (sync_protocol l.191-194, SPEC l.994, 1352) sans etiquette V2 explicite."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP06-documents-normatifs/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP06-documents-normatifs/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 34369,
+      "shell_pid_created_at": "1796205858.010815",
+      "subtasks": {
+        "T023": "done",
+        "T024": "done",
+        "T025": "done",
+        "T026": "done"
+      }
+    }
+  }
+}

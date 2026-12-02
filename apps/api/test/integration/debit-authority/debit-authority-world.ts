@@ -5,6 +5,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { withOwner } from '../../support/db';
+import { openGatewayV2 } from '../../support/edge-fixtures';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
@@ -26,12 +27,17 @@ export class DebitWorld {
   organizerAdminB!: TestPerson;
   private seq = 0;
 
-  static async create(): Promise<DebitWorld> {
+  static async create(options: { openGateway?: boolean } = {}): Promise<DebitWorld> {
     const world = new DebitWorld();
     world.qr = await QrWorld.create();
     world.pw = world.qr.pw;
     const { w } = world.pw;
     await withOwner(async (db) => {
+      // Mission A (ADR-308) : interrupteur de la passerelle ouvert pour les deux prestataires de CE monde seulement.
+      if (options.openGateway !== false) {
+        await openGatewayV2(db, w.ops.a);
+        await openGatewayV2(db, w.ops.b);
+      }
       const op = (
         operatorId: string,
         role: 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN',

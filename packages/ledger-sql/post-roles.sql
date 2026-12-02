@@ -1310,3 +1310,16 @@ GRANT EXECUTE ON FUNCTION
 -- -----------------------------------------------------------------------------------------------
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON sale_overview, anomaly_overview FROM cashless_app;
 GRANT SELECT ON sale_overview, anomaly_overview TO cashless_app;
+
+-- -----------------------------------------------------------------------------------------------
+-- 17. Mission A passerelle-v2, lot WP01 (migration 0103 ; ADR-304, ADR-307, ADR-308 ; interrupteur par prestataire).
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base) : l'agent qui l'a écrite ne la relit pas.
+-- gateway_v2_switch : AUCUN droit de table à aucun rôle applicatif (roles.sql rend SELECT, INSERT et UPDATE à toute
+-- table : on retire tout). Seul le propriétaire de la base l'ouvre (OP-N218, risque accepté le 01/12/2026).
+-- Lecture : gateway_v2_enabled(uuid) à cashless_app (route humaine, refus en amont de la bascule), et
+-- gateway_v2_any_enabled() à cashless_edge (garde de démarrage du processus edge) ; rien d'autre.
+-- Le rôle cashless_edge est créé en 9a : aucun droit de table ne lui est rendu ici.
+-- -----------------------------------------------------------------------------------------------
+REVOKE ALL ON gateway_v2_switch FROM cashless_app, cashless_platform;
+GRANT EXECUTE ON FUNCTION gateway_v2_enabled(uuid) TO cashless_app;
+GRANT EXECUTE ON FUNCTION gateway_v2_any_enabled() TO cashless_edge;

@@ -37,6 +37,7 @@ class OfflinePolicy {
   @JsonKey(name: 'max_snapshot_age_seconds')
   final int maxSnapshotAgeSeconds;
 
+  /// Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).
   /// Toujours `false` : aucune recharge en espèces hors ligne (décision du porteur, R-02). Le type reste.
   /// `boolean` tant que `DeviceConfigService` (lot WP07) n'écrit pas le littéral `false` : un type littéral.
   /// casserait `typecheck` de l'API, hors de ce lot.

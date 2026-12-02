@@ -5,6 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chmodSync } from 'node:fs';
+import { REPLICATION_CATCH_UP } from '../../src/authority/ports';
+import { assertRuntimeSafe } from '../../src/processes/bootstrap';
+import { StartupRefusedError } from '../../src/processes/startup-guard';
+import { DrainService } from '../../src/queue/drain.service';
+import { ReplicationService } from '../../src/replication/replication.service';
 import { FakeHardwareKeystore } from '../../src/key-store/fake-hardware-keystore';
 import {
   admin,
@@ -61,15 +66,33 @@ const without = (...names: string[]): Record<string, string> => {
 const unreachable = (password = STRONG): string =>
   `postgres://${ROLE}:${password}@127.0.0.1:1/none`;
 
+// Passerelle reportée en V2 (ADR-304, WP04) : la production ne démarre plus, quelle que soit la
+// configuration. Le
+// contrôle positif devient donc double : (1) la configuration saine ne viole QUE la règle
+// GATEWAY_V2 (sinon un autre
+// refus la masquerait et les cas ci-dessous ne prouveraient rien), sans port ouvert ; (2) la même
+// configuration, hors
+// production, démarre (tests manuels de la passerelle).
 describe('contrôle positif', () => {
-  it('la configuration de production saine DÉMARRE (sinon les refus ne prouveraient rien)', async () => {
+  it('la configuration de production saine ne viole que GATEWAY_V2', async () => {
     const r = await start(healthy);
+    expect(r.code).toBe(1);
+    expect(r.listening).toBe(false);
+    expect(r.stderr).toContain('GATEWAY_V2: passerelle locale reportée en V2');
+    expect(r.stderr).toMatch(/reportée en V2/);
+    expect(r.stderr.match(/^ - /gm)).toHaveLength(1);
+    expect(r.stderr).not.toMatch(/ECONNREFUSED/);
+  }, 60_000);
+
+  it('la même configuration hors production démarre (tests manuels)', async () => {
+    const r = await start({ ...healthy, NODE_ENV: 'development' });
     expect({ listening: r.listening, stderr: r.stderr }).toEqual({ listening: true, stderr: '' });
     expect(r.stdout).toContain('GATEWAY listening https');
   }, 60_000);
 
-  it('avec main.ts réel, la valeur de production « hardware » est refusée tant qu’aucun adaptateur n’existe', async () => {
-    const r = await runGateway(healthy);
+  it('avec main.ts réel, la valeur « hardware » est refusée sans adaptateur', async () => {
+    // Hors production : en production, la règle GATEWAY_V2 refuse avant d'atteindre l'adaptateur.
+    const r = await runGateway({ ...healthy, NODE_ENV: 'development' });
     expect(r.code).toBe(1);
     expect(r.listening).toBe(false);
     expect(r.stderr).toMatch(/aucun adaptateur matériel/);
@@ -216,14 +239,44 @@ describe('un démarrage réel par réglage refusé en production (avant toute co
   }, 60_000);
 });
 
+// Temps 2 de la garde : la règle GATEWAY_V2 (temps 1) refuse déjà la production avant toute
+// connexion à la base, donc
+// le démarrage réel n'atteint plus ces règles (WP04). Leur preuve se fait par la fonction de garde
+// elle-même, sur les
+// réglages lus du vrai serveur (`SHOW`) : `evaluateServerRules` est ce que `assertRuntimeSafe`
+// appelle.
+/**
+ * Contexte minimal d'une passerelle saine : rattrapage réel, purge des deltas branchée, port non
+ * factice.
+ */
+const stubApp = (hasDeltaPurge: boolean): never =>
+  ({
+    get: (token: unknown) => {
+      if (token === REPLICATION_CATCH_UP) return Object.create(ReplicationService.prototype);
+      if (token === DrainService) return { hasDeltaPurge };
+      return { isFake: false };
+    },
+  }) as never;
+async function serverViolations(url: string): Promise<string[]> {
+  // Chemin réel du temps 2 : `assertRuntimeSafe` (câblage compris), sans passer par le temps 1
+  // (GATEWAY_V2).
+  try {
+    await assertRuntimeSafe(
+      { production: true, databaseUrl: url, centralClientKeyFile: null } as never,
+      stubApp(true),
+    );
+    return [];
+  } catch (error) {
+    if (error instanceof StartupRefusedError) return error.violations;
+    throw error;
+  }
+}
+
 describe('réglages du serveur PostgreSQL local', () => {
   it('synchronous_commit désactivé (ALTER DATABASE) : refusé, nommé', async () => {
     await admin((c) => c.query(`ALTER DATABASE ${db.name} SET synchronous_commit = off`));
     try {
-      const r = await start(healthy);
-      expect(r.code).toBe(1);
-      expect(r.listening).toBe(false);
-      expect(r.stderr).toMatch(/synchronous_commit/);
+      expect(await serverViolations(db.url)).toEqual([expect.stringMatching(/synchronous_commit/)]);
     } finally {
       await admin((c) => c.query(`ALTER DATABASE ${db.name} RESET synchronous_commit`));
     }
@@ -231,9 +284,7 @@ describe('réglages du serveur PostgreSQL local', () => {
 
   it('rôle superutilisateur : refusé', async () => {
     await withDisposableSuperuser(db.name, async (url) => {
-      const r = await start({ ...healthy, GATEWAY_DATABASE_URL: url });
-      expect(r.code).toBe(1);
-      expect(r.stderr).toMatch(/superutilisateur/);
+      expect(await serverViolations(url)).toEqual([expect.stringMatching(/superutilisateur/)]);
     });
   }, 60_000);
 
@@ -293,20 +344,16 @@ describe('réglages du serveur PostgreSQL local', () => {
       '%s désactivé : refusé, nommé',
       async (_name, flags, expected) => {
         const pg = await container(flags);
-        const r = await start({ ...healthy, GATEWAY_DATABASE_URL: pg.url });
-        expect(r.code).toBe(1);
-        expect(r.listening).toBe(false);
-        expect(r.stderr).toMatch(expected);
+        expect(await serverViolations(pg.url)).toEqual([expect.stringMatching(expected)]);
       },
       120_000,
     );
 
     it('fsync et full_page_writes désactivés ensemble : les deux nommés', async () => {
       const pg = await container(['-c', 'fsync=off', '-c', 'full_page_writes=off']);
-      const r = await start({ ...healthy, GATEWAY_DATABASE_URL: pg.url });
-      expect(r.code).toBe(1);
-      expect(r.stderr).toMatch(/fsync/);
-      expect(r.stderr).toMatch(/full_page_writes/);
+      const violations = (await serverViolations(pg.url)).join('\n');
+      expect(violations).toMatch(/fsync/);
+      expect(violations).toMatch(/full_page_writes/);
     }, 120_000);
   });
 });
@@ -356,13 +403,17 @@ describe('registre des règles de production des lots suivants', () => {
   });
 });
 
-describe('câblage de bootstrap prouvé par de vrais démarrages de production', () => {
-  it('DELTA_PURGE absent : refus au démarrage (message DELTA_PURGE, aucun port)', async () => {
-    const r = await start({ ...healthy, TEST_CHILD_NO_DELTA_PURGE: '1' });
-    expect(r.listening).toBe(false);
-    expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/DELTA_PURGE/);
-  }, 60_000);
+// Hors production pour ce qui est contrôlé « toujours » ; DELTA_PURGE est une règle de production
+// seulement : en
+// production, GATEWAY_V2 refuse avant (WP04), donc elle se prouve par `evaluateProviderRules` (voir
+// plus haut).
+describe('câblage de bootstrap prouvé par de vrais démarrages', () => {
+  it('DELTA_PURGE absent : assertRuntimeSafe refuse en production, nommé', async () => {
+    const config = { production: true, databaseUrl: db.url, centralClientKeyFile: null } as never;
+    await expect(assertRuntimeSafe(config, stubApp(false))).rejects.toThrow(/DELTA_PURGE/);
+    // Contrôle positif : même contexte avec la purge branchée, sur une base saine.
+    await expect(assertRuntimeSafe(config, stubApp(true))).resolves.toBeUndefined();
+  });
 
   it('clé client égale à une clé du port : refus au démarrage', async () => {
     const keysDir = tempDir();
@@ -377,8 +428,11 @@ describe('câblage de bootstrap prouvé par de vrais démarrages de production',
       `-----BEGIN PRIVATE KEY-----\n${keys.keys.batch}\n-----END PRIVATE KEY-----\n`,
       { mode: 0o600 },
     );
+    // Hors production : la décision 32 vaut toujours, et GATEWAY_V2 refuserait la production avant
+    // d'y arriver.
     const env = {
       ...healthy,
+      NODE_ENV: 'development',
       GATEWAY_CENTRAL_CLIENT_KEY_FILE: clientKey,
       TEST_CHILD_KEYSTORE_KEY_FILE: keyFile,
     };
@@ -387,7 +441,11 @@ describe('câblage de bootstrap prouvé par de vrais démarrages de production',
     expect(r.code).toBe(1);
     expect(r.stderr).toMatch(/GATEWAY_CENTRAL_CLIENT_KEY_FILE : clé identique à une clé du port/);
     // Contrôle positif avec le même fichier de clés du port mais une clé client distincte.
-    const ok = await start({ ...healthy, TEST_CHILD_KEYSTORE_KEY_FILE: keyFile });
+    const ok = await start({
+      ...healthy,
+      NODE_ENV: 'development',
+      TEST_CHILD_KEYSTORE_KEY_FILE: keyFile,
+    });
     expect({ listening: ok.listening, stderr: ok.stderr }).toEqual({ listening: true, stderr: '' });
   }, 120_000);
 });

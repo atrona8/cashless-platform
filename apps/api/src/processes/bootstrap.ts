@@ -10,6 +10,7 @@ import type {
   Type,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { Client } from 'pg';
 import { mountApiDocs } from '../docs/api-docs';
 import { API_PREFIX, APP_CONFIG, corsAllowAll, loadConfig, type AppConfig } from '../config/config';
 import { CUSTOMER_IDENTITY } from '../customer-identity/customer-identity.port';
@@ -17,6 +18,7 @@ import { readAuthorityBundle } from '../device-keys/public-keys';
 import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
 import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
+import { assertEdgeProcessAllowed, assertGatewaySwitchOpen } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
 import { EDGE_SYNC_CENTRAL } from '../edge/sync/edge-sync-central.port';
 import { TAP_PROOF_VERIFIER } from '../edge/sync/tap-proof.port';
@@ -199,6 +201,20 @@ function pollSeconds(variable = 'TAG_JOB_POLL_SECONDS', fallback = 5): number {
   return parsed;
 }
 
+/** Lit l'interrupteur sur une connexion `cashless_edge` brève, fermée ; une panne refuse. */
+async function assertEdgeSwitchOpen(url: string): Promise<void> {
+  const client = new Client({ connectionString: url });
+  client.on('error', () => undefined);
+  try {
+    await assertGatewaySwitchOpen(async (sql) => {
+      await client.connect();
+      return client.query<{ open: boolean }>(sql);
+    });
+  } finally {
+    await client.end().catch(() => undefined);
+  }
+}
+
 /**
  * Processus HTTP : écoute sur `port` (HTTPS dès qu'un certificat est configuré, toujours en production), et fait
  * tourner ses travailleurs à intervalle (0 = jamais). `rawBody` garde le corps brut pour `Content-Digest` (R-04) ; le
@@ -211,6 +227,10 @@ export async function serve(
 ): Promise<void> {
   // Même environnement que la configuration injectée (APP_CONFIG) : il faut le certificat avant de créer le serveur.
   const transport = loadConfig();
+  // Passerelle reportée en V2 (ADR-304) : refus du processus `edge` en production, avant tout le
+  // reste (aucune
+  // connexion, aucun port). Aucun réglage ne le lève.
+  if (options.listener === 'edge') assertEdgeProcessAllowed(transport.production);
   const cors = corsAllowAll();
   // Écouteur `edge` : sa propre autorité et ses propres fichiers ; l'écouteur public reste inchangé.
   const httpsOptions =
@@ -229,6 +249,16 @@ export async function serve(
     ...(httpsOptions ? { httpsOptions } : {}),
   });
   const config = assertProcessIsSafe(app);
+  // Hors production : `edge` ne démarre que si un interrupteur de test est ouvert (ADR-308), avant
+  // `app.listen`.
+  if (options.listener === 'edge') {
+    try {
+      await assertEdgeSwitchOpen(transport.edgeDatabaseUrl);
+    } catch (error) {
+      await app.close().catch(() => undefined);
+      throw error;
+    }
+  }
   applyTrustProxy(app, config.trustProxyHops);
   // Avant toute route, documentation comprise. Sans cookie : l'authentification passe par des en-têtes.
   if (cors) app.enableCors({ origin: '*', exposedHeaders: '*' });

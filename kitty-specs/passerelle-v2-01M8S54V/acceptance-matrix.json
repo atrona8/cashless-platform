@@ -1,0 +1,160 @@
+{
+  "mission_slug": "passerelle-v2-01M8S54V",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Interrupteur ferm\u00e9 : register_edge_gateway refus\u00e9 CL070 sans \u00e9criture ; aucun r\u00f4le cashless_* n'\u00e9crit gateway_v2_switch (tests_gateway_v2_guard.sql, WP01)",
+      "proof_type": "automated_test",
+      "evidence": "lane-a 87516b6e : tests_gateway_v2_guard.sql 39/39 (register_edge_gateway CL070 sans \u00e9criture ; interrupteur par prestataire ; aucun droit de table cashless_*) ; pgTAP complet 95 suites, r\u00e9f\u00e9rence inchang\u00e9e ; rejeu cluster vierge ; mutations : garde retir\u00e9e de chaque enveloppe, any_enabled, GRANT INSERT, d\u00e9clencheur retir\u00e9 \u2192 rouges",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP01 (claude, sonnet), cycle 2",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Apr\u00e8s tout refus, get_debit_authority = CENTRAL ; edge_grant_authority et edge_ack_handover refus\u00e9s CL070 (pgTAP WP01, gateway-v2-refused.spec.ts WP03)",
+      "proof_type": "automated_test",
+      "evidence": "Base (WP01, 87516b6e) : edge_grant_authority et edge_ack_handover CL070, get_debit_authority CENTRAL apr\u00e8s refus ; cr\u00e9ation d'un grand livre en EDGE refus\u00e9e (d\u00e9clencheur ledger_insert_central_only, cycle 2). API (WP03, lane-c 345d563c) : gateway-v2-refused.spec.ts, lecture CENTRAL, refus sans changement d'autorit\u00e9.",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP03 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "requestDebitAuthorityChange vers EDGE : 422 GATEWAY_V2_ONLY sans effet (WP03) ; cinq op\u00e9rations /edge/* injoignables en V1 : processus edge refus\u00e9 (WP04) et aucune passerelle inscriptible (WP01), analyse I1",
+      "proof_type": "automated_test",
+      "evidence": "requestDebitAuthorityChange vers EDGE : 422 GATEWAY_V2_ONLY en amont, avant tout effet, apr\u00e8s le contr\u00f4le du r\u00f4le ; CL070 traduit en 422 (gateway-v2-refused.spec.ts, WP03, 345d563c ; mutation garde neutralis\u00e9e \u2192 rouge). Cinq op\u00e9rations /edge/* : processus edge refus\u00e9 en production (WP04, 4ee86879) et aucune passerelle inscriptible (WP01) ; contrat V2 (WP02). Analyse I1.",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP04 (claude, sonnet), cycle 2",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Cinq op\u00e9rations x-release V2, 422 GATEWAY_V2_ONLY document\u00e9, aucun retrait (contract-gateway-v2.spec.ts, check.mjs, WP02)",
+      "proof_type": "automated_test",
+      "evidence": "lane-b a643457b : contract-gateway-v2.spec.ts (x-release V2 sur 5 op\u00e9rations, 422 GATEWAY_V2_ONLY, non-retrait contre main) ; check.mjs 334 admises 0 refus\u00e9e ; mutations relecteur : x-release retir\u00e9 \u2192 1 \u00e9chec, r\u00e9ponse 409 retir\u00e9e \u2192 4 \u00e9checs",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP02 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Processus edge de l'API et passerelle refusent de d\u00e9marrer en production avant tout port (edge-process-start.spec.ts, startup-guard, WP04)",
+      "proof_type": "automated_test",
+      "evidence": "lane-d 4ee86879 : processus edge refus\u00e9 en production avant NestFactory.create (aucun port ni connexion), hors production sans interrupteur ouvert (gateway-v2-startup.spec.ts, edge-process-start.spec.ts) ; passerelle : r\u00e8gle GATEWAY_V2 c\u00e2bl\u00e9e dans assertRuntimeSafe (startup-guard, gateway-v2-guard.spec.ts) ; non neutralisable depuis src/ ; mutations : appel retir\u00e9 de serve, r\u00e8gle retir\u00e9e, deltaPurge en dur, evaluateServerRules retir\u00e9 \u2192 rouges",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP04 (claude, sonnet), cycle 2",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "TOPUP_CASH hors ligne rejet\u00e9 OFFLINE_NOT_ALLOWED sans mouvement, autres op\u00e9rations du lot trait\u00e9es (processing.spec.ts l.155, relanc\u00e9 par WP03)",
+      "proof_type": "automated_test",
+      "evidence": "offline/processing.spec.ts (TOPUP_CASH hors ligne rejet\u00e9 OFFLINE_NOT_ALLOWED sans mouvement, autres op\u00e9rations trait\u00e9es) et batches-run.spec.ts verts sur la lane-c (WP03), sans code nouveau (refus depuis la mission 7)",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP03 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "cash_topup_offline deprecated, toujours required, toujours faux (contrainte CL047) (contract-gateway-v2.spec.ts, WP02)",
+      "proof_type": "automated_test",
+      "evidence": "lane-b a643457b : cash_topup_offline deprecated dans OfflinePolicy et OfflinePolicyLevel, required inchang\u00e9 (contract-gateway-v2.spec.ts) ; valeur toujours faux par la contrainte CL047 (mission 7)",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP02 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "sync_protocol.md \u00a75.4, \u00a77.5, \u00a78, \u00a79 (V2), cas 22 et 39 align\u00e9s ; grep SC-005 (WP06)",
+      "proof_type": "document_review",
+      "evidence": "lane-f 184db792 : sync_protocol.md \u00a75.2-5.4, 7.1, 7.5, 8 (recharge esp\u00e8ces hors ligne non permise), \u00a79 marqu\u00e9 V2, cas 22 et 39 non applicables en V1 ; grep SC-005 relu (aucune occurrence V1). Mineur : l.191-194 sans \u00e9tiquette V2 explicite (bandeau de t\u00eate).",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP06 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "SPECIFICATION.md reprend les passages passerelle et hors ligne de la SPEC 2.0 cible (WP06)",
+      "proof_type": "document_review",
+      "evidence": "lane-f 184db792 : SPECIFICATION.md \u00a71.2, 1.3, 2.1, \u00a79 \u00ab V1 sans passerelle \u00bb, \u00a79.7, \u00a714.1, glossaire, journal ; C-005 respect\u00e9 (\u00a78.4 seulement qualifi\u00e9). Mineur : l.994, 1012, 1352 sans \u00e9tiquette V2 explicite.",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP06 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Job gateway-e2e retir\u00e9, garde du workflow dans gateway-integration (WP05)",
+      "proof_type": "automated_test",
+      "evidence": "lane-e af1cc9b4 : apps/gateway/test/startup/ci-workflow.spec.ts 24 verts (dans npm test -w @cashless/gateway) ; mutations : job gateway-e2e r\u00e9tabli \u2192 2 \u00e9checs, \u00e9tape Trivy \u2192 1, action non \u00e9pingl\u00e9e \u2192 1 ; workflow : seul job ledger restant",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP05 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": "Scan Trivy de l'image de la passerelle retir\u00e9 avec le job (d\u00e9cision du porteur du 02/12/2026, C1) : \u00e0 consigner dans ADR-308 et un OP (WP06)"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "OP-N100 \u00e0 OP-N113 reclass\u00e9s V2 sans \u00eatre lev\u00e9s (WP06)",
+      "proof_type": "document_review",
+      "evidence": "lane-f 184db792 : POINTS_OUVERTS.md OP-N100 \u00e0 N113 reclass\u00e9s \u00ab V2 de la passerelle (ADR-304) \u00bb, non lev\u00e9s ; ADR-308 ; OP-N218 \u00e0 N221 ; reports PROMPTS et PRD (missions B \u00e0 H, mission V2).",
+      "pass_fail": "pass",
+      "verified_by": "relecteur WP06 (claude, sonnet)",
+      "verified_at": "2026-12-02",
+      "notes": null
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "NI-01",
+      "description": "Aucun r\u00f4le cashless_* ne peut \u00e9crire gateway_v2_switch ni ouvrir la garde",
+      "verification_method": "custom_command",
+      "verification_command": "Suites cit\u00e9es dans evidence (pgTAP par docs/passation-A/scripts/pgtap.sh apr\u00e8s reset-db ; Jest apps/api et apps/gateway)",
+      "result": "confirmed_absent",
+      "evidence": "tests_gateway_v2_guard.sql : ACL gateway_v2_switch = propri\u00e9taire seul ; EXECUTE conforme interfaces \u00a71.3 ; mutation GRANT INSERT \u2192 rouge (WP01)"
+    },
+    {
+      "invariant_id": "NI-02",
+      "description": "Aucun objet, fichier ou test de la passerelle supprim\u00e9 (C-001)",
+      "verification_method": "custom_command",
+      "verification_command": "Suites cit\u00e9es dans evidence (pgTAP par docs/passation-A/scripts/pgtap.sh apr\u00e8s reset-db ; Jest apps/api et apps/gateway)",
+      "result": "confirmed_absent",
+      "evidence": "Relectures WP01 (aucun objet supprim\u00e9), WP05 (e2e : seul ci-workflow.spec.ts d\u00e9plac\u00e9), WP06 (aucun code). \u00c0 reconfirmer sur le diff final avant accept."
+    },
+    {
+      "invariant_id": "NI-03",
+      "description": "Aucun .sql g\u00e9n\u00e9r\u00e9 ni migration existante modifi\u00e9 (C-002)",
+      "verification_method": "custom_command",
+      "verification_command": "Suites cit\u00e9es dans evidence (pgTAP par docs/passation-A/scripts/pgtap.sh apr\u00e8s reset-db ; Jest apps/api et apps/gateway)",
+      "result": "confirmed_absent",
+      "evidence": "Relecture WP01 : aucun .sql g\u00e9n\u00e9r\u00e9 ni migration existante modifi\u00e9 ; \u00e0 reconfirmer sur le diff final avant accept."
+    },
+    {
+      "invariant_id": "NI-04",
+      "description": "Aucune \u00e9criture (ligne, audit, handover, approbation, \u00e9poque) apr\u00e8s un refus CL070 ou GATEWAY_V2_ONLY (NFR-002)",
+      "verification_method": "custom_command",
+      "verification_command": "Suites cit\u00e9es dans evidence (pgTAP par docs/passation-A/scripts/pgtap.sh apr\u00e8s reset-db ; Jest apps/api et apps/gateway)",
+      "result": "confirmed_absent",
+      "evidence": "Base : tests_gateway_v2_guard.sql (aucune ligne, audit, \u00e9poque apr\u00e8s CL070, WP01). API : gateway-v2-refused.spec.ts (aucun handover, audit, approbation, jeton expos\u00e9, comptages limit\u00e9s au prestataire, WP03)."
+    },
+    {
+      "invariant_id": "NI-05",
+      "description": "Ventes et annulations hors ligne inchang\u00e9es (NFR-001)",
+      "verification_method": "custom_command",
+      "verification_command": "Suites cit\u00e9es dans evidence (pgTAP par docs/passation-A/scripts/pgtap.sh apr\u00e8s reset-db ; Jest apps/api et apps/gateway)",
+      "result": "confirmed_absent",
+      "evidence": "test/integration/offline/ complet vert sur la lane-c (WP03) ; aucune attente chang\u00e9e"
+    }
+  ]
+}

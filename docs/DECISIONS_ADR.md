@@ -312,6 +312,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-305 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 ; Modifiée par ADR-307 |
 | ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
+| ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5086,3 +5087,155 @@ Décisions du porteur du 01/12/2026, consignées à l'étape 0 de la SPEC 2.0 (`
 - **Alternatives écartées.** SPEC 2.0 au premier rang dès son entrée (R1 = C appliqué tout de suite : la SPEC contredirait le code jusqu'à la fin des missions A à I) ; remplacer `SPECIFICATION.md` immédiatement ; renuméroter les ADR de `main` (233 à 242).
 - **Références.** ADR-48, ADR-233, ADR-234, ADR-291, ADR-305 ; `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` ; `docs/CHANGEMENTS_2.0.md` ; `docs/adr_renumbering.yaml` ; OP-B3.
 - **Report.** `PROMPTS-A-ENVOYER.md` (missions A à I) et `PRD.md`.
+
+
+## ADR-308 — Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI
+
+Décisions du porteur du 01/12/2026 (D1, D3, D5, S3) et du 02/12/2026 (amendement « par prestataire », retrait du scan
+Trivy), mises en œuvre par la mission A (`passerelle-v2-01M8S54V`, lots WP01 à WP05 ; commits approuvés lane-a
+`87516b6e`, lane-b `a643457b`, lane-c `345d563c`, lane-d `4ee86879`, lane-e `af1cc9b4`).
+
+- **Statut** : Acceptée, 2 décembre 2026. Met en œuvre ADR-304 (P10) et ADR-307 pour la passerelle ; ne lève aucun des
+  points OP-N100 à OP-N113, reclassés V2 (levée : « V2 de la passerelle (ADR-304) »).
+- **Contexte.** ADR-304 reporte la passerelle locale en V2. Le dépôt garde tout son code (C-001 : aucun fichier, objet
+  de base ni test supprimé) et la désactive par des gardes à chaque niveau. La recharge en espèces hors ligne est déjà
+  refusée depuis la mission 7 (contrainte `CL047` de la politique hors ligne, rejet `OFFLINE_NOT_ALLOWED` d'un
+  `TOPUP_CASH` de lot dans `offline-operation.processor.ts`) : aucun code n'est écrit pour elle.
+- **Décision.**
+  1. **Garde `CL070` en base** (migration `0103_gateway_v2_guard.sql`, message « Passerelle locale reportée en V2
+     (ADR-304) »). Posée par `CREATE OR REPLACE` (même signature, mêmes attributs, même OID, corps d'origine repris)
+     sur les trois enveloppes exécutables par un rôle applicatif : `register_edge_gateway`, `edge_grant_authority`,
+     `edge_ack_handover`, avant tout verrou ou écriture. **Non gardées, volontairement** : `grant_edge_authority`,
+     `set_debit_authority`, `ack_edge_handover` (fonctions brutes du kit, révoquées de tout rôle applicatif, appelées en
+     propriétaire par la suite de référence générée, qui reste inchangée).
+  2. **Création d'un grand livre** (relecture de WP01, cycle 1, 02/12/2026). `cashless_app` a le droit `INSERT` sur
+     `ledger` (droit du kit) et pouvait créer un grand livre déjà sous autorité `EDGE` : déclencheur `BEFORE INSERT`
+     `ledger_insert_central_only()` (SECURITY DEFINER, `search_path = public, pg_temp`), refus `CL070` si l'autorité
+     n'est pas `CENTRAL` ou si `edge_gateway_id` est posé et que l'interrupteur du prestataire est fermé.
+     **Renforcement,
+     fait puis consigné.** Le retrait du droit lui-même est écarté dans la mission et ouvert en OP-N221.
+  3. **Interrupteur de test, par prestataire** (D1 du 01/12/2026, amendement du 02/12/2026). Table
+     `gateway_v2_switch (operator_id, enabled, changed_at)` ; absence de ligne = fermé ; fonctions de lecture SECURITY
+     DEFINER `gateway_v2_enabled(uuid)` (exécutable par `cashless_app`) et `gateway_v2_any_enabled()` (`cashless_edge`).
+     **Aucun rôle `cashless_*` n'a de droit de table** (`post-roles.sql` § 17) : seul le **propriétaire de la base**
+     l'ouvre, pour lancer à la main les tests de la passerelle. *Raison du « par prestataire »* : les suites Jest
+     partagent une base et tournent en parallèle ; une ligne globale ouverte par une suite de la passerelle rendrait
+     instables les tests de refus. C'est un **renforcement** (ouverture plus étroite : l'interrupteur d'un prestataire
+     n'ouvre pas les autres). Un paramètre de session (GUC) a été écarté : n'importe quel rôle connecté peut le régler.
+  4. **Écart qui affaiblit la sécurité, soumis et accepté avant d'être codé** (règle 1 de `CLAUDE.md`) : qui détient le
+     compte propriétaire de la base de production peut ouvrir la garde en base. Risque accepté par le porteur le
+     01/12/2026 ; refus de démarrer en production gardé (point 6). Consigné par **OP-N218** (bloque la production :
+     non).
+  5. **`422 GATEWAY_V2_ONLY`** (D3). `CL070` est traduit en `422 GATEWAY_V2_ONLY` (`sqlstate-map.ts`, messages
+     `src/http/messages.{en,fr}.json`). Le refus est fait **en amont**, dans `requestDebitAuthorityChange` (cible
+     `EDGE`,
+     `gateway_v2_enabled` faux), avant toute demande d'approbation, toute écriture et tout appel à
+     `edge_grant_authority` ;
+     `CL070` reste la défense de dernier rang. Seule cette opération a un refus codé : les cinq opérations `/edge/*`
+     n'en ont pas (aucune route ajoutée), leur refus tient au refus de démarrer, à l'absence de passerelle inscriptible
+     et
+     au contrat marqué V2. La reprise forcée vers le central et la lecture de l'autorité ne changent pas.
+  6. **Refus de démarrer** (WP04). Le processus `edge` de l'API (`serve`, `apps/api/src/edge/gateway-v2-startup.ts`)
+     refuse en production, avant `NestFactory.create`, sans connexion ni port, et aucun réglage ne le lève ; hors
+     production, il refuse tant que `gateway_v2_any_enabled()` est faux (échec sûr : réponse absente, non booléenne ou
+     requête qui lève). La passerelle (`apps/gateway`) refuse en production par la règle `GATEWAY_V2`, toujours : elle
+     est
+     **entièrement V2** (`request`, `enroll` et `migrate` sont refusés en production comme le démarrage), hors
+     production
+     elle démarre (tests manuels). Hors production, l'API a donc un prestataire dédié au démarrage de la fixture
+     `startEdge`
+     (jamais utilisé par un test de refus).
+  7. **Contrat** (WP02, ADR-307 point 4). `x-release: V2` sur les cinq opérations `/edge/*` ; `422` documenté
+     (`GATEWAY_V2_ONLY`) sur `requestDebitAuthorityChange`, dont la cible `EDGE` est V2 ; valeur `GATEWAY_V2_ONLY`
+     ajoutée
+     à `ProblemCode` ; **D5** : `cash_topup_offline` **gardé** (champ obligatoire des réponses, absent de la liste des
+     retraits d'ADR-307), toujours faux, marqué `deprecated`. Aucun retrait. `contract-baseline.json` : 334 entrées
+     admises
+     et la décision citée. Les missions suivantes qui touchent le contrat mettent à jour ces compteurs et
+     `apps/api/test/unit/contracts/gateway-v2-strip.ts`.
+  8. **CI** (WP05, S3). Le job `gateway-e2e` est retiré de `.github/workflows/ledger-tests.yml` ; les tests restent dans
+     le
+     dépôt, lançables à la main ; les gardes du workflow encore utiles (épinglage des actions par SHA, étapes de
+     stabilité,
+     migrations et suites `gateway-integration`) tournent dans le job `ledger`. **Le scan Trivy de l'image de la
+     passerelle part avec le job** (image non livrée en V1) : **décision du porteur du 02/12/2026**, **écart qui
+     affaiblit
+     la sécurité**, consigné par **OP-N220** (bloque la production : non).
+- **Tests qui bornent l'écart.**
+  - WP01 : `tests_gateway_v2_guard.sql` (39 assertions) : fermé (aucune ligne) puis `enabled = false` : `CL070` sur les
+    trois enveloppes sans écriture (pas de passerelle, pas d'audit `EDGE_GATEWAY_REGISTERED`, autorité `CENTRAL/0`,
+    aucune
+    ligne `debit_authority_handover`, handover `GRANTED` inchangé) ; « l'interrupteur de A n'ouvre pas B » ; « aucun
+    rôle
+    cashless_* n'a aucun droit sur gateway_v2_switch (borne : un droit ajouté fait échouer) » ; exécution des fonctions
+    de
+    lecture par un seul rôle chacune ; « les fonctions brutes du kit restent non exécutables par un rôle applicatif » ;
+    création d'un grand livre `EDGE` refusée pour le propriétaire et pour `cashless_app`, `CENTRAL` accepté, déclencheur
+    posé et actif. Suites retouchées : `tests_execute_grants.sql` (liste exacte des fonctions de `cashless_edge`, 24),
+    `tests_offline_rights.sql`, `tests_definer_trigger_writers.sql` ; `tests_edge_gateway.sql`,
+    `tests_edge_handover.sql`
+    et `tests_edge_replication.sql` ouvrent l'interrupteur dans leur transaction.
+  - WP02 : `apps/api/test/unit/contracts/contract-gateway-v2.spec.ts` (« GATEWAY_V2_ONLY est un code de ProblemCode… »,
+    « requestDebitAuthorityChange documente 422 GATEWAY_V2_ONLY », « cash_topup_offline reste obligatoire partout où il
+    l'était », « rien n'est retiré du contrat de main (chemins, opérations, champs, valeurs d'enum, required) », « le
+    détecteur de retraits voit un champ, un enum et un required retirés (mutation) ») ; `contract-additions-9b.spec.ts`
+    (liste `ADDED_BY_A` : **seize pointeurs exacts**, aucun autre ajout admis) ;
+    `tools/contract-stability/check.test.mjs`.
+    Le test de non-retrait compare à `main` par un SHA figé (`BASE_COMMIT`) : à rafraîchir si `main` avance avant la
+    fusion (la base réelle de la mission est `origin/main`, PR #31, `a9e9e3dc`).
+  - WP03 : `apps/api/test/integration/debit-authority/gateway-v2-refused.spec.ts` (« interrupteur fermé : 422
+    GATEWAY_V2_ONLY, aucun effet (NFR-002), autorité CENTRAL et même époque », « un appelant sans le rôle exigé reçoit
+    le
+    refus de droit d'avant, pas 422 », « la lecture répond toujours CENTRAL », « défense de dernier rang :
+    edge_grant_authority par cashless_app, interrupteur fermé, lève CL070 → 422 », « même prestataire, interrupteur
+    ouvert
+    ensuite par le propriétaire : la bascule passe ») ; `debit-paths-refused.spec.ts` ; `sqlstate-map.spec.ts`
+    (`CL070`).
+    **Limite** : un refus déplacé après des effets serait masqué par l'annulation de la transaction ; seul le test du
+    détail (aucun effet) protège l'ordre.
+  - WP04 : `apps/api/test/unit/edge/gateway-v2-startup.spec.ts` (refus en production ; « aucun interrupteur ouvert :
+    refus
+    qui nomme l'ADR-308 » ; réponse sans ligne, valeur non booléenne ou requête qui lève : refus ; « le module réel
+    refuse
+    en production quel que soit l'environnement » ; « gateway-v2-startup.ts ne lit ni environnement, ni argument, ni
+    mécanisme de test » ; « l'appel de serve est inconditionnel pour edge et ne dépend que de config.production ») ;
+    `apps/api/test/integration/edge/process/edge-process-start.spec.ts` (« en production, passerelle reportée en V2 :
+    refus avant tout port », « en production, aucun réglage ne lève le refus V2 », « hors production, interrupteur
+    illisible : refus avant l'écoute ») ; `apps/gateway/test/startup/gateway-v2-guard.spec.ts` (règle `GATEWAY_V2`) ;
+    `apps/gateway/test/startup/startup-guard.spec.ts` (« câblage de bootstrap prouvé par de vrais démarrages ») ;
+    `apps/gateway/test/startup/dev-key-file.spec.ts` (« en production, request, enroll et migrate refusés (GATEWAY_V2),
+    rien écrit ») ; `apps/gateway/test/e2e/production-refusals.spec.ts` (« la configuration de production saine ne viole
+    que GATEWAY_V2 »). **Limite** : `edge-process-start.spec.ts` et `production-refusals.spec.ts` posent un `jest.mock`
+    de
+    `assertEdgeProcessAllowed` (le vrai module enveloppé dans `jest.fn`) et neutralisent la garde V2 une seule fois
+    (`mockImplementationOnce`) pour atteindre leurs autres refus (faux, TLS) ; la non-neutralisation depuis `src/` est
+    prouvée à part, par les cas du module réel ci-dessus.
+  - WP05 : `apps/gateway/test/startup/ci-workflow.spec.ts` (déplacé de `test/e2e`) : « le workflow du dépôt respecte
+    toutes les règles (témoin positif) », « le workflow est lisible, porte le job ledger et plus de job gateway-e2e »,
+    mutations « réglage M8_E2E_LONG réapparu » et « image de la passerelle construite sans décision ».
+- **Conséquences.** `docs/sync_protocol.md` et `docs/SPECIFICATION.md` alignés (V1 sans passerelle ; hors ligne des
+  stands
+  limité aux ventes et annulations ; recharge en espèces hors ligne non permise). Note aux équipes clientes :
+  `docs/passation-A/note-equipes.md`. Points ouverts : OP-N218 à OP-N221 (`POINTS_OUVERTS.md` § 18). Aucun code, aucune
+  migration ni aucun test de la passerelle supprimé ; aucun fichier `.sql` généré modifié.
+- **Risque, mission qui le lève, condition de levée.**
+  - OP-N218 (interrupteur ouvrable par le propriétaire de la base) : mission V2 de la passerelle ; suppression de
+    l'interrupteur ou garde de production en base.
+  - OP-N219 (collision des SQLSTATE `CL065` à `CL070` avec la cible : `CL066`, `CL067`, `CL068`) : missions B à H, avant
+    leurs migrations.
+  - OP-N220 (image de la passerelle non scannée tant qu'elle n'est pas livrée) : mission V2 de la passerelle ; scan
+    rétabli
+    en CI avant toute livraison.
+  - OP-N221 (droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit) : à décider par le porteur.
+- **Alternatives écartées.** Refus absolu partout, sans interrupteur (tests de la passerelle morts, V2 repartant d'un
+  code
+  non vérifié) ; interrupteur global (instabilité des suites parallèles) ; paramètre de session (réglable par tout rôle
+  connecté) ; suppression du code de la passerelle (C-001) ; retrait du champ `cash_topup_offline` du contrat (absent de
+  la
+  liste d'ADR-307, champ obligatoire des réponses) ; refus HTTP sur les cinq routes `/edge/*` (aucun appelant légitime
+  en V1,
+  surface contractuelle de plus) ; retrait immédiat du droit `INSERT` de `cashless_app` sur `ledger` (l'API peut en
+  dépendre).
+- **Références.** ADR-52, ADR-137, ADR-155 à ADR-188, ADR-304, ADR-307 ; OP-N100 à OP-N113, OP-N218 à OP-N221 ;
+  `kitty-specs/passerelle-v2-01M8S54V/` (`spec.md`, `plan.md`, `research.md` R-03 à R-05, `interfaces.md`).
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission A, missions B à H, mission V2 de la passerelle) et `PRD.md`.

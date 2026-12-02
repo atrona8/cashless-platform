@@ -5,11 +5,19 @@
 import 'reflect-metadata';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { NestFactory } from '@nestjs/core';
 import { FakeInProductionError } from '../../../../src/kms/production-guard';
 import { requireEdgeListenPort } from '../../../../src/edge/edge-listen-port';
+import * as gatewayV2 from '../../../../src/edge/gateway-v2-startup';
+import { GATEWAY_V2_REFUSAL } from '../../../../src/edge/gateway-v2-startup';
 import { EDGE_URL } from '../../../support/db';
 import { edgeGet, startEdge } from '../../../support/edge-fixtures';
 import { DEVICE_PRODUCTION } from '../../../support/tls';
+
+jest.mock('../../../../src/edge/gateway-v2-startup', () => {
+  const actual = jest.requireActual('../../../../src/edge/gateway-v2-startup');
+  return { ...actual, assertEdgeProcessAllowed: jest.fn(actual.assertEdgeProcessAllowed) };
+});
 
 const PRODUCTION = {
   NODE_ENV: 'production',
@@ -27,13 +35,35 @@ const PRODUCTION = {
   ...DEVICE_PRODUCTION,
 };
 
+/**
+ * Passerelle reportée en V2 (WP04) : en production, la garde V2 refuse AVANT tout autre contrôle.
+ * Les refus ci-dessous
+ * (faux, TLS) gardent leur cause visée : on neutralise ici la seule garde V2 (jamais en src), pour
+ * atteindre le
+ * contrôle testé par le vrai `serve`. Le refus V2 lui-même a son cas, sans cette neutralisation.
+ */
+const guardMock = gatewayV2.assertEdgeProcessAllowed as jest.Mock;
+let setAside = false;
+function setAsideGatewayV2Guard(): void {
+  setAside = true;
+  guardMock.mockImplementationOnce(() => undefined);
+}
+
 describe('processus edge : démarrage réel', () => {
   const saved = { ...process.env };
   beforeEach(() => {
     jest.spyOn(process.stderr, 'write').mockReturnValue(true);
   });
   afterEach(() => {
+    // Un mock mis de côté doit avoir été consommé, et ne fuit jamais sur le test suivant : retour à
+    // la vraie garde.
+    if (setAside) expect(guardMock).toHaveBeenCalledTimes(1);
+    setAside = false;
     jest.restoreAllMocks();
+    guardMock.mockReset();
+    guardMock.mockImplementation(
+      jest.requireActual('../../../../src/edge/gateway-v2-startup').assertEdgeProcessAllowed,
+    );
     for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
     Object.assign(process.env, saved);
   });
@@ -49,7 +79,45 @@ describe('processus edge : démarrage réel', () => {
     }
   });
 
+  it('en production, passerelle reportée en V2 : refus avant tout port', async () => {
+    Object.assign(process.env, PRODUCTION);
+    const create = jest.spyOn(NestFactory, 'create');
+    const error = await startEdge({ ...PRODUCTION }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(gatewayV2.GatewayV2StartupRefusedError);
+    expect((error as Error).message).toBe(GATEWAY_V2_REFUSAL);
+    expect((error as Error).message).toContain('reportée en V2');
+    // Refus avant `NestFactory.create` : ni application, ni écouteur, ni connexion à la base.
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('en production, aucun réglage ne lève le refus V2', async () => {
+    Object.assign(process.env, PRODUCTION);
+    const env = {
+      ...PRODUCTION,
+      EDGE_ALLOW_GATEWAY_V2: '1',
+      GATEWAY_V2: '1',
+      GATEWAY_V2_SWITCH: '1',
+    };
+    await expect(startEdge(env)).rejects.toThrow(gatewayV2.GatewayV2StartupRefusedError);
+  });
+
+  it('hors production, interrupteur illisible : refus avant l’écoute', async () => {
+    const error = await startEdge({
+      DATABASE_URL_EDGE: 'postgres://cashless_edge:x@127.0.0.1:1/none',
+    }).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(gatewayV2.GatewayV2StartupRefusedError);
+    expect((error as Error).message).toContain('interrupteur illisible');
+    expect((error as Error).message).toContain('reportée en V2');
+  });
+
   it('en production, EDGE_CA factice : démarrage refusé (aucun faux en production)', async () => {
+    setAsideGatewayV2Guard();
     Object.assign(process.env, PRODUCTION);
     const error = await startEdge({ ...PRODUCTION }).then(
       () => null,
@@ -71,6 +139,9 @@ describe('processus edge : démarrage réel', () => {
   ])(
     'en production, sans %s : démarrage refusé (jamais en clair)',
     async (_name, missing, message) => {
+      // Certificat seul ou clé seule : refusé par `loadConfig`, avant la garde V2 (rien à mettre de
+      // côté).
+      if (!/les deux ou aucun/.test(String(message))) setAsideGatewayV2Guard();
       Object.assign(process.env, PRODUCTION);
       const env: Record<string, string | undefined> = { ...PRODUCTION };
       for (const key of missing) env[key] = '';
@@ -79,6 +150,7 @@ describe('processus edge : démarrage réel', () => {
   );
 
   it('en production, sans DATABASE_URL_EDGE : refus qui nomme la clé', async () => {
+    setAsideGatewayV2Guard();
     Object.assign(process.env, PRODUCTION);
     await expect(startEdge({ ...PRODUCTION, DATABASE_URL_EDGE: '' })).rejects.toThrow(
       /DATABASE_URL_EDGE manquant/,

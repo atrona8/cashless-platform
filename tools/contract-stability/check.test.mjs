@@ -155,7 +155,10 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // missions portent la leur dans l'empreinte de leur chemin ou de leur opération) : 116 + 194 = 310, puis 3 de la
   // mission 12b-1 (D9) : description de receivePspWebhook, contenu formulaire, description de pspHmac = 313 ;
   // mission 12b-2 (D5) : deux réponses 503 et deux descriptions de plus = 317.
-  assert.match(out, /317 admise\(s\), 0 refusée/);
+  // mission A (passerelle reportée en V2, ADR-307, ADR-308) : 17 de plus (5 x-release et 5 descriptions des
+  // opérations /edge/*, la réponse 422 et la description de requestDebitAuthorityChange, la valeur et la
+  // description de ProblemCode, deux `deprecated` et deux descriptions de cash_topup_offline) = 334.
+  assert.match(out, /334 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

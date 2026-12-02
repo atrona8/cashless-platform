@@ -29,6 +29,9 @@ INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)'
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('59a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('59a002'), 'OPERATOR', 'Prestataire B', 'CI');
+-- Mission A (WP01, ADR-308) : interrupteur ouvert, en propriétaire, pour les prestataires de la suite.
+INSERT INTO gateway_v2_switch (operator_id, enabled)
+  VALUES (pg_temp.id('59a001'), true), (pg_temp.id('59a002'), true);
 INSERT INTO party (id, kind, operator_id, legal_name) VALUES
  (pg_temp.id('59b001'), 'ORGANIZER', pg_temp.id('59a001'), 'Organisateur A'),
  (pg_temp.id('59b011'), 'ORGANIZER', pg_temp.id('59a002'), 'Organisateur B');

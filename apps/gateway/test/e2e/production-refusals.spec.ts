@@ -17,14 +17,25 @@ import {
   evaluateProviderRules,
   evaluateServerRules,
   productionRuleNames,
+  StartupRefusedError,
 } from '../../src/processes/startup-guard';
+import { REPLICATION_CATCH_UP } from '../../src/authority/ports';
+import { assertRuntimeSafe } from '../../src/processes/bootstrap';
+import { DrainService } from '../../src/queue/drain.service';
+import { ReplicationService } from '../../src/replication/replication.service';
 import { admin, createTestDb, ensureRole, type TestDb } from '../startup/_support/db';
 import { CHILD_MAIN, freePort, runGateway } from '../startup/_support/child';
 import { enrolledFixture, tempDir } from '../startup/_support/fixture';
 import { makeCa } from '../startup/_support/pki';
 import { FakeInProductionError } from '../../../api/src/kms/production-guard';
+import * as gatewayV2 from '../../../api/src/edge/gateway-v2-startup';
 import { startEdge } from '../../../api/test/support/edge-fixtures';
 import { DEVICE_PRODUCTION } from '../../../api/test/support/tls';
+
+jest.mock('../../../api/src/edge/gateway-v2-startup', () => {
+  const actual = jest.requireActual('../../../api/src/edge/gateway-v2-startup');
+  return { ...actual, assertEdgeProcessAllowed: jest.fn(actual.assertEdgeProcessAllowed) };
+});
 
 const GATEWAY = join(__dirname, '..', '..');
 const API = join(GATEWAY, '..', 'api');
@@ -135,6 +146,9 @@ const CONFIG_CASES: Record<string, Case[]> = {
       /GATEWAY_ADMIN_TLS_CERT_FILE/,
     ),
   ],
+  // Passerelle reportée en V2 (ADR-304, WP04) : refus en production, toujours ; la configuration
+  // saine ne viole que lui.
+  GATEWAY_V2: [cfg({}, /GATEWAY_V2: passerelle locale reportée en V2/)],
   IDENTITY_KEYS_IN_MEMORY: [
     cfg({ GATEWAY_IDENTITY_VERIFIER: 'test' }, /edge_identity_key|GATEWAY_IDENTITY_VERIFIER/),
   ],
@@ -203,8 +217,16 @@ describe('énumération des règles du code', () => {
 });
 
 describe('contrôle positif', () => {
-  it('la configuration de production saine démarre (sinon rien n’est prouvé)', async () => {
+  it('la configuration de production saine ne viole que GATEWAY_V2', async () => {
     const r = await start(healthy);
+    expect(r.code).toBe(1);
+    expect(r.listening).toBe(false);
+    expect(r.stderr).toContain('GATEWAY_V2: passerelle locale reportée en V2');
+    expect(r.stderr.match(/^ - /gm)).toHaveLength(1);
+  }, 120_000);
+
+  it('la même configuration hors production démarre (tests manuels)', async () => {
+    const r = await start({ ...healthy, NODE_ENV: 'development' });
     expect({ listening: r.listening, stderr: r.stderr }).toEqual({ listening: true, stderr: '' });
   }, 120_000);
 });
@@ -251,14 +273,39 @@ describe('un démarrage réel par règle de configuration', () => {
   }, 120_000);
 });
 
-describe('règles du serveur local et des objets instanciés (démarrage réel)', () => {
+/** Temps 2 : lu sur le vrai serveur (`SHOW`), jugé par la règle (production refusée avant). */
+/**
+ * Contexte minimal d'une passerelle saine : rattrapage réel, purge des deltas branchée, port non
+ * factice.
+ */
+const stubApp = (hasDeltaPurge: boolean): never =>
+  ({
+    get: (token: unknown) => {
+      if (token === REPLICATION_CATCH_UP) return Object.create(ReplicationService.prototype);
+      if (token === DrainService) return { hasDeltaPurge };
+      return { isFake: false };
+    },
+  }) as never;
+async function serverViolations(url: string): Promise<string[]> {
+  // Chemin réel du temps 2 : `assertRuntimeSafe` (câblage compris), sans passer par le temps 1
+  // (GATEWAY_V2).
+  try {
+    await assertRuntimeSafe(
+      { production: true, databaseUrl: url, centralClientKeyFile: null } as never,
+      stubApp(true),
+    );
+    return [];
+  } catch (error) {
+    if (error instanceof StartupRefusedError) return error.violations;
+    throw error;
+  }
+}
+
+describe('règles du serveur local et des objets instanciés (fonction de garde)', () => {
   it('synchronous_commit désactivé : refusé', async () => {
     await admin((c) => c.query(`ALTER DATABASE ${db.name} SET synchronous_commit = off`));
     try {
-      const r = await start(healthy);
-      expect(r.code).toBe(1);
-      expect(r.listening).toBe(false);
-      expect(r.stderr).toMatch(/synchronous_commit/);
+      expect(await serverViolations(db.url)).toEqual([expect.stringMatching(/synchronous_commit/)]);
     } finally {
       await admin((c) => c.query(`ALTER DATABASE ${db.name} RESET synchronous_commit`));
     }
@@ -275,28 +322,20 @@ describe('règles du serveur local et des objets instanciés (démarrage réel)'
     });
     try {
       const url = `postgres://${su}:${STRONG}@127.0.0.1:${process.env.PGPORT ?? '5433'}/${db.name}`;
-      const r = await start({ ...healthy, GATEWAY_DATABASE_URL: url });
-      expect(r.code).toBe(1);
-      expect(r.stderr).toMatch(/superutilisateur/);
+      expect(await serverViolations(url)).toEqual([expect.stringMatching(/superutilisateur/)]);
     } finally {
       await admin((c) => c.query(`DROP ROLE IF EXISTS ${su}`));
     }
   }, 120_000);
 
-  it('DELTA_PURGE absent : refusé (main.ts réel, règle des objets instanciés)', async () => {
-    const r = await runGateway(
-      { ...healthy, TEST_CHILD_NO_DELTA_PURGE: '1' },
-      { entry: CHILD_MAIN },
-    );
-    expect(r.code).toBe(1);
-    expect(r.listening).toBe(false);
-    expect(r.stderr).toMatch(/DELTA_PURGE/);
-  }, 120_000);
+  it('DELTA_PURGE absent : assertRuntimeSafe refuse en production (chemin réel)', async () => {
+    const config = { production: true, databaseUrl: db.url, centralClientKeyFile: null } as never;
+    await expect(assertRuntimeSafe(config, stubApp(false))).rejects.toThrow(/DELTA_PURGE/);
+  });
 
   it('HARDWARE_KEYSTORE : main.ts réel, aucun adaptateur matériel, refus', async () => {
-    // `main.ts` réel : aucun adaptateur matériel n'existe, la valeur de production `hardware` est
-    // refusée, le faux n'est jamais servi en production.
-    const r = await runGateway(healthy);
+    // Hors production : en production, GATEWAY_V2 refuse avant d'atteindre l'adaptateur.
+    const r = await runGateway({ ...healthy, NODE_ENV: 'development' });
     expect(r.code).toBe(1);
     expect(r.listening).toBe(false);
     expect(r.stderr).toMatch(/aucun adaptateur matériel/);
@@ -371,10 +410,7 @@ describe('règles du serveur local et des objets instanciés (démarrage réel)'
       '%s désactivé : refusé, nommé',
       async (_name, flags, expected) => {
         const pg = await container(flags);
-        const r = await start({ ...healthy, GATEWAY_DATABASE_URL: pg.url });
-        expect(r.code).toBe(1);
-        expect(r.listening).toBe(false);
-        expect(r.stderr).toMatch(expected);
+        expect(await serverViolations(pg.url)).toEqual([expect.stringMatching(expected)]);
       },
       180_000,
     );
@@ -480,6 +516,11 @@ describe('central : aucun faux en production', () => {
       ...DEVICE_PRODUCTION,
     };
     jest.spyOn(process.stderr, 'write').mockReturnValue(true);
+    // WP04 : la garde V2 refuse la production avant tout ; on la met de côté (test seulement) pour
+    // atteindre le contrôle
+    // des faux, que ce cas prouve (le refus V2 a son cas dans edge-process-start.spec.ts).
+    const guard = gatewayV2.assertEdgeProcessAllowed as jest.Mock;
+    guard.mockImplementationOnce(() => undefined);
     try {
       Object.assign(process.env, production);
       const error = await startEdge({ ...production }).then(
@@ -489,7 +530,13 @@ describe('central : aucun faux en production', () => {
       expect(error).toBeInstanceOf(FakeInProductionError);
       expect((error as FakeInProductionError).names).toEqual(['l’autorité des passerelles']);
       expect(String((error as Error).message)).toMatch(/interdit en production/);
+      // Le mock mis de côté a été consommé par ce cas ; il ne fuit pas : retour à la vraie garde.
+      expect(guard).toHaveBeenCalledTimes(1);
     } finally {
+      guard.mockReset();
+      guard.mockImplementation(
+        jest.requireActual('../../../api/src/edge/gateway-v2-startup').assertEdgeProcessAllowed,
+      );
       jest.restoreAllMocks();
       for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
       Object.assign(process.env, saved);

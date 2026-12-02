@@ -14,7 +14,7 @@ import * as x509 from '@peculiar/x509';
 import type { Client } from 'pg';
 import { serve } from '../../src/processes/bootstrap';
 import { EdgeProcessModule } from '../../src/processes/edge.module';
-import { EDGE_URL } from './db';
+import { EDGE_URL, withOwner } from './db';
 import { testTls, type TestTls } from './tls';
 
 x509.cryptoProvider.set(webcrypto as never);
@@ -142,6 +142,33 @@ const ENV_KEYS = [
   'DATABASE_URL_EDGE',
 ] as const;
 
+let startupOperator: Promise<void> | undefined;
+
+/**
+ * Prestataire DÉDIÉ au démarrage du processus `edge` (WP04, ADR-308) : hors production, `serve`
+ * refuse tant que
+ * `gateway_v2_any_enabled()` est faux. On ouvre l'interrupteur d'un prestataire créé ici, une fois
+ * par processus Jest,
+ * que AUCUN test n'utilise ni ne referme (jamais d'écriture dans la ligne d'un autre prestataire) ;
+ * le refus « aucun
+ * interrupteur ouvert » est prouvé en unitaire, par requête injectée, pas sur la base partagée.
+ */
+function openStartupOperator(): Promise<void> {
+  startupOperator ??= withOwner(async (owner) => {
+    const operatorId = randomUUID();
+    await owner.query(
+      `INSERT INTO party (id, kind, legal_name, country_code)
+       VALUES ($1, 'OPERATOR', 'Démarrage edge (test)', 'SN')`,
+      [operatorId],
+    );
+    await openGatewayV2(owner, operatorId);
+  }).catch((error: unknown) => {
+    startupOperator = undefined;
+    throw error;
+  });
+  return startupOperator;
+}
+
 /**
  * Démarre le processus `edge` par `serve` (vrai `NestFactory`, vrai écouteur HTTPS de l'écouteur `edge`) sur un port
  * libre. Les réglages TLS des passerelles sont ceux de `edgeTls()`.
@@ -150,6 +177,10 @@ export async function startEdge(
   env: Record<string, string | undefined> = {},
 ): Promise<RunningEdge> {
   const { tls, edgeCaCertFile } = await edgeTls();
+  // Un échec ici n'est pas masqué : sans interrupteur lisible et ouvert, `serve` refuse et le dit
+  // (hors production) ; en production, il refuse avant toute base. Ne pas exiger la base ici garde
+  // les refus de production sans base.
+  await openStartupOperator().catch(() => undefined);
   const saved = ENV_KEYS.map((key) => [key, process.env[key]] as const);
   process.env.EDGE_TLS_CERT_FILE = tls.tlsCertFile;
   process.env.EDGE_TLS_KEY_FILE = tls.tlsKeyFile;
@@ -234,6 +265,19 @@ export async function edgeGet(
   });
 }
 
+/**
+ * Ouvre l'interrupteur de la passerelle (V2, mission A, ADR-308) du prestataire `operatorId` seulement : les tests
+ * gardés de la passerelle exercent leur code pour **leur** prestataire. Par la connexion propriétaire ; ne referme ni
+ * ne supprime jamais la ligne d'un autre prestataire (interfaces.md §1.5).
+ */
+export async function openGatewayV2(owner: Client, operatorId: string): Promise<void> {
+  await owner.query(
+    `INSERT INTO gateway_v2_switch (operator_id, enabled) VALUES ($1, true)
+     ON CONFLICT (operator_id) DO UPDATE SET enabled = true, changed_at = now()`,
+    [operatorId],
+  );
+}
+
 export interface EdgeWorld {
   operatorId: string;
   otherOperatorId: string;
@@ -274,6 +318,7 @@ export async function seedEdgeWorld(owner: Client): Promise<EdgeWorld> {
         [operator, key],
       );
     }
+    if (key !== 'b') await openGatewayV2(owner, operator);
     const organizer = randomUUID();
     await owner.query(
       `INSERT INTO party (id, kind, operator_id, legal_name) VALUES ($1, 'ORGANIZER', $2, 'Org edge')`,

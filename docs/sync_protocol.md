@@ -4,6 +4,12 @@ Statut : **NORMATIF**. Ce document fait foi pour les terminaux (Flutter/Android)
 passerelle locale (NestJS/Docker). Il complète `openapi.yaml` (formats) et `schema_grand_livre_cashless.sql` (grand livre).
 Toute divergence entre une implémentation et ce document est un défaut de l'implémentation.
 
+**V1 sans passerelle** (SPEC 2.0, ADR-304, ADR-307, ADR-308 ; mission A) : l'autorité de débit reste **toujours au
+central** (`CENTRAL`) ; aucune passerelle n'est inscrite en V1. Les règles de la passerelle (§2 `ONLINE_EDGE`, §6.1-4,
+§9, §11 cas 25 à 31 et 38, §13 cas 4 et 5) sont conservées pour la V2 et le code gardé, désactivé, du dépôt. Le hors
+ligne en V1 est celui **des terminaux de stand** : ventes et annulations, et rien d'autre (§5.4). La **recharge en
+espèces hors ligne n'est pas permise**.
+
 ## 0. Conventions
 
 | Terme | Sens (RFC 2119 / RFC 8174) |
@@ -57,6 +63,8 @@ stateDiagram-v2
     DEGRADED --> ONLINE_EDGE : passerelle joignable et autorité EDGE
     note right of DEGRADED : aucune vente , le terminal affiche « paiement impossible »
 ```
+
+En V1, l'état `ONLINE_EDGE` et ses transitions n'existent pas : l'autorité reste `CENTRAL` (§9, V2).
 
 Un terminal en `OFFLINE` dont le snapshot devient trop vieux (§4.3) passe en `DEGRADED` ; il ne revient en
 `OFFLINE` qu'après avoir reçu un snapshot frais, donc après un passage par un mode en ligne.
@@ -270,7 +278,7 @@ Le terminal DOIT vérifier, **dans cet ordre**, et refuser au premier échec :
 
 | # | Contrôle | Refus affiché |
 |---|---|---|
-| 1 | `policy.offline_enabled = true` (et `cash_topup_offline = true` pour une recharge espèces) | hors ligne interdit |
+| 1 | `policy.offline_enabled = true` | hors ligne interdit |
 | 2 | snapshot présent, signature valide, frais (§4.3) | snapshot périmé |
 | 3 | lecture NFC réussie, dans l'ordre de SPEC §7.6 : UID et page 4 (version, `key_index`), `READ_SIG` avec signature d'originalité NXP valide pour l'UID (ADR-59), PWD_AUTH avec le PWD du snapshot pour (UID, `key_index`) — absent du snapshot : refus —, **PACK égal** au PACK attendu, lecture de l'identité (pages 5 à 10, CRC), `INCR_CNT` puis `READ_CNT` ; `token_hash = H(identité)` | bracelet illisible |
 | 4 | entrée trouvée par `token_hash` ; `nfc_uid` et `key_index` égaux à ceux lus ; SHA-256 de la signature lue égal à `originality_sig_sha256` de l'entrée (ADR-59) | bracelet inconnu / bracelet suspect |
@@ -300,8 +308,8 @@ résultat.
 - `disponible_local(t) = entry.spendable − débits_locaux(t)`.
 - `exposition_bracelet(t)` = Σ ventes hors ligne **non acquittées** sur `t`.
 - `exposition_totale` = Σ ventes hors ligne non acquittées, tous bracelets.
-- Une recharge espèces hors ligne NE DOIT PAS augmenter `disponible_local` (elle ne devient dépensable
-  qu'une fois reflétée dans un snapshot).
+- Aucune recharge espèces n'existe hors ligne (§5.4) : `disponible_local` ne peut donc jamais être augmenté
+  par une opération locale.
 - Une vente `UNKNOWN_ONLINE` autorisée hors ligne compte dans les trois sommes.
 
 ### 5.4 Opérations permises hors ligne
@@ -310,7 +318,7 @@ résultat.
 |---|---|
 | Vente `PURCHASE` (bracelet NFC) | oui, §5.2 |
 | Annulation `REVERSAL` | oui, uniquement d'une vente **de ce terminal**, non déjà annulée, dans la fenêtre d'annulation `reversal_window_minutes` (défaut 15 min) ; `reverses_seq` (ou `reverses_transaction_id` si la vente a été confirmée en ligne) |
-| Recharge espèces `TOPUP_CASH` | seulement si `cash_topup_offline`, montant ≤ `max_per_sale` |
+| Recharge espèces `TOPUP_CASH` | **non permise** : `cash_topup_offline` est toujours faux (contrainte `CL047`, champ gardé et obsolète au contrat) ; un `TOPUP_CASH` dans un lot est rejeté `OFFLINE_NOT_ALLOWED` (détail `TOPUP_CASH`, §7.1, anomalie `NON_COMPLIANT_OPERATION`), sans écriture, les autres opérations du lot étant traitées |
 | Paiement par QR (MERCHANT_QR, CUSTOMER_QR), intention POS tiers (V2, hors périmètre V1) | **non** (toujours en ligne) |
 | Activation, caution, restitution, remplacement, remboursement, rendu d'espèces dues | **non** |
 
@@ -446,8 +454,9 @@ Pour chaque opération `op` du lot, dans l'ordre des seq :
 ```
 
 Le type `REVERSAL` écrit les lignes **exactement opposées** à celles de la vente visée (y compris la part
-`SUSPENSE`), avec `reverses_id`, et réduit d'autant l'anomalie `OFFLINE_SHORTFALL` liée. `TOPUP_CASH`
-écrit `CASH_DESK` au débit et `WALLET_PAID` au crédit (§11, cas 22 pour le dépassement de plafond).
+`SUSPENSE`), avec `reverses_id`, et réduit d'autant l'anomalie `OFFLINE_SHORTFALL` liée. Un `TOPUP_CASH` de lot n'est
+jamais écrit : il est rejeté `OFFLINE_NOT_ALLOWED` (§5.4). Le `TOPUP_CASH` en ligne écrit `CASH_DESK` au débit et
+`WALLET_PAID` au crédit ; le découpage au-delà d'un plafond (§11, cas 22) est de la V2.
 
 Référence : la transaction 22 du scénario (`TPE-FOOD-02:0087`, vente de 9 000, solde 6 000) produit
 `L-WAL-W04-P +6000`, `S-ATTENTE +3000`, `L-MCH-FOOD −9000`, commission TTC sur 9 000.
@@ -545,8 +554,9 @@ Règle (revue 2) : l'argent a changé de main, l'écriture n'est jamais refusée
 
 - **Ventes et leurs annulations** : §7.2 (`SYNC_DEADLINE_PASSED` à partir de `SETTLING`, écriture par le
   back-office).
-- **Recharge en espèces** (`TOPUP_CASH`, lot de terminal ou de passerelle) et **caution en espèces**
-  (`DEPOSIT_CASH`, lot de passerelle) reçues en `SETTLING` ou `REFUND_WINDOW` : écrites normalement
+- **Recharge en espèces** (`TOPUP_CASH`) : un `TOPUP_CASH` de lot de terminal est rejeté `OFFLINE_NOT_ALLOWED` (§5.4),
+  quelle que soit la date de réception. **V2 (passerelle)** : la recharge en espèces et la **caution en espèces**
+  (`DEPOSIT_CASH`) d'un lot de passerelle reçues en `SETTLING` ou `REFUND_WINDOW` sont écrites normalement
   (`ACCEPTED`), avec une anomalie `LATE_OFFLINE_SYNC`. La caisse de la
   station est déjà fermée : l'écart qui en résulte est traité par le back-office avec cette anomalie.
 - Seuls les contrôles de période restent bloquants : grand livre `LOCKED` (`LEDGER_LOCKED`) ou date dans une
@@ -565,12 +575,18 @@ Règle (revue 2) : l'argent a changé de main, l'écriture n'est jamais refusée
 | `max_total_per_device` | oui | oui | idem |
 | `max_snapshot_age` | oui (échec fermé) | oui (`SNAPSHOT_TOO_OLD`) | idem |
 | Solde disponible | oui (snapshot − débits locaux) | oui | `ACCEPTED_WITH_SHORTFALL` (normal : autres terminaux) |
-| Plafonds réglementaires de solde / recharge (`check_wallet_limits`) | non | oui (`post_transaction`) | `TOPUP_CASH` : écrite en deux parts (portefeuille jusqu'à la marge `wallet_topup_headroom`, reste en `L-ESP-A-RENDRE`), `ACCEPTED` + anomalie `CASH_TOPUP_OVER_LIMIT` (§11 cas 22, ADR-63) |
+| Plafonds réglementaires de solde / recharge (`check_wallet_limits`) | non | oui (`post_transaction`) | `TOPUP_CASH` de lot : rejeté `OFFLINE_NOT_ALLOWED`, jamais écrit (§5.4) ; l'écriture en deux parts (marge `wallet_topup_headroom`, reste en `L-ESP-A-RENDRE`, anomalie `CASH_TOPUP_OVER_LIMIT`, ADR-63) est de la V2 (§11 cas 22) |
 
 Exposition maximale d'un terminal isolé : `max_total_per_device` ; d'un bracelet sur N terminaux isolés :
 `N × max_per_media_per_device` au-delà de son solde. L'organisateur choisit ces valeurs en conséquence.
 
-## 9. Autorité de débit : bascule CENTRAL ↔ EDGE
+## 9. Autorité de débit : bascule CENTRAL ↔ EDGE (V2)
+
+**Réservé à la V2 (SPEC 2.0, ADR-304) : en V1 la base refuse l'inscription d'une passerelle (`CL070`), l'API refuse la
+bascule (`422 GATEWAY_V2_ONLY`), les processus de la passerelle ne démarrent pas en production.** Le texte de la V2 est
+gardé tel quel ci-dessous. Hors production, un interrupteur de test par prestataire, que seul le propriétaire de la
+base peut ouvrir (ADR-308, OP-N218), permet de lancer à la main les tests de la passerelle ; ce n'est pas une
+fonction de la V1.
 
 ### 9.1 Principe d'exclusion
 
@@ -853,7 +869,7 @@ opération acquittée aux terminaux sans être écrite sur les deux) ET que la P
 | 19 | Delta reçu pour une autre version de base | Ignoré ; demande d'un `FULL`. |
 | 20 | Snapshot plus ancien que la version locale (rejeu) | Rejeté (anti-retour arrière). |
 | 21 | Plafond abaissé pendant l'isolement du terminal | Opérations conformes à la configuration détenue → acceptées ; le serveur conserve les versions de politique. |
-| 22 | Recharge espèces hors ligne dépassant un plafond réglementaire | Écrite en deux parts : le portefeuille reçoit la marge restante (`wallet_topup_headroom`, plafond de solde et plafond mensuel), le reste est crédité sur `L-ESP-A-RENDRE` ; `ACCEPTED` + anomalie `CASH_TOPUP_OVER_LIMIT`. La caisse est juste ; le client récupère le reste au guichet sur présentation du bracelet (ADR-63). |
+| 22 | **V1 : non applicable** (une recharge espèces hors ligne est rejetée `OFFLINE_NOT_ALLOWED`, §5.4 ; les effets d'argent partent avec la mission B). **V2 (passerelle)** : recharge espèces dépassant un plafond réglementaire | Écrite en deux parts : le portefeuille reçoit la marge restante (`wallet_topup_headroom`, plafond de solde et plafond mensuel), le reste est crédité sur `L-ESP-A-RENDRE` ; `ACCEPTED` + anomalie `CASH_TOPUP_OVER_LIMIT`. La caisse est juste ; le client récupère le reste au guichet sur présentation du bracelet (ADR-63). |
 | 23 | Annulation hors ligne d'une vente elle-même `ACCEPTED_WITH_SHORTFALL` | Lignes exactement opposées (portefeuille et `SUSPENSE`) ; l'anomalie liée est réduite d'autant. |
 | 24 | Annulation hors ligne d'une vente d'un autre terminal | Interdite au terminal ; si reçue : `REJECTED REVERSAL_TARGET_NOT_FOUND`. |
 | 25 | Terminal en ligne sur le central pendant `EDGE` | `409 DEBIT_AUTHORITY_EDGE` ; rejeu même clé vers la passerelle. |
@@ -870,7 +886,7 @@ opération acquittée aux terminaux sans être écrite sur les deux) ET que la P
 | 36 | Numéro ou lot au-delà de `contiguous_acked_seq + 10 000` | `409 SEQ_OUT_OF_RANGE` (`CL021`), rien n'est traité, aucune anomalie (§6.1-6). |
 | 37 | Lot resté en traitement plus de 15 min | Abandonné (`ABANDONED`) à l'ouverture du lot suivant ; le terminal renvoie les numéros non traités dans un nouveau lot (§6.2-6). |
 | 38 | Rejeu EDGE d'une activation ou d'une caution en espèces impossible | `REJECTED EDGE_REPLAY_FAILED`, anomalie `EDGE_REPLAY_FAILED`, espèces en `SUSPENSE` (§9.6). |
-| 39 | Recharge espèces hors ligne synchronisée après `SETTLING` | Écrite, anomalie `LATE_OFFLINE_SYNC` (§7.5). |
+| 39 | **V1 : non applicable** (un `TOPUP_CASH` de lot est rejeté `OFFLINE_NOT_ALLOWED`, §5.4). **V2 (passerelle)** : recharge espèces d'un lot de passerelle synchronisée après `SETTLING` | Écrite, anomalie `LATE_OFFLINE_SYNC` (§7.5). |
 | 40 | Même lecture citée par un lot sans `online_tap_id` | Lecture réutilisée (même terminal, compteur, UID, jamais utilisée) : pas de liste noire ; elle ne sert qu'à une écriture (`consume_tap`). |
 
 ## 12. Valeurs par défaut
@@ -905,9 +921,11 @@ Une implémentation DOIT passer au minimum :
 2. Couper le serveur au milieu d'un lot de 500 opérations puis rejouer : résultats identiques, aucune
    écriture en double, `contiguous_acked_seq` correct.
 3. Scénario de référence, transaction 22 : écritures identiques à `scenario_reference.json`.
-4. Bascule CENTRAL → EDGE sous charge (100 débits/s en vol) : aucune transaction de débit de portefeuille
+4. **V2 (passerelle).** Bascule CENTRAL → EDGE sous charge (100 débits/s en vol) : aucune transaction de débit de
+   portefeuille
    de source ≠ `EDGE_SYNC` avec `recorded_at` postérieur à la bascule ; aucune perte.
-5. Bascule EDGE → CENTRAL avec 10 000 opérations en file : continuité `edge_seq` vérifiée, aucun débit
+5. **V2 (passerelle).** Bascule EDGE → CENTRAL avec 10 000 opérations en file : continuité `edge_seq` vérifiée, aucun
+   débit
    passerelle après `RELEASING`.
 6. Terminal avec horloge à +2 h, puis −2 h : corrections §7.4 et anomalies `CLOCK_SKEW`.
 7. Bracelet bloqué pendant qu'un terminal est isolé : ventes antérieures débitées, postérieures en

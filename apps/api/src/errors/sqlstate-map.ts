@@ -96,6 +96,8 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL061: { code: 'FORBIDDEN', status: 403 },
   CL062: { code: 'VALIDATION_FAILED', status: 422 },
   CL063: { code: 'CONFLICT_STATE', status: 409 },
+  // CL070 : passerelle locale reportée en V2 (ADR-304, mission A, migration 0103).
+  CL070: { code: 'GATEWAY_V2_ONLY', status: 422 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus

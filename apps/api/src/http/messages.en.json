@@ -386,5 +386,9 @@
   "PAYOUT_EXCEEDS_ENTITLEMENT": {
     "title": "Payout exceeds entitlement",
     "detail": "The payout amount exceeds the beneficiary's available net entitlement, pending payouts deducted."
+  },
+  "GATEWAY_V2_ONLY": {
+    "title": "Gateway deferred to V2",
+    "detail": "The local gateway is deferred to V2 (ADR-304): the requested change is refused."
   }
 }
