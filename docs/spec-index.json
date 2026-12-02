@@ -1686,7 +1686,7 @@
   {
     "mission": "passerelle-v2-01M8S54V",
     "titre_cas_usage": "Passerelle locale reportée en V2 (mission A de la refonte SPEC 2.0)",
-    "statut": "planifiée : plan finalisé le 01/12/2026 (non implémenté)",
+    "statut": "implémentée, revue terminée (6 lots approuvés le 02/12/2026), acceptation et consolidation à venir (non mergée)",
     "user_stories": [
       {
         "titre": "Aucune passerelle inscrite",
@@ -1714,17 +1714,18 @@
       "Autorité de débit",
       "Politique hors ligne",
       "Lot de terminal",
-      "Interrupteur de test (gateway_v2_switch)"
+      "Interrupteur de test par prestataire (gateway_v2_switch)"
     ],
-    "resultat_mesurable": "100 % des inscriptions de passerelle, des appels aux six opérations et des recharges espèces hors ligne refusés ; 100 % des événements à l'autorité central ; 100 % des démarrages en production refusés ; 100 % des scénarios de vente et d'annulation hors ligne inchangés",
+    "resultat_mesurable": "100 % des inscriptions de passerelle, des appels aux opérations de la passerelle et des recharges espèces hors ligne refusés ; 100 % des événements à l'autorité central ; 100 % des démarrages en production refusés ; 100 % des scénarios de vente et d'annulation hors ligne inchangés",
     "hypotheses": [
       "Aucune passerelle n'existe en production : pas de reprise de données",
       "getDebitAuthority reste servie et répond toujours central",
-      "La recharge en espèces en ligne au guichet reste inchangée jusqu'à la mission C"
+      "La recharge en espèces en ligne au guichet reste inchangée jusqu'à la mission C",
+      "Interrupteur de test par prestataire (amendement du 02/12/2026), fermé par défaut ; scan Trivy de la passerelle retiré avec le job gateway-e2e"
     ],
     "contraintes": [
       "Aucun fichier, objet de base ou test de la passerelle supprimé",
-      "Migration nouvelle seulement (0103), aucun .sql généré modifié",
+      "Migration nouvelle seulement (0103, avec un déclencheur sur ledger), aucun .sql généré modifié",
       "Contrat : seulement marquage V2, GATEWAY_V2_ONLY et deprecated (ADR-307)",
       "Aucun faux ni fonction désactivée en production, prouvé par test",
       "Écart D1 (interrupteur de test) soumis avant d'être codé, consigné par point ouvert et ADR-308"
@@ -1733,7 +1734,8 @@
       "Passerelle déjà inscrite dans une base de test : ne peut plus obtenir l'autorité, la ligne n'est pas supprimée",
       "Lot ne contenant que des recharges en espèces hors ligne : chaque opération refusée, pas d'erreur globale",
       "Ancien snapshot portant encore le réglage de recharge hors ligne : refus au serveur",
-      "Tests de la passerelle lancés à la main hors production : le processus démarre"
+      "Tests de la passerelle lancés à la main hors production : le processus démarre",
+      "Création d'un grand livre déjà sous autorité EDGE par un rôle applicatif : refusée par le déclencheur ledger_insert_central_only (CL070)"
     ],
     "fonctionnel": [
       "FR-001 à FR-011 : garde en base, autorité au central, opérations refusées, contrat marqué V2, démarrage refusé, recharge espèces hors ligne refusée, réglage obsolète, protocole et SPEC alignés, CI sans la passerelle, dette OP-N100 à N113 reclassée V2"

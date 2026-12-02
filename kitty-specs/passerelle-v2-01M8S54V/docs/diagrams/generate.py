@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée','ok','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée','ok','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -96,5 +96,5 @@ files.append(sequence('sequence-bascule-refusee','Bascule vers une passerelle : 
   ('#open','alt refus en amont'),('a','a','Cible EDGE refusée, aucune demande d’approbation','bad'),('a','c','422 GATEWAY_V2_ONLY','bad'),
   ('#else','alt inscription ou octroi d’autorité par un autre chemin'),('a','d','register_edge_gateway ou edge_grant_authority'),
   ('d','d','CL070, rien d’écrit, autorité CENTRAL','bad'),('d','a','Refus CL070','ret'),('a','c','422 GATEWAY_V2_ONLY','bad'),('#close',)],
- note="Plan du 01/12/2026, rien n’est codé. La lecture de l’autorité (getDebitAuthority) reste servie et répond CENTRAL.\nHors production, seul le propriétaire de la base peut ouvrir la garde, pour lancer à la main les tests de la passerelle (D1, ADR-308)."))
+ note="Implémenté, revue du 02/12/2026. Le service lit l’interrupteur du prestataire en base ; un déclencheur sur le grand livre\nferme aussi la création sous autorité EDGE. La lecture de l’autorité (getDebitAuthority) reste servie et répond CENTRAL.\nHors production, seul le propriétaire de la base peut ouvrir l’interrupteur d’un prestataire, pour les tests manuels (D1, ADR-308)."))
 for f in files: print(r.render(f))

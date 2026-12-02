@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2086" height="1218" viewBox="0 0 2086 1218">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <g transform="translate(66,50)">
-<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#A7F3D0" stroke="#047857" stroke-width="2"/>
 <ellipse cx="185.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
 <polyline points="185.0,236 185.0,1030.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
 <rect x="835.0" y="160" width="250" height="76" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
@@ -26,7 +26,7 @@
 <rect x="64" y="343.5111111111111" width="1856.0" height="634.4888888888888" rx="0" ry="0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Bascule vers une passerelle : refusée en V1</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Refus en amont par l’API, puis garde en base en défense de dernier rang ; l’autorité reste au central</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revue terminée</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Client authentifié</text>
 <text x="960.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
 <text x="1735.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
@@ -46,7 +46,8 @@
 <text x="34.0" y="865.2277777777778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
 <text x="572.5" y="924.563888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">422 GATEWAY_V2_ONLY</text>
 <text x="34.0" y="946.338888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
-<text x="60" y="1063.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 01/12/2026, rien n’est codé. La lecture de l’autorité (getDebitAuthority) reste servie et répond CENTRAL.</text>
-<text x="60" y="1088.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors production, seul le propriétaire de la base peut ouvrir la garde, pour lancer à la main les tests de la passerelle (D1, ADR-308).</text>
+<text x="60" y="1050.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté, revue du 02/12/2026. Le service lit l’interrupteur du prestataire en base ; un déclencheur sur le grand livre</text>
+<text x="60" y="1075.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">ferme aussi la création sous autorité EDGE. La lecture de l’autorité (getDebitAuthority) reste servie et répond CENTRAL.</text>
+<text x="60" y="1100.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors production, seul le propriétaire de la base peut ouvrir l’interrupteur d’un prestataire, pour les tests manuels (D1, ADR-308).</text>
 </g>
 </svg>
