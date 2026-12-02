@@ -1,6 +1,6 @@
 # Notes d'architecture : mission retrait-remboursements-01M8VDPK
 
-> État : **review terminée (10/10 approuvés le 02/12/2026), non acceptée, non fusionnée.** Code réuni dans la lane `retrait-remboursements-01M8VDPK-lane-j` (commit de tête `59fa7a9a`), pas encore sur `feat/retrait-remboursements`. Aucun conteneur nouveau ; aucun diagramme dans ce fichier (routage : prose et tableau seuls). Recalé sur le code à la review.
+> État : **review terminée (10/10 approuvés le 02/12/2026), acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main.** Code réuni dans la lane `retrait-remboursements-01M8VDPK-lane-j` (commit de tête `59fa7a9a`), pas encore sur `feat/retrait-remboursements`. Aucun conteneur nouveau ; aucun diagramme dans ce fichier (routage : prose et tableau seuls). Recalé sur le code à la review.
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission
 

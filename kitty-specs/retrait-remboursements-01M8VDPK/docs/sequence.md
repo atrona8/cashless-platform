@@ -1,6 +1,6 @@
 # Séquences : mission retrait-remboursements-01M8VDPK
 
-> État : **review terminée (10/10 approuvés le 02/12/2026), non acceptée, non fusionnée** ; code dans la lane `j` (`59fa7a9a`). Diagramme `/illustre` régénéré le 02/12/2026 par `diagrams/generate.py` et relu en image : le flux du plan était exact (ordre vérifié dans `release.service.ts`), seuls le bandeau (« Implémenté, revue terminée ») et la note ont changé. Sources dans [`diagrams/`](diagrams/).
+> État : **review terminée (10/10 approuvés le 02/12/2026), acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main** ; code dans la lane `j` (`59fa7a9a`). Diagramme `/illustre` régénéré le 02/12/2026 par `diagrams/generate.py` et relu en image : le flux du plan était exact (ordre vérifié dans `release.service.ts`), seuls le bandeau (« Implémenté, revue terminée ») et la note ont changé. Sources dans [`diagrams/`](diagrams/).
 
 ## Flux internes propres à cette mission
 

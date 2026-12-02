@@ -669,7 +669,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   `passerelle-v2-01M8S54V`, ADR-308. **Dette transmise** : OP-N218 et OP-N220 à la mission V2 de la passerelle
   (`PROMPTS-A-ENVOYER.md`, non planifiée en V1) ; OP-N219 (collision des SQLSTATE `CL066` à `CL068`) aux missions B à H,
   avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) : non bloquant, étude hors mission (porteur, 02/12/2026) ;
-- B. **Implémentée et relue le 02/12/2026, non acceptée, non fusionnée** (lots WP01 à WP10). Retrait des remboursements de solde, de la
+- B. **Implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main** (lots WP01 à WP10). Retrait des remboursements de solde, de la
   mission 9c et des espèces à rendre ; casse définitive (retraits du
   contrat autorisés, ADR-307) ; mission `retrait-remboursements-01M8VDPK`, ADR-309 : en base, garde
   sur l'historique (valeurs gardées, nouvelles écritures refusées) ; au guichet de retour, le solde payé restant passe

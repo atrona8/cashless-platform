@@ -1059,7 +1059,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : Étape 0.
 
-> **Implémentée et relue le 02/12/2026, non acceptée, non fusionnée : lots WP01 à WP10 (ADR-309)** (`review`, `accept` et
+> **Implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main : lots WP01 à WP10 (ADR-309)** (`review`, `accept` et
 > `consolidate` non faits). Note aux équipes : `docs/passation-B/note-equipes.md`.
 > **Plan fait le 02/12/2026** (ADR-309) : garde sur l'historique en base ; contestation tardive et régularisation
 > tardive retirées (écart accepté, OP-N222, transmis à H) ; casse au guichet de retour (SPEC 2.0 §7.9) ; OP-N223 transmis

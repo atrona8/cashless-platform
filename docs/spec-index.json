@@ -1750,7 +1750,7 @@
   {
     "mission": "retrait-remboursements-01M8VDPK",
     "titre_cas_usage": "Retrait des remboursements de solde (mission B de la refonte SPEC 2.0)",
-    "statut": "review terminée (10/10 approuvés), non acceptée, non fusionnée",
+    "statut": "review terminée (10/10 approuvés), acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main",
     "user_stories": [
       {
         "titre": "Aucun remboursement de solde",
