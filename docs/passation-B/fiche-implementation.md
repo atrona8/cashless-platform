@@ -178,3 +178,7 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
     `media-port-swap`, `topup-journey` ; `isolation-9b.spec.ts` ; `debit-authority/debit-cases.ts` (`releaseMedia`).
   - WP09 : route `cash-due-refunds` et `refundPartialCash` (`roles.json`, `contract-baseline.json`, `openapi.yaml`) ;
     `balance_refund_transaction_id` de `MediaReleaseResponse`.
+- **Relecture WP05 (02/12/2026, approuvé)** : relecteur de WP06, vérifier `DEPOSIT_FORFEITED` passé en `SETTLING`
+  (clés `closing:…`) dans `status-matrix.ts` par WP05 hors carte : conforme au cycle, pas un élargissement attendu.
+  Point soumis au porteur : un appel de restitution **sans corps** passe désormais le solde en casse (avant :
+  409 `BALANCE_OUTSTANDING`) ; rien ne vérifie côté serveur que le terminal a affiché les UV perdues.
