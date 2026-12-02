@@ -159,3 +159,7 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
 - **WP04 approuvé (cycle 2, 02/12/2026, lane-d `4ee86879`)**. `sync-pack-verified-bound.spec.ts` rejoué seul :
   vert sur `origin/main` (69 s) et sur la lane-d, avec WP01, WP03 et WP04 (70 s). L'échec de la relecture (1322 s)
   venait de la charge ; suite à ajouter aux instabilités connues sous charge.
+- **Orchestrateur, SHA figé de WP02 (02/12/2026) : pas de correction.** Entre `e47fd7d8` et `a9e9e3dc`, le contrat ne
+  gagne que 9 lignes (12b-2), déjà gardées par `device-keys-503.spec.ts` ; un SHA figé est la convention des suites du
+  contrat (`contract-additions-9b.spec.ts` : `b537c16d`). Repointer rouvrirait WP02 après approbation pour un gain nul.
+  ADR-308 le mentionne comme limite.
