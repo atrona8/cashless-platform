@@ -23,4 +23,4 @@ Voir `docs/05-sequence-diagrams.md`, flux : « Clôture d'un événement (§12.1
 
 ## Nécessaire pour cette mission ? Oui : le guichet de retour change l'ordre et la nature des écritures, et ce qu'un festivalier reçoit (proposition de l'Agent, à confirmer par le porteur).
 ## Complet ? Oui pour la review (02/12/2026) : guichet de retour dessiné (1 diagramme `/illustre` régénéré et relu), casse en tête du règlement, plafond et contestation tardive en texte, recalés sur le code (proposition de l'Agent, à confirmer par le porteur).
-## Validé par : proposition de l'Agent, à confirmer par le porteur.
+## Validé par : le porteur, le 02/12/2026 (nécessaires et complets pour la review).

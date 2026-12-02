@@ -43,4 +43,4 @@ Contribue à : `docs/04-architecture-diagram.md`, table « Décisions notables �
 
 ## Nécessaire pour cette mission ? Oui : cinq décisions dont un écart de sécurité accepté, deux migrations de retrait et un retrait de contrat de grande taille (proposition de l'Agent, à confirmer par le porteur).
 ## Complet ? Oui pour la review (02/12/2026) : composants recalés sur le code de la lane `j`, écarts plan/implémentation et fichiers à relire listés (proposition de l'Agent, à confirmer par le porteur).
-## Validé par : proposition de l'Agent, à confirmer par le porteur.
+## Validé par : le porteur, le 02/12/2026 (nécessaires et complets pour la review).

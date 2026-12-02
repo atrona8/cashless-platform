@@ -21,4 +21,4 @@ Contribue à : `docs/02-use-case-diagram.md`, domaines « Bracelets NFC : format
 
 ## Nécessaire pour cette mission ? Oui : six cas qui changent ce que le festivalier, le caissier, l'organisateur et le prestataire de paiement peuvent faire, dont deux points qui bloquent la production (OP-N222, OP-N225) (proposition de l'Agent, à confirmer par le porteur).
 ## Complet ? Oui pour la review (02/12/2026) : six cas recalés sur le code de la lane `j`, écarts au plan listés ci-dessus ; pas de diagramme de cas d'usage (proposition de l'Agent, à confirmer par le porteur).
-## Validé par : proposition de l'Agent, à confirmer par le porteur.
+## Validé par : le porteur, le 02/12/2026 (nécessaires et complets pour la review).
