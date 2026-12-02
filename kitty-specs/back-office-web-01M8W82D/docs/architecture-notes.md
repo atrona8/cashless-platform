@@ -32,6 +32,6 @@ Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`) : `apps/back
 Contribue à : `docs/04-architecture-diagram.md`, conteneur « Back-office » (Next.js, déjà dessiné) et nouveau conteneur
 externe « Serveur d'identité (Keycloak) » ; table « Décisions notables ».
 
-## Nécessaire pour cette mission ? Oui : nouveau conteneur applicatif et serveur d'identité réel (proposition de l'Agent, à confirmer par le porteur).
-## Complet ? Oui pour le plan ; versions exactes et résultats d'audit des dépendances à ajouter au lot du socle (proposition de l'Agent, à confirmer par le porteur).
-## Validé par : à confirmer par le porteur.
+## Nécessaire pour cette mission ? Oui : nouveau conteneur applicatif et serveur d'identité réel (confirmé par le porteur le 02/12/2026).
+## Complet ? Oui pour le plan ; versions exactes et résultats d'audit des dépendances à ajouter au lot du socle (confirmé par le porteur le 02/12/2026).
+## Validé par : le porteur, le 02/12/2026 (nécessaires et complets pour le plan).

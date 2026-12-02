@@ -28,6 +28,6 @@ lot, missions E, F, G).
 Contribue à : `docs/02-use-case-diagram.md`, domaine « Administration et exploitation » (vue administration, désormais
 avec écrans) et « Argent réel : PSP, caisses, rapprochements, versements » (lecture seule). Aucun domaine nouveau.
 
-## Nécessaire pour cette mission ? Oui : premier écran du personnel, huit cas d'usage visibles à la démonstration (proposition de l'Agent, à confirmer par le porteur).
-## Complet ? Oui pour le plan : 8 histoires couvertes, rôles détaillés dans `contracts/bff-operations.md` (proposition de l'Agent, à confirmer par le porteur).
-## Validé par : à confirmer par le porteur.
+## Nécessaire pour cette mission ? Oui : premier écran du personnel, huit cas d'usage visibles à la démonstration (confirmé par le porteur le 02/12/2026).
+## Complet ? Oui pour le plan : 8 histoires couvertes, rôles détaillés dans `contracts/bff-operations.md` (confirmé par le porteur le 02/12/2026).
+## Validé par : le porteur, le 02/12/2026 (nécessaires et complets pour le plan).

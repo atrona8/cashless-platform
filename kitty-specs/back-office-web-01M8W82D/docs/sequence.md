@@ -26,6 +26,6 @@ Restent en texte :
 Voir `docs/05-sequence-diagrams.md`, flux « Double validation » (lecture seule des demandes au premier lot). Le flux de
 connexion du personnel par le back-office est nouveau : proposé pour l'index de 05 à la review.
 
-## Nécessaire pour cette mission ? Oui : interaction nouvelle navigateur ↔ back-office ↔ Keycloak ↔ API, qui porte NFR-001 (proposition de l'Agent, à confirmer par le porteur).
-## Complet ? Oui pour le plan : connexion et relais dessinés, déconnexion, expiration et classement en texte (proposition de l'Agent, à confirmer par le porteur).
-## Validé par : à confirmer par le porteur.
+## Nécessaire pour cette mission ? Oui : interaction nouvelle navigateur ↔ back-office ↔ Keycloak ↔ API, qui porte NFR-001 (confirmé par le porteur le 02/12/2026).
+## Complet ? Oui pour le plan : connexion et relais dessinés, déconnexion, expiration et classement en texte (confirmé par le porteur le 02/12/2026).
+## Validé par : le porteur, le 02/12/2026 (nécessaires et complets pour le plan).
