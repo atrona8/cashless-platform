@@ -118,6 +118,8 @@ const CASES: [no: number, build: () => Line[]][] = [
         command(BREAKAGE_NO, {
           wallets: [
             { walletId: 'W01', paid: 9000n },
+            { walletId: 'W02', paid: 2000n },
+            { walletId: 'W03', paid: 12_500n },
             { walletId: 'W05', paid: 11_000n },
           ],
         }),
@@ -130,15 +132,15 @@ const CASES: [no: number, build: () => Line[]][] = [
       buildPayoutInitiated(
         command(PAYOUT_BATCH_NO, {
           payouts: [
-            { beneficiary: 'ORGANIZER', amount: 39_225n },
-            { beneficiary: 'OPERATOR', amount: 4000n },
+            { beneficiary: 'ORGANIZER', amount: 49_825n },
+            { beneficiary: 'OPERATOR', amount: 6900n },
           ],
         }),
         ctx,
       ),
   ],
-  [BANK_1007_NO, confirmed(BANK_1007_NO, 39_225n)],
-  [BANK_1008_NO, confirmed(BANK_1008_NO, 4000n)],
+  [BANK_1007_NO, confirmed(BANK_1007_NO, 49_825n)],
+  [BANK_1008_NO, confirmed(BANK_1008_NO, 6900n)],
 ];
 
 describe('constructeurs « clôture et back-office » — scénario de référence', () => {
