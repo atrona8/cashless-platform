@@ -156,3 +156,6 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   base réelle de la mission. Le test de non-retrait de WP02 (`contract-gateway-v2.spec.ts`) compare donc à un `main`
   antérieur aux PR #33 et #31 : à repointer sur `a9e9e3dc` avant la PR (correction de l'orchestrateur, relecture
   courte). Toute comparaison « à main » se fait contre `origin/main`.
+- **WP04 approuvé (cycle 2, 02/12/2026, lane-d `4ee86879`)**. `sync-pack-verified-bound.spec.ts` rejoué seul :
+  vert sur `origin/main` (69 s) et sur la lane-d, avec WP01, WP03 et WP04 (70 s). L'échec de la relecture (1322 s)
+  venait de la charge ; suite à ajouter aux instabilités connues sous charge.
