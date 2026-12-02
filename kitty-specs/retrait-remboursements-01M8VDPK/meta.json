@@ -13,5 +13,7 @@
   "purpose_tldr": "Retirer du système tout remboursement de solde aux festivaliers, conformément à la SPEC 2.0.",
   "slug": "retrait-remboursements-01M8VDPK",
   "target_branch": "feat/retrait-remboursements",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-02T15:56:16.101451+00:00"
 }

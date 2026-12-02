@@ -11,6 +11,9 @@ branch_strategy: >-
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes
   must merge back into feat/retrait-remboursements unless the human explicitly redirects the
   landing branch.
+base_branch: kitty/mission-retrait-remboursements-01M8VDPK
+base_commit: 7905df777aabd3fd9dc8d6a67fc03b9a2139913b
+created_at: '2026-12-02T15:56:24.577227+00:00'
 subtasks: [T038, T039, T040]
 phase: Phase 3 - Contrat
 agent: claude
