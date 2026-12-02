@@ -7089,8 +7089,8 @@ paths:
     get:
       tags: [Passerelle]
       operationId: getCurrentEdgeHandover
-      x-release: V2
       x-roles: [GATEWAY]
+      x-release: V2
       summary: Canal de contrôle de la passerelle (long-polling)
       description: |
         Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
@@ -7126,8 +7126,8 @@ paths:
     post:
       tags: [Passerelle]
       operationId: ackEdgeHandover
-      x-release: V2
       x-roles: [GATEWAY]
+      x-release: V2
       summary: La passerelle confirme avoir pris l'autorité (TO_EDGE)
       description: |
         Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
@@ -7177,8 +7177,8 @@ paths:
     post:
       tags: [Passerelle]
       operationId: releaseEdgeHandover
-      x-release: V2
       x-roles: [GATEWAY]
+      x-release: V2
       summary: La passerelle rend l'autorité (TO_CENTRAL)
       description: |
         Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
@@ -7239,8 +7239,8 @@ paths:
     get:
       tags: [Passerelle]
       operationId: getEdgeReplicationFeed
-      x-release: V2
       x-roles: [GATEWAY]
+      x-release: V2
       summary: Flux de réplication central → passerelle
       description: |
         Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
@@ -7309,8 +7309,8 @@ paths:
     post:
       tags: [Passerelle]
       operationId: submitEdgeSyncBatch
-      x-release: V2
       x-roles: [GATEWAY]
+      x-release: V2
       summary: Resynchronisation passerelle → central (EDGE_SYNC)
       description: |
         Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.

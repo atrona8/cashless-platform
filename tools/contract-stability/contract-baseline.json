@@ -637,6 +637,99 @@
       "sha256": "3faec86ec716cfec54f60825775012e4a410dc55bf912f394a5137cd1dc59eca"
     },
     {
+      "pointer": "/paths/~1edge~1handovers~1current/get/x-release",
+      "kind": "extension",
+      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
+    },
+    {
+      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1ack/post/x-release",
+      "kind": "extension",
+      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
+    },
+    {
+      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1release/post/x-release",
+      "kind": "extension",
+      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
+    },
+    {
+      "pointer": "/paths/~1edge~1replication-feed/get/x-release",
+      "kind": "extension",
+      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
+    },
+    {
+      "pointer": "/paths/~1edge~1sync-batches/post/x-release",
+      "kind": "extension",
+      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1debit-authority/post/responses/422",
+      "kind": "response",
+      "sha256": "64217226d317679770c419764d89a0bbde00a7d2823474c31ebd4ff8698926e7"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum/97",
+      "kind": "enum-value",
+      "sha256": "ac80d79ca5261061546b5beff31e1e577a0b61f35af9b67c6e13d4f7d8dafe49"
+    },
+    {
+      "pointer": "/components/schemas/OfflinePolicy/properties/cash_topup_offline/deprecated",
+      "kind": "extension",
+      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    {
+      "pointer": "/components/schemas/OfflinePolicyLevel/properties/cash_topup_offline/deprecated",
+      "kind": "extension",
+      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    {
+      "pointer": "/paths/~1edge~1handovers~1current/get/description",
+      "kind": "description",
+      "before": "La passerelle interroge en continu (long-polling `wait` ≤ 25 s) ; sert aussi de battement de cœur\n(`edge_gateway.last_seen_at`). Renvoie la bascule en cours la concernant, ou `handover: null`.\n",
+      "sha256": "d001e227f4e65acaa96f0d6707c28d491e640d0e05ccbd46260c8dccf5c17d0b"
+    },
+    {
+      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1ack/post/description",
+      "kind": "description",
+      "before": "Envoyé quand la passerelle a appliqué la réplication jusqu'à `central_watermark_posting_id`.\nLa passerelle NE DOIT débiter qu'après la réponse 200 de cet appel (`ack_edge_handover`).\nRefus : handover qui n'est pas `GRANTED` (`409 HANDOVER_INVALID_STATE`, `CL013`) ; filigrane non\natteint (`409 EDGE_NOT_CAUGHT_UP`, `CL014`) ; époque différente (`409 STALE_AUTHORITY_EPOCH`, `CL015`).\n",
+      "sha256": "e46c5b48d5d15aa9b8fbe9c2be082487427b2898a1788e2298acb76e25db1b69"
+    },
+    {
+      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1release/post/description",
+      "kind": "description",
+      "before": "Envoyé après arrêt des débits locaux et envoi de toutes les opérations (`final_edge_seq`). À la\nréception de la demande, AVANT toute vérification, l'API passe le handover en `RELEASING`\n(sync_protocol.md §9.3, étape 5). Le central vérifie ensuite la continuité 1..final_edge_seq et la\nchaîne de hachage, puis rebascule `CENTRAL` (époque +1, `complete_edge_release`).\nRefus : opérations manquantes, `409 EDGE_NOT_CAUGHT_UP` (`CL014`) avec `missing_edge_seqs` (la\npasserelle reprend la vidange) ; chaîne différente de celle recalculée par le central,\n`409 CHAIN_BROKEN` (`CL017`, alerte, examen manuel) ; handover ni `RELEASE_REQUESTED` ni `RELEASING`,\n`409 HANDOVER_INVALID_STATE` (`CL013`) ; époque différente, `409 STALE_AUTHORITY_EPOCH` (`CL015`).\n",
+      "sha256": "d0e1b091e8bd0a3bc124fc259b96ce2740697c945b84a3dd89b434b9782c1e01"
+    },
+    {
+      "pointer": "/paths/~1edge~1replication-feed/get/description",
+      "kind": "description",
+      "before": "Changements depuis `after_posting_id` : soldes des portefeuilles modifiés (crédits centraux :\nrecharges PSP, espèces en ligne, contre-passations), changements de statut des bracelets et des lots,\nnouveaux bracelets et PWD/PACK (chiffrés pour la clé d'accord de la passerelle). La passerelle\nmémorise `last_replicated_posting_id`.\n",
+      "sha256": "bc08b9890f8b3796bac6b1f800d17f872f9ac6c262e53074e6df9143a9e781e9"
+    },
+    {
+      "pointer": "/paths/~1edge~1sync-batches/post/description",
+      "kind": "description",
+      "before": "Même structure que `submitOfflineBatch`, numérotée par `edge_seq` (séquence propre à la passerelle).\nChaque opération conserve la clé d'origine du terminal (`<serial>:<seq>`) : une opération déjà reçue\ndirectement du terminal est `DUPLICATE`. Écriture avec `source = EDGE_SYNC`, seule source autorisée\nà débiter un portefeuille quand `debit_authority = EDGE`. Un lot dont `epoch` n'est pas l'époque\nd'autorité de la passerelle est refusé (`409 STALE_AUTHORITY_EPOCH`), sauf pendant la vidange\n`RELEASING` de cette même époque.\n`Idempotency-Key` = `batch_id` du lot. Au plus 500 opérations et 1 Mio (`413 BATCH_TOO_LARGE` sinon).\nRefus :\n- `edge_seq_from` différent du suivant attendu : `409 SEQ_OUT_OF_ORDER` (`CL016`) ;\n- chaîne de la passerelle (`prev_chain_hash`, `last_chain_hash`) différente de celle recalculée par le\n  central, ou chaîne d'un lot de terminal relayé rompue : `409 CHAIN_BROKEN` (`CL017`), alerte et\n  examen manuel ;\n- signature de la passerelle, ou signature d'origine d'un lot de terminal relayé (`device_batches`),\n  invalide : `400 BATCH_SIGNATURE_INVALID`, lot non traité.\nUne opération relayée d'un lot hors ligne de terminal (`DEVICE_OFFLINE`) ne porte pas de signature\npropre : la passerelle relaie tels quels l'en-tête et la signature du lot d'origine\n(sync_protocol.md §9.5).\nChaque écriture `EDGE_SYNC` porte dans `metadata` : `origin_key` (clé d'origine `<serial>:<seq>`),\n`origin_occurred_at` (heure de l'opération) et `origin_mode` (`ONLINE_EDGE` pour `EDGE_ONLINE`,\n`OFFLINE` pour `DEVICE_OFFLINE`).\nRejeu impossible d'une `ACTIVATION` ou d'un `DEPOSIT_CASH` : résultat `REJECTED`\n(`EDGE_REPLAY_FAILED`, `detail` = code de l'échec, sans `transaction_id`), anomalie `EDGE_REPLAY_FAILED` ; les espèces\nencaissées vont au compte d'attente (`SUSPENSE`) pour résolution (sync_protocol.md §9.6).\n",
+      "sha256": "d1dded9341d7152d14d36dbf19ee82552219204aae5babf6d9e06a35ce564929"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1debit-authority/post/description",
+      "kind": "description",
+      "before": "Rôle `OPERATOR_ADMIN`. Séquence normative : sync_protocol.md §9.\n- `target = EDGE` : le central passe `debit_authority = EDGE` (époque +1) sous verrou exclusif,\n  puis la passerelle rattrape la réplication jusqu'au filigrane avant de débiter.\n- `target = CENTRAL` : la passerelle cesse de débiter, vide sa file (`EDGE_SYNC`), puis libère\n  (`releaseEdgeHandover`) ; le central rebascule seulement après vérification.\n- `force = true` (passerelle perdue) : exige la confirmation que la passerelle est hors service\n  (`gateway_confirmed_offline = true`) et deux personnes (ADR-74) : l'appel crée une demande\n  d'approbation (action `FORCE_CENTRAL_AUTHORITY`) et répond `202` avec l'`ApprovalRequest` `PENDING`.\n  Une seconde personne `OPERATOR_ADMIN` (≠ appelant) l'approuve par `approveApprovalRequest`, qui appelle\n  `force_central_authority` avec elle comme valideur et renvoie le `DebitAuthorityState` dans `result` ;\n  la passerelle est révoquée.\nUne demande incompatible avec l'état courant (bascule déjà en cours, cible déjà en place, handover\ndans un état qui ne permet pas l'action) est refusée : `409 HANDOVER_INVALID_STATE` (`CL013`).\nSeules les fonctions de bascule (`grant_edge_authority`, `request_edge_release`,\n`force_central_authority`…) changent l'autorité ; `set_debit_authority` est interne.\n",
+      "sha256": "d20320d48565fe9f8f76397af8a40a67590dbf50b8125a293633d41e9a1eb095"
+    },
+    {
+      "pointer": "/components/schemas/OfflinePolicy/properties/cash_topup_offline/description",
+      "kind": "description",
+      "before": "Toujours `false` : aucune recharge en espèces hors ligne (décision du porteur, R-02). Le type reste\n`boolean` tant que `DeviceConfigService` (lot WP07) n'écrit pas le littéral `false` : un type littéral\ncasserait `typecheck` de l'API, hors de ce lot.\n",
+      "sha256": "a5d67c98f4fd958dd638d2a8a8c079a74701eb2eedfa9108c7db1d282adb0e33"
+    },
+    {
+      "pointer": "/components/schemas/OfflinePolicyLevel/properties/cash_topup_offline/description",
+      "kind": "description",
+      "before": "Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces\nhors ligne (décision du porteur, R-02). Absente = hérite (donc `false`) ; jamais `null`.\n",
+      "sha256": "b798a7f0b50b0b20d6038d4b19aafcee8593a0ad05c514dd0239ee650632fe6b"
+    },
+    {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
       "kind": "extension",
       "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
@@ -1605,99 +1698,6 @@
       "pointer": "/paths/~1operators~1{operator_id}~1media-personalizations~1{media_id}~1claim-code/post/x-roles",
       "kind": "extension",
       "sha256": "34c50292cd37e2ec6d3f28d5a9bd6232fcca7c17e2235c1d2881f2f1ee14044d"
-    },
-    {
-      "pointer": "/paths/~1edge~1handovers~1current/get/x-release",
-      "kind": "extension",
-      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
-    },
-    {
-      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1ack/post/x-release",
-      "kind": "extension",
-      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
-    },
-    {
-      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1release/post/x-release",
-      "kind": "extension",
-      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
-    },
-    {
-      "pointer": "/paths/~1edge~1replication-feed/get/x-release",
-      "kind": "extension",
-      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
-    },
-    {
-      "pointer": "/paths/~1edge~1sync-batches/post/x-release",
-      "kind": "extension",
-      "sha256": "76d676690a36b7dc5370eab5a42f921484236b200860758530607fa4c31bb243"
-    },
-    {
-      "pointer": "/paths/~1ledgers~1{ledger_id}~1debit-authority/post/responses/422",
-      "kind": "response",
-      "sha256": "64217226d317679770c419764d89a0bbde00a7d2823474c31ebd4ff8698926e7"
-    },
-    {
-      "pointer": "/components/schemas/ProblemCode/enum/97",
-      "kind": "enum-value",
-      "sha256": "ac80d79ca5261061546b5beff31e1e577a0b61f35af9b67c6e13d4f7d8dafe49"
-    },
-    {
-      "pointer": "/components/schemas/OfflinePolicy/properties/cash_topup_offline/deprecated",
-      "kind": "extension",
-      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
-    },
-    {
-      "pointer": "/components/schemas/OfflinePolicyLevel/properties/cash_topup_offline/deprecated",
-      "kind": "extension",
-      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
-    },
-    {
-      "pointer": "/paths/~1edge~1handovers~1current/get/description",
-      "kind": "description",
-      "before": "La passerelle interroge en continu (long-polling `wait` ≤ 25 s) ; sert aussi de battement de cœur\n(`edge_gateway.last_seen_at`). Renvoie la bascule en cours la concernant, ou `handover: null`.\n",
-      "sha256": "d001e227f4e65acaa96f0d6707c28d491e640d0e05ccbd46260c8dccf5c17d0b"
-    },
-    {
-      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1ack/post/description",
-      "kind": "description",
-      "before": "Envoyé quand la passerelle a appliqué la réplication jusqu'à `central_watermark_posting_id`.\nLa passerelle NE DOIT débiter qu'après la réponse 200 de cet appel (`ack_edge_handover`).\nRefus : handover qui n'est pas `GRANTED` (`409 HANDOVER_INVALID_STATE`, `CL013`) ; filigrane non\natteint (`409 EDGE_NOT_CAUGHT_UP`, `CL014`) ; époque différente (`409 STALE_AUTHORITY_EPOCH`, `CL015`).\n",
-      "sha256": "e46c5b48d5d15aa9b8fbe9c2be082487427b2898a1788e2298acb76e25db1b69"
-    },
-    {
-      "pointer": "/paths/~1edge~1handovers~1{handover_id}~1release/post/description",
-      "kind": "description",
-      "before": "Envoyé après arrêt des débits locaux et envoi de toutes les opérations (`final_edge_seq`). À la\nréception de la demande, AVANT toute vérification, l'API passe le handover en `RELEASING`\n(sync_protocol.md §9.3, étape 5). Le central vérifie ensuite la continuité 1..final_edge_seq et la\nchaîne de hachage, puis rebascule `CENTRAL` (époque +1, `complete_edge_release`).\nRefus : opérations manquantes, `409 EDGE_NOT_CAUGHT_UP` (`CL014`) avec `missing_edge_seqs` (la\npasserelle reprend la vidange) ; chaîne différente de celle recalculée par le central,\n`409 CHAIN_BROKEN` (`CL017`, alerte, examen manuel) ; handover ni `RELEASE_REQUESTED` ni `RELEASING`,\n`409 HANDOVER_INVALID_STATE` (`CL013`) ; époque différente, `409 STALE_AUTHORITY_EPOCH` (`CL015`).\n",
-      "sha256": "d0e1b091e8bd0a3bc124fc259b96ce2740697c945b84a3dd89b434b9782c1e01"
-    },
-    {
-      "pointer": "/paths/~1edge~1replication-feed/get/description",
-      "kind": "description",
-      "before": "Changements depuis `after_posting_id` : soldes des portefeuilles modifiés (crédits centraux :\nrecharges PSP, espèces en ligne, contre-passations), changements de statut des bracelets et des lots,\nnouveaux bracelets et PWD/PACK (chiffrés pour la clé d'accord de la passerelle). La passerelle\nmémorise `last_replicated_posting_id`.\n",
-      "sha256": "bc08b9890f8b3796bac6b1f800d17f872f9ac6c262e53074e6df9143a9e781e9"
-    },
-    {
-      "pointer": "/paths/~1edge~1sync-batches/post/description",
-      "kind": "description",
-      "before": "Même structure que `submitOfflineBatch`, numérotée par `edge_seq` (séquence propre à la passerelle).\nChaque opération conserve la clé d'origine du terminal (`<serial>:<seq>`) : une opération déjà reçue\ndirectement du terminal est `DUPLICATE`. Écriture avec `source = EDGE_SYNC`, seule source autorisée\nà débiter un portefeuille quand `debit_authority = EDGE`. Un lot dont `epoch` n'est pas l'époque\nd'autorité de la passerelle est refusé (`409 STALE_AUTHORITY_EPOCH`), sauf pendant la vidange\n`RELEASING` de cette même époque.\n`Idempotency-Key` = `batch_id` du lot. Au plus 500 opérations et 1 Mio (`413 BATCH_TOO_LARGE` sinon).\nRefus :\n- `edge_seq_from` différent du suivant attendu : `409 SEQ_OUT_OF_ORDER` (`CL016`) ;\n- chaîne de la passerelle (`prev_chain_hash`, `last_chain_hash`) différente de celle recalculée par le\n  central, ou chaîne d'un lot de terminal relayé rompue : `409 CHAIN_BROKEN` (`CL017`), alerte et\n  examen manuel ;\n- signature de la passerelle, ou signature d'origine d'un lot de terminal relayé (`device_batches`),\n  invalide : `400 BATCH_SIGNATURE_INVALID`, lot non traité.\nUne opération relayée d'un lot hors ligne de terminal (`DEVICE_OFFLINE`) ne porte pas de signature\npropre : la passerelle relaie tels quels l'en-tête et la signature du lot d'origine\n(sync_protocol.md §9.5).\nChaque écriture `EDGE_SYNC` porte dans `metadata` : `origin_key` (clé d'origine `<serial>:<seq>`),\n`origin_occurred_at` (heure de l'opération) et `origin_mode` (`ONLINE_EDGE` pour `EDGE_ONLINE`,\n`OFFLINE` pour `DEVICE_OFFLINE`).\nRejeu impossible d'une `ACTIVATION` ou d'un `DEPOSIT_CASH` : résultat `REJECTED`\n(`EDGE_REPLAY_FAILED`, `detail` = code de l'échec, sans `transaction_id`), anomalie `EDGE_REPLAY_FAILED` ; les espèces\nencaissées vont au compte d'attente (`SUSPENSE`) pour résolution (sync_protocol.md §9.6).\n",
-      "sha256": "d1dded9341d7152d14d36dbf19ee82552219204aae5babf6d9e06a35ce564929"
-    },
-    {
-      "pointer": "/paths/~1ledgers~1{ledger_id}~1debit-authority/post/description",
-      "kind": "description",
-      "before": "Rôle `OPERATOR_ADMIN`. Séquence normative : sync_protocol.md §9.\n- `target = EDGE` : le central passe `debit_authority = EDGE` (époque +1) sous verrou exclusif,\n  puis la passerelle rattrape la réplication jusqu'au filigrane avant de débiter.\n- `target = CENTRAL` : la passerelle cesse de débiter, vide sa file (`EDGE_SYNC`), puis libère\n  (`releaseEdgeHandover`) ; le central rebascule seulement après vérification.\n- `force = true` (passerelle perdue) : exige la confirmation que la passerelle est hors service\n  (`gateway_confirmed_offline = true`) et deux personnes (ADR-74) : l'appel crée une demande\n  d'approbation (action `FORCE_CENTRAL_AUTHORITY`) et répond `202` avec l'`ApprovalRequest` `PENDING`.\n  Une seconde personne `OPERATOR_ADMIN` (≠ appelant) l'approuve par `approveApprovalRequest`, qui appelle\n  `force_central_authority` avec elle comme valideur et renvoie le `DebitAuthorityState` dans `result` ;\n  la passerelle est révoquée.\nUne demande incompatible avec l'état courant (bascule déjà en cours, cible déjà en place, handover\ndans un état qui ne permet pas l'action) est refusée : `409 HANDOVER_INVALID_STATE` (`CL013`).\nSeules les fonctions de bascule (`grant_edge_authority`, `request_edge_release`,\n`force_central_authority`…) changent l'autorité ; `set_debit_authority` est interne.\n",
-      "sha256": "d20320d48565fe9f8f76397af8a40a67590dbf50b8125a293633d41e9a1eb095"
-    },
-    {
-      "pointer": "/components/schemas/OfflinePolicy/properties/cash_topup_offline/description",
-      "kind": "description",
-      "before": "Toujours `false` : aucune recharge en espèces hors ligne (décision du porteur, R-02). Le type reste\n`boolean` tant que `DeviceConfigService` (lot WP07) n'écrit pas le littéral `false` : un type littéral\ncasserait `typecheck` de l'API, hors de ce lot.\n",
-      "sha256": "a5d67c98f4fd958dd638d2a8a8c079a74701eb2eedfa9108c7db1d282adb0e33"
-    },
-    {
-      "pointer": "/components/schemas/OfflinePolicyLevel/properties/cash_topup_offline/description",
-      "kind": "description",
-      "before": "Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces\nhors ligne (décision du porteur, R-02). Absente = hérite (donc `false`) ; jamais `null`.\n",
-      "sha256": "b798a7f0b50b0b20d6038d4b19aafcee8593a0ad05c514dd0239ee650632fe6b"
     }
   ]
 }
