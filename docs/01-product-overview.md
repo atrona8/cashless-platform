@@ -169,8 +169,14 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
 ### Back-office web
 - Description : interfaces plateforme, prestataire, organisateur, commerçant ; double validation par demande puis
   approbation (§1.2, §3.2, §10.4).
-- Statut : 📋 planifié
-- Mission(s) associée(s) : à définir
+- Statut : 🚧 plan finalisé le 02/12/2026 (premier lot, lecture d'abord, démonstration le 04/12/2026) : application
+  `apps/back-office` (Next.js, relais côté serveur, jetons jamais dans le navigateur), connexion par Keycloak
+  auto-hébergé, menus selon les rôles (`x-roles`), événements, ventes, anomalies (classement, seule écriture),
+  recherche, terminaux et modèles, demandes à deux personnes en lecture, et **finances de l'événement en lecture**
+  (relevés, soldes restants, caisses, versements, rapprochement, export comptable ; besoin du directeur). Français et
+  anglais. Contrat inchangé. Écritures à deux personnes au second lot.
+- Mission(s) associée(s) : `back-office-web-01M8W82D` (Back-office web, premier lot) ; détail :
+  `kitty-specs/back-office-web-01M8W82D/docs/`
 
 ### Identité, rôles et double validation
 - Description : personnes du personnel authentifiées par le serveur d'identité OIDC, rôles par portée

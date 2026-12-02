@@ -1825,5 +1825,93 @@
       "Limite de l'inventaire NFR-002 : ni route au nom neutre ni type construit dynamiquement détectés, la garde réelle reste CL001 (OP-N226)"
     ],
     "source": "kitty-specs/retrait-remboursements-01M8VDPK/spec.md"
+  },
+  {
+    "mission": "back-office-web-01M8W82D",
+    "titre_cas_usage": "Back-office web, premier lot (lecture d'abord, finances en lecture)",
+    "statut": "plan finalisé le 02/12/2026",
+    "user_stories": [
+      {
+        "titre": "Se connecter et voir ce que ses rôles permettent",
+        "detail": "Connexion Keycloak ; menus selon getStaffProfile et x-roles ; écran « aucun accès » sans rôle ; retour à l'écran visé après expiration."
+      },
+      {
+        "titre": "Suivre les événements",
+        "detail": "Liste et détail (statut, dates dans le fuseau, configuration en vigueur) ; événement d'un autre prestataire : introuvable."
+      },
+      {
+        "titre": "Consulter les ventes",
+        "detail": "Pages successives jusqu'à la fin ; détail d'une vente (lignes, UV, terminal, vendeur)."
+      },
+      {
+        "titre": "Traiter les anomalies",
+        "detail": "Classer « traitée » une anomalie classable avec un motif ; 409 « déjà traitée » ; aucune action sur une anomalie non classable."
+      },
+      {
+        "titre": "Retrouver un bracelet, un portefeuille ou un client",
+        "detail": "Recherche par identifiant ou numéro (masqué) ; délai affiché sur 429."
+      },
+      {
+        "titre": "Suivre les terminaux",
+        "detail": "Statut, modèle, signalement NFC jamais bloquant ; liste des modèles."
+      },
+      {
+        "titre": "Voir les demandes à deux personnes",
+        "detail": "Liste des demandes en attente (action, auteur, échéance, statut) ; approbation au second lot."
+      },
+      {
+        "titre": "Consulter la comptabilité et les finances de l'événement",
+        "detail": "Relevé par partie, soldes restants, sessions de caisse, droits à versement, versements, export comptable ; aucune écriture."
+      }
+    ],
+    "entites_cles": [
+      "Personne du personnel (StaffProfile)",
+      "Session du personnel (côté serveur)",
+      "Événement, vente, anomalie, bracelet, portefeuille, client, terminal, modèle de téléphone, demande à deux personnes (lus du contrat)",
+      "Relevé de partie, soldes restants, session de caisse, versement (lus du contrat)"
+    ],
+    "resultat_mesurable": "Parcours de démonstration réussi le 04/12/2026 sur l'API partagée en français et en anglais ; 100 % des actions non autorisées absentes de l'écran ; 100 % des refus affichés par un message lisible ; 0 jeton lisible par le navigateur",
+    "hypotheses": [
+      "Données de démo de l'API partagée suffisantes, complétées par le personnel Keycloak",
+      "Routes de lecture servies (mission 11b et 9b)"
+    ],
+    "contraintes": [
+      "Contrat inchangé (C-001)",
+      "Pile ADR-78 + openid-client, Jest/Testing Library, Playwright acceptés (C-002)",
+      "Aucun faux en production (C-003)",
+      "Types générés du contrat (C-004)",
+      "Écritures à deux personnes, versements, clôture, gestion du personnel hors périmètre (C-005)"
+    ],
+    "cas_limites": [
+      "Rôles révoqués en cours de session : 403 puis « aucun accès »",
+      "Code d'erreur inconnu : message générique avec le code",
+      "Keycloak injoignable : page de connexion sans boucle",
+      "API injoignable : bannière et nouvel essai",
+      "Liste vide : message explicite"
+    ],
+    "fonctionnel": [
+      "FR-001 Connexion",
+      "FR-002 Menus selon les rôles",
+      "FR-003 Aucun accès",
+      "FR-004 Session expirée",
+      "FR-005 Événements",
+      "FR-006 Ventes",
+      "FR-007 Anomalies",
+      "FR-008 Recherche",
+      "FR-009 Terminaux",
+      "FR-010 Demandes à deux personnes",
+      "FR-011 Erreurs lisibles",
+      "FR-012 Deux langues",
+      "FR-013 Montants et dates",
+      "FR-014 Comptabilité et finances"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 Jeton hors du navigateur",
+      "NFR-002 Serveur seul juge",
+      "NFR-003 Listes en moins de 2 s",
+      "NFR-004 Textes FR et EN complets",
+      "NFR-005 Démonstration de bout en bout le 04/12/2026"
+    ],
+    "source": "kitty-specs/back-office-web-01M8W82D/spec.md"
   }
 ]

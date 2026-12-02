@@ -133,6 +133,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "back-office-web-01M8W82D": {
+      "statut": "plan finalisé le 02/12/2026, non implémentée",
+      "verifie_le": "2026-12-02T21:10:13Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }
