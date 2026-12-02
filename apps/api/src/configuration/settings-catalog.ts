@@ -28,8 +28,7 @@ export type SettingType =
   | { kind: 'boolean' }
   | { kind: 'datetime'; nullable: boolean }
   | { kind: 'uuid'; nullable: boolean }
-  | { kind: 'text'; maxLength: number }
-  | { kind: 'refundPolicy' };
+  | { kind: 'text'; maxLength: number };
 
 export interface SettingDefinition {
   key: string;
@@ -128,22 +127,11 @@ const DEFINITIONS: readonly SettingDefinition[] = [
     default: 50000,
     cappedBy: 'cash_refund_single_max_cap',
   }),
-  // Rendu partiel en espèces au guichet : refusé par défaut ; ne s'active que si le prestataire l'autorise
-  // (`cash_partial_refund_allowed`, règle croisée `operator.cash_partial_refund_allowed`). Décision du porteur du 23/11/2026.
-  column('cash_partial_refund_enabled', { kind: 'boolean' }, 'ORGANIZER_ADMIN', {
-    default: false,
-  }),
-  // Absente : fin de l'événement + 30 jours, valeur provisoire (§17.2) ; bornée par le profil de législation.
-  column('refund_deadline', { kind: 'datetime', nullable: true }, 'ORGANIZER_ADMIN', {
-    provisional: { confirmBy: 'porteur du projet' },
-  }),
   column('reversal_window_minutes', int(0, 60), 'ORGANIZER_ADMIN', { default: 15 }),
 
   // --- Réglages de l'événement réglés par le prestataire (§4.2, §9.8, ADR-61, ADR-73, ADR-76, ADR-77).
   column('tap_replay_window_seconds', int(0, 600), 'OPERATOR_ADMIN', { default: 120 }),
   column('sync_deadline_hours', int(1, 720), 'OPERATOR_ADMIN', { default: 72 }),
-  column('refund_new_number_max', { kind: 'amount' }, 'OPERATOR_ADMIN', { default: 50000 }),
-  column('refund_new_number_hold_hours', int(0, 168), 'OPERATOR_ADMIN', { default: 48 }),
   column('card_topup_daily_max_per_card', { kind: 'amount' }, 'OPERATOR_ADMIN', {
     default: 100000,
   }),
@@ -179,29 +167,13 @@ const DEFINITIONS: readonly SettingDefinition[] = [
       default: 'ORGANIZER',
     },
   ),
-  setting(
-    'refund_policy',
-    ['OPERATOR', 'ORGANIZER', 'EVENT'],
-    { kind: 'refundPolicy' },
-    'ORGANIZER_ADMIN',
-    {
-      default: { open: true, fee_amount: 0, minimum_amount: 0, channels: ['CASH', 'MOBILE_MONEY'] },
-    },
-  ),
   // Maximum fixé par le prestataire pour `cash_refund_single_max` des événements (§4.2).
   setting('cash_refund_single_max_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN'),
-  // Autorisation du rendu partiel en espèces : niveau prestataire seul (jamais l'organisateur, qui ne peut pas
-  // s'autoriser lui-même), refusée par défaut. Décision du porteur du 23/11/2026.
-  setting('cash_partial_refund_allowed', ['OPERATOR'], { kind: 'boolean' }, 'OPERATOR_ADMIN', {
-    default: false,
-  }),
 ];
 
 export const SETTINGS_CATALOG: ReadonlyMap<string, SettingDefinition> = new Map(
   DEFINITIONS.map((d) => [d.key, d]),
 );
-
-export const REFUND_CHANNELS = ['CASH', 'MOBILE_MONEY', 'BANK'] as const;
 
 export function settingOf(key: string): SettingDefinition | undefined {
   return SETTINGS_CATALOG.get(key);

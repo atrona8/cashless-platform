@@ -62,7 +62,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Ordre de consommation `PROMO_FIRST` / `PAID_FIRST`. (§6.2)
 - Plafonds réglementaires ; niveau d'identification calculé (KYC au guichet, 4 derniers caractères de la pièce). (§6.3)
 - Plusieurs devises : un portefeuille par devise sur un même bracelet. (§6.4)
-- Règles du réseau limité (pas de transfert, pas de retrait sauf remboursement, pas d'intérêt, durée limitée). (§6.5)
+- Règles du réseau limité (pas de transfert, ni retrait ni remboursement de solde, pas d'intérêt, durée limitée). (§6.5)
 
 ### 2.4 Bracelets NFC (§7)
 - MIFARE Ultralight EV1, format B 1.0 (28 octets, CRC), identité opaque, aucun montant sur la puce. (§7.1, §7.2)
@@ -139,8 +139,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   simultanés → une vente. OP-N74 levé (migration 0035). Dettes héritées : OP-N76 et OP-N79 (levés
   par la mission 11a), OP-N77, OP-N78
   et OP-N80 (mission 13, dimensionnement du verrou d'essai de PIN), OP-N43 complété (mission 10).
-- Recharges (Wave, Orange Money, carte, espèces), remboursements (mobile, virement, espèces, espèces dues), OTP. (§8.5)
-- Remboursement partiel en espèces au guichet **sans restitution du bracelet** (décision du porteur du 23/11/2026,
+- Recharges (Wave, Orange Money, carte, espèces ; au-delà du plafond : refus `422 WALLET_LIMIT_EXCEEDED`, rien d'écrit),
+  OTP. Aucun remboursement de solde : le reste non dépensé passe en casse définitive (mission B, ADR-309). (§8.5)
+- **[Retiré par la mission B, ADR-307 et ADR-309 : historique, plus aucun remboursement de solde.]** Remboursement partiel
+  en espèces au guichet **sans restitution du bracelet** (décision du porteur du 23/11/2026,
   mission 9c) : tout ou partie du solde payé rendu en espèces, bracelet gardé actif, **permis ou non par l'organisateur**
   pour chaque événement (désactivé par défaut) ; seconde personne au-delà de `event.cash_refund_single_max` ; crédits
   offerts et caution non touchés. Aujourd'hui le solde ne se rend en espèces qu'à la restitution (`releaseMedia`) : écart
@@ -364,7 +366,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Puces anti-clonage cryptographiques (Ultralight AES, NTAG 424 DNA).
 - Conversion de devises à l'intérieur d'un grand livre.
 - Passerelle locale sur site : reportée en V2 (ADR-304) ; code gardé et désactivé (ADR-308). (§9.7)
-- Remboursement par carte ; vérification d'identité en ligne (interface prévue, non implémentée). (§8.5, §6.3)
+- Tout remboursement de solde (aucun canal) ; vérification d'identité en ligne (interface prévue, non implémentée). (§8.5, §6.3)
 - Variantes, remises et stock au catalogue. (§8.1)
 - Outils de sécurité automatiques en CI (reporté, OP-N37). (§13.6)
 
@@ -411,7 +413,7 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
    XOF), dans la même transaction ; les UV sont ensuite dépensées dans le réseau limité (§6.5). La conversion ne
    change pas à elle seule la qualification juridique : avis écrit du juriste exigé avant la production (OP-B3).
 4. Recharge PSP : demande, webhook signé, écriture `TOPUP`, prise de caution due. (§8.5, §11.1)
-5. Recharge et remboursement en espèces au guichet, avec seconde personne au-delà du seuil. (§8.5)
+5. Recharge en espèces au guichet ; caution rendue avec seconde personne au-delà du seuil (le remboursement du solde est retiré par la mission B). (§8.5)
 6. Activation, rattachement par code imprimé, perte et remplacement d'un bracelet. (§7.8)
 7. Guichet de retour : caution, crédits offerts, solde, espèces dues, restitution. (§7.9)
 8. Clôture d'un événement jusqu'à `CLOSED` et `LOCKED`, puis réclamations tardives. (§12.1)
@@ -658,13 +660,18 @@ ADR des patchs renumérotés 243 à 306. Puis :
   `passerelle-v2-01M8S54V`, ADR-308. **Dette transmise** : OP-N218 et OP-N220 à la mission V2 de la passerelle
   (`PROMPTS-A-ENVOYER.md`, non planifiée en V1) ; OP-N219 (collision des SQLSTATE `CL066` à `CL068`) aux missions B à H,
   avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) : non bloquant, étude hors mission (porteur, 02/12/2026) ;
-- B. Retrait des remboursements de solde, de la mission 9c et des espèces à rendre ; casse définitive (retraits du
-  contrat autorisés, ADR-307) ; mission `retrait-remboursements-01M8VDPK`, plan du 02/12/2026, ADR-309 : en base, garde
+- B. **Implémentée et relue le 02/12/2026, non acceptée, non fusionnée** (lots WP01 à WP10). Retrait des remboursements de solde, de la
+  mission 9c et des espèces à rendre ; casse définitive (retraits du
+  contrat autorisés, ADR-307) ; mission `retrait-remboursements-01M8VDPK`, ADR-309 : en base, garde
   sur l'historique (valeurs gardées, nouvelles écritures refusées) ; au guichet de retour, le solde payé restant passe
   en casse avant la restitution (SPEC 2.0 §7.9 ; « le montant d'un bracelet non utilisé à la fin reste chez nous ») ;
   cycle `SETTLING` → `CLOSED`, casse en tête du règlement ; recharge au guichet au-delà du plafond refusée
   (`WALLET_LIMIT_EXCEEDED`). **Dette transmise** : OP-N222 (contestation carte reçue après verrouillage écrite nulle
-  part, **bloque la production**) à la mission H ; OP-N223 (découpage de la passerelle) à la V2 de la passerelle ;
+  part, **bloque la production**) à la mission H ; OP-N223 (`edge_counter_op` refuse toute recharge en espèces
+  `EDGE_SYNC`, passerelle désactivée) à la V2 de la passerelle ; OP-N225 (casse au guichet de retour sans confirmation
+  vérifiée par le serveur, décision du porteur du 02/12/2026 : garder tel quel ; bloque la production : non décidé par le porteur, à lui
+  soumettre) à la mission D ; OP-N224,
+  OP-N226 à OP-N229 : `docs/POINTS_OUVERTS.md` § 19. Note aux équipes : `docs/passation-B/note-equipes.md` ;
 - J. Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026) : à chaque achat
   d'UV, l'argent du festivalier arrive sur un compte de la plateforme, et une écriture de conversion explicite
   (taux fixe 1 UV = 1 FCFA, base toujours en XOF) émet les UV ; la plateforme devient l'émetteur des UV. Modifie les

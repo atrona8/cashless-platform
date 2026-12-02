@@ -1,8 +1,7 @@
-// ANOMALY_RESOLUTION, ADJUSTMENT, BREAKAGE, BREAKAGE_REVERSAL — SPECIFICATION §5.4, §12.1 (ADR-67, ADR-75).
-import { roundDiv, splitShare } from '@cashless/shared-rules';
+// ANOMALY_RESOLUTION, ADJUSTMENT, BREAKAGE — SPECIFICATION §5.4, §12.1 (ADR-67, ADR-75).
+import { splitShare } from '@cashless/shared-rules';
 import {
   BuildError,
-  cashDue,
   legalBreakage,
   partyAccounts,
   suspense,
@@ -76,11 +75,11 @@ export function buildAdjustment(
 }
 
 export interface BreakagePayload {
-  /** Soldes restants à la date limite de remboursement (positif = dû au festivalier). */
-  wallets: { walletId: string; paid: bigint; cashDue?: bigint }[];
+  /** Soldes payés restants (positif = disponible du festivalier), versés en casse. */
+  wallets: { walletId: string; paid: bigint }[];
 }
 
-/** Casse : soldes payés (et espèces dues) des portefeuilles, partagés selon la destination légale. */
+/** Casse : soldes payés des portefeuilles, partagés selon la destination légale. */
 export function buildBreakage(
   command: LedgerCommand<'BREAKAGE', BreakagePayload>,
   ctx: BuildContext,
@@ -93,7 +92,6 @@ export function buildBreakage(
   for (const item of command.payload.wallets ?? []) {
     requireId(item.walletId, 'portefeuille');
     push(lines, wallet(item.walletId, 'P'), item.paid);
-    push(lines, cashDue(item.walletId), item.cashDue ?? 0n);
   }
   const total = requirePositive(
     lines.reduce((sum, line) => sum + line.amount, 0n),
@@ -109,38 +107,5 @@ export function buildBreakage(
     push(lines, org('ORG_CASSE'), -organizer);
     push(lines, ope('OPE_CASSE'), -operator);
   }
-  return balanced(lines);
-}
-
-export interface BreakageReversalPayload {
-  walletId: string;
-  amount: bigint;
-  /** Parts de la casse initiale du portefeuille : organisateur et prestataire, ou compte légal. */
-  originalShares: { organizer: bigint; operator: bigint } | { legal: bigint };
-}
-
-/** Réclamation tardive : chaque bénéficiaire de la casse est débité au prorata de sa part initiale (± 1). */
-export function buildBreakageReversal(
-  command: LedgerCommand<'BREAKAGE_REVERSAL', BreakageReversalPayload>,
-  ctx: BuildContext,
-): Line[] {
-  requireBackoffice(command);
-  const { walletId, amount, originalShares } = command.payload;
-  requireId(walletId, 'portefeuille');
-  requirePositive(amount, 'réclamation tardive');
-  const { org, ope } = partyAccounts(ctx.config);
-  const lines: Line[] = [];
-  if ('legal' in originalShares) {
-    push(lines, legalBreakage(), amount);
-  } else {
-    const shares = requirePositive(
-      originalShares.organizer + originalShares.operator,
-      'casse initiale',
-    );
-    const organizer = roundDiv(amount * originalShares.organizer, shares);
-    push(lines, org('ORG_CASSE'), organizer);
-    push(lines, ope('OPE_CASSE'), amount - organizer);
-  }
-  push(lines, wallet(walletId, 'P'), -amount);
   return balanced(lines);
 }

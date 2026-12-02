@@ -67,7 +67,7 @@ describe('SqlConfigResolver avec mémoire de lot', () => {
             }
           );
         if (text.includes('FROM jurisdiction_profile'))
-          return hit('jurisdiction'), { rows: [{ breakage_destination: 'NONE', taxes: {} }] };
+          return hit('jurisdiction'), { rows: [{ breakage_destination: 'ORGANIZER', taxes: {} }] };
         if (text.includes('FROM fee_rule')) return hit('rules'), { rows: [] };
         if (text.includes('FROM merchant_participation')) return hit('pitch'), { rows: [] };
         if (text.includes('FROM config_version')) return hit('version'), { rows: [] };

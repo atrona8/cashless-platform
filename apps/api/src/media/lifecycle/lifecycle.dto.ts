@@ -122,20 +122,16 @@ const RULES: Record<string, Record<Language, string>> = {
     en: 'The presented tap does not belong to this wristband.',
   },
   'release.media_blocked': {
-    fr: 'Restitution refusée : le bracelet n’est pas actif. Aucun solde n’est rendu en espèces pour un bracelet suspendu ou sur liste noire.',
-    en: 'Release refused: the wristband is not active. No balance is paid out in cash for a suspended or blacklisted wristband.',
+    fr: 'Restitution refusée : le bracelet n’est pas actif. Ni caution ni solde ne se traitent pour un bracelet suspendu ou sur liste noire.',
+    en: 'Release refused: the wristband is not active. Neither deposit nor balance is processed for a suspended or blacklisted wristband.',
   },
   'release.deposit_held': {
     fr: 'Restitution refusée : la caution est encore détenue. La rendre d’abord (refundDeposit).',
     en: 'Release refused: the deposit is still held. Refund it first (refundDeposit).',
   },
-  'release.cash_due': {
-    fr: 'Restitution refusée : des espèces sont dues au détenteur. Les rendre d’abord (refundCashDue).',
-    en: 'Release refused: cash is owed to the holder. Hand it back first (refundCashDue).',
-  },
   'release.balance': {
-    fr: 'Restitution refusée : un portefeuille du bracelet n’est pas soldé. Faire rembourser ou passer en casse son solde d’abord.',
-    en: 'Release refused: a wallet of this wristband still has a balance. Have it refunded or written off first.',
+    fr: 'Restitution refusée : un portefeuille du bracelet, d’un autre événement que celui du terminal, n’est pas soldé. Restituer au guichet de son événement.',
+    en: 'Release refused: a wallet of this wristband, from another event than the terminal’s, still has a balance. Release it at a desk of its event.',
   },
   'reassign.not_pool': {
     fr: 'Remise en stock refusée : seul un bracelet d’un lot réattribuable (POOL) change de détenteur.',
@@ -177,17 +173,10 @@ const RULES: Record<string, Record<Language, string>> = {
     fr: 'Remplacement refusé : la caution détenue passe au bracelet neuf, qui doit venir d’un lot de même mode de caution.',
     en: 'Replacement refused: the held deposit moves to the new wristband, which must come from a batch with the same deposit mode.',
   },
-  'cash_due.nothing': {
-    fr: 'Aucune somme en espèces n’est due au détenteur de ce bracelet.',
-    en: 'No cash is owed to the holder of this wristband.',
-  },
+  // Identifiant historique (rendu d'espèces dues, retiré en ADR-302) gardé : la recharge en espèces le renvoie.
   'cash_due.media_blocked': {
-    fr: 'Rendu refusé : ce bracelet n’est pas actif (déclaré perdu ou sur liste noire). Les espèces dues ne se rendent qu’au détenteur d’un bracelet actif.',
-    en: 'Refund refused: this wristband is not active (reported lost or blacklisted). Cash due is only handed back to the holder of an active wristband.',
-  },
-  'cash_due.other_ledger': {
-    fr: 'Rendu refusé : ces espèces sont dues au grand livre d’un autre événement que celui de ce terminal. Les rendre au guichet de cet événement.',
-    en: 'Refund refused: this cash is owed on the ledger of another event than this terminal’s. Hand it back at a desk of that event.',
+    fr: 'Opération refusée : ce bracelet n’est pas actif (déclaré perdu ou sur liste noire).',
+    en: 'Operation refused: this wristband is not active (reported lost or blacklisted).',
   },
   'replace.old_wrong_event': {
     fr: 'Remplacement refusé : le bracelet à remplacer sert un autre événement que celui de ce terminal. Le remplacer au guichet de son événement.',

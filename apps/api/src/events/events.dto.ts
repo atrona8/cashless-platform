@@ -2,7 +2,6 @@
 // réglages sont contrôlées par le catalogue (bornes-validator) : ici, seule la forme du corps et les champs
 // structurels (organisateur, devise, fuseau).
 import { jsonValue } from '../configuration/cascade.service';
-import { effectiveRefundDeadline } from '../configuration/provisional-defaults';
 import { eventColumnKeys } from '../configuration/settings-catalog';
 import { invalid, isUuid, objectBody, unprocessable } from '../organization/platform/platform.dto';
 
@@ -11,7 +10,6 @@ const CREATE_KEYS = [
   'name',
   'starts_at',
   'ends_at',
-  'refund_deadline',
   'jurisdiction_id',
   'contract_id',
   'funds_holder',
@@ -91,24 +89,20 @@ export type EventRow = Record<string, unknown> & {
   contract_id: string | null;
   starts_at: Date | null;
   ends_at: Date | null;
-  refund_deadline: Date | null;
 };
 
 const READ_ONLY = ['operator_id', 'organizer_id', 'currency', 'timezone', 'status'] as const;
 
-/** Événement tel que le contrat le décrit ; `refund_deadline` absente : rendue calculée, avec sa source. */
+/** Événement tel que le contrat le décrit . */
 export function eventDto(
   row: EventRow,
   ledgerId: string | null,
   configVersionId: string | null,
 ): Record<string, unknown> {
-  const deadline = effectiveRefundDeadline(row.refund_deadline, row.ends_at);
   const dto: Record<string, unknown> = { event_id: row.id };
   for (const key of READ_ONLY)
     dto[key] = typeof row[key] === 'string' ? (row[key] as string).trim() : row[key];
   for (const key of UPDATE_KEYS) dto[key] = jsonValue(row[key]);
-  dto.refund_deadline = deadline ? deadline.value.toISOString() : null;
-  dto.refund_deadline_source = deadline ? deadline.source : null;
   dto.ledger_id = ledgerId;
   dto.config_version_id = configVersionId;
   return dto;

@@ -8,14 +8,13 @@ import { PspTopupsModule } from '../topups/psp/psp-topups.module';
 import { PSP_DISPUTE_HANDLER } from '../webhooks/event-dispatcher';
 import { ChargebacksController } from './chargebacks.controller';
 import { CHARGEBACK_DISPUTE_PROVIDERS } from './dispute-providers';
-import { LateChargebackActions } from './late-chargeback-action';
 import { WalletUnblockActions } from './wallet-unblock-action';
 
 @Global()
 @Module({
   imports: [ConfigResolverModule, TenantModule, PspTopupsModule],
   controllers: [ChargebacksController],
-  providers: [...CHARGEBACK_DISPUTE_PROVIDERS, LateChargebackActions, WalletUnblockActions],
+  providers: [...CHARGEBACK_DISPUTE_PROVIDERS, WalletUnblockActions],
   exports: [PSP_DISPUTE_HANDLER],
 })
 export class ChargebacksModule {}

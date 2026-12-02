@@ -8,8 +8,8 @@ import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { createCustomerWallet, createTestCustomer } from '../../support/fake-customer';
 import { createMediaWorld, ownerRows as rows, type MediaWorld } from '../../support/media-fixtures';
-import { call } from '../refunds/refund-flow-fixtures';
-import { fundedCustomer } from '../refunds/create-fixtures';
+import { call } from '../../support/http-call';
+import { fundedCustomer } from '../../support/customer-fixtures';
 
 jest.setTimeout(300_000);
 

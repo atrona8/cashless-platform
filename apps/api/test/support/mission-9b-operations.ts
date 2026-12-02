@@ -1,4 +1,5 @@
-// Liste FIGÉE des 20 opérations ajoutées au contrat par la mission versements-rapprochements-cloture
+// Liste FIGÉE des 18 opérations restantes parmi les 20 ajoutées au contrat par la mission versements-rapprochements-cloture
+// (`postLateAdjustment` et `createRefundRequest` retirées : mission B, ADR-302)
 // (`kitty-specs/versements-rapprochements-cloture-01M7JT4G/contracts/contract-additions.md`, validé le 17/11/2026).
 // Les balayages d'isolation des missions antérieures (configuration, bracelets) les écartent de leur sélection par le
 // contrat ; elles ont leur propre balayage : `integration/invariants-cloture/isolation-9b.spec.ts`, qui échoue si l'une
@@ -17,8 +18,6 @@ export const MISSION_9B_OPERATIONS: readonly string[] = [
   'listStatementLines',
   'matchStatementLine',
   'getLedgerReconciliation',
-  'postLateAdjustment',
-  'createRefundRequest',
   'getPartyStatement',
   'getMyWalletStatement',
   'listAccountMappings',

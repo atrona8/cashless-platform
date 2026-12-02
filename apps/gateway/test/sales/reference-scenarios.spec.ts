@@ -34,8 +34,6 @@ function notApplicable(tx: Tx): string | null {
     case 'DEPOSIT_REFUNDED':
     case 'DEPOSIT_FORFEITED':
       return 'activation et caution : WP22';
-    case 'WALLET_REFUND':
-      return 'remboursement du solde : écriture du central (indisponible pendant EDGE)';
     default:
       return 'écriture de clôture, de versement ou de back-office : le central seul';
   }

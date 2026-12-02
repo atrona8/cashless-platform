@@ -1,9 +1,10 @@
 // Préparation de la clôture pour les rejeux du scénario par le moteur (`replay.spec.ts`, `api-config-replay.spec.ts`) :
 // depuis la mission versements-rapprochements-cloture, les passages de statut exigent des conditions réelles (aucune
 // session de caisse ouverte vers RECONCILING, comptes PSP rapprochés vers SETTLING, étapes de clôture faites vers
-// REFUND_WINDOW et CLOSED, échéance de remboursement atteinte vers CLOSED). Le moteur écrit déjà les transactions
-// de T30 à T32 et T43 à T45 : on enregistre l'étape correspondante par `record_closing_step` (la fonction de la base,
-// aucune condition n'est contournée ni affaiblie), avec la transaction écrite.
+// CLOSED). Le moteur écrit déjà les transactions de T30 à T32 et T41 à T43, dans l'ordre du scénario (frais, puis
+// casse) ; la base exige l'ordre des étapes (casse d'abord) : on garde les transactions écrites et, juste avant CLOSED,
+// on enregistre les six étapes dans l'ordre par `record_closing_step` (la fonction de la base, aucune condition n'est
+// contournée ni affaiblie), chacune avec sa transaction.
 import type { TenantTx } from '../../src/db/tenant-tx';
 import type { EventStatus } from '../../src/ledger/status-matrix';
 import { withOwner } from '../support/db';
@@ -14,12 +15,22 @@ const STEP_AFTER: Record<number, string> = {
   30: 'PITCH_FEES',
   31: 'OPERATOR_FEE',
   32: 'PLATFORM_FEE',
-  43: 'BREAKAGE',
-  44: 'DEPOSIT_FORFEIT',
-  45: 'PROMO_EXPIRY',
+  41: 'BREAKAGE',
+  42: 'DEPOSIT_FORFEIT',
+  43: 'PROMO_EXPIRY',
 };
+/** Ordre de clôture (migration 0104) : la casse d'abord. */
+const ORDER = [
+  'BREAKAGE',
+  'DEPOSIT_FORFEIT',
+  'PROMO_EXPIRY',
+  'PITCH_FEES',
+  'OPERATOR_FEE',
+  'PLATFORM_FEE',
+] as const;
 
 export function closingPrep(fx: ScenarioFixture, tx: TenantTx) {
+  const written = new Map<string, string>();
   const operator = fx.parties.OPE;
   const record = (step: string, status: 'DONE' | 'NOT_APPLICABLE', txIds: string[]) =>
     tx.run(operator, (client) =>
@@ -66,21 +77,14 @@ export function closingPrep(fx: ScenarioFixture, tx: TenantTx) {
           ),
         );
     },
-    /** À appeler après l'écriture de la transaction n° `no` (T30 à T32 : étapes 1 à 3 ; T43 à T45 : étapes 5 à 7). */
+    /** À appeler après l'écriture de la transaction n° `no` (T30 à T32 et T41 à T43) : la garde pour `beforeClosed`. */
     async afterStep(no: number, transactionId: string): Promise<void> {
       const step = STEP_AFTER[no];
-      if (!step) return;
-      if (no === 43) await record('OPERATOR_FEE_REGULARIZATION', 'NOT_APPLICABLE', []);
-      await record(step, 'DONE', [transactionId]);
+      if (step) written.set(step, transactionId);
     },
-    /** Avant CLOSED : échéance de remboursement atteinte. */
+    /** Avant CLOSED : les six étapes, dans l'ordre, chacune avec la transaction du scénario. */
     async beforeClosed(): Promise<void> {
-      await withOwner((db) =>
-        db.query(
-          `UPDATE event SET refund_deadline = clock_timestamp() - interval '1 minute' WHERE id = $1`,
-          [fx.eventId],
-        ),
-      );
+      for (const step of ORDER) await record(step, 'DONE', [written.get(step)!]);
     },
   };
 }

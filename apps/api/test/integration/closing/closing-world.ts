@@ -27,18 +27,16 @@ export interface ClosingWorld {
   settle(): Promise<void>;
   /** Personne ORGANIZER_ADMIN d'un autre organisateur du même prestataire (jeton). */
   stranger(): Promise<string>;
-  /** Versements T33 à T40 (droits soldés) puis REFUND_WINDOW ; les étapes 1 à 3 doivent être faites. */
-  enterRefundWindow(): Promise<void>;
-  /** Échéance atteinte, remboursements T41 et T42 faits. */
-  afterDeadline(): Promise<void>;
+  /** Les six étapes de clôture par les routes, dans l'ordre (casse d'abord), en SETTLING. */
+  runSteps(): Promise<void>;
   /** Désactive les déclencheurs utilisateur de `table` le temps de `sql` (propriétaire, réglage de fixture). */
   tamper(table: string, sql: string, values?: unknown[]): Promise<void>;
-  /** Verse et confirme les droits nets restants de l'organisateur et du prestataire (comme T46 à T48). */
+  /** Verse et confirme les droits nets restants de l'organisateur et du prestataire (comme T44 à T46). */
   payOutRemaining(): Promise<void>;
   /** Jeton d'un OPERATOR_ADMIN d'un autre prestataire. */
   foreignOperator(): Promise<string>;
-  /** enterRefundWindow puis afterDeadline. */
-  toRefundWindow(): Promise<void>;
+  /** Versements T33 à T40 (droits soldés) : à faire après les six étapes. */
+  payOutMerchants(): Promise<void>;
   /** Nombre de transactions écrites par les étapes (clés `closing:*`) et de transactions en tout. */
   counts(): Promise<{ closing: number; total: number }>;
   get(path: string, token?: string): request.Test;
@@ -108,7 +106,7 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
     for (const s of STEPS.filter((x) => x.no >= from && x.no <= to)) {
       // Les passages de statut propres aux étapes de clôture sont faits par les tests, pas par le scénario.
       for (const status of s.statusBefore ?? []) {
-        if (status === 'SETTLING' || status === 'REFUND_WINDOW') continue;
+        if (status === 'SETTLING') continue;
         if (status === 'RECONCILING') await closeCashSessions();
         await setStatus(status);
       }
@@ -145,16 +143,21 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
     );
   };
 
-  const enterRefundWindow = async () => {
-    await replay(33, 40);
-    await setStatus('REFUND_WINDOW');
-  };
-  const afterDeadline = async () => {
-    await owner(
-      `UPDATE event SET refund_deadline = clock_timestamp() - interval '1 minute' WHERE id = $1`,
-      [fx.eventId],
-    );
-    await replay(41, 42);
+  const runSteps = async () => {
+    for (const step of [
+      'BREAKAGE',
+      'DEPOSIT_FORFEIT',
+      'PROMO_EXPIRY',
+      'PITCH_FEES',
+      'OPERATOR_FEE',
+      'PLATFORM_FEE',
+    ]) {
+      const res = await http()
+        .post(`${base}/closing-steps/${step}`)
+        .set('Authorization', `Bearer ${fx.people.operatorAdmin.token}`)
+        .set('Idempotency-Key', randomUUID());
+      if (res.status !== 200) throw new Error(`étape ${step} : ${res.status} ${res.text}`);
+    }
   };
 
   return {
@@ -229,12 +232,8 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
           payload: { amount: p.amount, moneyAccount: 'A-BANQUE' },
         });
     },
-    enterRefundWindow,
-    async toRefundWindow() {
-      await enterRefundWindow();
-      await afterDeadline();
-    },
-    afterDeadline,
+    runSteps,
+    payOutMerchants: () => replay(33, 40),
     async foreignOperator() {
       const person = await withOwner(async (db) => {
         const { rows } = await db.query<{ id: string }>(

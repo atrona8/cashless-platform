@@ -1,4 +1,5 @@
--- Rendu partiel en espèces au guichet (migration 0100, mission 9c remboursement-partiel-especes, lot WP01 ;
+-- Rendu partiel en espèces au guichet (migration 0100, index supprimé par 0105 ; mission 9c
+-- remboursement-partiel-especes, lot WP01 ;
 -- FR-005) — pgTAP, écrit à la main. Propriétaire pour la logique ; SET LOCAL ROLE cashless_app pour les droits
 -- et l'isolation.
 -- Lancer : pg_prove -d <base> tests/tests_cash_partial_refund.sql
@@ -39,13 +40,10 @@ SELECT is((SELECT cash_partial_refund_enabled FROM event WHERE id = pg_temp.id('
 SELECT throws_ok($$UPDATE event SET cash_partial_refund_enabled = NULL WHERE id = pg_temp.id('100d01')$$,
                  '23502', NULL, 'NULL refusé');
 
--- 2. Index partiel du cumul du jour (prédicat repris mot pour mot par WP04)
-SELECT ok(EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'journal_transaction'
-                   AND indexname = 'journal_transaction_partial_refund_idx'
-                   AND indexdef LIKE '%(ledger_id, recorded_at)%'
-                   AND indexdef LIKE '%type = ''WALLET_REFUND''%'
-                   AND indexdef LIKE '%partial_cash_refund%'),
-          'index partiel des rendus partiels présent, sur (ledger_id, recorded_at)');
+-- 2. L'index partiel du cumul du jour est supprimé (migration 0105, mission B : plus de rendu
+-- partiel)
+SELECT is(to_regclass('public.journal_transaction_partial_refund_idx')::text, NULL,
+          'index partiel des rendus partiels supprimé (la colonne seule est gardée)');
 
 -- 3. Droits : aucun droit nouveau, le droit de table existant couvre la colonne
 SELECT is((SELECT array_agg(p ORDER BY p) FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE',

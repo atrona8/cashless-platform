@@ -4,9 +4,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-/// Étape de clôture d'un événement, dans l'ordre d'exécution (SPECIFICATION §12.1). `PITCH_FEES`, `OPERATOR_FEE`.
-/// et `PLATFORM_FEE` se font en `SETTLING` ; les quatre suivantes en `REFUND_WINDOW`, après `refund_deadline`.
-/// `OPERATOR_FEE_REGULARIZATION` n'a d'objet que si `operator_fee_basis = NET_OF_REFUNDS`.
+/// Étape de clôture d'un événement (SPECIFICATION §12.1). Les six étapes se font en `SETTLING`, dans l'ordre :.
+/// `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE`.
 ///
 @JsonEnum()
 enum ClosingStep {
@@ -16,8 +15,6 @@ enum ClosingStep {
   operatorFee('OPERATOR_FEE'),
   @JsonValue('PLATFORM_FEE')
   platformFee('PLATFORM_FEE'),
-  @JsonValue('OPERATOR_FEE_REGULARIZATION')
-  operatorFeeRegularization('OPERATOR_FEE_REGULARIZATION'),
   @JsonValue('BREAKAGE')
   breakage('BREAKAGE'),
   @JsonValue('DEPOSIT_FORFEIT')

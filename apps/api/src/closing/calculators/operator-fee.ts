@@ -1,5 +1,5 @@
 // Étape 2 : frais du prestataire (R-03, R-04). Assiettes : recharges payées de l'événement et supports activés.
-// L'étape écrit toujours la base BRUTE, même en `NET_OF_REFUNDS` (la régularisation vient en étape 4).
+// L'étape écrit la base BRUTE : sans remboursement, `NET_OF_REFUNDS` vaut `GROSS` (R-07), pas de régularisation.
 import type { ResolvedConfig } from '../../ledger/types';
 import { operatorFeeTotal } from '../../ledger/builders/closing/fees';
 import { amountJson } from '../closing-steps.dto';

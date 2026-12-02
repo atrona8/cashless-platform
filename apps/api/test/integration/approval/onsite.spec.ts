@@ -36,7 +36,7 @@ class OnsiteRefundController {
   @Post('onsite-refunds')
   @Idempotent({ scope: 'bo:' })
   @RequiresOnsiteApproval({
-    operationId: 'refundCashDue',
+    operationId: 'releaseMedia',
     role: 'SUPERVISOR',
     scope: (req) => ({ type: 'ORGANIZER', id: String((req.body as RefundBody).organizer_id) }),
   })
@@ -113,7 +113,7 @@ describe('jeton d’approbation sur place', () => {
   ) =>
     (overrides.issuer ?? idp).approvalToken({
       subject: who.subject,
-      act: overrides.act ?? 'refundCashDue',
+      act: overrides.act ?? 'releaseMedia',
       actHash: actHash('POST', PATH, payload),
       jti: overrides.jti,
       ttlSeconds: overrides.ttlSeconds,
@@ -192,7 +192,7 @@ describe('jeton d’approbation sur place', () => {
     ['expiré', (p, jti) => tokenFor(supervisor, p, { jti, ttlSeconds: -60 })],
     ['mal signé (autre clé)', (p, jti) => tokenFor(supervisor, p, { jti, issuer: otherIdp })],
     ['autre audience (jeton d’accès)', () => idp.accessToken(supervisor.subject)],
-    ['autre act', (p, jti) => tokenFor(supervisor, p, { jti, act: 'releaseMedia' })],
+    ['autre act', (p, jti) => tokenFor(supervisor, p, { jti, act: 'refundDeposit' })],
     [
       'corps modifié (act_hash)',
       (p, jti) => tokenFor(supervisor, { ...p, note: `${p.note}-autre` }, { jti }),
@@ -206,7 +206,7 @@ describe('jeton d’approbation sur place', () => {
       (p, jti) =>
         idp.approvalToken({
           subject: `inconnu-${randomUUID()}`,
-          act: 'refundCashDue',
+          act: 'releaseMedia',
           actHash: actHash('POST', PATH, p),
           jti,
         }),

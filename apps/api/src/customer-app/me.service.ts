@@ -2,11 +2,10 @@
 // la mission 10a à la demande du porteur (10/11/2026) pour l'équipe de l'app. Tout est lu sous la RLS du prestataire
 // du compte (`TenantTx`) et filtré sur le compte : un festivalier ne voit jamais le portefeuille d'un autre.
 //
-// Limites connues jusqu'à la mission 10a (comptes par numéro) et la mission 9 (remboursements) :
+// Limites connues jusqu'à la mission 10a (comptes par numéro) ; le bloc `refund` de `GET /me/wallets` est retiré
+// (mission B, ADR-302) :
 //   - `phone` : numéro de `customer_identity` ; chaîne vide pour un compte sans numéro vérifié (comptes de démo
 //     anciens, créés avant l'authentification par code) ;
-//   - `refund` : éligibilité, date limite EFFECTIVE et frais de `evaluateRefundEligibility` (mission 9a, WP04), la
-//     même règle que la création de la demande ; règle de frais absente : `eligible: false` ;
 //   - `printed_number` : lu en base (`media.printed_number`), `null` si inconnu (mission 10a, WP09) ;
 //   - `pending_offline_notice` : rendu pour chaque portefeuille, calculé par la fonction de la base
 //     `wallet_pending_offline_notice` (solde provisoire d'un terminal hors ligne, WP03/WP09).
@@ -14,7 +13,6 @@ import { Injectable } from '@nestjs/common';
 import type { CustomerContext } from '../customer-identity/customer-identity.port';
 import { TenantTx, type TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
-import { evaluateRefundEligibility, type RefundEligibility } from '../refunds/refund-eligibility';
 
 export const KYC_VERIFIED_SQL = `EXISTS (
   SELECT 1 FROM kyc_verification k
@@ -49,9 +47,7 @@ const TYPE_LABELS: Record<string, string> = {
   PURCHASE: 'Achat',
   REVERSAL: 'Annulation',
   CHARGEBACK: 'Contestation de paiement',
-  WALLET_REFUND: 'Remboursement',
   BREAKAGE: 'Solde non réclamé',
-  BREAKAGE_REVERSAL: 'Solde non réclamé rétabli',
   ADJUSTMENT: 'Ajustement',
   ANOMALY_RESOLUTION: 'Régularisation',
 };
@@ -122,20 +118,8 @@ export class MeService {
         [customer.customerId],
       );
       const media = await this.mediaRows(client, customer);
-      // Une seule fonction d'éligibilité, appelée à l'horloge de la base ; une règle de frais absente ne fait pas
-      // échouer la liste : ce portefeuille n'est simplement pas remboursable.
-      const refunds = new Map<string, RefundEligibility | null>();
-      for (const w of rows) {
-        try {
-          refunds.set(w.wallet_id, await evaluateRefundEligibility(client, w.wallet_id, w.as_of));
-        } catch (error) {
-          if (!(error instanceof ProblemException)) throw error;
-          refunds.set(w.wallet_id, null);
-        }
-      }
       return {
         data: rows.map((w) => {
-          const refund = refunds.get(w.wallet_id) ?? null;
           const paid = Number(w.paid);
           const promo = Number(w.promo);
           return {
@@ -148,11 +132,6 @@ export class MeService {
             balance_as_of: w.as_of.toISOString(),
             pending_offline_notice: w.pending_offline_notice,
             media: media.filter((m) => m.wallet_id === w.wallet_id),
-            refund: {
-              eligible: refund?.eligible ?? false,
-              deadline: refund?.deadline ?? null,
-              ...(refund?.eligible ? { fee: Number(refund.fee) } : {}),
-            },
           };
         }),
       };

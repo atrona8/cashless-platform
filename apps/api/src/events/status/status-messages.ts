@@ -134,16 +134,6 @@ const TEXTS: Record<string, Texts> = {
       unmet: 'A cash session is still open or closing.',
     },
   },
-  REFUND_DEADLINE_REACHED: {
-    fr: {
-      met: 'La date limite de remboursement est atteinte.',
-      unmet: "La date limite de remboursement n'est pas atteinte.",
-    },
-    en: {
-      met: 'The refund deadline has been reached.',
-      unmet: 'The refund deadline has not been reached yet.',
-    },
-  },
   CLOSING_STEPS_DONE: {
     fr: {
       met: 'Les étapes de clôture de la phase sont faites ou sans objet.',

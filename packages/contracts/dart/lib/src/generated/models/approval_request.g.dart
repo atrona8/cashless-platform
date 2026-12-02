@@ -50,7 +50,6 @@ Map<String, dynamic> _$ApprovalRequestToJson(ApprovalRequest instance) =>
     };
 
 const _$ApprovalActionEnumMap = {
-  ApprovalAction.lateClaim: 'LATE_CLAIM',
   ApprovalAction.adjustment: 'ADJUSTMENT',
   ApprovalAction.anomalyResolution: 'ANOMALY_RESOLUTION',
   ApprovalAction.waiveSeqGap: 'WAIVE_SEQ_GAP',
@@ -61,8 +60,6 @@ const _$ApprovalActionEnumMap = {
   ApprovalAction.kycRevocation: 'KYC_REVOCATION',
   ApprovalAction.pspConfiguration: 'PSP_CONFIGURATION',
   ApprovalAction.eventPspSelection: 'EVENT_PSP_SELECTION',
-  ApprovalAction.walletRefund: 'WALLET_REFUND',
-  ApprovalAction.lateChargeback: 'LATE_CHARGEBACK',
   ApprovalAction.walletUnblock: 'WALLET_UNBLOCK',
   ApprovalAction.cashDeposit: 'CASH_DEPOSIT',
   ApprovalAction.eventGoLive: 'EVENT_GO_LIVE',
@@ -168,9 +165,6 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.webhookSignatureInvalid: 'WEBHOOK_SIGNATURE_INVALID',
   ProblemCode.webhookTimestampOutOfTolerance:
       'WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE',
-  ProblemCode.refundNotAllowed: 'REFUND_NOT_ALLOWED',
-  ProblemCode.refundWindowClosed: 'REFUND_WINDOW_CLOSED',
-  ProblemCode.refundAlreadyOpen: 'REFUND_ALREADY_OPEN',
   ProblemCode.otpInvalid: 'OTP_INVALID',
   ProblemCode.otpRateLimited: 'OTP_RATE_LIMITED',
   ProblemCode.conflictState: 'CONFLICT_STATE',
@@ -178,7 +172,6 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.closingConditionNotMet: 'CLOSING_CONDITION_NOT_MET',
   ProblemCode.approvalRequired: 'APPROVAL_REQUIRED',
   ProblemCode.approvalInvalid: 'APPROVAL_INVALID',
-  ProblemCode.lateClaimInvalid: 'LATE_CLAIM_INVALID',
   ProblemCode.cardDailyLimit: 'CARD_DAILY_LIMIT',
   ProblemCode.deviceSignatureInvalid: 'DEVICE_SIGNATURE_INVALID',
   ProblemCode.deviceSerialInUse: 'DEVICE_SERIAL_IN_USE',

@@ -2,6 +2,7 @@
 // Les attendus sont écrits ici en clair, recopiés de §12.1 — jamais dérivés de l'implémentation.
 import { matchAccounts, type AccountRow } from '../../src/ledger/ports/account-resolver';
 import {
+  EVENT_STATUSES,
   isAccepted,
   type EventStatus,
   type LedgerStatus,
@@ -21,6 +22,12 @@ type Accepted = Partial<Omit<StatusCheckInput, 'eventStatus' | 'ledgerStatus' | 
 const ANY: Accepted = { source: 'ONLINE' };
 const SYNC: Accepted = { source: 'OFFLINE_SYNC' };
 const BO: Accepted = { source: 'BACKOFFICE' };
+/** Casse du guichet de retour (ADR-302) : seule cette clé est admise hors étape de clôture. */
+const COUNTER_BREAKAGE: Accepted = {
+  source: 'ONLINE',
+  idempotencyKey: 'breakage:3f2b8c1e-aaaa-4bbb-8ccc-0123456789ab:1',
+};
+const CLOSING_BREAKAGE: Accepted = { source: 'BATCH', idempotencyKey: 'closing:ev-1:BREAKAGE' };
 
 /** Pour chaque statut : les types acceptés (avec un contexte valide) ; tous les autres sont refusés. */
 const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Accepted>>][] = [
@@ -55,15 +62,13 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       CASH_DEPOSIT: ANY,
       PSP_SETTLEMENT: ANY,
       CHARGEBACK: ANY,
-      WALLET_REFUND: ANY,
       PAYOUT_INITIATED: ANY,
       PAYOUT_CONFIRMED: ANY,
       PAYOUT_FAILED: ANY,
       ADJUSTMENT: BO,
       MERCHANT_DEBT_TRANSFER: ANY,
-      // FR-024: « Tous, sauf BREAKAGE » lu à la lettre : BREAKAGE_REVERSAL passe le moteur ; la base exige une casse
-      // antérieure sur le même portefeuille (check_late_claim, CL024).
-      BREAKAGE_REVERSAL: BO,
+      // ADR-302 : seule la casse du guichet de retour (clé `breakage:<portefeuille>:<n°>`).
+      BREAKAGE: COUNTER_BREAKAGE,
     },
   ],
   [
@@ -77,9 +82,9 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       REVERSAL: ANY,
       CASH_CLOSE: BO,
       DEPOSIT_REFUNDED: ANY,
-      WALLET_REFUND: ANY,
       PROMO_EXPIRY: ANY,
       CHARGEBACK: ANY,
+      BREAKAGE: COUNTER_BREAKAGE,
     },
   ],
   [
@@ -96,10 +101,10 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       PSP_SETTLEMENT: ANY,
       ANOMALY_RESOLUTION: BO,
       ADJUSTMENT: BO,
-      WALLET_REFUND: ANY,
       DEPOSIT_REFUNDED: ANY,
       PROMO_EXPIRY: ANY,
       CHARGEBACK: ANY,
+      BREAKAGE: COUNTER_BREAKAGE,
     },
   ],
   [
@@ -113,35 +118,19 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       PAYOUT_INITIATED: ANY,
       PAYOUT_CONFIRMED: ANY,
       PAYOUT_FAILED: ANY,
-      WALLET_REFUND: ANY,
       DEPOSIT_REFUNDED: ANY,
-      PROMO_EXPIRY: ANY,
-      CHARGEBACK: ANY,
-      ADJUSTMENT: BO,
-    },
-  ],
-  [
-    'REFUND_WINDOW',
-    'CLOSING',
-    {
-      WALLET_REFUND: ANY,
-      DEPOSIT_REFUNDED: ANY,
-      PROMO_EXPIRY: ANY,
-      CHARGEBACK: ANY,
-      BREAKAGE: ANY,
       DEPOSIT_FORFEITED: ANY,
-      OPERATOR_FEE: { source: 'BATCH', variant: 'REGULARIZATION' },
-      PAYOUT_INITIATED: ANY,
-      PAYOUT_CONFIRMED: ANY,
-      PAYOUT_FAILED: ANY,
+      PROMO_EXPIRY: ANY,
+      CHARGEBACK: ANY,
       ADJUSTMENT: BO,
+      // Étape de clôture (clé `closing:…`) ; la clé du guichet y passe aussi (voir les cas dédiés).
+      BREAKAGE: CLOSING_BREAKAGE,
     },
   ],
   [
     'CLOSED',
     'CLOSING',
     {
-      WALLET_REFUND: ANY,
       PAYOUT_INITIATED: { source: 'BATCH', debitPurposes: ['LEGAL_BREAKAGE'] },
       // FR-024: confirmer / constater l'échec d'un versement débite L-VERS-ENCOURS, pas L-LEGAL-CASSE : accepté,
       // sinon le versement légal initié à CLOSED ne pourrait jamais aboutir.
@@ -152,11 +141,8 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       CHARGEBACK: { source: 'PSP_WEBHOOK' },
     },
   ],
-  [
-    'CLOSED',
-    'LOCKED',
-    { BREAKAGE_REVERSAL: BO, ADJUSTMENT: BO, WALLET_REFUND: BO, CHARGEBACK: BO },
-  ],
+  // Grand livre verrouillé : fermé à toute écriture (ADR-307, CL003 en base), aucune cellule acceptée.
+  ['CLOSED', 'LOCKED', {}],
 ];
 
 /** Contexte le plus permissif pour vérifier qu'un refus ne dépend d'aucun paramètre. */
@@ -195,8 +181,58 @@ describe('sources, variantes et cas obligatoires', () => {
     ledgerStatus: LedgerStatus = 'CLOSING',
   ) => isAccepted({ eventStatus, ledgerStatus, type, source, ...extra }).ok;
 
-  it('BREAKAGE refusé en LIVE', () => {
-    expect(check('LIVE', 'BREAKAGE', 'BATCH', {}, 'OPEN')).toBe(false);
+  it('types retirés (ADR-302) : jamais acceptés, dans aucun statut ni source', () => {
+    const removed = ['WALLET_REFUND', 'BREAKAGE_REVERSAL'] as unknown as TransactionType[];
+    expect(TRANSACTION_TYPES).not.toContain('WALLET_REFUND');
+    expect(TRANSACTION_TYPES).not.toContain('BREAKAGE_REVERSAL');
+    for (const type of removed)
+      for (const [eventStatus, ledgerStatus] of EXPECTED)
+        for (const source of SOURCES)
+          expect(isAccepted({ eventStatus, ledgerStatus, type, source, ...PERMISSIVE }).ok).toBe(
+            false,
+          );
+  });
+
+  it('REFUND_WINDOW n’existe plus parmi les statuts', () => {
+    expect(EVENT_STATUSES).not.toContain('REFUND_WINDOW');
+    expect(EVENT_STATUSES).toEqual([
+      'DRAFT',
+      'LIVE',
+      'CLOSING',
+      'RECONCILING',
+      'SETTLING',
+      'CLOSED',
+    ]);
+  });
+
+  it('BREAKAGE du guichet : admis en LIVE, CLOSING, RECONCILING, SETTLING sous sa clé seulement', () => {
+    const ok = 'breakage:3f2b8c1e-aaaa-4bbb-8ccc-0123456789ab:2';
+    const statuses: [EventStatus, LedgerStatus][] = [
+      ['LIVE', 'OPEN'],
+      ['CLOSING', 'CLOSING'],
+      ['RECONCILING', 'CLOSING'],
+      ['SETTLING', 'CLOSING'],
+    ];
+    for (const [e, l] of statuses) {
+      expect(check(e, 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, l)).toBe(true);
+      // Sans la clé du guichet : refusé (clé absente, clé d'une autre opération, clé mal formée).
+      expect(check(e, 'BREAKAGE', 'ONLINE', {}, l)).toBe(false);
+      expect(check(e, 'BREAKAGE', 'ONLINE', { idempotencyKey: 'promo-expiry:w:1' }, l)).toBe(false);
+      expect(check(e, 'BREAKAGE', 'ONLINE', { idempotencyKey: 'breakage:w1:1' }, l)).toBe(false);
+    }
+    // DRAFT et CLOSED : jamais, même sous la bonne clé.
+    expect(check('DRAFT', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'OPEN')).toBe(false);
+    expect(check('CLOSED', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'CLOSING')).toBe(false);
+    expect(check('CLOSED', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'LOCKED')).toBe(false);
+  });
+
+  it('BREAKAGE de l’étape de clôture : SETTLING seulement, sous la clé closing:…', () => {
+    expect(
+      check('SETTLING', 'BREAKAGE', 'BATCH', { idempotencyKey: 'closing:ev-1:BREAKAGE' }),
+    ).toBe(true);
+    expect(
+      check('LIVE', 'BREAKAGE', 'BATCH', { idempotencyKey: 'closing:ev-1:BREAKAGE' }, 'OPEN'),
+    ).toBe(false);
   });
 
   it('PURCHASE ONLINE refusé en CLOSING, accepté en OFFLINE_SYNC', () => {
@@ -216,7 +252,6 @@ describe('sources, variantes et cas obligatoires', () => {
       ['CLOSING', 'CLOSING'],
       ['RECONCILING', 'CLOSING'],
       ['SETTLING', 'CLOSING'],
-      ['REFUND_WINDOW', 'CLOSING'],
       ['CLOSED', 'CLOSING'],
       ['CLOSED', 'LOCKED'],
     ];
@@ -225,8 +260,8 @@ describe('sources, variantes et cas obligatoires', () => {
     ).toEqual(['SETTLING']);
   });
 
-  it('LOCKED : ADJUSTMENT BACKOFFICE accepté, BATCH refusé', () => {
-    expect(check('CLOSED', 'ADJUSTMENT', 'BACKOFFICE', {}, 'LOCKED')).toBe(true);
+  it('LOCKED : fermé à toute écriture, même un ADJUSTMENT BACKOFFICE', () => {
+    expect(check('CLOSED', 'ADJUSTMENT', 'BACKOFFICE', {}, 'LOCKED')).toBe(false);
     expect(check('CLOSED', 'ADJUSTMENT', 'BATCH', {}, 'LOCKED')).toBe(false);
   });
 
@@ -235,10 +270,6 @@ describe('sources, variantes et cas obligatoires', () => {
     expect(check('DRAFT', 'DEPOSIT_TAKEN', 'ONLINE', { depositMode: 'FROM_BALANCE' }, 'OPEN')).toBe(
       false,
     );
-  });
-
-  it('REFUND_WINDOW : OPERATOR_FEE hors régularisation refusé', () => {
-    expect(check('REFUND_WINDOW', 'OPERATOR_FEE', 'BATCH')).toBe(false);
   });
 
   it('CLOSED avec soldes : PAYOUT_INITIATED hors compte légal refusé', () => {

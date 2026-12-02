@@ -5,7 +5,7 @@ import { createCashWorld, type CashWorld } from '../../support/cash-fixtures';
 import { createTestCustomer } from '../../support/fake-customer';
 import { freshPhone } from '../../support/customer-auth';
 import { ownerRows as rows } from '../../support/media-fixtures';
-import { call } from '../refunds/refund-flow-fixtures';
+import { call } from '../../support/http-call';
 
 jest.setTimeout(300_000);
 

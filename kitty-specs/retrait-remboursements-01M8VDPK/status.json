@@ -1,0 +1,354 @@
+{
+  "event_count": 81,
+  "last_event_id": "01M8W7KVRGF95SG2RD4E116TK3",
+  "materialized_at": "2026-12-02T20:37:24.881019+00:00",
+  "mission_number": "13",
+  "mission_slug": "retrait-remboursements-01M8VDPK",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 10,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7JZQZ1R3BQNZTGKJ15E8H",
+      "last_transition_at": "2026-12-02T20:36:56.191571+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Migration 0104_refund_guards.sql + tests_refund_removal.sql (92 cas) ; commit 1e7cf4a9. Retouche hors carte : aucune. Retouche annoncée : roles.sql (nom check_late_claim retiré du REVOKE, sans nouveau droit). Diffs des 7 corps redéfinis (vs dernière définition) : scratchpad wp01-implementation/diffs.txt. Écart de forme admis : lock_settled_ledger reprend search_path = public, pg_temp (0021, un CREATE OR REPLACE l'efface). Aucun écart de sécurité affaibli ; seul OP-N222. Suites adaptées (cas retirés/retournés) : closing_conditions (REFUND_WINDOW, REFUND_DEADLINE_REACHED, étapes 4-7 retournés en refus), event_ledger (REFUND_WINDOW -> CL018, six étapes), payments et psp_topups (listes réduites, contestation tardive retournée en refus CL003, CHARGEBACK sur LOCKED refusé), backoffice_writes (fixture sans LATE_CHARGEBACK). pgtap.sh enregistre aussi : tests_platform_scope inchangé (NONE refusé par droit 42501, pas de changement). Mutations (11, toutes rouges, cmp ok) : garde de type, exception LOCKED, p_late accepté, NOT VALID retiré, valeur remise (anomaly, approval, NONE), transition REFUND_WINDOW, ordre inversé, phase d'étape, late_claims_until posé, REFUND_DEADLINE_REACHED. Rouges attendus hors lot : tests_grand_livre_cashless/scenario_reference_test (WP03) ; tests_cash_sessions l.537, tests_edge_counter_ops 86-91, tests_edge_fixes 11-16 (CASH_TOPUP_OVER_LIMIT retiré de anomaly_kind_check alors que open_cash_due_anomaly, WP02, l'écrit encore).",
+        "Relecture WP01: 7 diffs refaits, seuls ecarts annonces (+ search_path pg_temp de lock_settled_ledger, renforcement). pgTAP: tests_refund_removal 92, psp_topups, closing_conditions, event_ledger, payments, backoffice_writes verts; gardes transverses verts. 3 mutations (garde WALLET_REFUND, LOCKED, p_late) detectees. U1 present. Reserves non bloquantes: lignes >100 car. nouvelles (migration en-tete, tests_refund_removal 77); tests_refund_requests/transitions/replace_cash_due rouges (WP02); evenements deja en REFUND_WINDOW sans sortie (C-001)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP01-base-gardes-cycle/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP01-base-gardes-cycle/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 79488,
+      "shell_pid_created_at": "1796227913.674347",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7K5WYJMSJGGJD3BFM5ZWG",
+      "last_transition_at": "2026-12-02T20:37:02.494842+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP02 : 0105 (import/match réécrites avant DROP refund_request; DROP table, fonctions, déclencheur anomaly_cash_due_guard, index; open_event_ledger sans L-ESP-A-RENDRE; casse sans négatif; replace_media sans UPDATE anomalie; release_media message sans refund_cash_due, search_path public,pg_temp). post-roles.sql allégé. 5 suites supprimées, 12 réalignées + tests_event_ledger et tests_psp_configurations (hors carte, effet de 0105). prosrc: seule edge_counter_op nomme encore un objet supprimé (OP-N223). 7 mutations rouges puis restaurées. tests_refund_drops 50 ok. Écarts: edge_counter_op rejette tout TOPUP_CASH EDGE_SYNC (ACCOUNT_MISSING) dans les nouveaux grands livres (OP-N223, plus large qu'annoncé); anomalies historiques perdent leur garde de fermeture. Fichiers à faire relire: 0105, post-roles.sql. Restent rouges attendus (WP03): tests_grand_livre_cashless, scenario_reference_test. Quelques lignes SQL de tests >100 car. restent.",
+        "Suite à review-feedback-1 : tests_iban_sealed.sql rétabli, réduit aux 8 cas payout (clair refusé 23514, enc:v2:, ENC:V1:, espace, enc:v1 accepté, NULL, NOT VALID, mutation), attentes identiques. Mutation DROP CONSTRAINT payout_iban_sealed : rouge (cas 3-5), contrainte rétablie, vert, cmp ok. Fichier hors owned_files mais la même retouche que sa suppression.",
+        "Cycle 2 : tests_iban_sealed.sql rétabli, cas payout d'origine tous présents avec attentes identiques (8 tests, seuls les cas refund_request partis). Dernier commit = ce seul fichier. pgTAP verts (iban_sealed 8, refund_drops 50, payouts 126) ; mutation DROP payout_iban_sealed : 5 not ok, puis reset-db."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP02-base-suppressions/review-cycle-2.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP02-base-suppressions/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 94054,
+      "shell_pid_created_at": "1796229946.389156",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done",
+        "T012": "done",
+        "T013": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7K8Z9NYH3WNJVQRDTCE83",
+      "last_transition_at": "2026-12-02T20:37:05.641940+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Scénario sans remboursement : tx 41-42 et paramètre retirés, renumérotation 48->46 (aucun renvoi par numéro ailleurs), casse W01/W02/W03/W05 = 34500 (org 27600, ope 6900), versement org 39225->49825, ope 4000->6900 ; soldes modifiés: L-ORG-FFEST -5085->-4237, L-ORG-TVA -5584->-5432, L-ORG-CASSE -16000->-27600, L-ORG-VERS 39225->49825, L-OPE-CASSE -4000->-6900, L-OPE-VERS 8983->11883 ; somme nulle. 6 mutations vérifiées. Hors carte: aucune. Cas p_late CL003 non ajouté dans gen_tests (fixture psp_topup, couvert par tests_psp_topups.sql de WP01).",
+        "Relu par un agent distinct. C-002 : .sql régénérés identiques octet à octet (cmp). Arithmétique recalculée : toutes les écritures à somme nulle, soldes after_festival et after_closing déduits des transactions, casse 34 500 = 9000+2000+12500+11000 (80/20 = 27 600/6 900). pgTAP 385, 61, 92, 86 verts sur cashless_rv03 ; passerelle 2/2 ; mutation (L-ORG-VERS décalé de 1) : rouge au test 48, rétablie. Réserve non bloquante : le test « chargeback_bearer ORGANIZER par défaut » (gen_tests.py, bloc contestation tardive) a été retiré sans équivalent alors que la colonne subsiste : à rétablir en WP10 ou à consigner."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP03-scenario-generes/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP03-scenario-generes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 863,
+      "shell_pid_created_at": "1796230494.991215",
+      "subtasks": {
+        "T014": "done",
+        "T015": "done",
+        "T016": "done",
+        "T017": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KC31KQA54A31G3Y6ZW82",
+      "last_transition_at": "2026-12-02T20:37:08.833764+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP04 livré (8125e3e2). Retouche hors carte : test/integration/customer-app/me-10a.spec.ts (filtre Wallet.refund, levé par WP09). Filtres levé par WP09 : me.spec, me-10a (Wallet.refund), sqlstate-map.spec (4 codes ProblemCode). Écart : OP-N222 seul. Mutations : CL003 ajouté à RECORD_REFUSALS rougit late-chargeback-refused ; purpose cassé rougit verify-challenge ; CL024 remis rougit sqlstate-map.spec.",
+        "Relecture WP04 : OP-N222 (RETRY plafonné à 5 reprises puis alarme, pas un affaiblissement), OTP LOGIN intact (mutation rouge), filtres WP09 bornés, aucune route retirée servie hors WP05, tsc propre, 17/18 suites vertes ; concurrency.spec (clôture) rouge par CLOSING_CONDITION_NOT_MET, domaine WP06."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP04-api-retraits-remboursements/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP04-api-retraits-remboursements/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 5377,
+      "shell_pid_created_at": "1796231043.555975",
+      "subtasks": {
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T021": "done",
+        "T022": "done",
+        "T023": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KF5MY0VKPCK4S66NE454",
+      "last_transition_at": "2026-12-02T20:37:11.989088+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Retouches hors carte: configuration/sql-config-resolver.ts (refundFee), debit-paths.ts (refundCashDue), configuration/sql-config-resolver.spec.ts, scenario/api-config-{fixture,replay.spec}.ts (refundFee). festival/refund.ts renomme chargeback.ts (buildChargeback gardé). Règle 'cash_due.media_blocked' gardée (recharge). Mutations: clé guichet non exigée (status-matrix.spec rouge), casse retirée et clé changée (release-breakage rouge). tsc: erreurs restantes seulement REFUND_WINDOW dans fichiers WP06. Doute assignment_seq: count(media_assignment), comme promo-expiry.",
+        "Relecture WP05 : 238 tests verts (media release*, ledger, status-matrix, topup, cash-desk-guard), 7 mutations rougissent, eslint/prettier propres, 6 erreurs tsc REFUND_WINDOW dans des fichiers de WP06/WP07. Signalé : settle_balance ignoré sans refus (conforme IC-04)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP05-api-guichet-grand-livre/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP05-api-guichet-grand-livre/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 13272,
+      "shell_pid_created_at": "1796232564.491074",
+      "subtasks": {
+        "T024": "done",
+        "T025": "done",
+        "T026": "done",
+        "T027": "done",
+        "T028": "done",
+        "T029": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KJ9GJ4GWJQKS346JGRDH",
+      "last_transition_at": "2026-12-02T20:37:15.184566+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP06 : six étapes en SETTLING (casse d'abord), REFUND_WINDOW/refund_deadline/régularisation retirés, soldes restants sans cash_due, réglages de remboursement retirés (cash_refund_single_max gardé), NONE refusé 400. Hors carte : invariants-cloture/concurrency.spec.ts (régression d'ordre corrigée), settings-catalog.spec/cascade.spec (filtres levé par WP09, colonnes gardées). Suites supprimées : partial-refund-settings.spec (C-006). Mutations : hors SETTLING, étape sautée, étape retirée dans la liste, NONE, refund_policy, CUSTOMER_CASH_DUE : toutes rouges. Filtres levé par WP09 : settings-catalog.spec (EventUpdate). Sans corps contrat : Event.refund_deadline, JurisdictionProfile.late_claim_years requis par le contrat.",
+        "Relecture WP06 : casse sur WALLET_PAID seul, six étapes en SETTLING (mutations ordre/statut tuées), tsc vert, 337/340 Jest verts ; 3 rouges hors lot (isolation-9b WP07, consignation.spec WP10). Réserves : tests cités supprimés (partial-refund-settings.spec.ts) à consigner en WP10."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP06-api-cloture-configuration/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP06-api-cloture-configuration/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 22760,
+      "shell_pid_created_at": "1796235086.634262",
+      "subtasks": {
+        "T030": "done",
+        "T031": "done",
+        "T032": "done",
+        "T033": "done",
+        "T034": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KNEBDP69QAQ0Z12VT8KA",
+      "last_transition_at": "2026-12-02T20:37:18.411873+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP07 : x-roles-cases (refunds.cases.ts renommé payouts.cases.ts, cas de versements gardés), 9b 20 vers 18, media-isolation 48 vers 46 (apres WP09), device-auth/isolation, port-swap resserre (release 46/8, cash-due supprime seul retrait admis), onsite act releaseMedia, no-balance-refund.spec (mutations route et fonction rouges). Echecs restants avant WP09 : topup-isolation (requestLateChargeback), media-isolation (refundCashDue, refundPartialCash, createRefundRequest, postLateAdjustment encore au contrat). Hors carte : aucune src.",
+        "Relecture WP07 : approuvé. no-balance-refund 20/20, onsite 15, media-port-swap 19, identity-journey, device-auth-matrix, device-isolation, isolation-9b verts ; x-roles-matrix : seul échec = les 13 opérations retirées encore au contrat (WP09). Mutations : route refund-requests rougit (2 tests), fonction SQL au nom neutre avec WALLET_REFUND littéral rougit. Limites à consigner en WP10 : route à nom neutre et fonction SECURITY DEFINER à type construit dynamiquement ne rougissent pas (liste fermée, conforme au plan). Réserve mineure : commentaires de media-port-swap >100 car."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP07-api-matrices-inventaire/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP07-api-matrices-inventaire/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 29716,
+      "shell_pid_created_at": "1796236128.698623",
+      "subtasks": {
+        "T035": "done",
+        "T036": "done",
+        "T037": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7K2V5RG5C9JASBHD482YD",
+      "last_transition_at": "2026-12-02T20:36:59.365177+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Outil check.mjs : formes removal, enum-removal, required derive ; --adr-file, --list-removals ; $ref pendant refuse. 71 tests verts, 13 cas WP08. Mutations verifiees (a) empreinte, (b) decision, (c) value, (d) REMOVE admis (cas 2 et 5 rougissent ; cas 10 protege aussi par le decompte x-edge-available, rougit si on neutralise celui-ci), (e) garde required. Hors carte : aucune. Aucune route /edge/* ne porte x-edge-available dans la reference : cas 10 utilise /device/heartbeat. A relire : check.mjs.",
+        "Relecture WP08 : 50/50 tests (37 anciens inchangés, 13 nouveaux), check.mjs réel 0 refusée ; ~35 attaques (pointeur parent/enfant, empreinte, ADR-3070/307x, enum ajout/réordre/remplacement, required sans retrait, doublons, ajout+retrait, x-edge, $ref pendant) toutes refusées ; mutation empreinte neutralisée rougit le cas 3. Fichier à faire relire par une personne : tools/contract-stability/check.mjs."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP08-stabilite-retrait-admis/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP08-stabilite-retrait-admis/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 76527,
+      "shell_pid_created_at": "1796227741.523459",
+      "subtasks": {
+        "T038": "done",
+        "T039": "done",
+        "T040": "done"
+      }
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KRHW4SZAGCZ12KYNJTH4",
+      "last_transition_at": "2026-12-02T20:37:21.596719+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Contrat: 13 operations, 11 schemas, parametre, etiquette, champs et valeurs retires; 50 retraits epingles ADR-307; check.mjs etendu (valeurs deja epinglees a cote d'un retrait d'enum, hors carte); tests hors carte ajustes; Dart regenere; commit 22c911c6",
+        "Relecture WP09 : approuve. check.mjs : ajout en fin d'enum admis seulement s'il est epingle (enum-value, meme tableau, empreinte, une entree par valeur) et si un enum-removal existe deja ; 14 mutations refusees. C-005 : aucun ajout vs e5cd2052 (dernier etat avant B). Retraits complets (13 ops, 11 schemas, RefundRequestId, tag). check:stability, contracts check, tsc, check.mjs (373 admises, 0 refusee), jest cibles (11 suites + x-roles-matrix) verts sur cashless_rv09."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP09-contrat-retraits/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP09-contrat-retraits/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 43488,
+      "shell_pid_created_at": "1796238145.785252",
+      "subtasks": {
+        "T041": "done",
+        "T042": "done",
+        "T043": "done",
+        "T044": "done",
+        "T045": "done"
+      }
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KVRGF95SG2RD4E116TK3",
+      "last_transition_at": "2026-12-02T20:37:24.881019+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Docs WP10 : SPEC, note-equipes, OP-N222/223 completes, OP-N224 a N229 crees, 9a/9b/9c reclasses, ADR-309 livre. Hors carte : breakage.ts (commentaire seul), consignation.spec.ts (seuil OP-N229). Doute OP-N155 : volet payout reste NOT VALID.",
+        "Corrections de wp10-relecture/feedback.md : OP-N225 sans blocage décidé (4 endroits), mission B implémentée et relue, non acceptée, non fusionnée (PRD, PROMPTS, ADR-309).",
+        "Correctif fa5db91a vérifié par l'orchestrateur (règle du porteur du 02/12/2026 : correction par l'implémenteur, sans second cycle) : OP-N225 « non décidé par le porteur », mission B « implémentée et relue, non acceptée »."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP10-documents-consignation/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T046": "done",
+        "T047": "done",
+        "T048": "done",
+        "T049": "done"
+      }
+    }
+  }
+}

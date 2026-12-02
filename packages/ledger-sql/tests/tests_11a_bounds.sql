@@ -1,6 +1,6 @@
 -- Tests de borne de la mission durcissements-serveur (mission 11a ; règle 3 de CLAUDE.md, décision du porteur du 19/11/2026)
 -- pgTAP, écrit à la main. Chaque écart accepté a ici un test qui ÉCHOUE si la limite s'élargit :
---   OP-N155(b) : refund_request_insert_guard n'exclut que les superutilisateurs ;
+--   OP-N155(b) : retirée avec refund_request (0105, mission B) ;
 --   OP-N157    : surface exacte de cashless_pin (droits, EXECUTE, RLS d'audit_log) ; OP-N8 : cashless_pin sans pouvoir d'administration ;
 --   OP-N152    : bornes d'advance_app_attest_counter (EXECUTE, compteur strictement croissant, REVOKED, autre prestataire).
 -- A FAIRE RELIRE PAR UNE PERSONNE : les listes attendues sont la source de vérité des bornes.
@@ -34,63 +34,8 @@ INSERT INTO device_app_attest_key (device_id, operator_id, key_id, public_key, c
   (pg_temp.id('12d003'), pg_temp.id('12a002'), sha256('k3'), '\x3059', 5);
 UPDATE device SET status = 'REVOKED' WHERE id = pg_temp.id('12d002');
 
--- 1. OP-N155(b) : refund_request_insert_guard n'exclut QUE les superutilisateurs ----------------------------------------
-CREATE FUNCTION pg_temp.paid_insert() RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.code(format($q$INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, status)
-    VALUES (%L, %L, %L, %L, 'PAID')$q$, pg_temp.id('12a001'), pg_temp.id('12e001'), pg_temp.id('12e002'),
-    pg_temp.id('12e003'))) $$;
--- Un rôle gardé reçoit CL057 ; un rôle exclu passerait la garde et échouerait plus tard (NOT NULL, clé étrangère).
-SET LOCAL ROLE cashless_app;
-SELECT is(pg_temp.paid_insert(), 'CL057', 'OP-N155b : cashless_app est gardé (insertion en PAID refusée, CL057)');
-RESET ROLE;
-CREATE ROLE t12_member LOGIN NOSUPERUSER NOINHERIT NOCREATEROLE NOCREATEDB NOBYPASSRLS;
-CREATE ROLE t12_nested LOGIN NOSUPERUSER NOINHERIT NOCREATEROLE NOCREATEDB NOBYPASSRLS;
-CREATE ROLE t12_owner  LOGIN NOSUPERUSER NOINHERIT NOCREATEROLE NOCREATEDB NOBYPASSRLS;
-GRANT cashless_app TO t12_member;       -- membre direct, sans héritage de droits
-GRANT t12_member TO t12_nested;         -- membre indirect
-GRANT cashless_app TO t12_owner;
-GRANT INSERT ON refund_request TO t12_member, t12_nested;   -- dans la transaction seulement (ROLLBACK final)
-SET LOCAL ROLE t12_member;
-SELECT is(pg_temp.paid_insert(), 'CL057', 'OP-N155b : un membre non super (NOINHERIT) de cashless_app est gardé');
-RESET ROLE;
-SET LOCAL ROLE t12_nested;
-SELECT is(pg_temp.paid_insert(), 'CL057', 'OP-N155b : un membre indirect non super est gardé');
-RESET ROLE;
--- Propriétaire non super de la table (membre de cashless_app) : l'exclusion ne doit pas s'élargir au propriétaire.
-ALTER TABLE refund_request OWNER TO t12_owner;
-SET LOCAL ROLE t12_owner;
-SELECT is(pg_temp.paid_insert(), 'CL057', 'OP-N155b : le propriétaire non super de la table est gardé');
-RESET ROLE;
-ALTER TABLE refund_request OWNER TO postgres;
--- Le propriétaire réel (superutilisateur) reste exclu : c'est la seule exclusion.
-SELECT is((SELECT rolsuper FROM pg_roles WHERE oid = (SELECT relowner FROM pg_class WHERE relname = 'refund_request')),
-  true, 'OP-N155b : le propriétaire de refund_request est superutilisateur (fixtures)');
-SELECT isnt(pg_temp.paid_insert(), 'CL057', 'OP-N155b : le superutilisateur passe la garde (seule exclusion)');
--- Aucun rôle non super, hors cashless_app, n'a INSERT sur refund_request (table ou colonne), PUBLIC compris. Les rôles
--- de processus (cashless_platform, cashless_pin, ...) ne sont pas membres de cashless_app : la garde ne les vise pas,
--- seul l'absence de droit les arrête (limite figée ici ; la garde ne couvre que les membres de cashless_app).
-SELECT is((SELECT array_agg(rolname::text ORDER BY rolname) FROM pg_roles
-            WHERE NOT rolsuper AND rolname NOT LIKE 't12\_%' AND rolname NOT LIKE 'pg\_%'
-              AND (has_table_privilege(oid, 'refund_request', 'INSERT')
-                   OR has_any_column_privilege(oid, 'refund_request', 'INSERT'))),
-  ARRAY['cashless_app'], 'OP-N155b : seul cashless_app (non super) a INSERT sur refund_request');
-SELECT is((SELECT count(*)::int FROM aclexplode((SELECT relacl FROM pg_class WHERE relname = 'refund_request')) a
-            WHERE a.grantee = 0 AND a.privilege_type = 'INSERT'), 0, 'OP-N155b : PUBLIC sans INSERT sur refund_request');
-SELECT is((SELECT array_agg(m.rolname::text ORDER BY m.rolname) FROM pg_auth_members am
-             JOIN pg_roles r ON r.oid = am.roleid JOIN pg_roles m ON m.oid = am.member
-            WHERE r.rolname = 'cashless_app' AND m.rolname NOT LIKE 't12\_%'), NULL,
-  'OP-N155b : aucun membre de cashless_app en base (un nouveau membre serait gardé, à examiner)');
--- Le texte de la garde : une seule exclusion de rôle (rolsuper), ni propriétaire ni nom.
-SELECT is((SELECT prosecdef FROM pg_proc WHERE proname = 'refund_request_insert_guard'), false,
-  'OP-N155b : la garde n''est pas SECURITY DEFINER (current_user est le rôle de la session)');
-SELECT is((SELECT (length(prosrc) - length(replace(prosrc, 'rolsuper', ''))) / 8 FROM pg_proc
-            WHERE proname = 'refund_request_insert_guard'), 1, 'OP-N155b : la garde cite rolsuper une fois');
-SELECT is((SELECT (length(prosrc) - length(replace(prosrc, 'rolname', ''))) / 7 FROM pg_proc
-            WHERE proname = 'refund_request_insert_guard'), 2,
-  'OP-N155b : la garde ne nomme que cashless_app et current_user (aucun rôle nommé en exclusion)');
-SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname = 'refund_request_insert_guard'
-            AND (prosrc ~* 'relowner|session_user|pg_class|usesuper')), 0,
-  'OP-N155b : la garde ne regarde ni le propriétaire ni session_user');
+-- 1. OP-N155(b) : retirée avec refund_request et sa garde d'insertion (migration 0105, mission B,
+-- ADR-302).
 
 -- 2. OP-N157 : surface exacte de cashless_pin -----------------------------------------------------------------------------
 -- Droits de table (tout objet relation, tout privilège) : audit_log SELECT, INSERT ; audit_log_id_seq USAGE, SELECT.

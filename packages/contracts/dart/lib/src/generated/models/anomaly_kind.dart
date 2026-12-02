@@ -36,8 +36,6 @@ enum AnomalyKind {
   lateOfflineSync('LATE_OFFLINE_SYNC'),
   @JsonValue('SIGNATURE_MISMATCH')
   signatureMismatch('SIGNATURE_MISMATCH'),
-  @JsonValue('CASH_TOPUP_OVER_LIMIT')
-  cashTopupOverLimit('CASH_TOPUP_OVER_LIMIT'),
   @JsonValue('CASH_DIFF')
   cashDiff('CASH_DIFF'),
   @JsonValue('PSP_MISMATCH')
@@ -46,8 +44,6 @@ enum AnomalyKind {
   pspTopupOverLimit('PSP_TOPUP_OVER_LIMIT'),
   @JsonValue('EDGE_REPLAY_FAILED')
   edgeReplayFailed('EDGE_REPLAY_FAILED'),
-  @JsonValue('LATE_CHARGEBACK')
-  lateChargeback('LATE_CHARGEBACK'),
   @JsonValue('CARD_VELOCITY')
   cardVelocity('CARD_VELOCITY'),
   @JsonValue('PSP_TOPUP_NOT_CREDITED')

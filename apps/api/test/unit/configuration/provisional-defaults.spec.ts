@@ -1,7 +1,6 @@
 // Unitaires : valeurs provisoires de §17.2 (FR-003, C-006, R-07).
 import {
   completeJurisdictionProfile,
-  effectiveRefundDeadline,
   provisionalFields,
 } from '../../../src/configuration/provisional-defaults';
 
@@ -14,9 +13,7 @@ describe('profil de législation complété', () => {
       max_wallet_balance: null,
       unidentified_max_balance: null,
       breakage_destination: 'ORGANIZER',
-      min_refund_window_days: null,
       kyc_threshold: null,
-      late_claim_years: 5,
     });
     expect(profile.rules.taxes).toEqual({ VAT: { rate_bps: 1800, inclusive: true } });
     expect(provisionalFields(profile.rules)).toEqual(
@@ -62,25 +59,5 @@ describe('profil de législation complété', () => {
     expect(provisionalFields({})).toEqual([]);
     expect(provisionalFields(null)).toEqual([]);
     expect(provisionalFields({ provisional: ['x', { field: 'a' }] })).toEqual([]);
-  });
-});
-
-describe('date limite de remboursement', () => {
-  const end = new Date('2026-12-31T00:00:00Z');
-
-  it('saisie : elle fait foi', () => {
-    const explicit = new Date('2027-06-01T00:00:00Z');
-    expect(effectiveRefundDeadline(explicit, end)).toEqual({ value: explicit, source: 'EXPLICIT' });
-  });
-
-  it('absente : fin + 30 jours, provisoire', () => {
-    expect(effectiveRefundDeadline(null, end)).toEqual({
-      value: new Date('2027-01-30T00:00:00Z'),
-      source: 'PROVISIONAL_DEFAULT',
-    });
-  });
-
-  it('ni date limite ni fin : aucune', () => {
-    expect(effectiveRefundDeadline(null, null)).toBeNull();
   });
 });

@@ -44,7 +44,7 @@ REVOKE DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM cashless_app;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO cashless_app;
 REVOKE EXECUTE ON FUNCTION
   set_debit_authority(uuid, text, uuid), advance_device_seq(uuid), advance_device_chain(uuid), deposit_accounts(uuid),
-  check_wallet_limits(uuid, uuid, text, timestamptz), check_late_claim(ledger, text, jsonb), wallet_currency(uuid), ledger_jurisdiction(uuid),
+  check_wallet_limits(uuid, uuid, text, timestamptz), wallet_currency(uuid), ledger_jurisdiction(uuid),
   tenant_of_ledger(uuid), tenant_of_media(uuid), tenant_of_wallet(uuid), tenant_of_batch(uuid), tenant_of_event(uuid),
   tenant_of_device(uuid), tenant_of_gateway(uuid), ledger_purpose_balance(uuid, text[]), ledger_unsettled(uuid, text[])
 FROM cashless_app;

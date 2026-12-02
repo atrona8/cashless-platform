@@ -311,18 +311,6 @@
     "title": "Webhook hors délai",
     "detail": "L'horodatage du webhook est hors tolérance."
   },
-  "REFUND_NOT_ALLOWED": {
-    "title": "Remboursement impossible",
-    "detail": "Le remboursement n'est pas possible pour ce portefeuille."
-  },
-  "REFUND_WINDOW_CLOSED": {
-    "title": "Fenêtre de remboursement close",
-    "detail": "La fenêtre de remboursement est close."
-  },
-  "REFUND_ALREADY_OPEN": {
-    "title": "Remboursement déjà demandé",
-    "detail": "Une demande de remboursement est déjà ouverte pour ce portefeuille."
-  },
   "OTP_INVALID": {
     "title": "Code invalide",
     "detail": "Code à usage unique faux, expiré ou déjà utilisé."
@@ -350,10 +338,6 @@
   "APPROVAL_INVALID": {
     "title": "Validation refusée",
     "detail": "La seconde validation n'est pas valable."
-  },
-  "LATE_CLAIM_INVALID": {
-    "title": "Réclamation tardive hors bornes",
-    "detail": "La réclamation tardive ou l'annulation de casse dépasse les bornes permises."
   },
   "CARD_DAILY_LIMIT": {
     "title": "Plafond journalier de la carte atteint",

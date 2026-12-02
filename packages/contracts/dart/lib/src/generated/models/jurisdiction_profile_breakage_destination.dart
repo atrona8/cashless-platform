@@ -14,9 +14,7 @@ enum JurisdictionProfileBreakageDestination {
   @JsonValue('OPERATOR')
   valueOperator('OPERATOR'),
   @JsonValue('LEGAL_ACCOUNT')
-  legalAccount('LEGAL_ACCOUNT'),
-  @JsonValue('NONE')
-  none('NONE');
+  legalAccount('LEGAL_ACCOUNT');
 
   const JurisdictionProfileBreakageDestination(this.json);
 

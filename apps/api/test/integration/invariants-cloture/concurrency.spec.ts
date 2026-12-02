@@ -1,30 +1,15 @@
 // Mission 9b, WP14 (T063) : concurrence et invariants de la clôture, vus par ce qui est ÉCRIT (transactions, lignes,
-// états), jamais par le nombre de réponses. Quatre blocs :
+// états), jamais par le nombre de réponses. Trois blocs :
 //   1. NFR-001, étapes de clôture : 50 exécutions simultanées d'une même étape (50 clés), 50 rejeux d'une même clé.
 //   2. NFR-001, versements : 50 validations d'un même lot, 50 résultats d'un même versement, 50 rejeux d'une demande.
 //   3. SC-002 : versement au-delà du droit net (seul, par cumul de deux lots, après un FAILED recrédité) et lot
 //      validé par son auteur : 100 % refusés, aucune écriture.
-//   4. Décision 14 (OP-N126) : confirmation FAILED d'une demande de remboursement et rapprochement de sa ligne de
-//      relevé sur deux connexions : jamais « recrédit ET rapprochement ». Le test échoue si `match_statement_line`
-//      ne verrouille plus `refund_request`.
-// Invariants de data-model.md 1 à 4 vérifiés à la fin de chaque bloc.
+// Le 4e bloc (décision 14, recrédit d'un remboursement et rapprochement) est retiré avec les demandes de
+// remboursement (mission B, C-006). Invariants de data-model.md 1 à 3 vérifiés à la fin de chaque bloc.
 import { randomUUID } from 'node:crypto';
-import { commitWhileWaiting, withOwner } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
 import { createClosingWorld, type ClosingWorld } from '../closing/closing-world';
 import { PayoutWorld } from '../payouts/payout-fixtures';
-import {
-  confirm,
-  countOfType,
-  createRefundWorld,
-  createStaff,
-  openRequest,
-  proposeAndExecute,
-  requestState,
-  type RefundWorld,
-  type Staff,
-} from '../refunds/refund-flow-fixtures';
-import { expectRefundInvariants } from '../refunds/refund-invariants';
 
 jest.setTimeout(600_000);
 
@@ -44,7 +29,7 @@ describe('clôture : étapes concurrentes (NFR-001)', () => {
 
   it('50 exécutions simultanées de la même étape (50 clés) : une seule série d’écritures, aucun 500', async () => {
     const results = await Promise.all(
-      Array.from({ length: 50 }, () => w.post('/closing-steps/PITCH_FEES')),
+      Array.from({ length: 50 }, () => w.post('/closing-steps/BREAKAGE')),
     );
     expect(results.filter((r) => r.status >= 500)).toEqual([]);
     expect(results.filter((r) => r.status !== 200)).toEqual([]);
@@ -54,12 +39,14 @@ describe('clôture : étapes concurrentes (NFR-001)', () => {
 
   it('50 rejeux d’une même clé sur l’étape suivante : une seule écriture de plus', async () => {
     const key = randomUUID();
+    const before = await w.counts();
     const results = await Promise.all(
-      Array.from({ length: 50 }, () => w.post('/closing-steps/OPERATOR_FEE', undefined, key)),
+      Array.from({ length: 50 }, () => w.post('/closing-steps/DEPOSIT_FORFEIT', undefined, key)),
     );
     expect(results.filter((r) => r.status >= 500)).toEqual([]);
     expect(results.filter((r) => r.status === 200).length).toBeGreaterThan(0);
-    expect((await w.counts()).closing).toBe(2);
+    // La caution acquise s'écrit sous la clé `deposit-forfeit:<support>` : une transaction de plus, pas cinquante.
+    expect((await w.counts()).total).toBe(before.total + 1);
   });
 
   it('invariant 1 : une étape au plus une fois par événement ; grand livre équilibré', async () => {
@@ -68,7 +55,7 @@ describe('clôture : étapes concurrentes (NFR-001)', () => {
       [w.fx.eventId],
     );
     expect(rows.every((r) => r.n === 1)).toBe(true);
-    expect(rows.map((r) => r.step).sort()).toEqual(['OPERATOR_FEE', 'PITCH_FEES']);
+    expect(rows.map((r) => r.step).sort()).toEqual(['BREAKAGE', 'DEPOSIT_FORFEIT']);
     expect(await unbalanced()).toEqual([]);
   });
 });
@@ -223,118 +210,5 @@ describe('versements : concurrence (NFR-001) et refus (SC-002)', () => {
       [p.ledger],
     );
     expect(negative[0]!.n).toBe(0);
-  });
-});
-
-describe('décision 14 (OP-N126) : recrédit d’un FAILED et rapprochement de sa ligne, deux connexions', () => {
-  let r: RefundWorld;
-  let s: Staff;
-  const failed = { outcome: 'FAILED', failure_reason: 'Paiement non abouti.' };
-
-  beforeAll(async () => {
-    r = await createRefundWorld();
-    s = await createStaff(r.w);
-  }, 300_000);
-  afterAll(async () => {
-    await r.app.close();
-  });
-
-  const processing = async () => {
-    const req = await openRequest(r.w, { funds: 25_000 });
-    expect((await proposeAndExecute(r, s.adminA, s.adminB, req.id)).body.status).toBe('EXECUTED');
-    return { ...req, tx: (await requestState(req.id)).transaction_id! };
-  };
-  /** Ligne de relevé non rapprochée, de référence `ref`, sur le compte de sortie d'argent. */
-  const statementLine = (ref: string) =>
-    withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [r.w.ops.a]);
-      const { rows } = await db.query<{ id: string }>(
-        `INSERT INTO external_statement_line (operator_id, ledger_id, account_id, source, external_ref, value_date, amount)
-         SELECT $1, a.ledger_id, a.id, 'wave', $3, current_date, -24500
-           FROM account a WHERE a.ledger_id = $2 AND a.code = 'A-PSP-WAVE' RETURNING id::text`,
-        [r.w.ops.a, r.w.ids.ledgerA, ref],
-      );
-      return rows[0]!.id;
-    });
-  const match = (line: string, tx: string) =>
-    withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [r.w.ops.a]);
-      return db
-        .query('SELECT match_statement_line($1::bigint, $2::uuid, NULL, $3::uuid)', [
-          line,
-          tx,
-          s.adminA.userId,
-        ])
-        .then(
-          () => ({ ok: true as const, code: '' }),
-          (e: { code?: string }) => ({ ok: false as const, code: e.code ?? '?' }),
-        );
-    });
-  const lineState = async (line: string) =>
-    (
-      await ownerRows<{ matched_tx_id: string | null }>(
-        'SELECT matched_tx_id FROM external_statement_line WHERE id = $1::bigint',
-        [line],
-      )
-    )[0]!;
-
-  it('déterministe : un recrédit FAILED validé pendant que le rapprochement attend le verrou de la demande : rapprochement refusé (CL043), ligne non rapprochée', async () => {
-    const req = await processing();
-    const line = await statementLine(`BK-${req.id.slice(0, 8)}`);
-    // La confirmation FAILED tient le verrou de la demande (écriture non validée) ; le rapprochement arrive ensuite.
-    const outcome = await commitWhileWaiting(
-      {
-        sql: `UPDATE refund_request SET status = 'FAILED', failure_reason = 'test', reversal_transaction_id = transaction_id,
-                     confirmed_by = approved_by, confirmed_at = clock_timestamp() WHERE id = $1 AND status = 'PROCESSING'`,
-        params: [req.id],
-      },
-      { role: 'postgres', statement: 'match_statement_line' },
-      () => match(line, req.tx),
-    );
-    expect(outcome).toEqual({ ok: false, code: 'CL043' });
-    expect((await lineState(line)).matched_tx_id).toBeNull();
-    expect((await requestState(req.id)).status).toBe('FAILED');
-  });
-
-  it('course réelle : 8 demandes, confirmation FAILED (HTTP) et rapprochement lancés ensemble : jamais recrédit ET rapprochement', async () => {
-    const results: string[] = [];
-    for (let i = 0; i < 8; i++) {
-      const req = await processing();
-      const line = await statementLine(`BK-${req.id.slice(0, 8)}`);
-      const reversalsBefore = await countOfType(r.w.ids.ledgerA, 'REVERSAL');
-      const [conf, matched] = await Promise.all([
-        confirm(r, s.adminC, req.id, failed),
-        match(line, req.tx),
-      ]);
-      const state = await requestState(req.id);
-      const isMatched = (await lineState(line)).matched_tx_id !== null;
-      const reversals = (await countOfType(r.w.ids.ledgerA, 'REVERSAL')) - reversalsBefore;
-      // Jamais les deux ensemble.
-      expect(state.status === 'FAILED' && isMatched).toBe(false);
-      if (state.status === 'FAILED') {
-        expect([conf.status, reversals, matched.ok]).toEqual([200, 1, false]);
-        results.push('recrédité');
-      } else {
-        // Le rapprochement a gagné : recrédit refusé (409), aucune contre-passation.
-        expect([state.status, conf.status, reversals, isMatched]).toEqual([
-          'PROCESSING',
-          409,
-          0,
-          true,
-        ]);
-        results.push('rapproché');
-      }
-    }
-    expect(results).toHaveLength(8);
-    await expectRefundInvariants({ ledgerId: r.w.ids.ledgerA });
-  });
-
-  it('invariant 4 : une ligne rapprochée au plus une fois, même sous 10 rapprochements simultanés', async () => {
-    const req = await processing();
-    const line = await statementLine(`BK-${req.id.slice(0, 8)}`);
-    const all = await Promise.all(Array.from({ length: 10 }, () => match(line, req.tx)));
-    expect(all.filter((x) => x.ok)).toHaveLength(1);
-    expect(all.filter((x) => !x.ok).every((x) => x.code === 'CL043')).toBe(true);
-    expect((await lineState(line)).matched_tx_id).toBe(req.tx);
   });
 });

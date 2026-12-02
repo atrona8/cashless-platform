@@ -61,7 +61,8 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     operationId: 'releaseMedia',
     kind: 'DEBIT',
     layer: 'HTTP',
-    protection: 'media/lifecycle/release.service.ts:90 (solde central non sûr sous EDGE)',
+    protection:
+      'media/lifecycle/release.service.ts (solde central non sûr sous EDGE, avant toute écriture : caution, casse, restitution)',
   },
   {
     route: 'POST /me/media',
@@ -83,16 +84,8 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     operationId: 'receivePspWebhook',
     kind: 'DEBIT',
     layer: 'ENGINE',
-    protection: `chargebacks/chargeback.service.ts:154 (CHARGEBACK, source PSP_WEBHOOK) ; ${CL006}`,
+    protection: `chargebacks/chargeback.service.ts:151 (CHARGEBACK, source PSP_WEBHOOK) ; ${CL006}`,
     note: 'Contestation : débit du portefeuille. Les paiements acceptés du même webhook sont des crédits.',
-  },
-  {
-    route: 'POST /chargebacks/{chargeback_id}/approval-requests',
-    operationId: 'requestLateChargeback',
-    kind: 'DEBIT',
-    layer: 'ENGINE',
-    protection: `chargebacks/chargeback.service.ts:154 (CHARGEBACK, source BACKOFFICE) ; ${CL006}`,
-    note: 'La demande ne débite rien ; l’exécution à l’approbation passe FAILED (DEBIT_AUTHORITY_EDGE).',
   },
   {
     route: 'POST /offline-batches',
@@ -107,8 +100,8 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     operationId: 'approveApprovalRequest',
     kind: 'DEBIT',
     layer: 'ENGINE',
-    protection: `refunds/wallet-refund-action.ts:157 (garde EDGE de l'exécution WALLET_REFUND, 409 avant toute écriture) ; ${CL006}`,
-    note: 'Exécution de WALLET_REFUND à l’approbation : la demande d’approbation passe FAILED, la demande de remboursement reste REQUESTED. Les autres actions approuvées gardent leurs propres gardes.',
+    protection: `gardes propres de chaque action approuvée (le remboursement de solde est retiré, ADR-302) ; ${CL006}`,
+    note: 'Exécution à l’approbation : sous EDGE, la demande d’approbation passe FAILED (DEBIT_AUTHORITY_EDGE) avant toute écriture.',
   },
   {
     route: 'POST /payment-intents/{payment_intent_id}/capture',
@@ -116,14 +109,6 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     kind: 'DEBIT',
     layer: 'ABSENT',
     protection: 'aucune route dans apps/api/src (contrat seulement)',
-  },
-  {
-    route: 'POST /ledgers/{ledger_id}/late-claims',
-    operationId: 'postLateClaim',
-    kind: 'DEBIT',
-    layer: 'ENGINE',
-    protection: `late-claims/late-claim-scope.ts (checkLateScope : refuseUnderEdge avant toute écriture, demande puis exécution LATE_CLAIM, 409) ; ${CL006}`,
-    note: 'Demande à deux personnes : la demande ne débite rien ; l’exécution (BREAKAGE_REVERSAL puis WALLET_REFUND) repasse la garde, la demande d’approbation passe FAILED.',
   },
   {
     route: 'POST /topups/cash',
@@ -149,13 +134,6 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     protection: 'media/lifecycle/deposit.service.ts:154 (DEPOSIT_REFUNDED : rend la caution)',
   },
   {
-    route: 'POST /media/{media_id}/cash-due-refunds',
-    operationId: 'refundCashDue',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection: 'compte « espèces dues » (pas un compte de portefeuille) : hors de la garde CL006',
-  },
-  {
     route: 'POST /taps',
     operationId: 'createTap',
     kind: 'NEUTRAL',
@@ -169,61 +147,5 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     layer: 'HTTP',
     protection:
       'begin_cash_close lève CL029 sous EDGE (0059:402) : 409 CONFLICT_STATE, sens de CL029 inchangé',
-  },
-  {
-    route: 'POST /refund-requests/{refund_request_id}/confirm',
-    operationId: 'confirmRefundRequest',
-    kind: 'CREDIT',
-    layer: 'HTTP',
-    protection:
-      'garde EDGE de refunds/refund-confirm.service.ts:117 (409 avant le REVERSAL : un crédit n’est pas refusé par CL006) ; PAID n’écrit rien',
-  },
-  {
-    route: 'POST /me/refund-requests',
-    operationId: 'createMyRefundRequest',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection:
-      'refunds/ : aucune écriture au grand livre (état de la demande de remboursement seulement)',
-  },
-  {
-    route: 'GET /me/refund-requests',
-    operationId: 'listMyRefundRequests',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection:
-      'refunds/ : aucune écriture au grand livre (état de la demande de remboursement seulement)',
-  },
-  {
-    route: 'GET /refund-requests',
-    operationId: 'listRefundRequests',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection:
-      'refunds/ : aucune écriture au grand livre (état de la demande de remboursement seulement)',
-  },
-  {
-    route: 'POST /refund-requests/{refund_request_id}/reject',
-    operationId: 'rejectRefundRequest',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection:
-      'refunds/ : aucune écriture au grand livre (état de la demande de remboursement seulement)',
-  },
-  {
-    route: 'POST /refund-requests/{refund_request_id}/holder-decision',
-    operationId: 'decideRefundRequestAsHolder',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection:
-      'refunds/ : aucune écriture au grand livre (état de la demande de remboursement seulement)',
-  },
-  {
-    route: 'POST /refund-requests/{refund_request_id}/approve',
-    operationId: 'approveRefundRequest',
-    kind: 'NEUTRAL',
-    layer: 'CLASSIFIED',
-    protection:
-      'refunds/ : aucune écriture au grand livre (état de la demande de remboursement seulement)',
   },
 ];

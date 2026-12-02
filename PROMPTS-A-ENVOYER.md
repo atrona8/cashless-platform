@@ -1059,6 +1059,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : Étape 0.
 
+> **Implémentée et relue le 02/12/2026, non acceptée, non fusionnée : lots WP01 à WP10 (ADR-309)** (`review`, `accept` et
+> `consolidate` non faits). Note aux équipes : `docs/passation-B/note-equipes.md`.
 > **Plan fait le 02/12/2026** (ADR-309) : garde sur l'historique en base ; contestation tardive et régularisation
 > tardive retirées (écart accepté, OP-N222, transmis à H) ; casse au guichet de retour (SPEC 2.0 §7.9) ; OP-N223 transmis
 > à la V2 de la passerelle.
@@ -1067,8 +1069,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 - [ ] /spec-kitty.specify Retrait des remboursements de solde (SPEC 2.0 §2, ADR-302, ADR-307 point 5) : demandes et approbations de remboursement, `WALLET_REFUND`, `LATE_CLAIM`, `refund_request`, réclamations tardives, `REFUND_WINDOW`, `late_claims_until`, `check_late_claim`, `LATE_CHARGEBACK`, espèces à rendre (`refund_cash_due`, `L-ESP-A-RENDRE`), `settle_balance` de `releaseMedia`, rendu partiel en espèces de la mission 9c (ADR-233, ADR-234) ; casse définitive à la fin de l'événement ; dépassement de plafond du guichet refusé.
 - [x] /spec-kitty.plan Étape 0. Retraits du contrat autorisés (ADR-307). Reprendre ce qui reste utile de la mission 11c (en pause, `docs/passation-11c/`) dans B et C ; OP-N155 (IBAN de `refund_request`) à reclasser. Les tests d'un domaine retiré partent avec son code. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission retrait-remboursements-01M8VDPK
+- [x] /spec-kitty.tasks (02/12/2026)
+- [x] spec-kitty next --agent claude --mission retrait-remboursements-01M8VDPK (02/12/2026)
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty consolidate --mission [slug réel]
@@ -1098,6 +1100,10 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : B, J (compte de la plateforme et écriture de conversion, besoin du porteur du 02/12/2026).
 
+> **Hérité de la mission B (ADR-309)** : `createCashTopup` refuse déjà la recharge au-delà du plafond (`422
+> WALLET_LIMIT_EXCEEDED`, rien d'écrit, plus de découpage ni d'espèces dues) ; `createDeskTopup` hérite de ce refus
+> (`cash-topup.spec.ts`).
+
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL066` à `OFFLINE_NOT_ALLOWED` (ADR-298), déjà pris sur `main` par la 11b (0101, anomalie introuvable) : choisir un numéro libre avant la migration et corriger la cible.
 
 - [ ] /spec-kitty.specify Guichet sans PSP et deux détenteurs (SPEC 2.0 §5, §8.5, §11 ; ADR-292 à ADR-294, ADR-298) : `createDeskTopup` (moyens `CASH` et `OTHER`) remplace `createCashTopup` ; comptes « Autre » par moyen et par événement (preuve au-delà de 10 000, superviseur au-delà de 50 000, photo effacée à 90 jours) ; compte `A-DETENTEUR-<titulaire>` à la place de `CASH_DEPOSIT`, `A-TRANSIT` et `A-BANQUE-*` ; fermeture de caisse par moyen ; positions des détenteurs et invariant G9.
@@ -1114,6 +1120,11 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : B.
 
+> **Hérité de la mission B (ADR-309, OP-N225 — bloque la production : non décidé par le porteur, à lui soumettre)** : au guichet de retour, un appel de
+> `releaseMedia` sans corps passe le solde en casse sans confirmation vérifiée par le serveur (décision du porteur du
+> 02/12/2026 : gardé tel quel). D exige la confirmation côté serveur ; les tests `release-breakage.spec.ts` et
+> `release-chaining.spec.ts` (cas « settle_balance (retiré) ») sont à réécrire.
+>
 > **Hérité de la mission B (ADR-309)** : la casse est écrite en tête du règlement (première étape de `SETTLING`) ;
 > le passage `RETIRED` des bracelets encore rattachés se place après elle. Au guichet de retour, B écrit déjà la casse
 > du solde avant `release_media` ; D restreint le guichet aux cautions rendues et aux lots `POOL`.
@@ -1185,7 +1196,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Dette héritée de la mission B (OP-N222, ADR-309) — bloque la production** : depuis B, une contestation carte
 > reçue après le verrouillage d'un grand livre d'événement n'est écrite nulle part (`CL003`, webhook brut en échec).
 > H la lève : toute contestation s'écrit dans le grand livre de l'app (`CHARGEBACK`, `L-OPE-PERTES` au-delà du solde),
-> avec un test.
+> avec un test. Tests de borne de B à lever : `tests_psp_topups.sql` (« contestation tardive : refusée (CL003, OP-N222) »),
+> `tests_refund_removal.sql` (section 2) et `integration/chargebacks/late-chargeback-refused.spec.ts`.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL067` à `APP_WALLET_SCOPE` (ADR-302), déjà pris sur `main` par la 11b (0101, anomalie non classable) : choisir un numéro libre avant la migration et corriger la cible.
 
@@ -1391,7 +1403,9 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Mission **non planifiée en V1** : reprise de la passerelle locale quand la V2 sera décidée. Dépend de : mission A
 > (ADR-304, ADR-308) et de la recette V1. À spécifier alors ; l'entrée ci-dessous porte la dette que la mission A lui
-> transmet (règle 3 de `CLAUDE.md`).
+> transmet (règle 3 de `CLAUDE.md`). **Dette héritée de la mission B (OP-N223, ADR-309)** : `edge_counter_op` refuse
+> toute recharge en espèces `EDGE_SYNC` (`ACCOUNT_MISSING`) ; la V2 la fait refuser proprement au plafond, test à
+> l'appui (`tests_edge_fixes.sql`, `tests_edge_counter_ops.sql`, `tests_refund_drops.sql`).
 >
 > **Dette héritée de la mission A** : **OP-N218** (l'interrupteur `gateway_v2_switch` est ouvrable par le propriétaire de
 > la base ; levée : suppression de l'interrupteur ou garde de production en base) ; **OP-N220** (scan Trivy de l'image de

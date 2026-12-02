@@ -84,7 +84,6 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
     const profileBody = {
       country_code: 'CI',
       valid_from: '2026-01-01',
-      min_refund_window_days: 30,
       rules: { taxes: { VAT: { rate_bps: 1800, inclusive: true } } },
     };
     const profileCreation = await platform.post('/jurisdiction-profiles', profileBody);
@@ -167,7 +166,6 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
     expect(event.body).toMatchObject({
       status: 'DRAFT',
       currency: 'XOF',
-      refund_deadline_source: 'PROVISIONAL_DEFAULT',
     });
     const eventId = event.body.event_id as string;
     expect(
@@ -175,13 +173,13 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
         `SELECT status, (SELECT count(*)::int FROM account a WHERE a.ledger_id = l.id) AS accounts FROM ledger l WHERE l.id = $1`,
         [event.body.ledger_id],
       ),
-    ).toEqual([{ status: 'OPEN', accounts: 28 }]);
-    // Borne du profil : un remboursement à 10 jours est refusé quand la loi en impose 30, et le message cite la règle.
-    const tooShort = await organizerAdmin.patch(`${O}/events/${eventId}`, {
+    ).toEqual([{ status: 'OPEN', accounts: 27 }]);
+    expect(event.body).not.toHaveProperty('refund_deadline');
+    // Plus de date limite de remboursement : le champ est refusé comme tout champ inconnu.
+    const refused = await organizerAdmin.patch(`${O}/events/${eventId}`, {
       refund_deadline: '2026-12-30T06:00:00Z',
     });
-    expect(tooShort.status).toBe(422);
-    expect(JSON.parse(tooShort.text).detail).toContain('jurisdiction.min_refund_window_days');
+    expect(refused.status).toBe(400);
 
     const participations: string[] = [];
     for (const [name, link] of [

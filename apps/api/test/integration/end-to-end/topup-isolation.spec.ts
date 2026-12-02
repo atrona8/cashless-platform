@@ -53,7 +53,6 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 6 (
   let sessionA = '';
   let topupA = '';
   let walletA = '';
-  let chargebackA = '';
   let blockedWallet = '';
   const cw = () => c.cw;
   const p = () => c.p;
@@ -109,7 +108,6 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 6 (
     const credited = await c.credited({ amount: 10_000 });
     await c.spend(credited.walletId, Number(credited.net));
     await c.handle(credited.row, c.notification(credited.row, c.disputeId(), 2_000));
-    chargebackA = (await c.chargebacks(credited.row.topupId))[0]!.psp_chargeback_id;
     blockedWallet = credited.walletId;
   }, 400_000);
   afterAll(async () => {
@@ -236,9 +234,6 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 6 (
       requestWalletUnblock: each('requestWalletUnblock', (who) =>
         cw().bo('POST', `/wallets/${blockedWallet}/unblock/approval-requests`, who, {}),
       ),
-      requestLateChargeback: each('requestLateChargeback', (who) =>
-        cw().bo('POST', `/chargebacks/${chargebackA}/approval-requests`, who, {}),
-      ),
       receivePspWebhook: [
         {
           op: 'receivePspWebhook',
@@ -251,7 +246,8 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 6 (
 
   it('garde du contrat : chaque opération de la mission a un cas, aucun cas orphelin', () => {
     const operations = missionOperations();
-    expect(operations.length).toBeGreaterThanOrEqual(19);
+    // Mission B (ADR-307) : 19 - 1, `requestLateChargeback` retirée du contrat.
+    expect(operations.length).toBeGreaterThanOrEqual(18);
     expect(Object.keys(cases()).sort()).toEqual(operations);
   });
 

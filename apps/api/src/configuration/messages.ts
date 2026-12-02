@@ -68,12 +68,6 @@ const TEMPLATES: Record<string, Record<Language, Template>> = {
     en: (v) =>
       `cash_refund_single_max: ${v.requested} exceeds the maximum set by the operator, ${v.limit} (${v.source}).`,
   },
-  'jurisdiction.min_refund_window_days': {
-    fr: (v) =>
-      `Date limite de remboursement ${v.requested} refusée : le profil de législation ${v.source} impose au plus tôt ${v.limit} (règle jurisdiction.min_refund_window_days).`,
-    en: (v) =>
-      `Refund deadline ${v.requested} rejected: jurisdiction profile ${v.source} requires ${v.limit} at the earliest (rule jurisdiction.min_refund_window_days).`,
-  },
 };
 
 const FALLBACK: Record<Language, Template> = {

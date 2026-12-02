@@ -426,28 +426,23 @@ describe('statuts d’un événement', () => {
     it('jusqu’à CLOSED : le grand livre soldé est verrouillé ; plus aucun passage ensuite', async () => {
       const eventId = await newEvent();
       await goLive(eventId);
-      // Mission 9b : les étapes de clôture sont faites (ou sans objet) et l'échéance de remboursement atteinte.
+      // Les six étapes de clôture, la casse d'abord, se font en SETTLING (faites ou sans objet), puis CLOSED direct.
       const step = (name: string) =>
         send('post', organizerAdmin, `${EVENTS()}/${eventId}/closing-steps/${name}`);
-      for (const to of ['CLOSING', 'RECONCILING', 'SETTLING', 'REFUND_WINDOW', 'CLOSED']) {
-        if (to === 'REFUND_WINDOW')
-          for (const name of ['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE'])
-            expect([name, (await step(name)).status]).toEqual([name, 200]);
-        if (to === 'CLOSED') {
-          await rows(
-            `UPDATE event SET refund_deadline = clock_timestamp() - interval '1 minute' WHERE id = $1`,
-            [eventId],
-          );
+      for (const to of ['CLOSING', 'RECONCILING', 'SETTLING', 'CLOSED']) {
+        if (to === 'CLOSED')
           for (const name of [
-            'OPERATOR_FEE_REGULARIZATION',
             'BREAKAGE',
             'DEPOSIT_FORFEIT',
             'PROMO_EXPIRY',
+            'PITCH_FEES',
+            'OPERATOR_FEE',
+            'PLATFORM_FEE',
           ])
             expect([name, (await step(name)).status]).toEqual([name, 200]);
-        }
         expect([to, (await transition(organizerAdmin, eventId, to)).status]).toEqual([to, 200]);
       }
+      expect((await transition(organizerAdmin, eventId, 'REFUND_WINDOW')).status).toBe(422);
       expect(
         await rows(`SELECT status FROM ledger WHERE scope_type = 'EVENT' AND scope_id = $1`, [
           eventId,

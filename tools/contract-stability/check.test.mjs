@@ -139,6 +139,10 @@ function mergeAdditions(d) {
   for (const [k, v] of Object.entries(add.components.schemas)) {
     if (k.startsWith('Edge') && k !== 'EdgeSyncBatch') d.components.schemas[k] = v;
   }
+  // Mission B (ADR-307) : `REFUND_WINDOW` est retirée du statut d'événement ; l'empreinte épinglée de
+  // `EdgeEventSettings` est celle d'après (recalculée à la baisse), l'extrait de la mission 8 porte l'ancienne.
+  const st = d.components.schemas.EdgeEventSettings.properties.status;
+  st.enum = st.enum.filter((v) => v !== 'REFUND_WINDOW');
 }
 test('T11 les seuls ajouts de l extrait : code 0, uniquement ADMISE', () => {
   const { code, out } = runTool(['--candidate', candidate(mergeAdditions)]);
@@ -158,7 +162,10 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission A (passerelle reportée en V2, ADR-307, ADR-308) : 17 de plus (5 x-release et 5 descriptions des
   // opérations /edge/*, la réponse 422 et la description de requestDebitAuthorityChange, la valeur et la
   // description de ProblemCode, deux `deprecated` et deux descriptions de cash_topup_offline) = 334.
-  assert.match(out, /334 admise\(s\), 0 refusée/);
+  // mission B (retrait des remboursements, ADR-307) : 334 - 22 entrées sans objet (opérations et schémas retirés,
+  // lignes x-roles des 9 opérations de la référence retirées, descriptions revenues à celles de la référence) +
+  // 15 descriptions réécrites de la référence + 56 retraits = 373.
+  assert.match(out, /373 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');
@@ -410,4 +417,285 @@ test('ADR-215 description épinglée : texte d avant différent, refusé', () =>
   const { code, out } = runTool(['--candidate', file, '--baseline-json', forged]);
   assert.equal(code, 2, out);
   assert.ok(out.includes(`Pointeur refusé : ${IDEM}`), out);
+});
+
+// ---- WP08 (mission B, ADR-307) : retrait admis, épinglé un par un par empreinte et par décision.
+const ADR_FILE = join(TMP, 'adr-essai.md');
+writeFileSync(ADR_FILE, '# ADR\n\n## ADR-307 — Retrait de test\n\ntexte\n');
+const OP_PATH = '/media/{media_id}/cash-due-refunds';
+const OP_PTR = '/paths/~1media~1{media_id}~1cash-due-refunds';
+const REMOVED_VALUE = 'WALLET_REFUND';
+const ENUM_PTR = '/components/schemas/TransactionType/enum';
+
+function pinnedWith(removals) {
+  counter += 1;
+  const file = join(TMP, `pinned-${counter}.json`);
+  writeFileSync(file, JSON.stringify({ ...PINNED, admitted_removals: removals }));
+  return file;
+}
+/** Entrée `removal` valide (empreinte calculée sur la référence). */
+const removal = (pointer, value, decision = 'ADR-307') => ({
+  pointer,
+  kind: 'removal',
+  sha256: subtreeHash(value),
+  decision,
+});
+const enumRemoval = (value, pointer = ENUM_PTR, decision = 'ADR-307') => ({
+  pointer,
+  kind: 'enum-removal',
+  value,
+  decision,
+});
+function runRemoval(mutate, removals, { adr = ADR_FILE } = {}) {
+  return runTool([
+    '--candidate',
+    candidate(mutate),
+    '--baseline-json',
+    pinnedWith(removals),
+    '--adr-file',
+    adr,
+  ]);
+}
+const dropOp = (d) => delete d.paths[OP_PATH];
+const dropEnum = (value) => (d) => {
+  const e = d.components.schemas.TransactionType.enum;
+  e.splice(e.indexOf(value), 1);
+};
+function refusedAt(r, pointer) {
+  assert.equal(r.code, 2, r.out);
+  assert.ok(r.out.includes(`Pointeur refusé : ${pointer}`), r.out);
+}
+
+test('WP08 1 retrait admis d une opération sans x-edge-available : code 0, ADMISE', () => {
+  assert.equal(edgeOpsOf(fresh()), edgeOpsOf(fresh()));
+  const r = runRemoval(dropOp, [removal(OP_PTR, fresh().paths[OP_PATH])]);
+  assert.equal(r.code, 0, r.out);
+  assert.ok(r.out.includes(`ADMISE REMOVE ${OP_PTR} (liste blanche (removal))`), r.out);
+});
+function edgeOpsOf(d) {
+  return JSON.stringify(d.paths[OP_PATH]).includes('x-edge-available');
+}
+test('WP08 2 le même retrait sans entrée : code 2, pointeur nommé', () => {
+  const r = runRemoval(dropOp, []);
+  refusedAt(r, OP_PTR);
+  assert.match(r.out, /sans entrée removal/);
+});
+test('WP08 3 empreinte fausse (un caractère changé) : code 2', () => {
+  const good = removal(OP_PTR, fresh().paths[OP_PATH]);
+  const bad = {
+    ...good,
+    sha256: `${good.sha256.startsWith('0') ? '1' : '0'}${good.sha256.slice(1)}`,
+  };
+  const r = runRemoval(dropOp, [bad]);
+  refusedAt(r, OP_PTR);
+  assert.match(r.out, /empreinte/);
+});
+test('WP08 4 décision absente du fichier d ADR, libre ou vide : code 2', () => {
+  const value = fresh().paths[OP_PATH];
+  for (const decision of ['ADR-999', 'porteur', '', null, 'ADR-12x']) {
+    const r = runRemoval(dropOp, [removal(OP_PTR, value, decision)]);
+    refusedAt(r, OP_PTR);
+    assert.match(r.out, /décision/);
+  }
+  // casse de la forme : refusée aussi
+  refusedAt(runRemoval(dropOp, [removal(OP_PTR, value, 'adr-307')]), OP_PTR);
+});
+test('WP08 5 retrait plus large (chemin entier) ou plus étroit (méthode) : code 2', () => {
+  const item = fresh().paths['/payments'];
+  const methodPtr = '/paths/~1payments/post';
+  const entry = removal(methodPtr, item.post);
+  const wide = runRemoval((d) => delete d.paths['/payments'], [entry]);
+  refusedAt(wide, '/paths/~1payments');
+  const narrow = runRemoval((d) => delete d.paths['/payments'].post.responses['409'], [entry]);
+  refusedAt(narrow, '/paths/~1payments/post/responses/409');
+});
+test('WP08 6 retrait admis et ajout hors liste blanche dans le même candidat : code 2', () => {
+  const r = runRemoval(
+    (d) => {
+      dropOp(d);
+      d.components.schemas.Nouveau = { type: 'object' };
+    },
+    [removal(OP_PTR, fresh().paths[OP_PATH])],
+  );
+  refusedAt(r, '/components/schemas/Nouveau');
+});
+test('WP08 7 enum-removal : valeur épinglée retirée au milieu admise, le reste refusé', () => {
+  const entry = enumRemoval(REMOVED_VALUE);
+  const enumValues = fresh().components.schemas.TransactionType.enum;
+  const idx = enumValues.indexOf(REMOVED_VALUE);
+  assert.ok(idx > 0 && idx < enumValues.length - 1, 'valeur au milieu du tableau');
+  const ok = runRemoval(dropEnum(REMOVED_VALUE), [entry]);
+  assert.equal(ok.code, 0, ok.out);
+  assert.ok(ok.out.includes(`ADMISE REMOVE ${ENUM_PTR}`), ok.out);
+  const other = runRemoval(
+    (d) => {
+      dropEnum(REMOVED_VALUE)(d);
+      dropEnum('BREAKAGE')(d);
+    },
+    [entry],
+  );
+  refusedAt(other, ENUM_PTR);
+  refusedAt(runRemoval(dropEnum(REMOVED_VALUE), [enumRemoval('BREAKAGE')]), ENUM_PTR);
+  const added = runRemoval(
+    (d) => {
+      dropEnum(REMOVED_VALUE)(d);
+      d.components.schemas.TransactionType.enum.push('NOUVELLE');
+    },
+    [entry],
+  );
+  refusedAt(added, ENUM_PTR);
+  const reordered = runRemoval(
+    (d) => {
+      dropEnum(REMOVED_VALUE)(d);
+      d.components.schemas.TransactionType.enum.reverse();
+    },
+    [entry],
+  );
+  refusedAt(reordered, ENUM_PTR);
+  const noDecision = runRemoval(dropEnum(REMOVED_VALUE), [
+    enumRemoval(REMOVED_VALUE, ENUM_PTR, 'x'),
+  ]);
+  refusedAt(noDecision, ENUM_PTR);
+});
+test('WP09 enum-removal et valeur ajoutée déjà épinglée (enum-value) dans le même tableau', () => {
+  const ptr = '/components/schemas/ProblemCode/enum';
+  const [first, second] = fresh().components.schemas.ProblemCode.enum;
+  const NEW = 'VALEUR_AJOUTEE_ESSAI';
+  const pin = (value, pointer = `${ptr}/96`) => ({
+    ...PINNED,
+    admitted_removals: [enumRemoval(first, ptr), enumRemoval(second, ptr)],
+    admitted_additions: [
+      ...PINNED.admitted_additions,
+      { pointer, kind: 'enum-value', sha256: subtreeHash(value) },
+    ],
+  });
+  const run = (mutate, pinned) => {
+    counter += 1;
+    const file = join(TMP, `pinned-ev-${counter}.json`);
+    writeFileSync(file, JSON.stringify(pinned));
+    return runTool([
+      '--candidate',
+      candidate(mutate),
+      '--baseline-json',
+      file,
+      '--adr-file',
+      ADR_FILE,
+    ]);
+  };
+  const dropAndAppend = (d) => {
+    const e = d.components.schemas.ProblemCode.enum;
+    e.splice(0, 2);
+    e.push(NEW);
+  };
+  const ok = run(dropAndAppend, pin(NEW));
+  assert.equal(ok.code, 0, ok.out);
+  assert.ok(ok.out.includes(`ADMISE REMOVE ${ptr}`), ok.out);
+  // la valeur ajoutée n'est pas épinglée : refusée
+  refusedAt(run(dropAndAppend, pin('AUTRE_VALEUR')), ptr);
+  // l'entrée d'une autre valeur ne vaut pas pour celle-ci, et une entrée ne sert qu'une fois
+  refusedAt(
+    run((d) => {
+      dropAndAppend(d);
+      d.components.schemas.ProblemCode.enum.push(NEW);
+    }, pin(NEW)),
+    ptr,
+  );
+  // la valeur ajoutée n'est pas en fin de tableau : refusée
+  refusedAt(
+    run((d) => {
+      const e = d.components.schemas.ProblemCode.enum;
+      e.splice(0, 2);
+      e.splice(3, 0, NEW);
+    }, pin(NEW)),
+    ptr,
+  );
+  // l'entrée d'une valeur épinglée dans un autre tableau ne vaut pas ici
+  refusedAt(run(dropAndAppend, pin(NEW, '/components/schemas/EventStatus/enum/9')), ptr);
+});
+test('WP08 8 étiquette de /tags (valeur objet) : admise avec entrée, refusée sans', () => {
+  const tag = fresh().tags[0];
+  const drop = (d) => d.tags.splice(0, 1);
+  const ok = runRemoval(drop, [enumRemoval(tag, '/tags')]);
+  assert.equal(ok.code, 0, ok.out);
+  refusedAt(runRemoval(drop, []), '/tags');
+  refusedAt(runRemoval(drop, [enumRemoval({ ...tag, name: 'Autre' }, '/tags')]), '/tags');
+});
+test('WP08 9 required : retrait admis seulement avec le retrait admis de la propriété', () => {
+  const wallet = fresh().components.schemas.Wallet;
+  const propPtr = '/components/schemas/Wallet/properties/refund';
+  const dropRefund = (d) => {
+    const s = d.components.schemas.Wallet;
+    delete s.properties.refund;
+    s.required.splice(s.required.indexOf('refund'), 1);
+  };
+  assert.ok(wallet.required.includes('refund'));
+  const ok = runRemoval(dropRefund, [removal(propPtr, wallet.properties.refund)]);
+  assert.equal(ok.code, 0, ok.out);
+  assert.ok(ok.out.includes('ADMISE REMOVE /components/schemas/Wallet/required'), ok.out);
+  const lone = runRemoval(
+    (d) => {
+      const s = d.components.schemas.Wallet;
+      s.required.splice(s.required.indexOf('refund'), 1);
+    },
+    [removal(propPtr, wallet.properties.refund)],
+  );
+  refusedAt(lone, '/components/schemas/Wallet/required');
+  const other = runRemoval(
+    (d) => {
+      dropRefund(d);
+      const s = d.components.schemas.Wallet;
+      s.required.splice(s.required.indexOf('currency'), 1);
+    },
+    [removal(propPtr, wallet.properties.refund)],
+  );
+  refusedAt(other, '/components/schemas/Wallet/required');
+  const noEntry = runRemoval(dropRefund, []);
+  assert.equal(noEntry.code, 2, noEntry.out);
+});
+test('WP08 10 opération x-edge-available retirée avec entrée valide : code 2 (décompte)', () => {
+  const ptr = '/paths/~1device~1heartbeat';
+  const r = runRemoval(
+    (d) => delete d.paths['/device/heartbeat'],
+    [removal(ptr, fresh().paths['/device/heartbeat'])],
+  );
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /Pointeur refusé : x-edge-available/);
+});
+test('WP08 11 $ref pendant après un retrait admis : code 2', () => {
+  const ptr = '/components/schemas/TransactionType';
+  const r = runRemoval(
+    (d) => delete d.components.schemas.TransactionType,
+    [removal(ptr, fresh().components.schemas.TransactionType)],
+  );
+  assert.equal(r.code, 2, r.out);
+  assert.ok(r.out.includes(`ADMISE REMOVE ${ptr}`), r.out);
+  assert.match(r.out, /\$ref pendant : #\/components\/schemas\/TransactionType/);
+});
+test('WP08 12 --list-removals : liste pointeur et empreinte, n écrit rien, code 0', () => {
+  const file = candidate((d) => {
+    dropOp(d);
+    dropEnum(REMOVED_VALUE)(d);
+  });
+  const before = readFileSync(file, 'utf8');
+  const r = runTool(['--candidate', file, '--list-removals']);
+  assert.equal(r.code, 0, r.out);
+  const list = JSON.parse(r.out);
+  assert.deepEqual(
+    list.find((e) => e.kind === 'removal'),
+    { pointer: OP_PTR, kind: 'removal', sha256: subtreeHash(fresh().paths[OP_PATH]) },
+  );
+  assert.deepEqual(
+    list.find((e) => e.kind === 'enum-removal'),
+    { pointer: ENUM_PTR, kind: 'enum-removal', value: REMOVED_VALUE },
+  );
+  assert.equal(readFileSync(file, 'utf8'), before);
+  assert.doesNotMatch(r.out, /ADMISE|decision/);
+});
+test('WP08 13 admitted_removals absent ou mal formé', () => {
+  // absent : le retrait reste refusé comme avant (T1 à T14 et ADR-215 le prouvent aussi)
+  refusedAt(runRemoval(dropOp, undefined), OP_PTR);
+  counter += 1;
+  const bad = join(TMP, `pinned-bad-${counter}.json`);
+  writeFileSync(bad, JSON.stringify({ ...PINNED, admitted_removals: { pointer: OP_PTR } }));
+  assert.equal(runTool(['--candidate', candidate(dropOp), '--baseline-json', bad]).code, 1);
 });

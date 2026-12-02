@@ -1,6 +1,7 @@
-// Étape 5 : casse (R-03) : portefeuilles à solde payé ou espèces dues non nuls à l'échéance, partagés selon la
-// destination du profil de législation. `NONE` : sans objet. `OPERATOR` est traité comme `ORGANIZER` (partage par
-// `breakage_organizer_bps`, contradiction 4 de research.md).
+// Étape 1 : casse (R-03, ADR-302) : portefeuilles à solde payé non nul, partagés selon la destination du profil de
+// législation (`NONE` n'existe plus, refusée en base). Une écriture par portefeuille non vide, jamais annulée ;
+// un portefeuille à zéro n'écrit rien. Destination `OPERATOR` : toute la casse va à `OPE_CASSE` et
+// `breakage_organizer_bps` est ignoré (constructeur `buildBreakage`, décision du porteur ; OP-N227).
 import { amountJson } from '../closing-steps.dto';
 import {
   big,
@@ -38,15 +39,13 @@ export async function walletBalances(
 export const breakage: ClosingCalculator = {
   step: 'BREAKAGE',
   async compute(ctx: ClosingContext): Promise<CalcResult> {
-    if (ctx.config.breakageDestination === 'NONE') return notApplicable();
-    const balances = await walletBalances(ctx, ['WALLET_PAID', 'CUSTOMER_CASH_DUE']);
+    const balances = await walletBalances(ctx, ['WALLET_PAID']);
     const wallets = [...balances.entries()]
       .map(([walletId, b]) => ({
         walletId,
         paid: (b.WALLET_PAID ?? 0n) > 0n ? b.WALLET_PAID! : 0n,
-        cashDue: (b.CUSTOMER_CASH_DUE ?? 0n) > 0n ? b.CUSTOMER_CASH_DUE! : 0n,
       }))
-      .filter((w) => w.paid > 0n || w.cashDue > 0n);
+      .filter((w) => w.paid > 0n);
     if (wallets.length === 0) return notApplicable();
     const command = closingCommand(ctx, 'BREAKAGE', 'BREAKAGE', { wallets });
     const built = builtLines(command, ctx);

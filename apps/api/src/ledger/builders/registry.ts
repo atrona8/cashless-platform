@@ -1,4 +1,4 @@
-// Registre : chacun des 26 types associé à son constructeur de lignes ou à sa fonction SQL déléguée
+// Registre : chacun des 24 types associé à son constructeur de lignes ou à sa fonction SQL déléguée
 // (contracts/engine-command.md, « Types délégués à la base »). L'oubli d'un type est une erreur de compilation.
 import {
   BuildError,
@@ -11,7 +11,6 @@ import {
   buildAdjustment,
   buildAnomalyResolution,
   buildBreakage,
-  buildBreakageReversal,
   buildCashClose,
   buildCashDeposit,
   buildMerchantDebtTransfer,
@@ -33,15 +32,13 @@ import {
   buildReversal,
   buildTopup,
   buildTopupCash,
-  buildWalletRefund,
 } from './festival';
 
 export type DelegatedFunction =
   | 'take_deposit'
   | 'refund_deposit'
   | 'forfeit_deposit'
-  | 'preload_media'
-  | 'refund_cash_due';
+  | 'preload_media';
 
 interface LinesEntry {
   kind: 'lines';
@@ -82,18 +79,12 @@ export const BUILDERS = {
   CASH_DEPOSIT: lines(buildCashDeposit),
   PSP_SETTLEMENT: lines(buildPspSettlement),
   CHARGEBACK: lines(buildChargeback),
-  WALLET_REFUND: {
-    kind: 'mixed',
-    delegated: { CASH_DUE: 'refund_cash_due' },
-    build: buildWalletRefund,
-  },
   BREAKAGE: lines(buildBreakage),
   PAYOUT_INITIATED: lines(buildPayoutInitiated),
   PAYOUT_CONFIRMED: lines(buildPayoutConfirmed),
   PAYOUT_FAILED: lines(buildPayoutFailed),
   ADJUSTMENT: lines(buildAdjustment),
   MERCHANT_DEBT_TRANSFER: lines(buildMerchantDebtTransfer),
-  BREAKAGE_REVERSAL: lines(buildBreakageReversal),
 } satisfies Record<TransactionType, RegistryEntry>;
 
 /** Ce que le service doit faire d'une commande : écrire des lignes, ou appeler une fonction SQL. */

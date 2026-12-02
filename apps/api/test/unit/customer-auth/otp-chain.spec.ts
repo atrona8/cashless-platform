@@ -78,7 +78,7 @@ describe('chaîne d’envoi des codes', () => {
 
   it('1. AUTO : WhatsApp confirme, aucun SMS, plus rien en mémoire ni minuterie', async () => {
     const { wa, sp, sf, rec, chain } = build();
-    await chain.send('+221700000001', CODE, 'AUTO', undefined, challenge(1));
+    await chain.send('+221700000001', CODE, 'AUTO', challenge(1));
     await jest.advanceTimersByTimeAsync(40_000);
     expect(wa.sent()).toHaveLength(1);
     expect(sp.sent()).toHaveLength(0);
@@ -91,7 +91,7 @@ describe('chaîne d’envoi des codes', () => {
   it('2. WhatsApp muet : SMS principal à 10 000 ms (NFR-001), repli à +20 000 ms', async () => {
     const { wa, sp, sf, chain } = build();
     silence(wa, sp, sf);
-    await chain.send('+221700000002', CODE, 'AUTO', undefined, challenge(2));
+    await chain.send('+221700000002', CODE, 'AUTO', challenge(2));
     await jest.advanceTimersByTimeAsync(9_999);
     expect(sp.sent()).toHaveLength(0);
     await jest.advanceTimersByTimeAsync(1); // t = 10 000 (borne NFR-001 : 11 000)
@@ -107,27 +107,25 @@ describe('chaîne d’envoi des codes', () => {
     const { wa, sp, rec, chain } = build();
     wa.behavior = 'NO_WHATSAPP';
     silence(sp);
-    await chain.send('+221700000003', CODE, 'AUTO', undefined, challenge(3));
+    await chain.send('+221700000003', CODE, 'AUTO', challenge(3));
     expect(sp.sent()).toHaveLength(1);
     expect(rec.of('fail').map((c) => c.args[1])).toEqual(['NO_WHATSAPP']);
   });
 
   it('4. canal SMS : WhatsApp jamais appelé, aucun essai WhatsApp noté', async () => {
     const { wa, sp, rec, chain } = build();
-    await chain.send('+221700000004', CODE, 'SMS', undefined, challenge(4));
+    await chain.send('+221700000004', CODE, 'SMS', challenge(4));
     expect(wa.sent()).toHaveLength(0);
     expect(sp.sent()).toHaveLength(1);
     expect(rec.of('start').map((c) => c.args[1])).toEqual(['SMS_PRIMARY']);
   });
 
-  it('5. le même code part aux trois étapes, un seul défi, le lien du titulaire suit', async () => {
+  it('5. le même code part aux trois étapes, un seul défi', async () => {
     const { wa, sp, sf, rec, chain } = build();
     silence(wa, sp, sf);
-    const link = { refundRequestId: 'r1', otpRequestId: 'otp_x' };
-    await chain.send('+221700000005', CODE, 'AUTO', link, challenge(5));
+    await chain.send('+221700000005', CODE, 'AUTO', challenge(5));
     await jest.advanceTimersByTimeAsync(30_000);
     expect([wa, sp, sf].map((p) => p.sent()[0]!.code)).toEqual([CODE, CODE, CODE]);
-    expect([wa, sp, sf].map((p) => p.sent()[0]!.link)).toEqual([link, link, link]);
     expect(
       new Set(rec.of('start').map((c) => (c.args[0] as { challengeId: string }).challengeId)).size,
     ).toBe(1);
@@ -142,7 +140,7 @@ describe('chaîne d’envoi des codes', () => {
     const { wa, sp, sf, rec, chain } = build();
     silence(wa, sp, sf);
     const spy = jest.spyOn(wa, 'send');
-    await chain.send('+221700000006', CODE, 'AUTO', undefined, challenge(6));
+    await chain.send('+221700000006', CODE, 'AUTO', challenge(6));
     await jest.advanceTimersByTimeAsync(30_000);
     const { deliveryRef } = await spy.mock.results[0]!.value;
     wa.confirm(deliveryRef);
@@ -155,7 +153,7 @@ describe('chaîne d’envoi des codes', () => {
     const { wa, sp, sf, chain } = build();
     silence(wa, sp, sf);
     const spy = jest.spyOn(sp, 'send');
-    await chain.send('+221700000016', CODE, 'AUTO', undefined, challenge(16));
+    await chain.send('+221700000016', CODE, 'AUTO', challenge(16));
     await jest.advanceTimersByTimeAsync(10_000);
     const { deliveryRef } = await spy.mock.results[0]!.value;
     sp.confirm(deliveryRef);
@@ -169,9 +167,7 @@ describe('chaîne d’envoi des codes', () => {
     wa.behavior = 'THROWS';
     sp.behavior = 'REFUSES';
     sf.behavior = 'THROWS';
-    await expect(
-      chain.send('+221700000007', CODE, 'AUTO', undefined, challenge(7)),
-    ).resolves.toBeUndefined();
+    await expect(chain.send('+221700000007', CODE, 'AUTO', challenge(7))).resolves.toBeUndefined();
     await jest.advanceTimersByTimeAsync(0);
     expect(chain.inFlightCount()).toBe(0);
     expect(rec.of('fail').map((c) => c.args[1])).toEqual(['ERROR', 'REFUSED', 'ERROR']);
@@ -181,16 +177,16 @@ describe('chaîne d’envoi des codes', () => {
   describe('8. mémoire bornée', () => {
     it('revient à 0 après confirmation, fin de chaîne et close()', async () => {
       const { wa, sp, sf, chain } = build();
-      await chain.send('+221700000008', CODE, 'AUTO', undefined, challenge(8));
+      await chain.send('+221700000008', CODE, 'AUTO', challenge(8));
       await jest.advanceTimersByTimeAsync(0);
       expect(chain.inFlightCount()).toBe(0); // confirmation
       silence(wa, sp, sf);
-      await chain.send('+221700000009', CODE, 'AUTO', undefined, challenge(9));
+      await chain.send('+221700000009', CODE, 'AUTO', challenge(9));
       expect(chain.inFlightCount()).toBe(1);
       await jest.advanceTimersByTimeAsync(30_000);
       expect(chain.inFlightCount()).toBe(0); // fin de chaîne
-      await chain.send('+221700000010', CODE, 'AUTO', undefined, challenge(10));
-      await chain.send('+221700000011', CODE, 'AUTO', undefined, challenge(11));
+      await chain.send('+221700000010', CODE, 'AUTO', challenge(10));
+      await chain.send('+221700000011', CODE, 'AUTO', challenge(11));
       expect(chain.inFlightCount()).toBe(2);
       chain.close();
       expect(chain.inFlightCount()).toBe(0);
@@ -202,13 +198,7 @@ describe('chaîne d’envoi des codes', () => {
       const { wa, sp, sf, chain } = build();
       silence(wa, sp, sf);
       for (let i = 0; i <= OTP_CHAIN_MAX_ENTRIES; i++)
-        await chain.send(
-          `+22170${String(i).padStart(7, '0')}`,
-          CODE,
-          'AUTO',
-          undefined,
-          challenge(i),
-        );
+        await chain.send(`+22170${String(i).padStart(7, '0')}`, CODE, 'AUTO', challenge(i));
       expect(chain.inFlightCount()).toBe(OTP_CHAIN_MAX_ENTRIES);
       await jest.advanceTimersByTimeAsync(10_000);
       expect(sp.sent()).toHaveLength(OTP_CHAIN_MAX_ENTRIES);
@@ -221,7 +211,7 @@ describe('chaîne d’envoi des codes', () => {
       for (const p of [wa, sp])
         jest.spyOn(p, 'send').mockImplementation(() => new Promise(() => undefined));
       await Promise.race([
-        chain.send('+221700000013', CODE, 'AUTO', undefined, challenge(13)),
+        chain.send('+221700000013', CODE, 'AUTO', challenge(13)),
         jest.advanceTimersByTimeAsync(0),
       ]);
       expect(chain.inFlightCount()).toBe(1);
@@ -239,7 +229,7 @@ describe('chaîne d’envoi des codes', () => {
       jest.spyOn(wa, 'send').mockImplementation(slow(14_000)); // accepté à 14 s, sans accusé
       jest.spyOn(sp, 'send').mockImplementation(slow(5_000)); // lancé à 29 s, accepté à 34 s
       const sfSend = jest.spyOn(sf, 'send');
-      const sent = chain.send('+221700000016', CODE, 'AUTO', undefined, challenge(16));
+      const sent = chain.send('+221700000016', CODE, 'AUTO', challenge(16));
       await jest.advanceTimersByTimeAsync(14_000);
       await sent;
       await jest.advanceTimersByTimeAsync(20_999); // t = 34 999 : repli dû à 54 s, code encore là
@@ -254,20 +244,19 @@ describe('chaîne d’envoi des codes', () => {
     it('deux demandes du même défi : la seconde remplace la première, qui ne se déclenche plus', async () => {
       const { wa, sp, chain } = build();
       silence(wa, sp);
-      await chain.send('+221700000014', '111111', 'AUTO', undefined, challenge(14));
-      await chain.send('+221700000014', '222222', 'AUTO', undefined, challenge(14));
+      await chain.send('+221700000014', '111111', 'AUTO', challenge(14));
+      await chain.send('+221700000014', '222222', 'AUTO', challenge(14));
       expect(chain.inFlightCount()).toBe(1);
       await jest.advanceTimersByTimeAsync(10_000);
       expect(sp.sent().map((s) => s.code)).toEqual(['222222']);
       chain.close();
     });
 
-    it('code du titulaire et connexion du même numéro : deux défis, deux entrées', async () => {
+    it('deux défis de connexion du même numéro : deux entrées', async () => {
       const { wa, sp, chain } = build();
       silence(wa, sp);
-      const link = { refundRequestId: 'r', otpRequestId: 'otp_y' };
-      await chain.send('+221700000015', '111111', 'AUTO', link, challenge(15));
-      await chain.send('+221700000015', '222222', 'AUTO', undefined, challenge(115));
+      await chain.send('+221700000015', '111111', 'AUTO', challenge(15));
+      await chain.send('+221700000015', '222222', 'AUTO', challenge(115));
       expect(chain.inFlightCount()).toBe(2);
       await jest.advanceTimersByTimeAsync(10_000);
       expect(
@@ -283,7 +272,7 @@ describe('chaîne d’envoi des codes', () => {
   it('9. l’enregistreur ne reçoit jamais le code ni le numéro', async () => {
     const { wa, sp, sf, rec, chain } = build();
     silence(wa, sp, sf);
-    await chain.send('+221700000017', CODE, 'AUTO', undefined, challenge(17));
+    await chain.send('+221700000017', CODE, 'AUTO', challenge(17));
     await jest.advanceTimersByTimeAsync(30_000);
     const text = JSON.stringify(rec.calls);
     expect(text).not.toContain(CODE);
@@ -301,7 +290,7 @@ describe('chaîne d’envoi des codes', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
-      await chain.send('+221700000018', CODE, 'AUTO', undefined, challenge(18));
+      await chain.send('+221700000018', CODE, 'AUTO', challenge(18));
       await jest.advanceTimersByTimeAsync(30_000);
       const seen = JSON.stringify(
         [out, err, log, warn, error].map((spy) => spy.mock.calls).concat([rec.calls as never]),

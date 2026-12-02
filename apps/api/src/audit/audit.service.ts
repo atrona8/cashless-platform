@@ -63,8 +63,6 @@ export type AuditAction =
   | 'MEDIA_REPLACED'
   | 'MEDIA_REPORTED_LOST'
   | 'MEDIA_RECOVERED'
-  | 'MEDIA_CASH_DUE_REFUNDED'
-  | 'MEDIA_PARTIAL_CASH_REFUNDED'
   | 'MEDIA_CLAIMED'
   | 'MEDIA_CLAIM_PENDING'
   | 'MEDIA_CLAIM_BLOCKED'
@@ -110,9 +108,8 @@ export type AuditAction =
   | 'PSP_TOPUP_CANCELLED'
   | 'PSP_TOPUP_CREDITED'
   | 'PSP_TOPUP_NOT_CREDITED'
-  // Mission 6 (lot WP13) : contestations et déblocage
+  // Mission 6 (lot WP13) : contestations et déblocage (types de remboursement et de réclamation tardive retirés, ADR-302)
   | 'CHARGEBACK_RECORDED'
-  | 'LATE_CHARGEBACK_REQUESTED'
   | 'WALLET_UNBLOCK_REQUESTED'
   | 'WALLET_UNBLOCKED'
   // Mission 7 (lot WP09) : rotation de la clé de signature des snapshots
@@ -139,16 +136,6 @@ export type AuditAction =
   | 'EDGE_AUTHORITY_RELEASE_REQUESTED'
   | 'EDGE_AUTHORITY_ABANDONED'
   | 'EDGE_AUTHORITY_FORCED'
-  // Mission 9a (lot WP03) : décision du titulaire sur une demande de remboursement vers un autre numéro
-  | 'REFUND_HOLDER_DECIDED'
-  // Mission 9a (lot WP04) : création et refus d'une demande de remboursement
-  | 'REFUND_REQUEST_CREATED'
-  | 'REFUND_REQUEST_REJECTED'
-  // Mission 9a (lot WP05) : approbation à deux et confirmation du paiement
-  | 'REFUND_APPROVAL_REQUESTED'
-  | 'REFUND_REQUEST_PROCESSING'
-  | 'REFUND_REQUEST_PAID'
-  | 'REFUND_REQUEST_FAILED'
   // Mission versements-rapprochements-cloture (lot WP07)
   | 'CLOSING_STEP_EXECUTED'
   // Mission 9b (lot WP08) : lots de versements (jamais d'IBAN ni de numéro)
@@ -162,9 +149,6 @@ export type AuditAction =
   // Mission 9b (lot WP09) : import d'un relevé et rapprochement manuel d'une ligne
   | 'STATEMENT_IMPORTED'
   | 'STATEMENT_LINE_MATCHED'
-  // Mission 9b (lot WP10) : réclamations tardives
-  | 'LATE_CLAIM_REQUESTED'
-  | 'LATE_ADJUSTMENT_REQUESTED'
   // Mission 9b (lot WP13) : relevés exportés, correspondance comptable et export comptable (jamais de montant)
   | 'PARTY_STATEMENT_EXPORTED'
   | 'ACCOUNT_MAPPING_VERSION_CREATED'

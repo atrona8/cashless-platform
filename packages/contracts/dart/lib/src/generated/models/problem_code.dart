@@ -61,7 +61,7 @@ import 'package:json_annotation/json_annotation.dart';
 /// - `MEDIA_SIGNATURE_MISSING` (422) : signature d'originalité absente alors que la puce en a une enregistrée.
 ///   (résultat `SIGNATURE_MISSING`) ; relire le bracelet. Pas de liste noire.
 /// - `MEDIA_STATE_INVALID` (409, `CL020`) : bracelet ou lot dans un état qui ne permet pas l'action.
-///   (remplacement, restitution avec espèces dues, rendu d'espèces sans somme due, lot, caution).
+///   (remplacement, lot, caution).
 /// - `MEDIA_WRONG_EVENT` (422) : bracelet d'un lot d'un autre événement.
 /// - `MEDIA_BATCH_INACTIVE` (422) : lot du bracelet non `ACTIVE`.
 /// - `MEDIA_CLAIM_INVALID` (422) : code de rattachement inconnu ou déjà utilisé (réponse identique).
@@ -117,17 +117,13 @@ import 'package:json_annotation/json_annotation.dart';
 /// - `PSP_REJECTED` (422) : paiement refusé par le PSP.
 /// - `WEBHOOK_SIGNATURE_INVALID` (401) : signature HMAC du webhook entrant invalide.
 /// - `WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` (401) : horodatage du webhook hors tolérance (rejeu suspect).
-/// - `REFUND_NOT_ALLOWED` (422) : remboursement impossible (solde payé nul, destination non vérifiée…).
-/// - `REFUND_WINDOW_CLOSED` (422) : fenêtre de remboursement close.
-/// - `REFUND_ALREADY_OPEN` (409) : une demande de remboursement est déjà ouverte pour ce portefeuille.
 /// - `OTP_INVALID` (422) : code à usage unique faux, expiré ou déjà utilisé.
 /// - `CARD_DAILY_LIMIT` (422) : plafond de recharge par carte et par jour atteint (ADR-77). Contrôlé à la.
 ///   notification, jamais à l'initiation : c'est le motif d'échec d'une recharge (`failure_reason`).
 /// - `OTP_RATE_LIMITED` (429) : trop de demandes ou d'essais de code à usage unique (défauts : 3 envois par.
 ///   numéro sur 15 min, 10 demandes par IP et par heure, 5 essais par code puis blocage du numéro 30 min).
-/// - `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. demande de.
-///   remboursement qui n'est pas `REQUESTED` à l'approbation ; opération en espèces sans session de caisse.
-///   ouverte pour le terminal, ADR-89).
+/// - `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. opération en espèces.
+///   sans session de caisse ouverte pour le terminal, ADR-89).
 /// - `EVENT_TRANSITION_INVALID` (409, `CL018`) : passage de statut d'événement non prévu (ADR-51).
 /// - `CLOSING_CONDITION_NOT_MET` (409, `CL019`) : condition de clôture calculable non remplie ; le détail nomme la condition (ADR-51).
 /// - `ENROLLMENT_EVENT_CLOSED` (422, `CL031`) : création d'un code d'enrôlement ou enrôlement refusé pour un.
@@ -301,12 +297,6 @@ enum ProblemCode {
   webhookSignatureInvalid('WEBHOOK_SIGNATURE_INVALID'),
   @JsonValue('WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE')
   webhookTimestampOutOfTolerance('WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE'),
-  @JsonValue('REFUND_NOT_ALLOWED')
-  refundNotAllowed('REFUND_NOT_ALLOWED'),
-  @JsonValue('REFUND_WINDOW_CLOSED')
-  refundWindowClosed('REFUND_WINDOW_CLOSED'),
-  @JsonValue('REFUND_ALREADY_OPEN')
-  refundAlreadyOpen('REFUND_ALREADY_OPEN'),
   @JsonValue('OTP_INVALID')
   otpInvalid('OTP_INVALID'),
   @JsonValue('OTP_RATE_LIMITED')
@@ -321,8 +311,6 @@ enum ProblemCode {
   approvalRequired('APPROVAL_REQUIRED'),
   @JsonValue('APPROVAL_INVALID')
   approvalInvalid('APPROVAL_INVALID'),
-  @JsonValue('LATE_CLAIM_INVALID')
-  lateClaimInvalid('LATE_CLAIM_INVALID'),
   @JsonValue('CARD_DAILY_LIMIT')
   cardDailyLimit('CARD_DAILY_LIMIT'),
   @JsonValue('DEVICE_SIGNATURE_INVALID')

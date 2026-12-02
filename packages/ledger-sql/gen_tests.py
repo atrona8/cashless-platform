@@ -318,7 +318,9 @@ is_(tap("\\x50", "\\x04000000000050", 1, device=D1), "'NOT_ACTIVATED'", "en stoc
 lives("SELECT activate_media('40000000-0000-0000-0000-000000000050','30000000-0000-0000-0000-000000000050','DESK','60000000-0000-0000-0000-000000000001')", "activation au guichet")
 lives(post("TOPUP", "wave:pool-1", "PSP_WEBHOOK", (A_WAVE, 3000), ("20000000-0000-0000-0000-000000000050", -3000)), "recharge du bracelet POOL")
 throws("SELECT release_media('40000000-0000-0000-0000-000000000050')", "Restitution refusée : solde%", "restitution avec solde refusée")
-lives(post("WALLET_REFUND", "refund:pool-1", "ONLINE", ("20000000-0000-0000-0000-000000000050", 3000), (A_WAVE, -3000)), "remboursement du solde")
+throws_code(post("WALLET_REFUND", "refund:pool-1", "ONLINE", ("20000000-0000-0000-0000-000000000050", 3000), (A_WAVE, -3000)), "CL001",
+            "remboursement du solde refusé : type d'écriture retiré (ADR-302)")
+lives(post("PURCHASE", "spend:pool-1", "ONLINE", ("20000000-0000-0000-0000-000000000050", 3000), (FOOD, -3000)), "le solde est dépensé en entier")
 lives("SELECT release_media('40000000-0000-0000-0000-000000000050')", "restitution une fois soldé")
 lives("SELECT reassign_pool_media('40000000-0000-0000-0000-000000000050', sha256('\\x50b1'::bytea))", "réattribution POOL avec nouvelle identité")
 lives("SELECT activate_media('40000000-0000-0000-0000-000000000050','30000000-0000-0000-0000-000000000051','DESK','60000000-0000-0000-0000-000000000001')", "activation pour le nouveau détenteur")
@@ -458,10 +460,6 @@ lives(postl("TOPUP", "lim:6", (A9, 60000), (N, -60000)), "non identifié : recha
 lives(f"SELECT post_transaction('{LIM}','REVERSAL','lim:7',now(),'ONLINE',{lines((M9, 100000), (N, -100000))}, NULL,"
       f" (SELECT id FROM journal_transaction WHERE idempotency_key = 'lim:3'))",
       "annulation qui porte le solde au-delà du plafond : acceptée (restitution, pas un apport)")
-CD, DUE = "20000000-0000-0000-0000-000000000094", "20000000-0000-0000-0000-000000000095"
-run(f"""INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, allow_negative) VALUES
- ('{CD}','{SN}','{LIM}','A-CAISSE-1','ASSET','CASH_DESK','D',false),
- ('{DUE}','{SN}','{LIM}','L-ESP-A-RENDRE','CLAIM','CUSTOMER_CASH_DUE','C',false)""")
 W91 = "30000000-0000-0000-0000-000000000091"
 run(f"""CREATE TEMP TABLE hr AS SELECT wallet_topup_headroom('{W91}', now()) AS h,
   (SELECT -sum(amount) FROM posting WHERE account_id = '{N}') AS bal,
@@ -469,14 +467,11 @@ run(f"""CREATE TEMP TABLE hr AS SELECT wallet_topup_headroom('{W91}', now()) AS 
     WHERE p.account_id = '{N}' AND p.amount < 0 AND t.type IN ('TOPUP','TOPUP_CASH')) AS mtot""")
 is_("(SELECT h FROM hr)", "(SELECT least(greatest(150000 - bal, 0), greatest(200000 - mtot, 0)) FROM hr)",
     "marge de recharge : minimum du plafond de solde et du plafond mensuel restants")
-lives(f"""DO $D$ DECLARE h bigint := (SELECT h FROM hr); l jsonb; BEGIN
-  l := jsonb_build_array(jsonb_build_object('account_id','{CD}','amount',100000),
-                         jsonb_build_object('account_id','{DUE}','amount',-(100000 - h)));
-  IF h > 0 THEN l := l || jsonb_build_array(jsonb_build_object('account_id','{N}','amount',-h)); END IF;
-  PERFORM post_transaction('{LIM}','TOPUP_CASH','cashover:1',now(),'OFFLINE_SYNC', l);
-END $D$""", "recharge espèces au-delà du plafond : portefeuille crédité de la marge, le reste dû au client")
-is_(f"(SELECT -sum(amount) FROM posting WHERE account_id = '{DUE}')", "(SELECT 100000 - h FROM hr)", "espèces dues au client = recharge moins la marge")
-is_(f"wallet_topup_headroom('{W91}', now())", "0", "après la recharge découpée : plus aucune marge")
+# Plus de découpage d'une recharge espèces (ADR-302) : au-delà de la marge, l'écriture est refusée sans rien écrire
+throws_code(f"SELECT post_transaction('{LIM}','TOPUP_CASH','cashover:1',now(),'OFFLINE_SYNC', jsonb_build_array(jsonb_build_object('account_id','{A9}','amount',(SELECT h FROM hr) + 1), jsonb_build_object('account_id','{N}','amount',-((SELECT h FROM hr) + 1))))",
+            "CL008", "recharge espèces au-delà de la marge : refusée, aucun reste dû au client")
+is_(f"(SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'cashover:1')::int", "0", "recharge refusée : rien d'écrit")
+is_(f"wallet_topup_headroom('{W91}', now())", "0", "marge de recharge nulle : aucune recharge espèces n'est découpée")
 C1 = "00000000-0000-0000-0000-0000000000c1"
 is_(f"wallet_kyc_level('30000000-0000-0000-0000-000000000091')", "'NONE'", "portefeuille anonyme : non identifié")
 is_(f"wallet_kyc_level('30000000-0000-0000-0000-000000000092')", "'VERIFIED'", "identification valide du client : portefeuille identifié")
@@ -720,7 +715,6 @@ throws(post("ADJUSTMENT", "adj:9", "BACKOFFICE", (FOOD, 100), (ORGCOM, -100), ex
 
 section("Statut de l'événement et du grand livre (ADR-51)")
 E9, L9 = "60000000-0000-0000-0000-0000000000e9", "10000000-0000-0000-0000-0000000000e9"
-E8, L8 = "60000000-0000-0000-0000-0000000000e8", "10000000-0000-0000-0000-0000000000e8"
 def acc(led, pfx):
     return f"""INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
  ('{pfx}01','{SN}','{led}','A-PSP-WAVE','ASSET','PSP',NULL,'D',false),
@@ -730,30 +724,29 @@ def acc(led, pfx):
  ('{pfx}05','{SN}','{led}','L-VERS-ENCOURS','CLAIM','PAYOUT_PENDING',NULL,'C',false),
  ('{pfx}06','{SN}','{led}','L-ORG-CASSE','CLAIM','ORG_CASSE','{ORG}','C',false),
  ('{pfx}07','{SN}','{led}','L-OPE-CASSE','CLAIM','OPE_CASSE','{SN}','C',false)"""
-P9, P8 = "29000000-0000-0000-0000-0000000000", "28000000-0000-0000-0000-0000000000"
-run(f"""INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination) VALUES
- ('50000000-0000-0000-0000-000000000099','SN',99,'2026-01-01','NONE');
-INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, refund_deadline) VALUES
- ('{E9}','{SN}','{ORG}','Clôture complète','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','ORGANIZER', now() - interval '1 day'),
- ('{E8}','{SN}','{ORG}','Clôture avec soldes restants','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000099','ORGANIZER', now() - interval '1 day');
+P9 = "29000000-0000-0000-0000-0000000000"
+# Profil dont la casse ne va à personne (« NONE ») : retiré avec les remboursements, refusé en écriture (ADR-302)
+throws(f"INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination) VALUES ('50000000-0000-0000-0000-000000000099','SN',99,'2026-01-01','NONE')",
+       "%breakage_destination%", "casse sans destinataire (NONE) : profil refusé")
+run(f"""INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
+ ('{E9}','{SN}','{ORG}','Clôture complète','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','ORGANIZER');
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- ('{L9}','{SN}','EVENT','{E9}','XOF','{ORG}','{ORG}'), ('{L8}','{SN}','EVENT','{E8}','XOF','{ORG}','{ORG}');
-{acc(L9, P9)}; {acc(L8, P8)}""")
+ ('{L9}','{SN}','EVENT','{E9}','XOF','{ORG}','{ORG}');
+{acc(L9, P9)}""")
 def pz(led, pfx, typ, key, a, b, amt, src="BATCH", extra=""):
     return (f"SELECT post_transaction('{led}','{typ}','{key}',clock_timestamp(),'{src}',"
             f"'[{{\"account_id\":\"{pfx}{a}\",\"amount\":{amt}}},{{\"account_id\":\"{pfx}{b}\",\"amount\":{-amt}}}]'{extra})")
 BO = f", NULL, NULL, '{U1}', '{U2}'"
 def st(ev, s_): return f"SELECT set_event_status('{ev}', '{s_}', '{U1}')"
-# Conditions de clôture (mission 9b, 0083-0084) : relevé PSP qui concorde avant SETTLING, étapes de clôture
-# enregistrées avant REFUND_WINDOW (1 à 3, en SETTLING) et CLOSED (4 à 7, en REFUND_WINDOW).
+# Conditions de clôture (mission 9b, 0083-0084, mission B) : relevé PSP qui concorde avant SETTLING ; les six
+# étapes de clôture (casse en tête, interfaces.md §1.6) sont toutes enregistrées en SETTLING, avant CLOSED.
 def imp(led, acct, closing, tag):
     return (f"SELECT import_statement_lines(jsonb_build_object('ledger_id','{led}','account_id','{acct}','source','wave',"
             f"'file_sha256',md5('{tag}')||md5('{tag}x'),'statement_date',(current_date + 1)::text,'closing_balance',{closing},"
             f"'currency','XOF','imported_by','{U1}'), '[]'::jsonb)")
 def steps_na(ev, names):
     return "; ".join(f"SELECT record_closing_step('{ev}','{n}','NOT_APPLICABLE','{{}}','{{}}','{U1}')" for n in names)
-S13 = ("PITCH_FEES", "OPERATOR_FEE", "PLATFORM_FEE")
-S47 = ("OPERATOR_FEE_REGULARIZATION", "BREAKAGE", "DEPOSIT_FORFEIT", "PROMO_EXPIRY")
+STEPS6 = ("BREAKAGE", "DEPOSIT_FORFEIT", "PROMO_EXPIRY", "PITCH_FEES", "OPERATOR_FEE", "PLATFORM_FEE")
 throws_code(f"UPDATE event SET status = 'LIVE' WHERE id = '{E9}'", "CL018", "statut d'événement modifié hors de set_event_status : refusé")
 throws_code(st(E9, "CLOSING"), "CL018", "passage DRAFT -> CLOSING non prévu")
 lives(st(E9, "LIVE"), "ouverture de l'événement")
@@ -768,15 +761,17 @@ run(pz(L9, P9, "ADJUSTMENT", "z:5", "03", "04", 100, "BACKOFFICE", BO))
 throws_code(st(E9, "SETTLING"), "CL019", "compte PSP sans relevé : règlement refusé")
 run(imp(L9, P9 + "01", 1000, "e9"))
 lives(st(E9, "SETTLING"), "compte d'attente soldé et compte PSP rapproché : règlement")
-throws_code(st(E9, "REFUND_WINDOW"), "CL019", "commerçant non versé : fenêtre de remboursement refusée")
+throws_code(st(E9, "REFUND_WINDOW"), "CL018", "fenêtre de remboursement : passage retiré (ADR-302)")
+throws_code(st(E9, "CLOSED"), "CL019", "commerçant non versé : clôture refusée")
 run(pz(L9, P9, "PAYOUT_INITIATED", "z:6", "03", "05", 400, "BACKOFFICE", BO))
-throws_code(st(E9, "REFUND_WINDOW"), "CL019", "versement initié non confirmé : refusé")
+throws_code(st(E9, "CLOSED"), "CL019", "versement initié non confirmé : refusé")
 run(pz(L9, P9, "PAYOUT_CONFIRMED", "z:7", "05", "01", 400, "BACKOFFICE", BO))
-throws_code(st(E9, "REFUND_WINDOW"), "CL019", "étapes de clôture manquantes : fenêtre refusée")
-run(steps_na(E9, S13))
-lives(st(E9, "REFUND_WINDOW"), "versements faits, étapes 1 à 3 faites : fenêtre de remboursement")
-run(steps_na(E9, S47[:3]))
-throws_code(st(E9, "CLOSED"), "CL019", "casse vers l'organisateur : soldes festivaliers non nuls, clôture refusée")
+throws_code(st(E9, "CLOSED"), "CL019", "étapes de clôture manquantes : clôture refusée")
+throws_code(steps_na(E9, STEPS6[1:2]), "CL019", "étape 2 avant l'étape 1 (casse) : refusée")
+run(steps_na(E9, STEPS6[:5]))
+throws_code(st(E9, "CLOSED"), "CL019", "étape 6 manquante : clôture refusée")
+run(steps_na(E9, STEPS6[5:]))
+throws_code(st(E9, "CLOSED"), "CL019", "casse non prise : soldes festivaliers non nuls, clôture refusée")
 def p3(led, pfx, typ, key, lines_, src="BACKOFFICE", extra=BO):
     js = ",".join('{"account_id":"%s%s","amount":%d}' % (pfx, a, m) for a, m in lines_)
     return f"SELECT post_transaction('{led}','{typ}','{key}',clock_timestamp(),'{src}','[{js}]'{extra})"
@@ -784,65 +779,40 @@ def p3(led, pfx, typ, key, lines_, src="BACKOFFICE", extra=BO):
 run(p3(L9, P9, "BREAKAGE", "z:8", [("02", 600), ("06", -480), ("07", -120)], src="BATCH", extra="")
     + "; " + pz(L9, P9, "PAYOUT_INITIATED", "z:8a", "06", "05", 480, "BACKOFFICE", BO) + "; " + pz(L9, P9, "PAYOUT_CONFIRMED", "z:8b", "05", "01", 480, "BACKOFFICE", BO)
     + "; " + pz(L9, P9, "PAYOUT_INITIATED", "z:8c", "07", "05", 120, "BACKOFFICE", BO) + "; " + pz(L9, P9, "PAYOUT_CONFIRMED", "z:8d", "05", "01", 120, "BACKOFFICE", BO))
-throws_code(st(E9, "CLOSED"), "CL019", "étape 7 manquante : clôture refusée")
-run(steps_na(E9, S47[3:]))
-lives(st(E9, "CLOSED"), "casse partagée et versée, étapes faites, échéance atteinte : clôture")
+lives(st(E9, "CLOSED"), "casse partagée et versée, six étapes faites en SETTLING : clôture directe")
 is_(f"(SELECT status || ':' || (SELECT count(*) FROM ledger_seal WHERE ledger_id = '{L9}') FROM ledger WHERE id = '{L9}')", "'LOCKED:1'",
     "clôture sans solde restant : grand livre verrouillé et scellement final")
-is_(f"(SELECT count(*) FROM event_status_history WHERE event_id = '{E9}')::int", "6", "historique des six passages")
-run(st(E8, "LIVE") + "; " + pz(L8, P8, "TOPUP", "y:1", "01", "02", 500, "PSP_WEBHOOK") + "; " + st(E8, "CLOSING") + "; "
-    + st(E8, "RECONCILING") + "; " + imp(L8, P8 + "01", 500, "e8") + "; " + st(E8, "SETTLING") + "; "
-    + steps_na(E8, S13) + "; " + st(E8, "REFUND_WINDOW") + "; " + steps_na(E8, S47))
-lives(st(E8, "CLOSED"), "casse NONE : clôture avec soldes festivaliers restants")
-is_(f"(SELECT status FROM ledger WHERE id = '{L8}') || ':' || (SELECT remaining FROM event_status_history WHERE event_id = '{E8}' AND to_status = 'CLOSED')",
-    "'CLOSING:500'", "soldes restants : grand livre non verrouillé, relevé de 500")
-throws_code(f"SELECT lock_settled_ledger('{L8}')", "CL019", "verrouillage refusé tant que des soldes restent dus")
-run(pz(L8, P8, "WALLET_REFUND", "y:2", "02", "01", 500, "BACKOFFICE", BO))
-lives(f"SELECT lock_settled_ledger('{L8}')", "soldes remboursés : verrouillage")
-is_(f"(SELECT status FROM ledger WHERE id = '{L8}')", "'LOCKED'", "grand livre verrouillé après le dernier remboursement")
-# Casse réversible (ADR-67) : réclamations tardives sur un grand livre verrouillé
-is_(f"(SELECT late_claims_until > now() + interval '4 years' FROM ledger WHERE id = '{L9}')", "true", "verrouillage : réclamations tardives ouvertes 5 ans")
+is_(f"(SELECT count(*) FROM event_status_history WHERE event_id = '{E9}')::int", "5", "historique des cinq passages (plus de fenêtre de remboursement)")
+# Grand livre verrouillé (ADR-302, ADR-307) : fermé à toute écriture, plus de réclamation tardive ni d'annulation de casse
 throws_code(pz(L9, P9, "TOPUP", "z:late:0", "01", "02", 100, "PSP_WEBHOOK"), "CL003", "grand livre verrouillé : recharge refusée")
-throws(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:1", [("06", 240), ("07", 60), ("02", -300)], src="BATCH", extra=""), "%journal_transaction_check%", "annulation de casse hors back-office refusée")
-throws_code(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:2", [("06", 300), ("02", -300)]), "CL024", "annulation de casse : répartition différente de la casse d'origine refusée")
-throws_code(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:3", [("06", 240), ("07", 60), ("01", -300)]), "CL024", "annulation de casse vers un compte d'argent refusée")
-lives(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:4", [("06", 240), ("07", 60), ("02", -300)]), "réclamation tardive : casse annulée au prorata (80/20)")
-throws_code(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:5", [("06", 320), ("07", 80), ("02", -400)]), "CL024", "total annulé supérieur à la casse prise (700 > 600) : refusé")
-throws_code(p3(L9, P9, "ADJUSTMENT", "z:late:6", [("01", 240), ("02", -240)]), "CL024", "grand livre verrouillé : ajustement vers un portefeuille refusé")
-lives(p3(L9, P9, "ADJUSTMENT", "z:late:7", [("01", 240), ("06", -240)]), "l'organisateur rapporte sa part (240)")
-throws_code(p3(L9, P9, "ADJUSTMENT", "z:late:8", [("01", 100), ("06", -100)]), "CL024", "apport supérieur à ce qui a été annulé sur ce compte : refusé")
-lives(p3(L9, P9, "ADJUSTMENT", "z:late:7b", [("01", 60), ("07", -60)]), "le prestataire rapporte sa part (60)")
-lives(p3(L9, P9, "WALLET_REFUND", "z:late:9", [("02", 300), ("01", -300)]), "remboursement tardif du festivalier")
-is_(f"(SELECT count(*) FROM party_position WHERE ledger_id = '{L9}' AND net_claim <> 0)::int", "0", "après la réclamation tardive : chaque partie soldée")
+throws_code(p3(L9, P9, "ADJUSTMENT", "z:late:6", [("01", 240), ("02", -240)]), "CL003", "grand livre verrouillé : ajustement du back-office refusé")
+throws_code(pz(L9, P9, "ADJUSTMENT", "z:late:7", "01", "06", 1, "BACKOFFICE", BO), "CL003", "grand livre verrouillé : même un apport du back-office est refusé")
+throws_code(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:4", [("06", 240), ("07", 60), ("02", -300)]), "CL001", "annulation de casse : type retiré, refusée (ADR-302)")
+throws_code(p3(L9, P9, "BREAKAGE_REVERSAL", "z:late:1", [("06", 240), ("07", 60), ("02", -300)], src="BATCH", extra=""), "CL001", "annulation de casse hors back-office : refusée avant tout autre contrôle")
+throws_code(p3(L9, P9, "WALLET_REFUND", "z:late:9", [("02", 300), ("01", -300)]), "CL001", "remboursement tardif du festivalier : type retiré, refusé")
 throws_code(post("BREAKAGE_REVERSAL", "rv2:brk", "BACKOFFICE", (FOOD, 100), (W1P, -100), extra=", NULL, NULL, '90000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000002'"),
-            "CL024", "annulation de casse sans casse antérieure (pendant l'événement) : refusée")
-# Contestation carte après le verrouillage (ADR-77) : payée par la partie du contrat (organisateur par défaut)
-run(f"""INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
- ('{P9}08','{SN}','{L9}','L-ORG-PERTES','CLAIM','ORG_PERTES','{ORG}','D',true)""")
-throws_code(p3(L9, P9, "CHARGEBACK", "z:cb:1", [("08", 500), ("06", -500)]), "CL024", "contestation tardive : crédit autre qu'un compte PSP refusé")
-run(f"UPDATE account SET hot = true WHERE id = '{P9}01'")   # compte PSP chaud, comme en production (pas de contrôle de sens)
-lives(p3(L9, P9, "CHARGEBACK", "z:cb:2", [("08", 500), ("01", -500)]), "contestation tardive : perte de l'organisateur, PSP crédité")
-throws_code(p3(L9, P9, "ADJUSTMENT", "z:cb:3", [("01", 600), ("08", -600)]), "CL024", "apport du payeur supérieur à la contestation : refusé")
-lives(p3(L9, P9, "ADJUSTMENT", "z:cb:4", [("01", 500), ("08", -500)]), "l'organisateur rapporte le montant contesté")
-is_(f"(SELECT count(*) FROM party_position WHERE ledger_id = '{L9}' AND net_claim <> 0)::int", "0", "après la contestation tardive : chaque partie soldée")
+            "CL001", "annulation de casse pendant l'événement : refusée aussi")
+throws_code(post("WALLET_REFUND", "rf:offline", "OFFLINE_SYNC", (W1P, 100), (A_WAVE, -100)), "CL001", "lot hors ligne portant un remboursement : refusé (U1)")
+throws_code(post("BREAKAGE_REVERSAL", "rv:offline", "OFFLINE_SYNC", (FOOD, 100), (W1P, -100)), "CL001", "lot hors ligne portant une annulation de casse : refusé (U1)")
+is_(f"(SELECT count(*) FROM journal_transaction WHERE type IN ('WALLET_REFUND','BREAKAGE_REVERSAL') AND ledger_id IN ('{L}','{L9}'))::int", "0", "aucune écriture de remboursement ni d'annulation de casse")
+# Contestation carte après le verrouillage : non écrite avant la mission H (OP-N222, ADR-309)
+is_("(SELECT count(*) FROM pg_proc WHERE proname = 'record_chargeback')::int", "1", "record_chargeback présente")
+is_(f"(SELECT late_claims_until IS NULL FROM ledger WHERE id = '{L9}')", "true", "verrouillage : plus de délai de réclamation tardive")
 is_("(SELECT column_default FROM information_schema.columns WHERE table_name = 'contract' AND column_name = 'chargeback_bearer')", "$$'ORGANIZER'::text$$", "contestations : organisateur par défaut (contrat)")
-run(f"UPDATE ledger SET late_claims_until = now() - interval '1 day' WHERE id = '{L9}'")
-throws_code(pz(L9, P9, "WALLET_REFUND", "z:late:10", "02", "01", 1, "BACKOFFICE", BO), "CL003", "délai de réclamation dépassé : refusé")
 is_(f"(SELECT operator_fee_basis FROM contract LIMIT 1) IS NULL OR (SELECT bool_and(operator_fee_basis = 'GROSS') FROM contract)", "true", "assiette des frais du prestataire : brute par défaut")
 throws(f"INSERT INTO contract (operator_id, kind, counterparty_id, valid_from, offline_loss_bearer, cash_diff_bearer, breakage_organizer_bps, operator_fee_basis) VALUES ('{SN}','OPERATOR_ORGANIZER','{ORG}', now(), 'ORGANIZER','ORGANIZER',8000,'NET')",
        "%contract_operator_fee_basis_check%", "assiette inconnue refusée")
 lives(f"INSERT INTO contract (operator_id, kind, counterparty_id, valid_from, offline_loss_bearer, cash_diff_bearer, breakage_organizer_bps, operator_fee_basis) VALUES ('{SN}','OPERATOR_ORGANIZER','{ORG}', now(), 'ORGANIZER','ORGANIZER',8000,'NET_OF_REFUNDS')",
       "contrat avec assiette nette des remboursements")
 run(f"SET ROLE app_test; SET app.operator_id = '{CI}'")
-throws(st(E8, "LIVE"), "Objet introuvable", "autre prestataire : changement de statut refusé")
+throws(st(E9, "LIVE"), "Objet introuvable", "autre prestataire : changement de statut refusé")
 run(f"RESET ROLE; SET app.operator_id = '{SN}'")
 
 section("Revue de cohérence n° 2 : corrections")
 # --- clôture et verrouillage (DB-B1, DB-I5, DB-I14, DB-I15)
 throws_code(f"SELECT lock_settled_ledger('{L}')", "CL019", "verrouillage d'un grand livre ouvert refusé")
-run(f"CREATE TEMP TABLE lc AS SELECT late_claims_until FROM ledger WHERE id = '{L9}'")
 lives(f"SELECT lock_settled_ledger('{L9}')", "verrouillage relancé sur un grand livre déjà verrouillé : sans effet")
-is_(f"(SELECT late_claims_until FROM ledger WHERE id = '{L9}')", "(SELECT late_claims_until FROM lc)", "verrouillage relancé : délai de réclamation inchangé")
+is_(f"(SELECT late_claims_until IS NULL FROM ledger WHERE id = '{L9}')", "true", "verrouillage relancé : toujours aucun délai de réclamation")
 E7, L7 = "60000000-0000-0000-0000-0000000000e7", "10000000-0000-0000-0000-0000000000e7"
 run(f"""INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('{E7}','{SN}','{ORG}','Clôture sous passerelle','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','ORGANIZER');
@@ -938,20 +908,12 @@ throws_code("SELECT consume_tap((SELECT tap_id FROM tp2), (SELECT max(id::text):
 is_(f"(SELECT result FROM register_tap('{SN}', sha256('\\x11'::bytea), '\\x04000000000011', 90, now(), '70000000-0000-0000-0000-000000000001', 'ONLINE'))",
     "'SIGNATURE_MISSING'", "puce avec signature enregistrée, signature absente en ligne : relire (sans liste noire)")
 is_("(SELECT status FROM media WHERE id = '40000000-0000-0000-0000-000000000011')", "'ACTIVE'", "signature absente : pas de liste noire")
-# --- espèces dues rendues au guichet (API-B2, DB-I11)
+# --- espèces dues : plus de création ni de rendu (ADR-302) ; la valeur d'anomalie est refusée en écriture
 MD = "40000000-0000-0000-0000-000000000011"
-run(f"""INSERT INTO anomaly (operator_id, ledger_id, kind, media_id, amount) VALUES ('{SN}','{LIM}','CASH_TOPUP_OVER_LIMIT','{MD}', (SELECT -sum(amount) FROM posting WHERE account_id = '{DUE}'))""")
-throws_code(f"SELECT release_media('{MD}')", "CL020", "restitution refusée tant que des espèces sont dues au détenteur")
-throws_code(f"SELECT refund_cash_due('{MD}', '{A9}', 'cashdue:1', '{U1}')", "CL001", "rendu des espèces sur un compte qui n'est pas une caisse refusé")
-throws_code(f"SELECT refund_cash_due('{MD}', '{CD}', 'cashdue:1', '{U1}')", "23514", "au-delà du plafond : seconde personne obligatoire (FORBIDDEN)")
-lives(f"SELECT refund_cash_due('{MD}', '{CD}', 'cashdue:1', '{U1}', '{U2}')", "espèces dues rendues à deux personnes")
-is_(f"(SELECT coalesce(sum(amount), 0) FROM posting WHERE account_id = '{DUE}')::bigint", "0", "L-ESP-A-RENDRE soldé")
-is_(f"(SELECT count(*) FROM anomaly WHERE media_id = '{MD}' AND kind = 'CASH_TOPUP_OVER_LIMIT' AND status = 'OPEN')::int", "0", "anomalie close")
-throws_code(f"SELECT refund_cash_due('{MD}', '{CD}', 'cashdue:2', '{U1}', '{U2}')", "CL020", "plus rien à rendre : refusé")
-throws(f"INSERT INTO anomaly (operator_id, ledger_id, kind, amount) VALUES ('{SN}','{LIM}','CASH_TOPUP_OVER_LIMIT', 100)", "%anomaly_check%",
-       "espèces dues sans bracelet refusées")
-run(f"INSERT INTO anomaly (id, operator_id, ledger_id, kind, media_id, amount) VALUES ('ab000000-0000-0000-0000-000000000001','{SN}','{LIM}','CASH_TOPUP_OVER_LIMIT','{MD}', 100)")
-throws_code("UPDATE anomaly SET status = 'RESOLVED' WHERE id = 'ab000000-0000-0000-0000-000000000001'", "CL020", "espèces dues closes à la main : refusé")
+throws(f"INSERT INTO anomaly (operator_id, ledger_id, kind, media_id, amount) VALUES ('{SN}','{LIM}','CASH_TOPUP_OVER_LIMIT','{MD}', 100)", "%anomaly_kind_check%",
+       "anomalie d'espèces dues refusée : type retiré")
+is_("(SELECT count(*) FROM pg_proc WHERE proname IN ('refund_cash_due','open_cash_due_anomaly','check_late_claim'))::int", "0",
+    "fonctions de remboursement des espèces et des réclamations tardives absentes")
 # --- lot abandonné, levée pendant un lot, borne (M8, DB-I12)
 DV2 = "70000000-0000-0000-0000-0000000000f2"
 G = f"device_chain_genesis('{DV2}')"
@@ -984,8 +946,8 @@ run(f"""INSERT INTO kyc_verification (operator_id, customer_id, agent_id, id_typ
  VALUES ('{SN}','00000000-0000-0000-0000-0000000000c1','{U1}','PASSPORT','SN','1234', current_date + 300, 'REVOKED', now() - interval '10 days', now() - interval '2 days', '{U2}', 'test')""")
 is_("wallet_kyc_level('30000000-0000-0000-0000-000000000092', current_date - 5)", "'VERIFIED'", "niveau à une date passée : identification alors valide")
 is_("wallet_kyc_level('30000000-0000-0000-0000-000000000092', current_date - 20)", "'NONE'", "avant la vérification : non identifié")
-is_(f"(SELECT unsealed_postings > 0 FROM ledgers_to_seal WHERE ledger_id = '{L9}')", "true", "réclamations tardives d'un grand livre verrouillé : à sceller")
-is_("(SELECT count(*) FROM pg_proc WHERE proname IN ('forfeit_batch_deposits','refund_cash_due','consume_tap','ledger_unsettled','max_seq_jump'))::int", "5",
+is_(f"(SELECT count(*) FROM ledgers_to_seal WHERE ledger_id = '{L9}' AND unsealed_postings > 0)::int", "0", "grand livre verrouillé : plus rien à sceller")
+is_("(SELECT count(*) FROM pg_proc WHERE proname IN ('forfeit_batch_deposits','consume_tap','ledger_unsettled','max_seq_jump'))::int", "4",
     "fonctions ajoutées par la revue 2 présentes")
 
 section("Scellement du journal (S25)")

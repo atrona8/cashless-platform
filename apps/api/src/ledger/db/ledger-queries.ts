@@ -283,29 +283,3 @@ export async function preloadMedia(client: Queryable, mediaId: string): Promise<
   ]);
   return rows[0]?.id ?? null;
 }
-
-/** Rendu d'espèces dues, toujours sous une session de caisse ouverte (`refund_cash_due_for_session`). */
-export async function refundCashDue(
-  client: Queryable,
-  args: {
-    mediaId: string;
-    sessionId: string;
-    key: string;
-    actor: string;
-    approver?: string;
-    deviceId?: string;
-  },
-): Promise<string> {
-  const { rows } = await client.query<{ id: string }>(
-    'SELECT refund_cash_due_for_session($1, $2, $3, $4, $5, $6) AS id',
-    [
-      args.mediaId,
-      args.sessionId,
-      args.key,
-      args.actor,
-      args.approver ?? null,
-      args.deviceId ?? null,
-    ],
-  );
-  return rows[0]!.id;
-}

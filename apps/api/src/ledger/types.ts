@@ -2,7 +2,7 @@
 // Les constructeurs sont purs : commande + contexte → lignes. Aucun accès base ici.
 import type { FeeRule } from '@cashless/shared-rules';
 
-/** Les 26 types de transaction, dans l'ordre de la contrainte CHECK de journal_transaction.type. */
+/** Les 24 types de transaction, dans l'ordre de la contrainte CHECK de journal_transaction.type. */
 export const TRANSACTION_TYPES = [
   'TOPUP',
   'TOPUP_CASH',
@@ -22,14 +22,12 @@ export const TRANSACTION_TYPES = [
   'CASH_DEPOSIT',
   'PSP_SETTLEMENT',
   'CHARGEBACK',
-  'WALLET_REFUND',
   'BREAKAGE',
   'PAYOUT_INITIATED',
   'PAYOUT_CONFIRMED',
   'PAYOUT_FAILED',
   'ADJUSTMENT',
   'MERCHANT_DEBT_TRANSFER',
-  'BREAKAGE_REVERSAL',
 ] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
@@ -82,7 +80,6 @@ export interface ResolvedConfig {
   pspFees: Record<string, FeeRule>;
   pspFeeBearer: PspFeeBearer;
   activationFee: FeeRule;
-  refundFee: FeeRule;
   operatorFees: { basis: OperatorFeeBasis; rule: FeeRule }[];
   platformFee: FeeRule;
   breakageOrganizerBps: bigint;
@@ -153,11 +150,6 @@ export const merchant = (participationId: string): AccountRef => ({
 });
 export const suspense = (): AccountRef => ({ purpose: 'SUSPENSE' });
 export const payoutPending = (): AccountRef => ({ purpose: 'PAYOUT_PENDING' });
-/** Espèces dues au client (ADR-63), tenues par portefeuille. */
-export const cashDue = (walletId: string): AccountRef => ({
-  purpose: 'CUSTOMER_CASH_DUE',
-  walletId,
-});
 export const legalBreakage = (): AccountRef => ({ purpose: 'LEGAL_BREAKAGE' });
 
 /** Comptes des parties du grand livre (organisateur, prestataire, plateforme), titulaire pris dans la configuration. */

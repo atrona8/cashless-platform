@@ -13,12 +13,10 @@ import 'funds_holder.dart';
 part 'event_update.g.dart';
 
 /// Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,.
-/// `refund_deadline`, `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,.
+/// `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,.
 /// `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,.
-/// `cash_partial_refund_enabled`, `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
+/// `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
 /// Devise, fuseau et organisateur ne changent pas ; `funds_holder` et `issuer` seulement en `DRAFT`.
-/// `cash_partial_refund_enabled` à `true` alors que le prestataire ne l'autorise pas (clé.
-/// `cash_partial_refund_allowed`) : `422 VALIDATION_FAILED` (règle `operator.cash_partial_refund_allowed`).
 ///
 @JsonSerializable()
 class EventUpdate {
@@ -26,7 +24,6 @@ class EventUpdate {
     this.name,
     this.startsAt,
     this.endsAt,
-    this.refundDeadline,
     this.jurisdictionId,
     this.contractId,
     this.fundsHolder,
@@ -36,12 +33,9 @@ class EventUpdate {
     this.activationModes,
     this.lostMediaPolicy,
     this.cashRefundSingleMax,
-    this.cashPartialRefundEnabled,
     this.reversalWindowMinutes,
     this.tapReplayWindowSeconds,
     this.syncDeadlineHours,
-    this.refundNewNumberMax,
-    this.refundNewNumberHoldHours,
     this.cardTopupDailyMaxPerCard,
     this.cardAlertCardsPerWallet,
     this.onlineConnectTimeoutMs,
@@ -61,8 +55,6 @@ class EventUpdate {
   final DateTime? startsAt;
   @JsonKey(name: 'ends_at')
   final DateTime? endsAt;
-  @JsonKey(name: 'refund_deadline')
-  final DateTime? refundDeadline;
   @JsonKey(name: 'jurisdiction_id')
   final String? jurisdictionId;
   @JsonKey(name: 'contract_id')
@@ -80,18 +72,12 @@ class EventUpdate {
   final EventUpdateLostMediaPolicy? lostMediaPolicy;
   @JsonKey(name: 'cash_refund_single_max')
   final int? cashRefundSingleMax;
-  @JsonKey(name: 'cash_partial_refund_enabled')
-  final bool? cashPartialRefundEnabled;
   @JsonKey(name: 'reversal_window_minutes')
   final int? reversalWindowMinutes;
   @JsonKey(name: 'tap_replay_window_seconds')
   final int? tapReplayWindowSeconds;
   @JsonKey(name: 'sync_deadline_hours')
   final int? syncDeadlineHours;
-  @JsonKey(name: 'refund_new_number_max')
-  final int? refundNewNumberMax;
-  @JsonKey(name: 'refund_new_number_hold_hours')
-  final int? refundNewNumberHoldHours;
   @JsonKey(name: 'card_topup_daily_max_per_card')
   final int? cardTopupDailyMaxPerCard;
   @JsonKey(name: 'card_alert_cards_per_wallet')

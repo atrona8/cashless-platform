@@ -178,18 +178,6 @@ export async function makeChargeback(
   await db.query('RESET session_replication_role');
 }
 
-/** Demande de remboursement de référence externe `ref`, rattachée à `tx`. */
-export async function makeRefund(db: Client, s: StatementWorld, ref: string, tx: string) {
-  await db.query('SET session_replication_role = replica');
-  await db.query(
-    `INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, method, msisdn, new_number, status,
-                                 estimated_amount, fee, currency, transaction_id, approved_by, external_reference)
-     VALUES ($1, $2, $3, $4, 'WAVE', '+221770000001', false, 'PROCESSING', 200, 0, 'XOF', $5, $6, $7)`,
-    [s.w.ops.a, s.ledgerA, s.w.ids.eventA, s.w.ids.walletA, tx, randomUUID(), ref],
-  );
-  await db.query('RESET session_replication_role');
-}
-
 /** Versement confirmé de référence externe `ref`, réglé par `tx`. */
 export async function makePayout(db: Client, s: StatementWorld, ref: string, tx: string) {
   await db.query('SET session_replication_role = replica');

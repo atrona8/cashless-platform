@@ -37,12 +37,10 @@ const _$TransactionTypeEnumMap = {
   TransactionType.cashDeposit: 'CASH_DEPOSIT',
   TransactionType.pspSettlement: 'PSP_SETTLEMENT',
   TransactionType.chargeback: 'CHARGEBACK',
-  TransactionType.walletRefund: 'WALLET_REFUND',
   TransactionType.breakage: 'BREAKAGE',
   TransactionType.payoutInitiated: 'PAYOUT_INITIATED',
   TransactionType.payoutConfirmed: 'PAYOUT_CONFIRMED',
   TransactionType.payoutFailed: 'PAYOUT_FAILED',
   TransactionType.adjustment: 'ADJUSTMENT',
   TransactionType.merchantDebtTransfer: 'MERCHANT_DEBT_TRANSFER',
-  TransactionType.breakageReversal: 'BREAKAGE_REVERSAL',
 };

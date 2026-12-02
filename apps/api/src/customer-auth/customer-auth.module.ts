@@ -59,7 +59,7 @@ import { OTP_SENDER } from './otp-sender';
     },
     CustomerAuthService,
   ],
-  // Seul le service est exporté (mission 9a : codes du titulaire, destination des remboursements).
+  // Seul le service est exporté.
   exports: [CustomerAuthService],
 })
 export class CustomerAuthModule {}

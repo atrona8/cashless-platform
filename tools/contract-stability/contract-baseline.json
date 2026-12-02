@@ -1,5 +1,5 @@
 {
-  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié.",
+  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout.",
   "baseline": {
     "commit": "d2a7c538c81a2a790c1aec6902aaf09283bab58f",
     "path": "packages/contracts/openapi.yaml",
@@ -71,7 +71,7 @@
     {
       "pointer": "/components/schemas/EdgeEventSettings",
       "kind": "schema",
-      "sha256": "4fcdd9d32251a2ecfd64d22d54505e05c9cababd41e5bace300ace1444965ba2"
+      "sha256": "3e2648e1728ffbf5b2d8a6077d738ffda310f52e42f51a6e39539ebda5d70112"
     },
     {
       "pointer": "/components/schemas/EdgeDevice",
@@ -155,14 +155,9 @@
       "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
     },
     {
-      "pointer": "/paths/~1refund-requests/post",
-      "kind": "operation",
-      "sha256": "7b8004e64f85acbae48dea7101bce278a3fbc6db1d2a7234a07fe8bfe42b0e28"
-    },
-    {
       "pointer": "/paths/~1operators~1{operator_id}~1events~1{event_id}~1closing-steps",
       "kind": "path",
-      "sha256": "d75787448104ed8cc465bb37b740962775f3a469ceea5c047c8d0e7cf5eb7b32"
+      "sha256": "397d3f33fb88ad1c5d68362df05397d46132ffeda1d9bde7c6724868b594e6b7"
     },
     {
       "pointer": "/paths/~1operators~1{operator_id}~1events~1{event_id}~1closing-steps~1{step}~1preview",
@@ -177,57 +172,52 @@
     {
       "pointer": "/paths/~1operators~1{operator_id}~1events~1{event_id}~1remaining-balances",
       "kind": "path",
-      "sha256": "b81d5960e2c6fe94096afbb33c793f9046b5aadc883be766ccb523698d45033c"
+      "sha256": "1d896a4216f3eac8e127ca8fc7dfdd94963f6959f026b9873bf50f1e9fc99e9d"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1payout-entitlements",
       "kind": "path",
-      "sha256": "3b2a801f0f3a343b6c6ee4fcde14b98a1e89ba27e11c87f888963b31fc6d03f1"
+      "sha256": "9b044e5c4371dc81769f39ca286199e04c221acae37f1c66f773fd2c34fe4e4f"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1payout-batches~1approval-requests",
       "kind": "path",
-      "sha256": "1755d40e848e3b8b0ce418284d28ac127fd28b307ffe1c6bcfcf9712a08edba9"
+      "sha256": "1ea98d748769c0328326e126664d42bba0fc597326ea8ff6f0e920a1f9cfd1c9"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1payouts",
       "kind": "path",
-      "sha256": "2d8bec708fb303ea36983e6cfc98eaf1912b0262ab8fd502d4d50fbe4a699abd"
+      "sha256": "9609358353f10223ba937e1a0cb042ef99234b5a4220319d59b4afc5075393b4"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1payout-batches~1{approval_request_id}~1export",
       "kind": "path",
-      "sha256": "46fe681dddc7d69e8e8dad45eeb1b322e2defdc4dffc718f672baad5cdb0bf22"
+      "sha256": "533839c54fd502a84467e6481c75801278fcb8295080ecfe333f202cec1dd189"
     },
     {
       "pointer": "/paths/~1payouts~1{payout_id}~1confirm",
       "kind": "path",
-      "sha256": "b43b133b3aec92228b41055b80b2e2e014e5d78f20753a1b920607788e5b7678"
+      "sha256": "8a573fbf0ae9ab2b319eaece8c84467b97f0b2a8037ccf3d9a1ea17491c61b0c"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1accounts~1{account_id}~1statements",
       "kind": "path",
-      "sha256": "44c9cb794045abe06860a0985fa618964cee6077e26a28212ae0458c53f32ca3"
+      "sha256": "a196c72854f4c58c283e9126bfb2e1c79b1fa077e895f106f9373cabbf18dbba"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1statement-lines",
       "kind": "path",
-      "sha256": "82283cf40cc2beab044ab5e1361bb2c61a4063bd144c39891ef39d25c2b07cdd"
+      "sha256": "4ec43d4f9a3fb32b67f821c21e84674082d06f6bb8c6febd6aab99bd09e768c9"
     },
     {
       "pointer": "/paths/~1statement-lines~1{statement_line_id}~1match",
       "kind": "path",
-      "sha256": "e3dfc59ae1e62fd7dc0f852b80da8c52dc2cfcec56d3733d38d69c0400c03df9"
+      "sha256": "3fe50fcd15723c38d71fb22dec937969e340004bd66822961953c91f19b26bd4"
     },
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1reconciliation",
       "kind": "path",
-      "sha256": "94ed3135cd67edf8227a81e640f03e96cc52973220c16f933dc57f3830059d08"
-    },
-    {
-      "pointer": "/paths/~1ledgers~1{ledger_id}~1late-adjustments",
-      "kind": "path",
-      "sha256": "fa73278b79372172efce8da4ede8951d543ce4526af2bbfb4281e0571834ff09"
+      "sha256": "5bb97dc2946722963c70028655eeb68e8af751e54b5de06d6bb55f28e186401c"
     },
     {
       "pointer": "/paths/~1operators~1{operator_id}~1events~1{event_id}~1statements~1{party_kind}",
@@ -259,10 +249,10 @@
       "pointer": "/components/schemas/ProblemCode/description",
       "kind": "description",
       "before": "Codes métier stables (ne jamais renommer ; en ajouter est une évolution compatible). La traduction\nSQLSTATE → code suit SPECIFICATION §5.7 (jamais le texte du message SQL). Sens de chaque code :\n- `VALIDATION_FAILED` (400, ou 422 pour une valeur bien formée mais non prise en charge) : requête ou donnée invalide, y compris tout refus `CL001` de la base.\n- `UNAUTHENTICATED` (401) : jeton ou certificat absent, expiré ou invalide.\n- `FORBIDDEN` (403) : rôle insuffisant (y compris le valideur d'une demande d'approbation), ou refus de la\n  base faute de seconde personne distincte de l'auteur (`23514`).\n- `APPROVAL_REQUIRED` (403) : opération de guichet qui exige une seconde personne, sans en-tête\n  `X-Approval-Token` (ADR-74).\n- `APPROVAL_INVALID` : seconde validation refusée (ADR-74). Règle : `403` pour un jeton d'approbation sur\n  place (invalide, expiré, déjà utilisé, d'une autre action ou de la même personne que l'appelant, rôle\n  du valideur insuffisant) ; `409` (`CL023`) pour une demande d'approbation du back-office (expirée, déjà\n  décidée, ou décidée par son auteur). 403 = la preuve jointe à la requête ne vaut rien ; 409 = l'état\n  de la demande enregistrée ne permet plus la décision.\n- `NOT_FOUND` (404) : objet inexistant ou d'un autre prestataire (réponse neutre).\n- `RATE_LIMITED` (429) : trop de requêtes ou d'essais ; voir `Retry-After`.\n- `INTERNAL_ERROR` (500) : erreur interne ; réessayer avec la même clé d'idempotence.\n- `SERVICE_UNAVAILABLE` (503) : service momentanément indisponible ; réessayer avec la même clé.\n- `IDEMPOTENCY_KEY_REQUIRED` (400) : écriture sans en-tête `Idempotency-Key`.\n- `IDEMPOTENCY_KEY_REUSED` (409, `CL002`) : même clé, contenu différent.\n- `IDEMPOTENCY_KEY_IN_PROGRESS` (409) : requête concurrente avec la même clé encore en cours.\n- `ENROLLMENT_CODE_INVALID` (422) : code d'enrôlement inconnu ou déjà utilisé.\n- `ENROLLMENT_CODE_EXPIRED` (422) : code d'enrôlement expiré.\n- `ATTESTATION_FAILED` (422) : attestation de clé Android non conforme (clé hors du matériel sécurisé,\n  bootloader déverrouillé, application non signée ou modifiée). Pas de MDM (ADR-69).\n- `REFRESH_TOKEN_INVALID` (401) : jeton de rafraîchissement inconnu, déjà consommé (la famille est\n  révoquée) ou preuve de possession invalide.\n- `DEVICE_SUSPENDED` (403) : terminal suspendu.\n- `DEVICE_REVOKED` (403) : terminal révoqué (SQLSTATE `42501`).\n- `DEVICE_NOT_ASSIGNED` (409) : terminal sans affectation (événement, point de vente) pour cette action.\n- `DEVICE_MODE_NOT_ALLOWED` (422) : mode d'application non permis ; en V1, tout usage de `PAIRED_TPE`\n  ou de `payment_intent_id` (V2, ADR-43).\n- `CLOCK_SKEW_TOO_LARGE` (400) : horloge du terminal hors de la tolérance (`clock_tolerance_seconds`).\n  Sur une route de terminal, l'heure du serveur est renvoyée dans l'en-tête `Date`.\n- `DEVICE_SIGNATURE_INVALID` (401) : signature de la requête du terminal absente, invalide ou rejouée\n  (`deviceSignature`) ; la réponse ne dit pas quel élément a échoué.\n- `DEVICE_SERIAL_IN_USE` (409) : `serial` déjà porté par un terminal non révoqué du même prestataire.\n- `CURRENCY_MISMATCH` (422) : devise différente de celle de l'événement.\n- `AMOUNT_OUT_OF_RANGE` (422) : montant hors des bornes permises pour l'opération.\n- `INSUFFICIENT_FUNDS` (422, `CL007`) : solde disponible insuffisant (refus en ligne définitif).\n- `WALLET_BLOCKED` (422, `CL039`) : portefeuille bloqué ou clos (à l'initiation d'une recharge PSP et à la\n  notification).\n- `WALLET_LIMIT_EXCEEDED` (422, `CL008`) : plafond de solde dépassé.\n- `MONTHLY_TOPUP_LIMIT_EXCEEDED` (422, `CL009`) : plafond mensuel de recharge dépassé.\n- `MEDIA_UNKNOWN` (404) : UID ou bracelet inconnu (chemin en ligne ; dans un lot :\n  `MEDIA_NOT_IN_SNAPSHOT`).\n- `MEDIA_BLOCKED` (422, `CL038`) : bracelet `SUSPENDED` ou `BLACKLISTED`.\n- `MEDIA_NOT_ACTIVATED` (422) : bracelet `PERSONALIZED` ou `ISSUED`, pas encore rattaché.\n- `MEDIA_RETIRED` (422) : bracelet `RETIRED` ou `DESTROYED`.\n- `MEDIA_REPLACED` (422) : bracelet remplacé par un autre.\n- `MEDIA_RELEASED` (422) : bracelet restitué.\n- `MEDIA_UID_MISMATCH` (422) : identité lue incohérente avec l'UID enregistré.\n- `MEDIA_CLONE_SUSPECTED` (422) : compteur déjà vu ou identité retirée ; bracelet mis en liste noire.\n- `MEDIA_SIGNATURE_MISMATCH` (422) : signature d'originalité différente de celle de la personnalisation\n  (résultat `SIGNATURE_MISMATCH`) ; bracelet mis en liste noire (ADR-59).\n- `MEDIA_SIGNATURE_MISSING` (422) : signature d'originalité absente alors que la puce en a une enregistrée\n  (résultat `SIGNATURE_MISSING`) ; relire le bracelet. Pas de liste noire.\n- `MEDIA_STATE_INVALID` (409, `CL020`) : bracelet ou lot dans un état qui ne permet pas l'action\n  (remplacement, restitution avec espèces dues, rendu d'espèces sans somme due, lot, caution).\n- `MEDIA_WRONG_EVENT` (422) : bracelet d'un lot d'un autre événement.\n- `MEDIA_BATCH_INACTIVE` (422) : lot du bracelet non `ACTIVE`.\n- `MEDIA_CLAIM_INVALID` (422) : code de rattachement inconnu ou déjà utilisé (réponse identique).\n- `TAP_EXPIRED` (422) : `tap_id` au-delà de `tap_replay_window_seconds` (défaut 120 s), contrôle de l'API\n  avant écriture ; relire le bracelet.\n- `TAP_ALREADY_USED` (409) : `tap_id` déjà consommé par une autre opération, ou présenté par un autre\n  terminal (contrôle de l'API avant écriture).\n- `TAP_UNUSABLE` (409, `CL022`) : refus de `consume_tap` : passage déjà utilisé par une autre écriture, ou\n  par une demande de rattachement (lecture qui a confirmé un rattachement, `consume_tap_for_claim`), ou\n  écriture en ligne plus de `tap_replay_window_seconds` après la lecture ; relire le bracelet.\n- `ACTIVATION_MODE_NOT_ALLOWED` (422) : mode d'activation absent de `event.activation_modes`.\n- `ACCOUNT_REQUIRED` (422) : `identity_mode = ACCOUNT_REQUIRED` et aucun compte client fourni.\n- `DEPOSIT_OUTSTANDING` (409) : caution encore `HELD` ; la rendre avant la restitution.\n- `BALANCE_OUTSTANDING` (409) : portefeuille non soldé ; restitution impossible.\n- `DEPOSIT_PAYMENT_REQUIRED` (422) : caution `SEPARATE` sans moyen de paiement (`deposit_payment`).\n- `EVENT_CLOSING` (409, `CL004`) : grand livre en clôture ; recharges et ventes en ligne refusées.\n- `LEDGER_LOCKED` (409, `CL003`) : grand livre verrouillé.\n- `PERIOD_CLOSED` (409, `CL005`) : date dans une période close.\n- `DEBIT_AUTHORITY_EDGE` (409, `CL006`) : débits autorisés par la passerelle ; rejouer la même requête\n  (même clé) vers `edge_base_url`. Pas un refus.\n- `DEBIT_AUTHORITY_MOVING` (409) : bascule d'autorité en cours (passerelle en `RELEASING`). Pas un\n  refus définitif : garder la même clé, passer hors ligne si la politique le permet, puis rejouer vers\n  la nouvelle autorité (sync_protocol.md §5.1, §9.3).\n- `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.\n- `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.\n- `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).\n- `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).\n- `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.\n- `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte\n  `journal_transaction_reverses_once`).\n- `OFFLINE_NOT_ALLOWED` (403) : hors ligne désactivé pour ce terminal (seul nom de ce refus).\n- `SNAPSHOT_VERSION_UNKNOWN` (409) : version de snapshot inconnue pour ce grand livre ; demander un FULL.\n- `BATCH_IN_PROGRESS` (409, `CL010`) : un lot est déjà en cours pour ce terminal ; attendre son résultat.\n- `BATCH_TOO_LARGE` (413, `CL011`) : lot vide ou de plus de 500 opérations ou 1 Mio.\n- `PAYLOAD_TOO_LARGE` (413) : notification de PSP de plus de 64 Kio ; rien n'est conservé.\n- `BATCH_SIGNATURE_INVALID` (400) : signature de l'en-tête du lot invalide ; lot non traité.\n- `CHAIN_BROKEN` (409, `CL017`) : chaîne de hachage rompue (terminal ou passerelle) ; alerte, examen manuel.\n- `SEQ_OUT_OF_ORDER` (400 pour un lot de terminal non continu ; 409, `CL016`, pour un `edge_seq`\n  qui n'est pas le suivant attendu).\n- `SEQ_GAP_NOT_FOUND` (409, `CL012`) : le numéro à lever n'est pas un trou connu.\n- `SEQ_OUT_OF_RANGE` (409, `CL021`) : numéro ou lot au-delà de `contiguous_acked_seq + 10 000`\n  (`max_seq_jump`) ; refusé sans anomalie.\n- `PAYMENT_REQUEST_EXPIRED` (409) : demande de paiement QR expirée.\n- `PAYMENT_REQUEST_NOT_PENDING` (409, `CL037`) : demande de paiement QR déjà payée, annulée ou expirée, ou\n  jeton inconnu ; réponse unique, sans dire lequel des cas.\n- `QR_TOKEN_INVALID` (422) : jeton de QR client inconnu, expiré ou déjà utilisé.\n- `PAYMENT_INTENT_INVALID_STATE` (409, V2) : intention dans un état qui ne permet pas l'action.\n- `PAYMENT_INTENT_EXPIRED` (409, V2) : intention expirée.\n- `PSP_UNAVAILABLE` (503) : PSP injoignable ; réessayer avec la même clé. Inclut un fournisseur\n  indisponible en production tant que les adaptateurs réels ne sont pas livrés (OP-N81).\n- `PSP_NOT_CONFIGURED` (409) : aucune configuration PSP valide pour ce moyen et cet événement (S26b ou défaut de l'organisateur, titulaire = détenteur des fonds, ADR-72) ; le titulaire est contrôlé à la résolution.\n- `PSP_REJECTED` (422) : paiement refusé par le PSP.\n- `WEBHOOK_SIGNATURE_INVALID` (401) : signature HMAC du webhook entrant invalide.\n- `WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` (401) : horodatage du webhook hors tolérance (rejeu suspect).\n- `REFUND_NOT_ALLOWED` (422) : remboursement impossible (solde payé nul, destination non vérifiée…).\n- `REFUND_WINDOW_CLOSED` (422) : fenêtre de remboursement close.\n- `REFUND_ALREADY_OPEN` (409) : une demande de remboursement est déjà ouverte pour ce portefeuille.\n- `OTP_INVALID` (422) : code à usage unique faux, expiré ou déjà utilisé.\n- `CARD_DAILY_LIMIT` (422) : plafond de recharge par carte et par jour atteint (ADR-77). Contrôlé à la\n  notification, jamais à l'initiation : c'est le motif d'échec d'une recharge (`failure_reason`).\n- `OTP_RATE_LIMITED` (429) : trop de demandes ou d'essais de code à usage unique (défauts : 3 envois par\n  numéro sur 15 min, 10 demandes par IP et par heure, 5 essais par code puis blocage du numéro 30 min).\n- `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. demande de\n  remboursement qui n'est pas `REQUESTED` à l'approbation ; opération en espèces sans session de caisse\n  ouverte pour le terminal, ADR-89).\n- `EVENT_TRANSITION_INVALID` (409, `CL018`) : passage de statut d'événement non prévu (ADR-51).\n- `CLOSING_CONDITION_NOT_MET` (409, `CL019`) : condition de clôture calculable non remplie ; le détail nomme la condition (ADR-51).\n- `ENROLLMENT_EVENT_CLOSED` (422, `CL031`) : création d'un code d'enrôlement ou enrôlement refusé pour un\n  événement `CLOSED` ou un point de vente supprimé, ou, dès `CLOSING`, pour les modes `CATALOG_POS` et\n  `KEYPAD_TPE` (OP-N74) ; rien n'est écrit.\n- `VENDOR_SESSION_INVALID` (409, `CL032`) : session de vendeur absente, close, expirée, d'un autre terminal\n  ou autre que celle désignée, ou vendeur désactivé ou bloqué ; ouvrir une nouvelle session.\n- `VENDOR_PIN_INVALID` (401, `CL033`) : ouverture de session refusée ; réponse unique (même statut, même\n  corps) pour un PIN faux, un vendeur inconnu, bloqué, désactivé ou d'un autre commerçant (NFR-004).\n- `SALE_LINES_INVALID` (422, `CL034`) : lignes de vente refusées (article inconnu, inactif ou d'un autre\n  point de vente, prix ou taux ni courant ni servi au terminal, somme différente du montant) ; se\n  resynchroniser.\n",
-      "sha256": "777120acce22e481b9bb02022617390e2ab4a0356f141105d75b5ccba2cbdc36"
+      "sha256": "0e08023139bd1cef9847949c85790b51aa227abddc54e5bec07ad5ba0daf9f36"
     },
     {
-      "pointer": "/components/schemas/ProblemCode/enum/96",
+      "pointer": "/components/schemas/ProblemCode/enum/92",
       "kind": "enum-value",
       "sha256": "8512175f11105fe848e9bf63969a38e96faae6b8f2ddc0ea1963b3ceaa082c0d"
     },
@@ -270,12 +260,12 @@
       "pointer": "/components/schemas/StatusCondition/properties/code/description",
       "kind": "description",
       "before": "Identifiant stable. `DATABASE` : `TRANSITION_ALLOWED`, `DEVICES_CAUGHT_UP`, `DEBIT_AUTHORITY_CENTRAL`,\n`SUSPENSE_ZERO`, `PARTY_POSITIONS_ZERO`, `PAYOUT_PENDING_ZERO`, `POSITIONS_SETTLED`. `CONFIGURATION` :\n`FUNDS_HOLDER_SET`, `CONTRACT_IN_FORCE`, `JURISDICTION_SET`, `LEDGER_OPEN`. `EXTERNAL` :\n`CASH_DESKS_COUNTED`, `PSP_RECONCILED`, `DEVICES_REPORTED`.\n",
-      "sha256": "f36df6741bfc6e20c81b569affc6b486db1745a336473646124cb907ff955d13"
+      "sha256": "c3b72d558589868503d9ae8e28467e8beef4c9fa0b4cb37f1d30e2b79ca2b2f6"
     },
     {
       "pointer": "/components/schemas/ClosingStep",
       "kind": "schema",
-      "sha256": "b65a5c4a2a2bbc8370a4e412e1134847c63dd1ba1f2ad01312ed5d49befaf75e"
+      "sha256": "9acb7653db3bc33237805c63a5b33b333d08e66ef772a56b45d7f514131f02a0"
     },
     {
       "pointer": "/components/schemas/ClosingStepState",
@@ -295,7 +285,7 @@
     {
       "pointer": "/components/schemas/RemainingBalances",
       "kind": "schema",
-      "sha256": "e5fe3a0962bd939b1b1460d6314082c0edfdc5b5d59d8d793f21b82dda9648b0"
+      "sha256": "84f99c81f293eea0669652f740a399afb6ccacb0f710d0572a30a826b3fb564f"
     },
     {
       "pointer": "/components/schemas/PayoutEntitlement",
@@ -343,16 +333,6 @@
       "sha256": "7013554d2861e7ae1b3c418ac6279c4026b3f47374016c5b4f9941d46ab74918"
     },
     {
-      "pointer": "/components/schemas/LateAdjustmentRequest",
-      "kind": "schema",
-      "sha256": "a0ea07b1e3ac97d00fe98f199a9cdb202bae873142ec89a62adc0600cab88e90"
-    },
-    {
-      "pointer": "/components/schemas/RefundRequestBackofficeCreate",
-      "kind": "schema",
-      "sha256": "26b4897e85cd756627c7bb764567d073fc96b841c66e206d61b37faf5b9e9b90"
-    },
-    {
       "pointer": "/components/schemas/PartyStatement",
       "kind": "schema",
       "sha256": "fa0ea19607a5cb5ca66f1cd4ed54aecfd3826334cb10d4a897c3c5eb22a32178"
@@ -389,53 +369,16 @@
       "sha256": "50fbeef8755b71753dbe87b2485e840226e9bc43b04a4241699a47f25d6c30a9"
     },
     {
-      "pointer": "/paths/~1operators~1{operator_id}~1config-versions/post/description",
-      "kind": "description",
-      "before": "Crée la version suivante du niveau `OPERATOR` (contenu complet). Contrôles dans l'ordre : type, bornes fixes\ndu catalogue, maximum du niveau supérieur ; premier échec : `422 VALIDATION_FAILED` (`violations`). Écriture\nconcurrente : `409 CONFLICT_STATE`. Journalisé (`CONFIG_VERSION_CREATED`). Rôle : `OPERATOR_ADMIN`.\n",
-      "sha256": "f9b8ede23d2a7167c717600c8b4f847f227f314d8be8732d3fe8d2a350832174"
-    },
-    {
-      "pointer": "/paths/~1operators~1{operator_id}~1events~1{event_id}~1config/get/description",
-      "kind": "description",
-      "before": "Résout la cascade `PLATFORM → OPERATOR → ORGANIZER → EVENT` (§4.2) à la date `at` : pour chaque clé, la valeur\ndu niveau le plus précis qui la définit, son niveau et sa version d'origine ; à défaut la valeur par défaut du\ncatalogue, marquée `provisional` si elle vient de §17.2. `participation_id` ajoute le niveau `PARTICIPATION`.\nRôles : lecture de l'événement.\n",
-      "sha256": "b87fc3b313618402c40c1a953424bc744428f5ce947abacf2a38714013131b84"
-    },
-    {
-      "pointer": "/paths/~1media~1{media_id}~1partial-cash-refunds",
-      "kind": "operation",
-      "sha256": "d44de401d8f036733eb8f51bc74d4d0724361046b0625782c90d24def180ef9e"
-    },
-    {
       "pointer": "/components/schemas/Event/description",
       "kind": "description",
       "before": "Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par\nl'`ORGANIZER_ADMIN` : nom, dates, `refund_deadline`, `identity_mode`, `activation_modes`,\n`lost_media_policy`, `cash_refund_single_max`, `reversal_window_minutes`. Réglés par l'`OPERATOR_ADMIN` : les\nréglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`, `refund_new_number_*`, `card_*`.\n",
-      "sha256": "accb07aa2d42efc2ee040c5d9eed08be9b2e3f09e23d7e8954e8b6d8d8a34b97"
-    },
-    {
-      "pointer": "/components/schemas/Event/properties/cash_partial_refund_enabled",
-      "kind": "property",
-      "sha256": "70e370adac10c53ebef1c7775c5845f7c4520696fcd2941856489078eca6f03d"
+      "sha256": "a2e6759dc2cb048b70c3ecd2cfbd58fb2eebc7ed3974b5c269271238c7684e70"
     },
     {
       "pointer": "/components/schemas/EventUpdate/description",
       "kind": "description",
       "before": "Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,\n`refund_deadline`, `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,\n`identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,\n`reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Devise, fuseau et organisateur ne\nchangent pas ; `funds_holder` et `issuer` seulement en `DRAFT`.\n",
-      "sha256": "7b43fbc56ea2dbf14e32cbc105e645d3db6adec0a48e1cefba8ff887470239fc"
-    },
-    {
-      "pointer": "/components/schemas/EventUpdate/properties/cash_partial_refund_enabled",
-      "kind": "property",
-      "sha256": "7cb541e84f226754a46c21c79f131fa2898354e1242456e6fd1c162bce319553"
-    },
-    {
-      "pointer": "/components/schemas/PartialCashRefundCreate",
-      "kind": "schema",
-      "sha256": "7396b67a13860df26f6517df7b3dfbd178774ffe30d02aa9f7ab942c9ab25261"
-    },
-    {
-      "pointer": "/components/schemas/PartialCashRefund",
-      "kind": "schema",
-      "sha256": "451ace3825987d345f0ef674d25f5cacfa4b6d331c87c3de558cedcf3fa6c837"
+      "sha256": "6d35a6ec891874c047b6cbf5b48327913ab1452d6cb715b999ed9faf09cb9c78"
     },
     {
       "pointer": "/paths/~1staff~1me",
@@ -540,7 +483,7 @@
     {
       "pointer": "/components/schemas/Anomaly",
       "kind": "schema",
-      "sha256": "e12f5a9fa291271c697d4646768f472e82a2ca102c25ae1e475395180eed0589"
+      "sha256": "af6aed7b9e20092d05c35bded3b5fa0927ca13a67734f2f62bc5b9ee4efa4286"
     },
     {
       "pointer": "/components/schemas/AnomalyPage",
@@ -601,7 +544,7 @@
       "pointer": "/paths/~1webhooks~1{provider}~1{psp_config_id}/post/description",
       "kind": "description",
       "before": "Point d'entrée des notifications Wave (`wave`), Orange Money (`orange-money`) et des PSP carte\nconfigurés pour l'organisateur (ADR-70) : agrégateur local (`paydunya`, …) ou PSP international\n(`stripe`, …). Une URL par configuration PSP (`psp_config_id`, S26) : c'est l'URL déclarée chez le PSP.\nLa configuration donne le prestataire et les secrets AVANT toute lecture du corps.\nLes configurations appartiennent à l'organisateur ; chaque événement en retient une par moyen (S26b,\nsinon celle par défaut de l'organisateur), dont le titulaire est le détenteur des fonds de l'événement (ADR-72).\n1. Ordre des contrôles (R-10, R-20) : taille du corps ≤ 64 Kio (`413 PAYLOAD_TOO_LARGE`) → configuration\n   `ACTIVE` du `provider` de l'URL (inconnue, inactive ou d'un autre `provider` : `404 NOT_FOUND`, réponse\n   neutre) → signature HMAC-SHA256 sur le corps BRUT, comparaison à temps constant, deux secrets en\n   rotation (`401 WEBHOOK_SIGNATURE_INVALID`) → horodatage, tolérance ±300 s\n   (`401 WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE`) → conservation puis traitement. L'en-tête dépend du PSP\n   (Wave : `Wave-Signature: t=…,v1=…` ; autres : `X-Webhook-Signature`) ; un adaptateur par PSP normalise.\n   Un refus (413, 404, 401) n'écrit RIEN au grand livre ni au registre brut des notifications ; il est\n   signalé : journal de sécurité `psp.webhook.rejected`, alerte bornée, compteur sans corps.\n2. Le tenant est celui de la configuration. La recharge référencée DOIT avoir été initiée avec cette\n   même configuration ; sinon aucune écriture, anomalie `PSP_MISMATCH`, `200`.\n3. Idempotence de la réception : clé `psp:<psp_config_id>:<provider_event_id>` (identifiant de la\n   notification chez le PSP), mémorisée avec le corps brut. Un rejeu renvoie `200` avec\n   `duplicate: true`. La transaction `TOPUP` est écrite avec `source = PSP_WEBHOOK` et une clé par\n   paiement, qualifiée par la configuration pour tous les moyens : `wave:<psp_config_id>:<id du paiement>`,\n   `om:<psp_config_id>:<id du paiement>`, `psp:<psp_config_id>:<id du paiement>`. Deux notifications d'un\n   même paiement n'écrivent donc qu'une fois.\n4. Succès → `TOPUP` (+ frais PSP selon le payeur configuré). Échec / expiration → recharge `FAILED`\n   / `EXPIRED`, aucune écriture. Montant ou devise différents de la recharge initiée → aucune\n   écriture, anomalie `PSP_MISMATCH`, `200` (le PSP ne doit pas réessayer).\n5. Cas non créditables (plafond réglementaire dépassé à l'écriture, plafond par carte, 3-D Secure absent,\n   empreinte de carte absente, grand livre non `LIVE`, portefeuille bloqué) : l'argent est reçu mais\n   non crédité ; recharge `FAILED` (motif dans `failure_reason`) et anomalie `PSP_TOPUP_NOT_CREDITED` ou\n   `PSP_TOPUP_OVER_LIMIT`. Le montant est à rendre au payeur HORS plateforme (aucun remboursement n'est\n   initié par l'API, OP-N82). Un succès notifié après une annulation confirmée (ou après `FAILED` /\n   `EXPIRED`) passe par les mêmes contrôles et est crédité s'il est recevable (R-20, ADR-133).\n6. Contestations carte (chargeback, ADR-77) : avant le verrouillage, écriture `CHARGEBACK` (source\n   `PSP_WEBHOOK`) : compte PSP crédité, portefeuille débité jusqu'à son solde (puis bloqué), le reste au\n   compte de pertes de la partie désignée par `contract.chargeback_bearer` (organisateur par défaut).\n   Après le verrouillage : aucune écriture directe ; anomalie `LATE_CHARGEBACK` et demande d'approbation\n   (action `LATE_CHARGEBACK`, ADR-74), écrite à l'approbation dans le grand livre verrouillé (bornes ADR-77).\n7. Recharge carte : 3-D Secure obligatoire ; plafond par carte et par jour\n   (`event.card_topup_daily_max_per_card`), contrôlé à la NOTIFICATION (la carte est inconnue à\n   l'initiation) : recharge `FAILED`, motif `CARD_DAILY_LIMIT`, anomalie `PSP_TOPUP_OVER_LIMIT` ;\n   anomalie `CARD_VELOCITY` au-delà de `event.card_alert_cards_per_wallet` cartes sur un même portefeuille.\nRéponse rapide (< 2 s) ; le traitement lourd est asynchrone après persistance de l'événement brut.\n",
-      "sha256": "a1a3c111411bc9fbed12bb8c74a02175e7fce9ec036976525e49fa9f09fda24a"
+      "sha256": "4fecc6b011b29ddf738ce8ee368b103b75fb6bfbc1a9d70c5af80a12f397ee0b"
     },
     {
       "pointer": "/paths/~1webhooks~1{provider}~1{psp_config_id}/post/requestBody/content/application~1x-www-form-urlencoded",
@@ -667,7 +610,7 @@
       "sha256": "64217226d317679770c419764d89a0bbde00a7d2823474c31ebd4ff8698926e7"
     },
     {
-      "pointer": "/components/schemas/ProblemCode/enum/97",
+      "pointer": "/components/schemas/ProblemCode/enum/93",
       "kind": "enum-value",
       "sha256": "ac80d79ca5261061546b5beff31e1e577a0b61f35af9b67c6e13d4f7d8dafe49"
     },
@@ -728,6 +671,96 @@
       "kind": "description",
       "before": "Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces\nhors ligne (décision du porteur, R-02). Absente = hérite (donc `false`) ; jamais `null`.\n",
       "sha256": "b798a7f0b50b0b20d6038d4b19aafcee8593a0ad05c514dd0239ee650632fe6b"
+    },
+    {
+      "pointer": "/info/description",
+      "kind": "description",
+      "before": "API de référence du système cashless multi-tenant (bracelets NFC MIFARE Ultralight EV1, QR, festivals).\nElle est implémentée en NestJS (TypeScript) sur PostgreSQL ; le schéma de référence est `schema_grand_livre_cashless.sql`\net le protocole hors ligne / passerelle est décrit dans `sync_protocol.md` (normatif).\n\n## Conventions générales\n- **Multi-tenant** : le prestataire (`operator_id`) n'est JAMAIS passé en paramètre ; il est dérivé de la\n  personne ou de l'appareil authentifié (JWT humain, jeton d'appareil, certificat mTLS, client POS). L'API\n  positionne `app.operator_id` pour la Row Level Security avant toute requête. Un objet d'un autre prestataire\n  répond `404 NOT_FOUND` (réponse neutre, identique à « n'existe pas »). Exception : les routes de gestion\n  `/operators/{operator_id}/…` (tag `Personnes`) nomment le prestataire visé, pour qu'un `PLATFORM_ADMIN` (sans\n  prestataire) puisse agir ; pour toute autre personne, ce prestataire DOIT être le sien (sinon `404`).\n- **Montants** : entiers en unités mineures (`int64`) + devise ISO 4217 ; une seule devise par événement.\n  Un montant envoyé dans une autre devise que celle de l'événement est refusé (`CURRENCY_MISMATCH`).\n- **Horodatage** : RFC 3339 en UTC. `occurred_at` = heure réelle au terminal ; `recorded_at` = heure serveur.\n- **Idempotence** : toute opération qui écrit dans le grand livre ou crée un objet exige l'en-tête\n  `Idempotency-Key`. Pour un terminal, la clé DOIT être `<device_serial>:<seq>` (seq sur au moins 4 chiffres,\n  ex. `TPE-BAR-01:0003`) et devient telle quelle `journal_transaction.idempotency_key`. Pour les autres\n  clients, la clé est libre (UUID recommandé) et le serveur la préfixe (`app:`, `pos:<client_id>:`, `bo:`).\n  Un rejeu à l'identique renvoie la réponse d'origine avec `Idempotency-Replayed: true` ; un rejeu avec un\n  contenu différent renvoie `409 IDEMPOTENCY_KEY_REUSED` ; une requête concurrente avec la même clé renvoie\n  `409 IDEMPOTENCY_KEY_IN_PROGRESS`. Exception : la clé d'un lot (`POST /offline-batches`,\n  `POST /edge/sync-batches`) est son `batch_id` (UUID v4, sync_protocol.md §6.1) ; chaque opération du lot\n  garde sa propre clé `<serial>:<seq>`.\n- **Traçabilité** : `X-Request-Id` (UUID) est accepté en entrée, généré sinon, et toujours renvoyé. Sur une\n  route de terminal, il est obligatoire : il fait partie des composants signés (`deviceSignature`).\n- **Langue** : `Accept-Language` (`fr`, `en` ; défaut `fr`) choisit la langue de `title` et `detail` des\n  erreurs et des libellés renvoyés. Il n'a aucun effet sur les codes (`code`, statuts, énumérations).\n- **Erreurs** : RFC 9457 `application/problem+json`, avec un champ `code` stable (voir `ProblemCode`).\n- **Pagination** : par curseur opaque (`cursor`, `limit`) ; la réponse porte `next_cursor` et `has_more`.\n- **Passerelle locale** : les opérations marquées `x-edge-available: true` sont aussi servies, à l'identique,\n  par la passerelle sur le LAN du site quand `ledger.debit_authority = EDGE`.\n- **Lecture du bracelet** : `POST /taps` renvoie un `tap_id` (`register_tap`). Une écriture consomme ce passage\n  par `consume_tap` : un passage sert à UNE écriture (rejeu de la même écriture accepté). Passage déjà utilisé\n  par une autre écriture ou par une demande de rattachement, ou écriture en ligne plus de\n  `tap_replay_window_seconds` (défaut 120 s) après la lecture : `409 TAP_UNUSABLE` (`CL022`).\n- **Double validation** (ADR-74, SPECIFICATION §3.2) : le valideur vient toujours d'une authentification de la\n  seconde personne, jamais du corps de la requête. Un champ `approved_by` reçu dans un corps est IGNORÉ.\n  - Au guichet (immédiat) : jeton d'approbation sur place, en-tête `X-Approval-Token` (paramètre\n    `ApprovalToken`). La seconde personne saisit son code personnel sur le même terminal ; le serveur\n    d'identité (OIDC, authentification renforcée) délivre un jeton de 5 min, à usage unique (`jti`), lié à\n    l'action (`act` = operationId, `act_hash` = SHA-256 de la requête canonique). Le valideur transmis à la\n    base est le `sub` du jeton. Jeton absent quand il est requis : `403 APPROVAL_REQUIRED` ; jeton refusé :\n    `403 APPROVAL_INVALID`. Opérations : `refundCashDue` et `releaseMedia` au-delà de\n    `event.cash_refund_single_max`.\n  - Au back-office (asynchrone) : demande puis approbation. L'appel d'une opération à deux personnes ne\n    l'exécute pas : il crée une demande (`ApprovalRequest`, expiration 24 h, paramètres figés) et répond\n    `202 Accepted`. Une seconde personne connectée, avec le rôle exigé par l'action, l'approuve\n    (`approveApprovalRequest` : décision puis exécution unique, avec le `sub` de SA session comme valideur)\n    ou la refuse (`rejectApprovalRequest`). Demande expirée, déjà décidée ou décidée par son auteur :\n    `409 APPROVAL_INVALID` (`CL023`). Opérations : `waiveSeqGap`, `importDeviceJournal`,\n    `revokeKycVerification`, `approveRefundRequest`, `postLateClaim`, `requestDebitAuthorityChange` avec\n    `force = true`.\n  - Règle des statuts : `403` quand la preuve jointe à la requête (le jeton) manque ou ne vaut rien ;\n    `409` quand une demande enregistrée n'est plus dans un état qui permet la décision.\n  - Empreinte de la requête liée au jeton sur place :\n    `act_hash = hex(SHA-256(METHOD ‖ LF ‖ PATH ‖ LF ‖ JCS(body ?? null)))`, LF = saut de ligne (`\\n`) ;\n    `METHOD` en majuscules, `PATH` = chemin réel avec le préfixe `/v1`, sans chaîne de requête, corps en JSON canonique RFC 8785 (`null` si\n    absent) ; l'en-tête du jeton n'entre pas dans le calcul.\n\n## Statut de l'événement et écritures acceptées\nRésumé de ce que la base impose (`set_event_status`, `post_transaction`, `lock_settled_ledger`) ; le détail\ndes types acceptés par statut est dans SPECIFICATION §12.1.\n- `DRAFT`, `LIVE` : grand livre `OPEN`. `BREAKAGE` n'est jamais accepté en `LIVE`. `BREAKAGE_REVERSAL` exige une\n  casse antérieure sur le même portefeuille (bornes ADR-75, `409 LATE_CLAIM_INVALID`).\n- `CLOSING` à `REFUND_WINDOW` : grand livre `CLOSING` ; recharges et ventes de source `ONLINE` refusées\n  (`409 EVENT_CLOSING`, `CL004`). À partir de `RECONCILING`, l'autorité de débit DOIT être `CENTRAL`\n  (sinon `409 CLOSING_CONDITION_NOT_MET`, `CL019`).\n- `CLOSED` : la base exige que toutes les positions soient soldées, par partie (droit net) ou par compte sans\n  titulaire, sauf les soldes restants autorisés : compte légal de casse, et, si la casse est `NONE`, soldes des\n  festivaliers et espèces dues (`L-ESP-A-RENDRE`). Sans solde restant, le grand livre passe `LOCKED` dans la\n  même transaction. Avec des soldes restants, il reste `CLOSING`, `locked_until` = date de clôture, et passe\n  `LOCKED` par `lock_settled_ledger` quand tout est soldé.\n- Grand livre `LOCKED` : toute écriture est refusée (`409 LEDGER_LOCKED`, `CL003`), sauf les réclamations\n  tardives (casse réversible, ADR-67) : `BREAKAGE_REVERSAL`, `ADJUSTMENT` et `WALLET_REFUND`, de source\n  `BACKOFFICE`, à deux personnes, jusqu'à `ledger.late_claims_until` (voir `postLateClaim`).\n\n## Sécurité\n- `humanBearer` : JWT (OIDC) pour les humains ; rôles de SPECIFICATION §3.2 : `PLATFORM_ADMIN`,\n  `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, `VENDOR`, `CUSTOMER`, et\n  `PERSONALIZER` (poste de personnalisation des bracelets, portée prestataire).\n- **Authentification des personnes** : le jeton prouve seulement l'identité (`iss`, `sub`, signature,\n  audience, expiration). Le prestataire, le statut et les rôles (avec leur portée) sont tirés de la plateforme\n  à chaque requête, jamais du jeton : un claim `roles` est ignoré ; un claim `operator_id`, s'il est présent,\n  doit être celui de la personne (sinon `401`).\n- `deviceToken` : jeton d'appareil (JWT court, 15 min) délivré à l'enrôlement / au rafraîchissement,\n  lié à la clé de l'appareil (claim `cnf`). `deviceMtls` : certificat client délivré à l'enrôlement.\n  `deviceSignature` : signature de chaque requête par la clé de signature du terminal (RFC 9421, profil\n  restreint).\n- **Trois preuves exigées ENSEMBLE** (ADR-107) : toute route de terminal exige, sur la même requête, le\n  certificat client (`deviceMtls`), le jeton d'appareil lié (`deviceToken`) et la signature de la requête\n  (`deviceSignature`) ; elle le déclare par UNE seule entrée `security` qui les réunit (deux entrées\n  voudraient dire « ou »). Une route de guichet (terminal ET personne) ajoute `staffBearer` à cette même\n  entrée : le jeton d'appareil reste dans `Authorization`, celui de la personne passe dans l'en-tête\n  `X-Staff-Authorization: Bearer <JWT OIDC>`, vérifié exactement comme `humanBearer`. Cet en-tête n'est lu\n  que sur les routes de guichet ; présent sur toute autre route, la requête est refusée (`401`). Ce texte remplace « un terminal utilise l'un OU l'autre » ; il contredit SPECIFICATION §10.3, dans\n  le sens le plus sûr (renforcement consigné par ADR-107). Une preuve absente ou fausse : `401`\n  (`UNAUTHENTICATED` ou `DEVICE_SIGNATURE_INVALID`), sans dire laquelle a échoué ; horloge du terminal hors\n  tolérance : `400 CLOCK_SKEW_TOO_LARGE` avec l'heure du serveur dans l'en-tête `Date`. Exceptions :\n  `enrollDevice` (aucune preuve : le terminal n'a pas encore d'identité) et `refreshDeviceToken` (certificat\n  client et preuve de possession dans le corps ; le jeton d'appareil peut être expiré).\n- `posClient` : OAuth 2.0 client credentials pour les POS tiers (intentions de paiement).\n- `pspHmac` : signature HMAC-SHA256 des webhooks entrants des PSP.\n- `edgeMtls` : certificat client de la passerelle locale.\n",
+      "sha256": "831c32ed6aead2e9850020d1a7aae8d3e0200574d5e8c36ae264ecdea515d224"
+    },
+    {
+      "pointer": "/paths/~1media~1{media_id}~1release/post/description",
+      "kind": "description",
+      "before": "Le bracelet rendu est libéré (`RELEASED`) ; l'argent ne suit jamais le bracelet. Préconditions\nvérifiées par `release_media` : caution non `HELD` (`409 DEPOSIT_OUTSTANDING`), aucune espèce due au\ndétenteur (anomalie `CASH_TOPUP_OVER_LIMIT` ouverte : `409 MEDIA_STATE_INVALID`, `CL020` ; les rendre\nd'abord par `refundCashDue`) et portefeuilles soldés (`409 BALANCE_OUTSTANDING`). L'API contrôle ces\npréconditions avant l'appel et renvoie le code précis ; un autre refus `CL020` de la base donne\n`409 MEDIA_STATE_INVALID`.\nCette opération ne rend que des **espèces**, depuis la caisse de la session `cash_session_id`, qui est\nla session `OPEN` du terminal (sans session ouverte, ou session fournie différente : `409 CONFLICT_STATE`).\nLa réponse renvoie `cash_session_id`. Elle ne\nrembourse rien par carte ni vers un numéro mobile money saisi au guichet. Le solde payé se rembourse\nautrement par les opérations prévues : demande de remboursement (`createMyRefundRequest`, numéro vérifié\ndu titulaire, ou un autre numéro aux conditions d'ADR-76, puis `approveRefundRequest`). Une caution `SEPARATE` payée par mobile money se rend par `refundDeposit`.\nSi `settle_balance` est fourni, le serveur enchaîne dans l'ordre imposé\npar SPECIFICATION §7.9 : `refund_deposit` (`DEPOSIT_REFUNDED`, si la caution est `HELD`) → expiration\ndes crédits offerts restants du portefeuille (`PROMO_EXPIRY`, clé\n`promo-expiry:<wallet_id>:<n° de rattachement>`) → remboursement du solde payé en espèces (`WALLET_REFUND`,\nfrais de remboursement éventuels) → `release_media` (exige un solde nul). Chaque étape a sa propre\nécriture ; la requête est idempotente dans son ensemble. Sans `settle_balance`, un solde offert non nul\nest aussi refusé (`409 BALANCE_OUTSTANDING`).\nEspèces rendues au-delà de `event.cash_refund_single_max` (ADR-53) : seconde personne obligatoire, par\njeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,\njeton refusé `403 APPROVAL_INVALID`. Le valideur écrit est le `sub` du jeton.\nIndisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).\n",
+      "sha256": "6c5d141c323e7bf68d0aa4aab444d05328d9f9aee73faf1833fbb6d4399cef6f"
+    },
+    {
+      "pointer": "/paths/~1cash-sessions/post/description",
+      "kind": "description",
+      "before": "Une caisse = un terminal `TOPUP_DESK` (SPECIFICATION §11.2) : son compte d'espèces `A-CAISSE-<série>` est\ncréé à la première ouverture. Authentification : les trois preuves du terminal ET une personne `CASHIER`\nou `SUPERVISOR` de l'événement (`X-Staff-Authorization`) ; un jeton de personne seul est refusé. Une seule\nsession `OPEN` par caisse et par terminal (`409 CONFLICT_STATE` sinon). Grand livre `LIVE` ou `CLOSING`\n(`409` sinon). Terminal dont le mode d'application n'est pas `TOPUP_DESK` : `422 DEVICE_MODE_NOT_ALLOWED`.\nAucune écriture comptable à l'ouverture. Les opérations en espèces du guichet (`createCashTopup`,\n`takeDeposit`, `refundDeposit`, `refundCashDue`, `releaseMedia`) désignent la session ouverte du terminal.\n`Idempotency-Key` = `<série>:<seq>` (numérotation du terminal). Le terminal est celui qui signe : le corps\nne le désigne pas.\n",
+      "sha256": "d4f23169acd395efb3470a603c17becda157acb13bce8568fdbc07aca5fd73f2"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1events/post/description",
+      "kind": "description",
+      "before": "Dans une seule transaction : l'événement (`DRAFT`), son grand livre et ses comptes fixes (§5.2), la version 1\nde sa configuration et la ligne d'audit (`EVENT_CREATED`). `funds_holder` est obligatoire, sans valeur par\ndéfaut (§4.4) ; `THIRD_PARTY` exige `funds_holder_party_id`. `refund_deadline` omise : fin + 30 jours, valeur\nprovisoire (`refund_deadline_source = PROVISIONAL_DEFAULT`). Réglage hors bornes (catalogue, maximum du\nprestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôles\n: `ORGANIZER_ADMIN` de l'organisateur, `OPERATOR_ADMIN`.\n",
+      "sha256": "5a2d38117a89bb272a7723b83248a51186b117db21a056e224c9bf326dd2b2f8"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1media-batches~1{batch_id}~1closure/post/description",
+      "kind": "description",
+      "before": "Acquiert les cautions non rendues par tranches de 500 (`forfeit_batch_deposits`), retire les bracelets encore en\ncirculation (`close_batch`) et invalide les codes de rattachement jamais associés à une puce (§7.7, §7.8). Une requête\ntraite un nombre borné de tranches : tant que `remaining_deposits` > 0, le lot n'est pas clos et l'appelant relance.\nLes portefeuilles restent remboursables. Rôle : `ORGANIZER_ADMIN` de l'organisateur.\n",
+      "sha256": "b870ec5b99cbde915cdece9266575fe8faf58bba639330565b87df7117387f95"
+    },
+    {
+      "pointer": "/components/responses/Conflict/description",
+      "kind": "description",
+      "before": "Conflit d'état ou d'idempotence (`IDEMPOTENCY_KEY_REUSED`, `DEBIT_AUTHORITY_EDGE`,\n`DEBIT_AUTHORITY_MOVING`, `HANDOVER_INVALID_STATE`, `CHAIN_BROKEN`, `ALREADY_REVERSED`,\n`MEDIA_STATE_INVALID`, `SEQ_OUT_OF_RANGE`, `TAP_UNUSABLE`, `APPROVAL_INVALID` pour une demande\nd'approbation expirée ou déjà décidée, `LATE_CLAIM_INVALID` pour une réclamation tardive hors bornes,\n`VENDOR_SESSION_INVALID`, `PAYMENT_REQUEST_NOT_PENDING`…).\n`DEBIT_AUTHORITY_EDGE` et `DEBIT_AUTHORITY_MOVING` ne sont pas des refus définitifs : rejouer la même\nrequête, avec la même clé, vers l'autorité indiquée ou suivante (sync_protocol.md §5.1, §9).\n",
+      "sha256": "41763a9d059ac9edf22729522d701317fa75f3233f89c51dcb46f6a35a73c7a6"
+    },
+    {
+      "pointer": "/components/schemas/Problem/properties/violations/items/properties/field/description",
+      "kind": "description",
+      "before": "Réglage refusé (`refund_deadline`, `cash_refund_single_max`…).",
+      "sha256": "007b7570dfeb1fe3952191bcaf34f603a98c133a4e909c0190ed05569fcd44a2"
+    },
+    {
+      "pointer": "/components/schemas/Problem/properties/violations/items/properties/rule/description",
+      "kind": "description",
+      "before": "Identifiant stable de la règle (`jurisdiction.min_refund_window_days`, `catalog.range`, `operator.cash_refund_single_max_cap`…).",
+      "sha256": "00e2ec7692e83e41dd527e3ac78f0f2a28584fc7bcc69a960f0adb84bedd0d6a"
+    },
+    {
+      "pointer": "/components/schemas/Balance/properties/paid/description",
+      "kind": "description",
+      "before": "Crédits payés (WALLET_PAID), remboursables.",
+      "sha256": "6be964b9af6136aa6cd6deb1070ae333f4c30d59e9bd27884896f9bb36fabb5d"
+    },
+    {
+      "pointer": "/components/schemas/Balance/properties/promo/description",
+      "kind": "description",
+      "before": "Crédits offerts (WALLET_PROMO), non remboursables.",
+      "sha256": "7e85ba3eb5194c70d3e524918d190f06531aeec8625dc0a4815c3bda29f46171"
+    },
+    {
+      "pointer": "/components/schemas/MoneyMovement/description",
+      "kind": "description",
+      "before": "Moyen d'encaissement / de restitution hors portefeuille. Pour un remboursement : jamais `CARD` en V1 ;\nmobile money vers un numéro autre que le numéro vérifié du titulaire : conditions d'ADR-76.\n",
+      "sha256": "ea064e82cbb0ec8da908e7ccfefe44a50e15e4efe09f60caf9aba1f122f679a9"
+    },
+    {
+      "pointer": "/components/schemas/SaleVendor/description",
+      "kind": "description",
+      "before": "Vendeur auquel le serveur a attribué la vente ou l'annulation (d'après la session de vendeur). Ni PIN, ni\nempreinte, ni compteur d'échecs. Absent pour une opération sans vendeur (recharge, remboursement).\n",
+      "sha256": "78113f2bf1833eb1c11e48b8cc639bdd519d56bdf6d2e6f498b8f5936eb1b56a"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/description",
+      "kind": "description",
+      "before": "Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :\n`WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →\n`revokeKycVerification` ; `WALLET_REFUND` → `approveRefundRequest` ; `LATE_CLAIM` → `postLateClaim` ;\n`FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,\n`ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations\ndu back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.\nConfiguration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;\n`EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de\nl'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`\n(événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;\n`CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée\npar un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;\n`JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).\nBracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →\n`requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.\nRecharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`\n(charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge\n`{wallet_id}`) ; `LATE_CHARGEBACK` → `requestLateChargeback` ; `PSP_CONFIGURATION` →\n`requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`\npour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;\n`psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`\n(événement `LIVE`).\nPaiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée\npar un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).\n",
+      "sha256": "91c9d86d7ac91755bc122fd910e6579ebb8aeef2552b4863b5691564883e0b56"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalRequest/properties/target_id/description",
+      "kind": "description",
+      "before": "Objet visé (terminal, identification, grand livre, demande de remboursement…).",
+      "sha256": "ab3bffe0ef78ad4d177d4dc61963f9674d1dacacb42daa6b93b428ca7670f9ca"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalRequest/properties/result/description",
+      "kind": "description",
+      "before": "Si `EXECUTED` : réponse de l'opération exécutée (`SeqStatus`, `DeviceJournalImportResult`,\n`KycVerification`, `RefundRequest`, `LateClaimResult`, `DebitAuthorityState` selon l'action).\n",
+      "sha256": "8f7d01519ae2db4615335b5bdc0c111e5db74adb6f702047f1a48f08ec2eebe3"
     },
     {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
@@ -846,11 +879,6 @@
     },
     {
       "pointer": "/paths/~1media~1{media_id}~1replace/post/x-roles",
-      "kind": "extension",
-      "sha256": "1a9ccacf22df7c17ab56e835654e3d63d12b59ddfa89b98d50359a418349dfe2"
-    },
-    {
-      "pointer": "/paths/~1media~1{media_id}~1cash-due-refunds/post/x-roles",
       "kind": "extension",
       "sha256": "1a9ccacf22df7c17ab56e835654e3d63d12b59ddfa89b98d50359a418349dfe2"
     },
@@ -1003,11 +1031,6 @@
       "pointer": "/paths/~1wallets~1{wallet_id}~1unblock~1approval-requests/post/x-roles",
       "kind": "extension",
       "sha256": "f5717d08cdaa33c314a0744130e1bfccd26da15819e1ae678ce81f0fdf4bc383"
-    },
-    {
-      "pointer": "/paths/~1chargebacks~1{chargeback_id}~1approval-requests/post/x-roles",
-      "kind": "extension",
-      "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
     },
     {
       "pointer": "/paths/~1webhooks~1{provider}~1{psp_config_id}/post/x-roles",
@@ -1163,46 +1186,6 @@
       "pointer": "/paths/~1me~1customer-qr-tokens/post/x-roles",
       "kind": "extension",
       "sha256": "810fd8c8d4bfdc8afb7f82f457d59b9369383a2c43512d9b945127016e249d3a"
-    },
-    {
-      "pointer": "/paths/~1me~1refund-requests/get/x-roles",
-      "kind": "extension",
-      "sha256": "810fd8c8d4bfdc8afb7f82f457d59b9369383a2c43512d9b945127016e249d3a"
-    },
-    {
-      "pointer": "/paths/~1me~1refund-requests/post/x-roles",
-      "kind": "extension",
-      "sha256": "810fd8c8d4bfdc8afb7f82f457d59b9369383a2c43512d9b945127016e249d3a"
-    },
-    {
-      "pointer": "/paths/~1refund-requests/get/x-roles",
-      "kind": "extension",
-      "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
-    },
-    {
-      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1holder-decision/post/x-roles",
-      "kind": "extension",
-      "sha256": "0e9006345811fa6bb5646f98fbb8c62976ff55d98f0f17353c0ad9921dd54dab"
-    },
-    {
-      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1approve/post/x-roles",
-      "kind": "extension",
-      "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
-    },
-    {
-      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1confirm/post/x-roles",
-      "kind": "extension",
-      "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
-    },
-    {
-      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1reject/post/x-roles",
-      "kind": "extension",
-      "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
-    },
-    {
-      "pointer": "/paths/~1ledgers~1{ledger_id}~1late-claims/post/x-roles",
-      "kind": "extension",
-      "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
     },
     {
       "pointer": "/paths/~1approval-requests/get/x-roles",
@@ -1698,6 +1681,311 @@
       "pointer": "/paths/~1operators~1{operator_id}~1media-personalizations~1{media_id}~1claim-code/post/x-roles",
       "kind": "extension",
       "sha256": "34c50292cd37e2ec6d3f28d5a9bd6232fcca7c17e2235c1d2881f2f1ee14044d"
+    }
+  ],
+  "admitted_removals": [
+    {
+      "pointer": "/tags",
+      "kind": "enum-removal",
+      "value": {
+        "name": "Remboursements",
+        "description": "Traitement des demandes de remboursement et des réclamations tardives par le back-office."
+      },
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1media~1{media_id}~1release/post/requestBody/content/application~1json/example/settle_balance",
+      "kind": "removal",
+      "sha256": "c034e830f962089566790f53c0e4fb9bfb21b2594927a5424b5e682919a256cc",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1media~1{media_id}~1release/post/responses/200/content/application~1json/example/balance_refund_transaction_id",
+      "kind": "removal",
+      "sha256": "e8933d2ebeba1c663930751394f7637c644cbac2418f5432cc5dced7cae7b112",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1media~1{media_id}~1release/post/responses/200/content/application~1json/example/cash_to_hand_back",
+      "kind": "removal",
+      "sha256": "889e2fc00981675edd472d82d3a581b0156216501cfcdba3f1dfc87223be85e7",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1media~1{media_id}~1cash-due-refunds",
+      "kind": "removal",
+      "sha256": "9060543e541572724940b1e1b5537b36fdbc2d0e59985dc92b8d2a844af3719b",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1chargebacks~1{chargeback_id}~1approval-requests",
+      "kind": "removal",
+      "sha256": "e1d30331ad7b3339b0fd1a379b555cedcd39d13271b0095b1b78de3f9d79bb84",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1me~1wallets/get/responses/200/content/application~1json/example/data/0/refund",
+      "kind": "removal",
+      "sha256": "64bb3993f36dd1ed2590720173af354587876ab2a66f9574a88e57bc79992f70",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1me~1refund-requests",
+      "kind": "removal",
+      "sha256": "0e379024c3f30d636fe4d30d020ea2e13fc32562bf896d4b1aa54fcf63652553",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1refund-requests",
+      "kind": "removal",
+      "sha256": "fa4cede7b9709bd16c3570b6ec0a16e8951ce704b77f711989bbc4c665378763",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1holder-decision",
+      "kind": "removal",
+      "sha256": "1e0302e81b405835b0c547390bb70aff4a401395733ed6bee43c1c0b2394c5ab",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1approve",
+      "kind": "removal",
+      "sha256": "0ee33bd14fce0093566ef948009be66f57c9c8491d0d112b21623f6ad84e2804",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1confirm",
+      "kind": "removal",
+      "sha256": "b30c85c9b4060da674bb03fe2dc84255c501a9be997b6310c95de575ec4055b0",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1refund-requests~1{refund_request_id}~1reject",
+      "kind": "removal",
+      "sha256": "f8179b8365951dbc47c082093aee4e9372fe59304b759a43ac68d1839d67667b",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1late-claims",
+      "kind": "removal",
+      "sha256": "da596af0a6712a3326ed22765185f254f09ec2e7b94c536f575425ceb4ddd3da",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/parameters/RefundRequestId",
+      "kind": "removal",
+      "sha256": "763b195ed6d99fbd864faa01c10bc9e9fc3f0fe79ca74a342d33497b2465b2fb",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum",
+      "kind": "enum-removal",
+      "value": "REFUND_NOT_ALLOWED",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum",
+      "kind": "enum-removal",
+      "value": "REFUND_WINDOW_CLOSED",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum",
+      "kind": "enum-removal",
+      "value": "REFUND_ALREADY_OPEN",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum",
+      "kind": "enum-removal",
+      "value": "LATE_CLAIM_INVALID",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/TransactionType/enum",
+      "kind": "enum-removal",
+      "value": "WALLET_REFUND",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/TransactionType/enum",
+      "kind": "enum-removal",
+      "value": "BREAKAGE_REVERSAL",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/DeviceConfig/properties/event/properties/status/enum",
+      "kind": "enum-removal",
+      "value": "REFUND_WINDOW",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/MediaReleaseRequest/properties/settle_balance",
+      "kind": "removal",
+      "sha256": "a7e65b29835114f9d9f05e3b5d100e77243abdcc1890faca70cc5cac7317c3fd",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/MediaReleaseResponse/properties/balance_refund_transaction_id",
+      "kind": "removal",
+      "sha256": "6953b0ee04f0e08806f2abf9b77ab9fb68da1c37245c2396fcb6d46ce2e471b8",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/CashDueRefundRequest",
+      "kind": "removal",
+      "sha256": "6d8a06f1a9420e3c93403a7c0c7347a40890915d1ae0aa3bcaa0a6ee7060be16",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/CashDueRefundResult",
+      "kind": "removal",
+      "sha256": "307db091af2557ea9829470cc00d903303b78f01f487b1efa3acc0dc984c42fb",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/LateClaimRequest",
+      "kind": "removal",
+      "sha256": "5635540ca5890ec2eba58ffd0f04bd347e92677d2fa272fc194d63ef165d1578",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/LateClaimResult",
+      "kind": "removal",
+      "sha256": "4de92b7e82486f96499fde2c695d2e1037ea7ba0db67397e45798b2c2834cf8c",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/enum",
+      "kind": "enum-removal",
+      "value": "LATE_CLAIM",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/enum",
+      "kind": "enum-removal",
+      "value": "WALLET_REFUND",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/enum",
+      "kind": "enum-removal",
+      "value": "LATE_CHARGEBACK",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/Wallet/properties/refund",
+      "kind": "removal",
+      "sha256": "7630cf8eed47edfad0af686f4cb643459e611cd410ce04a86723031383f94c2c",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/RefundRequestStatus",
+      "kind": "removal",
+      "sha256": "3a2368c096599b3c450fa46bd757c03eee58db53e3d9ade17a7f8080392803cb",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/RefundRequestCreate",
+      "kind": "removal",
+      "sha256": "2fc05d6f76a3fd8e3a73d4ef8cbc19b00ef796ec51de5ba607aa13136d731432",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/RefundRequest",
+      "kind": "removal",
+      "sha256": "c0ddc330e4879b942f87bf2223db6d1f5f9b7fd5da495580af0493bcfd4c5727",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/EventStatus/enum",
+      "kind": "enum-removal",
+      "value": "REFUND_WINDOW",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/JurisdictionProfile/properties/min_refund_window_days",
+      "kind": "removal",
+      "sha256": "ff8a6c0c734bbb4c1069aaac39a0aa29929fe63ce35ebf702777a4b847d0dde3",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/JurisdictionProfile/properties/breakage_destination/enum",
+      "kind": "enum-removal",
+      "value": "NONE",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/JurisdictionProfile/properties/late_claim_years",
+      "kind": "removal",
+      "sha256": "7a7fecb182bb0e3b5b7d149074387b378b7d64445c79c022c6835a0253808dfd",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/JurisdictionProfileCreate/properties/min_refund_window_days",
+      "kind": "removal",
+      "sha256": "3ccd90678066eafa1bacd7a1e23f73cfa352fe7bddc7d9670d22194762e3eb49",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/JurisdictionProfileCreate/properties/breakage_destination/enum",
+      "kind": "enum-removal",
+      "value": "NONE",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/JurisdictionProfileCreate/properties/late_claim_years",
+      "kind": "removal",
+      "sha256": "e9f2a215d696e92904e0487480c6845b2b21db87a1ede7371ebac1b378837377",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/Event/properties/refund_deadline",
+      "kind": "removal",
+      "sha256": "316b9155bc52bc21daeec63fa956f547eb09c4fa4e6095e14eb2835c11eba661",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/Event/properties/refund_deadline_source",
+      "kind": "removal",
+      "sha256": "ed1787b69a9bda8d26b70995321e2404553f4306ea2cfb295f4af95527b82334",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/Event/properties/refund_new_number_max",
+      "kind": "removal",
+      "sha256": "4af8b73b58062da04f6d42f3b6e9c1536747d11f973763c7f6e9576f259c18ec",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/Event/properties/refund_new_number_hold_hours",
+      "kind": "removal",
+      "sha256": "817a10f941dcc47c522ee0582397bdfa8e17100ec816cba1ec7db9872ee89ade",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/EventCreate/properties/refund_deadline",
+      "kind": "removal",
+      "sha256": "3189ab01bd5e56abc3c0cf11189e5c179add672ddea539fc0618fc6ceafa089b",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/EventUpdate/properties/refund_deadline",
+      "kind": "removal",
+      "sha256": "3189ab01bd5e56abc3c0cf11189e5c179add672ddea539fc0618fc6ceafa089b",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/EventUpdate/properties/refund_new_number_max",
+      "kind": "removal",
+      "sha256": "4af8b73b58062da04f6d42f3b6e9c1536747d11f973763c7f6e9576f259c18ec",
+      "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/EventUpdate/properties/refund_new_number_hold_hours",
+      "kind": "removal",
+      "sha256": "817a10f941dcc47c522ee0582397bdfa8e17100ec816cba1ec7db9872ee89ade",
+      "decision": "ADR-307"
     }
   ]
 }

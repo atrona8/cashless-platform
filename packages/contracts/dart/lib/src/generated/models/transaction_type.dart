@@ -43,8 +43,6 @@ enum TransactionType {
   pspSettlement('PSP_SETTLEMENT'),
   @JsonValue('CHARGEBACK')
   chargeback('CHARGEBACK'),
-  @JsonValue('WALLET_REFUND')
-  walletRefund('WALLET_REFUND'),
   @JsonValue('BREAKAGE')
   breakage('BREAKAGE'),
   @JsonValue('PAYOUT_INITIATED')
@@ -56,9 +54,7 @@ enum TransactionType {
   @JsonValue('ADJUSTMENT')
   adjustment('ADJUSTMENT'),
   @JsonValue('MERCHANT_DEBT_TRANSFER')
-  merchantDebtTransfer('MERCHANT_DEBT_TRANSFER'),
-  @JsonValue('BREAKAGE_REVERSAL')
-  breakageReversal('BREAKAGE_REVERSAL');
+  merchantDebtTransfer('MERCHANT_DEBT_TRANSFER');
 
   const TransactionType(this.json);
 

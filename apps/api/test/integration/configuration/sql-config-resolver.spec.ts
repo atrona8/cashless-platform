@@ -202,7 +202,7 @@ describe('résolveur de configuration réel', () => {
     expect(config.platformFee.id).toEqual(expect.any(String));
     expect(config.commissions).toEqual({});
     expect(config.pspFees).toEqual({});
-    for (const read of [() => config.activationFee, () => config.refundFee]) {
+    for (const read of [() => config.activationFee]) {
       let error: unknown;
       try {
         read();
