@@ -121,3 +121,16 @@ Les écrans (WP06 à WP08) se testent avec le relais simulé (mock de `bff-clien
   - **Données de démo de l'événement A vides** (0 vente, anomalie, caisse, versement, terminal, demande) : les écrans
     doivent tous avoir un état vide propre ; les tests utilisent des données simulées.
   - Contrôle `env | grep DATABASE_URL` avant tout script : un relecteur a visé `cashless_test` par erreur.
+- **WP03 (approuvé, 02/12/2026)** — limites à consigner par WP09 dans `docs/POINTS_OUVERTS.md` (aucune n'affaiblit
+  une règle de la spec ; à soumettre au porteur dans le compte rendu) :
+  - journal de `next dev` : l'URL de retour Keycloak (code d'autorisation et `state`) est imprimée en développement
+    seulement (code à usage unique, lié au PKCE) ; `next start` ne l'écrit pas ;
+  - déconnexion : `id_token_hint` passe dans l'adresse de redirection vers Keycloak (navigateur, journaux de
+    Keycloak), comme le prévoit `contracts/session.md` ; jamais lisible par le JavaScript de l'application ;
+  - connexions en cours plafonnées à 1000 avec éviction de la plus ancienne : un flot de `/login` anonymes peut
+    annuler des connexions légitimes (déni de service léger) ;
+  - pas de durée absolue de session (inactivité 30 min + jeton de rafraîchissement Keycloak, 8 h) ; magasin en
+    mémoire, une instance ;
+  - Safari refuse le cookie `Secure` en `http://localhost` (démonstration sur Chrome).
+  - Renforcement en cours sur lane-c : `isTestHost` (point final, 127/8, `0.0.0.0`, `::`, IPv4 mappées) et hôtes de
+    test refusés pour `BO_PUBLIC_URL` et `BO_API_BASE_URL` en production.
