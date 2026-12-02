@@ -93,7 +93,13 @@ consigner ce que la mission laisse ouvert.
      (numéro masqué affiché ; l'URL ne contient pas le numéro) → demandes en attente → relevé prestataire.
   3. **Sans rôle** (`sansrole.demo`) : écran « aucun accès », aucun menu métier.
   4. **Accès direct refusé** : `superviseur.demo` ouvre `/fr/finance/<event>?tab=statement` → « accès refusé ».
-  5. **Déconnexion** : retour à la page de connexion Keycloak ; `/fr/events` redirige vers la connexion.
+  5. **Le serveur juge** (NFR-002, analyse E1) : pour chaque profil connecté, un appel direct depuis la page
+     (`page.request.get('/api/bff/<op>?…')`, cookie de session) à une opération hors de ses rôles rend **`403` de
+     l'API** (corps `problem+json` de l'API, pas une réponse propre du relais) : `superviseur.demo` →
+     `getPartyStatement` (`party_kind=ORGANIZER`), `presta.demo` → `listCashSessions`. Assertion sur le statut et
+     sur `code`. `ORGANIZER_ADMIN` est admis par les 24 opérations : pour `orga.demo`, vérifie plutôt qu'un objet
+     d'un autre prestataire (événement B de `seed-demo.ts`, `demoId('event:B')`) rend `404` de l'API (`getEvent`).
+  6. **Déconnexion** : retour à la page de connexion Keycloak ; `/fr/events` redirige vers la connexion.
 
 ## Subtask T047 — Preuves NFR-001 et NFR-003
 

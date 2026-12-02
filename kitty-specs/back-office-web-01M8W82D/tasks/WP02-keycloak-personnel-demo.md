@@ -140,7 +140,12 @@ démonstration du 04/12/2026 réelle (C-003 : aucun faux d'identité).
   `seed-demo.ts`, puis `seed-staff.ts`), API de la lane lancée sur le port 3999 avec `OIDC_*` vers Keycloak et
   `DATABASE_URL_*` vers `cashless_wp02` (`source tools/dev-db/env.sh` puis surcharge ; contrôle `env | grep
   DATABASE_URL`), puis `verifier-jeton.sh orga.demo` → `ORGANIZER_ADMIN` ; `sansrole.demo` → `200` avec
-  `assignments` vide ; un jeton altéré → `401`. Arrête l'API par son PID ; laisse Keycloak tourner ou arrête-le
+  `assignments` vide ; un jeton altéré → `401`.
+- **Constat des données de démo** (analyse C1), sur la même base après `seed-demo.ts`, pour l'événement A, par SQL
+  en lecture : nombre de ventes, d'anomalies classables ouvertes (`anomaly_classifiable`), de sessions de caisse
+  (ouvertes, closes), de droits à versement et de versements, de terminaux et de demandes `PENDING`. Écris le tableau
+  dans la note du lot et `tools/keycloak/README.md` (section « Ce que montrent les données de démo »). Ne complète
+  pas les données : l'orchestrateur décide avec le porteur ce qui manque pour le parcours. Arrête l'API par son PID ; laisse Keycloak tourner ou arrête-le
   (`docker compose … down`), dis lequel.
 
 ## Definition of Done

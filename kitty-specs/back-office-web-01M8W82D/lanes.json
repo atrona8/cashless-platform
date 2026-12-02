@@ -85,6 +85,26 @@
       "parallel_group": 1
     },
     {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/api/bff/**",
+        "apps/back-office/src/server/api-client.ts",
+        "apps/back-office/src/server/bff/**",
+        "apps/back-office/test/server/bff/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
       "lane_id": "lane-e",
       "wp_ids": [
         "WP05"
@@ -115,26 +135,7 @@
         "artifact-rendering"
       ],
       "depends_on_lanes": [
-        "lane-a"
-      ],
-      "parallel_group": 1
-    },
-    {
-      "lane_id": "lane-d",
-      "wp_ids": [
-        "WP04"
-      ],
-      "write_scope": [
-        "apps/back-office/src/app/api/bff/**",
-        "apps/back-office/src/server/api-client.ts",
-        "apps/back-office/src/server/bff/**",
-        "apps/back-office/test/server/bff/**"
-      ],
-      "predicted_surfaces": [
-        "api",
-        "tracker-integration"
-      ],
-      "depends_on_lanes": [
+        "lane-a",
         "lane-c"
       ],
       "parallel_group": 2
@@ -162,7 +163,7 @@
       "depends_on_lanes": [
         "lane-e"
       ],
-      "parallel_group": 2
+      "parallel_group": 3
     },
     {
       "lane_id": "lane-g",
@@ -188,7 +189,7 @@
       "depends_on_lanes": [
         "lane-e"
       ],
-      "parallel_group": 2
+      "parallel_group": 3
     },
     {
       "lane_id": "lane-h",
@@ -207,7 +208,7 @@
       "depends_on_lanes": [
         "lane-e"
       ],
-      "parallel_group": 2
+      "parallel_group": 3
     },
     {
       "lane_id": "lane-i",
@@ -231,11 +232,11 @@
         "lane-g",
         "lane-h"
       ],
-      "parallel_group": 3
+      "parallel_group": 4
     }
   ],
-  "computed_at": "2026-12-02T22:09:31.331411+00:00",
+  "computed_at": "2026-12-02T22:17:56.150131+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "c06d589de6c95a3aec110b2cf9f4ad28f140dc37"
+  "planning_commit_sha": "244b869fe10cc9030040e69e837915ba4de6c5c3"
 }

@@ -8,8 +8,8 @@ contracts/bff-operations.md, contracts/session.md, quickstart.md, **interfaces.m
 **Tests** : mode accéléré : chaque lot lance ses tests ciblés (Jest du back-office) ; le parcours Playwright (WP09)
 tourne contre Keycloak et l'API réels ; une batterie complète unique par l'orchestrateur avant la PR.
 
-**Ordre** : WP01 et WP02 en parallèle ; puis WP03 et WP05 en parallèle (après WP01) ; WP04 après WP03 ; WP06, WP07,
-WP08 en parallèle après WP05 ; WP09 en dernier. Hors lots : le redéploiement de l'API partagée reliée à Keycloak est
+**Ordre** : WP01 et WP02 en parallèle ; WP03 après WP01 ; puis WP04 et WP05 en parallèle (après WP03 ; WP05
+importe `require-session`, analyse F1) ; WP06, WP07, WP08 en parallèle après WP05 ; WP09 en dernier. Hors lots : le redéploiement de l'API partagée reliée à Keycloak est
 fait par l'orchestrateur avec l'accord du porteur.
 
 ## Subtask Index
@@ -136,7 +136,7 @@ fait par l'orchestrateur avec l'accord du porteur.
   T026 Gabarits, `middleware`, tableau de bord, « aucun accès » (WP05)
   T027 Composants communs, `useCursorList` (WP05)
   T028 Aide de test et tests de la coquille (WP05)
-- **Dependencies** : WP01. **Risks** : clés de textes ; forme des erreurs `problem+json`.
+- **Dependencies** : WP01, WP03. **Risks** : clés de textes ; forme des erreurs `problem+json`.
 
 ## Phase 3 — Écrans
 

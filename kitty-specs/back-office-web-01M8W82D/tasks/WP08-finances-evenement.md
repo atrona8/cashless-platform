@@ -111,7 +111,8 @@ relevé (ce qui lui revient, ce qui a été versé), les soldes restants des bra
   partie, nature, droit net, versements en cours, disponible. « Versements » (`useCursorList('listPayouts', {
   ledger_id, status })`) : date, bénéficiaire, montant, moyen, statut, référence externe, motif d'échec. Lecture
   seule : aucun bouton de lot, de confirmation ni d'échec.
-- Onglet `reconciliation` : `getLedgerReconciliation` : un bloc par compte (`AccountReconciliation`) avec les
+- Onglet `reconciliation` (gardé en lecture, analyse F3 : au-delà de la décision DM, signalé au porteur ; aucune
+  action de rapprochement, C-005) : `getLedgerReconciliation` : un bloc par compte (`AccountReconciliation`) avec les
   montants et écarts rendus par l'API, sans recalcul.
 
 ## Subtask T044 — Export comptable

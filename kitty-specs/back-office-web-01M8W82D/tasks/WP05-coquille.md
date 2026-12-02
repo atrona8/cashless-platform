@@ -1,7 +1,7 @@
 ---
 work_package_id: WP05
 title: Coquille du personnel (client du relais, profil, menus, langues, erreurs, formats, composants communs)
-dependencies: [WP01]
+dependencies: [WP01, WP03]
 requirement_refs:
 - FR-002
 - FR-003
@@ -92,7 +92,8 @@ pagination par curseur, formats, composants). Ce lot ne dépend pas du relais r�
 
 ## Branch Strategy
 
-- Planification et fusion : `feat/back-office-web`. Worktree alloué par lane (`lanes.json`). Dépend de WP01 :
+- Planification et fusion : `feat/back-office-web`. Worktree alloué par lane (`lanes.json`). Dépend de WP01 et WP03
+  (analyse F1 : le gabarit importe `require-session`) :
   `bash <R>/docs/passation-bo/scripts/merge-deps.sh <lettre>` puis `npm ci --prefer-offline` dans la lane.
 - Commande : `LC_ALL=C LANG=C spec-kitty agent action implement WP05 --agent claude --mission back-office-web-01M8W82D`.
 
@@ -100,9 +101,8 @@ pagination par curseur, formats, composants). Ce lot ne dépend pas du relais r�
 
 - **Signatures exactes d'interfaces §4** : WP06, WP07, WP08 démarrent dès ce lot fusionné et codent contre elles.
   Toute variation se signale dans la note et se reporte dans `interfaces.md` par l'orchestrateur.
-- Le gabarit `(staff)` importe `hasSession()` de WP03 (`@/server/auth/require-session`). Si WP03 n'est pas encore
-  fusionné dans ta lane, ne crée aucun fichier appartenant à WP03 (pas de bouchon) : importe le chemin prévu ; le typecheck de la lane échouera sur ce seul import tant que WP03
-  n'est pas là : dis-le dans la note. Les tests de la coquille simulent ce module (`jest.mock`).
+- Le gabarit `(staff)` importe `hasSession()` de WP03 (`@/server/auth/require-session`), présent dans la lane
+  (dépendance WP03). Les tests de la coquille le simulent (`jest.mock`).
 - NFR-002 : `can(op)` sert à **masquer** ; aucune donnée n'est filtrée côté écran.
 - Aucun texte en dur dans les composants : `useCommonT()` ou des clés passées en propriétés.
 
@@ -158,13 +158,18 @@ pagination par curseur, formats, composants). Ce lot ne dépend pas du relais r�
   `useQuery(['staff'], () => bffGet('getStaffProfile'))` ; pendant le chargement : `Spinner` ; `assignments` vide ou
   `403` → `router.replace('/{l}/no-access')` ; autre erreur → `ErrorBanner` avec « réessayer ».
 - `useStaff().can(op)` = `canCall(roles, op)`.
+- Rôles retirés en cours de session (cas limite de la spec, analyse C2) : `StaffProvider` expose
+  `onForbidden()` ; `ErrorBanner` l'appelle sur tout `403` ; il invalide la requête `['staff']` ; si le profil
+  rechargé a `assignments` vide ou rend `403` → `/{l}/no-access` ; sinon l'écran garde `AccessDenied`.
 - Tableau de bord `(staff)/page.tsx` : nom affiché, rôles (libellés traduits `roles.<ROLE>` dans common), cartes des
   menus permis.
 
 ## Subtask T026 — Gabarits, `middleware`, « aucun accès »
 
 - `src/middleware.ts` (interfaces §4) : chemin sans préfixe de langue (hors `/api`, `/auth`, `/_next`, fichiers
-  statiques) → redirection 307 vers `/fr` + chemin. `matcher` explicite.
+  statiques) → redirection 307 vers `/fr` + chemin. `matcher` explicite. Sur toute requête de page, pose l'en-tête
+  de requête `x-pathname` = chemin + chaîne de requête (`NextResponse.next({ request: { headers } })`) : le gabarit
+  `(staff)` s'en sert pour `returnTo` (FR-004, analyse F2).
 - `src/app/[locale]/layout.tsx` : valide la langue, pose `lang` (`<html lang>` est dans le gabarit racine de WP01 :
   pose `document.documentElement.lang` côté client ou utilise un attribut `lang` sur le conteneur principal — choisis
   l'option qui ne modifie pas les fichiers de WP01 et dis-le), fournisseurs : `LocaleProvider`, `QueryClientProvider`
@@ -194,7 +199,8 @@ pagination par curseur, formats, composants). Ce lot ne dépend pas du relais r�
 - `test/ui/shell/*.test.tsx` : menus d'une `ORGANIZER_ADMIN` (événements, anomalies, recherche présents ; modèles de
   téléphone présents car `x-roles` les admet : vérifie la carte) vs `SUPERVISOR` (pas d'anomalies, pas de
   terminaux) ; profil vide → redirection vers `no-access` ; profil en 403 → idem ; `bffGet` rend 401
-  `SESSION_EXPIRED` → `location.assign` appelé avec `returnTo` ; sélecteur de langue → même chemin en `/en` ;
+  `SESSION_EXPIRED` → `location.assign` appelé avec `returnTo` ; un `403` d'écran avec profil rechargé vide →
+  `no-access` ; `middleware` pose `x-pathname` (test unitaire du `middleware`) ; sélecteur de langue → même chemin en `/en` ;
   `ErrorBanner` en 502 → bannière et « réessayer » ; `useCursorList` : deux pages puis fin.
 
 ## Definition of Done
