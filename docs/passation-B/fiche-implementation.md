@@ -150,3 +150,10 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   - SQL : les lignes **nouvelles** de plus de 100 caractères sont à éviter (WP01 en a laissé, réserve consignée).
   - WP09 : `check.mjs` refuse un retrait dont le dernier segment est numérique (`/responses/200`) : retirer des
     opérations entières ; l'ADR cité doit avoir un titre `## ADR-307 ` (espace final) dans `docs/DECISIONS_ADR.md`.
+- **WP02 (02/12/2026, en relecture)** :
+  - WP10 : **OP-N223 est plus large qu'annoncé** : `edge_counter_op` (0070) exige encore `L-ESP-A-RENDRE` ; dans un
+    grand livre ouvert après `0105`, elle refuse **tout** `TOPUP_CASH` `EDGE_SYNC` (`ACCOUNT_MISSING`), pas seulement
+    le découpage. Refus fermé, passerelle désactivée (mission A) ; à écrire dans OP-N223 et ADR-309.
+  - WP10 : anomalies historiques `CASH_TOPUP_OVER_LIMIT` encore ouvertes : plus de garde de fermeture, et
+    `release_media` refuse tant qu'elles sont `OPEN` (sans objet sans reprise de données, C-001) : à consigner.
+  - Lots suivants : `align-lane.sh <lettre>` se lance **depuis la racine du dépôt**, pas depuis la lane.
