@@ -666,6 +666,17 @@ vendeurs et le catalogue : la mission les ajoute.
 > portefeuille, numéro), terminaux et modèles de téléphone, identification. Les écrans de gestion du personnel
 > attendent la mission E (lancée en parallèle, décision du même jour) ; ceux du guichet, des versements et de la clôture
 > attendent C, F et G. Seulement les routes servies du contrat : **aucun ajout au contrat** sans accord du porteur.
+>
+> **Besoin du directeur, transmis par le porteur le 02/12/2026 : comptabilité et finances de l'événement.** Pour les
+> prestataires et les organisateurs, tout ce qui touche à leur comptabilité liée à l'événement et à leurs finances.
+> Routes déjà servies (lecture) : relevé par partie (`getPartyStatement`), export comptable (`exportAccounting`, avec
+> `listAccountMappings`), rapprochement (`getLedgerReconciliation`, `listStatementLines`), droits à versement et
+> versements (`listPayoutEntitlements`, `listPayouts`, `exportPayoutBatch`), soldes restants
+> (`getEventRemainingBalances`), sessions de caisse (`listCashSessions`, `getCashSession`), étapes de clôture
+> (`listEventClosingSteps`, `previewEventClosingStep`), règles de frais et participations. Les écrans de versements, de
+> détenteurs et de clôture changent avec les missions C, F et G (SPEC 2.0) ; les écritures (import de relevé,
+> rapprochement, lot de versements, étape de clôture) sont des actions à deux personnes ou à fort enjeu, pour un lot
+> ultérieur. Calendrier (premier lot du 04/12 ou lot suivant) : à trancher par le porteur au plan.
 
 - [ ] /spec-kitty.specify Back-office web, premier lot (décision du porteur du 02/12/2026, pour le 04/12/2026 ; SPEC §3.2, §10.4 ; `docs/passation-11b/note-equipes.md`) : application web du personnel dans `apps/back-office` ; connexion OIDC du personnel ; menus et actions selon `getStaffProfile` et les `x-roles` de chaque opération (une action interdite est masquée) ; écrans : événements (liste, détail, configuration), ventes (liste par curseur, détail), anomalies (liste, classement « traitée », types non classables sans action), recherche (bracelet, portefeuille, client par numéro masqué), terminaux et modèles de téléphone, identification d'un client et révocation à deux personnes ; erreurs `problem+json` affichées en français par `code` ; demandes à deux personnes (`approval_request`) visibles et approuvables.
 - [ ] /spec-kitty.plan Pile de `docs/08-pile-logicielle.md` §2 (ADR-78), aucune autre dépendance sans accord ; types générés de `@cashless/contracts`, jamais recopiés ; jeton du personnel jamais en `localStorage` (cookie `HttpOnly` par un relais serveur Next.js, ou équivalent à trancher au plan) ; aucun faux d'identité en production (règle 2) ; tests : composants et parcours contre l'API locale avec données de démo ; points de sécurité soumis au porteur avant d'être codés (règle du 13/10/2026).

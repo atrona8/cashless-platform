@@ -697,6 +697,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
 - **Priorités du porteur (02/12/2026)** : le back-office web (mission 11) n'est plus délégué ; il est construit dans le
   dépôt (`apps/back-office`), premier lot pour le 04/12/2026 sur les routes déjà servies ; la mission E passe avant J et C.
+- **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
+  prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
+  versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,
+  les écritures et les écrans touchés par C, F et G ensuite.
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.
