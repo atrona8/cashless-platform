@@ -75,6 +75,78 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T20:50:30.696236Z",
+      "decision_id": "01M8W8BV58D68BYM1B1D5T8HGT",
+      "final_answer": "Relais c\u00f4t\u00e9 serveur Next.js, session en cookie HttpOnly, connexion par openid-client (d\u00e9pendance nouvelle accept\u00e9e)",
+      "input_key": "auth_token_custody",
+      "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+      "mission_slug": "back-office-web-01M8W82D",
+      "opened_by": "cli",
+      "options": [
+        "Relais c\u00f4t\u00e9 serveur Next.js, OIDC \u00e9crit avec jose (d\u00e9j\u00e0 au d\u00e9p\u00f4t)",
+        "Relais c\u00f4t\u00e9 serveur Next.js avec openid-client (d\u00e9pendance nouvelle)",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Comment le back-office garde-t-il le jeton du personnel hors du navigateur ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T20:57:19.301921Z",
+      "resolved_by": null,
+      "slot_key": "plan.auth.token-custody",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T20:50:38.510609Z",
+      "decision_id": "01M8W8C2SEYH7A03GQFFYFYDZF",
+      "final_answer": "Jest et Testing Library pour les \u00e9crans, Playwright pour le parcours de d\u00e9monstration (d\u00e9pendances de d\u00e9veloppement accept\u00e9es)",
+      "input_key": "test_tooling",
+      "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+      "mission_slug": "back-office-web-01M8W82D",
+      "opened_by": "cli",
+      "options": [
+        "Jest et Testing Library pour les composants, Playwright pour le parcours de d\u00e9monstration",
+        "Jest et Testing Library seulement",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Quels outils de test pour le back-office ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T20:57:27.162510Z",
+      "resolved_by": null,
+      "slot_key": "plan.testing.tooling",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T20:59:06.155360Z",
+      "decision_id": "01M8W8VJHBDM710GEQCHR6H8DS",
+      "final_answer": "Vendredi, en lecture : relev\u00e9 par partie, soldes restants, sessions de caisse, export comptable, versements en lecture ; aucune \u00e9criture",
+      "input_key": "finance_module_timing",
+      "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+      "mission_slug": "back-office-web-01M8W82D",
+      "opened_by": "cli",
+      "options": [
+        "Vendredi, en lecture : relev\u00e9s, soldes restants, export comptable, sessions de caisse",
+        "Lot suivant, apr\u00e8s F et G",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Comptabilit\u00e9 et finances de l'\u00e9v\u00e9nement (besoin du directeur) : dans le lot de vendredi ou au lot suivant ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T21:01:07.530798Z",
+      "resolved_by": null,
+      "slot_key": "plan.scope.finance-module",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",

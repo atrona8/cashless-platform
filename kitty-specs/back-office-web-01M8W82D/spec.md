@@ -24,6 +24,8 @@ Décisions du porteur (02/12/2026, Decision Moments) :
    les écritures à deux personnes (approbation, identification, révocation, configuration) suivent dans un second lot.
 3. **Français et anglais ; démonstration sur l'API partagée**, redéployée avec les missions A et B et Keycloak
    (`01M8W86T9GQ2GGSR8DE0A5H8CP`).
+4. **Amendé au plan : comptabilité et finances de l'événement en lecture dès vendredi** (besoin du directeur, transmis
+   par le porteur le 02/12/2026 ; `01M8W8VJHBDM710GEQCHR6H8DS`) : US8 et FR-014.
 
 ## Domain Language
 
@@ -166,6 +168,31 @@ lot.
 
 ---
 
+### User Story 8 - Consulter la comptabilité et les finances de l'événement (Priority: P1)
+
+L'organisateur ou le prestataire consulte, pour un événement, son relevé (ce qui lui revient, ce qui a été versé), les
+soldes restants des bracelets, les sessions de caisse, les droits à versement et les versements, et télécharge l'export
+comptable. Rien ne s'écrit depuis ces écrans dans le premier lot.
+
+**Why this priority**: besoin du directeur, transmis par le porteur le 02/12/2026 : tout ce qui touche à la
+comptabilité et aux finances de l'événement.
+
+**Independent Test**: ouvrir le relevé de l'organisateur et celui du prestataire pour l'événement de démo, puis
+télécharger l'export comptable.
+
+**Acceptance Scenarios**:
+
+1. **Given** un événement avec des ventes et des recharges, **When** l'organisateur ouvre son relevé, **Then** il voit
+   ses montants par nature (ventes, frais, casse, versements) en FCFA, et le solde qui lui revient.
+2. **Given** le prestataire, **When** il ouvre son relevé du même événement, **Then** il voit ses propres montants, pas
+   ceux de l'organisateur au-delà de ce que ses rôles permettent (le serveur filtre).
+3. **Given** une personne habilitée, **When** elle demande l'export comptable, **Then** le fichier se télécharge tel que
+   l'API le produit.
+4. **Given** une personne sans le rôle requis, **When** elle ouvre l'écran des finances, **Then** il n'apparaît pas dans
+   ses menus et l'adresse directe affiche « accès refusé ».
+
+---
+
 ### Edge Cases
 
 - Une personne dont tous les rôles sont révoqués pendant la session : la prochaine requête est refusée (403) et
@@ -193,6 +220,7 @@ lot.
 | FR-010 | Demandes à deux personnes | En tant que personne habilitée, je veux voir les demandes à deux personnes en attente (action, auteur, échéance, statut). (US7) | Medium | Open | [build] | no |
 | FR-011 | Erreurs lisibles | En tant que personne du personnel, je veux que chaque refus de l'API s'affiche par un message dans ma langue, déduit de son code stable, et que les erreurs de champ s'affichent sous le champ concerné. (US1-US7) | High | Open | [build] | no |
 | FR-012 | Deux langues | En tant que personne du personnel, je veux utiliser le back-office en français ou en anglais, et changer de langue à tout moment. (US1-US7) | Medium | Open | [build] | no |
+| FR-014 | Comptabilité et finances | En tant qu'organisateur ou prestataire, je veux consulter pour un événement mon relevé, les soldes restants, les sessions de caisse, les droits à versement et les versements, et télécharger l'export comptable, sans écriture (amendé au plan, besoin du directeur). (US8) | High | Open | [build] | no |
 | FR-013 | Montants et dates | En tant que personne du personnel, je veux voir les soldes et paiements en UV, l'argent réel en FCFA, et les dates dans le fuseau de l'événement. (US2, US3, US5) | Medium | Open | [build] | no |
 
 ### Non-Functional Requirements
@@ -213,7 +241,7 @@ lot.
 | C-002 | Pile fixée | Pile de `docs/08-pile-logicielle.md` §2 (ADR-78) ; aucune dépendance de plus sans accord du porteur. | Méthode | High | Open |
 | C-003 | Aucun faux en production | Le serveur d'identité est réel (Keycloak) ; tout faux d'identité ou de données fait refuser le démarrage en configuration de production, et un test le prouve (règle 2 de `CLAUDE.md`). | Sécurité | High | Open |
 | C-004 | Types générés | Les types de l'API viennent du contrat (`packages/contracts`), jamais recopiés à la main. | Méthode | High | Open |
-| C-005 | Hors périmètre | Gestion du personnel (mission E), guichet (C), versements (F), clôture (G), écritures à deux personnes (second lot), espagnol, portugais, italien. | Périmètre | High | Open |
+| C-005 | Hors périmètre | Gestion du personnel (mission E), écritures du guichet (C), des versements (F) et de la clôture (G), écritures à deux personnes, import de relevé et rapprochement (second lot), espagnol, portugais, italien. | Périmètre | High | Open |
 
 ### Key Entities
 
