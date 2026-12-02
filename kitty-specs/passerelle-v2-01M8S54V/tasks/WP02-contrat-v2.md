@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/passerelle-v2
 merge_target_branch: feat/passerelle-v2
 branch_strategy: Planning artifacts for this mission were generated on feat/passerelle-v2. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/passerelle-v2 unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-passerelle-v2-01M8S54V
+base_commit: 4afccf0fb5d4c2d2a5bcd2a07fc04dbf0078362c
+created_at: '2026-12-02T07:16:00.557857+00:00'
 subtasks: [T006, T007, T008, T009, T010]
 phase: Phase 1 - Fondations
 agent: claude
