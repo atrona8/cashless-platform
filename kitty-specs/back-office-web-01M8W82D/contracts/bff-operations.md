@@ -42,7 +42,8 @@ paramètres et schémas ; les rôles ci-dessous sont recopiés de `x-roles` **po
 2. En-têtes ajoutés : `Authorization: Bearer <jeton d'accès de la session>`, `Accept-Language` (langue de l'écran),
    `X-Request-Id` ; `Idempotency-Key` transmis seulement pour `classifyAnomaly`.
 3. Réponse de l'API relayée telle quelle : statut, `content-type` (`application/json`, `application/problem+json`,
-   `text/csv`), `Retry-After`, `Content-Disposition`. Aucun jeton dans la réponse.
+   `text/csv`), `Retry-After`, `Content-Disposition`, `X-Request-Id`, `X-Unmapped-Count` (export comptable) ; aucun
+   autre en-tête (pas de `Set-Cookie`). Aucun jeton dans la réponse.
 4. Sans session ou session expirée : `401` avec `{ "code": "SESSION_EXPIRED" }` (code propre au back-office, jamais
    envoyé à l'API) ; l'écran renvoie à la connexion avec l'adresse visée.
 5. Écritures (`POST`) : vérification de `Origin` (même origine) et de l'en-tête `X-Requested-With: bo`.
