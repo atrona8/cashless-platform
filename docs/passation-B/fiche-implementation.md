@@ -186,3 +186,13 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   nouveau (risque : terminal ancien ou erreur de manipulation → solde passé en casse sans confirmation vérifiée par le
   serveur ; décision du porteur ; mission qui peut le lever : D) et section dédiée dans la note aux équipes du terminal
   (afficher les UV perdues avant l'appel ; ne plus envoyer `settle_balance`).
+- **WP06 (02/12/2026, en relecture)** :
+  - WP09 : lever le filtre « levé par WP09 » de `unit/configuration/settings-catalog.spec.ts` ; retirer du contrat
+    `Event.refund_deadline`, `refund_deadline_source`, `refund_new_number_*`, `JurisdictionProfile.late_claim_years`
+    (le serveur ne les émet plus).
+  - WP10 : `ledger/builders/closing/fees.ts` garde la variante `regularization` sans appelant (code mort à retirer ou
+    à consigner) ; commentaire `ledger/status-matrix.ts` l. 5 cite encore `REFUND_WINDOW`.
+  - Comportement : `refund_deadline` ignoré à la création d'un événement (champs inconnus ignorés), refusé en 400 à
+    la modification.
+  - Lanes : `merge-deps.sh` ne suit que `lanes.json` ; une lane serveur qui a besoin du scénario fusionne aussi
+    lane-c (`merge-deps.sh <lettre> c`).
