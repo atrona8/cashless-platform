@@ -16,7 +16,7 @@ absent d'ici le signale dans son compte rendu ; il ne l'invente pas.
 
 ```sql
 CREATE TABLE gateway_v2_switch (
-  operator_id uuid PRIMARY KEY REFERENCES operator(id),
+  operator_id uuid PRIMARY KEY REFERENCES party(id),
   enabled     boolean NOT NULL,
   changed_at  timestamptz NOT NULL DEFAULT now()
 );
@@ -28,8 +28,8 @@ REVOKE ALL ON gateway_v2_switch FROM PUBLIC;
   accordé par défaut : `REVOKE ALL ON gateway_v2_switch FROM cashless_app, cashless_platform, …` — vérifier la liste
   des rôles qui reçoivent des droits par défaut dans `roles.sql`).
 - RLS : sans objet (aucun rôle applicatif n'y accède).
-- Le nom de la table du prestataire est à vérifier (`operator`) ; si la clé étrangère pose un problème de verrou ou de
-  purge, la retirer et le dire.
+- Les prestataires sont des lignes de `party` (correction du 02/12/2026, vue par WP01 : il n'y a pas de table
+  `operator`).
 
 ### 1.3 Fonctions de lecture
 

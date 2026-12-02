@@ -8,7 +8,7 @@ Renforcement par rapport à D1 : l'ouverture ne vaut que pour un prestataire).
 
 | Colonne | Type | Règle |
 |---|---|---|
-| `operator_id` | uuid | clé primaire, référence `operator(id)` |
+| `operator_id` | uuid | clé primaire, référence `party(id)` (prestataire) |
 | `enabled` | boolean | non nul ; vrai = garde ouverte pour ce prestataire (bases de test seulement) |
 | `changed_at` | timestamptz | défaut `now()` |
 
