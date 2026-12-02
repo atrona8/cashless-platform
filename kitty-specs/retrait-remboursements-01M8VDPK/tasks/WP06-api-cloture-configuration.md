@@ -14,6 +14,9 @@ branch_strategy: >-
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes
   must merge back into feat/retrait-remboursements unless the human explicitly redirects the
   landing branch.
+base_branch: kitty/mission-retrait-remboursements-01M8VDPK
+base_commit: 60ae9dca0ba5bbde1f4c05854aafdc0a11f3c136
+created_at: '2026-12-02T17:36:09.694496+00:00'
 subtasks: [T030, T031, T032, T033, T034]
 phase: Phase 2 - Serveur
 agent: claude
@@ -26,15 +29,7 @@ authoritative_surface: apps/api/src/closing/
 create_intent: [apps/api/test/integration/configuration/removed-settings.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/api/src/closing/**, apps/api/src/events/**, apps/api/src/configuration/**,
-  apps/api/src/organization/platform/platform.dto.ts, apps/api/test/integration/closing/**,
-  apps/api/test/integration/events/**, apps/api/test/integration/configuration/**,
-  apps/api/test/integration/organization/platform.spec.ts,
-  apps/api/test/integration/end-to-end/configuration-journey.spec.ts,
-  apps/api/test/integration/payouts/payout-confirm.spec.ts,
-  apps/api/test/integration/statements/statements-world.ts, apps/api/test/scenario/**,
-  apps/api/test/unit/closing/**, apps/api/test/unit/configuration/**,
-  apps/api/test/unit/offline/batch-reference.spec.ts]
+owned_files: [apps/api/src/closing/**, apps/api/src/events/**, apps/api/src/configuration/**, apps/api/src/organization/platform/platform.dto.ts, apps/api/test/integration/closing/**, apps/api/test/integration/events/**, apps/api/test/integration/configuration/**, apps/api/test/integration/organization/platform.spec.ts, apps/api/test/integration/end-to-end/configuration-journey.spec.ts, apps/api/test/integration/payouts/payout-confirm.spec.ts, apps/api/test/integration/statements/statements-world.ts, apps/api/test/scenario/**, apps/api/test/unit/closing/**, apps/api/test/unit/configuration/**, apps/api/test/unit/offline/batch-reference.spec.ts]
 role: implementer
 tags: []
 tracker_refs: []
