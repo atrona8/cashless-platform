@@ -678,8 +678,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (`WALLET_LIMIT_EXCEEDED`). **Dette transmise** : OP-N222 (contestation carte reçue après verrouillage écrite nulle
   part, **bloque la production**) à la mission H ; OP-N223 (`edge_counter_op` refuse toute recharge en espèces
   `EDGE_SYNC`, passerelle désactivée) à la V2 de la passerelle ; OP-N225 (casse au guichet de retour sans confirmation
-  vérifiée par le serveur, décision du porteur du 02/12/2026 : garder tel quel ; bloque la production : non décidé par le porteur, à lui
-  soumettre) à la mission D ; OP-N224,
+  vérifiée par le serveur, décision du porteur du 02/12/2026 : garder tel quel ; **bloque la production**, confirmé par le porteur
+  le 02/12/2026) à la mission D ; OP-N224,
   OP-N226 à OP-N229 : `docs/POINTS_OUVERTS.md` § 19. Note aux équipes : `docs/passation-B/note-equipes.md` ;
 - J. Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026) : à chaque achat
   d'UV, l'argent du festivalier arrive sur un compte de la plateforme, et une écriture de conversion explicite

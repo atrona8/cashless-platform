@@ -212,7 +212,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N222 | Contestation carte reçue après le verrouillage : écrite nulle part jusqu'à la mission H (mission B, ADR-309) | Non | **Oui** (tant que H n'est pas livrée) | Mission H (grand livre de l'app) |
 | OP-N223 | `edge_counter_op` (passerelle V2) refuse toute recharge en espèces `EDGE_SYNC` : `ACCOUNT_MISSING` (mission B, ADR-309) | Non | Non (passerelle désactivée, ADR-308) | V2 de la passerelle |
 | OP-N224 | Anomalies historiques `CASH_TOPUP_OVER_LIMIT` ouvertes : plus de garde de fermeture, `release_media` les refuse (`CL020`) (mission B, ADR-309) | Non | Non (sans reprise de données, C-001) | Porteur, si une base avec données anciennes est reprise |
-| OP-N225 | Casse au guichet de retour sans confirmation vérifiée par le serveur : l'appel vaut confirmation (mission B, ADR-309, décision du porteur du 02/12/2026) | Non | Non décidé par le porteur, à lui soumettre (terminal ancien ou erreur de manipulation) | Mission D (confirmation de casse) |
+| OP-N225 | Casse au guichet de retour sans confirmation vérifiée par le serveur : l'appel vaut confirmation (mission B, ADR-309, décision du porteur du 02/12/2026) | Non | **Oui** (décision du porteur du 02/12/2026 : tant que le terminal n'affiche pas les UV perdues avant l'appel, ou que la mission D n'a pas traité la confirmation) | Mission D (confirmation de casse) |
 | OP-N226 | Inventaire NFR-002 : ne détecte ni une route au nom neutre ni un type construit dynamiquement ; la garde réelle reste `CL001` (mission B, ADR-309) | Non | Non (limite acceptée) | Aucune levée demandée ; relecture humaine |
 | OP-N227 | Commentaire de `closing/calculators/breakage.ts` contredisait le constructeur (`OPERATOR` : toute la casse à `OPE_CASSE`) ; antérieur à la mission, commentaire corrigé (mission B) | Non | Non | — (corrigé) |
 | OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
@@ -4028,7 +4028,7 @@ cités ci-dessous existent et ont été écrits par les lots WP01 à WP07 (commi
 ### OP-N222 — Contestation carte reçue après le verrouillage : écrite nulle part jusqu'à la mission H (2 décembre 2026)
 
 Mission B, décision D3 du porteur du 02/12/2026 (Decision Moment `01M8VFPQQV72ZKVJX010VZH3QY`, option A) ; ADR-309.
-**Bloque la production : oui, tant que la mission H n'est pas livrée** (un événement réel verrouillé pourrait recevoir
+**Bloque la production : oui, tant que la mission H n'est pas livrée** (confirmé par le porteur le 02/12/2026) (un événement réel verrouillé pourrait recevoir
 une contestation).
 
 - **Constat.** La mission B retire la contestation tardive (`LATE_CHARGEBACK` : anomalie, action d'approbation,
@@ -4090,7 +4090,8 @@ Mission B, relecture de WP02 ; ADR-309. **Bloque la production : non** (sans rep
 
 ### OP-N225 — Casse au guichet de retour sans confirmation vérifiée par le serveur (2 décembre 2026)
 
-Mission B, relecture de WP05 ; décision du porteur du 02/12/2026 (garder tel quel) ; ADR-309. **Bloque la production : non décidé par le porteur, à lui soumettre.**
+Mission B, relecture de WP05 ; décision du porteur du 02/12/2026 (garder tel quel) ; ADR-309. **Bloque la production : oui** (décision du porteur du 02/12/2026), tant que le terminal n'affiche pas les UV
+perdues avant l'appel ou que la mission D n'a pas traité la confirmation.
 
 - **Constat.** Un appel de `releaseMedia` **sans corps** passe désormais le solde payé en casse (avant : `409
   BALANCE_OUTSTANDING`). L'appel vaut confirmation (IC-04) ; rien ne vérifie côté serveur que le terminal a affiché les

@@ -1120,7 +1120,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : B.
 
-> **Hérité de la mission B (ADR-309, OP-N225 — bloque la production : non décidé par le porteur, à lui soumettre)** : au guichet de retour, un appel de
+> **Hérité de la mission B (ADR-309, OP-N225 — bloque la production, décision du porteur du 02/12/2026)** : au guichet de retour, un appel de
 > `releaseMedia` sans corps passe le solde en casse sans confirmation vérifiée par le serveur (décision du porteur du
 > 02/12/2026 : gardé tel quel). D exige la confirmation côté serveur ; les tests `release-breakage.spec.ts` et
 > `release-chaining.spec.ts` (cas « settle_balance (retiré) ») sont à réécrire.
@@ -1193,7 +1193,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : C, D, F, G.
 
-> **Dette héritée de la mission B (OP-N222, ADR-309) — bloque la production** : depuis B, une contestation carte
+> **Dette héritée de la mission B (OP-N222, ADR-309) — bloque la production, confirmé par le porteur le 02/12/2026** : depuis B, une contestation carte
 > reçue après le verrouillage d'un grand livre d'événement n'est écrite nulle part (`CL003`, webhook brut en échec).
 > H la lève : toute contestation s'écrit dans le grand livre de l'app (`CHARGEBACK`, `L-OPE-PERTES` au-delà du solde),
 > avec un test. Tests de borne de B à lever : `tests_psp_topups.sql` (« contestation tardive : refusée (CL003, OP-N222) »),
