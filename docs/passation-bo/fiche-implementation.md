@@ -108,3 +108,16 @@ Les écrans (WP06 à WP08) se testent avec le relais simulé (mock de `bff-clien
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse (02/12/2026, `analysis-report.md`, verdict « prêt » à la seconde passe)** : WP05 dépend de WP03 (F1) ;
+  `x-pathname` posé par le `middleware` (F2) ; `onForbidden` (C2) ; étape « le serveur juge » dans WP09 (E1).
+- **WP01 (relecture, 02/12/2026)** : override racine `postcss 8.5.34` (renforcement ; `npm ls` le dit « invalid »,
+  attendu). `cross-spawn` critique antérieur à la mission (ne pas le traiter dans un lot). `npx eslint .` doit
+  passer à la racine (CI) : `next-env.d.ts` est ignoré.
+- **WP02 (approuvé, 02/12/2026)** :
+  - Keycloak : `docker compose -f tools/keycloak/docker-compose.yml up -d` (la lane doit contenir WP02) ; démarrage à
+    froid ~55 s ; mots de passe de démo dans `tools/keycloak/README.md`.
+  - Une personne absente d'`app_user` reçoit `401 UNAUTHENTICATED` : lancer `seed-staff.ts` avant tout essai.
+  - **Données de démo de l'événement A vides** (0 vente, anomalie, caisse, versement, terminal, demande) : les écrans
+    doivent tous avoir un état vide propre ; les tests utilisent des données simulées.
+  - Contrôle `env | grep DATABASE_URL` avant tout script : un relecteur a visé `cashless_test` par erreur.
