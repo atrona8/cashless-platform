@@ -10,6 +10,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-web
 merge_target_branch: feat/back-office-web
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-web. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-web unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-web-01M8W82D
+base_commit: e07b97ef6af258c720e1aa8d2f3399e3cab8434d
+created_at: '2026-12-02T22:44:23.405730+00:00'
 subtasks: [T011, T012, T013, T014, T015, T016]
 phase: Phase 2 - Connexion, relais, coquille
 agent: claude
