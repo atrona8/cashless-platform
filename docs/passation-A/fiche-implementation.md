@@ -145,3 +145,10 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   Pour **WP06** : ADR-308 dit que le refus 422 est fait en amont dans le service (et en dernier rang par CL070), et que
   `src/http/messages.{en,fr}.json` ont reçu `GATEWAY_V2_ONLY`. Limite à noter : un refus déplacé après les effets
   serait masqué par l'annulation de la transaction ; seul le test du détail protège l'ordre.
+- **WP04 renvoyé (cycle 1, 02/12/2026)** : câblage de `assertRuntimeSafe` de la passerelle plus prouvé (contrôles
+  devenus des appels de fonctions de règle) ; mock de la garde V2 sans preuve de non-neutralisation. Pour **WP06** :
+  ADR-308 consigne que la passerelle est entièrement V2 (`request`, `enroll`, `migrate` refusés en production), le
+  prestataire dédié de `startEdge`, et la limite des `jest.mock` de la garde V2 dans les tests de démarrage.
+- **Constat hors lot, orchestrateur (relecture WP04)** : `test/integration/edge/sync/sync-pack-verified-bound.spec.ts`
+  (OP-N122, 2000 ventes, ~22 min) a échoué sur `cashless_rv04` ; fichier non touché par la mission. À rejouer seul
+  sur `main` avant la PR pour trancher (instabilité de durée ou régression).
