@@ -1,0 +1,133 @@
+# Fiche commune — implémentation et relecture des lots (mission B, retrait des remboursements de solde)
+
+- **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform` (`<R>`).
+- **Mission** : `retrait-remboursements-01M8VDPK` (`<M>` = `<R>/kitty-specs/retrait-remboursements-01M8VDPK`).
+- **Branche** : planification et fusion sur `feat/retrait-remboursements`.
+
+Ne relis pas CLAUDE.md, README ni la SPECIFICATION en entier : l'essentiel est ici. **Toute commande `spec-kitty` se
+lance avec `LC_ALL=C LANG=C`**.
+
+## Démarrer
+
+1. Lance la commande du lot :
+   ```
+   cd <R>
+   LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission retrait-remboursements-01M8VDPK
+   ```
+   Pour une relecture, c'est `… action review WPxx …`. La commande affiche le prompt du lot : c'est la source du lot.
+   Lis aussi `<M>/interfaces.md`, qui fait foi sur les noms, l'ordre et la répartition des fichiers communs (§8).
+   **Prends le lot (claim) avant ton premier commit.**
+2. Travaille **uniquement** dans le worktree de la lane (`<R>/.worktrees/retrait-remboursements-01M8VDPK-lane-x`).
+   Fais `cd <lane> || exit 1` avant toute commande. Écrire dans le checkout principal est une faute grave.
+3. Si ta lane dépend d'autres lanes, lance d'abord `bash <R>/docs/passation-B/scripts/merge-deps.sh <lettre>`.
+4. Si `node_modules/@cashless/{api,contracts,ledger-sql,shared-rules}` manque dans la lane : `mkdir -p
+   node_modules/@cashless`, puis les liens `ln -s ../../apps/api` et `../../packages/{shared-rules,contracts,ledger-sql}`.
+
+## Ce que fait la mission
+
+La SPEC 2.0 (ADR-302, ADR-307) retire **tout remboursement de solde** : l'argent chargé sur un bracelet ne ressort plus
+vers le festivalier. Le reste non dépensé devient de la casse, définitive (décision du directeur : « le montant d'un
+bracelet non utilisé à la fin reste chez nous », SPEC 2.0 §7.9). La **caution** n'est pas touchée (C-004).
+
+- **Base, gardes** (WP01, `0104`) : `WALLET_REFUND` et `BREAKAGE_REVERSAL` refusés par `CL001` ; grand livre `LOCKED`
+  fermé à toute écriture (`CL003`, plus d'exception) ; contestation tardive refusée sans écriture ; listes fermées en
+  `NOT VALID` ; cycle `SETTLING → CLOSED`, casse en première étape du règlement.
+- **Base, suppressions** (WP02, `0105`) : `refund_request`, espèces dues, `L-ESP-A-RENDRE` supprimés ; comptes de
+  casse sans négatif ; droits retirés de `post-roles.sql` ; inventaire NFR-002.
+- **Scénario** (WP03) : référence et générateurs sans remboursement.
+- **Serveur** (WP04 → WP05 → WP06 → WP07) : modules retirés ; guichet de retour (caution, crédits offerts, casse,
+  restitution à solde nul) ; recharge au-delà du plafond refusée sans découpage ; clôture sans fenêtre de
+  remboursement ; matrices et inventaire.
+- **Contrat** (WP08, WP09) : `check.mjs` admet un retrait épinglé ; 13 opérations et leurs schémas retirés.
+- **Documents** (WP10) : SPECIFICATION, points ouverts, ADR-309, note aux équipes.
+
+Stratégie « garde sur l'historique » (D2) : les valeurs de liste et colonnes restent (données passées lisibles), les
+nouvelles écritures sont refusées ; fonctions, routes et table `refund_request` partent.
+
+## Règles du projet (résumé obligatoire)
+
+- **Sécurité (règle 1)** : tout écart qui affaiblit la sécurité (droit plus large, contrôle retiré ou reporté, secret
+  plus exposé, faux gardé) est soumis au porteur **avant d'être codé** : décris-le dans ton compte rendu (risque,
+  options), ne le code pas, continue le reste. Un renforcement se fait, puis se signale.
+- **Écarts déjà acceptés** (ADR-309) : **OP-N222** — une contestation carte arrivée après verrouillage n'est écrite
+  nulle part jusqu'à la mission H (refus `CL003`, webhook brut gardé) ; **OP-N223** — le découpage d'une recharge de
+  la passerelle V2 (`edge_counter_op`) échoue désormais (passerelle désactivée, mission A). Aucun autre.
+- **Aucun faux en production** (règle 2) ; les tests de refus existants restent verts sans changement d'attente,
+  sauf ceux du domaine retiré (C-006).
+- **C-001** : pas de reprise de données. **C-002** : migrations nouvelles seulement ; jamais de `.sql` généré modifié
+  (`tests_grand_livre_cashless.sql`, `scenario_reference_test.sql`, `schema_grand_livre_cashless.sql`) : on modifie
+  `scenario_reference.json`, `gen_golden.py`, `gen_tests.py`. **Aucune migration ne nomme un rôle `cashless_*`**
+  (droits : `post-roles.sql`, WP02 seul).
+- **C-003** : aucun SQLSTATE nouveau (codes réutilisés : `CL001`, `CL003`, `CL007`, `CL008`, `CL018`, `CL019`, `CL020`,
+  `CL047`) ; jamais `CL065` à `CL070`.
+- **C-004** : caution (`deposit_policy`, `refundDeposit`, `refund_deposit_by`), passage en `RETIRED`,
+  `cash_refund_single_max` : hors périmètre, inchangés.
+- **C-005** : **aucun ajout au contrat**, retraits seulement.
+- **C-006** : les tests d'un domaine retiré partent avec son code ; chaque refus nouveau entre par un test qui échoue
+  avant le code.
+- **Sources** : tests exécutables > schéma SQL, `openapi.yaml`, `sync_protocol.md` > SPECIFICATION > PRD. Dans la
+  mission, `interfaces.md` fait foi.
+- **Fichiers** : seulement les `owned_files` du lot, plus une retouche hors carte justifiée en une ligne dans la note.
+  Lignes de 100 caractères au plus. **Aucune dépendance nouvelle.**
+- **Chaque contrôle ajouté a une mutation vérifiée** (au premier plan, jamais en tâche de fond) : sauvegarde, retire
+  le contrôle, constate l'échec, rétablis, `cmp` avec la sauvegarde, `git status --short` propre avant commit.
+- **Suppression** : avant de supprimer un fichier ou une fonction, `grep` de ses usages dans tout le dépôt ; un usage
+  hors de ton lot se signale, il ne se corrige pas en silence.
+- **Fichiers temporaires** : dans `<scratchpad>/wpXX-implementation/` ou `wpXX-relecture/`, jamais à sa racine.
+
+## Base de données (Docker, partagée)
+
+- **Serveur** : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`. **`cashless_test` est réservée à l'orchestrateur.**
+  Chaque lot utilise sa propre base, `cashless_wpXX` (relecture : `cashless_rvXX`). Vérifie que `docker ps` montre
+  `cashless-platform-pg17` ; sinon, arrête-toi et signale-le.
+- **Remise à zéro**, depuis la lane : `PGDATABASE=cashless_wpXX bash packages/ledger-sql/scripts/reset-db.sh`.
+- **pgTAP** : `pg_prove` est absent du poste. Lanceur par `psql`, depuis la racine de la lane :
+  `PGDATABASE=cashless_wpXX bash <R>/docs/passation-B/scripts/pgtap.sh` (toutes les suites) ou
+  `… pgtap.sh tests/<f>.sql` (chemin relatif à `packages/ledger-sql`). Il échoue sur un `not ok`, une erreur SQL ou un
+  plan non tenu. `reset-db` avant pgTAP si Jest a tourné sur la base. Ne cherche pas à installer `pg_prove`.
+- **Jest**, depuis `apps/api` de la lane, **dans le même appel Bash** :
+  1. `export PGDATABASE=cashless_wpXX; source ../../tools/dev-db/env.sh; env | grep DATABASE_URL` : **toutes** les
+     URL doivent viser ta base ;
+  2. puis `SKIP_LATENCY=1 npx jest <chemin> --runInBand --forceExit`.
+- **Mode accéléré** (décision du porteur du 02/12/2026) : seulement les tests ciblés de ton lot ; la batterie complète
+  est lancée une fois par l'orchestrateur avant la PR. **Interdits** : jamais de batterie complète, jamais de test en
+  tâche de fond. Ne touche jamais à l'API partagée du porteur (ngrok, `exports/cashless-api`). Aucun `pkill`.
+- **Instabilités connues** : `claim-code-order.spec.ts`, `auth-keys.spec.ts`, `transverse/migrate-lock.spec.ts`,
+  `vendor-pin-bounds.spec.ts`, `tests_event_ledger.sql` 63-66, `sync-pack-verified-bound.spec.ts` sous charge.
+
+## Fin d'implémentation
+
+1. `npx eslint <tes fichiers TS>`, `npx prettier --check <tes fichiers>`, `npx tsc --noEmit -p apps/api/tsconfig.json`
+   (et `-p apps/gateway/tsconfig.json` si tu touches la passerelle).
+2. Dans la lane : `git add <tes fichiers>` (et `git rm` des fichiers supprimés), puis
+   `git commit -m "feat(WPxx): …"`, message terminé par `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+   Jamais de push. WP09 : le message contient aussi la ligne `Décision du porteur : 01/12/2026 (ADR-307)`.
+3. `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission retrait-remboursements-01M8VDPK`.
+4. `bash <R>/docs/passation-B/scripts/align-lane.sh <lettre>` avant `move-task`. Si la garde `kitty-specs` bloque :
+   **pas de `--force`**, signale-le.
+5. `LC_ALL=C LANG=C spec-kitty agent tasks move-task WPxx --to for_review --mission retrait-remboursements-01M8VDPK
+   --note "…"` (retouches hors carte, écarts, mutations).
+6. Compte rendu final de 25 lignes au plus : commits et fichiers ; fichiers supprimés ; retouches hors carte ; écarts
+   (renforcent ou affaiblissent la sécurité) ; points soumis au porteur ; fichiers à faire relire par une personne ;
+   preuves.
+
+## Relecture (agent distinct de l'implémenteur)
+
+- **Tente de casser** : une écriture `WALLET_REFUND` ou `BREAKAGE_REVERSAL` acceptée par un chemin quelconque ; une
+  écriture acceptée sur un grand livre `LOCKED` ; une contestation tardive qui laisse une anomalie, une écriture ou
+  une demande d'approbation ; une fonction exécutable par un rôle `cashless_*` qui sort de l'argent d'un solde vers un
+  festivalier (NFR-002) ; une route de remboursement encore servie ; une restitution qui rend autre chose que la
+  caution, ou qui restitue avant la casse ; une casse sans clé idempotente ou qui fait passer un compte de casse en
+  négatif ; une recharge au-delà du plafond qui écrit quelque chose ; un corps de fonction repris avec une
+  différence autre que celle annoncée (`diff` avec la dernière définition) ; un `.sql` généré modifié ; une
+  migration qui nomme un rôle ; un ajout au contrat ; un test d'un autre domaine supprimé ou dont l'attente a changé.
+- **Gardes transverses à relancer** selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sql`,
+  `tests_default_acl.sql`, `tests_refund_removal.sql`, `tests_refund_drops.sql`, suites `tests_edge_*.sql`,
+  `apps/api/test/unit/errors/sqlstate-map.spec.ts`, `test/integration/transverse/errors.spec.ts`,
+  `node tools/contract-stability/check.mjs`.
+- **Verdict** : `… move-task WPxx --to approved --note "…"`, ou `--to planned --review-feedback-file <fichier>`. Pas de
+  `--force`. Compte rendu final de 20 lignes au plus.
+
+## Consignes issues de l'analyse et des relectures
+
+(Complété par l'orchestrateur au fil de la mission.)

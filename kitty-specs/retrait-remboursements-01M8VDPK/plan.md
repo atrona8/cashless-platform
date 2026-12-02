@@ -98,7 +98,7 @@ packages/contracts/openapi.yaml, generated/, dart/       (retraits, régénérat
 tools/contract-stability/check.mjs, check.test.mjs       (retrait admis, épinglé)
 tools/contract-stability/contract-baseline.json, x-roles/roles.json
 tools/export/files/REPONSE-ENDPOINTS-FESTIVALIER.md      (section P4 retirée)
-docs/SPECIFICATION.md, docs/POINTS_OUVERTS.md, docs/DECISIONS_ADR.md, docs/NOTE-RETRAITS-MISSION-B.md (nouveau)
+docs/SPECIFICATION.md, docs/POINTS_OUVERTS.md, docs/DECISIONS_ADR.md, docs/passation-B/note-equipes.md (nouveau)
 PROMPTS-A-ENVOYER.md, PRD.md
 ```
 
@@ -213,7 +213,7 @@ PROMPTS-A-ENVOYER.md, PRD.md
 
 - `SPECIFICATION.md` : report des passages 2.0 (§2 « pas de remboursement », §6.5 règle 3, §7.9 guichet de retour,
   §12.1 cycle et casse définitive, §12.2 listes, §14.4 lignes de B) ; retrait des passages 9a, 9b tardif, 9c.
-- `docs/NOTE-RETRAITS-MISSION-B.md` : chaque opération retirée, son remplacement ou « aucun » (US6) ;
+- `docs/passation-B/note-equipes.md` : chaque opération retirée, son remplacement ou « aucun » (US6) ;
   `REPONSE-ENDPOINTS-FESTIVALIER.md` sans la section P4.
 - `POINTS_OUVERTS.md` : OP-N222 (D3), OP-N223 (découpage de la passerelle V2), OP-N155 levé, OP de la 9c (OP-N173 à
   OP-N184) et de la 9a/9b sur les remboursements reclassés « sans objet » ; `DECISIONS_ADR.md` : ADR-309 ;
