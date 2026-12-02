@@ -1033,24 +1033,25 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : Étape 0.
 >
-> **État (02/12/2026)** : mission Spec Kitty `passerelle-v2-01M8S54V` ; WP01 à WP05 approuvés, WP06 (documents et dette)
-> rendu. ADR-308. **Dette consignée par la mission** (règle 3 de `CLAUDE.md`) : **OP-N218** (interrupteur de test
-> `gateway_v2_switch` ouvrable par le propriétaire de la base ; risque accepté par le porteur le 01/12/2026 ; bloque la
-> production : non ; levée : mission V2 de la passerelle, ci-dessous) ; **OP-N219** (collision des SQLSTATE avec la SPEC
-> 2.0 cible : consigne dans chacune des missions B à H) ; **OP-N220** (scan Trivy de l'image de la passerelle retiré de
-> la CI, décision du porteur du 02/12/2026 ; bloque la production : non ; levée : mission V2 de la passerelle) ;
-> **OP-N221** (droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit, retrait à étudier hors mission ;
-> bloque la production : à décider par le porteur). OP-N100 à OP-N113 reclassés V2, non levés. Contrat : cinq
-> opérations `/edge/*` marquées `x-release: V2`, `422 GATEWAY_V2_ONLY`, `cash_topup_offline` obsolète et toujours faux
-> (note aux équipes : `docs/passation-A/note-equipes.md`, à envoyer avant la fusion).
+> **État (02/12/2026)** : mission Spec Kitty `passerelle-v2-01M8S54V`, six lots approuvés, acceptée et consolidée sur
+> `feat/passerelle-v2` ; PR vers `main` à fusionner sur accord du porteur. ADR-308. **Dette consignée par la mission**
+> (règle 3 de `CLAUDE.md`) : **OP-N218** (interrupteur de test `gateway_v2_switch` ouvrable par le propriétaire de la
+> base ; risque accepté par le porteur le 01/12/2026 ; bloque la production : non ; levée : mission V2 de la
+> passerelle, ci-dessous) ; **OP-N219** (collision des SQLSTATE avec la SPEC 2.0 cible : consigne dans chacune des
+> missions B à H) ; **OP-N220** (scan Trivy de l'image de la passerelle retiré de la CI, décision du porteur du
+> 02/12/2026 ; bloque la production : non ; levée : mission V2 de la passerelle) ; **OP-N221** (droit `INSERT` de
+> `cashless_app` sur `ledger` et autres tables du kit ; bloque la production : non, étude hors mission, décision du
+> porteur du 02/12/2026). OP-N100 à OP-N113 reclassés V2, non levés. Contrat : cinq opérations `/edge/*` marquées
+> `x-release: V2`, `422 GATEWAY_V2_ONLY`, `cash_topup_offline` obsolète et toujours faux (note aux équipes :
+> `docs/passation-A/note-equipes.md`, à envoyer avant la fusion).
 
 - [x] /spec-kitty.specify Passerelle locale reportée en V2 (SPEC 2.0 §9, ADR-304 P10) : code gardé et désactivé ; inscription d'une passerelle refusée par une garde en base ; autorité de débit toujours `CENTRAL` ; opérations de la passerelle marquées V2 dans `openapi.yaml` (gardées, pas retirées) ; `sync_protocol.md` aligné (recharge espèces hors ligne retirée : §5.4, §7.5, §8, §11 cas 22 et 39) ; job `gateway-e2e` sorti des tests V1 ; hors ligne des stands gardé dans ses limites.
 - [x] /spec-kitty.plan Étape 0. Garde en base prouvée par pgTAP ; aucun objet de la passerelle supprimé. Limites héritées de la mission 8 (OP-N100 à OP-N113) : les reclasser V2 dans `POINTS_OUVERTS.md` sans les lever. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [x] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel : passerelle-v2-…]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [x] spec-kitty next --agent claude --mission passerelle-v2-01M8S54V
+- [x] /spec-kitty.review --mission passerelle-v2-01M8S54V
+- [x] /spec-kitty.accept --mission passerelle-v2-01M8S54V
+- [x] spec-kitty consolidate --mission passerelle-v2-01M8S54V
 
 ---
 
@@ -1070,9 +1071,28 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission J — Conversion en UV sur un compte de la plateforme (SPEC 2.0)
+
+> Dépend de : B. **Passe avant C**, qui en hérite (puis F et H).
+>
+> Besoin du porteur du 02/12/2026, consigné avant tout `/spec-kitty.specify` (`CLAUDE.md`). Choix du porteur : écriture
+> de conversion explicite (pas d'unité de compte distincte), argent reçu sur un compte **de la plateforme**, juriste
+> **pas encore** consulté (production bloquée par OP-B3). **Dette héritée de la mission A (OP-N219, ADR-308)** : si la
+> mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts`.
+
+- [ ] /spec-kitty.specify Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026 ; SPEC 2.0 §5, §6.5, §8.5, §11 ; ADR-48, ADR-275, ADR-294, ADR-302) : tout achat d'UV (guichet `CASH` et `OTHER`, app, PSP) crédite un compte de la plateforme qui reçoit l'argent du festivalier ; une écriture de conversion explicite, dans la même transaction, échange cet argent contre des UV au taux fixe 1 UV = 1 FCFA (la base reste en XOF, ADR-275) ; la plateforme est l'émetteur des UV ; les organisateurs et commerçants sont payés par versements depuis ce compte ; relevés et grand livre montrent la conversion ; aucune règle du réseau limité (§6.5) affaiblie (pas de retrait, de remboursement, de transfert entre festivaliers).
+- [ ] /spec-kitty.plan B. Écrire l'ADR qui modifie ADR-294 (détenteurs : la plateforme à la place du prestataire et du détenteur du guichet, ou en plus) et dire ce qu'il change à C (guichet), F (versements et compensation) et H (grand livre de l'app). Points de sécurité §7.4 à soumettre au porteur : la plateforme détient l'argent de tous les événements (concentration, séparation par événement dans le grand livre) ; règle 7 de réversibilité du §6.5 (détenteur remplaçable par un établissement agréé sans changer le grand livre ni les API). **Avis écrit du juriste exigé avant la production** (OP-B3) : la conversion seule ne fait pas sortir du régime de la monnaie électronique, et un compte de la plateforme qui reçoit l'argent destiné aux commerçants peut relever des services de paiement. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre ; `.sql` générés jamais modifiés.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : conversion-uv-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission C — Guichet et deux détenteurs (SPEC 2.0)
 
-> Dépend de : B.
+> Dépend de : B, J (compte de la plateforme et écriture de conversion, besoin du porteur du 02/12/2026).
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL066` à `OFFLINE_NOT_ALLOWED` (ADR-298), déjà pris sur `main` par la 11b (0101, anomalie introuvable) : choisir un numéro libre avant la migration et corriger la cible.
 

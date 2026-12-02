@@ -256,6 +256,14 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   consignées : OP-N185, OP-N186, OP-N187, OP-N188, OP-N189, OP-N190, OP-N191, OP-N192, OP-N193, OP-N194, OP-N195, OP-N196, OP-N197, OP-N198 ; OP-N194 levé avant la fusion.
 
 ### 2.8 Argent réel : PSP, caisses, rapprochements, versements (§11)
+- **Conversion en UV sur un compte de la plateforme** (besoin du porteur du 02/12/2026, mission J) : tout achat d'UV
+  (guichet, app, PSP) crédite un compte de la plateforme, puis une écriture de conversion explicite échange l'argent
+  reçu contre des UV (taux fixe 1 UV = 1 FCFA, ADR-275 ; la base reste en XOF). La plateforme est l'émetteur des UV et
+  le détenteur de l'argent reçu ; les commerçants et organisateurs sont payés par versements depuis ce compte. Change
+  les détenteurs d'ADR-294 (prestataire et détenteur du guichet) : ADR à écrire au plan de J. Objectif du porteur :
+  rester hors du régime de la monnaie électronique ; **à valider par le juriste** (la qualification dépend des règles
+  du réseau limité, §6.5, et non du nom de l'unité ; un compte de la plateforme qui reçoit l'argent destiné aux
+  commerçants peut aussi relever des services de paiement). Production bloquée par OP-B3 jusqu'à l'avis écrit.
 - Configurations PSP par organisateur, choix par événement ; interface commune d'adaptateur et faux par fournisseur
   (mission 6). Adaptateurs Wave, Orange Money, PayDunya, Stripe et coffre AWS des secrets : mission « Adaptateurs
   PSP réels », dès les accès de test obtenus (décision du porteur du 27/10/2026, OP-N81, ADR-131) ; d'ici là, aucune
@@ -398,6 +406,10 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
 1. Paiement en ligne par bracelet en un seul aller-retour (`register_tap` → `post_transaction` → `consume_tap`). (§7.6)
 2. Paiement hors ligne puis synchronisation par lot, avec garantie du commerçant. (§9.3 à §9.6)
 3. V2 : bascule d'autorité vers la passerelle et retour (en V1, refusée : `CL070`, `422 GATEWAY_V2_ONLY`). (§9.7)
+4. Achat d'UV (mission J, besoin du porteur du 02/12/2026) : argent du festivalier reçu sur un compte de la
+   plateforme (guichet, app ou PSP), puis écriture de conversion explicite qui émet les UV (1 UV = 1 FCFA, base en
+   XOF), dans la même transaction ; les UV sont ensuite dépensées dans le réseau limité (§6.5). La conversion ne
+   change pas à elle seule la qualification juridique : avis écrit du juriste exigé avant la production (OP-B3).
 4. Recharge PSP : demande, webhook signé, écriture `TOPUP`, prise de caution due. (§8.5, §11.1)
 5. Recharge et remboursement en espèces au guichet, avec seconde personne au-delà du seuil. (§8.5)
 6. Activation, rattachement par code imprimé, perte et remplacement d'un bracelet. (§7.8)
@@ -648,6 +660,11 @@ ADR des patchs renumérotés 243 à 306. Puis :
   avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) : non bloquant, étude hors mission (porteur, 02/12/2026) ;
 - B. Retrait des remboursements de solde, de la mission 9c et des espèces à rendre ; casse définitive (retraits du
   contrat autorisés, ADR-307) ;
+- J. Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026) : à chaque achat
+  d'UV, l'argent du festivalier arrive sur un compte de la plateforme, et une écriture de conversion explicite
+  (taux fixe 1 UV = 1 FCFA, base toujours en XOF) émet les UV ; la plateforme devient l'émetteur des UV. Modifie les
+  détenteurs d'ADR-294 et la compensation : passe avant C, qui en hérite (puis F et H). Juriste non consulté : la
+  production reste bloquée par OP-B3 ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ;
