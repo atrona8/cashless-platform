@@ -168,3 +168,13 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
 - **Relecture WP04 (02/12/2026, approuvé)** : WP06 vérifie `concurrency.spec.ts` (3 cas de clôture en 409
   `CLOSING_CONDITION_NOT_MET`) : régression de clôture à corriger dans WP06, ou rouge antérieur à prouver.
   WP05 : `partial-refund.controller` (route `partial-cash-refunds`) encore enregistrée.
+- **WP05 (02/12/2026, en relecture)** — usages hors lot laissés aux lots suivants :
+  - WP06 : `REFUND_WINDOW` dans `closing-world.ts`, `statements-world.ts`, `closing-journey.spec.ts`, `commands.ts`
+    (6 erreurs `tsc`) ; `closing/calculators/breakage.ts` (`CUSTOMER_CASH_DUE`, `cashDue`),
+    `operator-fee-regularization.ts` (`WALLET_REFUND`), `remaining-balances.service.ts` (`cash_due`) ;
+    `events/events.controller.ts`, `events/status/status.service.ts` (`REFUND_WINDOW`).
+  - WP07 : `refundCashDue`/`refundPartialCash` dans `onsite.spec.ts`, `identity-journey.spec.ts`,
+    `media-isolation.spec.ts`, `x-roles-cases/media.cases.ts` ; `device-auth-matrix`, `device-isolation`,
+    `media-port-swap`, `topup-journey` ; `isolation-9b.spec.ts` ; `debit-authority/debit-cases.ts` (`releaseMedia`).
+  - WP09 : route `cash-due-refunds` et `refundPartialCash` (`roles.json`, `contract-baseline.json`, `openapi.yaml`) ;
+    `balance_refund_transaction_id` de `MediaReleaseResponse`.
