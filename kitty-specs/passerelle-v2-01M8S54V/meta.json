@@ -13,5 +13,7 @@
   "purpose_tldr": "Désactiver la passerelle locale pour la V1 sans supprimer son code, conformément à la SPEC 2.0.",
   "slug": "passerelle-v2-01M8S54V",
   "target_branch": "feat/passerelle-v2",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-02T07:15:20.738659+00:00"
 }
