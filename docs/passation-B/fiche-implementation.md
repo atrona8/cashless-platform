@@ -157,3 +157,11 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   - WP10 : anomalies historiques `CASH_TOPUP_OVER_LIMIT` encore ouvertes : plus de garde de fermeture, et
     `release_media` refuse tant qu'elles sont `OPEN` (sans objet sans reprise de données, C-001) : à consigner.
   - Lots suivants : `align-lane.sh <lettre>` se lance **depuis la racine du dépôt**, pas depuis la lane.
+- **WP04 (02/12/2026, en relecture)** — usages hors lot laissés aux lots suivants :
+  - WP05 : `audit.service.ts` (types d'audit), `partial-refund.service.ts` (utilise `REFUND_NOT_ALLOWED`, message retiré).
+  - WP07 : `isolation-9b.spec.ts` (lit `refund_request`, cas `/refund-requests`, `late-adjustments`).
+  - WP09 : `contract-additions-9b.spec.ts`, `x-roles/roles.json`, `contract-baseline.json`,
+    `tools/export/files/exemple-app-festivalier.mjs` (`/me/refund-requests`) ; **lever les filtres « levé par WP09 »**
+    de `me.spec.ts`, `me-10a.spec.ts` (`Wallet.refund`) et `sqlstate-map.spec.ts` (4 `ProblemCode` retirés).
+  - WP10 : contestation sur grand livre `LOCKED` : événement du webhook en `RETRY` sans plafond de reprises (bruit,
+    pas d'écriture) ; à écrire dans OP-N222 si la relecture le garde.
