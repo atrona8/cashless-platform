@@ -212,3 +212,12 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
     qui construit le type dynamiquement (`'WALLET_'||'REFUND'`). La garde réelle reste `CL001` de `post_transaction`.
   - WP09 : `x-roles-matrix` (lancé avec `--testPathIgnorePatterns=/node_modules/`) rouge sur les 13 opérations
     retirées encore au contrat ; à relancer avec `media-isolation` et `topup-isolation`.
+- **WP09 (02/12/2026, en relecture)** — pour WP10 :
+  - Note aux équipes : la liste des retraits est dans le compte rendu de WP09 (13 opérations, 11 schémas,
+    `RefundRequestId`, étiquette « Remboursements », champs et valeurs d'enum) ; les 9 opérations de versements passent
+    à `tags: []` ; les clients cessent d'envoyer `settle_balance` et de lire `Wallet.refund`,
+    `balance_refund_transaction_id`, `RemainingBalances.cash_due_total`.
+  - Restes non listés dans `api-changes.md`, laissés au contrat : étiquette « App client » (« remboursement »),
+    texte de `personal_phone`, `PER_REFUND` (règle de frais), `NET_OF_REFUNDS` (`operator_fee_basis`) : à consigner.
+  - `DECISIONS_ADR.md` : ajouter une ligne ADR-307 au format attendu par `check-baseline-decision.mjs`
+    (`<date> ADR-n`, sans parenthèses).
