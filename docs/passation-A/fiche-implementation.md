@@ -133,3 +133,8 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   `ADDED_BY_A` (`contract-additions-9b.spec.ts`), la baseline (334 entrées admises) et D3/D5 ; noter que les missions
   suivantes qui touchent le contrat mettent à jour ces compteurs et `gateway-v2-strip.ts` ; le test de non-retrait
   compare à `main` par un SHA figé (`e47fd7d8`), à rafraîchir si `main` avance avant la fusion.
+- **WP01 renvoyé (cycle 1, 02/12/2026)** : `cashless_app` pouvait créer un grand livre directement en `EDGE`
+  (`INSERT INTO ledger`, droit du kit) → garde à l'insertion (`interfaces.md` §1.4 bis), dans 0103. Pour **WP06** :
+  consigner dans ADR-308 ; ouvrir un point (**OP-N221**, à vérifier libre) sur le droit `INSERT` de `cashless_app` sur
+  `ledger` (et autres tables du kit, `roles.sql`) : retrait à étudier hors mission, la garde ne couvrant que
+  l'autorité. Fichier de retour : `<scratchpad>/wp01-relecture/review-feedback-1.md`.
