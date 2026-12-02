@@ -123,3 +123,8 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
     le rétablir (condition de levée : scan de l'image de nouveau en CI avant toute livraison de la passerelle).
   - **I3 (WP04)** : `interfaces.md` §2.3 fait foi (garde dans `serve`), pas le plan IC-03 (`main.edge.ts`).
   - **U1 (relecteur de WP04)** : vérifier la retouche hors carte de `edge-fixtures.ts` (prestataire dédié isolé).
+- **WP05 approuvé (02/12/2026, lane-e `af1cc9b4`)**. Pour **WP06** : le retrait du scan Trivy est un écart accepté
+  (règle 3) : ADR-308 **et** un point ouvert propre (**OP-N220**, à vérifier libre), risque « image de la passerelle
+  non scannée tant qu'elle n'est pas livrée », levée « scan rétabli en CI avant toute livraison (mission V2) », test de
+  borne = `apps/gateway/test/startup/ci-workflow.spec.ts` (règle « image ou Trivy présents sans décision ») ; report
+  dans PROMPTS et PRD. Mineurs : `.github/CI.md` l. 157 dépasse 100 caractères (à laisser, fichier hors carte de WP06).
