@@ -1225,6 +1225,43 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission K — Profil de l'utilisateur (besoin du porteur du 02/12/2026)
+
+> Besoin du porteur du 02/12/2026, consigné avant tout `/spec-kitty.specify` (`CLAUDE.md`) : « les utilisateurs doivent
+> pouvoir avoir un profil, date de naissance, sexe, numéro de téléphone, photo (non obligatoire)… ». Dépend de : I
+> (compte de l'app festivalier 2.0), à confirmer.
+>
+> **Contradiction à signaler, sans choisir en silence (SPECIFICATION §0.3)** : la SPEC 2.0 §13.5 pose la
+> minimisation (« un compte a un numéro de téléphone vérifié », et rien d'autre) ; date de naissance, sexe et photo
+> l'élargissent. La SPEC 2.0 prime sur le PRD : il faut un ADR qui amende §13.5 avant le code.
+>
+> **Tranché par le porteur le 02/12/2026, avant le specify** : (1) profil pour **les festivaliers et le personnel** ;
+> (2) la date de naissance sert à **tout** : contrôle d'âge (par exemple vente d'alcool refusée aux mineurs), statistiques
+> anonymisées pour les organisateurs, information du profil ; (3) **téléphone vérifié, date de naissance et sexe
+> obligatoires**, photo facultative ; (4) **adresse** ajoutée au profil (porteur, 02/12/2026 ; caractère obligatoire,
+> format et finalité à trancher au specify). Conséquence : la minimisation de la SPEC 2.0 §13.5 est amendée (ADR au specify) ;
+> un festivalier anonyme (bracelet sans compte) reste sans donnée personnelle. Le contrôle d'âge touche le terminal et
+> le catalogue (produits soumis à un âge minimal) : à cadrer au plan.
+>
+> **Reste à trancher au specify** : (1) quels utilisateurs : festivaliers (compte de l'app), personnel (`user`), ou les deux ;
+> (2) finalité de chaque champ (minimisation : un champ sans usage ne se collecte pas ; date de naissance pour un
+> contrôle d'âge à la vente d'alcool ?) ; (3) champs obligatoires ou facultatifs, et la suite de la liste (« … ») ;
+> (4) qui voit le profil (festivalier seul, organisateur, back-office) ; (5) photo : stockage chiffré, taille, effacement
+> (même règle que les photos de reçu, §13.5) ; (6) conservation et anonymisation (`rules.retention_days`, OP-N12) ;
+> (7) le téléphone reste vérifié par code à usage unique (10a, 10c). **Avis du juriste** (données personnelles, loi
+> sénégalaise 2008-12 et CDP ; sexe et photo sensibles) avant la production. Ajouts au contrat seulement, soumis au
+> porteur avant d'être codés (consigne du 05/11/2026).
+
+- [ ] /spec-kitty.specify Profil de l'utilisateur (besoin du porteur du 02/12/2026 ; SPEC 2.0 §10, §13.5 ; ADR à écrire qui amende la minimisation de §13.5) : un utilisateur [festivalier et/ou personnel, à trancher] consulte et modifie son profil : date de naissance, sexe, numéro de téléphone vérifié (changement par code à usage unique), adresse, photo facultative ; [champs restants à lister par le porteur] ; chaque champ a une finalité écrite ; lecture et modification par l'utilisateur lui-même (`/me`), lecture par [rôles à trancher] ; suppression de la photo à tout moment ; données anonymisées à l'échéance de `rules.retention_days` (OP-N12), sauf l'exception d'ADR-305.
+- [ ] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS), formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.**
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : profil-utilisateur-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 12b-2 (30/11/2026, ADR-241 et ADR-242 ; classements décidés par le porteur le
