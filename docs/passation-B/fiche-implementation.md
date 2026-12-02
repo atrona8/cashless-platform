@@ -206,3 +206,9 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   `media-isolation.spec.ts` (4 tests : décompte 46/50 et opérations retirées encore au contrat),
   `topup-isolation.spec.ts` (1 test : `requestLateChargeback`) ; WP09 met aussi à jour
   `debit-authority/debit-paths-refused.spec.ts` (l. ~197-205, opérations retirées) et `contract-additions-9b.spec.ts`.
+- **Relecture WP07 (02/12/2026, approuvé)** :
+  - WP10 : **limite de l'inventaire NFR-002** à consigner (point ouvert) : il détecte les 9 chemins listés et le
+    littéral `WALLET_REFUND` dans `prosrc`, pas une route au nom neutre (`wallet/payout-to-customer`) ni une fonction
+    qui construit le type dynamiquement (`'WALLET_'||'REFUND'`). La garde réelle reste `CL001` de `post_transaction`.
+  - WP09 : `x-roles-matrix` (lancé avec `--testPathIgnorePatterns=/node_modules/`) rouge sur les 13 opérations
+    retirées encore au contrat ; à relancer avec `media-isolation` et `topup-isolation`.
