@@ -139,3 +139,7 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   - **I1** : les migrations sont `0104_refund_guards.sql` (WP01) et `0105_refund_drops.sql` (WP02), selon
     `interfaces.md` ; le nom `0104_refund_removal.sql` du plan est périmé.
   - **U2** (WP02, WP10) : FR-008 vaut pour les comptes de casse créés après la migration (C-001).
+- **WP01 → WP02 (02/12/2026)** : `0104` retire `CASH_TOPUP_OVER_LIMIT` de `anomaly_kind_check` alors que
+  `open_cash_due_anomaly` l'écrit encore ; `tests_cash_sessions` (l. 537), `tests_edge_counter_ops` (86-91) et
+  `tests_edge_fixes` (11-16) sont rouges jusqu'à WP02, qui les possède et les aligne. Rouges attendus aussi :
+  `tests_grand_livre_cashless.sql`, `scenario_reference_test.sql` (WP03).

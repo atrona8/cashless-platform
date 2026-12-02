@@ -40,6 +40,7 @@
 | 23/11/2026 | Mission 9c, review terminée (6 lots approuvés) : consignation de WP06 reportée dans `PRD.md` (livrée, décisions du porteur ADR-233 : cumul par portefeuille, bracelets anonymes avec frais, prestataire autorise et organisateur active, montant débité ; limites OP-N173 à OP-N184, ADR-234) et dans `PROMPTS-A-ENVOYER.md` (cases cochées, héritages des missions 11, 12 et 13) ; ligne ajoutée par l'addendum post-review, le plan avait signalé qu'elle manquait. `PRD.md` et `PROMPTS-A-ENVOYER.md` arrivent par la consolidation de la lane `f` | §2.5 (remboursement partiel) ; §8 découpage (9c livrée, 11b) | Oui (missions 9c, 11, 12, 13) |
 | 26/11/2026 | Mission 12b-1 ajoutée (adaptateurs Wave, PayDunya, Stripe, Secrets Manager, KMS et S3 Object Lock conformes aux documentations publiques ; Orange Money attend sa documentation ; PayDunya : notification = signal ; refus en production jusqu'à l'essai réel) | §2.8 ; §8 (découpage) | Oui (Mission 12b-1) |
 | 30/11/2026 | Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil sur AWS KMS (OP-N73), décidée pendant la refonte des specs d'argent (OP-B3) | §2.11 Sécurité, §8 découpage (12b-2) | Oui (« Mission 12b-2 ») |
+| 02/12/2026 | Besoin du porteur évoqué en conversation : profil de l'utilisateur (date de naissance, sexe, téléphone, photo facultative, liste ouverte) ; contradiction avec la minimisation de la SPEC 2.0 §13.5 signalée | §2.11 Sécurité et données personnelles ; §8 (mission K) | Oui (mission K, avec les points à trancher au specify) |
 
 ## Documents globaux
 
