@@ -26,6 +26,7 @@
   "purpose_context": "La SPEC 2.0 (ADR-304, P10) reporte la passerelle locale en V2 : pendant une coupure d'Internet du site, les stands continuent à vendre hors ligne dans leurs limites, le guichet, le QR et l'app s'arrêtent. Cette mission (A de la refonte, ADR-307) garde le code, refuse l'inscription d'une passerelle, laisse l'autorité de débit au central, marque le contrat V2 et aligne le protocole hors ligne.",
   "purpose_tldr": "Désactiver la passerelle locale pour la V1 sans supprimer son code, conformément à la SPEC 2.0.",
   "slug": "passerelle-v2-01M8S54V",
+  "status_phase": "1",
   "target_branch": "feat/passerelle-v2",
   "topology": "coord",
   "vcs": "git",
