@@ -312,5 +312,5 @@
   "computed_at": "2026-12-02T15:52:52.213265+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [],
-  "planning_commit_sha": "14a0b5b3183ad5e1e09a532b6fec2b1a75ecbc36"
+  "planning_commit_sha": "5368f95bc35accafd40e671065bbb98705eafb7a"
 }
