@@ -62,7 +62,24 @@ gateway_v2_any_enabled() RETURNS boolean                  -- STABLE SECURITY DEF
 - `CREATE OR REPLACE` garde l'OID : les `GRANT` existants de `post-roles.sql` (§9c, 9d, 9e) restent valables.
 - **Non gardées, volontairement** : `grant_edge_authority`, `set_debit_authority`, `ack_edge_handover` (fonctions
   brutes du kit, révoquées de tout rôle applicatif, appelées en propriétaire par la suite de référence générée
-  `tests_grand_livre_cashless.sql`). Aucun déclencheur sur `ledger` ni sur `edge_gateway`.
+  `tests_grand_livre_cashless.sql`). Aucun déclencheur sur `edge_gateway`, et sur `ledger` **seulement** celui de §1.4 bis.
+
+### 1.4 bis Création d'un grand livre (ajout du 02/12/2026, relecture de WP01)
+
+- Constat : `cashless_app` a `INSERT` sur `ledger` (droit du kit, `roles.sql`), colonnes `debit_authority`,
+  `authority_epoch` et `edge_gateway_id` comprises : il peut créer un grand livre déjà sous autorité `EDGE` sans passer
+  par la garde (FR-002 non tenu). Aucun chemin légitime ne crée un grand livre en `EDGE` (suite de référence,
+  migrations, API, tests : tous en `CENTRAL` par défaut).
+- Garde : déclencheur `BEFORE INSERT ON ledger FOR EACH ROW`, fonction `ledger_insert_central_only()` (SECURITY
+  DEFINER, `search_path = public, pg_temp`) : si `NEW.debit_authority IS DISTINCT FROM 'CENTRAL'` ou
+  `NEW.edge_gateway_id IS NOT NULL`, et que `NOT gateway_v2_enabled(NEW.operator_id)`, `RAISE … USING ERRCODE =
+  'CL070'` (même message). `UPDATE` non concerné (aucun droit `UPDATE` applicatif ; la suite de référence bascule par
+  `set_debit_authority`, en propriétaire).
+- Dans la migration 0103 (WP01, cycle 2). Les fonctions de déclencheur ne sont exécutables par aucun rôle applicatif
+  (`REVOKE ALL … FROM PUBLIC`). Si `tests_definer_trigger_writers.sql` recense les déclencheurs SECURITY DEFINER,
+  l'y ajouter.
+- Retrait du droit `INSERT` de `cashless_app` sur `ledger` : écarté ici (l'API peut en dépendre) ; à étudier hors
+  mission, consigné par WP06.
 - Inchangées : `get_debit_authority`, `force_central_authority_approved`, `request_edge_release`, `fail_edge_grant`,
   `fail_edge_release`, toutes les fonctions de réplication et de lot.
 
