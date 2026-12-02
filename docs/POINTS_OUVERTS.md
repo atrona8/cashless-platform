@@ -3989,3 +3989,43 @@ Mutations rejouées par les implémenteurs et les relecteurs (notes de lane de W
 consigné comme limite :** OP-N219 (la collision), OP-N220 (l'image livrée hors CI), OP-N221 (le droit `INSERT`).
 **Non figé par nature :** un refus 422 déplacé après des effets serait masqué par l'annulation de la transaction ; seul
 le test du détail protège l'ordre (voir ADR-308).
+
+## 19. Mission B (retrait des remboursements de solde) : consignation du plan, 02/12/2026
+
+Écrit au plan de la mission Spec Kitty `retrait-remboursements-01M8VDPK`, avant tout code (règle 1 de `CLAUDE.md`).
+Décisions : ADR-309 (D2 à D4 du plan). Les tests de borne sont écrits par les lots de la mission ; cette section est
+complétée à la consignation de fin de mission.
+
+### OP-N222 — Contestation carte reçue après le verrouillage : écrite nulle part jusqu'à la mission H (2 décembre 2026)
+
+Mission B, décision D3 du porteur du 02/12/2026 (Decision Moment `01M8VFPQQV72ZKVJX010VZH3QY`, option A) ; ADR-309.
+**Bloque la production : oui, tant que la mission H n'est pas livrée** (un événement réel verrouillé pourrait recevoir
+une contestation).
+
+- **Constat.** La mission B retire la contestation tardive (`LATE_CHARGEBACK` : anomalie, action d'approbation,
+  `requestLateChargeback`), la régularisation tardive (`postLateAdjustment`), `check_late_claim` et `late_claims_until`.
+  Un grand livre `LOCKED` refuse toute écriture (`CL003`), et `record_chargeback(…, p_late => true)` est refusé.
+- **Risque.** Une contestation carte reçue du PSP après le verrouillage du grand livre d'un événement n'est écrite dans
+  aucun grand livre : l'argent repris par le PSP (`A-PSP-<canal>`) n'a pas de contrepartie comptable ; seul le webhook
+  brut, marqué en échec, en garde la trace.
+- **Raison.** SPEC 2.0 (ADR-302) : les contestations vont au grand livre de l'app, qui ne se verrouille jamais ; garder
+  le chemin tardif jusqu'à H aurait maintenu `check_late_claim` et `late_claims_until`, que B retire. Aucun événement
+  réel n'a eu lieu.
+- **Mission qui le lève.** Mission H (grand livre de l'app).
+- **Condition de levée.** Une contestation reçue à tout moment s'écrit dans le grand livre de l'app (`CHARGEBACK`,
+  `L-OPE-PERTES` au-delà du solde), test à l'appui.
+- **Test de borne (à écrire par B).** `packages/ledger-sql/tests/tests_refund_removal.sql` : « un grand livre LOCKED
+  refuse toute écriture, toute source (borne : une exception rouverte fait échouer) » et « record_chargeback refuse
+  p_late = true » ; côté API, contestation sur grand livre `LOCKED` : webhook gardé, aucune transaction, aucune anomalie.
+
+### OP-N223 — Découpage d'une recharge en espèces de la passerelle (V2) (2 décembre 2026)
+
+Mission B, R-05 du plan ; ADR-309. **Bloque la production : non** (passerelle désactivée, ADR-308).
+
+- **Constat.** `edge_counter_op` (migration 0070) découpe encore une recharge en espèces au-delà du plafond vers le
+  compte des espèces dues et ouvre une anomalie `CASH_TOPUP_OVER_LIMIT`. B ne crée plus ce compte, supprime
+  `open_cash_due_anomaly` et retire ce type d'anomalie : ce chemin échoue désormais au lieu de refuser proprement.
+- **Risque.** Aucun en V1 (chemin inatteignable, `CL070`). En V2, un refus mal formé au lieu du refus au plafond.
+- **Mission qui le lève.** V2 de la passerelle.
+- **Condition de levée.** La passerelle refuse la recharge au-delà du plafond (ADR-302 point 7), test à l'appui.
+- **Test de borne.** Sans objet en V1 (passerelle gardée par `CL070`, tests de la mission A).

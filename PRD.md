@@ -659,18 +659,25 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (`PROMPTS-A-ENVOYER.md`, non planifiée en V1) ; OP-N219 (collision des SQLSTATE `CL066` à `CL068`) aux missions B à H,
   avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) : non bloquant, étude hors mission (porteur, 02/12/2026) ;
 - B. Retrait des remboursements de solde, de la mission 9c et des espèces à rendre ; casse définitive (retraits du
-  contrat autorisés, ADR-307) ;
+  contrat autorisés, ADR-307) ; mission `retrait-remboursements-01M8VDPK`, plan du 02/12/2026, ADR-309 : en base, garde
+  sur l'historique (valeurs gardées, nouvelles écritures refusées) ; au guichet de retour, le solde payé restant passe
+  en casse avant la restitution (SPEC 2.0 §7.9 ; « le montant d'un bracelet non utilisé à la fin reste chez nous ») ;
+  cycle `SETTLING` → `CLOSED`, casse en tête du règlement ; recharge au guichet au-delà du plafond refusée
+  (`WALLET_LIMIT_EXCEEDED`). **Dette transmise** : OP-N222 (contestation carte reçue après verrouillage écrite nulle
+  part, **bloque la production**) à la mission H ; OP-N223 (découpage de la passerelle) à la V2 de la passerelle ;
 - J. Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026) : à chaque achat
   d'UV, l'argent du festivalier arrive sur un compte de la plateforme, et une écriture de conversion explicite
   (taux fixe 1 UV = 1 FCFA, base toujours en XOF) émet les UV ; la plateforme devient l'émetteur des UV. Modifie les
   détenteurs d'ADR-294 et la compensation : passe avant C, qui en hérite (puis F et H). Juriste non consulté : la
   production reste bloquée par OP-B3 ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
-- D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ;
+- D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
+  écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ;
 - F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ;
 - G. Clôture par l'organisateur, `SETTLING` et `CLOSED` à deux, rappels et escalade ;
-- H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ;
+- H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
+  à tout moment dans le grand livre de l'app, héritée de B) ;
 - I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
 
 Points de sécurité à soumettre au porteur au plan de chaque mission (règle du 13/10/2026) :

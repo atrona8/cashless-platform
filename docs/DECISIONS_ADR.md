@@ -313,6 +313,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
+| ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (plan de la mission B) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5239,3 +5240,38 @@ Trivy), mises en œuvre par la mission A (`passerelle-v2-01M8S54V`, lots WP01 à
 - **Références.** ADR-52, ADR-137, ADR-155 à ADR-188, ADR-304, ADR-307 ; OP-N100 à OP-N113, OP-N218 à OP-N221 ;
   `kitty-specs/passerelle-v2-01M8S54V/` (`spec.md`, `plan.md`, `research.md` R-03 à R-05, `interfaces.md`).
 - **Report.** `PROMPTS-A-ENVOYER.md` (mission A, missions B à H, mission V2 de la passerelle) et `PRD.md`.
+
+
+## ADR-309 — Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour
+
+Décisions du porteur du 02/12/2026, prises au plan de la mission B (`retrait-remboursements-01M8VDPK`, Decision Moments
+`01M8VFEGX9W6R2Q5YEBW4XHGJV`, `01M8VFPQQV72ZKVJX010VZH3QY`, `01M8VGHAPJ29KN0ND5YT6RFCWA`).
+
+- **Statut** : Acceptée, 2 décembre 2026. Met en œuvre ADR-302 (points 2 et 7) et ADR-307 (points 4 et 5) ; les
+  passages correspondants de la SPEC 2.0 sont reportés dans `SPECIFICATION.md` par la mission B.
+- **Contexte.** ADR-302 supprime tout remboursement de solde ; ADR-307 confie à B le retrait des missions 9a, 9b (partie
+  tardive) et 9c. Une valeur d'enum PostgreSQL ne se retire pas et des lignes existantes référencent les types et les
+  comptes retirés.
+- **Décision.**
+  1. **Garde sur l'historique (D2).** En base, les valeurs et colonnes qui portent de l'historique restent ; toute
+     nouvelle écriture est refusée (`post_transaction` pour `WALLET_REFUND` et `BREAKAGE_REVERSAL`, contraintes
+     `NOT VALID` pour les listes fermées, plus de transition vers `REFUND_WINDOW`). Les fonctions, les routes, la table
+     `refund_request` et la création du compte `L-ESP-A-RENDRE` sont supprimées. Le contrat et le serveur ne gardent
+     rien.
+  2. **Contestation tardive retirée maintenant (D3).** `LATE_CHARGEBACK`, `postLateAdjustment`, `check_late_claim`,
+     `late_claims_until` partent avec B ; un grand livre `LOCKED` refuse tout. **Écart de sécurité accepté** :
+     OP-N222, levé par la mission H.
+  3. **Casse au guichet de retour (D4).** SPEC 2.0 §7.9 : caution rendue, crédits offerts expirés, solde payé en casse,
+     restitution à solde nul (`CL020` gardé). Motif du porteur : « le montant d'un bracelet non utilisé à la fin reste
+     chez nous » (directeur).
+  4. **Casse définitive en tête du règlement** : étapes de clôture toutes en `SETTLING`, `BREAKAGE` d'abord ;
+     `OPERATOR_FEE_REGULARIZATION` retirée des étapes ; comptes de casse créés sans négatif ; destination `NONE`
+     refusée.
+  5. **Outil de stabilité du contrat** : forme « retrait admis », épinglée par empreinte et par décision (ADR-307).
+- **Conséquences.** Aucun nouveau SQLSTATE. La mission D place le passage `RETIRED` des bracelets après la casse ; la
+  mission H lève OP-N222 ; la V2 de la passerelle lève OP-N223. Le juriste valide la perte des UV non consommées
+  (OP-B3) avant la production.
+- **Alternatives écartées.** Suppression réelle avec remise à zéro des bases (D2, option A) ; garder la contestation
+  tardive jusqu'à H (D3, options B et C) ; laisser le solde sur un bracelet restitué jusqu'à la casse du règlement
+  (D4, option B, qui levait `CL020`).
+- **Références.** ADR-49, ADR-67, ADR-75, ADR-77, ADR-233, ADR-234, ADR-302, ADR-305, ADR-307 ; OP-N222, OP-N223.
