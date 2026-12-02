@@ -16,6 +16,9 @@ branch_strategy: >-
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes
   must merge back into feat/retrait-remboursements unless the human explicitly redirects the
   landing branch.
+base_branch: kitty/mission-retrait-remboursements-01M8VDPK
+base_commit: 85250b83281f10b3ed7dc326279ef19e9a84b4f1
+created_at: '2026-12-02T17:10:10.230027+00:00'
 subtasks: [T024, T025, T026, T027, T028, T029]
 phase: Phase 2 - Serveur
 agent: claude
@@ -28,30 +31,7 @@ authoritative_surface: apps/api/src/media/lifecycle/
 create_intent: [apps/api/test/integration/media/release-breakage.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/api/src/ledger/**, apps/api/src/media/lifecycle/release.controller.ts,
-  apps/api/src/media/lifecycle/release.service.ts,
-  apps/api/src/media/lifecycle/cash-due.controller.ts,
-  apps/api/src/media/lifecycle/cash-due.service.ts,
-  apps/api/src/media/lifecycle/partial-refund.controller.ts,
-  apps/api/src/media/lifecycle/partial-refund.service.ts,
-  apps/api/src/media/lifecycle/partial-refund-threshold.ts,
-  apps/api/src/media/lifecycle/return.module.ts, apps/api/src/media/lifecycle/lifecycle.dto.ts,
-  apps/api/src/topups/cash/cash-topup.service.ts, apps/api/src/audit/audit.service.ts,
-  apps/api/test/integration/media/release.spec.ts,
-  apps/api/test/integration/media/release-chaining.spec.ts,
-  apps/api/test/integration/media/release-breakage.spec.ts,
-  apps/api/test/integration/media/cash-due.spec.ts,
-  apps/api/test/integration/media/cash-due-after-replace.spec.ts,
-  apps/api/test/integration/media/partial-cash-refund.spec.ts,
-  apps/api/test/integration/media/partial-cash-refund-concurrency.spec.ts,
-  apps/api/test/integration/media/partial-refund-threshold.spec.ts,
-  apps/api/test/integration/topups/cash-topup.spec.ts,
-  apps/api/test/integration/topups/cash-topup-refusals.spec.ts,
-  apps/api/test/integration/topups/cash-desk-guard.spec.ts, apps/api/test/integration/engine/**,
-  apps/api/test/integration/ledger/refund-reversal-matrix.spec.ts,
-  apps/api/test/integration/cash-sessions/blind-count.spec.ts,
-  apps/api/test/unit/ledger/status-matrix-refund-reversal.spec.ts,
-  apps/api/test/unit/status-matrix.spec.ts, apps/api/test/unit/builders/**]
+owned_files: [apps/api/src/ledger/**, apps/api/src/media/lifecycle/release.controller.ts, apps/api/src/media/lifecycle/release.service.ts, apps/api/src/media/lifecycle/cash-due.controller.ts, apps/api/src/media/lifecycle/cash-due.service.ts, apps/api/src/media/lifecycle/partial-refund.controller.ts, apps/api/src/media/lifecycle/partial-refund.service.ts, apps/api/src/media/lifecycle/partial-refund-threshold.ts, apps/api/src/media/lifecycle/return.module.ts, apps/api/src/media/lifecycle/lifecycle.dto.ts, apps/api/src/topups/cash/cash-topup.service.ts, apps/api/src/audit/audit.service.ts, apps/api/test/integration/media/release.spec.ts, apps/api/test/integration/media/release-chaining.spec.ts, apps/api/test/integration/media/release-breakage.spec.ts, apps/api/test/integration/media/cash-due.spec.ts, apps/api/test/integration/media/cash-due-after-replace.spec.ts, apps/api/test/integration/media/partial-cash-refund.spec.ts, apps/api/test/integration/media/partial-cash-refund-concurrency.spec.ts, apps/api/test/integration/media/partial-refund-threshold.spec.ts, apps/api/test/integration/topups/cash-topup.spec.ts, apps/api/test/integration/topups/cash-topup-refusals.spec.ts, apps/api/test/integration/topups/cash-desk-guard.spec.ts, apps/api/test/integration/engine/**, apps/api/test/integration/ledger/refund-reversal-matrix.spec.ts, apps/api/test/integration/cash-sessions/blind-count.spec.ts, apps/api/test/unit/ledger/status-matrix-refund-reversal.spec.ts, apps/api/test/unit/status-matrix.spec.ts, apps/api/test/unit/builders/**]
 role: implementer
 tags: []
 tracker_refs: []
