@@ -182,3 +182,7 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   (clés `closing:…`) dans `status-matrix.ts` par WP05 hors carte : conforme au cycle, pas un élargissement attendu.
   Point soumis au porteur : un appel de restitution **sans corps** passe désormais le solde en casse (avant :
   409 `BALANCE_OUTSTANDING`) ; rien ne vérifie côté serveur que le terminal a affiché les UV perdues.
+  **Décision du porteur (02/12/2026) : garder tel quel** (l'appel vaut confirmation, IC-04). WP10 : point ouvert
+  nouveau (risque : terminal ancien ou erreur de manipulation → solde passé en casse sans confirmation vérifiée par le
+  serveur ; décision du porteur ; mission qui peut le lever : D) et section dédiée dans la note aux équipes du terminal
+  (afficher les UV perdues avant l'appel ; ne plus envoyer `settle_balance`).
