@@ -10,7 +10,6 @@ import type {
   Type,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { Client } from 'pg';
 import { mountApiDocs } from '../docs/api-docs';
 import { API_PREFIX, APP_CONFIG, corsAllowAll, loadConfig, type AppConfig } from '../config/config';
 import { CUSTOMER_IDENTITY } from '../customer-identity/customer-identity.port';
@@ -18,7 +17,8 @@ import { readAuthorityBundle } from '../device-keys/public-keys';
 import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
 import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
-import { assertEdgeProcessAllowed, assertGatewaySwitchOpen } from '../edge/gateway-v2-startup';
+import { assertEdgeSwitchOpen } from '../db/edge-switch-probe';
+import { assertEdgeProcessAllowed } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
 import { EDGE_SYNC_CENTRAL } from '../edge/sync/edge-sync-central.port';
 import { TAP_PROOF_VERIFIER } from '../edge/sync/tap-proof.port';
@@ -199,20 +199,6 @@ function pollSeconds(variable = 'TAG_JOB_POLL_SECONDS', fallback = 5): number {
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > 3600)
     throw new Error(`${variable} : entier de 0 à 3600 attendu (reçu « ${raw} »)`);
   return parsed;
-}
-
-/** Lit l'interrupteur sur une connexion `cashless_edge` brève, fermée ; une panne refuse. */
-async function assertEdgeSwitchOpen(url: string): Promise<void> {
-  const client = new Client({ connectionString: url });
-  client.on('error', () => undefined);
-  try {
-    await assertGatewaySwitchOpen(async (sql) => {
-      await client.connect();
-      return client.query<{ open: boolean }>(sql);
-    });
-  } finally {
-    await client.end().catch(() => undefined);
-  }
 }
 
 /**
