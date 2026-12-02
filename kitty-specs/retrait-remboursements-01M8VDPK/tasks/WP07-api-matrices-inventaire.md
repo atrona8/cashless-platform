@@ -14,6 +14,9 @@ branch_strategy: >-
   /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes
   must merge back into feat/retrait-remboursements unless the human explicitly redirects the
   landing branch.
+base_branch: kitty/mission-retrait-remboursements-01M8VDPK
+base_commit: 905aa1fc9acfcfc3b5f6aaa9b71a37ad1bb77db4
+created_at: '2026-12-02T18:18:00.701020+00:00'
 subtasks: [T035, T036, T037]
 phase: Phase 2 - Serveur
 agent: claude
@@ -26,18 +29,7 @@ authoritative_surface: apps/api/test/
 create_intent: [apps/api/test/integration/transverse/no-balance-refund.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/api/test/integration/end-to-end/x-roles-cases/**,
-  apps/api/test/support/mission-9b-operations.ts,
-  apps/api/test/integration/invariants-cloture/isolation-9b.spec.ts,
-  apps/api/test/integration/end-to-end/device-auth-matrix.spec.ts,
-  apps/api/test/integration/end-to-end/device-isolation.spec.ts,
-  apps/api/test/integration/end-to-end/media-isolation.spec.ts,
-  apps/api/test/integration/end-to-end/topup-isolation.spec.ts,
-  apps/api/test/integration/end-to-end/topup-journey.spec.ts,
-  apps/api/test/integration/end-to-end/media-port-swap.spec.ts,
-  apps/api/test/integration/end-to-end/identity-journey.spec.ts,
-  apps/api/test/integration/approval/onsite.spec.ts,
-  apps/api/test/integration/transverse/no-balance-refund.spec.ts]
+owned_files: [apps/api/test/integration/end-to-end/x-roles-cases/**, apps/api/test/support/mission-9b-operations.ts, apps/api/test/integration/invariants-cloture/isolation-9b.spec.ts, apps/api/test/integration/end-to-end/device-auth-matrix.spec.ts, apps/api/test/integration/end-to-end/device-isolation.spec.ts, apps/api/test/integration/end-to-end/media-isolation.spec.ts, apps/api/test/integration/end-to-end/topup-isolation.spec.ts, apps/api/test/integration/end-to-end/topup-journey.spec.ts, apps/api/test/integration/end-to-end/media-port-swap.spec.ts, apps/api/test/integration/end-to-end/identity-journey.spec.ts, apps/api/test/integration/approval/onsite.spec.ts, apps/api/test/integration/transverse/no-balance-refund.spec.ts]
 role: implementer
 tags: []
 tracker_refs: []
