@@ -1,0 +1,82 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-02T20:45:59.851980Z",
+      "decision_id": "01M8W83JNBPVS2Z6M1265C27BT",
+      "final_answer": "Keycloak auto-h\u00e9berg\u00e9",
+      "input_key": "identity_provider",
+      "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+      "mission_slug": "back-office-web-01M8W82D",
+      "opened_by": "cli",
+      "options": [
+        "Keycloak auto-h\u00e9berg\u00e9",
+        "AWS Cognito",
+        "Auth0",
+        "Serveur de d\u00e9veloppement local seulement pour vendredi",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Quel serveur d'identit\u00e9 (OIDC) authentifie le personnel dans le back-office ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T20:46:45.125255Z",
+      "resolved_by": null,
+      "slot_key": "specify.auth.identity-provider",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T20:46:52.886113Z",
+      "decision_id": "01M8W856EPPS4KEAANETWBC2SD",
+      "final_answer": "Les deux profils, lecture d'abord : connexion, tableau de bord, \u00e9v\u00e9nements, ventes, anomalies (classement), recherche, terminaux ; \u00e9critures \u00e0 deux personnes ensuite",
+      "input_key": "friday_demo_scope",
+      "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+      "mission_slug": "back-office-web-01M8W82D",
+      "opened_by": "cli",
+      "options": [
+        "Organisateur : \u00e9v\u00e9nements, ventes, anomalies",
+        "Prestataire : terminaux, recherche, identification",
+        "Les deux, \u00e9crans en lecture d abord",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Quels profils et quel parcours le premier lot doit-il d\u00e9montrer vendredi ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T20:47:38.207746Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.friday-demo",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T20:47:45.968136Z",
+      "decision_id": "01M8W86T9GQ2GGSR8DE0A5H8CP",
+      "final_answer": "Fran\u00e7ais et anglais ; d\u00e9monstration sur l'API partag\u00e9e (ngrok), red\u00e9ploy\u00e9e avec A, B et Keycloak",
+      "input_key": "languages_and_demo_host",
+      "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+      "mission_slug": "back-office-web-01M8W82D",
+      "opened_by": "cli",
+      "options": [
+        "Fran\u00e7ais seul, d\u00e9monstration sur l API partag\u00e9e (ngrok)",
+        "Fran\u00e7ais et anglais, API partag\u00e9e",
+        "Fran\u00e7ais seul, en local",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Langues du premier lot et lieu de la d\u00e9monstration de vendredi ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T20:48:22.891489Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.languages-demo-host",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+  "version": 1
+}
