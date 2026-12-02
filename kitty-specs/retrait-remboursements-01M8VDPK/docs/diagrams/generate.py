@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée','ok','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée','ok','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -99,5 +99,5 @@ files.append(sequence('sequence-guichet-retour','Guichet de retour : caution ren
   ('a','d','release_media (solde nul exigé)'),
   ('d','d','Refus CL020 si solde non nul','bad'),
   ('a','t','Bracelet restitué, portefeuille à zéro','ret')],
- note="Plan, non implémenté (mission B, SPEC 2.0 §7.9, décision D4 du 02/12/2026). Plus de settle_balance ni de rendu partiel en espèces.\nLa casse se lit dans les mouvements du portefeuille : aucun champ ajouté au contrat. Aucune écriture ne crédite une caisse ou un PSP depuis le solde."))
+ note="Implémenté, revue du 02/12/2026 (mission B, SPEC 2.0 §7.9, D4) : release.service.ts. Plus de settle_balance ni de rendu partiel. L'appel vaut confirmation (OP-N225).\nLa casse se lit dans les mouvements du portefeuille : aucun champ ajouté au contrat. Aucune écriture ne crédite une caisse ou un PSP depuis le solde."))
 for f in files: print(r.render(f))
