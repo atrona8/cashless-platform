@@ -202,3 +202,7 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   - WP10 : commentaire de `closing/calculators/breakage.ts` (« `OPERATOR` traité comme `ORGANIZER` ») contredit le
     constructeur, qui verse tout à `OPE_CASSE` ; antérieur à la mission : à signaler dans les points ouverts.
   - WP07 : `isolation-9b.spec.ts` rouge (relation `refund_request` absente), comme prévu.
+- **WP07 (02/12/2026, en relecture)** — rouges jusqu'au retrait du contrat, **à relancer par WP09** :
+  `media-isolation.spec.ts` (4 tests : décompte 46/50 et opérations retirées encore au contrat),
+  `topup-isolation.spec.ts` (1 test : `requestLateChargeback`) ; WP09 met aussi à jour
+  `debit-authority/debit-paths-refused.spec.ts` (l. ~197-205, opérations retirées) et `contract-additions-9b.spec.ts`.
