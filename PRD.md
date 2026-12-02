@@ -664,7 +664,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
   d'UV, l'argent du festivalier arrive sur un compte de la plateforme, et une écriture de conversion explicite
   (taux fixe 1 UV = 1 FCFA, base toujours en XOF) émet les UV ; la plateforme devient l'émetteur des UV. Modifie les
   détenteurs d'ADR-294 et la compensation : passe avant C, qui en hérite (puis F et H). Juriste non consulté : la
-  production reste bloquée par OP-B3 ;
+  production reste bloquée par OP-B3. Décisions du porteur du 02/12/2026 (mission `conversion-uv-01M8VE70`) : un
+  compte de la plateforme pour tous les prestataires ; le guichet encaisse pour la plateforme (dette du détenteur du
+  guichet, versée par lui) ; la plateforme verse au prestataire un versement par événement, et le prestataire paie ses
+  organisateurs et commerçants hors système (question au juriste : le prestataire redevient intermédiaire) ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ;
