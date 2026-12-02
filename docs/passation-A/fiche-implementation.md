@@ -152,3 +152,7 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
 - **Constat hors lot, orchestrateur (relecture WP04)** : `test/integration/edge/sync/sync-pack-verified-bound.spec.ts`
   (OP-N122, 2000 ventes, ~22 min) a échoué sur `cashless_rv04` ; fichier non touché par la mission. À rejouer seul
   sur `main` avant la PR pour trancher (instabilité de durée ou régression).
+- **Orchestrateur (02/12/2026)** : le `main` local est périmé (`e47fd7d8`, 27/11) ; `origin/main` = `a9e9e3dc` (PR #31),
+  base réelle de la mission. Le test de non-retrait de WP02 (`contract-gateway-v2.spec.ts`) compare donc à un `main`
+  antérieur aux PR #33 et #31 : à repointer sur `a9e9e3dc` avant la PR (correction de l'orchestrateur, relecture
+  courte). Toute comparaison « à main » se fait contre `origin/main`.
