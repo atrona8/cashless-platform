@@ -1,6 +1,8 @@
 {
+  "accept_commit": "925e665e7f19cde454e2250f1b0e8af48a6d3334",
   "acceptance_history": [
     {
+      "accept_commit": "925e665e7f19cde454e2250f1b0e8af48a6d3334",
       "acceptance_mode": "local",
       "accepted_at": "2026-12-02T20:27:04.173873+00:00",
       "accepted_by": "orchestrateur",
