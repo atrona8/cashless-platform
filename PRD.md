@@ -326,7 +326,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K) : un utilisateur a un profil avec date de
   naissance, sexe, numéro de téléphone (vérifié) et photo facultative ; liste à compléter par le porteur. **Contradiction
   avec la SPEC 2.0 §13.5** (minimisation : un compte n'a qu'un numéro vérifié), qui prime : ADR à écrire avant le code.
-  À trancher au specify : festivaliers, personnel ou les deux ; finalité de chaque champ ; champs obligatoires ; qui
+  **Tranché le 02/12/2026** : festivaliers et personnel ; date de naissance pour le contrôle d'âge (vente d'alcool),
+  les statistiques anonymisées et l'information ; téléphone vérifié, date de naissance et sexe obligatoires, photo
+  facultative ; le bracelet anonyme reste sans donnée personnelle. Reste à trancher : la suite de la liste ; finalité de chaque champ ; champs obligatoires ; qui
   lit le profil ; stockage chiffré et effacement de la photo ; conservation (`rules.retention_days`, OP-N12). Avis du
   juriste (données personnelles) avant la production.
 - RLS par prestataire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.

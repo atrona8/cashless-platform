@@ -1223,7 +1223,14 @@ vendeurs et le catalogue : la mission les ajoute.
 > minimisation (« un compte a un numéro de téléphone vérifié », et rien d'autre) ; date de naissance, sexe et photo
 > l'élargissent. La SPEC 2.0 prime sur le PRD : il faut un ADR qui amende §13.5 avant le code.
 >
-> **À trancher au specify** : (1) quels utilisateurs : festivaliers (compte de l'app), personnel (`user`), ou les deux ;
+> **Tranché par le porteur le 02/12/2026, avant le specify** : (1) profil pour **les festivaliers et le personnel** ;
+> (2) la date de naissance sert à **tout** : contrôle d'âge (par exemple vente d'alcool refusée aux mineurs), statistiques
+> anonymisées pour les organisateurs, information du profil ; (3) **téléphone vérifié, date de naissance et sexe
+> obligatoires**, photo facultative. Conséquence : la minimisation de la SPEC 2.0 §13.5 est amendée (ADR au specify) ;
+> un festivalier anonyme (bracelet sans compte) reste sans donnée personnelle. Le contrôle d'âge touche le terminal et
+> le catalogue (produits soumis à un âge minimal) : à cadrer au plan.
+>
+> **Reste à trancher au specify** : (1) quels utilisateurs : festivaliers (compte de l'app), personnel (`user`), ou les deux ;
 > (2) finalité de chaque champ (minimisation : un champ sans usage ne se collecte pas ; date de naissance pour un
 > contrôle d'âge à la vente d'alcool ?) ; (3) champs obligatoires ou facultatifs, et la suite de la liste (« … ») ;
 > (4) qui voit le profil (festivalier seul, organisateur, back-office) ; (5) photo : stockage chiffré, taille, effacement

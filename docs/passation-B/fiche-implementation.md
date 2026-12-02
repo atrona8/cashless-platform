@@ -143,3 +143,10 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   `open_cash_due_anomaly` l'écrit encore ; `tests_cash_sessions` (l. 537), `tests_edge_counter_ops` (86-91) et
   `tests_edge_fixes` (11-16) sont rouges jusqu'à WP02, qui les possède et les aligne. Rouges attendus aussi :
   `tests_grand_livre_cashless.sql`, `scenario_reference_test.sql` (WP03).
+- **Relectures WP01 et WP08 (02/12/2026, approuvés)** :
+  - WP02 : `tests_refund_requests` (cas 59, `REFUND_HOLDER`), `tests_refund_transitions`
+    (`approval_request_action_check`) et `tests_replace_cash_due` (`anomaly_kind_check`) sont rouges depuis `0104` ;
+    ils sont à WP02 (supprimer ou réduire), comme `tests_cash_sessions`, `tests_edge_counter_ops`, `tests_edge_fixes`.
+  - SQL : les lignes **nouvelles** de plus de 100 caractères sont à éviter (WP01 en a laissé, réserve consignée).
+  - WP09 : `check.mjs` refuse un retrait dont le dernier segment est numérique (`/responses/200`) : retirer des
+    opérations entières ; l'ADR cité doit avoir un titre `## ADR-307 ` (espace final) dans `docs/DECISIONS_ADR.md`.
