@@ -67,10 +67,11 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   Chaque lot utilise sa propre base, `cashless_wpXX`. Vérifie que `docker ps` montre `cashless-platform-pg17` ;
   sinon, arrête-toi et signale-le.
 - **Remise à zéro**, depuis la lane : `PGDATABASE=cashless_wpXX bash packages/ledger-sql/scripts/reset-db.sh`.
-- **pgTAP** : `pg_prove` n'est pas dans le PATH ; l'orchestrateur te donne son chemin (`PG_PROVE_BIN`) dans le
-  message de lancement. `PATH=$PG_PROVE_BIN:/Library/PostgreSQL/18/bin:$PATH PGDATABASE=cashless_wpXX npm run
-  test:pgtap -w @cashless/ledger-sql`, ou une suite : `pg_prove -d cashless_wpXX packages/ledger-sql/tests/<f>.sql`.
-  Faire `reset-db` avant pgTAP si Jest a tourné sur la base.
+- **pgTAP** : `pg_prove` est absent du poste (téléchargement refusé). Lanceur équivalent par `psql`, depuis la racine
+  de la lane : `PGDATABASE=cashless_wpXX bash <R>/docs/passation-A/scripts/pgtap.sh` (toutes les suites, comme
+  `test-pgtap.sh`) ou `… pgtap.sh tests/<f>.sql` (chemin relatif à `packages/ledger-sql`). Il échoue sur un
+  `not ok`, une erreur SQL ou un plan non tenu. Référence du 02/12 : 94 suites vertes sur `main`. Faire `reset-db`
+  avant pgTAP si Jest a tourné sur la base. Ne cherche pas à installer `pg_prove`.
 - **Jest**, depuis `apps/api` de la lane, **dans le même appel Bash** :
   1. `export PGDATABASE=cashless_wpXX; source ../../tools/dev-db/env.sh; env | grep DATABASE_URL` : **toutes** les
      URL doivent viser ta base ;
