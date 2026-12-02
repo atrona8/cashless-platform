@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2041" height="1176" viewBox="0 0 2041 1176">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(66,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<ellipse cx="185.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<polyline points="185.0,236 185.0,988" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="835.0" y="160" width="250" height="76" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<polyline points="960.0,236 960.0,988" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1610.0" y="160" width="250" height="76" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="1735.0,236 1735.0,988" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<polyline points="191.0,310.88 952.0,310.88" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="952.0,310.88 932.6931836384118,321.4273618492925 932.6931836384118,300.3326381507075" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="229.7" y="273.88" width="685.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="966.0,414.88 1727.0,414.88" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,414.88 1707.6931836384117,425.4273618492925 1707.6931836384117,404.3326381507075" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1072.3" y="377.88" width="550.4" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="966.0,518.88 1727.0,518.88" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,518.88 1707.6931836384117,529.4273618492924 1707.6931836384117,508.3326381507075" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1093.1" y="481.88" width="508.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="966.0,622.88 1727.0,622.88" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,622.88 1707.6931836384117,633.4273618492924 1707.6931836384117,612.3326381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1134.7" y="585.88" width="425.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="966.0,726.88 1727.0,726.88" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,726.88 1707.6931836384117,737.4273618492924 1707.6931836384117,716.3326381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1176.3" y="689.88" width="342.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="1575.0" y="800.88" width="320" height="56" rx="12" ry="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+<polyline points="954.0,934.88 193.0,934.88" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,934.88 212.3068163615882,924.3326381507076 212.3068163615882,945.4273618492924" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="364.9" y="897.88" width="415.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Guichet de retour : caution rendue, solde en casse</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Une seule transaction : seule la caution sort en espèces ; le solde payé passe en casse, le bracelet est restitué à solde nul</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan, non implémenté</text>
+<text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal du guichet</text>
+<text x="960.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
+<text x="1735.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
+<text x="572.5" y="292.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">releaseMedia (refund_deposit_by), après affichage des UV perdues</text>
+<text x="34.0" y="313.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">1</text>
+<text x="1347.5" y="396.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">DEPOSIT_REFUNDED : caution rendue (si remboursable)</text>
+<text x="34.0" y="417.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">2</text>
+<text x="1347.5" y="500.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">PROMO_EXPIRY : crédits offerts expirés (si &gt; 0)</text>
+<text x="34.0" y="521.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">3</text>
+<text x="1347.5" y="604.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">BREAKAGE : solde payé en casse (si &gt; 0)</text>
+<text x="34.0" y="625.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">4</text>
+<text x="1347.5" y="708.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">release_media (solde nul exigé)</text>
+<text x="34.0" y="729.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
+<text x="1735.0" y="833.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Refus CL020 si solde non nul</text>
+<text x="34.0" y="833.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
+<text x="572.5" y="916.155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Bracelet restitué, portefeuille à zéro</text>
+<text x="34.0" y="937.93" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
+<text x="60" y="1021.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan, non implémenté (mission B, SPEC 2.0 §7.9, décision D4 du 02/12/2026). Plus de settle_balance ni de rendu partiel en espèces.</text>
+<text x="60" y="1046.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">La casse se lit dans les mouvements du portefeuille : aucun champ ajouté au contrat. Aucune écriture ne crédite une caisse ou un PSP depuis le solde.</text>
+</g>
+</svg>

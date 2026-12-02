@@ -126,6 +126,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "retrait-remboursements-01M8VDPK": {
+      "statut": "planifiée",
+      "verifie_le": "2026-12-02T14:06:16Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }
