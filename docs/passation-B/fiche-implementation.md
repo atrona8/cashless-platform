@@ -131,3 +131,11 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse (02/12/2026, `analysis-report.md`, verdict « prêt »)** :
+  - **U1** (WP01) : le cas limite « lot hors ligne portant une opération retirée » doit avoir un cas dans
+    `tests_refund_removal.sql` (écriture `WALLET_REFUND` ou `BREAKAGE_REVERSAL` avec une source hors ligne : `CL001`).
+    Le relecteur de WP01 le vérifie.
+  - **I1** : les migrations sont `0104_refund_guards.sql` (WP01) et `0105_refund_drops.sql` (WP02), selon
+    `interfaces.md` ; le nom `0104_refund_removal.sql` du plan est périmé.
+  - **U2** (WP02, WP10) : FR-008 vaut pour les comptes de casse créés après la migration (C-001).
