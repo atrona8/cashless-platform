@@ -118,7 +118,8 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   - **I1 (WP03, WP04, matrice)** : seule `requestDebitAuthorityChange` a un refus codé (`422 GATEWAY_V2_ONLY`). Les
     cinq opérations `/edge/*` n'en ont pas : leur preuve (SC-002) = refus de démarrer en production (WP04) + aucune
     passerelle inscriptible (WP01) + contrat marqué V2 (WP02). N'ajoute pas de refus HTTP sur ces routes.
-  - **C1 (WP05)** : le retrait du scan Trivy de l'image de la passerelle attend la confirmation du porteur ; WP05 ne
-    démarre pas avant.
+  - **C1 (WP05, WP06)** : **décision du porteur du 02/12/2026** : le scan Trivy de l'image de la passerelle est retiré
+    avec le job (image non livrée en V1). WP06 le consigne dans ADR-308, avec la mission V2 de la passerelle qui doit
+    le rétablir (condition de levée : scan de l'image de nouveau en CI avant toute livraison de la passerelle).
   - **I3 (WP04)** : `interfaces.md` §2.3 fait foi (garde dans `serve`), pas le plan IC-03 (`main.edge.ts`).
   - **U1 (relecteur de WP04)** : vérifier la retouche hors carte de `edge-fixtures.ts` (prestataire dédié isolé).
