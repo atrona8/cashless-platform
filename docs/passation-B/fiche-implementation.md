@@ -196,3 +196,9 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
     la modification.
   - Lanes : `merge-deps.sh` ne suit que `lanes.json` ; une lane serveur qui a besoin du scénario fusionne aussi
     lane-c (`merge-deps.sh <lettre> c`).
+- **Relecture WP06 (02/12/2026, approuvé)** :
+  - WP10 : `consignation.spec.ts` rouge : des tests cités dans `POINTS_OUVERTS.md` et `DECISIONS_ADR.md` (fiches 9a,
+    9b, 9c) n'existent plus ; retirer ou remplacer ces citations, puis relancer `consignation.spec.ts`.
+  - WP10 : commentaire de `closing/calculators/breakage.ts` (« `OPERATOR` traité comme `ORGANIZER` ») contredit le
+    constructeur, qui verse tout à `OPE_CASSE` ; antérieur à la mission : à signaler dans les points ouverts.
+  - WP07 : `isolation-9b.spec.ts` rouge (relation `refund_request` absente), comme prévu.
