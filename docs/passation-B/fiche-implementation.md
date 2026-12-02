@@ -163,5 +163,8 @@ nouvelles écritures sont refusées ; fonctions, routes et table `refund_request
   - WP09 : `contract-additions-9b.spec.ts`, `x-roles/roles.json`, `contract-baseline.json`,
     `tools/export/files/exemple-app-festivalier.mjs` (`/me/refund-requests`) ; **lever les filtres « levé par WP09 »**
     de `me.spec.ts`, `me-10a.spec.ts` (`Wallet.refund`) et `sqlstate-map.spec.ts` (4 `ProblemCode` retirés).
-  - WP10 : contestation sur grand livre `LOCKED` : événement du webhook en `RETRY` sans plafond de reprises (bruit,
-    pas d'écriture) ; à écrire dans OP-N222 si la relecture le garde.
+  - WP10 : contestation sur grand livre `LOCKED` : événement du webhook en `RETRY`, **5 reprises puis abandon**
+    (`exhausted`, journal ERREUR `psp.event.retry_exhausted`, alarme 3), aucune écriture : à écrire dans OP-N222.
+- **Relecture WP04 (02/12/2026, approuvé)** : WP06 vérifie `concurrency.spec.ts` (3 cas de clôture en 409
+  `CLOSING_CONDITION_NOT_MET`) : régression de clôture à corriger dans WP06, ou rouge antérieur à prouver.
+  WP05 : `partial-refund.controller` (route `partial-cash-refunds`) encore enregistrée.
