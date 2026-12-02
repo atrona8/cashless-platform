@@ -695,6 +695,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
   à tout moment dans le grand livre de l'app, héritée de B) ;
 - I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
+- **Priorités du porteur (02/12/2026)** : le back-office web (mission 11) n'est plus délégué ; il est construit dans le
+  dépôt (`apps/back-office`), premier lot pour le 04/12/2026 sur les routes déjà servies ; la mission E passe avant J et C.
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.

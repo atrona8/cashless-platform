@@ -658,6 +658,23 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 11 — Back-office web (déléguée)
 
+> **Reprise par l'agent (décision du porteur du 02/12/2026), prioritaire, premier lot pour le vendredi 04/12/2026.**
+> Le back-office n'est plus délégué : il est construit dans ce dépôt (`apps/back-office`), pile de
+> `docs/08-pile-logicielle.md` §2 (Next.js 15, React 19, Tailwind 4, shadcn/ui, TanStack Query 5, axios, types générés
+> de `packages/contracts`). Premier lot : connexion du personnel (OIDC de la mission 2, aucun faux en production),
+> `getStaffProfile` (menus et droits d'écran, `x-roles`), événements, ventes, anomalies, recherche (bracelet,
+> portefeuille, numéro), terminaux et modèles de téléphone, identification. Les écrans de gestion du personnel
+> attendent la mission E (lancée en parallèle, décision du même jour) ; ceux du guichet, des versements et de la clôture
+> attendent C, F et G. Seulement les routes servies du contrat : **aucun ajout au contrat** sans accord du porteur.
+
+- [ ] /spec-kitty.specify Back-office web, premier lot (décision du porteur du 02/12/2026, pour le 04/12/2026 ; SPEC §3.2, §10.4 ; `docs/passation-11b/note-equipes.md`) : application web du personnel dans `apps/back-office` ; connexion OIDC du personnel ; menus et actions selon `getStaffProfile` et les `x-roles` de chaque opération (une action interdite est masquée) ; écrans : événements (liste, détail, configuration), ventes (liste par curseur, détail), anomalies (liste, classement « traitée », types non classables sans action), recherche (bracelet, portefeuille, client par numéro masqué), terminaux et modèles de téléphone, identification d'un client et révocation à deux personnes ; erreurs `problem+json` affichées en français par `code` ; demandes à deux personnes (`approval_request`) visibles et approuvables.
+- [ ] /spec-kitty.plan Pile de `docs/08-pile-logicielle.md` §2 (ADR-78), aucune autre dépendance sans accord ; types générés de `@cashless/contracts`, jamais recopiés ; jeton du personnel jamais en `localStorage` (cookie `HttpOnly` par un relais serveur Next.js, ou équivalent à trancher au plan) ; aucun faux d'identité en production (règle 2) ; tests : composants et parcours contre l'API locale avec données de démo ; points de sécurité soumis au porteur avant d'être codés (règle du 13/10/2026).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : back-office-web-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
 > **Hérité de la 11b (25/11/2026, ADR-235, ADR-236, OP-N185 à OP-N198 ; OP-N170 levé)** : routes servies, à coder contre
 > `packages/contracts/openapi.yaml` (types générés) : `getStaffProfile` (`GET /staff/me`, menus et droits d'écran),
 > `listEventSales` et `getSale` (ventes, pagination par curseur opaque, `limit` au plus 200), `listAnomalies` et
@@ -1143,7 +1160,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission E — Personnel et droits (SPEC 2.0)
 
-> Dépend de : Étape 0.
+> Dépend de : Étape 0. **Prioritaire (décision du porteur du 02/12/2026)** : lancée avant J et C, en parallèle du back-office
+> (mission 11), dont elle stabilise les droits et la connexion du personnel.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 

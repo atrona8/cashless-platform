@@ -41,6 +41,7 @@
 | 26/11/2026 | Mission 12b-1 ajoutée (adaptateurs Wave, PayDunya, Stripe, Secrets Manager, KMS et S3 Object Lock conformes aux documentations publiques ; Orange Money attend sa documentation ; PayDunya : notification = signal ; refus en production jusqu'à l'essai réel) | §2.8 ; §8 (découpage) | Oui (Mission 12b-1) |
 | 30/11/2026 | Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil sur AWS KMS (OP-N73), décidée pendant la refonte des specs d'argent (OP-B3) | §2.11 Sécurité, §8 découpage (12b-2) | Oui (« Mission 12b-2 ») |
 | 02/12/2026 | Besoin du porteur évoqué en conversation : profil de l'utilisateur (date de naissance, sexe, téléphone, photo facultative, liste ouverte) ; contradiction avec la minimisation de la SPEC 2.0 §13.5 signalée | §2.11 Sécurité et données personnelles ; §8 (mission K) | Oui (mission K, avec les points à trancher au specify) |
+| 02/12/2026 | Décisions du porteur : back-office web (mission 11) construit par l'agent dans le dépôt, premier lot pour le 04/12/2026 ; mission E prioritaire, avant J et C | §8 (priorités) | Oui (mission 11 : bloc de reprise et commandes ; mission E : priorité) |
 
 ## Documents globaux
 
