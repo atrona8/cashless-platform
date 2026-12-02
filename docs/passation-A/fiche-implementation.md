@@ -138,3 +138,10 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   consigner dans ADR-308 ; ouvrir un point (**OP-N221**, à vérifier libre) sur le droit `INSERT` de `cashless_app` sur
   `ledger` (et autres tables du kit, `roles.sql`) : retrait à étudier hors mission, la garde ne couvrant que
   l'autorité. Fichier de retour : `<scratchpad>/wp01-relecture/review-feedback-1.md`.
+- **WP03 approuvé (02/12/2026, lane-c `345d563c`)**. Pour **WP04** : `edge-fixtures.ts` a maintenant
+  `openGatewayV2(owner, operatorId)` ; `seedEdgeWorld` ouvre l'interrupteur de chacun de ses prestataires (`a`/`b` et
+  `x`). Le prestataire dédié au démarrage (§2.3) se crée **sans** `seedEdgeWorld`. Si `startEdge` est appelé avant tout
+  `seedEdgeWorld` dans une suite, `gateway_v2_any_enabled()` doit déjà être vrai : c'est le rôle du prestataire dédié.
+  Pour **WP06** : ADR-308 dit que le refus 422 est fait en amont dans le service (et en dernier rang par CL070), et que
+  `src/http/messages.{en,fr}.json` ont reçu `GATEWAY_V2_ONLY`. Limite à noter : un refus déplacé après les effets
+  serait masqué par l'annulation de la transaction ; seul le test du détail protège l'ordre.
