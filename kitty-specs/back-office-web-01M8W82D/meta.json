@@ -13,5 +13,7 @@
   "purpose_tldr": "Donner au personnel des organisateurs et du prestataire une application web pour suivre événements, ventes, anomalies, recherches et terminaux.",
   "slug": "back-office-web-01M8W82D",
   "target_branch": "feat/back-office-web",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-02T22:20:06.077212+00:00"
 }
