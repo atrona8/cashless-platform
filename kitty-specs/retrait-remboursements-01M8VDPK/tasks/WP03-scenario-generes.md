@@ -8,6 +8,9 @@ requirement_refs:
 planning_base_branch: feat/retrait-remboursements
 merge_target_branch: feat/retrait-remboursements
 branch_strategy: Planning artifacts for this mission were generated on feat/retrait-remboursements. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/retrait-remboursements unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-retrait-remboursements-01M8VDPK
+base_commit: 17e023c9b678fd6980f22967cdc3645374df94bb
+created_at: '2026-12-02T16:47:36.596009+00:00'
 subtasks: [T014, T015, T016, T017]
 phase: Phase 1 - Base de données
 agent: claude
