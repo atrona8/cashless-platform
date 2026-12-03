@@ -386,5 +386,9 @@
   "PAYOUT_EXCEEDS_ENTITLEMENT": {
     "title": "Versement supérieur au droit disponible",
     "detail": "Le montant du versement dépasse le droit net disponible du bénéficiaire, versements en cours déduits."
+  },
+  "GATEWAY_V2_ONLY": {
+    "title": "Passerelle reportée en V2",
+    "detail": "La passerelle locale est reportée en V2 (ADR-304) : la demande est refusée."
   }
 }

@@ -14,6 +14,13 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const OPS = Array.from({ length: 19 }, (_, i) => `OP-N${131 + i}`);
 const ADRS = Array.from({ length: 18 }, (_, i) => `ADR-${197 + i}`);
 
+// Section N du fichier des points ouverts, bornée à la section suivante (les missions suivantes ajoutent les leurs).
+const sectionOf = (text: string, heading: string): string => {
+  const start = text.indexOf(heading);
+  const next = text.indexOf('\n## ', start + heading.length);
+  return next === -1 ? text.slice(start) : text.slice(start, next + 1);
+};
+
 const walk = (dir: string, out: string[] = []): string[] => {
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules') continue;
@@ -110,7 +117,7 @@ describe('consignation de la mission 11b', () => {
   const adr = read('docs/DECISIONS_ADR.md');
   const prd = read('PRD.md');
   const prompts = read('PROMPTS-A-ENVOYER.md');
-  const section15 = ops.slice(ops.indexOf('## 15. Mission 11b'));
+  const section15 = sectionOf(ops, '## 15. Mission 11b');
 
   it.each(OPS_11B)('%s : ligne du tableau, fiche du §15 et reprise par ADR-236', (op) => {
     expect(ops).toMatch(new RegExp(`^\\| ${op} \\|`, 'm'));
@@ -176,7 +183,7 @@ describe('consignation de la mission 12b-1', () => {
   const adr = read('docs/DECISIONS_ADR.md');
   const prd = read('PRD.md');
   const prompts = read('PROMPTS-A-ENVOYER.md');
-  const section16 = ops.slice(ops.indexOf('## 16. Mission 12b-1'));
+  const section16 = sectionOf(ops, '## 16. Mission 12b-1');
   const adrSection = (id: string): string => {
     const match = adr.match(
       new RegExp(`^## ${id} — [^\\n]*\\n([\\s\\S]*?)(?=^## ADR-|(?![\\s\\S]))`, 'm'),
@@ -190,8 +197,9 @@ describe('consignation de la mission 12b-1', () => {
     const rows = [...ops.matchAll(/^\| (OP-N\d+) \|/gm)].map((m) => m[1]!);
     expect(rows.filter((op) => op === 'OP-N198')).toHaveLength(1);
     for (const op of OPS_12B1) expect(rows.filter((r) => r === op)).toHaveLength(1);
-    // La 12b-2 ajoute OP-N213 à OP-N217 (bloc suivant) : au-delà, un numéro non consigné échoue.
-    expect(rows.filter((r) => Number(r.slice(4)) > 217)).toEqual([]);
+    // La 12b-2 ajoute OP-N213 à OP-N217, la mission A OP-N218 à OP-N221 (§18) : au-delà, un numéro non consigné
+    // échoue.
+    expect(rows.filter((r) => Number(r.slice(4)) > 221)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -318,7 +326,7 @@ describe('consignation de la mission 12b-2', () => {
   const adr = read('docs/DECISIONS_ADR.md');
   const prd = read('PRD.md');
   const prompts = read('PROMPTS-A-ENVOYER.md');
-  const section17 = ops.slice(ops.indexOf('## 17. Mission 12b-2'));
+  const section17 = sectionOf(ops, '## 17. Mission 12b-2');
   const row = (op: string): string => ops.match(new RegExp(`^\\| ${op} \\|.*$`, 'm'))![0];
   const adrSection = (id: string): string => {
     const match = adr.match(

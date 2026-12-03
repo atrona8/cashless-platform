@@ -37,6 +37,7 @@ class OfflinePolicyLevelUpdate {
   @JsonKey(name: 'max_snapshot_age_seconds')
   final int? maxSnapshotAgeSeconds;
 
+  /// Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).
   /// Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces.
   /// hors ligne (décision du porteur, R-02). Absente = hérite (donc `false`) ; jamais `null`.
   ///

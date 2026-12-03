@@ -4,8 +4,11 @@ import 'reflect-metadata';
 import { createVerify, createPublicKey } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { StartupRefusedError } from '../../src/processes/startup-guard';
+import { REPLICATION_CATCH_UP } from '../../src/authority/ports';
 import { assertRuntimeSafe } from '../../src/processes/bootstrap';
+import { StartupRefusedError } from '../../src/processes/startup-guard';
+import { DrainService } from '../../src/queue/drain.service';
+import { ReplicationService } from '../../src/replication/replication.service';
 import { FakeHardwareKeystore } from '../../src/key-store/fake-hardware-keystore';
 import { createHardwareKeystore } from '../../src/key-store/hardware-keystore.factory';
 import { admin, createTestDb, withDisposableSuperuser, type TestDb } from './_support/db';
@@ -150,6 +153,33 @@ describe('commandes request et enroll en deux processus réels', () => {
   }, 60_000);
 });
 
+/**
+ * Contexte minimal d'une passerelle saine : rattrapage réel, purge des deltas branchée, port non
+ * factice.
+ */
+const stubApp = (hasDeltaPurge: boolean): never =>
+  ({
+    get: (token: unknown) => {
+      if (token === REPLICATION_CATCH_UP) return Object.create(ReplicationService.prototype);
+      if (token === DrainService) return { hasDeltaPurge };
+      return { isFake: false };
+    },
+  }) as never;
+async function serverViolations(url: string): Promise<string[]> {
+  // Chemin réel du temps 2 : `assertRuntimeSafe` (câblage compris), sans passer par le temps 1
+  // (GATEWAY_V2).
+  try {
+    await assertRuntimeSafe(
+      { production: true, databaseUrl: url, centralClientKeyFile: null } as never,
+      stubApp(true),
+    );
+    return [];
+  } catch (error) {
+    if (error instanceof StartupRefusedError) return error.violations;
+    throw error;
+  }
+}
+
 describe('request et enroll appliquent les contrôles du serveur en production', () => {
   const STRONG = 'Zk9-Longue-Phrase-8hQw3';
   const ROLE = 'edge_app_prod';
@@ -185,36 +215,53 @@ describe('request et enroll appliquent les contrôles du serveur en production',
   const run = (env: Record<string, string>, args: string[]) =>
     runGateway(env, { entry: CHILD_MAIN, args });
 
-  it('contrôle positif : request en production saine réussit', async () => {
+  // Passerelle reportée en V2 (ADR-304, WP04) : la règle GATEWAY_V2 refuse toute commande en
+  // production (temps 1, avant
+  // toute connexion et toute écriture). Le contrôle positif passe donc hors production ; les
+  // contrôles du serveur
+  // (temps 2, production seulement) se prouvent par leur fonction de garde sur le vrai serveur.
+
+  it('contrôle positif : request hors production réussit', async () => {
     const out = join(dir, 'ok.json');
-    const r = await run(healthy, ['request', '--serial', 'S', '--role', 'PRIMARY', '--out', out]);
+    const r = await run({ ...healthy, NODE_ENV: 'development' }, [
+      'request',
+      '--serial',
+      'S',
+      '--role',
+      'PRIMARY',
+      '--out',
+      out,
+    ]);
     expect({ code: r.code, stderr: r.stderr }).toEqual({ code: 0, stderr: '' });
     expect(existsSync(out)).toBe(true);
   }, 60_000);
 
-  it('synchronous_commit désactivé : request et enroll refusés, rien n’est écrit', async () => {
+  it('en production, request, enroll et migrate refusés (GATEWAY_V2), rien écrit', async () => {
+    const out = join(dir, 'refused-v2.json');
+    const a = await run(healthy, ['request', '--serial', 'S', '--role', 'PRIMARY', '--out', out]);
+    expect(a.code).toBe(1);
+    expect(a.stderr).toMatch(/GATEWAY_V2: passerelle locale reportée en V2/);
+    expect(existsSync(out)).toBe(false);
+    const b = await run(healthy, ['enroll', join(dir, 'absent.json')]);
+    expect(b.code).toBe(1);
+    expect(b.stderr).toMatch(/GATEWAY_V2/);
+    const c = await run(healthy, ['migrate']);
+    expect(c.code).toBe(1);
+    expect(c.stderr).toMatch(/GATEWAY_V2/);
+  }, 120_000);
+
+  it('synchronous_commit désactivé : refusé par le contrôle du serveur, nommé', async () => {
     await admin((c) => c.query(`ALTER DATABASE ${db.name} SET synchronous_commit = off`));
     try {
-      const out = join(dir, 'refused.json');
-      const a = await run(healthy, ['request', '--serial', 'S', '--role', 'PRIMARY', '--out', out]);
-      expect(a.code).toBe(1);
-      expect(a.stderr).toMatch(/synchronous_commit/);
-      expect(existsSync(out)).toBe(false);
-      const b = await run(healthy, ['enroll', join(dir, 'absent.json')]);
-      expect(b.code).toBe(1);
-      expect(b.stderr).toMatch(/synchronous_commit/);
-      const c = await run(healthy, ['migrate']);
-      expect(c.stderr).toMatch(/synchronous_commit/);
+      expect(await serverViolations(db.url)).toEqual([expect.stringMatching(/synchronous_commit/)]);
     } finally {
       await admin((c) => c.query(`ALTER DATABASE ${db.name} RESET synchronous_commit`));
     }
   }, 120_000);
 
-  it('rôle superutilisateur : enroll refusé', async () => {
+  it('rôle superutilisateur : refusé par le contrôle du serveur', async () => {
     await withDisposableSuperuser(db.name, async (url) => {
-      const r = await run({ ...healthy, GATEWAY_DATABASE_URL: url }, ['enroll', '/absent.json']);
-      expect(r.code).toBe(1);
-      expect(r.stderr).toMatch(/superutilisateur/);
+      expect(await serverViolations(url)).toEqual([expect.stringMatching(/superutilisateur/)]);
     });
   }, 60_000);
 

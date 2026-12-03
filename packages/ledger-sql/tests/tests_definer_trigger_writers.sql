@@ -133,6 +133,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'event:event_references_guard event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
   'external_statement_line:external_statement_line_update_guard fee_rule:fee_rule_guard '
+  -- Mission A (WP01, 0103, interfaces.md §1.4 bis) : garde d'insertion d'un grand livre sous autorité EDGE
+  'ledger:ledger_insert_central_only '
   'media:log_media_status media_batch:log_batch_status '
   'merchant_participation:participation_guard '
   -- Mission hors-ligne-snapshots-lots (WP08) : log_offline_policy passe en DEFINER (0043, OP-N58),

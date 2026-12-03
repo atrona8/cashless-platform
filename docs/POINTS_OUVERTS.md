@@ -13,7 +13,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 
 | Point | Sujet | Bloque le code | Bloque la production | Qui décide |
 |---|---|---|---|---|
-| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | **Oui** (domaines d'argent) | **Oui** | Porteur du projet, avec le juriste |
+| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | Levé pour les missions A à I (décision du porteur du 01/12/2026) ; **Oui** hors de ces missions | **Oui** | Porteur du projet, avec le juriste |
 | OP-N3 | Taxes, caution acquise, correspondance SYSCOHADA (la casse est tranchée : ADR-67) | Non | **Oui** | Expert-comptable |
 | OP-N11 | Région d'hébergement AWS : Paris (`eu-west-3`) retenue à titre provisoire (ADR-65) | Non | **Oui** (confirmation) | Mesure de latence et juriste |
 | OP-N12 | Durées de conservation des données | Non | **Oui** | Juriste |
@@ -79,20 +79,30 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N116 | **LEVÉ le 19/11/2026 par la mission 11a** : `register_edge_gateway` rend `(gateway_id, ledger_id)` (0094, `CL058`), `edge-admin register` refuse `--ledger` (`tests_edge_gateway.sql`, `register.spec.ts` ; ADR-221) | Non | Non (levé) | Levé |
 | OP-N98 | NFR-005 : un changement ordinaire (non bloquant) est visible en 60 s plus la boucle, soit 60,9 à 62,2 s mesurés (`DELTA_AFTER_MS` = 60 s gardé ; les changements bloquants tiennent 5 s ; ADR-151) | Non | Non | Mission 13 (recette V1) |
 | OP-N99 | FR-024 : le refus hors ligne `LEDGER_LOCKED` / `SYNC_DEADLINE_PASSED` est prouvé en unitaire (`period.spec.ts`) mais son câblage depuis le lecteur de conformité n'est pas prouvé en intégration (seul `PERIOD_CLOSED` l'est) ; la base refuse déjà un grand livre verrouillé (`CL003`) | Non | Non | Mission 13 (recette V1) |
-| OP-N100 | Clés de la passerelle (stockage matériel, autorité des passerelles) simulées par des faux jusqu'à la mission 12b ; la passerelle n'est pas utilisable en production avant (mission 8, ADR-155) | Non | **Oui** | Mission 12b |
-| OP-N101 | Jetons d'appareil de la passerelle signés par une clé propre, valables sur elle seule (mission 8, décision 2, ADR-156) | Non | **Oui** | Mission 12b |
-| OP-N102 | Renouvellement du jeton d'appareil sans rotation du jeton de rafraîchissement sur la passerelle (mission 8, décision 11, ADR-157) | Non | **Oui** | Porteur (contrat) |
-| OP-N103 | Jeton de personne expiré toléré au guichet de la passerelle, 12 h après la bascule, avec `exp >= activated_at` ajouté (mission 8, décision 3, ADR-158) | Non | **Oui** | Porteur (mission à fixer) |
-| OP-N104 | Ventes `EDGE_ONLINE` sans signature du terminal : perte maximale `min(soldes ; T × H × plafond horaire ; passages réels × plafond par vente)`, valeurs des plafonds à soumettre (mission 8, décision 13, ADR-159) | Non | **Oui** | Porteur (plafonds) |
-| OP-N105 | Inscription d'une passerelle par une seule personne, alerte et délai avant les mots de passe (mission 8, décision 16, ADR-160) | Non | **Oui** | Porteur (délai) |
-| OP-N106 | Purge des secrets du site : mini-PC volé avant la purge (mission 8, décision 17, ADR-161) | Non | **Oui** | Mission d'exploitation |
-| OP-N107 | Passerelle perdue : pas de rejeu automatique des activations et cautions, anomalie `EDGE_REPLAY_FAILED`, résolution à deux (mission 8, décision 4, ADR-162) | Non | Non | Mission 13 |
-| OP-N108 | Recharge espèces au rejeu : dépassement temporaire d'un plafond réglementaire, à signaler au juriste (mission 8, décision 14, ADR-163) | Non | **Oui** (avis du juriste) | Juriste |
-| OP-N109 | « Même moteur » (SPECIFICATION §9) devient « mêmes modules » : base locale à schéma réduit (mission 8, décision 1, ADR-164) | Non | Non | Porteur |
-| OP-N110 | `STALE` persisté seulement si l'époque est confirmée ou plausible (au plus +2) ; levée locale à deux (mission 8, décision 15, ADR-165) | Non | Non | Porteur |
-| OP-N111 | Base locale de la passerelle : le rôle unique `edge_app` peut couper les déclencheurs ou supprimer les tables d'autorité, de file et d'audit (mission 8, décision 19, ADR-166) | Non | **Oui** | Mission 13 |
-| OP-N112 | Ordres à deux personnes : une même personne détenant les deux clés de site n'est pas détectable (mission 8, décision 27, ADR-167) | Non | Non | Porteur |
-| OP-N113 | Clé TLS client de la passerelle vers le central en fichier, jusqu'à la mission 12b (mission 8, décision 32, ADR-168) | Non | **Oui** | Mission 12b |
+
+**OP-N100 à OP-N113 : reclassés V2 (ADR-308, mission A).** La passerelle locale est reportée en V2 (ADR-304) : ces
+points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui décide » devient « V2 de la passerelle
+(ADR-304) »).
+
+| Point | Sujet | Bloque le code | Bloque la production | Qui décide |
+|---|---|---|---|---|
+| OP-N100 | Clés de la passerelle (stockage matériel, autorité des passerelles) simulées par des faux jusqu'à la mission 12b ; la passerelle n'est pas utilisable en production avant (mission 8, ADR-155) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N101 | Jetons d'appareil de la passerelle signés par une clé propre, valables sur elle seule (mission 8, décision 2, ADR-156) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N102 | Renouvellement du jeton d'appareil sans rotation du jeton de rafraîchissement sur la passerelle (mission 8, décision 11, ADR-157) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N103 | Jeton de personne expiré toléré au guichet de la passerelle, 12 h après la bascule, avec `exp >= activated_at` ajouté (mission 8, décision 3, ADR-158) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N104 | Ventes `EDGE_ONLINE` sans signature du terminal : perte maximale `min(soldes ; T × H × plafond horaire ; passages réels × plafond par vente)`, valeurs des plafonds à soumettre (mission 8, décision 13, ADR-159) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N105 | Inscription d'une passerelle par une seule personne, alerte et délai avant les mots de passe (mission 8, décision 16, ADR-160) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N106 | Purge des secrets du site : mini-PC volé avant la purge (mission 8, décision 17, ADR-161) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N107 | Passerelle perdue : pas de rejeu automatique des activations et cautions, anomalie `EDGE_REPLAY_FAILED`, résolution à deux (mission 8, décision 4, ADR-162) | Non | Non | V2 de la passerelle (ADR-304) |
+| OP-N108 | Recharge espèces au rejeu : dépassement temporaire d'un plafond réglementaire, à signaler au juriste (mission 8, décision 14, ADR-163) | Non | **Oui** (avis du juriste) | V2 de la passerelle (ADR-304) |
+| OP-N109 | « Même moteur » (SPECIFICATION §9) devient « mêmes modules » : base locale à schéma réduit (mission 8, décision 1, ADR-164) | Non | Non | V2 de la passerelle (ADR-304) |
+| OP-N110 | `STALE` persisté seulement si l'époque est confirmée ou plausible (au plus +2) ; levée locale à deux (mission 8, décision 15, ADR-165) | Non | Non | V2 de la passerelle (ADR-304) |
+| OP-N111 | Base locale de la passerelle : le rôle unique `edge_app` peut couper les déclencheurs ou supprimer les tables d'autorité, de file et d'audit (mission 8, décision 19, ADR-166) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+| OP-N112 | Ordres à deux personnes : une même personne détenant les deux clés de site n'est pas détectable (mission 8, décision 27, ADR-167) | Non | Non | V2 de la passerelle (ADR-304) |
+| OP-N113 | Clé TLS client de la passerelle vers le central en fichier, jusqu'à la mission 12b (mission 8, décision 32, ADR-168) | Non | **Oui** | V2 de la passerelle (ADR-304) |
+
+| Point | Sujet | Bloque le code | Bloque la production | Qui décide |
+|---|---|---|---|---|
 | OP-N114 | Retour de l'autorité au central : une seconde demande `CENTRAL` à autre clé abandonne le rendu en cours (mission 8, décision 34, ADR-170) | Non | Non | Porteur |
 | OP-N115 | Colis de mots de passe : une page de 200 bracelets illisibles arrête le service de la passerelle (mission 8, WP15, ADR-184) | Non | Non | Mission 12b |
 | OP-N137 | **LEVÉ le 19/11/2026 par la mission 11a** : crochet `guardDecision` (mauvais rôle `403`, refus par classe), audit `PAYOUT_CONFIRM_REPLAYED`, auto-approbation exactement `409 APPROVAL_INVALID` (`payout-guard-decision.spec.ts`, `payout-confirm.spec.ts`, `payout-batch.spec.ts` ; ADR-220) | Non | Non (levé) | Levé |
@@ -195,6 +205,10 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N215 | Démarrage dégradé, recouvrement et clés de la mission 12b-2 : `TAG_JOB_POLL_SECONDS=0` rend le `503` définitif, `AccessDenied` et limitation de débit dégradent au lieu de refuser, clé refusée en fond (500), région par défaut, déni de service par KMS bloqué (A6), clé retirée sans borne codée (A3, sortie en OP-N217), refus des clés privées limité aux formes connues, course de `create-token-key` (liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**, hors point (6) : OP-N217) | Mission 13 (**décision du porteur du 01/12/2026** ; point (2) accepté, test à écrire en mission 13) |
 | OP-N216 | Mineurs des relectures de la 12b-2, sans effet de sécurité connu (mutations survivantes, dossier d'essai, écart de forme du mode des deux fabriques, texte « MÊME clé » du contrat ; liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**) | Mission 13 (**décision du porteur du 01/12/2026**) |
 | OP-N217 | Clé retirée parce que compromise : le code n'impose aucune durée à une clé retirée, qui reste acceptée (certificats et jetons qu'elle a signés) tant qu'elle figure dans le faisceau ou le JWKS ; sortie d'OP-N215 (6) (mission 12b-2, ADR-242 ; **décision du porteur du 01/12/2026**) | Non | **Oui** (**décision du porteur du 01/12/2026**) | Mission 13 ; condition de levée : borne codée, **ou** procédure de retrait (`quickstart.md`, « Clé compromise ») jouée et testée en recette |
+| OP-N218 | Interrupteur de test de la passerelle (`gateway_v2_switch`, par prestataire) ouvrable par le propriétaire de la base, donc par qui détient le compte propriétaire de la production : la base accepte alors l'inscription d'une passerelle, l'accord `EDGE` et un grand livre `EDGE` pour ce prestataire (mission A, ADR-308 ; **risque accepté par le porteur le 01/12/2026**, amendement « par prestataire » du 02/12/2026) | Non | Non (le processus `edge` de l'API et la passerelle refusent de démarrer en production) | Mission V2 de la passerelle |
+| OP-N219 | Collision des SQLSTATE : `CL065` à `CL069` sont pris sur `main` (0097, 0101), `CL070` l'est par la mission A ; la SPEC 2.0 cible réserve `CL066`, `CL067` et `CL068` à d'autres refus (ADR-298, ADR-302, ADR-305) (mission A, ADR-308) | Non | Non | Missions B à H, avant leurs migrations |
+| OP-N220 | Scan Trivy de l'image de la passerelle retiré de la CI avec le job `gateway-e2e` : l'image n'est pas livrée en V1 (mission A, ADR-308 ; **décision du porteur du 02/12/2026**) | Non | Non | Mission V2 de la passerelle |
+| OP-N221 | Droit `INSERT` de `cashless_app` sur `ledger` (et sur d'autres tables du kit, `roles.sql`) : la garde de 0103 ne couvre que l'autorité de débit ; retrait à étudier hors mission (relecture de WP01, mission A, ADR-308) | Non | Non bloquant (décision du porteur du 02/12/2026) | Étude hors mission, puis mission dédiée |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -226,6 +240,9 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
   l'avis écrit du juriste. Missions de la refonte : A à I (`PROMPTS-A-ENVOYER.md`). La levée de « bloque le code »
   pour ces missions reste à confirmer par le porteur ; `ANALYSE-IMPACT-REGLEMENTAIRE.md` revalidé contre la SPEC
   2.0 le 01/12/2026 (§8).
+- **Décision du porteur du 01/12/2026** : « bloque le code » **levé pour les missions A à I** de la refonte, qui suivent
+  la SPEC 2.0 (`PROMPTS-A-ENVOYER.md`) ; **bloque la production : toujours Oui** jusqu'à l'avis écrit du juriste (seul
+  le mode `NONE` de l'app en production d'ici là). Ordre retenu : A, puis B.
 
 ## 2. Points qui ne bloquent pas le code
 
@@ -301,20 +318,20 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | OP-N89 | `SignPort` et `DataKeyPort` du processus des snapshots en faux (mission 7) | Snapshots signés par une clé dérivée d'une graine du code : faux snapshots acceptés par les terminaux | Faux refusé au démarrage en production (`createKms`, `assertProcessIsSafe`) ; `403 OFFLINE_NOT_ALLOWED` sans clé `ACTIVE` | Mission 12b | Adaptateur AWS KMS (`kms:Sign`, `GenerateDataKey`, `Decrypt`), rôle IAM par processus, garde levée pour ces ports seulement |
 | OP-N90 | Numéro de lot laissé sans résultat final (`offline_batch_retry`) | Numéro jamais renvoyé : vente non écrite sans trou `SEQ_GAP` | Trace écrite par la base dans la transaction de l'opération ; clôture du lot refusée sans elle ; alerte à 24 h | Mission 13 (revue) | Aucune trace ouverte de plus de 24 h en recette ; test de borne inchangé |
 | OP-N91 | Lecture inter-prestataires des imports en cours par `cashless_app` ; deux `EXECUTE` de plus pour le signataire | Fuite de l'existence d'un import d'un autre prestataire si l'API était compromise ; signataire qui jette un brouillon valide | Fonction qui ne rend que `(import_id, operator_id)` ; traitement ensuite sous RLS ; jeter n'efface rien de publié et le brouillon est reconstruit | Mission 13 (revue) | Listes d'`EXECUTE` figées inchangées ; colonnes rendues inchangées |
-| OP-N100 | Clés de la passerelle (stockage matériel, autorité des passerelles) simulées par des faux jusqu'à la mission 12b ; la passerelle n'est pas utilisable en production avant | Faux de développement des ports `HARDWARE_KEYSTORE` et `EDGE_CA` : clé de signature et clé d'accord lisibles sur le disque ou en mémoire | Faux refusé au démarrage en production, un test par faux (`NestFactory` réel) | Mission 12b | Adaptateurs réels essayés ; faux retirés ; preuves NFR-009 refaites |
-| OP-N101 | Jetons d'appareil de la passerelle signés par une clé propre, valables sur elle seule | Secret de signature de jetons sur un mini-PC de site, hors du KMS central | Jeton refusé au central (`kid`, `aud`) ; clé qui ne signe que l'audience de la passerelle | Mission 12b | Clé dans un module matériel non exportable ; rotation de `kid` éprouvée |
-| OP-N102 | Renouvellement du jeton d'appareil sans rotation du jeton de rafraîchissement sur la passerelle | Pendant `EDGE`, un jeton de rafraîchissement volé n'est pas détecté ; empreintes de jetons de rafraîchissement stockées sur le site | Empreinte vérifiée avec le certificat et la preuve de possession ; aucun nouveau jeton de rafraîchissement ; rotation forcée au retour | À fixer par le porteur | Renouvellement avec rotation et canal d'inscription du nouveau jeton au central |
-| OP-N103 | Jeton de personne expiré toléré au guichet de la passerelle, 12 h après la bascule, avec `exp >= activated_at` ajouté | Compte révoqué pendant la coupure qui agit jusqu'à 12 h ; horloge reculée pendant un arrêt | Un test par condition de la tolérance ; refus à 12 h + 1 s ; audit versé au central | À fixer par le porteur | Jeton de coupure délivré par le central à l'ouverture de session |
-| OP-N104 | Ventes `EDGE_ONLINE` sans signature du terminal : perte maximale `min(soldes ; T × H × plafond horaire ; passages réels × plafond par vente)`, valeurs des plafonds à soumettre | Passerelle compromise qui rejoue de vraies lectures de bracelet sous les plafonds | Preuve du bracelet, plafonds, rognage au solde central, alerte ; scénario de passerelle hostile | Mission 13 (recette V1) | Signature du terminal relayée, ou plafonds validés et mesurés |
-| OP-N105 | Inscription d'une passerelle par une seule personne, alerte et délai avant les mots de passe | Une personne inscrit une passerelle à sa clé d'accord et obtient les mots de passe de l'événement | Alerte immédiate ; délai ; rien pour une `STANDBY` non promue | Mission 12b ou 13 | Approbation à deux à l'inscription |
-| OP-N106 | Purge des secrets du site : mini-PC volé avant la purge | Machine volée avant la clôture ou avant l'ordre de purge : secrets lisibles | Purge automatique à la clôture et manuelle à deux ; test de canari sous toutes ses représentations | Mission 12b | Données au repos chiffrées sous une clé matérielle détruite à la révocation |
-| OP-N107 | Passerelle perdue : pas de rejeu automatique des activations et cautions, anomalie `EDGE_REPLAY_FAILED`, résolution à deux | Activations et cautions non reversées après reprise forcée, rétablissement manuel | Anomalie sur toute référence inconnue ; opérations rejouées reconnues par la clé du terminal | Mission 13 (recette V1) | Procédure de rétablissement éprouvée |
-| OP-N108 | Recharge espèces au rejeu : dépassement temporaire d'un plafond réglementaire, à signaler au juriste | Solde local au-dessus d'un plafond réglementaire entre la recharge locale et son rejeu | Jamais de rejet pour un plafond : deux parts, anomalie `CASH_TOPUP_OVER_LIMIT` | Mission 13 (recette V1) | Avis écrit du juriste |
-| OP-N109 | « Même moteur » (SPECIFICATION §9) devient « mêmes modules » : base locale à schéma réduit | Deux implémentations de calcul si le paquet partagé est contourné ; texte de la spécification en retard | Test d'architecture de `shared-rules` ; mêmes scénarios de référence | Mission 13 (recette V1) | Texte de §9 aligné |
-| OP-N110 | `STALE` persisté seulement si l'époque est confirmée ou plausible (au plus +2) ; levée locale à deux | Une époque forgée à `epoch + 1` ou `+ 2` arrête les débits jusqu'à la levée locale (disponibilité) | En-tête forgé à 9999 sans arrêt ; levée à deux personnes distinctes auditée | Mission 13 (recette V1) | Époque signée par le central dans la requête, ou canal de contrôle toujours disponible |
-| OP-N111 | Base locale de la passerelle : le rôle unique `edge_app` peut couper les déclencheurs ou supprimer les tables d'autorité, de file et d'audit | Un code compromis ou un accès au rôle sur le mini-PC efface l'audit ou fausse l'époque d'autorité sans trace locale | Déclencheur `BEFORE TRUNCATE` (TRUNCATE refusé, testé) ; test qui liste les droits DDL d'`edge_app` et échoue si un autre rôle les reçoit | Mission 13 (recette V1) | Propriétaire des migrations distinct du rôle d'exécution, sans droit DDL |
-| OP-N112 | Ordres à deux personnes : une même personne détenant les deux clés de site n'est pas détectable | Levée locale de `STALE` ou purge faite par une seule personne | Outil d'enrôlement : deux titulaires nominatifs distincts exigés ; procédure d'exploitation | Porteur | Clés sur supports personnels avec identification forte, hors mission 8 |
-| OP-N113 | Clé TLS client de la passerelle vers le central en fichier, jusqu'à la mission 12b | Une copie du disque du mini-PC permet d'usurper la passerelle auprès du central jusqu'à la révocation de son certificat | Démarrage refusé si le fichier ou son répertoire sont plus larges que 0600 ou si c'est un lien symbolique ; clé distincte de la clé `batch` ; jamais journalisée | Mission 12b | Poignée de main signée par le composant matériel (fournisseur OpenSSL/PKCS#11 ou proxy mTLS) ; fichier refusé |
+| OP-N100 | Clés de la passerelle (stockage matériel, autorité des passerelles) simulées par des faux jusqu'à la mission 12b ; la passerelle n'est pas utilisable en production avant | Faux de développement des ports `HARDWARE_KEYSTORE` et `EDGE_CA` : clé de signature et clé d'accord lisibles sur le disque ou en mémoire | Faux refusé au démarrage en production, un test par faux (`NestFactory` réel) | V2 de la passerelle (ADR-304) | Adaptateurs réels essayés ; faux retirés ; preuves NFR-009 refaites |
+| OP-N101 | Jetons d'appareil de la passerelle signés par une clé propre, valables sur elle seule | Secret de signature de jetons sur un mini-PC de site, hors du KMS central | Jeton refusé au central (`kid`, `aud`) ; clé qui ne signe que l'audience de la passerelle | V2 de la passerelle (ADR-304) | Clé dans un module matériel non exportable ; rotation de `kid` éprouvée |
+| OP-N102 | Renouvellement du jeton d'appareil sans rotation du jeton de rafraîchissement sur la passerelle | Pendant `EDGE`, un jeton de rafraîchissement volé n'est pas détecté ; empreintes de jetons de rafraîchissement stockées sur le site | Empreinte vérifiée avec le certificat et la preuve de possession ; aucun nouveau jeton de rafraîchissement ; rotation forcée au retour | V2 de la passerelle (ADR-304) | Renouvellement avec rotation et canal d'inscription du nouveau jeton au central |
+| OP-N103 | Jeton de personne expiré toléré au guichet de la passerelle, 12 h après la bascule, avec `exp >= activated_at` ajouté | Compte révoqué pendant la coupure qui agit jusqu'à 12 h ; horloge reculée pendant un arrêt | Un test par condition de la tolérance ; refus à 12 h + 1 s ; audit versé au central | V2 de la passerelle (ADR-304) | Jeton de coupure délivré par le central à l'ouverture de session |
+| OP-N104 | Ventes `EDGE_ONLINE` sans signature du terminal : perte maximale `min(soldes ; T × H × plafond horaire ; passages réels × plafond par vente)`, valeurs des plafonds à soumettre | Passerelle compromise qui rejoue de vraies lectures de bracelet sous les plafonds | Preuve du bracelet, plafonds, rognage au solde central, alerte ; scénario de passerelle hostile | V2 de la passerelle (ADR-304) | Signature du terminal relayée, ou plafonds validés et mesurés |
+| OP-N105 | Inscription d'une passerelle par une seule personne, alerte et délai avant les mots de passe | Une personne inscrit une passerelle à sa clé d'accord et obtient les mots de passe de l'événement | Alerte immédiate ; délai ; rien pour une `STANDBY` non promue | V2 de la passerelle (ADR-304) | Approbation à deux à l'inscription |
+| OP-N106 | Purge des secrets du site : mini-PC volé avant la purge | Machine volée avant la clôture ou avant l'ordre de purge : secrets lisibles | Purge automatique à la clôture et manuelle à deux ; test de canari sous toutes ses représentations | V2 de la passerelle (ADR-304) | Données au repos chiffrées sous une clé matérielle détruite à la révocation |
+| OP-N107 | Passerelle perdue : pas de rejeu automatique des activations et cautions, anomalie `EDGE_REPLAY_FAILED`, résolution à deux | Activations et cautions non reversées après reprise forcée, rétablissement manuel | Anomalie sur toute référence inconnue ; opérations rejouées reconnues par la clé du terminal | V2 de la passerelle (ADR-304) | Procédure de rétablissement éprouvée |
+| OP-N108 | Recharge espèces au rejeu : dépassement temporaire d'un plafond réglementaire, à signaler au juriste | Solde local au-dessus d'un plafond réglementaire entre la recharge locale et son rejeu | Jamais de rejet pour un plafond : deux parts, anomalie `CASH_TOPUP_OVER_LIMIT` | V2 de la passerelle (ADR-304) | Avis écrit du juriste |
+| OP-N109 | « Même moteur » (SPECIFICATION §9) devient « mêmes modules » : base locale à schéma réduit | Deux implémentations de calcul si le paquet partagé est contourné ; texte de la spécification en retard | Test d'architecture de `shared-rules` ; mêmes scénarios de référence | V2 de la passerelle (ADR-304) | Texte de §9 aligné |
+| OP-N110 | `STALE` persisté seulement si l'époque est confirmée ou plausible (au plus +2) ; levée locale à deux | Une époque forgée à `epoch + 1` ou `+ 2` arrête les débits jusqu'à la levée locale (disponibilité) | En-tête forgé à 9999 sans arrêt ; levée à deux personnes distinctes auditée | V2 de la passerelle (ADR-304) | Époque signée par le central dans la requête, ou canal de contrôle toujours disponible |
+| OP-N111 | Base locale de la passerelle : le rôle unique `edge_app` peut couper les déclencheurs ou supprimer les tables d'autorité, de file et d'audit | Un code compromis ou un accès au rôle sur le mini-PC efface l'audit ou fausse l'époque d'autorité sans trace locale | Déclencheur `BEFORE TRUNCATE` (TRUNCATE refusé, testé) ; test qui liste les droits DDL d'`edge_app` et échoue si un autre rôle les reçoit | V2 de la passerelle (ADR-304) | Propriétaire des migrations distinct du rôle d'exécution, sans droit DDL |
+| OP-N112 | Ordres à deux personnes : une même personne détenant les deux clés de site n'est pas détectable | Levée locale de `STALE` ou purge faite par une seule personne | Outil d'enrôlement : deux titulaires nominatifs distincts exigés ; procédure d'exploitation | V2 de la passerelle (ADR-304) | Clés sur supports personnels avec identification forte, hors mission 8 |
+| OP-N113 | Clé TLS client de la passerelle vers le central en fichier, jusqu'à la mission 12b | Une copie du disque du mini-PC permet d'usurper la passerelle auprès du central jusqu'à la révocation de son certificat | Démarrage refusé si le fichier ou son répertoire sont plus larges que 0600 ou si c'est un lien symbolique ; clé distincte de la clé `batch` ; jamais journalisée | V2 de la passerelle (ADR-304) | Poignée de main signée par le composant matériel (fournisseur OpenSSL/PKCS#11 ou proxy mTLS) ; fichier refusé |
 | OP-N114 | Retour de l'autorité au central : une seconde demande `CENTRAL` à autre clé abandonne le rendu en cours | Un double clic ou un `OPERATOR_ADMIN` malveillant arrête le retour (disponibilité ; le grand livre reste `EDGE`, aucune double dépense) | Abandon audité ; réservé à `OPERATOR_ADMIN` ; test du comportement | Back-office (hors mission) | Confirmation explicite côté interface, ou champ dédié au contrat |
 | OP-N115 | Travailleur des colis de mots de passe (WP15) : `edge_media_to_pack` rend au plus 200 bracelets par page, sans curseur ; les bracelets illisibles sont écartés et journalisés une fois, mais une page de 200 illisibles arrête le service de la passerelle | Bracelets lisibles au-delà de ces 200 jamais servis à la passerelle (disponibilité : ventes refusées sur ces bracelets en mode `EDGE`), sans alerte du colis manqué | Message de journal « page entièrement illisible » ; bracelet illisible = défaut de personnalisation, rare | Mission 12b | Curseur dans `edge_media_to_pack` (migration correctrice) et alerte au central ; test d'une page de 200 illisibles suivie de bracelets lisibles |
 | OP-N116 | **LEVÉ le 19/11/2026 (mission 11a)** : Outil d'inscription des passerelles (WP15) : `register --ledger` n'est pas vérifié contre l'événement (aucune fonction de lecture pour `cashless_edgeadmin`) | Grand livre erroné écrit dans le fichier d'enrôlement : la passerelle ne se synchronise pas (disponibilité, aucune fuite) | Échec visible à la première synchronisation ; procédure de site | Mission 11a | Contrôle du grand livre par l'outil (lecture étroite) ou grand livre rendu par l'inscription |
@@ -3856,3 +3873,119 @@ Mutations rejouées par les implémenteurs et les relecteurs (voir `docs/passati
 écrire en mission 13), (8) ; OP-N217 (la durée, condition de levée) ; OP-N216 (liste). **Non figé par nature :** le comportement réel de KMS (`GetPublicKey` sur une
 clé réelle, clé utilisable aussitôt après sa création, nom exact de l'erreur `AccessDenied`) : à
 confirmer par l'essai réel, avec les points d'OP-N206.
+
+
+---
+
+## 18. Mission A (passerelle locale reportée en V2) : consignation du 02/12/2026
+
+Écrit par WP06 à partir des commits approuvés des lots WP01 à WP05 de la mission Spec Kitty
+`passerelle-v2-01M8S54V` (lane-a `87516b6e`, lane-b `a643457b`, lane-c `345d563c`, lane-d `4ee86879`,
+lane-e `af1cc9b4`). Décisions : ADR-308 (D1 à D5, amendement « par prestataire » du 02/12/2026, S3, C1) ; limites :
+OP-N218 à OP-N221. **OP-N100 à OP-N113** sont reclassés V2 (levée : « V2 de la passerelle (ADR-304) »), **non levés** :
+la passerelle n'est pas livrée en V1, ce qui ne règle aucun de ces points. **Note aux équipes clientes** :
+`docs/passation-A/note-equipes.md`. Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`) :
+`packages/ledger-sql/migrations/0103_gateway_v2_guard.sql`, `packages/ledger-sql/post-roles.sql` (§ 17),
+`tools/contract-stability/contract-baseline.json`.
+
+### OP-N218 — Interrupteur de test ouvrable par le propriétaire de la base (2 décembre 2026)
+
+Mission A (passerelle reportée en V2), décision D1 du porteur du 01/12/2026 et amendement du 02/12/2026 ; ADR-308.
+**Bloque la production : non.**
+
+- **Constat.** La table `gateway_v2_switch` (migration 0103) porte une ligne par prestataire (`party`) ; une absence de
+  ligne vaut fermé. Aucun rôle `cashless_*` n'a de droit sur elle (`post-roles.sql` § 17 : `REVOKE ALL` à `cashless_app`
+  et `cashless_platform`) : seul le compte propriétaire de la base peut l'ouvrir. Ouverte pour un prestataire, elle lève
+  la garde `CL070` des trois enveloppes (`register_edge_gateway`, `edge_grant_authority`, `edge_ack_handover`), celle de
+  la création d'un grand livre `EDGE` (déclencheur `ledger_insert_central_only`) et, hors production, la garde de
+  démarrage du processus `edge` de l'API (`gateway_v2_any_enabled()`).
+- **Risque.** Qui détient le compte propriétaire de la base de production peut ouvrir l'interrupteur d'un prestataire :
+  la base accepte alors l'inscription d'une passerelle et l'accord de l'autorité `EDGE` pour ce prestataire (ses
+  débits passeraient alors par une passerelle). Le risque est borné : l'interrupteur d'un prestataire n'ouvre pas les
+  autres ; le processus `edge` de l'API (`GatewayV2StartupRefusedError`) et la passerelle (règle `GATEWAY_V2`) refusent
+  de démarrer en production quel que soit l'interrupteur, sans réglage qui le lève.
+- **Raison.** Garder tout le code de la passerelle (C-001) et pouvoir rejouer ses tests à la main (D1). Par
+  prestataire (amendement du 02/12/2026) : un test n'ouvre que le prestataire qu'il crée, jamais les autres.
+- **Mission qui le lève.** Mission V2 de la passerelle.
+- **Condition de levée.** Suppression de l'interrupteur, ou garde de production en base (la base refuse l'ouverture
+  quand elle sert la production).
+- **Test de borne.** `packages/ledger-sql/tests/tests_gateway_v2_guard.sql` : « aucun rôle cashless_* n'a aucun droit
+  sur gateway_v2_switch (borne : un droit ajouté fait échouer) », « gateway_v2_enabled : un seul rôle cashless_*
+  l'exécute »,
+  « cashless_app : enabled(uuid) oui, any_enabled() non », « cashless_edge : any_enabled() seul ; aucun autre rôle ne
+  l'exécute », « l'interrupteur de A n'ouvre pas B » (inscription, accord et création d'un grand livre `EDGE`) ;
+  `tests_execute_grants.sql` (liste exacte des fonctions de `cashless_edge`, 24) ; `tests_offline_rights.sql` (aucun
+  droit à aucun rôle) ; `tests_definer_trigger_writers.sql` (`ledger:ledger_insert_central_only`) ; refus de démarrer en
+  production : `apps/api/test/unit/edge/gateway-v2-startup.spec.ts` (« le module réel refuse en production quel que soit
+  l'environnement », « gateway-v2-startup.ts ne lit ni environnement, ni argument, ni mécanisme de test »),
+  `apps/api/test/integration/edge/process/edge-process-start.spec.ts` (« en production, passerelle reportée en V2 :
+  refus avant tout port », « en production, aucun réglage ne lève le refus V2 ») et
+  `apps/gateway/test/startup/gateway-v2-guard.spec.ts` (« production : violation listée, même pour une configuration par
+  ailleurs saine », « aucune variable d'environnement ne la lève »).
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission A et mission V2 de la passerelle) et `PRD.md`.
+
+### OP-N219 — Collision des SQLSTATE entre `main` et la SPEC 2.0 cible (2 décembre 2026)
+
+Mission A ; ADR-308. **Bloque la production : non.**
+
+- **Constat.** `CL065` (0097) et `CL066` à `CL069` (0101) sont pris sur `main` ; la mission A prend `CL070` (0103,
+  `apps/api/src/errors/sqlstate-map.ts` : `GATEWAY_V2_ONLY`, 422). La SPEC 2.0 cible (§ des refus de la base) réserve
+  `CL066` (ADR-298, `OFFLINE_NOT_ALLOWED`), `CL067` (ADR-302, `APP_WALLET_SCOPE`) et `CL068` (ADR-305,
+  `FIRST_CREDIT_TOO_LOW`) à des refus qui n'existent pas encore.
+- **Risque.** Une migration des missions B à H qui reprend ces numéros tels quels réutilise un SQLSTATE déjà traduit
+  autrement : un refus serait rendu sous le code d'un autre.
+- **Raison.** La cible a été écrite à partir d'un `main` antérieur à 0097 et 0101 ; la mission A ne règle que son
+  numéro.
+- **Mission qui le lève.** Missions B à H : chacune qui crée un SQLSTATE choisit un numéro libre avant sa migration et
+  met la cible à jour.
+- **Condition de levée.** Plus aucun numéro de la cible n'entre en collision avec `sqlstate-map.ts`.
+- **Test de borne.** `apps/api/test/unit/errors/sqlstate-map.spec.ts` (entrée `CL070`) ; la collision elle-même n'a pas
+  de test : **absence assumée**, à écrire par la première mission B à H qui ajoute un SQLSTATE.
+- **Report.** `PROMPTS-A-ENVOYER.md` (consigne dans chacune des entrées des missions B à H qui crée un SQLSTATE) et
+  `PRD.md`.
+
+### OP-N220 — Scan Trivy de l'image de la passerelle retiré de la CI (2 décembre 2026)
+
+Mission A, lot WP05 ; **décision du porteur du 02/12/2026** ; ADR-308. **Bloque la production : non.**
+
+- **Constat.** Le job `gateway-e2e` de `.github/workflows/ledger-tests.yml` est retiré (S3). Le scan Trivy de l'image de
+  la passerelle partait avec lui : l'image n'est pas livrée en V1.
+- **Risque.** L'image de la passerelle (`apps/gateway/Dockerfile`) n'est plus scannée tant qu'elle n'est pas livrée ;
+  une vulnérabilité de ses dépendances ou de l'image de base passerait inaperçue.
+- **Raison.** Pas d'image livrée en V1 : le scan n'a rien à protéger, et le job porteur ne sert plus (passerelle V2).
+- **Mission qui le lève.** Mission V2 de la passerelle.
+- **Condition de levée.** Scan de l'image de nouveau en CI avant toute livraison de la passerelle.
+- **Test de borne.** `apps/gateway/test/startup/ci-workflow.spec.ts` : règle « image de la passerelle ou balayage Trivy
+  présents sans décision » (cas « image de la passerelle construite sans décision »), « le workflow est lisible, porte
+  le job ledger et plus de job gateway-e2e ». Limite : ce test échoue si l'image ou Trivy **reviennent sans décision**
+  (il force la décision et la mise à jour du test) ; il ne dit pas que l'image est scannée, et aucun test n'empêche de
+  livrer l'image hors de la CI : **absence assumée**, c'est ce que lève la condition ci-dessus.
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission V2 de la passerelle) et `PRD.md`.
+
+### OP-N221 — Droit `INSERT` de `cashless_app` sur `ledger` et autres tables du kit (2 décembre 2026)
+
+Mission A, relecture de WP01 (cycle 1) ; ADR-308. **Bloque la production : non** (décision du porteur du 02/12/2026).
+
+- **Constat.** `roles.sql` donne à `cashless_app` le droit `INSERT` sur `ledger`, colonnes `debit_authority`,
+  `authority_epoch` et `edge_gateway_id` comprises : l'API pouvait créer un grand livre déjà sous autorité `EDGE`, sans
+  passer par les enveloppes gardées. La mission A l'a fermé par un déclencheur `BEFORE INSERT`
+  (`ledger_insert_central_only`, migration 0103), qui ne couvre que l'autorité de débit.
+- **Risque.** Le droit lui-même reste : une API compromise écrit directement dans `ledger` (et dans d'autres tables du
+  kit qui reçoivent des droits par défaut) toute autre colonne que la garde ne regarde pas.
+- **Raison.** Le retrait du droit est écarté dans la mission A : l'API peut en dépendre (`interfaces.md` § 1.4 bis) ; sa
+  mesure demande une étude hors mission.
+- **Mission qui le lève.** Étude hors mission (mesure des écritures directes de l'API), puis mission dédiée au retrait
+  des droits en trop ; non numérotée à ce jour (décision du porteur du 02/12/2026).
+- **Condition de levée.** Droit retiré, ou chaque écriture directe de `cashless_app` sur ces tables remplacée par une
+  fonction de la base, avec la suite de l'API verte.
+- **Test de borne.** `tests_gateway_v2_guard.sql` (section 6 : « ledger EDGE par cashless_app, fermé : CL070 », « ledger
+  avec edge_gateway_id par cashless_app, fermé : CL070 », « ledger CENTRAL par cashless_app : accepté ») : il borne
+  l'autorité, pas le droit ; aucun test ne borne le droit `INSERT` lui-même : **absence assumée**.
+- **Report.** `PRD.md` ; étude hors mission décidée par le porteur le 02/12/2026 (aucune mission numérotée à ce jour).
+
+### Tests de borne écrits avec la mission et ce qui reste non figé
+
+Mutations rejouées par les implémenteurs et les relecteurs (notes de lane de WP01 à WP05). **Test de borne manquant,
+consigné comme limite :** OP-N219 (la collision), OP-N220 (l'image livrée hors CI), OP-N221 (le droit `INSERT`).
+**Non figé par nature :** un refus 422 déplacé après des effets serait masqué par l'annulation de la transaction ; seul
+le test du détail protège l'ordre (voir ADR-308).

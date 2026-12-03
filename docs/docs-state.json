@@ -119,6 +119,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "passerelle-v2-01M8S54V": {
+      "statut": "implémentée, revue terminée (6 lots approuvés le 02/12/2026), acceptation et consolidation à venir (non mergée)",
+      "verifie_le": "2026-12-02T10:30:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   }
 }

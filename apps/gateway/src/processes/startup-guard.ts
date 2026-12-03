@@ -8,7 +8,9 @@
 // test ; `fsync`,
 // `full_page_writes` ou `synchronous_commit` désactivés sur la base locale (lus par `SHOW`) ; un
 // rôle de base
-// superutilisateur ; `NODE_ENV` absent ou hors énumération (refusé plus tôt, par `loadConfig`).
+// superutilisateur ; TOUJOURS, la passerelle elle-même (`GATEWAY_V2`) : reportée en V2 (ADR-304),
+// aucun réglage ne
+// lève ce refus ; `NODE_ENV` absent ou hors énumération (refusé plus tôt, par `loadConfig`).
 //
 // Deux temps, tous deux AVANT toute ouverture de port :
 //   1. `evaluateConfigRules` : règles sur la configuration et l'environnement, SANS connexion à la
@@ -41,6 +43,15 @@ export function registerProductionRule(name: string, check: ProductionCheck): vo
     throw new Error(`règle déjà enregistrée : ${name}`);
   registry.push({ name, check });
 }
+
+// Passerelle locale reportée en V2 (ADR-304, ADR-308) : refus en production, toujours, sans
+// connexion (temps 1). Aucune
+// configuration, variable ni drapeau ne le lève ; hors production, la passerelle démarre (tests
+// manuels).
+registerProductionRule(
+  'GATEWAY_V2',
+  () => 'GATEWAY_V2: passerelle locale reportée en V2 (ADR-304)',
+);
 
 export class StartupRefusedError extends Error {
   constructor(readonly violations: string[]) {

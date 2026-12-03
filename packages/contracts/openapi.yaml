@@ -7010,6 +7010,9 @@ paths:
         dans un état qui ne permet pas l'action) est refusée : `409 HANDOVER_INVALID_STATE` (`CL013`).
         Seules les fonctions de bascule (`grant_edge_authority`, `request_edge_release`,
         `force_central_authority`…) changent l'autorité ; `set_debit_authority` est interne.
+        La cible `EDGE` est réservée à la V2 (SPEC 2.0, ADR-304) : tant que la passerelle locale n'est pas
+        livrée, elle est refusée par `422 GATEWAY_V2_ONLY` (`CL070`), sans demande d'approbation ni écriture.
+        La reprise forcée vers le central (`target = CENTRAL`, `force = true`) reste disponible en V1.
       parameters:
         - $ref: '#/components/parameters/LedgerId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -7063,14 +7066,34 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          description: |
+            `GATEWAY_V2_ONLY` : la cible `EDGE` est réservée à la V2 (passerelle locale reportée, ADR-304).
+            Aucune demande d'approbation n'est créée et rien n'est écrit.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: https://docs.cashless.test/problems/GATEWAY_V2_ONLY
+                title: Passerelle locale réservée à la V2
+                status: 422
+                code: GATEWAY_V2_ONLY
+                detail: La passerelle locale est reportée en V2 ; la cible EDGE est refusée.
+                request_id: 0f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a0b
 
   /edge/handovers/current:
     get:
       tags: [Passerelle]
       operationId: getCurrentEdgeHandover
       x-roles: [GATEWAY]
+      x-release: V2
       summary: Canal de contrôle de la passerelle (long-polling)
       description: |
+        Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
         La passerelle interroge en continu (long-polling `wait` ≤ 25 s) ; sert aussi de battement de cœur
         (`edge_gateway.last_seen_at`). Renvoie la bascule en cours la concernant, ou `handover: null`.
       security:
@@ -7104,8 +7127,10 @@ paths:
       tags: [Passerelle]
       operationId: ackEdgeHandover
       x-roles: [GATEWAY]
+      x-release: V2
       summary: La passerelle confirme avoir pris l'autorité (TO_EDGE)
       description: |
+        Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
         Envoyé quand la passerelle a appliqué la réplication jusqu'à `central_watermark_posting_id`.
         La passerelle NE DOIT débiter qu'après la réponse 200 de cet appel (`ack_edge_handover`).
         Refus : handover qui n'est pas `GRANTED` (`409 HANDOVER_INVALID_STATE`, `CL013`) ; filigrane non
@@ -7153,8 +7178,10 @@ paths:
       tags: [Passerelle]
       operationId: releaseEdgeHandover
       x-roles: [GATEWAY]
+      x-release: V2
       summary: La passerelle rend l'autorité (TO_CENTRAL)
       description: |
+        Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
         Envoyé après arrêt des débits locaux et envoi de toutes les opérations (`final_edge_seq`). À la
         réception de la demande, AVANT toute vérification, l'API passe le handover en `RELEASING`
         (sync_protocol.md §9.3, étape 5). Le central vérifie ensuite la continuité 1..final_edge_seq et la
@@ -7213,8 +7240,10 @@ paths:
       tags: [Passerelle]
       operationId: getEdgeReplicationFeed
       x-roles: [GATEWAY]
+      x-release: V2
       summary: Flux de réplication central → passerelle
       description: |
+        Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
         Changements depuis `after_posting_id` : soldes des portefeuilles modifiés (crédits centraux :
         recharges PSP, espèces en ligne, contre-passations), changements de statut des bracelets et des lots,
         nouveaux bracelets et PWD/PACK (chiffrés pour la clé d'accord de la passerelle). La passerelle
@@ -7281,8 +7310,10 @@ paths:
       tags: [Passerelle]
       operationId: submitEdgeSyncBatch
       x-roles: [GATEWAY]
+      x-release: V2
       summary: Resynchronisation passerelle → central (EDGE_SYNC)
       description: |
+        Réservée à la V2 (SPEC 2.0, ADR-304) : le processus `edge` ne démarre pas en V1.
         Même structure que `submitOfflineBatch`, numérotée par `edge_seq` (séquence propre à la passerelle).
         Chaque opération conserve la clé d'origine du terminal (`<serial>:<seq>`) : une opération déjà reçue
         directement du terminal est `DUPLICATE`. Écriture avec `source = EDGE_SYNC`, seule source autorisée
@@ -13626,6 +13657,7 @@ components:
         - `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.
         - `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.
         - `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).
+        - `GATEWAY_V2_ONLY` (422, `CL070`) : passerelle locale reportée en V2 (ADR-304) ; SQLSTATE `CL070`.
         - `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).
         - `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.
         - `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte
@@ -13777,6 +13809,7 @@ components:
         - VENDOR_PIN_INVALID
         - SALE_LINES_INVALID
         - PAYOUT_EXCEEDS_ENTITLEMENT
+        - GATEWAY_V2_ONLY
     PageMeta:
       type: object
       required: [next_cursor, has_more]
@@ -14233,7 +14266,9 @@ components:
             15 min). Au-delà, le terminal refuse toute nouvelle opération hors ligne (sync_protocol.md §4.3).
         cash_topup_offline:
           type: boolean
+          deprecated: true
           description: |
+            Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).
             Toujours `false` : aucune recharge en espèces hors ligne (décision du porteur, R-02). Le type reste
             `boolean` tant que `DeviceConfigService` (lot WP07) n'écrit pas le littéral `false` : un type littéral
             casserait `typecheck` de l'API, hors de ce lot.
@@ -14270,7 +14305,9 @@ components:
         cash_topup_offline:
           type: boolean
           const: false
+          deprecated: true
           description: |
+            Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).
             Ne vaut jamais `true` : le schéma refuse `true` (`422 VALIDATION_FAILED`). Aucune recharge en espèces
             hors ligne (décision du porteur, R-02). Absente = hérite (donc `false`) ; jamais `null`.
     OfflinePolicyLevelUpdate:

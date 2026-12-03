@@ -4,7 +4,8 @@
 // `request_edge_release`, `fail_edge_grant` (WP09). Jamais `set_debit_authority` ni `force_central_authority` (C-003).
 //
 // Le `target` et l'état du handover choisissent la fonction (le contrat n'a pas de champ pour l'abandon, écart 2) :
-//   EDGE                              → edge_grant_authority          (handover GRANTED)
+//   EDGE                              → refus 422 GATEWAY_V2_ONLY tant que l'interrupteur du prestataire est fermé
+//                                       (mission A, ADR-304) ; sinon edge_grant_authority (handover GRANTED)
 //   CENTRAL, handover TO_EDGE GRANTED → fail_edge_grant               (bascule non accusée abandonnée)
 //   CENTRAL, handover TO_CENTRAL      → fail_edge_release             (rendu RELEASE_REQUESTED/RELEASING abandonné)
 //   CENTRAL, sinon                    → request_edge_release          (CL013 si aucune autorité de passerelle active)
@@ -82,6 +83,16 @@ export class DebitAuthorityService {
     if (input.force) return this.requestForce(client, operatorId, ledger, input, actor);
 
     if (input.target === 'EDGE') {
+      // Mission A (ADR-304, interfaces.md §2.2) : refus en amont, avant toute lecture de passerelle, tout octroi,
+      // toute exposition de jetons et tout audit. L'état de l'interrupteur vient de la base seule ; la garde
+      // CL070 des enveloppes reste la défense de dernier rang.
+      const gate = await client.query<{ open: boolean }>('SELECT gateway_v2_enabled($1) AS open', [
+        operatorId,
+      ]);
+      if (gate.rows[0]?.open !== true)
+        throw new ProblemException('GATEWAY_V2_ONLY', {
+          detail: 'La passerelle locale est reportée en V2 (ADR-304) : bascule vers EDGE refusée.',
+        });
       if (input.edgeGatewayId === null)
         throw unprocessable('edge_gateway_id : passerelle attendue.');
       // Passerelle d'un autre prestataire ou inconnue : 404 neutre (RLS), jamais une erreur de droit de la base.

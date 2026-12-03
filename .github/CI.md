@@ -1,10 +1,10 @@
 # Intégration continue — `ledger-tests`
 
-Workflow : [`.github/workflows/ledger-tests.yml`](workflows/ledger-tests.yml). Deux jobs, tous deux sur
-`ubuntu-24.04` avec un service `postgres:17`, déclenchés à chaque `push` et `pull_request` (une exécution par branche :
-la précédente est annulée) : `ledger` (étapes ci-dessous, arrêté au bout de **45 minutes**) et `gateway-e2e` (mission
-passerelle-locale, preuves de bout en bout de la passerelle, arrêté au bout de **90 minutes**, voir plus bas). Chaque
-job échoue à la première étape rouge.
+Workflow : [`.github/workflows/ledger-tests.yml`](workflows/ledger-tests.yml). Un seul job,
+`ledger`, sur `ubuntu-24.04` avec un service `postgres:17`, déclenché à chaque `push` et `pull_request` (une exécution
+par branche : la précédente est annulée), arrêté au bout de **45 minutes** (étapes ci-dessous). Il échoue à la première
+étape rouge. Le job `gateway-e2e` (preuves de bout en bout de la passerelle, 90 minutes de délai, environ 12 minutes
+d'exécution d'après le plan de la mission A) a été **retiré** (voir « Passerelle (V2) » plus bas).
 
 > **État** : exécuté avec succès sur GitHub le 2026-10-08 (run
 > [37771506938](https://github.com/atrona8/cashless-platform/actions/runs/37771506938), commit `ea20434`, toutes
@@ -153,8 +153,8 @@ lane de WP21) :
 
 Étapes et job ajoutés ; aucune étape existante retirée ni rendue facultative, le délai du job `ledger` n'est pas
 touché. **Toutes les actions tierces sont épinglées par SHA de commit** (le commentaire `# v4` donne la version
-lisible ; les quatre actions du job `ledger` sont épinglées depuis ce lot) ; `ci-workflow.spec.ts` échoue sur toute
-action non épinglée, tout `continue-on-error`, toute écoute sur le port 80.
+lisible ; les quatre actions du job `ledger` sont épinglées depuis ce lot) ;
+`apps/gateway/test/startup/ci-workflow.spec.ts` échoue sur toute action non épinglée, tout `continue-on-error`, toute écoute sur le port 80.
 
 | Où | Étape | Commande | Ce qu'elle garantit |
 |---|---|---|---|
@@ -162,48 +162,33 @@ action non épinglée, tout `continue-on-error`, toute écoute sur le port 80.
 | `ledger` | Migrations de la passerelle | rôle `edge_app`, base `cashless_gateway_ci`, `npm run migrate -w @cashless/gateway` | Les migrations `edge-NNNN` s'appliquent sur une base vierge, en plus de celles du central |
 | `ledger` | Accès au conteneur PostgreSQL | `docker rename` du service, `pg_dump` du conteneur en tête du `PATH` | Les suites de la passerelle qui lisent le journal et `pg_dump` du serveur (canari) trouvent un client de la version 17 du serveur |
 | `ledger` | `gateway-integration` | `npm test -w @cashless/gateway -- --runInBand --forceExit` | Les suites de `apps/gateway/test` hors `e2e` (écartées par `jest.config.cjs`), en série |
-| `gateway-e2e` | Image, construction | `docker build -f apps/gateway/Dockerfile .` | L'image de la passerelle se construit (base épinglée par condensat) |
-| `gateway-e2e` | Image, balayage (DIRECTIVE_051) | `docker save`, puis Trivy lancé depuis son image officielle **épinglée par condensat** | Tableau complet des vulnérabilités au journal du job ; échec sur toute vulnérabilité `HIGH` ou `CRITICAL` corrigeable (`--severity HIGH,CRITICAL --ignore-unfixed --exit-code 1`, décision du porteur du 12/11 ; auparavant `CRITICAL` seule) |
-| `gateway-e2e` | Preuves de bout en bout | `npx jest -c test/e2e/jest.e2e.config.cjs --runInBand --forceExit` (dans `apps/gateway`) | NFR-001 à NFR-013, SC-001 à SC-007, en série, bases jetables `cashless_m8_*` |
 
-**Job `gateway-e2e`** : séparé du job `ledger` (batterie plus longue que la marge du job `ledger`, 45 minutes), `ubuntu-24.04`,
-service `postgres:17`, `timeout-minutes: 90`. Variables : `PGHOST=localhost`, `PGPORT=5432`, `PGPASSWORD` (service
-jetable du job), `NODE_ENV=test`, `M8_PG_CONTAINER` (conteneur du service, lu par le canari : `pg_dump` et journal du
-serveur). Les secrets du banc sont des valeurs de test locales, jamais des secrets du dépôt ; les certificats sont
-générés à l'exécution et jetés ; le banc écoute sur des ports tirés au hasard, jamais sur le 80.
+**Passerelle (V2) : preuves de bout en bout hors CI.** La mission A (passerelle reportée en V2, décision S3 du
+01/12/2026) a retiré le job `gateway-e2e` : la CI ne lance plus les suites de `apps/gateway/test/e2e/`, qui restent
+dans le dépôt (C-001) et se lancent à la main. Procédure : `kitty-specs/passerelle-v2-01M8S54V/quickstart.md`
+(ouverture de l'interrupteur du prestataire par le propriétaire de la base, puis, dans `apps/gateway`,
+`npx jest -c test/e2e/jest.e2e.config.cjs --runInBand --forceExit`, base locale `127.0.0.1:5433`, jamais le port 80
+ni 5434). Le job durait environ 12 minutes (NFR-003). **Contrôle retiré avec lui : le scan Trivy de l'image de la
+passerelle** (`docker build` puis `docker save` et Trivy épinglé par condensat, échec sur `HIGH` ou `CRITICAL`
+corrigeable). Décision du porteur du 02/12/2026 : l'image n'est pas livrée en V1 ; la mission V2 de la passerelle
+doit rétablir ce scan en CI avant toute livraison de la passerelle (ADR-308, consigné par le lot WP06). Aucun autre
+job ne construit d'image.
 
-**NFR-001 (décision 54).** Le plancher de **100 débits par seconde** est exigé dans ce job
-(`M8_MIN_DEBIT_RATE: "100"`, valeur par défaut du test) : Linux et PostgreSQL natif, sans la saturation de la VM
-colima qui plafonne le poste local à environ 66 débits par seconde. **Ne jamais abaisser cette valeur dans la CI** :
-`ci-workflow.spec.ts` échoue si elle est inférieure à 100, dans le job ou dans une étape. En local, le plancher reste
-réglable (`M8_MIN_DEBIT_RATE=50 npx jest ...`) ; la cadence mesurée est toujours affichée, et la preuve de référence
-est celle de la CI ou de la recette.
+**Garde du workflow** : `apps/gateway/test/startup/ci-workflow.spec.ts` (déplacé depuis `test/e2e/`, il tourne dans
+`gateway-integration`) échoue si : le job `gateway-e2e`, les suites e2e, l'image de la passerelle ou ses réglages
+reviennent sans décision ; le contrôle de stabilité ou `gateway-integration` manquent ou sont affaiblis (`|| true`,
+`|| :`, `; true`, `set +e`, `--passWithNoTests`, `if:`) ; une action n'est pas épinglée par SHA, un `continue-on-error`
+ou une écoute sur le port 80 apparaît, sur tout le workflow. Il rejoue ses règles sur des copies défectueuses.
 
-**Volumes de la recette (DoD de T114).** Le job pose `M8_E2E_LONG: "1"` : `exclusion-under-load.spec.ts` joue
-**20 bascules** sous charge (SC-002) et `release-10000.spec.ts` rend **10 000 opérations** (NFR-002, SC-003 ; mesuré à
-environ 6,6 minutes, dans la marge de 90 minutes). Sans cette variable les mêmes suites tournent en volumes réduits
-(3 bascules, 2 000 opérations) : c'est le mode de la boucle locale rapide, pas une preuve. **Ne jamais retirer ni
-changer cette valeur** : `ci-workflow.spec.ts` échoue si `M8_E2E_LONG` n'est pas `"1"` dans le job, dans une étape ou
-dans une commande. Il échoue aussi si le contrôle de stabilité, `gateway-integration`, le jest e2e ou le balayage sont
-affaiblis (`|| true`, `|| :`, `; true`, `set +e`, `--passWithNoTests`, `if:`), ou si l'appel bloquant de Trivy perd
-`--exit-code 1` ou n'exige plus à la fois `HIGH` et `CRITICAL`.
-
-**Tests de contrôle de la CI elle-même** (`apps/gateway/test/e2e/`), lancés avec la batterie e2e :
-`ci-workflow.spec.ts` (étapes présentes, non tolérantes, plancher, SHA), `acceptance-matrix.spec.ts` (chaque NFR et
-chaque SC vers un fichier de test existant, qui contient des tests et qui le nomme) et `consignation.spec.ts`
+**Tests de contrôle de la documentation** (`apps/gateway/test/e2e/`, lancés à la main avec la batterie e2e) :
+`acceptance-matrix.spec.ts` (chaque NFR et chaque SC vers un fichier de test existant) et `consignation.spec.ts`
 (OP-N100 à OP-N119 et ADR-155 à ADR-187 consignés, test de borne nommé qui existe, report dans
-`PROMPTS-A-ENVOYER.md` et `PRD.md`). Chacun rejoue ses règles sur des copies défectueuses pour prouver qu'il peut
-échouer. Dans une lane de la mission, dont les documents peuvent être en retard sur `feat/passerelle-locale`,
+`PROMPTS-A-ENVOYER.md` et `PRD.md`). Dans une lane de mission dont les documents sont en retard,
 `consignation.spec.ts` se lance avec `M8_DOCS_ROOT=<racine du checkout principal>`.
-
-**Reproduire en local** (cluster `127.0.0.1:5433`, jamais le port 80 ni 5434) :
-`cd apps/gateway && PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres npx jest -c test/e2e/jest.e2e.config.cjs
---runInBand --forceExit <fichiers>`.
 
 **Non vérifié localement** : le workflow n'a pas été exécuté sur un runner GitHub (seul son YAML et le test
 `ci-workflow.spec.ts` l'ont été). À la première exécution, surveiller : le `docker rename` du service, le client
-`pg_dump` du conteneur, la durée du job `gateway-e2e` (marge de 90 minutes), le téléchargement de la base de
-vulnérabilités de Trivy.
+`pg_dump` du conteneur.
 
 ## Répétition locale du 2026-10-14 (mission bracelets-nfc, WP20)
 

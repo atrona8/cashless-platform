@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "mission_slug": "passerelle-v2-01M8S54V",
+  "mission_id": "01M8S54VKQPW5HC5EVB04PHCGG",
+  "mission_branch": "kitty/mission-passerelle-v2-01M8S54V",
+  "target_branch": "feat/passerelle-v2",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0103_gateway_v2_guard.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_11a_rights.sql",
+        "packages/ledger-sql/tests/tests_default_acl.sql",
+        "packages/ledger-sql/tests/tests_definer_search_path.sql",
+        "packages/ledger-sql/tests/tests_edge_*.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_gateway_v2_guard.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/test/unit/contracts/contract-gateway-v2.spec.ts",
+        "packages/contracts/dart/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        ".github/CI.md",
+        ".github/workflows/ledger-tests.yml",
+        "apps/gateway/test/e2e/ci-workflow.spec.ts",
+        "apps/gateway/test/startup/ci-workflow.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/debit-authority/**",
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/test/integration/debit-authority/**",
+        "apps/api/test/integration/edge/*.spec.ts",
+        "apps/api/test/integration/edge/journal/**",
+        "apps/api/test/integration/edge/packs/**",
+        "apps/api/test/integration/edge/routes/**",
+        "apps/api/test/integration/edge/sync/**",
+        "apps/api/test/integration/end-to-end/x-roles-cases/edge.cases.ts",
+        "apps/api/test/integration/transverse/errors.spec.ts",
+        "apps/api/test/support/edge-fixtures.ts",
+        "apps/api/test/unit/errors/sqlstate-map.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/edge/gateway-v2-startup.ts",
+        "apps/api/src/main.edge.ts",
+        "apps/api/src/processes/bootstrap.ts",
+        "apps/api/test/integration/edge/process/**",
+        "apps/api/test/unit/edge/gateway-v2-startup.spec.ts",
+        "apps/api/test/unit/processes.spec.ts",
+        "apps/api/test/unit/production-guard.spec.ts",
+        "apps/gateway/src/processes/startup-guard.ts",
+        "apps/gateway/test/e2e/production-refusals.spec.ts",
+        "apps/gateway/test/startup/gateway-v2-guard.spec.ts",
+        "apps/gateway/test/startup/startup-guard.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md",
+        "docs/passation-A/note-equipes.md",
+        "docs/sync_protocol.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-c",
+        "lane-d",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    }
+  ],
+  "computed_at": "2026-12-02T06:53:33.233067+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "8aaac06d0ac839a5ddef50704e331fd5c4d2a528"
+}

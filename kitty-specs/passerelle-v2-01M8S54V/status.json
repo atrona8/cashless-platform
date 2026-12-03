@@ -1,0 +1,123 @@
+{
+  "event_count": 52,
+  "last_event_id": "01M8VC75V28G5N0F4XQ70DP05F",
+  "materialized_at": "2026-12-02T12:38:37.667122+00:00",
+  "mission_number": "",
+  "mission_slug": "passerelle-v2-01M8S54V",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 6,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6NJ3ARBACNPJ1KX0S2C3",
+      "last_transition_at": "2026-12-02T12:38:20.995472+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP01-garde-base/review-cycle-2.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP01-garde-base/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 98092,
+      "shell_pid_created_at": "1796197749.121373"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6RXMA583Y4NZDDN6GYX7",
+      "last_transition_at": "2026-12-02T12:38:24.437067+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP02-contrat-v2/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP02-contrat-v2/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 66945,
+      "shell_pid_created_at": "1796195725.031895"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6ZF0T72N81Q48MDS69T5",
+      "last_transition_at": "2026-12-02T12:38:31.136684+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP03-api-refus-bascule/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP03-api-refus-bascule/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 5781,
+      "shell_pid_created_at": "1796198507.64803"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC72M74QKRDWWSBYXP6440",
+      "last_transition_at": "2026-12-02T12:38:34.376206+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP04-demarrage-refuse/review-cycle-2.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP04-demarrage-refuse/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 23370,
+      "shell_pid_created_at": "1796204095.933715"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC6W66AEA45PVG588K8MGD",
+      "last_transition_at": "2026-12-02T12:38:27.782893+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP05-ci-sans-passerelle/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP05-ci-sans-passerelle/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 68225,
+      "shell_pid_created_at": "1796195791.819286"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8VC75V28G5N0F4XQ70DP05F",
+      "last_transition_at": "2026-12-02T12:38:37.667122+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/passerelle-v2-01M8S54V-coord/kitty-specs/passerelle-v2-01M8S54V/tasks/WP06-documents-normatifs/review-cycle-1.md",
+        "reference": "review-cycle://passerelle-v2-01M8S54V/WP06-documents-normatifs/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 31245,
+      "shell_pid_created_at": "1796205310.836687"
+    }
+  }
+}

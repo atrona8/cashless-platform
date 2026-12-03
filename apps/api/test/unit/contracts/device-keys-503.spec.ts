@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { withoutMissionA } from './gateway-v2-strip';
 
 const ROOT = join(__dirname, '../../../../..');
 const CONTRACT = join(ROOT, 'packages/contracts/openapi.yaml');
@@ -47,7 +48,8 @@ function canonical(value: Json | undefined): string {
 }
 
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
-const load = (): Obj => parse(readFileSync(CONTRACT, 'utf8')) as Obj;
+// Mission A (ADR-307, ADR-308) : ses changements sont retirés avant la comparaison à `main`.
+const load = (): Obj => withoutMissionA(parse(readFileSync(CONTRACT, 'utf8')) as Obj);
 const operation = (spec: Obj, path: string): Obj => ((spec.paths as Obj)[path] as Obj).post as Obj;
 const responses = (spec: Obj, path: string): Obj => operation(spec, path).responses as Obj;
 

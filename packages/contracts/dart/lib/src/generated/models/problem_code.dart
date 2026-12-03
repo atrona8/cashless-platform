@@ -88,6 +88,7 @@ import 'package:json_annotation/json_annotation.dart';
 /// - `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.
 /// - `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.
 /// - `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).
+/// - `GATEWAY_V2_ONLY` (422, `CL070`) : passerelle locale reportée en V2 (ADR-304) ; SQLSTATE `CL070`.
 /// - `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).
 /// - `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.
 /// - `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte.
@@ -337,7 +338,9 @@ enum ProblemCode {
   @JsonValue('SALE_LINES_INVALID')
   saleLinesInvalid('SALE_LINES_INVALID'),
   @JsonValue('PAYOUT_EXCEEDS_ENTITLEMENT')
-  payoutExceedsEntitlement('PAYOUT_EXCEEDS_ENTITLEMENT');
+  payoutExceedsEntitlement('PAYOUT_EXCEEDS_ENTITLEMENT'),
+  @JsonValue('GATEWAY_V2_ONLY')
+  gatewayV2Only('GATEWAY_V2_ONLY');
 
   const ProblemCode(this.json);
 

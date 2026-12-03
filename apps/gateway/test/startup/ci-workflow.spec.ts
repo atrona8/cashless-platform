@@ -1,22 +1,16 @@
-// T117 / DoD du lot WP25 : le workflow de CI porte les étapes qui rendent les preuves de la mission
-// opposables. Le test lit `.github/workflows/ledger-tests.yml` et échoue si :
-//   - l'étape « Stabilité du contrat (témoin positif) » manque, ou est tolérante (`continue-on-
-//     error`) ;
+// T117 (WP25) puis WP05 de la mission A : le workflow de CI porte les étapes qui rendent les preuves
+// opposables. Le job `gateway-e2e` est retiré (passerelle reportée en V2, décision S3 du 01/12/2026) ;
+// cette garde tourne désormais dans `gateway-integration` (hors du dossier e2e). Le test lit
+// `.github/workflows/ledger-tests.yml` et échoue si :
+//   - le job `gateway-e2e` revient sans décision (ni lui, ni son balayage Trivy, ni ses réglages) ;
+//   - l'étape « Stabilité du contrat (témoin positif) » manque, ou est tolérante ;
 //   - les migrations de la passerelle ou l'étape `gateway-integration` manquent ;
-//   - le job `gateway-e2e` manque (service postgres:17, ubuntu-24.04, délai propre,
-//     jest.e2e.config.cjs en
-//     série, construction et balayage de l'image) ;
-//   - `M8_MIN_DEBIT_RATE` du job `gateway-e2e` est inférieur à 100 (décision 54, NFR-001) ;
-//   - `M8_E2E_LONG` du job `gateway-e2e` n'est pas "1" (volumes de la DoD : 20 bascules, 10 000
-//     opérations) ;
-//   - une étape de stabilité, `gateway-integration`, le jest e2e ou le balayage est affaiblie par la
-//     forme de sa commande (`|| true`, `|| :`, `; true`, `set +e`, `--passWithNoTests`), porte un
-//     `if:` (comme le job `gateway-e2e`), ou l'appel bloquant de Trivy perd `--exit-code 1` ;
+//   - une étape de stabilité ou `gateway-integration` est affaiblie par la forme de sa commande
+//     (`|| true`, `|| :`, `; true`, `set +e`, `--passWithNoTests`) ou porte un `if:` ;
 //   - une action `uses:` n'est pas épinglée par SHA de commit, ou une écoute sur le port 80
-//     apparaît.
+//     apparaît (sur tout le workflow).
 // Contrôle de sensibilité : les mêmes règles sont jouées sur des copies mutées du workflow et
-//   doivent
-// toutes échouer (un contrôle qui ne peut pas échouer ne prouve rien).
+// doivent toutes échouer (un contrôle qui ne peut pas échouer ne prouve rien).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -64,13 +58,13 @@ export function violations(doc: Workflow): string[] {
   const out: string[] = [];
   const jobs = doc.jobs ?? {};
   const ledger = jobs['ledger'];
-  const e2e = jobs['gateway-e2e'];
   const steps = (job?: Job): Step[] => job?.steps ?? [];
   const named = (job: Job | undefined, text: string): Step | undefined =>
     steps(job).find((s) => (s.name ?? '').includes(text));
 
   if (!ledger) out.push('job ledger absent');
-  if (!e2e) out.push('job gateway-e2e absent');
+  if (jobs['gateway-e2e'])
+    out.push('job gateway-e2e présent : retiré par la mission A, à ne rétablir que sur décision');
 
   // Stabilité du contrat : après « Types du contrat à jour », jamais tolérante.
   const names = steps(ledger).map((s) => s.name ?? '');
@@ -100,69 +94,23 @@ export function violations(doc: Workflow): string[] {
     if (mig >= 0 && mig > integ) out.push('migrations de la passerelle après gateway-integration');
   }
 
-  // Job gateway-e2e.
-  if (e2e) {
-    if (e2e['runs-on'] !== 'ubuntu-24.04') out.push('gateway-e2e : ubuntu-24.04 attendu');
-    if (typeof e2e['timeout-minutes'] !== 'number') out.push('gateway-e2e : délai propre manquant');
-    if (!/^postgres:17$/.test(e2e.services?.['postgres']?.image ?? ''))
-      out.push('gateway-e2e : service postgres:17 attendu');
-    const runs = steps(e2e).map((s) => s.run ?? '');
-    const jest = runs.find((r) => r.includes('jest.e2e.config.cjs'));
-    if (!jest) out.push('gateway-e2e : jest.e2e.config.cjs non lancé');
-    else if (!jest.includes('--runInBand')) out.push('gateway-e2e : suites e2e hors série');
-    if (!runs.some((r) => /docker build .*apps\/gateway\/Dockerfile/.test(r)))
-      out.push('gateway-e2e : image de la passerelle non construite');
-    if (!runs.some((r) => r.includes('docker save') && /trivy@sha256:[0-9a-f]{64}/.test(r)))
-      out.push('gateway-e2e : balayage de l’image (docker save + outil épinglé) absent');
-    const rates = [
-      e2e.env?.['M8_MIN_DEBIT_RATE'],
-      ...steps(e2e).map((s) => s.env?.['M8_MIN_DEBIT_RATE']),
-    ];
-    const jobRate = Number(e2e.env?.['M8_MIN_DEBIT_RATE']);
-    if (!(jobRate >= 100)) out.push(`gateway-e2e : M8_MIN_DEBIT_RATE=${String(jobRate)} < 100`);
-    for (const r of rates) {
-      if (r !== undefined && !(Number(r) >= 100))
-        out.push(`gateway-e2e : plancher abaissé (${String(r)})`);
-    }
-    if (
-      runs.some(
-        (r) =>
-          /M8_MIN_DEBIT_RATE\s*=\s*\d+/.test(r) && !/M8_MIN_DEBIT_RATE\s*=\s*([1-9]\d{2,})/.test(r),
-      )
-    )
-      out.push('gateway-e2e : plancher abaissé dans une commande');
-  }
-
   // Étapes qui rendent les preuves opposables : aucune forme de commande tolérante, aucun `if:`.
-  if (e2e && e2e.if !== undefined) out.push('gateway-e2e : `if:` sur le job');
-  if (String(e2e?.env?.['M8_E2E_LONG']) !== '1')
-    out.push(`gateway-e2e : M8_E2E_LONG=${String(e2e?.env?.['M8_E2E_LONG'])} (attendu "1")`);
-  for (const s of steps(e2e)) {
-    if (s.env?.['M8_E2E_LONG'] !== undefined && String(s.env['M8_E2E_LONG']) !== '1')
-      out.push('gateway-e2e : M8_E2E_LONG modifié dans une étape');
-    if (/M8_E2E_LONG\s*=\s*(?!1\b)/.test(s.run ?? ''))
-      out.push('gateway-e2e : M8_E2E_LONG modifié dans une commande');
-  }
   const critical: Array<[string, Step]> = [];
   if (stab) critical.push(['stabilité du contrat', stab]);
   if (integ >= 0) critical.push(['gateway-integration', steps(ledger)[integ]!]);
-  for (const s of steps(e2e))
-    if (/jest\.e2e\.config\.cjs|docker save|docker build/.test(s.run ?? ''))
-      critical.push(['gateway-e2e', s]);
   for (const [where, s] of critical) {
     if (s.if !== undefined) out.push(`${where} : \`if:\` sur « ${s.name ?? '?'} »`);
     for (const [re, label] of WEAKENING)
       if (re.test(s.run ?? '')) out.push(`${where} : ${label} dans « ${s.name ?? '?'} »`);
   }
-  const scan = steps(e2e).find((s) => (s.run ?? '').includes('docker save'));
-  if (scan && !/--exit-code[ =]1\b/.test(scan.run ?? ''))
-    out.push('gateway-e2e : balayage sans `--exit-code 1` sur l’appel bloquant');
-  // L'appel bloquant (celui qui porte `--exit-code 1`) exige HIGH et CRITICAL (décision du 12/11).
-  for (const call of (scan?.run ?? '').split(/\n(?=\s*docker run)/)) {
-    if (!/--exit-code[ =]1\b/.test(call)) continue;
-    const sev = /--severity[ =]([A-Z,]+)/.exec(call)?.[1]?.split(',') ?? [];
-    if (!sev.includes('HIGH') || !sev.includes('CRITICAL'))
-      out.push('gateway-e2e : l’appel bloquant de Trivy doit exiger HIGH et CRITICAL');
+  // Rien de la passerelle de bout en bout ne revient en CI sans décision.
+  {
+    const all = JSON.stringify(doc);
+    if (/jest\.e2e\.config\.cjs/.test(all)) out.push('preuves e2e de la passerelle lancées en CI');
+    if (/M8_E2E_LONG|M8_MIN_DEBIT_RATE/.test(all))
+      out.push('réglages du job gateway-e2e (M8_E2E_LONG, M8_MIN_DEBIT_RATE) présents');
+    if (/apps\/gateway\/Dockerfile|aquasecurity\/trivy/.test(all))
+      out.push('image de la passerelle ou balayage Trivy présents sans décision');
   }
 
   // Le contexte `job` n'existe pas dans l'`env` d'un job : GitHub rejette alors tout le fichier.
@@ -216,10 +164,10 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
     expect(violations(load())).toEqual([]);
   });
 
-  it('le workflow est lisible et porte les deux jobs', () => {
-    expect(Object.keys(load().jobs ?? {})).toEqual(
-      expect.arrayContaining(['ledger', 'gateway-e2e']),
-    );
+  it('le workflow est lisible, porte le job ledger et plus de job gateway-e2e', () => {
+    const jobs = Object.keys(load().jobs ?? {});
+    expect(jobs).toContain('ledger');
+    expect(jobs).not.toContain('gateway-e2e');
   });
 
   describe('sensibilité : chaque mutation est détectée', () => {
@@ -261,72 +209,11 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
         /gateway-integration/,
       ],
       [
-        'job gateway-e2e retiré',
-        (d) => {
-          delete d.jobs!['gateway-e2e'];
-        },
-        /gateway-e2e absent/,
-      ],
-      [
-        'plancher NFR-001 abaissé à 99',
-        (d) => {
-          d.jobs!['gateway-e2e']!.env!['M8_MIN_DEBIT_RATE'] = '99';
-        },
-        /M8_MIN_DEBIT_RATE=99/,
-      ],
-      [
-        'plancher abaissé dans une étape',
-        (d) => {
-          d.jobs!['gateway-e2e']!.steps![0]!.env = { M8_MIN_DEBIT_RATE: '50' };
-        },
-        /plancher abaissé/,
-      ],
-      [
         'action non épinglée (tag flottant)',
         (d) => {
-          d.jobs!['gateway-e2e']!.steps![0]!.uses = 'actions/checkout@v4';
+          d.jobs!['ledger']!.steps![0]!.uses = 'actions/checkout@v4';
         },
         /non épinglée par SHA/,
-      ],
-      [
-        'balayage de l’image retiré',
-        (d) => {
-          d.jobs!['gateway-e2e']!.steps = d.jobs!['gateway-e2e']!.steps!.filter(
-            (s) => !(s.run ?? '').includes('docker save'),
-          );
-        },
-        /balayage de l’image/,
-      ],
-      [
-        'suites e2e hors série',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs'))
-              s.run = s.run!.replace('--runInBand', '');
-        },
-        /hors série/,
-      ],
-      [
-        'M8_E2E_LONG retiré du job gateway-e2e',
-        (d) => {
-          delete d.jobs!['gateway-e2e']!.env!['M8_E2E_LONG'];
-        },
-        /M8_E2E_LONG/,
-      ],
-      [
-        'M8_E2E_LONG à 0',
-        (d) => {
-          d.jobs!['gateway-e2e']!.env!['M8_E2E_LONG'] = '0';
-        },
-        /M8_E2E_LONG/,
-      ],
-      [
-        'M8_E2E_LONG abaissé dans la commande jest',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs')) s.run = `M8_E2E_LONG=0 ${s.run!}`;
-        },
-        /M8_E2E_LONG modifié/,
       ],
       [
         'stabilité du contrat suivie de || true',
@@ -404,108 +291,11 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
         /\|\| true/,
       ],
       [
-        '|| true sur le jest e2e',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs')) s.run = `${s.run!} || true`;
-        },
-        /\|\| true/,
-      ],
-      [
-        '--passWithNoTests sur le jest e2e',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs'))
-              s.run = `${s.run!} --passWithNoTests`;
-        },
-        /passWithNoTests/,
-      ],
-      [
-        'if: sur le job gateway-e2e',
-        (d) => {
-          d.jobs!['gateway-e2e']!.if = 'false';
-        },
-        /`if:` sur le job/,
-      ],
-      [
-        'if: sur l’étape jest e2e',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs')) s.if = 'false';
-        },
-        /`if:`/,
-      ],
-      [
-        'balayage : --exit-code 1 retiré',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('docker save')) s.run = s.run!.replace('--exit-code 1', '');
-        },
-        /--exit-code 1/,
-      ],
-      [
-        'balayage bloquant limité à CRITICAL',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('docker save'))
-              s.run = s.run!.replace('--severity HIGH,CRITICAL', '--severity CRITICAL');
-        },
-        /HIGH et CRITICAL/,
-      ],
-      [
-        'balayage bloquant limité à HIGH',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('docker save'))
-              s.run = s.run!.replace('--severity HIGH,CRITICAL', '--severity HIGH');
-        },
-        /HIGH et CRITICAL/,
-      ],
-      [
-        'balayage suivi de || true',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('docker save')) s.run = `${s.run!.trimEnd()} || true\n`;
-        },
-        /\|\| true/,
-      ],
-      [
-        'balayage avec set +e',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('docker save')) s.run = `set +e\n${s.run!}`;
-        },
-        /set \+e/,
-      ],
-      [
-        'contexte job dans l’env du job gateway-e2e',
-        (d) => {
-          d.jobs!['gateway-e2e']!.env!['M8_PG_CONTAINER'] = '${{ job.services.postgres.id }}';
-        },
-        /contexte `job` dans l'env du job/,
-      ],
-      [
         'if: sur le job ledger',
         (d) => {
           d.jobs!['ledger']!.if = "github.ref == 'refs/heads/none'";
         },
         /ledger : `if:` sur le job/,
-      ],
-      [
-        '; exit 0 sur le jest e2e',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs')) s.run = `${s.run!}; exit 0`;
-        },
-        /; exit 0/,
-      ],
-      [
-        '| tee sur le jest e2e',
-        (d) => {
-          for (const s of d.jobs!['gateway-e2e']!.steps!)
-            if ((s.run ?? '').includes('jest.e2e.config.cjs')) s.run = `${s.run!} | tee e2e.log`;
-        },
-        /\| tee/,
       ],
       [
         '; exit 0 sur gateway-integration',
@@ -528,25 +318,60 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
         /\| tee/,
       ],
       [
-        'M8_LOAD_WORKERS posé dans le job gateway-e2e',
+        'M8_LOAD_WORKERS posé dans le job ledger',
         (d) => {
-          d.jobs!['gateway-e2e']!.env!['M8_LOAD_WORKERS'] = '1';
+          d.jobs!['ledger']!.env!['M8_LOAD_WORKERS'] = '1';
         },
         /M8_LOAD_WORKERS/,
       ],
       [
-        'M8_OFFERED_RATE à 50 dans le job gateway-e2e',
+        'M8_OFFERED_RATE à 50 dans le job ledger',
         (d) => {
-          d.jobs!['gateway-e2e']!.env!['M8_OFFERED_RATE'] = '50';
+          d.jobs!['ledger']!.env!['M8_OFFERED_RATE'] = '50';
         },
         /M8_OFFERED_RATE=50/,
       ],
       [
         'écoute sur le port 80',
         (d) => {
-          d.jobs!['gateway-e2e']!.steps!.push({ name: 'x', run: 'docker run -p 80:80 nginx' });
+          d.jobs!['ledger']!.steps!.push({ name: 'x', run: 'docker run -p 80:80 nginx' });
         },
         /port 80/,
+      ],
+
+      [
+        'job gateway-e2e rétabli',
+        (d) => {
+          d.jobs!['gateway-e2e'] = { 'runs-on': 'ubuntu-24.04', steps: [] };
+        },
+        /gateway-e2e présent/,
+      ],
+      [
+        'preuves e2e de la passerelle relancées en CI',
+        (d) => {
+          d.jobs!['ledger']!.steps!.push({
+            name: 'x',
+            run: 'npx jest -c test/e2e/jest.e2e.config.cjs --runInBand',
+          });
+        },
+        /preuves e2e de la passerelle/,
+      ],
+      [
+        'réglage M8_E2E_LONG réapparu',
+        (d) => {
+          d.jobs!['ledger']!.env!['M8_E2E_LONG'] = '1';
+        },
+        /réglages du job gateway-e2e/,
+      ],
+      [
+        'image de la passerelle construite sans décision',
+        (d) => {
+          d.jobs!['ledger']!.steps!.push({
+            name: 'x',
+            run: 'docker build -f apps/gateway/Dockerfile .',
+          });
+        },
+        /image de la passerelle/,
       ],
     ];
     it.each(cases)('%s', (_name, mutate, expected) => {

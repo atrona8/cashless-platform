@@ -160,6 +160,27 @@ const ADDED_BY_12B2 = [
   "paths['/device-tokens/refresh'].post.description : valeur modifiée",
   "paths['/device-tokens/refresh'].post.responses.503 : clé ajoutée",
 ];
+/** Mission A (passerelle reportée en V2, ADR-307, ADR-308) : seize pointeurs exacts, voir `contract-gateway-v2.spec.ts`. */
+const ADDED_BY_A = [
+  "paths['/ledgers/{ledger_id}/debit-authority'].post.description : valeur modifiée",
+  "paths['/ledgers/{ledger_id}/debit-authority'].post.responses.422 : clé ajoutée",
+  "paths['/edge/handovers/current'].get.description : valeur modifiée",
+  "paths['/edge/handovers/current'].get.x-release : clé ajoutée",
+  "paths['/edge/handovers/{handover_id}/ack'].post.description : valeur modifiée",
+  "paths['/edge/handovers/{handover_id}/ack'].post.x-release : clé ajoutée",
+  "paths['/edge/handovers/{handover_id}/release'].post.description : valeur modifiée",
+  "paths['/edge/handovers/{handover_id}/release'].post.x-release : clé ajoutée",
+  "paths['/edge/replication-feed'].get.description : valeur modifiée",
+  "paths['/edge/replication-feed'].get.x-release : clé ajoutée",
+  "paths['/edge/sync-batches'].post.description : valeur modifiée",
+  "paths['/edge/sync-batches'].post.x-release : clé ajoutée",
+  'components.schemas.OfflinePolicy.properties.cash_topup_offline.description : valeur modifiée',
+  'components.schemas.OfflinePolicy.properties.cash_topup_offline.deprecated : clé ajoutée',
+  'components.schemas.OfflinePolicyLevel.properties.cash_topup_offline.description : valeur modifiée',
+  'components.schemas.OfflinePolicyLevel.properties.cash_topup_offline.deprecated : clé ajoutée',
+];
+const GATEWAY_V2_ONLY_BULLET =
+  '- `GATEWAY_V2_ONLY` (422, `CL070`) : passerelle locale reportée en V2 (ADR-304) ; SQLSTATE `CL070`.\n';
 const ADDED_BY_11B = [
   'components.schemas.DeviceAdmin.properties.device_model : clé ajoutée',
   'components.schemas.DeviceAdmin.properties.nfc_level : clé ajoutée',
@@ -328,7 +349,8 @@ describe('contrat de la mission 9b (C-002)', () => {
           !ADDED_BY_9C.includes(entry) &&
           !ADDED_BY_11B.includes(entry) &&
           !ADDED_BY_12B1.includes(entry) &&
-          !ADDED_BY_12B2.includes(entry),
+          !ADDED_BY_12B2.includes(entry) &&
+          !ADDED_BY_A.includes(entry),
       ),
     ).toEqual([]);
   });
@@ -453,7 +475,7 @@ describe('contrat de la mission 9b (C-002)', () => {
     expect(added(ADDED_SCHEMAS, newSchemas).sort()).toEqual([...ADDED_SCHEMAS_9C].sort());
     // Aucun code d'erreur nouveau : l'énumération des problèmes garde ses seules valeurs de la 9b.
     const codes = (doc: Obj): Json[] => (obj(schemas(doc).ProblemCode, 'p').enum as Json[]) ?? [];
-    expect(codes(next)).toEqual([...codes(base), 'PAYOUT_EXCEEDS_ENTITLEMENT']);
+    expect(codes(next)).toEqual([...codes(base), 'PAYOUT_EXCEEDS_ENTITLEMENT', 'GATEWAY_V2_ONLY']);
     // Propriété d'événement : facultative, booléenne, jamais dans `required`.
     for (const name of ['Event', 'EventUpdate']) {
       const event = obj(schemas(next)[name], name);
@@ -508,7 +530,7 @@ describe('contrat de la mission 9b (C-002)', () => {
       expect(keys(next).filter((k) => !keys(base).includes(k))).toEqual([]);
     }
     const codes = (doc: Obj): Json[] => (obj(schemas(doc).ProblemCode, 'p').enum as Json[]) ?? [];
-    expect(codes(next)).toEqual([...codes(base), 'PAYOUT_EXCEEDS_ENTITLEMENT']);
+    expect(codes(next)).toEqual([...codes(base), 'PAYOUT_EXCEEDS_ENTITLEMENT', 'GATEWAY_V2_ONLY']);
     // Propriétés ajoutées à l'existant : facultatives, jamais dans `required`, `required` inchangé.
     for (const name of ['DeviceAdmin', 'DeviceEnrollmentRequest', 'HeartbeatRequest']) {
       expect(obj(schemas(next)[name], name).required).toEqual(
@@ -579,12 +601,16 @@ describe('contrat de la mission 9b (C-002)', () => {
     const code = (doc: Obj): Obj =>
       obj(obj(obj(doc.components, 'c').schemas, 's').ProblemCode, 'p');
     const baseValues = code(base).enum as string[];
+    // Mission A (ADR-307, ADR-308) : `GATEWAY_V2_ONLY` suit, avec sa puce (gardée par `contract-gateway-v2.spec.ts`).
     expect((code(next).enum as string[]).slice(baseValues.length)).toEqual([
       'PAYOUT_EXCEEDS_ENTITLEMENT',
+      'GATEWAY_V2_ONLY',
     ]);
-    expect((code(next).description as string).replace(PROBLEM_BULLET, '')).toBe(
-      code(base).description,
-    );
+    expect(
+      (code(next).description as string)
+        .replace(PROBLEM_BULLET, '')
+        .replace(GATEWAY_V2_ONLY_BULLET, ''),
+    ).toBe(code(base).description);
     expect(code(next).description).toContain('`PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`)');
   });
 

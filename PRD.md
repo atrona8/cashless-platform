@@ -30,7 +30,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   et récupère son solde à la fin.
 - Le système tient une comptabilité en partie double par réserve d'argent (pool), calcule les frais de chaque
   intervenant et prépare les versements. (§1.1)
-- Les ventes continuent hors ligne dans des plafonds qui bornent la perte, ou via une passerelle locale sur site. (§9)
+- Les ventes continuent hors ligne dans des plafonds qui bornent la perte (la passerelle locale sur site est reportée en V2, ADR-304). (§9)
 - Contexte de lancement : Sénégal (XOF, Wave, Orange Money, BCEAO, SYSCOHADA). (§6.5, §11.1, §12.3)
 
 ## 2. Périmètre fonctionnel détaillé
@@ -189,15 +189,26 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Aucune recharge espèces hors ligne** (décision du porteur du 30/10/2026, mission 7) : `cash_topup_offline` est
   toujours faux ; un `TOPUP_CASH` porté par un lot est rejeté seul (`OFFLINE_NOT_ALLOWED`), rien n'est écrit et une
   anomalie `NON_COMPLIANT_OPERATION` porte le montant. Écart signalé à `sync_protocol.md` (§5.4, §7.5, §8, §11 cas 22
-  et 39) et à SPECIFICATION §9, à mettre en accord. La passerelle locale (mission 8) n'est pas concernée (décision du
-  porteur du 05/11/2026) : elle sert les recharges espèces sous session de caisse ouverte sur site, garde de caisse
-  inchangée.
+  et 39) et à SPECIFICATION §9 : **mis en accord par la mission A (02/12/2026, ADR-308)**. La passerelle locale
+  (mission 8, décision du porteur du 05/11/2026) servait les recharges espèces sous session de caisse ouverte sur site ;
+  elle est reportée en V2 (ci-dessous), ce passage ne vaut donc plus que pour la V2.
 - Vendeur hors ligne : session ouverte en ligne valable jusqu'à son expiration (12 h), aucune connexion hors ligne,
   aucun secret de PIN sur le terminal (porteur, 29/10/2026). Plafonds jugés sur la configuration détenue ; exposition
   = ventes non acquittées (acquittement de moins de 120 s compté, porteur 30/10/2026).
 - Snapshots produits par un processus dédié (seul détenteur des clés), une version signée par pas ; signature par un
   faux KMS refusé en production : aucun snapshot servi en production avant la mission 12b (OP-N89).
-- Passerelle locale qui prend l'autorité de débit pendant une coupure (bascule, époque, reprise forcée). (§9.7)
+- **V1 sans passerelle** (mission A, 02/12/2026, ADR-304, ADR-307, ADR-308) : l'autorité de débit reste toujours au
+  central ; le hors ligne en V1 est celui des stands, limité aux ventes et aux annulations ; pendant une coupure, le guichet
+  et les paiements par QR s'arrêtent. La base refuse l'inscription d'une passerelle et la bascule vers `EDGE` (`CL070`) ;
+  l'API répond `422 GATEWAY_V2_ONLY` à la demande de bascule ; le processus `edge` de l'API et la passerelle refusent de
+  démarrer en production ; les cinq opérations `/edge/*` sont marquées `x-release: V2` au contrat ; `cash_topup_offline`
+  reste au contrat, obsolète et toujours faux ; le job de CI `gateway-e2e` est retiré, ses tests restent lançables à la main.
+  Tout le code de la passerelle est gardé. Écarts consignés : un interrupteur de test par prestataire, ouvrable par le
+  seul propriétaire de la base (OP-N218, risque accepté par le porteur le 01/12/2026) ; collision des SQLSTATE avec la
+  SPEC 2.0 cible (OP-N219, missions B à H) ; scan Trivy de l'image de la passerelle retiré de la CI (OP-N220, décision du
+  porteur du 02/12/2026) ; droit `INSERT` de `cashless_app` sur `ledger` (OP-N221, non bloquant, étude hors mission : décision du porteur du 02/12/2026). OP-N100 à
+  OP-N113 : reclassés V2, non levés.
+- **V2** : passerelle locale qui prend l'autorité de débit pendant une coupure (bascule, époque, reprise forcée). (§9.7)
   Décisions du porteur du 05/11/2026 (mission 8) : bascule demandée par un admin par anticipation, jamais prise par la
   passerelle ; recharges espèces sur sessions de caisse ouvertes au central avant la bascule, fermées au central après
   le rendu ; aucune relève de guichet pendant la coupure ; promotion d'une passerelle de secours par handover normal ;
@@ -245,6 +256,14 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   consignées : OP-N185, OP-N186, OP-N187, OP-N188, OP-N189, OP-N190, OP-N191, OP-N192, OP-N193, OP-N194, OP-N195, OP-N196, OP-N197, OP-N198 ; OP-N194 levé avant la fusion.
 
 ### 2.8 Argent réel : PSP, caisses, rapprochements, versements (§11)
+- **Conversion en UV sur un compte de la plateforme** (besoin du porteur du 02/12/2026, mission J) : tout achat d'UV
+  (guichet, app, PSP) crédite un compte de la plateforme, puis une écriture de conversion explicite échange l'argent
+  reçu contre des UV (taux fixe 1 UV = 1 FCFA, ADR-275 ; la base reste en XOF). La plateforme est l'émetteur des UV et
+  le détenteur de l'argent reçu ; les commerçants et organisateurs sont payés par versements depuis ce compte. Change
+  les détenteurs d'ADR-294 (prestataire et détenteur du guichet) : ADR à écrire au plan de J. Objectif du porteur :
+  rester hors du régime de la monnaie électronique ; **à valider par le juriste** (la qualification dépend des règles
+  du réseau limité, §6.5, et non du nom de l'unité ; un compte de la plateforme qui reçoit l'argent destiné aux
+  commerçants peut aussi relever des services de paiement). Production bloquée par OP-B3 jusqu'à l'avis écrit.
 - Configurations PSP par organisateur, choix par événement ; interface commune d'adaptateur et faux par fournisseur
   (mission 6). Adaptateurs Wave, Orange Money, PayDunya, Stripe et coffre AWS des secrets : mission « Adaptateurs
   PSP réels », dès les accès de test obtenus (décision du porteur du 27/10/2026, OP-N81, ADR-131) ; d'ici là, aucune
@@ -344,6 +363,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Portail web festivalier ; paiement NFC sur iOS (QR uniquement).
 - Puces anti-clonage cryptographiques (Ultralight AES, NTAG 424 DNA).
 - Conversion de devises à l'intérieur d'un grand livre.
+- Passerelle locale sur site : reportée en V2 (ADR-304) ; code gardé et désactivé (ADR-308). (§9.7)
 - Remboursement par carte ; vérification d'identité en ligne (interface prévue, non implémentée). (§8.5, §6.3)
 - Variantes, remises et stock au catalogue. (§8.1)
 - Outils de sécurité automatiques en CI (reporté, OP-N37). (§13.6)
@@ -360,7 +380,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Envoi des codes à usage unique : WhatsApp puis deux fournisseurs SMS (fournisseurs à choisir sur devis). (§8.5, ADR-66)
 - Serveur d'identité OIDC pour l'authentification du personnel et les jetons d'approbation ; produit à choisir. (§3.2, §10.3)
 - Banque (virements, relevés), fournisseur d'impression des bracelets (fichier de commande, correspondance code ↔ UID). (§7.8, §11)
-- Passerelle locale sur site (mini-PC, Docker). (§9.7)
+- Passerelle locale sur site (mini-PC, Docker) : V2, désactivée en V1 (ADR-304). (§9.7)
 
 **Contraintes d'intégration** : webhooks vérifiés, stockés bruts, idempotents ; adaptateurs PSP derrière une
 interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
@@ -385,7 +405,11 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
 
 1. Paiement en ligne par bracelet en un seul aller-retour (`register_tap` → `post_transaction` → `consume_tap`). (§7.6)
 2. Paiement hors ligne puis synchronisation par lot, avec garantie du commerçant. (§9.3 à §9.6)
-3. Bascule d'autorité vers la passerelle et retour. (§9.7)
+3. V2 : bascule d'autorité vers la passerelle et retour (en V1, refusée : `CL070`, `422 GATEWAY_V2_ONLY`). (§9.7)
+4. Achat d'UV (mission J, besoin du porteur du 02/12/2026) : argent du festivalier reçu sur un compte de la
+   plateforme (guichet, app ou PSP), puis écriture de conversion explicite qui émet les UV (1 UV = 1 FCFA, base en
+   XOF), dans la même transaction ; les UV sont ensuite dépensées dans le réseau limité (§6.5). La conversion ne
+   change pas à elle seule la qualification juridique : avis écrit du juriste exigé avant la production (OP-B3).
 4. Recharge PSP : demande, webhook signé, écriture `TOPUP`, prise de caution due. (§8.5, §11.1)
 5. Recharge et remboursement en espèces au guichet, avec seconde personne au-delà du seuil. (§8.5)
 6. Activation, rattachement par code imprimé, perte et remplacement d'un bracelet. (§7.8)
@@ -630,9 +654,17 @@ Refonte SPEC 2.0, décidée par le porteur le 01/12/2026 (ADR-307 ; commandes da
 et dépendances dans `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
 ADR des patchs renumérotés 243 à 306. Puis :
 
-- A. Passerelle locale reportée en V2 (garde en base, contrat marqué V2, `sync_protocol.md` aligné) ;
+- A. Passerelle locale reportée en V2 (garde en base, contrat marqué V2, `sync_protocol.md` aligné) ; mission
+  `passerelle-v2-01M8S54V`, ADR-308. **Dette transmise** : OP-N218 et OP-N220 à la mission V2 de la passerelle
+  (`PROMPTS-A-ENVOYER.md`, non planifiée en V1) ; OP-N219 (collision des SQLSTATE `CL066` à `CL068`) aux missions B à H,
+  avant leurs migrations ; OP-N221 (droit `INSERT` de `cashless_app` sur `ledger`) : non bloquant, étude hors mission (porteur, 02/12/2026) ;
 - B. Retrait des remboursements de solde, de la mission 9c et des espèces à rendre ; casse définitive (retraits du
   contrat autorisés, ADR-307) ;
+- J. Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026) : à chaque achat
+  d'UV, l'argent du festivalier arrive sur un compte de la plateforme, et une écriture de conversion explicite
+  (taux fixe 1 UV = 1 FCFA, base toujours en XOF) émet les UV ; la plateforme devient l'émetteur des UV. Modifie les
+  détenteurs d'ADR-294 et la compensation : passe avant C, qui en hérite (puis F et H). Juriste non consulté : la
+  production reste bloquée par OP-B3 ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ;

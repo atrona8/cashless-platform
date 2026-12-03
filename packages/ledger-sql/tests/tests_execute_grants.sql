@@ -214,7 +214,9 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- ligne, version du secret des codes) ; jamais reissue_claim_codes, reissuable_media ni claim_media_reissuable
   'create_kyc_verification(uuid,uuid,text,text,text,date,uuid)',
   'revoke_kyc_verification(uuid,uuid,text)', 'wallet_pending_offline_notice(uuid)',
-  'claim_key_version_max()'
+  'claim_key_version_max()',
+  -- 0103 : mission A, WP01 (lecture de l'interrupteur de la passerelle, ADR-308)
+  'gateway_v2_enabled(uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -388,9 +390,11 @@ SELECT is(pg_temp.fns('cashless_edge'), pg_temp.sigs(ARRAY[
   -- 0066 (décision 39) : accès étroits de la réception des lots
   'edge_sync_cursor(uuid)', 'edge_sync_device_key(uuid,text)', 'edge_sync_results(uuid,uuid)',
   'edge_fee_config(uuid,text,timestamptz)', 'edge_sync_audit(uuid,text,uuid,jsonb)',
-  'edge_tap_proof(uuid,bytea,bytea,bytea)'
+  'edge_tap_proof(uuid,bytea,bytea,bytea)',
+  -- 0103 : mission A, WP01 (garde de démarrage du processus edge, ADR-308)
+  'gateway_v2_any_enabled()'
 ]::text[]::regprocedure[]),
-  'cashless_edge : liste exacte (23 fonctions, ni post_transaction ni fonction S12 brute)');
+  'cashless_edge : liste exacte (24 fonctions, ni post_transaction ni fonction S12 brute)');
 -- Mission 11a, WP03 (post-roles.sql §13c) : processus vendor-pin. Liste figée : exactement deux fonctions.
 SELECT is(pg_temp.fns('cashless_pin'), pg_temp.sigs(ARRAY[
   'begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)'

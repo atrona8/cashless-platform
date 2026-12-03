@@ -17,6 +17,8 @@ import { readAuthorityBundle } from '../device-keys/public-keys';
 import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
 import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
+import { assertEdgeSwitchOpen } from '../db/edge-switch-probe';
+import { assertEdgeProcessAllowed } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
 import { EDGE_SYNC_CENTRAL } from '../edge/sync/edge-sync-central.port';
 import { TAP_PROOF_VERIFIER } from '../edge/sync/tap-proof.port';
@@ -211,6 +213,10 @@ export async function serve(
 ): Promise<void> {
   // Même environnement que la configuration injectée (APP_CONFIG) : il faut le certificat avant de créer le serveur.
   const transport = loadConfig();
+  // Passerelle reportée en V2 (ADR-304) : refus du processus `edge` en production, avant tout le
+  // reste (aucune
+  // connexion, aucun port). Aucun réglage ne le lève.
+  if (options.listener === 'edge') assertEdgeProcessAllowed(transport.production);
   const cors = corsAllowAll();
   // Écouteur `edge` : sa propre autorité et ses propres fichiers ; l'écouteur public reste inchangé.
   const httpsOptions =
@@ -229,6 +235,16 @@ export async function serve(
     ...(httpsOptions ? { httpsOptions } : {}),
   });
   const config = assertProcessIsSafe(app);
+  // Hors production : `edge` ne démarre que si un interrupteur de test est ouvert (ADR-308), avant
+  // `app.listen`.
+  if (options.listener === 'edge') {
+    try {
+      await assertEdgeSwitchOpen(transport.edgeDatabaseUrl);
+    } catch (error) {
+      await app.close().catch(() => undefined);
+      throw error;
+    }
+  }
   applyTrustProxy(app, config.trustProxyHops);
   // Avant toute route, documentation comprise. Sans cookie : l'authentification passe par des en-têtes.
   if (cors) app.enableCors({ origin: '*', exposedHeaders: '*' });

@@ -13,6 +13,7 @@ import { APP_URL, connect } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
 import { CashWorld } from '../cash-sessions/cash-session-fixtures';
 import { withOwner } from '../../support/db';
+import { openGatewayV2 } from '../../support/edge-fixtures';
 import { DebitCases, HTTP_DEBIT_CASES } from './debit-cases';
 import { DebitWorld } from './debit-authority-world';
 
@@ -245,6 +246,7 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
     it('sous EDGE : 409 CONFLICT_STATE, session toujours ouverte ; au central ou autre cause CL029 : même code qu’avant', async () => {
       const { w } = cw;
       const gatewayId = randomUUID();
+      await withOwner((db) => openGatewayV2(db, w.ops.a));
       await withOwner((db) =>
         db.query(
           `INSERT INTO edge_gateway (id, operator_id, event_id, serial, role, status, lan_url)
