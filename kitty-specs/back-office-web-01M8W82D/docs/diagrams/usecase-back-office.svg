@@ -28,7 +28,7 @@
 <polyline points="448,887.5 1000,938.75" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,938.75 979.8007944664361,947.4673445390694 981.7509301793106,926.4629559828411" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office web, premier lot : ce que voit le personnel</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Lecture d&#x27;abord ; menus selon les rôles (x-roles) ; le serveur reste seul juge ; une seule écriture : classer une anomalie</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Planifié (plan du 02/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Relue le 03/12/2026, non fusionnée</text>
 <text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
 <text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
 <text x="275.0" y="263.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Personne organisatrice</text>
@@ -46,7 +46,7 @@
 <text x="1225.0" y="738.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Voir les demandes à deux personnes</text>
 <text x="1225.0" y="841.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Finances (lecture) et export</text>
 <text x="1225.0" y="943.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Écran « aucun accès »</text>
-<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 02/12/2026 (US1 à US8). Le détail des rôles par écran est dans contracts/bff-operations.md ; un menu masqué reste refusé par l&#x27;API (NFR-002).</text>
-<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : écritures à deux personnes, versements, clôture, gestion du personnel (second lot, missions E, F, G).</text>
+<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté et relu le 03/12/2026 (9 lots, US1 à US8). Le détail des rôles par écran est dans contracts/bff-operations.md ; un menu masqué reste refusé par l&#x27;API (NFR-002).</text>
+<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : écritures à deux personnes, versements, clôture, gestion du personnel (second lot, missions E, F, G). Solde de clôture du relevé non affiché : l&#x27;API ne le sert pas (OP-N234).</text>
 </g>
 </svg>

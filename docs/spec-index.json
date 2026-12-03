@@ -1829,7 +1829,7 @@
   {
     "mission": "back-office-web-01M8W82D",
     "titre_cas_usage": "Back-office web, premier lot (lecture d'abord, finances en lecture)",
-    "statut": "plan finalisé le 02/12/2026",
+    "statut": "relue (9 lots approuvés le 03/12/2026), non acceptée, non fusionnée",
     "user_stories": [
       {
         "titre": "Se connecter et voir ce que ses rôles permettent",
@@ -1872,7 +1872,7 @@
     ],
     "resultat_mesurable": "Parcours de démonstration réussi le 04/12/2026 sur l'API partagée en français et en anglais ; 100 % des actions non autorisées absentes de l'écran ; 100 % des refus affichés par un message lisible ; 0 jeton lisible par le navigateur",
     "hypotheses": [
-      "Données de démo de l'API partagée suffisantes, complétées par le personnel Keycloak",
+      "Données de démo de l'API partagée complétées par seed-staff et seed-backoffice-demo ; trous restants consignés (OP-N233)",
       "Routes de lecture servies (mission 11b et 9b)"
     ],
     "contraintes": [
@@ -1887,7 +1887,10 @@
       "Code d'erreur inconnu : message générique avec le code",
       "Keycloak injoignable : page de connexion sans boucle",
       "API injoignable : bannière et nouvel essai",
-      "Liste vide : message explicite"
+      "Liste vide : message explicite",
+      "Solde de clôture du relevé non servi par l'API : non affiché (OP-N234)",
+      "Recherche par numéro au format invalide : champ conservé, rien envoyé (OP-N235)",
+      "Sessions en mémoire d'une instance, Keycloak de démonstration : limites d'exploitation (OP-N230, OP-N231)"
     ],
     "fonctionnel": [
       "FR-001 Connexion",

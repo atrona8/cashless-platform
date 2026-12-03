@@ -169,7 +169,7 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
 ### Back-office web
 - Description : interfaces plateforme, prestataire, organisateur, commerçant ; double validation par demande puis
   approbation (§1.2, §3.2, §10.4).
-- Statut : 🚧 plan finalisé le 02/12/2026 (premier lot, lecture d'abord, démonstration le 04/12/2026) : application
+- Statut : 🔍 relue le 03/12/2026 (9 lots approuvés, non acceptée, non fusionnée ; code dans la lane `i`) ; premier lot, lecture d'abord, démonstration le 04/12/2026 : application
   `apps/back-office` (Next.js, relais côté serveur, jetons jamais dans le navigateur), connexion par Keycloak
   auto-hébergé, menus selon les rôles (`x-roles`), événements, ventes, anomalies (classement, seule écriture),
   recherche, terminaux et modèles, demandes à deux personnes en lecture, et **finances de l'événement en lecture**

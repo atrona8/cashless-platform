@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Planifié (plan du 02/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Relue le 03/12/2026, non fusionnée','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Planifié (plan du 02/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Relue le 03/12/2026, non fusionnée','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -104,7 +104,7 @@ files.append(usecase('usecase-back-office','Back-office web, premier lot : ce qu
   ('Personne du prestataire\n(OPERATOR_ADMIN)','Finances (lecture) et export'),
   ('Superviseur, commerçant\n(SUPERVISOR, MERCHANT)','Suivre événements et ventes'),('Superviseur, commerçant\n(SUPERVISOR, MERCHANT)','Rechercher bracelet, portefeuille, client'),
   ('Personne sans rôle','Écran « aucun accès »')],
- note="Plan du 02/12/2026 (US1 à US8). Le détail des rôles par écran est dans contracts/bff-operations.md ; un menu masqué reste refusé par l'API (NFR-002).\nHors périmètre : écritures à deux personnes, versements, clôture, gestion du personnel (second lot, missions E, F, G)."))
+ note="Implémenté et relu le 03/12/2026 (9 lots, US1 à US8). Le détail des rôles par écran est dans contracts/bff-operations.md ; un menu masqué reste refusé par l'API (NFR-002).\nHors périmètre : écritures à deux personnes, versements, clôture, gestion du personnel (second lot, missions E, F, G). Solde de clôture du relevé non affiché : l'API ne le sert pas (OP-N234)."))
 files.append(sequence('sequence-connexion-relais','Connexion du personnel et relais vers l\'API','Le jeton reste côté serveur du back-office ; le navigateur ne détient qu\'un cookie de session opaque HttpOnly',
  [P('n','Navigateur','data'),P('b','Back-office (Next.js)','primary'),P('k','Keycloak','second'),P('a','API centrale','neutral')],
  [('n','b','GET /fr/login?returnTo=/fr/events'),
@@ -121,5 +121,5 @@ files.append(sequence('sequence-connexion-relais','Connexion du personnel et rel
   ('a','a','iss/sub → app_user, rôles en base','self'),
   ('a','b','200, ou 403/404 problem+json','ret'),
   ('b','n','Réponse relayée, sans jeton','ret')],
- note="Plan du 02/12/2026 (FR-001, FR-004, NFR-001, NFR-002). Hors liste : 404 sans appel à l'API ; session expirée : 401 SESSION_EXPIRED."))
+ note="Implémenté et relu le 03/12/2026 (FR-001, FR-004, NFR-001, NFR-002). Hors liste : 404 sans appel à l'API ; session expirée : 401 SESSION_EXPIRED."))
 for f in files: print(r.render(f))
