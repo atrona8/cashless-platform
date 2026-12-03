@@ -13,5 +13,7 @@
   "purpose_tldr": "Faire passer tout achat d'UV par un compte de la plateforme, avec une écriture de conversion explicite de l'argent en UV.",
   "slug": "conversion-uv-01M8VE70",
   "target_branch": "feat/conversion-uv",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-03T15:36:12.498639+00:00"
 }
