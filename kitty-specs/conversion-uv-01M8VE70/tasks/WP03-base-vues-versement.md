@@ -12,6 +12,9 @@ requirement_refs:
 planning_base_branch: feat/conversion-uv
 merge_target_branch: feat/conversion-uv
 branch_strategy: Planning artifacts for this mission were generated on feat/conversion-uv. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/conversion-uv unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-conversion-uv-01M8VE70
+base_commit: a62496c2f7c6818b140964547879cde92333cb64
+created_at: '2026-12-03T16:07:32.228025+00:00'
 subtasks: [T011, T012, T013, T014, T015]
 phase: Phase 1 - Base de données
 agent: claude
