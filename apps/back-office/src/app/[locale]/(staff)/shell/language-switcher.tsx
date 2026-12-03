@@ -1,0 +1,28 @@
+'use client';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { LOCALES, useCommonT, useLocale, type Locale } from '@/lib/i18n';
+
+/** Même chemin et même requête, autre langue. */
+export function LanguageSwitcher() {
+  const t = useCommonT();
+  const locale = useLocale();
+  const pathname = usePathname() ?? `/${locale}`;
+  const search = useSearchParams()?.toString() ?? '';
+  const hrefFor = (target: Locale) =>
+    pathname.replace(/^\/(fr|en)(?=\/|$)/, `/${target}`) + (search ? `?${search}` : '');
+  return (
+    <div className="flex items-center gap-2 text-sm" role="group" aria-label={t('language.label')}>
+      {LOCALES.map((l) =>
+        l === locale ? (
+          <span key={l} aria-current="true" className="font-semibold">
+            {t(`language.${l}`)}
+          </span>
+        ) : (
+          <a key={l} href={hrefFor(l)} hrefLang={l} className="text-blue-700 underline">
+            {t(`language.${l}`)}
+          </a>
+        ),
+      )}
+    </div>
+  );
+}

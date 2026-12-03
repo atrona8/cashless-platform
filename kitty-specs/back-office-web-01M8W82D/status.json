@@ -1,0 +1,334 @@
+{
+  "event_count": 81,
+  "last_event_id": "01M8XS80KGMD0K6RGQ9H4KJ51K",
+  "materialized_at": "2026-12-03T11:04:45.425105+00:00",
+  "mission_number": "14",
+  "mission_slug": "back-office-web-01M8W82D",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 9,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS78RXY6EW0Q5N1KKYKX4V",
+      "last_transition_at": "2026-12-03T11:04:21.022011+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Socle pret. Versions exactes: next 15.5.29, react/react-dom 19.1.10, @tanstack/react-query 5.108.4, axios 1.22.0, openid-client 6.9.1, tailwindcss + @tailwindcss/postcss 4.3.5, @types/react 19.3.3, @types/react-dom 19.3.0, @testing-library/react 16.3.3, user-event 14.6.14, jest-dom 6.9.1 (ECART: 6.10.0 est marque deprecie par ses mainteneurs, 'breaking changes' -> 6.9.1), jest-environment-jsdom 30.5.2, @playwright/test 1.65.2, eslint-plugin-react-hooks 5.2.0. @testing-library/dom 10.4.2 vient en dependance de pair auto-installee (transitive, non declaree). AUDIT: npm audit --omit=dev signalait au depart postcss HIGH (nested sous next 15.5.29, 8.4.31, dernier 15.x) + cross-spawn CRITICAL (preexistant, via argon2/cross-env de apps/api et eslint/jest, hors liste du lot). RENFORCEMENT fait: override racine postcss 8.5.34 (package.json) -> build OK, plus de high; npm ls signale 'invalid' (next declare 8.4.31 exact), npm ci passe. RESTE critical cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, Windows seulement) : soumis au porteur. audit signatures: 720 signatures et 152 attestations verifiees. Une seule version de next/react/react-dom/openid-client. postinstall: aucun paquet ajoute par le lot (existants: @swc/core, esbuild, unrs-resolver). npm ci: ok. Jest 6 tests ok, build ok, typecheck ok, gen:roles --check ok, e2e/socle.spec.ts passe contre next start (serveur arrete par PID), en-tetes de securite servis (curl). Mutation: retrait d'un role dans operation-roles.ts -> 2 tests en echec, retabli. Retouches hors carte: apps/back-office/test/css-stub.cjs (cible du moduleNameMapper CSS de jest.config.cjs). Next dev/build en worktree avertit de 2 lockfiles (sans effet). CSP stricte non faite (renforcement possible).",
+        "Correctif du rejet : next-env.d.ts ignore par eslint (eslint . = 0) ; @testing-library/dom 10.4.2 et yaml 2.9.1 declares ; lock : seulement ces declarations ; npm ci propre ; jest 6/6, typecheck OK.",
+        "Correctif du rejet (1b4b4aad) vérifié par l'orchestrateur (mode accéléré) : eslint . = 0, Jest 6/6, typecheck OK, lock limité à @testing-library/dom 10.4.2 et yaml 2.9.1.",
+        "Commit postérieur à l'approbation (consolidate : LANE_MOVED_AFTER_APPROVAL)",
+        "Relecture du seul commit postérieur à l'approbation",
+        "Relecture du commit ab7963c postérieur à l'approbation : seul override cross-spawn 7.1.2 dans package.json, lock limité à cross-spawn, npm audit --omit=dev 0 vulnérabilité, npm ls cross-spawn 7.1.2 partout"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "auto-approval:WP01:20261203",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7BRBZ9489V61WH630FS1",
+      "last_transition_at": "2026-12-03T11:04:24.075356+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Keycloak 26.8.2 (digest dans README), royaume cashless (client confidentiel, PKCE S256, audience cashless-api, secrets substitues a l'import), seed-staff.ts idempotent (2e lancement: Rien a changer ; retrait par revoked_at teste), verifier-jeton.sh (client cashless-verif cree puis supprime, trap). Preuves sur cashless_wp02 + API lane port 3999: orga.demo 200 ORGANIZER_ADMIN, presta.demo OPERATOR_ADMIN, superviseur.demo SUPERVISOR, sansrole.demo 200 sans role, jeton altere 401; aucun client cashless-verif restant. Retouche hors carte: .env.example ajoute avec git add -f (.gitignore .env.*). Donnees de demo evenement A (LIVE): 0 vente, 0 anomalie, 0 session de caisse, 0 droit net>0 (6 positions a 0), 0 versement, 0 terminal, 0 demande PENDING. Keycloak arrete (docker compose down), API lane arretee par PID.",
+        "Relecture WP02 : royaume conforme (code et import réel), seed-staff idempotent et conforme au schéma, verifier-jeton OK (200/200/401, aucun client résiduel). Point à surveiller WP09 : 401 si seed-staff non lancé.",
+        "Commit postérieur à l'approbation (consolidate : LANE_MOVED_AFTER_APPROVAL)",
+        "Relecture du seul commit postérieur à l'approbation",
+        "Correctif 87a869bc (constat de relecture : needOperator) vérifié par l'orchestrateur (prettier, eslint, tsc strict sans erreur propre au script) ; mode accéléré du porteur",
+        "Correctif 87a869bc (constat de relecture : needOperator) vérifié par l'orchestrateur (prettier, eslint, tsc strict sans erreur propre au script) ; mode accéléré du porteur",
+        "Correctif 87a869bc (constat de relecture : needOperator) vérifié par l'orchestrateur (prettier, eslint, tsc strict sans erreur propre au script) ; mode accéléré du porteur",
+        "Correctif 87a869bc (constat de relecture : needOperator) vérifié par l'orchestrateur (prettier, eslint, tsc strict sans erreur propre au script) ; mode accéléré du porteur"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP02-keycloak-personnel-demo/review-cycle-3.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP02-keycloak-personnel-demo/review-cycle-3.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7EX4FQ22WYHR1N24NR8B",
+      "last_transition_at": "2026-12-03T11:04:27.300665+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 2af6a5b9. 105 tests serveur OK. Mutations (chaque fois >=1 test en echec, puis retablie): Origin du logout, // dans safeReturnTo (3 couches), HttpOnly, connexion non consommee, http en production, allowInsecureRequests en production, state non transmis, BO_TEST_ ignore, secret de demo accepte, fixation de session, refresh non deduplique, URL de retour issue de Host. Preuve manuelle: next start BO_ENV=production avec emetteur http://localhost => ConfigError, process.exit(1), code 1. Essai reel Keycloak (orga.demo) en curl: login 302, callback 302 vers /fr, cookie __Host-bo_sid HttpOnly Secure, aucun jeton dans la reponse. Retouches hors carte: aucune (.env.example ajoute par git add -f car .env.* est ignore). Ecart: instrumentation fait process.exit(1) (sans cela Next 15 repond 500 au lieu de s arreter) = renforcement. A relire par une personne: src/server/auth/**, src/server/session/**, src/server/config.ts, routes login/callback/logout. A noter: le journal de next dev affiche l URL du callback avec code et state (journal de Next, dev seulement, code a usage unique).",
+        "Relecture securite WP03: 105 tests OK, 10 mutations tuees (Origin logout, usage unique, garde prod, fixation, dedup refresh, allowInsecure prod, state, expire, HttpOnly). Reserves non bloquantes: denylist hotes de test contournable (localhost., 127.0.0.2, 0.0.0.0), publicUrl non verifie, id_token_hint dans Location du logout (contrat), journal next dev avec code/state."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP03-connexion-session/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP03-connexion-session/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 4399,
+      "shell_pid_created_at": "1796252272.075581",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done",
+        "T016": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7HW93KWBND06NCRY08NM",
+      "last_transition_at": "2026-12-03T11:04:30.345579+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Relais /api/bff : 24 opérations (garde de contrat), callApi, route, journal. Mutations vérifiées (9 : registre ouvert, UUID, Origin, X-Requested-With, en-têtes copiés, journal, redirection suivie/relayée, session non supprimée sur 401). Aucune retouche hors carte. Essai réel contre API : reporté à WP09.",
+        "Relecture securite WP04 : 24 operations identiques au contrat, 75 tests OK, 5 mutations rejouees (registre ouvert, Origin, UUID, redirect follow, set-cookie) toutes detectees. Reserves non bloquantes : delai 15 s sur flux CSV, Idempotency-Replayed non relaye, corps sans content-length lu avant plafond. A relire par une personne : route.ts, validate.ts, api-client.ts."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP04-relais-api/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP04-relais-api/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 16713,
+      "shell_pid_created_at": "1796256204.409711",
+      "subtasks": {
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T021": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7MTQR71ZT194RRTNB6YW",
+      "last_transition_at": "2026-12-03T11:04:33.367233+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Coquille livrée (T022-T028), signatures de interfaces.md §4 respectées. Variations : BffOperationId défini côté navigateur dans lib/api/types.ts (24 noms) ; operatorId '' pour la plateforme ; props optionnelles DataTable (emptyText, rowKey), EmptyState (text), useStaffOptional/TestStaffProvider/buildStaffValue, QueryProvider, navigation seam (bff-client) ; errors.UNAUTHENTICATED (pas UNAUTHORIZED, absent du contrat). Hors carte : aucune. Mutations vérifiées : clé en, x-pathname, canCall. Build next OK, eslint 0, jest 155 verts.",
+        "Relecture WP05 : signatures §4 conformes, 24 BffOperationId = contrat, menus filtrés x-roles, onForbidden/no-access, x-pathname écrasé, returnTo relatif, 50 tests OK ; mutations clé anglaise et onForbidden rejouées (échec constaté, rétabli). Variations acceptées."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP05-coquille/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP05-coquille/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 16713,
+      "shell_pid_created_at": "1796256204.409711",
+      "subtasks": {
+        "T022": "done",
+        "T023": "done",
+        "T024": "done",
+        "T025": "done",
+        "T026": "done",
+        "T027": "done",
+        "T028": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7QS6YEWVETR9717GS0ZN",
+      "last_transition_at": "2026-12-03T11:04:36.391083+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Écrans événements/ventes/anomalies + classement (T029-T034). Tests 80 verts, eslint/prettier/typecheck/build OK. Mutations vérifiées : clé d'idempotence regénérée, condition classifiable retirée (tests en échec, rétablis). Pas de captures (démo non reliée). Aucune retouche hors carte ; liens vers finance/devices masqués par rôle.",
+        "Relecture OK (claude, relecteur). Tests du lot 34/34 (events, sales, anomalies, i18n-keys), typecheck, eslint, prettier propres. Classement: X-Requested-With: bo via bffHttp, Idempotency-Key unique par dialogue, pas de double envoi, 409 -> message + rechargement, 422 reason dedie, bouton gate classifiable && !classification && can(). Mineurs: (1) 403 dans le dialogue de classement affiche le message FORBIDDEN generique sans appeler onForbidden() (la page, elle, passe par ErrorBanner); (2) pas de test mutation ecrit pour la cle d'idempotence mais test d'identite sur nouvel essai present."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP06-evenements-ventes-anomalies/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP06-evenements-ventes-anomalies/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 4838,
+      "shell_pid_created_at": "1796291547.845406",
+      "subtasks": {
+        "T029": "done",
+        "T030": "done",
+        "T031": "done",
+        "T032": "done",
+        "T033": "done",
+        "T034": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7TVDT2KB15GKSW8VDWZ2",
+      "last_transition_at": "2026-12-03T11:04:39.533774+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Écrans recherche (bracelet, portefeuille, client), terminaux + fiche, modèles, demandes + fiche, lecture seule. Numéro dans le corps (useMutation, ref, champ vidé). Mutation vérifiée : numéro en GET fait échouer 2 tests. Aucune retouche hors carte. Écart de forme au prompt : MediaSearchResult sans devise, soldes en UV ; DeviceAdmin porte device_model/nfc_level directement.",
+        "Relecture OK : 23 tests (search, devices, approvals, i18n-keys), typecheck, eslint, prettier propres. Numéro de téléphone : corps de requête seulement, useMutation sans variables, champ vidé à la réponse, pas d'URL/journal/stockage. Écrans en lecture seule, NFC jamais bloquant, fr/en alignés. Mineur : fichier vide parasite apps/back-office/src/features/.tsx à supprimer (WP09 ou prochain commit)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP07-recherche-terminaux-demandes/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP07-recherche-terminaux-demandes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 4829,
+      "shell_pid_created_at": "1796291546.852162",
+      "subtasks": {
+        "T035": "done",
+        "T036": "done",
+        "T037": "done",
+        "T038": "done",
+        "T039": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS7XQZA9MA7GTJNY36XPZQ",
+      "last_transition_at": "2026-12-03T11:04:42.496142+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Implémentation 1a8cafba ; vérifié par l'orchestrateur à la reprise (jest finance 18/18, typecheck, eslint, prettier) ; transition non faite par l'implémenteur (session interrompue)",
+        "Relecture OK: 23 tests (finance + i18n-keys), typecheck, eslint, prettier propres. CSV par fetch vers /api/bff/<op> (op fixe, params via URLSearchParams, cookie same-origin, X-Requested-With), nom de fichier assaini, aucun jeton. Montants via Money/Uv, types @cashless/contracts, fr/en, etats vides. Mineur: OPERATOR/PLATFORM du releve sans party_id (conforme contrat); lien de menu du releve MERCHANT limite aux affectations du profil (liste fermee, pas de filtrage de donnees)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP08-finances-evenement/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP08-finances-evenement/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 4833,
+      "shell_pid_created_at": "1796291546.895321",
+      "subtasks": {
+        "T040": "done",
+        "T041": "done",
+        "T042": "done",
+        "T043": "done",
+        "T044": "done",
+        "T045": "done"
+      }
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8XS80KGMD0K6RGQ9H4KJ51K",
+      "last_transition_at": "2026-12-03T11:04:45.425105+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Parcours contre l'API partagée (reliée à Keycloak), Chrome du poste (BO_E2E_CHANNEL=chrome), deux passages verts puis un troisième. Hors carte : aucune. Écarts : aucun. NFR-003 : listes 40-300 ms. Constats OP-N230 à N235 (solde de clôture non servi, données de démo : dates événement A, demande PENDING exécutée, relevé prestataire vide).",
+        "Review passed: 7 tests listés, eslint/prettier/typecheck OK, versions de 08-pile conformes, aucun mot de passe dans le code, OP-N230 à N235 correctement qualifiés. Parcours non lancé (API partagée). Remarques non bloquantes dans le compte rendu."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-web-01M8W82D-coord/kitty-specs/back-office-web-01M8W82D/tasks/WP09-parcours-demonstration/review-cycle-1.md",
+        "reference": "review-cycle://back-office-web-01M8W82D/WP09-parcours-demonstration/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 16516,
+      "shell_pid_created_at": "1796293446.793403",
+      "subtasks": {
+        "T046": "done",
+        "T047": "done",
+        "T048": "done",
+        "T049": "done"
+      }
+    }
+  }
+}

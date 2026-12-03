@@ -1,0 +1,115 @@
+'use client';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { DataTable } from '@/components/data-table';
+import { DateTime } from '@/components/date-time';
+import { ErrorBanner } from '@/components/error-banner';
+import { LoadMore } from '@/components/load-more';
+import { PageHeader } from '@/components/page-header';
+import { RequireOperation } from '@/components/require-operation';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { useCursorList } from '@/lib/api/use-cursor-list';
+import type { components } from '@cashless/contracts';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { DEVICES_MESSAGES, enumLabel } from './messages';
+import { NfcBadge } from './nfc-badge';
+
+type Device = components['schemas']['DeviceAdmin'];
+const STATUSES = ['ACTIVE', 'SUSPENDED', 'REVOKED'] as const;
+const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', SUSPENDED: 'warn', REVOKED: 'danger' };
+
+export function DevicesScreen() {
+  return (
+    <RequireOperation op="listDevices">
+      <DevicesList />
+    </RequireOperation>
+  );
+}
+
+function DevicesList() {
+  const t = useT(DEVICES_MESSAGES);
+  const tc = useCommonT();
+  const locale = useLocale();
+  const eventId = useSearchParams()?.get('eventId') ?? undefined;
+  const [status, setStatus] = useState('');
+  const list = useCursorList<Device>('listDevices', {
+    event_id: eventId,
+    status: status || undefined,
+  });
+  const none = t('none');
+  return (
+    <>
+      <PageHeader
+        title={t('title')}
+        subtitle={eventId ? t('filter.event', { id: eventId.slice(0, 8) }) : undefined}
+      />
+      <p className="mb-4 text-xs text-slate-500">{t('nfc.hint')}</p>
+      <div className="mb-4 flex items-center gap-2">
+        <Label htmlFor="device-status">{t('filter.status')}</Label>
+        <select
+          id="device-status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+        >
+          <option value="">{t('filter.all')}</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {enumLabel(t, 'status', s)}
+            </option>
+          ))}
+        </select>
+      </div>
+      {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
+      {list.loading && list.items.length === 0 ? (
+        <p className="text-sm text-slate-600">{tc('loading')}</p>
+      ) : !list.error ? (
+        <DataTable<Device>
+          emptyText={t('empty')}
+          rows={list.items}
+          rowKey={(d) => d.device_id}
+          columns={[
+            {
+              key: 'serial',
+              header: t('col.serial'),
+              cell: (d) => (
+                <Link
+                  className="text-blue-700 underline"
+                  href={`/${locale}/devices/${d.device_id}`}
+                >
+                  {d.serial}
+                  {d.station_name ? ` (${d.station_name})` : ''}
+                </Link>
+              ),
+            },
+            {
+              key: 'status',
+              header: t('col.status'),
+              cell: (d) => (
+                <Badge tone={TONES[d.status] ?? 'neutral'}>
+                  {enumLabel(t, 'status', d.status)}
+                </Badge>
+              ),
+            },
+            {
+              key: 'model',
+              header: t('col.model'),
+              cell: (d) =>
+                d.device_model ? `${d.device_model.manufacturer} ${d.device_model.model}` : none,
+            },
+            { key: 'nfc', header: t('col.nfc'), cell: (d) => <NfcBadge level={d.nfc_level} /> },
+            {
+              key: 'seen',
+              header: t('col.lastSeen'),
+              cell: (d) => (d.last_seen_at ? <DateTime iso={d.last_seen_at} /> : none),
+            },
+            { key: 'event', header: t('col.event'), cell: (d) => d.event_id?.slice(0, 8) ?? none },
+          ]}
+        />
+      ) : null}
+      <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+    </>
+  );
+}

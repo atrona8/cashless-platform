@@ -1,0 +1,170 @@
+// Sécurité : relais fermé vers l'API (24 opérations), jeton ajouté côté serveur seulement, POST protégés par
+// Origin + X-Requested-With, en-têtes de réponse en liste blanche. À faire relire par une personne.
+import { NextRequest } from 'next/server';
+import { getBoConfig } from '@/server/config';
+import { getAccessToken } from '@/server/auth/access-token';
+import { SESSION_COOKIE, clearedCookieOptions } from '@/server/session/cookie';
+import { getSessionStore } from '@/server/session/store';
+import { findOperation, type BffOperation } from '@/server/bff/operations';
+import {
+  filterQuery,
+  isUuid,
+  readJsonBody,
+  validateIdempotencyKey,
+  validatePathValues,
+} from '@/server/bff/validate';
+import { logBff } from '@/server/bff/log';
+import { ApiUnavailableError, callApi } from '@/server/api-client';
+
+export const dynamic = 'force-dynamic';
+
+const RELAYED_HEADERS = [
+  'content-type',
+  'retry-after',
+  'content-disposition',
+  'x-request-id',
+  'x-unmapped-count',
+] as const;
+
+type Ctx = { params: Promise<{ operation: string }> };
+
+const TITLES: Record<number, string> = {
+  400: 'Requête invalide',
+  401: 'Session expirée',
+  403: 'Interdit',
+  404: 'Introuvable',
+  502: 'Service indisponible',
+};
+const CODES: Record<number, string> = {
+  400: 'VALIDATION_FAILED',
+  401: 'SESSION_EXPIRED',
+  403: 'FORBIDDEN',
+  404: 'NOT_FOUND',
+  502: 'SERVICE_UNAVAILABLE',
+};
+
+function problem(status: number, requestId: string, extra?: HeadersInit): Response {
+  const headers = new Headers(extra);
+  headers.set('content-type', 'application/problem+json');
+  headers.set('cache-control', 'no-store');
+  return new Response(
+    JSON.stringify({
+      type: 'about:blank',
+      title: TITLES[status],
+      status,
+      code: CODES[status],
+      request_id: requestId,
+    }),
+    { status, headers },
+  );
+}
+
+async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): Promise<Response> {
+  const started = Date.now();
+  const incoming = request.headers.get('x-request-id');
+  const requestId = isUuid(incoming) ? incoming : crypto.randomUUID();
+  const { operation } = await ctx.params;
+  let sub: string | undefined;
+  const finish = (res: Response): Response => {
+    logBff({
+      operationId: findOperation(operation) ? operation : '(inconnue)',
+      status: res.status,
+      durationMs: Date.now() - started,
+      requestId,
+      sub,
+    });
+    return res;
+  };
+
+  try {
+    // 1. liste fermée : ni session ni API pour une opération inconnue ou une mauvaise méthode
+    const op: BffOperation | undefined = findOperation(operation);
+    if (!op || op.method !== method) return finish(problem(404, requestId));
+
+    // 2. écritures : même origine et en-tête personnalisé (pas de repli sur Referer)
+    if (method === 'POST') {
+      const origin = request.headers.get('origin');
+      const expected = new URL(getBoConfig().publicUrl).origin;
+      if (origin !== expected || request.headers.get('x-requested-with') !== 'bo') {
+        return finish(problem(403, requestId));
+      }
+    }
+
+    // 3. validation
+    const search = request.nextUrl.searchParams;
+    const path = validatePathValues(op, search);
+    if (!path.ok) return finish(problem(400, requestId));
+    let idempotencyKey: string | undefined;
+    if (op.idempotent) {
+      const key = validateIdempotencyKey(request.headers.get('idempotency-key'));
+      if (!key.ok) return finish(problem(400, requestId));
+      idempotencyKey = key.value;
+    }
+    let body: unknown;
+    if (method === 'POST') {
+      const parsed = await readJsonBody(request);
+      if (!parsed.ok) return finish(problem(400, requestId));
+      body = parsed.value;
+    }
+
+    // 4. session
+    const sid = request.cookies.get(SESSION_COOKIE)?.value;
+    const access = await getAccessToken(sid);
+    if (!access.ok) return finish(expired(requestId));
+    sub = getSessionStore().get(access.sessionId)?.subject;
+
+    // 5. appel
+    const locale = (request.headers.get('accept-language') ?? '').toLowerCase().startsWith('en')
+      ? 'en'
+      : 'fr';
+    let upstream: Response;
+    try {
+      upstream = await callApi(op, {
+        pathValues: path.value,
+        query: filterQuery(op, search),
+        body,
+        token: access.token,
+        locale,
+        idempotencyKey,
+        requestId,
+      });
+    } catch (err) {
+      if (err instanceof ApiUnavailableError) return finish(problem(502, requestId));
+      throw err;
+    }
+
+    if (upstream.status === 401) {
+      void upstream.body?.cancel();
+      getSessionStore().delete(access.sessionId);
+      return finish(expired(requestId));
+    }
+    // une redirection de l'API n'est jamais suivie ni relayée
+    if (upstream.status >= 300 && upstream.status < 400) {
+      void upstream.body?.cancel();
+      return finish(problem(502, requestId));
+    }
+
+    const headers = new Headers();
+    for (const name of RELAYED_HEADERS) {
+      const value = upstream.headers.get(name);
+      if (value !== null) headers.set(name, value);
+    }
+    headers.set('cache-control', 'no-store');
+    return finish(new Response(upstream.body, { status: upstream.status, headers }));
+  } catch {
+    return finish(problem(502, requestId));
+  }
+}
+
+function expired(requestId: string): Response {
+  const res = problem(401, requestId);
+  const o = clearedCookieOptions();
+  res.headers.append(
+    'set-cookie',
+    `${SESSION_COOKIE}=; Max-Age=0; Path=${o.path}; HttpOnly; Secure; SameSite=Lax`,
+  );
+  return res;
+}
+
+export const GET = (request: NextRequest, ctx: Ctx) => handle(request, ctx, 'GET');
+export const POST = (request: NextRequest, ctx: Ctx) => handle(request, ctx, 'POST');

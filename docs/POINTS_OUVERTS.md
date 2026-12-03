@@ -4154,3 +4154,66 @@ Mission B, compte rendu de WP09. **Bloque la production : non.**
   `PER_REFUND` à décider (retraits du contrat, ADR-307). **Condition de levée.** Textes réécrits, valeurs retirées ou
   conservées par décision.
 - **Consigne aux équipes.** `docs/passation-B/note-equipes.md` § 2 (« restes non retirés »).
+
+### OP-N230 — Back-office : sessions en mémoire d'une seule instance (3 décembre 2026)
+
+Mission `back-office-web`, WP09. **Limite d'exploitation, pas un écart de sécurité.** **Bloque la production : oui, à
+plusieurs instances.**
+
+- **Constat.** Les sessions du back-office vivent dans la mémoire du processus : un redémarrage déconnecte tout le
+  monde, et deux instances ne partagent pas leurs sessions (pas de répartition de charge).
+- **Risque.** Disponibilité seulement ; aucun jeton n'en sort (NFR-001 tenue).
+- **Mission qui le lève.** À décider : second lot du back-office ou mission 13. **Condition de levée.** Magasin de
+  sessions partagé avant toute production à plusieurs instances. Ne bloque pas la démonstration.
+
+### OP-N231 — Keycloak de démonstration en mode développement (3 décembre 2026)
+
+Mission `back-office-web`, WP09. **Limite d'exploitation. Bloque la production : oui.**
+
+- **Constat.** Keycloak 26 tourne en mode développement : HTTP local, base H2, secrets publics (`tools/keycloak`). L'API
+  et le back-office refusent ces réglages en configuration de production (garde de production testée).
+- **Mission qui le lève.** À planifier avec l'hébergement (OP-N11). **Condition de levée.** TLS, base durable,
+  sauvegarde, comptes et secrets propres à la production.
+
+### OP-N232 — Back-office : limites de la connexion et de la session (3 décembre 2026)
+
+Mission `back-office-web`, relecture de WP03, consignées par WP09. **Limites d'exploitation ; aucune n'affaiblit une
+règle de la spécification.** **Bloque la production : non** (à soumettre au porteur).
+
+- **`next dev`.** Le journal imprime l'URL de retour Keycloak (code d'autorisation et `state`) en développement
+  seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas.
+- **Déconnexion.** `id_token_hint` passe dans l'adresse de redirection vers Keycloak (navigateur, journaux de Keycloak),
+  comme le prévoit `contracts/session.md` ; jamais lisible par le JavaScript de l'application.
+- **Connexions en cours.** Plafonnées à 1000, éviction de la plus ancienne : un flot de `/login` anonymes peut annuler
+  des connexions légitimes (déni de service léger).
+- **Durée de session.** Pas de durée absolue : inactivité 30 min plus jeton de rafraîchissement Keycloak (8 h) ; magasin
+  en mémoire (voir OP-N230).
+- **Safari.** Refuse le cookie `Secure` en `http://localhost` ; la démonstration se fait sur Google Chrome.
+- **Condition de levée.** Plafond par adresse et durée absolue de session à décider avec le porteur.
+
+### OP-N233 — Données de démonstration : trous constatés par le parcours (3 décembre 2026)
+
+Mission `back-office-web`, WP09. **Bloque la production : non.**
+
+- **Constat.** Sur l'API partagée, après `seed-demo`, `seed-staff` et `seed-backoffice-demo` : l'événement A n'a ni début
+  ni fin (écran « Non fixée », dates de l'export comptable non préremplies) ; la demande `PENDING` du seed est déjà
+  `Executed` (filtre « En attente » vide) ; le relevé du prestataire est vide (état vide affiché) ; une seule anomalie
+  classable, classée au premier passage (le second passage constate qu'aucune n'est classable).
+- **Traitement.** Le parcours constate ces états sans les éviter ; à compléter par le script de données (lane-b).
+
+### OP-N234 — Relevé : le solde de clôture n'est pas servi par l'API (3 décembre 2026)
+
+Mission `back-office-web`, WP09 (écran de WP08). **Bloque la production : non.**
+
+- **Constat.** `closing_balance` est facultatif au contrat et l'API ne le sert pas
+  (`apps/api/src/statements/party-statement.service.ts`) ; l'écran n'affiche donc aucun solde de clôture. Le prompt de
+  WP09 attendait « solde affiché » : seules les lignes du relevé sont montrées.
+- **Mission qui le lève.** Celle qui sert `closing_balance` côté API (ou un calcul côté écran, à décider).
+
+### OP-N235 — Recherche par numéro : champ non vidé si le format est invalide (3 décembre 2026)
+
+Mission `back-office-web-01M8W82D`, WP07, consigné par WP09. **Bloque la production : non.**
+
+- **Constat.** Le champ du numéro est vidé après une recherche partie ; si le format E.164 est invalide, la recherche
+  n'est pas envoyée et le champ garde le numéro saisi (rien n'est écrit dans l'URL ni le journal).
+- **Risque.** Donnée personnelle laissée à l'écran jusqu'à correction ; aucun stockage.

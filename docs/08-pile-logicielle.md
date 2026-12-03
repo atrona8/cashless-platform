@@ -31,17 +31,21 @@ Légende « Statut » : **en place** (déjà dans le dépôt) · **cible** (à i
 | Observabilité | AWS CloudWatch | service managé | cible | |
 | Documentation d'API | Swagger UI (CDN) | 5.34.0 | en place (sans dépendance) | page `/docs` hors production seulement, qui affiche `openapi.yaml` tel quel ; Swagger UI chargé depuis le CDN jsDelivr, version épinglée, intégrité SRI ; `@nestjs/swagger` et `swagger-ui-dist` écartés (dépendance à `@scarf/scarf`, script d'installation qui envoie des statistiques) ; ADR-153 |
 
-## 2. Back-office (mission 11)
+## 2. Back-office (mission 11, premier lot `back-office-web`)
 
-| Logiciel | Version | Statut |
-|---|---|---|
-| Next.js | 15 | cible |
-| react / react-dom | 19 | cible |
-| tailwindcss | 4 | cible |
-| shadcn/ui | copié dans le projet (pas de paquet npm) | cible |
-| @tanstack/react-query | 5 | cible |
-| axios | 1 | cible |
-| Types de l'API | générés depuis `openapi.yaml` (`packages/contracts`) | en place |
+| Logiciel | Version | Statut | Remarque |
+|---|---|---|---|
+| Next.js | 15.5.29 | en place | App Router ; `next build` puis `next start` pour la démonstration |
+| react / react-dom | 19.1.10 | en place | |
+| tailwindcss / @tailwindcss/postcss | 4.3.5 | en place | |
+| shadcn/ui | copié dans le projet (pas de paquet npm) | en place | copié, sans Radix (R-06 de la mission) |
+| @tanstack/react-query | 5.108.4 | en place | |
+| axios | 1.22.0 | en place | client du relais `/api/bff` (`X-Requested-With`) |
+| openid-client | 6.9.1 | en place | connexion Keycloak, code d'autorisation avec PKCE (décision `01M8W8BV58D68BYM1B1D5T8HGT`) |
+| Jest, Testing Library (`@testing-library/react` 16.3.3, `dom` 10.4.2, `jest-dom` 6.9.1, `user-event` 14.6.14), `jest-environment-jsdom` 30.5.2 | versions de `apps/back-office/package.json` | en place | tests des écrans avec relais simulé (décision `01M8W8C2SEYH7A03GQFFYFYDZF`) |
+| Playwright (`@playwright/test`) | 1.65.2 | en place | parcours de démonstration `e2e/demo/` ; sur macOS 13, Chromium de Playwright indisponible : `BO_E2E_CHANNEL=chrome` (Google Chrome du poste) |
+| Keycloak (serveur d'identité) | 26.8.2 (`quay.io/keycloak/keycloak`) | en place (démonstration seulement) | mode développement, voir OP-N231 ; décision `01M8W83JNBPVS2Z6M1265C27BT` |
+| Types de l'API | générés depuis `openapi.yaml` (`packages/contracts`) | en place | |
 
 ## 3. App terminal et app festivalier (missions 10 et 12)
 

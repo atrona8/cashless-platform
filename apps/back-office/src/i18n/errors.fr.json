@@ -1,0 +1,20 @@
+{
+  "errors.generic": "Erreur {code}",
+  "errors.VALIDATION_FAILED": "Certaines informations sont invalides. Vérifiez la saisie.",
+  "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "Ce type d'anomalie ne peut pas être classé depuis le back-office.",
+  "errors.UNAUTHENTICATED": "Votre session n'est plus valide. Reconnectez-vous.",
+  "errors.FORBIDDEN": "Vous n'avez pas le droit d'effectuer cette action.",
+  "errors.NOT_FOUND": "Cet élément est introuvable.",
+  "errors.RATE_LIMITED": "Trop de requêtes, réessayez dans {s} s.",
+  "errors.RATE_LIMITED_NO_DELAY": "Trop de requêtes, réessayez dans quelques instants.",
+  "errors.INTERNAL_ERROR": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
+  "errors.SERVICE_UNAVAILABLE": "Le service est momentanément indisponible. Réessayez dans un instant.",
+  "errors.IDEMPOTENCY_KEY_REQUIRED": "La demande est incomplète. Réessayez.",
+  "errors.IDEMPOTENCY_KEY_REUSED": "Cette demande a déjà été envoyée avec un contenu différent. Rechargez la page.",
+  "errors.IDEMPOTENCY_KEY_IN_PROGRESS": "Cette demande est déjà en cours de traitement. Patientez un instant.",
+  "errors.CONFLICT_STATE": "Cet élément a déjà changé d'état. Rechargez la page.",
+  "errors.PAYLOAD_TOO_LARGE": "La demande est trop volumineuse.",
+  "errors.SESSION_EXPIRED": "Votre session a expiré. Reconnectez-vous.",
+  "errors.NETWORK_ERROR": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+  "errors.UNKNOWN": "Une erreur inattendue est survenue. Réessayez."
+}

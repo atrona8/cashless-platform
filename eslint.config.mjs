@@ -1,6 +1,7 @@
 // ESLint (flat config) — monorepo cashless.
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
 
 const NO_FLOAT_MESSAGE =
   'Montants en bigint uniquement (SPECIFICATION §5.5) : pas de flottant ni de conversion Number.';
@@ -16,6 +17,10 @@ export default tseslint.config(
       '.worktrees/**',
       '.kittify/**',
       'kitty-specs/**',
+      'apps/back-office/.next/**',
+      'apps/back-office/next-env.d.ts',
+      'apps/back-office/playwright-report/**',
+      'apps/back-office/test-results/**',
     ],
   },
   js.configs.recommended,
@@ -37,12 +42,32 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', 'apps/back-office/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+    },
+  },
+  {
+    // Back-office : code navigateur (composants) et crochets React.
+    files: ['apps/back-office/**/*.tsx'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+    },
+  },
+  {
+    files: ['apps/back-office/src/**/*.{ts,tsx}'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        fetch: 'readonly',
+        navigator: 'readonly',
+      },
     },
   },
   {
