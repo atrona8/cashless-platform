@@ -66,15 +66,16 @@ la dette de la session est arrêtée par moyen de paiement.
 
 **Why this priority**: le guichet reste le premier lieu d'achat d'UV en festival.
 
-**Independent Test**: enregistrer des achats en espèces et en « Autre », fermer la caisse : la dette du détenteur
-envers la plateforme égale la somme des achats, par moyen.
+**Independent Test**: enregistrer des achats en espèces, fermer la caisse : la dette du détenteur envers la
+plateforme égale la somme des achats.
 
 **Acceptance Scenarios**:
 
 1. **Given** une session de caisse ouverte, **When** le caissier enregistre un achat de 5 000 FCFA en espèces,
    **Then** 5 000 UV sont émises et la dette du détenteur envers la plateforme augmente de 5 000 FCFA.
-2. **Given** une session avec 50 000 FCFA d'espèces et 20 000 FCFA « Autre » (Wave), **When** la caisse est fermée,
-   **Then** la dette de la session est arrêtée à 50 000 FCFA en espèces et 20 000 FCFA en Wave.
+2. **Given** une session avec 50 000 FCFA d'espèces, **When** la caisse est fermée, **Then** la dette de la session
+   est arrêtée à 50 000 FCFA (le moyen « Autre » et sa dette par moyen viennent avec la mission C, amendement du plan
+   du 03/12/2026).
 
 ---
 
@@ -166,7 +167,7 @@ conversion et la dette du guichet ; les équipes clientes sont prévenues des ch
 | FR-001 | Compte de la plateforme par devise | En tant que plateforme, je veux un compte par devise qui reçoit l'argent de tous les achats d'UV, de tous les prestataires. (US1, US2) | High | Open | [build] | no |
 | FR-002 | Écriture de conversion explicite | En tant qu'émetteur, je veux que chaque achat d'UV écrive, dans une seule transaction, l'argent reçu ou dû à la plateforme puis sa conversion en UV au taux fixe 1 UV = 1 FCFA. (US1, US2) | High | Open | [build] | no |
 | FR-003 | Achats par PSP sur le compte de la plateforme | En tant que plateforme, je veux que les paiements par PSP arrivent sur les comptes marchands de la plateforme et soient convertis à la confirmation, une seule fois par paiement. (US1) | High | Open | [build] | no |
-| FR-004 | Dette du guichet | En tant que plateforme, je veux que chaque achat d'UV au guichet (espèces, « Autre ») inscrive une dette du détenteur du guichet envers la plateforme, arrêtée par moyen de paiement à la fermeture de caisse. (US2) | High | Open | [build] | no |
+| FR-004 | Dette du guichet | En tant que plateforme, je veux que chaque achat d'UV au guichet en espèces inscrive une dette du détenteur du guichet envers la plateforme, arrêtée à la fermeture de caisse ; le moyen « Autre » suit le même modèle avec la mission C (amendement du 03/12/2026). (US2) | High | Open | [build] | no |
 | FR-005 | Réception des versements du guichet | En tant que plateforme, je veux enregistrer la réception des versements du détenteur du guichet, qui diminuent sa dette sans jamais émettre d'UV. (US3) | High | Open | [build] | no |
 | FR-006 | Règlement bloqué par une dette ouverte | En tant que plateforme, je veux que le règlement d'un événement soit refusé tant qu'une dette du guichet y reste ouverte. (US3) | High | Open | [build] | no |
 | FR-007 | Versement unique au prestataire | En tant que plateforme, je veux préparer, à la fin de l'événement, un versement unique au prestataire, justifié écriture par écriture. (US4) | Medium | Open | [build] | no |

@@ -41,6 +41,33 @@ La synthèse annonçait un nouveau SQLSTATE pour le refus du règlement. Les con
 déjà avec `CL019` et un motif nommé (`event_transition_conditions`, migration `0084`) : la dette ouverte devient une
 condition nommée `DESK_DEBT_OPEN` sous `CL019`. Aucun SQLSTATE nouveau, donc OP-N219 sans objet ici.
 
+### Précisions du plan (03/12/2026, après l'addendum documentaire)
+
+Points relevés à la relecture du plan ; aucun n'affaiblit la sécurité.
+
+1. **Moyen « Autre » au guichet : mission C.** `main` ne connaît pas `TOPUP_OTHER` (ADR-298, non codé). J couvre les
+   espèces (`TOPUP_CASH`) ; la dette « Autre » et sa ventilation par moyen viennent avec C, sur le même modèle (comptes
+   « Autre » au nom du détenteur du guichet). La spec est amendée en conséquence (US2 scénario 2, FR-004, C-005).
+2. **Casse : règle actuelle inchangée.** Sa destination reste celle du profil et du contrat (`ORG_CASSE`, `OPE_CASSE`
+   ou `L-LEGAL-CASSE`, `closing/calculators/breakage.ts`). La part de l'organisateur et du prestataire entre dans le
+   versement unique ; la plateforme ne garde que sa redevance. Le mot « chez nous » du directeur (B, D4) est lu comme
+   « dans le système », non comme « à la plateforme » : à confirmer par le porteur s'il voulait la casse à la
+   plateforme (ce serait un changement de contrat, hors J).
+3. **Versement unique = somme des droits nets existants.** Après les étapes de règlement actuelles (casse, frais du
+   prestataire, redevance de la plateforme, frais PSP déjà imputés par `fee_rule`), le versement au prestataire est la
+   somme des droits nets des commerçants, de l'organisateur et du prestataire ; la redevance de la plateforme reste un
+   droit séparé. Aucun calcul de frais nouveau.
+4. **Retenue d'une dette passée en créance.** `DESK_DEBT_TO_OPERATOR` débite `L-OPE-PERTES` : le droit net du
+   prestataire baisse d'autant, donc son versement. S'il devient négatif, c'est la créance restante : la condition
+   existante « droits nets soldés » garde le passage à `CLOSED` refusé jusqu'à son règlement, enregistré par
+   l'`ADJUSTMENT` à deux existant.
+5. **Annulation au guichet.** La contre-passation (`REVERSAL`) inverse toutes les lignes d'origine
+   (`ledger/builders/festival/reversal.ts`) : conversion et dette s'annulent ensemble, sans code nouveau ; un test le
+   prouve.
+6. **Tests de borne de P3** (règle 3, même sans point ouvert) : passage en créance refusé avant le délai, refusé avec
+   une seule personne ou une personne hors plateforme, et jamais d'UV émise par une réception de dépôt.
+7. **Données de démo** : un événement `PLATFORM` ajouté aux données de démonstration (IC-08).
+
 ## Technical Context
 
 **Language/Version**: TypeScript 5.x sur Node.js 22 (API NestJS) ; PostgreSQL 17 (migrations SQL, pgTAP) ; Python 3 (générateurs `gen_tests.py`, `gen_golden.py`, moteur de référence)

@@ -13,7 +13,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 
 | Point | Sujet | Bloque le code | Bloque la production | Qui décide |
 |---|---|---|---|---|
-| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | Levé pour les missions A à I (décision du porteur du 01/12/2026) ; **Oui** hors de ces missions | **Oui** | Porteur du projet, avec le juriste |
+| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | Levé pour les missions A à I (décision du porteur du 01/12/2026) et J (03/12/2026) ; **Oui** hors de ces missions | **Oui** | Porteur du projet, avec le juriste |
 | OP-N3 | Taxes, caution acquise, correspondance SYSCOHADA (la casse est tranchée : ADR-67) | Non | **Oui** | Expert-comptable |
 | OP-N11 | Région d'hébergement AWS : Paris (`eu-west-3`) retenue à titre provisoire (ADR-65) | Non | **Oui** (confirmation) | Mesure de latence et juriste |
 | OP-N12 | Durées de conservation des données | Non | **Oui** | Juriste |
@@ -252,6 +252,8 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 - **Décision du porteur du 01/12/2026** : « bloque le code » **levé pour les missions A à I** de la refonte, qui suivent
   la SPEC 2.0 (`PROMPTS-A-ENVOYER.md`) ; **bloque la production : toujours Oui** jusqu'à l'avis écrit du juriste (seul
   le mode `NONE` de l'app en production d'ici là). Ordre retenu : A, puis B.
+- **Décision du porteur du 03/12/2026** : la levée de « bloque le code » vaut aussi pour la **mission J** (conversion en
+  UV, ADR-313) ; bloque la production : toujours Oui.
 
 ## 2. Points qui ne bloquent pas le code
 
