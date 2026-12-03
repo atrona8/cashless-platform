@@ -1,0 +1,102 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-02T13:13:55.016845Z",
+      "decision_id": "01M8VE7SJ812B95DM00RBAKBB1",
+      "final_answer": "La plateforme, un compte pour tous les prestataires",
+      "input_key": "platform_holder_scope",
+      "mission_id": "01M8VE70YFB39FMYQQAZRF8GZS",
+      "mission_slug": "conversion-uv-01M8VE70",
+      "opened_by": "cli",
+      "options": [
+        "La plateforme, un compte pour tous les prestataires",
+        "Chaque prestataire, son propre compte",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Qui est \u00ab nous \u00bb : la plateforme (au-dessus de tous les prestataires) ou chaque prestataire ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T13:17:21.337776Z",
+      "resolved_by": null,
+      "slot_key": "specify.holder.which-platform",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T13:17:29.194972Z",
+      "decision_id": "01M8VEEAQA2A1JX8ABNM757KDT",
+      "final_answer": "A: guichet encaisseur pour la plateforme, dette du detenteur du guichet envers la plateforme, versee par lui",
+      "input_key": "desk_cash_to_platform",
+      "mission_id": "01M8VE70YFB39FMYQQAZRF8GZS",
+      "mission_slug": "conversion-uv-01M8VE70",
+      "opened_by": "cli",
+      "options": [
+        "A: guichet encaisseur pour la plateforme, dette du detenteur du guichet envers la plateforme",
+        "B: plus d encaissement hors plateforme au guichet",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Au guichet (especes et Autre), comment l argent rejoint-il le compte de la plateforme ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T13:19:47.183733Z",
+      "resolved_by": null,
+      "slot_key": "specify.cash.desk-to-platform",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T13:19:55.208632Z",
+      "decision_id": "01M8VEJSA8NZ72TY0566EGPCWD",
+      "final_answer": "B: la plateforme paie le prestataire (un versement par evenement), qui paie ses organisateurs et commercants",
+      "input_key": "platform_payout_recipients",
+      "mission_id": "01M8VE70YFB39FMYQQAZRF8GZS",
+      "mission_slug": "conversion-uv-01M8VE70",
+      "opened_by": "cli",
+      "options": [
+        "A: la plateforme paie directement commercants, organisateurs et prestataire",
+        "B: la plateforme paie le prestataire, qui paie ses organisateurs et commercants",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Depuis le compte de la plateforme, qui est paye : chaque commercant et organisateur directement, ou le prestataire qui redistribue ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T13:21:35.681029Z",
+      "resolved_by": null,
+      "slot_key": "specify.payout.who-is-paid",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T13:21:43.467611Z",
+      "decision_id": "01M8VEP31BVH5C62E9Q6WYYYF6",
+      "final_answer": "Confirme",
+      "input_key": "intent_summary_confirmed",
+      "mission_id": "01M8VE70YFB39FMYQQAZRF8GZS",
+      "mission_slug": "conversion-uv-01M8VE70",
+      "opened_by": "cli",
+      "options": [
+        "Confirme",
+        "A corriger",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Resume d intention de la mission J confirme ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T13:22:59.193761Z",
+      "resolved_by": null,
+      "slot_key": "specify.intent.summary",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M8VE70YFB39FMYQQAZRF8GZS",
+  "version": 1
+}
