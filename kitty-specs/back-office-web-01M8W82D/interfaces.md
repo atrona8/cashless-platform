@@ -251,3 +251,20 @@ l'environnement, jamais écrits dans le dépôt.
 - `docs/` : WP09 seul (`docs/POINTS_OUVERTS.md`, `docs/08-pile-logicielle.md`, `docs/passation-bo/note-equipes.md`).
 - `exports/cashless-api` : personne ne le modifie dans un lot ; le redéploiement de l'API partagée est fait par
   l'orchestrateur avec l'accord du porteur.
+
+## §8 Écarts constatés à l'implémentation (font foi pour WP06 à WP09)
+
+- **WP05 (`3e6df4bb`)** :
+  - `BffOperationId` côté écrans : union de 24 noms dans `src/lib/api/types.ts` ; côté serveur, `src/server/bff/operations.ts`
+    (WP04). WP09 ajoute un test d'égalité des deux listes.
+  - `useStaff().operatorId` vaut `''` si `operator_id` est nul (plateforme) ; `useStaff().onForbidden()` (C2).
+  - Composants : `DataTable` (`columns`, `rows`, `emptyKey`, `emptyText` prioritaire, `rowKey`), `EmptyState`
+    (`text` ou `messageKey`), `ErrorBanner {error: unknown, onRetry?}`, `Money {minor, currency}`, `Uv {minor}`,
+    `DateTime {iso, timeZone?}`.
+  - Erreurs : pas de `UNAUTHORIZED` au contrat, la clé est `errors.UNAUTHENTICATED` ; `messageForFailure` essaie
+    `errors.<code>.<reason>`, puis `errors.<code>`, puis le générique.
+  - Tests d'écran : en tête du fichier, `jest.mock('next/navigation', () =>
+    jest.requireActual('../support/navigation').navigationMock())` et `jest.mock('@/lib/api/bff-client')` ; puis
+    `renderWithShell(ui, { locale, roles, … })` (rend aussi `queryClient`, `onForbidden`, `rerender`) ;
+    `makeProfile`, `DEMO_OPERATOR_ID` dans `test/ui/support/render.tsx` (mode d'emploi en tête du fichier).
+  - `<html lang>` posé côté client par `LocaleProvider`.

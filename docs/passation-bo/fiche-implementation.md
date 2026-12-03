@@ -134,3 +134,12 @@ Les écrans (WP06 à WP08) se testent avec le relais simulé (mock de `bff-clien
   - Safari refuse le cookie `Secure` en `http://localhost` (démonstration sur Chrome).
   - Renforcement en cours sur lane-c : `isTestHost` (point final, 127/8, `0.0.0.0`, `::`, IPv4 mappées) et hôtes de
     test refusés pour `BO_PUBLIC_URL` et `BO_API_BASE_URL` en production.
+- **Décisions du porteur (02/12/2026, soir)** :
+  1. **Données de démonstration** : script `tools/demo-data/seed-backoffice-demo.ts` (lane-b, `097bd899`), lancé par
+     `node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-backoffice-demo.ts` après `seed-demo.ts`
+     et `seed-staff.ts` : 66 ventes (3 annulées), 1 anomalie `CASH_DIFF` classable, 2 sessions de caisse (1 close avec
+     écart), 1 demande `PENDING`, 4 terminaux, 2 modèles, droits à versement et 1 versement. Pas d'anomalie non
+     classable (aucune route simple). Les ventes portent la date du lancement.
+  2. **`cross-spawn`** corrigé : override racine `7.1.2` (lane-a, `ab7963cd`) ; `npm audit --omit=dev` : 0.
+  3. **API partagée** : redéployée par l'orchestrateur depuis `main` + Keycloak (A et B quand leurs PR seront dans
+     `main`). Aucun lot n'y touche.
