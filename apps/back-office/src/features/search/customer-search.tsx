@@ -56,6 +56,7 @@ export function CustomerSearch() {
     const v = phone.trim();
     if (!E164.test(v)) {
       setInvalid(true); // aucun appel avec un numéro mal formé
+      setPhone(''); // le numéro saisi ne reste pas dans le champ (OP-N235)
       return;
     }
     setInvalid(false);

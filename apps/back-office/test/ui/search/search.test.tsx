@@ -121,6 +121,7 @@ describe('recherche par numéro', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Numéro invalide');
     expect(post).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/Numéro de téléphone/)).toHaveValue(''); // OP-N235
   });
 
   it('429 : affiche le délai et désactive le bouton jusqu à la fin', async () => {
