@@ -151,3 +151,10 @@ Les écrans (WP06 à WP08) se testent avec le relais simulé (mock de `bff-clien
   Sauvegarde de la base avant bascule : `exports/sauvegardes/cashless_dev-avant-main-20261203-0006.dump`. Ancienne
   version (export du 06/11) gardée dans `exports/cashless-api`, arrêtée. Vérifié : `orga.demo`, `presta.demo`,
   `sansrole.demo` → 200 avec leurs rôles ; jeton altéré → 401 (`verifier-jeton.sh` via ngrok).
+- **WP06, WP07, WP08 (approuvés, 03/12/2026)** : aucun écart de sécurité. Corrections de l'orchestrateur après relecture :
+  lane-f `72cff828` (403 au classement → `onForbidden`, test et mutation) ; lane-g `d1c067ee` (fichier vide
+  `src/features/.tsx` retiré). WP08 passé en relecture par l'orchestrateur (session de l'implémenteur interrompue).
+  À faire relire par une personne : `src/features/search/customer-search.tsx` (numéro en clair dans le corps de la
+  requête vers le relais), `src/features/finance/csv-download.tsx` (téléchargement par le relais). Pour WP09 : le
+  champ du numéro n'est pas vidé quand le format E.164 est invalide (aucun appel n'est fait) ; relevés `OPERATOR` et
+  `PLATFORM` envoyés sans `party_id` (conforme au contrat).
