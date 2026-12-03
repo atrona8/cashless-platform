@@ -497,11 +497,6 @@
       "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
       "note": "CounterAuth : terminal ET personne ; COUNTER_ROLES (l.27) ; jeton de SUPERVISOR facultatif (release.controller.ts:59)"
     },
-    "refundPartialCash": {
-      "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
-      "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
-      "note": "CounterAuth : terminal ET personne ; COUNTER_ROLES (l.27) ; jeton de SUPERVISOR facultatif (partial-refund.controller.ts:48)"
-    },
     "reassignPoolMedia": {
       "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
       "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
@@ -511,11 +506,6 @@
       "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
       "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
       "note": "CounterAuth : terminal ET personne ; COUNTER_ROLES (l.27)"
-    },
-    "refundCashDue": {
-      "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
-      "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
-      "note": "CounterAuth : terminal ET personne ; COUNTER_ROLES (l.27) ; jeton de SUPERVISOR facultatif (cash-due.controller.ts:47)"
     },
     "confirmMediaClaim": {
       "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
@@ -616,11 +606,6 @@
       "roles": ["ORGANIZER_ADMIN"],
       "source": "apps/api/src/chargebacks/chargebacks.controller.ts:63",
       "note": "WALLET_UNBLOCK_ROLE (wallet-unblock-action.ts:19)"
-    },
-    "requestLateChargeback": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/chargebacks/chargebacks.controller.ts:38",
-      "note": "LATE_CHARGEBACK_ROLES (late-chargeback-action.ts:22)"
     },
     "listApprovalRequests": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
@@ -752,16 +737,6 @@
       "source": "apps/api/src/reconciliation/reconciliation.controller.ts:20",
       "note": "READERS (l.9)"
     },
-    "postLateClaim": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/late-claims/late-claims.controller.ts:39",
-      "note": "LATE_CLAIM_ROLES (late-claim-action.ts:33)"
-    },
-    "postLateAdjustment": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/late-claims/late-claims.controller.ts:65",
-      "note": "LATE_ADJUSTMENT_ROLES (late-adjustment-action.ts:25)"
-    },
     "listEventClosingSteps": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
       "source": "apps/api/src/closing/closing.controller.ts:51",
@@ -801,36 +776,6 @@
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/statements/account-mappings.controller.ts:80",
       "note": "READERS (l.18)"
-    },
-    "listRefundRequests": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/refunds/refund-requests.controller.ts:33",
-      "note": "REFUND_BACKOFFICE_ROLES (refund-requests.service.ts:26)"
-    },
-    "rejectRefundRequest": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/refunds/refund-requests.controller.ts:50",
-      "note": "REFUND_BACKOFFICE_ROLES (refund-requests.service.ts:26)"
-    },
-    "createRefundRequest": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/refunds/refund-backoffice-create.controller.ts:25",
-      "note": "REFUND_BACKOFFICE_ROLES (refund-requests.service.ts:26)"
-    },
-    "approveRefundRequest": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/refunds/refund-approve.controller.ts:50",
-      "note": "WALLET_REFUND_ROLES (wallet-refund-action.ts:28)"
-    },
-    "confirmRefundRequest": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/refunds/refund-approve.controller.ts:75",
-      "note": "WALLET_REFUND_ROLES (wallet-refund-action.ts:28)"
-    },
-    "decideRefundRequestAsHolder": {
-      "roles": ["PUBLIC"],
-      "source": "apps/api/src/refunds/holder-decision.controller.ts:42",
-      "note": "@Public : le titulaire se prouve par le code reçu sur son numéro"
     },
     "listDevices": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
@@ -1061,16 +1006,6 @@
       "roles": ["PUBLIC"],
       "source": "apps/api/src/media/claims/claims.controller.ts:79",
       "note": "@Public (security: [])"
-    },
-    "listMyRefundRequests": {
-      "roles": ["CUSTOMER"],
-      "source": "apps/api/src/refunds/my-refund-requests.controller.ts:38",
-      "note": "CustomerAuth"
-    },
-    "createMyRefundRequest": {
-      "roles": ["CUSTOMER"],
-      "source": "apps/api/src/refunds/my-refund-requests.controller.ts:23",
-      "note": "CustomerAuth"
     },
     "getMyWalletStatement": {
       "roles": ["CUSTOMER"],

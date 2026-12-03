@@ -2,7 +2,7 @@
 // `execute` partagent UN calcul par étape (`calculators/`). L'aperçu ne fait que lire. L'exécution suit l'ordre des
 // verrous d'interfaces.md : état du grand livre, verrou consultatif de l'étape (même clé que `record_closing_step`),
 // lecture de `closing_step` AVANT tout calcul (sinon le moteur répondrait CL002 : les soldes ont changé), ordre et
-// phase, calcul, écritures du moteur, `record_closing_step`, audit. Une erreur annule toute la transaction.
+// statut, calcul, écritures du moteur, `record_closing_step`, audit. Une erreur annule toute la transaction.
 import { Injectable } from '@nestjs/common';
 import { AuditService, type AuditContext } from '../audit/audit.service';
 import { SqlConfigResolver } from '../configuration/sql-config-resolver';
@@ -19,14 +19,12 @@ import type {
 } from './calculators/calculator';
 import { depositForfeit } from './calculators/deposit-forfeit';
 import { operatorFee } from './calculators/operator-fee';
-import { operatorFeeRegularization } from './calculators/operator-fee-regularization';
 import { pitchFees } from './calculators/pitch-fees';
 import { platformFee } from './calculators/platform-fee';
 import { promoExpiry } from './calculators/promo-expiry';
 import {
   amountJson,
   CLOSING_STEPS,
-  phaseOf,
   previousOf,
   type ClosingStep,
   type ClosingStepPreviewDto,
@@ -38,14 +36,10 @@ const CALCULATORS: Record<ClosingStep, ClosingCalculator> = {
   PITCH_FEES: pitchFees,
   OPERATOR_FEE: operatorFee,
   PLATFORM_FEE: platformFee,
-  OPERATOR_FEE_REGULARIZATION: operatorFeeRegularization,
   BREAKAGE: breakage,
   DEPOSIT_FORFEIT: depositForfeit,
   PROMO_EXPIRY: promoExpiry,
 };
-
-/** Statut de l'événement dans lequel chaque phase se fait. */
-const STATUS_OF = { SETTLING: 'SETTLING', REFUND_WINDOW: 'REFUND_WINDOW' } as const;
 
 interface StepRow {
   step: ClosingStep;
@@ -74,7 +68,7 @@ export class ClosingStepService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Les sept étapes dans l'ordre, chacune à faire, faite ou sans objet. */
+  /** Les six étapes dans l'ordre, chacune à faire, faite ou sans objet. */
   async list(client: TxClient, event: EventRow): Promise<ClosingStepStateDto[]> {
     const rows = await this.rows(client, event.id);
     return CLOSING_STEPS.map((step) => {
@@ -141,7 +135,7 @@ export class ClosingStepService {
     const rows = await this.rows(client, event.id);
     const existing = rows.get(step);
     if (existing) return resultDto(event.id, existing);
-    // 4. Phase et ordre, sous le verrou : l'état de l'événement relu ici est celui de la suite.
+    // 4. Statut et ordre, sous le verrou : l'état de l'événement relu ici est celui de la suite.
     await this.assertAllowed(client, event.id, step, rows);
     const ctx = await this.context(client, event, ledger, actor.userId, rows);
     // 5. Calcul, puis écritures du moteur (clés closing:<event>:<step>[:<id>]).
@@ -208,26 +202,20 @@ export class ClosingStepService {
     return ledger;
   }
 
-  /** Phase de l'événement, échéance de remboursement, étape précédente : sinon 409 CLOSING_CONDITION_NOT_MET. */
+  /** Événement en `SETTLING` et étape précédente faite ou sans objet : sinon 409 CLOSING_CONDITION_NOT_MET. */
   private async assertAllowed(
     client: TxClient,
     eventId: string,
     step: ClosingStep,
     rows: ReadonlyMap<ClosingStep, StepRow>,
   ): Promise<void> {
-    const { rows: found } = await client.query<{ status: string; reached: boolean }>(
-      `SELECT status::text AS status, coalesce(refund_deadline <= clock_timestamp(), false) AS reached
-         FROM event WHERE id = $1 FOR KEY SHARE`,
+    const { rows: found } = await client.query<{ status: string }>(
+      `SELECT status::text AS status FROM event WHERE id = $1 FOR KEY SHARE`,
       [eventId],
     );
     const event = found[0]!;
-    const phase = phaseOf(step);
-    if (event.status !== STATUS_OF[phase])
-      throw notMet(
-        `${step} : l'événement doit être en ${STATUS_OF[phase]} (il est en ${event.status}).`,
-      );
-    if (phase === 'REFUND_WINDOW' && !event.reached)
-      throw notMet(`${step} : la date limite de remboursement n'est pas atteinte.`);
+    if (event.status !== 'SETTLING')
+      throw notMet(`${step} : l'événement doit être en SETTLING (il est en ${event.status}).`);
     const previous = previousOf(step);
     if (previous && !rows.has(previous))
       throw notMet(`${step} : l'étape précédente (${previous}) n'est ni faite ni sans objet.`);
@@ -249,10 +237,6 @@ export class ClosingStepService {
       occurredAt: now,
       client,
     });
-    const { rows: basis } = await client.query<{ operator_fee_basis: string }>(
-      'SELECT operator_fee_basis FROM contract WHERE id = $1',
-      [event.contract_id],
-    );
     return {
       client,
       eventId: event.id,
@@ -261,8 +245,6 @@ export class ClosingStepService {
       ledgerId: led.id,
       currency: led.currency,
       config,
-      operatorFeeBasis:
-        basis[0]?.operator_fee_basis === 'NET_OF_REFUNDS' ? 'NET_OF_REFUNDS' : 'GROSS',
       ...(actorId ? { actorId } : {}),
       now,
       recorded: new Map(

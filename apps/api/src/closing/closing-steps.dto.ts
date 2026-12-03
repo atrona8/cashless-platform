@@ -1,30 +1,24 @@
 // Étapes de clôture d'un événement (mission 9b, SPECIFICATION §12.1 ; contrat : ClosingStep, ClosingStepState,
-// ClosingStepPreview, ClosingStepResult). Les sept étapes, leur ordre et leur phase sont ceux de `closing_step`
-// (migration 0084) : une seule liste, ici, pour l'API.
+// ClosingStepPreview, ClosingStepResult). Les six étapes et leur ordre sont ceux de `closing_step`
+// (migrations 0084 et 0104) : une seule liste, ici, pour l'API. Toutes se font en `SETTLING`, la casse d'abord
+// (ADR-302, ADR-307 : plus de fenêtre de remboursement).
 import { invalid } from '../organization/platform/platform.dto';
 
 export const CLOSING_STEPS = [
-  'PITCH_FEES',
-  'OPERATOR_FEE',
-  'PLATFORM_FEE',
-  'OPERATOR_FEE_REGULARIZATION',
   'BREAKAGE',
   'DEPOSIT_FORFEIT',
   'PROMO_EXPIRY',
+  'PITCH_FEES',
+  'OPERATOR_FEE',
+  'PLATFORM_FEE',
 ] as const;
 export type ClosingStep = (typeof CLOSING_STEPS)[number];
-
-/** Phase d'une étape : `SETTLING` (étapes 1 à 3) ou `REFUND_WINDOW` (étapes 4 à 7, après l'échéance). */
-export type ClosingPhase = 'SETTLING' | 'REFUND_WINDOW';
-
-export const phaseOf = (step: ClosingStep): ClosingPhase =>
-  CLOSING_STEPS.indexOf(step) < 3 ? 'SETTLING' : 'REFUND_WINDOW';
 
 /** Étape précédente dans l'ordre de clôture ; `undefined` pour la première. */
 export const previousOf = (step: ClosingStep): ClosingStep | undefined =>
   CLOSING_STEPS[CLOSING_STEPS.indexOf(step) - 1];
 
-/** `step` du chemin : hors des sept valeurs, `400`. */
+/** `step` du chemin : hors des six valeurs, `400`. */
 export function parseStep(value: string): ClosingStep {
   if (!(CLOSING_STEPS as readonly string[]).includes(value)) {
     throw invalid(`step : étape de clôture inconnue (${CLOSING_STEPS.join(', ')}).`);

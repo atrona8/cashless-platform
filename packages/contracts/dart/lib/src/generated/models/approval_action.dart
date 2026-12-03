@@ -6,7 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 /// Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :.
 /// `WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →.
-/// `revokeKycVerification` ; `WALLET_REFUND` → `approveRefundRequest` ; `LATE_CLAIM` → `postLateClaim` ;.
+/// `revokeKycVerification` ;.
 /// `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,.
 /// `ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations.
 /// du back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.
@@ -21,7 +21,7 @@ import 'package:json_annotation/json_annotation.dart';
 /// `requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.
 /// Recharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`.
 /// (charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge.
-/// `{wallet_id}`) ; `LATE_CHARGEBACK` → `requestLateChargeback` ; `PSP_CONFIGURATION` →.
+/// `{wallet_id}`) ; `PSP_CONFIGURATION` →.
 /// `requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`.
 /// pour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;.
 /// `psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`.
@@ -31,8 +31,6 @@ import 'package:json_annotation/json_annotation.dart';
 ///
 @JsonEnum()
 enum ApprovalAction {
-  @JsonValue('LATE_CLAIM')
-  lateClaim('LATE_CLAIM'),
   @JsonValue('ADJUSTMENT')
   adjustment('ADJUSTMENT'),
   @JsonValue('ANOMALY_RESOLUTION')
@@ -53,10 +51,6 @@ enum ApprovalAction {
   pspConfiguration('PSP_CONFIGURATION'),
   @JsonValue('EVENT_PSP_SELECTION')
   eventPspSelection('EVENT_PSP_SELECTION'),
-  @JsonValue('WALLET_REFUND')
-  walletRefund('WALLET_REFUND'),
-  @JsonValue('LATE_CHARGEBACK')
-  lateChargeback('LATE_CHARGEBACK'),
   @JsonValue('WALLET_UNBLOCK')
   walletUnblock('WALLET_UNBLOCK'),
   @JsonValue('CASH_DEPOSIT')

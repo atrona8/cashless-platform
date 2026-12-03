@@ -55,9 +55,9 @@ describe('ApprovalActionRegistry', () => {
       exports: [ApprovalActionRegistry],
     });
     const ok = await Test.createTestingModule({
-      imports: [host(), registerApprovalActions(definition('LATE_CLAIM'))],
+      imports: [host(), registerApprovalActions(definition('WALLET_UNBLOCK'))],
     }).compile();
-    expect(ok.get(ApprovalActionRegistry).get('LATE_CLAIM')).toBeDefined();
+    expect(ok.get(ApprovalActionRegistry).get('WALLET_UNBLOCK')).toBeDefined();
     await expect(
       Test.createTestingModule({
         imports: [

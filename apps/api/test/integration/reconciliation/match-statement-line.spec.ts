@@ -1,5 +1,5 @@
-// Intégration (mission 9b, WP09 ; FR-014, FR-015, FR-024) : rapprochement automatique par les quatre tables sources
-// et `matchStatementLine`.
+// Intégration (mission 9b, WP09 ; FR-014, FR-015, FR-024) : rapprochement automatique par les trois tables sources
+// et `matchStatementLine`. La source « demande de remboursement » est retirée (mission B, ADR-302).
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { contractViolations } from '../../support/contract-schema';
@@ -14,7 +14,6 @@ import {
   makeChargeback,
   makePayout,
   makePspTopup,
-  makeRefund,
   makeTx,
   type StatementWorld,
 } from './statement-fixtures';
@@ -55,7 +54,6 @@ describe('rapprochement des lignes de relevé', () => {
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [s.w.ops.a]);
       tx.topup = await makeTx(db, s, s.acct.om, 1000);
       tx.chargeback = await makeTx(db, s, s.acct.om, -300);
-      tx.refund = await makeTx(db, s, s.acct.om, -200);
       tx.payout = await makeTx(db, s, s.acct.om, -500);
       tx.free1 = await makeTx(db, s, s.acct.om, 10);
       tx.free2 = await makeTx(db, s, s.acct.om, 20);
@@ -63,7 +61,6 @@ describe('rapprochement des lignes de relevé', () => {
       tx.elsewhere = await makeTx(db, s, s.acct.bank, 77);
       topupId = await makePspTopup(db, s, 'PAY-1', tx.topup!);
       await makeChargeback(db, s, 'DSP-1', topupId, tx.chargeback!);
-      await makeRefund(db, s, 'RF-1', tx.refund!);
       await makePayout(db, s, 'PO-1', tx.payout!);
     });
   });
@@ -71,11 +68,10 @@ describe('rapprochement des lignes de relevé', () => {
     await s.app.close();
   });
 
-  it('FR-014 : les quatre sources automatiques ; signe et compte contrôlés', async () => {
+  it('FR-014 : les trois sources automatiques ; signe et compte contrôlés', async () => {
     const file = csvFile([
       ['PAY-1', '2026-01-10', 1000],
       ['DSP-1', '2026-01-10', -300],
-      ['RF-1', '2026-01-10', -200],
       ['PO-1', '2026-01-10', -500],
       ['LIBRE-1', '2026-01-10', 10],
       ['LIBRE-2', '2026-01-10', 20],
@@ -83,11 +79,10 @@ describe('rapprochement des lignes de relevé', () => {
       ['LIBRE-ANOMALIE', '2026-01-10', 1000],
     ]);
     const res = await importStatement(s, admin(), file, { account: s.acct.om, source: 'om' });
-    expect(res.body).toMatchObject({ lines_created: 8, lines_matched: 4 });
+    expect(res.body).toMatchObject({ lines_created: 7, lines_matched: 3 });
     for (const [ref, key] of [
       ['PAY-1', 'topup'],
       ['DSP-1', 'chargeback'],
-      ['RF-1', 'refund'],
       ['PO-1', 'payout'],
     ] as const) {
       const line = await lineOf(ref, 'om');

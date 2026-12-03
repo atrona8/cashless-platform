@@ -1,4 +1,4 @@
-// Les 48 transactions du scénario de référence sous forme de commandes MÉTIER (montant, portefeuille, participation,
+// Les 46 transactions du scénario de référence sous forme de commandes MÉTIER (montant, portefeuille, participation,
 // canal, espèces comptées…), jamais leurs lignes : les lignes du JSON ne servent qu'à comparer ce qui a été écrit.
 // Clés d'idempotence, dates et sources sont celles du JSON ; les statuts de l'événement suivent la projection R-08.
 import type { EventStatus } from '../../src/ledger/status-matrix';
@@ -132,26 +132,24 @@ export const STEPS: ScenarioStep[] = [
     payouts: [{ beneficiary: { participationId: P(fx, 'TEE') }, amount: 8000n }],
   })),
   step(40, confirmed(8000n)),
-  step(41, (fx) => ({ walletId: W(fx, 'W02'), amount: 2000n, moneyAccount: 'A-BANQUE' }), {
-    statusBefore: ['REFUND_WINDOW'],
-  }),
-  step(42, (fx) => ({ walletId: W(fx, 'W03'), amount: 12_500n, moneyAccount: 'A-BANQUE' })),
-  step(43, (fx) => ({
+  step(41, (fx) => ({
     wallets: [
       { walletId: W(fx, 'W01'), paid: 9000n },
+      { walletId: W(fx, 'W02'), paid: 2000n },
+      { walletId: W(fx, 'W03'), paid: 12_500n },
       { walletId: W(fx, 'W05'), paid: 11_000n },
     ],
   })),
-  step(44, () => ({}), { media: 'W04' }), // forfeit_deposit : bracelet jamais rendu
-  step(45, (fx) => ({ walletId: W(fx, 'W06'), amount: 1000n })),
-  step(46, () => ({
+  step(42, () => ({}), { media: 'W04' }), // forfeit_deposit : bracelet jamais rendu
+  step(43, (fx) => ({ walletId: W(fx, 'W06'), amount: 1000n })),
+  step(44, () => ({
     payouts: [
-      { beneficiary: 'ORGANIZER', amount: 39_225n },
-      { beneficiary: 'OPERATOR', amount: 4000n },
+      { beneficiary: 'ORGANIZER', amount: 49_825n },
+      { beneficiary: 'OPERATOR', amount: 6900n },
     ],
   })),
-  step(47, confirmed(39_225n)),
-  step(48, confirmed(4000n)),
+  step(45, confirmed(49_825n)),
+  step(46, confirmed(6900n)),
 ];
 
 /** Passage final, après la dernière transaction. */

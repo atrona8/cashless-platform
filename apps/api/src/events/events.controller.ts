@@ -37,7 +37,7 @@ const READERS: readonly Role[] = [
   'SUPERVISOR',
 ];
 const WRITERS: readonly Role[] = ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN'];
-const STATUSES = ['DRAFT', 'LIVE', 'CLOSING', 'RECONCILING', 'SETTLING', 'REFUND_WINDOW', 'CLOSED'];
+const STATUSES = ['DRAFT', 'LIVE', 'CLOSING', 'RECONCILING', 'SETTLING', 'CLOSED'];
 
 /** L'événement est-il dans la portée de lecture de la personne ? (les rôles du prestataire voient tout) */
 export function canReadEvent(

@@ -178,7 +178,6 @@ describe('scénario de référence rejoué sur une configuration construite par 
     expect(table(actual.commissions)).toEqual(table(reference.commissions));
     expect(table(actual.pspFees)).toEqual(table(reference.pspFees));
     expect(plain(actual.activationFee)).toEqual(plain(reference.activationFee));
-    expect(plain(actual.refundFee)).toEqual(plain(reference.refundFee));
     expect(plain(actual.platformFee)).toEqual(plain(reference.platformFee));
     expect(actual.operatorFees.map((f) => ({ basis: f.basis, rule: plain(f.rule) }))).toEqual(
       reference.operatorFees.map((f) => ({ basis: f.basis, rule: plain(f.rule) })),
@@ -187,7 +186,6 @@ describe('scénario de référence rejoué sur une configuration construite par 
       commissions: _c,
       pspFees: _p,
       activationFee: _a,
-      refundFee: _r,
       platformFee: _f,
       operatorFees: _o,
       configVersionId,
@@ -197,7 +195,6 @@ describe('scénario de référence rejoué sur une configuration construite par 
       commissions: _rc,
       pspFees: _rp,
       activationFee: _ra,
-      refundFee: _rr,
       platformFee: _rf,
       operatorFees: _ro,
       ...referenceScalars
@@ -212,7 +209,6 @@ describe('scénario de référence rejoué sur une configuration construite par 
     expect(
       [
         actual.activationFee.id,
-        actual.refundFee.id,
         actual.platformFee.id,
         ...actual.operatorFees.map((f) => f.rule.id),
       ].every((id) => typeof id === 'string'),

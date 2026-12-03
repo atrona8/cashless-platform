@@ -13,7 +13,10 @@ import {
   type PageRequest,
 } from '../organization/platform/platform.dto';
 
-/** Types de transaction du grand livre (liste fermée de `journal_transaction.type`). */
+/**
+ * Types de transaction du grand livre admis pour un rapprochement (liste fermée de `journal_transaction.type`, sans
+ * `WALLET_REFUND` ni `BREAKAGE_REVERSAL` : types retirés, ADR-302).
+ */
 export const TRANSACTION_TYPES: readonly string[] = [
   'TOPUP',
   'TOPUP_CASH',
@@ -33,14 +36,12 @@ export const TRANSACTION_TYPES: readonly string[] = [
   'CASH_DEPOSIT',
   'PSP_SETTLEMENT',
   'CHARGEBACK',
-  'WALLET_REFUND',
   'BREAKAGE',
   'PAYOUT_INITIATED',
   'PAYOUT_CONFIRMED',
   'PAYOUT_FAILED',
   'ADJUSTMENT',
   'MERCHANT_DEBT_TRANSFER',
-  'BREAKAGE_REVERSAL',
 ];
 
 export interface AccountMappingLine {

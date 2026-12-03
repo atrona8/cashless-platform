@@ -195,11 +195,6 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       who: 'counter',
       body: () => ({ new_media_tap: tapBody(mFresh, next()), reason: INTRUS }),
     },
-    refundCashDue: { who: 'counter', body: () => ({ tap: tapBody(mActive, next()) }) },
-    refundPartialCash: {
-      who: 'counter',
-      body: () => ({ tap: tapBody(mActive, next()), amount: 100 }),
-    },
     confirmMediaClaim: {
       who: 'counter',
       // Lecture valide du terminal de B (sur un bracelet de B) et code imprimé d'un
@@ -693,9 +688,9 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       return rows[0] as Record<string, unknown>;
     });
 
-  it('le contrat déclare les 48 opérations, chacune a un cas, aucun cas n’est orphelin', () => {
-    expect(routes).toHaveLength(48);
-    expect(new Set(routes.map((route) => route.operationId)).size).toBe(48);
+  it('le contrat déclare les 46 opérations (48 moins refundCashDue et refundPartialCash, retirées : ADR-307), chacune a un cas, aucun cas n’est orphelin', () => {
+    expect(routes).toHaveLength(46);
+    expect(new Set(routes.map((route) => route.operationId)).size).toBe(46);
     for (const route of routes) expect(PROCESSES).toContain(route.process);
     expect(
       routes.filter((route) => !(route.operationId in cases)).map((route) => route.operationId),

@@ -34,7 +34,6 @@ const _$Status5EnumMap = {
   Status5.closing: 'CLOSING',
   Status5.reconciling: 'RECONCILING',
   Status5.settling: 'SETTLING',
-  Status5.refundWindow: 'REFUND_WINDOW',
   Status5.closed: 'CLOSED',
 };
 

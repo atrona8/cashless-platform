@@ -1,0 +1,74 @@
+// Sécurité : validation des paramètres du relais avant tout appel (traversée de chemin, injection d'en-tête,
+// corps démesuré). Un paramètre invalide rend 400 sans appel à l'API. À faire relire par une personne.
+import type { BffOperation } from './operations';
+
+export const MAX_BODY_BYTES = 16 * 1024;
+export const MAX_IDEMPOTENCY_KEY = 255;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const KEY_CHARS = /^[\x21-\x7e]+$/; // ASCII visible : ni espace, ni retour chariot
+
+export const isUuid = (value: string | null | undefined): value is string =>
+  typeof value === 'string' && UUID.test(value);
+
+export type Validated<T> = { ok: true; value: T } | { ok: false; detail: string };
+
+export function validatePathValues(
+  op: BffOperation,
+  search: URLSearchParams,
+): Validated<Record<string, string>> {
+  const values: Record<string, string> = {};
+  for (const name of op.pathParams) {
+    const raw = search.get(name);
+    const allowed = op.enumParams?.[name];
+    const valid = raw !== null && (allowed ? allowed.includes(raw) : UUID.test(raw));
+    if (!valid) return { ok: false, detail: `Paramètre invalide : ${name}` };
+    values[name] = raw;
+  }
+  return { ok: true, value: values };
+}
+
+/** Seuls les noms admis passent ; les autres sont ignorés (jamais transmis). */
+export function filterQuery(op: BffOperation, search: URLSearchParams): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of op.query) {
+    const value = search.get(name);
+    if (value !== null && value !== '') out[name] = value;
+  }
+  return out;
+}
+
+export function validateIdempotencyKey(raw: string | null): Validated<string> {
+  if (
+    raw === null ||
+    raw.length === 0 ||
+    raw.length > MAX_IDEMPOTENCY_KEY ||
+    !KEY_CHARS.test(raw)
+  ) {
+    return { ok: false, detail: 'Idempotency-Key absente ou invalide' };
+  }
+  return { ok: true, value: raw };
+}
+
+export async function readJsonBody(request: Request): Promise<Validated<unknown>> {
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > MAX_BODY_BYTES) return { ok: false, detail: 'Corps trop volumineux' };
+  let text: string;
+  try {
+    text = await request.text();
+  } catch {
+    return { ok: false, detail: 'Corps illisible' };
+  }
+  if (Buffer.byteLength(text, 'utf8') > MAX_BODY_BYTES) {
+    return { ok: false, detail: 'Corps trop volumineux' };
+  }
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, detail: 'Le corps doit être un objet JSON' };
+    }
+    return { ok: true, value: parsed };
+  } catch {
+    return { ok: false, detail: 'Corps JSON invalide' };
+  }
+}

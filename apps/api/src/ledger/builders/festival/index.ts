@@ -2,6 +2,6 @@
 export * from './lines';
 export * from './promo';
 export * from './purchase';
-export * from './refund';
+export * from './chargeback';
 export * from './reversal';
 export * from './topup';

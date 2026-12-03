@@ -42,7 +42,7 @@ class ApprovalRequest {
   final String approvalRequestId;
   final ApprovalAction action;
 
-  /// Objet visé (terminal, identification, grand livre, demande de remboursement…).
+  /// Objet visé (terminal, identification, grand livre…).
   @JsonKey(name: 'target_id')
   final String? targetId;
 
@@ -73,7 +73,7 @@ class ApprovalRequest {
   final String? executedTxId;
 
   /// Si `EXECUTED` : réponse de l'opération exécutée (`SeqStatus`, `DeviceJournalImportResult`,.
-  /// `KycVerification`, `RefundRequest`, `LateClaimResult`, `DebitAuthorityState` selon l'action).
+  /// `KycVerification`, `DebitAuthorityState` selon l'action).
   ///
   final dynamic result;
 

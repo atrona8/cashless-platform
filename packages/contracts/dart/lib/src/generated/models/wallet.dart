@@ -8,7 +8,6 @@ import 'balance.dart';
 import 'currency.dart';
 import 'customer_media.dart';
 import 'event2.dart';
-import 'refund.dart';
 import 'timestamp.dart';
 import 'wallet_kyc_level.dart';
 import 'wallet_status.dart';
@@ -26,7 +25,6 @@ class Wallet {
     required this.balance,
     required this.balanceAsOf,
     required this.media,
-    required this.refund,
     this.pendingOfflineNotice,
   });
 
@@ -49,7 +47,6 @@ class Wallet {
   @JsonKey(name: 'pending_offline_notice')
   final bool? pendingOfflineNotice;
   final List<CustomerMedia> media;
-  final Refund refund;
 
   Map<String, Object?> toJson() => _$WalletToJson(this);
 }

@@ -1,9 +1,10 @@
 // Restitution (`POST /media/{id}/release`, contrat `releaseMedia`) et remise en stock d'un bracelet rendu d'un lot
 // réattribuable (`POST /media/{id}/reassignment`, `reassignPoolMedia`) : routes de guichet (terminal ET personne),
 // idempotentes par terminal. La lecture du bracelet est facultative à la restitution ; présentée, elle doit être celle
-// de CE bracelet. `refund_deposit_by` et `settle_balance` enchaînent le guichet de retour (SPECIFICATION §7.9) dans la
-// transaction de l'appel. Le jeton d'approbation sur place n'est exigé qu'au-delà du maximum de l'événement : la garde
-// vérifie un jeton présenté, le service décide s'il le faut et le consomme dans la transaction.
+// de CE bracelet. L'appel enchaîne le guichet de retour (SPECIFICATION §7.9, ADR-302) dans la transaction : caution
+// rendue (`refund_deposit_by`), crédits offerts expirés, solde payé en casse, restitution. Le jeton d'approbation sur
+// place n'est exigé qu'au-delà du maximum de l'événement, pour la seule caution : la garde vérifie un jeton présenté,
+// le service décide s'il le faut et le consomme dans la transaction.
 import { Body, Controller, HttpCode, Param, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import {
@@ -71,27 +72,23 @@ export class ReleaseController {
     const id = requireUuid(mediaId);
     const language = pickLanguage(req.header('Accept-Language'));
     const body = raw === undefined || raw === null || raw === '' ? {} : objectBody(raw);
-    const settleBalance = cashMovement(body.settle_balance, 'settle_balance');
     const refundDepositBy = cashMovement(body.refund_deposit_by, 'refund_deposit_by');
     const tapId = intField(body, 'tap_id', 0, Number.MAX_SAFE_INTEGER, 'optional') ?? null;
     const tap: TapInput | null =
       body.tap === undefined || body.tap === null ? null : parseTap(body.tap);
     const cashSessionId = parseCashSessionId(body);
-    const chain: ReleaseChain | null =
-      settleBalance === null && refundDepositBy === null
-        ? null
-        : {
-            settleBalance,
-            refundDepositBy,
-            approve: (req as OnsiteRequest).onsiteApproval
-              ? (client: TxClient) => consumeOnsiteApproval(client, req, this.audit)
-              : null,
-            cashSessionId,
-          };
+    // L'appel vaut confirmation (IC-04) : caution, crédits offerts, casse, puis restitution (ADR-302).
+    const chain: ReleaseChain = {
+      refundDepositBy,
+      approve: (req as OnsiteRequest).onsiteApproval
+        ? (client: TxClient) => consumeOnsiteApproval(client, req, this.audit)
+        : null,
+      cashSessionId,
+    };
     try {
       return await tx.run(async (client) => {
         const actor = await this.counter.authorize(client, req);
-        // Session indiquée : validée (session ouverte du terminal) et renvoyée ; sans enchaînement, aucune espèce écrite.
+        // Session indiquée : validée (session ouverte du terminal) et renvoyée.
         if (cashSessionId !== null) requireCashSession(actor, language, cashSessionId);
         const presented = tap
           ? await this.taps.registerOrRefuse(client, actor.device, tap)

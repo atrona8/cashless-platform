@@ -23,8 +23,6 @@ import {
   readMediaDepositState,
   readOriginalLines,
   readSignedBalances,
-  readTopupHeadroom,
-  refundCashDue,
   refundDeposit,
   takeDeposit,
   type LedgerContextRow,
@@ -40,7 +38,6 @@ import {
   type BuildContext,
   type LedgerCommand,
   type Line,
-  type Source,
   type TransactionType,
   type WalletBalances,
 } from './types';
@@ -70,7 +67,7 @@ export interface EngineResult {
   outcome?: string;
 }
 
-/** Charge utile des types délégués (caution, préchargement, espèces dues). */
+/** Charge utile des types délégués (caution, préchargement). */
 export interface DelegatedPayload {
   variant?: string;
   /**
@@ -78,19 +75,12 @@ export interface DelegatedPayload {
    * accordées à l'API). Une caution en espèces passe par `cashSessionId`.
    */
   moneyAccount?: string;
-  /** Session de caisse ouverte d'une caution en espèces ou d'un rendu d'espèces dues (`…_for_session`). */
+  /** Session de caisse ouverte d'une caution en espèces (`…_for_session`). */
   cashSessionId?: string;
 }
 
 /** Clé de métadonnée portant l'empreinte de la commande (détection « même clé, autre contenu »). */
 export const COMMAND_FINGERPRINT_KEY = 'engine_command_sha256';
-
-/**
- * Sources dont une recharge en espèces peut être découpée vers `L-ESP-A-RENDRE` (SPECIFICATION
- * §5.3, §5.7, ADR-63 ; R-05) : le terminal hors ligne a déjà encaissé, on ne peut plus refuser.
- * En ligne, la base refuse au-delà du plafond (CL008, CL009).
- */
-const OFFLINE_SPLIT_SOURCES: readonly Source[] = ['OFFLINE_SYNC', 'EDGE_SYNC'];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -178,20 +168,6 @@ export class LedgerEngineService {
     if (built.kind !== 'lines')
       throw new BuildError('VALIDATION_FAILED', `${command.type} : type délégué`);
     const lines = checkLines(built.lines);
-    // Découpage hors ligne : espèces dues au client, rendues via l'anomalie CASH_TOPUP_OVER_LIMIT.
-    const over =
-      command.type === 'TOPUP_CASH'
-        ? -lines
-            .filter(
-              (line) => 'purpose' in line.account && line.account.purpose === 'CUSTOMER_CASH_DUE',
-            )
-            .reduce((sum, line) => sum + line.amount, 0n)
-        : 0n;
-    if (over > 0n && (!command.mediaId || !UUID.test(command.mediaId)))
-      throw new BuildError(
-        'VALIDATION_FAILED',
-        'TOPUP_CASH : support (mediaId) requis pour un découpage hors ligne',
-      );
     if (deferPurposeCheck) checkStatus(context, command, debitPurposes(lines), reversesType);
 
     const ids = await this.accountResolver.resolve(
@@ -225,15 +201,6 @@ export class LedgerEngineService {
         [COMMAND_FINGERPRINT_KEY]: fingerprint,
       }),
     });
-    // Même transaction que l'écriture : un échec annule tout (jamais de découpage sans anomalie).
-    if (over > 0n) {
-      await client.query('SELECT open_cash_due_anomaly($1::uuid, $2::uuid, $3::bigint, $4::uuid)', [
-        command.ledgerId,
-        command.mediaId,
-        over.toString(),
-        transactionId,
-      ]);
-    }
     if (command.type === 'PURCHASE' && command.source === 'OFFLINE_SYNC') {
       const shortfall = lines
         .filter((line) => 'purpose' in line.account && line.account.purpose === 'SUSPENSE')
@@ -261,13 +228,12 @@ export class LedgerEngineService {
       );
     const media = await readMediaDepositState(client, mediaId);
     if (!media) throw new ProblemException('NOT_FOUND');
-    // Clé interne écrite par la fonction (voir le schéma) ; refund_cash_due reçoit la clé de la commande.
+    // Clé interne écrite par la fonction (voir le schéma).
     const internalKey = {
       take_deposit: `deposit:${mediaId}:${media.assignments}`,
       refund_deposit: `deposit-refund:${mediaId}:${media.assignments}`,
       forfeit_deposit: `deposit-forfeit:${mediaId}:${media.assignments}`,
       preload_media: `preload:${mediaId}:${media.assignments}`,
-      refund_cash_due: command.idempotencyKey,
     }[fn];
     await lockIdempotencyKey(client, command.ledgerId, internalKey);
     const before = await findTransactionId(client, command.ledgerId, internalKey);
@@ -288,7 +254,7 @@ export class LedgerEngineService {
         outcome: fn === 'take_deposit' ? media.depositStatus : 'NOOP',
       };
     }
-    if (before && (fn === 'preload_media' || fn === 'refund_cash_due')) {
+    if (before && fn === 'preload_media') {
       return { transactionId: before, replayed: true, outcome: 'WRITTEN' };
     }
 
@@ -322,27 +288,6 @@ export class LedgerEngineService {
       case 'preload_media': {
         const transactionId = await preloadMedia(client, mediaId);
         return { transactionId, replayed: false, outcome: transactionId ? 'WRITTEN' : 'NOOP' };
-      }
-      case 'refund_cash_due': {
-        if (!command.createdBy)
-          throw new BuildError(
-            'VALIDATION_FAILED',
-            'rendu d’espèces dues : auteur (createdBy) requis',
-          );
-        if (!session)
-          throw new BuildError(
-            'VALIDATION_FAILED',
-            'rendu d’espèces dues : session de caisse (cashSessionId) requise',
-          );
-        const transactionId = await refundCashDue(client, {
-          mediaId,
-          sessionId: session,
-          key: command.idempotencyKey,
-          actor: command.createdBy,
-          approver: command.approvedBy,
-          deviceId: command.deviceId,
-        });
-        return { transactionId, replayed: false, outcome: 'WRITTEN' };
       }
     }
   }
@@ -420,6 +365,7 @@ function checkStatus(
     ledgerStatus: context.ledgerStatus,
     type: command.type,
     source: command.source,
+    idempotencyKey: command.idempotencyKey,
     variant: variantOf(command),
     ...(context.depositMode ? { depositMode: context.depositMode } : {}),
     ...(purposes ? { debitPurposes: purposes } : {}),
@@ -523,7 +469,7 @@ async function sequentially<T, R>(items: readonly T[], fn: (item: T) => Promise<
   return results;
 }
 
-/** Soldes nécessaires à la répartition et au découpage (SPECIFICATION §5.4) ; ajoutés à la commande ou au contexte. */
+/** Soldes nécessaires à la répartition (SPECIFICATION §5.4) ; ajoutés à la commande ou au contexte. */
 async function enrich(
   client: Queryable,
   command: LedgerCommand,
@@ -545,17 +491,6 @@ async function enrich(
         { purpose: 'WALLET_PAID', walletId },
       ]);
       return { command, balances: { promo: available(promo!), paid: available(paid!) } };
-    }
-    case 'TOPUP_CASH': {
-      if (!OFFLINE_SPLIT_SOURCES.includes(command.source)) {
-        // En ligne : la marge n'est pas lue et une marge fournie par l'appelant est retirée.
-        if (payload.headroom === undefined) return { command };
-        const { headroom: _ignored, ...rest } = payload;
-        return { command: { ...command, payload: rest } };
-      }
-      if (!walletId || payload.headroom !== undefined) return { command };
-      const headroom = await readTopupHeadroom(client, walletId, command.occurredAt);
-      return { command: headroom === undefined ? command : withPayload({ headroom }) };
     }
     case 'PROMO_EXPIRY': {
       if (!walletId || payload.amount !== undefined) return { command };
@@ -596,22 +531,11 @@ async function enrich(
         ? (payload.wallets as Record<string, unknown>[])
         : [];
       const filled = await sequentially(wallets, async (item) => {
-        if (
-          typeof item.walletId !== 'string' ||
-          (item.paid !== undefined && item.cashDue !== undefined)
-        )
-          return item;
-        const [paid, due] = await readSignedBalances(client, ledgerId, [
+        if (typeof item.walletId !== 'string' || item.paid !== undefined) return item;
+        const [paid] = await readSignedBalances(client, ledgerId, [
           { purpose: 'WALLET_PAID', walletId: item.walletId },
-          { purpose: 'CUSTOMER_CASH_DUE', walletId: item.walletId },
         ]);
-        return {
-          ...item,
-          paid: item.paid ?? available(paid!),
-          ...(item.cashDue === undefined && available(due!) !== 0n
-            ? { cashDue: available(due!) }
-            : {}),
-        };
+        return { ...item, paid: available(paid!) };
       });
       return { command: withPayload({ wallets: filled }) };
     }

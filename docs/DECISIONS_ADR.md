@@ -76,7 +76,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-64 | Paiement par QR : deux sens toujours autorisés, pas de jeton préchargé | Acceptée |
 | ADR-65 | Région d'hébergement provisoire : Paris (eu-west-3) | Acceptée sous condition |
 | ADR-66 | Codes à usage unique : WhatsApp d'abord, SMS en repli avec deux fournisseurs | Acceptée |
-| ADR-67 | Casse réversible pendant 5 ans | Acceptée |
+| ADR-67 | Casse réversible pendant 5 ans | Acceptée ; remplacée par ADR-302, retirée par la mission B (ADR-307, ADR-309) |
 | ADR-68 | Assiette des frais du prestataire choisie dans chaque contrat | Acceptée |
 | ADR-69 | Pas d'outil de gestion de flotte (MDM) | Acceptée |
 | ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-292 et ADR-294 |
@@ -84,7 +84,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée ; Modifiée par ADR-292 |
 | ADR-73 | Date limite de synchronisation : 72 h après la fin, contrôlée en base | Acceptée |
 | ADR-74 | Validation à deux personnes : jeton sur place au guichet, demande et approbation au back-office | Acceptée |
-| ADR-75 | Bornes des réclamations tardives contrôlées par la base | Acceptée |
+| ADR-75 | Bornes des réclamations tardives contrôlées par la base | Acceptée ; retirée par la mission B (ADR-307, ADR-309) |
 | ADR-76 | Remboursement mobile vers un autre numéro que le numéro vérifié | Acceptée |
 | ADR-77 | Contestations carte : payeur fixé par contrat, contestation tardive dans le grand livre verrouillé | Acceptée |
 | ADR-78 | Pile logicielle : l'existant prime sur le document du porteur | Acceptée |
@@ -237,8 +237,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-230 | Mission 10a : `/me`, numéro imprimé et avis de solde provisoire par terminal et grand livre | Acceptée |
 | ADR-231 | Mission 10a : décisions du porteur du 20/11/2026 et limites résiduelles (OP-N163 à OP-N169) | Acceptée |
 | ADR-232 | Mission 10a : changement du secret des codes sans hausse de version, limite consignée (OP-N172) | Acceptée |
-| ADR-233 | Mission 9c : rendu partiel en espèces au guichet, autorisé par le prestataire, activé par l'organisateur | Acceptée ; retrait décidé par ADR-307 (mission B) |
-| ADR-234 | Mission 9c : limites et écarts relevés (OP-N173 à OP-N184) | Acceptée ; retrait décidé par ADR-307 (mission B) |
+| ADR-233 | Mission 9c : rendu partiel en espèces au guichet, autorisé par le prestataire, activé par l'organisateur | Acceptée ; retirée par la mission B (ADR-307, ADR-309) |
+| ADR-234 | Mission 9c : limites et écarts relevés (OP-N173 à OP-N184) | Acceptée ; retirée par la mission B (ADR-307, ADR-309) |
 | ADR-235 | Mission 11b : routes serveur du back-office, décisions du porteur du 24/11/2026 | Acceptée |
 | ADR-236 | Mission 11b : limites et écarts relevés (OP-N185 à OP-N198) | Acceptée |
 | ADR-237 | Mission 12b-1 : adaptateurs des fournisseurs choisis, décisions du porteur du 26/11/2026 | Acceptée |
@@ -313,6 +313,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
+| ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (mission B, implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -3211,7 +3212,7 @@ Décision du porteur n° 6 du 17/11/2026 et relectures ; consigné par WP14.
 - **Statut** : Acceptée. **Renforcements.**
 - **Décisions faites.** (1) `closing_step_scope_guard` : les transactions d'une étape appartiennent au grand livre de l'événement (WP02). (2) `create_payout_batch` refuse une demande d'approbation non `APPROVED` ou d'une autre action que `PAYOUT` (`CL029`, `CL001`), exige auteur ≠ demandeur et valideur ≠ décideur ; `payout` exige `initiated_tx_id`, et `settled_tx_id` au règlement, avec clés étrangères composites vers le grand livre (WP03, décision 6). (3) Borne du droit net en base, `CL055`, relue sous verrou, sans soustraire les `INITIATED` déjà débités (WP03, R-07). (4) Conditions de passage ajoutées : `NO_OPEN_CASH_SESSION`, `PSP_RECONCILED` calculée, `CLOSING_STEPS_DONE`, `REFUND_DEADLINE_REACHED` (WP02, R-05, décision 6 : suites générées adaptées par les générateurs). (5) `ops_verify_audit_chain` ajoutée : FR-020 exige les deux chaînes (WP05).
 - **Limites de ces renforcements.** CHECK de `payout` posés `NOT VALID` (aucune ligne ancienne) ; `INSERT` direct d'une demande de remboursement en `PAID` encore possible et anciennes signatures de `refund_deposit*` conservées (OP-N145).
-- **Tests.** `tests_closing_conditions.sql`, `tests_payouts.sql` (118 tests), `tests_refund_transitions.sql` (169), `tests_ops_functions.sql`, `tests_event_ledger.sql`, `tests_grand_livre_cashless.sql` et `scenario_reference_test.sql` (régénérés par `gen_tests.py`, `gen_golden.py`).
+- **Tests.** `tests_closing_conditions.sql`, `tests_payouts.sql` (118 tests), tests_refund_transitions.sql (169), `tests_ops_functions.sql`, `tests_event_ledger.sql`, `tests_grand_livre_cashless.sql` et `scenario_reference_test.sql` (régénérés par `gen_tests.py`, `gen_golden.py`).
 - **Références.** OP-N145, OP-N146.
 
 ## ADR-202 — Mission 9b : rapprochement automatique par signe et montant (renforcement)
@@ -3234,7 +3235,7 @@ Décisions du porteur n° 13 (16/11/2026) et n° 14 (17/11/2026) ; consigné par
 
 - **Statut** : Acceptée. **Renforcement.**
 - **Décision.** (1) `confirm FAILED` est refusé `409` si une ligne de relevé est rapprochée à la transaction du remboursement. (2) La fenêtre de course (rapprochement validé entre la lecture et le `REVERSAL`) est fermée par la base : `match_statement_line` et le rapprochement automatique d'`import_statement_lines` verrouillent d'abord (`FOR UPDATE`, ordre des identifiants) les `refund_request` liées à la transaction ou à la référence, puis refusent (`CL043`, manuel) ou laissent non rapprochée (automatique) une ligne dont la demande est `FAILED`. Ordre des verrous : la demande de remboursement passe en tête (`interfaces.md`). (3) Route 15 `createRefundRequest` : virement bancaire créé `REQUESTED`, numéro mobile étranger au titulaire vérifié passe par `AWAITING_HOLDER`, `extra_check` au-delà de `refund_new_number_max`.
-- **Tests.** `refunds/failed-recredit-bound.spec.ts` ; `invariants-cloture/concurrency.spec.ts` (décision 14, deux connexions : cas déterministe où le recrédit est validé pendant que le rapprochement attend le verrou, et 8 courses réelles ; échoue si le verrou est retiré de `match_statement_line`, mutation prouvée) ; `tests_statements.sql`.
+- **Tests.** refunds/failed-recredit-bound.spec.ts ; `invariants-cloture/concurrency.spec.ts` (décision 14, deux connexions : cas déterministe où le recrédit est validé pendant que le rapprochement attend le verrou, et 8 courses réelles ; échoue si le verrou est retiré de `match_statement_line`, mutation prouvée) ; `tests_statements.sql`.
 - **Limites résiduelles.** OP-N144 (aucune voie de contournement), OP-N140 (`redact.ts` ne masque pas l'IBAN ; IBAN en clair au repos). **Références.** OP-N126 (levé), OP-N123 (levé).
 
 ## ADR-204 — Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147)
@@ -3269,7 +3270,7 @@ Décision du porteur n° 12 du 17/11/2026 ; consigné par WP14 d'après WP10.
 
 - **Statut** : Acceptée. **Renforcement** (charge revalidée) et règle voulue (sans frais).
 - **Décision.** (1) La charge d'une réclamation est revalidée à l'exécution ; (2) un bénéficiaire `LEGAL` est refusé ; (3) un remboursement tardif sur grand livre `LOCKED` est écrit sans frais (deux lignes seulement, `check_late_claim`, `waiveFee` réservé au back-office), règle voulue ; (4) `CASH` exige une session de caisse ouverte par l'auteur, donc inatteignable sur un grand livre `LOCKED` (OP-N138).
-- **Tests.** `late-claims/late-claim.spec.ts`, `late-adjustment.spec.ts`, `money-account.spec.ts` (la base refuse sur `LOCKED` une ligne de frais, `CL024`).
+- **Tests.** late-claims/late-claim.spec.ts, late-adjustment.spec.ts, money-account.spec.ts (la base refuse sur `LOCKED` une ligne de frais, `CL024`).
 
 ## ADR-207 — Mission 9b : remboursement tardif en mobile money vers un autre numéro, sans code de vérification (OP-N139)
 
@@ -3278,7 +3279,7 @@ Décision du porteur n° 13 du 17/11/2026 ; consigné par WP14.
 - **Statut** : Acceptée. **Écart accepté.**
 - **Décision.** Une réclamation tardive de `WALLET_REFUND` peut payer en Wave ou Orange Money vers un numéro autre que celui du festivalier, sans le code à usage unique de l'ADR-76. Contrôle : seconde personne obligatoire (la base refuse `created_by = approved_by`), preuve (`proof`), bornes de `check_late_claim`.
 - **Risque.** Deux administrateurs complices peuvent envoyer un remboursement tardif vers un numéro non vérifié.
-- **Test de la limite.** `late-claims/late-claim.spec.ts` (« deux personnes : l'auteur ne valide pas sa demande ») : échoue si une seule personne suffit.
+- **Test de la limite.** late-claims/late-claim.spec.ts (« deux personnes : l'auteur ne valide pas sa demande ») : échoue si une seule personne suffit.
 - **Mission qui le lève.** Mission 12b. **Condition de levée.** Code envoyé au numéro de destination avant paiement.
 
 ## ADR-208 — Mission 9b : contradictions 2, 3 et 5 de `research.md`
@@ -3289,7 +3290,7 @@ Décisions du porteur du 17/11/2026 ; consigné par WP14.
 - **Contradiction 2 (réclamations tardives).** Le contrat n'écrivait que l'annulation de casse et le remboursement : `ADJUSTMENT` est ajouté (route 14 `postLateAdjustment`, action d'approbation `ADJUSTMENT`).
 - **Contradiction 3 (figeage).** « Montant et frais figés après `REQUESTED` » (OP-N130) était faux pour le code, qui recalcule à l'approbation : spécification amendée, figés après `PROCESSING` (`refund_request_transition_guard`).
 - **Contradiction 5 (conditions de passage).** `CASH_DESKS_COUNTED` reste sous `SETTLING` ; `NO_OPEN_CASH_SESSION` bloque dès `RECONCILING`. Aucune modification de `CASH_DESKS_COUNTED`.
-- **Tests.** `late-claims/late-adjustment.spec.ts`, `tests_refund_transitions.sql`, `closing/status-conditions.spec.ts`.
+- **Tests.** late-claims/late-adjustment.spec.ts, tests_refund_transitions.sql, `closing/status-conditions.spec.ts`.
 
 ## ADR-209 — Mission 9b : relevés et export comptable (ventes internes, `closing_balance`, bornes UTC) (OP-N142, OP-N143)
 
@@ -3304,7 +3305,7 @@ Décisions du porteur n° 15, 16 et 17 du 17/11/2026 ; consigné par WP14 d'apr�
 
 Consigné par WP14 le 17/11/2026 d'après les notes de lane de WP02, WP04, WP09 et WP11 (SC-006).
 
-- **Statut** : Acceptée. Chaque levée a son test, nommé dans la ligne correspondante de `POINTS_OUVERTS.md` : OP-N82 (anomalies PSP prises en compte, `reconciliation-state.spec.ts`, `tests_statements.sql`) ; OP-N123 (`create-backoffice.spec.ts`) ; OP-N124 (`journey-limits.spec.ts` inversé, `customer-auth/verify-then-consume.spec.ts`) ; OP-N126 (ADR-203) ; OP-N128 (`journey.spec.ts` (a), `release-cumul-lock.spec.ts`) ; OP-N130 (`tests_refund_transitions.sql`). ADR-191 (OP-N126), ADR-192 (OP-N124), ADR-195 (OP-N128) et ADR-196 (OP-N130) restent la référence du contexte d'origine ; leur condition de levée est remplie.
+- **Statut** : Acceptée. Chaque levée a son test, nommé dans la ligne correspondante de `POINTS_OUVERTS.md` : OP-N82 (anomalies PSP prises en compte, `reconciliation-state.spec.ts`, `tests_statements.sql`) ; OP-N123 (create-backoffice.spec.ts) ; OP-N124 (journey-limits.spec.ts inversé, `customer-auth/verify-then-consume.spec.ts`) ; OP-N126 (ADR-203) ; OP-N128 (journey.spec.ts (a), release-cumul-lock.spec.ts) ; OP-N130 (tests_refund_transitions.sql). ADR-191 (OP-N126), ADR-192 (OP-N124), ADR-195 (OP-N128) et ADR-196 (OP-N130) restent la référence du contexte d'origine ; leur condition de levée est remplie.
 - **Reste ouvert.** OP-N3 (aucun jeu de correspondance SYSCOHADA livré), la partie « remboursement par l'adaptateur » d'OP-N82 (12b).
 
 ## ADR-211 — Mission 9b : masque du résultat des demandes d'approbation (levée d'OP-N147)
@@ -3314,7 +3315,7 @@ Décision de l'orchestrateur du 17/11/2026 (renforcement, règle 1 de `CLAUDE.md
 - **Statut** : Acceptée. **Renforcement.**
 - **Contexte.** Le masque de WP08 couvrait `payload` mais non `result` : le numéro d'un `WALLET_REFUND` exécuté était en clair dans `GET /approval-requests` et l'audit `APPROVAL_EXECUTED` (FR-024).
 - **Décision.** `approvalRequestDto` applique `maskPaymentData` à `result` ; l'audit recopie ce DTO (même chemin), donc masqué aussi. Retouche hors carte de `approval/approval.mapper.ts`.
-- **Test.** `invariants-cloture/payment-data-exposure.spec.ts` ; `late-claims/late-claim.spec.ts` (FR-024, filtré sur ses objets). **Références.** OP-N147, ADR-204.
+- **Test.** `invariants-cloture/payment-data-exposure.spec.ts` ; late-claims/late-claim.spec.ts (FR-024, filtré sur ses objets). **Références.** OP-N147, ADR-204.
 
 ## ADR-212 — Mission 9b : ligne de relevé importée après le recrédit d'un `FAILED` (reste d'OP-N126)
 
@@ -3511,8 +3512,8 @@ Suite d'ADR-201. **Décision du porteur du 18/11/2026** (décision différée n�
   changement d'état d'une ancienne ligne en clair (OP-N155).
 - **Mission qui le lève.** Prochain remaniement du générateur et du schéma. **Condition.** Retrait
   de la fonction avec ses appelants.
-- **Tests.** Levée : `tests_refund_insert_guard.sql`, `tests_11a_rights.sql`,
-  `tests_refund_transitions.sql`, `invariants-cloture/limits-9b.spec.ts` (borne inversée). **Test de
+- **Tests.** Levée : tests_refund_insert_guard.sql, `tests_11a_rights.sql`,
+  tests_refund_transitions.sql, `invariants-cloture/limits-9b.spec.ts` (borne inversée). **Test de
   borne** de l'écart : `tests_11a_rights.sql` (« exécutable par aucun rôle ») ; OP-N155(b) :
   `tests_11a_bounds.sql` (`bde1d13b`, la garde n'exclut que les superutilisateurs). Mutations :
   déclencheur désactivé, `GRANT INSERT (status, external_reference)`.
@@ -3860,7 +3861,7 @@ Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`), sur décisions du porteur 
 Consignation du 23/11/2026 (règle 3 de `CLAUDE.md`).
 
 - **Statut** : Acceptée. Renvoie à ADR-233. Aucune limite ne bloque la production ; **aucune n'élargit un droit** ni ne retire un contrôle de sécurité. Les renforcements (cumul par portefeuille, `refund_policy` sans `channels` refusée) sont consignés comme tels.
-- **Limites (résumé).** OP-N173 : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul (choix prudent, seuil plus vite atteint ; renforcement ; `partial-refund-threshold.spec.ts`). OP-N174 : les espèces dues ne sont pas rendues par ce chemin (L2 ; guichet de retour et `refundCashDue` inchangés, C-002 ; absence de test assumée, c'est une absence de fonction). OP-N175 : pas de message localisé propre pour `operator.cash_partial_refund_allowed` (message de repli, la règle est citée ; `partial-refund-settings.spec.ts`). OP-N176 : `422 WALLET_BLOCKED` absent de la description de `refundPartialCash` (code existant du catalogue, contrat gelé ; `partial-cash-refund.spec.ts`). OP-N177 : une `refund_policy` sans `channels` est refusée (renforcement ; `partial-cash-refund.spec.ts`). OP-N178 : pas de contrôle explicite du mode `TOPUP_DESK`, comme le guichet de retour (la session ouverte exigée n'existe que pour ce mode ; `partial-cash-refund.spec.ts`). OP-N179 : phases d'événement tenues par la matrice du moteur (`status-matrix.ts`) : `WALLET_REFUND` `ONLINE` permis de `LIVE` à `CLOSED` non verrouillé, refusé en `DRAFT` (`partial-cash-refund.spec.ts`). OP-N180 : tests absents « paiement suivant accepté » (US1) et `VENDOR` explicite (absence assumée). OP-N181 : mutation du verrou du solde payé détectée environ 4 fois sur 5 (test de concurrence probabiliste ; `partial-cash-refund-concurrency.spec.ts`). OP-N182 : choix de l'index partiel non mesuré à volume réel (`tests_cash_partial_refund.sql` fige l'existence de l'index, pas son choix par le planificateur). OP-N183 : filtre `p.amount > 0` défensif, couvert par aucun test (mutation sans échec, absence assumée). OP-N184 : lignes de plus de 100 caractères (reformatage à la fusion).
+- **Limites (résumé).** OP-N173 : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul (choix prudent, seuil plus vite atteint ; renforcement ; partial-refund-threshold.spec.ts). OP-N174 : les espèces dues ne sont pas rendues par ce chemin (L2 ; guichet de retour et `refundCashDue` inchangés, C-002 ; absence de test assumée, c'est une absence de fonction). OP-N175 : pas de message localisé propre pour `operator.cash_partial_refund_allowed` (message de repli, la règle est citée ; partial-refund-settings.spec.ts). OP-N176 : `422 WALLET_BLOCKED` absent de la description de `refundPartialCash` (code existant du catalogue, contrat gelé ; partial-cash-refund.spec.ts). OP-N177 : une `refund_policy` sans `channels` est refusée (renforcement ; partial-cash-refund.spec.ts). OP-N178 : pas de contrôle explicite du mode `TOPUP_DESK`, comme le guichet de retour (la session ouverte exigée n'existe que pour ce mode ; partial-cash-refund.spec.ts). OP-N179 : phases d'événement tenues par la matrice du moteur (`status-matrix.ts`) : `WALLET_REFUND` `ONLINE` permis de `LIVE` à `CLOSED` non verrouillé, refusé en `DRAFT` (partial-cash-refund.spec.ts). OP-N180 : tests absents « paiement suivant accepté » (US1) et `VENDOR` explicite (absence assumée). OP-N181 : mutation du verrou du solde payé détectée environ 4 fois sur 5 (test de concurrence probabiliste ; partial-cash-refund-concurrency.spec.ts). OP-N182 : choix de l'index partiel non mesuré à volume réel (`tests_cash_partial_refund.sql` fige l'existence de l'index, pas son choix par le planificateur). OP-N183 : filtre `p.amount > 0` défensif, couvert par aucun test (mutation sans échec, absence assumée). OP-N184 : lignes de plus de 100 caractères (reformatage à la fusion).
 - **Missions qui les lèvent.** OP-N173 à OP-N177, OP-N179 : 12 (écran du guichet, messages) et 13 (recette) ; OP-N180 à OP-N183 : 13 ; OP-N178 : sans objet (voulu, aligné sur le guichet de retour) ; OP-N184 : fusion (Prettier). Conditions dans `docs/POINTS_OUVERTS.md` §13.
 - **Test qui échoue si la limite s'élargit.** Cité à chaque point ; **absence assumée** pour OP-N174, OP-N180, OP-N182, OP-N183.
 - **Report.** `PROMPTS-A-ENVOYER.md` (11, 12, 13) et `PRD.md`.
@@ -5088,6 +5089,8 @@ Décisions du porteur du 01/12/2026, consignées à l'étape 0 de la SPEC 2.0 (`
 - **Références.** ADR-48, ADR-233, ADR-234, ADR-291, ADR-305 ; `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` ; `docs/CHANGEMENTS_2.0.md` ; `docs/adr_renumbering.yaml` ; OP-B3.
 - **Report.** `PROMPTS-A-ENVOYER.md` (missions A à I) et `PRD.md`.
 
+Décision du porteur : 01/12/2026 ADR-307
+
 
 ## ADR-308 — Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI
 
@@ -5239,3 +5242,141 @@ Trivy), mises en œuvre par la mission A (`passerelle-v2-01M8S54V`, lots WP01 à
 - **Références.** ADR-52, ADR-137, ADR-155 à ADR-188, ADR-304, ADR-307 ; OP-N100 à OP-N113, OP-N218 à OP-N221 ;
   `kitty-specs/passerelle-v2-01M8S54V/` (`spec.md`, `plan.md`, `research.md` R-03 à R-05, `interfaces.md`).
 - **Report.** `PROMPTS-A-ENVOYER.md` (mission A, missions B à H, mission V2 de la passerelle) et `PRD.md`.
+
+
+## ADR-309 — Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour
+
+Décisions du porteur du 02/12/2026, prises au plan de la mission B (`retrait-remboursements-01M8VDPK`, Decision Moments
+`01M8VFEGX9W6R2Q5YEBW4XHGJV`, `01M8VFPQQV72ZKVJX010VZH3QY`, `01M8VGHAPJ29KN0ND5YT6RFCWA`).
+
+- **Statut** : Acceptée, 2 décembre 2026. Met en œuvre ADR-302 (points 2 et 7) et ADR-307 (points 4 et 5) ; les
+  passages correspondants de la SPEC 2.0 sont reportés dans `SPECIFICATION.md` par la mission B.
+- **Contexte.** ADR-302 supprime tout remboursement de solde ; ADR-307 confie à B le retrait des missions 9a, 9b (partie
+  tardive) et 9c. Une valeur d'enum PostgreSQL ne se retire pas et des lignes existantes référencent les types et les
+  comptes retirés.
+- **Décision.**
+  1. **Garde sur l'historique (D2).** En base, les valeurs et colonnes qui portent de l'historique restent ; toute
+     nouvelle écriture est refusée (`post_transaction` pour `WALLET_REFUND` et `BREAKAGE_REVERSAL`, contraintes
+     `NOT VALID` pour les listes fermées, plus de transition vers `REFUND_WINDOW`). Les fonctions, les routes, la table
+     `refund_request` et la création du compte `L-ESP-A-RENDRE` sont supprimées. Le contrat et le serveur ne gardent
+     rien.
+  2. **Contestation tardive retirée maintenant (D3).** `LATE_CHARGEBACK`, `postLateAdjustment`, `check_late_claim`,
+     `late_claims_until` partent avec B ; un grand livre `LOCKED` refuse tout. **Écart de sécurité accepté** :
+     OP-N222, levé par la mission H.
+  3. **Casse au guichet de retour (D4).** SPEC 2.0 §7.9 : caution rendue, crédits offerts expirés, solde payé en casse,
+     restitution à solde nul (`CL020` gardé). Motif du porteur : « le montant d'un bracelet non utilisé à la fin reste
+     chez nous » (directeur).
+  4. **Casse définitive en tête du règlement** : étapes de clôture toutes en `SETTLING`, `BREAKAGE` d'abord ;
+     `OPERATOR_FEE_REGULARIZATION` retirée des étapes ; comptes de casse créés sans négatif ; destination `NONE`
+     refusée.
+  5. **Outil de stabilité du contrat** : forme « retrait admis », épinglée par empreinte et par décision (ADR-307).
+- **Conséquences.** Aucun nouveau SQLSTATE. La mission D place le passage `RETIRED` des bracelets après la casse ; la
+  mission H lève OP-N222 ; la V2 de la passerelle lève OP-N223. Le juriste valide la perte des UV non consommées
+  (OP-B3) avant la production.
+- **Implémenté** (lots WP01 à WP10, mission `retrait-remboursements-01M8VDPK`, 2 décembre 2026).
+  - **Base** : WP01 `0104_refund_guards.sql` (`1e7cf4a9`) : `WALLET_REFUND` et `BREAKAGE_REVERSAL` refusés `CL001`
+    (toute source), grand livre `LOCKED` fermé à toute écriture (`CL003`), `check_late_claim` supprimée, listes fermées
+    `NOT VALID`, cycle `SETTLING → CLOSED`, casse en première étape. WP02 `0105_refund_drops.sql` (`45502d84`) :
+    `refund_request`, espèces dues, `L-ESP-A-RENDRE` supprimés, comptes de casse sans négatif (comptes créés après la
+    migration, FR-008, C-001), droits retirés de `post-roles.sql`, inventaire NFR-002. Les noms du plan
+    (`0104_refund_removal.sql`) sont périmés.
+  - **Scénario** WP03 (`9d037a65`, 46 transactions). **Serveur** WP04 (`8125e3e2`) modules retirés ; WP05 (`2b62391f`)
+    guichet de retour et recharge sans découpage ; WP06 (`01d37482`) clôture en six étapes, réglages retirés, `NONE`
+    refusé ; WP07 (`a82ee1ac`) matrices et inventaire. **Contrat** WP08 (`70fb1d94`) outil de stabilité ; WP09
+    (`22c911c6`) 13 opérations, 11 schémas, 50 retraits épinglés. **Documents** WP10.
+  - **Tests de borne** : `tests_refund_removal.sql`, `tests_refund_drops.sql`, `tests_edge_fixes.sql`,
+    `tests_edge_counter_ops.sql`, `tests_psp_topups.sql` (cas « contestation tardive : refusée (CL003, OP-N222) ») ;
+    Jest `late-chargeback-refused.spec.ts`, `release-breakage.spec.ts`, `release-chaining.spec.ts`,
+    `no-balance-refund.spec.ts`, `cash-topup.spec.ts`, `removed-settings.spec.ts`, `contract-refund-removal.spec.ts`,
+    `check.test.mjs`. Les fiches 9a, 9b et 9c citent des tests supprimés avec leur domaine : leurs noms y sont écrits
+    sans guillemets obliques, à titre d'historique.
+  - **Écarts au plan** : forme `required` de l'outil de stabilité (valeurs déjà épinglées admises à côté d'un retrait
+    d'enum, WP09) ; OP-N223 plus large qu'annoncé (toute recharge `EDGE_SYNC` refusée `ACCOUNT_MISSING`, refus fermé) ;
+    `DEPOSIT_FORFEITED` passé en `SETTLING` (WP05, conforme au cycle) ; `refund_deadline` ignoré à la création d'un
+    événement, refusé en 400 à la modification ; contestation sur `LOCKED` : événement du webhook en `RETRY`, 5 reprises
+    puis abandon avec alarme (OP-N222).
+  - **Écarts acceptés, risque, raison, mission qui les lève, condition de levée** (règle 3) : OP-N222 (contestation
+    tardive non écrite, mission H : écriture dans le grand livre de l'app) ; OP-N223 (passerelle V2, V2 de la
+    passerelle : refus au plafond) ; OP-N224 (anomalies historiques `CASH_TOPUP_OVER_LIMIT`, aucune mission, décision
+    du porteur si reprise de données) ; OP-N225 (casse au guichet sans confirmation vérifiée, **décision du porteur du
+    02/12/2026 : garder tel quel** ; mission D : confirmation exigée par le serveur) ; OP-N226 (limite de l'inventaire
+    NFR-002, aucune levée) ; OP-N227 à OP-N229 (commentaire, code mort `fees.ts`, restes du contrat).
+  - **Retraits du contrat** : autorisés par la décision du 01/12/2026 d'ADR-307 ; le commit de WP09 et ADR-307 portent la
+    ligne exigée par `check-baseline-decision.mjs`.
+  - **Fichiers à faire relire par une personne** (règle 4) : `0104_refund_guards.sql`, `0105_refund_drops.sql`,
+    `post-roles.sql`, `release.service.ts`, `tools/contract-stability/check.mjs`, `contract-baseline.json`.
+- **Alternatives écartées.** Suppression réelle avec remise à zéro des bases (D2, option A) ; garder la contestation
+  tardive jusqu'à H (D3, options B et C) ; laisser le solde sur un bracelet restitué jusqu'à la casse du règlement
+  (D4, option B, qui levait `CL020`).
+- **Références.** ADR-49, ADR-67, ADR-75, ADR-77, ADR-233, ADR-234, ADR-302, ADR-305, ADR-307 ; OP-N222, OP-N223.
+
+## ADR-310 — Back-office : sessions du personnel en mémoire d'une seule instance (OP-N230)
+
+Décision du porteur du 03/12/2026, après la fusion de la mission 14 (`back-office-web-01M8W82D`, premier lot).
+
+- **Statut** : Acceptée, 3 décembre 2026. Écart de sécurité nommé (règle 3 de `CLAUDE.md`).
+- **Contexte.** Les sessions du back-office vivent dans la mémoire du processus Next.js (`apps/back-office/src/server/session/store.ts`) ;
+  aucun jeton ne sort vers le navigateur (NFR-001 tenue).
+- **Décision.** Garder le magasin en mémoire pour la démonstration et le premier lot.
+- **Risque.** Un redémarrage déconnecte tout le monde ; deux instances ne partagent pas leurs sessions (pas de
+  répartition de charge) ; les jetons du personnel vivent dans la mémoire d'un seul processus (pas de révocation
+  centrale des sessions). Atteinte à la disponibilité plus qu'à la confidentialité.
+- **Raison.** Un magasin partagé (Redis ou base) ajoute une dépendance et une surface que la pile (ADR-78) ne tranche
+  pas encore ; échéance du 04/12/2026.
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Magasin de sessions partagé et chiffré au
+  repos avant toute production à plusieurs instances ; ce point **bloque la production à plusieurs instances**.
+- **Test qui épingle la limite.** `apps/back-office/test/server/session/store.test.ts` (« limite défensive : retire la
+  plus ancienne », magasin en `Map` du processus). Aucun test ne peut épingler « une seule instance » : la limite se lève par le magasin
+  partagé.
+- **Fichier à faire relire par une personne** (règle 4) : `src/server/session/store.ts`.
+- **Références.** OP-N230, OP-N232, `contracts/session.md` de la mission 14.
+
+## ADR-311 — Keycloak de démonstration en mode développement (OP-N231)
+
+Décision du porteur du 03/12/2026.
+
+- **Statut** : Acceptée, 3 décembre 2026. Écart de sécurité nommé (règle 3). Un faux gardé : il refuse de démarrer en
+  production (règle 2).
+- **Contexte.** Keycloak 26 de démonstration (`tools/keycloak`) tourne en mode développement : HTTP local, base H2,
+  secrets publics.
+- **Décision.** Le garder pour la démonstration ; l'API et le back-office refusent ces réglages en configuration de
+  production (garde de production testée, `apps/back-office/test/server/config/config.test.ts`).
+- **Risque.** Identités du personnel sans TLS, sans base durable ni sauvegarde, avec des secrets connus de tous : toute
+  mise en production avec ce serveur donnerait un accès administrateur à n'importe qui.
+- **Raison.** Le serveur d'identité de production dépend de l'hébergement (OP-N11), pas encore choisi.
+- **Mission qui le lève.** Mise en production du serveur d'identité, avec l'hébergement. **Condition de levée.** TLS,
+  base durable, sauvegarde, comptes et secrets propres à la production. **Bloque la production : oui.**
+- **Test qui épingle la limite.** `apps/back-office/test/server/config/config.test.ts` (refus des réglages de
+  démonstration en production).
+- **Fichiers à faire relire par une personne** (règle 4) : `tools/keycloak/*`, `src/server/config.ts`.
+- **Références.** OP-N231, OP-N11, ADR-78.
+
+## ADR-312 — Back-office : limites de la connexion et de la session (OP-N232)
+
+Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et consignées par WP09.
+
+- **Statut** : Acceptée, 3 décembre 2026. Écarts de sécurité nommés (règle 3).
+- **Contexte.** Connexion OIDC du personnel par code d'autorisation et PKCE, session côté serveur, cookie
+  `__Host-bo_sid` `HttpOnly`.
+- **Décision et risque**, limite par limite.
+  1. **Pas de durée absolue de session** : inactivité 30 min plus jeton de rafraîchissement Keycloak de 8 h. Une
+     session active reste ouverte tant que le jeton se rafraîchit ; un cookie volé dure aussi longtemps.
+     Test : `test/server/session/store.test.ts` (« expire par inactivité », 30 min) et
+     `test/server/config/config.test.ts` (défaut 30).
+  2. **Connexions en cours plafonnées à 1000, éviction de la plus ancienne** : un flot de `/login` anonymes peut annuler
+     des connexions légitimes (déni de service léger). Test : `test/server/auth/pending-login.test.ts` (plafond 1000,
+     ajouté le 03/12/2026).
+  3. **`id_token_hint` dans l'URL de redirection de déconnexion** (navigateur, journaux de Keycloak), comme le prévoit
+     `contracts/session.md` ; seul cet endroit en porte un jeton. Test : `test/server/auth/flow.test.ts` (« déconnexion :
+     seul le Location porte l'id_token… », ajouté le 03/12/2026 ; « aucun jeton dans la réponse » à la connexion).
+  4. **URL de retour Keycloak dans le journal de `next dev`** (code d'autorisation et `state`) en développement
+     seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas. Pas de test (comportement du framework).
+  5. **Safari refuse le cookie `Secure` en `http://localhost`** : démonstration sur Google Chrome. Test : `flow.test.ts`
+     (cookie `Secure`, `HttpOnly`, `Lax`).
+- **Raison.** Délai du 04/12/2026 ; durée absolue et plafond par adresse demandent des décisions de produit.
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Durée absolue de session et plafond par
+  adresse décidés avec le porteur ; `id_token_hint` à revoir avec le serveur d'identité de production (ADR-311).
+  Bloque la production : à soumettre au porteur.
+- **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/store.ts`,
+  `src/server/auth/pending-login.ts`, `src/app/auth/logout/route.ts`, `src/app/auth/callback/route.ts`.
+- **Références.** OP-N230, OP-N231, OP-N232, `contracts/session.md`.

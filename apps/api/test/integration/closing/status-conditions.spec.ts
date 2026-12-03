@@ -1,4 +1,4 @@
-// FR-001, FR-002 : conditions de passage vraies (PSP_RECONCILED calculée, trois codes nouveaux), textes fr et en.
+// FR-001, FR-002 : conditions de passage vraies (PSP_RECONCILED calculée, CLOSING_STEPS_DONE), textes fr et en.
 import { createClosingWorld, type ClosingWorld } from './closing-world';
 
 jest.setTimeout(300_000);
@@ -34,24 +34,20 @@ describe('conditions de passage des statuts', () => {
     expect(en.detail).toMatch(/reconciled/);
   });
 
-  it('CLOSING_STEPS_DONE et REFUND_DEADLINE_REACHED : calculées, textes remplie/non remplie fr et en', async () => {
-    const fr = await conditions('REFUND_WINDOW');
+  it('CLOSING_STEPS_DONE vers CLOSED : six étapes, plus de REFUND_DEADLINE_REACHED, textes fr et en', async () => {
+    const fr = await conditions('CLOSED');
     expect(fr.find((c) => c.code === 'CLOSING_STEPS_DONE')).toMatchObject({
       met: false,
       source: 'DATABASE',
     });
     expect(fr.find((c) => c.code === 'CLOSING_STEPS_DONE')!.detail).toMatch(/étapes de clôture/i);
-    for (const step of ['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE'])
-      expect((await w.post(`/closing-steps/${step}`)).status).toBe(200);
-    const done = await conditions('REFUND_WINDOW', 'en');
+    expect(fr.map((c) => c.code)).not.toContain('REFUND_DEADLINE_REACHED');
+    await w.runSteps();
+    const done = await conditions('CLOSED', 'en');
     expect(done.find((c) => c.code === 'CLOSING_STEPS_DONE')).toMatchObject({ met: true });
     expect(done.find((c) => c.code === 'CLOSING_STEPS_DONE')!.detail).toMatch(
       /done or not applicable/,
     );
-    const closed = await conditions('CLOSED', 'en');
-    expect(closed.find((c) => c.code === 'REFUND_DEADLINE_REACHED')!.met).toBe(false);
-    expect(closed.find((c) => c.code === 'REFUND_DEADLINE_REACHED')!.detail).toMatch(
-      /not been reached/,
-    );
+    expect(done.map((c) => c.code)).not.toContain('REFUND_DEADLINE_REACHED');
   });
 });

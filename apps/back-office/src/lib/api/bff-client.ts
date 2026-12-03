@@ -1,0 +1,124 @@
+// Client du relais `/api/bff` (navigateur). Aucun jeton ici : le cookie de session suit tout seul.
+import axios, { AxiosError, type AxiosResponse } from 'axios';
+import type { BffOperationId } from './types';
+
+export class ApiFailure extends Error {
+  status: number;
+  code: string;
+  reason?: string;
+  detail?: string;
+  fieldErrors: Array<{ pointer: string; message: string }>;
+  retryAfterSeconds?: number;
+
+  constructor(init: {
+    status: number;
+    code: string;
+    reason?: string;
+    detail?: string;
+    fieldErrors?: Array<{ pointer: string; message: string }>;
+    retryAfterSeconds?: number;
+  }) {
+    super(init.detail ?? init.code);
+    this.name = 'ApiFailure';
+    this.status = init.status;
+    this.code = init.code;
+    this.reason = init.reason;
+    this.detail = init.detail;
+    this.fieldErrors = init.fieldErrors ?? [];
+    this.retryAfterSeconds = init.retryAfterSeconds;
+  }
+}
+
+type Params = Record<string, string | number | undefined>;
+
+/** Instance axios du relais, exportée pour les tests (adaptateur simulé). */
+export const bffHttp = axios.create({
+  baseURL: '/api/bff',
+  withCredentials: true,
+  headers: { 'X-Requested-With': 'bo' },
+  // Les statuts non 2xx sont traduits en ApiFailure plus bas.
+});
+
+/** Redirection du navigateur, isolée pour pouvoir être observée par les tests. */
+export const navigation = {
+  assign(url: string): void {
+    window.location.assign(url);
+  },
+};
+
+function currentLocale(): 'fr' | 'en' {
+  const m = /^\/(fr|en)(\/|$)/.exec(window.location.pathname);
+  return m?.[1] === 'en' ? 'en' : 'fr';
+}
+
+function clean(params: Params | undefined): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(params ?? {})) if (v !== undefined) out[k] = v;
+  return out;
+}
+
+function toFailure(err: unknown): ApiFailure {
+  if (err instanceof ApiFailure) return err;
+  const res = err instanceof AxiosError ? err.response : undefined;
+  if (!res) return new ApiFailure({ status: 0, code: 'NETWORK_ERROR' });
+  const body: unknown = res.data;
+  const b = body !== null && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  const errors = Array.isArray(b.errors) ? b.errors : [];
+  const retryAfter = Number.parseInt(String(res.headers?.['retry-after'] ?? ''), 10);
+  return new ApiFailure({
+    status: res.status,
+    code: typeof b.code === 'string' ? b.code : 'UNKNOWN',
+    reason: typeof b.reason === 'string' ? b.reason : undefined,
+    detail: typeof b.detail === 'string' ? b.detail : undefined,
+    fieldErrors: errors.flatMap((e: unknown) => {
+      const o = e as { pointer?: unknown; message?: unknown } | null;
+      return typeof o?.pointer === 'string' && typeof o.message === 'string'
+        ? [{ pointer: o.pointer, message: o.message }]
+        : [];
+    }),
+    retryAfterSeconds: Number.isFinite(retryAfter) ? retryAfter : undefined,
+  });
+}
+
+async function run<T>(request: Promise<AxiosResponse<T>>): Promise<T> {
+  try {
+    return (await request).data;
+  } catch (err) {
+    const failure = toFailure(err);
+    if (failure.status === 401 && failure.code === 'SESSION_EXPIRED') {
+      const { pathname, search } = window.location;
+      navigation.assign(
+        `/${currentLocale()}/login?returnTo=${encodeURIComponent(pathname + search)}`,
+      );
+      // L'écran ne montre pas d'erreur : la navigation emporte la page.
+      return new Promise<T>(() => undefined);
+    }
+    throw failure;
+  }
+}
+
+function headers(extra?: Record<string, string>): Record<string, string> {
+  return { 'Accept-Language': currentLocale(), ...extra };
+}
+
+export function bffGet<T>(op: BffOperationId, params?: Params): Promise<T> {
+  return run<T>(bffHttp.get<T>(`/${op}`, { params: clean(params), headers: headers() }));
+}
+
+export function bffPost<T>(
+  op: BffOperationId,
+  params: Record<string, string>,
+  body: unknown,
+  opts?: { idempotencyKey?: string },
+): Promise<T> {
+  const extra = opts?.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : undefined;
+  return run<T>(
+    bffHttp.post<T>(`/${op}`, body, { params: clean(params), headers: headers(extra) }),
+  );
+}
+
+/** Lien direct (GET) vers un export : le cookie suit, aucun jeton dans l'adresse. */
+export function bffDownloadHref(op: BffOperationId, params: Record<string, string>): string {
+  const qs = new URLSearchParams(params).toString();
+  return `/api/bff/${op}${qs ? `?${qs}` : ''}`;
+}

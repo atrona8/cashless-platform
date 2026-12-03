@@ -2,16 +2,21 @@
 // Le moteur refuse VALIDATION_FAILED avant d'appeler la base ; la base applique en plus le statut du grand livre.
 import type { Source, TransactionType } from './types';
 
+// `REFUND_WINDOW` n'existe plus au cycle de l'événement (ADR-302) : le cycle finit par SETTLING puis CLOSED.
 export const EVENT_STATUSES = [
   'DRAFT',
   'LIVE',
   'CLOSING',
   'RECONCILING',
   'SETTLING',
-  'REFUND_WINDOW',
   'CLOSED',
 ] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];
+
+/** Clé de la casse écrite à la restitution d'un bracelet : `breakage:<wallet_id>:<assignment_seq>`. */
+export const COUNTER_BREAKAGE_KEY = /^breakage:[0-9a-f-]{36}:\d+$/i;
+/** Clé de la casse de l'étape de clôture : `closing:<événement>:breakage…`. */
+export const CLOSING_BREAKAGE_KEY = /^closing:[^:]+:breakage/i;
 export type LedgerStatus = 'OPEN' | 'CLOSING' | 'LOCKED';
 
 export interface StatusCheckInput {
@@ -25,11 +30,9 @@ export interface StatusCheckInput {
   variant?: string;
   /** Mode de caution de l'événement : `FROM_BALANCE` (C) ou `SEPARATE` (D). */
   depositMode?: 'FROM_BALANCE' | 'SEPARATE';
-  /**
-   * Type de la transaction contre-passée (`REVERSAL` seulement). Absent : règle de `REVERSAL` seule.
-   * Un `REVERSAL` de source `BACKOFFICE` d'un `WALLET_REFUND` suit la règle de `WALLET_REFUND`
-   * (paiement échoué : recréditer le festivalier, ADR-189).
-   */
+  /** Clé d'idempotence de la commande : la casse hors clôture n'est admise que sous la clé du guichet. */
+  idempotencyKey?: string;
+  /** Type de la transaction contre-passée (`REVERSAL` seulement) ; sans effet sur la règle. */
   reversesType?: TransactionType;
 }
 
@@ -43,10 +46,11 @@ type Rule =
       variant?: string;
       depositMode?: 'SEPARATE';
       debitPurpose?: string;
+      keyPatterns?: readonly RegExp[];
     };
 
 const SYNC: readonly Source[] = ['OFFLINE_SYNC', 'EDGE_SYNC'];
-const ALL_TYPES_BUT_BREAKAGE: Partial<Record<TransactionType, Rule>> = Object.fromEntries(
+const LIVE_TYPES: Partial<Record<TransactionType, Rule>> = Object.fromEntries(
   (
     [
       'TOPUP',
@@ -67,16 +71,17 @@ const ALL_TYPES_BUT_BREAKAGE: Partial<Record<TransactionType, Rule>> = Object.fr
       'CASH_DEPOSIT',
       'PSP_SETTLEMENT',
       'CHARGEBACK',
-      'WALLET_REFUND',
       'PAYOUT_INITIATED',
       'PAYOUT_CONFIRMED',
       'PAYOUT_FAILED',
       'ADJUSTMENT',
       'MERCHANT_DEBT_TRANSFER',
-      'BREAKAGE_REVERSAL',
     ] as const
   ).map((type) => [type, true]),
 );
+
+/** Casse du guichet de retour : seule la clé `breakage:<wallet_id>:<assignment_seq>` est admise. */
+const COUNTER_BREAKAGE: Rule = { keyPatterns: [COUNTER_BREAKAGE_KEY] };
 
 /** Matrice par statut de l'événement ; `CLOSED` se lit selon le statut du grand livre (voir `matrixFor`). */
 const MATRIX: Record<Exclude<EventStatus, 'CLOSED'>, Partial<Record<TransactionType, Rule>>> = {
@@ -85,7 +90,7 @@ const MATRIX: Record<Exclude<EventStatus, 'CLOSED'>, Partial<Record<TransactionT
     DEPOSIT_TAKEN: { depositMode: 'SEPARATE' },
     DEPOSIT_REFUNDED: { depositMode: 'SEPARATE' },
   },
-  LIVE: ALL_TYPES_BUT_BREAKAGE,
+  LIVE: { ...LIVE_TYPES, BREAKAGE: COUNTER_BREAKAGE },
   CLOSING: {
     PURCHASE: { sources: SYNC },
     TOPUP_CASH: { sources: SYNC },
@@ -94,9 +99,9 @@ const MATRIX: Record<Exclude<EventStatus, 'CLOSED'>, Partial<Record<TransactionT
     REVERSAL: true,
     CASH_CLOSE: true,
     DEPOSIT_REFUNDED: true,
-    WALLET_REFUND: true,
     PROMO_EXPIRY: true,
     CHARGEBACK: true,
+    BREAKAGE: COUNTER_BREAKAGE,
   },
   RECONCILING: {
     PURCHASE: { sources: SYNC },
@@ -109,10 +114,10 @@ const MATRIX: Record<Exclude<EventStatus, 'CLOSED'>, Partial<Record<TransactionT
     PSP_SETTLEMENT: true,
     ANOMALY_RESOLUTION: true,
     ADJUSTMENT: true,
-    WALLET_REFUND: true,
     DEPOSIT_REFUNDED: true,
     PROMO_EXPIRY: true,
     CHARGEBACK: true,
+    BREAKAGE: COUNTER_BREAKAGE,
   },
   SETTLING: {
     PITCH_FEE: true,
@@ -122,30 +127,18 @@ const MATRIX: Record<Exclude<EventStatus, 'CLOSED'>, Partial<Record<TransactionT
     PAYOUT_INITIATED: true,
     PAYOUT_CONFIRMED: true,
     PAYOUT_FAILED: true,
-    WALLET_REFUND: true,
     DEPOSIT_REFUNDED: true,
     PROMO_EXPIRY: true,
     CHARGEBACK: true,
     ADJUSTMENT: true,
-  },
-  REFUND_WINDOW: {
-    WALLET_REFUND: true,
-    DEPOSIT_REFUNDED: true,
-    PROMO_EXPIRY: true,
-    CHARGEBACK: true,
-    BREAKAGE: true,
+    // Étape de clôture BREAKAGE (clé `closing:…`) ou casse du guichet de retour (clé du guichet).
+    BREAKAGE: { keyPatterns: [CLOSING_BREAKAGE_KEY, COUNTER_BREAKAGE_KEY] },
     DEPOSIT_FORFEITED: true,
-    OPERATOR_FEE: { variant: 'REGULARIZATION' },
-    PAYOUT_INITIATED: true,
-    PAYOUT_CONFIRMED: true,
-    PAYOUT_FAILED: true,
-    ADJUSTMENT: true,
   },
 };
 
 /** `CLOSED`, grand livre encore `CLOSING` (soldes restants tolérés). */
 const CLOSED_WITH_BALANCES: Partial<Record<TransactionType, Rule>> = {
-  WALLET_REFUND: true,
   // Seuls les versements depuis L-LEGAL-CASSE sont initiés ; confirmer ou constater l'échec d'un versement en cours
   // débite L-VERS-ENCOURS, pas le compte légal (sinon le versement légal ne pourrait jamais aboutir).
   PAYOUT_INITIATED: { debitPurpose: 'LEGAL_BREAKAGE' },
@@ -155,13 +148,8 @@ const CLOSED_WITH_BALANCES: Partial<Record<TransactionType, Rule>> = {
   CHARGEBACK: true,
 };
 
-/** `CLOSED`, grand livre `LOCKED` : réclamations tardives seulement, à deux, en back-office. */
-const CLOSED_LOCKED: Partial<Record<TransactionType, Rule>> = {
-  BREAKAGE_REVERSAL: { sources: ['BACKOFFICE'] },
-  ADJUSTMENT: { sources: ['BACKOFFICE'] },
-  WALLET_REFUND: { sources: ['BACKOFFICE'] },
-  CHARGEBACK: { sources: ['BACKOFFICE'] },
-};
+/** `CLOSED`, grand livre `LOCKED` : fermé à toute écriture (CL003 en base), la matrice n'admet rien. */
+const CLOSED_LOCKED: Partial<Record<TransactionType, Rule>> = {};
 
 function matrixFor(
   eventStatus: EventStatus,
@@ -172,15 +160,6 @@ function matrixFor(
 }
 
 export function isAccepted(input: StatusCheckInput): StatusCheck {
-  // Contre-passation d'un remboursement du back-office : le verdict est celui de WALLET_REFUND
-  // (une seule règle, aucune cellule dupliquée). Tout autre cas : règle de `type` inchangée.
-  if (
-    input.type === 'REVERSAL' &&
-    input.source === 'BACKOFFICE' &&
-    input.reversesType === 'WALLET_REFUND'
-  ) {
-    return isAccepted({ ...input, type: 'WALLET_REFUND', reversesType: undefined });
-  }
   const { eventStatus, ledgerStatus, type, source } = input;
   const where = `événement ${eventStatus}${eventStatus === 'CLOSED' ? ` (grand livre ${ledgerStatus})` : ''}`;
   const rule = matrixFor(eventStatus, ledgerStatus)[type];
@@ -202,6 +181,12 @@ export function isAccepted(input: StatusCheckInput): StatusCheck {
     return {
       ok: false,
       reason: `${type} accepté seulement en caution ${rule.depositMode} : ${where}`,
+    };
+  }
+  if (rule.keyPatterns && !rule.keyPatterns.some((re) => re.test(input.idempotencyKey ?? ''))) {
+    return {
+      ok: false,
+      reason: `${type} accepté seulement sous une clé de casse (breakage:<portefeuille>:<n°>) : ${where}`,
     };
   }
   if (rule.debitPurpose && !input.debitPurposes?.includes(rule.debitPurpose)) {

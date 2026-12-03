@@ -28,7 +28,6 @@ class EventCreate {
     this.issuer = EventCreateIssuer.organizer,
     this.startsAt,
     this.endsAt,
-    this.refundDeadline,
     this.contractId,
     this.fundsHolderPartyId,
     this.identityMode,
@@ -50,8 +49,6 @@ class EventCreate {
   final DateTime? startsAt;
   @JsonKey(name: 'ends_at')
   final DateTime? endsAt;
-  @JsonKey(name: 'refund_deadline')
-  final DateTime? refundDeadline;
   @JsonKey(name: 'jurisdiction_id')
   final String jurisdictionId;
   @JsonKey(name: 'contract_id')

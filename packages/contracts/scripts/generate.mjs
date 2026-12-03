@@ -44,25 +44,7 @@ function statusesOf(code, text) {
   return statuses;
 }
 
-/**
- * Code de l'énumération sans puce dans la description (cas de `LATE_CLAIM_INVALID` au 2026-10-07) : le statut
- * est pris dans les autres mentions du contrat de la forme « `409 CODE` ». Sans aucune mention : erreur.
- */
-function statusesFromMentions(code, rawSpec) {
-  const statuses = [
-    ...new Set(
-      [...rawSpec.matchAll(new RegExp(`\`([1-5]\\d\\d) ${code}\``, 'g'))].map((m) => Number(m[1])),
-    ),
-  ];
-  if (statuses.length === 0)
-    throw new Error(`ProblemCode ${code} : ni description ni statut HTTP dans le contrat`);
-  console.warn(
-    `[contracts] ${code} absent de la description de ProblemCode ; statut tiré du contrat : ${statuses.join(', ')}`,
-  );
-  return statuses;
-}
-
-function problemCodeFiles(spec, rawSpec) {
+function problemCodeFiles(spec) {
   const schema = spec.components.schemas.ProblemCode;
   const codes = schema.enum;
   const bullets = problemBullets(schema.description);
@@ -78,9 +60,9 @@ function problemCodeFiles(spec, rawSpec) {
 
   const entries = codes
     .map((code) => {
-      const statuses = bullets.has(code)
-        ? statusesOf(code, bullets.get(code))
-        : statusesFromMentions(code, rawSpec);
+      if (!bullets.has(code))
+        throw new Error(`ProblemCode ${code} : aucune puce de statut dans la description`);
+      const statuses = statusesOf(code, bullets.get(code));
       return `  ${code}: [${statuses.join(', ')}],`;
     })
     .join('\n');
@@ -99,7 +81,7 @@ export async function render() {
   const rawSpec = readFileSync(SPEC_URL, 'utf8');
   const files = {
     'openapi.ts': HEADER + '\n' + astToString(ast),
-    ...problemCodeFiles(parse(rawSpec), rawSpec),
+    ...problemCodeFiles(parse(rawSpec)),
   };
   return Object.fromEntries(
     Object.entries(files).map(([name, text]) => [name, text.replace(/\r\n/g, '\n')]),

@@ -4,7 +4,6 @@
 import { randomUUID } from 'node:crypto';
 import type { AppConfig } from '../config/config';
 import { FakeInProductionError } from '../kms/production-guard';
-import type { HolderLink } from './otp-sender';
 
 export const OTP_WHATSAPP_PROVIDER = Symbol('OTP_WHATSAPP_PROVIDER');
 export const OTP_SMS_PRIMARY_PROVIDER = Symbol('OTP_SMS_PRIMARY_PROVIDER');
@@ -26,7 +25,7 @@ export interface OtpSendResult {
 export interface OtpProvider {
   readonly name: string;
   readonly isFake?: boolean;
-  send(phone: string, code: string, link?: HolderLink): Promise<OtpSendResult>;
+  send(phone: string, code: string): Promise<OtpSendResult>;
   /** Un seul abonné attendu (la chaîne) ; l'écouteur reçoit la référence d'envoi accusée. */
   onDelivery(listener: (deliveryRef: string) => void): void;
 }
@@ -36,7 +35,6 @@ export type FakeBehavior = 'CONFIRMS' | 'SILENT' | 'REFUSES' | 'THROWS' | 'NO_WH
 export interface FakeReceived {
   phone: string;
   code: string;
-  link?: HolderLink;
 }
 
 /** Faux réglable. Défaut `CONFIRMS` : en développement, aucune minuterie ne court. */
@@ -48,9 +46,9 @@ abstract class FakeProvider implements OtpProvider {
   private readonly listeners: Array<(deliveryRef: string) => void> = [];
   private readonly received: FakeReceived[] = [];
 
-  send(phone: string, code: string, link?: HolderLink): Promise<OtpSendResult> {
+  send(phone: string, code: string): Promise<OtpSendResult> {
     // Les envois reçus ne servent qu'aux tests ; rien n'est journalisé.
-    this.received.push({ phone, code, ...(link ? { link } : {}) });
+    this.received.push({ phone, code });
     if (this.behavior === 'THROWS') return Promise.reject(new Error('fournisseur en panne'));
     if (this.behavior === 'REFUSES') return Promise.resolve({ accepted: false });
     if (this.behavior === 'NO_WHATSAPP')

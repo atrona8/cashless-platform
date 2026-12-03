@@ -99,8 +99,6 @@ const BASE_CONTROLLERS = [
   'DepositController',
   'ReleaseController',
   'ReplaceController',
-  'CashDueController',
-  'PartialRefundController',
   'ClaimsController',
 ];
 
@@ -187,16 +185,6 @@ describe('NFR-002, SC-002, OP-N70 : chaque route de terminal, chaque preuve', ()
       server: 'api',
       counter: true,
       path: () => `${unknownMedia()}/replace`,
-    },
-    'POST /media/{}/partial-cash-refunds': {
-      server: 'api',
-      counter: true,
-      path: () => `${unknownMedia()}/partial-cash-refunds`,
-    },
-    'POST /media/{}/cash-due-refunds': {
-      server: 'api',
-      counter: true,
-      path: () => `${unknownMedia()}/cash-due-refunds`,
     },
     'POST /media/claims/confirmations': {
       server: 'api',

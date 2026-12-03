@@ -88,6 +88,7 @@ export function logProblem(error: unknown, problem: ResolvedProblem, req: Reques
   if (problem.status < 500 && !isSqlError(error)) return;
   process.stderr.write(
     `${JSON.stringify({
+      time: new Date().toISOString(),
       level: 'error',
       requestId: requestIdOf(req),
       code: problem.code,

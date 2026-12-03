@@ -7,7 +7,6 @@ import { ProblemException } from '../errors/problem';
 import type { Language } from '../http/language';
 import { violationMessage, type Violation } from './messages';
 import {
-  REFUND_CHANNELS,
   regulatingRole,
   settingOf,
   type ConfigLevel,
@@ -20,7 +19,6 @@ import {
 export interface JurisdictionBounds {
   country_code: string;
   version: number;
-  min_refund_window_days: number | null;
 }
 
 export interface BoundsContext {
@@ -95,33 +93,6 @@ function typeViolation(definition: SettingDefinition, value: unknown): Violation
       return value.length <= type.maxLength
         ? undefined
         : bad('catalog.range', `<= ${type.maxLength} characters`);
-    case 'refundPolicy': {
-      const policy = (
-        typeof value === 'object' && value !== null && !Array.isArray(value) ? value : null
-      ) as Record<string, unknown> | null;
-      const amountOk = (field: string) =>
-        policy![field] === undefined ||
-        (isAmount(policy![field]) && BigInt(policy![field] as number) >= 0n);
-      const ok =
-        policy !== null &&
-        typeof policy.open === 'boolean' &&
-        amountOk('fee_amount') &&
-        amountOk('minimum_amount') &&
-        (policy.channels === undefined ||
-          (Array.isArray(policy.channels) &&
-            policy.channels.every((channel) =>
-              (REFUND_CHANNELS as readonly unknown[]).includes(channel),
-            ))) &&
-        Object.keys(policy).every((field) =>
-          ['open', 'fee_amount', 'minimum_amount', 'channels'].includes(field),
-        );
-      return ok
-        ? undefined
-        : bad(
-            'catalog.type',
-            `{ open, fee_amount, minimum_amount, channels: ${REFUND_CHANNELS.join('|')} }`,
-          );
-    }
   }
 }
 
@@ -215,19 +186,6 @@ export function findViolations(
       });
     }
   }
-  // Rendu partiel en espèces : on n'active pas sans l'autorisation du prestataire (désactiver est toujours permis).
-  if (touched('cash_partial_refund_enabled') && changes.cash_partial_refund_enabled === true) {
-    const allowed = context.resolved?.cash_partial_refund_allowed;
-    if (allowed?.value !== true) {
-      add({
-        field: 'cash_partial_refund_enabled',
-        rule: 'operator.cash_partial_refund_allowed',
-        requested: true,
-        limit: false,
-        source: allowed?.level ? `${allowed.level} v${allowed.version}` : CATALOG,
-      });
-    }
-  }
   const start = toDate(merged.starts_at);
   const end = toDate(merged.ends_at);
   if (touched('starts_at', 'ends_at') && start && end && end < start) {
@@ -238,28 +196,6 @@ export function findViolations(
       limit: start.toISOString(),
       source: CATALOG,
     });
-  }
-  const deadline = toDate(merged.refund_deadline);
-  const minDays = context.jurisdiction?.min_refund_window_days;
-  if (
-    context.jurisdiction &&
-    minDays !== null &&
-    minDays !== undefined &&
-    deadline &&
-    end &&
-    !failed.has('refund_deadline') &&
-    !failed.has('ends_at')
-  ) {
-    const earliest = new Date(end.getTime() + minDays * 86_400_000);
-    if (deadline < earliest) {
-      add({
-        field: 'refund_deadline',
-        rule: 'jurisdiction.min_refund_window_days',
-        requested: deadline.toISOString(),
-        limit: earliest.toISOString(),
-        source: `${context.jurisdiction.country_code} v${context.jurisdiction.version}`,
-      });
-    }
   }
   return violations;
 }

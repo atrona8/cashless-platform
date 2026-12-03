@@ -1,0 +1,149 @@
+{
+  "mission_slug": "retrait-remboursements-01M8VDPK",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/transverse/no-balance-refund.spec.ts ; packages/ledger-sql/tests/tests_refund_drops.sql ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:24:19.869500+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_refund_removal.sql (CL001, toutes sources) ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:24:30.242466+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/media/release-breakage.spec.ts ; release-chaining.spec.ts ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:24:40.555269+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "no-balance-refund.spec.ts (partial-cash-refunds absent) ; tests_refund_drops.sql ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:24:50.965136+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/closing/closing-journey.spec.ts ; test/unit/closing/calculators.spec.ts ; tests_closing_conditions.sql ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:25:01.420636+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_refund_removal.sql (check_late_claim, BREAKAGE_REVERSAL) ; late-chargeback-refused.spec.ts ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:25:11.887602+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_event_ledger.sql (REFUND_WINDOW CL018) ; closing-journey.spec.ts ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:25:22.382308+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_refund_drops.sql (allow_negative des comptes de casse) ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:25:33.039829+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_grand_livre_cashless.sql (CL008 sans \u00e9criture) ; tests de recharge du moteur (pile au plafond accept\u00e9e) ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:25:43.480140+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_refund_drops.sql (esp\u00e8ces dues, L-ESP-A-RENDRE) ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:25:53.882329+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_refund_removal.sql (listes ferm\u00e9es NOT VALID) ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:26:04.391768+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "tests_psp_topups.sql (p_late CL003) ; late-chargeback-refused.spec.ts ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:26:14.850390+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "npm run check:stability (72 verts) ; npm run check -w @cashless/contracts ; contract-refund-removal.spec.ts ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:26:25.061420+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "consignation.spec.ts (161 verts) ; docs/passation-B/note-equipes.md ; batterie compl\u00e8te 02/12/2026 (lane-j fa5db91a : pgTAP 0 \u00e9chec, Jest API 5022 verts)",
+      "pass_fail": "pass",
+      "verified_by": "orchestrateur",
+      "verified_at": "2026-12-02T20:26:35.372925+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": []
+}

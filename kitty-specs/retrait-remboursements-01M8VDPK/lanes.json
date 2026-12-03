@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "mission_slug": "retrait-remboursements-01M8VDPK",
+  "mission_id": "01M8VDPKQ43DMRB9R304DB9ZTB",
+  "mission_branch": "kitty/mission-retrait-remboursements-01M8VDPK",
+  "target_branch": "feat/retrait-remboursements",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0104_refund_guards.sql",
+        "packages/ledger-sql/roles.sql",
+        "packages/ledger-sql/tests/tests_backoffice_writes.sql",
+        "packages/ledger-sql/tests/tests_closing_conditions.sql",
+        "packages/ledger-sql/tests/tests_configuration.sql",
+        "packages/ledger-sql/tests/tests_enrollment_event_state.sql",
+        "packages/ledger-sql/tests/tests_event_ledger.sql",
+        "packages/ledger-sql/tests/tests_payments.sql",
+        "packages/ledger-sql/tests/tests_pending_offline_notice.sql",
+        "packages/ledger-sql/tests/tests_platform_scope.sql",
+        "packages/ledger-sql/tests/tests_psp_topups.sql",
+        "packages/ledger-sql/tests/tests_refund_removal.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "tools/contract-stability/check.mjs",
+        "tools/contract-stability/check.test.mjs"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0105_refund_drops.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_11a_bounds.sql",
+        "packages/ledger-sql/tests/tests_11a_rights.sql",
+        "packages/ledger-sql/tests/tests_9b_rights.sql",
+        "packages/ledger-sql/tests/tests_cash_partial_refund.sql",
+        "packages/ledger-sql/tests/tests_cash_psp_rights.sql",
+        "packages/ledger-sql/tests/tests_cash_sessions.sql",
+        "packages/ledger-sql/tests/tests_definer_trigger_writers.sql",
+        "packages/ledger-sql/tests/tests_edge_counter_ops.sql",
+        "packages/ledger-sql/tests/tests_edge_fixes.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_iban_sealed.sql",
+        "packages/ledger-sql/tests/tests_offline_rights.sql",
+        "packages/ledger-sql/tests/tests_refund_drops.sql",
+        "packages/ledger-sql/tests/tests_refund_insert_guard.sql",
+        "packages/ledger-sql/tests/tests_refund_requests.sql",
+        "packages/ledger-sql/tests/tests_refund_transitions.sql",
+        "packages/ledger-sql/tests/tests_replace_cash_due.sql",
+        "packages/ledger-sql/tests/tests_statements.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/gateway/test/sales/reference-scenarios.spec.ts",
+        "packages/ledger-sql/gen_golden.py",
+        "packages/ledger-sql/gen_tests.py",
+        "packages/ledger-sql/scenario_reference.json",
+        "packages/ledger-sql/scenario_reference_test.sql",
+        "packages/ledger-sql/tests_grand_livre_cashless.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/anomalies/anomalies.dto.ts",
+        "apps/api/src/app.module.ts",
+        "apps/api/src/chargebacks/**",
+        "apps/api/src/customer-app/me.service.ts",
+        "apps/api/src/customer-auth/**",
+        "apps/api/src/debit-authority/debit-paths.ts",
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/src/http/messages.en.json",
+        "apps/api/src/http/messages.fr.json",
+        "apps/api/src/kyc/kyc-revocation.controller.ts",
+        "apps/api/src/late-claims/**",
+        "apps/api/src/processes/maintenance-refund-promotion.ts",
+        "apps/api/src/processes/maintenance.module.ts",
+        "apps/api/src/refunds/**",
+        "apps/api/src/statements/account-mappings.service.ts",
+        "apps/api/src/statements/statement-categories.ts",
+        "apps/api/test/integration/backoffice/anomalies-classification.spec.ts",
+        "apps/api/test/integration/chargebacks/**",
+        "apps/api/test/integration/customer-app/me-refund.spec.ts",
+        "apps/api/test/integration/customer-app/me.spec.ts",
+        "apps/api/test/integration/customer-auth/**",
+        "apps/api/test/integration/debit-authority/debit-paths-refused.spec.ts",
+        "apps/api/test/integration/invariants-cloture/concurrency.spec.ts",
+        "apps/api/test/integration/invariants-cloture/limits-9b.spec.ts",
+        "apps/api/test/integration/invariants-cloture/payment-data-exposure.spec.ts",
+        "apps/api/test/integration/kyc/**",
+        "apps/api/test/integration/late-claims/**",
+        "apps/api/test/integration/maintenance/purge.spec.ts",
+        "apps/api/test/integration/reconciliation/match-statement-line.spec.ts",
+        "apps/api/test/integration/reconciliation/statement-fixtures.ts",
+        "apps/api/test/integration/refunds/**",
+        "apps/api/test/support/customer-fixtures.ts",
+        "apps/api/test/support/http-call.ts",
+        "apps/api/test/support/locked-ledger-fixtures.ts",
+        "apps/api/test/support/otp-fixtures.ts",
+        "apps/api/test/unit/approval/action-registry.spec.ts",
+        "apps/api/test/unit/customer-auth/**",
+        "apps/api/test/unit/errors/sqlstate-map.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/audit/audit.service.ts",
+        "apps/api/src/ledger/**",
+        "apps/api/src/media/lifecycle/cash-due.controller.ts",
+        "apps/api/src/media/lifecycle/cash-due.service.ts",
+        "apps/api/src/media/lifecycle/lifecycle.dto.ts",
+        "apps/api/src/media/lifecycle/partial-refund-threshold.ts",
+        "apps/api/src/media/lifecycle/partial-refund.controller.ts",
+        "apps/api/src/media/lifecycle/partial-refund.service.ts",
+        "apps/api/src/media/lifecycle/release.controller.ts",
+        "apps/api/src/media/lifecycle/release.service.ts",
+        "apps/api/src/media/lifecycle/return.module.ts",
+        "apps/api/src/topups/cash/cash-topup.service.ts",
+        "apps/api/test/integration/cash-sessions/blind-count.spec.ts",
+        "apps/api/test/integration/engine/**",
+        "apps/api/test/integration/ledger/refund-reversal-matrix.spec.ts",
+        "apps/api/test/integration/media/cash-due-after-replace.spec.ts",
+        "apps/api/test/integration/media/cash-due.spec.ts",
+        "apps/api/test/integration/media/partial-cash-refund-concurrency.spec.ts",
+        "apps/api/test/integration/media/partial-cash-refund.spec.ts",
+        "apps/api/test/integration/media/partial-refund-threshold.spec.ts",
+        "apps/api/test/integration/media/release-breakage.spec.ts",
+        "apps/api/test/integration/media/release-chaining.spec.ts",
+        "apps/api/test/integration/media/release.spec.ts",
+        "apps/api/test/integration/topups/cash-desk-guard.spec.ts",
+        "apps/api/test/integration/topups/cash-topup-refusals.spec.ts",
+        "apps/api/test/integration/topups/cash-topup.spec.ts",
+        "apps/api/test/unit/builders/**",
+        "apps/api/test/unit/ledger/status-matrix-refund-reversal.spec.ts",
+        "apps/api/test/unit/status-matrix.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-d"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/closing/**",
+        "apps/api/src/configuration/**",
+        "apps/api/src/events/**",
+        "apps/api/src/organization/platform/platform.dto.ts",
+        "apps/api/test/integration/closing/**",
+        "apps/api/test/integration/configuration/**",
+        "apps/api/test/integration/end-to-end/configuration-journey.spec.ts",
+        "apps/api/test/integration/events/**",
+        "apps/api/test/integration/organization/platform.spec.ts",
+        "apps/api/test/integration/payouts/payout-confirm.spec.ts",
+        "apps/api/test/integration/statements/statements-world.ts",
+        "apps/api/test/scenario/**",
+        "apps/api/test/unit/closing/**",
+        "apps/api/test/unit/configuration/**",
+        "apps/api/test/unit/offline/batch-reference.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-e"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/approval/onsite.spec.ts",
+        "apps/api/test/integration/end-to-end/device-auth-matrix.spec.ts",
+        "apps/api/test/integration/end-to-end/device-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/identity-journey.spec.ts",
+        "apps/api/test/integration/end-to-end/media-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/media-port-swap.spec.ts",
+        "apps/api/test/integration/end-to-end/topup-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/topup-journey.spec.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/**",
+        "apps/api/test/integration/invariants-cloture/isolation-9b.spec.ts",
+        "apps/api/test/integration/transverse/no-balance-refund.spec.ts",
+        "apps/api/test/support/mission-9b-operations.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-f"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/test/unit/contracts/**",
+        "packages/contracts/dart/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "packages/contracts/scripts/generate.mjs",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json",
+        "tools/export/files/REPONSE-ENDPOINTS-FESTIVALIER.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md",
+        "docs/passation-B/note-equipes.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-i"
+      ],
+      "parallel_group": 7
+    }
+  ],
+  "computed_at": "2026-12-02T15:52:52.213265+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "5368f95bc35accafd40e671065bbb98705eafb7a"
+}

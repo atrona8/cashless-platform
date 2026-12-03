@@ -1,7 +1,6 @@
 // TOPUP (recharge par PSP) et TOPUP_CASH (recharge en espèces) — SPECIFICATION §5.4.
 import { fee } from '@cashless/shared-rules';
 import {
-  cashDue,
   money,
   partyAccounts,
   wallet,
@@ -52,23 +51,18 @@ export interface TopupCashPayload {
   /** Caisse : compte d'argent `A-CAISSE-<caisse>`. */
   cashDesk: string;
   amount: bigint;
-  /** Marge disponible sous le plafond du portefeuille (hors ligne, ADR-63), fournie par le service. */
-  headroom?: bigint;
 }
 
+/** Caisse et `L-WAL-P` pour tout le montant ; au-delà du plafond, la base refuse (CL008), sans découpage. */
 export function buildTopupCash(
   command: LedgerCommand<'TOPUP_CASH', TopupCashPayload>,
   _ctx: BuildContext,
 ): Line[] {
-  const { walletId, cashDesk, amount, headroom } = command.payload;
+  const { walletId, cashDesk, amount } = command.payload;
   requireId(walletId, 'portefeuille');
   requirePositive(amount, 'recharge en espèces');
-  const margin = headroom === undefined ? amount : headroom < 0n ? 0n : headroom;
-  const credited = margin < amount ? margin : amount;
   const lines: Line[] = [];
   push(lines, money(`A-CAISSE-${requireId(cashDesk, 'caisse')}`), amount);
-  push(lines, wallet(walletId, 'P'), -credited);
-  // Au-delà de la marge : espèces dues au client, rendues plus tard (anomalie).
-  push(lines, cashDue(walletId), -(amount - credited));
+  push(lines, wallet(walletId, 'P'), -amount);
   return balanced(lines);
 }

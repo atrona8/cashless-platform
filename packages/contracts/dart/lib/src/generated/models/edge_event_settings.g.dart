@@ -44,7 +44,6 @@ const _$EdgeEventSettingsStatusEnumMap = {
   EdgeEventSettingsStatus.closing: 'CLOSING',
   EdgeEventSettingsStatus.reconciling: 'RECONCILING',
   EdgeEventSettingsStatus.settling: 'SETTLING',
-  EdgeEventSettingsStatus.refundWindow: 'REFUND_WINDOW',
   EdgeEventSettingsStatus.closed: 'CLOSED',
 };
 

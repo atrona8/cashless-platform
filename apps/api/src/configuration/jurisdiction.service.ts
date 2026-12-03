@@ -29,14 +29,12 @@ interface ProfileRow {
   country_code: string;
   version: number;
   valid_from: Date | string;
-  min_refund_window_days: number | null;
   breakage_destination: string;
   max_wallet_balance: bigint | null;
   kyc_threshold: bigint | null;
   unidentified_max_balance: bigint | null;
   unidentified_monthly_limit: bigint | null;
   identified_monthly_limit: bigint | null;
-  late_claim_years: number;
   rules: Record<string, unknown>;
 }
 
@@ -45,21 +43,19 @@ export interface JurisdictionProfileDto {
   country_code: string;
   version: number;
   valid_from: string;
-  min_refund_window_days: number | null;
   breakage_destination: string;
   max_wallet_balance: unknown;
   kyc_threshold: unknown;
   unidentified_max_balance: unknown;
   unidentified_monthly_limit: unknown;
   identified_monthly_limit: unknown;
-  late_claim_years: number;
   rules: Record<string, unknown>;
   provisional_fields: ProvisionalField[];
 }
 
-const COLUMNS = `id, country_code, version, to_char(valid_from, 'YYYY-MM-DD') AS valid_from, min_refund_window_days,
+const COLUMNS = `id, country_code, version, to_char(valid_from, 'YYYY-MM-DD') AS valid_from,
   breakage_destination, max_wallet_balance, kyc_threshold, unidentified_max_balance, unidentified_monthly_limit,
-  identified_monthly_limit, late_claim_years, rules`;
+  identified_monthly_limit, rules`;
 
 function dto(row: ProfileRow): JurisdictionProfileDto {
   const { provisional: _list, ...rules } = row.rules ?? {};
@@ -68,14 +64,12 @@ function dto(row: ProfileRow): JurisdictionProfileDto {
     country_code: row.country_code,
     version: row.version,
     valid_from: String(row.valid_from),
-    min_refund_window_days: row.min_refund_window_days,
     breakage_destination: row.breakage_destination,
     max_wallet_balance: jsonValue(row.max_wallet_balance),
     kyc_threshold: jsonValue(row.kyc_threshold),
     unidentified_max_balance: jsonValue(row.unidentified_max_balance),
     unidentified_monthly_limit: jsonValue(row.unidentified_monthly_limit),
     identified_monthly_limit: jsonValue(row.identified_monthly_limit),
-    late_claim_years: row.late_claim_years,
     rules,
     provisional_fields: provisionalFields(row.rules),
   };
@@ -209,23 +203,21 @@ export class JurisdictionService {
     let row: ProfileRow;
     try {
       const { rows } = await client.query<ProfileRow>(
-        `INSERT INTO jurisdiction_profile (country_code, version, valid_from, min_refund_window_days, breakage_destination,
+        `INSERT INTO jurisdiction_profile (country_code, version, valid_from, breakage_destination,
            max_wallet_balance, kyc_threshold, unidentified_max_balance, unidentified_monthly_limit, identified_monthly_limit,
-           late_claim_years, rules)
-         VALUES ($1, $2, $3::date, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)
+           rules)
+         VALUES ($1, $2, $3::date, $4, $5, $6, $7, $8, $9, $10::jsonb)
          RETURNING ${COLUMNS}`,
         [
           profile.country_code,
           version,
           profile.valid_from,
-          profile.min_refund_window_days,
           profile.breakage_destination,
           profile.max_wallet_balance,
           profile.kyc_threshold,
           profile.unidentified_max_balance,
           profile.unidentified_monthly_limit,
           profile.identified_monthly_limit,
-          profile.late_claim_years,
           JSON.stringify(profile.rules),
         ],
       );

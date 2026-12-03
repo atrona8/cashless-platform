@@ -21,10 +21,8 @@ class JurisdictionProfile {
     required this.version,
     required this.validFrom,
     required this.breakageDestination,
-    required this.lateClaimYears,
     required this.rules,
     required this.provisionalFields,
-    this.minRefundWindowDays,
     this.maxWalletBalance,
     this.kycThreshold,
     this.unidentifiedMaxBalance,
@@ -43,10 +41,6 @@ class JurisdictionProfile {
   @JsonKey(name: 'valid_from')
   final DateTime validFrom;
 
-  /// Délai minimal de remboursement après la fin de l'événement ; `null` = pas d'obligation.
-  @JsonKey(name: 'min_refund_window_days')
-  final int? minRefundWindowDays;
-
   /// Destination des soldes non réclamés (§5.5).
   @JsonKey(name: 'breakage_destination')
   final JurisdictionProfileBreakageDestination breakageDestination;
@@ -62,10 +56,6 @@ class JurisdictionProfile {
   final int? unidentifiedMonthlyLimit;
   @JsonKey(name: 'identified_monthly_limit')
   final int? identifiedMonthlyLimit;
-
-  /// Années de réclamation tardive après la clôture (ADR-67) ; 0 = casse définitive.
-  @JsonKey(name: 'late_claim_years')
-  final int lateClaimYears;
 
   /// Taxes (`taxes`), arrondis et autres règles du pays.
   final dynamic rules;

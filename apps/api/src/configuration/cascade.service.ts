@@ -8,7 +8,6 @@ import { Injectable } from '@nestjs/common';
 import { AuditService, type AuditContext } from '../audit/audit.service';
 import type { TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
-import { effectiveRefundDeadline } from './provisional-defaults';
 import {
   CONFIG_LEVELS,
   eventColumnKeys,
@@ -199,20 +198,6 @@ export class CascadeService {
       };
     }
 
-    // Date limite de remboursement absente : fin de l'événement + 30 jours, provisoire (§17.2).
-    const deadline = view.refund_deadline;
-    if (event && deadline && deadline.value === null) {
-      const fallback = effectiveRefundDeadline(null, (event.ends_at as Date | null) ?? null);
-      if (fallback) {
-        view.refund_deadline = {
-          value: fallback.value.toISOString(),
-          level: null,
-          version: null,
-          config_version_id: null,
-          provisional: true,
-        };
-      }
-    }
     return view;
   }
 

@@ -22,9 +22,6 @@ EventCreate _$EventCreateFromJson(Map<String, dynamic> json) => EventCreate(
   endsAt: json['ends_at'] == null
       ? null
       : DateTime.parse(json['ends_at'] as String),
-  refundDeadline: json['refund_deadline'] == null
-      ? null
-      : DateTime.parse(json['refund_deadline'] as String),
   contractId: json['contract_id'] as String?,
   fundsHolderPartyId: json['funds_holder_party_id'] as String?,
   identityMode: $enumDecodeNullable(
@@ -50,7 +47,6 @@ Map<String, dynamic> _$EventCreateToJson(EventCreate instance) =>
       'timezone': instance.timezone,
       'starts_at': instance.startsAt?.toIso8601String(),
       'ends_at': instance.endsAt?.toIso8601String(),
-      'refund_deadline': instance.refundDeadline?.toIso8601String(),
       'jurisdiction_id': instance.jurisdictionId,
       'contract_id': instance.contractId,
       'funds_holder': instance.fundsHolder,

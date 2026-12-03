@@ -1,5 +1,5 @@
 // Intégration : la session décide de la caisse (FR-004, FR-008 ; A8, A27), prouvée par l'API. Pour chaque route
-// d'espèces (`createCashTopup`, `takeDeposit`, `refundDeposit`, `refundCashDue`) : sans session ouverte du
+// d'espèces (`createCashTopup`, `takeDeposit`, `refundDeposit`) : sans session ouverte du
 // terminal, 409 et rien d'écrit ; avec session, réussite, rattachement à la session et `cash_session_id` renvoyé.
 // Aucune réponse de ces routes, ni de la lecture des sessions par un `CASHIER`, ne porte de solde de la caisse.
 import { randomUUID } from 'node:crypto';
@@ -131,45 +131,6 @@ describe('garde de caisse : la session ouverte du terminal, par l’API', () => 
     ]);
   });
 
-  it('refundCashDue : sans session 409, anomalie ouverte ; avec session 201, rattaché, cash_session_id renvoyé', async () => {
-    const m = await c.fresh(c.batches.plain);
-    expect((await c.activate(m)).status).toBe(201);
-    // Espèces dues : recharge hors ligne découpée (écriture de jeu d'essai) puis anomalie, sous la session.
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [c.w.ops.a]);
-      await db.query(
-        `SELECT post_transaction($1, 'TOPUP_CASH', $2, now(), 'OFFLINE_SYNC', jsonb_build_array(
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = $3), 'amount', 2500::bigint),
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'CUSTOMER_CASH_DUE'), 'amount', -2500::bigint)))`,
-        [c.w.ids.ledgerA, `test-cash-over:${randomUUID()}`, c.session.code],
-      );
-      await db.query(
-        `INSERT INTO anomaly (operator_id, ledger_id, kind, media_id, amount)
-         VALUES ($1, $2, 'CASH_TOPUP_OVER_LIMIT', $3, 2500)`,
-        [c.w.ops.a, c.w.ids.ledgerA, m.id],
-      );
-    });
-    const open = () =>
-      rows<{ n: number }>(
-        `SELECT count(*)::int AS n FROM anomaly WHERE media_id = $1 AND status = 'OPEN'`,
-        [m.id],
-      ).then((r) => r[0]!.n);
-    const refund = (device = c.device) =>
-      post(`/v1/media/${m.id}/cash-due-refunds`, { tap: tapBody(m, c.next()) }, device);
-    const refused = await refund(c.noSession);
-    expect(refused.status).toBe(409);
-    responses.push(refused.body);
-    expect(await open()).toBe(1);
-    const done = await refund();
-    expect(done.status).toBe(201);
-    responses.push(done.body);
-    expect(done.body.cash_session_id).toBe(c.session.sessionId);
-    expect(await attached(done.body.transaction_id)).toEqual([
-      { cash_session_id: c.session.sessionId },
-    ]);
-    expect(await open()).toBe(0);
-  });
-
   it('aucune réponse ne porte de solde de la caisse (A27), y compris la lecture des sessions par un CASHIER', async () => {
     const list = await request(c.app.getHttpServer())
       .get(`/v1/events/${c.w.ids.eventA}/cash-sessions`)
@@ -184,7 +145,7 @@ describe('garde de caisse : la session ouverte du terminal, par l’API', () => 
     const balances = [await c.balance(c.session.code), await c.balance(c.otherSession.code)];
     expect(balances[0]).toBeGreaterThan(0);
     const text = JSON.stringify(responses);
-    expect(responses.length).toBeGreaterThanOrEqual(10);
+    expect(responses.length).toBeGreaterThanOrEqual(9);
     // Aucun champ de solde ou de théorique de la caisse porte une valeur (la session ouverte les rend à `null`).
     const leaks: string[] = [];
     const walk = (value: unknown, key = ''): void => {

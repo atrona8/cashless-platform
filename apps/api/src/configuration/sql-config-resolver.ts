@@ -148,12 +148,6 @@ export class SqlConfigResolver implements ConfigResolver {
     );
     lazyRule(
       config,
-      'refundFee',
-      single('EVENT', 'ORG_FFEST', 'PER_REFUND'),
-      'frais de remboursement (EVENT, ORG_FFEST, PER_REFUND)',
-    );
-    lazyRule(
-      config,
       'platformFee',
       single('PLATFORM_CONTRACT', 'PLT_REDEV', 'FEE_AMOUNT'),
       'redevance de la plateforme (PLATFORM_CONTRACT, PLT_REDEV, FEE_AMOUNT)',
@@ -364,7 +358,7 @@ export class SqlConfigResolver implements ConfigResolver {
 /** Pose une règle unique ; absente, la lire lève l'erreur « règle de frais manquante ». */
 function lazyRule(
   config: ResolvedConfig,
-  key: 'activationFee' | 'refundFee' | 'platformFee',
+  key: 'activationFee' | 'platformFee',
   rule: FeeRule | undefined,
   what: string,
 ): void {

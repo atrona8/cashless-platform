@@ -71,10 +71,10 @@ INSERT INTO m11a VALUES
  ('advance_app_attest_counter(uuid,bytea,bigint)'),
  ('enroll_device(bytea,text,text,text,bytea,bytea,bytea,timestamptz,text,text,bytea,timestamptz,uuid,bytea,bytea)'),
  ('begin_vendor_pin_check(uuid,uuid)'), ('open_vendor_session(uuid,uuid)'),
- ('refund_deposit(uuid,uuid)'), ('refund_request_insert_guard()'),
+ ('refund_deposit(uuid,uuid)'),
  ('register_edge_gateway(uuid,uuid,text,text,bytea,bytea,bytea,text,text)');
 SELECT is((SELECT count(*)::int FROM m11a WHERE to_regprocedure(sig) IS NULL), 0,
-  'les douze signatures de la mission existent (aucune faute de frappe dans les listes)');
+  'les onze signatures de la mission existent (aucune faute de frappe dans les listes)');
 CREATE TEMP TABLE r11a (r text PRIMARY KEY);
 INSERT INTO r11a SELECT rolname::text FROM pg_roles WHERE rolname LIKE 'cashless\_%' UNION SELECT 'public';
 SELECT is((SELECT count(*)::int FROM r11a WHERE r = 'cashless_pin'), 1, 'cashless_pin existe');
@@ -94,9 +94,9 @@ SELECT set_eq(
     ('cashless_edgeadmin register_edge_gateway(uuid,uuid,text,text,bytea,bytea,bytea,text,text)')$q$,
   'fonctions de la mission : liste exacte par rôle (cashless_app, cashless_pin, cashless_edgeadmin ; aucun autre, PUBLIC non)');
 SELECT is((SELECT count(*)::int FROM r11a, m11a
-            WHERE sig IN ('refund_deposit(uuid,uuid)', 'refund_request_insert_guard()')
+            WHERE sig = 'refund_deposit(uuid,uuid)'
               AND has_function_privilege(r, to_regprocedure(sig), 'EXECUTE')), 0,
-  'refund_deposit(uuid,uuid) et refund_request_insert_guard() : exécutables par aucun rôle cashless_* ni PUBLIC');
+  'refund_deposit(uuid,uuid) : exécutable par aucun rôle cashless_* ni PUBLIC');
 SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname = 'refund_deposit_for_session' AND pronargs = 2), 0,
   'refund_deposit_for_session(uuid,uuid) : retirée');
 SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname = 'enroll_device'), 1,
@@ -117,16 +117,6 @@ SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname IN ('create_media_bat
   'create_media_batch, update_media_batch, advance_app_attest_counter : DEFINER, search_path = public, pg_temp');
 
 -- 3. Droits de table de cashless_app : exacts --------------------------------------------------------------------------
-SELECT is((SELECT array_agg(a.attname::text ORDER BY a.attname) FROM pg_attribute a
-            WHERE a.attrelid = 'refund_request'::regclass AND a.attnum > 0 AND NOT a.attisdropped
-              AND has_column_privilege('cashless_app', 'refund_request', a.attname, 'INSERT')),
-  ARRAY['currency','customer_id','estimated_amount','event_id','extra_check_required','fee','hold_until','iban',
-        'ledger_id','method','msisdn','new_number','operator_id','requested_by','status','wallet_id'],
-  'refund_request : INSERT de cashless_app sur exactement les seize colonnes écrites par l''API');
-SELECT ok(NOT has_column_privilege('cashless_app', 'refund_request', c, 'INSERT'),
-  'refund_request.' || c || ' : INSERT refusé à cashless_app')
-  FROM unnest(ARRAY['approved_by','external_reference','holder_decision','transaction_id','failure_reason',
-                    'reject_reason','confirmed_by','confirmed_at','approval_request_id','id']) c;
 SELECT is((SELECT count(*)::int FROM unnest(ARRAY['INSERT','UPDATE']) p
             WHERE has_any_column_privilege('cashless_app', 'media_batch', p)), 0,
   'media_batch : aucun INSERT ni UPDATE (colonne comprise) pour cashless_app');
@@ -160,12 +150,6 @@ SELECT is(pg_temp.code(format('SELECT id FROM media_batch WHERE id = %L FOR UPDA
   'cashless_app : SELECT ... FROM media_batch FOR UPDATE refusé');
 SELECT is(pg_temp.code(format('UPDATE media SET status = ''ISSUED'' WHERE id = %L', pg_temp.id('11d9001'))), '42501',
   'cashless_app : UPDATE media SET status refusé');
-SELECT is(pg_temp.code(format($q$INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, method, msisdn,
-  new_number, status, estimated_amount, fee, currency, hold_until, %I) VALUES (%L, %L, %L, %L, 'WAVE', '+221770000011',
-  false, 'AWAITING_HOLDER', 1, 0, 'XOF', now(), %L)$q$, c, pg_temp.id('11a001'), pg_temp.id('11cc01'),
-  pg_temp.id('11d001'), pg_temp.id('11cb01'), CASE c WHEN 'approved_by' THEN pg_temp.id('11e001')::text ELSE 'x' END)),
-  '42501', 'cashless_app : INSERT refund_request avec ' || c || ' refusé (droit de colonne)')
-  FROM unnest(ARRAY['approved_by', 'external_reference']) c;
 SELECT is(pg_temp.code(format('UPDATE device_app_attest_key SET counter = 99 WHERE device_id = %L', pg_temp.id('11aa01'))),
   '42501', 'cashless_app : UPDATE device_app_attest_key refusé');
 SELECT is(pg_temp.code(format($q$INSERT INTO device_app_attest_key (device_id, operator_id, key_id, public_key)

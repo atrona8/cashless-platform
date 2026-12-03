@@ -1,0 +1,103 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-02T13:05:53.878370Z",
+      "decision_id": "01M8VDS3PPY7EZD4NA2CZS5ZPP",
+      "final_answer": "Confirm\u00e9, RETIRED dans D",
+      "input_key": "intent_scope_retired",
+      "mission_id": "01M8VDPKQ43DMRB9R304DB9ZTB",
+      "mission_slug": "retrait-remboursements-01M8VDPK",
+      "opened_by": "cli",
+      "options": [
+        "Confirm\u00e9, RETIRED dans D",
+        "Confirm\u00e9, RETIRED dans B",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "R\u00e9sum\u00e9 d'intention de B confirm\u00e9 ? Et le passage des bracelets en RETIRED au moment de la casse (ADR-305) : dans B ou dans D ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T13:11:00.236355Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.intent-and-retired",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T13:35:04.105291Z",
+      "decision_id": "01M8VFEGX9W6R2Q5YEBW4XHGJV",
+      "final_answer": "B: garde sur les objets historiques, suppression des fonctions, des routes, de refund_request et du compte des especes dues",
+      "input_key": "db_removal_strategy",
+      "mission_id": "01M8VDPKQ43DMRB9R304DB9ZTB",
+      "mission_slug": "retrait-remboursements-01M8VDPK",
+      "opened_by": "cli",
+      "options": [
+        "A: suppression reelle, bases de dev remises a zero",
+        "B: garde sur les objets historiques, suppression des fonctions et des routes",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Retrait en base : suppression reelle (DROP, valeurs retirees des listes, bases de dev a remettre a zero) ou garde (objets gardes pour l historique, toute nouvelle ecriture refusee) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-02T13:39:15.870497Z",
+      "resolved_by": null,
+      "slot_key": "plan.db.removal-strategy",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T13:39:33.243198Z",
+      "decision_id": "01M8VFPQQV72ZKVJX010VZH3QY",
+      "final_answer": "A: retirer les deux maintenant (SPEC 2.0), OP + ADR + test",
+      "input_key": "late_chargeback_adjustment_removal",
+      "mission_id": "01M8VDPKQ43DMRB9R304DB9ZTB",
+      "mission_slug": "retrait-remboursements-01M8VDPK",
+      "opened_by": "cli",
+      "options": [
+        "A: retirer les deux maintenant (SPEC 2.0), OP + ADR + test",
+        "B: garder LATE_CHARGEBACK jusqu a H, retirer la regularisation tardive",
+        "C: garder les deux jusqu a H",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Ecarts de securite : retirer la contestation carte tardive (LATE_CHARGEBACK) et la regularisation tardive (postLateAdjustment) apres verrouillage du grand livre ?",
+      "rationale": "Choix du porteur (02/12/2026). Ecart de securite transitoire jusqu a la mission H (grand livre de l app jamais verrouille, ADR-302) : une contestation carte apres verrouillage d un grand livre d evenement ne peut plus etre ecrite. Aucun evenement reel. Consigne par un point ouvert, un ADR leve par H et un test (grand livre LOCKED refuse toute ecriture).",
+      "resolved_at": "2026-12-02T13:45:49.430629Z",
+      "resolved_by": "porteur",
+      "slot_key": "plan.security.late-chargeback-adjustment",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-02T13:54:04.626555Z",
+      "decision_id": "01M8VGHAPJ29KN0ND5YT6RFCWA",
+      "final_answer": "A: SPEC 2.0 7.9, casse au guichet puis restitution a solde nul (FR-003 amende)",
+      "input_key": "release_remaining_balance",
+      "mission_id": "01M8VDPKQ43DMRB9R304DB9ZTB",
+      "mission_slug": "retrait-remboursements-01M8VDPK",
+      "opened_by": "cli",
+      "options": [
+        "A: SPEC 2.0 7.9, casse au guichet puis restitution a solde nul (FR-003 amende)",
+        "B: spec B, solde laisse jusqu a la casse du reglement",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Restitution d un bracelet avec un solde : SPEC 2.0 7.9 (casse du solde au guichet apres confirmation, restitution exigeant un solde nul) ou spec B FR-003 (solde laisse sur le portefeuille jusqu a la casse de fin d evenement) ?",
+      "rationale": "Porteur, 02/12/2026 : le directeur a dit que le montant d un bracelet non utilise a la fin reste chez nous. Les deux options respectent cette regle ; A retenue car elle garde le controle CL020 (solde nul a la restitution) et suit la SPEC 2.0 cible. Revisable a la relecture du plan.",
+      "resolved_at": "2026-12-02T13:58:22.545131Z",
+      "resolved_by": "porteur",
+      "slot_key": "plan.domain.release-remaining-balance",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M8VDPKQ43DMRB9R304DB9ZTB",
+  "version": 1
+}

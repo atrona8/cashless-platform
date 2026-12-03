@@ -8,7 +8,6 @@ import { DeviceMaintenanceModule } from '../device-identity/device-maintenance';
 import { EdgeMaintenanceModule } from '../edge/maintenance/edge-maintenance.module';
 import { SealingModule } from '../sealing/sealing.module';
 import { ControlsModule } from './controls/controls.module';
-import { RefundPromotionMaintenanceModule } from './maintenance-refund-promotion';
 import { ProcessBaseModule } from './process-base';
 
 @Module({
@@ -20,7 +19,6 @@ import { ProcessBaseModule } from './process-base';
     SealingModule,
     DeviceMaintenanceModule,
     EdgeMaintenanceModule,
-    RefundPromotionMaintenanceModule,
   ],
 })
 export class MaintenanceProcessModule {}

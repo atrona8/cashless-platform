@@ -1,0 +1,119 @@
+'use client';
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { Badge } from '@/components/ui/badge';
+import { DateTime } from '@/components/date-time';
+import { ErrorBanner } from '@/components/error-banner';
+import { Money } from '@/components/money';
+import { PageHeader } from '@/components/page-header';
+import { RequireOperation } from '@/components/require-operation';
+import { bffGet } from '@/lib/api/bff-client';
+import type { Ok } from '@/lib/api/types';
+import { useLocale, useT } from '@/lib/i18n';
+import { financeMessages } from './messages';
+import { useFinanceEvent } from './use-finance-event';
+
+export function CashSessionPage({
+  eventId,
+  cashSessionId,
+}: {
+  eventId: string;
+  cashSessionId: string;
+}) {
+  return (
+    <RequireOperation op="getCashSession">
+      <Detail eventId={eventId} cashSessionId={cashSessionId} />
+    </RequireOperation>
+  );
+}
+
+function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: string }) {
+  const t = useT(financeMessages);
+  const locale = useLocale();
+  const event = useFinanceEvent(eventId);
+  const q = useQuery({
+    queryKey: ['getCashSession', cashSessionId],
+    queryFn: () =>
+      bffGet<Ok<'getCashSession'>>('getCashSession', { cash_session_id: cashSessionId }),
+  });
+  const error = q.error ?? event.error;
+  const s = q.data;
+  const ev = event.data;
+  const none = t('cash.none');
+  const money = (v: number | null | undefined) =>
+    v === null || v === undefined || !ev ? none : <Money minor={v} currency={ev.currency} />;
+  const date = (iso: string | null | undefined) =>
+    iso && ev ? <DateTime iso={iso} timeZone={ev.timezone} /> : none;
+
+  return (
+    <div>
+      <PageHeader
+        title={t('cash.detail.title')}
+        actions={
+          <Link
+            className="text-sm text-blue-700 underline"
+            href={`/${locale}/finance/${eventId}?tab=cash`}
+          >
+            {t('cash.detail.back')}
+          </Link>
+        }
+      />
+      {error ? <ErrorBanner error={error} onRetry={() => void q.refetch()} /> : null}
+      {s && ev ? (
+        <dl className="grid max-w-xl grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          <dt>{t('cash.status')}</dt>
+          <dd>{t(`cash.status.${s.status}`)}</dd>
+          <dt>{t('cash.device')}</dt>
+          <dd>{s.device_id ?? none}</dd>
+          <dt>{t('cash.opened')}</dt>
+          <dd>{date(s.opened_at)}</dd>
+          <dt>{t('cash.detail.openedBy')}</dt>
+          <dd>{s.opened_by}</dd>
+          <dt>{t('cash.detail.closedAt')}</dt>
+          <dd>{date(s.closed_at)}</dd>
+          <dt>{t('cash.detail.closedBy')}</dt>
+          <dd>{s.closed_by ?? none}</dd>
+          <dt>{t('cash.counted')}</dt>
+          <dd>{money(s.counted_amount)}</dd>
+          <dt>{t('cash.expected')}</dt>
+          <dd>{money(s.expected_amount)}</dd>
+          <dt>{t('cash.difference')}</dt>
+          <dd>
+            {s.difference === null || s.difference === undefined ? (
+              none
+            ) : s.difference !== 0 ? (
+              <Badge tone="danger">{money(s.difference)}</Badge>
+            ) : (
+              money(0)
+            )}
+          </dd>
+          <dt>{t('cash.anomaly')}</dt>
+          <dd>
+            {s.cash_diff_anomaly_id ? (
+              <Link
+                className="text-blue-700 underline"
+                href={`/${locale}/anomalies?eventId=${eventId}`}
+              >
+                {t('cash.anomalyLink')}
+              </Link>
+            ) : (
+              none
+            )}
+          </dd>
+          <dt>{t('cash.detail.closeTransaction')}</dt>
+          <dd>{s.cash_close_transaction_id ?? none}</dd>
+          <dt>{t('cash.detail.lastCount')}</dt>
+          <dd>
+            {s.last_count ? (
+              <>
+                {money(s.last_count.counted_amount)} · {date(s.last_count.counted_at)}
+              </>
+            ) : (
+              t('cash.detail.noCount')
+            )}
+          </dd>
+        </dl>
+      ) : null}
+    </div>
+  );
+}

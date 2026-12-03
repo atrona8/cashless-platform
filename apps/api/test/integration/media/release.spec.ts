@@ -1,7 +1,7 @@
 // Intégration : restitution d'un bracelet et remise en stock d'un lot réattribuable (FR-025 ;
 // SPECIFICATION §7.8, §7.9 ; contrat `releaseMedia`, `reassignPoolMedia` ; spec US 6, scénarios 2
-// et 3). Sans `settle_balance`, chaque refus nomme ce qui reste à faire (l'enchaînement est dans
-// release-chaining.spec.ts).
+// et 3 ; ADR-302). La caution détenue se refuse en nommant ce qui reste à faire ; le solde payé passe en casse à
+// la restitution (l'enchaînement est dans release-chaining.spec.ts, la casse dans release-breakage.spec.ts).
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -28,7 +28,6 @@ describe('restitution d’un bracelet', () => {
   let w: MediaWorld;
   let app: INestApplication;
   let device: TestDevice;
-  let cashDesk: string;
   let session: { sessionId: string; accountId: string; code: string };
   let plain: string; // lot sans caution, usage unique
   let separate: string; // caution payée à part
@@ -80,24 +79,6 @@ describe('restitution d’un bracelet', () => {
     rows<{ status: string }>('SELECT status FROM media WHERE id = $1', [id]).then(
       (r) => r[0]!.status,
     );
-  /**
-   * Espèces dues au détenteur, comme après une recharge hors ligne au-delà d'un plafond (écriture,
-   * puis anomalie).
-   */
-  const owe = (m: SeededMedia, amount: number) =>
-    withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      await db.query(
-        `SELECT post_transaction($1, 'TOPUP_CASH', $2, now(), 'OFFLINE_SYNC', jsonb_build_array(
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = $3), 'amount', $4::bigint),
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'CUSTOMER_CASH_DUE'), 'amount', -$4::bigint)))`,
-        [w.ids.ledgerA, `test-cash-over:${randomUUID()}`, cashDesk, amount],
-      );
-      await db.query(
-        `INSERT INTO anomaly (operator_id, ledger_id, kind, media_id, amount) VALUES ($1, $2, 'CASH_TOPUP_OVER_LIMIT', $3, $4)`,
-        [w.ops.a, w.ids.ledgerA, m.id, amount],
-      );
-    });
   const sound = async () =>
     expect(await ledgerIsSound(w.ids.ledgerA)).toEqual({ unbalanced: 0, drift: 0 });
   /** Terminal de l'autre prestataire, à un événement de son organisateur (avec son grand livre). */
@@ -117,13 +98,24 @@ describe('restitution d’un bracelet', () => {
   beforeAll(async () => {
     w = await createMediaWorld();
     await withOwner(async (db) => {
+      // Contrat du prestataire et de l'organisateur : la configuration du moteur l'exige pour la casse.
+      const contract = await db.query<{ id: string }>(
+        `INSERT INTO contract (operator_id, kind, counterparty_id, valid_from, offline_loss_bearer,
+                               cash_diff_bearer, breakage_organizer_bps)
+         VALUES ($1, 'OPERATOR_ORGANIZER', $2, '2026-01-01', 'ORGANIZER', 'ORGANIZER', 10000) RETURNING id`,
+        [w.ops.a, w.ids.organizerA],
+      );
+      await db.query('UPDATE event SET contract_id = $2 WHERE id = $1', [
+        w.ids.eventA,
+        contract.rows[0]!.id,
+      ]);
       await goLive(db, w.ops.a, w.ids.eventA, w.operatorAdminA.userId);
       device = await createTestDevice(db, {
         operatorId: w.ops.a,
         eventId: w.ids.eventA,
         kind: 'TOPUP',
       });
-      cashDesk = await openCashDesk(db, {
+      await openCashDesk(db, {
         operatorId: w.ops.a,
         ledgerId: w.ids.ledgerA,
         organizerId: w.ids.organizerA,
@@ -163,13 +155,12 @@ describe('restitution d’un bracelet', () => {
     await app.close();
   });
 
-  it('caution détenue, espèces dues, solde : chaque refus nomme ce qui reste à faire ; une fois soldé, le bracelet est rendu', async () => {
+  it('caution détenue : le refus nomme ce qui reste à faire ; caution rendue, le solde payé passe en casse et le bracelet est rendu', async () => {
     const m = await fresh(separate);
     const walletId = await activate(m, { deposit_payment: { method: 'CASH' } });
     await withOwner((db) =>
       creditWallet(db, { operatorId: w.ops.a, ledgerId: w.ids.ledgerA, walletId, amount: 2500 }),
     );
-    await owe(m, 700);
     const path = `/v1/media/${m.id}/release`;
 
     const held = await post(path, { tap: tapBody(m, next()) });
@@ -185,44 +176,6 @@ describe('restitution d’un bracelet', () => {
       payment: { method: 'CASH' },
     });
     expect(refund.body.status).toBe('REFUNDED');
-
-    const due = await post(path, {});
-    expect(due.status).toBe(409);
-    expect(due.body).toMatchObject({
-      code: 'MEDIA_STATE_INVALID',
-      rule: 'release.cash_due',
-      cash_due: 700,
-    });
-    expect(due.body.detail).toMatch(/refundCashDue/);
-    await withOwner(async (db) => {
-      // Rendu des espèces (prouvé par sa propre suite) : par la fonction du schéma, pour passer à
-      // l'étape suivante.
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      await db.query(
-        'SELECT refund_cash_due($1, (SELECT id FROM account WHERE ledger_id = $2 AND code = $3), $4, $5)',
-        [m.id, w.ids.ledgerA, cashDesk, `test:${randomUUID()}`, w.cashierA.userId],
-      );
-    });
-
-    const balance = await post(path, {}, { language: 'en' });
-    expect(balance.status).toBe(409);
-    expect(balance.body).toMatchObject({
-      code: 'BALANCE_OUTSTANDING',
-      rule: 'release.balance',
-      balances: [{ wallet_id: walletId, currency: 'XOF', spendable: 2500 }],
-    });
-    expect(balance.body.detail).toMatch(/refunded or written off/);
-    expect(await status(m.id)).toBe('ACTIVE');
-    // Remboursement du solde payé (mission 9) : posé directement pour la suite du parcours.
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      await db.query(
-        `SELECT post_transaction($1, 'WALLET_REFUND', $2, now(), 'ONLINE', jsonb_build_array(
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $3 AND purpose = 'WALLET_PAID'), 'amount', 2500),
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'BANK'), 'amount', -2500)))`,
-        [w.ids.ledgerA, `test-refund:${randomUUID()}`, walletId],
-      );
-    });
 
     // Session citée : doit être celle du terminal (409 sinon, rien n'est rendu) ; renvoyée quand elle l'est.
     const wrongSession = await post(path, {
@@ -242,9 +195,23 @@ describe('restitution d’un bracelet', () => {
       cash_session_id: session.sessionId,
       deposit_refund_transaction_id: null,
       promo_expiry_transaction_id: null,
-      balance_refund_transaction_id: null,
       cash_to_hand_back: 0,
     });
+    // Le solde payé (2 500) est passé en casse, une seule fois, sous la clé du guichet ; rien n'en est ressorti.
+    expect(
+      await rows(
+        `SELECT type, idempotency_key FROM journal_transaction WHERE media_id = $1 AND type = 'BREAKAGE'`,
+        [m.id],
+      ),
+    ).toEqual([
+      { type: 'BREAKAGE', idempotency_key: expect.stringMatching(/^breakage:[0-9a-f-]+:1$/) },
+    ]);
+    expect(
+      await rows(
+        `SELECT 1 FROM journal_transaction WHERE media_id = $1 AND type = 'WALLET_REFUND'`,
+        [m.id],
+      ),
+    ).toEqual([]);
     expect(await rows('SELECT status, wallet_id FROM media WHERE id = $1', [m.id])).toEqual([
       { status: 'RELEASED', wallet_id: null },
     ]);
@@ -286,23 +253,25 @@ describe('restitution d’un bracelet', () => {
     await sound();
   });
 
-  it('le guichet enchaîné n’est plus refusé : settle_balance sur un bracelet soldé rend le bracelet (cas détaillés : release-chaining.spec.ts)', async () => {
+  it('bracelet soldé : restitué sans casse ni caisse ; moyen de caution autre que CASH refusé par le contrat', async () => {
     const m = await fresh(plain);
     await activate(m);
-    const res = await post(`/v1/media/${m.id}/release`, { settle_balance: { method: 'CASH' } });
+    const res = await post(`/v1/media/${m.id}/release`, {});
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({
+    expect(res.body).toEqual({
+      media_id: m.id,
       media_status: 'RELEASED',
-      balance_refund_transaction_id: null,
+      deposit_refund_transaction_id: null,
+      promo_expiry_transaction_id: null,
       cash_to_hand_back: 0,
-      cash_session_id: session.sessionId,
     });
     expect(await status(m.id)).toBe('RELEASED');
-    // Moyen autre que CASH : refusé par le contrat.
+    expect(await rows(`SELECT 1 FROM journal_transaction WHERE media_id = $1`, [m.id])).toEqual([]);
     const other = await fresh(plain);
     await activate(other);
     expect(
-      (await post(`/v1/media/${other.id}/release`, { settle_balance: { method: 'WAVE' } })).status,
+      (await post(`/v1/media/${other.id}/release`, { refund_deposit_by: { method: 'WAVE' } }))
+        .status,
     ).toBe(400);
     expect(await status(other.id)).toBe('ACTIVE');
   });

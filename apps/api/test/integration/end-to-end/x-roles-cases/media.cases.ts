@@ -39,15 +39,6 @@ export const cases: XRolesCase[] = [
   },
   { operationId: 'releaseMedia', device: true },
   {
-    operationId: 'refundPartialCash',
-    device: true,
-    prepare: (fx) => ({
-      method: 'POST',
-      path: `/media/${fx.ids.media_id}/partial-cash-refunds`,
-      body: { tap: fx.tap(), amount: 100 },
-    }),
-  },
-  {
     operationId: 'reassignPoolMedia',
     device: true,
     prepare: (fx) => ({
@@ -63,15 +54,6 @@ export const cases: XRolesCase[] = [
       method: 'POST',
       path: `/media/${fx.ids.media_id}/replace`,
       body: { new_media_tap: fx.tap(), reason: 'x-roles' },
-    }),
-  },
-  {
-    operationId: 'refundCashDue',
-    device: true,
-    prepare: (fx) => ({
-      method: 'POST',
-      path: `/media/${fx.ids.media_id}/cash-due-refunds`,
-      body: { tap: fx.tap() },
     }),
   },
   {

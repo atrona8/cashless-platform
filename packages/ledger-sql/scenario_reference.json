@@ -10,7 +10,6 @@
   "Frais PSP carte bancaire": 0.025,
   "Payeur des frais PSP": "ORGANIZER",
   "Frais d'activation par bracelet (festivalier)": 1000,
-  "Frais de remboursement du solde": 500,
   "Commission Food truck": 0.12,
   "Commission Tee-shirts": 0.1,
   "Commission Bar de l'organisateur": 0,
@@ -25,7 +24,7 @@
   "Caution par bracelet (lots avec caution)": 2000,
   "Espèces comptées à la fermeture de la caisse C1": 36800,
   "Balance arrêtée à la transaction n° (vide = toutes)": null,
-  "Transaction de fin effective (calculé)": 48
+  "Transaction de fin effective (calculé)": 46
  },
  "parties": {
   "PLT": {
@@ -1413,76 +1412,6 @@
   },
   {
    "no": 41,
-   "occurred_at": "2026-12-22T14:00:00+00:00",
-   "label": "Remboursement",
-   "type": "WALLET_REFUND",
-   "source": "ONLINE",
-   "idempotency_key": "refund:RF-0001",
-   "lines": [
-    {
-     "account": "L-WAL-W02-P",
-     "amount": 500,
-     "memo": "Frais de remboursement TTC — Moussa"
-    },
-    {
-     "account": "L-ORG-FFEST",
-     "amount": -424,
-     "memo": "Frais de remboursement — Moussa (HT)"
-    },
-    {
-     "account": "L-ORG-TVA",
-     "amount": -76,
-     "memo": "Frais de remboursement — Moussa (taxe collectée)"
-    },
-    {
-     "account": "L-WAL-W02-P",
-     "amount": 1500,
-     "memo": "Remboursement du solde — Moussa"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -1500,
-     "memo": "Virement mobile money — Moussa"
-    }
-   ]
-  },
-  {
-   "no": 42,
-   "occurred_at": "2027-01-05T11:00:00+00:00",
-   "label": "Remboursement",
-   "type": "WALLET_REFUND",
-   "source": "ONLINE",
-   "idempotency_key": "refund:RF-0002",
-   "lines": [
-    {
-     "account": "L-WAL-W03-P",
-     "amount": 500,
-     "memo": "Frais de remboursement TTC — Fatou"
-    },
-    {
-     "account": "L-ORG-FFEST",
-     "amount": -424,
-     "memo": "Frais de remboursement — Fatou (HT)"
-    },
-    {
-     "account": "L-ORG-TVA",
-     "amount": -76,
-     "memo": "Frais de remboursement — Fatou (taxe collectée)"
-    },
-    {
-     "account": "L-WAL-W03-P",
-     "amount": 12000,
-     "memo": "Remboursement du solde — Fatou"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -12000,
-     "memo": "Virement mobile money — Fatou"
-    }
-   ]
-  },
-  {
-   "no": 43,
    "occurred_at": "2027-02-15T00:00:00+00:00",
    "label": "Casse",
    "type": "BREAKAGE",
@@ -1495,24 +1424,34 @@
      "memo": "Solde non réclamé à l'échéance — Awa"
     },
     {
+     "account": "L-WAL-W02-P",
+     "amount": 2000,
+     "memo": "Solde non réclamé à l'échéance — Moussa"
+    },
+    {
+     "account": "L-WAL-W03-P",
+     "amount": 12500,
+     "memo": "Solde non réclamé à l'échéance — Fatou"
+    },
+    {
      "account": "L-WAL-W05-P",
      "amount": 11000,
      "memo": "Solde non réclamé à l'échéance — Aminata"
     },
     {
      "account": "L-ORG-CASSE",
-     "amount": -16000,
+     "amount": -27600,
      "memo": "Casse — part de l'organisateur (contrat)"
     },
     {
      "account": "L-OPE-CASSE",
-     "amount": -4000,
+     "amount": -6900,
      "memo": "Casse — part du prestataire (contrat)"
     }
    ]
   },
   {
-   "no": 44,
+   "no": 42,
    "occurred_at": "2027-02-15T00:02:00+00:00",
    "label": "Caution acquise",
    "type": "DEPOSIT_FORFEITED",
@@ -1532,7 +1471,7 @@
    ]
   },
   {
-   "no": 45,
+   "no": 43,
    "occurred_at": "2027-02-15T00:05:00+00:00",
    "label": "Expiration crédits offerts",
    "type": "PROMO_EXPIRY",
@@ -1552,7 +1491,7 @@
    ]
   },
   {
-   "no": 46,
+   "no": 44,
    "occurred_at": "2027-02-16T10:00:00+00:00",
    "label": "Versements initiés",
    "type": "PAYOUT_INITIATED",
@@ -1561,23 +1500,23 @@
    "lines": [
     {
      "account": "L-ORG-VERS",
-     "amount": 39225,
+     "amount": 49825,
      "memo": "Versement final initié — organisateur (droit net)"
     },
     {
      "account": "L-OPE-VERS",
-     "amount": 4000,
+     "amount": 6900,
      "memo": "Versement final initié — prestataire (part de casse)"
     },
     {
      "account": "L-VERS-ENCOURS",
-     "amount": -43225,
+     "amount": -56725,
      "memo": "Versements en cours"
     }
    ]
   },
   {
-   "no": 47,
+   "no": 45,
    "occurred_at": "2027-02-16T10:05:00+00:00",
    "label": "Versement confirmé",
    "type": "PAYOUT_CONFIRMED",
@@ -1586,18 +1525,18 @@
    "lines": [
     {
      "account": "L-VERS-ENCOURS",
-     "amount": 39225,
+     "amount": 49825,
      "memo": "Versement confirmé — organisateur"
     },
     {
      "account": "A-BANQUE",
-     "amount": -39225,
+     "amount": -49825,
      "memo": "Versement confirmé — organisateur"
     }
    ]
   },
   {
-   "no": 48,
+   "no": 46,
    "occurred_at": "2027-02-16T10:06:00+00:00",
    "label": "Versement confirmé",
    "type": "PAYOUT_CONFIRMED",
@@ -1606,12 +1545,12 @@
    "lines": [
     {
      "account": "L-VERS-ENCOURS",
-     "amount": 4000,
+     "amount": 6900,
      "memo": "Versement confirmé — prestataire"
     },
     {
      "account": "A-BANQUE",
-     "amount": -4000,
+     "amount": -6900,
      "memo": "Versement confirmé — prestataire"
     }
    ]
@@ -1661,7 +1600,7 @@
    }
   },
   "after_closing": {
-   "after_tx": 48,
+   "after_tx": 46,
    "balances": {
     "A-PSP-WAVE": 0,
     "A-PSP-OM": 0,
@@ -1680,21 +1619,21 @@
     "L-MCH-TEE": 0,
     "L-ORG-COM": -4745,
     "L-ORG-PLACE": -21186,
-    "L-ORG-FFEST": -5085,
-    "L-ORG-TVA": -5584,
-    "L-ORG-CASSE": -16000,
+    "L-ORG-FFEST": -4237,
+    "L-ORG-TVA": -5432,
+    "L-ORG-CASSE": -27600,
     "L-ORG-CAUTION": 0,
     "L-ORG-CAUTION-ACQ": -2000,
     "L-ORG-PROMO": 5000,
     "L-ORG-FPSP": 1175,
     "L-ORG-FPREST": 6000,
     "L-ORG-PERTES": 3200,
-    "L-ORG-VERS": 39225,
+    "L-ORG-VERS": 49825,
     "L-OPE-FRAIS": -5085,
     "L-OPE-TVA": -915,
-    "L-OPE-CASSE": -4000,
+    "L-OPE-CASSE": -6900,
     "L-OPE-REDEV": 1017,
-    "L-OPE-VERS": 8983,
+    "L-OPE-VERS": 11883,
     "L-PLT-REDEV": -862,
     "L-PLT-TVA": -155,
     "L-PLT-VERS": 1017,

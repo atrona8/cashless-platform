@@ -54,12 +54,10 @@ const _$AnomalyKindEnumMap = {
   AnomalyKind.periodClosedOperation: 'PERIOD_CLOSED_OPERATION',
   AnomalyKind.lateOfflineSync: 'LATE_OFFLINE_SYNC',
   AnomalyKind.signatureMismatch: 'SIGNATURE_MISMATCH',
-  AnomalyKind.cashTopupOverLimit: 'CASH_TOPUP_OVER_LIMIT',
   AnomalyKind.cashDiff: 'CASH_DIFF',
   AnomalyKind.pspMismatch: 'PSP_MISMATCH',
   AnomalyKind.pspTopupOverLimit: 'PSP_TOPUP_OVER_LIMIT',
   AnomalyKind.edgeReplayFailed: 'EDGE_REPLAY_FAILED',
-  AnomalyKind.lateChargeback: 'LATE_CHARGEBACK',
   AnomalyKind.cardVelocity: 'CARD_VELOCITY',
   AnomalyKind.pspTopupNotCredited: 'PSP_TOPUP_NOT_CREDITED',
 };

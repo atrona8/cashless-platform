@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { TenantTx } from '../db/tenant-tx';
 import type { OtpProvider } from './otp-providers';
-import type { HolderLink, OtpChannel, OtpSender, OtpSendContext, SentOtp } from './otp-sender';
+import type { OtpChannel, OtpSender, OtpSendContext, SentOtp } from './otp-sender';
 
 /** Plafond dur de la vie d'un code en mémoire (somme des délais maximaux : 15 s + 20 s). */
 export const OTP_CODE_HARD_CAP_MS = 35_000;
@@ -42,7 +42,6 @@ interface Entry {
   key: string;
   code: string;
   phone: string;
-  link: HolderLink | undefined;
   context: OtpSendContext | undefined;
   step: number;
   /** Heure à laquelle la minuterie de l'étape suivante doit partir, `null` si aucune n'est armée. */
@@ -86,7 +85,6 @@ export class ChainedOtpSender implements OtpSender, OnModuleDestroy {
     phone: string,
     code: string,
     channel: OtpChannel,
-    link?: HolderLink,
     context?: OtpSendContext,
   ): Promise<void> {
     if (this.closed) throw new Error('chaîne d’envoi fermée');
@@ -101,7 +99,6 @@ export class ChainedOtpSender implements OtpSender, OnModuleDestroy {
       key,
       code,
       phone,
-      link,
       context,
       step: 0,
       stageDueAt: null,
@@ -112,7 +109,7 @@ export class ChainedOtpSender implements OtpSender, OnModuleDestroy {
     this.entries.set(key, entry);
     this.arm(entry, OTP_CODE_HARD_CAP_MS, () => this.onHardCap(entry));
     // Faux seulement : le dernier envoi reste lisible par les tests (jamais en production : le faux la refuse).
-    this.last = this.isFake ? { phone, code, channel, ...(link ? { link } : {}) } : null;
+    this.last = this.isFake ? { phone, code, channel } : null;
     // Retourne dès le premier envoi rendu : la suite se déroule par minuteries.
     await this.runFrom(entry, channel === 'SMS' ? 1 : 0);
   }
@@ -169,7 +166,7 @@ export class ChainedOtpSender implements OtpSender, OnModuleDestroy {
     try {
       result = await this.withTimeout(
         entry,
-        (async () => provider.send(entry.phone, code, entry.link))(),
+        (async () => provider.send(entry.phone, code))(),
         timeoutMs,
       );
     } catch (error) {

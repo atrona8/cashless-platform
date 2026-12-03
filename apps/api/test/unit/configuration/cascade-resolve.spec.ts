@@ -140,38 +140,16 @@ describe('résolution de la cascade', () => {
     expect(view.cash_refund_single_max?.value).toBe(75000);
   });
 
-  it('date limite de remboursement absente : fin + 30 jours, marquée provisoire', async () => {
-    const event = { refund_deadline: null, ends_at: new Date('2026-12-31T00:00:00Z') };
+  it('refund_deadline : plus un réglage (ADR-302), ni valeur ni repli à 30 jours', async () => {
     const view = await service.resolve(
       fakeClient({
-        versions: { EVENT: { version: 1, settings: { refund_deadline: null } } },
-        event,
+        versions: { EVENT: { version: 1, settings: { sync_deadline_hours: 24 } } },
+        event: { ends_at: new Date('2026-12-31T00:00:00Z') },
       }),
       target,
       AT,
     );
-    expect(view.refund_deadline).toEqual({
-      value: '2027-01-30T00:00:00.000Z',
-      level: null,
-      version: null,
-      config_version_id: null,
-      provisional: true,
-    });
-    const set = await service.resolve(
-      fakeClient({
-        versions: {
-          EVENT: { version: 2, settings: { refund_deadline: '2027-06-01T00:00:00.000Z' } },
-        },
-        event,
-      }),
-      target,
-      AT,
-    );
-    expect(set.refund_deadline).toMatchObject({
-      value: '2027-06-01T00:00:00.000Z',
-      level: 'EVENT',
-      provisional: false,
-    });
+    expect(view).not.toHaveProperty('refund_deadline');
   });
 });
 
@@ -182,13 +160,11 @@ describe('instantané d’un événement', () => {
       funds_holder: 'ORGANIZER',
       sync_deadline_hours: 72,
       cash_refund_single_max: 50000n,
-      refund_deadline: new Date('2027-01-30T00:00:00Z'),
       activation_modes: ['DESK'],
     });
     expect(snapshot).toMatchObject({
       sync_deadline_hours: 72,
       cash_refund_single_max: 50000,
-      refund_deadline: '2027-01-30T00:00:00.000Z',
       activation_modes: ['DESK'],
     });
     expect(snapshot).not.toHaveProperty('name');

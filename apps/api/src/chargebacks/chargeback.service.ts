@@ -2,9 +2,10 @@
 // `DisputeHandler` dans la transaction 2 de WP12 (jamais dans une autre) : recharge retrouvée et verrouillée par le
 // contrat de WP11 (`PspTopupLookup.findForUpdate`, ordre : recharge, portefeuille, comptes), préconditions, puis
 // `record_chargeback` (unicité par contestation, plafond sur le NET), écriture `CHARGEBACK`, rattachement et blocage
-// du portefeuille, TOUT dans la même transaction (NFR-008). Grand livre `LOCKED` : rien n'est écrit au grand livre,
-// la contestation est conservée `late` avec son anomalie `LATE_CHARGEBACK` ; l'écriture vient de l'approbation
-// (`late-chargeback-action.ts`), sous la MÊME clé `psp:<configuration>:<contestation>`.
+// du portefeuille, TOUT dans la même transaction (NFR-008). Grand livre `LOCKED` (mission B, ADR-302, ADR-309) : la
+// base refuse (`CL003`, `record_chargeback(..., late)`), l'exception n'est volontairement PAS rattrapée en écart
+// (`mismatch` écrirait une anomalie et un audit) : la transaction est annulée, rien n'est écrit nulle part, le
+// webhook brut reste conservé et son traitement est en échec (`RETRY`). Écart accepté OP-N222, jusqu'à la mission H.
 import { Injectable, Logger } from '@nestjs/common';
 import { AuditService, type AuditContext } from '../audit/audit.service';
 import type { TxClient } from '../db/tenant-tx';
@@ -78,6 +79,7 @@ export class ChargebackService {
 
     const context = await readLedgerContext(client, topup.ledgerId, topup.eventId, undefined);
     if (context === undefined) throw new Error('grand livre de la recharge introuvable');
+    // Vrai sur un grand livre `LOCKED` : la base lève alors `CL003` avant toute écriture (OP-N222).
     const late = context.ledgerStatus === 'LOCKED';
 
     await client.query(`SAVEPOINT ${SAVEPOINT}`);
@@ -103,11 +105,6 @@ export class ChargebackService {
       disputeId: dispute.providerDisputeId,
       amount: dispute.amount,
     };
-    if (late) {
-      await client.query(`RELEASE SAVEPOINT ${SAVEPOINT}`);
-      await this.record(client, topup, 'CHARGEBACK_RECORDED', write, { late: true, tx: null });
-      return this.done(topup);
-    }
     let posted: ChargebackPosted;
     try {
       posted = await this.post(client, topup, write, {
@@ -136,7 +133,7 @@ export class ChargebackService {
    * Écriture `CHARGEBACK` rattachée à la contestation, puis blocage du portefeuille si son solde payé n'a pas couvert
    * le montant (le reste est allé aux pertes du payeur du contrat). Le blocage se décide sur les lignes réellement
    * écrites sous le verrou des comptes (jamais sur une lecture antérieure) : il ne peut ni être omis ni précéder
-   * l'écriture. Appelé par la voie normale (`PSP_WEBHOOK`) et par la voie tardive (`BACKOFFICE`, deux personnes).
+   * l'écriture. Appelé par la voie normale (`PSP_WEBHOOK`) ; la voie tardive (`BACKOFFICE`) est retirée (ADR-302).
    */
   async post(
     client: TxClient,
@@ -318,7 +315,10 @@ export class ChargebackService {
   }
 }
 
-/** Refus de `record_chargeback` qui deviennent un écart (aucune écriture) ; le reste repart (RETRY). */
+/**
+ * Refus de `record_chargeback` qui deviennent un écart (aucune écriture) ; le reste repart (RETRY). `CL003` (grand
+ * livre `LOCKED`, OP-N222) est absent exprès : il ne doit laisser ni anomalie ni audit.
+ */
 const RECORD_REFUSALS: Readonly<Record<string, string>> = {
   CL043: 'OVER_REMAINING',
   CL044: 'NOT_ELIGIBLE',

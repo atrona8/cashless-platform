@@ -57,6 +57,16 @@ export function transaction(no: number): ScenarioTransaction {
   return tx;
 }
 
+/**
+ * Numéro d'une transaction du scénario, par sa clé d'idempotence : les tests ne codent pas de numéro qui bougerait
+ * avec la renumérotation de la référence (ADR-302 : les deux remboursements du solde en sont retirés).
+ */
+export function noOfKey(key: string): number {
+  const tx = scenario.transactions.find((t) => t.idempotency_key === key);
+  if (!tx) throw new Error(`clé ${key} absente du scénario`);
+  return tx.no;
+}
+
 export function expectedLines(no: number): CodedLine[] {
   return transaction(no).lines.map((line) => ({
     account: line.account,
@@ -134,7 +144,6 @@ export function scenarioConfig(overrides: Partial<ResolvedConfig> = {}): Resolve
     },
     pspFeeBearer: scenario.parameters['Payeur des frais PSP'] as ResolvedConfig['pspFeeBearer'],
     activationFee: { fixed: amountParameter("Frais d'activation par bracelet (festivalier)") },
-    refundFee: { fixed: amountParameter('Frais de remboursement du solde') },
     operatorFees: [
       {
         basis: 'TOPUP_AMOUNT',

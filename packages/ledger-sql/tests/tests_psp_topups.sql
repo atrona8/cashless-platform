@@ -930,12 +930,20 @@ SELECT pg_temp.mkt('63', 'wc11', 'CARD', 8000, 'REF-63');
 SELECT pg_temp.paycard('63', 'fpE');
 SELECT pg_temp.mkt('64', 'wc11', 'CARD', 3000, 'REF-64');
 SELECT pg_temp.paycard('64', 'fpE');
-CREATE TEMP TABLE cbl AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('63'), 'DSP-L', 7000, true);
-SELECT is((SELECT a.kind || ':' || a.status || ':' || a.amount FROM anomaly a JOIN psp_chargeback c ON c.anomaly_id = a.id
-             WHERE c.psp_chargeback_id = (SELECT id FROM cbl)), 'LATE_CHARGEBACK:OPEN:7000',
-  'contestation tardive : anomalie LATE_CHARGEBACK ouverte et liée');
+-- Contestation tardive (0104, OP-N222) : refusée sans rien écrire (ni contestation, ni anomalie, ni écriture).
+CREATE TEMP TABLE late0 AS SELECT (SELECT count(*) FROM psp_chargeback) AS cb, (SELECT count(*) FROM anomaly) AS an,
+  (SELECT count(*) FROM journal_transaction) AS tx;
+SELECT is(pg_temp.code(format($$SELECT record_chargeback(%L, 'DSP-LATE', 7000, true)$$, pg_temp.t('63'))), 'CL003',
+  'contestation tardive : refusée (CL003, OP-N222)');
+SELECT is((SELECT (SELECT count(*) FROM psp_chargeback) = cb AND (SELECT count(*) FROM anomaly) = an
+                  AND (SELECT count(*) FROM journal_transaction) = tx FROM late0), true,
+  'contestation tardive : aucune contestation, anomalie ni écriture');
+SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'LATE_CHARGEBACK'), 0, 'contestation tardive : aucune anomalie LATE_CHARGEBACK');
+SELECT is(pg_temp.code(format($$SELECT record_chargeback(%L, 'DSP-LATE2', 7000, false)$$, pg_temp.t('63'))), 'ok',
+  'contestation non tardive : acceptée');
+CREATE TEMP TABLE cbl AS SELECT psp_chargeback_id AS id FROM psp_chargeback WHERE provider_dispute_id = 'DSP-LATE2';
 SELECT is((SELECT chargeback_tx_id IS NULL FROM psp_chargeback WHERE psp_chargeback_id = (SELECT id FROM cbl)), true,
-  'contestation tardive : pas encore d''écriture');
+  'contestation : pas encore d''écriture');
 CREATE FUNCTION pg_temp.cbtx(p_n text, p_amount bigint, p_key text, p_type text DEFAULT 'CHARGEBACK',
                              p_psp_code text DEFAULT 'A-PSP-CARTE') RETURNS uuid LANGUAGE plpgsql AS $$
 DECLARE t psp_topup%ROWTYPE;
@@ -954,19 +962,18 @@ SELECT is(pg_temp.code(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT i
 CREATE TEMP TABLE cbl3 AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('63'), 'DSP-L3', 300);
 CREATE TEMP TABLE cbl4 AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('63'), 'DSP-L4', 300);
 SELECT is(pg_temp.code(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT id FROM cbl4),
-  pg_temp.cbtx('63', 1, 'psp:' || pg_temp.k('card1') || ':DSP-L4', 'WALLET_REFUND'))), 'CL001',
+  pg_temp.cbtx('63', 1, 'psp:' || pg_temp.k('card1') || ':DSP-L4', 'ADJUSTMENT'))), 'CL001',
   'rattachement : mauvais type refusé');
 SELECT is(pg_temp.code(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT id FROM cbl3),
   pg_temp.cbtx('63', 1, 'psp:' || pg_temp.k('card1') || ':DSP-L3'))), 'CL001', 'rattachement : mauvais montant refusé');
-SELECT is((SELECT status FROM anomaly a JOIN psp_chargeback c ON c.anomaly_id = a.id
-            WHERE c.psp_chargeback_id = (SELECT id FROM cbl)), 'OPEN', 'refus : l''anomalie reste ouverte');
-CREATE TEMP TABLE cbt AS SELECT pg_temp.cbtx('63', 7000, 'psp:' || pg_temp.k('card1') || ':DSP-L', 'CHARGEBACK',
+SELECT is((SELECT chargeback_tx_id IS NULL FROM psp_chargeback WHERE psp_chargeback_id = (SELECT id FROM cbl)), true,
+  'refus : la contestation reste sans écriture');
+CREATE TEMP TABLE cbt AS SELECT pg_temp.cbtx('63', 7000, 'psp:' || pg_temp.k('card1') || ':DSP-LATE2', 'CHARGEBACK',
                                                'A-PSP-CARTE') AS id;
 SELECT lives_ok(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT id FROM cbl), (SELECT id FROM cbt)),
   'rattachement de l''écriture exacte');
-SELECT is((SELECT a.status || ':' || (a.resolution_tx_id = (SELECT id FROM cbt)) FROM anomaly a
-             JOIN psp_chargeback c ON c.anomaly_id = a.id WHERE c.psp_chargeback_id = (SELECT id FROM cbl)),
-  'RESOLVED:true', 'rattachement : anomalie tardive fermée');
+SELECT is((SELECT chargeback_tx_id FROM psp_chargeback WHERE psp_chargeback_id = (SELECT id FROM cbl)), (SELECT id FROM cbt),
+  'rattachement : écriture consignée sur la contestation');
 SELECT lives_ok(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT id FROM cbl), (SELECT id FROM cbt)),
   'rattachement rejoué : sans effet');
 SELECT is(pg_temp.code(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT id FROM cbl),
@@ -1129,31 +1136,30 @@ SELECT is(pg_temp.code(format($$INSERT INTO anomaly (operator_id, ledger_id, kin
 SELECT is((SELECT count(*)::int FROM unnest(ARRAY['OFFLINE_SHORTFALL','COUNTER_DUPLICATE','COUNTER_TIME_INVERSION',
   'UID_MISMATCH','RETIRED_IDENTITY','SEQ_GAP','CHAIN_BROKEN','CLOCK_SKEW','VOID_CONFLICT','ONLINE_CONFIRMED_MISSING',
   'IDEMPOTENCY_CONFLICT','NON_COMPLIANT_OPERATION','PERIOD_CLOSED_OPERATION','LATE_OFFLINE_SYNC','SIGNATURE_MISMATCH',
-  'CASH_TOPUP_OVER_LIMIT','CASH_DIFF','PSP_MISMATCH','PSP_TOPUP_OVER_LIMIT','EDGE_REPLAY_FAILED','LATE_CHARGEBACK',
+  'CASH_DIFF','PSP_MISMATCH','PSP_TOPUP_OVER_LIMIT','EDGE_REPLAY_FAILED',
   'CARD_VELOCITY']) v WHERE (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'anomaly_kind_check')
-  LIKE '%''' || v || '''%'), 22, 'anomaly.kind : aucune valeur précédente n''a disparu');
+  LIKE '%''' || v || '''%'), 20,
+  'anomaly.kind : les valeurs précédentes sont conservées, hors CASH_TOPUP_OVER_LIMIT et LATE_CHARGEBACK (0104)');
 SELECT lives_ok(format($$INSERT INTO approval_request (operator_id, action, payload, requested_by) VALUES (%L, 'WALLET_UNBLOCK', '{}', %L)$$,
   pg_temp.id('38a001'), pg_temp.id('38e001')), 'action WALLET_UNBLOCK acceptée');
 SELECT lives_ok(format($$INSERT INTO approval_request (operator_id, action, payload, requested_by) VALUES (%L, 'CASH_DEPOSIT', '{}', %L)$$,
   pg_temp.id('38a001'), pg_temp.id('38e001')), 'action CASH_DEPOSIT acceptée');
 SELECT is(pg_temp.code(format($$INSERT INTO approval_request (operator_id, action, payload, requested_by) VALUES (%L, 'BOGUS', '{}', %L)$$,
   pg_temp.id('38a001'), pg_temp.id('38e001'))), '23514', 'action inconnue : refusée');
-SELECT is((SELECT count(*)::int FROM unnest(ARRAY['LATE_CLAIM','ADJUSTMENT','ANOMALY_RESOLUTION','WAIVE_SEQ_GAP',
+SELECT is((SELECT count(*)::int FROM unnest(ARRAY['ADJUSTMENT','ANOMALY_RESOLUTION','WAIVE_SEQ_GAP',
   'FORCE_CENTRAL_AUTHORITY','REINSTATE_MEDIA','PAYOUT','DEVICE_JOURNAL_IMPORT','KYC_REVOCATION','PSP_CONFIGURATION',
-  'EVENT_PSP_SELECTION','WALLET_REFUND','LATE_CHARGEBACK','EVENT_GO_LIVE','EVENT_SETTINGS_CHANGE',
+  'EVENT_PSP_SELECTION','EVENT_GO_LIVE','EVENT_SETTINGS_CHANGE',
   'EVENT_OPERATOR_SETTINGS_CHANGE','PARTICIPATION_CHANGE','FEE_RULE_CHANGE','CONTRACT_VERSION',
   'PLATFORM_CONTRACT_VERSION','JURISDICTION_LIMITS_CHANGE','TAG_KEY_CREATE','TAG_DEK_ROTATE','TAG_KEY_RETIRE',
   'SALE_REVERSAL']) v WHERE (SELECT pg_get_constraintdef(oid) FROM pg_constraint
-    WHERE conname = 'approval_request_action_check') LIKE '%''' || v || '''%'), 25,
-  'approval_request.action : les vingt-cinq valeurs précédentes sont conservées');
+    WHERE conname = 'approval_request_action_check') LIKE '%''' || v || '''%'), 22,
+  'approval_request.action : les valeurs précédentes sont conservées, hors LATE_CLAIM, WALLET_REFUND, LATE_CHARGEBACK (0104)');
 
--- Grand livre LOCKED : une écriture CHARGEBACK reste acceptée (extension T021, ADR-77).
+-- Grand livre LOCKED : plus aucune écriture, CHARGEBACK comprise (0104, OP-N222 ; l'extension T021 / ADR-77 est levée).
 UPDATE ledger SET status = 'LOCKED', late_claims_until = clock_timestamp() + interval '1 day'
  WHERE scope_type = 'EVENT' AND scope_id = pg_temp.id('38d001');
-CREATE TEMP TABLE cb60 AS SELECT psp_chargeback_id AS id FROM psp_chargeback WHERE provider_dispute_id = 'DSP-1';
-SELECT lives_ok(format($$SELECT attach_chargeback_tx(%L, %L)$$, (SELECT id FROM cb60),
-  pg_temp.cbtx('60', 10000, 'psp:' || pg_temp.k('card1') || ':DSP-1')),
-  'grand livre LOCKED : écriture CHARGEBACK (A-PSP-CARTE crédité, portefeuille débité) acceptée et rattachée');
+SELECT is(pg_temp.code(format($$SELECT pg_temp.cbtx('60', 10000, %L)$$, 'psp:' || pg_temp.k('card1') || ':DSP-1')), 'CL003',
+  'grand livre LOCKED : écriture CHARGEBACK (A-PSP-CARTE crédité, portefeuille débité) refusée (CL003)');
 SELECT is(pg_temp.code(format($$SELECT pg_temp.cbtx('61', 100, 'psp:x:y', 'TOPUP')$$)), 'CL003',
   'grand livre LOCKED : une écriture TOPUP reste refusée');
 UPDATE ledger SET status = 'OPEN', late_claims_until = NULL

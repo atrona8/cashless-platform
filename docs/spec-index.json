@@ -1746,5 +1746,175 @@
       "NFR-003 durée de la CI non allongée"
     ],
     "source": "kitty-specs/passerelle-v2-01M8S54V/spec.md"
+  },
+  {
+    "mission": "retrait-remboursements-01M8VDPK",
+    "titre_cas_usage": "Retrait des remboursements de solde (mission B de la refonte SPEC 2.0)",
+    "statut": "review terminée (10/10 approuvés), acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main",
+    "user_stories": [
+      {
+        "titre": "Aucun remboursement de solde",
+        "detail": "En tant que festivalier, caissier ou organisateur, je ne peux plus créer, approuver, confirmer ni payer une demande de remboursement de solde ; les routes n'existent plus et la base refuse toute écriture de remboursement."
+      },
+      {
+        "titre": "Restitution : caution seulement",
+        "detail": "En tant que caissier, quand un festivalier rend son bracelet, je rends la caution si elle est remboursable ; le solde payé passe en casse au guichet après affichage des UV perdues, puis le bracelet est restitué à solde nul. L'appel de restitution vaut confirmation : le serveur ne vérifie pas que l'écran a été montré (OP-N225, bloque la production)."
+      },
+      {
+        "titre": "Casse définitive",
+        "detail": "En tant qu'organisateur, au début du règlement les UV non consommées de chaque bracelet passent en casse, sans annulation, sans fenêtre de remboursement ni réclamation tardive, et l'événement passe de SETTLING à CLOSED."
+      },
+      {
+        "titre": "Recharge refusée au plafond",
+        "detail": "En tant que caissier, une recharge qui ferait dépasser le plafond du bracelet est refusée avant toute écriture, avec un motif clair, sans espèces à rendre."
+      },
+      {
+        "titre": "Listes fermées alignées",
+        "detail": "En tant que back-office, les actions d'approbation et types d'anomalie liés aux remboursements et à la contestation tardive disparaissent des listes fermées."
+      },
+      {
+        "titre": "Documentation normative alignée",
+        "detail": "En tant qu'équipe cliente, je lis dans SPECIFICATION.md, le contrat et une note aux équipes la liste des opérations retirées avec leur remplacement ou « aucun »."
+      }
+    ],
+    "entites_cles": [
+      "Demande de remboursement (refund_request, retirée)",
+      "Caution rendue",
+      "Casse définitive (BREAKAGE)",
+      "Plafond du bracelet",
+      "Statut REFUND_WINDOW (retiré)",
+      "Espèces à rendre (L-ESP-A-RENDRE, retiré)"
+    ],
+    "resultat_mesurable": "100 % des opérations de remboursement de solde, de réclamation tardive, de rendu partiel et d'espèces dues absentes du contrat servi ; une restitution rend exactement la caution et 0 UV du solde ; 100 % des soldes restants passent en casse à l'entrée en règlement ; 100 % des recharges au-delà du plafond refusées sans écriture ; paiements et recharges sous le plafond inchangés",
+    "hypotheses": [
+      "Aucun événement réel n'a eu lieu : suppression sans reprise de données",
+      "Perte des UV non consommées à faire valider par le juriste (OP-B3) : bloque la production, pas le code",
+      "Mission 11c en pause, non reprise en l'état",
+      "Passerelle V2 désactivée (mission A) : le refus de toute recharge en espèces `EDGE_SYNC` ne touche aucun chemin atteignable (OP-N223)"
+    ],
+    "contraintes": [
+      "Sans reprise de données (migrations 0104_refund_guards.sql et 0105_refund_drops.sql)",
+      "Fichiers SQL générés intouchés (générateurs et scénario de référence seulement)",
+      "Retraits du contrat seulement, aucun ajout (ADR-307)",
+      "Caution, RETIRED, moyen « Autre » et CASH_DEPOSIT aux missions C et D",
+      "Écart D3 (contestation tardive retirée) soumis et accepté avant d'être codé : OP-N222, ADR-309 consignés ; bloque la production",
+      "Casse au guichet sans confirmation vérifiée par le serveur : écart décidé par le porteur le 02/12/2026 (OP-N225), bloque la production, levé par la mission D"
+    ],
+    "cas_limites": [
+      "Événement déjà en REFUND_WINDOW en base de test : non pris en charge, sans reprise",
+      "Recharge pile au plafond : acceptée",
+      "Bracelet restitué sans caution : le solde payé passe en casse",
+      "Casse sur un portefeuille à zéro : aucune écriture",
+      "Contestation reçue sur grand livre verrouillé : refusée (CL003), webhook en reprise (5 reprises puis abandon avec alarme), aucune écriture",
+      "Lot hors ligne portant une opération retirée : refusé comme type inconnu",
+      "Appel de restitution sans corps : le solde passe en casse (avant : 409 BALANCE_OUTSTANDING)",
+      "Recharge en espèces EDGE_SYNC : refusée (ACCOUNT_MISSING), passerelle V2 désactivée",
+      "Anomalie historique CASH_TOPUP_OVER_LIMIT ouverte : release_media refuse (CL020), sans objet sans reprise de données"
+    ],
+    "fonctionnel": [
+      "Retrait des demandes de remboursement, réclamations tardives, rendu partiel et espèces dues",
+      "Casse au guichet de retour et en tête du règlement",
+      "Refus de recharge au plafond",
+      "Cycle SETTLING vers CLOSED",
+      "Contrat, baseline de stabilité et SPECIFICATION.md alignés"
+    ],
+    "non_fonctionnel": [
+      "Paiements, recharges sous plafond et ventes hors ligne inchangés (NFR-001)",
+      "Inventaire figé des chemins de sortie d'argent dans un test (NFR-002)",
+      "Invariants du grand livre verts sur le scénario de référence (NFR-003)",
+      "Limite de l'inventaire NFR-002 : ni route au nom neutre ni type construit dynamiquement détectés, la garde réelle reste CL001 (OP-N226)"
+    ],
+    "source": "kitty-specs/retrait-remboursements-01M8VDPK/spec.md"
+  },
+  {
+    "mission": "back-office-web-01M8W82D",
+    "titre_cas_usage": "Back-office web, premier lot (lecture d'abord, finances en lecture)",
+    "statut": "acceptée (61e7a99b) et fusionnée sur feat/back-office-web (6ad347c7) le 03/12/2026, dans `main` par la PR #36 (`4eb9f247`) le 03/12/2026 ; revue post-fusion : conforme avec réserves",
+    "user_stories": [
+      {
+        "titre": "Se connecter et voir ce que ses rôles permettent",
+        "detail": "Connexion Keycloak ; menus selon getStaffProfile et x-roles ; écran « aucun accès » sans rôle ; retour à l'écran visé après expiration."
+      },
+      {
+        "titre": "Suivre les événements",
+        "detail": "Liste et détail (statut, dates dans le fuseau, configuration en vigueur) ; événement d'un autre prestataire : introuvable."
+      },
+      {
+        "titre": "Consulter les ventes",
+        "detail": "Pages successives jusqu'à la fin ; détail d'une vente (lignes, UV, terminal, vendeur)."
+      },
+      {
+        "titre": "Traiter les anomalies",
+        "detail": "Classer « traitée » une anomalie classable avec un motif ; 409 « déjà traitée » ; aucune action sur une anomalie non classable."
+      },
+      {
+        "titre": "Retrouver un bracelet, un portefeuille ou un client",
+        "detail": "Recherche par identifiant ou numéro (masqué) ; délai affiché sur 429."
+      },
+      {
+        "titre": "Suivre les terminaux",
+        "detail": "Statut, modèle, signalement NFC jamais bloquant ; liste des modèles."
+      },
+      {
+        "titre": "Voir les demandes à deux personnes",
+        "detail": "Liste des demandes en attente (action, auteur, échéance, statut) ; approbation au second lot."
+      },
+      {
+        "titre": "Consulter la comptabilité et les finances de l'événement",
+        "detail": "Relevé par partie, soldes restants, sessions de caisse, droits à versement, versements, export comptable ; aucune écriture."
+      }
+    ],
+    "entites_cles": [
+      "Personne du personnel (StaffProfile)",
+      "Session du personnel (côté serveur)",
+      "Événement, vente, anomalie, bracelet, portefeuille, client, terminal, modèle de téléphone, demande à deux personnes (lus du contrat)",
+      "Relevé de partie, soldes restants, session de caisse, versement (lus du contrat)"
+    ],
+    "resultat_mesurable": "Parcours de démonstration réussi le 04/12/2026 sur l'API partagée en français et en anglais ; 100 % des actions non autorisées absentes de l'écran ; 100 % des refus affichés par un message lisible ; 0 jeton lisible par le navigateur",
+    "hypotheses": [
+      "Données de démo de l'API partagée complétées par seed-staff et seed-backoffice-demo ; trous restants consignés (OP-N233)",
+      "Routes de lecture servies (mission 11b et 9b)"
+    ],
+    "contraintes": [
+      "Contrat inchangé (C-001)",
+      "Pile ADR-78 + openid-client, Jest/Testing Library, Playwright acceptés (C-002)",
+      "Aucun faux en production (C-003)",
+      "Types générés du contrat (C-004)",
+      "Écritures à deux personnes, versements, clôture, gestion du personnel hors périmètre (C-005)"
+    ],
+    "cas_limites": [
+      "Rôles révoqués en cours de session : 403 puis « aucun accès »",
+      "Code d'erreur inconnu : message générique avec le code",
+      "Keycloak injoignable : page de connexion sans boucle",
+      "API injoignable : bannière et nouvel essai",
+      "Liste vide : message explicite",
+      "Solde de clôture du relevé non servi par l'API : non affiché (OP-N234)",
+      "Recherche par numéro au format invalide : champ conservé, rien envoyé (OP-N235)",
+      "Sessions en mémoire d'une instance, Keycloak de démonstration : limites d'exploitation (OP-N230, OP-N231)"
+    ],
+    "fonctionnel": [
+      "FR-001 Connexion",
+      "FR-002 Menus selon les rôles",
+      "FR-003 Aucun accès",
+      "FR-004 Session expirée",
+      "FR-005 Événements",
+      "FR-006 Ventes",
+      "FR-007 Anomalies",
+      "FR-008 Recherche",
+      "FR-009 Terminaux",
+      "FR-010 Demandes à deux personnes",
+      "FR-011 Erreurs lisibles",
+      "FR-012 Deux langues",
+      "FR-013 Montants et dates",
+      "FR-014 Comptabilité et finances"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 Jeton hors du navigateur",
+      "NFR-002 Serveur seul juge",
+      "NFR-003 Listes en moins de 2 s",
+      "NFR-004 Textes FR et EN complets",
+      "NFR-005 Démonstration de bout en bout le 04/12/2026"
+    ],
+    "source": "kitty-specs/back-office-web-01M8W82D/spec.md"
   }
 ]

@@ -112,7 +112,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N122 | Ventes relayées par la passerelle : le central croit `pack_verified` sans pouvoir le vérifier, seule la passerelle détient la clé des colis (mission 8, revue post-fusion C1, décision du 12/11/2026, ADR-188) | Non | **Oui** | Mission 12b |
 | OP-N123 | **LEVÉ le 17/11/2026 par la mission 9b** : création par le back-office d'une demande `BANK_TRANSFER` avec IBAN (`createRefundRequest`, `create-backoffice.spec.ts`, ADR-210) (avant : Demande de remboursement créée par le back-office) | Non | Non | Levé
 | OP-N124 | **LEVÉ le 17/11/2026 par la mission 9b** : code consommé seulement si la décision est écrite (`journey-limits.spec.ts` OP-N124 inversé, `verify-then-consume.spec.ts`, ADR-210) (avant : Remboursement : le code du titulaire est consommé avant l'écriture de sa décision) | Non | Non | Levé
-| OP-N125 | Remboursement : quota de codes par numéro commun à tous les usages ; alerte de `BLOCK` réduite à une ligne d'audit (mission 9a, décision 12b du 16/11/2026, ADR-193) | Non | Non | Mission 12b (confirmé par le porteur le 16/11/2026) |
+| OP-N125 | Remboursement : quota de codes par numéro commun à tous les usages ; alerte de `BLOCK` réduite à une ligne d'audit (mission 9a, décision 12b du 16/11/2026, ADR-193) | Non | Non | Sans objet (mission B : demande de remboursement et décision du titulaire supprimées ; le quota des codes de connexion `/customer-auth` est inchangé, ADR-309) |
 | OP-N126 | **LEVÉ le 17/11/2026 par la mission 9b** : recrédit d'un `FAILED` borné par le rapprochement bancaire, verrou de `refund_request` en base (`failed-recredit-bound.spec.ts`, `concurrency.spec.ts` décision 14, `tests_statements.sql`, ADR-203, ADR-210) (avant : Remboursement : une seule personne habilitée recrédite un `FAILED` ; il faut un troisième administrateur sur l'événement) | Non | Non | Levé
 | OP-N127 | Contradiction C-001 : FR-012 / scénario 5 « sans titulaire vérifié → REQUESTED » — **clos** le 16/11/2026 (décision 15 du porteur, ADR-194 : spec amendée, comportement strict gardé : `422 REFUND_NOT_ALLOWED`) | Non | Non | — |
 | OP-N128 | **LEVÉ le 17/11/2026 par la mission 9b** : `approved_by` porté par l'écriture, cumul sous verrou du portefeuille (`journey.spec.ts` OP-N128 (a), `release-cumul-lock.spec.ts`, ADR-210) (avant : Guichet enchaîné : `approved_by` nul sur la caution seule au-dessus du seuil ; cumul lu sous le verrou du bracelet) | Non | Non | Levé
@@ -125,24 +125,24 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N135 | Une transaction peut être rapprochée par plusieurs lignes de relevé (règlement PSP en plusieurs virements, non modélisé) (mission 9b, WP02) | Non | Non | À proposer au porteur |
 | OP-N136 | `explained_by_anomalies` calculé en base mais absent d'`AccountReconciliation` ; deux lignes de relevé rapprochées à la même anomalie (mission 9b, WP09) | Non | Non | À proposer au porteur |
 | OP-N137 | Versements : approbateur du mauvais rôle fait passer la demande en `FAILED` ; rejet sans rôle par classe ; `confirm` rejoué sans audit ; test d'auto-approbation `[403, 409]` (mission 9b, WP08, ADR-204) | Non | Non | Mission 11a |
-| OP-N138 | Réclamation tardive en `CASH` inatteignable sur un grand livre `LOCKED` (mission 9b, WP10, ADR-206) | Non | Non | — (règle voulue, consignée) |
-| OP-N139 | Remboursement tardif en mobile money vers un autre numéro que celui du festivalier : accepté, sans code de vérification (mission 9b, WP10, décision 13 du 17/11/2026, ADR-207) | Non | Non | Mission 12b (envoi réel du code) |
-| OP-N140 | `errors/redact.ts` ne masque pas l'IBAN ; IBAN de `refund_request.iban` stocké en clair au repos (mission 9b, WP11, ADR-203) | Non | Oui (avant tout journal de corps de requête) | Mission 11a |
+| OP-N138 | Réclamation tardive en `CASH` inatteignable sur un grand livre `LOCKED` (mission 9b, WP10, ADR-206) | Non | Non | Sans objet (mission B : réclamation tardive supprimée, un grand livre `LOCKED` refuse toute écriture, ADR-309) |
+| OP-N139 | Remboursement tardif en mobile money vers un autre numéro que celui du festivalier : accepté, sans code de vérification (mission 9b, WP10, décision 13 du 17/11/2026, ADR-207) | Non | Non | Sans objet (mission B : remboursement tardif supprimé, plus aucun paiement vers un numéro de festivalier, ADR-309) |
+| OP-N140 | `errors/redact.ts` ne masque pas l'IBAN ; IBAN de `refund_request.iban` stocké en clair au repos (mission 9b, WP11, ADR-203) | Non | Oui (avant tout journal de corps de requête) | Sans objet pour `refund_request` (mission B : table supprimée, ADR-309) ; masque d'IBAN levé par OP-N156 ; volet `payout` : OP-N155 |
 | OP-N141 | **LEVÉ le 18/11/2026 par la mission 11a** : l'écart de régularisation `OPERATOR_FEE` ne dépasse pas les frais bruts (`closing-variants.spec.ts` ; ADR-220) | Non | Non (levé) | Levé |
 | OP-N142 | Relevés et export comptable : pagination par numéro d'écriture sur plusieurs grands livres ; relevé et CSV festivalier non tracés ; risque de double compte de l'export (mission 9b, WP13, ADR-209) | Non | Non | À proposer au porteur |
 | OP-N143 | `closing_balance` non servi dans le relevé JSON (index couvrant `posting(account_id) INCLUDE (amount)` à proposer) (mission 9b, WP13, décision 16 du 17/11/2026, ADR-209) | Non | Non | Mission ultérieure, à proposer au porteur |
-| OP-N144 | Recrédit d'un `FAILED` refusé `409` si une ligne de relevé est rapprochée : aucune voie de contournement (mission 9b, WP11, ADR-203) | Non | Non | À proposer au porteur |
+| OP-N144 | Recrédit d'un `FAILED` refusé `409` si une ligne de relevé est rapprochée : aucune voie de contournement (mission 9b, WP11, ADR-203) | Non | Non | Sans objet (mission B : demande de remboursement et recrédit d'un `FAILED` supprimés avec la table `refund_request`, ADR-309) |
 | OP-N145 | **LEVÉ le 19/11/2026 par la mission 11a** : déclencheur `refund_request_insert_guard` (`CL057`), `INSERT` par colonne, `refund_deposit_for_session(uuid, uuid)` retirée (0092 ; `tests_refund_insert_guard.sql`, `limits-9b.spec.ts` ; ADR-219). `refund_deposit(uuid, uuid)` gardée (OP-N153) | Non | Non (levé) | Levé |
 | OP-N147 | **LEVÉ le 17/11/2026 par la mission 9b (WP14)** : `approvalRequestDto` masque aussi `result` (`maskPaymentData`) ; plus aucun numéro en clair dans `GET /approval-requests` ni dans l'audit `APPROVAL_EXECUTED` (`invariants-cloture/payment-data-exposure.spec.ts`, ADR-211) | Non | Non | Levé |
 | OP-N146 | Renforcements de la mission 9b, faits puis consignés (liste dans la fiche, ADR-200 à ADR-203, ADR-205, ADR-206, ADR-209) | Non | Non | — (clos) |
-| OP-N148 | Ligne de relevé importée après le recrédit d'un `FAILED` : reste « non rapprochée », seule l'alerte générique `statement-unmatched` ; recrédit possible tant que la ligne n'est pas importée (mission 9b, reste d'OP-N126, ADR-212) | Non | Non | Mission 12b (alertes) |
+| OP-N148 | Ligne de relevé importée après le recrédit d'un `FAILED` : reste « non rapprochée », seule l'alerte générique `statement-unmatched` ; recrédit possible tant que la ligne n'est pas importée (mission 9b, reste d'OP-N126, ADR-212) | Non | Non | Sans objet (mission B : reste d'OP-N126, la demande de remboursement et son recrédit n'existent plus, ADR-309) |
 | OP-N149 | Aucun balayage d'isolation entre organisateurs d'un même prestataire pour les 20 opérations de la 9b : `isolation-9b.spec.ts` ne prouve que l'isolation entre prestataires (trou dans la preuve, pas un défaut constaté ; mission 9b, relecture) | Non | Non | Mission 13 |
 | OP-N150 | Clé de l'IBAN (`IBAN_KEYRING`) dans le processus public : une API compromise lit la clé (écart accepté par le porteur le 18/11/2026 ; mission 11a, ADR-218) | Non | Non (limite acceptée) | Mission 12b (vrai KMS, OP-N41) |
 | OP-N151 | PIN en transit : l'API voit le PIN avant de l'envoyer au processus `vendor-pin` (limite acceptée, désormais nommée ; mission 11a, ADR-217) | Non | Non (limite acceptée) | Mission 12 et 12b (preuve du PIN, avec OP-N56) |
 | OP-N152 | Compteur App Attest : `cashless_app` peut le faire avancer (déni de service, sans gain d'accès) ; seul `EXECUTE` nouveau accepté (décision du 18/11/2026 ; mission 11a, ADR-222) | Non | Non (limite acceptée) | Mission 12 (aucune levée demandée) |
 | OP-N153 | `refund_deposit(uuid, uuid)` gardée, exécutable par personne : écart à FR-012 (décision du 18/11/2026 ; mission 11a, ADR-219) | Non | Non | Mission 13 (confirmée par le porteur le 19/11/2026 : retrait avec le remaniement du générateur et du schéma) |
 | OP-N154 | Secret du PIN réutilisé dans un autre processus : non détecté (inhérent à la séparation d'OP-N76 ; mission 11a, ADR-224) | Non | Non | Mission 12b (coffre des secrets) |
-| OP-N155 | `CHECK` d'IBAN `NOT VALID` (une ancienne ligne en clair ne change plus d'état) ; superutilisateurs hors de la garde d'insertion (mission 11a, ADR-224) | Non | Oui | Mission 12b (décision du porteur du 19/11/2026) : condition bloquante de passage en production ; purge ou chiffrement des lignes anciennes de `refund_request` et `payout`, puis `VALIDATE CONSTRAINT` des deux `CHECK`, avant la première donnée réelle ; statut des superutilisateurs réexaminé alors |
+| OP-N155 | `CHECK` d'IBAN `NOT VALID` (une ancienne ligne en clair ne change plus d'état) ; superutilisateurs hors de la garde d'insertion (mission 11a, ADR-224) | Non | Oui | Mission 12b (décision du porteur du 19/11/2026) : condition bloquante de passage en production ; purge ou chiffrement des lignes anciennes de `refund_request` et `payout`, puis `VALIDATE CONSTRAINT` des deux `CHECK`, avant la première donnée réelle ; statut des superutilisateurs réexaminé alors  **Mission B (02/12/2026) : volet `refund_request` levé (table supprimée par `0105`) ; reste le volet `payout` (`payout_iban_sealed` toujours `NOT VALID`) : condition bloquante inchangée pour `payout`** |
 | OP-N156 | **LEVÉ le 19/11/2026 par renforcement** (mission 11a, décision du porteur, commit `3c112821`) : IBAN à tirets, espaces insécables, collés et `msisdn` masqués par `redact.ts` (`redact.spec.ts`) ; limites résiduelles dans la fiche (ADR-218, ADR-224) | Non | Non (levé) | Levé |
 | OP-N157 | `cashless_pin` : `INSERT` sur `audit_log` non restreint aux actions `VENDOR_*` ; rôle sans mot de passe en production (mission 11a, ADR-224) | Non | Non | Mission 12b |
 | OP-N158 | Session de vendeur ouverte hors de la transaction de l'API : renvoi après une API tombée compté ; `x-pin-ts` en millisecondes ; cache anti-rejeu borné à 20 000 (mission 11a, ADR-217) | Non | Non | Mission 13 |
@@ -160,17 +160,17 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N170 | Back-office : routes de lecture absentes du contrat (profil « qui suis-je » du personnel avec rôles et portées, liste des ventes et paiements, liste et résolution des anomalies, recherche de bracelet, portefeuille ou festivalier, modèles de téléphone et niveau NFC, extension `x-roles`) ; manques 1, 2, 3, 5, 6 et 8 de `docs/DOSSIER-DESIGN-BACKOFFICE.md` | Non | **Oui** (back-office inutilisable pour piloter un événement) | Mission 11b (décision du porteur du 23/11/2026) — **levé** le 25/11/2026 par la mission 11b (11 opérations, `x-roles`, ADR-235) |
 | OP-N171 | Back-office : créer une personne exige son `issuer` et son `subject` OIDC, aucun parcours d'invitation (manque 7 de `docs/DOSSIER-DESIGN-BACKOFFICE.md`) | Non | Non | Mission 12b (lié au choix du serveur d'identité) |
 | OP-N172 | Secret des codes de rattachement : rien ne vérifie qu'un changement de `CLAIM_CODE_HMAC_KEY` s'accompagne d'une hausse de `CLAIM_CODE_HMAC_KEY_VERSION` (seule une baisse de version est refusée au démarrage) ; un secret changé sans hausse rend inutilisables les codes émis, sans message clair (revue post-fusion de la 10a, M-5 ; consigné sur décision du porteur du 23/11/2026, ADR-232 ; numéros OP-N170 et OP-N171 réservés au dossier du back-office) | Non | Non | Mission 12b (secret porté par le KMS réel) |
-| OP-N173 | Rendu partiel en espèces : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul du jour (choix prudent : le seuil de la seconde personne est atteint plus vite) (mission 9c, ADR-234) | Non | Non | Mission 13 (recette) |
-| OP-N174 | Rendu partiel en espèces : les espèces dues (`L-ESP-A-RENDRE`) ne sont pas rendues par ce chemin (L2) ; `refundCashDue` reste la seule voie (mission 9c, ADR-234) | Non | Non | Sans objet (voulu, C-002 : guichet de retour inchangé) |
-| OP-N175 | Rendu partiel en espèces : le refus `operator.cash_partial_refund_allowed` n'a pas de message localisé propre (message de repli qui cite la règle) (mission 9c, ADR-234) | Non | Non | Mission 11 (back-office, messages d'écran) |
-| OP-N176 | Rendu partiel en espèces : `422 WALLET_BLOCKED` n'est pas listé dans la description de `refundPartialCash` (code existant du catalogue, contrat gelé) (mission 9c, ADR-234) | Non | Non | Mission 12 (écran du guichet) ; description à compléter par un ajout rétrocompatible signalé au porteur |
-| OP-N177 | Rendu partiel en espèces : une `refund_policy` sans `channels` est refusée (renforcement par rapport au guichet de retour) (mission 9c, ADR-234) | Non | Non | Sans objet (renforcement voulu) ; mission 13 pour confirmer en recette |
-| OP-N178 | Rendu partiel en espèces : pas de contrôle explicite du mode `TOPUP_DESK`, comme le guichet de retour (la session de caisse ouverte exigée n'existe que pour ce mode) (mission 9c, ADR-234) | Non | Non | Sans objet (aligné sur le guichet de retour) |
-| OP-N179 | Rendu partiel en espèces : les phases d'événement sont tenues par la matrice du moteur (`status-matrix.ts`), non par le code de l'opération : `WALLET_REFUND` `ONLINE` permis de `LIVE` à `CLOSED` non verrouillé, refusé en `DRAFT` (mission 9c, ADR-234) | Non | Non | Mission 13 (recette des phases) |
-| OP-N180 | Rendu partiel en espèces : deux tests absents, « paiement suivant accepté » (US1) et `VENDOR` explicite (mission 9c, ADR-234) | Non | Non | Mission 13 |
-| OP-N181 | Rendu partiel en espèces : la mutation du verrou du solde payé n'est détectée qu'environ 4 fois sur 5 (test de concurrence probabiliste) (mission 9c, ADR-234) | Non | Non | Mission 13 |
-| OP-N182 | Rendu partiel en espèces : le choix de l'index partiel `journal_transaction_partial_refund_idx` n'est pas mesuré à volume réel (sur 73 lignes le planificateur prend un autre index) (mission 9c, ADR-234) | Non | Non | Mission 13 (volume de recette) |
-| OP-N183 | Rendu partiel en espèces : le filtre `p.amount > 0` du cumul est défensif et n'est couvert par aucun test (sa mutation ne fait échouer aucun test) (mission 9c, ADR-234) | Non | Non | Mission 13 |
+| OP-N173 | Rendu partiel en espèces : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul du jour (choix prudent : le seuil de la seconde personne est atteint plus vite) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : rendu partiel en espèces retiré, plus de cumul du jour, ADR-309) |
+| OP-N174 | Rendu partiel en espèces : les espèces dues (`L-ESP-A-RENDRE`) ne sont pas rendues par ce chemin (L2) ; `refundCashDue` reste la seule voie (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : les espèces dues n'existent plus (compte `L-ESP-A-RENDRE` et `refundCashDue` supprimés), ADR-309) |
+| OP-N175 | Rendu partiel en espèces : le refus `operator.cash_partial_refund_allowed` n'a pas de message localisé propre (message de repli qui cite la règle) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : réglage `cash_partial_refund_allowed` retiré avec le rendu partiel, ADR-309) |
+| OP-N176 | Rendu partiel en espèces : `422 WALLET_BLOCKED` n'est pas listé dans la description de `refundPartialCash` (code existant du catalogue, contrat gelé) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : opération `refundPartialCash` retirée du contrat, ADR-309) |
+| OP-N177 | Rendu partiel en espèces : une `refund_policy` sans `channels` est refusée (renforcement par rapport au guichet de retour) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : réglage `refund_policy` retiré, plus de canaux de remboursement, ADR-309) |
+| OP-N178 | Rendu partiel en espèces : pas de contrôle explicite du mode `TOPUP_DESK`, comme le guichet de retour (la session de caisse ouverte exigée n'existe que pour ce mode) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : rendu partiel retiré, le guichet de retour ne rend plus que la caution, ADR-309) |
+| OP-N179 | Rendu partiel en espèces : les phases d'événement sont tenues par la matrice du moteur (`status-matrix.ts`), non par le code de l'opération : `WALLET_REFUND` `ONLINE` permis de `LIVE` à `CLOSED` non verrouillé, refusé en `DRAFT` (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : plus d'écriture `WALLET_REFUND`, refusée par `CL001` en toute phase, ADR-309) |
+| OP-N180 | Rendu partiel en espèces : deux tests absents, « paiement suivant accepté » (US1) et `VENDOR` explicite (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : tests du rendu partiel supprimés avec le domaine, ADR-309) |
+| OP-N181 | Rendu partiel en espèces : la mutation du verrou du solde payé n'est détectée qu'environ 4 fois sur 5 (test de concurrence probabiliste) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : verrou du solde payé du rendu partiel supprimé avec le domaine, ADR-309) |
+| OP-N182 | Rendu partiel en espèces : le choix de l'index partiel `journal_transaction_partial_refund_idx` n'est pas mesuré à volume réel (sur 73 lignes le planificateur prend un autre index) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : index `journal_transaction_partial_refund_idx` supprimé par `0105`, ADR-309) |
+| OP-N183 | Rendu partiel en espèces : le filtre `p.amount > 0` du cumul est défensif et n'est couvert par aucun test (sa mutation ne fait échouer aucun test) (mission 9c, ADR-234) | Non | Non | Sans objet (mission B : cumul du rendu partiel supprimé avec le domaine, ADR-309) |
 | OP-N184 | Rendu partiel en espèces : des lignes de plus de 100 caractères (reformatage à la fusion) (mission 9c, ADR-234) — **levé le 30/11/2026** : `npm run format:check` passe sur `main` ; restent des commentaires et chaînes que Prettier ne coupe pas, laissés selon la recommandation du 16/10/2026 | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
 | OP-N185 | Résolutions d'anomalie qui écrivent de l'argent : seuls 10 types sont classables sans écriture ; les 13 autres (dont `PSP_TOPUP_NOT_CREDITED`, `CASH_TOPUP_OVER_LIMIT`, `OFFLINE_SHORTFALL`) ne se traitent pas depuis le back-office et leur classement est refusé (mission 11b, ADR-236) | Non | **Oui** (confirmé par le porteur le 25/11/2026) | Mission 11c (résolutions d'anomalie, report type par type ; mission validée le 25/11/2026) |
 | OP-N186 | Le modèle de téléphone est déclaré par le terminal et n'est pas vérifié : un terminal compromis peut se déclarer d'un modèle « recommandé » ; le niveau est informatif et ne refuse jamais rien (C-003) (mission 11b, ADR-236) | Non | Non | Mission 12 (si l'attestation du terminal porte le modèle) |
@@ -209,6 +209,14 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N219 | Collision des SQLSTATE : `CL065` à `CL069` sont pris sur `main` (0097, 0101), `CL070` l'est par la mission A ; la SPEC 2.0 cible réserve `CL066`, `CL067` et `CL068` à d'autres refus (ADR-298, ADR-302, ADR-305) (mission A, ADR-308) | Non | Non | Missions B à H, avant leurs migrations |
 | OP-N220 | Scan Trivy de l'image de la passerelle retiré de la CI avec le job `gateway-e2e` : l'image n'est pas livrée en V1 (mission A, ADR-308 ; **décision du porteur du 02/12/2026**) | Non | Non | Mission V2 de la passerelle |
 | OP-N221 | Droit `INSERT` de `cashless_app` sur `ledger` (et sur d'autres tables du kit, `roles.sql`) : la garde de 0103 ne couvre que l'autorité de débit ; retrait à étudier hors mission (relecture de WP01, mission A, ADR-308) | Non | Non bloquant (décision du porteur du 02/12/2026) | Étude hors mission, puis mission dédiée |
+| OP-N222 | Contestation carte reçue après le verrouillage : écrite nulle part jusqu'à la mission H (mission B, ADR-309) | Non | **Oui** (tant que H n'est pas livrée) | Mission H (grand livre de l'app) |
+| OP-N223 | `edge_counter_op` (passerelle V2) refuse toute recharge en espèces `EDGE_SYNC` : `ACCOUNT_MISSING` (mission B, ADR-309) | Non | Non (passerelle désactivée, ADR-308) | V2 de la passerelle |
+| OP-N224 | Anomalies historiques `CASH_TOPUP_OVER_LIMIT` ouvertes : plus de garde de fermeture, `release_media` les refuse (`CL020`) (mission B, ADR-309) | Non | Non (sans reprise de données, C-001) | Porteur, si une base avec données anciennes est reprise |
+| OP-N225 | Casse au guichet de retour sans confirmation vérifiée par le serveur : l'appel vaut confirmation (mission B, ADR-309, décision du porteur du 02/12/2026) | Non | **Oui** (décision du porteur du 02/12/2026 : tant que le terminal n'affiche pas les UV perdues avant l'appel, ou que la mission D n'a pas traité la confirmation) | Mission D (confirmation de casse) |
+| OP-N226 | Inventaire NFR-002 : ne détecte ni une route au nom neutre ni un type construit dynamiquement ; la garde réelle reste `CL001` (mission B, ADR-309) | Non | Non (limite acceptée) | Aucune levée demandée ; relecture humaine |
+| OP-N227 | Commentaire de `closing/calculators/breakage.ts` contredisait le constructeur (`OPERATOR` : toute la casse à `OPE_CASSE`) ; antérieur à la mission, commentaire corrigé (mission B) | Non | Non | — (corrigé) |
+| OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
+| OP-N229 | Restes du contrat non listés dans `api-changes.md` : étiquette « App client », texte de `personal_phone`, règle `PER_REFUND`, valeur `NET_OF_REFUNDS`, commentaires `REFUND_WINDOW` de `shared-rules` (mission B) | Non | Non | Porteur ; mission D pour `personal_phone` et « App client » |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -2146,6 +2154,8 @@ Mission 9a, relecture de WP03 ; décision du porteur n° 12a du 16/11/2026 ; ADR
 
 ### OP-N125 — Remboursement : quota de codes commun à tous les usages, alerte de `BLOCK` en ligne d'audit (16 novembre 2026)
 
+**Sans objet (mission B, ADR-309) : domaine retiré.** Demande de remboursement et décision du titulaire supprimées ; le quota des codes de connexion `/customer-auth` est inchangé.
+
 Mission 9a, relecture de WP03 ; décision du porteur n° 12b du 16/11/2026 ; ADR-193. **Bloque la production : non.**
 
 - **Constat.** Le quota (3 envois par numéro sur 15 min) et le blocage de 30 min sont par numéro, tous usages confondus (R-05). L'alerte du `BLOCK` du titulaire est réduite à une ligne d'audit (`REFUND_HOLDER_DECIDED`, sans code ni numéro), sans envoi au prestataire.
@@ -2292,22 +2302,28 @@ Source : relecture de WP08 (cycle 1). **Bloque la production : non.**
 
 ### OP-N138 — Réclamation tardive en `CASH` inatteignable sur un grand livre `LOCKED` (17 novembre 2026)
 
+**Sans objet (mission B, ADR-309) : domaine retiré.** Réclamation tardive supprimée, un grand livre `LOCKED` refuse toute écriture.
+
 Source : note de lane de WP10 ; ADR-206. **Bloque la production : non.**
 
 - **Constat.** Un remboursement tardif en espèces exige une session de caisse ouverte par l'auteur ; sur un grand livre `LOCKED`, aucune session n'est ouverte : `422 REFUND_NOT_ALLOWED`. Règle voulue, consignée. `LEGAL` est refusé (non exprimable).
-- **Test.** `late-claims/money-account.spec.ts` (« CASH sans session de caisse ouverte par l'auteur »).
+- **Test.** late-claims/money-account.spec.ts (« CASH sans session de caisse ouverte par l'auteur »).
 
 ### OP-N139 — Remboursement tardif en mobile money vers un autre numéro (17 novembre 2026)
+
+**Sans objet (mission B, ADR-309) : domaine retiré.** Remboursement tardif supprimé, plus aucun paiement vers un numéro de festivalier.
 
 Source : décision du porteur n° 13 du 17/11/2026 ; note de lane de WP10 ; ADR-207. **Bloque la production : non.**
 
 - **Constat.** Une réclamation tardive de `WALLET_REFUND` peut payer en Wave ou Orange Money vers un numéro autre que celui du festivalier, sans code envoyé à ce numéro (contrairement à l'ADR-76 en ligne). Accepté par le porteur : contrôle par une seconde personne, preuve (`proof`) et bornes de `check_late_claim`.
 - **Risque.** Un administrateur et son valideur complices peuvent faire partir un remboursement tardif vers un numéro qui n'est pas celui du titulaire ; la destination n'est pas dans l'audit (masquée).
-- **Test de la limite.** `late-claims/late-claim.spec.ts` (« deux personnes : l'auteur ne valide pas sa demande », destination Wave autre numéro) : il échoue si une seule personne suffit ; la base refuse aussi `created_by = approved_by`.
+- **Test de la limite.** late-claims/late-claim.spec.ts (« deux personnes : l'auteur ne valide pas sa demande », destination Wave autre numéro) : il échoue si une seule personne suffit ; la base refuse aussi `created_by = approved_by`.
 - **Mission qui le lève.** Mission 12b. **Condition de levée.** Code à usage unique envoyé au numéro de destination avant paiement.
 - **Report.** `PROMPTS-A-ENVOYER.md` (12b) et `PRD.md`.
 
 ### OP-N140 — IBAN non masqué par `redact.ts`, IBAN en clair au repos (17 novembre 2026)
+
+**Mission B (ADR-309).** Volet `refund_request.iban` sans objet (table supprimée) ; volet `payout` : voir OP-N155.
 
 - **LEVÉ le 19/11/2026 (mission 11a)**, ADR-218 (masque et chiffrement au repos). **Mécanisme.**
   `errors/redact.ts` masque l'IBAN par champ (`iban`, `iban=`) et par forme (texte libre) ;
@@ -2321,7 +2337,7 @@ Source : décision du porteur n° 13 du 17/11/2026 ; note de lane de WP10 ; ADR-
   jamais l'enveloppe.
 - **Test de levée.** `unit/errors/redact.spec.ts` ; `unit/common/iban-vault.spec.ts` ;
   `tests_iban_sealed.sql` (clair refusé en `23514` sur les deux tables) ;
-  `refunds/create-backoffice.spec.ts` (NFR-005, 7 cas) ; `late-claims/late-claim.spec.ts` ;
+  refunds/create-backoffice.spec.ts (NFR-005, 7 cas) ; late-claims/late-claim.spec.ts ;
   `payouts/payout-export.spec.ts` (500 lignes en 90 ms, NFR-002) ; `payout-batch.spec.ts` (enveloppe
   altérée ou d'un autre prestataire forgée en base : `FAILED`, rien au grand livre, commit
   `414e35f2`) ; `unit/config.spec.ts` (production sans anneau ou avec clé de test refusée).
@@ -2340,7 +2356,7 @@ Source : décision du porteur n° 13 du 17/11/2026 ; note de lane de WP10 ; ADR-
 Source : note de lane de WP11 ; ADR-203. **Bloque la production : oui si un journal de corps de requête est ajouté.**
 
 - **Constat.** `errors/redact.ts` ne masque pas l'IBAN (aucun journal de corps aujourd'hui). `refund_request.iban` est stocké en clair (nécessaire au paiement manuel). L'audit et `GET /approval-requests` masquent l'IBAN et le numéro (`maskPaymentData`, WP08) ; la ligne de la base garde la valeur complète pour l'export.
-- **Test.** `late-claims/late-claim.spec.ts` (« FR-024 : ni IBAN ni numéro dans l'audit ni dans GET /approval-requests », réactivé par la consolidation) et `payouts/payout-export.spec.ts`.
+- **Test.** late-claims/late-claim.spec.ts (« FR-024 : ni IBAN ni numéro dans l'audit ni dans GET /approval-requests », réactivé par la consolidation) et `payouts/payout-export.spec.ts`.
 - **Mission qui le lève.** 11a. **Condition de levée.** Masque d'IBAN dans `redact.ts`, couvert avant tout journal de corps ; chiffrement au repos à décider.
 - **Fichier à faire relire par une personne.** `errors/redact.ts`.
 
@@ -2382,12 +2398,14 @@ Source : décision du porteur n° 16 du 17/11/2026 ; note de lane de WP13 ; ADR-
 
 ### OP-N144 — Recrédit d'un `FAILED` sans voie de contournement (17 novembre 2026)
 
+**Sans objet (mission B, ADR-309) : domaine retiré.** Demande de remboursement et recrédit d'un `FAILED` supprimés avec la table `refund_request`.
+
 Source : note de lane de WP11 (question au porteur) ; décisions n° 13 (16/11) et n° 14 (17/11) ; ADR-203. **Bloque la production : non.**
 
 - **Constat.** Si une ligne de relevé est rapprochée à la sortie d'argent d'une demande `PROCESSING`, `confirm FAILED` répond `409` : le paiement est visible à la banque. Aucun second valideur ne peut passer outre (défaut sûr). La demande reste confirmable `PAID`.
 - **Risque.** Un rapprochement posé à tort bloque le recrédit ; un rapprochement ne se défait pas en 9b (data-model, invariant 4).
 - **Mission qui le lève.** À proposer au porteur. **Condition de levée.** Défaire un rapprochement à deux personnes, ou second valideur au contrat.
-- **Test.** `refunds/failed-recredit-bound.spec.ts`.
+- **Test.** refunds/failed-recredit-bound.spec.ts.
 
 ### OP-N145 — `refund_request` : `INSERT` direct et anciennes signatures (17 novembre 2026)
 
@@ -2398,9 +2416,9 @@ Source : note de lane de WP11 (question au porteur) ; décisions n° 13 (16/11) 
   `refund_deposit_for_session(uuid, uuid)` retirée (`DROP FUNCTION`, migration `0092`) ;
   `refund_deposit(uuid, uuid)` **gardée** interne, exécutable par aucun rôle (écart à FR-012,
   OP-N153).
-- **Test de levée.** `tests_refund_insert_guard.sql` ; `tests_11a_rights.sql`
+- **Test de levée.** tests_refund_insert_guard.sql ; `tests_11a_rights.sql`
   (`refund_deposit(uuid,uuid)` et `refund_request_insert_guard()` sans `EXECUTE`, appel refusé en
-  `42501`) ; `tests_refund_transitions.sql`.
+  `42501`) ; tests_refund_transitions.sql.
 - **Test de borne inversé.** `invariants-cloture/limits-9b.spec.ts`, bloc « OP-N145 : insertion sous
   cashless_app » : `PAID`, `CANCELLED`, `PROCESSING`, `REJECTED` insérés directement sont refusés
   (avant : « seul `cashless_app` a `INSERT` » comme limite acceptée) ; `PAID` avec une colonne non
@@ -2422,10 +2440,10 @@ Source : en-tête de `0086_refund_debts.sql` (WP04). **Bloque la production : no
 
 Relevé par WP14 en rejouant la preuve FR-024 de WP10 après consolidation ; ADR-204. **Levé le 17/11/2026 par la mission 9b (WP14), sur décision de l'orchestrateur (renforcement, règle 1) : `approvalRequestDto` applique `maskPaymentData` à `result` comme à `payload` ; test `invariants-cloture/payment-data-exposure.spec.ts` (mutation : sans le masque, il échoue), ADR-211.** Constat d'origine ci-dessous.
 
-- **Constat.** `approvalRequestDto` (`approval/approval.mapper.ts`, WP08) masque `payload` par `maskPaymentData` mais recopie `result` tel quel. Le `result` d'une demande `WALLET_REFUND` exécutée est la demande de remboursement : `destination: { method, msisdn }`. Le numéro est donc en clair dans `GET /approval-requests` et dans les lignes d'audit `APPROVAL_EXECUTED` (9a, `wallet-refund-action.ts`). Aucun IBAN n'y figure (le DTO ne porte pas `iban`). Conséquence de test : `late-claims/late-claim.spec.ts` (« FR-024 », balayage de tout `audit_log`) échoue sur une base où la suite des remboursements a tourné avant, avec le numéro `+221770000099` ; il passe sur une base neuve.
+- **Constat.** `approvalRequestDto` (`approval/approval.mapper.ts`, WP08) masque `payload` par `maskPaymentData` mais recopie `result` tel quel. Le `result` d'une demande `WALLET_REFUND` exécutée est la demande de remboursement : `destination: { method, msisdn }`. Le numéro est donc en clair dans `GET /approval-requests` et dans les lignes d'audit `APPROVAL_EXECUTED` (9a, `wallet-refund-action.ts`). Aucun IBAN n'y figure (le DTO ne porte pas `iban`). Conséquence de test : late-claims/late-claim.spec.ts (« FR-024 », balayage de tout `audit_log`) échoue sur une base où la suite des remboursements a tourné avant, avec le numéro `+221770000099` ; il passe sur une base neuve.
 - **Risque.** Donnée personnelle (numéro de mobile money) lisible par les rôles qui lisent les demandes et par quiconque lit l'audit ; contraire à FR-024.
 - **Options pour le porteur.** (1) Appliquer `maskPaymentData` à `result` dans `approvalRequestDto` (correction d'une ligne, lot WP08, renforcement) ; (2) ne pas inclure la destination dans le `result` d'une approbation.
-- **Test.** `invariants-cloture/payment-data-exposure.spec.ts` ; le balayage de `late-claim.spec.ts` est filtré sur ses propres objets.
+- **Test.** `invariants-cloture/payment-data-exposure.spec.ts` ; le balayage de late-claim.spec.ts est filtré sur ses propres objets.
 - **Fichier à faire relire par une personne.** `approval/approval.mapper.ts`.
 
 ### OP-N146 — Renforcements de la mission 9b (17 novembre 2026) — CLOS
@@ -2445,6 +2463,8 @@ Faits puis consignés (règle 1 de `CLAUDE.md`) ; aucun n'affaiblit la sécurit�
 - Tests de borne ajoutés après la mission : `invariants-cloture/limits-9b.spec.ts` (OP-N140 : comportement actuel de `redact.ts` figé ; OP-N145 : seul `cashless_app` a `INSERT` sur `refund_request`, aucun `DELETE`, colonnes d'`UPDATE` bornées).
 
 ### OP-N148 — Reste d'OP-N126 : ligne de relevé importée après le recrédit d'un `FAILED` (17 novembre 2026)
+
+**Sans objet (mission B, ADR-309) : domaine retiré.** Reste d'OP-N126, la demande de remboursement et son recrédit n'existent plus.
 
 Source : relectures de WP11 et de la mission ; décision n° 14 ; ADR-212. **Bloque la production : non.**
 
@@ -2483,14 +2503,14 @@ FR-021 : cette section).
 | Lot | Contenu | Migrations et tests principaux |
 |---|---|---|
 | WP01 | Lots de bracelets et clé vendeur-session | `0090`, `0091` ; `tests_vendor_session_key.sql` (11), `tests_media_batch_functions.sql` (79) |
-| WP02 | Garde d'insertion, IBAN scellé, inscription, App Attest | `0092` à `0095` ; `tests_refund_insert_guard.sql`, `tests_iban_sealed.sql`, `tests_edge_gateway.sql`, `tests_device_app_attest.sql` |
+| WP02 | Garde d'insertion, IBAN scellé, inscription, App Attest | `0092` à `0095` ; tests_refund_insert_guard.sql, `tests_iban_sealed.sql`, `tests_edge_gateway.sql`, `tests_device_app_attest.sql` |
 | WP03 | Droits de la base (`post-roles.sql` §13, `cashless_pin`) | `tests_11a_rights.sql` (69) ; 83 suites pgTAP vertes sur la base du lot |
 | WP04 | Configuration (anneau d'IBAN, clé d'appel de `vendor-pin`) | `unit/config.spec.ts` |
 | WP05 | Lots de bracelets, côté API | `integration/media/batches.spec.ts`, `blacklist.spec.ts` |
 | WP06 | Processus `vendor-pin` | `integration/vendor-pin/vendor-pin-process.spec.ts` (13) |
 | WP07 | Session de vendeur par le processus (client, anti-rejeu) | `integration/vendors/*`, `vendor-pin-call-replay.spec.ts` |
 | WP08 | Coffre d'IBAN et masque | `unit/common/iban-vault.spec.ts`, `unit/errors/redact.spec.ts` |
-| WP09 | Remboursements et IBAN scellé | `refunds/create-backoffice.spec.ts`, `invariants-cloture/limits-9b.spec.ts` |
+| WP09 | Remboursements et IBAN scellé | refunds/create-backoffice.spec.ts, `invariants-cloture/limits-9b.spec.ts` |
 | WP10 | Versements, décisions, export | `payouts/payout-guard-decision.spec.ts`, `payout-batch.spec.ts`, `payout-confirm.spec.ts` |
 | WP11 | Plafond de la régularisation | `closing/closing-variants.spec.ts` |
 | WP12 | Inscription des passerelles | `tools/edge-admin/test/register.spec.ts`, `commands-other.spec.ts` |
@@ -2507,7 +2527,7 @@ FR-021 : cette section).
 `architecture.spec.ts`, `config.spec.ts` (WP07, la garde autorisée par le porteur le 19/11/2026) ;
 `commands-other.spec.ts`, 5 lignes au lieu de 3 (WP12) ; tests pgTAP figés ajustés (WP02, WP03) ;
 `env.test.example`, `SERVICES-EXTERNES.md`, `migrate.ts` (`CASHLESS_PIN_PASSWORD`),
-`ledger-tests.yml`, `test/support/db.ts` (WP03). `tests_refund_insert_guard.sql` (`GRANT INSERT`
+`ledger-tests.yml`, `test/support/db.ts` (WP03). tests_refund_insert_guard.sql (`GRANT INSERT`
 limité à la transaction de test, annulée) est à valider par le relecteur humain. Aucune retouche à
 `openapi.yaml` ni à `SPECIFICATION.md`.
 
@@ -2593,7 +2613,7 @@ cryptographie :
 - `payouts/payout-action.ts` (`checkSealed`, ouverture de l'enveloppe) et
   `late-claims/late-claim-action.ts` (masque falsifié refusé) : ajoutés par WP14 d'après les notes
   de WP09 et WP10 ;
-- `packages/ledger-sql/tests/tests_refund_insert_guard.sql` (octroi de test limité à une transaction
+- packages/ledger-sql/tests/tests_refund_insert_guard.sql (octroi de test limité à une transaction
   annulée).
 
 ### Tests de borne écrits avant la fusion (19/11/2026) et ce qui reste non figé
@@ -2706,7 +2726,7 @@ non.**
   schéma de référence, que la mission ne modifie pas (C-004).
 - **Risque.** Neutre : exécutable par aucun rôle applicatif ni `PUBLIC`.
 - **Test de la limite.** `tests_11a_rights.sql` (« exécutables par aucun rôle `cashless_*` ni
-  `PUBLIC` », appel refusé en `42501`) ; `tests_refund_transitions.sql`.
+  `PUBLIC` », appel refusé en `42501`) ; tests_refund_transitions.sql.
 - **Mission qui le lève.** Prochain remaniement du générateur et du schéma de référence. **Condition
   de levée.** Fonction retirée avec ses appelants.
 - **Mission héritière.** Mission 13 (confirmée par le porteur le 19/11/2026 : le générateur
@@ -2730,6 +2750,10 @@ Source : note et relecture de WP04 (18/11/2026) ; ADR-224. **Bloque la productio
 - **Report.** `PROMPTS-A-ENVOYER.md` (12b) et `PRD.md`.
 
 ### OP-N155 — IBAN `NOT VALID` et superutilisateurs hors de la garde (19 novembre 2026)
+
+**Mission B (02/12/2026).** Volet `refund_request` levé : table supprimée par `0105_refund_drops.sql`. Reste le volet
+`payout` : `payout_iban_sealed` est toujours `NOT VALID` (migration `0093`), la condition bloquante de la 12b reste
+entière pour `payout` (purge ou chiffrement, puis `VALIDATE CONSTRAINT`). À trancher par l'orchestrateur.
 
 Source : notes de WP02 ; ADR-224 ; décision du porteur du 19/11/2026. **Bloque la production :
 oui.**
@@ -3206,6 +3230,10 @@ simulées) : mission 12b ; (f) auteur de la révocation non contrôlé par la ba
 
 ## 13. Mission 9c (rendu partiel en espèces au guichet) : consignation du 23/11/2026
 
+**Domaine retiré par la mission B (ADR-309, 02/12/2026).** Le rendu partiel en espèces n'existe plus : OP-N173 à OP-N183
+sont classés « sans objet » (une raison par point dans la vue d'ensemble) ; OP-N184 (lignes de plus de 100 caractères),
+levé le 30/11/2026 et sans lien avec le domaine, reste inchangé.
+
 Écrit par WP06 à partir des notes de lane de WP01 à WP05 (journal d'états de la mission), des comptes rendus de
 relecture et des décisions du porteur du 23/11/2026. Mission Spec Kitty `remboursement-partiel-especes-01M84932`.
 Décision : ADR-233 ; limites : ADR-234 (OP-N173 à OP-N184). OP-N170 et OP-N171 restent réservés au dossier du
@@ -3219,9 +3247,9 @@ nouveau pour `cashless_app`.
 |---|---|---|
 | WP01 | Colonne `event.cash_partial_refund_enabled`, index partiel du cumul | `0100` ; `tests_cash_partial_refund.sql` |
 | WP02 | Contrat : `refundPartialCash`, deux schémas, propriété d'`Event` et d'`EventUpdate`, baseline | `contract-additions-9b.spec.ts` ; `check.mjs` |
-| WP03 | Réglages : catalogue, règle croisée `operator.cash_partial_refund_allowed` | `integration/configuration/partial-refund-settings.spec.ts` |
-| WP04 | Cumul du jour du portefeuille et seconde personne | `integration/media/partial-refund-threshold.spec.ts` |
-| WP05 | Opération `refundPartialCash` (contrôleur, service, audit) | `integration/media/partial-cash-refund.spec.ts`, `partial-cash-refund-concurrency.spec.ts` |
+| WP03 | Réglages : catalogue, règle croisée `operator.cash_partial_refund_allowed` | integration/configuration/partial-refund-settings.spec.ts |
+| WP04 | Cumul du jour du portefeuille et seconde personne | integration/media/partial-refund-threshold.spec.ts |
+| WP05 | Opération `refundPartialCash` (contrôleur, service, audit) | integration/media/partial-cash-refund.spec.ts, partial-cash-refund-concurrency.spec.ts |
 | WP06 | Spécification, ADR, points ouverts, preuves | aucun code |
 
 ### Décisions du porteur du 23/11/2026 (ADR-233)
@@ -3235,28 +3263,28 @@ ajouts au contrat acceptés. `SPECIFICATION.md` §8.5 et §17 amendés sans chan
 Chaque entrée : **Bloque la production : non.** Mission qui la lève et condition dans le tableau de la section 2.
 
 - **OP-N173.** WP04 : un `REVERSAL` d'un rendu partiel n'est pas déduit du cumul (choix prudent, seuil atteint plus
-  vite). Test de borne : `partial-refund-threshold.spec.ts` (somme exacte du brut des rendus). **Condition de levée :**
+  vite). Test de borne : partial-refund-threshold.spec.ts (somme exacte du brut des rendus). **Condition de levée :**
   décision du porteur de déduire les annulations, avec test.
 - **OP-N174.** Limite L2 : les espèces dues ne sont pas rendues par ce chemin. **Absence de test assumée** (absence de
   fonction) ; `refundCashDue` reste la seule voie (C-002).
 - **OP-N175.** WP03 (relecture) : pas de message localisé propre pour `operator.cash_partial_refund_allowed`.
-  Test de borne : `partial-refund-settings.spec.ts` (« sans autorisation du prestataire : 422 »).
+  Test de borne : partial-refund-settings.spec.ts (« sans autorisation du prestataire : 422 »).
 - **OP-N176.** WP05 : `422 WALLET_BLOCKED` absent de la description de `refundPartialCash` (`interfaces.md` le
-  donne). Test : `partial-cash-refund.spec.ts` (« portefeuille bloqué : 422 WALLET_BLOCKED »). Le contrat est gelé :
+  donne). Test : partial-cash-refund.spec.ts (« portefeuille bloqué : 422 WALLET_BLOCKED »). Le contrat est gelé :
   tout ajout est rétrocompatible et signalé au porteur avant.
 - **OP-N177.** WP05 : `refund_policy` sans `channels` refusée (renforcement). Test :
-  `partial-cash-refund.spec.ts` (« politique fermée ou sans canal CASH : même refus »).
+  partial-cash-refund.spec.ts (« politique fermée ou sans canal CASH : même refus »).
 - **OP-N178.** WP05 : pas de contrôle explicite du mode `TOPUP_DESK` (comme le guichet de retour) ; la session
   ouverte exigée n'existe que pour ce mode, ce qui évite un `DEVICE_MODE_NOT_ALLOWED` hors contrat. Test :
-  `partial-cash-refund.spec.ts` (« terminal sans session de caisse ouverte : 409 »).
+  partial-cash-refund.spec.ts (« terminal sans session de caisse ouverte : 409 »).
 - **OP-N179.** WP05 : phases d'événement tenues par la matrice du moteur (`status-matrix.ts`), non par le code de
   l'opération ; aucun contrôle ajouté, donc aucune mutation possible dans le code du lot. Test :
-  `partial-cash-refund.spec.ts` (« phase de l'événement refusée : 422 ; phase permise (clôture) »). **Condition de
+  partial-cash-refund.spec.ts (« phase de l'événement refusée : 422 ; phase permise (clôture) »). **Condition de
   levée :** décision du porteur d'un contrôle de phase propre à l'opération.
 - **OP-N180.** WP05 (relecture) : tests absents « paiement suivant accepté » (US1, le bracelet ACTIVE et le solde
   sont relus seulement) et `VENDOR` explicite. **Absence assumée.**
 - **OP-N181.** WP05 (relecture) : mutation du verrou `lockWalletPaidBalance` détectée 4 fois sur 5 seulement. Test :
-  `partial-cash-refund-concurrency.spec.ts` (20 envois, exactement 10 rendus ; 20 envois sur deux bracelets,
+  partial-cash-refund-concurrency.spec.ts (20 envois, exactement 10 rendus ; 20 envois sur deux bracelets,
   maximum 5 000, exactement 5). Le verrou du bracelet suffit à une file unique par bracelet ; seul le cas de deux
   bracelets du même portefeuille exerce le verrou du portefeuille.
 - **OP-N182.** WP01 et WP04 : le plan retenu par le planificateur n'est mesuré que sur 73 lignes (index
@@ -3267,10 +3295,10 @@ Chaque entrée : **Bloque la production : non.** Mission qui la lève et conditi
   débits du portefeuille payé sont positifs. **Absence assumée.**
 - **OP-N184.** Lignes de plus de 100 caractères dans plusieurs fichiers du lot (reformatage à la fusion).
 - **Faits consignés sans OP.** (a) WP03 : la création d'événement ignore `cash_partial_refund_enabled`
-  (`EventCreate` inchangé, défaut `false` conservé ; test `partial-refund-settings.spec.ts`, « la création ne peut pas
+  (`EventCreate` inchangé, défaut `false` conservé ; test partial-refund-settings.spec.ts, « la création ne peut pas
   activer le réglage »). (b) WP04 : écart à `interfaces.md`, paramètre `ledgerId` ajouté aux signatures de
   `partialRefundDayTotal` et de `requireApprovalOverDailyCumul` (index partiel en tête `ledger_id`), accepté par
-  l'orchestrateur ; WP05 passe le grand livre du terminal ; test : `partial-refund-threshold.spec.ts` (« le grand livre
+  l'orchestrateur ; WP05 passe le grand livre du terminal ; test : partial-refund-threshold.spec.ts (« le grand livre
   filtre »).
 - **Mission qui les lève.** 11, 12 et 13 selon le tableau de la section 2. **Report.** `PROMPTS-A-ENVOYER.md` (11,
   12, 13) et `PRD.md`.
@@ -3989,3 +4017,206 @@ Mutations rejouées par les implémenteurs et les relecteurs (notes de lane de W
 consigné comme limite :** OP-N219 (la collision), OP-N220 (l'image livrée hors CI), OP-N221 (le droit `INSERT`).
 **Non figé par nature :** un refus 422 déplacé après des effets serait masqué par l'annulation de la transaction ; seul
 le test du détail protège l'ordre (voir ADR-308).
+
+## 19. Mission B (retrait des remboursements de solde) : consignation du plan, 02/12/2026
+
+Écrit au plan de la mission Spec Kitty `retrait-remboursements-01M8VDPK`, avant tout code (règle 1 de `CLAUDE.md`).
+Décisions : ADR-309 (D2 à D4 du plan). Consignation de fin de mission du 02/12/2026 (lot WP10) : les tests de borne
+cités ci-dessous existent et ont été écrits par les lots WP01 à WP07 (commits `1e7cf4a9`, `45502d84`, `8125e3e2`,
+`2b62391f`, `01d37482`, `a82ee1ac`). Points OP-N224 à OP-N229 : écarts relevés par les relectures de la mission.
+
+### OP-N222 — Contestation carte reçue après le verrouillage : écrite nulle part jusqu'à la mission H (2 décembre 2026)
+
+Mission B, décision D3 du porteur du 02/12/2026 (Decision Moment `01M8VFPQQV72ZKVJX010VZH3QY`, option A) ; ADR-309.
+**Bloque la production : oui, tant que la mission H n'est pas livrée** (confirmé par le porteur le 02/12/2026) (un événement réel verrouillé pourrait recevoir
+une contestation).
+
+- **Constat.** La mission B retire la contestation tardive (`LATE_CHARGEBACK` : anomalie, action d'approbation,
+  `requestLateChargeback`), la régularisation tardive (`postLateAdjustment`), `check_late_claim` et `late_claims_until`.
+  Un grand livre `LOCKED` refuse toute écriture (`CL003`), et `record_chargeback(…, p_late => true)` est refusé.
+- **Risque.** Une contestation carte reçue du PSP après le verrouillage du grand livre d'un événement n'est écrite dans
+  aucun grand livre : l'argent repris par le PSP (`A-PSP-<canal>`) n'a pas de contrepartie comptable ; seul le webhook
+  brut, marqué en échec, en garde la trace.
+- **Raison.** SPEC 2.0 (ADR-302) : les contestations vont au grand livre de l'app, qui ne se verrouille jamais ; garder
+  le chemin tardif jusqu'à H aurait maintenu `check_late_claim` et `late_claims_until`, que B retire. Aucun événement
+  réel n'a eu lieu.
+- **Mission qui le lève.** Mission H (grand livre de l'app).
+- **Condition de levée.** Une contestation reçue à tout moment s'écrit dans le grand livre de l'app (`CHARGEBACK`,
+  `L-OPE-PERTES` au-delà du solde), test à l'appui.
+- **Livré (WP01 `1e7cf4a9`, WP04 `8125e3e2`).** `record_chargeback(…, true)` refusé `CL003` ; contestation sur grand
+  livre `LOCKED` : l'événement du webhook reste en `RETRY`, **5 reprises puis abandon** (`exhausted`, journal ERREUR
+  `psp.event.retry_exhausted`, alarme 3, `psp-event-retry.worker.ts`), aucune écriture, aucune anomalie, aucune
+  demande d'approbation. Reçue entre `CLOSED` et le verrouillage : écrite comme avant.
+- **Test de borne.** `tests_refund_removal.sql` (section 2 : « <type> / <source> sur grand livre verrouillé : CL003 »,
+  « check_late_claim supprimée » ; une exception rouverte fait échouer) ; `tests_psp_topups.sql` (« contestation
+  tardive : refusée (CL003, OP-N222) », « aucune anomalie LATE_CHARGEBACK ») ; Jest
+  `integration/chargebacks/late-chargeback-refused.spec.ts` (« LOCKED : comptages identiques avant et après, webhook
+  conservé en échec (RETRY) », « LOCKED, traitement direct : le gestionnaire échoue en CL003, rien n’est écrit »,
+  « entre CLOSED et le verrouillage : contestation écrite comme avant »).
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission H) et `PRD.md`.
+
+### OP-N223 — Découpage d'une recharge en espèces de la passerelle (V2) (2 décembre 2026)
+
+Mission B, R-05 du plan ; ADR-309. **Bloque la production : non** (passerelle désactivée, ADR-308).
+
+- **Constat (élargi à la relecture de WP02).** `edge_counter_op` (migration 0070) exige encore `L-ESP-A-RENDRE` et
+  `open_cash_due_anomaly`, que B ne crée plus / supprime. Dans un grand livre ouvert après `0105`, elle refuse
+  **toute** recharge en espèces `EDGE_SYNC` (`ACCOUNT_MISSING`, anomalie `EDGE_REPLAY_FAILED`), sous le plafond comme
+  au-delà, pas seulement le découpage. Refus fermé (renforce la sécurité), passerelle désactivée (mission A).
+- **Risque.** Aucun en V1 (chemin inatteignable, `CL070`). En V2, un refus mal formé au lieu du refus au plafond.
+- **Mission qui le lève.** V2 de la passerelle.
+- **Condition de levée.** La passerelle refuse la recharge au-delà du plafond (ADR-302 point 7), test à l'appui.
+- **Test de borne.** `tests_edge_fixes.sql` (« recharge de 400 000 (sous le plafond) : refusée, ACCOUNT_MISSING ») ;
+  `tests_edge_counter_ops.sql` (« recharge dans la marge : refusée (ACCOUNT_MISSING, OP-N223) ») ; `tests_refund_drops.sql`
+  (« seule edge_counter_op nomme encore un objet supprimé (OP-N223, écart accepté) » : échoue si une autre fonction en
+  nomme un). Commit WP02 `45502d84`.
+- **Report.** `PROMPTS-A-ENVOYER.md` (V2 de la passerelle) et `PRD.md`.
+
+### OP-N224 — Anomalies historiques `CASH_TOPUP_OVER_LIMIT` ouvertes (2 décembre 2026)
+
+Mission B, relecture de WP02 ; ADR-309. **Bloque la production : non** (sans reprise de données, C-001).
+
+- **Constat.** `0104` retire `CASH_TOPUP_OVER_LIMIT` de `anomaly_kind_check` (`NOT VALID`) ; `0105` supprime
+  `anomaly_cash_due_guard` : une anomalie de ce type encore `OPEN` n'a plus de garde de fermeture. `release_media`
+  continue de refuser (`CL020`, « anomalie historique ouverte ») tant qu'elle est `OPEN`.
+- **Risque.** Un bracelet portant une telle anomalie ne peut plus être restitué et l'anomalie ne se ferme que par une
+  résolution manuelle. Aucun risque d'argent : aucune donnée réelle n'existe (C-001).
+- **Raison.** Pas de reprise de données (C-001) ; aucune base réelle n'a produit ce type en V1 (passerelle désactivée).
+- **Mission qui le lève.** Aucune désignée. **Condition de levée.** Décision du porteur si une base avec des données
+  anciennes est reprise : classement manuel de ces anomalies avant la production.
+- **Test de borne.** `tests_refund_drops.sql` (« restitution avec anomalie historique ouverte : CL020, message sans
+  refund_cash_due » ; « restitution à solde nul sans anomalie ouverte : réussit »).
+- **Report.** `PRD.md`.
+
+### OP-N225 — Casse au guichet de retour sans confirmation vérifiée par le serveur (2 décembre 2026)
+
+Mission B, relecture de WP05 ; décision du porteur du 02/12/2026 (garder tel quel) ; ADR-309. **Bloque la production : oui** (décision du porteur du 02/12/2026), tant que le terminal n'affiche pas les UV
+perdues avant l'appel ou que la mission D n'a pas traité la confirmation.
+
+- **Constat.** Un appel de `releaseMedia` **sans corps** passe désormais le solde payé en casse (avant : `409
+  BALANCE_OUTSTANDING`). L'appel vaut confirmation (IC-04) ; rien ne vérifie côté serveur que le terminal a affiché les
+  UV perdues.
+- **Risque.** Un terminal ancien (qui envoie encore `settle_balance`, ignoré) ou une erreur de manipulation fait passer
+  un solde en casse, définitive, sans confirmation vérifiée du festivalier.
+- **Raison.** Décision du porteur : garder tel quel ; la casse est voulue (« le montant d'un bracelet non utilisé à la
+  fin reste chez nous », directeur, SPEC 2.0 §7.9).
+- **Mission qui le lève.** Mission D (confirmation de casse au guichet). **Condition de levée.** Le serveur exige une
+  confirmation explicite (champ ou jeton) avant la casse d'un solde non nul, test à l'appui.
+- **Test de borne.** `integration/media/release-breakage.spec.ts` (« SC-002 : 3 000 UV et une caution de 1 000 : 1 000
+  rendus, 3 000 en casse… ») ; `integration/media/release-chaining.spec.ts` (« settle_balance (retiré) : champ ignoré
+  comme tout champ inconnu, le solde passe en casse, rien ne sort »). Ces tests décrivent le comportement actuel : ils
+  doivent être réécrits par la mission D.
+- **Consigne aux équipes.** `docs/passation-B/note-equipes.md` § 4 (terminal : afficher les UV perdues avant l'appel, ne
+  plus envoyer `settle_balance`).
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission D) et `PRD.md`.
+
+### OP-N226 — Limite de l'inventaire NFR-002 (2 décembre 2026)
+
+Mission B, relecture de WP07 ; ADR-309. **Bloque la production : non** (limite acceptée).
+
+- **Constat.** L'inventaire (`tests_refund_drops.sql` section 5 ; `transverse/no-balance-refund.spec.ts`) détecte les 9
+  chemins listés et le littéral `WALLET_REFUND` dans `prosrc`.
+- **Risque.** Il ne détecte pas une route au nom neutre (`wallet/payout-to-customer`) ni une fonction qui construit le
+  type dynamiquement (`'WALLET_'||'REFUND'`). La garde réelle reste `CL001` de `post_transaction`.
+- **Mission qui le lève.** Aucune levée demandée ; la relecture humaine des nouvelles routes et fonctions reste la
+  parade. **Condition de levée.** Sans objet.
+- **Test de borne.** `tests_refund_removal.sql` section 1 (`WALLET_REFUND` et `BREAKAGE_REVERSAL` : `CL001`, toute
+  source, tout statut).
+
+### OP-N227 — Commentaire de `breakage.ts` contraire au constructeur (2 décembre 2026)
+
+Mission B, relecture de WP06 ; antérieur à la mission. **Bloque la production : non.**
+
+- **Constat.** Le commentaire de `closing/calculators/breakage.ts` disait « `OPERATOR` traité comme `ORGANIZER` » ; le
+  constructeur (`ledger/builders/closing/backoffice.ts`) verse **toute** la casse à `OPE_CASSE` et ignore
+  `breakage_organizer_bps` pour `OPERATOR` (décision du porteur citée dans le code).
+- **Traitement.** Commentaire corrigé par WP10, aucune ligne exécutable changée. Point gardé pour trace.
+
+### OP-N228 — Variante `regularization` de `fees.ts` sans appelant (2 décembre 2026)
+
+Mission B, relecture de WP06. **Bloque la production : non.**
+
+- **Constat.** `ledger/builders/closing/fees.ts` garde la variante `regularization` (écriture de sens inverse de
+  `NET_OF_REFUNDS`, §5.6) : l'étape `OPERATOR_FEE_REGULARIZATION` est retirée, plus rien ne l'appelle.
+- **Risque.** Code mort ; aucune surface (le constructeur n'est pas atteignable par l'API).
+- **Mission qui le lève.** Celle qui retire `NET_OF_REFUNDS` du contrat (OP-N229). **Condition de levée.** Variante
+  supprimée avec son test. Gardée par WP10 (consigner, ne pas supprimer).
+
+### OP-N229 — Restes du contrat et commentaires (2 décembre 2026)
+
+Mission B, compte rendu de WP09. **Bloque la production : non.**
+
+- **Constat.** Laissés au contrat, hors de la liste de `api-changes.md` : étiquette « App client » (texte « remboursement »),
+  texte de `personal_phone`, règle de frais `PER_REFUND`, valeur `NET_OF_REFUNDS` de `operator_fee_basis` (vaut `GROSS`).
+  Commentaire de `packages/shared-rules/src/offline-rules/period.ts` qui cite `REFUND_WINDOW`.
+- **Risque.** Texte trompeur pour les équipes clientes ; aucune écriture possible.
+- **Mission qui le lève.** Porteur : mission D pour `personal_phone` et « App client » ; retrait de `NET_OF_REFUNDS` et
+  `PER_REFUND` à décider (retraits du contrat, ADR-307). **Condition de levée.** Textes réécrits, valeurs retirées ou
+  conservées par décision.
+- **Consigne aux équipes.** `docs/passation-B/note-equipes.md` § 2 (« restes non retirés »).
+
+### OP-N230 — Back-office : sessions en mémoire d'une seule instance (3 décembre 2026)
+
+Mission `back-office-web`, WP09. **Écart de sécurité accepté (porteur, 03/12/2026) : ADR-310.** **Bloque la production : oui, à
+plusieurs instances.**
+
+- **Constat.** Les sessions du back-office vivent dans la mémoire du processus : un redémarrage déconnecte tout le
+  monde, et deux instances ne partagent pas leurs sessions (pas de répartition de charge).
+- **Risque.** Disponibilité surtout ; aucun jeton n'en sort (NFR-001 tenue) ; pas de révocation centrale (ADR-310).
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Magasin de
+  sessions partagé avant toute production à plusieurs instances. Ne bloque pas la démonstration.
+
+### OP-N231 — Keycloak de démonstration en mode développement (3 décembre 2026)
+
+Mission `back-office-web`, WP09. **Écart de sécurité accepté (porteur, 03/12/2026) : ADR-311.** **Bloque la production : oui.**
+
+- **Constat.** Keycloak 26 tourne en mode développement : HTTP local, base H2, secrets publics (`tools/keycloak`). L'API
+  et le back-office refusent ces réglages en configuration de production (garde de production testée).
+- **Mission qui le lève.** Mise en production du serveur d'identité, avec l'hébergement (OP-N11). **Condition de levée.** TLS, base durable,
+  sauvegarde, comptes et secrets propres à la production.
+
+### OP-N232 — Back-office : limites de la connexion et de la session (3 décembre 2026)
+
+Mission `back-office-web`, relecture de WP03, consignées par WP09. **Écarts de sécurité acceptés (porteur, 03/12/2026) : ADR-312.**
+**Bloque la production : non** (à soumettre au porteur). Tests : `pending-login.test.ts`, `flow.test.ts`, `store.test.ts`.
+
+- **`next dev`.** Le journal imprime l'URL de retour Keycloak (code d'autorisation et `state`) en développement
+  seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas.
+- **Déconnexion.** `id_token_hint` passe dans l'adresse de redirection vers Keycloak (navigateur, journaux de Keycloak),
+  comme le prévoit `contracts/session.md` ; jamais lisible par le JavaScript de l'application.
+- **Connexions en cours.** Plafonnées à 1000, éviction de la plus ancienne : un flot de `/login` anonymes peut annuler
+  des connexions légitimes (déni de service léger).
+- **Durée de session.** Pas de durée absolue : inactivité 30 min plus jeton de rafraîchissement Keycloak (8 h) ; magasin
+  en mémoire (voir OP-N230).
+- **Safari.** Refuse le cookie `Secure` en `http://localhost` ; la démonstration se fait sur Google Chrome.
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Plafond par adresse et durée absolue de session à décider avec le porteur.
+
+### OP-N233 — Données de démonstration : trous constatés par le parcours (3 décembre 2026)
+
+Mission `back-office-web`, WP09. **Bloque la production : non.**
+
+- **Constat.** Sur l'API partagée, après `seed-demo`, `seed-staff` et `seed-backoffice-demo` : l'événement A n'a ni début
+  ni fin (écran « Non fixée », dates de l'export comptable non préremplies) ; la demande `PENDING` du seed est déjà
+  `Executed` (filtre « En attente » vide) ; le relevé du prestataire est vide (état vide affiché) ; une seule anomalie
+  classable, classée au premier passage (le second passage constate qu'aucune n'est classable).
+- **Traitement.** Le parcours constate ces états sans les éviter ; à compléter par le script de données (lane-b).
+
+### OP-N234 — Relevé : le solde de clôture n'est pas servi par l'API (3 décembre 2026)
+
+Mission `back-office-web`, WP09 (écran de WP08). **Bloque la production : non.**
+
+- **Constat.** `closing_balance` est facultatif au contrat et l'API ne le sert pas
+  (`apps/api/src/statements/party-statement.service.ts`) ; l'écran n'affiche donc aucun solde de clôture. Le prompt de
+  WP09 attendait « solde affiché » : seules les lignes du relevé sont montrées.
+- **Mission qui le lève.** Celle qui sert `closing_balance` côté API (ou un calcul côté écran, à décider).
+
+### OP-N235 — Recherche par numéro : champ non vidé si le format est invalide (3 décembre 2026)
+
+**Levé le 03/12/2026** (branche `fix/back-office-revue`) : le champ est aussi vidé quand le format est invalide ;
+épinglé par `apps/back-office/test/ui/search/search.test.tsx` (« refuse un numéro invalide sans appel »), mutation vérifiée.
+
+Mission `back-office-web-01M8W82D`, WP07, consigné par WP09. **Bloque la production : non.**
+
+- **Constat.** Le champ du numéro est vidé après une recherche partie ; si le format E.164 est invalide, la recherche
+  n'est pas envoyée et le champ garde le numéro saisi (rien n'est écrit dans l'URL ni le journal).
+- **Risque.** Donnée personnelle laissée à l'écran jusqu'à correction ; aucun stockage.

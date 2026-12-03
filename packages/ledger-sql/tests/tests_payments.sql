@@ -263,21 +263,22 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM pg_trigger g JOIN pg_proc p ON p.oid = g.tgf
 SELECT is((SELECT relrowsecurity::text || relforcerowsecurity::text FROM pg_class
             WHERE oid = 'sale_attribution'::regclass), 'truetrue',
   'sale_attribution : RLS activée et forcée');
--- Liste des actions : celle de 0011 à l'identique, plus SALE_REVERSAL (25 actions).
+-- Liste des actions : celle de 0011 à l'identique, plus SALE_REVERSAL, moins les trois actions retirées par 0104
+-- (LATE_CLAIM, WALLET_REFUND, LATE_CHARGEBACK : mission B) = 22 actions.
 SELECT is((SELECT count(*)::int FROM unnest(ARRAY[
-   'LATE_CLAIM','ADJUSTMENT','ANOMALY_RESOLUTION','WAIVE_SEQ_GAP','FORCE_CENTRAL_AUTHORITY',
+   'ADJUSTMENT','ANOMALY_RESOLUTION','WAIVE_SEQ_GAP','FORCE_CENTRAL_AUTHORITY',
    'REINSTATE_MEDIA','PAYOUT','DEVICE_JOURNAL_IMPORT','KYC_REVOCATION','PSP_CONFIGURATION',
-   'EVENT_PSP_SELECTION','WALLET_REFUND','LATE_CHARGEBACK','EVENT_GO_LIVE','EVENT_SETTINGS_CHANGE',
+   'EVENT_PSP_SELECTION','EVENT_GO_LIVE','EVENT_SETTINGS_CHANGE',
    'EVENT_OPERATOR_SETTINGS_CHANGE','PARTICIPATION_CHANGE','FEE_RULE_CHANGE','CONTRACT_VERSION',
    'PLATFORM_CONTRACT_VERSION','JURISDICTION_LIMITS_CHANGE','TAG_KEY_CREATE','TAG_DEK_ROTATE',
    'TAG_KEY_RETIRE','SALE_REVERSAL']) x
             WHERE (SELECT pg_get_constraintdef(oid) FROM pg_constraint
                     WHERE conname = 'approval_request_action_check')
-                  LIKE '%''' || x || '''::text%'), 25,
-  'approval_request_action_check : les 24 actions de 0011 et SALE_REVERSAL');
+                  LIKE '%''' || x || '''::text%'), 22,
+  'approval_request_action_check : les actions de 0011 conservées et SALE_REVERSAL');
 SELECT is((SELECT (length(d) - length(replace(d, '::text', ''))) / 6 FROM
             (SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint
-              WHERE conname = 'approval_request_action_check') c), 27,
+              WHERE conname = 'approval_request_action_check') c), 24,
   'approval_request_action_check : aucune autre action (WALLET_UNBLOCK et CASH_DEPOSIT depuis 0038)');
 
 -- 1. record_sale_attribution (A11) ---------------------------------------------------------------

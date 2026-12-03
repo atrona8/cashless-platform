@@ -3,7 +3,6 @@ import {
   buildAdjustment,
   buildAnomalyResolution,
   buildBreakage,
-  buildBreakageReversal,
   buildCashClose,
   buildCashDeposit,
   buildMerchantDebtTransfer,
@@ -18,7 +17,12 @@ import {
 } from '../../../../src/ledger/builders/closing';
 import { feeTotal } from '../../../../src/closing/calculators/operator-fee';
 import { BuildError, type BuildContext, type Line } from '../../../../src/ledger/types';
-import { coded, command, expectedLines, scenarioConfig } from '../support/scenario-lines';
+import { coded, command, expectedLines, noOfKey, scenarioConfig } from '../support/scenario-lines';
+
+const BREAKAGE_NO = noOfKey('closing:EVT-2026:breakage');
+const PAYOUT_BATCH_NO = noOfKey('payout-batch:2027-02-16');
+const BANK_1007_NO = noOfKey('bank:PAY-1007');
+const BANK_1008_NO = noOfKey('bank:PAY-1008');
 
 const config = scenarioConfig();
 const ctx: BuildContext = { config };
@@ -108,12 +112,14 @@ const CASES: [no: number, build: () => Line[]][] = [
   ],
   [40, confirmed(40, 8000n)],
   [
-    43,
+    BREAKAGE_NO,
     () =>
       buildBreakage(
-        command(43, {
+        command(BREAKAGE_NO, {
           wallets: [
             { walletId: 'W01', paid: 9000n },
+            { walletId: 'W02', paid: 2000n },
+            { walletId: 'W03', paid: 12_500n },
             { walletId: 'W05', paid: 11_000n },
           ],
         }),
@@ -121,20 +127,20 @@ const CASES: [no: number, build: () => Line[]][] = [
       ),
   ],
   [
-    46,
+    PAYOUT_BATCH_NO,
     () =>
       buildPayoutInitiated(
-        command(46, {
+        command(PAYOUT_BATCH_NO, {
           payouts: [
-            { beneficiary: 'ORGANIZER', amount: 39_225n },
-            { beneficiary: 'OPERATOR', amount: 4000n },
+            { beneficiary: 'ORGANIZER', amount: 49_825n },
+            { beneficiary: 'OPERATOR', amount: 6900n },
           ],
         }),
         ctx,
       ),
   ],
-  [47, confirmed(47, 39_225n)],
-  [48, confirmed(48, 4000n)],
+  [BANK_1007_NO, confirmed(BANK_1007_NO, 49_825n)],
+  [BANK_1008_NO, confirmed(BANK_1008_NO, 6900n)],
 ];
 
 describe('constructeurs « clôture et back-office » — scénario de référence', () => {
@@ -147,7 +153,6 @@ describe('constructeurs « clôture et back-office » — scénario de référen
 
 describe('cas dédiés', () => {
   const org = (purpose: string) => ({ purpose, ownerPartyId: config.parties.organizerId });
-  const ope = (purpose: string) => ({ purpose, ownerPartyId: config.parties.operatorId });
 
   it('MERCHANT_DEBT_TRANSFER : dette reprise par l’organisateur', () => {
     const lines = buildMerchantDebtTransfer(
@@ -239,30 +244,9 @@ describe('cas dédiés', () => {
     expect(() => buildAnomalyResolution(command(25, { amount: 3000n }), ctx)).toThrow(BuildError);
   });
 
-  it('BREAKAGE_REVERSAL : prorata de la casse initiale (± 1)', () => {
-    const lines = buildBreakageReversal(
-      command(
-        43,
-        { walletId: 'W01', amount: 1001n, originalShares: { organizer: 16_000n, operator: 4000n } },
-        {
-          type: 'BREAKAGE_REVERSAL',
-          source: 'BACKOFFICE',
-          ...TWO_PEOPLE,
-        },
-      ),
-      ctx,
-    );
-    expectBalanced(lines);
-    expect(lines).toEqual([
-      { account: org('ORG_CASSE'), amount: 801n },
-      { account: ope('OPE_CASSE'), amount: 200n },
-      { account: { purpose: 'WALLET_PAID', walletId: 'W01' }, amount: -1001n },
-    ]);
-  });
-
   it('BREAKAGE vers le compte légal', () => {
     const lines = buildBreakage(
-      command(43, { wallets: [{ walletId: 'W01', paid: 9000n, cashDue: 500n }] }),
+      command(BREAKAGE_NO, { wallets: [{ walletId: 'W01', paid: 9500n }] }),
       {
         config: scenarioConfig({ breakageDestination: 'LEGAL_ACCOUNT' }),
       },

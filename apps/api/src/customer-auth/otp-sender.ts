@@ -4,12 +4,6 @@
 // `X-Test-Otp-Code` tant que l'envoyeur est un faux (ADR-180, OP-N120).
 export type OtpChannel = 'AUTO' | 'SMS' | 'WHATSAPP';
 
-/** Envoi d'usage « titulaire » (mission 9a, décision 14) : de quoi construire le lien de décision. */
-export interface HolderLink {
-  refundRequestId: string;
-  otpRequestId: string;
-}
-
 /** Défi auquel l'envoi se rattache : sert aux essais notés dans `otp_channel_attempt` (jamais au code). */
 export interface OtpSendContext {
   challengeId: string;
@@ -18,24 +12,14 @@ export interface OtpSendContext {
 
 export interface OtpSender {
   readonly isFake?: boolean;
-  /**
-   * `link` n'est présent que pour le code d'un titulaire ; `context` (WP10) désigne le défi des essais notés.
-   * La connexion et les envoyeurs de test à trois arguments restent valides.
-   */
-  send(
-    phone: string,
-    code: string,
-    channel: OtpChannel,
-    link?: HolderLink,
-    context?: OtpSendContext,
-  ): Promise<void>;
+  /** `context` (WP10) désigne le défi des essais notés ; les envoyeurs de test à trois arguments restent valides. */
+  send(phone: string, code: string, channel: OtpChannel, context?: OtpSendContext): Promise<void>;
 }
 
 export interface SentOtp {
   phone: string;
   code: string;
   channel: OtpChannel;
-  link?: HolderLink;
 }
 
 export const OTP_SENDER = Symbol('OTP_SENDER');
@@ -46,10 +30,10 @@ export class FakeOtpSender implements OtpSender {
 
   private last: SentOtp | null = null;
 
-  send(phone: string, code: string, channel: OtpChannel, link?: HolderLink): Promise<void> {
+  send(phone: string, code: string, channel: OtpChannel): Promise<void> {
     // Rien n'est envoyé ni journalisé. Le dernier envoi reste en mémoire, lisible par les tests seulement (injection
-    // du fournisseur) ; le code d'un titulaire ne sort dans AUCUNE réponse, en-têtes de test compris.
-    this.last = { phone, code, channel, ...(link ? { link } : {}) };
+    // du fournisseur).
+    this.last = { phone, code, channel };
     return Promise.resolve();
   }
 

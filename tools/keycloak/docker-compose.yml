@@ -1,0 +1,24 @@
+# Keycloak de DÉMONSTRATION (mode développement, base H2 interne, HTTP local). Ne sert pas en production.
+# Lancement : docker compose -f tools/keycloak/docker-compose.yml up -d   (lit tools/keycloak/.env)
+name: cashless-keycloak
+
+services:
+  keycloak:
+    # Version exacte (pas de « latest ») ; empreinte vérifiée au 02/12/2026 :
+    # sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: cashless-keycloak
+    command: start-dev --import-realm --http-port=8180
+    ports:
+      - '127.0.0.1:8180:8180' # écoute locale seulement
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?voir .env.example}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?voir .env.example}
+      # Émetteur identique pour le navigateur, le back-office et l'API (claim `iss`).
+      KC_HOSTNAME: http://localhost:8180
+      KC_HEALTH_ENABLED: 'true'
+      # Valeurs substituées dans realm-cashless.json (${...}) : aucun secret n'est écrit dans le royaume.
+      CASHLESS_BO_CLIENT_SECRET: ${CASHLESS_BO_CLIENT_SECRET:?voir .env.example}
+      CASHLESS_DEMO_PASSWORD: ${CASHLESS_DEMO_PASSWORD:?voir .env.example}
+    volumes:
+      - ./realm-cashless.json:/opt/keycloak/data/import/realm-cashless.json:ro

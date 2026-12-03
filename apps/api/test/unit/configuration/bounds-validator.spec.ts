@@ -62,7 +62,9 @@ describe('bornes fixes du catalogue', () => {
   });
 
   it('montants : entiers en unités mineures, jamais négatifs ni flottants', () => {
-    expect(rules({ cash_refund_single_max: 0, refund_new_number_max: '900000000000' })).toEqual([]);
+    expect(
+      rules({ cash_refund_single_max: 0, card_topup_daily_max_per_card: '900000000000' }),
+    ).toEqual([]);
     expect(rules({ cash_refund_single_max: -1 })).toEqual(['cash_refund_single_max:catalog.range']);
     expect(rules({ cash_refund_single_max: 10.5 })).toEqual([
       'cash_refund_single_max:catalog.type',
@@ -85,16 +87,10 @@ describe('bornes fixes du catalogue', () => {
     expect(rules({ wallet_scope: 'ORGANIZER' })).toEqual(['wallet_scope:catalog.enum']);
   });
 
-  it('politique de remboursement : forme contrôlée', () => {
-    expect(rules({ refund_policy: { open: true, fee_amount: 500, channels: ['CASH'] } })).toEqual(
-      [],
-    );
-    expect(rules({ refund_policy: { open: 'oui' } })).toEqual(['refund_policy:catalog.type']);
-    expect(rules({ refund_policy: { open: true, channels: ['CHEQUE'] } })).toEqual([
-      'refund_policy:catalog.type',
-    ]);
-    expect(rules({ refund_policy: { open: true, fee_amount: -1 } })).toEqual([
-      'refund_policy:catalog.type',
+  it('réglages de remboursement retirés : clé inconnue du catalogue', () => {
+    expect(rules({ refund_policy: { open: true } })).toEqual(['refund_policy:catalog.unknown_key']);
+    expect(rules({ refund_deadline: '2027-01-30T00:00:00Z' })).toEqual([
+      'refund_deadline:catalog.unknown_key',
     ]);
   });
 
@@ -188,79 +184,22 @@ describe('maximum du prestataire', () => {
   });
 });
 
-describe('borne du profil de législation', () => {
-  const context: BoundsContext = {
-    level: 'EVENT',
-    jurisdiction: { country_code: 'SN', version: 1, min_refund_window_days: 90 },
-    current: { ends_at: '2026-12-31T00:00:00.000Z' },
-  };
-
-  it('30 jours quand la loi en impose 90 : refusé, la violation cite règle, valeur, borne et profil', () => {
-    expect(findViolations({ refund_deadline: '2027-01-30T00:00:00Z' }, context)).toEqual([
-      {
-        field: 'refund_deadline',
-        rule: 'jurisdiction.min_refund_window_days',
-        requested: '2027-01-30T00:00:00.000Z',
-        limit: '2027-03-31T00:00:00.000Z',
-        source: 'SN v1',
-      },
-    ]);
-  });
-
-  it('exactement 90 jours : accepté ; fin repoussée sans repousser la date limite : refusé', () => {
-    expect(findViolations({ refund_deadline: '2027-03-31T00:00:00Z' }, context)).toEqual([]);
-    const moved = findViolations(
-      { ends_at: '2027-01-15T00:00:00Z' },
-      { ...context, current: { ...context.current, refund_deadline: '2027-03-31T00:00:00Z' } },
-    );
-    expect(moved.map((v) => v.rule)).toEqual(['jurisdiction.min_refund_window_days']);
-  });
-
-  it('profil sans délai légal, ou date limite absente : rien à borner', () => {
-    const free = {
-      ...context,
-      jurisdiction: { country_code: 'SN', version: 2, min_refund_window_days: null },
-    };
-    expect(findViolations({ refund_deadline: '2027-01-01T00:00:00Z' }, free)).toEqual([]);
-    expect(findViolations({ refund_deadline: null }, context)).toEqual([]);
-  });
-});
-
 describe('refus : problème et messages', () => {
   const context: BoundsContext = {
     level: 'EVENT',
-    jurisdiction: { country_code: 'SN', version: 1, min_refund_window_days: 90 },
+    jurisdiction: { country_code: 'SN', version: 1 },
     current: { ends_at: '2026-12-31T00:00:00.000Z' },
   };
 
   it('422 VALIDATION_FAILED, détail en français par défaut, toutes les violations jointes', () => {
     const problem = caught(() =>
-      assertWithinBounds(
-        { refund_deadline: '2027-01-30T00:00:00Z', sync_deadline_hours: 0 },
-        context,
-        'fr',
-      ),
+      assertWithinBounds({ sync_deadline_hours: 0, online_retries: 99 }, context, 'fr'),
     );
     expect(problem).toBeInstanceOf(ProblemException);
     expect([problem.code, problem.status]).toEqual(['VALIDATION_FAILED', 422]);
     expect(problem.detail).toContain('sync_deadline_hours');
     expect((problem.extensions?.violations as unknown[]).length).toBe(2);
     expect(() => assertWithinBounds({ sync_deadline_hours: 72 }, context, 'fr')).not.toThrow();
-  });
-
-  it('le message cite la règle, la valeur demandée et la borne, en français et en anglais', () => {
-    const [violation] = findViolations({ refund_deadline: '2027-01-30T00:00:00Z' }, context);
-    const fr = violationMessage(violation!, 'fr');
-    const en = violationMessage(violation!, 'en');
-    for (const text of [fr, en]) {
-      expect(text).toContain('jurisdiction.min_refund_window_days');
-      expect(text).toContain('2027-01-30T00:00:00.000Z');
-      expect(text).toContain('2027-03-31T00:00:00.000Z');
-      expect(text).toContain('SN v1');
-    }
-    expect(fr).toContain('Date limite de remboursement');
-    expect(en).toContain('Refund deadline');
-    expect(fr).not.toEqual(en);
   });
 
   it('chaque règle a un message dans les deux langues, sans texte SQL, qui nomme la règle', () => {
@@ -278,7 +217,7 @@ describe('refus : problème et messages', () => {
 
 describe('qui règle quoi', () => {
   it('toutes les clés au rôle tenu : rend ce rôle', () => {
-    expect(assertSettableBy(['name', 'refund_deadline'], 'EVENT', ['ORGANIZER_ADMIN'], 'fr')).toBe(
+    expect(assertSettableBy(['name', 'ends_at'], 'EVENT', ['ORGANIZER_ADMIN'], 'fr')).toBe(
       'ORGANIZER_ADMIN',
     );
     expect(assertSettableBy(['sync_deadline_hours'], 'EVENT', ['OPERATOR_ADMIN'], 'fr')).toBe(

@@ -169,6 +169,13 @@ describe('cœur de la configuration', () => {
       expect(differences).toEqual([]);
       // Les colonnes de réglage de `event` sont toutes au catalogue.
       const structural = ['id', 'operator_id', 'organizer_id', 'currency', 'timezone', 'status'];
+      // Colonnes d'historique gardées (interfaces.md §1.7), plus réglables ni lues par le serveur (ADR-302).
+      structural.push(
+        'refund_deadline',
+        'refund_new_number_max',
+        'refund_new_number_hold_hours',
+        'cash_partial_refund_enabled',
+      );
       expect(
         defaults
           .map((row) => row.column_name)
@@ -345,10 +352,7 @@ describe('cœur de la configuration', () => {
         config_version_id: null,
         provisional: false,
       });
-      expect(before.refund_deadline).toMatchObject({
-        value: '2027-01-30T00:00:00.000Z',
-        provisional: true,
-      });
+      expect(before).not.toHaveProperty('refund_deadline');
 
       // Version de l'organisateur datée d'il y a une heure, version de l'événement maintenant.
       const organizerVersion = await tx.run(ops.a, (client) =>

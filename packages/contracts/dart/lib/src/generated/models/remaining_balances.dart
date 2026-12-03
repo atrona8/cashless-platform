@@ -17,7 +17,6 @@ class RemainingBalances {
     required this.asOf,
     required this.walletCount,
     required this.paidTotal,
-    required this.cashDueTotal,
     required this.promoTotal,
   });
 
@@ -35,8 +34,6 @@ class RemainingBalances {
   final int walletCount;
   @JsonKey(name: 'paid_total')
   final int paidTotal;
-  @JsonKey(name: 'cash_due_total')
-  final int cashDueTotal;
   @JsonKey(name: 'promo_total')
   final int promoTotal;
 

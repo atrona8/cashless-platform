@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-web-01M8W82D",
+  "mission_id": "01M8W82DT6863DMJW0MW3B7ZTG",
+  "mission_branch": "kitty/mission-back-office-web-01M8W82D",
+  "target_branch": "feat/back-office-web",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/back-office/.gitignore",
+        "apps/back-office/e2e/socle.spec.ts",
+        "apps/back-office/jest.config.cjs",
+        "apps/back-office/next-env.d.ts",
+        "apps/back-office/next.config.ts",
+        "apps/back-office/package.json",
+        "apps/back-office/playwright.config.ts",
+        "apps/back-office/postcss.config.mjs",
+        "apps/back-office/scripts/**",
+        "apps/back-office/src/app/globals.css",
+        "apps/back-office/src/app/layout.tsx",
+        "apps/back-office/src/app/page.tsx",
+        "apps/back-office/src/components/ui/**",
+        "apps/back-office/src/generated/**",
+        "apps/back-office/src/lib/cn.ts",
+        "apps/back-office/test/server/socle/**",
+        "apps/back-office/test/setup-ui.ts",
+        "apps/back-office/test/ui/socle/**",
+        "apps/back-office/tsconfig.json",
+        "eslint.config.mjs",
+        "package-lock.json",
+        "package.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "tracker-integration",
+        "workspace"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "tools/demo-data/seed-staff.ts",
+        "tools/keycloak/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/back-office/.env.example",
+        "apps/back-office/src/app/[locale]/login/**",
+        "apps/back-office/src/app/auth/**",
+        "apps/back-office/src/instrumentation.ts",
+        "apps/back-office/src/server/auth/**",
+        "apps/back-office/src/server/config.ts",
+        "apps/back-office/src/server/session/**",
+        "apps/back-office/test/server/auth/**",
+        "apps/back-office/test/server/config/**",
+        "apps/back-office/test/server/session/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/api/bff/**",
+        "apps/back-office/src/server/api-client.ts",
+        "apps/back-office/src/server/bff/**",
+        "apps/back-office/test/server/bff/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/layout.tsx",
+        "apps/back-office/src/app/[locale]/(staff)/page.tsx",
+        "apps/back-office/src/app/[locale]/(staff)/shell/**",
+        "apps/back-office/src/app/[locale]/layout.tsx",
+        "apps/back-office/src/app/[locale]/no-access/**",
+        "apps/back-office/src/components/*.tsx",
+        "apps/back-office/src/i18n/**",
+        "apps/back-office/src/lib/api/**",
+        "apps/back-office/src/lib/errors.ts",
+        "apps/back-office/src/lib/format.ts",
+        "apps/back-office/src/lib/i18n/**",
+        "apps/back-office/src/lib/nav.ts",
+        "apps/back-office/src/lib/roles.ts",
+        "apps/back-office/src/lib/staff/**",
+        "apps/back-office/src/middleware.ts",
+        "apps/back-office/test/ui/i18n-keys.test.ts",
+        "apps/back-office/test/ui/shell/**",
+        "apps/back-office/test/ui/support/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/anomalies/**",
+        "apps/back-office/src/app/[locale]/(staff)/events/**",
+        "apps/back-office/src/app/[locale]/(staff)/sales/**",
+        "apps/back-office/src/features/anomalies/**",
+        "apps/back-office/src/features/events/**",
+        "apps/back-office/src/features/sales/**",
+        "apps/back-office/test/ui/anomalies/**",
+        "apps/back-office/test/ui/events/**",
+        "apps/back-office/test/ui/sales/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/approvals/**",
+        "apps/back-office/src/app/[locale]/(staff)/devices/**",
+        "apps/back-office/src/app/[locale]/(staff)/phone-models/**",
+        "apps/back-office/src/app/[locale]/(staff)/search/**",
+        "apps/back-office/src/features/approvals/**",
+        "apps/back-office/src/features/devices/**",
+        "apps/back-office/src/features/search/**",
+        "apps/back-office/test/ui/approvals/**",
+        "apps/back-office/test/ui/devices/**",
+        "apps/back-office/test/ui/search/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/finance/**",
+        "apps/back-office/src/features/finance/**",
+        "apps/back-office/test/ui/finance/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/back-office/e2e/demo/**",
+        "docs/08-pile-logicielle.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/passation-bo/note-equipes.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-d",
+        "lane-f",
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-12-02T22:17:56.150131+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "244b869fe10cc9030040e69e837915ba4de6c5c3"
+}

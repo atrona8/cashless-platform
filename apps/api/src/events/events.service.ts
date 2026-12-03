@@ -265,7 +265,7 @@ export class EventsService {
     const { rows } =
       typeof jurisdictionId === 'string' && /^[0-9a-f-]{36}$/i.test(jurisdictionId)
         ? await client.query<JurisdictionBounds>(
-            'SELECT country_code, version, min_refund_window_days FROM jurisdiction_profile WHERE id = $1',
+            'SELECT country_code, version FROM jurisdiction_profile WHERE id = $1',
             [jurisdictionId],
           )
         : { rows: [] };

@@ -1,0 +1,149 @@
+{
+  "mission_slug": "back-office-web-01M8W82D",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/auth/{flow,oidc,require-session,return-to}.test.ts ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tapes 1 et 6",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:35:15.697133+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/shell/{shell,staff}.test.tsx, apps/back-office/test/server/socle/operation-roles.test.ts ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tapes 1, 4, 5 (403 de l'API)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:35:25.498998+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/shell/staff.test.tsx ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 3 (sansrole.demo)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:35:35.356525+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/auth/require-session.test.ts, apps/back-office/test/ui/shell/bff-client.test.ts (401 SESSION_EXPIRED, returnTo)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:35:45.177527+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/events/events.test.tsx ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 1",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:35:55.033405+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/sales/sales.test.tsx (pages successives, d\u00e9tail) ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 1",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:36:04.874028+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/anomalies/anomalies.test.tsx (classement, 409, 422, 403) ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 1",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:36:14.705145+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/search/search.test.tsx (num\u00e9ro masqu\u00e9, hors URL, 429) ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 2",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:36:24.498762+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/devices/devices.test.tsx ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 2",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:36:34.299654+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/approvals/approvals.test.tsx ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 2",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:36:44.134246+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/shell/errors.test.ts, apps/back-office/test/ui/shell/components.test.tsx (ErrorBanner, erreurs de champ)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:36:53.956154+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/i18n-keys.test.ts, apps/back-office/test/ui/shell/shell.test.tsx ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 2 (EN, aucune cl\u00e9 brute)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:37:03.771610+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/shell/format.test.ts (UV, FCFA, fuseau de l'\u00e9v\u00e9nement)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:37:13.600635+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/finance/{finance,reconciliation-export}.test.tsx ; apps/back-office/e2e/demo/parcours.spec.ts (3 passages verts le 03/12/2026, API partag\u00e9e + Keycloak) \u00e9tape 1 (export t\u00e9l\u00e9charg\u00e9). R\u00e9serve : solde de cl\u00f4ture non servi par l'API (OP-N234, laiss\u00e9 tel quel par d\u00e9cision du porteur du 03/12/2026)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-03T10:37:23.419432+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": []
+}

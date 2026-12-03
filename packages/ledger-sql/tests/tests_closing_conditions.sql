@@ -24,11 +24,13 @@ VALUES (pg_temp.id('84d001'), 'SN', 840084, '2026-01-01', 'ORGANIZER');
 SELECT set_config('app.operator_id', pg_temp.id('84a001')::text, true);
 ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- fixtures : on place les statuts directement (annulé par ROLLBACK)
 
--- Événement de A avec grand livre et comptes PSP ; p_deadline : échéance de remboursement ; p_steps : étapes déjà faites.
+-- Événement de A avec grand livre et comptes PSP ; p_deadline : échéance de remboursement (colonne gardée, plus lue :
+-- mission B, 0104) ; p_steps : étapes déjà faites (ordre de 0104 : BREAKAGE, DEPOSIT_FORFEIT, PROMO_EXPIRY, PITCH_FEES,
+-- OPERATOR_FEE, PLATFORM_FEE).
 CREATE FUNCTION pg_temp.mkev(p_n text, p_deadline timestamptz, p_steps int, p_ledger boolean DEFAULT true) RETURNS uuid
 LANGUAGE plpgsql AS $$
-DECLARE e uuid := pg_temp.id('84e' || p_n); st text[] := ARRAY['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE',
-  'OPERATOR_FEE_REGULARIZATION', 'BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY']; i int;
+DECLARE e uuid := pg_temp.id('84e' || p_n); st text[] := ARRAY['BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY',
+  'PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE']; i int;
 BEGIN
   INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, refund_deadline)
   VALUES (e, pg_temp.id('84a001'), pg_temp.id('84b001'), 'Événement ' || p_n, 'XOF', 'Africa/Dakar', pg_temp.id('84d001'),
@@ -45,17 +47,17 @@ BEGIN
 END $$;
 
 CREATE TEMP TABLE ev AS SELECT
-  pg_temp.mkev('001', now() - interval '1 day', 7) AS ok,
+  pg_temp.mkev('001', now() - interval '1 day', 6) AS ok,
   pg_temp.mkev('002', now() - interval '1 day', 0) AS none,
   pg_temp.mkev('003', now() - interval '1 day', 3) AS s13,
-  pg_temp.mkev('004', now() - interval '1 day', 7) AS cash_open,
-  pg_temp.mkev('005', now() - interval '1 day', 7) AS cash_closing,
-  pg_temp.mkev('006', now() - interval '1 day', 7) AS cash_closed,
-  pg_temp.mkev('007', now() - interval '1 day', 7) AS psp,
-  pg_temp.mkev('008', now() + interval '10 days', 7) AS future,
-  pg_temp.mkev('009', NULL, 7) AS nodl,
-  pg_temp.mkev('00a', now() - interval '1 day', 7, false) AS noledger,
-  pg_temp.mkev('00b', now() - interval '1 day', 7) AS lock_ev,
+  pg_temp.mkev('004', now() - interval '1 day', 6) AS cash_open,
+  pg_temp.mkev('005', now() - interval '1 day', 6) AS cash_closing,
+  pg_temp.mkev('006', now() - interval '1 day', 6) AS cash_closed,
+  pg_temp.mkev('007', now() - interval '1 day', 6) AS psp,
+  pg_temp.mkev('008', now() + interval '10 days', 6) AS future,
+  pg_temp.mkev('009', NULL, 6) AS nodl,
+  pg_temp.mkev('00a', now() - interval '1 day', 6, false) AS noledger,
+  pg_temp.mkev('00b', now() - interval '1 day', 6) AS lock_ev,
   pg_temp.mkev('00c', now() - interval '1 day', 0) AS rec;
 GRANT SELECT ON ev TO PUBLIC;
 -- Un grand livre à portée ORGANIZER pour l'événement « ok » : ne compte pas comme grand livre de l'événement.
@@ -153,31 +155,31 @@ SELECT is(pg_temp.try((SELECT psp FROM ev), 'SETTLING'), 'OK', 'set_event_status
 SELECT is((SELECT source FROM event_transition_conditions((SELECT psp FROM ev), 'SETTLING') WHERE code = 'PSP_RECONCILED'), 'DATABASE',
   'PSP_RECONCILED : source DATABASE');
 
--- CLOSING_STEPS_DONE (vers REFUND_WINDOW : 1 à 3 ; vers CLOSED : 1 à 7)
-SELECT is((SELECT met FROM pg_temp.cond((SELECT s13 FROM ev), 'SETTLING', 'REFUND_WINDOW', 'CLOSING_STEPS_DONE')), true, 'étapes 1 à 3 faites : fenêtre ouverte');
-SELECT is((SELECT met FROM pg_temp.cond((SELECT s13 FROM ev), 'REFUND_WINDOW', 'CLOSED', 'CLOSING_STEPS_DONE')), false, 'étapes 4 à 7 manquantes : CLOSED bloque');
-SELECT matches((SELECT detail FROM pg_temp.cond((SELECT s13 FROM ev), 'REFUND_WINDOW', 'CLOSED', 'CLOSING_STEPS_DONE')), 'OPERATOR_FEE_REGULARIZATION.*PROMO_EXPIRY',
+-- CLOSING_STEPS_DONE (vers CLOSED seulement : les six étapes, 0104 ; REFUND_WINDOW n'est plus une cible)
+SELECT is((SELECT met FROM pg_temp.cond((SELECT s13 FROM ev), 'SETTLING', 'CLOSED', 'CLOSING_STEPS_DONE')), false, 'trois étapes sur six : CLOSED bloque');
+SELECT matches((SELECT detail FROM pg_temp.cond((SELECT s13 FROM ev), 'SETTLING', 'CLOSED', 'CLOSING_STEPS_DONE')), 'PITCH_FEES.*PLATFORM_FEE',
   'le détail nomme les étapes à faire');
-SELECT is((SELECT met FROM pg_temp.cond((SELECT none FROM ev), 'SETTLING', 'REFUND_WINDOW', 'CLOSING_STEPS_DONE')), false, 'aucune étape : bloque');
-SELECT is((SELECT met FROM pg_temp.cond((SELECT ok FROM ev), 'REFUND_WINDOW', 'CLOSED', 'CLOSING_STEPS_DONE')), true, 'sept étapes (DONE ou NOT_APPLICABLE) : remplie');
+SELECT is((SELECT met FROM pg_temp.cond((SELECT none FROM ev), 'SETTLING', 'CLOSED', 'CLOSING_STEPS_DONE')), false, 'aucune étape : bloque');
+SELECT is((SELECT met FROM pg_temp.cond((SELECT ok FROM ev), 'SETTLING', 'CLOSED', 'CLOSING_STEPS_DONE')), true, 'six étapes (DONE ou NOT_APPLICABLE) : remplie');
 SELECT pg_temp.setst((SELECT none FROM ev), 'SETTLING');
-SELECT is(pg_temp.try((SELECT none FROM ev), 'REFUND_WINDOW'), 'CL019', 'set_event_status refuse REFUND_WINDOW sans étapes');
+SELECT is(pg_temp.try((SELECT none FROM ev), 'CLOSED'), 'CL019', 'set_event_status refuse CLOSED sans étapes');
+SELECT is(pg_temp.try((SELECT none FROM ev), 'REFUND_WINDOW'), 'CL018', 'set_event_status refuse REFUND_WINDOW : transition retirée (CL018)');
 SELECT is((SELECT count(*)::int FROM event_transition_conditions((SELECT ok FROM ev), 'SETTLING') WHERE code = 'CLOSING_STEPS_DONE'), 0,
-  'la condition n''apparaît que vers REFUND_WINDOW et CLOSED');
+  'la condition n''apparaît que vers CLOSED');
+SELECT is((SELECT count(*)::int FROM event_transition_conditions((SELECT ok FROM ev), 'REFUND_WINDOW') WHERE code = 'CLOSING_STEPS_DONE'), 0,
+  'vers REFUND_WINDOW : plus aucune condition d''étapes');
 
--- REFUND_DEADLINE_REACHED (vers CLOSED)
-SELECT is((SELECT met FROM pg_temp.cond((SELECT ok FROM ev), 'REFUND_WINDOW', 'CLOSED', 'REFUND_DEADLINE_REACHED')), true, 'échéance passée : remplie');
-SELECT is((SELECT met FROM pg_temp.cond((SELECT future FROM ev), 'REFUND_WINDOW', 'CLOSED', 'REFUND_DEADLINE_REACHED')), false, 'échéance future : bloque');
-SELECT is((SELECT met FROM pg_temp.cond((SELECT nodl FROM ev), 'REFUND_WINDOW', 'CLOSED', 'REFUND_DEADLINE_REACHED')), false, 'échéance nulle : non remplie');
-SELECT matches((SELECT detail FROM pg_temp.cond((SELECT nodl FROM ev), 'REFUND_WINDOW', 'CLOSED', 'REFUND_DEADLINE_REACHED')), 'non définie',
-  'échéance nulle : détail explicite');
-SELECT pg_temp.setst((SELECT future FROM ev), 'REFUND_WINDOW');
-SELECT is(pg_temp.try((SELECT future FROM ev), 'CLOSED'), 'CL019', 'set_event_status refuse CLOSED avant l''échéance (renforcement)');
+-- REFUND_DEADLINE_REACHED : condition retirée (0104) ; l'échéance (colonne gardée) ne bloque plus rien
+SELECT is((SELECT count(*)::int FROM (SELECT pg_temp.setst(e, 'SETTLING'), event_transition_conditions(e, 'CLOSED') AS c
+            FROM (SELECT ok e FROM ev UNION ALL SELECT future FROM ev UNION ALL SELECT nodl FROM ev) x) q
+            WHERE (q.c).code = 'REFUND_DEADLINE_REACHED'), 0, 'plus de condition REFUND_DEADLINE_REACHED (échéance passée, future, nulle)');
+SELECT is(pg_temp.try((SELECT future FROM ev), 'CLOSED'), 'OK', 'échéance future : ne bloque plus CLOSED');
+SELECT is(pg_temp.try((SELECT nodl FROM ev), 'CLOSED'), 'OK', 'échéance nulle : ne bloque plus CLOSED');
 
 -- Forme de la copie en lecture : premier bloc TRANSITION_ALLOWED, conditions nouvelles à la suite, source DATABASE
 SELECT is((SELECT code FROM event_transition_conditions((SELECT ok FROM ev), 'CLOSED') LIMIT 1), 'TRANSITION_ALLOWED', 'premier bloc : TRANSITION_ALLOWED');
 SELECT is((SELECT string_agg(code, ',') FROM (SELECT code FROM event_transition_conditions((SELECT ok FROM ev), 'CLOSED') OFFSET 5) q),
-  'POSITIONS_SETTLED,CLOSING_STEPS_DONE,REFUND_DEADLINE_REACHED', 'conditions nouvelles à la suite des existantes');
+  'POSITIONS_SETTLED,CLOSING_STEPS_DONE', 'conditions nouvelles à la suite des existantes');
 SELECT is((SELECT count(DISTINCT source)::int FROM event_transition_conditions((SELECT ok FROM ev), 'CLOSED') WHERE source = 'DATABASE'), 1,
   'source = DATABASE');
 
@@ -191,38 +193,44 @@ CREATE FUNCTION pg_temp.rec(p_step text, p_status text DEFAULT 'DONE', p_tx uuid
                             p_summary jsonb DEFAULT '{"k":1}') RETURNS text LANGUAGE sql AS $$
   SELECT pg_temp.code(format('SELECT record_closing_step(%L, %L, %L, %L, %L, %L)', (SELECT rec FROM ev), p_step, p_status, p_tx, p_summary, p_actor))
 $$;
-SELECT is(pg_temp.rec('OPERATOR_FEE'), 'CL019', 'étape 2 avant l''étape 1 : CL019 (ordre)');
-SELECT is(pg_temp.rec('BREAKAGE'), 'CL019', 'étape 5 en SETTLING : CL019 (phase)');
+SELECT is(pg_temp.rec('DEPOSIT_FORFEIT'), 'CL019', 'étape 2 avant l''étape 1 : CL019 (ordre)');
+SELECT is(pg_temp.rec('PITCH_FEES'), 'CL019', 'étape 4 avant les étapes 1 à 3 : CL019 (ordre)');
 SELECT is(pg_temp.rec('FOO'), 'CL047', 'étape inconnue : CL047');
-SELECT is(pg_temp.rec('PITCH_FEES', 'MAYBE'), 'CL047', 'statut inconnu : CL047');
-SELECT is(pg_temp.rec('PITCH_FEES', 'DONE', '{}', NULL), 'CL047', 'auteur absent : CL047');
-SELECT is(pg_temp.rec('PITCH_FEES', 'NOT_APPLICABLE', ARRAY[pg_temp.id('84f002')]), '23514', 'sans objet avec transactions : refusé (CHECK)');
+SELECT is(pg_temp.rec('BREAKAGE', 'MAYBE'), 'CL047', 'statut inconnu : CL047');
+SELECT is(pg_temp.rec('BREAKAGE', 'DONE', '{}', NULL), 'CL047', 'auteur absent : CL047');
+SELECT is(pg_temp.rec('BREAKAGE', 'NOT_APPLICABLE', ARRAY[pg_temp.id('84f002')]), '23514', 'sans objet avec transactions : refusé (CHECK)');
 SELECT is((SELECT count(*)::int FROM closing_step WHERE event_id = (SELECT rec FROM ev)), 0, 'refus : aucune ligne écrite');
-SELECT is(pg_temp.rec('PITCH_FEES', 'DONE', ARRAY[pg_temp.id('84f003')]), 'CL047', 'transaction d''un autre événement du même prestataire : CL047');
-SELECT is(pg_temp.rec('PITCH_FEES', 'DONE', ARRAY[pg_temp.id('84f001')]), 'CL047', 'transaction du grand livre d''un autre événement : CL047');
-SELECT is(pg_temp.rec('PITCH_FEES', 'DONE', ARRAY[pg_temp.id('84f002')]), NULL, 'étape 1 : enregistrée (transaction du grand livre de l''événement)');
-SELECT is((SELECT transaction_ids FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'PITCH_FEES'), ARRAY[pg_temp.id('84f002')],
+SELECT is(pg_temp.rec('BREAKAGE', 'DONE', ARRAY[pg_temp.id('84f003')]), 'CL047', 'transaction d''un autre événement du même prestataire : CL047');
+SELECT is(pg_temp.rec('BREAKAGE', 'DONE', ARRAY[pg_temp.id('84f001')]), 'CL047', 'transaction du grand livre d''un autre événement : CL047');
+SELECT is(pg_temp.rec('BREAKAGE', 'DONE', ARRAY[pg_temp.id('84f002')]), NULL, 'étape 1 : enregistrée (transaction du grand livre de l''événement)');
+SELECT is((SELECT transaction_ids FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'BREAKAGE'), ARRAY[pg_temp.id('84f002')],
   'transactions consignées');
-SELECT is((SELECT done_by FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'PITCH_FEES'), pg_temp.id('84aa01'), 'auteur consigné');
-SELECT is(pg_temp.rec('PITCH_FEES', 'DONE', '{}', pg_temp.id('84aa09'), '{"autre":2}'), NULL, 'rejeu : accepté');
-SELECT is((SELECT summary FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'PITCH_FEES'), '{"k":1}'::jsonb,
+SELECT is((SELECT done_by FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'BREAKAGE'), pg_temp.id('84aa01'), 'auteur consigné');
+SELECT is(pg_temp.rec('BREAKAGE', 'DONE', '{}', pg_temp.id('84aa09'), '{"autre":2}'), NULL, 'rejeu : accepté');
+SELECT is((SELECT summary FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'BREAKAGE'), '{"k":1}'::jsonb,
   'rejeu : rien n''est réécrit (premier résumé conservé)');
-SELECT is((SELECT (record_closing_step((SELECT rec FROM ev), 'PITCH_FEES', 'DONE', '{}', '{}', pg_temp.id('84aa09'))).done_by), pg_temp.id('84aa01'),
+SELECT is((SELECT (record_closing_step((SELECT rec FROM ev), 'BREAKAGE', 'DONE', '{}', '{}', pg_temp.id('84aa09'))).done_by), pg_temp.id('84aa01'),
   'rejeu : rend la ligne existante');
-SELECT is(pg_temp.rec('OPERATOR_FEE', 'NOT_APPLICABLE'), NULL, 'étape 2 sans objet : enregistrée');
-SELECT is(pg_temp.rec('PLATFORM_FEE', 'DONE', ARRAY[pg_temp.id('84f009')]), 'CL047', 'transaction inconnue ou d''un autre prestataire : CL047');
-SELECT is(pg_temp.rec('PLATFORM_FEE'), NULL, 'étape 3 : enregistrée');
-SELECT is((SELECT count(*)::int FROM (SELECT record_closing_step((SELECT rec FROM ev), 'PLATFORM_FEE', 'DONE', '{}', '{}', pg_temp.id('84aa01'))
+SELECT is(pg_temp.rec('DEPOSIT_FORFEIT', 'NOT_APPLICABLE'), NULL, 'étape 2 sans objet : enregistrée');
+SELECT is(pg_temp.rec('PROMO_EXPIRY', 'DONE', ARRAY[pg_temp.id('84f009')]), 'CL047', 'transaction inconnue ou d''un autre prestataire : CL047');
+SELECT is(pg_temp.rec('PROMO_EXPIRY'), NULL, 'étape 3 : enregistrée');
+SELECT is((SELECT count(*)::int FROM (SELECT record_closing_step((SELECT rec FROM ev), 'PROMO_EXPIRY', 'DONE', '{}', '{}', pg_temp.id('84aa01'))
   FROM generate_series(1, 50)) q), 50, '50 appels successifs');
-SELECT is((SELECT count(*)::int FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'PLATFORM_FEE'), 1, '50 appels : une seule ligne');
+SELECT is((SELECT count(*)::int FROM closing_step WHERE event_id = (SELECT rec FROM ev) AND step = 'PROMO_EXPIRY'), 1, '50 appels : une seule ligne');
+SELECT pg_temp.setst((SELECT rec FROM ev), 'RECONCILING');
+SELECT is(pg_temp.rec('BREAKAGE'), NULL, 'rejeu après changement de phase : rend la ligne');
+SELECT is(pg_temp.rec('PROMO_EXPIRY'), NULL, 'rejeu étape 3 hors SETTLING : rend la ligne');
+SELECT is(pg_temp.rec('PITCH_FEES'), 'CL019', 'étape 4 hors SETTLING : CL019 (phase)');
 SELECT pg_temp.setst((SELECT rec FROM ev), 'REFUND_WINDOW');
-SELECT is(pg_temp.rec('PITCH_FEES'), NULL, 'rejeu après changement de phase : rend la ligne');
-SELECT is(pg_temp.rec('PLATFORM_FEE'), NULL, 'rejeu étape 3 en REFUND_WINDOW : rend la ligne');
-SELECT is(pg_temp.rec('BREAKAGE'), 'CL019', 'étape 5 avant l''étape 4 : CL019');
-SELECT is(pg_temp.rec('OPERATOR_FEE_REGULARIZATION', 'NOT_APPLICABLE'), NULL, 'étape 4 en REFUND_WINDOW : enregistrée');
-SELECT is(pg_temp.rec('BREAKAGE'), NULL, 'étape 5 : enregistrée');
+SELECT is(pg_temp.rec('PITCH_FEES'), 'CL019', 'étape 4 en REFUND_WINDOW (valeur historique) : CL019');
 SELECT pg_temp.setst((SELECT rec FROM ev), 'SETTLING');
-SELECT is(pg_temp.rec('DEPOSIT_FORFEIT'), 'CL019', 'étape 6 en SETTLING : CL019 (phase)');
+SELECT is(pg_temp.rec('PLATFORM_FEE'), 'CL019', 'étape 6 avant l''étape 5 : CL019');
+SELECT is(pg_temp.rec('OPERATOR_FEE_REGULARIZATION', 'NOT_APPLICABLE'), 'CL047', 'OPERATOR_FEE_REGULARIZATION : CL047 (étape retirée)');
+SELECT is(pg_temp.rec('PITCH_FEES', 'NOT_APPLICABLE'), NULL, 'étape 4 en SETTLING : enregistrée');
+SELECT is(pg_temp.rec('OPERATOR_FEE'), NULL, 'étape 5 : enregistrée');
+SELECT is(pg_temp.rec('PLATFORM_FEE'), NULL, 'étape 6 : enregistrée');
+SELECT is((SELECT met FROM pg_temp.cond((SELECT rec FROM ev), 'SETTLING', 'CLOSED', 'CLOSING_STEPS_DONE')), true,
+  'six étapes enregistrées par record_closing_step : CLOSING_STEPS_DONE remplie');
 -- Ajout seul, PK, garde de portée
 SELECT isnt(pg_temp.code(format($q$UPDATE closing_step SET status = 'DONE' WHERE event_id = %L$q$, (SELECT rec FROM ev))), NULL, 'UPDATE : refusé');
 SELECT isnt(pg_temp.code(format($q$DELETE FROM closing_step WHERE event_id = %L$q$, (SELECT rec FROM ev))), NULL, 'DELETE : refusé');

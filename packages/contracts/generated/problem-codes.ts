@@ -2,7 +2,7 @@
 // Régénérer : npm run generate -w @cashless/contracts
 import type { components } from './openapi';
 
-/** Valeurs de l'énumération ProblemCode, dans l'ordre du contrat (98 codes). */
+/** Valeurs de l'énumération ProblemCode, dans l'ordre du contrat (94 codes). */
 export const PROBLEM_CODES = [
   'VALIDATION_FAILED',
   'UNAUTHENTICATED',
@@ -82,9 +82,6 @@ export const PROBLEM_CODES = [
   'PSP_REJECTED',
   'WEBHOOK_SIGNATURE_INVALID',
   'WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE',
-  'REFUND_NOT_ALLOWED',
-  'REFUND_WINDOW_CLOSED',
-  'REFUND_ALREADY_OPEN',
   'OTP_INVALID',
   'OTP_RATE_LIMITED',
   'CONFLICT_STATE',
@@ -92,7 +89,6 @@ export const PROBLEM_CODES = [
   'CLOSING_CONDITION_NOT_MET',
   'APPROVAL_REQUIRED',
   'APPROVAL_INVALID',
-  'LATE_CLAIM_INVALID',
   'CARD_DAILY_LIMIT',
   'DEVICE_SIGNATURE_INVALID',
   'DEVICE_SERIAL_IN_USE',

@@ -18,7 +18,9 @@ const MAIN_503_COUNT = 5;
  * Empreinte du contrat de `main` (e47fd7d8) privé de la description des deux opérations (les `503` n'y
  * existent pas). Le contrat courant, privé des deux `503` et de ces deux descriptions, doit la reproduire.
  */
-const FINGERPRINT_WITHOUT_D5 = 'a7bf518ca4486f5846a4b884ec1d18b0077f2488c399639865d32ded46bbcc0d';
+// Mission B (retrait des remboursements, ADR-307) : empreinte recalculée, le contrat de `main` privé de ses textes
+// est désormais celui d'après les retraits de la mission B (voir `contract-refund-removal.spec.ts`).
+const FINGERPRINT_WITHOUT_D5 = '759c9bfdc28555535d652af1c487be252e95b0a08f11556d94d387755975902b';
 /** SHA-256 des descriptions de `main` (e47fd7d8) : le texte courant doit en être l'extension exacte. */
 const MAIN_DESCRIPTION_SHA256: Record<string, string> = {
   [ENROLL]: 'b1501a4d3d5ae43461ef813494ae4544afb32b5be9f42f8112995a2414a84a5d',

@@ -21,15 +21,14 @@ INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, 
  ('00000000-0000-0000-0000-0000101bc001','00000000-0000-0000-0000-0000101ba001','EVENT', gen_random_uuid(),'XOF',
   '00000000-0000-0000-0000-0000101ba011','00000000-0000-0000-0000-0000101ba011');
 
--- Une anomalie ouverte de chacun des 23 types du schéma (CASH_TOPUP_OVER_LIMIT et PSP_TOPUP_NOT_CREDITED exigent un
--- bracelet / un montant : on les crée par leurs contraintes propres plus bas ; ici les 21 autres, montant 0).
+-- Une anomalie ouverte de chacun des 21 types du schéma depuis 0104 (LATE_CHARGEBACK et CASH_TOPUP_OVER_LIMIT retirés
+-- de la liste fermée ; PSP_TOPUP_NOT_CREDITED exige un montant : on le crée plus bas ; ici les 20 autres, montant 0).
 CREATE TEMP TABLE kinds AS
 SELECT k, gen_random_uuid() AS id FROM unnest(ARRAY[
   'CASH_DIFF','CLOCK_SKEW','CARD_VELOCITY','IDEMPOTENCY_CONFLICT','CHAIN_BROKEN','COUNTER_DUPLICATE',
   'COUNTER_TIME_INVERSION','UID_MISMATCH','RETIRED_IDENTITY','SIGNATURE_MISMATCH',
   'OFFLINE_SHORTFALL','SEQ_GAP','VOID_CONFLICT','ONLINE_CONFIRMED_MISSING','NON_COMPLIANT_OPERATION',
-  'PERIOD_CLOSED_OPERATION','LATE_OFFLINE_SYNC','PSP_MISMATCH','PSP_TOPUP_OVER_LIMIT','EDGE_REPLAY_FAILED',
-  'LATE_CHARGEBACK']) AS k;
+  'PERIOD_CLOSED_OPERATION','LATE_OFFLINE_SYNC','PSP_MISMATCH','PSP_TOPUP_OVER_LIMIT','EDGE_REPLAY_FAILED']) AS k;
 GRANT SELECT ON kinds TO cashless_app, cashless_platform;
 INSERT INTO anomaly (id, operator_id, ledger_id, kind, amount)
 SELECT id, '00000000-0000-0000-0000-0000101ba001', '00000000-0000-0000-0000-0000101bc001', k, 0 FROM kinds;
@@ -52,8 +51,8 @@ CREATE FUNCTION pg_temp.jt() RETURNS int LANGUAGE sql AS
 SELECT is((SELECT string_agg(k, ',' ORDER BY k) FROM kinds WHERE anomaly_classifiable(k)),
   'CARD_VELOCITY,CASH_DIFF,CHAIN_BROKEN,CLOCK_SKEW,COUNTER_DUPLICATE,COUNTER_TIME_INVERSION,IDEMPOTENCY_CONFLICT,'
   'RETIRED_IDENTITY,SIGNATURE_MISMATCH,UID_MISMATCH', 'anomaly_classifiable : les 10 types de D1');
-SELECT is((SELECT count(*)::int FROM kinds WHERE NOT anomaly_classifiable(k)), 11,
-  'anomaly_classifiable : 11 des 21 types créés ici refusés (13 au total avec les deux types à contrainte propre)');
+SELECT is((SELECT count(*)::int FROM kinds WHERE NOT anomaly_classifiable(k)), 10,
+  'anomaly_classifiable : 10 des 20 types créés ici refusés (11 au total avec le type à contrainte propre)');
 SELECT ok(NOT anomaly_classifiable('PSP_TOPUP_NOT_CREDITED') AND NOT anomaly_classifiable('CASH_TOPUP_OVER_LIMIT')
           AND NOT anomaly_classifiable(NULL), 'anomaly_classifiable : types d''argent et NULL refusés');
 
@@ -100,7 +99,7 @@ SELECT throws_ok(format($q$SELECT classify_anomaly(%L, NULL, '00000000-0000-0000
                         (SELECT id FROM kinds WHERE k = 'CLOCK_SKEW')), 'CL069', NULL, 'CL069 : motif NULL');
 SELECT lives_ok(format($q$SELECT classify_anomaly(%L, repeat('a', 500), '00000000-0000-0000-0000-0000101bb001')$q$,
                        (SELECT id FROM kinds WHERE k = 'CLOCK_SKEW')), 'motif de 500 caractères accepté');
--- Les 11 autres types créés ici (et les deux types à contrainte propre) : CL067, statut inchangé.
+-- Les 10 autres types créés ici (et le type à contrainte propre) : CL067, statut inchangé.
 DO $$
 DECLARE r record; ok int := 0; wrong int := 0;
 BEGIN
@@ -114,7 +113,7 @@ BEGIN
   CREATE TEMP TABLE IF NOT EXISTS loop_result (ok int, wrong int);
   INSERT INTO loop_result VALUES (ok, wrong);
 END $$;
-SELECT is((SELECT ok FROM loop_result), 11, 'CL067 : chacun des 11 autres types créés ici refusé');
+SELECT is((SELECT ok FROM loop_result), 10, 'CL067 : chacun des 10 autres types créés ici refusé');
 SELECT is((SELECT wrong FROM loop_result), 0, 'aucun type non classable classé par la fonction');
 SELECT is((SELECT count(*)::int FROM anomaly WHERE id IN (SELECT id FROM kinds WHERE NOT anomaly_classifiable(k))
             AND (status <> 'OPEN' OR classified_by IS NOT NULL)), 0, 'types non classables : tous restés OPEN, non classés');

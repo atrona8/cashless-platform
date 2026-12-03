@@ -1,5 +1,6 @@
-// Mission 9b, WP14 : balayage d'isolation des 20 opérations ajoutées au contrat par la mission (liste figée
-// `test/support/mission-9b-operations.ts`, recoupée avec le contrat et avec `contract-additions.md`). Chaque opération est
+// Mission 9b, WP14 : balayage d'isolation des 18 opérations restantes parmi les 20 ajoutées au contrat par la mission (liste figée
+// `test/support/mission-9b-operations.ts`, recoupée avec le contrat et avec `contract-additions.md`, document historique : `postLateAdjustment` et
+// `createRefundRequest` en sont retirées, mission B). Chaque opération est
 // appelée par le personnel d'un AUTRE prestataire (B : OPERATOR_ADMIN puis ORGANIZER_ADMIN) sur les objets du prestataire A :
 // jamais de succès (403 ou 404), aucune donnée de A dans le corps, rien de modifié chez A ; puis sans jeton (401). Une
 // opération sans cas fait échouer le test. Les balayages des missions antérieures (`configuration-isolation`,
@@ -140,25 +141,6 @@ describe('balayage d’isolation des opérations de la mission 9b', () => {
       body: () => ({ transaction_id: randomUUID() }),
     },
     getLedgerReconciliation: { method: 'GET', path: () => `/ledgers/${a.ledger}/reconciliation` },
-    postLateAdjustment: {
-      method: 'POST',
-      path: () => `/ledgers/${a.ledger}/late-adjustments`,
-      body: () => ({
-        beneficiary_party_id: a.org,
-        amount: 100,
-        currency: 'XOF',
-        reason: 'Essai d’intrusion du balayage.',
-      }),
-    },
-    createRefundRequest: {
-      method: 'POST',
-      path: () => '/refund-requests',
-      body: () => ({
-        wallet_id: a.wallet,
-        destination: { method: 'WAVE', msisdn: '+221770000001' },
-        reason: 'Essai d’intrusion du balayage.',
-      }),
-    },
     getPartyStatement: {
       method: 'GET',
       path: () => `${ev()}/statements/ORGANIZER?party_id=${a.org}`,
@@ -228,14 +210,13 @@ describe('balayage d’isolation des opérations de la mission 9b', () => {
                 (SELECT count(*) FROM external_statement_line WHERE ledger_id = $1)::text AS lines,
                 (SELECT count(*) FROM external_statement_line WHERE ledger_id = $1 AND matched_tx_id IS NOT NULL)::text AS matched,
                 (SELECT count(*) FROM statement_import WHERE ledger_id = $1)::text AS imports,
-                (SELECT count(*) FROM refund_request WHERE ledger_id = $1)::text AS refunds,
                 (SELECT count(*) FROM account_mapping WHERE operator_id = $3)::text AS mappings`,
         [a.ledger, a.event, a.op],
       )
     )[0]!;
 
-  it('le contrat et le fichier des ajouts déclarent exactement ces 20 opérations, chacune a un cas, aucun cas orphelin', () => {
-    expect(MISSION_9B_OPERATIONS).toHaveLength(20);
+  it('le contrat et le fichier des ajouts déclarent exactement ces 18 opérations, chacune a un cas, aucun cas orphelin', () => {
+    expect(MISSION_9B_OPERATIONS).toHaveLength(18);
     const contract = parse(readFileSync(CONTRACT, 'utf8')) as {
       paths: Record<string, Record<string, { operationId?: string }>>;
     };

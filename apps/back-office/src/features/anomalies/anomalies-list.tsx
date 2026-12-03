@@ -1,0 +1,238 @@
+'use client';
+import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { DataTable } from '@/components/data-table';
+import { DateTime } from '@/components/date-time';
+import { ErrorBanner } from '@/components/error-banner';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { LoadMore } from '@/components/load-more';
+import { PageHeader } from '@/components/page-header';
+import { RequireOperation } from '@/components/require-operation';
+import { Loading } from '@/features/events/loading';
+import { Uv } from '@/components/uv';
+import { useCursorList } from '@/lib/api/use-cursor-list';
+import { useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
+import { useEvent } from '@/features/events/use-event';
+import { localToUtcIso } from '@/features/events/zoned';
+import { ShortId } from '@/features/sales/short-id';
+import { ClassifyDialog } from './classify-dialog';
+import { ANOMALY_KINDS, kindMessageKey, type Anomaly } from './kinds';
+import { anomaliesMessages } from './messages';
+
+export function AnomaliesList({ eventId }: { eventId?: string }) {
+  return (
+    <RequireOperation op="listAnomalies">
+      <AnomaliesTable eventId={eventId} />
+    </RequireOperation>
+  );
+}
+
+function AnomaliesTable({ eventId }: { eventId?: string }) {
+  const t = useT(anomaliesMessages);
+  const { can } = useStaff();
+  const event = useEvent(eventId);
+  const timeZone = event.data?.timezone;
+  const [status, setStatus] = useState<Anomaly['status'] | ''>('');
+  const [kind, setKind] = useState<Anomaly['kind'] | ''>('');
+  const [fromDraft, setFromDraft] = useState('');
+  const [toDraft, setToDraft] = useState('');
+  const [period, setPeriod] = useState<{ from?: string; to?: string }>({});
+  const [classifying, setClassifying] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'info' | 'warn'; text: string } | null>(null);
+
+  const list = useCursorList<Anomaly>('listAnomalies', {
+    event_id: eventId,
+    kind: kind || undefined,
+    status: status || undefined,
+    from: period.from,
+    to: period.to,
+  });
+  const firstLoad = list.loading && list.items.length === 0;
+  const kindLabel = (k: string) => {
+    const key = kindMessageKey(k, anomaliesMessages.fr);
+    return key ? t(key) : k;
+  };
+
+  return (
+    <>
+      <PageHeader title={t('list.title')} subtitle={event.data?.name} />
+      <form
+        className="mb-4 flex flex-wrap items-end gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPeriod({
+            from: localToUtcIso(fromDraft, timeZone),
+            to: localToUtcIso(toDraft, timeZone),
+          });
+        }}
+      >
+        <div>
+          <Label htmlFor="an-status">{t('filter.status')}</Label>
+          <select
+            id="an-status"
+            className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            value={status}
+            onChange={(e) => setStatus(e.target.value as Anomaly['status'] | '')}
+          >
+            <option value="">{t('filter.all')}</option>
+            <option value="OPEN">{t('status.OPEN')}</option>
+            <option value="RESOLVED">{t('status.RESOLVED')}</option>
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="an-kind">{t('filter.kind')}</Label>
+          <select
+            id="an-kind"
+            className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as Anomaly['kind'] | '')}
+          >
+            <option value="">{t('filter.all')}</option>
+            {ANOMALY_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {kindLabel(k)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="an-from">{t('filter.from')}</Label>
+          <Input
+            id="an-from"
+            type="datetime-local"
+            value={fromDraft}
+            onChange={(e) => setFromDraft(e.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="an-to">{t('filter.to')}</Label>
+          <Input
+            id="an-to"
+            type="datetime-local"
+            value={toDraft}
+            onChange={(e) => setToDraft(e.target.value)}
+          />
+        </div>
+        <Button type="submit" variant="secondary">
+          {t('filter.apply')}
+        </Button>
+        {period.from || period.to ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setFromDraft('');
+              setToDraft('');
+              setPeriod({});
+            }}
+          >
+            {t('filter.reset')}
+          </Button>
+        ) : null}
+      </form>
+      {!timeZone && !(eventId && event.isPending) ? (
+        <p className="mb-3 text-xs text-slate-500">{t('list.browserZone')}</p>
+      ) : null}
+      {notice ? (
+        <Banner tone={notice.tone} className="mb-3" role="status">
+          {notice.text}
+        </Banner>
+      ) : null}
+      {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
+      {firstLoad ? <Loading /> : null}
+      {!list.error && !firstLoad ? (
+        <DataTable<Anomaly>
+          emptyText={t('list.empty')}
+          rows={list.items}
+          rowKey={(a) => a.anomaly_id}
+          columns={[
+            {
+              key: 'date',
+              header: t('col.date'),
+              cell: (a) => <DateTime iso={a.created_at} timeZone={timeZone} />,
+            },
+            { key: 'kind', header: t('col.kind'), cell: (a) => kindLabel(a.kind) },
+            {
+              key: 'status',
+              header: t('col.status'),
+              cell: (a) => (
+                <Badge tone={a.status === 'OPEN' ? 'warn' : 'ok'}>{t(`status.${a.status}`)}</Badge>
+              ),
+            },
+            {
+              key: 'amount',
+              header: t('col.amount'),
+              cell: (a) => (a.amount === null ? '—' : <Uv minor={a.amount} />),
+            },
+            { key: 'event', header: t('col.event'), cell: (a) => <ShortId id={a.event_id} /> },
+            { key: 'media', header: t('col.media'), cell: (a) => <ShortId id={a.media_id} /> },
+            { key: 'device', header: t('col.device'), cell: (a) => <ShortId id={a.device_id} /> },
+            {
+              key: 'tx',
+              header: t('col.transaction'),
+              cell: (a) => <ShortId id={a.transaction_id} />,
+            },
+            {
+              key: 'classifiable',
+              header: t('col.classifiable'),
+              cell: (a) => (
+                <Badge tone={a.classifiable ? 'info' : 'neutral'}>
+                  {t(a.classifiable ? 'classifiable.yes' : 'classifiable.no')}
+                </Badge>
+              ),
+            },
+            {
+              key: 'action',
+              header: t('col.action'),
+              cell: (a) =>
+                a.classification ? (
+                  <div className="text-xs">
+                    <div>{t('classified.reason', { reason: a.classification.reason })}</div>
+                    <div className="text-slate-500">
+                      {t('classified.by', { id: a.classification.classified_by.slice(0, 8) })}{' '}
+                      <DateTime iso={a.classification.classified_at} timeZone={timeZone} />
+                    </div>
+                  </div>
+                ) : a.classifiable && can('classifyAnomaly') ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setNotice(null);
+                      setClassifying(a.anomaly_id);
+                    }}
+                  >
+                    {t('classify.button')}
+                  </Button>
+                ) : null,
+            },
+          ]}
+        />
+      ) : null}
+      <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+      {!list.hasMore && !list.error && !firstLoad && list.items.length > 0 ? (
+        <p className="mt-4 text-center text-sm text-slate-500">{t('list.end')}</p>
+      ) : null}
+      {classifying ? (
+        <ClassifyDialog
+          anomalyId={classifying}
+          onClose={() => setClassifying(null)}
+          onDone={() => {
+            setClassifying(null);
+            setNotice({ tone: 'info', text: t('classify.done') });
+            list.reload();
+          }}
+          onConflict={() => {
+            setClassifying(null);
+            setNotice({ tone: 'warn', text: t('classify.alreadyDone') });
+            list.reload();
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

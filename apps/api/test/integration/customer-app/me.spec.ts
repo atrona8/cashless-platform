@@ -144,11 +144,11 @@ describe('lectures de l’app festivalier (/me)', () => {
       currency: 'XOF',
       event: { event_id: w.ids.eventA, status: 'LIVE' },
       balance: { paid: 15_500, promo: 0, spendable: 15_500 },
-      refund: { eligible: false },
     });
     expect(wallet.media).toEqual([
       expect.objectContaining({ media_id: awaMedia, status: 'ACTIVE', wallet_id: awaWallet }),
     ]);
+    expect(wallet).not.toHaveProperty('refund');
     expect(contractViolations('Wallet', wallet)).toEqual([]);
     expect(JSON.stringify(res.body)).not.toContain(otherWallet);
   });

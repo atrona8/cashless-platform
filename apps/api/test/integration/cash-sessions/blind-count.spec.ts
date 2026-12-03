@@ -5,10 +5,10 @@
 //
 // Inventaire A27 (grep de `src/` sur `account_balance`, `FROM account`, `FROM posting`, `readSignedBalances`) :
 //  - `src/ledger/db/ledger-queries.ts` (`readSignedBalances`) : appelé par le seul moteur d'écriture, pour des
-//    comptes `WALLET_PROMO`, `WALLET_PAID`, `MERCHANT`, `CUSTOMER_CASH_DUE` ; jamais `CASH_DESK` ;
+//    comptes `WALLET_PROMO`, `WALLET_PAID`, `MERCHANT` ; jamais `CASH_DESK` ;
 //  - `media/taps/tap.service.ts`, `media/lifecycle/activation.service.ts`, `payments/payment-read.service.ts`,
 //    `reversals/reversal.service.ts` : soldes et lignes de comptes de PORTEFEUILLE (`wallet_id`) seulement ;
-//  - `media/lifecycle/counter-access.ts`, `cash-due.service.ts`, `cash-sessions.service.ts` : lisent l'identifiant
+//  - `media/lifecycle/counter-access.ts`, `cash-sessions.service.ts` : lisent l'identifiant
 //    ou le code du compte `CASH_DESK`, jamais son solde ; `cash-session-read.service.ts` : `cash_session` et
 //    `cash_session_count` seulement (`expected_amount` figé à la fermeture) ;
 //  - `participations.service.ts`, `sql-config-resolver.ts` : identifiants de comptes de participation / redevance.

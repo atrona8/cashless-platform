@@ -3,8 +3,7 @@
 import { breakage } from '../../../src/closing/calculators/breakage';
 import type { ClosingContext, RecordedStep } from '../../../src/closing/calculators/calculator';
 import { depositForfeit } from '../../../src/closing/calculators/deposit-forfeit';
-import { operatorFee, feeTotal } from '../../../src/closing/calculators/operator-fee';
-import { operatorFeeRegularization } from '../../../src/closing/calculators/operator-fee-regularization';
+import { operatorFee } from '../../../src/closing/calculators/operator-fee';
 import { pitchFees } from '../../../src/closing/calculators/pitch-fees';
 import { platformFee } from '../../../src/closing/calculators/platform-fee';
 import { promoExpiry } from '../../../src/closing/calculators/promo-expiry';
@@ -50,7 +49,6 @@ function context(
     ledgerId: ids.ledger,
     currency: 'XOF',
     config: scenarioConfig(config),
-    operatorFeeBasis: 'GROSS',
     now: new Date('2026-12-20T10:00:00Z'),
     recorded: new Map(),
     ...rest,
@@ -138,10 +136,8 @@ describe('PITCH_FEES (FR-005)', () => {
 });
 
 describe('OPERATOR_FEE et PLATFORM_FEE (FR-005)', () => {
-  it('frais 6 000 (HT 5 085 + TVA 915) ; assiette brute même en NET_OF_REFUNDS', async () => {
-    const result = await operatorFee.compute(
-      context(client(bases('100000', '6')), { operatorFeeBasis: 'NET_OF_REFUNDS' }),
-    );
+  it('frais 6 000 (HT 5 085 + TVA 915) ; assiette brute, sans régularisation (R-07)', async () => {
+    const result = await operatorFee.compute(context(client(bases('100000', '6'))));
     expect(result.total).toBe(6000n);
     expect(result.lines.map((l) => l.amount)).toEqual([5085n, 915n]);
     expect(result.summary).toMatchObject({ operatorFeeHt: 5085, bases: { TOPUP_AMOUNT: 100000 } });
@@ -164,61 +160,6 @@ describe('OPERATOR_FEE et PLATFORM_FEE (FR-005)', () => {
   });
 });
 
-describe('OPERATOR_FEE_REGULARIZATION (FR-005, R-04)', () => {
-  // Règle à minimum : 3 % des recharges, au moins 2 500, au plus 5 000.
-  const rule = { rateBps: 300n, min: 2500n, max: 5000n };
-  const config: Partial<ResolvedConfig> = { operatorFees: [{ basis: 'TOPUP_AMOUNT', rule }] };
-  const recorded = new Map<ClosingStep, RecordedStep>([
-    [
-      'OPERATOR_FEE',
-      {
-        status: 'DONE',
-        summary: { bases: { TOPUP_AMOUNT: 100000, PER_MEDIA: 6 } },
-        transactionIds: ['tx-fee'],
-      },
-    ],
-  ]);
-  const refunds =
-    (amount: string): Handler =>
-    (sql) => {
-      if (sql.includes('min(recorded_at)')) return [{ at: new Date('2026-12-12T10:00:00Z') }];
-      if (sql.includes("t.type = 'WALLET_REFUND'")) return [{ v: amount }];
-      return undefined;
-    };
-
-  it('GROSS : sans objet', async () => {
-    const result = await operatorFeeRegularization.compute(context(client(), { config }));
-    expect(result.applicable).toBe(false);
-  });
-
-  it('le delta est un double calcul avec min et max, pas le taux sur les remboursements', async () => {
-    const result = await operatorFeeRegularization.compute(
-      context(client(refunds('20000')), { config, operatorFeeBasis: 'NET_OF_REFUNDS', recorded }),
-    );
-    // Brut 3 000 ; net (80 000) 2 400 relevé au minimum 2 500 : delta 500. Le taux sur 20 000 donnerait 600.
-    expect(feeTotal(scenarioConfig(config), { TOPUP_AMOUNT: 100000n, PER_MEDIA: 0n })).toBe(3000n);
-    expect(result.applicable).toBe(true);
-    expect(result.total).toBe(500n);
-    expect(result.total).not.toBe((20_000n * rule.rateBps) / 10_000n);
-    expect(result.summary).toMatchObject({ refunded: 20000, delta: 500 });
-    expect(result.commands.map((c) => c.idempotencyKey)).toEqual([
-      'closing:event-1:OPERATOR_FEE_REGULARIZATION',
-    ]);
-  });
-
-  it('minimum qui absorbe le remboursement : delta nul, sans objet', async () => {
-    const result = await operatorFeeRegularization.compute(
-      context(client(refunds('5000')), {
-        config: { operatorFees: [{ basis: 'TOPUP_AMOUNT', rule: { rateBps: 300n, min: 3000n } }] },
-        operatorFeeBasis: 'NET_OF_REFUNDS',
-        recorded,
-      }),
-    );
-    expect(result.applicable).toBe(false);
-    expect(result.commands).toEqual([]);
-  });
-});
-
 describe('BREAKAGE (FR-006)', () => {
   const wallets =
     (rows: object[]): Handler =>
@@ -226,31 +167,46 @@ describe('BREAKAGE (FR-006)', () => {
       sql.includes('FROM account a JOIN account_balance') ? rows : undefined;
   const rows = [
     { wallet_id: 'W01', purpose: 'WALLET_PAID', balance: '9000' },
+    { wallet_id: 'W02', purpose: 'WALLET_PAID', balance: '2000' },
+    { wallet_id: 'W03', purpose: 'WALLET_PAID', balance: '12500' },
     { wallet_id: 'W05', purpose: 'WALLET_PAID', balance: '11000' },
   ];
 
-  it('20 000 partagés 16 000 (organisateur) et 4 000 (prestataire)', async () => {
+  it('34 500 partagés 27 600 (organisateur) et 6 900 (prestataire)', async () => {
     const result = await breakage.compute(context(client(wallets(rows))));
-    expect(result.total).toBe(20_000n);
-    expect(result.lines.map((l) => l.amount)).toEqual([16_000n, 4000n]);
+    expect(result.total).toBe(34_500n);
+    expect(result.lines.map((l) => l.amount)).toEqual([27_600n, 6900n]);
   });
 
   it('OPERATOR : 100 % au prestataire, breakage_organizer_bps ignoré', async () => {
     const result = await breakage.compute(
       context(client(wallets(rows)), { config: { breakageDestination: 'OPERATOR' } }),
     );
-    expect(result.lines.map((l) => [l.partyId, l.amount])).toEqual([[ids.operator, 20_000n]]);
+    expect(result.lines.map((l) => [l.partyId, l.amount])).toEqual([[ids.operator, 34_500n]]);
   });
 
-  it('LEGAL_ACCOUNT : une ligne du compte légal ; NONE : sans objet', async () => {
+  it('LEGAL_ACCOUNT : une ligne du compte légal', async () => {
     const legal = await breakage.compute(
       context(client(wallets(rows)), { config: { breakageDestination: 'LEGAL_ACCOUNT' } }),
     );
-    expect(legal.lines.map((l) => [l.label, l.amount])).toEqual([['Casse, compte légal', 20_000n]]);
-    const none = await breakage.compute(
-      context(client(), { config: { breakageDestination: 'NONE' } }),
-    );
-    expect(none.applicable).toBe(false);
+    expect(legal.lines.map((l) => [l.label, l.amount])).toEqual([['Casse, compte légal', 34_500n]]);
+  });
+
+  it('ne lit que les soldes WALLET_PAID, une écriture portant un portefeuille par solde non nul', async () => {
+    const seen: unknown[][] = [];
+    const spy: Handler = (sql, values) => {
+      if (!sql.includes('FROM account a JOIN account_balance')) return undefined;
+      seen.push(values);
+      return rows;
+    };
+    const result = await breakage.compute(context(client(spy)));
+    expect(seen[0]![1]).toEqual(['WALLET_PAID']);
+    expect(result.commands).toHaveLength(1);
+    expect(
+      (result.commands[0]!.payload as { wallets: { walletId: string }[] }).wallets.map(
+        (w) => w.walletId,
+      ),
+    ).toEqual(['W01', 'W02', 'W03', 'W05']);
   });
 
   it('aucun portefeuille à solde : sans objet', async () => {
