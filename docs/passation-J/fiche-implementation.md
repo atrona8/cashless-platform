@@ -125,3 +125,16 @@ différence non annoncée ; un `.sql` généré modifié ; une migration qui nom
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse (03/12/2026, `analysis-report.md`, verdict « prêt »)** :
+  - **U2** (WP02) : la garde 3 (type interdit sur `C-CONVERSION`) s'évalue sur `p_lines` (déjà en mémoire), **sans
+    requête** de plus, pour ne pas ralentir les paiements `PLATFORM` (NFR-002). Les gardes 1 et 2 ne tournent que pour
+    `TOPUP`, `TOPUP_CASH`, `REVERSAL`.
+  - **L2** (WP03) : `create_payout_batch` construit lui-même les lignes `PAYOUT_INITIATED` (`v_lines`, `M/0085`) :
+    la branche `PLATFORM` les construit aussi en SQL.
+  - **L1** (WP06) : la réponse de `getDeskDebt` sur un grand livre `LEGACY` est celle du contrat de WP04.
+  - **I1, I2, U1, I3** (WP10) : aligner `data-model.md` et `contracts/database-changes.md` sur `interfaces.md` (E1, E2,
+    E7) ; amender la spec : US4 (formule du versement = somme des droits nets, précision 3), cas limite « devise
+    différente » (une position par devise, aucun refus), SC-001 (« événements du modèle plateforme »). WP10 possède
+    pour cela `kitty-specs/conversion-uv-01M8VE70/{spec.md,data-model.md,contracts/database-changes.md}` en retouche
+    hors carte, à lister dans sa note.
