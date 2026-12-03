@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parse } from 'yaml';
+import { BFF_OPERATIONS, findOperation, type BffOperation } from '@/server/bff/operations';
+
+type Param = { name: string; in: string; $ref?: string; schema?: { enum?: string[] } };
+type Oper = { operationId: string; parameters?: Param[] };
+const spec = parse(
+  readFileSync(resolve(__dirname, '../../../../../packages/contracts/openapi.yaml'), 'utf8'),
+) as {
+  paths: Record<string, Record<string, Oper>>;
+  components: { parameters: Record<string, Param> };
+};
+
+const resolveParam = (p: Param): Param =>
+  p.$ref ? (spec.components.parameters[p.$ref.split('/').pop() as string] as Param) : p;
+
+function find(operationId: string) {
+  for (const [path, item] of Object.entries(spec.paths)) {
+    for (const [method, op] of Object.entries(item)) {
+      if (op && typeof op === 'object' && op.operationId === operationId) {
+        const all = [
+          ...((item as unknown as { parameters?: Param[] }).parameters ?? []),
+          ...(op.parameters ?? []),
+        ].map(resolveParam);
+        return { path, method: method.toUpperCase(), params: all };
+      }
+    }
+  }
+  return undefined;
+}
+
+describe('registre du relais et contrat (garde de C-001)', () => {
+  const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
+
+  it('compte exactement 24 opérations, deux POST seulement', () => {
+    expect(entries).toHaveLength(24);
+    const posts = entries.filter(([, o]) => o.method === 'POST').map(([n]) => n);
+    expect(posts.sort()).toEqual(['classifyAnomaly', 'searchCustomerByPhone']);
+  });
+
+  it.each(entries)('%s correspond au contrat', (name, op) => {
+    const found = find(name);
+    expect(found).toBeDefined();
+    expect(found!.method).toBe(op.method);
+    expect(found!.path).toBe(op.path);
+    const pathNames = [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+    expect([...op.pathParams]).toEqual(pathNames);
+    for (const n of op.pathParams) {
+      expect(found!.params.some((p) => p.in === 'path' && p.name === n)).toBe(true);
+    }
+    for (const [n, values] of Object.entries(op.enumParams ?? {})) {
+      const p = found!.params.find((x) => x.in === 'path' && x.name === n);
+      expect([...(p?.schema?.enum ?? [])].sort()).toEqual([...values].sort());
+    }
+    for (const q of op.query) {
+      expect(found!.params.some((p) => p.in === 'query' && p.name === q)).toBe(true);
+    }
+    if (op.idempotent) {
+      expect(found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name))).toBe(
+        true,
+      );
+    }
+  });
+
+  it('findOperation ignore les noms hérités d’Object', () => {
+    for (const n of ['constructor', '__proto__', 'toString', 'hasOwnProperty', '']) {
+      expect(findOperation(n)).toBeUndefined();
+    }
+  });
+});

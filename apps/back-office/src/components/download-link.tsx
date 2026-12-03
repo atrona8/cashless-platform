@@ -1,0 +1,24 @@
+import type { ReactNode } from 'react';
+import { bffDownloadHref } from '@/lib/api/bff-client';
+import type { BffOperationId } from '@/lib/api/types';
+
+/** Lien GET direct vers le relais : le cookie suit, aucun jeton dans l'adresse. */
+export function DownloadLink({
+  op,
+  params,
+  children,
+}: {
+  op: BffOperationId;
+  params: Record<string, string>;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={bffDownloadHref(op, params)}
+      download
+      className="inline-flex h-9 items-center rounded-md bg-slate-100 px-4 text-sm text-slate-900 hover:bg-slate-200"
+    >
+      {children}
+    </a>
+  );
+}

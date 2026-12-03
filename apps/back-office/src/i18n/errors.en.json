@@ -1,0 +1,20 @@
+{
+  "errors.generic": "Error {code}",
+  "errors.VALIDATION_FAILED": "Some information is invalid. Please check your input.",
+  "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "This kind of anomaly cannot be classified from the back-office.",
+  "errors.UNAUTHENTICATED": "Your session is no longer valid. Please sign in again.",
+  "errors.FORBIDDEN": "You are not allowed to do this.",
+  "errors.NOT_FOUND": "This item could not be found.",
+  "errors.RATE_LIMITED": "Too many requests, try again in {s} s.",
+  "errors.RATE_LIMITED_NO_DELAY": "Too many requests, try again in a few moments.",
+  "errors.INTERNAL_ERROR": "Something went wrong on our side. Please try again in a moment.",
+  "errors.SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again in a moment.",
+  "errors.IDEMPOTENCY_KEY_REQUIRED": "The request is incomplete. Please try again.",
+  "errors.IDEMPOTENCY_KEY_REUSED": "This request was already sent with different content. Reload the page.",
+  "errors.IDEMPOTENCY_KEY_IN_PROGRESS": "This request is already being processed. Please wait a moment.",
+  "errors.CONFLICT_STATE": "This item has already changed state. Reload the page.",
+  "errors.PAYLOAD_TOO_LARGE": "The request is too large.",
+  "errors.SESSION_EXPIRED": "Your session has expired. Please sign in again.",
+  "errors.NETWORK_ERROR": "Cannot reach the server. Check your connection.",
+  "errors.UNKNOWN": "An unexpected error occurred. Please try again."
+}

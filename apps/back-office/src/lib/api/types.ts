@@ -1,0 +1,56 @@
+import type { components, operations } from '@cashless/contracts';
+
+/**
+ * Les 24 opérations de la liste fermée du relais (`contracts/bff-operations.md`). Copie navigateur de la
+ * liste serveur `BFF_OPERATIONS` (WP04) : ce module ne doit pas importer le code serveur. Chaque nom est
+ * vérifié par le compilateur contre `operations` du contrat.
+ */
+export type BffOperationId = Extract<
+  keyof operations,
+  | 'getStaffProfile'
+  | 'listEvents'
+  | 'getEvent'
+  | 'getResolvedEventConfig'
+  | 'listEventSales'
+  | 'getSale'
+  | 'listAnomalies'
+  | 'classifyAnomaly'
+  | 'searchMedia'
+  | 'getWalletOverview'
+  | 'searchCustomerByPhone'
+  | 'listDevices'
+  | 'getDevice'
+  | 'listPhoneModels'
+  | 'listApprovalRequests'
+  | 'getApprovalRequest'
+  | 'getPartyStatement'
+  | 'getEventRemainingBalances'
+  | 'listCashSessions'
+  | 'getCashSession'
+  | 'listPayoutEntitlements'
+  | 'listPayouts'
+  | 'getLedgerReconciliation'
+  | 'exportAccounting'
+>;
+
+type OkStatus = 200 | 201 | 202;
+type JsonBody<R> = R extends { content: { 'application/json': infer B } } ? B : never;
+type OkResponses<R> = { [S in Extract<keyof R, OkStatus>]: JsonBody<R[S]> }[Extract<
+  keyof R,
+  OkStatus
+>];
+
+/** Corps JSON de la première réponse 2xx (200, 201 ou 202) de l'opération du contrat. */
+export type Ok<Op extends keyof operations> = operations[Op] extends { responses: infer R }
+  ? OkResponses<R>
+  : never;
+
+/** Profil de la personne du personnel (schéma du contrat). */
+export type StaffProfile = components['schemas']['StaffProfile'];
+
+/** Forme commune des pages à curseur du contrat. */
+export interface CursorPage<T> {
+  data: T[];
+  next_cursor?: string | null;
+  has_more: boolean;
+}
