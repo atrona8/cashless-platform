@@ -1,4 +1,5 @@
-// Registre : exactement les 26 types de la contrainte CHECK du schéma, chacun construit ou délégué (SC-004).
+// Registre : les 24 types encore écrits, chacun construit ou délégué (SC-004). La contrainte CHECK du schéma garde
+// en plus les deux types retirés (`WALLET_REFUND`, `BREAKAGE_REVERSAL`), refusés par `post_transaction` (ADR-302).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BUILDERS, plan, type Plan } from '../../../src/ledger/builders/registry';
@@ -12,8 +13,11 @@ import {
   command,
   originalLines,
   scenarioConfig,
+  noOfKey,
   walletBalancesBefore,
 } from './support/scenario-lines';
+
+const RETIRED = ['WALLET_REFUND', 'BREAKAGE_REVERSAL'];
 
 const SCHEMA = join(
   __dirname,
@@ -47,11 +51,15 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
   TOPUP: () => run(1, 'TOPUP', { walletId: 'W01', channel: 'WAVE', amount: 20_000n }),
   TOPUP_CASH: () => run(4, 'TOPUP_CASH', { walletId: 'W04', cashDesk: 'C1', amount: 10_000n }),
   PROMO_CREDIT: () => run(8, 'PROMO_CREDIT', { walletId: 'W06', amount: 6000n }, TWO_PEOPLE),
-  PROMO_EXPIRY: () => run(45, 'PROMO_EXPIRY', { walletId: 'W06', amount: 1000n }),
+  PROMO_EXPIRY: () =>
+    run(noOfKey('closing:EVT-2026:promo-expiry'), 'PROMO_EXPIRY', {
+      walletId: 'W06',
+      amount: 1000n,
+    }),
   ACTIVATION_FEE: () => run(9, 'ACTIVATION_FEE', { walletIds: ['W01'] }),
   DEPOSIT_TAKEN: () => run(5, 'DEPOSIT_TAKEN', {}),
   DEPOSIT_REFUNDED: () => run(23, 'DEPOSIT_REFUNDED', {}),
-  DEPOSIT_FORFEITED: () => run(44, 'DEPOSIT_FORFEITED', {}),
+  DEPOSIT_FORFEITED: () => run(noOfKey('deposit-forfeit:W04'), 'DEPOSIT_FORFEITED', {}),
   PURCHASE: () =>
     run(10, 'PURCHASE', { walletId: 'W01', participationId: 'FOOD', amount: 6000n }, {}, 'W01'),
   REVERSAL: () => run(16, 'REVERSAL', {}, { reversesId: 'tx-15' }),
@@ -66,12 +74,16 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
   PSP_SETTLEMENT: () => run(27, 'PSP_SETTLEMENT', { channel: 'WAVE', net: 19_800n }),
   CHARGEBACK: () =>
     run(3, 'CHARGEBACK', { walletId: 'W03', channel: 'CARTE', amount: 1000n }, {}, 'W03'),
-  WALLET_REFUND: () =>
-    run(41, 'WALLET_REFUND', { walletId: 'W02', amount: 2000n, moneyAccount: 'A-BANQUE' }),
-  BREAKAGE: () => run(43, 'BREAKAGE', { wallets: [{ walletId: 'W01', paid: 9000n }] }),
+  BREAKAGE: () =>
+    run(noOfKey('closing:EVT-2026:breakage'), 'BREAKAGE', {
+      wallets: [{ walletId: 'W01', paid: 9000n }],
+    }),
   PAYOUT_INITIATED: () =>
-    run(46, 'PAYOUT_INITIATED', { payouts: [{ beneficiary: 'ORGANIZER', amount: 100n }] }),
-  PAYOUT_CONFIRMED: () => run(47, 'PAYOUT_CONFIRMED', { amount: 100n, moneyAccount: 'A-BANQUE' }),
+    run(noOfKey('payout-batch:2027-02-16'), 'PAYOUT_INITIATED', {
+      payouts: [{ beneficiary: 'ORGANIZER', amount: 100n }],
+    }),
+  PAYOUT_CONFIRMED: () =>
+    run(noOfKey('bank:PAY-1007'), 'PAYOUT_CONFIRMED', { amount: 100n, moneyAccount: 'A-BANQUE' }),
   PAYOUT_FAILED: () => run(35, 'PAYOUT_FAILED', { amount: 100n, beneficiary: 'ORGANIZER' }),
   ADJUSTMENT: () =>
     run(
@@ -87,13 +99,6 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
     ),
   MERCHANT_DEBT_TRANSFER: () =>
     run(30, 'MERCHANT_DEBT_TRANSFER', { participationId: 'TEE', merchantBalance: -1n }),
-  BREAKAGE_REVERSAL: () =>
-    run(
-      43,
-      'BREAKAGE_REVERSAL',
-      { walletId: 'W01', amount: 10n, originalShares: { legal: 9000n } },
-      { source: 'BACKOFFICE', ...TWO_PEOPLE },
-    ),
 };
 
 const DELEGATED: Partial<Record<TransactionType, string>> = {
@@ -103,8 +108,9 @@ const DELEGATED: Partial<Record<TransactionType, string>> = {
 };
 
 describe('registre des constructeurs', () => {
-  it('clés = exactement les 26 types de la contrainte CHECK du schéma, dans le même ordre', () => {
-    expect(schemaTypes()).toEqual([...TRANSACTION_TYPES]);
+  it('clés = les types de la contrainte CHECK du schéma, moins les deux retirés (ADR-302)', () => {
+    expect(schemaTypes().filter((type) => !RETIRED.includes(type))).toEqual([...TRANSACTION_TYPES]);
+    expect(TRANSACTION_TYPES).toHaveLength(24);
     expect(Object.keys(BUILDERS).sort()).toEqual([...TRANSACTION_TYPES].sort());
   });
 
@@ -125,10 +131,13 @@ describe('registre des constructeurs', () => {
       kind: 'delegated',
       fn: 'preload_media',
     });
-    expect(run(41, 'WALLET_REFUND', { variant: 'CASH_DUE' })).toEqual({
-      kind: 'delegated',
-      fn: 'refund_cash_due',
-    });
+  });
+
+  it('types retirés : aucune entrée au registre, aucune commande ne se planifie', () => {
+    for (const type of RETIRED) {
+      expect(Object.keys(BUILDERS)).not.toContain(type);
+      expect(() => run(1, type as TransactionType, {})).toThrow(BuildError);
+    }
   });
 
   it('toute commande BACKOFFICE exige deux personnes distinctes', () => {

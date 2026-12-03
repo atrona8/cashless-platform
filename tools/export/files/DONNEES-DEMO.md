@@ -123,8 +123,6 @@ en-têtes de test.
 
 ## 4. Pas encore possible sur cette instance
 
-- **Remboursements** `refund-requests` : déclarés au contrat, **pas encore servis** (`404`), mission 9. Utilisez le
-  serveur simulé (`ACCES-API.md` §2) pour ces écrans. `refund.eligible` reste faux.
 - **Envoi réel du code** (SMS, WhatsApp, repli) : mission 12b ; ici le code vient de `X-Test-Otp-Code`. **KYC au
   guichet** : hors de cette instance.
 - Lectures servies avec le jeton (ou les en-têtes de test) : `GET /me` (`phone` = numéro vérifié ; vide pour un compte

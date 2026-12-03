@@ -420,7 +420,6 @@ describe('NFR-007, SC-006 : aucune fuite entre prestataires, routes de la missio
       ['POST /media/{}/deposit/refund', 'POST', `/media/${mediaA.id}/deposit/refund`, {}],
       ['POST /media/{}/replace', 'POST', `/media/${mediaA.id}/replace`, {}],
       ['POST /media/{}/reassignment', 'POST', `/media/${mediaA.id}/reassignment`, {}],
-      ['POST /media/{}/cash-due-refunds', 'POST', `/media/${mediaA.id}/cash-due-refunds`, {}],
       [
         'POST /media/activations',
         'POST',

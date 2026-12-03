@@ -1,7 +1,7 @@
 // `POST /kyc-verifications/{kyc_verification_id}/revoke` (`revokeKycVerification`, mission 10a,
 // WP06 ; FR-005, C-002) : opération à deux personnes (ADR-74), `202` avec la demande
 // `KYC_REVOCATION`, RIEN d'écrit sur l'identification ; une autre personne l'approuve par
-// `approveApprovalRequest`. Clé d'idempotence `bo:` (UUID). Modèle : `late-claims.controller.ts`.
+// `approveApprovalRequest`. Clé d'idempotence `bo:` (UUID). Modèle : `chargebacks.controller.ts`.
 import { Body, Controller, HttpCode, Param, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { respondAccepted } from '../approval/approval.service';

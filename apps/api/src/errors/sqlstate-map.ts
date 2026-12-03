@@ -31,7 +31,6 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL021: { code: 'SEQ_OUT_OF_RANGE', status: 409 },
   CL022: { code: 'TAP_UNUSABLE', status: 409 },
   CL023: { code: 'APPROVAL_INVALID', status: 409 },
-  CL024: { code: 'LATE_CLAIM_INVALID', status: 409 },
   // Terminaux (mission 5a : migrations 0022, 0023 ; traduction par le lot WP12).
   CL025: { code: 'ENROLLMENT_CODE_INVALID', status: 422 },
   CL026: { code: 'ENROLLMENT_CODE_EXPIRED', status: 422 },
@@ -89,8 +88,6 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   // Même réponse que le refus d'un lot non modifiable du service (`conflict()`), aucun code
   // exposé nouveau.
   CL056: { code: 'CONFLICT_STATE', status: 409 },
-  // CL057 : demande de remboursement insérée hors état initial (mission 11a, migration 0092).
-  CL057: { code: 'CONFLICT_STATE', status: 409 },
   // Mission 10a (migration 0096) : identification au guichet (`create_kyc_verification`, `revoke_kyc_verification`).
   CL060: { code: 'ACCOUNT_REQUIRED', status: 422 },
   CL061: { code: 'FORBIDDEN', status: 403 },

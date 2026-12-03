@@ -18,11 +18,6 @@ MediaReleaseRequest _$MediaReleaseRequestFromJson(Map<String, dynamic> json) =>
           : CashMovement.fromJson(
               json['refund_deposit_by'] as Map<String, dynamic>,
             ),
-      settleBalance: json['settle_balance'] == null
-          ? null
-          : CashMovement.fromJson(
-              json['settle_balance'] as Map<String, dynamic>,
-            ),
     );
 
 Map<String, dynamic> _$MediaReleaseRequestToJson(
@@ -32,5 +27,4 @@ Map<String, dynamic> _$MediaReleaseRequestToJson(
   'tap': instance.tap,
   'cash_session_id': instance.cashSessionId,
   'refund_deposit_by': instance.refundDepositBy,
-  'settle_balance': instance.settleBalance,
 };

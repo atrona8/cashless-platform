@@ -18,7 +18,6 @@ export const cases: XRolesCase[] = [
   { operationId: 'requestPspConfigurationChange' },
   { operationId: 'requestCashDeposit' },
   { operationId: 'requestWalletUnblock' },
-  { operationId: 'requestLateChargeback' },
   {
     operationId: 'listApprovalRequests',
     emptyForUndeclared: true,

@@ -36,7 +36,6 @@ describe('POST /anomalies/{anomaly_id}/classification', () => {
   let ledgerA2: string;
   let organizerAdminA2: TestPerson;
   let operatorAdminB: TestPerson;
-  let mediaA: string;
 
   const classify = (
     person: TestPerson,
@@ -55,21 +54,14 @@ describe('POST /anomalies/{anomaly_id}/classification', () => {
 
   const make = async (
     kind: string,
-    options: { operator?: string; ledger?: string | null; media?: string | null } = {},
+    options: { operator?: string; ledger?: string | null } = {},
   ): Promise<string> => {
     const id = randomUUID();
     const ledger = options.ledger === undefined ? w.ids.ledgerA : options.ledger;
     await owner(
-      `INSERT INTO anomaly (id, operator_id, ledger_id, kind, amount, media_id)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [
-        id,
-        options.operator ?? w.ops.a,
-        ledger,
-        kind,
-        ledger === null ? 0 : 1500,
-        options.media ?? null,
-      ],
+      `INSERT INTO anomaly (id, operator_id, ledger_id, kind, amount)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id, options.operator ?? w.ops.a, ledger, kind, ledger === null ? 0 : 1500],
     );
     return id;
   };
@@ -111,7 +103,6 @@ describe('POST /anomalies/{anomaly_id}/classification', () => {
     w = await createMediaWorld();
     organizerA2 = randomUUID();
     eventA2 = randomUUID();
-    mediaA = randomUUID();
     await withOwner(async (db: Client) => {
       const profile = (
         await db.query<{ id: string }>('SELECT id FROM jurisdiction_profile LIMIT 1')
@@ -130,10 +121,6 @@ describe('POST /anomalies/{anomaly_id}/classification', () => {
       ledgerA2 = (
         await db.query<{ ledger: string }>('SELECT open_event_ledger($1) AS ledger', [eventA2])
       ).rows[0]!.ledger;
-      await db.query(
-        `INSERT INTO media (id, operator_id, kind, token_hash) VALUES ($1, $2, 'CARD', $3)`,
-        [mediaA, w.ops.a, Buffer.from(randomUUID().replace(/-/g, '').padEnd(64, '0'), 'hex')],
-      );
       organizerAdminA2 = await w.idp.createPerson(db, {
         operatorId: w.ops.a,
         roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: organizerA2 }],
@@ -184,10 +171,10 @@ describe('POST /anomalies/{anomaly_id}/classification', () => {
     },
   );
 
-  it.each(['OFFLINE_SHORTFALL', 'PSP_TOPUP_NOT_CREDITED', 'CASH_TOPUP_OVER_LIMIT'])(
+  it.each(['OFFLINE_SHORTFALL', 'PSP_TOPUP_NOT_CREDITED'])(
     'type non classable %s : 422 avec le motif prévu, anomalie inchangée, rien d’audité',
     async (kind) => {
-      const id = await make(kind, kind === 'CASH_TOPUP_OVER_LIMIT' ? { media: mediaA } : {});
+      const id = await make(kind);
       const before = await ledgerState(w.ids.ledgerA);
       const res = await classify(w.operatorAdminA, id);
       expect(res.status).toBe(422);

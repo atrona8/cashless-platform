@@ -64,8 +64,8 @@ describe('processus maintenance : purges des terminaux sous cashless_maint', () 
     const { stale } = await seed();
     const { moduleRef, workers } = await start();
     try {
-      // Mission 8 (WP12) : deux travailleurs de passerelle s'ajoutent à la purge des terminaux ; mission 9a
-      // (WP03) : la promotion des demandes de remboursement échues ; mission 9b (WP12) : les huit travailleurs de
+      // Mission 8 (WP12) : deux travailleurs de passerelle s'ajoutent à la purge des terminaux ; la promotion des demandes de
+      // remboursement échues (mission 9a) est retirée (mission B) ; mission 9b (WP12) : les huit travailleurs de
       // scellement, de contrôle et de transactions longues (`long-transactions` en premier).
       // L'ordre d'enregistrement suit l'ordre de résolution de Nest : on compare l'ensemble, pas l'ordre.
       expect([...workers.names()].sort()).toEqual(
@@ -80,12 +80,11 @@ describe('processus maintenance : purges des terminaux sous cashless_maint', () 
           'seal-verify',
           'edge-silence',
           'edge-release-stuck',
-          'refund-promotion',
           'device-purge',
         ].sort(),
       );
       const lines = await workers.describe();
-      expect(lines).toHaveLength(12);
+      expect(lines).toHaveLength(11);
       expect(lines.filter((l) => /device-purge|nonces expirés/.test(l))).toHaveLength(1);
       expect(await present(stale)).toBe(1);
     } finally {

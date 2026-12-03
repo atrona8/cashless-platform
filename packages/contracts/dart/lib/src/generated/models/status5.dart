@@ -16,8 +16,6 @@ enum Status5 {
   reconciling('RECONCILING'),
   @JsonValue('SETTLING')
   settling('SETTLING'),
-  @JsonValue('REFUND_WINDOW')
-  refundWindow('REFUND_WINDOW'),
   @JsonValue('CLOSED')
   closed('CLOSED');
 

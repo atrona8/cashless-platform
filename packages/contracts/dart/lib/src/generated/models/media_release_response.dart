@@ -15,7 +15,6 @@ class MediaReleaseResponse {
     required this.mediaStatus,
     this.depositRefundTransactionId,
     this.promoExpiryTransactionId,
-    this.balanceRefundTransactionId,
     this.cashToHandBack,
     this.cashSessionId,
   });
@@ -33,10 +32,6 @@ class MediaReleaseResponse {
   /// Transaction `PROMO_EXPIRY` des crédits offerts restants (null s'il n'y en avait pas).
   @JsonKey(name: 'promo_expiry_transaction_id')
   final String? promoExpiryTransactionId;
-
-  /// Transaction `WALLET_REFUND` du solde payé (null si le solde payé était nul).
-  @JsonKey(name: 'balance_refund_transaction_id')
-  final String? balanceRefundTransactionId;
 
   /// Montant total en espèces à remettre au festivalier.
   @JsonKey(name: 'cash_to_hand_back')

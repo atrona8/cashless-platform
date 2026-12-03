@@ -8,7 +8,6 @@ import {
   buildReversal,
   buildTopup,
   buildTopupCash,
-  buildWalletRefund,
 } from '../../../../src/ledger/builders/festival';
 import {
   BuildError,
@@ -21,10 +20,13 @@ import {
   coded,
   command,
   expectedLines,
+  noOfKey,
   originalLines,
   scenarioConfig,
   walletBalancesBefore,
 } from '../support/scenario-lines';
+
+const PROMO_EXPIRY_NO = noOfKey('closing:EVT-2026:promo-expiry');
 
 const config = scenarioConfig();
 const ctx = (extra: Partial<BuildContext> = {}): BuildContext => ({ config, ...extra });
@@ -77,22 +79,9 @@ const CASES: [no: number, build: () => Line[]][] = [
   [21, () => purchase(21, 'W06', 'FOOD', 1000n)],
   [22, () => purchase(22, 'W04', 'FOOD', 9000n)],
   [
-    41,
-    () =>
-      buildWalletRefund(
-        command(41, { walletId: 'W02', amount: 2000n, moneyAccount: 'A-BANQUE' }),
-        ctx(),
-      ),
+    PROMO_EXPIRY_NO,
+    () => buildPromoExpiry(command(PROMO_EXPIRY_NO, { walletId: 'W06', amount: 1000n }), ctx()),
   ],
-  [
-    42,
-    () =>
-      buildWalletRefund(
-        command(42, { walletId: 'W03', amount: 12_500n, moneyAccount: 'A-BANQUE' }),
-        ctx(),
-      ),
-  ],
-  [45, () => buildPromoExpiry(command(45, { walletId: 'W06', amount: 1000n }), ctx())],
 ];
 
 describe('constructeurs « festival » — scénario de référence', () => {
@@ -104,8 +93,8 @@ describe('constructeurs « festival » — scénario de référence', () => {
 });
 
 describe('types du moteur', () => {
-  it('26 types de transaction', () => {
-    expect(TRANSACTION_TYPES).toHaveLength(26);
+  it('24 types de transaction (les deux remboursements du solde sont retirés, ADR-302)', () => {
+    expect(TRANSACTION_TYPES).toHaveLength(24);
   });
 
   it('paramètres décimaux convertis depuis le texte', () => {
@@ -180,16 +169,15 @@ describe('cas limites', () => {
     });
   });
 
-  it('recharge en espèces au-delà de la marge : le reste en espèces dues', () => {
+  it('recharge en espèces : tout le montant au portefeuille, sans découpage ni espèces dues', () => {
     const lines = buildTopupCash(
-      command(4, { walletId: 'W04', cashDesk: 'C1', amount: 10_000n, headroom: 3000n }),
+      command(4, { walletId: 'W04', cashDesk: 'C1', amount: 10_000n }),
       ctx(),
     );
     expectBalanced(lines);
     expect(lines).toEqual([
       { account: { code: 'A-CAISSE-C1' }, amount: 10_000n },
-      { account: { purpose: 'WALLET_PAID', walletId: 'W04' }, amount: -3000n },
-      { account: { purpose: 'CUSTOMER_CASH_DUE', walletId: 'W04' }, amount: -7000n },
+      { account: { purpose: 'WALLET_PAID', walletId: 'W04' }, amount: -10_000n },
     ]);
   });
 
@@ -200,15 +188,6 @@ describe('cas limites', () => {
     expect(() => buildReversal(command(16, {}, { reversesId: 'tx-15' }), ctx())).toThrow(
       BuildError,
     );
-  });
-
-  it('remboursement inférieur aux frais refusé', () => {
-    expect(() =>
-      buildWalletRefund(
-        command(41, { walletId: 'W02', amount: 500n, moneyAccount: 'A-BANQUE' }),
-        ctx(),
-      ),
-    ).toThrow(BuildError);
   });
 
   describe('CHARGEBACK', () => {

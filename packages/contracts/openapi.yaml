@@ -46,7 +46,7 @@ info:
         d'identité (OIDC, authentification renforcée) délivre un jeton de 5 min, à usage unique (`jti`), lié à
         l'action (`act` = operationId, `act_hash` = SHA-256 de la requête canonique). Le valideur transmis à la
         base est le `sub` du jeton. Jeton absent quand il est requis : `403 APPROVAL_REQUIRED` ; jeton refusé :
-        `403 APPROVAL_INVALID`. Opérations : `refundCashDue` et `releaseMedia` au-delà de
+        `403 APPROVAL_INVALID`. Opération : `releaseMedia`, pour la caution rendue au-delà de
         `event.cash_refund_single_max`.
       - Au back-office (asynchrone) : demande puis approbation. L'appel d'une opération à deux personnes ne
         l'exécute pas : il crée une demande (`ApprovalRequest`, expiration 24 h, paramètres figés) et répond
@@ -54,7 +54,7 @@ info:
         (`approveApprovalRequest` : décision puis exécution unique, avec le `sub` de SA session comme valideur)
         ou la refuse (`rejectApprovalRequest`). Demande expirée, déjà décidée ou décidée par son auteur :
         `409 APPROVAL_INVALID` (`CL023`). Opérations : `waiveSeqGap`, `importDeviceJournal`,
-        `revokeKycVerification`, `approveRefundRequest`, `postLateClaim`, `requestDebitAuthorityChange` avec
+        `revokeKycVerification`, `requestDebitAuthorityChange` avec
         `force = true`.
       - Règle des statuts : `403` quand la preuve jointe à la requête (le jeton) manque ou ne vaut rien ;
         `409` quand une demande enregistrée n'est plus dans un état qui permet la décision.
@@ -66,19 +66,17 @@ info:
     ## Statut de l'événement et écritures acceptées
     Résumé de ce que la base impose (`set_event_status`, `post_transaction`, `lock_settled_ledger`) ; le détail
     des types acceptés par statut est dans SPECIFICATION §12.1.
-    - `DRAFT`, `LIVE` : grand livre `OPEN`. `BREAKAGE` n'est jamais accepté en `LIVE`. `BREAKAGE_REVERSAL` exige une
-      casse antérieure sur le même portefeuille (bornes ADR-75, `409 LATE_CLAIM_INVALID`).
-    - `CLOSING` à `REFUND_WINDOW` : grand livre `CLOSING` ; recharges et ventes de source `ONLINE` refusées
+    - `DRAFT`, `LIVE` : grand livre `OPEN`. `BREAKAGE` n'est accepté en `LIVE` que pour la casse au guichet de retour.
+    - `CLOSING` à `SETTLING` : grand livre `CLOSING` ; recharges et ventes de source `ONLINE` refusées
       (`409 EVENT_CLOSING`, `CL004`). À partir de `RECONCILING`, l'autorité de débit DOIT être `CENTRAL`
       (sinon `409 CLOSING_CONDITION_NOT_MET`, `CL019`).
     - `CLOSED` : la base exige que toutes les positions soient soldées, par partie (droit net) ou par compte sans
-      titulaire, sauf les soldes restants autorisés : compte légal de casse, et, si la casse est `NONE`, soldes des
-      festivaliers et espèces dues (`L-ESP-A-RENDRE`). Sans solde restant, le grand livre passe `LOCKED` dans la
-      même transaction. Avec des soldes restants, il reste `CLOSING`, `locked_until` = date de clôture, et passe
-      `LOCKED` par `lock_settled_ledger` quand tout est soldé.
-    - Grand livre `LOCKED` : toute écriture est refusée (`409 LEDGER_LOCKED`, `CL003`), sauf les réclamations
-      tardives (casse réversible, ADR-67) : `BREAKAGE_REVERSAL`, `ADJUSTMENT` et `WALLET_REFUND`, de source
-      `BACKOFFICE`, à deux personnes, jusqu'à `ledger.late_claims_until` (voir `postLateClaim`).
+      titulaire, sauf le solde restant autorisé du compte légal de casse. Sans solde restant, le grand livre passe
+      `LOCKED` dans la même transaction. Avec un solde restant, il reste `CLOSING`, `locked_until` = date de
+      clôture, et passe `LOCKED` par `lock_settled_ledger` quand tout est soldé.
+    - Grand livre `LOCKED` : toute écriture est refusée (`409 LEDGER_LOCKED`, `CL003`), sans exception. Une
+      contestation par carte arrivée après le verrouillage est refusée de la même façon ; l'événement du
+      webhook est gardé et rien n'est écrit.
 
     ## Sécurité
     - `humanBearer` : JWT (OIDC) pour les humains ; rôles de SPECIFICATION §3.2 : `PLATFORM_ADMIN`,
@@ -137,8 +135,6 @@ tags:
     description: payment_request MERCHANT_QR et CUSTOMER_QR.
   - name: App client
     description: Authentification, portefeuilles, historique, rattachement de bracelet, remboursement.
-  - name: Remboursements
-    description: Traitement des demandes de remboursement et des réclamations tardives par le back-office.
   - name: Approbations
     description: Demandes d'approbation du back-office (deux personnes, ADR-74) — liste, consultation, approbation et exécution, refus.
   - name: Personnes
@@ -1628,26 +1624,22 @@ paths:
       x-process: public
       summary: Restitution du bracelet (release_media)
       description: |
-        Le bracelet rendu est libéré (`RELEASED`) ; l'argent ne suit jamais le bracelet. Préconditions
-        vérifiées par `release_media` : caution non `HELD` (`409 DEPOSIT_OUTSTANDING`), aucune espèce due au
-        détenteur (anomalie `CASH_TOPUP_OVER_LIMIT` ouverte : `409 MEDIA_STATE_INVALID`, `CL020` ; les rendre
-        d'abord par `refundCashDue`) et portefeuilles soldés (`409 BALANCE_OUTSTANDING`). L'API contrôle ces
-        préconditions avant l'appel et renvoie le code précis ; un autre refus `CL020` de la base donne
+        Le bracelet rendu est libéré (`RELEASED`) ; l'argent ne suit jamais le bracelet. Aucun solde ne ressort
+        vers le festivalier : la seule somme rendue est la caution (`refund_deposit_by`). Le serveur enchaîne,
+        dans l'ordre imposé par SPECIFICATION §7.9 : `refund_deposit` (`DEPOSIT_REFUNDED`, si la caution est
+        `HELD`) → expiration des crédits offerts restants du portefeuille (`PROMO_EXPIRY`, clé
+        `promo-expiry:<wallet_id>:<n° de rattachement>`) → versement du solde payé en casse définitive
+        (`BREAKAGE`, clé `breakage:<wallet_id>:<n° de rattachement>` ; rien si le solde payé est nul) →
+        `release_media` (exige un solde nul). Chaque étape a sa propre écriture ; la requête est idempotente dans
+        son ensemble, et l'appel vaut confirmation. Préconditions : caution `HELD` sans `refund_deposit_by` :
+        `409 DEPOSIT_OUTSTANDING` avant toute écriture ; portefeuille d'un autre grand livre que celui du
+        terminal, non soldé : `409 BALANCE_OUTSTANDING` ; autre refus `CL020` de la base :
         `409 MEDIA_STATE_INVALID`.
-        Cette opération ne rend que des **espèces**, depuis la caisse de la session `cash_session_id`, qui est
+        La caution n'est rendue qu'en **espèces**, depuis la caisse de la session `cash_session_id`, qui est
         la session `OPEN` du terminal (sans session ouverte, ou session fournie différente : `409 CONFLICT_STATE`).
-        La réponse renvoie `cash_session_id`. Elle ne
-        rembourse rien par carte ni vers un numéro mobile money saisi au guichet. Le solde payé se rembourse
-        autrement par les opérations prévues : demande de remboursement (`createMyRefundRequest`, numéro vérifié
-        du titulaire, ou un autre numéro aux conditions d'ADR-76, puis `approveRefundRequest`). Une caution `SEPARATE` payée par mobile money se rend par `refundDeposit`.
-        Si `settle_balance` est fourni, le serveur enchaîne dans l'ordre imposé
-        par SPECIFICATION §7.9 : `refund_deposit` (`DEPOSIT_REFUNDED`, si la caution est `HELD`) → expiration
-        des crédits offerts restants du portefeuille (`PROMO_EXPIRY`, clé
-        `promo-expiry:<wallet_id>:<n° de rattachement>`) → remboursement du solde payé en espèces (`WALLET_REFUND`,
-        frais de remboursement éventuels) → `release_media` (exige un solde nul). Chaque étape a sa propre
-        écriture ; la requête est idempotente dans son ensemble. Sans `settle_balance`, un solde offert non nul
-        est aussi refusé (`409 BALANCE_OUTSTANDING`).
-        Espèces rendues au-delà de `event.cash_refund_single_max` (ADR-53) : seconde personne obligatoire, par
+        La réponse renvoie `cash_session_id`. Une caution `SEPARATE` payée par mobile money se rend par
+        `refundDeposit`.
+        Caution rendue en espèces au-delà de `event.cash_refund_single_max` (ADR-53) : seconde personne obligatoire, par
         jeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,
         jeton refusé `403 APPROVAL_INVALID`. Le valideur écrit est le `sub` du jeton.
         Indisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).
@@ -1676,8 +1668,6 @@ paths:
               cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
               refund_deposit_by:
                 method: CASH
-              settle_balance:
-                method: CASH
       responses:
         '200':
           description: Bracelet restitué.
@@ -1695,80 +1685,6 @@ paths:
                 media_status: RELEASED
                 deposit_refund_transaction_id: 8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a
                 promo_expiry_transaction_id: null
-                balance_refund_transaction_id: 9e0f1a2b-3c4d-4e5f-9a6b-7c8d9e0f1a2b
-                cash_to_hand_back: 3500
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-
-  /media/{media_id}/partial-cash-refunds:
-    post:
-      tags: [Bracelets]
-      operationId: refundPartialCash
-      x-roles: [SUPERVISOR, CASHIER, DEVICE]
-      x-process: public
-      summary: Rendre en espèces une partie du solde payé sans restituer le bracelet
-      description: |
-        Permis seulement si le prestataire l'autorise (`cash_partial_refund_allowed`) et si l'événement l'active
-        (`cash_partial_refund_enabled`) ; sinon `422 REFUND_NOT_ALLOWED` (raison `PARTIAL_CASH_REFUND_DISABLED`).
-        Terminal `TOPUP_DESK` et personne `CASHIER` ou `SUPERVISOR` de l'événement. Session de caisse `OPEN` du
-        terminal (sans session ouverte : `409 CONFLICT_STATE`).
-        Le bracelet est lu et reste actif. Le passage est obligatoire : `tap_id` (passage déjà enregistré) OU `tap`
-        (lecture en ligne), exactement comme `releaseMedia` ; aucun des deux, ou les deux : `400`.
-        Le montant est débité du solde payé (montant brut). Les espèces remises valent le montant moins les frais de
-        `refund_policy`. Les crédits offerts et la caution restent inchangés.
-        Seconde personne obligatoire, par jeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74), quand le
-        cumul du jour UTC des rendus partiels du portefeuille (tous ses bracelets), montant compris, dépasse
-        `event.cash_refund_single_max` (ADR-53) ; sans jeton `403 APPROVAL_REQUIRED`, jeton refusé
-        `403 APPROVAL_INVALID`.
-        Indisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).
-        Codes possibles (tous déjà définis) : `403` `APPROVAL_REQUIRED`, `APPROVAL_INVALID`, `FORBIDDEN` ; `409`
-        `CONFLICT_STATE`, `DEBIT_AUTHORITY_EDGE`, `MEDIA_STATE_INVALID` ; `422` `REFUND_NOT_ALLOWED`,
-        `AMOUNT_OUT_OF_RANGE`, `INSUFFICIENT_FUNDS`, `VALIDATION_FAILED`.
-      security:
-        - deviceMtls: []
-          deviceToken: []
-          deviceSignature: []
-          staffBearer: []
-      parameters:
-        - $ref: '#/components/parameters/MediaId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/ApprovalToken'
-        - $ref: '#/components/parameters/DeviceRequestId'
-        - $ref: '#/components/parameters/SignatureInput'
-        - $ref: '#/components/parameters/Signature'
-        - $ref: '#/components/parameters/ContentDigest'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PartialCashRefundCreate'
-            example:
-              tap_id: 918301
-              amount: 2000
-      responses:
-        '201':
-          description: Montant rendu en espèces, bracelet toujours actif.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PartialCashRefund'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1930,87 +1846,6 @@ paths:
                 old_media_id: 1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f
                 new_media_id: 2e3f4051-6b7c-4d8e-9fa0-1b2c3d4e5f60
                 wallet_id: a1b2c3d4-e5f6-4789-8abc-def012345678
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-
-  /media/{media_id}/cash-due-refunds:
-    post:
-      tags: [Bracelets]
-      operationId: refundCashDue
-      x-roles: [SUPERVISOR, CASHIER, DEVICE]
-      x-process: public
-      summary: Rendre au guichet les espèces dues à un détenteur (refund_cash_due)
-      description: |
-        Rend en espèces la somme due au détenteur après une recharge espèces hors ligne au-delà d'un plafond
-        (ADR-63, anomalies `CASH_TOPUP_OVER_LIMIT` ouvertes du bracelet). Appelle `refund_cash_due`.
-        - Le montant est calculé par le serveur : somme des anomalies `CASH_TOPUP_OVER_LIMIT` OUVERTES de ce
-          bracelet. La requête n'a pas de champ montant ; la réponse donne le montant à remettre.
-        - Espèces uniquement : le compte de caisse est celui de la session de caisse `cash_session_id`, qui DOIT
-          être ouverte (`409 CONFLICT_STATE` sinon) et du même grand livre.
-        - Bracelet présenté : lecture `tap_id` ou `tap`, consommée par `consume_tap` (`409 TAP_UNUSABLE`).
-        - Au-delà de `event.cash_refund_single_max` (ADR-53) : seconde personne obligatoire, par jeton
-          d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,
-          jeton refusé (expiré, déjà utilisé, autre action, même personne) `403 APPROVAL_INVALID`. Le valideur
-          transmis à `refund_cash_due` est le `sub` du jeton.
-        - Écriture `WALLET_REFUND` (débit `L-ESP-A-RENDRE`, crédit caisse), source `ONLINE` ; les anomalies sont
-          closes. Idempotency-Key = `serial:seq` ; un rejeu renvoie le même résultat.
-        - Rien n'est dû : `409 MEDIA_STATE_INVALID` (`CL020`).
-        Rôle `CASHIER` ou `SUPERVISOR`. Servie par le central, y compris pendant `EDGE` (aucun débit de
-        portefeuille). À appeler avant `releaseMedia`, qui refuse tant que des espèces sont dues.
-      security:
-        - deviceMtls: []
-          deviceToken: []
-          deviceSignature: []
-          staffBearer: []
-      parameters:
-        - $ref: '#/components/parameters/MediaId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/ApprovalToken'
-        - $ref: '#/components/parameters/DeviceRequestId'
-        - $ref: '#/components/parameters/SignatureInput'
-        - $ref: '#/components/parameters/Signature'
-        - $ref: '#/components/parameters/ContentDigest'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CashDueRefundRequest'
-            example:
-              tap_id: 918520
-              cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
-      responses:
-        '201':
-          description: Espèces rendues ; remettre `amount` au détenteur.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CashDueRefundResult'
-              example:
-                transaction_id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
-                idempotency_key: C1-TPE:0042
-                media_id: 1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f
-                amount: 7000
-                currency: XOF
-                resolved_anomaly_ids: [e2f3a4b5-c6d7-4e8f-9a0b-1c2d3e4f5a6b]
-                approved_by: null
-                cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3017,7 +2852,7 @@ paths:
         session `OPEN` par caisse et par terminal (`409 CONFLICT_STATE` sinon). Grand livre `LIVE` ou `CLOSING`
         (`409` sinon). Terminal dont le mode d'application n'est pas `TOPUP_DESK` : `422 DEVICE_MODE_NOT_ALLOWED`.
         Aucune écriture comptable à l'ouverture. Les opérations en espèces du guichet (`createCashTopup`,
-        `takeDeposit`, `refundDeposit`, `refundCashDue`, `releaseMedia`) désignent la session ouverte du terminal.
+        `takeDeposit`, `refundDeposit`, `releaseMedia`) désignent la session ouverte du terminal.
         `Idempotency-Key` = `<série>:<seq>` (numérotation du terminal). Le terminal est celui qui signe : le corps
         ne le désigne pas.
       security:
@@ -3876,56 +3711,6 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
 
-  /chargebacks/{chargeback_id}/approval-requests:
-    post:
-      tags: [Approbations]
-      operationId: requestLateChargeback
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Demander l'écriture d'une contestation tardive (deux personnes)
-      description: |
-        Rôles `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN`. Action `LATE_CHARGEBACK`, cible la contestation reçue après
-        le verrouillage du grand livre. À l'approbation : écriture `CHARGEBACK` en source `BACKOFFICE`, dans les
-        bornes de la réclamation tardive (ADR-77). Contestation non tardive : `409 CONFLICT_STATE`.
-        Opération à deux personnes du back-office (ADR-74) : l'appel crée une demande d'approbation (`PENDING`) et
-        répond `202` ; rien n'est exécuté. Une autre personne (≠ auteur) l'approuve par `approveApprovalRequest`,
-        qui exécute l'action une seule fois. Ni l'événement ni le prestataire ne viennent du corps : ils sont lus
-        en base. Contestation d'un autre prestataire : `404`.
-      security:
-        - humanBearer: []
-      parameters:
-        - name: chargeback_id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-            example: {}
-      responses:
-        '202':
-          $ref: '#/components/responses/ApprovalRequestAccepted'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-
   # ---------------------------------------------------------------- Webhooks PSP
   /webhooks/{provider}/{psp_config_id}:
     post:
@@ -3974,8 +3759,8 @@ paths:
         6. Contestations carte (chargeback, ADR-77) : avant le verrouillage, écriture `CHARGEBACK` (source
            `PSP_WEBHOOK`) : compte PSP crédité, portefeuille débité jusqu'à son solde (puis bloqué), le reste au
            compte de pertes de la partie désignée par `contract.chargeback_bearer` (organisateur par défaut).
-           Après le verrouillage : aucune écriture directe ; anomalie `LATE_CHARGEBACK` et demande d'approbation
-           (action `LATE_CHARGEBACK`, ADR-74), écrite à l'approbation dans le grand livre verrouillé (bornes ADR-77).
+           Après le verrouillage du grand livre : la contestation est refusée (`CL003`), rien n'est écrit (ni anomalie, ni
+           demande d'approbation) ; l'événement du webhook est gardé.
         7. Recharge carte : 3-D Secure obligatoire ; plafond par carte et par jour
            (`event.card_topup_daily_max_per_card`), contrôlé à la NOTIFICATION (la carte est inconnue à
            l'initiation) : recharge `FAILED`, motif `CARD_DAILY_LIMIT`, anomalie `PSP_TOPUP_OVER_LIMIT` ;
@@ -5822,10 +5607,6 @@ paths:
                       - media_id: 1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f
                         status: ACTIVE
                         deposit_status: NONE
-                    refund:
-                      eligible: false
-                      deadline: '2027-02-14T23:59:59Z'
-                      fee: 500
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -6246,513 +6027,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-
-  /me/refund-requests:
-    post:
-      tags: [App client]
-      operationId: createMyRefundRequest
-      x-roles: [CUSTOMER]
-      summary: Demander le remboursement du solde
-      description: |
-        Possible pendant la fenêtre de remboursement (`event.refund_deadline`, minimum légal
-        `jurisdiction_profile.min_refund_window_days`). Le montant remboursé est le solde `paid` au moment du
-        traitement, moins les frais de remboursement (`fee_rule` PER_REFUND) ; les crédits offerts (promo)
-        ne sont jamais remboursés. Une seule demande ouverte par portefeuille (`409 REFUND_ALREADY_OPEN`).
-        Hors de la fenêtre : `422 REFUND_WINDOW_CLOSED` ; portefeuille non remboursable (solde payé nul,
-        destination non vérifiée…) : `422 REFUND_NOT_ALLOWED`. Traitement manuel en V1 (SPECIFICATION §8.5,
-        §11.4) : voir `approveRefundRequest` puis `confirmRefundRequest`.
-        Destination mobile money (ADR-76) : le numéro vérifié du titulaire, ou un AUTRE numéro aux conditions
-        suivantes. (1) Un code à usage unique envoyé au nouveau numéro (`requestCustomerOtp`) est joint à la
-        demande (`destination.new_number_otp`), sinon `422 REFUND_NOT_ALLOWED`. (2) Si le titulaire a un numéro
-        vérifié, un code lui est aussi envoyé avec un lien de décision (`decideRefundRequestAsHolder`) : la
-        demande est `AWAITING_HOLDER` ; confirmée, elle passe `REQUESTED` ; bloquée, `BLOCKED` ; sans réponse,
-        elle passe `REQUESTED` à `hold_until` = création + `event.refund_new_number_hold_hours` (48 h par défaut).
-        Bracelet anonyme (pas de numéro vérifié) : `REQUESTED` directement. (3) Au-delà de
-        `event.refund_new_number_max` (50 000 par défaut), `extra_check_required = true` : l'approbation exige une
-        vérification d'identité au guichet (bracelet présenté, pièce) ou par le back-office, notée dans la décision.
-        Demande créée par le back-office (virement bancaire, par exemple) : opération à ajouter, non décrite ici.
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefundRequestCreate'
-            example:
-              wallet_id: b2c3d4e5-f6a7-4890-9bcd-ef0123456789
-              destination:
-                method: WAVE
-                msisdn: '+221770000002'
-      responses:
-        '201':
-          description: Demande enregistrée.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RefundRequest'
-              example:
-                refund_request_id: RF-0001
-                wallet_id: b2c3d4e5-f6a7-4890-9bcd-ef0123456789
-                status: REQUESTED
-                estimated_amount: 1500
-                fee: 500
-                currency: XOF
-                destination:
-                  method: WAVE
-                  msisdn: '+221770000002'
-                transaction_id: null
-                created_at: '2026-12-20T09:00:00Z'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-    get:
-      tags: [App client]
-      operationId: listMyRefundRequests
-      x-roles: [CUSTOMER]
-      summary: Mes demandes de remboursement
-      parameters:
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Demandes.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/PageMeta'
-                  - type: object
-                    required: [data]
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          $ref: '#/components/schemas/RefundRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
-  # ---------------------------------------------------------------- Remboursements (back-office)
-  /refund-requests:
-    get:
-      tags: [Remboursements]
-      operationId: listRefundRequests
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Lister les demandes de remboursement (back-office)
-      parameters:
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/RefundRequestStatus'
-        - name: event_id
-          in: query
-          required: false
-          schema:
-            type: string
-            format: uuid
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Demandes.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/PageMeta'
-                  - type: object
-                    required: [data]
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          $ref: '#/components/schemas/RefundRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-    post:
-      tags: [Remboursements]
-      operationId: createRefundRequest
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      x-process: public
-      summary: Créer une demande de remboursement (back-office)
-      description: |
-        Crée, pour un portefeuille, une demande directement en `REQUESTED` (numéro non vérifié par l'app : le back-office
-        engage sa responsabilité). Destinations : `WAVE`, `ORANGE_MONEY` (avec `msisdn`) ou `BANK_TRANSFER` (avec `iban`,
-        validé ISO 13616 et normalisé ; masqué dans l'audit et les journaux). `requested_by` est l'auteur. La demande suit
-        ensuite `approveRefundRequest`. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefundRequestBackofficeCreate'
-      responses:
-        '201':
-          description: Demande créée (`REQUESTED`).
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RefundRequest'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-
-  /refund-requests/{refund_request_id}/holder-decision:
-    post:
-      tags: [App client]
-      operationId: decideRefundRequestAsHolder
-      x-roles: [PUBLIC]
-      summary: Le titulaire confirme ou bloque un remboursement vers un autre numéro (ADR-76)
-      description: |
-        Lien reçu sur le numéro vérifié du titulaire, avec un code à usage unique. `CONFIRM` : la demande passe
-        `REQUESTED`. `BLOCK` : elle passe `BLOCKED` (finale) et une alerte est levée pour le back-office.
-        Seulement depuis `AWAITING_HOLDER` avant `hold_until` (`409 CONFLICT_STATE` sinon). Code faux ou expiré :
-        `422 OTP_INVALID` ; protection contre les abus comme `requestCustomerOtp`.
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/RefundRequestId'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [decision, otp_request_id, code]
-              properties:
-                decision:
-                  type: string
-                  enum: [CONFIRM, BLOCK]
-                otp_request_id:
-                  type: string
-                code:
-                  type: string
-                  pattern: '^[0-9]{6}$'
-            example:
-              decision: BLOCK
-              otp_request_id: otp_01J9ZQ
-              code: '482913'
-      responses:
-        '200':
-          description: Décision enregistrée.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RefundRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-
-  /refund-requests/{refund_request_id}/approve:
-    post:
-      tags: [Remboursements]
-      operationId: approveRefundRequest
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Proposer l'approbation d'un remboursement (demande d'approbation WALLET_REFUND)
-      description: |
-        Remboursement manuel en V1 (SPECIFICATION §8.5, §11.4) : demande → approbation à deux → paiement
-        hors système → confirmation (`confirmRefundRequest`). Aucun virement n'est déclenché par l'API.
-        Opération à deux personnes du back-office (ADR-74, SPECIFICATION §3.2) : l'appel crée une demande
-        d'approbation (action `WALLET_REFUND`) et répond `202` avec la demande `PENDING` ; rien n'est exécuté.
-        Une seconde personne du back-office (≠ appelant) l'approuve par `approveApprovalRequest`, qui exécute
-        l'action une seule fois avec elle comme valideur et renvoie la `RefundRequest` dans `result`.
-        L'appelant est l'auteur ; le valideur DOIT être différent de l'appelant et de la personne qui a saisi la
-        demande de remboursement (`409 APPROVAL_INVALID` ou `403 FORBIDDEN` sinon). La demande de remboursement
-        reste `REQUESTED` jusqu'à l'exécution.
-        À l'exécution : transaction `WALLET_REFUND` (source `BACKOFFICE`, `created_by` = auteur,
-        `approved_by` = valideur ; sortie du solde `paid` vers le compte d'argent du moyen de
-        paiement, frais de remboursement éventuels), avec la clé `bo:<Idempotency-Key>` (clé de l'appel qui a
-        créé la demande d'approbation). La demande de remboursement passe `REQUESTED` → `PROCESSING` ; elle est
-        ensuite exportée pour paiement hors système.
-        Refus (à la création, puis de nouveau à l'exécution : demande `FAILED`) : demande qui n'est pas
-        `REQUESTED` (`409 CONFLICT_STATE`) ; `debit_authority = EDGE` (`409 DEBIT_AUTHORITY_EDGE`) ; fenêtre
-        close (`422 REFUND_WINDOW_CLOSED`).
-      parameters:
-        - $ref: '#/components/parameters/RefundRequestId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                note:
-                  type: string
-                  description: Note de l'auteur, gardée dans la demande d'approbation.
-            example:
-              note: Numéro Wave vérifié par code à usage unique.
-      responses:
-        '202':
-          $ref: '#/components/responses/ApprovalRequestAccepted'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-
-  /refund-requests/{refund_request_id}/confirm:
-    post:
-      tags: [Remboursements]
-      operationId: confirmRefundRequest
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Enregistrer le résultat du paiement hors système (PAID ou FAILED)
-      description: |
-        Après le paiement hors système, une personne du back-office enregistre le résultat (SPECIFICATION
-        §11.4, étape 5, même circuit que les versements) :
-        - `outcome = PAID` : la demande passe `PROCESSING` → `PAID` ; `external_reference` (référence Wave,
-          Orange Money…) est obligatoire. Aucune nouvelle écriture : l'argent est sorti par `WALLET_REFUND`.
-        - `outcome = FAILED` : la demande passe `PROCESSING` → `FAILED` ; `failure_reason` est obligatoire.
-          L'écriture `WALLET_REFUND` est contre-passée (`REVERSAL`, clé `bo:<Idempotency-Key>`) : le solde
-          payé est recrédité au portefeuille ; le festivalier peut faire une nouvelle demande.
-        Refus : demande qui n'est pas `PROCESSING` (`409 CONFLICT_STATE`) ; `debit_authority = EDGE` pour
-        un échec (`409 DEBIT_AUTHORITY_EDGE`).
-      parameters:
-        - $ref: '#/components/parameters/RefundRequestId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [outcome]
-              properties:
-                outcome:
-                  type: string
-                  enum: [PAID, FAILED]
-                external_reference:
-                  type: string
-                  description: Obligatoire si `outcome = PAID`.
-                failure_reason:
-                  type: string
-                  description: Obligatoire si `outcome = FAILED`.
-              oneOf:
-                - properties:
-                    outcome:
-                      const: PAID
-                  required: [external_reference]
-                - properties:
-                    outcome:
-                      const: FAILED
-                  required: [failure_reason]
-            examples:
-              paid:
-                summary: Paiement effectué
-                value:
-                  outcome: PAID
-                  external_reference: WAVE-TX-88213407
-              failed:
-                summary: Paiement échoué
-                value:
-                  outcome: FAILED
-                  failure_reason: Numéro Wave clôturé, paiement retourné.
-      responses:
-        '200':
-          description: Résultat enregistré.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RefundRequest'
-              example:
-                refund_request_id: RF-0001
-                wallet_id: b2c3d4e5-f6a7-4890-9bcd-ef0123456789
-                status: PAID
-                estimated_amount: 1500
-                fee: 500
-                currency: XOF
-                destination:
-                  method: WAVE
-                  msisdn: '+221770000002'
-                transaction_id: 2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d
-                approved_by: 6e5d4c3b-2a19-4f8e-9d7c-6b5a49382716
-                external_reference: WAVE-TX-88213407
-                created_at: '2026-12-20T09:00:00Z'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-
-  /refund-requests/{refund_request_id}/reject:
-    post:
-      tags: [Remboursements]
-      operationId: rejectRefundRequest
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Refuser une demande de remboursement
-      description: |
-        Depuis `REQUESTED` seulement (`409 CONFLICT_STATE` sinon) ; la demande passe `REJECTED`, sans
-        écriture. Clé d'idempotence au préfixe `bo:`.
-      parameters:
-        - $ref: '#/components/parameters/RefundRequestId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [reason]
-              properties:
-                reason:
-                  type: string
-            example:
-              reason: Numéro mobile money invalide, demande à refaire.
-      responses:
-        '200':
-          description: Demande refusée.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RefundRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-
-  /ledgers/{ledger_id}/late-claims:
-    post:
-      tags: [Remboursements]
-      operationId: postLateClaim
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Réclamation tardive après la casse (back-office, deux personnes)
-      description: |
-        Casse réversible (ADR-67). Un festivalier réclame son solde après la casse, sur un grand livre `LOCKED`,
-        jusqu'à `ledger.late_claims_until`. Il prouve son droit par le bracelet (`tap_id` lu par un terminal) ou
-        par son compte (portefeuille rattaché à un client).
-        Opération à deux personnes du back-office (ADR-74, SPECIFICATION §3.2) : l'appel crée une demande
-        d'approbation (action `LATE_CLAIM`) et répond `202` avec la demande `PENDING` ; rien n'est exécuté.
-        Une seconde personne du back-office (≠ appelant) l'approuve par `approveApprovalRequest`, qui exécute
-        l'action une seule fois avec elle comme valideur et renvoie le `LateClaimResult` dans `result`.
-        À l'exécution, le serveur écrit, en source `BACKOFFICE`, `created_by` = auteur de la demande et
-        `approved_by` = valideur :
-        1. `BREAKAGE_REVERSAL` : débit de chaque bénéficiaire de la casse, en proportion de sa part de la casse
-           initiale (ou du compte légal), crédit du portefeuille payé ; clé `bo:<Idempotency-Key>:reversal` ;
-        2. `WALLET_REFUND` : le détenteur des fonds paie le festivalier, hors système, comme pour
-           `approveRefundRequest` ; clé `bo:<Idempotency-Key>:refund`.
-        Chaque bénéficiaire rapporte ensuite sa part par une écriture `ADJUSTMENT` (hors de cette opération).
-        Refus (à la création, puis de nouveau à l'exécution : demande `FAILED`) : grand livre non `LOCKED`
-        (`409 CONFLICT_STATE` : utiliser le circuit normal de remboursement) ; `late_claims_until` dépassée ou
-        nulle (`409 LEDGER_LOCKED`, `CL003`) ; `debit_authority = EDGE` (`409 DEBIT_AUTHORITY_EDGE`).
-        Bornes contrôlées par la base (ADR-75, `409 LATE_CLAIM_INVALID`, `CL024`) : un seul portefeuille crédité,
-        comptes de casse débités au prorata de la casse d'origine (± 1), total annulé ≤ casse prise sur ce
-        portefeuille ; l'apport d'un bénéficiaire (`ADJUSTMENT`) ne dépasse pas ce qui a été annulé sur son compte de
-        casse ; le remboursement va d'un portefeuille vers un compte d'argent. Destination mobile money vers un
-        numéro autre que le numéro vérifié : conditions d'ADR-76 (voir `createMyRefundRequest`).
-      parameters:
-        - $ref: '#/components/parameters/LedgerId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LateClaimRequest'
-            example:
-              wallet_id: b2c3d4e5-f6a7-4890-9bcd-ef0123456789
-              amount: 4500
-              currency: XOF
-              proof:
-                kind: MEDIA_TAP
-                tap_id: 918777
-              destination:
-                method: WAVE
-                msisdn: '+221770000002'
-              reason: Festivalier absent pendant la fenêtre de remboursement, bracelet présenté.
-      responses:
-        '202':
-          $ref: '#/components/responses/ApprovalRequestAccepted'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
 
   # ---------------------------------------------------------------- Demandes d'approbation (back-office)
   /approval-requests:
@@ -8382,8 +7656,6 @@ paths:
         Crée la version suivante du niveau `OPERATOR` (contenu complet). Contrôles dans l'ordre : type, bornes fixes
         du catalogue, maximum du niveau supérieur ; premier échec : `422 VALIDATION_FAILED` (`violations`). Écriture
         concurrente : `409 CONFLICT_STATE`. Journalisé (`CONFIG_VERSION_CREATED`). Rôle : `OPERATOR_ADMIN`.
-        Clé `cash_partial_refund_allowed` : autorise le rendu partiel en espèces (niveau prestataire seul,
-        `OPERATOR_ADMIN`, défaut `false`).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -9048,8 +8320,7 @@ paths:
       description: |
         Dans une seule transaction : l'événement (`DRAFT`), son grand livre et ses comptes fixes (§5.2), la version 1
         de sa configuration et la ligne d'audit (`EVENT_CREATED`). `funds_holder` est obligatoire, sans valeur par
-        défaut (§4.4) ; `THIRD_PARTY` exige `funds_holder_party_id`. `refund_deadline` omise : fin + 30 jours, valeur
-        provisoire (`refund_deadline_source = PROVISIONAL_DEFAULT`). Réglage hors bornes (catalogue, maximum du
+        défaut (§4.4) ; `THIRD_PARTY` exige `funds_holder_party_id`. Réglage hors bornes (catalogue, maximum du
         prestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôles
         : `ORGANIZER_ADMIN` de l'organisateur, `OPERATOR_ADMIN`.
       parameters:
@@ -9182,8 +8453,6 @@ paths:
         Résout la cascade `PLATFORM → OPERATOR → ORGANIZER → EVENT` (§4.2) à la date `at` : pour chaque clé, la valeur
         du niveau le plus précis qui la définit, son niveau et sa version d'origine ; à défaut la valeur par défaut du
         catalogue, marquée `provisional` si elle vient de §17.2. `participation_id` ajoute le niveau `PARTICIPATION`.
-        Clé `cash_partial_refund_allowed` (niveau prestataire, `OPERATOR_ADMIN`, défaut `false`) : autorise le rendu
-        partiel en espèces.
         Rôles : lecture de l'événement.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
@@ -10806,7 +10075,7 @@ paths:
         Acquiert les cautions non rendues par tranches de 500 (`forfeit_batch_deposits`), retire les bracelets encore en
         circulation (`close_batch`) et invalide les codes de rattachement jamais associés à une puce (§7.7, §7.8). Une requête
         traite un nombre borné de tranches : tant que `remaining_deposits` > 0, le lot n'est pas clos et l'appelant relance.
-        Les portefeuilles restent remboursables. Rôle : `ORGANIZER_ADMIN` de l'organisateur.
+        Rôle : `ORGANIZER_ADMIN` de l'organisateur.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/BatchId'
@@ -11230,10 +10499,10 @@ paths:
       operationId: listEventClosingSteps
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
       x-process: public
-      summary: Lister les sept étapes de clôture d'un événement et leur état
+      summary: Lister les six étapes de clôture d'un événement et leur état
       description: |
-        Rend les sept étapes (`PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE`, `OPERATOR_FEE_REGULARIZATION`, `BREAKAGE`,
-        `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`) dans l'ordre de clôture, chacune à faire, faite ou sans objet. Lecture seule.
+        Rend les six étapes (`BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`,
+        `PLATFORM_FEE`) dans l'ordre de clôture, chacune à faire, faite ou sans objet. Lecture seule.
         Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`, `SUPERVISOR` (lecture).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
@@ -11356,7 +10625,7 @@ paths:
       x-process: public
       summary: Soldes restants des portefeuilles d'un événement
       description: |
-        Totaux des soldes non dépensés par nature (payé, espèces dues, offert) et nombre de portefeuilles concernés ; avec
+        Totaux des soldes non dépensés par nature (payé, offert) et nombre de portefeuilles concernés ; avec
         `format=csv`, une ligne par portefeuille en `text/csv`. Lecture seule. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
@@ -11385,8 +10654,8 @@ paths:
               schema:
                 type: string
               example: |
-                wallet_id,paid,cash_due,promo
-                3f2a6c1e-8b4d-4e7a-9c21-5d0b7e6a1f90,1500,0,0
+                wallet_id,paid,promo
+                3f2a6c1e-8b4d-4e7a-9c21-5d0b7e6a1f90,1500,0
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -11396,7 +10665,7 @@ paths:
 
   /ledgers/{ledger_id}/payout-entitlements:
     get:
-      tags: [Remboursements]
+      tags: []
       operationId: listPayoutEntitlements
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11437,7 +10706,7 @@ paths:
 
   /ledgers/{ledger_id}/payout-batches/approval-requests:
     post:
-      tags: [Remboursements]
+      tags: []
       operationId: requestPayoutBatch
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11480,7 +10749,7 @@ paths:
 
   /ledgers/{ledger_id}/payouts:
     get:
-      tags: [Remboursements]
+      tags: []
       operationId: listPayouts
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11535,7 +10804,7 @@ paths:
 
   /ledgers/{ledger_id}/payout-batches/{approval_request_id}/export:
     get:
-      tags: [Remboursements]
+      tags: []
       operationId: exportPayoutBatch
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11579,7 +10848,7 @@ paths:
 
   /payouts/{payout_id}/confirm:
     post:
-      tags: [Remboursements]
+      tags: []
       operationId: confirmPayout
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11632,7 +10901,7 @@ paths:
 
   /ledgers/{ledger_id}/accounts/{account_id}/statements:
     post:
-      tags: [Remboursements]
+      tags: []
       operationId: importAccountStatement
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11640,7 +10909,7 @@ paths:
       description: |
         Corps `text/csv` : `external_ref;value_date;amount;currency` (une ligne d'en-tête). Une devise ou un compte
         étrangers au grand livre sont refusés (`422 VALIDATION_FAILED`). Un réimport ne crée aucune ligne en double. Les lignes
-        sont rapprochées automatiquement par la table source (recharge PSP, litige, remboursement, versement) ; le résultat
+        sont rapprochées automatiquement par la table source (recharge PSP, litige, versement) ; le résultat
         compte les lignes créées, rapprochées et déjà présentes. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.
       parameters:
         - $ref: '#/components/parameters/LedgerId'
@@ -11711,7 +10980,7 @@ paths:
 
   /ledgers/{ledger_id}/statement-lines:
     get:
-      tags: [Remboursements]
+      tags: []
       operationId: listStatementLines
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11764,7 +11033,7 @@ paths:
 
   /statement-lines/{statement_line_id}/match:
     post:
-      tags: [Remboursements]
+      tags: []
       operationId: matchStatementLine
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
@@ -11817,7 +11086,7 @@ paths:
 
   /ledgers/{ledger_id}/reconciliation:
     get:
-      tags: [Remboursements]
+      tags: []
       operationId: getLedgerReconciliation
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
       x-process: public
@@ -11852,47 +11121,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-
-  /ledgers/{ledger_id}/late-adjustments:
-    post:
-      tags: [Remboursements]
-      operationId: postLateAdjustment
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      x-process: public
-      summary: Apport d'un bénéficiaire après une réclamation tardive (deux personnes)
-      description: |
-        Un bénéficiaire de la casse rapporte sa part après une annulation de casse (`postLateClaim`). Opération à deux
-        personnes du back-office : crée une demande d'approbation (action `ADJUSTMENT`) et répond `202` ; rien n'est exécuté
-        avant l'approbation. À l'exécution, une écriture `ADJUSTMENT` est écrite sur le grand livre `LOCKED`, bornée par la base :
-        l'apport ne dépasse pas ce qui a été annulé sur le compte de casse du bénéficiaire (`409 LATE_CLAIM_INVALID`, `CL024`).
-        Autres refus : grand livre non `LOCKED` (`409 CONFLICT_STATE`), `late_claims_until` dépassée (`409 LEDGER_LOCKED`),
-        `DEBIT_AUTHORITY_EDGE`. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/LedgerId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LateAdjustmentRequest'
-      responses:
-        '202':
-          $ref: '#/components/responses/ApprovalRequestAccepted'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
 
   /operators/{operator_id}/events/{event_id}/statements/{party_kind}:
     get:
@@ -13155,12 +12383,6 @@ components:
       schema:
         type: integer
         minimum: 1
-    RefundRequestId:
-      name: refund_request_id
-      in: path
-      required: true
-      schema:
-        type: string
     CashSessionId:
       name: cash_session_id
       in: path
@@ -13366,7 +12588,7 @@ components:
         Conflit d'état ou d'idempotence (`IDEMPOTENCY_KEY_REUSED`, `DEBIT_AUTHORITY_EDGE`,
         `DEBIT_AUTHORITY_MOVING`, `HANDOVER_INVALID_STATE`, `CHAIN_BROKEN`, `ALREADY_REVERSED`,
         `MEDIA_STATE_INVALID`, `SEQ_OUT_OF_RANGE`, `TAP_UNUSABLE`, `APPROVAL_INVALID` pour une demande
-        d'approbation expirée ou déjà décidée, `LATE_CLAIM_INVALID` pour une réclamation tardive hors bornes,
+        d'approbation expirée ou déjà décidée,
         `VENDOR_SESSION_INVALID`, `PAYMENT_REQUEST_NOT_PENDING`…).
         `DEBIT_AUTHORITY_EDGE` et `DEBIT_AUTHORITY_MOVING` ne sont pas des refus définitifs : rejouer la même
         requête, avec la même clé, vers l'autorité indiquée ou suivante (sync_protocol.md §5.1, §9).
@@ -13550,10 +12772,10 @@ components:
             properties:
               field:
                 type: string
-                description: Réglage refusé (`refund_deadline`, `cash_refund_single_max`…).
+                description: Réglage refusé (`cash_refund_single_max`…).
               rule:
                 type: string
-                description: Identifiant stable de la règle (`jurisdiction.min_refund_window_days`, `catalog.range`, `operator.cash_refund_single_max_cap`…).
+                description: Identifiant stable de la règle (`catalog.range`, `operator.cash_refund_single_max_cap`…).
               requested:
                 description: Valeur demandée.
               limit:
@@ -13630,7 +12852,7 @@ components:
         - `MEDIA_SIGNATURE_MISSING` (422) : signature d'originalité absente alors que la puce en a une enregistrée
           (résultat `SIGNATURE_MISSING`) ; relire le bracelet. Pas de liste noire.
         - `MEDIA_STATE_INVALID` (409, `CL020`) : bracelet ou lot dans un état qui ne permet pas l'action
-          (remplacement, restitution avec espèces dues, rendu d'espèces sans somme due, lot, caution).
+          (remplacement, lot, caution).
         - `MEDIA_WRONG_EVENT` (422) : bracelet d'un lot d'un autre événement.
         - `MEDIA_BATCH_INACTIVE` (422) : lot du bracelet non `ACTIVE`.
         - `MEDIA_CLAIM_INVALID` (422) : code de rattachement inconnu ou déjà utilisé (réponse identique).
@@ -13686,17 +12908,13 @@ components:
         - `PSP_REJECTED` (422) : paiement refusé par le PSP.
         - `WEBHOOK_SIGNATURE_INVALID` (401) : signature HMAC du webhook entrant invalide.
         - `WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` (401) : horodatage du webhook hors tolérance (rejeu suspect).
-        - `REFUND_NOT_ALLOWED` (422) : remboursement impossible (solde payé nul, destination non vérifiée…).
-        - `REFUND_WINDOW_CLOSED` (422) : fenêtre de remboursement close.
-        - `REFUND_ALREADY_OPEN` (409) : une demande de remboursement est déjà ouverte pour ce portefeuille.
         - `OTP_INVALID` (422) : code à usage unique faux, expiré ou déjà utilisé.
         - `CARD_DAILY_LIMIT` (422) : plafond de recharge par carte et par jour atteint (ADR-77). Contrôlé à la
           notification, jamais à l'initiation : c'est le motif d'échec d'une recharge (`failure_reason`).
         - `OTP_RATE_LIMITED` (429) : trop de demandes ou d'essais de code à usage unique (défauts : 3 envois par
           numéro sur 15 min, 10 demandes par IP et par heure, 5 essais par code puis blocage du numéro 30 min).
-        - `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. demande de
-          remboursement qui n'est pas `REQUESTED` à l'approbation ; opération en espèces sans session de caisse
-          ouverte pour le terminal, ADR-89).
+        - `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. opération en espèces
+          sans session de caisse ouverte pour le terminal, ADR-89).
         - `EVENT_TRANSITION_INVALID` (409, `CL018`) : passage de statut d'événement non prévu (ADR-51).
         - `CLOSING_CONDITION_NOT_MET` (409, `CL019`) : condition de clôture calculable non remplie ; le détail nomme la condition (ADR-51).
         - `ENROLLMENT_EVENT_CLOSED` (422, `CL031`) : création d'un code d'enrôlement ou enrôlement refusé pour un
@@ -13790,9 +13008,6 @@ components:
         - PSP_REJECTED
         - WEBHOOK_SIGNATURE_INVALID
         - WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE
-        - REFUND_NOT_ALLOWED
-        - REFUND_WINDOW_CLOSED
-        - REFUND_ALREADY_OPEN
         - OTP_INVALID
         - OTP_RATE_LIMITED
         - CONFLICT_STATE
@@ -13800,7 +13015,6 @@ components:
         - CLOSING_CONDITION_NOT_MET
         - APPROVAL_REQUIRED
         - APPROVAL_INVALID
-        - LATE_CLAIM_INVALID
         - CARD_DAILY_LIMIT
         - DEVICE_SIGNATURE_INVALID
         - DEVICE_SERIAL_IN_USE
@@ -13850,8 +13064,8 @@ components:
       description: Liste fermée des types du grand livre (contrainte CHECK de journal_transaction.type ; voir SPECIFICATION.md).
       enum: [TOPUP, TOPUP_CASH, PROMO_CREDIT, PROMO_EXPIRY, ACTIVATION_FEE, DEPOSIT_TAKEN, DEPOSIT_REFUNDED,
              DEPOSIT_FORFEITED, PURCHASE, REVERSAL, PITCH_FEE, OPERATOR_FEE, PLATFORM_FEE, ANOMALY_RESOLUTION,
-             CASH_CLOSE, CASH_DEPOSIT, PSP_SETTLEMENT, CHARGEBACK, WALLET_REFUND, BREAKAGE, PAYOUT_INITIATED,
-             PAYOUT_CONFIRMED, PAYOUT_FAILED, ADJUSTMENT, MERCHANT_DEBT_TRANSFER, BREAKAGE_REVERSAL]
+             CASH_CLOSE, CASH_DEPOSIT, PSP_SETTLEMENT, CHARGEBACK, BREAKAGE, PAYOUT_INITIATED,
+             PAYOUT_CONFIRMED, PAYOUT_FAILED, ADJUSTMENT, MERCHANT_DEBT_TRANSFER]
     TransactionSource:
       type: string
       enum: [ONLINE, OFFLINE_SYNC, EDGE_SYNC, PSP_WEBHOOK, BATCH, BACKOFFICE]
@@ -13866,11 +13080,11 @@ components:
         paid:
           type: integer
           format: int64
-          description: Crédits payés (WALLET_PAID), remboursables.
+          description: Crédits payés (WALLET_PAID).
         promo:
           type: integer
           format: int64
-          description: Crédits offerts (WALLET_PROMO), non remboursables.
+          description: Crédits offerts (WALLET_PROMO).
 
     # ------------------------------------------------------------ Terminaux
     DeviceAppMode:
@@ -14506,7 +13720,7 @@ components:
               type: string
             status:
               type: string
-              enum: [DRAFT, LIVE, CLOSING, RECONCILING, SETTLING, REFUND_WINDOW, CLOSED]
+              enum: [DRAFT, LIVE, CLOSING, RECONCILING, SETTLING, CLOSED]
             activation_modes:
               type: array
               items:
@@ -14889,8 +14103,7 @@ components:
     MoneyMovement:
       type: object
       description: |
-        Moyen d'encaissement / de restitution hors portefeuille. Pour un remboursement : jamais `CARD` en V1 ;
-        mobile money vers un numéro autre que le numéro vérifié du titulaire : conditions d'ADR-76.
+        Moyen d'encaissement / de restitution hors portefeuille.
       required: [method]
       properties:
         method:
@@ -15006,71 +14219,6 @@ components:
             être celle-là (sinon `409 CONFLICT_STATE`).
         refund_deposit_by:
           $ref: '#/components/schemas/CashMovement'
-        settle_balance:
-          $ref: '#/components/schemas/CashMovement'
-    PartialCashRefundCreate:
-      type: object
-      additionalProperties: false
-      required: [amount]
-      description: |
-        Passage obligatoire, par `tap_id` (passage déjà enregistré) OU `tap` (lecture en ligne), exactement comme
-        `releaseMedia` ; aucun des deux, ou les deux : `400`.
-      properties:
-        tap_id:
-          type: integer
-          format: int64
-          minimum: 0
-        tap:
-          $ref: '#/components/schemas/TapInput'
-        amount:
-          type: integer
-          format: int64
-          minimum: 1
-          description: Montant débité du solde payé, en unités mineures.
-    PartialCashRefund:
-      type: object
-      description: Rendu partiel en espèces. Montants en unités mineures.
-      required: [transaction_id, media_id, wallet_id, amount_debited, fee, cash_handed, paid_balance_after,
-                 day_cumulative, approved_by, cash_session_id]
-      properties:
-        transaction_id:
-          type: string
-          format: uuid
-        media_id:
-          type: string
-          format: uuid
-        wallet_id:
-          type: string
-          format: uuid
-        amount_debited:
-          type: integer
-          format: int64
-          description: Montant débité du solde payé (brut).
-        fee:
-          type: integer
-          format: int64
-          description: Frais retenus (`refund_policy`).
-        cash_handed:
-          type: integer
-          format: int64
-          description: Espèces remises, soit le montant débité moins les frais.
-        paid_balance_after:
-          type: integer
-          format: int64
-          description: Solde payé du portefeuille après le rendu.
-        day_cumulative:
-          type: integer
-          format: int64
-          description: Cumul du jour UTC des rendus partiels du portefeuille, ce rendu compris.
-        approved_by:
-          type:
-            - string
-            - 'null'
-          format: uuid
-          description: Seconde personne (`sub` du jeton d'approbation) ; null si elle n'était pas requise.
-        cash_session_id:
-          type: string
-          format: uuid
     MediaReleaseResponse:
       type: object
       required: [media_id, media_status]
@@ -15091,12 +14239,6 @@ components:
             - 'null'
           format: uuid
           description: Transaction `PROMO_EXPIRY` des crédits offerts restants (null s'il n'y en avait pas).
-        balance_refund_transaction_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
-          description: Transaction `WALLET_REFUND` du solde payé (null si le solde payé était nul).
         cash_to_hand_back:
           type: integer
           format: int64
@@ -15228,7 +14370,7 @@ components:
       type: object
       description: |
         Vendeur auquel le serveur a attribué la vente ou l'annulation (d'après la session de vendeur). Ni PIN, ni
-        empreinte, ni compteur d'échecs. Absent pour une opération sans vendeur (recharge, remboursement).
+        empreinte, ni compteur d'échecs. Absent pour une opération sans vendeur (recharge).
       required: [vendor_id, display_name]
       properties:
         vendor_id:
@@ -16926,7 +16068,7 @@ components:
           type: string
         status:
           type: string
-          enum: [DRAFT, LIVE, CLOSING, RECONCILING, SETTLING, REFUND_WINDOW, CLOSED]
+          enum: [DRAFT, LIVE, CLOSING, RECONCILING, SETTLING, CLOSED]
         activation_modes:
           type: array
           items:
@@ -17376,57 +16518,6 @@ components:
         method:
           type: string
           const: CASH
-    CashDueRefundRequest:
-      type: object
-      description: |
-        Pas de champ montant. Le serveur le calcule (anomalies `CASH_TOPUP_OVER_LIMIT` ouvertes du bracelet).
-        `cash_session_id` est facultatif : le compte crédité est la caisse du terminal, dont la session doit être
-        `OPEN` (`409 CONFLICT_STATE` sinon) ; fourni, il DOIT être cette session.
-      properties:
-        tap_id:
-          type: integer
-          format: int64
-        tap:
-          $ref: '#/components/schemas/TapInput'
-        cash_session_id:
-          type: string
-          format: uuid
-          description: Session de caisse ouverte du terminal ; son compte de caisse est crédité.
-      oneOf:
-        - required: [tap_id]
-        - required: [tap]
-    CashDueRefundResult:
-      type: object
-      required: [transaction_id, idempotency_key, media_id, amount, currency, resolved_anomaly_ids]
-      properties:
-        transaction_id:
-          type: string
-          format: uuid
-          description: Transaction `WALLET_REFUND` (débit `L-ESP-A-RENDRE`, crédit caisse).
-        idempotency_key:
-          type: string
-        media_id:
-          type: string
-          format: uuid
-        amount:
-          $ref: '#/components/schemas/Amount'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        resolved_anomaly_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        approved_by:
-          type:
-            - string
-            - 'null'
-          format: uuid
-          description: Valideur (`sub` du jeton d'approbation sur place), ou null sous le plafond.
-        cash_session_id:
-          type: string
-          format: uuid
-          description: Session de caisse dont le compte a été crédité.
     CashSession:
       type: object
       description: |
@@ -17589,67 +16680,6 @@ components:
           type:
             - string
             - 'null'
-    LateClaimRequest:
-      type: object
-      required: [wallet_id, amount, currency, proof, destination, reason]
-      properties:
-        wallet_id:
-          type: string
-          format: uuid
-        amount:
-          $ref: '#/components/schemas/Amount'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        proof:
-          type: object
-          required: [kind]
-          properties:
-            kind:
-              type: string
-              enum: [MEDIA_TAP, CUSTOMER_ACCOUNT]
-            tap_id:
-              type: integer
-              format: int64
-              description: Obligatoire si `kind = MEDIA_TAP`.
-        destination:
-          type: object
-          required: [method]
-          properties:
-            method:
-              type: string
-              enum: [CASH, WAVE, ORANGE_MONEY, BANK_TRANSFER]
-            msisdn:
-              type: string
-              pattern: '^\+[1-9][0-9]{6,14}$'
-            iban:
-              type: string
-        reason:
-          type: string
-          minLength: 10
-    LateClaimResult:
-      type: object
-      required: [ledger_id, wallet_id, amount, currency, breakage_reversal_transaction_id, wallet_refund_transaction_id, approved_by]
-      properties:
-        ledger_id:
-          type: string
-          format: uuid
-        wallet_id:
-          type: string
-          format: uuid
-        amount:
-          $ref: '#/components/schemas/Amount'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        breakage_reversal_transaction_id:
-          type: string
-          format: uuid
-        wallet_refund_transaction_id:
-          type: string
-          format: uuid
-        approved_by:
-          type: string
-          format: uuid
-          description: Valideur (`decided_by` de la demande d'approbation).
     DeviceJournalImport:
       type: object
       required: [batches, reason]
@@ -17691,7 +16721,7 @@ components:
       description: |
         Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :
         `WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →
-        `revokeKycVerification` ; `WALLET_REFUND` → `approveRefundRequest` ; `LATE_CLAIM` → `postLateClaim` ;
+        `revokeKycVerification` ;
         `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,
         `ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations
         du back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.
@@ -17706,14 +16736,14 @@ components:
         `requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.
         Recharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`
         (charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge
-        `{wallet_id}`) ; `LATE_CHARGEBACK` → `requestLateChargeback` ; `PSP_CONFIGURATION` →
+        `{wallet_id}`) ; `PSP_CONFIGURATION` →
         `requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`
         pour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;
         `psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`
         (événement `LIVE`).
         Paiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée
         par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
-      enum: [LATE_CLAIM, ADJUSTMENT, ANOMALY_RESOLUTION, WAIVE_SEQ_GAP, FORCE_CENTRAL_AUTHORITY, REINSTATE_MEDIA, PAYOUT, DEVICE_JOURNAL_IMPORT, KYC_REVOCATION, PSP_CONFIGURATION, EVENT_PSP_SELECTION, WALLET_REFUND, LATE_CHARGEBACK,
+      enum: [ADJUSTMENT, ANOMALY_RESOLUTION, WAIVE_SEQ_GAP, FORCE_CENTRAL_AUTHORITY, REINSTATE_MEDIA, PAYOUT, DEVICE_JOURNAL_IMPORT, KYC_REVOCATION, PSP_CONFIGURATION, EVENT_PSP_SELECTION,
              WALLET_UNBLOCK, CASH_DEPOSIT,
              EVENT_GO_LIVE, EVENT_SETTINGS_CHANGE, EVENT_OPERATOR_SETTINGS_CHANGE, PARTICIPATION_CHANGE, FEE_RULE_CHANGE,
              CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, JURISDICTION_LIMITS_CHANGE,
@@ -17743,7 +16773,7 @@ components:
             - string
             - 'null'
           format: uuid
-          description: Objet visé (terminal, identification, grand livre, demande de remboursement…).
+          description: Objet visé (terminal, identification, grand livre…).
         payload:
           type: object
           additionalProperties: true
@@ -17789,7 +16819,7 @@ components:
           additionalProperties: true
           description: |
             Si `EXECUTED` : réponse de l'opération exécutée (`SeqStatus`, `DeviceJournalImportResult`,
-            `KycVerification`, `RefundRequest`, `LateClaimResult`, `DebitAuthorityState` selon l'action).
+            `KycVerification`, `DebitAuthorityState` selon l'action).
         failure_code:
           oneOf:
             - $ref: '#/components/schemas/ProblemCode'
@@ -18012,7 +17042,7 @@ components:
           format: uuid
     Wallet:
       type: object
-      required: [wallet_id, status, kyc_level, currency, event, balance, balance_as_of, media, refund]
+      required: [wallet_id, status, kyc_level, currency, event, balance, balance_as_of, media]
       properties:
         wallet_id:
           type: string
@@ -18047,20 +17077,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerMedia'
-        refund:
-          type: object
-          required: [eligible]
-          properties:
-            eligible:
-              type: boolean
-            deadline:
-              type:
-                - string
-                - 'null'
-              format: date-time
-            fee:
-              type: integer
-              format: int64
     WalletMovement:
       type: object
       required: [transaction_id, type, source, occurred_at, amount, currency, label]
@@ -18119,121 +17135,6 @@ components:
           type: string
           format: uuid
           description: Portefeuille existant du client à utiliser (sinon créé).
-    RefundRequestStatus:
-      type: string
-      description: |
-        Traitement manuel en V1 : `REQUESTED` → `PROCESSING` (approuvée par une seconde personne,
-        `WALLET_REFUND` écrite, paiement hors système en cours) → `PAID` (confirmé) ou `FAILED` (échec
-        enregistré, `WALLET_REFUND` contre-passée). `REQUESTED` → `REJECTED` (refus du back-office).
-        `CANCELLED` : demande retirée avant approbation.
-        Autre numéro (ADR-76) : `AWAITING_HOLDER` (le titulaire a reçu un code ; confirmation, blocage, ou passage
-        automatique à `REQUESTED` à `hold_until`) ; `BLOCKED` (bloquée par le titulaire, finale).
-      enum: [AWAITING_HOLDER, REQUESTED, PROCESSING, PAID, FAILED, REJECTED, CANCELLED, BLOCKED]
-    RefundRequestCreate:
-      type: object
-      required: [wallet_id, destination]
-      properties:
-        wallet_id:
-          type: string
-          format: uuid
-        destination:
-          type: object
-          required: [method]
-          description: |
-            Canaux de remboursement (ADR-53) : `WAVE` et `ORANGE_MONEY` vers le numéro vérifié du titulaire, ou un
-            autre numéro avec `new_number_otp` (ADR-76) ;
-            `BANK_TRANSFER` (avec `iban`) réservé aux demandes créées par le back-office. Le remboursement par carte
-            n'existe pas en V1. Le remboursement en espèces se fait au guichet (pas de demande).
-          properties:
-            method:
-              type: string
-              enum: [WAVE, ORANGE_MONEY, BANK_TRANSFER]
-            msisdn:
-              type: string
-              pattern: '^\+[1-9][0-9]{6,14}$'
-            new_number_otp:
-              type: object
-              description: Obligatoire si `msisdn` n'est pas le numéro vérifié du titulaire (ADR-76).
-              required: [otp_request_id, code]
-              properties:
-                otp_request_id:
-                  type: string
-                code:
-                  type: string
-                  pattern: '^[0-9]{6}$'
-            iban:
-              type: string
-    RefundRequest:
-      type: object
-      required: [refund_request_id, wallet_id, status, currency, destination, created_at]
-      properties:
-        refund_request_id:
-          type: string
-        wallet_id:
-          type: string
-          format: uuid
-        status:
-          $ref: '#/components/schemas/RefundRequestStatus'
-        estimated_amount:
-          type: integer
-          format: int64
-        fee:
-          type: integer
-          format: int64
-        currency:
-          $ref: '#/components/schemas/Currency'
-        destination:
-          type: object
-          properties:
-            method:
-              type: string
-            msisdn:
-              type: string
-            iban:
-              type: string
-        transaction_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
-          description: Transaction `WALLET_REFUND` écrite à l'approbation.
-        approved_by:
-          type:
-            - string
-            - 'null'
-          format: uuid
-          description: Seconde personne ayant approuvé (≠ auteur).
-        new_number:
-          type: boolean
-          description: Destination différente du numéro vérifié du titulaire (ADR-76).
-        hold_until:
-          type:
-            - string
-            - 'null'
-          format: date-time
-          description: Fin de l'attente de la décision du titulaire (`AWAITING_HOLDER`).
-        extra_check_required:
-          type: boolean
-          description: "Montant au-delà de `event.refund_new_number_max` vers un autre numéro : vérification d'identité exigée avant approbation."
-        external_reference:
-          type:
-            - string
-            - 'null'
-          description: Référence du paiement hors système (renseignée à la confirmation `PAID`).
-        failure_reason:
-          type:
-            - string
-            - 'null'
-        reversal_transaction_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
-          description: Contre-passation (`REVERSAL`) de `WALLET_REFUND` si le paiement a échoué.
-        created_at:
-          $ref: '#/components/schemas/Timestamp'
-        reject_reason:
-          type: string
     StaffRole:
       type: string
       description: |
@@ -18397,14 +17298,14 @@ components:
     EventStatus:
       type: string
       description: Statut d'un événement (§12.1). Ne change que par `transitionEventStatus`.
-      enum: [DRAFT, LIVE, CLOSING, RECONCILING, SETTLING, REFUND_WINDOW, CLOSED]
+      enum: [DRAFT, LIVE, CLOSING, RECONCILING, SETTLING, CLOSED]
     JurisdictionProfile:
       type: object
       description: |
         Version d'un profil de législation (`jurisdiction_profile`, §4.1) : règles d'un pays qui bornent la
         configuration. Jamais modifiée ; une nouvelle version la remplace à sa date d'effet. Montants en unités
         mineures de la devise du pays.
-      required: [profile_id, country_code, version, valid_from, breakage_destination, late_claim_years, rules, provisional_fields]
+      required: [profile_id, country_code, version, valid_from, breakage_destination, rules, provisional_fields]
       properties:
         profile_id:
           type: string
@@ -18418,15 +17319,9 @@ components:
         valid_from:
           type: string
           format: date
-        min_refund_window_days:
-          type:
-            - integer
-            - 'null'
-          minimum: 0
-          description: Délai minimal de remboursement après la fin de l'événement ; `null` = pas d'obligation.
         breakage_destination:
           type: string
-          enum: [ORGANIZER, OPERATOR, LEGAL_ACCOUNT, NONE]
+          enum: [ORGANIZER, OPERATOR, LEGAL_ACCOUNT]
           description: Destination des soldes non réclamés (§5.5).
         max_wallet_balance:
           type:
@@ -18454,11 +17349,6 @@ components:
             - integer
             - 'null'
           format: int64
-        late_claim_years:
-          type: integer
-          minimum: 0
-          maximum: 10
-          description: Années de réclamation tardive après la clôture (ADR-67) ; 0 = casse définitive.
         rules:
           type: object
           additionalProperties: true
@@ -18489,14 +17379,9 @@ components:
         valid_from:
           type: string
           format: date
-        min_refund_window_days:
-          type:
-            - integer
-            - 'null'
-          minimum: 0
         breakage_destination:
           type: string
-          enum: [ORGANIZER, OPERATOR, LEGAL_ACCOUNT, NONE]
+          enum: [ORGANIZER, OPERATOR, LEGAL_ACCOUNT]
         max_wallet_balance:
           type:
             - integer
@@ -18527,10 +17412,6 @@ components:
             - 'null'
           format: int64
           minimum: 0
-        late_claim_years:
-          type: integer
-          minimum: 0
-          maximum: 10
         rules:
           type: object
           additionalProperties: true
@@ -18855,20 +17736,17 @@ components:
       type: object
       description: |
         Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par
-        l'`ORGANIZER_ADMIN` : nom, dates, `refund_deadline`, `identity_mode`, `activation_modes`,
-        `lost_media_policy`, `cash_refund_single_max`, `cash_partial_refund_enabled`, `reversal_window_minutes`. Réglés
+        l'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,
+        `lost_media_policy`, `cash_refund_single_max`, `reversal_window_minutes`. Réglés
         par l'`OPERATOR_ADMIN` : les réglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`,
-        `refund_new_number_*`, `card_*`. `cash_partial_refund_enabled` (facultatif, défaut `false`) active le rendu
-        partiel en espèces au guichet (`refundPartialCash`) ; l'activer alors que le prestataire ne l'autorise pas :
-        `422 VALIDATION_FAILED` (règle `operator.cash_partial_refund_allowed`).
+        `card_*`.
       required: [event_id, operator_id, organizer_id, name, currency, timezone, status, starts_at, ends_at,
-                 refund_deadline, refund_deadline_source, jurisdiction_id, contract_id, funds_holder,
-                 funds_holder_party_id, issuer, identity_mode, activation_modes, lost_media_policy,
-                 tap_replay_window_seconds, cash_refund_single_max, sync_deadline_hours, refund_new_number_max,
-                 refund_new_number_hold_hours, card_topup_daily_max_per_card, card_alert_cards_per_wallet,
+                 jurisdiction_id, contract_id, funds_holder, funds_holder_party_id, issuer, identity_mode,
+                 activation_modes, lost_media_policy, tap_replay_window_seconds, cash_refund_single_max,
+                 sync_deadline_hours, card_topup_daily_max_per_card, card_alert_cards_per_wallet,
                  online_connect_timeout_ms, online_total_timeout_ms, online_retries, pending_sync_seconds,
-                 reconcile_sync_seconds, heartbeat_seconds, reversal_window_minutes, local_retention_days,
-                 ledger_id, config_version_id]
+                 reconcile_sync_seconds, heartbeat_seconds, reversal_window_minutes, local_retention_days, ledger_id,
+                 config_version_id]
       properties:
         event_id:
           type: string
@@ -18898,18 +17776,6 @@ components:
             - string
             - 'null'
           format: date-time
-        refund_deadline:
-          type:
-            - string
-            - 'null'
-          format: date-time
-          description: Date limite de remboursement, bornée par `min_refund_window_days` du profil de législation.
-        refund_deadline_source:
-          type:
-            - string
-            - 'null'
-          enum: [EXPLICIT, PROVISIONAL_DEFAULT, null]
-          description: '`PROVISIONAL_DEFAULT` : fin + 30 jours (§17.2), à confirmer.'
         jurisdiction_id:
           type: string
           format: uuid
@@ -18953,21 +17819,10 @@ components:
           format: int64
           minimum: 0
           description: Remboursement en espèces par une seule personne jusqu'à ce montant (ADR-53), plafonné par le prestataire.
-        cash_partial_refund_enabled:
-          type: boolean
-          description: Rendu partiel en espèces activé pour l'événement (défaut `false`) ; exige l'autorisation du prestataire.
         sync_deadline_hours:
           type: integer
           minimum: 1
           maximum: 720
-        refund_new_number_max:
-          type: integer
-          format: int64
-          minimum: 0
-        refund_new_number_hold_hours:
-          type: integer
-          minimum: 0
-          maximum: 168
         card_topup_daily_max_per_card:
           type: integer
           format: int64
@@ -19046,11 +17901,6 @@ components:
             - string
             - 'null'
           format: date-time
-        refund_deadline:
-          type:
-            - string
-            - 'null'
-          format: date-time
         jurisdiction_id:
           type: string
           format: uuid
@@ -19095,12 +17945,10 @@ components:
       type: object
       description: |
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
-        `refund_deadline`, `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,
+        `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,
-        `cash_partial_refund_enabled`, `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
+        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
         Devise, fuseau et organisateur ne changent pas ; `funds_holder` et `issuer` seulement en `DRAFT`.
-        `cash_partial_refund_enabled` à `true` alors que le prestataire ne l'autorise pas (clé
-        `cash_partial_refund_allowed`) : `422 VALIDATION_FAILED` (règle `operator.cash_partial_refund_allowed`).
       minProperties: 1
       additionalProperties: false
       properties:
@@ -19114,11 +17962,6 @@ components:
             - 'null'
           format: date-time
         ends_at:
-          type:
-            - string
-            - 'null'
-          format: date-time
-        refund_deadline:
           type:
             - string
             - 'null'
@@ -19158,8 +18001,6 @@ components:
           type: integer
           format: int64
           minimum: 0
-        cash_partial_refund_enabled:
-          type: boolean
         reversal_window_minutes:
           type: integer
           minimum: 0
@@ -19172,14 +18013,6 @@ components:
           type: integer
           minimum: 1
           maximum: 720
-        refund_new_number_max:
-          type: integer
-          format: int64
-          minimum: 0
-        refund_new_number_hold_hours:
-          type: integer
-          minimum: 0
-          maximum: 168
         card_topup_daily_max_per_card:
           type: integer
           format: int64
@@ -19226,7 +18059,7 @@ components:
           description: |
             Identifiant stable. `DATABASE` : `TRANSITION_ALLOWED`, `DEVICES_CAUGHT_UP`, `DEBIT_AUTHORITY_CENTRAL`,
             `SUSPENSE_ZERO`, `PARTY_POSITIONS_ZERO`, `PAYOUT_PENDING_ZERO`, `POSITIONS_SETTLED`,
-            `NO_OPEN_CASH_SESSION`, `REFUND_DEADLINE_REACHED`, `CLOSING_STEPS_DONE`, `PSP_RECONCILED` (calculée depuis
+            `NO_OPEN_CASH_SESSION`, `CLOSING_STEPS_DONE`, `PSP_RECONCILED` (calculée depuis
             la mission 9b : tous les comptes d'argent du PSP rapprochés). `CONFIGURATION` :
             `FUNDS_HOLDER_SET`, `CONTRACT_IN_FORCE`, `JURISDICTION_SET`, `LEDGER_OPEN`. `EXTERNAL` :
             `CASH_DESKS_COUNTED`, `DEVICES_REPORTED`.
@@ -20032,14 +18865,12 @@ components:
     ClosingStep:
       type: string
       description: |
-        Étape de clôture d'un événement, dans l'ordre d'exécution (SPECIFICATION §12.1). `PITCH_FEES`, `OPERATOR_FEE`
-        et `PLATFORM_FEE` se font en `SETTLING` ; les quatre suivantes en `REFUND_WINDOW`, après `refund_deadline`.
-        `OPERATOR_FEE_REGULARIZATION` n'a d'objet que si `operator_fee_basis = NET_OF_REFUNDS`.
+        Étape de clôture d'un événement (SPECIFICATION §12.1). Les six étapes se font en `SETTLING`, dans l'ordre :
+        `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE`.
       enum:
         - PITCH_FEES
         - OPERATOR_FEE
         - PLATFORM_FEE
-        - OPERATOR_FEE_REGULARIZATION
         - BREAKAGE
         - DEPOSIT_FORFEIT
         - PROMO_EXPIRY
@@ -20140,7 +18971,7 @@ components:
     RemainingBalances:
       type: object
       description: Soldes restants des portefeuilles d'un événement, par nature. Le détail par portefeuille est en CSV.
-      required: [event_id, currency, as_of, wallet_count, paid_total, cash_due_total, promo_total]
+      required: [event_id, currency, as_of, wallet_count, paid_total, promo_total]
       properties:
         event_id:
           type: string
@@ -20155,9 +18986,6 @@ components:
           minimum: 0
           description: Portefeuilles à solde non nul.
         paid_total:
-          type: integer
-          format: int64
-        cash_due_total:
           type: integer
           format: int64
         promo_total:
@@ -20424,45 +19252,6 @@ components:
         reconciled:
           type: boolean
           description: Toutes les lignes rapprochées, et solde du relevé égal au solde du grand livre.
-    LateAdjustmentRequest:
-      type: object
-      description: Apport d'un bénéficiaire de la casse après une réclamation tardive (action `ADJUSTMENT`).
-      required: [beneficiary_party_id, amount, currency, reason]
-      properties:
-        beneficiary_party_id:
-          type: string
-          format: uuid
-        amount:
-          $ref: '#/components/schemas/Amount'
-        currency:
-          $ref: '#/components/schemas/Currency'
-        reason:
-          type: string
-          minLength: 10
-    RefundRequestBackofficeCreate:
-      type: object
-      description: Demande de remboursement créée par le back-office, directement `REQUESTED`.
-      required: [wallet_id, destination, reason]
-      properties:
-        wallet_id:
-          type: string
-          format: uuid
-        destination:
-          type: object
-          required: [method]
-          description: '`msisdn` pour `WAVE` et `ORANGE_MONEY` ; `iban` pour `BANK_TRANSFER` (ISO 13616, modulo 97).'
-          properties:
-            method:
-              type: string
-              enum: [WAVE, ORANGE_MONEY, BANK_TRANSFER]
-            msisdn:
-              type: string
-              pattern: '^\+[1-9][0-9]{6,14}$'
-            iban:
-              type: string
-        reason:
-          type: string
-          minLength: 10
     PartyStatement:
       type: object
       description: Relevé d'une partie pour un événement, paginé.
@@ -20744,8 +19533,8 @@ components:
           enum: [OFFLINE_SHORTFALL, COUNTER_DUPLICATE, COUNTER_TIME_INVERSION, UID_MISMATCH, RETIRED_IDENTITY,
                  SEQ_GAP, CHAIN_BROKEN, CLOCK_SKEW, VOID_CONFLICT, ONLINE_CONFIRMED_MISSING,
                  IDEMPOTENCY_CONFLICT, NON_COMPLIANT_OPERATION, PERIOD_CLOSED_OPERATION, LATE_OFFLINE_SYNC,
-                 SIGNATURE_MISMATCH, CASH_TOPUP_OVER_LIMIT, CASH_DIFF, PSP_MISMATCH, PSP_TOPUP_OVER_LIMIT,
-                 EDGE_REPLAY_FAILED, LATE_CHARGEBACK, CARD_VELOCITY, PSP_TOPUP_NOT_CREDITED]
+                 SIGNATURE_MISMATCH, CASH_DIFF, PSP_MISMATCH, PSP_TOPUP_OVER_LIMIT,
+                 EDGE_REPLAY_FAILED, CARD_VELOCITY, PSP_TOPUP_NOT_CREDITED]
         status:
           type: string
           enum: [OPEN, RESOLVED]

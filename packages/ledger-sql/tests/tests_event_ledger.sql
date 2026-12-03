@@ -70,7 +70,7 @@ INSERT INTO expected_account VALUES
  ('L-ORG-PLACE','CLAIM','ORG_PLACE','00000000-0000-0000-0000-00000008a011','C',false,false),
  ('L-ORG-FFEST','CLAIM','ORG_FFEST','00000000-0000-0000-0000-00000008a011','C',false,false),
  ('L-ORG-TVA','CLAIM','ORG_TAX','00000000-0000-0000-0000-00000008a011','C',false,true),
- ('L-ORG-CASSE','CLAIM','ORG_CASSE','00000000-0000-0000-0000-00000008a011','C',true,false),
+ ('L-ORG-CASSE','CLAIM','ORG_CASSE','00000000-0000-0000-0000-00000008a011','C',false,false),
  ('L-ORG-CAUTION','CLAIM','ORG_DEPOSIT','00000000-0000-0000-0000-00000008a011','C',false,false),
  ('L-ORG-CAUTION-ACQ','CLAIM','ORG_DEPOSIT_FORFEIT','00000000-0000-0000-0000-00000008a011','C',false,false),
  ('L-ORG-PROMO','CLAIM','ORG_PROMO','00000000-0000-0000-0000-00000008a011','D',true,false),
@@ -81,7 +81,7 @@ INSERT INTO expected_account VALUES
  ('L-ORG-VERS','CLAIM','ORG_VERS','00000000-0000-0000-0000-00000008a011','D',true,false),
  ('L-OPE-FRAIS','CLAIM','OPE_FRAIS','00000000-0000-0000-0000-00000008a001','C',false,false),
  ('L-OPE-TVA','CLAIM','OPE_TAX','00000000-0000-0000-0000-00000008a001','C',false,false),
- ('L-OPE-CASSE','CLAIM','OPE_CASSE','00000000-0000-0000-0000-00000008a001','C',true,false),
+ ('L-OPE-CASSE','CLAIM','OPE_CASSE','00000000-0000-0000-0000-00000008a001','C',false,false),
  ('L-OPE-FPSP','CLAIM','OPE_FPSP','00000000-0000-0000-0000-00000008a001','D',true,true),
  ('L-OPE-PERTES','CLAIM','OPE_PERTES','00000000-0000-0000-0000-00000008a001','D',true,false),
  ('L-OPE-REDEV','CLAIM','OPE_REDEV','00000000-0000-0000-0000-00000008a001','D',true,false),
@@ -89,7 +89,6 @@ INSERT INTO expected_account VALUES
  ('L-PLT-REDEV','CLAIM','PLT_REDEV','00000000-0000-0000-0000-00000008a000','C',false,false),
  ('L-PLT-TVA','CLAIM','PLT_TAX','00000000-0000-0000-0000-00000008a000','C',false,false),
  ('L-PLT-VERS','CLAIM','PLT_VERS','00000000-0000-0000-0000-00000008a000','D',true,false),
- ('L-ESP-A-RENDRE','CLAIM','CUSTOMER_CASH_DUE',NULL,'C',false,false),
  ('L-VERS-ENCOURS','CLAIM','PAYOUT_PENDING',NULL,'C',false,false),
  ('S-ATTENTE','SUSPENSE','SUSPENSE',NULL,'D',true,false);
 GRANT SELECT ON expected_account TO PUBLIC;
@@ -120,8 +119,8 @@ SELECT results_eq(
   $$VALUES ('00000000-0000-0000-0000-00000008a001'::uuid, 'XOF', '00000000-0000-0000-0000-00000008a011'::uuid,
             '00000000-0000-0000-0000-00000008a011'::uuid, 'OPEN', 'CENTRAL')$$,
   'grand livre : devise de l''événement, émetteur et détenteur = organisateur');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 28,
-  '28 comptes fixes');
+SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 27,
+  '27 comptes fixes (L-ESP-A-RENDRE retiré par 0105)');
 SELECT results_eq(
   $$SELECT code, family::text, purpose, owner_party_id, normal_side::text, allow_negative, hot FROM account
      WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061') ORDER BY code$$,
@@ -158,13 +157,13 @@ SELECT results_eq(
      AND family = 'ASSET' ORDER BY code$$,
   $$VALUES ('A-BANQUE', '00000000-0000-0000-0000-00000008a001'::uuid), ('A-TRANSIT', '00000000-0000-0000-0000-00000008a001'::uuid)$$,
   'comptes d''argent au nom du prestataire');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062')), 29,
-  '29 comptes avec le compte légal');
+SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062')), 28,
+  '28 comptes avec le compte légal');
 SELECT results_eq(
   $$SELECT family::text, purpose, owner_party_id, normal_side::text, allow_negative, hot FROM account
      WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062') AND code = 'L-LEGAL-CASSE'$$,
-  $$VALUES ('CLAIM', 'LEGAL_BREAKAGE', NULL::uuid, 'C', true, false)$$,
-  'L-LEGAL-CASSE créé si breakage_destination = LEGAL_ACCOUNT (sans titulaire, négatif permis posé par la base)');
+  $$VALUES ('CLAIM', 'LEGAL_BREAKAGE', NULL::uuid, 'C', false, false)$$,
+  'L-LEGAL-CASSE créé si breakage_destination = LEGAL_ACCOUNT (sans titulaire, sans négatif : 0105)');
 SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061') AND code = 'L-LEGAL-CASSE'), 0,
   'pas de L-LEGAL-CASSE sans destination légale');
 
@@ -185,7 +184,7 @@ SELECT throws_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008aff
 SELECT set_config('app.operator_id', '00000000-0000-0000-0000-00000008a002', true);
 SELECT lives_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a064')$$, 'B ouvre le grand livre de son événement');
 SELECT is((SELECT count(*)::int FROM ledger), 1, 'B ne voit que son grand livre');
-SELECT is((SELECT count(*)::int FROM account), 28, 'B ne voit que ses comptes');
+SELECT is((SELECT count(*)::int FROM account), 27, 'B ne voit que ses comptes');
 SELECT throws_ok($$SELECT open_participation_account('00000000-0000-0000-0000-00000008a071')$$,
   'P0002', 'Objet introuvable', 'participation d''un autre prestataire : introuvable');
 SELECT throws_ok($$SELECT * FROM event_transition_conditions('00000000-0000-0000-0000-00000008a061', 'LIVE')$$,
@@ -218,13 +217,11 @@ SELECT is(pg_temp.codes('RECONCILING'), 'TRANSITION_ALLOWED,DEBIT_AUTHORITY_CENT
   'vers RECONCILING : autorité de débit et sessions de caisse (0084)');
 SELECT is(pg_temp.codes('SETTLING'), 'TRANSITION_ALLOWED,DEVICES_CAUGHT_UP,DEBIT_AUTHORITY_CENTRAL,SUSPENSE_ZERO,PSP_RECONCILED',
   'vers SETTLING : terminaux, autorité de débit, compte d''attente, comptes PSP rapprochés (0084)');
-SELECT is(pg_temp.codes('REFUND_WINDOW'),
-  'TRANSITION_ALLOWED,DEBIT_AUTHORITY_CENTRAL,SUSPENSE_ZERO,PARTY_POSITIONS_ZERO,PAYOUT_PENDING_ZERO,CLOSING_STEPS_DONE',
-  'vers REFUND_WINDOW : positions des parties, versements en cours, étapes de clôture (0084)');
+SELECT is(pg_temp.codes('REFUND_WINDOW'), 'TRANSITION_ALLOWED', 'vers REFUND_WINDOW : passage seul (transition retirée, 0104)');
 SELECT is(pg_temp.codes('CLOSED'),
   'TRANSITION_ALLOWED,DEBIT_AUTHORITY_CENTRAL,SUSPENSE_ZERO,PARTY_POSITIONS_ZERO,PAYOUT_PENDING_ZERO,POSITIONS_SETTLED,'
-  || 'CLOSING_STEPS_DONE,REFUND_DEADLINE_REACHED',
-  'vers CLOSED : toutes les positions, étapes de clôture, échéance (0084)');
+  || 'CLOSING_STEPS_DONE',
+  'vers CLOSED : positions des parties, versements en cours, toutes les positions, six étapes de clôture (0104)');
 SELECT is((SELECT count(*)::int FROM event_transition_conditions('00000000-0000-0000-0000-00000008a061', 'CLOSED')
             WHERE source <> 'DATABASE' OR detail IS NULL OR met IS NULL), 0, 'source DATABASE, détail et résultat toujours posés');
 
@@ -266,12 +263,6 @@ SELECT throws_like($$SELECT pg_temp.go('SETTLING')$$, 'Compte d''attente non sol
 SELECT lives_ok($$SELECT pg_temp.post('t5', 'L-ORG-PERTES', 'S-ATTENTE', 300)$$, 'anomalie soldée en perte de l''organisateur');
 SELECT is(pg_temp.unmet('SETTLING'), '', 'attente soldée : conditions remplies');
 SELECT is(pg_temp.go('SETTLING'), 'SETTLING'::event_status, 'RECONCILING -> SETTLING passe');
--- 0084 : étapes de clôture 1 à 3 (sans objet) et échéance de remboursement atteinte, posées en propriétaire.
-RESET ROLE;
-SELECT record_closing_step('00000000-0000-0000-0000-00000008a061', s, 'NOT_APPLICABLE', '{}', '{}', '00000000-0000-0000-0000-00000008a0ff')
-  FROM unnest(ARRAY['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE']) s;
-UPDATE event SET refund_deadline = clock_timestamp() - interval '1 day' WHERE id = '00000000-0000-0000-0000-00000008a061';
-SET LOCAL ROLE cashless_app;
 
 -- Date limite de synchronisation dépassée : un terminal en retard ne bloque plus (événement de B, sans écriture).
 RESET ROLE;
@@ -286,21 +277,24 @@ SELECT results_eq(
   'après la date limite : terminal en retard toléré');
 SELECT set_config('app.operator_id', '00000000-0000-0000-0000-00000008a001', true);
 
--- REFUND_WINDOW : droit net du commerçant et versement en cours.
-SELECT is(pg_temp.unmet('REFUND_WINDOW'), 'PARTY_POSITIONS_ZERO,PAYOUT_PENDING_ZERO', 'commerçant non payé et versement en cours');
-SELECT throws_ok($$SELECT pg_temp.go('REFUND_WINDOW')$$, 'CL019', NULL, 'set_event_status refuse REFUND_WINDOW (commerçant non soldé)');
-SELECT lives_ok($$SELECT pg_temp.post('t6', 'L-MCH-00000000-0000-0000-0000-00000008a071', 'A-BANQUE', 700)$$, 'commerçant payé');
-SELECT is(pg_temp.unmet('REFUND_WINDOW'), 'PAYOUT_PENDING_ZERO', 'reste le versement en cours');
-SELECT throws_like($$SELECT pg_temp.go('REFUND_WINDOW')$$, 'Versements initiés non confirmés%', 'set_event_status refuse REFUND_WINDOW (versement en cours)');
-SELECT lives_ok($$SELECT pg_temp.post('t7', 'L-VERS-ENCOURS', 'A-BANQUE', 200)$$, 'versement confirmé');
-SELECT is(pg_temp.unmet('REFUND_WINDOW'), '', 'conditions remplies');
-SELECT is(pg_temp.go('REFUND_WINDOW'), 'REFUND_WINDOW'::event_status, 'SETTLING -> REFUND_WINDOW passe');
--- 0084 : étapes 4 à 7 (sans objet), posées en propriétaire ; sans elles, CLOSED reste refusé (CLOSING_STEPS_DONE).
-SELECT is(pg_temp.unmet('CLOSED'), 'POSITIONS_SETTLED,CLOSING_STEPS_DONE', 'organisateur non soldé et étapes 4 à 7 manquantes');
+-- SETTLING -> REFUND_WINDOW : transition retirée (0104, ADR-307)
+SELECT throws_ok($$SELECT pg_temp.go('REFUND_WINDOW')$$, 'CL018', NULL, 'set_event_status refuse REFUND_WINDOW (CL018, transition retirée)');
+-- CLOSED : droit net du commerçant, versement en cours, organisateur non soldé, étapes de clôture manquantes.
+SELECT is(pg_temp.unmet('CLOSED'), 'PARTY_POSITIONS_ZERO,PAYOUT_PENDING_ZERO,POSITIONS_SETTLED,CLOSING_STEPS_DONE',
+  'commerçant non payé, versement en cours, organisateur non soldé, étapes manquantes');
+SELECT throws_ok($$SELECT pg_temp.go('CLOSED')$$, 'CL019', NULL, 'set_event_status refuse CLOSED (étapes manquantes)');
+-- 0104 : les six étapes de clôture (sans objet), la casse d'abord, posées en propriétaire ; sans elles, CLOSED reste
+-- refusé (CLOSING_STEPS_DONE).
 RESET ROLE;
 SELECT record_closing_step('00000000-0000-0000-0000-00000008a061', s, 'NOT_APPLICABLE', '{}', '{}', '00000000-0000-0000-0000-00000008a0ff')
-  FROM unnest(ARRAY['OPERATOR_FEE_REGULARIZATION', 'BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY']) s;
+  FROM unnest(ARRAY['BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY', 'PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE']) s;
 SET LOCAL ROLE cashless_app;
+SELECT is(pg_temp.unmet('CLOSED'), 'PARTY_POSITIONS_ZERO,PAYOUT_PENDING_ZERO,POSITIONS_SETTLED', 'étapes faites : restent les positions');
+SELECT throws_ok($$SELECT pg_temp.go('CLOSED')$$, 'CL019', NULL, 'set_event_status refuse CLOSED (commerçant non soldé)');
+SELECT lives_ok($$SELECT pg_temp.post('t6', 'L-MCH-00000000-0000-0000-0000-00000008a071', 'A-BANQUE', 700)$$, 'commerçant payé');
+SELECT is(pg_temp.unmet('CLOSED'), 'PAYOUT_PENDING_ZERO,POSITIONS_SETTLED', 'reste le versement en cours');
+SELECT throws_like($$SELECT pg_temp.go('CLOSED')$$, 'Versements initiés non confirmés%', 'set_event_status refuse CLOSED (versement en cours)');
+SELECT lives_ok($$SELECT pg_temp.post('t7', 'L-VERS-ENCOURS', 'A-BANQUE', 200)$$, 'versement confirmé');
 
 -- CLOSED : l'organisateur a encore un droit net (1300 de commissions - 300 de pertes - 200 versés = 800).
 SELECT is(pg_temp.unmet('CLOSED'), 'POSITIONS_SETTLED', 'organisateur non soldé');
@@ -310,9 +304,11 @@ SELECT results_eq(
 SELECT throws_ok($$SELECT pg_temp.go('CLOSED')$$, 'CL019', NULL, 'set_event_status refuse CLOSED (position non soldée)');
 SELECT lives_ok($$SELECT pg_temp.post('t8', 'L-ORG-VERS', 'A-BANQUE', 800)$$, 'organisateur payé');
 SELECT is(pg_temp.unmet('CLOSED'), '', 'toutes les conditions remplies');
-SELECT is(pg_temp.go('CLOSED'), 'CLOSED'::event_status, 'REFUND_WINDOW -> CLOSED passe');
+SELECT is(pg_temp.go('CLOSED'), 'CLOSED'::event_status, 'SETTLING -> CLOSED passe');
 SELECT is((SELECT status FROM ledger WHERE id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 'LOCKED',
   'grand livre soldé : verrouillé à la clôture');
+SELECT is((SELECT late_claims_until FROM ledger WHERE id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), NULL,
+  'late_claims_until nul après verrouillage (0104)');
 SELECT is(pg_temp.unmet('CLOSED'), 'TRANSITION_ALLOWED', 'événement clos : plus aucun passage prévu');
 RESET ROLE;
 

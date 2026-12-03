@@ -1,10 +1,13 @@
-// Intégration : guichet de retour enchaîné (mission remboursements 9a, WP06 ; FR-015 à FR-017, SC-004 ; SPECIFICATION
-// §7.9 ; contrat `releaseMedia`). `settle_balance` exécute dans UNE transaction : caution, expiration des crédits
-// offerts, solde payé rendu en espèces depuis la caisse de la session, espèces dues, puis `release_media`. Tout ou rien.
+// Intégration : guichet de retour enchaîné (ADR-302, ADR-307 ; FR-003, FR-004, FR-016, FR-017 ; SPECIFICATION §7.9 ;
+// contrat `releaseMedia`). Chaque appel exécute dans UNE transaction, dans cet ordre : caution rendue (`refund_deposit_by`,
+// seule somme qui sort de la caisse), crédits offerts expirés, solde payé versé en casse (clé `breakage:…`), puis
+// `release_media` à solde nul. Tout ou rien. Les cas de casse (SC-002, idempotence, comptes) sont dans
+// release-breakage.spec.ts.
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { actHash } from '../../../src/approval/onsite/act-hash';
+import { LedgerEngineService } from '../../../src/ledger/ledger-engine.service';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { createTestDevice, type TestDevice } from '../../support/fake-device';
@@ -72,8 +75,8 @@ describe('guichet de retour enchaîné', () => {
           })
         )[0]!,
     );
-  /** Bracelet activé (caution payée à part en espèces si le lot en a une) avec `paid` crédités et `owed` dus. */
-  const prepare = async (batch: string, paid: number, owed = 0) => {
+  /** Bracelet activé (caution payée à part en espèces si le lot en a une) avec `paid` crédités. */
+  const prepare = async (batch: string, paid: number) => {
     const m = await fresh(batch);
     const res = await request(app.getHttpServer())
       .post('/v1/media/activations')
@@ -92,23 +95,8 @@ describe('guichet de retour enchaîné', () => {
       await withOwner((db) =>
         creditWallet(db, { operatorId: w.ops.a, ledgerId: w.ids.ledgerA, walletId, amount: paid }),
       );
-    if (owed > 0) await owe(m, owed);
     return { m, walletId };
   };
-  const owe = (m: SeededMedia, amount: number) =>
-    withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      await db.query(
-        `SELECT post_transaction($1, 'TOPUP_CASH', $2, now(), 'OFFLINE_SYNC', jsonb_build_array(
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = $3), 'amount', $4::bigint),
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'CUSTOMER_CASH_DUE'), 'amount', -$4::bigint)))`,
-        [w.ids.ledgerA, `test-cash-over:${randomUUID()}`, session.code, amount],
-      );
-      await db.query(
-        `INSERT INTO anomaly (operator_id, ledger_id, kind, media_id, amount) VALUES ($1, $2, 'CASH_TOPUP_OVER_LIMIT', $3, $4)`,
-        [w.ops.a, w.ids.ledgerA, m.id, amount],
-      );
-    });
   const status = (m: SeededMedia) =>
     rows<{ status: string }>('SELECT status FROM media WHERE id = $1', [m.id]).then(
       (r) => r[0]!.status,
@@ -125,11 +113,6 @@ describe('guichet de retour enchaîné', () => {
       [m.id],
     );
   const txCount = (m: SeededMedia) => txs(m).then((r) => r.length);
-  const openDue = (m: SeededMedia) =>
-    rows<{ n: number }>(
-      `SELECT count(*)::int AS n FROM anomaly WHERE media_id = $1 AND kind = 'CASH_TOPUP_OVER_LIMIT' AND status = 'OPEN'`,
-      [m.id],
-    ).then((r) => r[0]!.n);
   const deskBalance = () =>
     rows<{ b: string }>(
       `SELECT coalesce(sum(p.amount), 0)::text AS b FROM posting p WHERE p.account_id = $1`,
@@ -142,28 +125,10 @@ describe('guichet de retour enchaîné', () => {
     ).then((r) => r[0]!.n);
   const sound = async () =>
     expect(await ledgerIsSound(w.ids.ledgerA)).toEqual({ unbalanced: 0, drift: 0 });
-  /** Frais de remboursement de l'événement : une règle ne se modifie pas, on ferme l'ancienne et on pose la neuve. */
-  let feeVersion = 1;
-  const setRefundFee = (amount: number) =>
-    withOwner(async (db) => {
-      await db.query(
-        `UPDATE fee_rule SET valid_to = now() - interval '2 seconds'
-          WHERE scope_type = 'EVENT' AND scope_id = $1 AND basis = 'PER_REFUND' AND valid_to IS NULL`,
-        [w.ids.eventA],
-      );
-      feeVersion += 1;
-      await db.query(
-        `INSERT INTO fee_rule (operator_id, scope_type, scope_id, payer_purpose, beneficiary_purpose, basis,
-           fixed_amount, trigger, valid_from, version)
-         VALUES ($1, 'EVENT', $2, 'WALLET_PAID', 'ORG_FFEST', 'PER_REFUND', $3, 'REALTIME', now() - interval '2 seconds', $4)`,
-        [w.ops.a, w.ids.eventA, amount, feeVersion],
-      );
-    });
-
   beforeAll(async () => {
     w = await createMediaWorld();
     await withOwner(async (db) => {
-      // Contrat du prestataire et de l'organisateur : la configuration du moteur l'exige pour tout remboursement.
+      // Contrat du prestataire et de l'organisateur : la configuration du moteur l'exige pour la casse.
       const contract = await db.query<{ id: string }>(
         `INSERT INTO contract (operator_id, kind, counterparty_id, valid_from, offline_loss_bearer,
                                cash_diff_bearer, breakage_organizer_bps)
@@ -225,111 +190,102 @@ describe('guichet de retour enchaîné', () => {
         depositAmount: 6000,
         depositMode: 'SEPARATE',
       });
-      // Fonds de caisse : la caisse de la session ne rend que ce qu'elle détient (compte sans découvert).
-      await db.query(
-        `SELECT post_transaction($1, 'TOPUP_CASH', $2, now(), 'OFFLINE_SYNC', jsonb_build_array(
-           jsonb_build_object('account_id', $3::uuid, 'amount', 500000::bigint),
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'CUSTOMER_CASH_DUE'), 'amount', -500000::bigint)))`,
-        [w.ids.ledgerA, `test-desk-float:${randomUUID()}`, session.accountId],
-      );
       await db.query('UPDATE event SET cash_refund_single_max = 10000 WHERE id = $1', [
         w.ids.eventA,
       ]);
-      // Frais de remboursement : règle d'événement, nulle par défaut (les cas à frais la modifient).
-      await db.query(
-        `INSERT INTO fee_rule (operator_id, scope_type, scope_id, payer_purpose, beneficiary_purpose, basis,
-           fixed_amount, trigger, valid_from, version)
-         VALUES ($1, 'EVENT', $2, 'WALLET_PAID', 'ORG_FFEST', 'PER_REFUND', 0, 'REALTIME', now() - interval '1 day', 1)`,
-        [w.ops.a, w.ids.eventA],
-      );
       supervisorEvent = await w.idp.createPerson(db, {
         operatorId: w.ops.a,
         roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: w.ids.eventA }],
       });
     });
     app = await createTestApp({ identity: w.idp });
+    // Fonds de caisse : la caisse de la session ne rend que ce qu'elle détient (compte sans découvert). Une recharge
+    // en espèces d'un bracelet à part l'alimente.
+    const float = await prepare(batches.plain, 0);
+    await withOwner(async (db) => {
+      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
+      await db.query(
+        `SELECT post_transaction($1, 'TOPUP_CASH', $2, now(), 'ONLINE', jsonb_build_array(
+           jsonb_build_object('account_id', $3::uuid, 'amount', 500000::bigint),
+           jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $4 AND purpose = 'WALLET_PAID'), 'amount', -500000::bigint)))`,
+        [w.ids.ledgerA, `test-desk-float:${randomUUID()}`, session.accountId, float.walletId],
+      );
+    });
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it('SC-004 : caution, crédits offerts, solde payé et espèces dues rendus en un appel, dans l’ordre ; la caisse de la session sort la somme', async () => {
-    const { m, walletId } = await prepare(batches.separate, 2500, 700);
+  /** Lignes de la casse écrite pour ce bracelet : par fonction de compte, somme signée. */
+  const breakageLines = (txId: string) =>
+    rows<{ purpose: string; amount: string }>(
+      `SELECT a.purpose, sum(p.amount)::text AS amount FROM posting p JOIN account a ON a.id = p.account_id
+        WHERE p.transaction_id = $1 GROUP BY a.purpose ORDER BY a.purpose`,
+      [txId],
+    ).then((r) => Object.fromEntries(r.map((x) => [x.purpose, Number(x.amount)])));
+
+  it('ordre du guichet : caution rendue, crédits offerts expirés, solde en casse, restitution ; la caisse ne sort que la caution', async () => {
+    const { m, walletId } = await prepare(batches.separate, 2500);
     const sessionBefore = await sessionTxCount();
     const deskBefore = await deskBalance();
     const key = randomUUID();
     const body = {
       tap: tapBody(m, next()),
-      settle_balance: CASH,
+      refund_deposit_by: CASH,
       cash_session_id: session.sessionId,
     };
     const res = await post(m, body, { key });
     expect(res.status).toBe(200);
+    // Aucun champ `balance_refund_transaction_id` : plus de remboursement du solde (ADR-302).
     expect(res.body).toEqual({
       media_id: m.id,
       media_status: 'RELEASED',
       deposit_refund_transaction_id: expect.any(String),
       promo_expiry_transaction_id: expect.any(String),
-      balance_refund_transaction_id: expect.any(String),
-      cash_to_hand_back: 1000 + 2500 + 700,
+      cash_to_hand_back: 1000,
       cash_session_id: session.sessionId,
     });
     expect(await status(m)).toBe('RELEASED');
     expect(await deposit(m)).toBe('REFUNDED');
     const written = (await txs(m)).filter((t) =>
-      ['DEPOSIT_REFUNDED', 'PROMO_EXPIRY', 'WALLET_REFUND'].includes(t.type),
+      ['DEPOSIT_REFUNDED', 'PROMO_EXPIRY', 'BREAKAGE', 'WALLET_REFUND'].includes(t.type),
     );
-    expect(written.map((t) => t.type)).toEqual([
-      'DEPOSIT_REFUNDED',
-      'PROMO_EXPIRY',
-      'WALLET_REFUND',
-      'WALLET_REFUND',
-    ]);
-    expect(written.map((t) => t.id)).toEqual([
+    expect(written.map((t) => t.type)).toEqual(['DEPOSIT_REFUNDED', 'PROMO_EXPIRY', 'BREAKAGE']);
+    expect(written.slice(0, 2).map((t) => t.id)).toEqual([
       res.body.deposit_refund_transaction_id,
       res.body.promo_expiry_transaction_id,
-      res.body.balance_refund_transaction_id,
-      written[3]!.id,
     ]);
-    expect(written[2]!.idempotency_key).toMatch(new RegExp(`^release-refund:${m.id}:`));
-    expect(written[3]!.idempotency_key).toMatch(new RegExp(`^release-cash-due:${m.id}:`));
-    expect(await openDue(m)).toBe(0);
+    expect(written[2]!.idempotency_key).toBe(`breakage:${walletId}:1`);
     expect(await rows('SELECT wallet_spendable($1)::int AS s', [walletId])).toEqual([{ s: 0 }]);
-    // Caisse : trois écritures rattachées à la session, 4 200 sortis (le solde de caisse baisse d'autant).
-    expect(await sessionTxCount()).toBe(sessionBefore + 3);
-    expect(Math.abs((await deskBalance()) - deskBefore)).toBe(4200);
-    expect(
-      await rows(`SELECT cash_session_id FROM cash_session_tx WHERE tx_id = $1`, [
-        res.body.balance_refund_transaction_id,
-      ]),
-    ).toEqual([{ cash_session_id: session.sessionId }]);
-    expect(
-      await rows(
-        `SELECT metadata->>'cash_session_id' AS s, device_id IS NOT NULL AS d, created_by FROM journal_transaction WHERE id = $1`,
-        [res.body.balance_refund_transaction_id],
-      ),
-    ).toEqual([{ s: session.sessionId, d: true, created_by: w.cashierA.userId }]);
+    // Casse : le portefeuille est débité des 2 500 payés, rien n'est crédité ailleurs qu'aux comptes de casse.
+    const lines = await breakageLines(written[2]!.id);
+    expect(lines.WALLET_PAID).toBe(2500);
+    expect(Object.values(lines).reduce((sum, v) => sum + v, 0)).toBe(0);
+    expect(Object.keys(lines)).not.toContain('BANK');
+    // Caisse : une seule écriture rattachée à la session (la caution), 1 000 sortis.
+    expect(await sessionTxCount()).toBe(sessionBefore + 1);
+    expect(Math.abs((await deskBalance()) - deskBefore)).toBe(1000);
     expect(
       await rows(
-        `SELECT after->>'cash_to_hand_back' AS c, after->>'balance_refund_transaction_id' AS b FROM audit_log WHERE object_id = $1 AND action = 'MEDIA_RELEASED'`,
+        `SELECT after->>'cash_to_hand_back' AS c, after->>'breakage_transaction_ids' AS b FROM audit_log WHERE object_id = $1 AND action = 'MEDIA_RELEASED'`,
         [m.id],
       ),
-    ).toEqual([{ c: '4200', b: res.body.balance_refund_transaction_id }]);
+    ).toEqual([{ c: '1000', b: JSON.stringify([written[2]!.id]) }]);
 
     // FR-017 : rejeu par la même clé, même réponse, aucune écriture ; autre clé, déjà rendu, aucune écriture.
     const count = await txCount(m);
     const replay = await post(m, body, { key });
     expect(replay.headers['idempotency-replayed']).toBe('true');
     expect(replay.body).toEqual(res.body);
-    const again = await post(m, { settle_balance: CASH });
+    const again = await post(m, {});
     expect(again.status).toBe(200);
     expect(again.body).toMatchObject({ media_status: 'RELEASED', cash_to_hand_back: 0 });
     expect(await txCount(m)).toBe(count);
     await sound();
   });
 
-  it('caution FROM_BALANCE : le recrédit grossit le solde payé, remboursé une seule fois', async () => {
+  it('caution FROM_BALANCE : rendue au portefeuille avant la casse, qui prend le solde grossi ; aucune espèce ne sort', async () => {
     const { m } = await prepare(batches.fromBalance, 2000);
     const taken = await request(app.getHttpServer())
       .post(`/v1/media/${m.id}/deposit`)
@@ -344,54 +300,53 @@ describe('guichet de retour enchaîné', () => {
       [m.id],
     );
     expect(spendable[0]!.s).toBe(1500);
-    const res = await post(m, { tap: tapBody(m, next()), settle_balance: CASH });
+    const res = await post(m, { tap: tapBody(m, next()), refund_deposit_by: CASH });
     expect(res.status).toBe(200);
-    // 1 500 + 500 de caution recréditée = 2 000 rendus en espèces ; la caution elle-même ne sort pas de la caisse.
     expect(res.body).toMatchObject({
       media_status: 'RELEASED',
       deposit_refund_transaction_id: expect.any(String),
       promo_expiry_transaction_id: null,
-      balance_refund_transaction_id: expect.any(String),
-      cash_to_hand_back: 2000,
+      cash_to_hand_back: 0,
     });
     expect(await deposit(m)).toBe('REFUNDED');
-    const refunds = (await txs(m)).filter((t) => t.type === 'WALLET_REFUND');
-    expect(refunds).toHaveLength(1);
+    const written = (await txs(m)).filter((t) => ['DEPOSIT_REFUNDED', 'BREAKAGE'].includes(t.type));
+    // La caution (500) est recréditée AVANT la casse : celle-ci prend 1 500 + 500.
+    expect(written.map((t) => t.type)).toEqual(['DEPOSIT_REFUNDED', 'BREAKAGE']);
+    expect((await breakageLines(written[1]!.id)).WALLET_PAID).toBe(2000);
     await sound();
   });
 
-  it('étapes sans objet : ni promo ni caution ni espèces dues (identifiants null, aucune écriture de montant nul) ; solde nul accepté', async () => {
+  it('étapes sans objet : ni promo, ni caution, ni solde (aucune écriture de montant nul, aucune casse) ; solde nul accepté', async () => {
     const { m } = await prepare(batches.plain, 1200);
-    const res = await post(m, { tap: tapBody(m, next()), settle_balance: CASH });
+    const res = await post(m, { tap: tapBody(m, next()) });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({
+    // Sans caution à rendre, la caisse n'est pas en jeu : pas de `cash_session_id` dans la réponse.
+    expect(res.body).toEqual({
+      media_id: m.id,
+      media_status: 'RELEASED',
       deposit_refund_transaction_id: null,
       promo_expiry_transaction_id: null,
-      balance_refund_transaction_id: expect.any(String),
-      cash_to_hand_back: 1200,
+      cash_to_hand_back: 0,
     });
-    expect((await txs(m)).map((t) => t.type)).toEqual(['WALLET_REFUND']);
+    expect((await txs(m)).map((t) => t.type)).toEqual(['BREAKAGE']);
 
     const empty = await prepare(batches.plain, 0);
-    const none = await post(empty.m, { settle_balance: CASH });
+    const none = await post(empty.m, {});
     expect(none.status).toBe(200);
     expect(none.body).toMatchObject({
       media_status: 'RELEASED',
       deposit_refund_transaction_id: null,
       promo_expiry_transaction_id: null,
-      balance_refund_transaction_id: null,
       cash_to_hand_back: 0,
-      cash_session_id: session.sessionId,
     });
     expect(await txCount(empty.m)).toBe(0);
 
-    // Crédits offerts seuls (lot avec préchargement) : expirés, rien à rendre en espèces.
+    // Crédits offerts seuls (lot avec préchargement) : expirés, aucune casse (solde payé nul).
     const promo = await prepare(batches.promo, 0);
-    const expired = await post(promo.m, { settle_balance: CASH });
+    const expired = await post(promo.m, {});
     expect(expired.status).toBe(200);
     expect(expired.body).toMatchObject({
       promo_expiry_transaction_id: expect.any(String),
-      balance_refund_transaction_id: null,
       cash_to_hand_back: 0,
     });
     expect((await txs(promo.m)).map((t) => t.type).filter((t) => t !== 'PROMO_CREDIT')).toEqual([
@@ -400,157 +355,129 @@ describe('guichet de retour enchaîné', () => {
     await sound();
   });
 
-  it('frais de remboursement : la caisse sort le net (cash_to_hand_back net) ; frais supérieurs ou égaux au solde : 422, tout annulé', async () => {
-    await setRefundFee(100);
-    try {
-      const { m } = await prepare(batches.plain, 2500);
-      const res = await post(m, { settle_balance: CASH });
-      expect(res.status).toBe(200);
-      expect(res.body.cash_to_hand_back).toBe(2400);
-
-      const small = await prepare(batches.separate, 100);
-      const before = await txCount(small.m);
-      const refused = await post(small.m, { settle_balance: CASH });
-      expect(refused.status).toBe(422);
-      expect(await status(small.m)).toBe('ACTIVE');
-      expect(await deposit(small.m)).toBe('HELD');
-      expect(await txCount(small.m)).toBe(before);
-    } finally {
-      await setRefundFee(0);
-    }
-    await sound();
+  it('la session de caisse n’est exigée que pour la caution : un bracelet sans caution se restitue sur un terminal sans caisse ouverte', async () => {
+    const { m } = await prepare(batches.plain, 900);
+    const res = await post(m, {}, { device: noSession });
+    expect(res.status).toBe(200);
+    expect(res.body.cash_session_id).toBeUndefined();
+    expect((await txs(m)).map((t) => t.type)).toEqual(['BREAKAGE']);
   });
 
-  describe('FR-016 : seconde personne au-delà du maximum de l’événement', () => {
-    it('sans jeton : 403 APPROVAL_REQUIRED, rien d’écrit (la caution n’est pas rendue) ; jetons invalides : 403 APPROVAL_INVALID ; jeton valide : valideur = sub, usage unique', async () => {
-      const { m } = await prepare(batches.separate, 12000);
-      const body = { settle_balance: CASH };
-      const before = await txCount(m);
-      const none = await post(m, body);
-      expect(none.status).toBe(403);
-      expect(none.body.code).toBe('APPROVAL_REQUIRED');
-      expect(await txCount(m)).toBe(before);
-      expect(await deposit(m)).toBe('HELD');
-      expect(await status(m)).toBe('ACTIVE');
+  describe('FR-016 : seconde personne au-delà du maximum de l’événement, sur la caution seule', () => {
+    const setMax = (amount: number) =>
+      rows(`UPDATE event SET cash_refund_single_max = $2 WHERE id = $1`, [w.ids.eventA, amount]);
 
-      for (const token of [
-        await approval(w.cashierA, m, body), // l'appelant lui-même
-        await approval(supervisorEvent, m, body, 'refundCashDue'), // autre action
-        await approval(w.organizerAdminA, m, body), // sans le rôle
-        await approval(supervisorEvent, m, { ...body, settle_balance: { method: 'CASH', x: 1 } }), // autre corps
-        await approval(supervisorEvent, m, { ...body, cash_session_id: session.sessionId }), // autre corps
-      ]) {
-        const res = await post(m, body, { token });
-        expect(res.status).toBe(403);
-        expect(res.body.code).toBe('APPROVAL_INVALID');
+    it('sans jeton : 403 APPROVAL_REQUIRED, rien d’écrit ; jetons invalides : 403 APPROVAL_INVALID ; jeton valide : valideur sur la caution seule', async () => {
+      await setMax(5000);
+      try {
+        const { m } = await prepare(batches.big, 12000);
+        const body = { refund_deposit_by: CASH };
+        const before = await txCount(m);
+        const none = await post(m, body);
+        expect(none.status).toBe(403);
+        expect(none.body.code).toBe('APPROVAL_REQUIRED');
+        expect(await txCount(m)).toBe(before);
+        expect(await deposit(m)).toBe('HELD');
+        expect(await status(m)).toBe('ACTIVE');
+
+        for (const token of [
+          await approval(w.cashierA, m, body), // l'appelant lui-même
+          await approval(supervisorEvent, m, body, 'refundDeposit'), // autre action
+          await approval(w.organizerAdminA, m, body), // sans le rôle
+          await approval(supervisorEvent, m, { refund_deposit_by: { method: 'CASH', x: 1 } }), // autre corps
+          await approval(supervisorEvent, m, { ...body, cash_session_id: session.sessionId }), // autre corps
+        ]) {
+          const res = await post(m, body, { token });
+          expect(res.status).toBe(403);
+          expect(res.body.code).toBe('APPROVAL_INVALID');
+        }
+        expect(await txCount(m)).toBe(before);
+        expect(await deposit(m)).toBe('HELD');
+
+        const token = await approval(supervisorEvent, m, body);
+        const ok = await post(m, body, { token });
+        expect(ok.status).toBe(200);
+        // La caution seule sort de la caisse ; les 12 000 payés passent en casse, sans jeton ni valideur.
+        expect(ok.body.cash_to_hand_back).toBe(6000);
+        const written = await txs(m);
+        expect(written.find((t) => t.type === 'DEPOSIT_REFUNDED')!.approved_by).toBe(
+          supervisorEvent.userId,
+        );
+        expect(written.find((t) => t.type === 'BREAKAGE')!.approved_by).toBeNull();
+        // Même jeton, autre clé d'idempotence : le bracelet est déjà rendu, rien n'est écrit.
+        const count = written.length;
+        const reused = await post(m, body, { token });
+        expect(reused.body).toMatchObject({ media_status: 'RELEASED', cash_to_hand_back: 0 });
+        expect(await txCount(m)).toBe(count);
+        await sound();
+      } finally {
+        await setMax(10000);
       }
-      expect(await txCount(m)).toBe(before);
-      expect(await deposit(m)).toBe('HELD');
-
-      const token = await approval(supervisorEvent, m, body);
-      const ok = await post(m, body, { token });
-      expect(ok.status).toBe(200);
-      expect(ok.body.cash_to_hand_back).toBe(13000);
-      const refund = (await txs(m)).find((t) => t.id === ok.body.balance_refund_transaction_id);
-      expect(refund!.approved_by).toBe(supervisorEvent.userId);
-      // Même jeton, autre clé d'idempotence : le bracelet est déjà rendu, rien n'est écrit ni consommé (l'usage unique
-      // du jeton lui-même est prouvé par la suite de la garde ; ici aucune seconde écriture n'est possible).
-      const reused = await post(m, body, { token });
-      expect(reused.body).toMatchObject({ media_status: 'RELEASED', cash_to_hand_back: 0 });
-      expect((await txs(m)).filter((t) => t.type === 'WALLET_REFUND')).toHaveLength(1);
-      await sound();
     });
 
-    it('au seuil exact : sans jeton ; un jeton présenté mais inutile n’est pas consommé', async () => {
-      const exact = await prepare(batches.plain, 10000);
-      const res = await post(exact.m, { settle_balance: CASH });
-      expect(res.status).toBe(200);
-      expect(res.body.cash_to_hand_back).toBe(10000);
+    it('au seuil exact : sans jeton ; le solde n’entre pas dans le seuil, même très au-dessus du maximum', async () => {
+      await setMax(6000);
+      try {
+        const exact = await prepare(batches.big, 50000);
+        const res = await post(exact.m, { refund_deposit_by: CASH });
+        expect(res.status).toBe(200);
+        expect(res.body.cash_to_hand_back).toBe(6000);
+        const written = await txs(exact.m);
+        expect(written.find((t) => t.type === 'DEPOSIT_REFUNDED')!.approved_by).toBeNull();
+        expect(written.find((t) => t.type === 'BREAKAGE')).toBeDefined();
+        // Un franc de moins au maximum : la même caution exige désormais un jeton.
+        await setMax(5999);
+        const over = await prepare(batches.big, 0);
+        expect((await post(over.m, { refund_deposit_by: CASH })).status).toBe(403);
+        expect(await deposit(over.m)).toBe('HELD');
+      } finally {
+        await setMax(10000);
+      }
+    });
 
-      const small = await prepare(batches.plain, 800);
-      const body = { settle_balance: CASH };
+    it('un jeton présenté mais inutile n’est pas consommé : valideur nul sur la caution sous le seuil', async () => {
+      const small = await prepare(batches.separate, 800);
+      const body = { refund_deposit_by: CASH };
       const token = await approval(supervisorEvent, small.m, body);
       const ok = await post(small.m, body, { token });
       expect(ok.status).toBe(200);
-      const refund = (await txs(small.m)).find((t) => t.type === 'WALLET_REFUND');
-      expect(refund!.approved_by).toBeNull();
-      // Jeton resté valide : il sert encore pour une opération identique (même corps, même chemin) sur ce bracelet,
-      // refusée ici parce que le bracelet est rendu, mais sans « APPROVAL_INVALID » de réutilisation.
-      const second = await post(small.m, body, { token });
-      expect(second.status).toBe(200);
-    });
-
-    it('fractionnement (décision du porteur du 16/11) : le seuil porte sur le cumul caution + solde brut + espèces dues', async () => {
-      // 3 x 6000 avec un maximum de 10000 : 18000 sortiraient. Sans jeton : 403, rien d'écrit, caution HELD.
-      const { m } = await prepare(batches.big, 6000, 6000);
-      const body = { settle_balance: CASH };
-      const before = await txCount(m);
-      const none = await post(m, body);
-      expect(none.status).toBe(403);
-      expect(none.body.code).toBe('APPROVAL_REQUIRED');
-      expect(await deposit(m)).toBe('HELD');
-      expect(await status(m)).toBe('ACTIVE');
-      expect(await openDue(m)).toBe(1);
-      expect(await txCount(m)).toBe(before);
-      const ok = await post(m, body, { token: await approval(supervisorEvent, m, body) });
-      expect(ok.status).toBe(200);
-      expect(ok.body.cash_to_hand_back).toBe(18000);
-      const refund = (await txs(m)).find((t) => t.id === ok.body.balance_refund_transaction_id);
-      expect(refund!.approved_by).toBe(supervisorEvent.userId);
-
-      // Cumul exactement égal au maximum (6000 + 2000 + 2000) : sans jeton.
-      const exact = await prepare(batches.big, 2000, 2000);
-      const passed = await post(exact.m, body);
-      expect(passed.status).toBe(200);
-      expect(passed.body.cash_to_hand_back).toBe(10000);
-      // Un de plus (6000 + 2000 + 2001) : jeton exigé.
-      const over = await prepare(batches.big, 2000, 2001);
-      expect((await post(over.m, body)).status).toBe(403);
-      // Caution seule au-dessus du seuil avec refund_deposit_by : le jeton est exigé aussi.
-      await rows(`UPDATE event SET cash_refund_single_max = 5000 WHERE id = $1`, [w.ids.eventA]);
-      try {
-        const alone = await prepare(batches.big, 0);
-        const refused = await post(alone.m, { refund_deposit_by: CASH });
-        expect(refused.status).toBe(403);
-        expect(await deposit(alone.m)).toBe('HELD');
-      } finally {
-        await rows(`UPDATE event SET cash_refund_single_max = 10000 WHERE id = $1`, [w.ids.eventA]);
-      }
-    });
-
-    it('espèces dues au-dessus du seuil : le jeton sert aussi au rendu des espèces dues, consommé une fois', async () => {
-      const { m } = await prepare(batches.plain, 1000, 11000);
-      const body = { settle_balance: CASH };
-      const none = await post(m, body);
-      expect(none.status).toBe(403);
-      expect(none.body.code).toBe('APPROVAL_REQUIRED');
-      expect(await openDue(m)).toBe(1);
-      expect((await txs(m)).filter((t) => t.type === 'WALLET_REFUND')).toHaveLength(0);
-      const ok = await post(m, body, { token: await approval(supervisorEvent, m, body) });
-      expect(ok.status).toBe(200);
-      expect(ok.body.cash_to_hand_back).toBe(12000);
-      const approved = (await txs(m)).filter((t) => t.approved_by === supervisorEvent.userId);
-      // Le cumul dépasse le maximum : le valideur figure sur le solde payé et sur les espèces dues.
-      expect(approved).toHaveLength(2);
+      const written = await txs(small.m);
+      expect(written.find((t) => t.type === 'DEPOSIT_REFUNDED')!.approved_by).toBeNull();
+      // Jeton resté valide : une répétition identique ne lève pas « APPROVAL_INVALID » de réutilisation.
+      expect((await post(small.m, body, { token })).status).toBe(200);
     });
   });
 
   describe('FR-017 : un refus à chaque étape annule tout', () => {
-    it('caisse du terminal fermée, session citée différente : 409 CONFLICT_STATE, rien d’écrit', async () => {
-      const { m } = await prepare(batches.separate, 1500, 400);
+    it('caution détenue sans refund_deposit_by : 409 DEPOSIT_OUTSTANDING avant toute écriture, même avec un solde', async () => {
+      const { m } = await prepare(batches.separate, 1500);
       const before = await txCount(m);
-      const closed = await post(m, { settle_balance: CASH }, { device: noSession });
+      const res = await post(m, { tap: tapBody(m, next()) });
+      expect(res.status).toBe(409);
+      expect(res.body).toMatchObject({
+        code: 'DEPOSIT_OUTSTANDING',
+        rule: 'release.deposit_held',
+        deposit_held: 1000,
+      });
+      expect(await deposit(m)).toBe('HELD');
+      expect(await status(m)).toBe('ACTIVE');
+      expect(await txCount(m)).toBe(before);
+    });
+
+    it('caisse du terminal fermée, session citée différente : 409, rien d’écrit', async () => {
+      const { m } = await prepare(batches.separate, 1500);
+      const before = await txCount(m);
+      const closed = await post(m, { refund_deposit_by: CASH }, { device: noSession });
       expect(closed.status).toBe(409);
       expect(closed.body.code).toBe('CONFLICT_STATE');
       const other = await post(m, {
-        settle_balance: CASH,
+        refund_deposit_by: CASH,
         cash_session_id: otherSession.sessionId,
       });
       expect(other.status).toBe(409);
       expect(other.body.rule).toBe('cash.session_mismatch');
       expect(await txCount(m)).toBe(before);
       expect(await deposit(m)).toBe('HELD');
-      expect(await openDue(m)).toBe(1);
       expect(await status(m)).toBe('ACTIVE');
     });
 
@@ -559,7 +486,7 @@ describe('guichet de retour enchaîné', () => {
       const before = await txCount(m);
       await rows(`UPDATE ledger SET debit_authority = 'EDGE' WHERE id = $1`, [w.ids.ledgerA]);
       try {
-        const res = await post(m, { settle_balance: CASH });
+        const res = await post(m, { refund_deposit_by: CASH });
         expect(res.status).toBe(409);
         expect(res.body.code).toBe('DEBIT_AUTHORITY_EDGE');
       } finally {
@@ -569,20 +496,45 @@ describe('guichet de retour enchaîné', () => {
       expect(await deposit(m)).toBe('HELD');
     });
 
-    it('bracelet suspendu : aucun solde ne sort de la caisse ; autre prestataire : 404', async () => {
+    it('bracelet suspendu : ni caution ni solde ne bougent ; autre prestataire : 404', async () => {
       const { m } = await prepare(batches.plain, 900);
       await rows(
         `SELECT set_config('app.operator_id', $1, false), suspend_media($2, 'perdu', $3)`,
         [w.ops.a, m.id, w.cashierA.userId],
       );
-      const res = await post(m, { settle_balance: CASH });
+      const res = await post(m, {});
       expect(res.status).toBe(409);
       expect(res.body.code).toBe('MEDIA_STATE_INVALID');
       expect(await txCount(m)).toBe(0);
       expect(await status(m)).toBe('SUSPENDED');
-      const foreign = await post(m, { settle_balance: CASH }, { person: w.cashierB });
+      const foreign = await post(m, {}, { person: w.cashierB });
       expect(foreign.status).toBe(404);
       expect(JSON.stringify(foreign.body)).not.toContain(m.id);
+    });
+
+    it('casse refusée au milieu de la chaîne : tout est annulé, caution et crédits offerts compris', async () => {
+      const { m } = await prepare(batches.separate, 1500);
+      const before = await txCount(m);
+      const original = LedgerEngineService.prototype.execute;
+      const spy = jest.spyOn(LedgerEngineService.prototype, 'execute').mockImplementation(function (
+        this: LedgerEngineService,
+        client,
+        command,
+        options,
+      ) {
+        if (command.type === 'BREAKAGE') throw new Error('panne simulée de la casse');
+        return original.call(this, client, command, options);
+      });
+      try {
+        const res = await post(m, { refund_deposit_by: CASH });
+        expect(res.status).toBe(500);
+      } finally {
+        spy.mockRestore();
+      }
+      expect(await deposit(m)).toBe('HELD');
+      expect(await status(m)).toBe('ACTIVE');
+      expect(await txCount(m)).toBe(before);
+      await sound();
     });
 
     it('solde d’une autre devise (autre grand livre) : release.balance, tout est annulé (caution HELD, aucune écriture)', async () => {
@@ -620,7 +572,7 @@ describe('guichet de retour enchaîné', () => {
         );
       });
       const before = await txCount(m);
-      const res = await post(m, { settle_balance: CASH });
+      const res = await post(m, { refund_deposit_by: CASH });
       expect(res.status).toBe(409);
       expect(res.body).toMatchObject({ code: 'BALANCE_OUTSTANDING', rule: 'release.balance' });
       expect(await deposit(m)).toBe('HELD');
@@ -631,50 +583,50 @@ describe('guichet de retour enchaîné', () => {
     it('lecture d’un autre bracelet : refusée ; moyen autre que CASH : 400 ; rien d’écrit', async () => {
       const { m } = await prepare(batches.plain, 900);
       const other = await prepare(batches.plain, 0);
-      const wrong = await post(m, { tap: tapBody(other.m, next()), settle_balance: CASH });
+      const wrong = await post(m, { tap: tapBody(other.m, next()) });
       expect(wrong.status).toBe(422);
       expect(wrong.body.rule).toBe('return.wrong_media');
-      const wave = await post(m, { settle_balance: { method: 'WAVE' } });
+      const wave = await post(m, { refund_deposit_by: { method: 'WAVE' } });
       expect(wave.status).toBe(400);
       expect(await txCount(m)).toBe(0);
     });
 
-    it('refund_deposit_by seul : la caution est rendue puis les contrôles actuels s’appliquent (solde non nul : 409 BALANCE_OUTSTANDING, caution non rendue car tout est annulé)', async () => {
-      const withBalance = await prepare(batches.separate, 1500);
-      const before = await txCount(withBalance.m);
-      const refused = await post(withBalance.m, { refund_deposit_by: CASH });
-      expect(refused.status).toBe(409);
-      expect(refused.body.code).toBe('BALANCE_OUTSTANDING');
-      expect(await deposit(withBalance.m)).toBe('HELD');
-      expect(await txCount(withBalance.m)).toBe(before);
+    it('settle_balance (retiré) : champ ignoré comme tout champ inconnu, le solde passe en casse, rien ne sort', async () => {
+      const { m } = await prepare(batches.plain, 700);
+      const res = await post(m, { settle_balance: CASH });
+      expect(res.status).toBe(200);
+      expect(res.body.cash_to_hand_back).toBe(0);
+      expect((await txs(m)).map((t) => t.type)).toEqual(['BREAKAGE']);
+    });
 
-      const empty = await prepare(batches.big, 0);
-      const ok = await post(empty.m, { refund_deposit_by: CASH });
+    it('refund_deposit_by avec un solde : la caution est rendue, le solde passe en casse (plus de refus BALANCE_OUTSTANDING)', async () => {
+      const withBalance = await prepare(batches.big, 1500);
+      const ok = await post(withBalance.m, { refund_deposit_by: CASH });
       expect(ok.status).toBe(200);
       expect(ok.body).toMatchObject({
         deposit_refund_transaction_id: expect.any(String),
-        balance_refund_transaction_id: null,
         cash_to_hand_back: 6000,
       });
-      expect(await deposit(empty.m)).toBe('REFUNDED');
+      expect(await deposit(withBalance.m)).toBe('REFUNDED');
+      expect((await txs(withBalance.m)).map((t) => t.type)).toEqual([
+        'DEPOSIT_TAKEN',
+        'DEPOSIT_REFUNDED',
+        'BREAKAGE',
+      ]);
     });
 
     it('appels simultanés (même clé, puis clés différentes) : une seule série d’écritures', async () => {
-      const { m } = await prepare(batches.separate, 2000, 300);
+      const { m } = await prepare(batches.separate, 2000);
       const key = randomUUID();
-      const body = { settle_balance: CASH };
+      const body = { refund_deposit_by: CASH };
       const same = await Promise.all(Array.from({ length: 5 }, () => post(m, body, { key })));
       for (const res of same) expect([200, 409]).toContain(res.status);
       expect(same.filter((r) => r.status === 200).length).toBeGreaterThan(0);
       const other = await Promise.all(Array.from({ length: 5 }, () => post(m, body)));
       for (const res of other) expect(res.status).toBe(200);
       const written = await txs(m);
-      expect(written.filter((t) => t.idempotency_key.startsWith('release-refund:'))).toHaveLength(
-        1,
-      );
-      expect(written.filter((t) => t.idempotency_key.startsWith('release-cash-due:'))).toHaveLength(
-        1,
-      );
+      expect(written.filter((t) => t.type === 'BREAKAGE')).toHaveLength(1);
+      expect(written.filter((t) => t.idempotency_key.startsWith('breakage:'))).toHaveLength(1);
       expect(written.filter((t) => t.type === 'DEPOSIT_REFUNDED')).toHaveLength(1);
       await sound();
     });

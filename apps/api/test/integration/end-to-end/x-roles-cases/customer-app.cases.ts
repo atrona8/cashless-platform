@@ -58,21 +58,6 @@ export const cases: XRolesCase[] = [
       'CUSTOMER seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',
   },
   {
-    operationId: 'createMyRefundRequest',
-    external:
-      'CUSTOMER seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',
-  },
-  {
-    operationId: 'listMyRefundRequests',
-    external:
-      'CUSTOMER seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',
-  },
-  {
-    operationId: 'decideRefundRequestAsHolder',
-    external:
-      'PUBLIC seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',
-  },
-  {
     operationId: 'getMyWalletStatement',
     external:
       'CUSTOMER seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',

@@ -27,8 +27,6 @@ export interface ClosingContext {
   ledgerId: string;
   currency: string;
   config: ResolvedConfig;
-  /** Assiette des frais du prestataire du contrat de l'événement (`GROSS` ou `NET_OF_REFUNDS`). */
-  operatorFeeBasis: 'GROSS' | 'NET_OF_REFUNDS';
   /** Auteur de l'exécution ; absent pour un aperçu. */
   actorId?: string;
   now: Date;

@@ -18,6 +18,5 @@ const _$EventStatusEnumMap = {
   EventStatus.closing: 'CLOSING',
   EventStatus.reconciling: 'RECONCILING',
   EventStatus.settling: 'SETTLING',
-  EventStatus.refundWindow: 'REFUND_WINDOW',
   EventStatus.closed: 'CLOSED',
 };

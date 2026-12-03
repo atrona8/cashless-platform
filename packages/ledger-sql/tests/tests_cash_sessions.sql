@@ -190,26 +190,30 @@ SELECT is((SELECT count(*)::int FROM pg_views WHERE viewname ~ 'cash_'), 0, 'auc
 SELECT is((SELECT count(*)::int FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
             WHERE n.nspname = 'public' AND p.proname IN ('cash_actor_allowed','cash_session_usable',
               'cash_session_attach_own','open_cash_session','count_cash_session',
-              'begin_cash_close','finish_cash_close','attach_cash_tx','open_cash_due_anomaly',
+              'begin_cash_close','finish_cash_close','attach_cash_tx',
               'take_deposit_for_session','refund_deposit_for_session',
-              'refund_cash_due_for_session','posting_cash_desk_guard','account_purpose_guard')
+              'posting_cash_desk_guard','account_purpose_guard')
               -- mission 9b (WP04, 0086) : la surcharge à quatre arguments de refund_deposit_for_session est
               -- comptée par tests_9b_rights.sql (comptage par signature). Mission durcissements-serveur (WP02,
-              -- 0092) : la surcharge à deux arguments est retirée ; il reste 13 signatures de la mission 6.
+              -- 0092) : la surcharge à deux arguments est retirée ; mission B (0105) :
+              -- open_cash_due_anomaly et
+              -- refund_cash_due_for_session supprimées : il reste 11 signatures de la mission 6.
               AND p.oid::regprocedure::text <> 'refund_deposit_for_session(uuid,uuid,uuid,uuid)'
-              AND NOT (has_function_privilege('public', p.oid, 'EXECUTE'))), 13,
-          'EXECUTE retiré à PUBLIC sur les 13 signatures restantes');
+              AND NOT (has_function_privilege('public', p.oid, 'EXECUTE'))), 11,
+          'EXECUTE retiré à PUBLIC sur les 11 signatures restantes');
 SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.proname IN ('cash_actor_allowed','cash_session_usable','cash_session_attach_own',
               'open_cash_session','count_cash_session','begin_cash_close','finish_cash_close',
-              'attach_cash_tx','open_cash_due_anomaly','take_deposit_for_session',
-              'refund_deposit_for_session','refund_cash_due_for_session','posting_cash_desk_guard')
+              'attach_cash_tx','take_deposit_for_session',
+              'refund_deposit_for_session','posting_cash_desk_guard')
               -- mission 9b (WP06) : sans la surcharge à quatre arguments (comptage par signature) ; mission
-              -- durcissements-serveur (WP02, 0092) : la surcharge à deux arguments est retirée, 12 signatures.
+              -- durcissements-serveur (WP02, 0092) : la surcharge à deux arguments est retirée ;
+              -- mission B (0105) :
+              -- deux fonctions d'espèces dues supprimées, 10 signatures.
               AND p.oid::regprocedure::text <> 'refund_deposit_for_session(uuid,uuid,uuid,uuid)'
               AND p.prosecdef
-              AND coalesce(p.proconfig, '{}') @> ARRAY['search_path=public, pg_temp']), 12,
-          'les 12 signatures SECURITY DEFINER fixent search_path = public, pg_temp');
+              AND coalesce(p.proconfig, '{}') @> ARRAY['search_path=public, pg_temp']), 10,
+          'les 10 signatures SECURITY DEFINER fixent search_path = public, pg_temp');
 SELECT ok((SELECT NOT prosecdef FROM pg_proc WHERE proname = 'account_purpose_guard'),
           'account_purpose_guard est SECURITY INVOKER');
 SELECT is((SELECT count(*)::int FROM pg_trigger
@@ -522,40 +526,15 @@ SELECT lives_ok($$SELECT refund_deposit_for_session(pg_temp.id('36f101'), pg_tem
 SELECT is((SELECT count(*)::int FROM cash_session_tx x JOIN journal_transaction t ON t.id = x.tx_id
             WHERE x.cash_session_id = pg_temp.sess('06') AND t.type = 'DEPOSIT_REFUNDED'), 1,
           'rendu de caution rattaché');
--- Espèces dues : recharge découpée (caisse 1000, portefeuille 600, espèces dues 400).
+-- Recharge en espèces entière sur le portefeuille (le découpage en espèces dues n'existe plus :
+-- mission B, 0105).
 SELECT post_transaction(pg_temp.lg('36d001'), 'TOPUP_CASH', 'D36-1', clock_timestamp(), 'ONLINE',
   jsonb_build_array(
     jsonb_build_object('account_id', pg_temp.caisse('06'), 'amount', 1000),
-    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'L-WAL-36-P'), 'amount', -600),
-    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'L-ESP-A-RENDRE'), 'amount', -400)),
+    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'L-WAL-36-P'), 'amount', -1000)),
   NULL, NULL, NULL, NULL, NULL, pg_temp.dev('06'));
 SELECT attach_cash_tx(pg_temp.sess('06'), (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1'));
-SELECT lives_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 400,
-  (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1'))$$, 'anomalie d''espèces dues ouverte');
-SELECT is(open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 400,
-  (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1')),
-  (SELECT id FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT'), 'second appel : même anomalie');
-SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT'), 1, 'sans doublon');
-SELECT throws_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 399,
-  (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1'))$$, 'CL001', NULL,
-  'même transaction, autre montant : CL001');
-SELECT throws_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f102'), 400,
-  (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1'))$$, 'CL001', NULL,
-  'bracelet d''un autre portefeuille : CL001');
-SELECT throws_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 0,
-  (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1'))$$, 'CL001', NULL, 'montant nul : CL001');
-SELECT throws_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 400,
-  (SELECT id FROM journal_transaction WHERE idempotency_key = 'cash-close:' || pg_temp.sess('11')))$$,
-  'CL001', NULL, 'transaction d''un autre type que TOPUP_CASH : CL001');
-SELECT lives_ok($$SELECT refund_cash_due_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), 'RD36-1',
-  pg_temp.id('36e001'), pg_temp.id('36e002'), pg_temp.dev('06'))$$, 'espèces dues rendues sur la caisse');
-SELECT is((SELECT count(*)::int FROM cash_session_tx x JOIN journal_transaction t ON t.id = x.tx_id
-            WHERE x.cash_session_id = pg_temp.sess('06') AND t.idempotency_key = 'RD36-1'), 1,
-          'rendu d''espèces dues rattaché');
-SELECT is(pg_temp.bal('06'), 600::bigint, 'caisse : 1000 reçus, 400 rendus');
-SELECT throws_ok($$SELECT refund_cash_due_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), 'RD36-2',
-  pg_temp.id('36e001'), pg_temp.id('36e002'), pg_temp.dev('02'))$$, 'P0002', NULL,
-  'terminal d''un autre que la session : P0002');
+SELECT is(pg_temp.bal('06'), 1000::bigint, 'caisse : 1000 reçus');
 SELECT throws_ok($$SELECT take_deposit_for_session(pg_temp.id('36f102'), pg_temp.sess('06'))$$, 'CL029', NULL,
   'bracelet d''un autre grand livre : CL029');
 SELECT throws_ok($$SELECT take_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('17'))$$, 'CL029', NULL,
@@ -563,14 +542,14 @@ SELECT throws_ok($$SELECT take_deposit_for_session(pg_temp.id('36f101'), pg_temp
 SELECT throws_ok($$SELECT refund_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('11'), NULL, NULL)$$, 'CL029', NULL,
   'session CLOSED : CL029');
 -- Zéro écriture de caisse sans rattachement (R-02), sur le scénario caution / rendu / recharge
--- découpée / espèces dues de la caisse 06.
+-- de la caisse 06.
 SELECT is((SELECT count(DISTINCT p.transaction_id) FROM posting p
             WHERE p.account_id = pg_temp.caisse('06')
               AND NOT EXISTS (SELECT 1 FROM cash_session_tx x WHERE x.tx_id = p.transaction_id)),
           0::bigint, 'caisse 06 : aucune écriture sans rattachement');
 SELECT is((SELECT count(DISTINCT p.transaction_id) FROM posting p
-            WHERE p.account_id = pg_temp.caisse('06')), 4::bigint,
-          'caisse 06 : quatre transactions (caution, rendu, recharge, espèces dues)');
+            WHERE p.account_id = pg_temp.caisse('06')), 3::bigint,
+          'caisse 06 : trois transactions (caution, rendu, recharge)');
 SELECT is((SELECT count(DISTINCT p.transaction_id) FROM posting p
             WHERE p.account_id IN (pg_temp.caisse('11'), pg_temp.caisse('12'), pg_temp.caisse('13'),
                                    pg_temp.caisse('09'))
@@ -584,20 +563,16 @@ SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('20'), 1, pg_temp.id('
 SELECT throws_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('20'), pg_temp.id('36e011'))$$, 'P0002', NULL, 'B : begin_cash_close');
 SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('17'), pg_temp.id('36e004'), NULL)$$, 'P0002', NULL, 'B : finish_cash_close');
 SELECT throws_ok($$SELECT attach_cash_tx(pg_temp.sess('20'), gen_random_uuid())$$, 'P0002', NULL, 'B : attach_cash_tx');
-SELECT throws_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 400, gen_random_uuid())$$, 'P0002', NULL, 'B : open_cash_due_anomaly');
 SELECT throws_ok($$SELECT take_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('06'))$$, 'P0002', NULL, 'B : take_deposit_for_session');
 SELECT throws_ok($$SELECT refund_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), NULL, NULL)$$, 'P0002', NULL, 'B : refund_deposit_for_session');
-SELECT throws_ok($$SELECT refund_cash_due_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), 'X', pg_temp.id('36e011'))$$, 'P0002', NULL, 'B : refund_cash_due_for_session');
 SELECT pg_temp.none();
 SELECT throws_ok($$SELECT cash_session_id FROM open_cash_session(pg_temp.dev('12'), pg_temp.id('36e001'))$$, 'P0002', NULL, 'sans prestataire : open_cash_session');
 SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('20'), 1, pg_temp.id('36e001'))$$, 'P0002', NULL, 'sans prestataire : count_cash_session');
 SELECT throws_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('20'), pg_temp.id('36e002'))$$, 'P0002', NULL, 'sans prestataire : begin_cash_close');
 SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('17'), pg_temp.id('36e004'), NULL)$$, 'P0002', NULL, 'sans prestataire : finish_cash_close');
 SELECT throws_ok($$SELECT attach_cash_tx(pg_temp.sess('20'), gen_random_uuid())$$, 'P0002', NULL, 'sans prestataire : attach_cash_tx');
-SELECT throws_ok($$SELECT open_cash_due_anomaly(pg_temp.lg('36d001'), pg_temp.id('36f101'), 400, gen_random_uuid())$$, 'P0002', NULL, 'sans prestataire : open_cash_due_anomaly');
 SELECT throws_ok($$SELECT take_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('06'))$$, 'P0002', NULL, 'sans prestataire : take_deposit_for_session');
 SELECT throws_ok($$SELECT refund_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), NULL, NULL)$$, 'P0002', NULL, 'sans prestataire : refund_deposit_for_session');
-SELECT throws_ok($$SELECT refund_cash_due_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), 'X', pg_temp.id('36e001'))$$, 'P0002', NULL, 'sans prestataire : refund_cash_due_for_session');
 SELECT pg_temp.a();
 
 -- 9. account_purpose_guard sous cashless_app ----------------------------------------------------------------------

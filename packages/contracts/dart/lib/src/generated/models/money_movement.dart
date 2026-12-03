@@ -8,8 +8,7 @@ import 'money_movement_method.dart';
 
 part 'money_movement.g.dart';
 
-/// Moyen d'encaissement / de restitution hors portefeuille. Pour un remboursement : jamais `CARD` en V1 ;.
-/// mobile money vers un numéro autre que le numéro vérifié du titulaire : conditions d'ADR-76.
+/// Moyen d'encaissement / de restitution hors portefeuille.
 ///
 @JsonSerializable()
 class MoneyMovement {

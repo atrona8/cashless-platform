@@ -710,9 +710,8 @@ GRANT EXECUTE ON FUNCTION
   -- Sessions de caisse (0036)
   open_cash_session(uuid, uuid), count_cash_session(uuid, bigint, uuid, uuid, text),
   begin_cash_close(uuid, uuid), finish_cash_close(uuid, uuid, uuid), attach_cash_tx(uuid, uuid),
-  open_cash_due_anomaly(uuid, uuid, bigint, uuid), take_deposit_for_session(uuid, uuid),
+  take_deposit_for_session(uuid, uuid),
   -- refund_deposit_for_session(uuid, uuid) : retirée par 0092 (mission 11a, WP02) ; plus accordée.
-  refund_cash_due_for_session(uuid, uuid, text, uuid, uuid, uuid),
   -- Cautions sans compte désigné (0041) : remplacent take_deposit et refund_deposit
   take_deposit_from_balance(uuid), refund_deposit_from_balance(uuid),
   -- Configurations PSP (0037)
@@ -735,7 +734,7 @@ GRANT EXECUTE ON FUNCTION
   record_chargeback(uuid, text, bigint, boolean), attach_chargeback_tx(uuid, uuid),
   block_wallet_after_chargeback(uuid, uuid), unblock_wallet(uuid, uuid)
   TO cashless_app;
--- Anciennes signatures de caisse (take_deposit, refund_deposit, refund_cash_due) : retirées de la
+-- Anciennes signatures de caisse (take_deposit, refund_deposit) : retirées de la
 -- section 4 (WP14 cycle 2, OP-N84 levé, ADR-135) ; le moteur passe par les variantes ci-dessus.
 
 -- 7d. Fonctions internes : jamais exécutables par cashless_app (REVOKE explicite, redit pour ne
@@ -1041,8 +1040,7 @@ GRANT EXECUTE ON FUNCTION
   edge_gateways_awaiting_pack(integer), edge_media_to_pack(uuid, integer)
   TO cashless_tagkeys;
 GRANT EXECUTE ON FUNCTION mark_edge_gateways_silent(interval), edge_stuck_handovers(interval),
-  edge_log_release_stuck(uuid),  -- 0065, décision 37 (ADR-173)
-  promote_due_refund_requests()  -- 0081, mission 9a (promotion des demandes de remboursement échues)
+  edge_log_release_stuck(uuid)  -- 0065, décision 37 (ADR-173)
   TO cashless_maint;
 -- 10. Authentification des festivaliers par code à usage unique (migration 0080 ; hors Spec Kitty, porteur, 10/11/2026).
 -- roles.sql vient de rendre SELECT, INSERT et UPDATE sur toutes les tables à cashless_app : on retire ce qui n'est pas
@@ -1067,22 +1065,8 @@ REVOKE EXECUTE ON FUNCTION operator_by_public_code(text), otp_challenge_operator
 GRANT EXECUTE ON FUNCTION operator_by_public_code(text), otp_challenge_operator(uuid),
   customer_refresh_operator(bytea) TO cashless_app;
 
--- 11. Demandes de remboursement (migration 0081 ; mission 9a, lot WP01). roles.sql a rendu SELECT, INSERT et UPDATE
--- sur toutes les tables et EXECUTE sur toutes les fonctions à cashless_app : on retire ce qui n'est pas nécessaire.
---   Demandes : création et lecture ; l'UPDATE se borne aux colonnes de transition. Jamais l'identité de la demande
---   (id, prestataire, grand livre, événement, portefeuille, festivalier, demandeur, canal, numéro, IBAN, devise,
---   échéance, contrôle renforcé, création). Aucun DELETE ni TRUNCATE. Aucun droit pour les autres rôles cashless_*.
-REVOKE ALL ON refund_request FROM cashless_app;
-GRANT SELECT, INSERT ON refund_request TO cashless_app;
-GRANT UPDATE (status, updated_at, holder_decision, holder_decided_at, approval_request_id, approved_by,
-  transaction_id, external_reference, failure_reason, reject_reason, reversal_transaction_id, confirmed_by,
-  confirmed_at, estimated_amount, fee) ON refund_request TO cashless_app;
---   Fonctions : cashless_app seul (route publique du titulaire, promotion à la lecture) ; cashless_maint n'obtient que
---   la promotion (section 9f). La fonction de déclencheur n'est appelable par personne.
-REVOKE EXECUTE ON FUNCTION refund_request_operator(uuid), promote_due_refund_requests(),
-  refund_request_scope_guard() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION refund_request_operator(uuid), promote_due_refund_requests() TO cashless_app;
-REVOKE EXECUTE ON FUNCTION refund_request_scope_guard() FROM cashless_app;
+-- 11. Demandes de remboursement : section retirée (mission B, WP02, ADR-302 et ADR-307).
+-- La table et ses fonctions n'existent plus (migration 0105) : aucun droit à poser ni à retirer.
 
 -- 12. Versements, rapprochements et clôture (migrations 0083 à 0088 ; mission 9b, WP06). Rejouable.
 -- A FAIRE RELIRE PAR UNE PERSONNE (CLAUDE.md, règle 4) : droits de la base de la mission. Principe : lecture seule
@@ -1117,7 +1101,7 @@ REVOKE EXECUTE ON FUNCTION
   refund_deposit(uuid, uuid, uuid, uuid), closing_new_conditions(uuid, event_status),
   statement_import_scope_guard(), external_statement_line_scope_guard(), external_statement_line_update_guard(),
   closing_step_scope_guard(), payout_scope_guard(), payout_transition_guard(), payout_no_delete(),
-  refund_request_transition_guard(), account_mapping_scope_guard(), account_mapping_append_only()
+  account_mapping_scope_guard(), account_mapping_append_only()
   FROM PUBLIC, cashless_app, cashless_platform, cashless_tagkeys, cashless_perso, cashless_tagcheck,
        cashless_keyadmin, cashless_snapcontent, cashless_snapsign, cashless_maint, cashless_edge, cashless_edgeadmin,
        cashless_pin;
@@ -1169,13 +1153,6 @@ REVOKE INSERT, UPDATE ON media_batch FROM cashless_app;
 --   de la section 1 : le fichier rejoué en ordre ne rend pas le statut.
 REVOKE UPDATE ON media FROM cashless_app;
 GRANT UPDATE (claim_code_used_at, claim_attempts) ON media TO cashless_app;
---   Demandes de remboursement : INSERT sur les seize colonnes écrites par l'API (refund-backoffice-create.service.ts
---   et refund-requests.service.ts), jamais approved_by, external_reference ni les colonnes de transition. Le
---   déclencheur refund_request_insert_guard (0092) borne en plus l'état initial. SELECT et UPDATE (section 11) inchangés.
-REVOKE INSERT ON refund_request FROM cashless_app;
-GRANT INSERT (operator_id, ledger_id, event_id, wallet_id, customer_id, requested_by, method, msisdn, iban,
-  new_number, status, estimated_amount, fee, currency, hold_until, extra_check_required)
-  ON refund_request TO cashless_app;
 --   Clé App Attest (0095) : lecture seule pour l'API ; écriture par enroll_device et advance_app_attest_counter.
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON device_app_attest_key FROM PUBLIC, cashless_app, cashless_platform,
   cashless_tagkeys, cashless_perso, cashless_tagcheck, cashless_keyadmin, cashless_snapcontent, cashless_snapsign,
@@ -1198,8 +1175,8 @@ GRANT EXECUTE ON FUNCTION begin_vendor_pin_check(uuid, uuid), open_vendor_sessio
 GRANT SELECT, INSERT ON audit_log TO cashless_pin;
 GRANT USAGE, SELECT ON SEQUENCE audit_log_id_seq TO cashless_pin;
 --   Écart accepté par le porteur (18/11/2026) : refund_deposit(uuid, uuid) est gardée, exécutable par PERSONNE.
---   Fonction de déclencheur : à personne. Aucun GRANT ON ALL.
-REVOKE EXECUTE ON FUNCTION refund_deposit(uuid, uuid), refund_request_insert_guard()
+--   Aucun GRANT ON ALL.
+REVOKE EXECUTE ON FUNCTION refund_deposit(uuid, uuid)
   FROM PUBLIC, cashless_app, cashless_platform, cashless_tagkeys, cashless_perso, cashless_tagcheck,
        cashless_keyadmin, cashless_snapcontent, cashless_snapsign, cashless_maint, cashless_edge, cashless_edgeadmin,
        cashless_pin;
@@ -1283,7 +1260,7 @@ GRANT EXECUTE ON FUNCTION
 -- -----------------------------------------------------------------------------------------------
 -- 15a. D4 (renforcement) : cashless_app ne clôt plus une anomalie en direct. Aucun code de l'API ne fait
 -- UPDATE anomaly (preuve par grep, note de lane) ; les clôtures passent par des fonctions DEFINER (waive_seq_gap,
--- fonctions PSP de 0038, 0047, refund_cash_due, replace_media, classify_anomaly). INSERT reste (statu quo OP-N86).
+-- fonctions PSP de 0038, 0047, replace_media, classify_anomaly). INSERT reste (statu quo OP-N86).
 REVOKE UPDATE (status, resolution_tx_id) ON anomaly FROM cashless_app;
 -- 15b. phone_model : donnée de plateforme, lecture seule pour cashless_app, écriture par les fonctions seules.
 REVOKE ALL ON phone_model FROM PUBLIC, cashless_app, cashless_platform;

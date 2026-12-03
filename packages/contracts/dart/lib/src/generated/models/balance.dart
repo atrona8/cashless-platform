@@ -20,10 +20,10 @@ class Balance {
   /// Solde disponible = paid + promo (wallet_spendable).
   final int spendable;
 
-  /// Crédits payés (WALLET_PAID), remboursables.
+  /// Crédits payés (WALLET_PAID).
   final int paid;
 
-  /// Crédits offerts (WALLET_PROMO), non remboursables.
+  /// Crédits offerts (WALLET_PROMO).
   final int promo;
 
   Map<String, Object?> toJson() => _$BalanceToJson(this);

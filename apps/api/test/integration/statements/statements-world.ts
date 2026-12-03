@@ -136,12 +136,18 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
            AND EXISTS (SELECT 1 FROM posting p WHERE p.account_id = a.id)`,
       [op, fx.ledgerId, fx.users.author],
     );
-  /** Étapes de clôture faites par les routes (T30 à T32, puis T43 à T45) : elles alimentent `closing_step`. */
+  /** Étapes de clôture faites par les routes (T30 à T32 et T41 à T43, toutes en SETTLING, la casse d'abord) : elles alimentent `closing_step`. */
   const closingSteps: Record<number, string[]> = {
-    30: ['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE'],
-    43: ['OPERATOR_FEE_REGULARIZATION', 'BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY'],
+    30: [
+      'BREAKAGE',
+      'DEPOSIT_FORFEIT',
+      'PROMO_EXPIRY',
+      'PITCH_FEES',
+      'OPERATOR_FEE',
+      'PLATFORM_FEE',
+    ],
   };
-  const byRoutes = (no: number) => no === 31 || no === 32 || no === 44 || no === 45;
+  const byRoutes = (no: number) => no === 31 || no === 32 || (no >= 41 && no <= 43);
   let done = 0;
   const replayTo = async (to: number) => {
     for (const s of STEPS.filter((x) => x.no > done && x.no <= to)) {
@@ -153,15 +159,8 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
         done = s.no;
         continue;
       }
-      if (s.no === 41) {
-        await setStatus('REFUND_WINDOW');
-        await owner(
-          `UPDATE event SET refund_deadline = clock_timestamp() - interval '1 minute' WHERE id = $1`,
-          [fx.eventId],
-        );
-      }
       for (const status of s.statusBefore ?? []) {
-        if (status === 'SETTLING' || status === 'REFUND_WINDOW') continue;
+        if (status === 'SETTLING') continue;
         if (status === 'RECONCILING') await closeCashSessions();
         await setStatus(status);
       }

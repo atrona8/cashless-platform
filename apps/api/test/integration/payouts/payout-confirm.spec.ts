@@ -227,7 +227,7 @@ describe('résultat des versements', () => {
       withOwner(async (db) => {
         await db.query(`SELECT set_config('app.operator_id', $1, false)`, [p.w.ops.a]);
         const { rows } = await db.query<{ met: boolean }>(
-          `SELECT met FROM event_transition_conditions($1, 'REFUND_WINDOW') WHERE code = 'PAYOUT_PENDING_ZERO'`,
+          `SELECT met FROM event_transition_conditions($1, 'CLOSED') WHERE code = 'PAYOUT_PENDING_ZERO'`,
           [p.w.ids.eventA],
         );
         return rows[0]!.met;

@@ -18,7 +18,6 @@ export const EVENT_STATUSES = [
   'CLOSING',
   'RECONCILING',
   'SETTLING',
-  'REFUND_WINDOW',
   'CLOSED',
 ] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];

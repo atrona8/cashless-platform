@@ -17,7 +17,6 @@ class MediaReleaseRequest {
     this.tap,
     this.cashSessionId,
     this.refundDepositBy,
-    this.settleBalance,
   });
 
   factory MediaReleaseRequest.fromJson(Map<String, Object?> json) =>
@@ -34,8 +33,6 @@ class MediaReleaseRequest {
   final String? cashSessionId;
   @JsonKey(name: 'refund_deposit_by')
   final CashMovement? refundDepositBy;
-  @JsonKey(name: 'settle_balance')
-  final CashMovement? settleBalance;
 
   Map<String, Object?> toJson() => _$MediaReleaseRequestToJson(this);
 }

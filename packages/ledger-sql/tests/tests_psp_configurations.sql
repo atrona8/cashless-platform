@@ -193,9 +193,11 @@ SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname = 'fee_rule_guard' AN
               AND proconfig @> ARRAY['search_path=public, pg_temp']), 1,
   'fee_rule_guard reste SECURITY DEFINER avec search_path fixé');
 
--- open_event_ledger INCHANGÉE (corps et mode de sécurité de 0008) : aucun compte A-PSP-*.
+-- open_event_ledger : corps de 0008 sans la ligne L-ESP-A-RENDRE (0105, mission B) ; empreinte du
+-- corps de 0105 ;
+-- mode de sécurité inchangé : aucun compte A-PSP-*.
 SELECT is((SELECT md5(prosrc) FROM pg_proc WHERE proname = 'open_event_ledger'),
-  'fae8dc9516694bbab3c3176fa46854e7', 'open_event_ledger : corps inchangé');
+  '161cd3810fff40c212b9452bd733a247', 'open_event_ledger : corps de 0105 (sans L-ESP-A-RENDRE)');
 SELECT ok((SELECT NOT prosecdef AND proconfig = ARRAY['search_path=public'] FROM pg_proc
             WHERE proname = 'open_event_ledger'), 'open_event_ledger : toujours SECURITY INVOKER');
 SELECT is((SELECT count(*)::int FROM account a JOIN ledger l ON l.id = a.ledger_id
@@ -606,8 +608,8 @@ SELECT is((SELECT bool_and(a.family = 'ASSET' AND a.normal_side = 'D' AND a.hot 
             WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose = 'PSP'), true,
   'comptes A-PSP-* : ASSET, côté D, chaud, négatif permis, titulaire = détenteur des fonds');
 SELECT is((SELECT count(*)::int FROM account a JOIN ledger l ON l.id = a.ledger_id
-            WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose <> 'PSP'), 28,
-  'open_psp_accounts ne crée aucun autre compte (les 28 de open_event_ledger restent)');
+            WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose <> 'PSP'), 27,
+  'open_psp_accounts ne crée aucun autre compte (les 27 de open_event_ledger restent)');
 SELECT is(pg_temp.code(format('SELECT open_psp_accounts(%L)', (SELECT id FROM ledger WHERE scope_id = pg_temp.id('37d011')))),
   'P0002', 'open_psp_accounts : grand livre d''un autre prestataire -> P0002');
 SELECT is(pg_temp.code(format('SELECT open_psp_accounts(%L)', pg_temp.id('3f0000'))), 'P0002',

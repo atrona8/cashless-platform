@@ -127,7 +127,6 @@ describe('routes de plateforme', () => {
       const res = await post(admin1, '/v1/jurisdiction-profiles', {
         country_code: code,
         valid_from: '2026-01-01',
-        min_refund_window_days: 90,
         unidentified_monthly_limit: 150000,
         rules: { taxes: { VAT: { rate_bps: 1800, inclusive: true } } },
       });
@@ -137,11 +136,9 @@ describe('routes de plateforme', () => {
         country_code: code,
         version: 1,
         valid_from: '2026-01-01',
-        min_refund_window_days: 90,
         unidentified_monthly_limit: 150000,
         identified_monthly_limit: null,
         breakage_destination: 'ORGANIZER',
-        late_claim_years: 5,
         rules: { taxes: { VAT: { rate_bps: 1800, inclusive: true } } },
         provisional_fields: [{ field: 'breakage_destination', confirm_by: 'juriste' }],
       });
@@ -238,20 +235,17 @@ describe('routes de plateforme', () => {
       const res = await post(admin1, `/v1/jurisdiction-profiles/${v1.profile_id}/versions`, {
         valid_from: '2026-07-01',
         breakage_destination: 'LEGAL_ACCOUNT',
-        min_refund_window_days: 60,
       });
       expect(res.status).toBe(201);
       expect(res.body).toMatchObject({
         country_code: code,
         version: 2,
         breakage_destination: 'LEGAL_ACCOUNT',
-        min_refund_window_days: 60,
         provisional_fields: [],
       });
       expect((await get(admin1, `/v1/jurisdiction-profiles/${v1.profile_id}`)).body).toMatchObject({
         version: 1,
         breakage_destination: 'ORGANIZER',
-        min_refund_window_days: null,
       });
       // La version 1 n'est plus la dernière : 409 ; date d'effet antérieure : 422.
       const stale = await post(admin1, `/v1/jurisdiction-profiles/${v1.profile_id}/versions`, {
@@ -266,19 +260,46 @@ describe('routes de plateforme', () => {
       expect(early.status).toBe(422);
     });
 
+    it('breakage_destination NONE : refusée 400 avant la base (création et nouvelle version)', async () => {
+      const code = country();
+      const created = await post(admin1, '/v1/jurisdiction-profiles', {
+        country_code: code,
+        valid_from: '2026-01-01',
+        breakage_destination: 'NONE',
+      });
+      expect([created.status, problem(created).code]).toEqual([400, 'VALIDATION_FAILED']);
+      const v1 = (
+        await post(admin1, '/v1/jurisdiction-profiles', {
+          country_code: code,
+          valid_from: '2026-01-01',
+          breakage_destination: 'ORGANIZER',
+        })
+      ).body;
+      const next = await post(admin1, `/v1/jurisdiction-profiles/${v1.profile_id}/versions`, {
+        valid_from: '2026-09-01',
+        breakage_destination: 'NONE',
+      });
+      expect([next.status, problem(next).code]).toEqual([400, 'VALIDATION_FAILED']);
+      expect(
+        await rows('SELECT count(*)::int AS n FROM jurisdiction_profile WHERE country_code = $1', [
+          code,
+        ]),
+      ).toEqual([{ n: 1 }]);
+    });
+
     it('nouvelle version qui change un plafond réglementaire : 202, exécutée par un second PLATFORM_ADMIN', async () => {
       const code = country();
       const v1 = (
         await post(admin1, '/v1/jurisdiction-profiles', {
           country_code: code,
           valid_from: '2026-01-01',
-          breakage_destination: 'NONE',
+          breakage_destination: 'LEGAL_ACCOUNT',
           unidentified_monthly_limit: 200000,
         })
       ).body;
       const res = await post(admin1, `/v1/jurisdiction-profiles/${v1.profile_id}/versions`, {
         valid_from: '2026-09-01',
-        breakage_destination: 'NONE',
+        breakage_destination: 'LEGAL_ACCOUNT',
         unidentified_monthly_limit: 300000,
       });
       expect(res.status).toBe(202);
@@ -325,12 +346,12 @@ describe('routes de plateforme', () => {
         await post(admin1, '/v1/jurisdiction-profiles', {
           country_code: code,
           valid_from: '2026-01-01',
-          breakage_destination: 'NONE',
+          breakage_destination: 'LEGAL_ACCOUNT',
         })
       ).body;
       const demand = await post(admin1, `/v1/jurisdiction-profiles/${v1.profile_id}/versions`, {
         valid_from: '2026-09-01',
-        breakage_destination: 'NONE',
+        breakage_destination: 'LEGAL_ACCOUNT',
         kyc_threshold: 500000,
       });
       expect(demand.status).toBe(202);

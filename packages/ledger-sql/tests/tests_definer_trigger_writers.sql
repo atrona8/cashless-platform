@@ -127,7 +127,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
              FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_class c ON c.oid = t.tgrelid
             WHERE NOT t.tgisinternal AND p.prosecdef AND c.relnamespace = 'public'::regnamespace
               AND p.proname <> 'edge_ref_trigger'),
-  'account:account_hot_switch account_mapping:account_mapping_scope_guard anomaly:anomaly_cash_due_guard app_user:app_user_guard audit_log:audit_log_chain '
+  'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
   'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
   'device_seq_registry:close_offline_batch_retry event:event_jurisdiction_bounds '
   'event:event_references_guard event_psp_selection:event_psp_selection_guard '
@@ -151,10 +151,9 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'psp_chargeback:psp_chargeback_cap psp_chargeback:psp_chargeback_guard '
   'psp_configuration:psp_configuration_immutable psp_event:psp_event_guard '
   'psp_topup:psp_topup_transition_guard '
-  -- Mission 9a (WP01, 0081) : refund_request_scope_guard (BEFORE INSERT) ne fait que lire tenant_of_*() et
-  -- customer_identity pour refuser une demande qui vise un autre prestataire ; elle n'écrit rien : aucun nouvel
-  -- écrivain. Fonction à faire relire par une personne (0081).
-  'refund_request:refund_request_scope_guard role_assignment:role_assignment_guard '
+  -- Mission B (WP02, 0105) : refund_request_scope_guard et anomaly_cash_due_guard supprimées avec
+  -- leurs tables.
+  'role_assignment:role_assignment_guard '
   -- Mission 9b (WP06 ; 0083 à 0088) : les gardes de portée de account_mapping, closing_step,
   -- external_statement_line (insertion et mise à jour), payout et statement_import ne font que lire tenant_of_*()
   -- et refuser ; elles n'écrivent rien : aucun nouvel écrivain. Ajout exact de six entrées (une par table, deux

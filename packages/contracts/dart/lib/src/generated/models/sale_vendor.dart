@@ -7,7 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 part 'sale_vendor.g.dart';
 
 /// Vendeur auquel le serveur a attribué la vente ou l'annulation (d'après la session de vendeur). Ni PIN, ni.
-/// empreinte, ni compteur d'échecs. Absent pour une opération sans vendeur (recharge, remboursement).
+/// empreinte, ni compteur d'échecs. Absent pour une opération sans vendeur (recharge).
 ///
 @JsonSerializable()
 class SaleVendor {

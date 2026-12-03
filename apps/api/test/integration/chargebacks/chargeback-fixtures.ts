@@ -1,6 +1,6 @@
 // Jeu d'essai des contestations (mission 6, lot WP13, T068) : s'appuie sur les mondes de WP11 (recharges PSP) et de WP12
 // (notification signée, HTTPS réel), importés et jamais copiés. Écritures directes en base : amorçage et lectures
-// seulement (dépense du solde payé, verrouillage du grand livre, seconde personne).
+// seulement (dépense du solde payé, verrouillage du grand livre, seconde personne ; les aides de réclamation tardive sont retirées, mission B).
 import { randomUUID } from 'node:crypto';
 import { PspDisputeHandler } from '../../../src/chargebacks/dispute-handler';
 import { ChargebackService } from '../../../src/chargebacks/chargeback.service';
@@ -154,11 +154,11 @@ export class ChargebackWorld {
     });
   }
 
-  /** Verrouille le grand livre de l'événement A (réclamations tardives jusqu'à `lateUntil`). */
-  lockLedger(lateUntilSql = "clock_timestamp() + interval '1 year'"): Promise<unknown[]> {
+  /** Verrouille le grand livre de l'événement A (toute écriture y est refusée, `CL003`). */
+  lockLedger(): Promise<unknown[]> {
     return ownerRows(
-      `UPDATE ledger SET status = 'LOCKED', locked_until = clock_timestamp() - interval '1 hour',
-              late_claims_until = ${lateUntilSql} WHERE id = $1`,
+      `UPDATE ledger SET status = 'LOCKED', locked_until = clock_timestamp() - interval '1 hour'
+        WHERE id = $1`,
       [this.p.ev.ledgerId],
     );
   }

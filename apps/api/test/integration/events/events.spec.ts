@@ -179,11 +179,9 @@ describe('événements', () => {
         heartbeat_seconds: 60,
         reversal_window_minutes: 15,
       });
-      // Date limite de remboursement absente : fin + 30 jours, signalée provisoire.
-      expect(event).toMatchObject({
-        refund_deadline: '2027-01-30T06:00:00.000Z',
-        refund_deadline_source: 'PROVISIONAL_DEFAULT',
-      });
+      // Plus de date limite de remboursement (ADR-302) : le champ n'est plus rendu.
+      expect(event).not.toHaveProperty('refund_deadline');
+      expect(event).not.toHaveProperty('refund_deadline_source');
 
       const [ledger] = await rows<{
         id: string;
@@ -205,7 +203,7 @@ describe('événements', () => {
       // Profil à compte légal : 28 comptes fixes + L-LEGAL-CASSE.
       expect(
         await rows('SELECT count(*)::int AS n FROM account WHERE ledger_id = $1', [ledger!.id]),
-      ).toEqual([{ n: 29 }]);
+      ).toEqual([{ n: 28 }]);
       const [version] = await rows<{
         id: string;
         version: number;
@@ -281,37 +279,21 @@ describe('événements', () => {
       ).toEqual([{ issuer_id: ops.a, funds_holder_id: ids.third }]);
     });
 
-    it('date limite à 30 jours quand la loi en impose 90 : refusée, le message cite la règle et le profil', async () => {
-      const [profile] = await rows<{ version: number }>(
-        'SELECT version FROM jurisdiction_profile WHERE id = $1',
-        [ids.strict],
+    it('refund_deadline : champ retiré, refusé à la modification, ignoré à la création comme tout champ inconnu', async () => {
+      const created = await post(
+        organizerAdmin,
+        EVENTS(),
+        base({ jurisdiction_id: ids.strict, refund_deadline: '2027-03-31T06:00:00Z' }),
       );
-      const body = base({ jurisdiction_id: ids.strict, refund_deadline: '2027-01-30T06:00:00Z' });
-      const res = await post(organizerAdmin, EVENTS(), body);
-      expect(res.status).toBe(422);
-      expect(problem(res).code).toBe('VALIDATION_FAILED');
-      expect(problem(res).detail).toContain('jurisdiction.min_refund_window_days');
-      expect(problem(res).detail).toContain(`SN v${profile!.version}`);
-      expect(problem(res).violations).toEqual([
-        {
-          field: 'refund_deadline',
-          rule: 'jurisdiction.min_refund_window_days',
-          requested: '2027-01-30T06:00:00.000Z',
-          limit: '2027-03-31T06:00:00.000Z',
-          source: `SN v${profile!.version}`,
-        },
-      ]);
-      const english = await send('post', organizerAdmin, EVENTS(), body, randomUUID(), 'en');
-      expect(problem(english).detail).toContain('Refund deadline');
+      expect(created.status).toBe(201);
+      expect(created.body).not.toHaveProperty('refund_deadline');
       expect(
-        (
-          await post(
-            organizerAdmin,
-            EVENTS(),
-            base({ jurisdiction_id: ids.strict, refund_deadline: '2027-03-31T06:00:00Z' }),
-          )
-        ).status,
-      ).toBe(201);
+        await rows('SELECT refund_deadline FROM event WHERE id = $1', [created.body.event_id]),
+      ).toEqual([{ refund_deadline: null }]);
+      const patched = await patch(organizerAdmin, `${EVENTS()}/${created.body.event_id}`, {
+        refund_deadline: '2027-06-01T00:00:00Z',
+      });
+      expect([patched.status, problem(patched).code]).toEqual([400, 'VALIDATION_FAILED']);
     });
 
     it('maximum du prestataire dépassé : refusé en citant ce maximum ; bornes fixes ; références inconnues', async () => {
@@ -463,14 +445,11 @@ describe('événements', () => {
       const res = await patch(organizerAdmin, `${EVENTS()}/${event.event_id}`, {
         name: 'Renommé',
         cash_refund_single_max: 80000,
-        refund_deadline: '2027-06-01T00:00:00Z',
       });
       expect(res.status).toBe(200);
       expect(res.body).toMatchObject({
         name: 'Renommé',
         cash_refund_single_max: 80000,
-        refund_deadline: '2027-06-01T00:00:00.000Z',
-        refund_deadline_source: 'EXPLICIT',
         status: 'DRAFT',
       });
       expect(res.body.config_version_id).not.toBe(event.config_version_id);
@@ -525,11 +504,6 @@ describe('événements', () => {
           await patch(organizerAdmin, path, { cash_refund_single_max: 150000 }),
         ).violations?.map((v) => v.rule),
       ).toEqual(['operator.cash_refund_single_max_cap']);
-      expect(
-        problem(
-          await patch(organizerAdmin, path, { refund_deadline: '2027-01-15T00:00:00Z' }),
-        ).violations?.map((v) => v.rule),
-      ).toEqual(['jurisdiction.min_refund_window_days']);
       expect(
         problem(await patch(adminA, path, { online_connect_timeout_ms: 3000 })).violations?.map(
           (v) => v.rule,
@@ -655,10 +629,7 @@ describe('événements', () => {
       });
       expect(now.psp_fee_bearer).toMatchObject({ value: 'OPERATOR', level: 'OPERATOR' });
       expect(now.spend_order.level === null || now.spend_order.level === 'PLATFORM').toBe(true);
-      expect(now.refund_deadline).toMatchObject({
-        value: '2027-01-30T06:00:00.000Z',
-        provisional: true,
-      });
+      expect(now).not.toHaveProperty('refund_deadline');
       expect(now).not.toHaveProperty('funds_holder');
       const earlier = (
         await get(organizerAdmin, `${path}/config?at=${encodeURIComponent(between)}`)

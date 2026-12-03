@@ -46,16 +46,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Routes déclarées au contrat mais pas encore servies (remboursements, mission 9). Le serveur répond alors le même
- * `404 NOT_FOUND` qu'un objet inconnu : impossible de les distinguer à la réponse, d'où cette liste.
- */
-export const NOT_SERVED_YET = [
-  'POST /me/refund-requests',
-  'GET /me/refund-requests',
-  'POST /refund-requests/{id}/holder-decision',
-];
-
 async function call(method, path, options) {
   return (await callRaw(method, path, options)).data;
 }
@@ -155,7 +145,7 @@ export class Session {
 // ----------------------------------------------------------------------------------------------------------------
 
 export const app = {
-  // 2. Profil et portefeuilles : servis (`phone` = numéro vérifié ; refund.eligible faux jusqu'à la mission 9).
+  // 2. Profil et portefeuilles : servis (`phone` = numéro vérifié ).
   profile: (s) => s.get('/me'),
   wallets: (s) => s.get('/me/wallets'),
   transactions: (s, walletId, cursor) =>
@@ -215,30 +205,22 @@ export const app = {
       { token, wallet_id: walletId },
       { idempotencyKey },
     ),
-
-  // 7. Remboursements : au contrat, PAS ENCORE SERVIS.
-  requestRefund: (s, walletId, msisdn) =>
-    s.post('/me/refund-requests', { wallet_id: walletId, destination: { method: 'WAVE', msisdn } }),
-  myRefunds: (s) => s.get('/me/refund-requests'),
 };
 
 // ----------------------------------------------------------------------------------------------------------------
 // Parcours de démonstration
 // ----------------------------------------------------------------------------------------------------------------
 
-/** `pending` : route de NOT_SERVED_YET, un 404 est attendu tant qu'elle n'est pas livrée. */
-async function step(title, fn, { pending = false } = {}) {
+async function step(title, fn) {
   try {
     const out = await fn();
     console.log(`✔ ${title}\n  ${JSON.stringify(out)}`);
     return out;
   } catch (e) {
-    const why = pending && e.status === 404 ? 'pas encore servi par ce serveur (404)' : e.message;
-    console.log(`${pending ? '…' : '✘'} ${title}\n  ${why}`);
+    console.log(`✘ ${title}\n  ${e.message}`);
     return null;
   }
 }
-const pending = { pending: true };
 
 async function main() {
   const awa = Session.testHeaders(DEMO.awa.customerId);
@@ -289,11 +271,6 @@ async function main() {
         app.payMerchantRequest(awa, scanned, DEMO.awa.walletId, randomUUID()),
       );
   }
-  await step(
-    '7. Demande de remboursement',
-    () => app.requestRefund(awa, DEMO.awa.walletId, '+221770000001'),
-    pending,
-  );
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

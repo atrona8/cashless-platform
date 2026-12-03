@@ -140,7 +140,7 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
       }
     };
 
-    it('receivePspWebhook (CHARGEBACK, PSP_WEBHOOK) et requestLateChargeback (BACKOFFICE) : CL006 ; crédit accepté', async () => {
+    it('receivePspWebhook (CHARGEBACK, PSP_WEBHOOK) et CHARGEBACK de source BACKOFFICE : CL006 ; crédit accepté', async () => {
       await dw.edgeActive();
       expect(await post('PSP_WEBHOOK', 'CHARGEBACK', 'WALLET')).toBe('CL006');
       expect(await post('BACKOFFICE', 'CHARGEBACK', 'WALLET')).toBe('CL006');
@@ -190,47 +190,24 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
     });
   });
 
-  describe('remboursements (WP05) : gardes EDGE de l’API', () => {
-    it('approveApprovalRequest (WALLET_REFUND) et confirmRefundRequest (FAILED) : gardes en place avant l’écriture', () => {
-      const action = readFileSync(
-        join(__dirname, '../../../src/refunds/wallet-refund-action.ts'),
-        'utf8',
-      );
-      const confirm = readFileSync(
-        join(__dirname, '../../../src/refunds/refund-confirm.service.ts'),
-        'utf8',
-      );
-      expect(action).toContain("rows[0]?.debit_authority === 'EDGE'");
-      expect(action.indexOf('await refuseUnderEdge(')).toBeLessThan(
-        action.indexOf('engine.execute('),
-      );
-      expect(confirm.indexOf('await refuseUnderEdge(')).toBeLessThan(
-        confirm.indexOf('engine.execute('),
-      );
-    });
-
-    it('confirmRefundRequest n’est plus classée ABSENT ni DEBIT ; les routes de remboursement sans écriture sont NEUTRAL', () => {
-      const find = (id: string) => DEBIT_PATHS.find((p) => p.operationId === id)!;
-      expect([find('confirmRefundRequest').kind, find('confirmRefundRequest').layer]).toEqual([
-        'CREDIT',
-        'HTTP',
-      ]);
-      expect([find('approveApprovalRequest').kind, find('approveApprovalRequest').layer]).toEqual([
-        'DEBIT',
-        'ENGINE',
-      ]);
+  describe('remboursements de solde retirés (mission B, ADR-302)', () => {
+    it('les opérations de remboursement et de réclamation tardive ne sont plus classées ; approveApprovalRequest reste DEBIT/ENGINE', () => {
+      const find = (id: string) => DEBIT_PATHS.find((p) => p.operationId === id);
       for (const id of [
         'createMyRefundRequest',
         'listMyRefundRequests',
         'listRefundRequests',
+        'confirmRefundRequest',
         'rejectRefundRequest',
         'decideRefundRequestAsHolder',
         'approveRefundRequest',
+        'postLateClaim',
+        'requestLateChargeback',
       ])
-        expect(find(id).kind).toBe('NEUTRAL');
-      expect(
-        DEBIT_PATHS.filter((p) => p.layer === 'ABSENT').map((p) => p.operationId),
-      ).not.toContain('confirmRefundRequest');
+        expect([id, find(id)]).toEqual([id, undefined]);
+      expect([find('approveApprovalRequest')!.kind, find('approveApprovalRequest')!.layer]).toEqual(
+        ['DEBIT', 'ENGINE'],
+      );
     });
   });
 

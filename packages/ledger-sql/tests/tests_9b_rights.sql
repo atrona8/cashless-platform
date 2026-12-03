@@ -122,7 +122,7 @@ INSERT INTO m9b VALUES
  ('statement_import_scope_guard()', true, NULL), ('external_statement_line_scope_guard()', true, NULL),
  ('external_statement_line_update_guard()', true, NULL), ('closing_step_scope_guard()', true, NULL),
  ('payout_scope_guard()', true, NULL), ('payout_transition_guard()', true, NULL), ('payout_no_delete()', true, NULL),
- ('refund_request_transition_guard()', true, NULL), ('account_mapping_scope_guard()', true, NULL),
+ ('account_mapping_scope_guard()', true, NULL),
  ('account_mapping_append_only()', true, NULL);
 SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 14::bigint, 'cashless_maint : quatorze ops_*');
 SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 14::bigint,
@@ -156,7 +156,7 @@ SELECT is((SELECT coalesce(string_agg(m.sig::text || ':' || coalesce(g.rolname, 
 SELECT is((SELECT count(*) FROM m9b m CROSS JOIN pg_roles r
             WHERE m.grantee IS NULL AND r.rolname LIKE 'cashless\_%' AND has_function_privilege(r.oid, m.sig, 'EXECUTE')),
   0::bigint, 'déclencheurs et internes de 0083 à 0088 : exécutables par aucun rôle cashless_*');
-SELECT is((SELECT count(*) FROM m9b WHERE trig), 10::bigint, 'dix fonctions de déclencheur ou de garde nommées');
+SELECT is((SELECT count(*) FROM m9b WHERE trig), 9::bigint, 'neuf fonctions de déclencheur ou de garde nommées (refund_request_transition_guard retirée)');
 
 -- 3. Tables : privilèges exacts (cinq tables) ---------------------------------------------------------------------
 CREATE TEMP TABLE t9b (t regclass PRIMARY KEY);

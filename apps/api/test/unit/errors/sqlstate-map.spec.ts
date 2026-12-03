@@ -38,7 +38,6 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL021', 'SEQ_OUT_OF_RANGE', 409],
   ['CL022', 'TAP_UNUSABLE', 409],
   ['CL023', 'APPROVAL_INVALID', 409],
-  ['CL024', 'LATE_CLAIM_INVALID', 409],
   // Mission 5a (migrations 0022, 0023), lot WP12.
   ['CL025', 'ENROLLMENT_CODE_INVALID', 422],
   ['CL026', 'ENROLLMENT_CODE_EXPIRED', 422],
@@ -77,7 +76,6 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL055', 'PAYOUT_EXCEEDS_ENTITLEMENT', 409],
   // mission 11a
   ['CL056', 'CONFLICT_STATE', 409],
-  ['CL057', 'CONFLICT_STATE', 409],
   // mission 10a
   ['CL060', 'ACCOUNT_REQUIRED', 422],
   ['CL061', 'FORBIDDEN', 403],
@@ -92,6 +90,12 @@ const TABLE: [string, ProblemCode, number][] = [
 describe('SQLSTATE → ProblemCode', () => {
   it.each(TABLE)('%s → %s (%i)', (sqlstate, code, status) => {
     expect(mapSqlState(sqlstate)).toEqual({ code, status });
+  });
+
+  it('CL003 (grand livre verrouillé, contestation tardive refusée) → LEDGER_LOCKED 409 ; CL024 et CL057 retirés', () => {
+    expect(mapSqlState('CL003')).toEqual({ code: 'LEDGER_LOCKED', status: 409 });
+    expect(Object.keys(SQLSTATE_MAP)).not.toContain('CL024');
+    expect(Object.keys(SQLSTATE_MAP)).not.toContain('CL057');
   });
 
   it('la table ne contient que les lignes du contrat', () => {
@@ -164,12 +168,14 @@ describe('ProblemException', () => {
 });
 
 describe('messages', () => {
+  const CODES = PROBLEM_CODES;
+
   it.each(['fr', 'en'] as const)(
     'catalogue %s : un titre et un détail pour chacun des codes du contrat',
     (language) => {
       const catalog = MESSAGES[language];
-      expect(Object.keys(catalog).sort()).toEqual([...PROBLEM_CODES].sort());
-      for (const code of PROBLEM_CODES) {
+      expect(Object.keys(catalog).sort()).toEqual([...CODES].sort());
+      for (const code of CODES) {
         expect(catalog[code].title.length).toBeGreaterThan(0);
         expect(catalog[code].detail.length).toBeGreaterThan(0);
       }

@@ -311,18 +311,6 @@
     "title": "Webhook timestamp out of tolerance",
     "detail": "The webhook timestamp is outside the tolerance."
   },
-  "REFUND_NOT_ALLOWED": {
-    "title": "Refund not allowed",
-    "detail": "A refund is not possible for this wallet."
-  },
-  "REFUND_WINDOW_CLOSED": {
-    "title": "Refund window closed",
-    "detail": "The refund window is closed."
-  },
-  "REFUND_ALREADY_OPEN": {
-    "title": "Refund already open",
-    "detail": "A refund request is already open for this wallet."
-  },
   "OTP_INVALID": {
     "title": "Invalid code",
     "detail": "Wrong, expired or already used one-time code."
@@ -350,10 +338,6 @@
   "APPROVAL_INVALID": {
     "title": "Approval invalid",
     "detail": "The second approval is not valid."
-  },
-  "LATE_CLAIM_INVALID": {
-    "title": "Late claim out of bounds",
-    "detail": "The late claim or breakage reversal exceeds the allowed bounds."
   },
   "CARD_DAILY_LIMIT": {
     "title": "Card daily limit reached",

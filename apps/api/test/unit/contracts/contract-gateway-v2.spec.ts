@@ -150,8 +150,17 @@ describe('contrat de la passerelle reportée en V2 (mission A)', () => {
 
   it("rien n'est retiré du contrat de main (chemins, opérations, champs, valeurs d'enum, required)", () => {
     const base = loadBase();
-    expect(removals(base as Json, next as Json)).toEqual([]);
-    expect([...operations(base).keys()].filter((id) => !ops.has(id))).toEqual([]);
+    // Mission B (ADR-307) retire ensuite des éléments du contrat (gardés par `contract-refund-removal.spec.ts`) :
+    // la propriété « la mission A ne retire rien » se mesure sur le contrat tel que la mission A l'a laissé.
+    const afterA = parse(
+      execFileSync('git', ['show', `e5cd2052:${CONTRACT}`], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      }),
+    ) as Obj;
+    expect(removals(base as Json, afterA as Json)).toEqual([]);
+    expect([...operations(base).keys()].filter((id) => !operations(afterA).has(id))).toEqual([]);
   });
 
   it('le détecteur de retraits voit un champ, un enum et un required retirés (mutation)', () => {

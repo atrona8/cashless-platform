@@ -13,11 +13,31 @@
 //   1  panne ou erreur d'usage : fichier absent, YAML invalide, module `yaml` absent, référence introuvable ou
 //      falsifiée (SHA-256 différente de la valeur épinglée), option inconnue
 //
+// Retraits (mission B, ADR-307, WP08) : un retrait n'est admis que s'il est épinglé un par un dans
+// le tableau facultatif `admitted_removals` de la référence (absent = vide), sous trois formes :
+//   {pointer, kind: 'removal', sha256, decision} : sous-arbre retiré, au pointeur EXACT (ni parent
+//       ni enfant). sha256 = SHA-256 hexadécimal de `canonical(sous-arbre de la RÉFÉRENCE)`, soit
+//       le JSON sans espace, clés triées, `undefined` devenu `null`, en UTF-8, tel que `yaml.parse`
+//       le donne (jamais le texte YAML). Exemple : sous-arbre {b:[true,null],a:1} -> sha256 de
+//       `{"a":1,"b":[true,null]}`.
+//   {pointer: <tableau>, kind: 'enum-removal', value, decision} : UNE valeur retirée d'un tableau
+//       (enum, tags), comparée par `canonical`, sans indice ; aucune valeur ajoutée, ordre des
+//       restantes inchangé.
+//   Nom retiré d'un tableau `required` : admis seulement si `<parent>/properties/<nom>` a sa
+//       propre entrée `removal`.
+// `decision` doit être de la forme ADR-<n>, avec un titre `## ADR-<n> ` dans le fichier d'ADR.
+// Une opération portant `x-edge-available` ne peut jamais être retirée (décompte contrôlé), et un
+// `$ref` du candidat qui ne mène à rien est refusé.
+//
 // Usage : node tools/contract-stability/check.mjs [--candidate <openapi.yaml>] [--baseline-file <fichier>]
 //                                                 [--baseline-json <contract-baseline.json>]
+//                                                 [--adr-file <DECISIONS_ADR.md>] [--list-removals]
 //   --candidate      contrat à contrôler (défaut : packages/contracts/openapi.yaml du dépôt)
 //   --baseline-file  lit la référence dans ce fichier au lieu de `git show` ; sa SHA-256 est vérifiée aussi
 //   --baseline-json  autre fichier de référence épinglée (essais seulement)
+//   --adr-file       fichier des ADR (défaut : docs/DECISIONS_ADR.md ; essais seulement)
+//   --list-removals  lecture seule : JSON des retraits du candidat ({pointer, kind, sha256},
+//                    ou {pointer, kind: 'enum-removal', value} pour un élément de tableau) ; code 0
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,6 +51,7 @@ export const EXIT_REFUSED = 2;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..', '..');
 const DEFAULT_BASELINE_JSON = resolve(HERE, 'contract-baseline.json');
+const DEFAULT_ADR_FILE = resolve(REPO_ROOT, 'docs/DECISIONS_ADR.md');
 const DEFAULT_CANDIDATE = resolve(REPO_ROOT, 'packages/contracts/openapi.yaml');
 const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
 /** Schémas qui ne doivent être référencés que par ces routes (condition 2 de la liste blanche). */
@@ -134,62 +155,218 @@ function collectRefs(node, pointer = '', out = []) {
 const schemaOfRef = (target) => /^#\/components\/schemas\/([^/]+)/.exec(target)?.[1] ?? null;
 const isUnder = (pointer, root) => pointer === root || pointer.startsWith(`${root}/`);
 
+const unescapeToken = (t) => t.replace(/~1/g, '/').replace(/~0/g, '~');
+/** Valeur d'un pointeur JSON dans un document : { found, value }. */
+function resolvePointer(doc, pointer) {
+  let node = doc;
+  for (const raw of pointer.split('/').slice(1)) {
+    const t = unescapeToken(raw);
+    if (Array.isArray(node) && /^\d+$/.test(t) && Number(t) < node.length) node = node[Number(t)];
+    else if (isObject(node) && Object.hasOwn(node, t)) node = node[t];
+    else return { found: false };
+  }
+  return { found: true, value: node };
+}
+const parentPointer = (pointer) => pointer.slice(0, pointer.lastIndexOf('/'));
+const isIndexed = (pointer) => /\/\d+$/.test(pointer);
+
+/** Compare deux tableaux comme multiensembles (par `canonical`) : retirés, ajoutés, ordre. */
+function arrayDelta(a, b) {
+  const counts = new Map();
+  for (const item of b) counts.set(canonical(item), (counts.get(canonical(item)) ?? 0) + 1);
+  const removed = [];
+  const kept = [];
+  for (const item of a) {
+    const key = canonical(item);
+    if ((counts.get(key) ?? 0) > 0) {
+      counts.set(key, counts.get(key) - 1);
+      kept.push(item);
+    } else removed.push(item);
+  }
+  const added = b.length - kept.length;
+  // `tail` : éléments ajoutés, seulement s'ils sont tous en fin de tableau après les éléments gardés.
+  const prefixKept = canonical(kept) === canonical(b.slice(0, kept.length));
+  return {
+    removed,
+    added,
+    sameOrder: canonical(kept) === canonical(b),
+    tail: prefixKept ? b.slice(kept.length) : null,
+  };
+}
+
+/** Identifiants `ADR-<n>` ayant un titre `## ADR-<n> ` dans le texte du fichier d'ADR. */
+export function adrIdsOf(text) {
+  return new Set([...text.matchAll(/^## (ADR-\d+) /gm)].map((m) => m[1]));
+}
+
+/** Retraits constatés (aide `--list-removals`) : rien n'est admis ici. */
+export function listRemovals(baseline, candidate) {
+  const out = [];
+  for (const d of diff(baseline, candidate)) {
+    const arrayPointer =
+      d.kind === 'REMOVE' && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
+    const before = resolvePointer(baseline, arrayPointer).value;
+    const after = resolvePointer(candidate, arrayPointer).value;
+    if (Array.isArray(before) && Array.isArray(after) && d.kind !== 'ADD') {
+      if (out.some((o) => o.pointer === arrayPointer)) continue;
+      for (const value of arrayDelta(before, after).removed) {
+        out.push({ pointer: arrayPointer, kind: 'enum-removal', value });
+      }
+    } else if (d.kind === 'REMOVE') {
+      out.push({ pointer: d.pointer, kind: 'removal', sha256: subtreeHash(d.before) });
+    }
+  }
+  return out;
+}
+
 /**
  * Classe chaque différence. `whitelist` : [{ pointer, kind, sha256, ... }] du fichier de référence épinglée.
  * Retourne [{ verdict: 'ADMISE'|'REFUSÉE', kind, pointer, reason }].
  */
-export function classify(baseline, candidate, whitelist) {
+export function classify(baseline, candidate, whitelist, opts = {}) {
   const entries = new Map(whitelist.map((w) => [w.pointer, w]));
-  const results = diff(baseline, candidate).map((d) => {
-    const base = { kind: d.kind, pointer: d.pointer };
-    const segments = d.pointer.split('/');
-    if (segments.includes('required') && d.kind !== 'ADD') {
-      return { ...base, verdict: 'REFUSÉE', reason: 'tableau required préexistant touché' };
+  const removals = (opts.removals ?? []).filter(isObject);
+  const adrIds = opts.adrIds ?? new Set();
+  const decisionOk = (decision) =>
+    typeof decision === 'string' && /^ADR-\d+$/.test(decision) && adrIds.has(decision);
+  /** Une entrée `removal` valide pour ce sous-arbre retiré : { ok, reason }. */
+  const removalProof = (pointer, before) => {
+    const entry = removals.find((e) => e.kind === 'removal' && e.pointer === pointer);
+    if (!entry) return { ok: false, reason: 'retrait sans entrée removal à ce pointeur exact' };
+    if (typeof entry.sha256 !== 'string' || subtreeHash(before) !== entry.sha256) {
+      return { ok: false, reason: 'retrait : empreinte différente du sous-arbre retiré' };
     }
-    // Relâchement étroit (ADR-187) : UN seul pointeur, valeur d'avant et valeur d'après épinglées.
-    const relax = entries.get(d.pointer);
-    if (d.kind === 'CHANGE' && relax?.kind === 'relaxation') {
-      const same = deepEqual(d.before, relax.before) && subtreeHash(d.after) === relax.sha256;
-      return same
-        ? { ...base, verdict: 'ADMISE', reason: 'liste blanche (relaxation)' }
-        : { ...base, verdict: 'REFUSÉE', reason: 'relâchement différent de celui épinglé' };
+    if (!decisionOk(entry.decision)) {
+      return { ok: false, reason: 'retrait : décision absente, vide ou pas un ADR présent' };
     }
-    // Description réécrite (ADR-215, mission 9b) : UN seul pointeur finissant par `/description`, texte d'avant
-    // égal à celui épinglé et empreinte du texte d'après épinglée. Aucun autre champ ne peut changer ainsi.
-    if (d.kind === 'CHANGE' && relax?.kind === 'description') {
-      const same =
-        d.pointer.endsWith('/description') &&
-        typeof d.before === 'string' &&
-        typeof d.after === 'string' &&
-        d.before === relax.before &&
-        subtreeHash(d.after) === relax.sha256;
-      return same
-        ? { ...base, verdict: 'ADMISE', reason: 'liste blanche (description)' }
-        : { ...base, verdict: 'REFUSÉE', reason: 'description différente de celle épinglée' };
-    }
-    if (d.kind !== 'ADD') {
-      return { ...base, verdict: 'REFUSÉE', reason: `${d.kind} : seul un ajout est admis` };
-    }
-    const entry = entries.get(d.pointer);
-    if (!entry) {
-      return { ...base, verdict: 'REFUSÉE', reason: 'ajout hors de la liste blanche exacte' };
-    }
-    if (subtreeHash(d.after) !== entry.sha256) {
-      return {
-        ...base,
-        verdict: 'REFUSÉE',
-        reason: 'contenu différent de celui épinglé dans la liste blanche',
-      };
-    }
-    if (entry.kind === 'parameter') {
-      const p = d.after;
-      if (!isObject(p) || p.in !== 'query' || p.required === true || p.name !== entry.name) {
-        return { ...base, verdict: 'REFUSÉE', reason: 'paramètre : query et facultatif exigés' };
+    return { ok: true };
+  };
+
+  // Tableaux dont des valeurs sont retirées : `enum-removal`, ou nom retiré d'un `required`.
+  const arrayResults = [];
+  const handled = [];
+  const arrayPointers = new Set();
+  for (const d of diff(baseline, candidate)) {
+    const p = d.kind === 'REMOVE' && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
+    if (d.kind !== 'ADD') arrayPointers.add(p);
+  }
+  for (const pointer of arrayPointers) {
+    const a = resolvePointer(baseline, pointer).value;
+    const b = resolvePointer(candidate, pointer).value;
+    if (!Array.isArray(a) || !Array.isArray(b)) continue;
+    const { removed, added, sameOrder, tail } = arrayDelta(a, b);
+    const isRequired = pointer.endsWith('/required');
+    const own = removals.filter((e) => e.kind === 'enum-removal' && e.pointer === pointer);
+    if (!isRequired && own.length === 0) continue;
+    const base = { kind: 'REMOVE', pointer };
+    let reason = null;
+    // Valeurs ajoutées en fin de tableau : admises seulement si chacune est déjà épinglée (`enum-value`, même
+    // tableau, même empreinte, un pointeur par valeur), comme avant le retrait d'une valeur voisine (mission B).
+    const pinnedTail = () => {
+      if (added === 0 || isRequired || tail === null || tail.length !== added) return false;
+      const pool = whitelist.filter(
+        (w) => w.kind === 'enum-value' && parentPointer(w.pointer) === pointer,
+      );
+      return tail.every((item) => {
+        const i = pool.findIndex((w) => w.sha256 === subtreeHash(item));
+        if (i < 0) return false;
+        pool.splice(i, 1);
+        return true;
+      });
+    };
+    if (removed.length === 0 || (added !== 0 ? !pinnedTail() : !sameOrder)) {
+      reason = 'tableau : ajout, réordonnancement ou aucun retrait';
+    } else if (isRequired) {
+      const parent = parentPointer(pointer);
+      for (const name of removed) {
+        const target = `${parent}/properties/${escapeToken(name)}`;
+        const gone = !resolvePointer(candidate, target).found;
+        const proof = removalProof(target, resolvePointer(baseline, target).value);
+        if (typeof name !== 'string' || !gone || !proof.ok) {
+          reason = `required : ${name} retiré sans retrait admis de ${target}`;
+          break;
+        }
+      }
+    } else {
+      for (const value of removed) {
+        const entry = own.find((e) => canonical(e.value) === canonical(value));
+        if (!entry || !decisionOk(entry.decision)) {
+          reason = `valeur retirée sans entrée enum-removal valide : ${canonical(value)}`;
+          break;
+        }
       }
     }
-    return { ...base, verdict: 'ADMISE', reason: `liste blanche (${entry.kind})` };
-  });
+    if (reason === null) {
+      arrayResults.push({
+        ...base,
+        pointer,
+        verdict: 'ADMISE',
+        reason: isRequired ? 'retrait admis (required)' : 'retrait admis (enum-removal)',
+      });
+    } else if (!isRequired) {
+      arrayResults.push({ ...base, pointer, verdict: 'REFUSÉE', reason });
+    } else continue;
+    handled.push(pointer);
+  }
 
+  const results = diff(baseline, candidate)
+    .filter((d) => !handled.some((root) => isUnder(d.pointer, root)))
+    .map((d) => {
+      const base = { kind: d.kind, pointer: d.pointer };
+      const segments = d.pointer.split('/');
+      if (segments.includes('required') && d.kind !== 'ADD') {
+        return { ...base, verdict: 'REFUSÉE', reason: 'tableau required préexistant touché' };
+      }
+      // Relâchement étroit (ADR-187) : UN seul pointeur, valeur d'avant et valeur d'après épinglées.
+      const relax = entries.get(d.pointer);
+      if (d.kind === 'CHANGE' && relax?.kind === 'relaxation') {
+        const same = deepEqual(d.before, relax.before) && subtreeHash(d.after) === relax.sha256;
+        return same
+          ? { ...base, verdict: 'ADMISE', reason: 'liste blanche (relaxation)' }
+          : { ...base, verdict: 'REFUSÉE', reason: 'relâchement différent de celui épinglé' };
+      }
+      // Description réécrite (ADR-215, mission 9b) : UN seul pointeur finissant par `/description`, texte d'avant
+      // égal à celui épinglé et empreinte du texte d'après épinglée. Aucun autre champ ne peut changer ainsi.
+      if (d.kind === 'CHANGE' && relax?.kind === 'description') {
+        const same =
+          d.pointer.endsWith('/description') &&
+          typeof d.before === 'string' &&
+          typeof d.after === 'string' &&
+          d.before === relax.before &&
+          subtreeHash(d.after) === relax.sha256;
+        return same
+          ? { ...base, verdict: 'ADMISE', reason: 'liste blanche (description)' }
+          : { ...base, verdict: 'REFUSÉE', reason: 'description différente de celle épinglée' };
+      }
+      if (d.kind === 'REMOVE' && !isIndexed(d.pointer)) {
+        const proof = removalProof(d.pointer, d.before);
+        if (proof.ok) return { ...base, verdict: 'ADMISE', reason: 'liste blanche (removal)' };
+        return { ...base, verdict: 'REFUSÉE', reason: proof.reason };
+      }
+      if (d.kind !== 'ADD') {
+        return { ...base, verdict: 'REFUSÉE', reason: `${d.kind} : seul un ajout est admis` };
+      }
+      const entry = entries.get(d.pointer);
+      if (!entry) {
+        return { ...base, verdict: 'REFUSÉE', reason: 'ajout hors de la liste blanche exacte' };
+      }
+      if (subtreeHash(d.after) !== entry.sha256) {
+        return {
+          ...base,
+          verdict: 'REFUSÉE',
+          reason: 'contenu différent de celui épinglé dans la liste blanche',
+        };
+      }
+      if (entry.kind === 'parameter') {
+        const p = d.after;
+        if (!isObject(p) || p.in !== 'query' || p.required === true || p.name !== entry.name) {
+          return { ...base, verdict: 'REFUSÉE', reason: 'paramètre : query et facultatif exigés' };
+        }
+      }
+      return { ...base, verdict: 'ADMISE', reason: `liste blanche (${entry.kind})` };
+    });
+
+  results.push(...arrayResults);
   const admittedRoots = results.filter((r) => r.verdict === 'ADMISE').map((r) => r.pointer);
   const refused = (pointer, reason) =>
     results.push({ verdict: 'REFUSÉE', kind: 'REF', pointer, reason });
@@ -212,6 +389,13 @@ export function classify(baseline, candidate, whitelist) {
     }
   }
 
+  // `$ref` pendant : tout renvoi interne du candidat doit mener à quelque chose (retraits compris).
+  for (const ref of collectRefs(candidate)) {
+    if (ref.target.startsWith('#/') && !resolvePointer(candidate, ref.target.slice(1)).found) {
+      refused(ref.at, `$ref pendant : ${ref.target} est absent du candidat`);
+    }
+  }
+
   // Décompte et ensemble des opérations x-edge-available : inchangés (16).
   const before = edgeAvailableOperations(baseline);
   const after = edgeAvailableOperations(candidate);
@@ -226,12 +410,16 @@ export function classify(baseline, candidate, whitelist) {
 
 function parseArgs(argv) {
   const opts = {};
-  const known = new Set(['--candidate', '--baseline-file', '--baseline-json']);
-  for (let i = 0; i < argv.length; i += 2) {
-    if (!known.has(argv[i]) || argv[i + 1] === undefined) {
+  const known = new Set(['--candidate', '--baseline-file', '--baseline-json', '--adr-file']);
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--list-removals') {
+      opts['list-removals'] = true;
+    } else if (known.has(argv[i]) && argv[i + 1] !== undefined) {
+      opts[argv[i].slice(2)] = argv[i + 1];
+      i += 1;
+    } else {
       throw new ToolFailure(`usage : option inconnue ou sans valeur : ${argv[i]}`);
     }
-    opts[argv[i].slice(2)] = argv[i + 1];
   }
   return opts;
 }
@@ -274,7 +462,8 @@ function loadPinned(file) {
     typeof pinned?.baseline?.commit === 'string' &&
     /^[0-9a-f]{64}$/.test(pinned?.baseline?.sha256 ?? '') &&
     typeof pinned.baseline.path === 'string' &&
-    Array.isArray(pinned.admitted_additions);
+    Array.isArray(pinned.admitted_additions) &&
+    (pinned.admitted_removals === undefined || Array.isArray(pinned.admitted_removals));
   if (!ok) throw new ToolFailure('référence épinglée : structure invalide');
   return pinned;
 }
@@ -321,7 +510,15 @@ export async function run(argv) {
     throw new ToolFailure(`référence : le décompte x-edge-available n'est pas ${expected}`);
   }
 
-  const results = classify(baseline, candidate, pinned.admitted_additions);
+  if (opts['list-removals']) {
+    console.log(JSON.stringify(listRemovals(baseline, candidate), null, 2));
+    return EXIT_OK;
+  }
+  const removals = pinned.admitted_removals ?? [];
+  const adrIds = removals.length
+    ? adrIdsOf(readText(opts['adr-file'] ?? DEFAULT_ADR_FILE, "fichier d'ADR"))
+    : new Set();
+  const results = classify(baseline, candidate, pinned.admitted_additions, { removals, adrIds });
   for (const r of results) console.log(`${r.verdict} ${r.kind} ${r.pointer} (${r.reason})`);
   const refused = results.filter((r) => r.verdict === 'REFUSÉE');
   console.log(

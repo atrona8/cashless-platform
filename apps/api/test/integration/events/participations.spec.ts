@@ -500,20 +500,14 @@ describe('participations et points de vente', () => {
       const participation = await join(event.event_id, ids.m1);
       // Événement sans montant à clôturer : les étapes de clôture sont « sans objet » (conditions réelles de la base).
       await setStatus(event.event_id, 'LIVE', 'CLOSING', 'RECONCILING', 'SETTLING');
-      await closeSteps(event.event_id, ['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE']);
-      await setStatus(event.event_id, 'REFUND_WINDOW');
       await closeSteps(event.event_id, [
-        'OPERATOR_FEE_REGULARIZATION',
         'BREAKAGE',
         'DEPOSIT_FORFEIT',
         'PROMO_EXPIRY',
+        'PITCH_FEES',
+        'OPERATOR_FEE',
+        'PLATFORM_FEE',
       ]);
-      await withOwner((db) =>
-        db.query(
-          `UPDATE event SET refund_deadline = clock_timestamp() - interval '1 minute' WHERE id = $1`,
-          [event.event_id],
-        ),
-      );
       await setStatus(event.event_id, 'CLOSED');
       const refused = await post(organizerAdmin, `${A()}/events/${event.event_id}/participations`, {
         merchant_id: ids.m2,

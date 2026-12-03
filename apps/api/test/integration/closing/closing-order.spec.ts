@@ -1,4 +1,4 @@
-// FR-001, FR-002, FR-004 : ordre, phase et échéance des étapes ; accès (404, 403) ; conditions de passage.
+// FR-001, FR-002, FR-004 : ordre et statut des étapes (six étapes, toutes en SETTLING, casse d'abord) ; accès (404, 403) ; conditions de passage.
 import { createClosingWorld, type ClosingWorld } from './closing-world';
 
 jest.setTimeout(300_000);
@@ -44,20 +44,22 @@ describe('ordre et conditions des étapes de clôture', () => {
     await w.replay(25, 29);
     const before = await w.counts();
     // L'événement est encore en CLOSING ou RECONCILING : aucune étape n'est permise.
-    const early = await w.post('/closing-steps/PITCH_FEES');
+    const early = await w.post('/closing-steps/BREAKAGE');
     expect(early.status).toBe(409);
     expect(early.body.code).toBe('CLOSING_CONDITION_NOT_MET');
+    expect(early.body.detail).toMatch(/doit être en SETTLING/);
     expect(await w.counts()).toEqual(before);
   });
 
-  it('FR-004 : étape 2 avant l’étape 1, étape 4 en SETTLING : 409 ; étape inconnue : 400', async () => {
+  it('FR-004 : étape sautée refusée 409, étape retirée ou inconnue 400, rien d’écrit', async () => {
     await w.settle();
     const before = await w.counts();
     for (const step of [
+      'DEPOSIT_FORFEIT',
+      'PROMO_EXPIRY',
+      'PITCH_FEES',
       'OPERATOR_FEE',
       'PLATFORM_FEE',
-      'OPERATOR_FEE_REGULARIZATION',
-      'BREAKAGE',
     ]) {
       const res = await w.post(`/closing-steps/${step}`);
       expect({ step, status: res.status, code: res.body.code }).toEqual({
@@ -66,51 +68,36 @@ describe('ordre et conditions des étapes de clôture', () => {
         code: 'CLOSING_CONDITION_NOT_MET',
       });
     }
+    expect((await w.post('/closing-steps/OPERATOR_FEE_REGULARIZATION')).status).toBe(400);
+    expect((await w.get('/closing-steps/OPERATOR_FEE_REGULARIZATION/preview')).status).toBe(400);
     expect((await w.post('/closing-steps/NOPE')).status).toBe(400);
     expect((await w.get('/closing-steps/NOPE/preview')).status).toBe(400);
     expect(await w.counts()).toEqual(before);
   });
 
-  it('FR-001, FR-002 : REFUND_WINDOW refusé sans les étapes 1 à 3 ; CLOSED refusé avant l’échéance', async () => {
+  it('FR-001, FR-002 : CLOSED refusé tant que les six étapes ne sont pas faites ; REFUND_WINDOW refusé', async () => {
     const refund = await w.post('/status-transitions').send({ to: 'REFUND_WINDOW' });
-    expect(refund.status).toBe(409);
-    expect(refund.body.detail).toContain('CLOSING_STEPS_DONE');
-    for (const step of ['PITCH_FEES', 'OPERATOR_FEE', 'PLATFORM_FEE'])
-      expect((await w.post(`/closing-steps/${step}`)).status).toBe(200);
-    await w.enterRefundWindow();
-    // Phase de remboursement : échéance non atteinte, étape 4 refusée ; CLOSED refusé (échéance et étapes).
-    await w.owner(
-      `UPDATE event SET refund_deadline = clock_timestamp() + interval '30 days' WHERE id = $1`,
-      [w.fx.eventId],
-    );
-    const early = await w.post('/closing-steps/OPERATOR_FEE_REGULARIZATION');
+    expect(refund.status).toBe(422);
+    const early = await w.post('/status-transitions').send({ to: 'CLOSED' });
     expect(early.status).toBe(409);
-    expect(early.body.detail).toMatch(/date limite/);
-    const conditions = (await w.get('/status-conditions?to=CLOSED').set('Accept-Language', 'en'))
-      .body as { code: string; met: boolean; detail: string }[];
-    expect(conditions.filter((c) => !c.met).map((c) => c.code)).toEqual(
-      expect.arrayContaining(['REFUND_DEADLINE_REACHED', 'CLOSING_STEPS_DONE']),
-    );
-    expect(conditions.find((c) => c.code === 'REFUND_DEADLINE_REACHED')!.detail).toMatch(
-      /deadline/,
-    );
-    const closed = await w.post('/status-transitions').send({ to: 'CLOSED' });
-    expect(closed.status).toBe(409);
+    expect(early.body.detail).toContain('CLOSING_STEPS_DONE');
   });
 
-  it('étapes 4 à 7 : l’ordre se tient aussi en REFUND_WINDOW (échéance atteinte) ; puis CLOSED', async () => {
-    await w.afterDeadline();
-    const res = await w.post('/closing-steps/DEPOSIT_FORFEIT');
+  it('six étapes en SETTLING dans l’ordre, la casse d’abord ; puis versements et CLOSED direct', async () => {
+    expect((await w.post('/closing-steps/BREAKAGE')).status).toBe(200);
+    const res = await w.post('/closing-steps/PITCH_FEES');
     expect(res.status).toBe(409);
-    expect(res.body.detail).toMatch(/OPERATOR_FEE_REGULARIZATION|BREAKAGE/);
+    expect(res.body.detail).toMatch(/DEPOSIT_FORFEIT|PROMO_EXPIRY/);
     for (const step of [
-      'OPERATOR_FEE_REGULARIZATION',
-      'BREAKAGE',
       'DEPOSIT_FORFEIT',
       'PROMO_EXPIRY',
+      'PITCH_FEES',
+      'OPERATOR_FEE',
+      'PLATFORM_FEE',
     ])
       expect((await w.post(`/closing-steps/${step}`)).status).toBe(200);
-    await w.replay(46, 48);
+    await w.payOutMerchants();
+    await w.replay(44, 46);
     const closed = await w.post('/status-transitions').send({ to: 'CLOSED' });
     expect([closed.status, closed.body.detail]).toEqual([200, undefined]);
   });
@@ -124,11 +111,10 @@ describe('ordre et conditions des étapes de clôture', () => {
     expect(res.body).toMatchObject({
       wallet_count: 0,
       paid_total: 0,
-      cash_due_total: 0,
       promo_total: 0,
     });
     const csv = await w.get('/remaining-balances?format=csv').buffer(true);
-    expect(csv.text.trim()).toBe('wallet_id,paid,cash_due,promo');
+    expect(csv.text.trim()).toBe('wallet_id,paid,promo');
     const step = await w.post('/closing-steps/PITCH_FEES');
     expect([step.status, step.body.code]).toEqual([409, 'CONFLICT_STATE']);
   });

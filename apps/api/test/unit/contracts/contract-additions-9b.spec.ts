@@ -49,8 +49,8 @@ const ADDED_OPERATIONS = [
   'listStatementLines',
   'matchStatementLine',
   'getLedgerReconciliation',
-  'postLateAdjustment',
-  'createRefundRequest',
+  // Mission B (retrait des remboursements, ADR-307) : `postLateAdjustment` et `createRefundRequest` sont retirés
+  // du contrat, donc de cette liste (20 -> 18 opérations).
   'getPartyStatement',
   'getMyWalletStatement',
   'listAccountMappings',
@@ -72,8 +72,8 @@ const ADDED_SCHEMAS = [
   'StatementLine',
   'StatementLineMatch',
   'AccountReconciliation',
-  'LateAdjustmentRequest',
-  'RefundRequestBackofficeCreate',
+  // Mission B (ADR-307) : `LateAdjustmentRequest` et `RefundRequestBackofficeCreate` sont retirés du contrat
+  // (19 -> 17 schémas).
   'PartyStatement',
   'AccountMapping',
   'AccountMappingVersion',
@@ -92,17 +92,14 @@ const ADDED_PATHS = [
   '/ledgers/{ledger_id}/statement-lines',
   '/statement-lines/{statement_line_id}/match',
   '/ledgers/{ledger_id}/reconciliation',
-  '/ledgers/{ledger_id}/late-adjustments',
+  // Mission B (ADR-307) : `/ledgers/{ledger_id}/late-adjustments` est retiré du contrat (18 -> 17 chemins).
   '/operators/{operator_id}/events/{event_id}/statements/{party_kind}',
   '/me/wallets/{wallet_id}/statement',
   '/operators/{operator_id}/account-mappings',
   '/operators/{operator_id}/accounting-exports',
 ];
-const ADDED_CONDITION_CODES = [
-  'NO_OPEN_CASH_SESSION',
-  'REFUND_DEADLINE_REACHED',
-  'CLOSING_STEPS_DONE',
-];
+// Mission B (ADR-307) : `REFUND_DEADLINE_REACHED` est retirée de la description (3 -> 2 codes ajoutés).
+const ADDED_CONDITION_CODES = ['NO_OPEN_CASH_SESSION', 'CLOSING_STEPS_DONE'];
 // Texte de la puce tel que l'analyseur YAML le rend (indentation du bloc retirée).
 const PROBLEM_BULLET =
   "- `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net " +
@@ -121,22 +118,113 @@ const ADDED_BY_10A = [
 ];
 
 /**
- * Mission remboursement-partiel-especes (9c), décision du porteur du 23/11/2026, ADR-233 : l'opération
- * `refundPartialCash`, ses deux schémas, la propriété facultative `cash_partial_refund_enabled` d'`Event` et
- * d'`EventUpdate`, et quatre descriptions. Seuls écarts admis, par chemin exact, avec ceux de la 10a. Le chemin et
- * les deux schémas sont des objets nouveaux : ils ne sont pas des modifications d'existant.
+ * Mission remboursement-partiel-especes (9c, décision du porteur du 23/11/2026, ADR-233) : ses ajouts (opération
+ * `refundPartialCash`, schémas `PartialCashRefundCreate` et `PartialCashRefund`, propriété `cash_partial_refund_enabled`
+ * d'`Event` et d'`EventUpdate`, quatre descriptions) sont retirés du contrat par la mission B (ADR-307) : les listes
+ * qui les portaient disparaissent, et `contract-refund-removal.spec.ts` prouve leur absence.
+ *
+ * Mission B (retrait des remboursements de solde, décision du porteur du 01/12/2026, ADR-307) : seuls retraits et
+ * réécritures de texte admis par rapport à la fin de la 9a. Liste explicite, un pointeur par écart, sans motif large ;
+ * le détail (opérations, schémas, champs, valeurs) est gardé par `contract-refund-removal.spec.ts`.
  */
-const ADDED_BY_9C = [
-  "paths['/operators/{operator_id}/config-versions'].post.description : valeur modifiée",
-  "paths['/operators/{operator_id}/events/{event_id}/config'].get.description : valeur modifiée",
+const REMOVED_BY_B = [
+  'info.description : valeur modifiée',
+  'tags : longueur modifiée',
+  "paths['/media/{media_id}/release'].post.description : valeur modifiée",
+  "paths['/media/{media_id}/release'].post.requestBody.content['application/json'].example.settle_balance : retiré",
+  "paths['/media/{media_id}/release'].post.responses.200.content['application/json'].example.balance_refund_transaction_id : retiré",
+  "paths['/media/{media_id}/release'].post.responses.200.content['application/json'].example.cash_to_hand_back : retiré",
+  "paths['/media/{media_id}/cash-due-refunds'] : retiré",
+  "paths['/cash-sessions'].post.description : valeur modifiée",
+  "paths['/chargebacks/{chargeback_id}/approval-requests'] : retiré",
+  "paths['/me/wallets'].get.responses.200.content['application/json'].example.data[0].refund : retiré",
+  "paths['/me/refund-requests'] : retiré",
+  "paths['/refund-requests'] : retiré",
+  "paths['/refund-requests/{refund_request_id}/holder-decision'] : retiré",
+  "paths['/refund-requests/{refund_request_id}/approve'] : retiré",
+  "paths['/refund-requests/{refund_request_id}/confirm'] : retiré",
+  "paths['/refund-requests/{refund_request_id}/reject'] : retiré",
+  "paths['/ledgers/{ledger_id}/late-claims'] : retiré",
+  "paths['/operators/{operator_id}/events'].post.description : valeur modifiée",
+  "paths['/operators/{operator_id}/media-batches/{batch_id}/closure'].post.description : valeur modifiée",
+  'components.parameters.RefundRequestId : retiré',
+  'components.responses.Conflict.description : valeur modifiée',
+  'components.schemas.Problem.properties.violations.items.properties.field.description : valeur modifiée',
+  'components.schemas.Problem.properties.violations.items.properties.rule.description : valeur modifiée',
+  'components.schemas.TransactionType.enum : longueur modifiée',
+  'components.schemas.Balance.properties.paid.description : valeur modifiée',
+  'components.schemas.Balance.properties.promo.description : valeur modifiée',
+  'components.schemas.DeviceConfig.properties.event.properties.status.enum : longueur modifiée',
+  'components.schemas.MoneyMovement.description : valeur modifiée',
+  'components.schemas.MediaReleaseRequest.properties.settle_balance : retiré',
+  'components.schemas.MediaReleaseResponse.properties.balance_refund_transaction_id : retiré',
+  'components.schemas.SaleVendor.description : valeur modifiée',
+  'components.schemas.EdgeEventSettings.properties.status.enum : longueur modifiée',
+  'components.schemas.CashDueRefundRequest : retiré',
+  'components.schemas.CashDueRefundResult : retiré',
+  'components.schemas.LateClaimRequest : retiré',
+  'components.schemas.LateClaimResult : retiré',
+  'components.schemas.ApprovalAction.description : valeur modifiée',
+  'components.schemas.ApprovalAction.enum : longueur modifiée',
+  'components.schemas.ApprovalRequest.properties.target_id.description : valeur modifiée',
+  'components.schemas.ApprovalRequest.properties.result.description : valeur modifiée',
+  'components.schemas.Wallet.required : longueur modifiée',
+  'components.schemas.Wallet.properties.refund : retiré',
+  'components.schemas.RefundRequestStatus : retiré',
+  'components.schemas.RefundRequestCreate : retiré',
+  'components.schemas.RefundRequest : retiré',
+  'components.schemas.EventStatus.enum : longueur modifiée',
+  'components.schemas.JurisdictionProfile.required : longueur modifiée',
+  'components.schemas.JurisdictionProfile.properties.min_refund_window_days : retiré',
+  'components.schemas.JurisdictionProfile.properties.breakage_destination.enum : longueur modifiée',
+  'components.schemas.JurisdictionProfile.properties.late_claim_years : retiré',
+  'components.schemas.JurisdictionProfileCreate.properties.min_refund_window_days : retiré',
+  'components.schemas.JurisdictionProfileCreate.properties.breakage_destination.enum : longueur modifiée',
+  'components.schemas.JurisdictionProfileCreate.properties.late_claim_years : retiré',
   'components.schemas.Event.description : valeur modifiée',
-  'components.schemas.Event.properties.cash_partial_refund_enabled : clé ajoutée',
+  'components.schemas.Event.required : longueur modifiée',
+  'components.schemas.Event.properties.refund_deadline : retiré',
+  'components.schemas.Event.properties.refund_deadline_source : retiré',
+  'components.schemas.Event.properties.refund_new_number_max : retiré',
+  'components.schemas.Event.properties.refund_new_number_hold_hours : retiré',
+  'components.schemas.EventCreate.properties.refund_deadline : retiré',
   'components.schemas.EventUpdate.description : valeur modifiée',
-  'components.schemas.EventUpdate.properties.cash_partial_refund_enabled : clé ajoutée',
+  'components.schemas.EventUpdate.properties.refund_deadline : retiré',
+  'components.schemas.EventUpdate.properties.refund_new_number_max : retiré',
+  'components.schemas.EventUpdate.properties.refund_new_number_hold_hours : retiré',
 ];
-const ADDED_OPERATIONS_9C = ['refundPartialCash'];
-const ADDED_SCHEMAS_9C = ['PartialCashRefundCreate', 'PartialCashRefund'];
-const ADDED_PATHS_9C = ['/media/{media_id}/partial-cash-refunds'];
+/** Opérations de la fin de la 9a retirées par la mission B (les trois autres retirées sont des ajouts de 9b et 9c). */
+const REMOVED_OPERATIONS_B = [
+  'createMyRefundRequest',
+  'listMyRefundRequests',
+  'listRefundRequests',
+  'decideRefundRequestAsHolder',
+  'approveRefundRequest',
+  'confirmRefundRequest',
+  'rejectRefundRequest',
+  'postLateClaim',
+  'requestLateChargeback',
+  'refundCashDue',
+];
+/** Chemins de la fin de la 9a retirés par la mission B (aucune méthode ne reste). */
+const REMOVED_PATHS_B = [
+  '/me/refund-requests',
+  '/refund-requests',
+  '/refund-requests/{refund_request_id}/holder-decision',
+  '/refund-requests/{refund_request_id}/approve',
+  '/refund-requests/{refund_request_id}/confirm',
+  '/refund-requests/{refund_request_id}/reject',
+  '/ledgers/{ledger_id}/late-claims',
+  '/chargebacks/{chargeback_id}/approval-requests',
+  '/media/{media_id}/cash-due-refunds',
+];
+/** Valeurs de `ProblemCode` retirées par la mission B (la base de la 9a les porte toutes les quatre). */
+const REMOVED_PROBLEM_CODES = [
+  'REFUND_NOT_ALLOWED',
+  'REFUND_WINDOW_CLOSED',
+  'REFUND_ALREADY_OPEN',
+  'LATE_CLAIM_INVALID',
+];
 
 /**
  * Mission routes-backoffice (11b), décision du porteur du 24/11/2026, ADR-235 : onze opérations (dix chemins), dix-huit
@@ -256,7 +344,7 @@ function operations(doc: Obj): Map<string, { method: string; path: string; op: O
 }
 
 /** Chemins où des clés peuvent être ajoutées (le contenu exact des ajouts est vérifié à part). */
-const EXTENSIBLE = new Set(['paths', 'components.schemas', "paths['/refund-requests']"]);
+const EXTENSIBLE = new Set(['paths', 'components.schemas']);
 /** Textes qui changent, avec la règle propre à chacun (vérifiée dans les tests de description). */
 const EDITED_TEXT = new Set([
   'components.schemas.ProblemCode.description',
@@ -275,7 +363,9 @@ function violations(a: Json, b: Json | undefined, path: string, out: string[]): 
   } else if (Array.isArray(a)) {
     if (!Array.isArray(b)) return void out.push(`${path} : n'est plus une liste`);
     if (path === EXTENDED_ENUM) {
-      if (JSON.stringify(b.slice(0, a.length)) !== JSON.stringify(a)) {
+      // Mission B (ADR-307) : les quatre codes retirés ne comptent plus parmi les valeurs existantes.
+      const kept = a.filter((v) => !REMOVED_PROBLEM_CODES.includes(String(v)));
+      if (JSON.stringify(b.slice(0, kept.length)) !== JSON.stringify(kept)) {
         out.push(`${path} : valeurs existantes modifiées ou réordonnées`);
       }
       return;
@@ -321,6 +411,8 @@ describe('contrat de la mission 9b (C-002)', () => {
 
   it('conserve tout operationId de la base, avec la même méthode et le même chemin', () => {
     for (const [id, { method, path }] of baseOps) {
+      // Mission B (ADR-307) : dix opérations de la base sont retirées, une par une (voir REMOVED_OPERATIONS_B).
+      if (REMOVED_OPERATIONS_B.includes(id)) continue;
       const now = nextOps.get(id);
       expect(now ? `${now.method} ${now.path}` : `${id} absent`).toBe(`${method} ${path}`);
     }
@@ -330,6 +422,8 @@ describe('contrat de la mission 9b (C-002)', () => {
     const basePaths = obj(base.paths, 'paths');
     const nextPaths = obj(next.paths, 'paths');
     for (const [path, item] of Object.entries(basePaths)) {
+      // Mission B (ADR-307) : neuf chemins de la base sont retirés en entier (voir REMOVED_PATHS_B).
+      if (REMOVED_PATHS_B.includes(path)) continue;
       const now = obj(nextPaths[path], `chemin ${path} absent`);
       for (const method of Object.keys(obj(item, path))) {
         expect(method in now ? method : `${method} ${path} absent`).toBe(method);
@@ -340,13 +434,13 @@ describe('contrat de la mission 9b (C-002)', () => {
   it('ne modifie ni ne retire rien d existant (champs, required, enum, réponses)', () => {
     const found: string[] = [];
     violations(base, next, '', found);
-    // Seuls les ajouts de la 10a (ADR-225), de la 9c (ADR-233), de la 11b (ADR-235) et de la 12b-1 (D9) sont admis ; chacun est
-    // vérifié à part.
+    // Seuls les ajouts de la 10a (ADR-225), de la 11b (ADR-235), de la 12b-1 (D9), de la 12b-2 et de la mission A, et
+    // les retraits de la mission B (ADR-307) sont admis ; chacun est vérifié à part.
     expect(
       found.filter(
         (entry) =>
           !ADDED_BY_10A.includes(entry) &&
-          !ADDED_BY_9C.includes(entry) &&
+          !REMOVED_BY_B.includes(entry) &&
           !ADDED_BY_11B.includes(entry) &&
           !ADDED_BY_12B1.includes(entry) &&
           !ADDED_BY_12B2.includes(entry) &&
@@ -450,53 +544,36 @@ describe('contrat de la mission 9b (C-002)', () => {
     ]);
   });
 
-  it('contrat de la mission 9c (ADR-233) : exactement les ajouts décidés, rien de plus', () => {
+  it('contrat de la mission B (ADR-307) : exactement les retraits décidés, rien de plus', () => {
     const found: string[] = [];
     violations(base, next, '', found);
-    expect(found.filter((entry) => ADDED_BY_9C.includes(entry)).sort()).toEqual(
-      [...ADDED_BY_9C].sort(),
+    // Les 64 écarts de texte, de liste et de champ de REMOVED_BY_B, ni plus ni moins (aucun n'est une valeur ajoutée).
+    expect(found.filter((entry) => REMOVED_BY_B.includes(entry)).sort()).toEqual(
+      [...REMOVED_BY_B].sort(),
     );
-    const added = (names: string[], all: string[]): string[] =>
-      all.filter((name) => !names.includes(name));
-    // Un seul objet nouveau de chaque sorte : l'opération, son chemin et ses deux schémas.
-    const newOps = [...nextOps.keys()].filter(
-      (id) => !baseOps.has(id) && !ADDED_OPERATIONS_11B.includes(id),
-    );
-    expect(added(ADDED_OPERATIONS, newOps)).toEqual(ADDED_OPERATIONS_9C);
-    const basePaths = Object.keys(obj(base.paths, 'paths'));
-    const newPaths = Object.keys(obj(next.paths, 'paths')).filter(
-      (p) => !basePaths.includes(p) && !ADDED_PATHS_11B.includes(p),
-    );
-    expect(added(ADDED_PATHS, newPaths)).toEqual(ADDED_PATHS_9C);
+    // Les ajouts de la 9c (ADR-233) ont disparu avec leur mission : plus aucune opération, aucun schéma, aucun champ.
+    expect(nextOps.has('refundPartialCash')).toBe(false);
     const schemas = (doc: Obj): Obj => obj(obj(doc.components, 'c').schemas, 's');
-    const newSchemas = Object.keys(schemas(next)).filter(
-      (n) => !(n in schemas(base)) && !ADDED_SCHEMAS_11B.includes(n),
+    for (const name of ['PartialCashRefundCreate', 'PartialCashRefund'])
+      expect(name in schemas(next)).toBe(false);
+    for (const name of ['Event', 'EventUpdate'])
+      expect(
+        'cash_partial_refund_enabled' in obj(obj(schemas(next)[name], name).properties, 'p'),
+      ).toBe(false);
+    // Dix opérations et neuf chemins de la base retirés, et aucun autre.
+    expect([...baseOps.keys()].filter((id) => !nextOps.has(id)).sort()).toEqual(
+      [...REMOVED_OPERATIONS_B].sort(),
     );
-    expect(added(ADDED_SCHEMAS, newSchemas).sort()).toEqual([...ADDED_SCHEMAS_9C].sort());
-    // Aucun code d'erreur nouveau : l'énumération des problèmes garde ses seules valeurs de la 9b.
-    const codes = (doc: Obj): Json[] => (obj(schemas(doc).ProblemCode, 'p').enum as Json[]) ?? [];
-    expect(codes(next)).toEqual([...codes(base), 'PAYOUT_EXCEEDS_ENTITLEMENT', 'GATEWAY_V2_ONLY']);
-    // Propriété d'événement : facultative, booléenne, jamais dans `required`.
-    for (const name of ['Event', 'EventUpdate']) {
-      const event = obj(schemas(next)[name], name);
-      expect(obj(obj(event.properties, 'p').cash_partial_refund_enabled, 'c').type).toBe('boolean');
-      expect((event.required as string[] | undefined) ?? []).not.toContain(
-        'cash_partial_refund_enabled',
-      );
-      const old = obj(schemas(base)[name], name);
-      expect(event.required).toEqual(old.required);
-    }
-    // Opération : mêmes en-têtes et sécurité que `releaseMedia`, `Idempotency-Key` obligatoire.
-    const refund = nextOps.get('refundPartialCash');
-    const release = nextOps.get('releaseMedia');
-    expect(refund?.method).toBe('post');
-    expect(refund?.op.security).toEqual(release?.op.security);
-    expect(refund?.op.parameters).toEqual(release?.op.parameters);
-    expect(refund?.op['x-process']).toBe('public');
-    // Aucune réponse hors des codes communs existants.
-    expect(Object.keys(obj(refund?.op.responses, 'responses')).sort()).toEqual(
-      ['201', '400', '401', '403', '404', '409', '422'].sort(),
-    );
+    const nextPaths = Object.keys(obj(next.paths, 'paths'));
+    expect(
+      Object.keys(obj(base.paths, 'paths'))
+        .filter((p) => !nextPaths.includes(p))
+        .sort(),
+    ).toEqual([...REMOVED_PATHS_B].sort());
+    // ProblemCode : exactement les quatre codes retirés, les autres valeurs gardées dans l'ordre.
+    const codes = (doc: Obj): string[] =>
+      (obj(schemas(doc).ProblemCode, 'p').enum as string[] | undefined) ?? [];
+    expect(codes(base).filter((c) => !codes(next).includes(c))).toEqual(REMOVED_PROBLEM_CODES);
   });
 
   it('contrat de la mission 11b (ADR-235) : exactement les ajouts décidés, rien de plus', () => {
@@ -507,19 +584,18 @@ describe('contrat de la mission 9b (C-002)', () => {
     );
     // Onze opérations, dix chemins, dix-huit schémas : les listes ci-dessus, ni plus ni moins.
     const newOps = [...nextOps.keys()].filter(
-      (id) =>
-        !baseOps.has(id) && !ADDED_OPERATIONS.includes(id) && !ADDED_OPERATIONS_9C.includes(id),
+      (id) => !baseOps.has(id) && !ADDED_OPERATIONS.includes(id),
     );
     expect(newOps.sort()).toEqual([...ADDED_OPERATIONS_11B].sort());
     expect(newOps).toHaveLength(11);
     const basePaths = Object.keys(obj(base.paths, 'paths'));
     const newPaths = Object.keys(obj(next.paths, 'paths')).filter(
-      (p) => !basePaths.includes(p) && !ADDED_PATHS.includes(p) && !ADDED_PATHS_9C.includes(p),
+      (p) => !basePaths.includes(p) && !ADDED_PATHS.includes(p),
     );
     expect(newPaths.sort()).toEqual([...ADDED_PATHS_11B].sort());
     const schemas = (doc: Obj): Obj => obj(obj(doc.components, 'c').schemas, 's');
     const newSchemas = Object.keys(schemas(next)).filter(
-      (n) => !(n in schemas(base)) && !ADDED_SCHEMAS.includes(n) && !ADDED_SCHEMAS_9C.includes(n),
+      (n) => !(n in schemas(base)) && !ADDED_SCHEMAS.includes(n),
     );
     expect(newSchemas.sort()).toEqual([...ADDED_SCHEMAS_11B].sort());
     expect(newSchemas).toHaveLength(18);
@@ -530,7 +606,12 @@ describe('contrat de la mission 9b (C-002)', () => {
       expect(keys(next).filter((k) => !keys(base).includes(k))).toEqual([]);
     }
     const codes = (doc: Obj): Json[] => (obj(schemas(doc).ProblemCode, 'p').enum as Json[]) ?? [];
-    expect(codes(next)).toEqual([...codes(base), 'PAYOUT_EXCEEDS_ENTITLEMENT', 'GATEWAY_V2_ONLY']);
+    // Mission B (ADR-307) : les quatre codes de remboursement et de réclamation tardive sont retirés de la base.
+    expect(codes(next)).toEqual([
+      ...codes(base).filter((c) => !REMOVED_PROBLEM_CODES.includes(String(c))),
+      'PAYOUT_EXCEEDS_ENTITLEMENT',
+      'GATEWAY_V2_ONLY',
+    ]);
     // Propriétés ajoutées à l'existant : facultatives, jamais dans `required`, `required` inchangé.
     for (const name of ['DeviceAdmin', 'DeviceEnrollmentRequest', 'HeartbeatRequest']) {
       expect(obj(schemas(next)[name], name).required).toEqual(
@@ -562,59 +643,70 @@ describe('contrat de la mission 9b (C-002)', () => {
     }
   });
 
-  it('ajoute exactement les 20 opérations listées', () => {
+  it('ajoute exactement les 18 opérations listées', () => {
     const added = [...nextOps.keys()].filter(
-      (id) =>
-        !baseOps.has(id) && !ADDED_OPERATIONS_9C.includes(id) && !ADDED_OPERATIONS_11B.includes(id),
+      (id) => !baseOps.has(id) && !ADDED_OPERATIONS_11B.includes(id),
     );
     expect(added.sort()).toEqual([...ADDED_OPERATIONS].sort());
-    expect(added).toHaveLength(20);
+    // 20 - 2 : moins `postLateAdjustment` et `createRefundRequest`, retirés par la mission B (ADR-307).
+    expect(added).toHaveLength(18);
   });
 
-  it('ajoute exactement 18 chemins (le 19e est un ajout de méthode à /refund-requests)', () => {
+  it('ajoute exactement 17 chemins (plus aucune méthode ajoutée à /refund-requests)', () => {
     const basePaths = Object.keys(obj(base.paths, 'paths'));
     const added = Object.keys(obj(next.paths, 'paths')).filter(
-      (p) => !basePaths.includes(p) && !ADDED_PATHS_9C.includes(p) && !ADDED_PATHS_11B.includes(p),
+      (p) => !basePaths.includes(p) && !ADDED_PATHS_11B.includes(p),
     );
+    // 18 - 1 : moins `/ledgers/{ledger_id}/late-adjustments`, retiré par la mission B (ADR-307). Le 19e
+    // ajout (`POST /refund-requests`) disparaît avec le chemin entier, retiré lui aussi.
     expect(added.sort()).toEqual([...ADDED_PATHS].sort());
-    const refund = obj(obj(next.paths, 'paths')['/refund-requests'], '/refund-requests');
-    expect(Object.keys(refund).sort()).toEqual(['get', 'post']);
-    expect(nextOps.get('createRefundRequest')).toMatchObject({
-      method: 'post',
-      path: '/refund-requests',
-    });
+    expect(added).toHaveLength(17);
+    expect('/refund-requests' in obj(next.paths, 'paths')).toBe(false);
+    expect(nextOps.has('createRefundRequest')).toBe(false);
   });
 
-  it('ajoute exactement les 19 schémas listés', () => {
+  it('ajoute exactement les 17 schémas listés', () => {
     const baseSchemas = Object.keys(obj(obj(base.components, 'c').schemas, 's'));
     const added = Object.keys(obj(obj(next.components, 'c').schemas, 's')).filter(
-      (name) =>
-        !baseSchemas.includes(name) &&
-        !ADDED_SCHEMAS_9C.includes(name) &&
-        !ADDED_SCHEMAS_11B.includes(name),
+      (name) => !baseSchemas.includes(name) && !ADDED_SCHEMAS_11B.includes(name),
     );
     expect(added.sort()).toEqual([...ADDED_SCHEMAS].sort());
-    expect(added).toHaveLength(19);
+    // 19 - 2 : moins `LateAdjustmentRequest` et `RefundRequestBackofficeCreate`, retirés par la mission B (ADR-307).
+    expect(added).toHaveLength(17);
   });
 
   it('ajoute à ProblemCode la seule valeur PAYOUT_EXCEEDS_ENTITLEMENT et sa puce', () => {
     const code = (doc: Obj): Obj =>
       obj(obj(obj(doc.components, 'c').schemas, 's').ProblemCode, 'p');
-    const baseValues = code(base).enum as string[];
+    // Mission B (ADR-307) : la base privée de ses quatre codes retirés (REMOVED_PROBLEM_CODES).
+    const baseValues = (code(base).enum as string[]).filter(
+      (c) => !REMOVED_PROBLEM_CODES.includes(c),
+    );
     // Mission A (ADR-307, ADR-308) : `GATEWAY_V2_ONLY` suit, avec sa puce (gardée par `contract-gateway-v2.spec.ts`).
     expect((code(next).enum as string[]).slice(baseValues.length)).toEqual([
       'PAYOUT_EXCEEDS_ENTITLEMENT',
       'GATEWAY_V2_ONLY',
     ]);
+    // Mission B (ADR-307) : trois puces retirées (REFUND_*) et une parenthèse de `CONFLICT_STATE` réécrite.
+    const baseText = (code(base).description as string)
+      .replace(/^- `(REFUND_NOT_ALLOWED|REFUND_WINDOW_CLOSED|REFUND_ALREADY_OPEN)` .*\n/gm, '')
+      .replace(
+        "(ex. demande de\n  remboursement qui n'est pas `REQUESTED` à l'approbation ; opération en espèces sans session de caisse\n  ouverte pour le terminal, ADR-89).",
+        '(ex. opération en espèces\n  sans session de caisse ouverte pour le terminal, ADR-89).',
+      )
+      .replace(
+        "(remplacement, restitution avec espèces dues, rendu d'espèces sans somme due, lot, caution).",
+        '(remplacement, lot, caution).',
+      );
     expect(
       (code(next).description as string)
         .replace(PROBLEM_BULLET, '')
         .replace(GATEWAY_V2_ONLY_BULLET, ''),
-    ).toBe(code(base).description);
+    ).toBe(baseText);
     expect(code(next).description).toContain('`PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`)');
   });
 
-  it('ajoute exactement trois codes à la description de StatusCondition.code', () => {
+  it('ajoute exactement deux codes à la description de StatusCondition.code', () => {
     const description = (doc: Obj): string => {
       const schema = obj(obj(obj(doc.components, 'c').schemas, 's').StatusCondition, 'sc');
       const props = obj(schema.properties, 'props');
@@ -686,7 +778,7 @@ describe('contrat de la mission 9b (C-002)', () => {
     const refused = after.filter(
       (e) =>
         !ADDED_BY_10A.includes(e) &&
-        !ADDED_BY_9C.includes(e) &&
+        !REMOVED_BY_B.includes(e) &&
         !ADDED_BY_11B.includes(e) &&
         !ADDED_BY_12B1.includes(e) &&
         !ADDED_BY_12B2.includes(e),

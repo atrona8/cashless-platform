@@ -164,7 +164,6 @@ export async function createMiniFixture(): Promise<MiniFixture> {
     pspFees: {},
     pspFeeBearer: 'ORGANIZER',
     activationFee: {},
-    refundFee: {},
     operatorFees: [],
     platformFee: {},
     breakageOrganizerBps: 10000n,

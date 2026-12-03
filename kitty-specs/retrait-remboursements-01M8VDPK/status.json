@@ -1,0 +1,190 @@
+{
+  "event_count": 81,
+  "last_event_id": "01M8W7KVRGF95SG2RD4E116TK3",
+  "materialized_at": "2026-12-02T20:37:24.881019+00:00",
+  "mission_number": "",
+  "mission_slug": "retrait-remboursements-01M8VDPK",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 10,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7JZQZ1R3BQNZTGKJ15E8H",
+      "last_transition_at": "2026-12-02T20:36:56.191571+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP01-base-gardes-cycle/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP01-base-gardes-cycle/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 67974,
+      "shell_pid_created_at": "1796226960.166125"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7K5WYJMSJGGJD3BFM5ZWG",
+      "last_transition_at": "2026-12-02T20:37:02.494842+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP02-base-suppressions/review-cycle-2.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP02-base-suppressions/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 83353,
+      "shell_pid_created_at": "1796228356.85898"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7K8Z9NYH3WNJVQRDTCE83",
+      "last_transition_at": "2026-12-02T20:37:05.641940+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP03-scenario-generes/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP03-scenario-generes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 95035,
+      "shell_pid_created_at": "1796230031.172548"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KC31KQA54A31G3Y6ZW82",
+      "last_transition_at": "2026-12-02T20:37:08.833764+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP04-api-retraits-remboursements/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP04-api-retraits-remboursements/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 95028,
+      "shell_pid_created_at": "1796230030.960134"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KF5MY0VKPCK4S66NE454",
+      "last_transition_at": "2026-12-02T20:37:11.989088+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP05-api-guichet-grand-livre/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP05-api-guichet-grand-livre/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 7711,
+      "shell_pid_created_at": "1796231386.626436"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KJ9GJ4GWJQKS346JGRDH",
+      "last_transition_at": "2026-12-02T20:37:15.184566+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP06-api-cloture-configuration/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP06-api-cloture-configuration/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 15511,
+      "shell_pid_created_at": "1796232946.393187"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KNEBDP69QAQ0Z12VT8KA",
+      "last_transition_at": "2026-12-02T20:37:18.411873+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP07-api-matrices-inventaire/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP07-api-matrices-inventaire/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 24991,
+      "shell_pid_created_at": "1796235457.305192"
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7K2V5RG5C9JASBHD482YD",
+      "last_transition_at": "2026-12-02T20:36:59.365177+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP08-stabilite-retrait-admis/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP08-stabilite-retrait-admis/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 67970,
+      "shell_pid_created_at": "1796226959.832402"
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KRHW4SZAGCZ12KYNJTH4",
+      "last_transition_at": "2026-12-02T20:37:21.596719+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/retrait-remboursements-01M8VDPK-coord/kitty-specs/retrait-remboursements-01M8VDPK/tasks/WP09-contrat-retraits/review-cycle-1.md",
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP09-contrat-retraits/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 32396,
+      "shell_pid_created_at": "1796236449.66983"
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M8W7KVRGF95SG2RD4E116TK3",
+      "last_transition_at": "2026-12-02T20:37:24.881019+00:00",
+      "review_result": {
+        "reference": "review-cycle://retrait-remboursements-01M8VDPK/WP10-documents-consignation/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 48666,
+      "shell_pid_created_at": "1796238632.02908"
+    }
+  }
+}

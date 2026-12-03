@@ -3,7 +3,7 @@
 //
 // Préparation (fixture, pas de route de la mission) : configuration par les routes (`createApiConfigFixture`), ventes et
 // recharges T1 à T23 rejouées par le moteur, fermeture de la session de caisse (mission 6), écritures de caisse, de
-// banque et de règlement PSP T24 à T29 (missions antérieures), remboursements T41 et T42 (mission 9a). Tout le reste passe
+// banque et de règlement PSP T24 à T29 (missions antérieures). Tout le reste passe
 // par HTTP : passages de statut, relevés (import, rapprochement automatique puis manuel), étapes de clôture (aperçu puis
 // exécution), lots de versements (demande, validation par une autre personne, export, résultat), CLOSED, LOCKED.
 // Contrôles : après chaque étape, chaque transaction est à somme nulle, `ledger_invariant.must_be_zero = 0`, argent
@@ -416,12 +416,26 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     await invariants('SETTLING');
   });
 
-  it('étapes 1 à 3 : 25 000, 6 000, 1 017 (aperçu puis exécution), REFUND_WINDOW', async () => {
+  it('six étapes en SETTLING, la casse d’abord : 34 500, 2 000, 1 000, 25 000, 6 000, 1 017', async () => {
     const list = must(await http('get', `${base()}/closing-steps`, opAdmin()), 200, 'liste');
-    expect(list.body.data.map((s: { status: string }) => s.status)).toEqual(Array(7).fill('TODO'));
+    expect(list.body.data.map((s: { step: string }) => s.step)).toEqual([
+      'BREAKAGE',
+      'DEPOSIT_FORFEIT',
+      'PROMO_EXPIRY',
+      'PITCH_FEES',
+      'OPERATOR_FEE',
+      'PLATFORM_FEE',
+    ]);
+    expect(list.body.data.map((s: { status: string }) => s.status)).toEqual(Array(6).fill('TODO'));
+    await closingStep('BREAKAGE', 34_500);
+    await closingStep('DEPOSIT_FORFEIT', 2000);
+    await closingStep('PROMO_EXPIRY', 1000);
     await closingStep('PITCH_FEES', 25_000);
     await closingStep('OPERATOR_FEE', 6000);
     await closingStep('PLATFORM_FEE', 1017);
+    const done = must(await http('get', `${base()}/closing-steps`, opAdmin()), 200, 'liste');
+    expect(done.body.data.map((s: { status: string }) => s.status)).toEqual(Array(6).fill('DONE'));
+    expect(await eventStatus()).toBe('SETTLING');
   });
 
   it('versements T33 à T40 : lots à deux personnes, export, résultats (un échec recrédité puis repris)', async () => {
@@ -509,31 +523,7 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     );
   });
 
-  it('REFUND_WINDOW, remboursements (mission 9a), étapes de casse, de caution et de promotion', async () => {
-    must(await transition('REFUND_WINDOW'), 200, 'REFUND_WINDOW');
-    await owner(
-      `UPDATE event SET refund_deadline = clock_timestamp() - interval '1 minute' WHERE id = $1`,
-      [fx.eventId],
-    );
-    await prep(41, 42);
-    await invariants('remboursements');
-    await closingStep('OPERATOR_FEE_REGULARIZATION', 0, 'NOT_APPLICABLE');
-    await closingStep('BREAKAGE', 20_000);
-    await closingStep('DEPOSIT_FORFEIT', 2000);
-    await closingStep('PROMO_EXPIRY', 1000);
-    const list = must(await http('get', `${base()}/closing-steps`, opAdmin()), 200, 'liste');
-    expect(list.body.data.map((s: { status: string }) => s.status)).toEqual([
-      'DONE',
-      'DONE',
-      'DONE',
-      'NOT_APPLICABLE',
-      'DONE',
-      'DONE',
-      'DONE',
-    ]);
-  });
-
-  it('versements T46 à T48 : droits restants de l’organisateur et du prestataire, relevé bancaire, CLOSED puis LOCKED', async () => {
+  it('versements T44 à T46 : droits restants de l’organisateur et du prestataire, relevé bancaire, CLOSED puis LOCKED', async () => {
     const rest = must(
       await http('get', `${base()}/remaining-balances`, opAdmin()),
       200,
@@ -551,12 +541,12 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
       (entitlements.body.data as { party_id: string; available: number }[]).find(
         (e) => e.party_id === party,
       )?.available;
-    expect([claim(fx.parties.ORG), claim(fx.parties.OPE)]).toEqual([39_225, 4000]);
+    expect([claim(fx.parties.ORG), claim(fx.parties.OPE)]).toEqual([49_825, 6900]);
     const org = await batch(
       [
         {
           beneficiary_party_id: fx.parties.ORG,
-          amount: 39_225,
+          amount: 49_825,
           currency: 'XOF',
           method: 'BANK_TRANSFER',
           iban: IBAN,
@@ -570,7 +560,7 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
       [
         {
           beneficiary_party_id: fx.parties.OPE,
-          amount: 4000,
+          amount: 6900,
           currency: 'XOF',
           method: 'BANK_TRANSFER',
           iban: IBAN,
@@ -626,10 +616,10 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     expect(n('PAYOUT_INITIATED')).toBe(5); // un par lot : commerçants, prestataire et plateforme, reprise de TEE, organisateur, solde du prestataire
     expect(n('PAYOUT_CONFIRMED')).toBe(7);
     expect(n('PAYOUT_FAILED')).toBe(1);
-    // 50 au lieu de 48 : le scénario écrit un seul PAYOUT_INITIATED pour T33 (commerçants, prestataire et plateforme) et
+    // 48 au lieu de 46 : le scénario écrit un seul PAYOUT_INITIATED pour T33 (commerçants, prestataire et plateforme) et
     // un pour T46 (organisateur et prestataire) ; la mission exige un lot par rôle (SPECIFICATION §3.2 amendée) : un
     // PAYOUT_INITIATED de plus pour chacun. Les soldes, eux, sont ceux du scénario.
-    expect((await counts()).transactions).toBe(50);
+    expect((await counts()).transactions).toBe(48);
     expect(checks.length).toBeGreaterThan(15);
   });
 

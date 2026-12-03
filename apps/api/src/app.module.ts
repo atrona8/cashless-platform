@@ -32,7 +32,6 @@ import { PspConfigurationsModule } from './psp-configurations/psp-configurations
 import { PspModule } from './psp/psp.module';
 import { ReversalsModule } from './reversals/reversals.module';
 import { KycModule } from './kyc/kyc.module';
-import { RefundsModule } from './refunds/refunds.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
 import { UsersModule } from './identity/users/users.module';
 import { CashTopupModule } from './topups/cash/cash-topup.module';
@@ -40,7 +39,6 @@ import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
 import { PayoutsModule } from './payouts/payouts.module';
-import { LateClaimsModule } from './late-claims/late-claims.module';
 import { StatementsModule } from './statements/statements.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { VendorPinModule } from './vendor-pin/vendor-pin.module';
@@ -85,8 +83,6 @@ import { WorkerRegistry } from './processes/worker';
     VendorsModule,
     PaymentsModule,
     ReversalsModule,
-    // Mission 9a : demandes de remboursement des festivaliers (création, listes, refus).
-    RefundsModule,
     KycModule,
     ReconciliationModule,
     PaymentRequestsModule,
@@ -101,7 +97,6 @@ import { WorkerRegistry } from './processes/worker';
     WebhooksModule,
     ChargebacksModule,
     PayoutsModule,
-    LateClaimsModule,
     // Mission 7 (lot WP18) : réception des lots hors ligne.
     OfflineBatchesModule,
     // Mission 7 (lot WP20) : levée de trou de séquence et import du journal d'un terminal révoqué.

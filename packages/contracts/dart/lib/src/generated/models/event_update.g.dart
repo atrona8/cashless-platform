@@ -14,9 +14,6 @@ EventUpdate _$EventUpdateFromJson(Map<String, dynamic> json) => EventUpdate(
   endsAt: json['ends_at'] == null
       ? null
       : DateTime.parse(json['ends_at'] as String),
-  refundDeadline: json['refund_deadline'] == null
-      ? null
-      : DateTime.parse(json['refund_deadline'] as String),
   jurisdictionId: json['jurisdiction_id'] as String?,
   contractId: json['contract_id'] as String?,
   fundsHolder: $enumDecodeNullable(_$FundsHolderEnumMap, json['funds_holder']),
@@ -34,13 +31,9 @@ EventUpdate _$EventUpdateFromJson(Map<String, dynamic> json) => EventUpdate(
     json['lost_media_policy'],
   ),
   cashRefundSingleMax: (json['cash_refund_single_max'] as num?)?.toInt(),
-  cashPartialRefundEnabled: json['cash_partial_refund_enabled'] as bool?,
   reversalWindowMinutes: (json['reversal_window_minutes'] as num?)?.toInt(),
   tapReplayWindowSeconds: (json['tap_replay_window_seconds'] as num?)?.toInt(),
   syncDeadlineHours: (json['sync_deadline_hours'] as num?)?.toInt(),
-  refundNewNumberMax: (json['refund_new_number_max'] as num?)?.toInt(),
-  refundNewNumberHoldHours: (json['refund_new_number_hold_hours'] as num?)
-      ?.toInt(),
   cardTopupDailyMaxPerCard: (json['card_topup_daily_max_per_card'] as num?)
       ?.toInt(),
   cardAlertCardsPerWallet: (json['card_alert_cards_per_wallet'] as num?)
@@ -59,7 +52,6 @@ Map<String, dynamic> _$EventUpdateToJson(EventUpdate instance) =>
       'name': instance.name,
       'starts_at': instance.startsAt?.toIso8601String(),
       'ends_at': instance.endsAt?.toIso8601String(),
-      'refund_deadline': instance.refundDeadline?.toIso8601String(),
       'jurisdiction_id': instance.jurisdictionId,
       'contract_id': instance.contractId,
       'funds_holder': instance.fundsHolder,
@@ -69,12 +61,9 @@ Map<String, dynamic> _$EventUpdateToJson(EventUpdate instance) =>
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
       'cash_refund_single_max': instance.cashRefundSingleMax,
-      'cash_partial_refund_enabled': instance.cashPartialRefundEnabled,
       'reversal_window_minutes': instance.reversalWindowMinutes,
       'tap_replay_window_seconds': instance.tapReplayWindowSeconds,
       'sync_deadline_hours': instance.syncDeadlineHours,
-      'refund_new_number_max': instance.refundNewNumberMax,
-      'refund_new_number_hold_hours': instance.refundNewNumberHoldHours,
       'card_topup_daily_max_per_card': instance.cardTopupDailyMaxPerCard,
       'card_alert_cards_per_wallet': instance.cardAlertCardsPerWallet,
       'online_connect_timeout_ms': instance.onlineConnectTimeoutMs,

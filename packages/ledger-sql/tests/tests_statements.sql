@@ -160,7 +160,6 @@ SET LOCAL session_replication_role = replica;
 CREATE TEMP TABLE tx AS SELECT
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-topup', (SELECT om FROM fx), 1000) AS topup,
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-cb', (SELECT om FROM fx), -300) AS cb,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-refund', (SELECT om FROM fx), -200) AS refund,
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-payout', (SELECT bank FROM fx), -500) AS payout,
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-amb1', (SELECT om FROM fx), 10) AS amb1,
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-amb2', (SELECT om FROM fx), 10) AS amb2,
@@ -177,10 +176,6 @@ SELECT pg_temp.id(v.k), pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('8
                ('83ea04', '83cf01', 'PAY-OTHER', (SELECT other FROM tx))) v(k, cfg, ref, tx);
 INSERT INTO psp_chargeback (operator_id, psp_configuration_id, provider_dispute_id, psp_topup_id, amount, chargeback_tx_id)
 VALUES (pg_temp.id('83a001'), pg_temp.id('83cf01'), 'DSP-1', pg_temp.id('83ea01'), 300, (SELECT cb FROM tx));
-INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, method, msisdn, new_number, status, estimated_amount,
-    fee, currency, transaction_id, approved_by, external_reference)
-VALUES (pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83e001'), pg_temp.id('83f001'), 'WAVE', '+221770000001', false,
-        'PROCESSING', 200, 0, 'XOF', (SELECT refund FROM tx), pg_temp.id('83aa02'), 'RF-1');
 INSERT INTO payout (operator_id, ledger_id, beneficiary_id, amount, method, status, external_ref, initiated_by, approved_by,
     initiated_tx_id, settled_tx_id, settled_at, confirmed_by, confirmed_at, msisdn)
 VALUES (pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83b001'), 500, 'WAVE', 'CONFIRMED', 'PO-1',
@@ -189,16 +184,14 @@ VALUES (pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83b001'), 500, 'W
 RESET session_replication_role;
 
 CREATE TEMP TABLE r8 AS SELECT pg_temp.imp('m1', 500, jsonb_build_array(pg_temp.ln('PAY-1', 1000), pg_temp.ln('DSP-1', -300),
-  pg_temp.ln('RF-1', -200), pg_temp.ln('PAY-AMB', 10), pg_temp.ln('PAY-OTHER', 77), pg_temp.ln('INCONNUE', 1)),
+  pg_temp.ln('PAY-AMB', 10), pg_temp.ln('PAY-OTHER', 77), pg_temp.ln('INCONNUE', 1)),
   (SELECT om FROM fx), NULL, 'XOF', '2026-01-31', 'om') AS j;
-SELECT is((SELECT (j->>'created')::int FROM r8), 6, 'import OM : 6 lignes');
-SELECT is((SELECT (j->>'matched')::int FROM r8), 3, 'rapprochées automatiquement : recharge, contestation, remboursement');
+SELECT is((SELECT (j->>'created')::int FROM r8), 5, 'import OM : 5 lignes');
+SELECT is((SELECT (j->>'matched')::int FROM r8), 2, 'rapprochées automatiquement : recharge, contestation');
 SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'PAY-1' AND source = 'om'),
   (SELECT topup FROM tx), 'psp_topup.provider_payment_ref -> topup_tx_id');
 SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'DSP-1'), (SELECT cb FROM tx),
   'psp_chargeback.provider_dispute_id -> chargeback_tx_id');
-SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'RF-1'), (SELECT refund FROM tx),
-  'refund_request.external_reference -> transaction_id');
 SELECT is((SELECT matched_by FROM external_statement_line WHERE external_ref = 'PAY-1' AND source = 'om'),
   pg_temp.id('83aa03'), 'matched_by = imported_by');
 SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'PAY-AMB'), NULL,
@@ -218,14 +211,16 @@ CREATE TEMP TABLE txs AS SELECT
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-sg2', (SELECT om FROM fx), -200) AS sg2,
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-sg3', (SELECT om FROM fx), 150) AS sg3,
   pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-sg4', (SELECT om FROM fx), -120) AS sg4;
-INSERT INTO wallet (id, operator_id, ledger_id)
-SELECT pg_temp.id(v), pg_temp.id('83a001'), (SELECT la FROM fx) FROM unnest(ARRAY['83f011','83f012','83f013','83f014']) v;
-INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, method, msisdn, new_number, status, estimated_amount,
-    fee, currency, transaction_id, approved_by, external_reference)
-SELECT pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83e001'), pg_temp.id(v.w), 'WAVE', '+221770000001', false,
-       'PROCESSING', 100, 0, 'XOF', v.tx, pg_temp.id('83aa02'), v.ref
-  FROM (VALUES ('SG-1', '83f011', (SELECT sg1 FROM txs)), ('SG-2', '83f012', (SELECT sg2 FROM txs)),
-               ('SG-3', '83f013', (SELECT sg3 FROM txs)), ('SG-4', '83f014', (SELECT sg4 FROM txs))) v(ref, w, tx);
+-- Références des transactions par les recharges PSP (la source « demande de remboursement »
+-- n'existe plus).
+INSERT INTO psp_topup (psp_topup_id, operator_id, ledger_id, event_id, wallet_id, psp_configuration_id, method, provider,
+    amount, currency, fee_amount, status, provider_payment_ref, expires_at, requested_by_kind, customer_id, topup_tx_id,
+    succeeded_at)
+SELECT pg_temp.id(v.k), pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83e001'), pg_temp.id('83f001'),
+       pg_temp.id('83cf01'), 'WAVE', 'WAVE', 100, 'XOF', 0, 'SUCCEEDED', v.ref, now() + interval '1 day', 'CUSTOMER',
+       pg_temp.id('83c001'), v.tx, now()
+  FROM (VALUES ('83eb01', 'SG-1', (SELECT sg1 FROM txs)), ('83eb02', 'SG-2', (SELECT sg2 FROM txs)),
+               ('83eb03', 'SG-3', (SELECT sg3 FROM txs)), ('83eb04', 'SG-4', (SELECT sg4 FROM txs))) v(k, ref, tx);
 RESET session_replication_role;
 CREATE TEMP TABLE rs AS SELECT pg_temp.imp('m3', 0, jsonb_build_array(pg_temp.ln('SG-1', -300), pg_temp.ln('SG-2', -250),
   pg_temp.ln('SG-3', 150), pg_temp.ln('SG-4', -120)), (SELECT om FROM fx), NULL, 'XOF', '2026-01-31', 'om2') AS j;
@@ -242,24 +237,25 @@ SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref 
 
 -- 3c. Forme réelle du constructeur de recharge : +brut puis -frais sur le même compte (net 970, brut 1000).
 SET LOCAL session_replication_role = replica;
-CREATE TEMP TABLE txf AS SELECT pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-fee', (SELECT om FROM fx), 1000) AS f;
+CREATE TEMP TABLE txf AS SELECT n, pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 't-fee' || n, (SELECT om FROM fx), 1000) AS f
+  FROM generate_series(1, 4) n;
 INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
-SELECT pg_temp.id('83a001'), (SELECT la FROM fx), (SELECT f FROM txf), 3, (SELECT om FROM fx), -30
-UNION ALL SELECT pg_temp.id('83a001'), (SELECT la FROM fx), (SELECT f FROM txf), 4,
-  (SELECT id FROM account WHERE ledger_id = (SELECT la FROM fx) AND code = 'L-ORG-COM'), 30;
-INSERT INTO wallet (id, operator_id, ledger_id)
-SELECT pg_temp.id(v), pg_temp.id('83a001'), (SELECT la FROM fx) FROM unnest(ARRAY['83f021','83f022','83f023','83f024']) v;
-INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, method, msisdn, new_number, status, estimated_amount,
-    fee, currency, transaction_id, approved_by, external_reference)
-SELECT pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83e001'), pg_temp.id(v.w), 'WAVE', '+221770000001', false,
-       'PROCESSING', 100, 0, 'XOF', (SELECT f FROM txf), pg_temp.id('83aa02'), v.ref
-  FROM (VALUES ('FE-1', '83f021'), ('FE-2', '83f022'), ('FE-3', '83f023'), ('FE-4', '83f024')) v(ref, w);
+SELECT pg_temp.id('83a001'), (SELECT la FROM fx), f, 3, (SELECT om FROM fx), -30 FROM txf
+UNION ALL SELECT pg_temp.id('83a001'), (SELECT la FROM fx), f, 4,
+  (SELECT id FROM account WHERE ledger_id = (SELECT la FROM fx) AND code = 'L-ORG-COM'), 30 FROM txf;
+INSERT INTO psp_topup (psp_topup_id, operator_id, ledger_id, event_id, wallet_id, psp_configuration_id, method, provider,
+    amount, currency, fee_amount, status, provider_payment_ref, expires_at, requested_by_kind, customer_id, topup_tx_id,
+    succeeded_at)
+SELECT pg_temp.id('83ec0' || n), pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83e001'), pg_temp.id('83f001'),
+       pg_temp.id('83cf01'), 'WAVE', 'WAVE', 100, 'XOF', 0, 'SUCCEEDED', 'FE-' || n, now() + interval '1 day', 'CUSTOMER',
+       pg_temp.id('83c001'), f, now()
+  FROM txf;
 RESET session_replication_role;
 CREATE TEMP TABLE rf AS SELECT pg_temp.imp('m4', 0, jsonb_build_array(pg_temp.ln('FE-1', 1000), pg_temp.ln('FE-2', 970),
   pg_temp.ln('FE-3', 985), pg_temp.ln('FE-4', -1000)), (SELECT om FROM fx), NULL, 'XOF', '2026-01-31', 'om3') AS j;
 SELECT is((SELECT (j->>'matched')::int FROM rf), 2, 'frais sur le même compte : 2 lignes rapprochées sur 4');
-SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FE-1'), (SELECT f FROM txf), 'brut 1000 : rapprochée');
-SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FE-2'), (SELECT f FROM txf), 'net 970 : rapprochée');
+SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FE-1'), (SELECT f FROM txf WHERE n = 1), 'brut 1000 : rapprochée');
+SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FE-2'), (SELECT f FROM txf WHERE n = 2), 'net 970 : rapprochée');
 SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FE-3'), NULL, '985 : non rapprochée');
 SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FE-4'), NULL, '-1000 : non rapprochée');
 
@@ -376,56 +372,8 @@ SELECT open_psp_accounts((SELECT id FROM ledger WHERE scope_id = pg_temp.id('83e
 SELECT is((SELECT bool_and(reconciled) FROM account_reconciliation((SELECT id FROM ledger WHERE scope_id = pg_temp.id('83e003')))),
   true, 'compte sans ligne ni mouvement : rapproché');
 
--- ===== 4b. Décision 14 : demande de remboursement déjà recréditée (FAILED) ======================================
-SET LOCAL session_replication_role = replica;
-CREATE TEMP TABLE txd AS SELECT
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-f1', (SELECT om FROM fx), -100) AS f1,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-f2', (SELECT om FROM fx), -110) AS f2,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-p1', (SELECT om FROM fx), -120) AS p1,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-d1', (SELECT om FROM fx), -130) AS d1,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-p2', (SELECT om FROM fx), -140) AS p2,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-d2', (SELECT om FROM fx), -150) AS d2,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-r1', (SELECT om FROM fx), 100) AS r1,
-  pg_temp.mktx((SELECT la FROM fx), pg_temp.id('83a001'), 'd-r2', (SELECT om FROM fx), 110) AS r2;
-INSERT INTO wallet (id, operator_id, ledger_id)
-SELECT pg_temp.id(v), pg_temp.id('83a001'), (SELECT la FROM fx) FROM unnest(ARRAY['83f031','83f032','83f033','83f034','83f035','83f036']) v;
-INSERT INTO refund_request (operator_id, ledger_id, event_id, wallet_id, method, msisdn, new_number, status, estimated_amount,
-    fee, currency, transaction_id, approved_by, external_reference, failure_reason, reversal_transaction_id)
-SELECT pg_temp.id('83a001'), (SELECT la FROM fx), pg_temp.id('83e001'), pg_temp.id(v.w), 'WAVE', '+221770000001', false,
-       v.st, 100, 0, 'XOF', v.tx, pg_temp.id('83aa02'), v.ref,
-       CASE WHEN v.st = 'FAILED' THEN 'paiement rejeté' END, v.rv
-  FROM (VALUES ('FL-1', '83f031', 'FAILED', (SELECT f1 FROM txd), (SELECT r1 FROM txd)),
-               ('FL-2', '83f032', 'FAILED', (SELECT f2 FROM txd), (SELECT r2 FROM txd)),
-               ('PR-1', '83f033', 'PROCESSING', (SELECT p1 FROM txd), NULL::uuid),
-               ('PD-1', '83f034', 'PAID', (SELECT d1 FROM txd), NULL),
-               ('PR-2', '83f035', 'PROCESSING', (SELECT p2 FROM txd), NULL),
-               ('PD-2', '83f036', 'PAID', (SELECT d2 FROM txd), NULL)) v(ref, w, st, tx, rv);
-RESET session_replication_role;
-CREATE TEMP TABLE rd AS SELECT pg_temp.imp('m5', 0, jsonb_build_array(pg_temp.ln('FL-1', -100), pg_temp.ln('FL-2', -110),
-  pg_temp.ln('PR-1', -120), pg_temp.ln('PD-1', -130), pg_temp.ln('PR-2', -1), pg_temp.ln('PD-2', -2)),
-  (SELECT om FROM fx), NULL, 'XOF', '2026-01-31', 'om4') AS j;
-SELECT is((SELECT (j->>'matched')::int FROM rd), 2,
-  'décision 14 : demande FAILED, ligne laissée non rapprochée ; PROCESSING et PAID rapprochées comme avant');
-SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'FL-1'), NULL,
-  'FAILED (transaction et référence concordantes) : ligne non rapprochée');
-SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'PR-1'), (SELECT p1 FROM txd),
-  'PROCESSING : rapprochée');
-SELECT is((SELECT matched_tx_id FROM external_statement_line WHERE external_ref = 'PD-1'), (SELECT d1 FROM txd),
-  'PAID : rapprochée');
-CREATE FUNCTION pg_temp.m2(p_ref text, p_tx uuid, p_an uuid) RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.code(format('SELECT match_statement_line(%L, %L, %L, %L)',
-    (SELECT id FROM external_statement_line WHERE external_ref = p_ref), p_tx, p_an, pg_temp.id('83aa04')))
-$$;
-SELECT is(pg_temp.m2('FL-1', (SELECT f1 FROM txd), NULL), 'CL043',
-  'manuel : demande FAILED sur la transaction cible : refusé (CL043)');
-SELECT is(pg_temp.m2('FL-2', (SELECT sg3 FROM txs), NULL), 'CL043',
-  'manuel : demande FAILED sur la référence de la ligne (autre transaction) : refusé (CL043)');
-SELECT is(pg_temp.m2('FL-2', NULL, pg_temp.id('83a902')), 'CL043',
-  'manuel à une anomalie : demande FAILED sur la référence : refusé (CL043)');
-SELECT is((SELECT count(*)::int FROM external_statement_line WHERE external_ref IN ('FL-1', 'FL-2')
-  AND (matched_tx_id IS NOT NULL OR matched_anomaly_id IS NOT NULL)), 0, 'lignes FAILED toujours non rapprochées');
-SELECT is(pg_temp.m2('PR-2', (SELECT p2 FROM txd), NULL), NULL, 'manuel : demande PROCESSING : inchangé (accepté)');
-SELECT is(pg_temp.m2('PD-2', (SELECT d2 FROM txd), NULL), NULL, 'manuel : demande PAID : inchangé (accepté)');
+-- ===== 4b. Décision 14 : retirée avec refund_request (migration 0105, mission B, ADR-302)
+-- ====================
 
 -- ===== 7. Volume : 10 000 lignes en moins de 60 s ===================================================================
 CREATE TEMP TABLE clk AS SELECT clock_timestamp() AS t0;

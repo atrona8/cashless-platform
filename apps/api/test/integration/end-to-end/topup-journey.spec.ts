@@ -225,10 +225,6 @@ describe('SC-001 à SC-005 : parcours complet des recharges, caisses et PSP, tou
       payment: { method: 'CASH' },
     });
     expect(deposit.status).toBe(409);
-    const due = await cw().term(t1, 'POST', `/media/${m.id}/cash-due-refunds`, cashier(), {
-      tap: tapBody(m, next()),
-    });
-    expect(due.status).toBe(409);
     expect(await journalCount()).toBe(before);
   });
 

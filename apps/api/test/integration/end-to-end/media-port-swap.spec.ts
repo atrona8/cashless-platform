@@ -65,11 +65,8 @@ const ALLOWED_CHANGE = {
   added: ['  @DeviceAuth({ nfcOnly: true })'],
 };
 
-/**
- * Mission 9c (rendu partiel en espèces) : contrôleur NOUVEAU, absent à la fin de la mission 4. Aucun contrôleur de la
- * mission 4 n'est modifié par la 9c ; ce seul chemin exact est exclu, sans élargir la garde.
- */
-const MISSION_9C_NEW_CONTROLLER = 'apps/api/src/media/lifecycle/partial-refund.controller.ts';
+/** Contrôleur de la mission 4 supprimé par la mission B (guichet de retour, ADR-302) : seul retrait admis. */
+const MISSION_B_DELETED = 'apps/api/src/media/lifecycle/cash-due.controller.ts';
 
 /**
  * Contrôleurs de la mission 4 modifiés par la mission 6 (lot WP09 : rattachement de la session de
@@ -78,24 +75,23 @@ const MISSION_9C_NEW_CONTROLLER = 'apps/api/src/media/lifecycle/partial-refund.c
  * modifié fait échouer le test.
  */
 const MISSION_6_CONTROLLERS = [
-  'apps/api/src/media/lifecycle/cash-due.controller.ts',
   'apps/api/src/media/lifecycle/deposit.controller.ts',
   'apps/api/src/media/lifecycle/release.controller.ts',
 ];
 
 /**
  * Tolérance propre à la mission 9a (lot WP06, décision 11 du porteur : guichet de retour enchaîné) pour
- * `release.controller.ts` : jeton d'approbation sur place de `releaseMedia`, lecture de `settle_balance` et de
- * `refund_deposit_by`, construction de l'enchaînement, retrait du refus `release.no_chaining`. Bornée sur la diff
- * réelle (47 lignes ajoutées, 7 retirées) avec une marge étroite ; chaque ligne ajoutée substantielle doit parler
+ * `release.controller.ts` : jeton d'approbation sur place de `releaseMedia`, lecture de
+ * `refund_deposit_by` (`settle_balance` retiré, mission B), construction de l'enchaînement, retrait du refus `release.no_chaining`. Bornée sur la diff
+ * réelle (44 lignes ajoutées, 7 retirées après la mission B) avec une marge étroite ; chaque ligne ajoutée substantielle doit parler
  * de ce périmètre. Aucun décorateur d'authentification ne peut bouger (voir l'assertion dédiée).
  */
 const MISSION_9A_RELEASE = {
   file: 'apps/api/src/media/lifecycle/release.controller.ts',
-  maxAdded: 55,
-  maxRemoved: 10,
+  maxAdded: 46,
+  maxRemoved: 8,
   scope:
-    /^\s*(\?\s*null|:\s*\{)$|cash_?session|CashSession|\bused\b|\bdone\b|settle_?balance|refund_?deposit_?by|chain|approv|Approval|onsite|operationId|role:|optional:|scope:|cashMovement|payment|Payment|parsed|audit|AuditService|TxClient|release\.no_chaining|CASH|invalid|SUPERVISOR|requestDevice|Idempotency/i,
+    /^\s*(\?\s*null|:\s*\{)$|cash_?session|CashSession|\bused\b|\bdone\b|refund_?deposit_?by|chain|approv|Approval|onsite|operationId|role:|optional:|scope:|cashMovement|payment|Payment|parsed|audit|AuditService|TxClient|release\.no_chaining|CASH|invalid|SUPERVISOR|requestDevice|Idempotency/i,
 };
 
 function git(...args: string[]): string {
@@ -440,7 +436,7 @@ describe('SC-007 : les routes de terminal de la mission 4 servies par l’identi
         (file) =>
           file !== ALLOWED_CHANGE.file &&
           !MISSION_6_CONTROLLERS.includes(file) &&
-          file !== MISSION_9C_NEW_CONTROLLER,
+          file !== MISSION_B_DELETED,
       ),
     ).toEqual([]);
     // Contenu des trois contrôleurs de WP09 borné : au plus 40 lignes ajoutées et 15 retirées par

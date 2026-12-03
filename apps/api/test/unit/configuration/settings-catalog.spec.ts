@@ -85,7 +85,6 @@ describe('catalogue des réglages', () => {
         'spend_order',
         'psp_fee_bearer',
         'cash_refund_single_max',
-        'refund_deadline',
         'sync_deadline_hours',
       ]),
     );
@@ -96,8 +95,6 @@ describe('catalogue des réglages', () => {
     const operatorKeys = [
       'tap_replay_window_seconds',
       'sync_deadline_hours',
-      'refund_new_number_max',
-      'refund_new_number_hold_hours',
       'card_topup_daily_max_per_card',
       'card_alert_cards_per_wallet',
       'online_connect_timeout_ms',
@@ -112,7 +109,6 @@ describe('catalogue des réglages', () => {
       'name',
       'starts_at',
       'ends_at',
-      'refund_deadline',
       'identity_mode',
       'activation_modes',
       'lost_media_policy',

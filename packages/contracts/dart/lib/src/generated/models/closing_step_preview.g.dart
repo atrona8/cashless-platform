@@ -32,7 +32,6 @@ const _$ClosingStepEnumMap = {
   ClosingStep.pitchFees: 'PITCH_FEES',
   ClosingStep.operatorFee: 'OPERATOR_FEE',
   ClosingStep.platformFee: 'PLATFORM_FEE',
-  ClosingStep.operatorFeeRegularization: 'OPERATOR_FEE_REGULARIZATION',
   ClosingStep.breakage: 'BREAKAGE',
   ClosingStep.depositForfeit: 'DEPOSIT_FORFEIT',
   ClosingStep.promoExpiry: 'PROMO_EXPIRY',

@@ -222,7 +222,6 @@ export async function createApiConfigFixture(
       valid_from: EFFECTIVE,
     });
   await eventRule('ORG_FFEST', 'WALLET_PAID', 'PER_MEDIA', config.activationFee);
-  await eventRule('ORG_FFEST', 'WALLET_PAID', 'PER_REFUND', config.refundFee);
   // Frais PSP (WP10) : une configuration par canal et sa règle `PSP_CONFIGURATION` (convention PSP:<canal> retirée).
   const pspConfigurations = {} as Record<(typeof CHANNELS)[number], string>;
   const METHODS = { WAVE: 'WAVE', OM: 'ORANGE_MONEY', CARTE: 'CARD' } as const;

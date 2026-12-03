@@ -427,39 +427,40 @@ SELECT throws_ok($$SELECT post_transaction(pg_temp.ledger_of('62d001'), 'DEPOSIT
   'CL029', NULL, 'écriture EDGE_SYNC sur une caisse sans session OPEN : refusée par la garde (aucune exemption)');
 
 -- 4. Recharge espèces -------------------------------------------------------------------------------------------
+-- Mission B (0105, OP-N223, ADR-309) : le compte L-ESP-A-RENDRE n'existe plus dans un grand livre
+-- neuf ; edge_counter_op
+-- (0070, non modifiée) l'exige pour toute recharge espèces : toute recharge de la passerelle V2 est
+-- refusée
+-- (ACCOUNT_MISSING), dans la marge comme au-delà du plafond (le découpage n'existe plus). La
+-- passerelle est désactivée
+-- (mission A) ; la V2 reprendra ce refus par le plafond de la base (CL008). Ces cas échouent si la
+-- limite s'élargit.
 SELECT pg_temp.run('t1', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T1', 30, 30000));
-SELECT is(pg_temp.res('t1', 'outcome'), 'ACCEPTED', 'recharge dans la marge : ACCEPTED');
-SELECT is(pg_temp.lines((SELECT tx FROM r WHERE name = 't1')), 'CASH_DESK:30000,WALLET_PAID:-30000', 'une seule part');
-SELECT is(pg_temp.res('t1', 'charged') || '/' || pg_temp.res('t1', 'shortfall'), '30000/0', 'retour : 30000 au portefeuille, 0 dû');
-SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT' AND media_id = pg_temp.m(30)), 0, 'aucune anomalie de plafond');
-SELECT is((SELECT source || '/' || type FROM journal_transaction WHERE id = (SELECT tx FROM r WHERE name = 't1')),
-  'EDGE_SYNC/TOPUP_CASH', 'recharge : EDGE_SYNC / TOPUP_CASH');
-SELECT is((SELECT count(*)::int FROM cash_session_tx WHERE tx_id = (SELECT tx FROM r WHERE name = 't1')), 1, 'recharge rattachée à la session');
-SELECT is((SELECT metadata ->> 'origin_key' FROM journal_transaction WHERE id = (SELECT tx FROM r WHERE name = 't1')),
-  (SELECT origin_key FROM edge_sync_registry WHERE transaction_id = (SELECT tx FROM r WHERE name = 't1')), 'clé d''origine en métadonnée');
--- au-delà du plafond : deux parts, ACCEPTED, anomalie, jamais rejetée
+SELECT is(pg_temp.res('t1', 'outcome') || '/' || pg_temp.res('t1', 'reason') || '/' || pg_temp.res('t1', 'detail'),
+  'REJECTED/EDGE_REPLAY_FAILED/ACCOUNT_MISSING', 'recharge dans la marge : refusée (ACCOUNT_MISSING, OP-N223)');
+SELECT is(pg_temp.res('t1', 'tx'), NULL, 'recharge refusée : aucune écriture');
+SELECT is((SELECT amount FROM anomaly WHERE kind = 'EDGE_REPLAY_FAILED' AND media_id = pg_temp.m(30)
+            AND detail ->> 'code' = 'ACCOUNT_MISSING'), 30000::bigint, 'recharge refusée : anomalie EDGE_REPLAY_FAILED au montant');
+SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT' AND media_id = pg_temp.m(30)), 0,
+  'aucune anomalie d''espèces dues ouverte');
+SELECT is(pg_temp.bal(pg_temp.acc(pg_temp.ledger_of('62d001'), 'L-WAL-30-P')), 0::bigint, 'le portefeuille n''est pas crédité');
+SELECT is((SELECT count(*)::int FROM journal_transaction WHERE type = 'TOPUP_CASH' AND media_id = pg_temp.m(30)), 0,
+  'aucune écriture TOPUP_CASH');
+-- au-delà du plafond et marge nulle : même refus, plus de découpage en espèces dues
 SELECT pg_temp.run('t2', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T1', 31, 30000));
-SELECT is(pg_temp.res('t2', 'outcome'), 'ACCEPTED', 'recharge au-delà du plafond : ACCEPTED (jamais rejetée)');
-SELECT is(pg_temp.lines((SELECT tx FROM r WHERE name = 't2')), 'CASH_DESK:30000,WALLET_PAID:-10000,CUSTOMER_CASH_DUE:-20000',
-  'deux parts : 10 000 au portefeuille, 20 000 en espèces dues');
-SELECT is(pg_temp.res('t2', 'charged') || '/' || pg_temp.res('t2', 'shortfall'), '10000/20000', 'retour : parts');
-SELECT is((SELECT amount FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT' AND media_id = pg_temp.m(31)), 20000::bigint,
-  'anomalie CASH_TOPUP_OVER_LIMIT : media_id et montant dû');
-SELECT is((SELECT sum(po.amount)::bigint FROM posting po WHERE po.transaction_id = (SELECT tx FROM r WHERE name = 't2')), 0::bigint,
-  'somme nulle');
-SELECT is(pg_temp.bal(pg_temp.acc(pg_temp.ledger_of('62d001'), 'L-WAL-31-P')), -100000::bigint, 'solde du portefeuille : au plafond, pas au-delà');
--- résolution à deux : refund_cash_due (la somme ne dépasse pas cash_refund_single_max)
-SELECT refund_cash_due(pg_temp.m(31), pg_temp.caisse('62aa01'), 'refund-31', pg_temp.id('62ea01'), NULL, pg_temp.id('62aa01'));
-SELECT is((SELECT status FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT' AND media_id = pg_temp.m(31)), 'RESOLVED',
-  'l''anomalie est résolue par refund_cash_due');
--- marge nulle : tout en espèces dues
+SELECT is(pg_temp.res('t2', 'outcome') || '/' || pg_temp.res('t2', 'detail'), 'REJECTED/ACCOUNT_MISSING',
+  'recharge au-delà du plafond : refusée, pas de découpage');
+SELECT is(pg_temp.bal(pg_temp.acc(pg_temp.ledger_of('62d001'), 'L-WAL-31-P')), -90000::bigint,
+  'solde du portefeuille inchangé (90 000)');
 SELECT pg_temp.run('t3', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T1', 32, 20000));
-SELECT is(pg_temp.res('t3', 'outcome') || '/' || pg_temp.res('t3', 'charged') || '/' || pg_temp.res('t3', 'shortfall'), 'ACCEPTED/0/20000',
-  'marge nulle : ACCEPTED, tout en espèces dues');
-SELECT is(pg_temp.lines((SELECT tx FROM r WHERE name = 't3')), 'CASH_DESK:20000,CUSTOMER_CASH_DUE:-20000', 'marge nulle : deux lignes');
+SELECT is(pg_temp.res('t3', 'outcome') || '/' || pg_temp.res('t3', 'detail'), 'REJECTED/ACCOUNT_MISSING',
+  'marge nulle : refusée, pas de découpage');
+SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT'), 0,
+  'aucune anomalie CASH_TOPUP_OVER_LIMIT ouverte par la passerelle');
 -- bracelet désigné par token_hash (tap)
 SELECT pg_temp.run('t4', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T1', 36, 5000, true));
-SELECT is(pg_temp.res('t4', 'outcome'), 'ACCEPTED', 'bracelet désigné par token_hash : ACCEPTED');
+SELECT is(pg_temp.res('t4', 'outcome') || '/' || pg_temp.res('t4', 'detail'), 'REJECTED/ACCOUNT_MISSING',
+  'bracelet désigné par token_hash : reconnu, puis recharge refusée (ACCOUNT_MISSING, OP-N223)');
 SELECT pg_temp.run('t4b', '62e001', 1, jsonb_set(pg_temp.top(pg_temp.nx('62e001'), 'T1', 36, 5000, true), '{edge_guichet}',
   jsonb_build_object('media_id', pg_temp.m(37))));
 SELECT is(pg_temp.res('t4b', 'detail'), 'MEDIA_UNKNOWN', 'token_hash et media_id discordants : EDGE_REPLAY_FAILED');
@@ -488,7 +489,10 @@ SELECT post_transaction(pg_temp.ledger_of('62d001'), 'TOPUP_CASH', 'T7:' || lpad
   NULL, NULL, NULL, NULL, NULL, pg_temp.id('62aa07'), pg_temp.m(37));
 SELECT pg_temp.run('t8', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T7', 37, 4000));
 SELECT is(pg_temp.res('t8', 'outcome') || '/' || pg_temp.res('t8', 'charged'), 'DUPLICATE/4000', 'recharge rejouée avec la même clé : DUPLICATE (charged repris des lignes)');
--- Aucun ordre d'arrivée ne contourne le plafond de solde : 20 000 + 50 000 + 60 000 = 130 000 sur un portefeuille plafonné à 100 000
+-- Neuf recharges dans trois ordres d'arrivée sur des portefeuilles plafonnés : toutes refusées
+-- (OP-N223), rien n'est
+-- écrit, aucun portefeuille ne dépasse le plafond de 100 000 (la base seule fait tenir le plafond,
+-- CL008).
 SELECT pg_temp.run('ord_asc_1', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T8', 33, 20000));
 SELECT pg_temp.run('ord_asc_2', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T8', 33, 50000));
 SELECT pg_temp.run('ord_asc_3', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T8', 33, 60000));
@@ -499,12 +503,12 @@ SELECT pg_temp.run('ord_mix_1', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), '
 SELECT pg_temp.run('ord_mix_2', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T8', 35, 20000));
 SELECT pg_temp.run('ord_mix_3', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T8', 35, 60000));
 SELECT is((SELECT array_agg(-pg_temp.bal(pg_temp.acc(pg_temp.ledger_of('62d001'), 'L-WAL-' || n || '-P')) ORDER BY n)
-             FROM generate_series(33, 35) n), ARRAY[100000, 100000, 100000]::bigint[],
-  'croissant, décroissant, mélangé : chaque portefeuille s''arrête au plafond de 100 000');
-SELECT is((SELECT array_agg(s ORDER BY n) FROM (SELECT n, coalesce(sum(a.amount), 0)::bigint s FROM generate_series(33, 35) n
-             LEFT JOIN anomaly a ON a.media_id = pg_temp.m(n) AND a.kind = 'CASH_TOPUP_OVER_LIMIT' GROUP BY n) z),
-  ARRAY[30000, 30000, 30000]::bigint[], 'tous ordres : 30 000 en espèces dues (la somme des parts égale la somme des montants)');
-SELECT is((SELECT count(*)::int FROM r WHERE name ~ '^ord_' AND outcome <> 'ACCEPTED'), 0, 'aucune des neuf recharges n''est rejetée pour un plafond');
+             FROM generate_series(33, 35) n), ARRAY[0, 0, 0]::bigint[],
+  'croissant, décroissant, mélangé : aucun portefeuille crédité');
+SELECT is((SELECT count(*)::int FROM anomaly a WHERE a.kind = 'CASH_TOPUP_OVER_LIMIT'
+            AND a.media_id IN (pg_temp.m(33), pg_temp.m(34), pg_temp.m(35))), 0, 'tous ordres : aucune espèce due');
+SELECT is((SELECT count(*)::int FROM r WHERE name ~ '^ord_' AND outcome = 'REJECTED' AND detail = 'ACCOUNT_MISSING'), 9,
+  'les neuf recharges sont refusées (ACCOUNT_MISSING)');
 
 -- 4 bis. Date d'origine bornée (B1) : [début du cycle - 15 min ; maintenant + 15 min], comme 0061 (v_eff) ------------------
 -- Les profils sont immuables : événement d010 avec son profil (plafond mensuel 5 000), terminal T10 et sa caisse.
@@ -521,36 +525,19 @@ SELECT pg_temp.mk_wallet(n, '62d010', 0, NULL) FROM generate_series(40, 43) n;
 SELECT pg_temp.a();
 CREATE FUNCTION pg_temp.at(p_op jsonb, p_when text) RETURNS jsonb LANGUAGE sql AS
   $$ SELECT jsonb_set(p_op, '{occurred_at}', to_jsonb(p_when)) $$;
--- 2020, 1999, 2099 : après une recharge de 5 000 datée de maintenant, plus rien ne passe au portefeuille.
+-- Les recharges de la passerelle V2 sont refusées (ACCOUNT_MISSING, OP-N223) : la date d'origine,
+-- vraie ou fausse
+-- (2020, 1999, 2099), ne change pas le refus et rien n'est écrit ni crédité.
 SELECT pg_temp.run('b1_now', '62e010', 1, pg_temp.top(pg_temp.nx('62e010'), 'T10', 40, 5000));
 SELECT pg_temp.run('b1_2020', '62e010', 1, pg_temp.at(pg_temp.top(pg_temp.nx('62e010'), 'T10', 40, 5000), '2020-03-10T10:00:00Z'));
-SELECT is(pg_temp.res('b1_now', 'charged') || '/' || pg_temp.res('b1_2020', 'charged') || '/' || pg_temp.res('b1_2020', 'shortfall'),
-  '5000/0/5000', 'recharge datée 2020 : la marge est celle du mois courant (0 crédité, 5 000 dus)');
-SELECT pg_temp.run('b1_now2', '62e010', 1, pg_temp.top(pg_temp.nx('62e010'), 'T10', 41, 5000));
 SELECT pg_temp.run('b1_1999', '62e010', 1, pg_temp.at(pg_temp.top(pg_temp.nx('62e010'), 'T10', 41, 5000), '1999-01-01T00:00:00Z'));
-SELECT is(pg_temp.res('b1_1999', 'charged') || '/' || pg_temp.res('b1_1999', 'shortfall'), '0/5000',
-  'recharge datée 1999 : 0 crédité, 5 000 dus');
-SELECT pg_temp.run('b1_now3', '62e010', 1, pg_temp.top(pg_temp.nx('62e010'), 'T10', 42, 5000));
 SELECT pg_temp.run('b1_2099', '62e010', 1, pg_temp.at(pg_temp.top(pg_temp.nx('62e010'), 'T10', 42, 5000), '2099-12-31T23:59:59Z'));
-SELECT is(pg_temp.res('b1_2099', 'charged') || '/' || pg_temp.res('b1_2099', 'shortfall'), '0/5000',
-  'recharge datée 2099 : 0 crédité, 5 000 dus');
--- Cumul mensuel sur dates fausses : 4 recharges de 5 000, plafond mensuel 5 000 -> 5 000 au portefeuille au plus.
-SELECT pg_temp.run('b1_c1', '62e010', 1, pg_temp.top(pg_temp.nx('62e010'), 'T10', 43, 5000));
-SELECT pg_temp.run('b1_c2', '62e010', 1, pg_temp.at(pg_temp.top(pg_temp.nx('62e010'), 'T10', 43, 5000), '2024-03-10T10:00:00Z'));
-SELECT pg_temp.run('b1_c3', '62e010', 1, pg_temp.at(pg_temp.top(pg_temp.nx('62e010'), 'T10', 43, 5000), '2024-04-10T10:00:00Z'));
-SELECT pg_temp.run('b1_c4', '62e010', 1, pg_temp.at(pg_temp.top(pg_temp.nx('62e010'), 'T10', 43, 5000), '2099-01-01T00:00:00Z'));
-SELECT is(-pg_temp.bal(pg_temp.acc(pg_temp.ledger_of('62d010'), 'L-WAL-43-P')), 5000::bigint,
-  'quatre recharges de 5 000 à dates fausses : le portefeuille ne reçoit pas plus que le plafond mensuel');
-SELECT is((SELECT sum(a.amount)::bigint FROM anomaly a WHERE a.kind = 'CASH_TOPUP_OVER_LIMIT' AND a.media_id = pg_temp.m(43)),
-  15000::bigint, 'quatre recharges à dates fausses : 15 000 en espèces dues');
--- L'écriture porte la date bornée (jamais 1999 ni 2099) ; la date brute reste en métadonnée.
-SELECT ok((SELECT bool_and(t.occurred_at BETWEEN now() - interval '1 hour' AND now() + interval '1 hour')
-             FROM journal_transaction t WHERE t.metadata ->> 'origin_key' IN ('T10:' || lpad((SELECT edge_seq::text FROM edge_sync_registry
-               WHERE transaction_id = (SELECT tx FROM r WHERE name = 'b1_1999')), 4, '0'), 'T10:' || lpad((SELECT edge_seq::text FROM edge_sync_registry
-               WHERE transaction_id = (SELECT tx FROM r WHERE name = 'b1_2099')), 4, '0'))),
-  'les écritures datées 1999 et 2099 portent une date bornée');
-SELECT is((SELECT metadata ->> 'origin_occurred_at' FROM journal_transaction WHERE id = (SELECT tx FROM r WHERE name = 'b1_1999')),
-  '1999-01-01T00:00:00.000Z', 'la date brute reste en métadonnée (origin_occurred_at)');
+SELECT is((SELECT string_agg(outcome || '/' || detail, ',' ORDER BY name) FROM r WHERE name LIKE 'b1\_%'),
+  'REJECTED/ACCOUNT_MISSING,REJECTED/ACCOUNT_MISSING,REJECTED/ACCOUNT_MISSING,REJECTED/ACCOUNT_MISSING',
+  'recharges datées maintenant, 2020, 1999, 2099 : refusées (ACCOUNT_MISSING)');
+SELECT is((SELECT count(*)::int FROM journal_transaction WHERE type = 'TOPUP_CASH'
+            AND media_id IN (pg_temp.m(40), pg_temp.m(41), pg_temp.m(42))), 0, 'aucune écriture TOPUP_CASH');
+SELECT is(-pg_temp.bal(pg_temp.acc(pg_temp.ledger_of('62d010'), 'L-WAL-40-P')), 0::bigint, 'le portefeuille 40 n''est pas crédité');
 
 -- 5. Enveloppe, pour chacune des trois fonctions ---------------------------------------------------------------------
 CREATE FUNCTION pg_temp.op_for(p_f text, p_seq bigint, p_serial text) RETURNS jsonb LANGUAGE sql AS $$
@@ -638,8 +625,11 @@ BEGIN
     PERFORM pg_temp.run('atom_t', '62e001', 1, pg_temp.top(s, 'T7', 38, 1000));
     PERFORM pg_temp.run('atom_d', '62e001', 1, pg_temp.dep(s + 1, 'T7', 28, 3000), '#deposit');
     PERFORM pg_temp.run('atom_a', '62e001', 1, pg_temp.act(s + 2, 'T7', 12));
-    IF (SELECT count(*) FROM r WHERE name LIKE 'atom_%' AND outcome = 'ACCEPTED') <> 3 THEN
-      RAISE EXCEPTION 'les trois écritures devaient réussir avant l''erreur provoquée';
+    -- la recharge est refusée (OP-N223) : son refus est enregistré au registre, puis annulé avec le
+    -- reste
+    IF (SELECT count(*) FROM r WHERE name LIKE 'atom_%' AND outcome = 'ACCEPTED') <> 2
+       OR (SELECT outcome FROM r WHERE name = 'atom_t') <> 'REJECTED' THEN
+      RAISE EXCEPTION 'dépôt et activation devaient réussir, la recharge être refusée, avant l''erreur provoquée';
     END IF;
     RAISE EXCEPTION 'erreur provoquée après l''écriture' USING ERRCODE = 'CL999';
   EXCEPTION WHEN SQLSTATE 'CL999' THEN NULL;
@@ -654,10 +644,10 @@ SELECT throws_ok($$SELECT pg_temp.call('t', pg_temp.id('62e001'), 1, 1, 'T1:0001
   'même numéro, autre contenu : CL002');
 -- Rejeu d'un numéro déjà au registre : résultat mémorisé, aucune écriture nouvelle
 CREATE TEMP TABLE jb2 AS SELECT count(*)::int AS n FROM journal_transaction;
-SELECT is((SELECT outcome FROM edge_topup_cash(pg_temp.id('62e001'), 1, (SELECT edge_seq FROM edge_sync_registry WHERE transaction_id = (SELECT tx FROM r WHERE name = 't1')),
-            (SELECT origin_key FROM edge_sync_registry WHERE transaction_id = (SELECT tx FROM r WHERE name = 't1')),
+SELECT is((SELECT outcome FROM edge_topup_cash(pg_temp.id('62e001'), 1, (SELECT (op ->> 'seq')::bigint FROM ops WHERE name = 't1'),
+            (SELECT (op ->> 'device_serial') || ':' || lpad(op ->> 'seq', 4, '0') FROM ops WHERE name = 't1'),
             sha256(convert_to((SELECT op FROM ops WHERE name = 't1')::text, 'UTF8')), (SELECT op FROM ops WHERE name = 't1'))),
-  'ACCEPTED', 'numéro déjà au registre : résultat mémorisé');
+  'REJECTED', 'numéro déjà au registre : résultat mémorisé (le refus de la recharge, OP-N223)');
 SELECT is((SELECT count(*)::int FROM journal_transaction), (SELECT n FROM jb2), 'rejeu d''un numéro : aucune écriture nouvelle');
 
 -- 6. Invariants généraux ---------------------------------------------------------------------------------------------

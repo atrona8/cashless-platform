@@ -239,18 +239,37 @@ describe('recharge en espèces au guichet', () => {
         expect(res.body.code).toBe('VALIDATION_FAILED');
       }
       expect(await c.counts()).toEqual(before);
-      // Le plafond s'applique en ligne : refus de la base, pas de découpage vers L-ESP-A-RENDRE.
+      // Le plafond s'applique : refus de la base (CL008), aucun découpage, aucune écriture (ADR-302).
       const over = await c.topup(c.topupBody(m, 5000));
       expect(over.status).toBe(422);
       expect(over.body.code).toBe('WALLET_LIMIT_EXCEEDED');
       expect(await c.counts()).toEqual(before);
+    } finally {
+      await restore();
+    }
+  });
+
+  it('plafond de solde : pile au plafond accepté, un franc au-delà refusé sans aucune écriture (SC-004)', async () => {
+    const m = await c.fresh(c.batches.plain);
+    const { walletId } = await c.activate(m);
+    const restore = await c.setCaps({ maxBalance: 5000, monthly: null });
+    try {
+      const before = await c.counts();
+      const over = await c.topup(c.topupBody(m, 5001));
+      expect(over.status).toBe(422);
+      expect(over.body.code).toBe('WALLET_LIMIT_EXCEEDED');
+      expect(await c.counts()).toEqual(before);
+      const exact = await c.topup(c.topupBody(m, 5000));
+      expect(exact.status).toBe(201);
       expect(
-        await rows(
-          `SELECT 1 FROM posting p JOIN account a ON a.id = p.account_id
-                     WHERE a.ledger_id = $1 AND a.purpose = 'CUSTOMER_CASH_DUE' AND p.amount <> 0`,
-          [c.w.ids.ledgerA],
-        ),
-      ).toEqual([]);
+        await rows<{ s: string }>(`SELECT wallet_spendable($1)::text AS s`, [walletId]),
+      ).toEqual([{ s: '5000' }]);
+      // Au plafond : plus rien ne passe, et l'argent reçu n'est jamais mis de côté « à rendre ».
+      const afterCap = await c.counts();
+      const one = await c.topup(c.topupBody(m, 1));
+      expect(one.status).toBe(422);
+      expect(one.body.code).toBe('WALLET_LIMIT_EXCEEDED');
+      expect(await c.counts()).toEqual(afterCap);
     } finally {
       await restore();
     }

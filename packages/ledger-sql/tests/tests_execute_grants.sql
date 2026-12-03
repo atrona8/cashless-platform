@@ -130,14 +130,11 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'payment_request_for_token(uuid,bytea)',
   -- Authentification des festivaliers (0080, post-roles.sql §10)
   'operator_by_public_code(text)', 'otp_challenge_operator(uuid)', 'customer_refresh_operator(bytea)',
-  -- mission 9a, lot WP01 : demandes de remboursement (0081, post-roles.sql §11)
-  'refund_request_operator(uuid)', 'promote_due_refund_requests()',
   -- Mission 6, lot WP05 : sessions de caisse (0036)
   'open_cash_session(uuid,uuid)', 'count_cash_session(uuid,bigint,uuid,uuid,text)',
   'begin_cash_close(uuid,uuid)', 'finish_cash_close(uuid,uuid,uuid)', 'attach_cash_tx(uuid,uuid)',
-  'open_cash_due_anomaly(uuid,uuid,bigint,uuid)', 'take_deposit_for_session(uuid,uuid)',
+  'take_deposit_for_session(uuid,uuid)',
   -- refund_deposit_for_session(uuid,uuid) : retirée par 0092 (mission 11a, WP03)
-  'refund_cash_due_for_session(uuid,uuid,text,uuid,uuid,uuid)',
   -- cautions sans compte désigné (0041), à la place de take_deposit et refund_deposit
   'take_deposit_from_balance(uuid)', 'refund_deposit_from_balance(uuid)',
   -- configurations PSP (0037)
@@ -286,17 +283,15 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'edge_counter_op(text,uuid,bigint,bigint,text,bytea,jsonb)',
                     'edge_ref_emit_many(uuid,text,uuid[])', 'edge_bind_gateway(uuid,boolean)',
                     'edge_lock_handover(uuid,uuid)', 'edge_event_lock(uuid)',
-                    -- mission 9a, lot WP01 : fonction de déclencheur de refund_request (0081)
-                    'refund_request_scope_guard()',
-                    -- mission 11a, WP03 : refund_deposit(uuid,uuid) gardée et déclencheur de 0092, à personne
-                    'refund_deposit(uuid,uuid)', 'refund_request_insert_guard()',
+                    -- mission 11a, WP03 : refund_deposit(uuid,uuid) gardée, à personne
+                    'refund_deposit(uuid,uuid)',
                     -- mission 9b, lot WP06 (0083 à 0088) : internes, gardes et fonctions de déclencheur ; les
                     -- quatorze ops_* vont à cashless_maint seul (post-roles.sql §12)
                     'refund_deposit(uuid,uuid,uuid,uuid)', 'closing_new_conditions(uuid,event_status)',
                     'statement_import_scope_guard()', 'external_statement_line_scope_guard()',
                     'external_statement_line_update_guard()', 'closing_step_scope_guard()',
                     'payout_scope_guard()', 'payout_transition_guard()', 'payout_no_delete()',
-                    'refund_request_transition_guard()', 'account_mapping_scope_guard()',
+                    'account_mapping_scope_guard()',
                     'account_mapping_append_only()', 'ops_seal_ledger(uuid)', 'ops_seal_audit(uuid)',
                     'ops_ledgers_to_seal()', 'ops_audit_chains_to_seal()',
                     'ops_record_seal_copy(text,uuid,integer,text)', 'ops_seals_since(interval)',
@@ -363,8 +358,6 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   -- passerelle locale (WP09, §9f) : passerelles silencieuses, rendus bloqués
   'mark_edge_gateways_silent(interval)', 'edge_stuck_handovers(interval)',
   'edge_log_release_stuck(uuid)',
-  -- mission 9a, lot WP01 (§9f) : promotion des demandes de remboursement échues
-  'promote_due_refund_requests()',
   -- mission 9b, lot WP06 (§12c) : les quatorze fonctions d'exploitation de 0087, rien d'autre de la mission
   'ops_ledgers_to_seal()', 'ops_seal_ledger(uuid)', 'ops_audit_chains_to_seal()', 'ops_seal_audit(uuid)',
   'ops_record_seal_copy(text,uuid,integer,text)', 'ops_seals_since(interval)',
@@ -440,7 +433,7 @@ SELECT is((SELECT count(*)::int FROM pg_proc p CROSS JOIN unnest(ARRAY['public',
             'cashless_keyadmin', 'cashless_snapcontent', 'cashless_snapsign', 'cashless_maint',
             'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin']) r
            WHERE p.pronamespace = 'public'::regnamespace
-             AND p.proname IN ('refund_deposit', 'refund_request_insert_guard',
+             AND p.proname IN ('refund_deposit',
                                'offline_snapshot_add_entries', 'offline_snapshot_draft_locked',
                                'offline_snapshot_source_rows', 'offline_snapshot_item_ok',
                                'offline_snapshot_header_ok', 'offline_snapshot_envelope_ok',

@@ -429,19 +429,17 @@ export function parseFeeRuleCreate(raw: unknown): FeeRuleInput {
 
 // ------------------------------------------------------------------ Profils de législation
 
-const BREAKAGE = ['ORGANIZER', 'OPERATOR', 'LEGAL_ACCOUNT', 'NONE'] as const;
+const BREAKAGE = ['ORGANIZER', 'OPERATOR', 'LEGAL_ACCOUNT'] as const;
 
 export interface JurisdictionBody {
   country_code?: string;
   valid_from: string;
-  min_refund_window_days?: number | null;
   breakage_destination?: string;
   max_wallet_balance?: string | null;
   kyc_threshold?: string | null;
   unidentified_max_balance?: string | null;
   unidentified_monthly_limit?: string | null;
   identified_monthly_limit?: string | null;
-  late_claim_years?: number;
   rules?: Record<string, unknown>;
 }
 
@@ -460,12 +458,6 @@ export function parseJurisdictionProfile(raw: unknown, countryRequired: boolean)
   const country = nullableText(body, 'country_code', 2, COUNTRY);
   if (countryRequired && !country) throw invalid('Champ obligatoire : country_code.');
   if (country) parsed.country_code = country;
-  if (body.min_refund_window_days !== undefined) {
-    parsed.min_refund_window_days =
-      body.min_refund_window_days === null
-        ? null
-        : intField(body, 'min_refund_window_days', 0, 3650, 'required')!;
-  }
   const breakage = enumField(body, 'breakage_destination', BREAKAGE, 'optional');
   if (breakage !== undefined) parsed.breakage_destination = breakage;
   for (const field of [
@@ -478,8 +470,6 @@ export function parseJurisdictionProfile(raw: unknown, countryRequired: boolean)
     const amount = amountField(body, field, true);
     if (amount !== undefined) parsed[field] = amount;
   }
-  const years = intField(body, 'late_claim_years', 0, 10, 'optional');
-  if (years !== undefined) parsed.late_claim_years = years;
   if (body.rules !== undefined) parsed.rules = objectBody(body.rules);
   return parsed;
 }

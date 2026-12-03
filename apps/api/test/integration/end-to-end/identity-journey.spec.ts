@@ -31,7 +31,7 @@ class OnsiteE2eController {
   @Post('onsite')
   @Idempotent({ scope: 'bo:' })
   @RequiresOnsiteApproval({
-    operationId: 'refundCashDue',
+    operationId: 'releaseMedia',
     role: 'ORGANIZER_ADMIN',
     scope: (req) => ({
       type: 'ORGANIZER',
@@ -171,7 +171,7 @@ describe('parcours complet : identité, rôles, double validation, audit', () =>
     const payload = { organizer_id: organizerId };
     const approvalToken = await idp.approvalToken({
       subject: orgAdmin2.subject,
-      act: 'refundCashDue',
+      act: 'releaseMedia',
       actHash: actHash('POST', ONSITE_PATH, payload),
     });
     const first = await as(orgAdmin1.token).post(ONSITE_PATH, payload, {

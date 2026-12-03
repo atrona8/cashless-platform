@@ -14,7 +14,9 @@ const FORM = 'application/x-www-form-urlencoded';
  * Empreinte du contrat de `main` (825263fc) privé des trois seuls textes de D9 : description de l'opération,
  * contenu formulaire, description du schéma `pspHmac`. Tout autre changement du contrat la fait échouer.
  */
-const FINGERPRINT_WITHOUT_D9 = 'b73da15a3ee6d5e0495b1dda09e358fa5248df5b9808fd92be7b9057a01049c6';
+// Mission B (retrait des remboursements, ADR-307) : empreinte recalculée, le contrat de `main` privé de ses textes
+// est désormais celui d'après les retraits de la mission B (voir `contract-refund-removal.spec.ts`).
+const FINGERPRINT_WITHOUT_D9 = '1ee8ba12218823ff2b3af025e571d8fa5d1023aed3f119f413cc78ed703d8112';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };

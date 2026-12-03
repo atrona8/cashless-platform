@@ -4,7 +4,7 @@
 --   1. Décision 25 : plafond horaire par terminal en microsecondes, bornes fermées. Test de bordure : deux ventes à
 --      3 599,9 s se comptent ENSEMBLE ; il échoue sur la fenêtre de 0061 (secondes entières, bornes ouvertes).
 --   2. Décision 21 : plafond par recharge en espèces au rejeu (réglage replay_max_per_cash_topup, 500 000 par défaut) ;
---      au-delà, jamais REJECTED : crédit borné, reste en espèces dues, anomalie CASH_TOPUP_OVER_LIMIT.
+--      (mission B, 0105 : plus de découpage ; toute recharge est refusée ACCOUNT_MISSING, OP-N223).
 --   3. Décision 23 : edge_expose_device_token_families (assert_tenant, familles actives, une seule colonne).
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -169,23 +169,29 @@ BEGIN
     sha256(convert_to(o::text, 'UTF8')), o) x;
 END $$;
 SELECT pg_temp.a();
+-- Mission B (0105, OP-N223, ADR-309) : plus de compte L-ESP-A-RENDRE dans un grand livre neuf ;
+-- edge_counter_op (0070)
+-- refuse donc toute recharge espèces de la passerelle V2 (ACCOUNT_MISSING), sous le plafond comme
+-- au-delà : plus de
+-- crédit borné ni d'espèces dues. Ces cas échouent si cette limite s'élargit (la V2 reprendra le
+-- plafond par CL008).
 SELECT pg_temp.topup('u1', 10, 400000);
-SELECT is(pg_temp.res('u1', 'outcome') || '/' || pg_temp.res('u1', 'charged') || '/' || pg_temp.res('u1', 'shortfall'),
-  'ACCEPTED/400000/0', 'recharge de 400 000 (sous le plafond) : créditée en entier');
+SELECT is(pg_temp.res('u1', 'outcome') || '/' || pg_temp.res('u1', 'detail'), 'REJECTED/ACCOUNT_MISSING',
+  'recharge de 400 000 (sous le plafond) : refusée, ACCOUNT_MISSING');
 SELECT pg_temp.topup('u2', 11, 800000);
-SELECT is(pg_temp.res('u2', 'outcome') || '/' || pg_temp.res('u2', 'charged') || '/' || pg_temp.res('u2', 'shortfall'),
-  'ACCEPTED/500000/300000', 'recharge de 800 000 : jamais REJECTED, 500 000 crédités, 300 000 en espèces dues');
-SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT' AND transaction_id = (SELECT tx FROM r WHERE name = 'u2')
-             AND amount = 300000), 1, 'anomalie CASH_TOPUP_OVER_LIMIT de 300 000 (résolue à deux)');
-SELECT is((SELECT -balance FROM account_balance WHERE account_id = pg_temp.acc(pg_temp.ledger_of('64d002'), 'L-WAL-11-P')),
-  500000::bigint, 'le portefeuille n''est crédité que de 500 000');
-SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT' AND transaction_id = (SELECT tx FROM r WHERE name = 'u1')),
-  0, 'aucune anomalie sous le plafond');
+SELECT is(pg_temp.res('u2', 'outcome') || '/' || pg_temp.res('u2', 'detail'), 'REJECTED/ACCOUNT_MISSING',
+  'recharge de 800 000 : refusée, plus de découpage en espèces dues');
+SELECT is((SELECT count(*)::int FROM anomaly WHERE kind = 'CASH_TOPUP_OVER_LIMIT'), 0,
+  'aucune anomalie CASH_TOPUP_OVER_LIMIT ouverte');
+SELECT is((SELECT count(*)::int FROM journal_transaction WHERE type = 'TOPUP_CASH'
+            AND media_id IN (pg_temp.id('64c100000010'), pg_temp.id('64c100000011'))), 0, 'aucune écriture TOPUP_CASH');
+SELECT is((SELECT coalesce(-sum(balance), 0)::bigint FROM account_balance
+            WHERE account_id = pg_temp.acc(pg_temp.ledger_of('64d002'), 'L-WAL-11-P')), 0::bigint,
+  'le portefeuille n''est pas crédité');
 SELECT set_edge_setting('replay_max_per_cash_topup', 100000, 'WP09 test');
 SELECT pg_temp.topup('u3', 12, 150000);
-SELECT is(pg_temp.res('u3', 'charged') || '/' || pg_temp.res('u3', 'shortfall'), '100000/50000',
-  'plafond réglable : 100 000 crédités, 50 000 dus');
-SELECT is(pg_temp.res('u3', 'outcome'), 'ACCEPTED', 'au-delà du plafond : ACCEPTED, jamais REJECTED');
+SELECT is(pg_temp.res('u3', 'outcome') || '/' || pg_temp.res('u3', 'detail'), 'REJECTED/ACCOUNT_MISSING',
+  'plafond réglable : refusée aussi, jamais créditée ni découpée');
 
 -- 3. Décision 23 : exposition des jetons d'appareil --------------------------------------------------------------------
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, serial)

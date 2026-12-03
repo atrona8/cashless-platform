@@ -101,9 +101,7 @@ export const WALLET_TYPE_LABELS: Readonly<Record<string, string>> = {
   PURCHASE: 'Achat',
   REVERSAL: 'Annulation',
   CHARGEBACK: 'Contestation de paiement',
-  WALLET_REFUND: 'Remboursement',
   BREAKAGE: 'Solde non réclamé',
-  BREAKAGE_REVERSAL: 'Solde non réclamé rétabli',
   ADJUSTMENT: 'Ajustement',
   ANOMALY_RESOLUTION: 'Régularisation',
 };
