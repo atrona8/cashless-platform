@@ -697,6 +697,12 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
 - **Priorités du porteur (02/12/2026)** : le back-office web (mission 11) n'est plus délégué ; il est construit dans le
   dépôt (`apps/back-office`), premier lot pour le 04/12/2026 sur les routes déjà servies ; la mission E passe avant J et C.
+- **Écarts de sécurité du premier lot du back-office (décision du porteur du 03/12/2026, ADR-310 à ADR-312, OP-N230 à
+  OP-N232)** : sessions du personnel en mémoire d'une seule instance (bloque la production à plusieurs instances) ;
+  Keycloak de démonstration en mode développement (levé avec l'hébergement, bloque la production) ; connexion sans durée
+  absolue de session (inactivité 30 min, jeton de rafraîchissement 8 h), connexions en cours plafonnées à 1000 avec
+  éviction de la plus ancienne, `id_token_hint` dans l'URL de déconnexion. Le second lot du back-office les lève ou les
+  ressert ; chaque limite est épinglée par un test.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

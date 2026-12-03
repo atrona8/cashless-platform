@@ -135,8 +135,8 @@
       "spec_index_a_jour": true
     },
     "back-office-web-01M8W82D": {
-      "statut": "relue (9 lots approuvés le 03/12/2026), non acceptée, non fusionnée (code dans la lane i)",
-      "verifie_le": "2026-12-03T10:45:00Z",
+      "statut": "acceptée (61e7a99b) et fusionnée sur feat/back-office-web (6ad347c7) le 03/12/2026, PR vers main à venir ; revue post-fusion : conforme avec réserves",
+      "verifie_le": "2026-12-03T18:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true

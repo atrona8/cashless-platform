@@ -372,6 +372,22 @@ describe('déconnexion', () => {
     expect(cleared).toMatch(/Secure/i);
   });
 
+  it("déconnexion : seul le Location porte l'id_token ; aucun jeton dans le corps ni les cookies (OP-N232)", async () => {
+    const sid = await connected();
+    const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=en');
+    // Tout ce qui part vers le navigateur, sauf l'en-tête Location (seule exception admise, ADR-312).
+    let rest = '';
+    res.headers.forEach((v, k) => (k === 'location' ? undefined : (rest += `${k}: ${v}\n`)));
+    rest += (await res.clone().text()) + res.headers.getSetCookie().join('\n');
+    for (const s of ['AT-SECRET-1', 'RT-SECRET-1', 'IDT-SECRET-1']) {
+      expect(rest).not.toContain(s);
+    }
+    const loc = new URL(res.headers.get('location') as string);
+    expect(loc.searchParams.get('id_token_hint')).toBe('IDT-SECRET-1');
+    expect(res.headers.get('location')).not.toContain('AT-SECRET-1');
+    expect(res.headers.get('location')).not.toContain('RT-SECRET-1');
+  });
+
   it('langue invalide : /fr/login', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=//evil.com');

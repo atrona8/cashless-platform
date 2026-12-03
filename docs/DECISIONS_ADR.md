@@ -5309,3 +5309,74 @@ Décisions du porteur du 02/12/2026, prises au plan de la mission B (`retrait-re
   tardive jusqu'à H (D3, options B et C) ; laisser le solde sur un bracelet restitué jusqu'à la casse du règlement
   (D4, option B, qui levait `CL020`).
 - **Références.** ADR-49, ADR-67, ADR-75, ADR-77, ADR-233, ADR-234, ADR-302, ADR-305, ADR-307 ; OP-N222, OP-N223.
+
+## ADR-310 — Back-office : sessions du personnel en mémoire d'une seule instance (OP-N230)
+
+Décision du porteur du 03/12/2026, après la fusion de la mission 14 (`back-office-web-01M8W82D`, premier lot).
+
+- **Statut** : Acceptée, 3 décembre 2026. Écart de sécurité nommé (règle 3 de `CLAUDE.md`).
+- **Contexte.** Les sessions du back-office vivent dans la mémoire du processus Next.js (`apps/back-office/src/server/session/store.ts`) ;
+  aucun jeton ne sort vers le navigateur (NFR-001 tenue).
+- **Décision.** Garder le magasin en mémoire pour la démonstration et le premier lot.
+- **Risque.** Un redémarrage déconnecte tout le monde ; deux instances ne partagent pas leurs sessions (pas de
+  répartition de charge) ; les jetons du personnel vivent dans la mémoire d'un seul processus (pas de révocation
+  centrale des sessions). Atteinte à la disponibilité plus qu'à la confidentialité.
+- **Raison.** Un magasin partagé (Redis ou base) ajoute une dépendance et une surface que la pile (ADR-78) ne tranche
+  pas encore ; échéance du 04/12/2026.
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Magasin de sessions partagé et chiffré au
+  repos avant toute production à plusieurs instances ; ce point **bloque la production à plusieurs instances**.
+- **Test qui épingle la limite.** `apps/back-office/test/server/session/store.test.ts` (« limite défensive : retire la
+  plus ancienne », magasin en `Map` du processus). Aucun test ne peut épingler « une seule instance » : la limite se lève par le magasin
+  partagé.
+- **Fichier à faire relire par une personne** (règle 4) : `src/server/session/store.ts`.
+- **Références.** OP-N230, OP-N232, `contracts/session.md` de la mission 14.
+
+## ADR-311 — Keycloak de démonstration en mode développement (OP-N231)
+
+Décision du porteur du 03/12/2026.
+
+- **Statut** : Acceptée, 3 décembre 2026. Écart de sécurité nommé (règle 3). Un faux gardé : il refuse de démarrer en
+  production (règle 2).
+- **Contexte.** Keycloak 26 de démonstration (`tools/keycloak`) tourne en mode développement : HTTP local, base H2,
+  secrets publics.
+- **Décision.** Le garder pour la démonstration ; l'API et le back-office refusent ces réglages en configuration de
+  production (garde de production testée, `apps/back-office/test/server/config/config.test.ts`).
+- **Risque.** Identités du personnel sans TLS, sans base durable ni sauvegarde, avec des secrets connus de tous : toute
+  mise en production avec ce serveur donnerait un accès administrateur à n'importe qui.
+- **Raison.** Le serveur d'identité de production dépend de l'hébergement (OP-N11), pas encore choisi.
+- **Mission qui le lève.** Mise en production du serveur d'identité, avec l'hébergement. **Condition de levée.** TLS,
+  base durable, sauvegarde, comptes et secrets propres à la production. **Bloque la production : oui.**
+- **Test qui épingle la limite.** `apps/back-office/test/server/config/config.test.ts` (refus des réglages de
+  démonstration en production).
+- **Fichiers à faire relire par une personne** (règle 4) : `tools/keycloak/*`, `src/server/config.ts`.
+- **Références.** OP-N231, OP-N11, ADR-78.
+
+## ADR-312 — Back-office : limites de la connexion et de la session (OP-N232)
+
+Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et consignées par WP09.
+
+- **Statut** : Acceptée, 3 décembre 2026. Écarts de sécurité nommés (règle 3).
+- **Contexte.** Connexion OIDC du personnel par code d'autorisation et PKCE, session côté serveur, cookie
+  `__Host-bo_sid` `HttpOnly`.
+- **Décision et risque**, limite par limite.
+  1. **Pas de durée absolue de session** : inactivité 30 min plus jeton de rafraîchissement Keycloak de 8 h. Une
+     session active reste ouverte tant que le jeton se rafraîchit ; un cookie volé dure aussi longtemps.
+     Test : `test/server/session/store.test.ts` (« expire par inactivité », 30 min) et
+     `test/server/config/config.test.ts` (défaut 30).
+  2. **Connexions en cours plafonnées à 1000, éviction de la plus ancienne** : un flot de `/login` anonymes peut annuler
+     des connexions légitimes (déni de service léger). Test : `test/server/auth/pending-login.test.ts` (plafond 1000,
+     ajouté le 03/12/2026).
+  3. **`id_token_hint` dans l'URL de redirection de déconnexion** (navigateur, journaux de Keycloak), comme le prévoit
+     `contracts/session.md` ; seul cet endroit en porte un jeton. Test : `test/server/auth/flow.test.ts` (« déconnexion :
+     seul le Location porte l'id_token… », ajouté le 03/12/2026 ; « aucun jeton dans la réponse » à la connexion).
+  4. **URL de retour Keycloak dans le journal de `next dev`** (code d'autorisation et `state`) en développement
+     seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas. Pas de test (comportement du framework).
+  5. **Safari refuse le cookie `Secure` en `http://localhost`** : démonstration sur Google Chrome. Test : `flow.test.ts`
+     (cookie `Secure`, `HttpOnly`, `Lax`).
+- **Raison.** Délai du 04/12/2026 ; durée absolue et plafond par adresse demandent des décisions de produit.
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Durée absolue de session et plafond par
+  adresse décidés avec le porteur ; `id_token_hint` à revoir avec le serveur d'identité de production (ADR-311).
+  Bloque la production : à soumettre au porteur.
+- **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/store.ts`,
+  `src/server/auth/pending-login.ts`, `src/app/auth/logout/route.ts`, `src/app/auth/callback/route.ts`.
+- **Références.** OP-N230, OP-N231, OP-N232, `contracts/session.md`.

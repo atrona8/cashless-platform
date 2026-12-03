@@ -1,6 +1,6 @@
 # Notes d'architecture : mission back-office-web-01M8W82D
 
-> État : **relue (9 lots approuvés le 03/12/2026), non acceptée, non fusionnée**. Sources : `plan.md`, `research.md` R-01 à R-11, code de la lane `i` (`apps/back-office/`), `docs/passation-bo/note-equipes.md`.
+> État : **acceptée (`61e7a99b`) et fusionnée sur `feat/back-office-web` (`6ad347c7`) le 03/12/2026, PR vers `main` à venir ; revue post-fusion : conforme avec réserves** (9 lots approuvés le 03/12/2026). Sources : `plan.md`, `research.md` R-01 à R-11, code de la lane `i` (`apps/back-office/`), `docs/passation-bo/note-equipes.md`.
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission
 

@@ -4157,28 +4157,28 @@ Mission B, compte rendu de WP09. **Bloque la production : non.**
 
 ### OP-N230 — Back-office : sessions en mémoire d'une seule instance (3 décembre 2026)
 
-Mission `back-office-web`, WP09. **Limite d'exploitation, pas un écart de sécurité.** **Bloque la production : oui, à
+Mission `back-office-web`, WP09. **Écart de sécurité accepté (porteur, 03/12/2026) : ADR-310.** **Bloque la production : oui, à
 plusieurs instances.**
 
 - **Constat.** Les sessions du back-office vivent dans la mémoire du processus : un redémarrage déconnecte tout le
   monde, et deux instances ne partagent pas leurs sessions (pas de répartition de charge).
-- **Risque.** Disponibilité seulement ; aucun jeton n'en sort (NFR-001 tenue).
-- **Mission qui le lève.** À décider : second lot du back-office ou mission 13. **Condition de levée.** Magasin de
+- **Risque.** Disponibilité surtout ; aucun jeton n'en sort (NFR-001 tenue) ; pas de révocation centrale (ADR-310).
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Magasin de
   sessions partagé avant toute production à plusieurs instances. Ne bloque pas la démonstration.
 
 ### OP-N231 — Keycloak de démonstration en mode développement (3 décembre 2026)
 
-Mission `back-office-web`, WP09. **Limite d'exploitation. Bloque la production : oui.**
+Mission `back-office-web`, WP09. **Écart de sécurité accepté (porteur, 03/12/2026) : ADR-311.** **Bloque la production : oui.**
 
 - **Constat.** Keycloak 26 tourne en mode développement : HTTP local, base H2, secrets publics (`tools/keycloak`). L'API
   et le back-office refusent ces réglages en configuration de production (garde de production testée).
-- **Mission qui le lève.** À planifier avec l'hébergement (OP-N11). **Condition de levée.** TLS, base durable,
+- **Mission qui le lève.** Mise en production du serveur d'identité, avec l'hébergement (OP-N11). **Condition de levée.** TLS, base durable,
   sauvegarde, comptes et secrets propres à la production.
 
 ### OP-N232 — Back-office : limites de la connexion et de la session (3 décembre 2026)
 
-Mission `back-office-web`, relecture de WP03, consignées par WP09. **Limites d'exploitation ; aucune n'affaiblit une
-règle de la spécification.** **Bloque la production : non** (à soumettre au porteur).
+Mission `back-office-web`, relecture de WP03, consignées par WP09. **Écarts de sécurité acceptés (porteur, 03/12/2026) : ADR-312.**
+**Bloque la production : non** (à soumettre au porteur). Tests : `pending-login.test.ts`, `flow.test.ts`, `store.test.ts`.
 
 - **`next dev`.** Le journal imprime l'URL de retour Keycloak (code d'autorisation et `state`) en développement
   seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas.
@@ -4189,7 +4189,7 @@ règle de la spécification.** **Bloque la production : non** (à soumettre au p
 - **Durée de session.** Pas de durée absolue : inactivité 30 min plus jeton de rafraîchissement Keycloak (8 h) ; magasin
   en mémoire (voir OP-N230).
 - **Safari.** Refuse le cookie `Secure` en `http://localhost` ; la démonstration se fait sur Google Chrome.
-- **Condition de levée.** Plafond par adresse et durée absolue de session à décider avec le porteur.
+- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Plafond par adresse et durée absolue de session à décider avec le porteur.
 
 ### OP-N233 — Données de démonstration : trous constatés par le parcours (3 décembre 2026)
 

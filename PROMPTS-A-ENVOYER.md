@@ -678,6 +678,15 @@ vendeurs et le catalogue : la mission les ajoute.
 > rapprochement, lot de versements, étape de clôture) sont des actions à deux personnes ou à fort enjeu, pour un lot
 > ultérieur. Calendrier (premier lot du 04/12 ou lot suivant) : à trancher par le porteur au plan.
 
+> **Écarts de sécurité hérités du premier lot (décision du porteur du 03/12/2026, règle 3 de `CLAUDE.md`, ADR-310 à
+> ADR-312, OP-N230 à OP-N232)** : le second lot du back-office les lève ou les ressert, avec un test qui échoue si la
+> limite s'élargit. (1) Sessions en mémoire d'une seule instance : magasin de sessions partagé avant toute production à
+> plusieurs instances (ADR-310). (2) Keycloak de démonstration en mode développement : levé par la mise en production du
+> serveur d'identité, avec l'hébergement (ADR-311, bloque la production). (3) Limites de la connexion : durée absolue de
+> session, plafond par adresse des connexions en cours (1000 au total, éviction de la plus ancienne), `id_token_hint`
+> dans l'URL de déconnexion, journal de `next dev`, Safari et cookie `Secure` (ADR-312). Tests actuels :
+> `apps/back-office/test/server/session/store.test.ts`, `test/server/auth/pending-login.test.ts`, `flow.test.ts`.
+
 - [ ] /spec-kitty.specify Back-office web, premier lot (décision du porteur du 02/12/2026, pour le 04/12/2026 ; SPEC §3.2, §10.4 ; `docs/passation-11b/note-equipes.md`) : application web du personnel dans `apps/back-office` ; connexion OIDC du personnel ; menus et actions selon `getStaffProfile` et les `x-roles` de chaque opération (une action interdite est masquée) ; écrans : événements (liste, détail, configuration), ventes (liste par curseur, détail), anomalies (liste, classement « traitée », types non classables sans action), recherche (bracelet, portefeuille, client par numéro masqué), terminaux et modèles de téléphone, identification d'un client et révocation à deux personnes ; erreurs `problem+json` affichées en français par `code` ; demandes à deux personnes (`approval_request`) visibles et approuvables.
 - [ ] /spec-kitty.plan Pile de `docs/08-pile-logicielle.md` §2 (ADR-78), aucune autre dépendance sans accord ; types générés de `@cashless/contracts`, jamais recopiés ; jeton du personnel jamais en `localStorage` (cookie `HttpOnly` par un relais serveur Next.js, ou équivalent à trancher au plan) ; aucun faux d'identité en production (règle 2) ; tests : composants et parcours contre l'API locale avec données de démo ; points de sécurité soumis au porteur avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
