@@ -16,7 +16,11 @@ describe('exécutions concurrentes des étapes de clôture', () => {
     const results = await Promise.all(
       Array.from({ length: 50 }, () => w.post('/closing-steps/BREAKAGE')),
     );
-    expect(results.map((r) => r.status).filter((s) => s !== 200)).toEqual([]);
+    // Statut et code de l'API, pour diagnostiquer un refus (CI parallèle).
+    const refused = results
+      .filter((r) => r.status !== 200)
+      .map((r) => `${r.status} ${(r.body as { code?: string } | undefined)?.code ?? ''}`);
+    expect(refused).toEqual([]);
     expect(new Set(results.map((r) => JSON.stringify(r.body))).size).toBe(1);
     expect((await w.counts()).closing).toBe(1);
   });
