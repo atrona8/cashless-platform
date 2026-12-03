@@ -1829,7 +1829,7 @@
   {
     "mission": "back-office-web-01M8W82D",
     "titre_cas_usage": "Back-office web, premier lot (lecture d'abord, finances en lecture)",
-    "statut": "acceptée (61e7a99b) et fusionnée sur feat/back-office-web (6ad347c7) le 03/12/2026, PR vers main à venir ; revue post-fusion : conforme avec réserves",
+    "statut": "acceptée (61e7a99b) et fusionnée sur feat/back-office-web (6ad347c7) le 03/12/2026, dans `main` par la PR #36 (`4eb9f247`) le 03/12/2026 ; revue post-fusion : conforme avec réserves",
     "user_stories": [
       {
         "titre": "Se connecter et voir ce que ses rôles permettent",

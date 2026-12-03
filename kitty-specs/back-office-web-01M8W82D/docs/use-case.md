@@ -1,6 +1,6 @@
 # Cas d'usage : mission back-office-web-01M8W82D
 
-> État : **acceptée (`61e7a99b`) et fusionnée sur `feat/back-office-web` (`6ad347c7`) le 03/12/2026, PR vers `main` à venir ; revue post-fusion : conforme avec réserves** (9 lots approuvés le 03/12/2026) (code dans la lane `i`, qui réunit les lanes `a` à `i`). Plan finalisé le 02/12/2026 (`34b3c0a7`, `e504ca9b`). Premier lot du back-office web,
+> État : **acceptée (`61e7a99b`) et fusionnée sur `feat/back-office-web` (`6ad347c7`) le 03/12/2026, dans `main` par la PR #36 (`4eb9f247`) le 03/12/2026 ; revue post-fusion : conforme avec réserves** (9 lots approuvés le 03/12/2026) (code dans la lane `i`, qui réunit les lanes `a` à `i`). Plan finalisé le 02/12/2026 (`34b3c0a7`, `e504ca9b`). Premier lot du back-office web,
 > construit dans ce dépôt (décision du porteur du 02/12/2026), démontrable le vendredi 04/12/2026 sur l'API partagée.
 > Diagramme `/illustre` régénéré le 03/12/2026 par [`diagrams/generate.py`](diagrams/generate.py) (badge et note recalés) et relu en image. Parcours Playwright `apps/back-office/e2e/demo` vert 3 fois contre l'API partagée et Keycloak réels (NFR-003 : listes en 157 à 303 ms).
 
