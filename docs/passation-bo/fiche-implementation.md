@@ -143,3 +143,11 @@ Les écrans (WP06 à WP08) se testent avec le relais simulé (mock de `bff-clien
   2. **`cross-spawn`** corrigé : override racine `7.1.2` (lane-a, `ab7963cd`) ; `npm audit --omit=dev` : 0.
   3. **API partagée** : redéployée par l'orchestrateur depuis `main` + Keycloak (A et B quand leurs PR seront dans
      `main`). Aucun lot n'y touche.
+- **API partagée redéployée (03/12/2026, ~00:30)** : code de `main` (`e47fd7d8`) dans `.worktrees/shared-api-main`
+  (checkout détaché, hors Spec Kitty ; lancé par `demarrer-local.sh --fond` avec `COMPOSE_PROJECT_NAME=cashless-api`,
+  même base `cashless-api-db-1`, même URL ngrok), reliée à Keycloak (`OIDC_ISSUER=http://localhost:8180/realms/cashless`).
+  Keycloak tourne en permanence depuis `exports/keycloak` (copie de `tools/keycloak`) : **aucun lot ne le lance ni ne
+  l'arrête** (`docker compose … down` interdit). Personnel de démo et `seed-backoffice-demo` appliqués à `cashless_dev`.
+  Sauvegarde de la base avant bascule : `exports/sauvegardes/cashless_dev-avant-main-20261203-0006.dump`. Ancienne
+  version (export du 06/11) gardée dans `exports/cashless-api`, arrêtée. Vérifié : `orga.demo`, `presta.demo`,
+  `sansrole.demo` → 200 avec leurs rôles ; jeton altéré → 401 (`verifier-jeton.sh` via ngrok).
