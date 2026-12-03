@@ -1,6 +1,6 @@
 # Séquences : mission back-office-web-01M8W82D
 
-> État : **acceptée (`61e7a99b`) et fusionnée sur `feat/back-office-web` (`6ad347c7`) le 03/12/2026, PR vers `main` à venir ; revue post-fusion : conforme avec réserves** (9 lots approuvés le 03/12/2026). Diagramme `/illustre` régénéré le 03/12/2026 par
+> État : **acceptée (`61e7a99b`) et fusionnée sur `feat/back-office-web` (`6ad347c7`) le 03/12/2026, dans `main` par la PR #36 (`4eb9f247`) le 03/12/2026 ; revue post-fusion : conforme avec réserves** (9 lots approuvés le 03/12/2026). Diagramme `/illustre` régénéré le 03/12/2026 par
 > [`diagrams/generate.py`](diagrams/generate.py) (badge et note recalés ; flux inchangé, conforme au code) et relu en image.
 
 ## Flux internes propres à cette mission
