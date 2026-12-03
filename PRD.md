@@ -261,8 +261,13 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Conversion en UV sur un compte de la plateforme** (besoin du porteur du 02/12/2026, mission J) : tout achat d'UV
   (guichet, app, PSP) crédite un compte de la plateforme, puis une écriture de conversion explicite échange l'argent
   reçu contre des UV (taux fixe 1 UV = 1 FCFA, ADR-275 ; la base reste en XOF). La plateforme est l'émetteur des UV et
-  le détenteur de l'argent reçu ; les commerçants et organisateurs sont payés par versements depuis ce compte. Change
-  les détenteurs d'ADR-294 (prestataire et détenteur du guichet) : ADR à écrire au plan de J. Objectif du porteur :
+  le détenteur de l'argent reçu ; la plateforme paie le prestataire, qui paie ses commerçants et organisateurs. Change
+  les détenteurs d'ADR-294 (prestataire et détenteur du guichet) : **ADR-313** (plan du 03/12/2026) : la plateforme
+  est émettrice et titulaire des comptes d'argent de chaque grand livre d'événement ouvert après la migration ; le
+  détenteur du guichet doit à la plateforme les espèces encaissées (règlement refusé tant que la dette est ouverte ;
+  après 15 jours, créance sur le prestataire, à deux) ; un seul versement de la plateforme au prestataire par
+  événement, qui paie ses organisateurs et commerçants hors du système. Concentration des fonds : OP-N236. Hérité par
+  C (moyen « Autre »), F (versements), H (portefeuille de l'app). Objectif du porteur :
   rester hors du régime de la monnaie électronique ; **à valider par le juriste** (la qualification dépend des règles
   du réseau limité, §6.5, et non du nom de l'unité ; un compte de la plateforme qui reçoit l'argent destiné aux
   commerçants peut aussi relever des services de paiement). Production bloquée par OP-B3 jusqu'à l'avis écrit.

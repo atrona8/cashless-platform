@@ -217,6 +217,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N227 | Commentaire de `closing/calculators/breakage.ts` contredisait le constructeur (`OPERATOR` : toute la casse à `OPE_CASSE`) ; antérieur à la mission, commentaire corrigé (mission B) | Non | Non | — (corrigé) |
 | OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
 | OP-N229 | Restes du contrat non listés dans `api-changes.md` : étiquette « App client », texte de `personal_phone`, règle `PER_REFUND`, valeur `NET_OF_REFUNDS`, commentaires `REFUND_WINDOW` de `shared-rules` (mission B) | Non | Non | Porteur ; mission D pour `personal_phone` et « App client » |
+| OP-N236 | Mission J : la plateforme détient l'argent de tous les événements, de tous les prestataires (concentration) ; séparation par grand livre d'événement et contrôle de couverture seulement, pas de compte cantonné (ADR-313) | Non | **Oui** (avec OP-B3 : avis écrit du juriste, compte cantonné à étudier) | Porteur, avec le juriste et la banque |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4220,3 +4221,23 @@ Mission `back-office-web-01M8W82D`, WP07, consigné par WP09. **Bloque la produc
 - **Constat.** Le champ du numéro est vidé après une recherche partie ; si le format E.164 est invalide, la recherche
   n'est pas envoyée et le champ garde le numéro saisi (rien n'est écrit dans l'URL ni le journal).
 - **Risque.** Donnée personnelle laissée à l'écran jusqu'à correction ; aucun stockage.
+
+### OP-N236 — Concentration des fonds chez la plateforme (3 décembre 2026)
+
+Mission `conversion-uv-01M8VE70` (J), plan, décision du porteur `01M8Y6FK81X1X9KW61Z515TVR9` (option A). Écart de
+sécurité accepté (règle 3). **Bloque la production : oui**, avec OP-B3.
+
+- **Constat.** Pour tout grand livre ouvert après la migration 0106, la plateforme est l'émetteur des UV et la
+  titulaire des comptes d'argent de tous les événements de tous les prestataires (ADR-313). Avant, l'argent était
+  réparti entre prestataires, organisateurs et tiers.
+- **Risque.** Une erreur, une fraude, une saisie ou une défaillance de la plateforme touche tous les événements à la
+  fois ; sans compte cantonné, l'argent des festivaliers est exposé aux créanciers de la plateforme.
+- **Mesures dans le système.** Argent suivi par grand livre d'événement (une transaction ne touche qu'un grand livre) ;
+  contrôle de couverture par événement et par devise, anomalie si l'écart n'est pas nul.
+- **Tests qui échouent si la limite s'élargit.** Borne « une transaction = un grand livre » et couverture nulle par
+  événement (suites pgTAP de la mission J, noms fixés au lot qui les écrit).
+- **Mission qui le lève.** Aucune mission de code : avis écrit du juriste (OP-B3) et décision sur un compte bancaire
+  cantonné au nom de la plateforme. **Condition de levée** : avis du juriste reçu et compte cantonné ouvert ou écarté
+  par écrit.
+- **Questions ajoutées pour le juriste** : compte cantonné ; rôle du prestataire qui reçoit l'argent de ses
+  commerçants (décision `01M8VEJSA8NZ72TY0566EGPCWD`) ; dette du détenteur du guichet envers la plateforme.

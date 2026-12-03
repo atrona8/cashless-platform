@@ -79,7 +79,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-67 | Casse réversible pendant 5 ans | Acceptée ; remplacée par ADR-302, retirée par la mission B (ADR-307, ADR-309) |
 | ADR-68 | Assiette des frais du prestataire choisie dans chaque contrat | Acceptée |
 | ADR-69 | Pas d'outil de gestion de flotte (MDM) | Acceptée |
-| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-292 et ADR-294 |
+| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-292, ADR-294 et ADR-313 |
 | ADR-71 | Corrections de la revue de cohérence n° 2 | Acceptée |
 | ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée ; Modifiée par ADR-292 |
 | ADR-73 | Date limite de synchronisation : 72 h après la fin, contrôlée en base | Acceptée |
@@ -298,7 +298,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307 |
 | ADR-292 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
 | ADR-293 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
-| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 |
+| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 ; **remplacée par ADR-313** (grands livres `PLATFORM`) |
 | ADR-295 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
 | ADR-296 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
 | ADR-297 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
@@ -314,6 +314,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
 | ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (mission B, implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main) |
+| ADR-313 | Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire | Acceptée, 3 décembre 2026 (mission J, plan) ; remplace ADR-294 ; modifie ADR-70, ADR-298 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4873,7 +4874,7 @@ parce que compromise, sans borne codée).
 
 ## ADR-294 — Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur
 
-- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E4 et E7, option A). Modifie ADR-70 (point 1) et SPEC §4.4 (un seul détenteur des fonds par événement).
+- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E4 et E7, option A). Modifie ADR-70 (point 1) et SPEC §4.4 (un seul détenteur des fonds par événement). **Remplacée par ADR-313** (3 décembre 2026, mission J) pour les grands livres `PLATFORM`.
 - **Contexte.** Avec ADR-292, l'argent d'un même événement est à deux endroits : chez le prestataire pour l'app et la borne, chez le détenteur choisi pour l'événement (souvent l'organisateur) pour le guichet. Il fallait dire qui paie qui.
 - **Décision.**
   1. **Deux détenteurs.** Le prestataire détient l'argent encaissé dans l'app et à la borne ; le détenteur des fonds choisi pour l'événement (`event.funds_holder`) détient l'argent du guichet (espèces et « Autre »).
@@ -5380,3 +5381,50 @@ Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et
 - **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/store.ts`,
   `src/server/auth/pending-login.ts`, `src/app/auth/logout/route.ts`, `src/app/auth/callback/route.ts`.
 - **Références.** OP-N230, OP-N231, OP-N232, `contracts/session.md`.
+
+## ADR-313 — Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire
+
+- **Statut** : Acceptée, 3 décembre 2026 (mission J, décisions du porteur du 02/12/2026 au specify et du 03/12/2026 au
+  plan, `kitty-specs/conversion-uv-01M8VE70/plan.md`). **Remplace ADR-294** (deux détenteurs et compensation).
+  **Modifie ADR-70** (point 1 : comptes marchands au nom de la plateforme) et **ADR-298** (points 3 et 4 : plus de
+  compensation entre détenteurs ni de position par détenteur pour un grand livre `PLATFORM`). La SPEC 2.0 cible est
+  mise à jour en conséquence.
+- **Contexte.** Le porteur veut que tout l'argent des festivaliers arrive sur un compte de la plateforme, qui l'échange
+  contre des UV par une écriture explicite, pour un seul émetteur au-dessus de tous les prestataires. Le nom « UV » ne
+  change pas la qualification juridique : celle-ci dépend des règles du réseau limité (§6.5, ADR-48) et de l'avis du
+  juriste (OP-B3).
+- **Décision.**
+  1. **Modèle par grand livre.** `ledger.funds_model` vaut `PLATFORM` pour tout grand livre d'événement ouvert après la
+     migration 0106 et `LEGACY` pour les autres, qui ne changent pas (pas de remise à zéro).
+  2. **Émetteur et détenteur.** En `PLATFORM`, la partie `PLATFORM` est l'émetteur et la titulaire de `A-BANQUE` et
+     `A-PSP-*`. Les comptes marchands des PSP sont au nom de la plateforme.
+  3. **Conversion.** Chaque achat d'UV (`TOPUP`, `TOPUP_CASH`) écrit, dans une transaction, l'argent reçu vers le compte
+     de passage `C-CONVERSION`, puis `C-CONVERSION` vers `L-WAL-P`, au taux fixe 1 UV = 1 FCFA (base XOF, ADR-275). Une
+     garde de fin de transaction refuse un `C-CONVERSION` non soldé et, en `PLATFORM`, toute UV d'achat émise sans
+     conversion.
+  4. **Dette du guichet.** `A-CAISSE-<série>` et `A-TRANSIT` sont au nom du détenteur du guichet (`event.funds_holder`) :
+     leur solde est sa dette envers la plateforme, arrêtée à la fermeture de caisse (`CASH_CLOSE`), soldée par le dépôt
+     (`CASH_DEPOSIT`). Le passage en `SETTLING` est refusé tant qu'elle n'est pas soldée (condition `DESK_DEBT_OPEN`,
+     `CL019`).
+  5. **Dette non versée.** Après un délai fixé par la plateforme (15 jours après la fin de l'événement, défaut
+     provisoire), deux personnes de la plateforme la passent en créance sur le prestataire (`DESK_DEBT_TO_OPERATOR`,
+     débit `L-OPE-PERTES`), retenue sur son versement ; un reste éventuel demeure une créance ouverte. Aucune dette
+     n'est effacée.
+  6. **Versement unique.** En `PLATFORM`, les droits des commerçants, de l'organisateur et du prestataire forment un
+     seul versement au prestataire par événement, justifié ligne par ligne ; la redevance de la plateforme reste à part.
+     Le prestataire paie ses organisateurs et commerçants hors du système. Calendrier, validation et blocage : ceux
+     d'aujourd'hui, repris par la mission F.
+  7. **Contrat.** À la création d'un événement, `funds_holder` désigne le détenteur du guichet ; `issuer` est retiré
+     (ADR-307).
+- **Risques.** Concentration des fonds (écart accepté, **OP-N236**) ; prestataire redevenu intermédiaire qui détient
+  l'argent de ses commerçants (question au juriste) ; dette d'un guichet jamais versée (point 5, sans perte pour la
+  plateforme).
+- **Conséquences.** Mission C : `TOPUP_OTHER` suit le même modèle de dette (comptes « Autre » au nom du détenteur du
+  guichet). Mission F : versement unique au prestataire, plus de compensation entre détenteurs. Mission H : le
+  portefeuille de l'app a le même émetteur. Production fermée par OP-B3.
+- **Alternatives écartées.** Chaque prestataire émetteur (specify, Q1) ; guichet sans encaissement hors plateforme
+  (Q2) ; paiement direct de chaque bénéficiaire par la plateforme (Q3) ; grand livre propre à la plateforme avec
+  écritures entre grands livres (plan, Q1) ; deux transactions liées (Q2) ; règlement bloqué sans limite ou perte pour
+  la plateforme (Q5) ; compte cantonné exigé dès la mission (Q4) ; remise à zéro des bases (Q7).
+- **Références.** SPEC 2.0 §5, §6.5, §8.5, §11 ; ADR-48, ADR-70, ADR-275, ADR-294, ADR-298, ADR-302, ADR-307 ;
+  OP-B3, OP-N236.

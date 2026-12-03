@@ -1124,11 +1124,22 @@ vendeurs et le catalogue : la mission les ajoute.
 >
 > **État (02/12/2026)** : mission Spec Kitty `conversion-uv-01M8VE70`, spec commitée sur `feat/conversion-uv`. Décisions :
 > compte unique de la plateforme pour tous les prestataires ; guichet encaisseur pour la plateforme (dette du
-> détenteur du guichet) ; un versement de la plateforme au prestataire par événement, redistribution hors système. **Dette héritée de la mission A (OP-N219, ADR-308)** : si la
+> détenteur du guichet) ; un versement de la plateforme au prestataire par événement, redistribution hors système.
+>
+> **Plan fait le 03/12/2026** (ADR-313, remplace ADR-294) : comptes `A-*` de chaque grand livre d'événement au nom de
+> la plateforme (`ledger.funds_model = PLATFORM` pour les grands livres ouverts après la migration 0106, anciens
+> inchangés) ; conversion par le compte de passage `C-CONVERSION` dans la même transaction ; dette du guichet =
+> `A-CAISSE-*` puis `A-TRANSIT`, soldée par `CASH_DEPOSIT`, règlement refusé (`DESK_DEBT_OPEN`, `CL019`) ; dette non
+> versée après 15 jours passée en créance sur le prestataire, à deux personnes de la plateforme ; versement unique au
+> prestataire, justifié par bénéficiaire. Écart de sécurité accepté : concentration des fonds (**OP-N236**). Aucun
+> SQLSTATE nouveau. **Hérité par C** (`TOPUP_OTHER` : comptes « Autre » au nom du détenteur du guichet, même dette),
+> **F** (versement unique au prestataire, plus de compensation entre détenteurs), **H** (même émetteur).
+>
+> **Dette héritée de la mission A (OP-N219, ADR-308)** : si la
 > mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts`.
 
 - [x] /spec-kitty.specify Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026 ; SPEC 2.0 §5, §6.5, §8.5, §11 ; ADR-48, ADR-275, ADR-294, ADR-302) : tout achat d'UV (guichet `CASH` et `OTHER`, app, PSP) crédite un compte de la plateforme qui reçoit l'argent du festivalier ; une écriture de conversion explicite, dans la même transaction, échange cet argent contre des UV au taux fixe 1 UV = 1 FCFA (la base reste en XOF, ADR-275) ; la plateforme est l'émetteur des UV ; les organisateurs et commerçants sont payés par versements depuis ce compte ; relevés et grand livre montrent la conversion ; aucune règle du réseau limité (§6.5) affaiblie (pas de retrait, de remboursement, de transfert entre festivaliers).
-- [ ] /spec-kitty.plan B. Écrire l'ADR qui modifie ADR-294 (détenteurs : la plateforme à la place du prestataire et du détenteur du guichet, ou en plus) et dire ce qu'il change à C (guichet), F (versements et compensation) et H (grand livre de l'app). Points de sécurité §7.4 à soumettre au porteur : la plateforme détient l'argent de tous les événements (concentration, séparation par événement dans le grand livre) ; règle 7 de réversibilité du §6.5 (détenteur remplaçable par un établissement agréé sans changer le grand livre ni les API). **Avis écrit du juriste exigé avant la production** (OP-B3) : la conversion seule ne fait pas sortir du régime de la monnaie électronique, et un compte de la plateforme qui reçoit l'argent destiné aux commerçants peut relever des services de paiement. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre ; `.sql` générés jamais modifiés.
+- [x] /spec-kitty.plan (03/12/2026, ADR-313, OP-N236) B. Écrire l'ADR qui modifie ADR-294 (détenteurs : la plateforme à la place du prestataire et du détenteur du guichet, ou en plus) et dire ce qu'il change à C (guichet), F (versements et compensation) et H (grand livre de l'app). Points de sécurité §7.4 à soumettre au porteur : la plateforme détient l'argent de tous les événements (concentration, séparation par événement dans le grand livre) ; règle 7 de réversibilité du §6.5 (détenteur remplaçable par un établissement agréé sans changer le grand livre ni les API). **Avis écrit du juriste exigé avant la production** (OP-B3) : la conversion seule ne fait pas sortir du régime de la monnaie électronique, et un compte de la plateforme qui reçoit l'argent destiné aux commerçants peut relever des services de paiement. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre ; `.sql` générés jamais modifiés.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : conversion-uv-…]
 - [ ] /spec-kitty.review --mission [slug réel]
