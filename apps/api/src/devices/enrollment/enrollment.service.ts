@@ -377,6 +377,7 @@ export class EnrollmentService {
     } catch (recordError) {
       process.stderr.write(
         `${JSON.stringify({
+          time: new Date().toISOString(),
           level: 'error',
           requestId: context.requestId,
           code: 'ENROLLMENT_ATTEMPT_NOT_RECORDED',

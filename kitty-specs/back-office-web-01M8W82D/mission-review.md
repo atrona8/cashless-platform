@@ -125,3 +125,18 @@ Preuves rejouées sur `feat/back-office-web` après `npm ci` : `npx jest --runIn
 315 tests verts ; `npm run typecheck -w @cashless/back-office` sans erreur. Le constat majeur 1 (preuves non
 rejouables) est levé. Les constats majeurs 2 (règle 3 pour OP-N230 à N232) et 3 (NFR absents de la matrice) sont
 soumis au porteur.
+
+## Suites données le 03/12/2026 (branche `fix/back-office-revue`)
+
+- **Content-Security-Policy** ajoutée (renforcement) : `frame-ancestors 'none'; object-src 'none'; base-uri 'self'`,
+  sans restriction des scripts (Next 15 sans nonce) ; épinglée par `test/server/socle/headers.test.ts`.
+- **Keycloak de démo** : joker `http://localhost:3100/*` des adresses de fin de session remplacé par
+  `/fr/login` et `/en/login` (renforcement), dans `tools/keycloak/realm-cashless.json` et sur l'instance en marche
+  (`kcadm.sh`) ; parcours Playwright complet rejoué : 7 tests sur 7, déconnexion comprise.
+- **OP-N235** levé (champ du numéro vidé aussi quand le format est invalide, test et mutation).
+- **NFR absents de la matrice d'acceptation** (constat majeur 3) : la mission étant close, les preuves sont
+  consignées ici plutôt que dans `acceptance-matrix.json` : NFR-001 et NFR-002, `e2e/demo/parcours.spec.ts`
+  (étapes 5 et preuves de jetons) et `test/server/auth/flow.test.ts` ; NFR-003, mesures de la note de WP09
+  (157 à 303 ms) ; NFR-004, `test/ui/i18n-keys.test.ts` ; NFR-005, parcours joué 4 fois contre l'API partagée.
+- Restent ouverts : `/login` anonyme sans plafond par adresse et secret de démo en clair dans `config.ts`
+  (mineurs, second lot), écarts nommés ADR-310 à 312.

@@ -66,7 +66,7 @@ bash tools/keycloak/verifier-jeton.sh orga.demo --altere    # 401 (signature alt
 ## Ce que contient le royaume
 
 Client `cashless-back-office` : confidentiel, flux standard seul (pas de flux implicite, direct ni compte de service),
-PKCE `S256` exigé, redirection `http://localhost:3100/auth/callback`, fin de session `http://localhost:3100/*`,
+PKCE `S256` exigé, redirection `http://localhost:3100/auth/callback`, fin de session limitée à `http://localhost:3100/fr/login` et `/en/login` (plus de joker),
 mappeur d'audience `cashless-api`. Jeton d'accès : 5 minutes ; session SSO : 30 min d'inactivité, 8 h au plus ;
 inscription fermée, protection contre la force brute. Aucun mappeur de rôles. Secrets et mots de passe sont substitués
 à l'import (`${...}`) : aucun n'est écrit dans `realm-cashless.json`.

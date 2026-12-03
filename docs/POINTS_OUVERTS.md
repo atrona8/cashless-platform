@@ -4212,6 +4212,9 @@ Mission `back-office-web`, WP09 (écran de WP08). **Bloque la production : non.*
 
 ### OP-N235 — Recherche par numéro : champ non vidé si le format est invalide (3 décembre 2026)
 
+**Levé le 03/12/2026** (branche `fix/back-office-revue`) : le champ est aussi vidé quand le format est invalide ;
+épinglé par `apps/back-office/test/ui/search/search.test.tsx` (« refuse un numéro invalide sans appel »), mutation vérifiée.
+
 Mission `back-office-web-01M8W82D`, WP07, consigné par WP09. **Bloque la production : non.**
 
 - **Constat.** Le champ du numéro est vidé après une recherche partie ; si le format E.164 est invalide, la recherche
