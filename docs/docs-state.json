@@ -140,6 +140,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "conversion-uv-01M8VE70": {
+      "statut": "planifiée (plan finalisé le 03/12/2026, plan commité 08414a0c, rien n'est codé)",
+      "verifie_le": "2026-12-03T19:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }
