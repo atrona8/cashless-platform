@@ -23,6 +23,7 @@ export class RequestIdMiddleware implements NestMiddleware {
       const durationMs = (process.hrtime.bigint() - started) / 1_000_000n;
       process.stdout.write(
         `${JSON.stringify({
+          time: new Date().toISOString(),
           level: 'info',
           requestId,
           method: req.method,
