@@ -94,7 +94,7 @@ describe('types retirés et grand livre verrouillé (intégration)', () => {
   const journal = () =>
     withOwner(async (db) => {
       const { rows } = await db.query<{ n: number; lines: number }>(
-        `SELECT count(*)::int AS n, (SELECT count(*)::int FROM posting) AS lines
+        `SELECT count(*)::int AS n, (SELECT count(*)::int FROM posting WHERE ledger_id = $1) AS lines
            FROM journal_transaction WHERE ledger_id = $1`,
         [fx.ledgerId],
       );
