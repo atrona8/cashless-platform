@@ -26,6 +26,7 @@
   "purpose_context": "Le premier lot du back-office (mission 14) ne fait que lire. Ce second lot ajoute les actions du personnel sur les routes déjà servies par l'API : décision des demandes d'approbation, identification d'un festivalier, révocation des terminaux et des bracelets, configuration et PSP, import de relevé et rapprochement ; il resserre aussi la sécurité des sessions du premier lot.",
   "purpose_tldr": "Permettre au personnel d'agir depuis le back-office (approuver, identifier, révoquer, configurer, rapprocher), avec la double validation.",
   "slug": "back-office-ecritures-01M90MS5",
+  "status_phase": "1",
   "target_branch": "feat/back-office-ecritures",
   "topology": "coord",
   "vcs": "git",
