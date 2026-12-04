@@ -177,6 +177,7 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
   anglais. Contrat inchangé. Écritures à deux personnes au second lot.
 - Mission(s) associée(s) : `back-office-web-01M8W82D` (Back-office web, premier lot) ; détail :
   `kitty-specs/back-office-web-01M8W82D/docs/`
+- Second lot (mission 14b `back-office-ecritures-01M90MS5`, 📋 **plan finalisé le 04/12/2026, prévu, non implémenté**) : écritures à deux personnes depuis le back-office (décider les demandes, agir sur terminaux et bracelets, identifier un festivalier, publier une configuration et configurer le PSP, importer un relevé et le rapprocher), authentification de moins de 5 min avant toute écriture, sessions durables en base dédiée, durée absolue de 12 h ; contrat inchangé ; détail : `kitty-specs/back-office-ecritures-01M90MS5/docs/`
 
 ### Identité, rôles et double validation
 - Description : personnes du personnel authentifiées par le serveur d'identité OIDC, rôles par portée

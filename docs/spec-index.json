@@ -1998,5 +1998,92 @@
       "NFR-003 Idempotence"
     ],
     "source": "kitty-specs/conversion-uv-01M8VE70/spec.md"
+  },
+  {
+    "mission": "back-office-ecritures-01M90MS5",
+    "titre_cas_usage": "Back-office web, second lot : écritures à deux personnes",
+    "statut": "planifiée (plan finalisé le 04/12/2026, non implémenté)",
+    "user_stories": [
+      {
+        "titre": "Décider une demande à deux",
+        "detail": "Une personne habilitée approuve une demande en attente, ou la refuse avec une note obligatoire ; aucune décision proposée à l'auteur ; demande décidée ailleurs ou expirée : état actuel affiché."
+      },
+      {
+        "titre": "Agir sur terminal ou bracelet",
+        "detail": "Suspendre, réactiver, révoquer un terminal (motif, avertissement avant révocation) ; liste noire, perte, récupération d'un bracelet ; réintégration par demande à deux personnes."
+      },
+      {
+        "titre": "Identifier un festivalier",
+        "detail": "Enregistrer l'identification d'un festivalier après contrôle d'une pièce ; la révoquer avec un motif."
+      },
+      {
+        "titre": "Publier une configuration",
+        "detail": "Table préremplie depuis la version en vigueur, aperçu des différences, refus du serveur en face de la clé, 409 si une autre version a été publiée ; configuration PSP en brouillon puis demande d'activation ou de suspension."
+      },
+      {
+        "titre": "Importer et rapprocher un relevé",
+        "detail": "Importer un relevé bancaire, voir ses lignes, rattacher chaque ligne à une transaction ou à une anomalie ouverte ; fichier mal formé refusé avec les lignes en cause."
+      },
+      {
+        "titre": "Agir en sécurité",
+        "detail": "Authentification de moins de 5 minutes avant toute écriture, sinon nouvelle authentification puis reprise ; session de 12 h au plus ; 20 connexions en cours par adresse ; script injecté sans effet."
+      }
+    ],
+    "entites_cles": [
+      "Demande à deux personnes",
+      "Terminal",
+      "Bracelet",
+      "Identification d'un festivalier",
+      "Version de configuration",
+      "Configuration PSP",
+      "Relevé bancaire et ligne de relevé",
+      "Session du personnel (base cashless_bo)"
+    ],
+    "resultat_mesurable": "Décision d'une demande en moins de 1 minute ; 0 demande décidée par son auteur ; 100 % des écritures des cinq familles faites depuis le back-office ; 0 écriture acceptée avec une authentification de plus de 5 min ou une session de plus de 12 h ; ADR-310 et ADR-312 levés ou resserrés, chacun épinglé par un test",
+    "hypotheses": [
+      "Rôles de chaque écriture : ceux que déclare le contrat (x-roles)",
+      "Keycloak sait exiger une authentification récente et indiquer sa date (max_age, auth_time)",
+      "Retrait du jeton d'identité de l'URL de déconnexion dépendant du serveur d'identité de production (ADR-311)",
+      "Données de démonstration de l'API partagée suffisantes pour jouer chaque famille d'écritures"
+    ],
+    "contraintes": [
+      "Contrat inchangé, seulement des routes déjà servies (C-001)",
+      "Pile fixée ; seule dépendance ajoutée : pg 8.23.1, accordée par le porteur (C-002)",
+      "Aucun faux en production (C-003)",
+      "Aucun droit plus large que les rôles du contrat (C-004)",
+      "Hors périmètre : personnel, guichet, versements, clôture, remboursements, écrans plateforme (C-005)",
+      "Types et carte des rôles générés du contrat (C-006)"
+    ],
+    "cas_limites": [
+      "Demande expirée (24 h) pendant la lecture",
+      "Double clic : une seule écriture côté serveur",
+      "Rôle perdu pendant la session : refus de l'API affiché",
+      "Retour du serveur d'identité avec un autre compte : action non reprise, session fermée",
+      "Redémarrage du back-office : sessions conservées",
+      "Relevé dans une autre devise que celle du grand livre : refus de l'API affiché"
+    ],
+    "fonctionnel": [
+      "FR-001 à FR-003 Décider une demande",
+      "FR-004 Terminaux",
+      "FR-005 Bracelets",
+      "FR-006 Identification",
+      "FR-007 et FR-008 Version de configuration, refus par réglage",
+      "FR-009 Configurations PSP",
+      "FR-010 Relevé et rapprochement",
+      "FR-011 Reconnexion récente",
+      "FR-016 Actions selon les rôles",
+      "FR-017 Une seule écriture par geste",
+      "FR-018 Français et anglais"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 Jeton hors du navigateur",
+      "NFR-002 Le serveur seul juge",
+      "NFR-003 Authentification de moins de 5 min",
+      "NFR-004 Textes en français et en anglais",
+      "NFR-005 Résultat en moins de 2 s pour 95 % des écritures",
+      "NFR-006 Sessions conservées après redémarrage",
+      "FR-012 à FR-015 Session de 12 h, 20 connexions par adresse, sessions durables, CSP"
+    ],
+    "source": "kitty-specs/back-office-ecritures-01M90MS5/spec.md"
   }
 ]

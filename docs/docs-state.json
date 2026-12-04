@@ -1,5 +1,5 @@
 {
-  "derniere_verification_globale": "2026-12-04T18:00:00Z",
+  "derniere_verification_globale": "2026-12-04T20:00:00Z",
   "missions": {
     "fondations-grand-livre-01M4AY8M": {
       "statut": "mergée",
@@ -146,6 +146,13 @@
       "verifie_le": "2026-12-04T12:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
+      "spec_index_a_jour": true
+    },
+    "back-office-ecritures-01M90MS5": {
+      "statut": "planifiée (plan finalisé le 04/12/2026, non implémenté)",
+      "verifie_le": "2026-12-04T20:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
       "spec_index_a_jour": true
     }
   }

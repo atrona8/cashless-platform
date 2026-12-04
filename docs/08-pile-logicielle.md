@@ -45,6 +45,7 @@ Légende « Statut » : **en place** (déjà dans le dépôt) · **cible** (à i
 | Jest, Testing Library (`@testing-library/react` 16.3.3, `dom` 10.4.2, `jest-dom` 6.9.1, `user-event` 14.6.14), `jest-environment-jsdom` 30.5.2 | versions de `apps/back-office/package.json` | en place | tests des écrans avec relais simulé (décision `01M8W8C2SEYH7A03GQFFYFYDZF`) |
 | Playwright (`@playwright/test`) | 1.65.2 | en place | parcours de démonstration `e2e/demo/` ; sur macOS 13, Chromium de Playwright indisponible : `BO_E2E_CHANNEL=chrome` (Google Chrome du poste) |
 | Keycloak (serveur d'identité) | 26.8.2 (`quay.io/keycloak/keycloak`) | en place (démonstration seulement) | mode développement, voir OP-N231 ; décision `01M8W83JNBPVS2Z6M1265C27BT` |
+| pg / @types/pg | 8.23.1 / 8.23.1 | **prévu, non implémenté** (mission 14b, plan du 04/12/2026) | pilote PostgreSQL des sessions du back-office (base `cashless_bo`, rôle `cashless_bo_app`) ; versions déjà résolues au verrou par `apps/api`, aucun paquet nouveau téléchargé ; décision du porteur `01M90QNNDJ1AVH3Q8KJVSPC990` ; chiffrement par `node:crypto` (AES-256-GCM), sans dépendance ; `npm audit` relancé au lot qui l'ajoute |
 | Types de l'API | générés depuis `openapi.yaml` (`packages/contracts`) | en place | |
 
 ## 3. App terminal et app festivalier (missions 10 et 12)
