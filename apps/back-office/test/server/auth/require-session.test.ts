@@ -27,7 +27,12 @@ beforeEach(() => {
 
 describe('hasSession', () => {
   it('vrai avec un cookie connu, faux sans cookie ou avec un cookie inconnu', async () => {
-    const s = getSessionStore().create({ accessToken: 'a', accessTokenExpiresAt: 0, subject: 'x' });
+    const s = await getSessionStore().create({
+      accessToken: 'a',
+      accessTokenExpiresAt: 0,
+      subject: 'x',
+      authTime: 0,
+    });
     setCookie(s.id);
     expect(await hasSession()).toBe(true);
     setCookie('inconnu');

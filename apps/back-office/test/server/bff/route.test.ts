@@ -20,7 +20,8 @@ const fetchMock = jest.fn();
 const realFetch = global.fetch;
 const savedEnv = { ...process.env };
 
-function ok(token = TOKEN, sessionId = 'sid-1') {
+let liveSessionId = 'sid-1';
+function ok(token = TOKEN, sessionId = liveSessionId) {
   mockToken.mockResolvedValue({ ok: true, token, sessionId });
 }
 
@@ -54,7 +55,7 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
   });
 
 let logs: string[];
-beforeEach(() => {
+beforeEach(async () => {
   Object.assign(process.env, {
     BO_ENV: 'test',
     BO_PUBLIC_URL: ORIGIN,
@@ -64,6 +65,15 @@ beforeEach(() => {
     BO_OIDC_CLIENT_SECRET: 'test-secret',
   });
   resetBoConfigForTests();
+  // Session vivante, authentifiée à l'instant : les écritures passent la garde de réauthentification.
+  liveSessionId = (
+    await getSessionStore().create({
+      accessToken: TOKEN,
+      accessTokenExpiresAt: Date.now() + 600_000,
+      subject: 'sub-1',
+      authTime: Date.now(),
+    })
+  ).id;
   fetchMock.mockReset();
   mockToken.mockReset();
   global.fetch = fetchMock as unknown as typeof fetch;
@@ -267,17 +277,18 @@ describe('session', () => {
 
   it('l’API rend 401 : 401 SESSION_EXPIRED et session supprimée', async () => {
     const store = getSessionStore();
-    const s = store.create({
+    const s = await store.create({
       accessToken: TOKEN,
       accessTokenExpiresAt: Date.now() + 600_000,
       subject: 'sub-9',
+      authTime: 0,
     });
     mockToken.mockResolvedValue({ ok: true, token: TOKEN, sessionId: s.id });
     fetchMock.mockResolvedValue(json({ code: 'UNAUTHENTICATED' }, 401));
     const res = await get('getStaffProfile');
     expect(res.status).toBe(401);
     expect(await code(res)).toBe('SESSION_EXPIRED');
-    expect(store.get(s.id)).toBeUndefined();
+    expect(await store.get(s.id)).toBeUndefined();
   });
 });
 

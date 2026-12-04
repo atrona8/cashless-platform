@@ -231,8 +231,14 @@ jobs:
       # Intégration en HTTPS réel (terminal de test, identité réelle) comprise : certificats générés
       # à l'exécution dans un répertoire temporaire privé.
       - name: Tests Jest sur base recréée (unitaires, intégration, scénario)
+        env:
+          # Base jetable des sessions du back-office (mission 14b, WP01) : URL du rôle propriétaire du service ;
+          # les tests y créent le rôle cashless_bo_app et appliquent db/migrations et db/grants.sql. Posée dans
+          # cette étape seulement ; sans elle, pg-store.test.ts est sauté.
+          BO_SESSION_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/cashless_bo_test
         run: |
           npm run reset-db -w @cashless/ledger-sql
+          createdb cashless_bo_test
           SKIP_LATENCY=1 npm test
 
       # Concurrence de la mission recharges-caisses-psp (NFR-001, NFR-008, SC-003) : jusqu'à 100 connexions

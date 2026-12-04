@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 
 type Approval = components['schemas']['ApprovalRequest'];
@@ -50,6 +51,7 @@ function ApprovalsList() {
   const t = useT(APPROVALS_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
+  const myId = useStaff().profile.user_id;
   const action = useSearchParams()?.get('action') ?? undefined;
   const [status, setStatus] = useState<string>('PENDING');
   const list = useCursorList<Approval>('listApprovalRequests', {
@@ -97,7 +99,18 @@ function ApprovalsList() {
                 </Link>
               ),
             },
-            { key: 'author', header: t('col.author'), cell: (a) => a.requested_by.slice(0, 8) },
+            {
+              key: 'author',
+              header: t('col.author'),
+              cell: (a) => (
+                <>
+                  {a.requested_by.slice(0, 8)}
+                  {a.requested_by === myId ? (
+                    <span className="ml-2 text-xs text-slate-500">{t('badge.mine')}</span>
+                  ) : null}
+                </>
+              ),
+            },
             {
               key: 'requested',
               header: t('col.requestedAt'),

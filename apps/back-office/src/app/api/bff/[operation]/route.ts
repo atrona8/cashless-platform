@@ -1,5 +1,5 @@
-// Sécurité : relais fermé vers l'API (24 opérations), jeton ajouté côté serveur seulement, POST protégés par
-// Origin + X-Requested-With, en-têtes de réponse en liste blanche. À faire relire par une personne.
+// Sécurité : relais fermé vers l'API (51 opérations), jeton ajouté côté serveur seulement, POST protégés par
+// Origin + X-Requested-With, écritures sous garde d'authentification récente, en-têtes de réponse en liste blanche. À faire relire par une personne.
 import { NextRequest } from 'next/server';
 import { getBoConfig } from '@/server/config';
 import { getAccessToken } from '@/server/auth/access-token';
@@ -9,10 +9,12 @@ import { findOperation, type BffOperation } from '@/server/bff/operations';
 import {
   filterQuery,
   isUuid,
+  readCsvBody,
   readJsonBody,
   validateIdempotencyKey,
   validatePathValues,
 } from '@/server/bff/validate';
+import { checkWrite } from '@/server/bff/write-guard';
 import { logBff } from '@/server/bff/log';
 import { ApiUnavailableError, callApi } from '@/server/api-client';
 
@@ -43,16 +45,21 @@ const CODES: Record<number, string> = {
   502: 'SERVICE_UNAVAILABLE',
 };
 
-function problem(status: number, requestId: string, extra?: HeadersInit): Response {
+function problem(
+  status: number,
+  requestId: string,
+  extra?: HeadersInit,
+  override?: { code: string; title: string },
+): Response {
   const headers = new Headers(extra);
   headers.set('content-type', 'application/problem+json');
   headers.set('cache-control', 'no-store');
   return new Response(
     JSON.stringify({
       type: 'about:blank',
-      title: TITLES[status],
+      title: override?.title ?? TITLES[status],
       status,
-      code: CODES[status],
+      code: override?.code ?? CODES[status],
       request_id: requestId,
     }),
     { status, headers },
@@ -90,10 +97,30 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
       }
     }
 
-    // 3. validation
+    // 3. paramètres de chemin (avant la session : rien n'est lu du corps, rien n'est envoyé)
     const search = request.nextUrl.searchParams;
     const path = validatePathValues(op, search);
     if (!path.ok) return finish(problem(400, requestId));
+
+    // 4. session ; pour une écriture, l'authentification doit être récente AVANT la clé, le corps et l'appel
+    const sid = request.cookies.get(SESSION_COOKIE)?.value;
+    const access = await getAccessToken(sid);
+    if (!access.ok) return finish(expired(requestId));
+    const session = await getSessionStore().get(access.sessionId);
+    sub = session?.subject;
+    if (op.write) {
+      if (!session) return finish(expired(requestId));
+      if (!checkWrite(session, Date.now()).ok) {
+        return finish(
+          problem(401, requestId, undefined, {
+            code: 'REAUTH_REQUIRED',
+            title: 'Authentification récente requise',
+          }),
+        );
+      }
+    }
+
+    // 5. clé d'idempotence puis corps (JSON ≤ 16 Kio, CSV ≤ 1 Mio) : jamais lus avant la garde
     let idempotencyKey: string | undefined;
     if (op.idempotent) {
       const key = validateIdempotencyKey(request.headers.get('idempotency-key'));
@@ -101,19 +128,13 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
       idempotencyKey = key.value;
     }
     let body: unknown;
-    if (method === 'POST') {
-      const parsed = await readJsonBody(request);
+    if (method === 'POST' && op.body !== 'none') {
+      const parsed = op.body === 'csv' ? await readCsvBody(request) : await readJsonBody(request);
       if (!parsed.ok) return finish(problem(400, requestId));
       body = parsed.value;
     }
 
-    // 4. session
-    const sid = request.cookies.get(SESSION_COOKIE)?.value;
-    const access = await getAccessToken(sid);
-    if (!access.ok) return finish(expired(requestId));
-    sub = getSessionStore().get(access.sessionId)?.subject;
-
-    // 5. appel
+    // 6. appel
     const locale = (request.headers.get('accept-language') ?? '').toLowerCase().startsWith('en')
       ? 'en'
       : 'fr';
@@ -135,7 +156,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
 
     if (upstream.status === 401) {
       void upstream.body?.cancel();
-      getSessionStore().delete(access.sessionId);
+      await getSessionStore().delete(access.sessionId);
       return finish(expired(requestId));
     }
     // une redirection de l'API n'est jamais suivie ni relayée

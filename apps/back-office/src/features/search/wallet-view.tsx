@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
+import { KycPanel } from '@/features/kyc/kyc-panel';
 import { enumLabel, SEARCH_MESSAGES } from './messages';
 
 /** Portefeuille d'après l'API ; `customer_ref` est affiché tel que rendu (masqué par l'API). */
@@ -47,6 +48,7 @@ export function WalletView({ walletId }: { walletId: string }) {
             ))}
           </ul>
         )}
+        <KycPanel walletId={walletId} />
       </CardContent>
     </Card>
   );

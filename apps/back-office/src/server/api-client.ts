@@ -45,7 +45,8 @@ export async function callApi(op: BffOperation, args: CallApiArgs): Promise<Resp
   };
   if (op.idempotent && args.idempotencyKey) headers['Idempotency-Key'] = args.idempotencyKey;
   const hasBody = op.method === 'POST' && args.body !== undefined;
-  if (hasBody) headers['Content-Type'] = 'application/json';
+  const isCsvBody = hasBody && op.body === 'csv' && typeof args.body === 'string';
+  if (hasBody) headers['Content-Type'] = isCsvBody ? 'text/csv; charset=utf-8' : 'application/json';
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
@@ -54,7 +55,7 @@ export async function callApi(op: BffOperation, args: CallApiArgs): Promise<Resp
     const res = await fetch(url, {
       method: op.method,
       headers,
-      body: hasBody ? JSON.stringify(args.body) : undefined,
+      body: hasBody ? (isCsvBody ? (args.body as string) : JSON.stringify(args.body)) : undefined,
       redirect: 'manual',
       cache: 'no-store',
       signal: controller.signal,

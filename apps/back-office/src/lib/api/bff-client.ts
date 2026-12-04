@@ -2,12 +2,22 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import type { BffOperationId } from './types';
 
+/** Une borne franchie par un réglage (`violations` de `Problem`, `422 VALIDATION_FAILED`). */
+export interface ConfigViolation {
+  field: string;
+  rule: string;
+  requested?: unknown;
+  limit?: unknown;
+  source: string;
+}
+
 export class ApiFailure extends Error {
   status: number;
   code: string;
   reason?: string;
   detail?: string;
   fieldErrors: Array<{ pointer: string; message: string }>;
+  violations: ConfigViolation[];
   retryAfterSeconds?: number;
 
   constructor(init: {
@@ -16,6 +26,7 @@ export class ApiFailure extends Error {
     reason?: string;
     detail?: string;
     fieldErrors?: Array<{ pointer: string; message: string }>;
+    violations?: ConfigViolation[];
     retryAfterSeconds?: number;
   }) {
     super(init.detail ?? init.code);
@@ -25,6 +36,7 @@ export class ApiFailure extends Error {
     this.reason = init.reason;
     this.detail = init.detail;
     this.fieldErrors = init.fieldErrors ?? [];
+    this.violations = init.violations ?? [];
     this.retryAfterSeconds = init.retryAfterSeconds;
   }
 }
@@ -76,6 +88,20 @@ function toFailure(err: unknown): ApiFailure {
         ? [{ pointer: o.pointer, message: o.message }]
         : [];
     }),
+    violations: (Array.isArray(b.violations) ? b.violations : []).flatMap((v: unknown) => {
+      const o = v as Record<string, unknown> | null;
+      return typeof o?.field === 'string' && typeof o.rule === 'string'
+        ? [
+            {
+              field: o.field,
+              rule: o.rule,
+              requested: o.requested,
+              limit: o.limit,
+              source: typeof o.source === 'string' ? o.source : '',
+            },
+          ]
+        : [];
+    }),
     retryAfterSeconds: Number.isFinite(retryAfter) ? retryAfter : undefined,
   });
 }
@@ -109,11 +135,17 @@ export function bffPost<T>(
   op: BffOperationId,
   params: Record<string, string>,
   body: unknown,
-  opts?: { idempotencyKey?: string },
+  opts?: { idempotencyKey?: string; csv?: string },
 ): Promise<T> {
-  const extra = opts?.idempotencyKey ? { 'Idempotency-Key': opts.idempotencyKey } : undefined;
+  const extra: Record<string, string> = {};
+  if (opts?.idempotencyKey) extra['Idempotency-Key'] = opts.idempotencyKey;
+  // Corps texte (relevé bancaire) : envoyé tel quel en text/csv, `body` est alors ignoré.
+  if (opts?.csv !== undefined) extra['Content-Type'] = 'text/csv';
   return run<T>(
-    bffHttp.post<T>(`/${op}`, body, { params: clean(params), headers: headers(extra) }),
+    bffHttp.post<T>(`/${op}`, opts?.csv ?? body, {
+      params: clean(params),
+      headers: headers(extra),
+    }),
   );
 }
 

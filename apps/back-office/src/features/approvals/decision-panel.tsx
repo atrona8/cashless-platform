@@ -1,0 +1,129 @@
+'use client';
+import { useState } from 'react';
+import { WriteDialog } from '@/components/write-dialog';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
+import { enumLabel, APPROVALS_MESSAGES } from './messages';
+import {
+  NOTE_MAX,
+  NOTE_POINTER,
+  useDecision,
+  type ApprovalRequest,
+  type DecisionOutcome,
+} from './use-decision';
+
+type Mode = 'approve' | 'reject' | null;
+
+/** Bandeau d'état d'une demande non décidable : résultat réel rendu par l'API, jamais déduit. */
+function StateBanner({ request, expired }: { request: ApprovalRequest; expired: boolean }) {
+  const t = useT(APPROVALS_MESSAGES);
+  const s = request.status;
+  if (s === 'PENDING')
+    return expired ? <Banner tone="warn">{t('state.PENDING.expired')}</Banner> : null;
+  const known = ['EXECUTED', 'FAILED', 'REJECTED', 'EXPIRED', 'APPROVED'].includes(s);
+  const tone = s === 'FAILED' ? 'danger' : s === 'EXPIRED' ? 'warn' : 'info';
+  return (
+    <Banner tone={tone}>
+      <p>{known ? t(`state.${s}`) : t('state.unknown', { status: enumLabel(t, 'status', s) })}</p>
+      {s === 'FAILED' ? (
+        <p className="mt-1">
+          {t('state.FAILED.detail', {
+            code: request.failure_code ?? '—',
+            reason: request.failure_reason ?? '—',
+          })}
+        </p>
+      ) : null}
+    </Banner>
+  );
+}
+
+export function DecisionPanel({ request }: { request: ApprovalRequest }) {
+  const t = useT(APPROVALS_MESSAGES);
+  const staff = useStaff();
+  const { approve, reject, settle } = useDecision(request.approval_request_id);
+  const [mode, setMode] = useState<Mode>(null);
+  const [stale, setStale] = useState(false);
+
+  const expired = new Date(request.expires_at).getTime() <= Date.now();
+  const decidable = request.status === 'PENDING' && !expired;
+  const mine = request.requested_by === staff.profile.user_id;
+  const canApprove = staff.can('approveApprovalRequest');
+  const canReject = staff.can('rejectApprovalRequest');
+
+  const done = (outcome: DecisionOutcome): void => {
+    setMode(null);
+    setStale(outcome.kind === 'stale');
+    settle(outcome);
+  };
+  const vars = {
+    action: enumLabel(t, 'action', request.action),
+    target: request.target_id ?? t('none'),
+  };
+
+  return (
+    <div className="mb-4 space-y-3" aria-label={t('decision.title')}>
+      {stale ? <Banner tone="warn">{t('decision.stale')}</Banner> : null}
+      <StateBanner request={request} expired={expired} />
+      {decidable && mine ? <Banner tone="info">{t('decision.author')}</Banner> : null}
+      {decidable && !mine && (canApprove || canReject) ? (
+        <div className="flex gap-2">
+          {canApprove ? (
+            <Button onClick={() => setMode('approve')}>{t('decision.approve')}</Button>
+          ) : null}
+          {canReject ? (
+            <Button variant="destructive" onClick={() => setMode('reject')}>
+              {t('decision.reject')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {decidable && !mine && mode === 'approve' && canApprove ? (
+        <WriteDialog<DecisionOutcome>
+          title={t('decision.approve.title')}
+          summary={<Frozen text={t('decision.approve.summary', vars)} payload={request.payload} />}
+          reason={{
+            label: t('decision.noteOptional'),
+            required: false,
+            maxLength: NOTE_MAX,
+            pointer: NOTE_POINTER,
+          }}
+          confirmLabel={t('decision.approve.confirm')}
+          run={approve}
+          onDone={done}
+          onClose={() => setMode(null)}
+        />
+      ) : null}
+      {decidable && !mine && mode === 'reject' && canReject ? (
+        <WriteDialog<DecisionOutcome>
+          title={t('decision.reject.title')}
+          summary={<p>{t('decision.reject.summary', vars)}</p>}
+          reason={{
+            label: t('decision.noteRequired'),
+            required: true,
+            maxLength: NOTE_MAX,
+            pointer: NOTE_POINTER,
+          }}
+          destructive
+          confirmLabel={t('decision.reject.confirm')}
+          run={reject}
+          onDone={done}
+          onClose={() => setMode(null)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** Paramètres figés : contenu libre de l'API, rendu en texte seulement. */
+function Frozen({ text, payload }: { text: string; payload: ApprovalRequest['payload'] }) {
+  return (
+    <>
+      <p>{text}</p>
+      <pre className="mt-2 max-h-40 overflow-auto rounded bg-slate-100 p-2 text-xs">
+        {JSON.stringify(payload ?? {}, null, 1)}
+      </pre>
+    </>
+  );
+}

@@ -24,10 +24,13 @@ describe('middleware', () => {
     expect(middleware(req('/')).headers.get('location')).toBe('http://localhost:3100/fr');
   });
 
-  it('le matcher exclut /api, /auth, /_next et les fichiers statiques', () => {
+  it('le matcher exclut seulement les statiques de Next ; /api et /auth passent, sans redirection', () => {
     const re = new RegExp(`^${config.matcher[0]}$`);
-    for (const p of ['/api/bff/getEvent', '/auth/logout', '/_next/static/a.js', '/favicon.ico'])
+    for (const p of ['/_next/static/a.js', '/_next/image', '/favicon.ico'])
       expect(re.test(p)).toBe(false);
-    for (const p of ['/fr', '/en/events', '/events', '/']) expect(re.test(p)).toBe(true);
+    for (const p of ['/fr', '/en/events', '/events', '/', '/api/bff/getEvent', '/auth/logout'])
+      expect(re.test(p)).toBe(true);
+    for (const p of ['/api/bff/getEvent', '/auth/logout', '/robots.txt'])
+      expect(middleware(req(p)).headers.get('location')).toBeNull();
   });
 });

@@ -17,6 +17,8 @@ const moduleNameMapper = {
   '^@/(.*)$': '<rootDir>/src/$1',
 };
 
+const setupFiles = ['<rootDir>/test/setup-env.cjs'];
+
 module.exports = {
   projects: [
     {
@@ -24,6 +26,7 @@ module.exports = {
       rootDir: __dirname,
       testEnvironment: 'node',
       testMatch: ['<rootDir>/test/server/**/*.test.ts'],
+      setupFiles,
       transform,
       moduleNameMapper,
     },
@@ -32,6 +35,7 @@ module.exports = {
       rootDir: __dirname,
       testEnvironment: 'jsdom',
       testMatch: ['<rootDir>/test/ui/**/*.test.tsx', '<rootDir>/test/ui/**/*.test.ts'],
+      setupFiles,
       setupFilesAfterEnv: ['<rootDir>/test/setup-ui.ts'],
       transform,
       moduleNameMapper,

@@ -196,6 +196,28 @@ describe('classement', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('authentification ancienne : invite de réauthentification, puis reprise avec la même clé', async () => {
+    await open();
+    const openWindow = jest.spyOn(window, 'open').mockReturnValue({} as Window);
+    mockPost
+      .mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }))
+      .mockResolvedValueOnce({});
+    await userEvent.type(screen.getByLabelText(/Motif/), 'Motif');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
+    expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
+    expect(openWindow).toHaveBeenCalledWith('/auth/reauth', expect.any(String), expect.any(String));
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: { type: 'bo-reauth-done' },
+        origin: window.location.origin,
+      }),
+    );
+    await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(2));
+    expect(mockPost.mock.calls[1][3].idempotencyKey).toBe(mockPost.mock.calls[0][3].idempotencyKey);
+    expect(await screen.findByText('Anomalie classée traitée.')).toBeInTheDocument();
+    openWindow.mockRestore();
+  });
+
   it('409 : « déjà traitée » et rechargement', async () => {
     await open();
     mockPost.mockRejectedValue(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));

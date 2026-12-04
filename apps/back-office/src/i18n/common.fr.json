@@ -37,5 +37,20 @@
   "roles.MERCHANT_ADMIN": "Administrateur commerçant",
   "roles.SUPERVISOR": "Superviseur",
   "roles.CASHIER": "Caissier",
-  "roles.PERSONALIZER": "Personnalisateur"
+  "roles.PERSONALIZER": "Personnalisateur",
+  "nav.media": "Bracelets",
+  "nav.config": "Configuration",
+  "nav.psp": "Paiements en ligne",
+  "write.confirm": "Confirmer",
+  "write.cancel": "Annuler",
+  "write.sending": "Envoi…",
+  "write.reason": "Motif",
+  "write.reasonRequired": "Motif (obligatoire)",
+  "write.note": "Note",
+  "write.noteRequired": "Note (obligatoire)",
+  "write.reasonEmpty": "Ce champ est obligatoire.",
+  "write.destructiveWarning": "Cette action est définitive.",
+  "write.reauth.required": "Pour confirmer cette action, confirmez votre identité (moins de 5 minutes).",
+  "write.reauth.button": "Se réauthentifier",
+  "write.sessionClosed": "Votre session est fermée. Reconnectez-vous pour continuer."
 }
