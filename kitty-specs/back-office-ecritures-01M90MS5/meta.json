@@ -13,5 +13,7 @@
   "purpose_tldr": "Permettre au personnel d'agir depuis le back-office (approuver, identifier, révoquer, configurer, rapprocher), avec la double validation.",
   "slug": "back-office-ecritures-01M90MS5",
   "target_branch": "feat/back-office-ecritures",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-04T15:06:02.914774+00:00"
 }
