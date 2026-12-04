@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non fusionné','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Fusionné, pas encore dans main','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non fusionné','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Fusionné, pas encore dans main','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -105,5 +105,5 @@ files.append(sequence('sequence-achat-guichet-dette','Achat d\'UV au guichet : c
   ('p','a','Dépôt de 5 000 reçu (CASH_DEPOSIT)'),
   ('a','d','A-TRANSIT vers A-BANQUE : dette soldée'),
   ('a','o','Nouvelle demande : règlement accepté','ret')],
- note="Réalisé et approuvé le 04/12/2026 (mission J, ADR-313, lots WP01 à WP10), non fusionné. A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet.\nA-BANQUE est à la plateforme. Un dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT.\nHors schéma : passage en créance après 15 jours, à deux personnes, prouvé par les services seulement (accès HTTP de la plateforme reporté, ADR-315)."))
+ note="Réalisé et approuvé le 04/12/2026 (mission J, ADR-313, lots WP01 à WP10), fusionné sur feat/conversion-uv (ad10ed58). A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet.\nA-BANQUE est à la plateforme. Un dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT.\nHors schéma : passage en créance après 15 jours, à deux personnes, prouvé par les services seulement (accès HTTP de la plateforme reporté, ADR-315)."))
 for f in files: print(r.render(f))

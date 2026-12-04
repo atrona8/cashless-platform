@@ -142,8 +142,8 @@
       "spec_index_a_jour": true
     },
     "conversion-uv-01M8VE70": {
-      "statut": "implémentée, revue terminée (10 lots approuvés le 04/12/2026), acceptation et consolidation à venir (non mergée)",
-      "verifie_le": "2026-12-04T18:00:00Z",
+      "statut": "acceptée (0c8408c6) et fusionnée sur feat/conversion-uv (ad10ed58) le 04/12/2026, non fusionnée dans main ; revue post-fusion à faire",
+      "verifie_le": "2026-12-04T12:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true

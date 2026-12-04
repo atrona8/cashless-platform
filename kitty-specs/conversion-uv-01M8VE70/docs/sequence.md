@@ -1,6 +1,6 @@
 # Séquences : mission conversion-uv-01M8VE70
 
-> État : **implémentée, review terminée le 04/12/2026, non fusionnée.** Diagramme `/illustre`, police sans empattement, régénéré le 04/12/2026 par `diagrams/generate.py` (bandeau « Implémenté, approuvé, non fusionné »), relu en image : le flux du plan était exact ; changés : le bandeau, la note de pied (trois lignes, plus de débordement), le code de la garde (`CL007`) et le message de refus (409). Sources dans [`diagrams/`](diagrams/).
+> État : **implémentée, review terminée le 04/12/2026, acceptée (`0c8408c6`) et fusionnée sur `feat/conversion-uv` (`ad10ed58`) le 04/12/2026, pas encore dans `main`.** Diagramme `/illustre`, police sans empattement, régénéré le 04/12/2026 par `diagrams/generate.py` (bandeau « Implémenté, approuvé, fusionné sur `feat/conversion-uv` »), relu en image : le flux du plan était exact ; changés : le bandeau, la note de pied (trois lignes, plus de débordement), le code de la garde (`CL007`) et le message de refus (409). Sources dans [`diagrams/`](diagrams/).
 
 ## Flux internes propres à cette mission
 

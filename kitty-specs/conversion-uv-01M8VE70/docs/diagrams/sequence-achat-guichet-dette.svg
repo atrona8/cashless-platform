@@ -38,7 +38,7 @@
 <rect x="762.8" y="1165.72" width="394.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Achat d&#x27;UV au guichet : conversion, dette, règlement refusé puis accepté</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Une transaction convertit l&#x27;argent en UV ; la caisse devient une dette du guichet envers la plateforme, versée avant le règlement</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, approuvé, non fusionné</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Fusionné, pas encore dans main</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal du guichet</text>
 <text x="572.5" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Organisateur</text>
 <text x="960.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plateforme</text>
@@ -70,7 +70,7 @@
 <text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">12</text>
 <text x="960.0" y="1183.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Nouvelle demande : règlement accepté</text>
 <text x="34.0" y="1205.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">13</text>
-<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Réalisé et approuvé le 04/12/2026 (mission J, ADR-313, lots WP01 à WP10), non fusionné. A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet.</text>
+<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Réalisé et approuvé le 04/12/2026 (mission J, ADR-313, lots WP01 à WP10), fusionné sur feat/conversion-uv (ad10ed58). A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet.</text>
 <text x="60" y="1293.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">A-BANQUE est à la plateforme. Un dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT.</text>
 <text x="60" y="1318.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors schéma : passage en créance après 15 jours, à deux personnes, prouvé par les services seulement (accès HTTP de la plateforme reporté, ADR-315).</text>
 </g>
