@@ -138,3 +138,101 @@ différence non annoncée ; un `.sql` généré modifié ; une migration qui nom
     différente » (une position par devise, aucun refus), SC-001 (« événements du modèle plateforme »). WP10 possède
     pour cela `kitty-specs/conversion-uv-01M8VE70/{spec.md,data-model.md,contracts/database-changes.md}` en retouche
     hors carte, à lister dans sa note.
+- **WP01 (03/12/2026, en relecture)** :
+  - Lots suivants : `tests_psp_configurations.sql` fige le md5 du corps d'`open_event_ledger` ; un lot qui redéfinit
+    cette fonction met ce md5 à jour (retouche hors carte admise, sans changer d'attente).
+  - WP10 : `edge_ref_event` (`M/0063`) a une liste de colonnes figée sans `funds_model` : la colonne n'est pas
+    répliquée vers la passerelle (désactivée, mission A) ; à consigner (point ouvert, mission V2 de la passerelle).
+- **Relecture WP01 (03/12/2026, approuvé)** : WP03 ajoute à `tests_platform_views_payout.sql` un cas du déclencheur
+  `event_funds_model_frozen` (`SECURITY INVOKER`) **sous le rôle applicatif** (RLS de `ledger`) : un changement de
+  `funds_model` après ouverture reste refusé.
+- **WP04 (03/12/2026, en relecture)** :
+  - WP07 : `getOperatorPayoutJustification` prend `payout_id` en paramètre de requête **obligatoire** (contrat).
+  - `Event.funds_model` est facultatif dans les types générés (l'outil refuse un ajout à un `required` existant) ; le
+    serveur l'émet toujours (WP08).
+  - WP08 (retouche hors carte admise) : tests qui épinglent l'empreinte du contrat, rouges depuis WP04 :
+    `test/unit/contracts/contract-additions-9b.spec.ts` (5), `contract-refund-removal.spec.ts` (2),
+    `device-keys-503.spec.ts` (1), `receive-psp-webhook-12b1.spec.ts` (1) : mettre à jour l'empreinte attendue, sans
+    autre changement ; et `bounds-validator.spec.ts` (`issuer`). Relancer `x-roles-matrix.spec.ts` et
+    `test/integration/docs/api-docs.spec.ts` une fois les cinq routes servies.
+  - `check.test.mjs` : compteur de 373 à 393 (retouche de WP04).
+- **WP02 (03/12/2026, en relecture)** :
+  - **Renforcement (garde 4)** : en `PLATFORM`, un `TOPUP`/`TOPUP_CASH` doit faire entrer l'argent converti par un
+    débit d'un compte `ASSET` de la même transaction (`CL001`, « UV sans argent reçu ») ; WP10 l'écrit dans ADR-313.
+  - Contrainte « types réservés au `BACKOFFICE` » : nom réel `journal_transaction_check2`.
+  - `desk_debt_writeoff_open_at` renvoie `infinity` sans date de fin ou sans réglage (refus fermé).
+  - E6 prouvé par la forme d'une recharge `EDGE_SYNC` refusée, pas par `edge_counter_op`.
+  - U2 : une seule requête ajoutée en `PLATFORM` (identifiant de `C-CONVERSION`), aucune en `LEGACY`.
+  - `tests_payments.sql` : compte de `approval_request_action_check` 24 → 25 (retouche hors carte de WP02).
+- **Relecture WP02 (03/12/2026, approuvé)** :
+  - WP03 : `issuance_coverage` expose aussi `credited_other` (crédits nets de `WALLET_PAID` par des types autres que
+    `TOPUP`, `TOPUP_CASH`, `REVERSAL`, par exemple `ADJUSTMENT` à deux personnes) ; il n'entre pas dans `gap`, mais il
+    est lu par la plateforme. WP10 : consigner qu'un `ADJUSTMENT` à deux personnes (`BACKOFFICE`) peut créditer des UV
+    sans conversion (comportement antérieur, non élargi par J) et que la plateforme le voit par `credited_other`.
+  - WP05 : les lignes de `DESK_DEBT_TO_OPERATOR` ne sont imposées que par le constructeur (la base exige seulement
+    `BACKOFFICE` à deux personnes, modèle et délai) : test unitaire exact des lignes obligatoire.
+  - Lignes SQL > 100 caractères et commentaires coupés : reformatage à la fusion.
+- **WP05 (03/12/2026, en relecture)** :
+  - `C-CONVERSION` non soldé est refusé par `CL007` (compte non négatif, contrôle antérieur à la garde) plutôt que
+    `CL001` : refus réel, message différent de `interfaces.md` §1.4 ; WP10 l'écrit.
+  - Relevé CSV du festivalier (`my-wallet-statement.service.ts`) : la recharge reste **un** mouvement (groupé par
+    transaction) ; les deux temps ne se voient que dans les lignes du grand livre. WP10 : à consigner (SC-001 « visible
+    sur les relevés » partiellement tenu) ; décision du porteur à demander si le relevé doit afficher deux lignes.
+  - Purpose `CONVERSION` sans correspondance comptable (« non mappé ») : WP10 consigne.
+  - Retouche hors carte : `closing/calculators/calculator.ts` (`fundsModel: 'LEGACY'`).
+- **WP03 (03/12/2026, en relecture) — décisions de l'orchestrateur, qui priment sur `interfaces.md` §1.6** :
+  - **Retenue (P3)** : en `PLATFORM`, le montant du versement au prestataire est la **somme signée** des droits nets des
+    parties autres que la plateforme (commerçants, organisateur, prestataire), créance restante comprise ; refusé
+    (`CL055`) si cette somme est ≤ 0. Les lignes soldent **tous** ces droits, positifs (débit) et négatifs (crédit).
+    Une créance sur le prestataire est ainsi retenue sur le versement ; la plateforme ne verse jamais les droits des
+    commerçants en laissant la créance de côté.
+  - **Casse légale** : le bénéficiaire `LEGAL` (`L-LEGAL-CASSE`) reste admis en `PLATFORM` (en plus d'`OPERATOR` et
+    `PLATFORM`) ; WP10 corrige `interfaces.md` §1.6.
+  - **WP08** : les lectures de plateforme (`/platform/cash-position`, `/platform/issuance-coverage`) parcourent les
+    prestataires actifs et lisent les vues **dans la transaction cloisonnée de chaque prestataire** (droits existants de
+    `cashless_app`), puis agrègent côté serveur. Aucun droit nouveau à `cashless_platform`, aucune RLS contournée.
+- **Relecture WP07 (04/12/2026, approuvé)** :
+  - WP10 : `getOperatorPayoutJustification` annonce `PLATFORM_ADMIN` au contrat, mais une personne de plateforme
+    reçoit 403 (`IdentityTenantContext` ne l'admet que sur `/operators/:operator_id/…`), comme sur les routes voisines
+    de versement. Plus strict que le contrat : à consigner (point ouvert), décision du porteur à demander.
+  - WP10 : `LEGAL` n'est pas un bénéficiaire exprimable côté serveur (`PAYEE_KINDS`), avant comme après J ; la base
+    (0108) l'admet en `PLATFORM`. Corriger `interfaces.md` §1.6 en ce sens.
+  - `buildPayoutInitiated` (registre seulement) refuse les montants négatifs : les lignes de retenue sont construites en
+    SQL par `create_payout_batch` (0108), seul chemin de production.
+- **WP06 (04/12/2026, approuvé) — décisions du porteur du 04/12/2026** :
+  - **Date d'ouverture du passage en créance** : `desk_debt_writeoff_open_at` (INVOKER) lisait `edge_platform_setting`,
+    fermée à `cashless_app` (42501 en production). Décision : **DEFINER étroit**, migration `0109` (lit seulement le
+    réglage du délai et la fin du grand livre, `assert_tenant`), `GRANT EXECUTE` à `cashless_app` dans `post-roles.sql`.
+    Correctif `fix(WP06)` dans la lane-f, vérifié par l'orchestrateur. WP10 : ADR (droit d'exécution ajouté, raison).
+  - **Accès HTTP d'un `PLATFORM_ADMIN`** (aucun prestataire de transaction sur `/ledgers/{id}/…`, décisions de
+    `/approval-requests` en transaction plateforme) : **reporté, consigné**. Le passage en créance n'est prouvé que par
+    les services ; le 403 est figé par un test. WP10 : point ouvert + ADR (risque : dette non passée en créance par
+    HTTP ; condition de levée : mission d'accès de la plateforme aux prestataires) ; report dans `PROMPTS-A-ENVOYER.md`
+    et `PRD.md`. Même cause que le 403 de `getOperatorPayoutJustification` (WP07) et, pour WP08, l'impossibilité de
+    créer une configuration PSP au titulaire plateforme par l'API.
+  - `x-roles-matrix.spec.ts` : 3 cas manquants (`requestDeskDebtWriteoff`, `getDeskDebt`,
+    `getOperatorPayoutJustification`) à ajouter par l'orchestrateur à la fusion des lanes.
+- **WP06 correctif (04/12/2026, approuvé par l'orchestrateur)** : `0109` (`assert_tenant` en tête) ; le `GRANT EXECUTE`
+  existait déjà dans `post-roles.sql` (commentaire seul) ; attente changée dans `tests_conversion_guard.sql` : grand
+  livre inconnu → `P0002 Objet introuvable` au lieu de `infinity` (toujours un refus). WP10 : ADR.
+- **Relecture WP08 (04/12/2026, approuvé)** :
+  - `/platform/cash-position` renvoie 409 s'il y a plusieurs devises (le contrat ne décrit qu'une devise) : contredit
+    U1 (« une position par devise, aucun refus »). WP10 : point ouvert, décision du porteur.
+  - E5 : aucun PSP au titulaire plateforme ne peut être créé par l'API (route `OPERATOR_ADMIN` seul) : aucune recharge
+    PSP possible par l'API sur un événement `PLATFORM`. WP09 : la configuration est posée par les données de démo
+    (propriétaire de la base, hors production). WP10 : point ouvert (même cause que l'accès `PLATFORM_ADMIN`).
+  - L'export comptable ne traite pas la plateforme comme entité exportable (404) : WP10 consigne.
+- **Relecture WP09 (04/12/2026, approuvé)** : WP10 complète `tools/demo-data/README-plateforme.md` (retouche hors carte)
+  avec le nom de base admis par `checkSeedTarget` (`cashless_(dev|test|demo|wp*)` ; `cashless_rvXX` est refusé) et les
+  montants attendus (Wave 14 775 après 1,5 %, espèces 8 000, versement 22 775, couverture 23 000 / 23 000). Consigner
+  la dérogation de démo (configuration PSP plateforme posée par le propriétaire, hors API, développement seulement) et
+  l'absence de `PLATFORM_ADMIN` dans le royaume Keycloak (écrans de plateforme non montrables en direct).
+- **WP10 (04/12/2026, en relecture)** — ADR-314 (0109), ADR-315 (accès `PLATFORM_ADMIN` reporté), OP-N237 à N244,
+  entrée « Mission P » dans `PROMPTS-A-ENVOYER.md`. À faire par l'orchestrateur à la fusion :
+  - `apps/api/test/integration/invariants-cloture/consignation.spec.ts` : plafond des OP de N229 à N244 (rouge depuis
+    OP-N236) ;
+  - `x-roles-matrix` : 3 cas de WP06 et WP07 ;
+  - OP-N244 réduit : `plateforme.demo` (`PLATFORM_ADMIN`, sub `…7a0005`) ajouté le 04/12 au royaume Keycloak et à
+    `seed-staff.ts` (checkout principal, décision du porteur) ; reste à le semer sur l'API partagée, qui doit d'abord
+    porter la mission J.
+  - Contradiction à trancher par le porteur au plan de la mission C : C retire `CASH_DEPOSIT`, J le garde en `PLATFORM`.
