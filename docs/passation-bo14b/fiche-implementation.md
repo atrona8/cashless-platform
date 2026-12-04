@@ -126,3 +126,9 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
   dans la console (scripts d'amorçage de Next porteurs du nonce) ; aucune redirection de langue sur `/_next/…`
   (`/_next/data`, `webpack-hmr` en développement). À faire relire par une personne : `src/middleware.ts`,
   `src/server/security/csp.ts`.
+- **WP01 (approuvé, 04/12/2026, `56cf8d25`)** : magasin asynchrone (`await getSessionStore()…` partout) ;
+  `src/server/session/alive.ts` porte `isSessionAlive` ; `pool.ts` ; base de test par lane
+  `BO_SESSION_TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5433/cashless_bo_test_<lettre>` (créer par `createdb`,
+  le test pg crée le rôle `cashless_bo_app`) ; `db:create` lit `BO_SESSION_DATABASE_ADMIN_URL` (développement
+  seulement). Jest pose `BO_SESSION_STORE=memory` (`test/setup-env.cjs`). À faire relire : `crypto.ts`, `pg-store.ts`,
+  `pool.ts`, `config.ts`, `db/grants.sql`.
