@@ -7,13 +7,27 @@ import { TenantModule } from '../organization/tenant/tenant.module';
 import { CashDepositController } from './cash-deposit.controller';
 import { CashDepositActions } from './cash-deposit-action';
 import { CashSessionReadService } from './cash-session-read.service';
+import { DeskDebtController } from './desk-debt.controller';
+import { DeskDebtWriteoffActions } from './desk-debt-writeoff-action';
+import { DeskDebtService } from './desk-debt.service';
 import { CashSessionsController } from './cash-sessions.controller';
 import { CashSessionsService } from './cash-sessions.service';
 import { EventCashSessionsController } from './event-cash-sessions.controller';
 
 @Module({
   imports: [ConfigResolverModule, TenantModule, LifecycleModule],
-  controllers: [CashSessionsController, EventCashSessionsController, CashDepositController],
-  providers: [CashSessionsService, CashSessionReadService, CashDepositActions],
+  controllers: [
+    CashSessionsController,
+    EventCashSessionsController,
+    CashDepositController,
+    DeskDebtController,
+  ],
+  providers: [
+    CashSessionsService,
+    CashSessionReadService,
+    CashDepositActions,
+    DeskDebtService,
+    DeskDebtWriteoffActions,
+  ],
 })
 export class CashSessionsModule {}

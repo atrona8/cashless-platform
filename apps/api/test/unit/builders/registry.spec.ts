@@ -1,4 +1,4 @@
-// Registre : les 24 types encore écrits, chacun construit ou délégué (SC-004). La contrainte CHECK du schéma garde
+// Registre : les 25 types encore écrits, chacun construit ou délégué (SC-004). La contrainte CHECK du schéma garde
 // en plus les deux types retirés (`WALLET_REFUND`, `BREAKAGE_REVERSAL`), refusés par `post_transaction` (ADR-302).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +18,8 @@ import {
 } from './support/scenario-lines';
 
 const RETIRED = ['WALLET_REFUND', 'BREAKAGE_REVERSAL'];
+/** Types ajoutés par migration après le schéma de départ (mission J, `0107`), absents du `.sql` généré. */
+const ADDED_BY_MIGRATION = ['DESK_DEBT_TO_OPERATOR'];
 
 const SCHEMA = join(
   __dirname,
@@ -42,6 +44,7 @@ const run = <P>(
 ): Plan =>
   plan(command(no, payload, { type, ...extra }) as LedgerCommand, {
     config,
+    fundsModel: 'LEGACY',
     ...(balancesOf ? { balances: walletBalancesBefore(no, balancesOf) } : {}),
     original: originalLines(15),
   });
@@ -99,6 +102,7 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
     ),
   MERCHANT_DEBT_TRANSFER: () =>
     run(30, 'MERCHANT_DEBT_TRANSFER', { participationId: 'TEE', merchantBalance: -1n }),
+  DESK_DEBT_TO_OPERATOR: () => run(31, 'DESK_DEBT_TO_OPERATOR', { amount: 1n }, TWO_PEOPLE),
 };
 
 const DELEGATED: Partial<Record<TransactionType, string>> = {
@@ -109,8 +113,11 @@ const DELEGATED: Partial<Record<TransactionType, string>> = {
 
 describe('registre des constructeurs', () => {
   it('clés = les types de la contrainte CHECK du schéma, moins les deux retirés (ADR-302)', () => {
-    expect(schemaTypes().filter((type) => !RETIRED.includes(type))).toEqual([...TRANSACTION_TYPES]);
-    expect(TRANSACTION_TYPES).toHaveLength(24);
+    expect([
+      ...schemaTypes().filter((type) => !RETIRED.includes(type)),
+      ...ADDED_BY_MIGRATION,
+    ]).toEqual([...TRANSACTION_TYPES]);
+    expect(TRANSACTION_TYPES).toHaveLength(25);
     expect(Object.keys(BUILDERS).sort()).toEqual([...TRANSACTION_TYPES].sort());
   });
 

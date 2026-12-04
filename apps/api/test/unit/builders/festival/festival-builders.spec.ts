@@ -29,7 +29,11 @@ import {
 const PROMO_EXPIRY_NO = noOfKey('closing:EVT-2026:promo-expiry');
 
 const config = scenarioConfig();
-const ctx = (extra: Partial<BuildContext> = {}): BuildContext => ({ config, ...extra });
+const ctx = (extra: Partial<BuildContext> = {}): BuildContext => ({
+  config,
+  fundsModel: 'LEGACY',
+  ...extra,
+});
 
 function expectBalanced(lines: Line[]): void {
   expect(lines.length).toBeGreaterThanOrEqual(2);
@@ -93,8 +97,8 @@ describe('constructeurs « festival » — scénario de référence', () => {
 });
 
 describe('types du moteur', () => {
-  it('24 types de transaction (les deux remboursements du solde sont retirés, ADR-302)', () => {
-    expect(TRANSACTION_TYPES).toHaveLength(24);
+  it('25 types de transaction (deux remboursements retirés, ADR-302 ; créance du guichet ajoutée, mission J)', () => {
+    expect(TRANSACTION_TYPES).toHaveLength(25);
   });
 
   it('paramètres décimaux convertis depuis le texte', () => {
@@ -135,7 +139,11 @@ describe('cas limites', () => {
   it('taxe nulle : aucune ligne de taxe', () => {
     const lines = buildPurchase(
       command(10, { walletId: 'W01', participationId: 'FOOD', amount: 6000n }),
-      { config: scenarioConfig({ taxBps: 0n }), balances: { promo: 0n, paid: 6000n } },
+      {
+        config: scenarioConfig({ taxBps: 0n }),
+        fundsModel: 'LEGACY',
+        balances: { promo: 0n, paid: 6000n },
+      },
     );
     expectBalanced(lines);
     expect(coded(lines)).toEqual([
@@ -149,6 +157,7 @@ describe('cas limites', () => {
   it('frais PSP payés par le festivalier : portefeuille crédité du net, frais HT + taxe', () => {
     const lines = buildTopup(command(1, { walletId: 'W01', channel: 'WAVE', amount: 20_000n }), {
       config: scenarioConfig({ pspFeeBearer: 'CUSTOMER' }),
+      fundsModel: 'LEGACY',
     });
     expectBalanced(lines);
     expect(coded(lines)).toEqual([
@@ -162,6 +171,7 @@ describe('cas limites', () => {
   it('frais PSP payés par le prestataire', () => {
     const lines = buildTopup(command(1, { walletId: 'W01', channel: 'WAVE', amount: 20_000n }), {
       config: scenarioConfig({ pspFeeBearer: 'OPERATOR' }),
+      fundsModel: 'LEGACY',
     });
     expect(lines[2]).toEqual({
       account: { purpose: 'OPE_FPSP', ownerPartyId: config.parties.operatorId },
@@ -201,6 +211,7 @@ describe('cas limites', () => {
           ),
           {
             config: scenarioConfig({ chargebackBearer: bearer }),
+            fundsModel: 'LEGACY',
             balances: { promo: 0n, paid },
           },
         ),
@@ -226,6 +237,7 @@ describe('cas limites', () => {
         command(3, { walletId: 'W03', channel: 'CARTE', amount: 30_000n }, { type: 'CHARGEBACK' }),
         {
           config: scenarioConfig({ chargebackBearer: 'OPERATOR' }),
+          fundsModel: 'LEGACY',
           balances: { promo: 0n, paid: 0n },
         },
       );

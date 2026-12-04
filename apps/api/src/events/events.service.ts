@@ -104,12 +104,23 @@ export class EventsService {
       },
       language,
     );
-    const columns = ['operator_id', 'organizer_id', 'currency', 'timezone', ...Object.keys(values)];
+    // E7 (ADR-313) : tout événement créé par l'API naît en PLATFORM, avant l'ouverture du grand
+    // livre ; aucune
+    // clé du corps ne peut le changer (`funds_model` n'est pas une clé admise).
+    const columns = [
+      'operator_id',
+      'organizer_id',
+      'currency',
+      'timezone',
+      'funds_model',
+      ...Object.keys(values),
+    ];
     const params = [
       operatorId,
       input.organizer_id,
       input.currency,
       input.timezone,
+      'PLATFORM',
       ...Object.values(values),
     ];
     const { rows } = await client.query<EventRow>(

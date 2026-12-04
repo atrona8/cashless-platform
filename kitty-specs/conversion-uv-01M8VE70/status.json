@@ -1,0 +1,187 @@
+{
+  "event_count": 95,
+  "last_event_id": "01M90CX3MSW3BTS47NRW3FPRJQ",
+  "materialized_at": "2026-12-04T11:26:48.473333+00:00",
+  "mission_number": "",
+  "mission_slug": "conversion-uv-01M8VE70",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 10,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CW9WJ2Q5M7GBE0J3Q59YA",
+      "last_transition_at": "2026-12-04T11:26:22.098368+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP01-base-modele-plateforme/review-cycle-1.md",
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP01-base-modele-plateforme/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 66397,
+      "shell_pid_created_at": "1796312155.796046"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWFMF65R8WTZBXSWHGXKN",
+      "last_transition_at": "2026-12-04T11:26:27.983609+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP02-base-garde-conversion/review-cycle-1.md",
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP02-base-garde-conversion/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 83221,
+      "shell_pid_created_at": "1796313072.958363"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWJG5ZR41ZJCEMXBZ4NJ0",
+      "last_transition_at": "2026-12-04T11:26:30.917618+00:00",
+      "review_result": {
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP03-base-vues-versement/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 11724,
+      "shell_pid_created_at": "1796314955.561597"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWCS1D1TEGZ8J1QCRKC24",
+      "last_transition_at": "2026-12-04T11:26:25.057714+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP04-contrat/review-cycle-1.md",
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP04-contrat/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 66397,
+      "shell_pid_created_at": "1796312155.796046"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWNBDRT88FCJW0JCW1CTH",
+      "last_transition_at": "2026-12-04T11:26:33.837613+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP05-api-achats-uv/review-cycle-1.md",
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP05-api-achats-uv/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 1206,
+      "shell_pid_created_at": "1796314026.909136"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWR6EQESBNRJCKXYWGQFQ",
+      "last_transition_at": "2026-12-04T11:26:36.750958+00:00",
+      "review_result": {
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP06-api-dette-guichet/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 20051,
+      "shell_pid_created_at": "1796315346.72478"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWV1N3G1B1P1G6410TZ59",
+      "last_transition_at": "2026-12-04T11:26:39.670308+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP07:20261204",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 20051,
+      "shell_pid_created_at": "1796315346.72478"
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CWXXN7XNDKHGZC7RXHEC3",
+      "last_transition_at": "2026-12-04T11:26:42.613922+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP08-api-evenement-psp-plateforme/review-cycle-1.md",
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP08-api-evenement-psp-plateforme/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 20051,
+      "shell_pid_created_at": "1796315346.72478"
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CX0SA6VAG9J3P21J5XSK4",
+      "last_transition_at": "2026-12-04T11:26:45.547137+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP09-demo-plateforme/review-cycle-1.md",
+        "reference": "review-cycle://conversion-uv-01M8VE70/WP09-demo-plateforme/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 30098,
+      "shell_pid_created_at": "1796378884.971136"
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M90CX3MSW3BTS47NRW3FPRJQ",
+      "last_transition_at": "2026-12-04T11:26:48.473333+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP10:20261204",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 35142,
+      "shell_pid_created_at": "1796379694.257119"
+    }
+  }
+}

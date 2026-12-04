@@ -198,8 +198,8 @@ describe('consignation de la mission 12b-1', () => {
     expect(rows.filter((op) => op === 'OP-N198')).toHaveLength(1);
     for (const op of OPS_12B1) expect(rows.filter((r) => r === op)).toHaveLength(1);
     // La 12b-2 ajoute OP-N213 à OP-N217, la mission A OP-N218 à OP-N221 (§18) : au-delà, un numéro non consigné
-    // échoue. La mission B ajoute OP-N222 à OP-N229 (§19).
-    expect(rows.filter((r) => Number(r.slice(4)) > 229)).toEqual([]);
+    // échoue. La mission B ajoute OP-N222 à OP-N229 (§19). La mission J ajoute OP-N236 à OP-N245 (OP-N245 : revue post-fusion, ADR-314).
+    expect(rows.filter((r) => Number(r.slice(4)) > 245)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {

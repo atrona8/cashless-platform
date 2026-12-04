@@ -41,9 +41,50 @@ export interface ApiConfigFixture extends ScenarioFixture {
   pspConfigurations: Record<(typeof CHANNELS)[number], string>;
 }
 
+/**
+ * Rend `LEGACY` un événement que l'API vient de créer en `PLATFORM` (E7, ADR-313), avant toute écriture : le
+ * scénario de référence (golden) est celui du modèle `LEGACY`. Le rôle propriétaire remet le grand livre dans l'état
+ * exact que `open_event_ledger` lui donne en `LEGACY` (émetteur, détenteur, titulaire de `A-BANQUE`, sans
+ * `C-CONVERSION`). Le déclencheur `event_funds_model_frozen` est suspendu le temps de la transaction. Aucun code de
+ * production n'est touché.
+ */
+async function reopenAsLegacy(eventId: string, ledgerId: string): Promise<void> {
+  await withOwner(async (db) => {
+    await db.query('BEGIN');
+    try {
+      await db.query('ALTER TABLE event DISABLE TRIGGER event_funds_model_frozen');
+      await db.query(`UPDATE event SET funds_model = 'LEGACY' WHERE id = $1`, [eventId]);
+      await db.query('ALTER TABLE event ENABLE TRIGGER event_funds_model_frozen');
+      await db.query(
+        `WITH ev AS (
+           SELECT id, CASE funds_holder WHEN 'ORGANIZER' THEN organizer_id WHEN 'OPERATOR' THEN operator_id
+                                        ELSE funds_holder_party_id END AS holder,
+                  CASE issuer WHEN 'OPERATOR' THEN operator_id ELSE organizer_id END AS issuer
+             FROM event WHERE id = $1)
+         UPDATE ledger l SET funds_model = 'LEGACY', issuer_id = ev.issuer, funds_holder_id = ev.holder
+           FROM ev WHERE l.id = $2`,
+        [eventId, ledgerId],
+      );
+      await db.query(
+        `UPDATE account SET owner_party_id = (SELECT funds_holder_id FROM ledger WHERE id = $1)
+          WHERE ledger_id = $1 AND code = 'A-BANQUE'`,
+        [ledgerId],
+      );
+      await db.query(`DELETE FROM account WHERE ledger_id = $1 AND code = 'C-CONVERSION'`, [
+        ledgerId,
+      ]);
+      await db.query('COMMIT');
+    } catch (error) {
+      await db.query('ROLLBACK');
+      throw error;
+    }
+  });
+}
+
 export async function createApiConfigFixture(
   app: INestApplication,
   idp: FakeIdp,
+  options: { fundsModel?: 'LEGACY' } = {},
 ): Promise<ApiConfigFixture> {
   const config = scenarioConfig();
   const names = scenario.parties as Record<PartyKey, { kind: string; name: string }>;
@@ -175,6 +216,7 @@ export async function createApiConfigFixture(
   });
   const eventId = event.event_id!;
   const ledgerId = event.ledger_id!;
+  if (options.fundsModel === 'LEGACY') await reopenAsLegacy(eventId, ledgerId);
 
   const participations = {} as Record<MerchantKey, string>;
   const commissionRules = {} as Record<MerchantKey, string>;

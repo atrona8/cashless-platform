@@ -12,4 +12,10 @@ export const cases: XRolesCase[] = [
   { operationId: 'listStatementLines' },
   { operationId: 'matchStatementLine' },
   { operationId: 'getLedgerReconciliation' },
+  {
+    // Mission J (WP07).
+    operationId: 'getOperatorPayoutJustification',
+    conditionalRoles: ['PLATFORM_ADMIN'],
+    note: 'PLATFORM_ADMIN est déclaré au contrat mais refusé (403) : `IdentityTenantContext` ne l’admet que sur `/operators/:operator_id/…`, comme sur les routes voisines de versement (ADR-315, OP-N237). Plus strict que le contrat, donc pas exigé admis ici.',
+  },
 ];

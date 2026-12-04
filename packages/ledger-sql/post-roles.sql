@@ -1300,3 +1300,23 @@ GRANT SELECT ON sale_overview, anomaly_overview TO cashless_app;
 REVOKE ALL ON gateway_v2_switch FROM cashless_app, cashless_platform;
 GRANT EXECUTE ON FUNCTION gateway_v2_enabled(uuid) TO cashless_app;
 GRANT EXECUTE ON FUNCTION gateway_v2_any_enabled() TO cashless_edge;
+
+-- -----------------------------------------------------------------------------------------------
+-- 18. Mission J conversion-uv, lot WP03 (migration 0108 ; ADR-313 ; interfaces.md §1.6).
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base) : l'agent qui l'a écrite ne la relit pas.
+-- Quatre vues de lecture security_invoker (platform_cash_position, desk_debt, issuance_coverage,
+-- operator_payout_justification) : SELECT seulement, à cashless_app ; la RLS de ledger, account, posting,
+-- journal_transaction et payout borne la lecture au prestataire de la session. roles.sql rend INSERT et UPDATE
+-- à toute relation, vues comprises : on les retire (même forme que le §16). Aucun autre rôle n'y accède.
+-- EXECUTE à cashless_app : check_issuance_coverage (SECURITY DEFINER, assert_tenant en tête : appelée avant
+-- le passage en SETTLING par le serveur) et desk_debt_writeoff_open_at (SECURITY DEFINER depuis 0109, assert_tenant
+-- en tête : date d'ouverture du passage en créance, lecture du seul réglage de délai). ledger_desk_holder (INVOKER)
+-- n'est appelée que par open_cash_session (SECURITY DEFINER) : elle n'est accordée à personne.
+-- Les fonctions create_payout_batch et settle_payout gardent leur droit (§12a), sans élargissement.
+-- -----------------------------------------------------------------------------------------------
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON
+  platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification FROM cashless_app;
+GRANT SELECT ON
+  platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification TO cashless_app;
+GRANT EXECUTE ON FUNCTION check_issuance_coverage(uuid), desk_debt_writeoff_open_at(uuid) TO cashless_app;
+-- 0109 : seul cashless_app exécute la fonction DEFINER (REVOKE FROM PUBLIC dans la migration).

@@ -1411,6 +1411,122 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demander le passage de la dette du guichet en créance sur le prestataire (deux personnes)
+         * @description Mission J (ADR-313). Action `DESK_DEBT_WRITEOFF`, charge `{ledger_id, reason}` (`ledger_id` vient du chemin).
+         *     Réservé à `PLATFORM_ADMIN` ; le valideur est aussi `PLATFORM_ADMIN` et distinct du demandeur. Refusé avant
+         *     15 jours après la clôture (délai de plateforme). À l'approbation : écriture `DESK_DEBT_TO_OPERATOR` du montant
+         *     `outstanding` de la dette au moment de l'exécution (source `BACKOFFICE`), qui transforme la dette du détenteur du
+         *     guichet en créance sur le prestataire. Opération à deux personnes (ADR-74) : l'appel crée une demande
+         *     d'approbation (`PENDING`) et répond `202` ; rien n'est exécuté. Grand livre `LEGACY` ou sans dette : `409`.
+         */
+        post: operations["requestDeskDebtWriteoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/desk-debt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dette du détenteur du guichet envers la plateforme
+         * @description Mission J (ADR-313). Dette du détenteur du guichet : somme des caisses (`A-CAISSE-*`) et de l'argent en transit
+         *     (`A-TRANSIT`), moins les dépôts (`CASH_DEPOSIT`) et les passages en créance (`DESK_DEBT_TO_OPERATOR`) ; `outstanding`
+         *     est le reste dû. `writeoff_opens_at` : date à partir de laquelle un passage en créance sur le prestataire peut être
+         *     demandé (15 jours après la clôture, réglage de plateforme), `null` tant que l'événement n'est pas clos. Sur un
+         *     grand livre `LEGACY`, les compteurs valent `0` et `writeoff_opens_at` est `null`. Lecture seule. Rôles :
+         *     `PLATFORM_ADMIN`, `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` de l'événement. Grand livre d'un autre prestataire : `404`.
+         */
+        get: operations["getDeskDebt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/operator-payout-justification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Justificatif du versement unique au prestataire
+         * @description Mission J (ADR-313). Pour un grand livre `PLATFORM`, justifie un versement (`payout_id` en paramètre de requête)
+         *     fait au prestataire : une ligne par droit regroupé (commerçants, organisateur, prestataire), dont la somme est
+         *     `total`, égale au montant versé. La redevance de la plateforme reste à part et n'y figure pas. Lecture seule.
+         *     Rôles : `PLATFORM_ADMIN`, `OPERATOR_ADMIN` du prestataire du grand livre. Versement inconnu : `404`.
+         */
+        get: operations["getOperatorPayoutJustification"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/cash-position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Position d'argent de la plateforme par devise
+         * @description Mission J (ADR-313). Soldes des comptes d'argent (`A-BANQUE`, `A-PSP-*`) que la plateforme détient pour les
+         *     événements du modèle `PLATFORM`, par devise puis par événement. Lecture seule. Réservé à `PLATFORM_ADMIN`.
+         */
+        get: operations["getPlatformCashPosition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/issuance-coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Couverture de l'émission d'UV par l'argent converti
+         * @description Mission J (ADR-313). Pour chaque grand livre `PLATFORM` : UV converties (`converted`), UV émises (`issued`),
+         *     UV dues aux portefeuilles (`wallets_paid`) et `gap` (écart non nul = anomalie `ISSUANCE_COVERAGE_GAP`).
+         *     Lecture seule. Réservé à `PLATFORM_ADMIN`.
+         */
+        get: operations["listIssuanceCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/wallets/{wallet_id}/unblock/approval-requests": {
         parameters: {
             query?: never;
@@ -5087,7 +5203,7 @@ export type components = {
          * @description Liste fermée des types du grand livre (contrainte CHECK de journal_transaction.type ; voir SPECIFICATION.md).
          * @enum {string}
          */
-        TransactionType: "TOPUP" | "TOPUP_CASH" | "PROMO_CREDIT" | "PROMO_EXPIRY" | "ACTIVATION_FEE" | "DEPOSIT_TAKEN" | "DEPOSIT_REFUNDED" | "DEPOSIT_FORFEITED" | "PURCHASE" | "REVERSAL" | "PITCH_FEE" | "OPERATOR_FEE" | "PLATFORM_FEE" | "ANOMALY_RESOLUTION" | "CASH_CLOSE" | "CASH_DEPOSIT" | "PSP_SETTLEMENT" | "CHARGEBACK" | "BREAKAGE" | "PAYOUT_INITIATED" | "PAYOUT_CONFIRMED" | "PAYOUT_FAILED" | "ADJUSTMENT" | "MERCHANT_DEBT_TRANSFER";
+        TransactionType: "TOPUP" | "TOPUP_CASH" | "PROMO_CREDIT" | "PROMO_EXPIRY" | "ACTIVATION_FEE" | "DEPOSIT_TAKEN" | "DEPOSIT_REFUNDED" | "DEPOSIT_FORFEITED" | "PURCHASE" | "REVERSAL" | "PITCH_FEE" | "OPERATOR_FEE" | "PLATFORM_FEE" | "ANOMALY_RESOLUTION" | "CASH_CLOSE" | "CASH_DEPOSIT" | "PSP_SETTLEMENT" | "CHARGEBACK" | "BREAKAGE" | "PAYOUT_INITIATED" | "PAYOUT_CONFIRMED" | "PAYOUT_FAILED" | "ADJUSTMENT" | "MERCHANT_DEBT_TRANSFER" | "DESK_DEBT_TO_OPERATOR";
         /** @enum {string} */
         TransactionSource: "ONLINE" | "OFFLINE_SYNC" | "EDGE_SYNC" | "PSP_WEBHOOK" | "BATCH" | "BACKOFFICE";
         Balance: {
@@ -7452,9 +7568,11 @@ export type components = {
          *     (événement `LIVE`).
          *     Paiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée
          *     par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
+         *     Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur
+         *     `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
          * @enum {string}
          */
-        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL";
+        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF";
         /**
          * @description `PENDING` → `APPROVED` | `REJECTED` | `EXPIRED` ; `APPROVED` → `EXECUTED` | `FAILED` (garde de la base).
          *     `APPROVED` est un état de passage : `approveApprovalRequest` exécute l'action dans la foulée.
@@ -8047,10 +8165,20 @@ export type components = {
             };
         };
         /**
-         * @description Titulaire des comptes d'argent de l'événement (§4.4). Obligatoire, sans valeur par défaut, hors cascade.
+         * @description Détenteur du guichet : titulaire des caisses et de l'argent en transit, débiteur de la plateforme (ADR-313).
+         *     Événements anciens (`funds_model = LEGACY`) : titulaire des comptes d'argent (§4.4). Obligatoire, sans
+         *     valeur par défaut, hors cascade.
          * @enum {string}
          */
         FundsHolder: "ORGANIZER" | "OPERATOR" | "THIRD_PARTY";
+        /**
+         * @description Modèle des fonds du grand livre de l'événement (lecture seule, ADR-313). `PLATFORM` : la plateforme émet les UV
+         *     et détient les comptes d'argent, chaque achat d'UV passe par `C-CONVERSION`. `LEGACY` : événements ouverts
+         *     avant la migration 0106, inchangés. Toute création d'événement par l'API pose `PLATFORM` ; aucun champ de
+         *     création ni de modification ne permet de le choisir.
+         * @enum {string}
+         */
+        FundsModel: "LEGACY" | "PLATFORM";
         /**
          * @description Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par
          *     l'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,
@@ -8087,11 +8215,7 @@ export type components = {
              * @description Partie tierce détentrice des fonds ; renseignée si et seulement si `funds_holder = THIRD_PARTY`.
              */
             funds_holder_party_id: string | null;
-            /**
-             * @description Partie qui doit les crédits aux festivaliers.
-             * @enum {string}
-             */
-            issuer: "ORGANIZER" | "OPERATOR";
+            funds_model?: components["schemas"]["FundsModel"];
             /** @enum {string} */
             identity_mode: "ANONYMOUS_ALLOWED" | "ACCOUNT_REQUIRED";
             activation_modes: ("DESK" | "SELF_APP" | "FIRST_TOPUP")[];
@@ -8148,11 +8272,6 @@ export type components = {
             funds_holder: components["schemas"]["FundsHolder"];
             /** Format: uuid */
             funds_holder_party_id?: string | null;
-            /**
-             * @default ORGANIZER
-             * @enum {string}
-             */
-            issuer: "ORGANIZER" | "OPERATOR";
             /** @enum {string} */
             identity_mode?: "ANONYMOUS_ALLOWED" | "ACCOUNT_REQUIRED";
             activation_modes?: ("DESK" | "SELF_APP" | "FIRST_TOPUP")[];
@@ -8164,10 +8283,11 @@ export type components = {
         };
         /**
          * @description Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
-         *     `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,
+         *     `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,
          *     `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,
          *     `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
-         *     Devise, fuseau et organisateur ne changent pas ; `funds_holder` et `issuer` seulement en `DRAFT`.
+         *     Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
+         *     l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
          */
         EventUpdate: {
             name?: string;
@@ -8182,8 +8302,6 @@ export type components = {
             funds_holder?: components["schemas"]["FundsHolder"];
             /** Format: uuid */
             funds_holder_party_id?: string | null;
-            /** @enum {string} */
-            issuer?: "ORGANIZER" | "OPERATOR";
             /** @enum {string} */
             identity_mode?: "ANONYMOUS_ALLOWED" | "ACCOUNT_REQUIRED";
             activation_modes?: ("DESK" | "SELF_APP" | "FIRST_TOPUP")[];
@@ -8743,6 +8861,113 @@ export type components = {
             /** Format: int64 */
             promo_total: number;
         };
+        /** @description Dette du détenteur du guichet envers la plateforme (ADR-313), en unités mineures de `currency`. */
+        DeskDebt: {
+            /** Format: uuid */
+            ledger_id: string;
+            /** Format: uuid */
+            event_id: string;
+            /**
+             * Format: uuid
+             * @description Partie titulaire des caisses et du transit ; `null` si le grand livre n'en a pas.
+             */
+            desk_holder_id: string | null;
+            /**
+             * Format: int64
+             * @description Somme des soldes `A-CAISSE-*`.
+             */
+            in_cash_desks: number;
+            /**
+             * Format: int64
+             * @description Solde de `A-TRANSIT`.
+             */
+            in_transit: number;
+            /**
+             * Format: int64
+             * @description Total des dépôts `CASH_DEPOSIT`.
+             */
+            deposited: number;
+            /**
+             * Format: int64
+             * @description Total passé en créance (`DESK_DEBT_TO_OPERATOR`).
+             */
+            written_off: number;
+            /**
+             * Format: int64
+             * @description Reste dû à la plateforme (`in_cash_desks + in_transit`).
+             */
+            outstanding: number;
+            currency: components["schemas"]["Currency"];
+            /**
+             * Format: date-time
+             * @description Date d'ouverture du passage en créance ; `null` si l'événement n'est pas clos ou le grand livre `LEGACY`.
+             */
+            writeoff_opens_at: string | null;
+        };
+        DeskDebtWriteoffRequest: {
+            /** @description Motif du passage en créance, consigné dans la demande d'approbation. */
+            reason: string;
+        };
+        /** @description Justificatif d'un versement unique au prestataire (ADR-313) ; `total` est la somme des `lines`. */
+        OperatorPayoutJustification: {
+            /** Format: uuid */
+            ledger_id: string;
+            /** Format: uuid */
+            payout_id: string;
+            lines: components["schemas"]["OperatorPayoutJustificationLine"][];
+            /** Format: int64 */
+            total: number;
+        };
+        OperatorPayoutJustificationLine: {
+            /** Format: uuid */
+            party_id: string;
+            /** @enum {string} */
+            party_kind: "PLATFORM" | "OPERATOR" | "ORGANIZER" | "MERCHANT" | "CUSTOMER" | "THIRD_PARTY";
+            /** @description Compte de droit soldé par cette ligne. */
+            account_code: string;
+            /** Format: int64 */
+            amount: number;
+        };
+        /** @description Argent détenu par la plateforme (ADR-313), par devise. */
+        PlatformCashPosition: {
+            currency: components["schemas"]["Currency"];
+            /** Format: int64 */
+            total: number;
+            events: components["schemas"]["PlatformCashEvent"][];
+        };
+        PlatformCashEvent: {
+            /** Format: uuid */
+            event_id: string;
+            /** Format: uuid */
+            ledger_id: string;
+            /** Format: uuid */
+            operator_id: string;
+            accounts: components["schemas"]["PlatformCashAccount"][];
+        };
+        PlatformCashAccount: {
+            account_code: string;
+            /** Format: int64 */
+            balance: number;
+        };
+        /** @description Couverture de l'émission d'UV par grand livre `PLATFORM` (ADR-313). */
+        IssuanceCoverage: {
+            items: components["schemas"]["IssuanceCoverageItem"][];
+        };
+        IssuanceCoverageItem: {
+            /** Format: uuid */
+            ledger_id: string;
+            /** Format: uuid */
+            event_id: string;
+            currency: components["schemas"]["Currency"];
+            /** Format: int64 */
+            converted: number;
+            /** Format: int64 */
+            issued: number;
+            /** Format: int64 */
+            wallets_paid: number;
+            /** Format: int64 */
+            gap: number;
+        };
         /** @description Droit net d'une partie, moins ses versements en cours. */
         PayoutEntitlement: {
             /** Format: uuid */
@@ -9075,7 +9300,7 @@ export type components = {
             /** Format: uuid */
             anomaly_id: string;
             /** @enum {string} */
-            kind: "OFFLINE_SHORTFALL" | "COUNTER_DUPLICATE" | "COUNTER_TIME_INVERSION" | "UID_MISMATCH" | "RETIRED_IDENTITY" | "SEQ_GAP" | "CHAIN_BROKEN" | "CLOCK_SKEW" | "VOID_CONFLICT" | "ONLINE_CONFIRMED_MISSING" | "IDEMPOTENCY_CONFLICT" | "NON_COMPLIANT_OPERATION" | "PERIOD_CLOSED_OPERATION" | "LATE_OFFLINE_SYNC" | "SIGNATURE_MISMATCH" | "CASH_DIFF" | "PSP_MISMATCH" | "PSP_TOPUP_OVER_LIMIT" | "EDGE_REPLAY_FAILED" | "CARD_VELOCITY" | "PSP_TOPUP_NOT_CREDITED";
+            kind: "OFFLINE_SHORTFALL" | "COUNTER_DUPLICATE" | "COUNTER_TIME_INVERSION" | "UID_MISMATCH" | "RETIRED_IDENTITY" | "SEQ_GAP" | "CHAIN_BROKEN" | "CLOCK_SKEW" | "VOID_CONFLICT" | "ONLINE_CONFIRMED_MISSING" | "IDEMPOTENCY_CONFLICT" | "NON_COMPLIANT_OPERATION" | "PERIOD_CLOSED_OPERATION" | "LATE_OFFLINE_SYNC" | "SIGNATURE_MISMATCH" | "CASH_DIFF" | "PSP_MISMATCH" | "PSP_TOPUP_OVER_LIMIT" | "EDGE_REPLAY_FAILED" | "CARD_VELOCITY" | "PSP_TOPUP_NOT_CREDITED" | "ISSUANCE_COVERAGE_GAP";
             /** @enum {string} */
             status: "OPEN" | "RESOLVED";
             /** Format: uuid */
@@ -13452,6 +13677,192 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    requestDeskDebtWriteoff: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Dette non soldée 15 jours après la clôture."
+                 *     }
+                 */
+                "application/json": components["schemas"]["DeskDebtWriteoffRequest"];
+            };
+        };
+        responses: {
+            202: components["responses"]["ApprovalRequestAccepted"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getDeskDebt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dette du guichet. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskDebt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getOperatorPayoutJustification: {
+        parameters: {
+            query: {
+                /** @description Versement dont on demande le justificatif. */
+                payout_id: string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Justificatif du versement. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorPayoutJustification"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getPlatformCashPosition: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Position d'argent par devise. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformCashPosition"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listIssuanceCoverage: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Couverture par grand livre. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuanceCoverage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     requestWalletUnblock: {

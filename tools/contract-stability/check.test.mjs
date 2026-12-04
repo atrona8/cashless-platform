@@ -165,7 +165,9 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission B (retrait des remboursements, ADR-307) : 334 - 22 entrées sans objet (opérations et schémas retirés,
   // lignes x-roles des 9 opérations de la référence retirées, descriptions revenues à celles de la référence) +
   // 15 descriptions réécrites de la référence + 56 retraits = 373.
-  assert.match(out, /373 admise\(s\), 0 refusée/);
+  // mission J (ADR-313) : 5 chemins, 10 schémas, funds_model, 2 valeurs d'enum, 1 description, 3 retraits de
+  // `issuer` et le nom retiré de `required` d'Event, plus les empreintes des schémas touchés = 393.
+  assert.match(out, /393 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

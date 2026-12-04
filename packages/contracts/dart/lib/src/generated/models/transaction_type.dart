@@ -54,7 +54,9 @@ enum TransactionType {
   @JsonValue('ADJUSTMENT')
   adjustment('ADJUSTMENT'),
   @JsonValue('MERCHANT_DEBT_TRANSFER')
-  merchantDebtTransfer('MERCHANT_DEBT_TRANSFER');
+  merchantDebtTransfer('MERCHANT_DEBT_TRANSFER'),
+  @JsonValue('DESK_DEBT_TO_OPERATOR')
+  deskDebtToOperator('DESK_DEBT_TO_OPERATOR');
 
   const TransactionType(this.json);
 

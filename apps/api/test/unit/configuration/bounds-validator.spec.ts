@@ -108,19 +108,19 @@ describe('bornes fixes du catalogue', () => {
     ]);
   });
 
-  it('détenteur des fonds et émetteur : seulement en DRAFT', () => {
+  it('détenteur du guichet : seulement en DRAFT', () => {
     expect(
       rules(
-        { funds_holder: 'OPERATOR', issuer: 'OPERATOR' },
+        { funds_holder: 'OPERATOR', funds_holder_party_id: null },
         { level: 'EVENT', eventStatus: 'DRAFT' },
       ),
     ).toEqual([]);
     expect(
       rules(
-        { funds_holder: 'OPERATOR', issuer: 'OPERATOR' },
+        { funds_holder: 'OPERATOR', funds_holder_party_id: null },
         { level: 'EVENT', eventStatus: 'LIVE' },
       ),
-    ).toEqual(['funds_holder:catalog.draft_only', 'issuer:catalog.draft_only']);
+    ).toEqual(['funds_holder:catalog.draft_only', 'funds_holder_party_id:catalog.draft_only']);
   });
 
   it('règles croisées : délais en ligne, dates', () => {

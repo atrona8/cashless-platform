@@ -12,7 +12,9 @@ describe('choix de PSP par événement (brouillon)', () => {
   beforeAll(async () => {
     w = await createPspWorld();
     org = w.fx.parties.ORG;
-    event = w.fx.eventId;
+    // Événement LEGACY inséré en base : celui du jeu d'essai, créé par l'API, est PLATFORM (E7,
+    // mission J).
+    event = await w.createEvent();
   });
   afterAll(async () => {
     await w?.close();

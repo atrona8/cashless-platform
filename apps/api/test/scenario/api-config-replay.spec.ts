@@ -39,7 +39,7 @@ describe('scénario de référence rejoué sur une configuration construite par 
   beforeAll(async () => {
     const idp = await FakeIdp.create();
     app = await createTestApp({ identity: idp });
-    fx = await createApiConfigFixture(app, idp);
+    fx = await createApiConfigFixture(app, idp, { fundsModel: 'LEGACY' });
     engine = app.get(LedgerEngineService);
     tx = app.get(TenantTx);
     prep = closingPrep(fx, tx);

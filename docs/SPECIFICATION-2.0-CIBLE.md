@@ -394,6 +394,18 @@ Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifi
 
 ### 4.4 Détenteur des fonds
 
+**Remplacé par ADR-313 (mission J) pour les grands livres `PLATFORM` : plus de deux détenteurs ni de
+compensation.** Pour tout grand livre d'événement ouvert après la migration `0106`
+(`ledger.funds_model = 'PLATFORM'`), la plateforme est l'**émetteur** des UV et la **titulaire** des
+comptes d'argent `A-BANQUE` et `A-PSP-<canal>` ; les comptes marchands des PSP sont à son nom.
+`event.funds_holder` désigne alors le **détenteur du guichet**, titulaire de `A-CAISSE-<série>` et
+de `A-TRANSIT` : leur solde est sa **dette** envers la plateforme (§11.2). Les droits des
+commerçants, de l'organisateur et du prestataire forment un seul versement au prestataire (§11.4).
+Les grands livres antérieurs (`LEGACY`) gardent les deux détenteurs décrits plus bas ;
+`event.funds_model` et `ledger.funds_model` sont immuables après l'ouverture du grand livre. L'API
+de création d'événement pose toujours `PLATFORM`. Le champ `issuer` du contrat est retiré (ADR-307).
+Concentration des fonds chez la plateforme : écart accepté (OP-N236) ; production fermée (OP-B3).
+
 Deux détenteurs d'argent par événement (ADR-292, ADR-294, ADR-302) :
 
 | Argent | Détenteur | Comptes |
@@ -429,7 +441,7 @@ Deux sortes de grands livres (`ledger.kind`, ADR-302) : un par **événement** (
 | G6 | Montants entiers en unités mineures (`bigint`), jamais de flottant | Types SQL, §5.5 |
 | G7 | Un compte non autorisé en négatif ne passe jamais du mauvais côté | Contrôle agrégé par compte dans `post_transaction` ; vue `hot_account_side_check` pour les comptes chauds |
 | G8 | Solde en cache = recalcul | Vue `balance_drift` |
-| G9 | Avant `CLOSED`, chaque détenteur détient exactement ce qu'il doit payer, l'argent en transit entre détenteurs est revenu à zéro et la liaison avec l'app est soldée (ADR-298, ADR-302) | Vue `holder_position` et condition de clôture (`CL019`) |
+| G9 | Avant `CLOSED`, chaque détenteur détient exactement ce qu'il doit payer, l'argent en transit entre détenteurs est revenu à zéro et la liaison avec l'app est soldée (ADR-298, ADR-302) | Vue `holder_position` et condition de clôture (`CL019`) **Remplacé par ADR-313 pour les grands livres `PLATFORM` (pas de compensation).** |
 | G10 | Liaison : pour chaque événement, `A-LIAISON-APP` du grand livre de l'événement plus `L-LIAISON-<événement>` du grand livre de l'app vaut zéro (ADR-302) | Les deux transactions liées sont écrites dans la même transaction SQL (`post_linked_pair`, même `link_id`) ; vue `liaison_drift` |
 
 Unités mineures : exposant ISO 4217 de la devise (XOF 0, XAF 0, EUR 2, USD 2).
@@ -446,7 +458,8 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur du guichet (`event.funds_holder`) | Un par caisse du guichet : espèces du tiroir | D | Non | Non |
 | `A-AUTRE-<moyen>` | ASSET | `OTHER_PAYMENT` | Détenteur du guichet | Un par moyen « Autre » : `WAVE`, `OM`, `TPE`, `VIREMENT`, `DIVERS` ; rapproché avec le relevé du compte de réception (ADR-293, ADR-298) | D | Non | Non |
 | `A-DETENTEUR-<titulaire>` | ASSET | `HOLDER_FUNDS` | Chaque détenteur | Argent du détenteur hors des comptes suivis (ADR-302) : `A-DETENTEUR-OPE` pour le prestataire (grand livre de l'app et grand livre de l'événement), `A-DETENTEUR-<détenteur>` pour le détenteur du guichet ; un seul si les deux se confondent. Reçoit les espèces comptées et les totaux « Autre » à la fermeture d'une session de caisse ; les versements en partent | D | Non | Non |
-| `A-COMP-TRANSIT` | ASSET | `COMPENSATION_TRANSIT` | Aucun (transit) | Compensation initiée entre les deux détenteurs, non confirmée (ADR-298) | D | Non | Non |
+| `A-COMP-TRANSIT` | ASSET | `COMPENSATION_TRANSIT` | Aucun (transit) | Compensation initiée entre les deux détenteurs, non confirmée (ADR-298) | D | Non | Non **Remplacé par ADR-313 pour les grands livres `PLATFORM` (pas de compensation).** |
+| `C-CONVERSION` | SUSPENSE | `CONVERSION` | Aucun | Compte de passage du modèle `PLATFORM` : l'argent reçu y entre, les UV en sortent ; solde nul à la fin de chaque transaction (ADR-313) | D | Non | Non |
 | `A-LIAISON-APP` | ASSET | `APP_LIAISON` | Prestataire | Grand livre de l'événement : UV venues du portefeuille de l'app, dont l'argent est dans le grand livre de l'app (ADR-302) | D | Non | Oui |
 | `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille de bracelet : crédits payés, perdus s'ils ne sont pas consommés à la fin de l'événement (ADR-302) | C | Non | **Jamais** |
 | `L-WAL-<id>-X` | CLAIM | `WALLET_PROMO` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille de bracelet : crédits offerts | C | Non | **Jamais** |
@@ -513,15 +526,29 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `PLATFORM_FEE` | Redevance de la plateforme, si `IN_POOL` | `L-OPE-REDEV` (TTC) | `L-PLT-REDEV` (HT) + `L-PLT-TVA` | Assiette : frais HT du prestataire ; dans le grand livre de l'app, à l'arrêté mensuel (§6.6, ADR-305) |
 | `ANOMALY_RESOLUTION` | Décision sur une anomalie | `L-ORG-PERTES` ou `L-OPE-PERTES`, selon `offline_loss_bearer` | `S-ATTENTE` | Source `BACKOFFICE` obligatoire (contrainte), deux personnes |
 | `CASH_CLOSE` | Fermeture d'une session de caisse | `A-DETENTEUR-<détenteur du guichet>` (compté et totaux « Autre ») + `L-ORG-PERTES` ou `L-OPE-PERTES` si manque | `A-CAISSE-<n>` (théorique), `A-AUTRE-<moyen>` (totaux de la session) | Surplus d'espèces : sens inverse. Payeur selon `cash_diff_bearer`. Le rapprochement des achats « Autre » se poursuit ligne à ligne après la fermeture (§11.3, ADR-302) |
+| `DESK_DEBT_TO_OPERATOR` | Passage en créance d'une dette du guichet non versée, modèle `PLATFORM` (ADR-313) | `L-OPE-PERTES` | `A-TRANSIT` | Source `BACKOFFICE`, demande `DESK_DEBT_WRITEOFF` approuvée par deux `PLATFORM_ADMIN` ; refusée avant `ends_at` + `desk_debt_writeoff_delay_days` (15 jours, provisoire, §17.2) (`CL019`) et hors modèle `PLATFORM` (`CL001`) ; montant = reste dû (`desk_debt.outstanding`) |
+| `CASH_DEPOSIT` (`PLATFORM`) | Dépôt des espèces en banque, modèle `PLATFORM` (ADR-313) | `A-BANQUE` | `A-TRANSIT` | Solde la dette du guichet ; ne crée jamais d'UV ; maintenu en `PLATFORM` malgré le retrait de §14.4 |
 | `PSP_SETTLEMENT` | Grand livre de l'app : versement net d'un PSP sur le compte du prestataire | `A-DETENTEUR-OPE` | `A-PSP-<canal>` | Rapproché avec le relevé du PSP |
 | `CHARGEBACK` | Grand livre de l'app : contestation d'un achat d'UV par carte | `L-APP` (jusqu'au solde) + `L-OPE-PERTES` pour le reste | `A-PSP-<canal>` (peut passer en négatif, ADR-133) | Portefeuille bloqué si le solde ne suffit pas (ADR-77) ; ce blocage ne lève jamais un blocage d'une autre cause (ADR-134, §6.1). Le grand livre de l'app ne se verrouille pas : pas de contestation tardive (ADR-302) |
 | `BREAKAGE` | Fin de l'événement (début du règlement), ou restitution d'un bracelet qui a encore un solde payé (ADR-302) | `L-WAL-P` | `L-ORG-CASSE` + `L-OPE-CASSE`, ou `L-LEGAL-CASSE` | Partage selon `breakage_organizer_bps` (§5.5) ; avec `breakage_destination = OPERATOR`, 100 % à `L-OPE-CASSE` et `breakage_organizer_bps` ignoré (ADR-205) ; destination bornée par la loi. Jamais sur un portefeuille de l'app |
 | `PAYOUT_INITIATED` | Ordre de versement | `L-MCH`, `L-*-VERS` ou `L-LEGAL-CASSE` | `L-VERS-ENCOURS` | Montant ≤ droit net ; le droit est gelé |
 | `PAYOUT_CONFIRMED` | Confirmation de la banque ou du PSP | `L-VERS-ENCOURS` | `A-DETENTEUR-<titulaire>` du payeur (ADR-294, ADR-302) | L'argent ne quitte le pool qu'ici |
 | `PAYOUT_FAILED` | Échec du versement | `L-VERS-ENCOURS` | Compte d'origine | Le droit est recrédité |
-| `HOLDER_COMPENSATION` | Initiation du virement de compensation entre les deux détenteurs (ADR-294, ADR-298) | `A-COMP-TRANSIT` | `A-DETENTEUR-<titulaire>` du payeur | Montant calculé par `holder_position` (§11.5). Validation et délai des versements (ADR-295, ADR-296). Aucun droit ne change. Échec : `REVERSAL` de cette transaction |
-| `HOLDER_COMPENSATION_CONFIRMED` | Arrivée du virement de compensation | `A-DETENTEUR-<titulaire>` du bénéficiaire | `A-COMP-TRANSIT` | Liée à son initiation ; une seule confirmation par initiation |
+| `HOLDER_COMPENSATION` | Initiation du virement de compensation entre les deux détenteurs (ADR-294, ADR-298) | `A-COMP-TRANSIT` | `A-DETENTEUR-<titulaire>` du payeur | Montant calculé par `holder_position` (§11.5). Validation et délai des versements (ADR-295, ADR-296). Aucun droit ne change. Échec : `REVERSAL` de cette transaction **Remplacé par ADR-313 pour les grands livres `PLATFORM` (pas de compensation).** |
+| `HOLDER_COMPENSATION_CONFIRMED` | Arrivée du virement de compensation | `A-DETENTEUR-<titulaire>` du bénéficiaire | `A-COMP-TRANSIT` | Liée à son initiation ; une seule confirmation par initiation **Remplacé par ADR-313 pour les grands livres `PLATFORM` (pas de compensation).** |
 | `ADJUSTMENT` | Correction manuelle | Libre | Libre | Source `BACKOFFICE` obligatoire (contrainte), deux personnes, motif |
+
+**Achats d'UV en modèle `PLATFORM` (ADR-313).** `TOPUP` et `TOPUP_CASH` s'écrivent en deux temps
+dans **une** transaction : l'argent reçu (`A-PSP-<canal>` ou `A-CAISSE-<n>`) est crédité à
+`C-CONVERSION`, puis `C-CONVERSION` est débité vers `L-WAL-P`, au taux fixe 1 UV = 1 FCFA (base XOF,
+ADR-275). Les frais PSP restent hors de `C-CONVERSION`. Une garde de fin de transaction
+(`post_transaction`, `CL001` « Conversion en UV : écriture incomplète ») refuse : (1) un
+`C-CONVERSION` non soldé ; (2) un `TOPUP` ou `TOPUP_CASH` dont les crédits de `L-WAL-P` ne sont pas
+égaux aux débits de `C-CONVERSION` ; (3) un type autre que `TOPUP`, `TOPUP_CASH` ou `REVERSAL` qui
+touche `C-CONVERSION` ; (4) un `TOPUP` ou `TOPUP_CASH` qui ne fait pas entrer l'argent par le débit
+d'un compte `ASSET` de la même transaction (« UV sans argent reçu »). Un solde net non nul de
+`C-CONVERSION` est refusé plus tôt par le contrôle de solde par compte (`CL007`). Un `CASH_DEPOSIT`
+ne crée jamais d'UV. En `LEGACY`, les lignes sont inchangées.
 
 Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC` (V2 : passerelle, jamais en V1, ADR-304), `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
 
@@ -771,6 +798,11 @@ Le système est conçu pour que les crédits restent un **instrument à usage li
 5. **Durée limitée.** Les UV d'un bracelet sont perdues à la fin de l'événement (casse, §12). Les UV de l'app n'ont pas de date de fin (ADR-302) : **exception**, à valider par le juriste.
 6. **Plafonds paramétrables** par profil de législation (§6.3), sans valeur codée en dur.
 7. **Réversibilité.** Si le juriste conclut que l'exemption ne s'applique pas, le détenteur des fonds (§4.4, ADR-11) DOIT pouvoir être un établissement agréé partenaire sans changer le grand livre ni les API. Avec deux détenteurs (ADR-294), l'application de cette règle à l'argent encaissé par le prestataire dans l'app est un **point ouvert**, à trancher avec l'avis du juriste (`CHANGEMENTS_2.0.md`).
+
+**Modèle `PLATFORM` (ADR-313).** Le réseau garde **un seul émetteur** (la plateforme) pour tous les
+prestataires ; les règles 1 à 7 ci-dessus s'appliquent à ses UV sans changement, et la conversion
+explicite ne change pas à elle seule leur qualification juridique : celle-ci dépend de ces règles et
+de l'avis écrit du juriste (OP-B3, OP-N236).
 
 **Avis du juriste exigé** (ADR-302). Les exceptions aux règles 1 et 5 font sortir le portefeuille de l'app des conditions retenues pour l'instrument à usage limité. Il NE DOIT PAS être servi en production sans l'avis écrit du juriste (mode `APP_WALLET` absent de `app_modes_allowed` du pays, §4.2, §6.7, ADR-306). La perte des UV non consommées d'un bracelet est aussi à faire valider (droit de la consommation).
 
@@ -1413,6 +1445,16 @@ Une caisse du guichet (`A-CAISSE-<série>`) existe par terminal `TOPUP_DESK`, cr
 
 À la fermeture, `CASH_CLOSE` met le compté et les totaux « Autre » sur `A-DETENTEUR-<détenteur>` et passe l'écart au payeur désigné par `contract.cash_diff_bearer` ; un surplus s'écrit en sens inverse. Le caissier déclare le total reçu par moyen « Autre » ; un écart s'impute de la même façon (ADR-293). Le dépôt des espèces en banque n'est plus suivi (`CASH_DEPOSIT` retiré, ADR-302).
 
+**Dette du guichet (modèle `PLATFORM`, ADR-313).** Les espèces encaissées appartiennent à la
+plateforme : le solde de `A-CAISSE-<série>` puis de `A-TRANSIT`, au nom du détenteur du guichet, est
+sa **dette** (vue `desk_debt`). `CASH_CLOSE` l'arrête au compté ; `CASH_DEPOSIT` (`A-BANQUE` /
+`A-TRANSIT`) la solde ; un dépôt supérieur est refusé par le solde non négatif de `A-TRANSIT`. Le
+passage en `SETTLING` est refusé tant qu'elle reste (condition `DESK_DEBT_OPEN`, `CL019`, §12.1).
+Après `ends_at` + 15 jours (`desk_debt_writeoff_delay_days`, provisoire, §17.2), deux
+`PLATFORM_ADMIN` la passent en créance sur le prestataire (`DESK_DEBT_TO_OPERATOR`, débit
+`L-OPE-PERTES`), retenue sur son versement ; aucune dette n'est effacée. Limite connue : le passage
+en créance n'est pas servi à un `PLATFORM_ADMIN` par HTTP (ADR-315, OP-N237).
+
 ### 11.3 Rapprochements
 
 Chaque relevé PSP (grand livre de l'app) ou d'un compte de réception « Autre » est importé dans `external_statement_line` et rapproché ligne à ligne avec une transaction (`matched_tx_id`). Une ligne est unique par compte, source et référence externe (ADR-200). Le rapprochement automatique n'a lieu que si la ligne a le signe du mouvement net et un montant égal au net ou au brut (ADR-202). Un compte `A-PSP-*` est rapproché quand toutes ses lignes le sont et que les soldes concordent. La plateforme n'accède à aucun compte d'un détenteur (ADR-302) : le relevé d'un compte de réception « Autre » est un export fourni par le détenteur pour la durée de l'événement ; ses autres mouvements, et ceux de ses autres comptes, ne sont pas suivis.
@@ -1456,9 +1498,26 @@ Chaque relevé PSP (grand livre de l'app) ou d'un compte de réception « Autre 
 
 Table `payout` : bénéficiaire, montant, moyen (`method`, dont `ORANGE_MONEY`), date prévue, statut (préparé, bloqué avec motif, contesté, à payer, `CONFIRMED`, `FAILED`), valideur, confirmateur(s), référence externe, transactions d'initiation et de règlement. Un versement « à payer » depuis plus de 48 h sans résultat DOIT déclencher une alerte.
 
+**Versement unique au prestataire (modèle `PLATFORM`, ADR-313).** Les droits des commerçants, de
+l'organisateur et du prestataire forment **un seul versement par événement**, de la plateforme au
+prestataire, qui paie ses organisateurs et commerçants hors du système ; la redevance de la
+plateforme reste à part. Le montant est la **somme signée** des droits nets de ces trois parties,
+créance restante comprise (retenue) ; il est refusé (`CL055`) s'il est nul ou négatif. Les lignes de
+`PAYOUT_INITIATED` soldent chaque droit (débit s'il est positif, crédit s'il est négatif) contre
+`L-VERS-ENCOURS`. En `PLATFORM`, les bénéficiaires admis par la base sont `OPERATOR`, `PLATFORM` et
+`LEGAL` (casse due au compte légal) ; un versement à un commerçant ou à l'organisateur est refusé
+(`CL001`). Le justificatif, ligne par ligne, est la vue `operator_payout_justification`
+(`getOperatorPayoutJustification`). Calendrier, validation et blocage : ceux de §11.4 ci-dessus,
+repris par la mission F. En `LEGACY` : inchangé.
+
 Le dépôt sert encore le cycle d'ADR-204 (lot préparé par une personne, `requestPayoutBatch`, validé par une seconde) : préparation automatique, calendrier, réglages, blocage, contestation et validation de la redevance par la plateforme sont **à servir**.
 
 ### 11.5 Compensation entre les deux détenteurs
+
+> **Remplacé par ADR-313 pour les grands livres `PLATFORM`** : plus de compensation entre détenteurs
+> ; la plateforme est seule détentrice de l'argent, le détenteur du guichet lui doit les espèces
+> (§11.2) et un seul versement va au prestataire (§11.4). Ce qui suit ne vaut que pour les grands
+> livres `LEGACY`.
 
 (ADR-294, ADR-298, ADR-302.) L'argent d'un événement est chez deux détenteurs : le prestataire (UV venues de l'app : `A-LIAISON-APP`, puis `A-DETENTEUR-OPE` après le règlement de la liaison) et le détenteur du guichet (`A-CAISSE-*`, `A-AUTRE-*`, `A-DETENTEUR-<détenteur>`). Si le détenteur des fonds est le prestataire, les deux se confondent : la liaison se règle quand même, mais aucune compensation n'est écrite.
 
@@ -1535,6 +1594,12 @@ lock_settled_ledger(grand livre) — appelée aussi plus tard, quand les soldes 
 ```
 
 Les autres conditions (caisses comptées, achats « Autre » rapprochés, terminaux remontés) DOIVENT être contrôlées par le back-office avant l'appel. La base applique le statut du grand livre (§5.4, étape 4). Le moteur d'écritures DOIT en plus refuser tout type qui n'est pas dans la colonne « Types acceptés » du statut de l'événement (`VALIDATION_FAILED`), avant d'appeler `post_transaction`.
+
+**Condition `DESK_DEBT_OPEN` (modèle `PLATFORM`, ADR-313).** Le passage vers `SETTLING` est refusé
+(`CL019`, 409 `CLOSING_CONDITION_NOT_MET`, motif : montant dû en XOF) tant que `A-TRANSIT` et toute
+`A-CAISSE-*` du grand livre ne sont pas soldés. Avant ce passage, le serveur appelle
+`check_issuance_coverage` : un écart de couverture (`converti − émis ≠ 0`) ouvre l'anomalie
+`ISSUANCE_COVERAGE_GAP` et refuse le passage. En `LEGACY` : sans effet.
 
 | Statut de l'événement | Grand livre | Types acceptés | Condition pour passer au suivant |
 |---|---|---|---|

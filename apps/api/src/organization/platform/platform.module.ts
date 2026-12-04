@@ -7,12 +7,25 @@ import { PlatformConfigController } from '../../configuration/platform-config.co
 import { JurisdictionController } from './jurisdiction.controller';
 import { OperatorsController } from './operators.controller';
 import { OperatorsService } from './operators.service';
+import { PlatformLedgerController } from './platform-ledger.controller';
+import { PlatformLedgerService } from './platform-ledger.service';
 import { PlatformAccess } from './platform-access';
 import { PlatformApprovalActions } from './platform-approval-actions';
 
 @Module({
-  controllers: [JurisdictionController, OperatorsController, PlatformConfigController],
-  providers: [PlatformAccess, OperatorsService, JurisdictionService, PlatformApprovalActions],
+  controllers: [
+    JurisdictionController,
+    OperatorsController,
+    PlatformConfigController,
+    PlatformLedgerController,
+  ],
+  providers: [
+    PlatformAccess,
+    PlatformLedgerService,
+    OperatorsService,
+    JurisdictionService,
+    PlatformApprovalActions,
+  ],
   exports: [PlatformAccess, OperatorsService, JurisdictionService],
 })
 export class PlatformModule {}

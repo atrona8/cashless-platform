@@ -155,7 +155,11 @@ export class LedgerEngineService {
     // validée entre la lecture et l'écriture fausse la répartition et la base refuse le solde interdit).
     if (command.type === 'CHARGEBACK') await lockWalletPaidBalance(client, command);
     const { command: enriched, balances } = await enrich(client, command);
-    const buildContext: BuildContext = { config, ...(balances ? { balances } : {}) };
+    const buildContext: BuildContext = {
+      config,
+      fundsModel: context.fundsModel,
+      ...(balances ? { balances } : {}),
+    };
     if (command.type === 'REVERSAL') {
       buildContext.original = await readOriginalLines(
         client,

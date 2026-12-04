@@ -288,6 +288,43 @@ const ADDED_OPERATIONS_11B = [
   'upsertPhoneModel',
   'deletePhoneModel',
 ];
+/**
+ * Mission J (conversion en UV, ADR-313, WP04) : ajouts et retraits décidés par le porteur le 03/12/2026 ; le
+ * retrait d'`issuer` est une entrée `admitted_removals` de `contract-baseline.json`.
+ */
+const ADDED_BY_J = [
+  'components.schemas.FundsHolder.description : valeur modifiée',
+  'components.schemas.Event.properties.issuer : retiré',
+  'components.schemas.Event.properties.funds_model : clé ajoutée',
+  'components.schemas.EventCreate.properties.issuer : retiré',
+  'components.schemas.EventUpdate.properties.issuer : retiré',
+];
+const ADDED_OPERATIONS_J = [
+  'getDeskDebt',
+  'requestDeskDebtWriteoff',
+  'getOperatorPayoutJustification',
+  'getPlatformCashPosition',
+  'listIssuanceCoverage',
+];
+const ADDED_PATHS_J = [
+  '/ledgers/{ledger_id}/desk-debt',
+  '/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests',
+  '/ledgers/{ledger_id}/operator-payout-justification',
+  '/platform/cash-position',
+  '/platform/issuance-coverage',
+];
+const ADDED_SCHEMAS_J = [
+  'DeskDebt',
+  'DeskDebtWriteoffRequest',
+  'FundsModel',
+  'IssuanceCoverage',
+  'IssuanceCoverageItem',
+  'OperatorPayoutJustification',
+  'OperatorPayoutJustificationLine',
+  'PlatformCashAccount',
+  'PlatformCashEvent',
+  'PlatformCashPosition',
+];
 const ADDED_SCHEMAS_11B = [
   'StaffProfile',
   'StaffAssignment',
@@ -444,7 +481,8 @@ describe('contrat de la mission 9b (C-002)', () => {
           !ADDED_BY_11B.includes(entry) &&
           !ADDED_BY_12B1.includes(entry) &&
           !ADDED_BY_12B2.includes(entry) &&
-          !ADDED_BY_A.includes(entry),
+          !ADDED_BY_A.includes(entry) &&
+          !ADDED_BY_J.includes(entry),
       ),
     ).toEqual([]);
   });
@@ -584,18 +622,19 @@ describe('contrat de la mission 9b (C-002)', () => {
     );
     // Onze opérations, dix chemins, dix-huit schémas : les listes ci-dessus, ni plus ni moins.
     const newOps = [...nextOps.keys()].filter(
-      (id) => !baseOps.has(id) && !ADDED_OPERATIONS.includes(id),
+      (id) =>
+        !baseOps.has(id) && !ADDED_OPERATIONS.includes(id) && !ADDED_OPERATIONS_J.includes(id),
     );
     expect(newOps.sort()).toEqual([...ADDED_OPERATIONS_11B].sort());
     expect(newOps).toHaveLength(11);
     const basePaths = Object.keys(obj(base.paths, 'paths'));
     const newPaths = Object.keys(obj(next.paths, 'paths')).filter(
-      (p) => !basePaths.includes(p) && !ADDED_PATHS.includes(p),
+      (p) => !basePaths.includes(p) && !ADDED_PATHS.includes(p) && !ADDED_PATHS_J.includes(p),
     );
     expect(newPaths.sort()).toEqual([...ADDED_PATHS_11B].sort());
     const schemas = (doc: Obj): Obj => obj(obj(doc.components, 'c').schemas, 's');
     const newSchemas = Object.keys(schemas(next)).filter(
-      (n) => !(n in schemas(base)) && !ADDED_SCHEMAS.includes(n),
+      (n) => !(n in schemas(base)) && !ADDED_SCHEMAS.includes(n) && !ADDED_SCHEMAS_J.includes(n),
     );
     expect(newSchemas.sort()).toEqual([...ADDED_SCHEMAS_11B].sort());
     expect(newSchemas).toHaveLength(18);
@@ -645,7 +684,8 @@ describe('contrat de la mission 9b (C-002)', () => {
 
   it('ajoute exactement les 18 opérations listées', () => {
     const added = [...nextOps.keys()].filter(
-      (id) => !baseOps.has(id) && !ADDED_OPERATIONS_11B.includes(id),
+      (id) =>
+        !baseOps.has(id) && !ADDED_OPERATIONS_11B.includes(id) && !ADDED_OPERATIONS_J.includes(id),
     );
     expect(added.sort()).toEqual([...ADDED_OPERATIONS].sort());
     // 20 - 2 : moins `postLateAdjustment` et `createRefundRequest`, retirés par la mission B (ADR-307).
@@ -655,7 +695,7 @@ describe('contrat de la mission 9b (C-002)', () => {
   it('ajoute exactement 17 chemins (plus aucune méthode ajoutée à /refund-requests)', () => {
     const basePaths = Object.keys(obj(base.paths, 'paths'));
     const added = Object.keys(obj(next.paths, 'paths')).filter(
-      (p) => !basePaths.includes(p) && !ADDED_PATHS_11B.includes(p),
+      (p) => !basePaths.includes(p) && !ADDED_PATHS_11B.includes(p) && !ADDED_PATHS_J.includes(p),
     );
     // 18 - 1 : moins `/ledgers/{ledger_id}/late-adjustments`, retiré par la mission B (ADR-307). Le 19e
     // ajout (`POST /refund-requests`) disparaît avec le chemin entier, retiré lui aussi.
@@ -668,7 +708,10 @@ describe('contrat de la mission 9b (C-002)', () => {
   it('ajoute exactement les 17 schémas listés', () => {
     const baseSchemas = Object.keys(obj(obj(base.components, 'c').schemas, 's'));
     const added = Object.keys(obj(obj(next.components, 'c').schemas, 's')).filter(
-      (name) => !baseSchemas.includes(name) && !ADDED_SCHEMAS_11B.includes(name),
+      (name) =>
+        !baseSchemas.includes(name) &&
+        !ADDED_SCHEMAS_11B.includes(name) &&
+        !ADDED_SCHEMAS_J.includes(name),
     );
     expect(added.sort()).toEqual([...ADDED_SCHEMAS].sort());
     // 19 - 2 : moins `LateAdjustmentRequest` et `RefundRequestBackofficeCreate`, retirés par la mission B (ADR-307).
@@ -781,7 +824,8 @@ describe('contrat de la mission 9b (C-002)', () => {
         !REMOVED_BY_B.includes(e) &&
         !ADDED_BY_11B.includes(e) &&
         !ADDED_BY_12B1.includes(e) &&
-        !ADDED_BY_12B2.includes(e),
+        !ADDED_BY_12B2.includes(e) &&
+        !ADDED_BY_J.includes(e),
     );
     expect(refused.length).toBeGreaterThan(0);
   });

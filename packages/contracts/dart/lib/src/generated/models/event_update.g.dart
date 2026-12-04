@@ -18,7 +18,6 @@ EventUpdate _$EventUpdateFromJson(Map<String, dynamic> json) => EventUpdate(
   contractId: json['contract_id'] as String?,
   fundsHolder: $enumDecodeNullable(_$FundsHolderEnumMap, json['funds_holder']),
   fundsHolderPartyId: json['funds_holder_party_id'] as String?,
-  issuer: $enumDecodeNullable(_$EventUpdateIssuerEnumMap, json['issuer']),
   identityMode: $enumDecodeNullable(
     _$EventUpdateIdentityModeEnumMap,
     json['identity_mode'],
@@ -56,7 +55,6 @@ Map<String, dynamic> _$EventUpdateToJson(EventUpdate instance) =>
       'contract_id': instance.contractId,
       'funds_holder': instance.fundsHolder,
       'funds_holder_party_id': instance.fundsHolderPartyId,
-      'issuer': instance.issuer,
       'identity_mode': instance.identityMode,
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
@@ -79,11 +77,6 @@ const _$FundsHolderEnumMap = {
   FundsHolder.organizer: 'ORGANIZER',
   FundsHolder.valueOperator: 'OPERATOR',
   FundsHolder.thirdParty: 'THIRD_PARTY',
-};
-
-const _$EventUpdateIssuerEnumMap = {
-  EventUpdateIssuer.organizer: 'ORGANIZER',
-  EventUpdateIssuer.valueOperator: 'OPERATOR',
 };
 
 const _$EventUpdateIdentityModeEnumMap = {

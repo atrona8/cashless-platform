@@ -7,7 +7,6 @@ import 'package:json_annotation/json_annotation.dart';
 import 'currency.dart';
 import 'event_create_activation_modes.dart';
 import 'event_create_identity_mode.dart';
-import 'event_create_issuer.dart';
 import 'event_create_lost_media_policy.dart';
 import 'funds_holder.dart';
 
@@ -25,7 +24,6 @@ class EventCreate {
     required this.timezone,
     required this.jurisdictionId,
     required this.fundsHolder,
-    this.issuer = EventCreateIssuer.organizer,
     this.startsAt,
     this.endsAt,
     this.contractId,
@@ -57,7 +55,6 @@ class EventCreate {
   final FundsHolder fundsHolder;
   @JsonKey(name: 'funds_holder_party_id')
   final String? fundsHolderPartyId;
-  final EventCreateIssuer issuer;
   @JsonKey(name: 'identity_mode')
   final EventCreateIdentityMode? identityMode;
   @JsonKey(name: 'activation_modes')

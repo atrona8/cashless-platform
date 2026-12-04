@@ -115,7 +115,6 @@ describe('catalogue des réglages', () => {
       'cash_refund_single_max',
       'reversal_window_minutes',
       'funds_holder',
-      'issuer',
       'spend_order',
       'psp_fee_bearer',
     ];

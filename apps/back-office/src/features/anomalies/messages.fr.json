@@ -56,5 +56,6 @@
   "kind.PSP_TOPUP_OVER_LIMIT": "Recharge au-dessus du plafond",
   "kind.EDGE_REPLAY_FAILED": "Rejeu du serveur local en échec",
   "kind.CARD_VELOCITY": "Cadence de paiements par carte",
-  "kind.PSP_TOPUP_NOT_CREDITED": "Recharge non créditée"
+  "kind.PSP_TOPUP_NOT_CREDITED": "Recharge non créditée",
+  "kind.ISSUANCE_COVERAGE_GAP": "Écart de couverture de l'émission"
 }

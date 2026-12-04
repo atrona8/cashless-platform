@@ -111,6 +111,22 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005",
+      "username": "plateforme.demo",
+      "email": "plateforme.demo@demo.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Plateforme",
+      "lastName": "Démo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${CASHLESS_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

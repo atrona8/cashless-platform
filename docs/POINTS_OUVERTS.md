@@ -13,7 +13,7 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 
 | Point | Sujet | Bloque le code | Bloque la production | Qui décide |
 |---|---|---|---|---|
-| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | Levé pour les missions A à I (décision du porteur du 01/12/2026) ; **Oui** hors de ces missions | **Oui** | Porteur du projet, avec le juriste |
+| OP-B3 | Régime réglementaire de l'argent (monnaie électronique) : specs en refonte, mission 11c en pause (30/11/2026) | Levé pour les missions A à I (décision du porteur du 01/12/2026) et J (03/12/2026) ; **Oui** hors de ces missions | **Oui** | Porteur du projet, avec le juriste |
 | OP-N3 | Taxes, caution acquise, correspondance SYSCOHADA (la casse est tranchée : ADR-67) | Non | **Oui** | Expert-comptable |
 | OP-N11 | Région d'hébergement AWS : Paris (`eu-west-3`) retenue à titre provisoire (ADR-65) | Non | **Oui** (confirmation) | Mesure de latence et juriste |
 | OP-N12 | Durées de conservation des données | Non | **Oui** | Juriste |
@@ -217,6 +217,16 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N227 | Commentaire de `closing/calculators/breakage.ts` contredisait le constructeur (`OPERATOR` : toute la casse à `OPE_CASSE`) ; antérieur à la mission, commentaire corrigé (mission B) | Non | Non | — (corrigé) |
 | OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
 | OP-N229 | Restes du contrat non listés dans `api-changes.md` : étiquette « App client », texte de `personal_phone`, règle `PER_REFUND`, valeur `NET_OF_REFUNDS`, commentaires `REFUND_WINDOW` de `shared-rules` (mission B) | Non | Non | Porteur ; mission D pour `personal_phone` et « App client » |
+| OP-N236 | Mission J : la plateforme détient l'argent de tous les événements, de tous les prestataires (concentration) ; séparation par grand livre d'événement et contrôle de couverture seulement, pas de compte cantonné (ADR-313) | Non | **Oui** (avec OP-B3 : avis écrit du juriste, compte cantonné à étudier) | Porteur, avec le juriste et la banque |
+| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315) | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux prestataires |
+| OP-N238 | Mission J : `/platform/cash-position` renvoie 409 s'il y a plusieurs devises, contre « une position par devise, aucun refus » (spec J) | Non | Non | Porteur (décision à demander) |
+| OP-N239 | Mission J : l'export comptable ne traite pas la plateforme comme entité exportable (404) | Non | Non | Porteur ; mission des exports |
+| OP-N240 | Mission J : le relevé CSV du festivalier ne montre qu'une ligne par recharge (les deux temps de la conversion sont dans les lignes du grand livre) | Non | Non | Porteur (décision à demander) |
+| OP-N241 | Mission J : le purpose `CONVERSION` (compte `C-CONVERSION`) n'a pas de correspondance comptable (« non mappé ») | Non | Non | Mission des exports comptables |
+| OP-N242 | ~~Mission J : un `ADJUSTMENT` à deux personnes peut créditer des UV sans conversion ; la plateforme le voit par `credited_other`, hors de l'écart~~ **Levé le 04/12/2026** (migration `0110`, ADR-316 : crédit refusé, `credited_other` dans l'écart) | Non | Non | — |
+| OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
+| OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
+| OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -251,6 +261,8 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 - **Décision du porteur du 01/12/2026** : « bloque le code » **levé pour les missions A à I** de la refonte, qui suivent
   la SPEC 2.0 (`PROMPTS-A-ENVOYER.md`) ; **bloque la production : toujours Oui** jusqu'à l'avis écrit du juriste (seul
   le mode `NONE` de l'app en production d'ici là). Ordre retenu : A, puis B.
+- **Décision du porteur du 03/12/2026** : la levée de « bloque le code » vaut aussi pour la **mission J** (conversion en
+  UV, ADR-313) ; bloque la production : toujours Oui.
 
 ## 2. Points qui ne bloquent pas le code
 
@@ -4220,3 +4232,144 @@ Mission `back-office-web-01M8W82D`, WP07, consigné par WP09. **Bloque la produc
 - **Constat.** Le champ du numéro est vidé après une recherche partie ; si le format E.164 est invalide, la recherche
   n'est pas envoyée et le champ garde le numéro saisi (rien n'est écrit dans l'URL ni le journal).
 - **Risque.** Donnée personnelle laissée à l'écran jusqu'à correction ; aucun stockage.
+
+### OP-N236 — Concentration des fonds chez la plateforme (3 décembre 2026)
+
+Mission `conversion-uv-01M8VE70` (J), plan, décision du porteur `01M8Y6FK81X1X9KW61Z515TVR9` (option A). Écart de
+sécurité accepté (règle 3). **Bloque la production : oui**, avec OP-B3.
+
+- **Constat.** Pour tout grand livre ouvert après la migration 0106, la plateforme est l'émetteur des UV et la
+  titulaire des comptes d'argent de tous les événements de tous les prestataires (ADR-313). Avant, l'argent était
+  réparti entre prestataires, organisateurs et tiers.
+- **Risque.** Une erreur, une fraude, une saisie ou une défaillance de la plateforme touche tous les événements à la
+  fois ; sans compte cantonné, l'argent des festivaliers est exposé aux créanciers de la plateforme.
+- **Mesures dans le système.** Argent suivi par grand livre d'événement (une transaction ne touche qu'un grand livre) ;
+  contrôle de couverture par événement et par devise, anomalie si l'écart n'est pas nul.
+- **Tests qui échouent si la limite s'élargit.**
+  `packages/ledger-sql/tests/tests_platform_views_payout.sql`, section 4 (« P4 : une ligne visant un
+  compte d'un autre grand livre est refusée », « P4 : rien n'est écrit dans l'autre grand livre », «
+  écart provoqué : émis sans conversion = -700 », « grand livre couvert : écart nul ») ; étapes de
+  couverture nulle de la même suite (« étape 0 » à « étape 3 : … écart nul ») ;
+  `tests_conversion_guard.sql` (quatre gardes).
+- **Mission qui le lève.** Aucune mission de code : avis écrit du juriste (OP-B3) et décision sur un compte bancaire
+  cantonné au nom de la plateforme. **Condition de levée** : avis du juriste reçu et compte cantonné ouvert ou écarté
+  par écrit.
+- **Questions ajoutées pour le juriste** : compte cantonné ; rôle du prestataire qui reçoit l'argent de ses
+  commerçants (décision `01M8VEJSA8NZ72TY0566EGPCWD`) ; dette du détenteur du guichet envers la plateforme.
+
+### OP-N237 — Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (4 décembre 2026)
+
+Mission `conversion-uv-01M8VE70` (J), lots WP06 à WP09, décision du porteur du 04/12/2026 (ADR-315).
+Écart de sécurité consigné (règle 3) : un droit prévu par le contrat n'est pas servi. **Bloque la
+production : oui**, avec OP-B3, pour exploiter le modèle `PLATFORM` (à confirmer par le porteur).
+
+- **Constat.** Un `PLATFORM_ADMIN` n'a pas de prestataire de transaction sur `/ledgers/{id}/…` ni
+  sur les décisions de `/approval-requests` : il reçoit 403. Trois effets, une seule cause : (1)
+  `requestDeskDebtWriteoff` (passage en créance) n'est pas atteignable par HTTP, il n'est prouvé que
+  par les services ; (2) `getOperatorPayoutJustification` annonce `PLATFORM_ADMIN` au contrat mais
+  répond 403, comme les routes voisines de versement ; (3) aucune configuration PSP au titulaire
+  plateforme n'est créable par l'API (route réservée à `OPERATOR_ADMIN`) : aucune recharge PSP par
+  l'API sur un événement `PLATFORM`. La démonstration pose cette configuration avec le rôle
+  propriétaire de la base (développement seulement, refus de `NODE_ENV=production`).
+- **Risque.** Une dette de guichet non versée ne se passe pas en créance par l'API ; aucune recharge
+  PSP de bout en bout sans pose manuelle. Aucun droit n'est élargi : le 403 est plus strict que le
+  contrat.
+- **Mesures dans le système.** 403 figé par des tests ; passage en créance prouvé par les services
+  (deux `PLATFORM_ADMIN`, délai, montant `outstanding`) ; configuration plateforme refusée aux rôles
+  de prestataire.
+- **Tests qui échouent si la limite s'élargit.** `desk-debt.spec.ts` (« limite connue : un
+  PLATFORM_ADMIN sans prestataire reçoit 403 par HTTP (droit non élargi) »),
+  `operator-payout.spec.ts` (cas `PLATFORM_ADMIN` (403)), `platform-reads.spec.ts` (création et
+  activation
+  d'une configuration plateforme : 403 pour les rôles de prestataire).
+- **Mission qui le lève.** Mission d'accès de la plateforme aux prestataires (« Mission P », à
+  lancer, entrée dans `PROMPTS-A-ENVOYER.md`). **Condition de levée** : un `PLATFORM_ADMIN` atteint
+  ces routes avec un prestataire de transaction explicite et journalisé ; il peut créer une
+  configuration PSP au titulaire plateforme ; les tests de 403 deviennent des tests d'accès ;
+  `x-roles-matrix.spec.ts` couvre `requestDeskDebtWriteoff`, `getDeskDebt` et
+  `getOperatorPayoutJustification` pour ce rôle.
+
+### OP-N238 — `/platform/cash-position` : 409 s'il y a plusieurs devises (4 décembre 2026)
+
+Mission J, relecture de WP08. Le contrat ne décrit qu'une devise par réponse ; le serveur refuse
+(409) s'il en trouve plusieurs, ce qui contredit la spec de J (une position par devise, aucun
+refus). Sans effet aujourd'hui : un seul pays, XOF. **Décision du porteur à demander** : refuser
+(contrat actuel) ou servir une position par devise (changement de contrat, rétrocompatible par
+ajout). Bloque la production : non. Levé par : la décision, puis un lot du contrat et du serveur. La
+démonstration reste en XOF.
+
+Performance des deux lectures `/platform/*` (mesure du 04/12/2026, batterie complète) : elles
+parcourent les prestataires actifs un par un, chacun dans sa transaction cloisonnée (aucun droit
+nouveau). Environ 6 ms par prestataire, linéaire : 120 ms pour 15, 3,2 à 3,5 s pour 588. Pistes :
+lecture en parallèle bornée, ou vue agrégée réservée à la plateforme (droit nouveau : décision du
+porteur). Le test `platform-reads.spec.ts` porte un délai de 120 s et admet le 409 quand un autre
+événement `PLATFORM` non XOF existe dans la base.
+
+### OP-N239 — Export comptable : la plateforme n'est pas une entité exportable (4 décembre 2026)
+
+Mission J (WP08). `accounting-export.service.ts` répond 404 pour la partie plateforme : les comptes
+sans titulaire (portefeuilles, `C-CONVERSION`) vont à la plateforme, émettrice, comme avant, mais la
+plateforme ne peut pas exporter sa propre comptabilité. Test : `platform-reads.spec.ts` (export de
+la plateforme : 404). Bloque la production : non. Levé par : la mission des exports comptables, avec
+OP-N241. Condition : un export de la plateforme couvrant `A-BANQUE`, `A-PSP-*` et les droits de la
+redevance.
+
+### OP-N240 — Relevé CSV du festivalier : une ligne par recharge (4 décembre 2026)
+
+Mission J (WP05). `my-wallet-statement.service.ts` groupe par transaction : la recharge reste un
+mouvement ; les deux temps (argent reçu, conversion) ne se voient que dans les lignes du grand
+livre. SC-001 (« conversion visible sur les relevés ») est donc tenu pour le grand livre,
+partiellement pour le relevé du festivalier. **Décision du porteur à demander** : un seul mouvement
+(lisible par le festivalier) ou deux lignes. Bloque la production : non. Levé par : la mission de
+l'application festivalier (I) si deux lignes sont voulues.
+
+### OP-N241 — Purpose `CONVERSION` non mappé (4 décembre 2026)
+
+Mission J (WP05). Le compte `C-CONVERSION` (`purpose = 'CONVERSION'`) n'a pas de correspondance dans
+`statements/account-mappings.service.ts` : il apparaît « non mappé » dans les relevés de comptes.
+Son solde net est nul à la fin de chaque transaction (garde de conversion), donc aucun montant ne
+reste sans correspondance. Bloque la production : non. Levé par : la mission des exports comptables
+(avec OP-N239) ; condition : une ligne de correspondance et son test.
+
+### OP-N242 — `ADJUSTMENT` à deux personnes visible par `credited_other` (4 décembre 2026)
+
+Mission J (WP02, WP03). Un `ADJUSTMENT` de source `BACKOFFICE`, à deux personnes, peut créditer des
+UV d'un portefeuille sans conversion : comportement antérieur à J, non élargi. La vue
+`issuance_coverage` expose ces crédits dans `credited_other` ; ils n'entrent pas dans `gap` et ne
+déclenchent pas d'anomalie. Risque : une émission d'UV sans argent, décidée par deux personnes du
+back-office, que seule la lecture de `credited_other` révèle. Test :
+`tests_platform_views_payout.sql` (« credited_other n'entre pas dans l'écart »). Bloque la
+production : non, mais à soumettre au porteur. Levé par : une décision sur le contrôle des
+`ADJUSTMENT` qui créditent un portefeuille.
+
+**Levé le 4 décembre 2026** (revue post-fusion de J, constat I2 ; correction demandée par le porteur) :
+migration `0110`, ADR-316. En `PLATFORM`, une écriture autre qu'un achat d'UV ne peut plus créditer
+net un portefeuille payé (`CL001`) ; une contre-passation est bornée par l'original ; un crédit de ce
+type inséré hors `post_transaction` entre dans l'écart et ouvre `ISSUANCE_COVERAGE_GAP`.
+
+### OP-N243 — `edge_ref_event` sans `funds_model` (4 décembre 2026)
+
+Mission J (WP01). La liste de colonnes de `edge_ref_event` (migration `0063`) est figée :
+`funds_model` n'est pas répliqué vers la passerelle, désactivée en V1 (mission A, ADR-308). En
+`PLATFORM`, la recharge de la passerelle est de plus refusée par la garde (refus fermé). Bloque la
+production : non. Levé par : la mission V2 (passerelle) ; condition : la colonne répliquée et la
+passerelle qui construit la conversion.
+
+### OP-N244 — `PLATFORM_ADMIN` de démonstration à semer sur l'API partagée (4 décembre 2026)
+
+Mission J (WP09, décision du porteur du 04/12/2026). La personne `plateforme.demo`
+(`PLATFORM_ADMIN`, sub `5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005`) est dans le royaume Keycloak et dans
+`tools/demo-data/seed-staff.ts` (commit `6f6ab92e`). Reste à la semer sur l'API partagée du porteur,
+qui doit d'abord porter la mission J ; sans cela, les écrans de plateforme ne se montrent pas en
+direct (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
+qu'OP-N237 (accès HTTP limité, 403 sur les routes de prestataire). Bloque la production : non
+(démonstration seulement). Levé par : le semis sur l'API partagée, par le porteur.
+
+### OP-N245 — `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (4 décembre 2026)
+
+Mission J (WP06, revue post-fusion, constat I3). Écart accepté par le porteur le 04/12/2026 et décrit
+par ADR-314 ; il n'avait pas d'entrée ici (règle 3). Risque : une fonction `DEFINER` de plus,
+exécutable par `cashless_app`, qui lit une table fermée (`edge_platform_setting`) ; elle ne lit qu'un
+réglage et une date, cloisonnée par `assert_tenant`. Tests qui échouent si le droit s'élargit :
+`tests_desk_debt_open_at.sql`, `tests_execute_grants.sql`. Bloque la production : non. Levé par :
+aucune mission ; réexamen et relecture humaine à tout ajout au corps de la fonction.

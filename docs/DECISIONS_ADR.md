@@ -79,7 +79,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-67 | Casse réversible pendant 5 ans | Acceptée ; remplacée par ADR-302, retirée par la mission B (ADR-307, ADR-309) |
 | ADR-68 | Assiette des frais du prestataire choisie dans chaque contrat | Acceptée |
 | ADR-69 | Pas d'outil de gestion de flotte (MDM) | Acceptée |
-| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-292 et ADR-294 |
+| ADR-70 | Paiements : comptes au détenteur des fonds, mobile money en direct, carte configurée par organisateur | Acceptée ; Modifiée par ADR-292, ADR-294 et ADR-313 |
 | ADR-71 | Corrections de la revue de cohérence n° 2 | Acceptée |
 | ADR-72 | Configuration PSP : de l'organisateur, choisie par événement | Acceptée ; Modifiée par ADR-292 |
 | ADR-73 | Date limite de synchronisation : 72 h après la fin, contrôlée en base | Acceptée |
@@ -298,7 +298,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307 |
 | ADR-292 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
 | ADR-293 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
-| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 |
+| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 ; **remplacée par ADR-313** (grands livres `PLATFORM`) |
 | ADR-295 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
 | ADR-296 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
 | ADR-297 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
@@ -314,6 +314,10 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
 | ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (mission B, implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main) |
+| ADR-313 | Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire | Acceptée, 3 décembre 2026 (mission J, plan) ; remplace ADR-294 ; modifie ADR-70, ADR-298 |
+| ADR-314 | `desk_debt_writeoff_open_at` en `SECURITY DEFINER` étroit (migration 0109) | Acceptée, 4 décembre 2026 (mission J, WP06, décision du porteur) ; complète ADR-313 |
+| ADR-315 | Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires : reporté, passage en créance prouvé par les services seulement | Acceptée, 4 décembre 2026 (mission J, décision du porteur) ; écart consigné (OP-N237) |
+| ADR-316 | Couverture de l'émission conforme à la spec : aucun crédit de portefeuille payé hors achat d'UV, écart « converti − en circulation − dépensé − casse » (migration 0110) | Acceptée, 4 décembre 2026 (mission J, revue post-fusion, constats I1 et I2 ; correction demandée par le porteur) ; complète ADR-313 ; lève OP-N242 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -4873,7 +4877,7 @@ parce que compromise, sans borne codée).
 
 ## ADR-294 — Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur
 
-- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E4 et E7, option A). Modifie ADR-70 (point 1) et SPEC §4.4 (un seul détenteur des fonds par événement).
+- **Statut** : Acceptée, 25 novembre 2026 (décisions de Fadel, E4 et E7, option A). Modifie ADR-70 (point 1) et SPEC §4.4 (un seul détenteur des fonds par événement). **Remplacée par ADR-313** (3 décembre 2026, mission J) pour les grands livres `PLATFORM`.
 - **Contexte.** Avec ADR-292, l'argent d'un même événement est à deux endroits : chez le prestataire pour l'app et la borne, chez le détenteur choisi pour l'événement (souvent l'organisateur) pour le guichet. Il fallait dire qui paie qui.
 - **Décision.**
   1. **Deux détenteurs.** Le prestataire détient l'argent encaissé dans l'app et à la borne ; le détenteur des fonds choisi pour l'événement (`event.funds_holder`) détient l'argent du guichet (espèces et « Autre »).
@@ -5380,3 +5384,236 @@ Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et
 - **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/store.ts`,
   `src/server/auth/pending-login.ts`, `src/app/auth/logout/route.ts`, `src/app/auth/callback/route.ts`.
 - **Références.** OP-N230, OP-N231, OP-N232, `contracts/session.md`.
+
+## ADR-313 — Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire
+
+- **Statut** : Acceptée, 3 décembre 2026 (mission J, décisions du porteur du 02/12/2026 au specify et du 03/12/2026 au
+  plan, `kitty-specs/conversion-uv-01M8VE70/plan.md`). **Remplace ADR-294** (deux détenteurs et compensation).
+  **Modifie ADR-70** (point 1 : comptes marchands au nom de la plateforme) et **ADR-298** (points 3 et 4 : plus de
+  compensation entre détenteurs ni de position par détenteur pour un grand livre `PLATFORM`). La SPEC 2.0 cible est
+  mise à jour en conséquence.
+- **Contexte.** Le porteur veut que tout l'argent des festivaliers arrive sur un compte de la plateforme, qui l'échange
+  contre des UV par une écriture explicite, pour un seul émetteur au-dessus de tous les prestataires. Le nom « UV » ne
+  change pas la qualification juridique : celle-ci dépend des règles du réseau limité (§6.5, ADR-48) et de l'avis du
+  juriste (OP-B3).
+- **Décision.**
+  1. **Modèle par grand livre.** `ledger.funds_model` vaut `PLATFORM` pour tout grand livre d'événement ouvert après la
+     migration 0106 et `LEGACY` pour les autres, qui ne changent pas (pas de remise à zéro).
+  2. **Émetteur et détenteur.** En `PLATFORM`, la partie `PLATFORM` est l'émetteur et la titulaire de `A-BANQUE` et
+     `A-PSP-*`. Les comptes marchands des PSP sont au nom de la plateforme.
+  3. **Conversion.** Chaque achat d'UV (`TOPUP`, `TOPUP_CASH`) écrit, dans une transaction, l'argent reçu vers le compte
+     de passage `C-CONVERSION`, puis `C-CONVERSION` vers `L-WAL-P`, au taux fixe 1 UV = 1 FCFA (base XOF, ADR-275). Une
+     garde de fin de transaction refuse un `C-CONVERSION` non soldé et, en `PLATFORM`, toute UV d'achat émise sans
+     conversion.
+  4. **Dette du guichet.** `A-CAISSE-<série>` et `A-TRANSIT` sont au nom du détenteur du guichet (`event.funds_holder`) :
+     leur solde est sa dette envers la plateforme, arrêtée à la fermeture de caisse (`CASH_CLOSE`), soldée par le dépôt
+     (`CASH_DEPOSIT`). Le passage en `SETTLING` est refusé tant qu'elle n'est pas soldée (condition `DESK_DEBT_OPEN`,
+     `CL019`).
+  5. **Dette non versée.** Après un délai fixé par la plateforme (15 jours après la fin de l'événement, défaut
+     provisoire), deux personnes de la plateforme la passent en créance sur le prestataire (`DESK_DEBT_TO_OPERATOR`,
+     débit `L-OPE-PERTES`), retenue sur son versement ; un reste éventuel demeure une créance ouverte. Aucune dette
+     n'est effacée.
+  6. **Versement unique.** En `PLATFORM`, les droits des commerçants, de l'organisateur et du prestataire forment un
+     seul versement au prestataire par événement, justifié ligne par ligne ; la redevance de la plateforme reste à part.
+     Le prestataire paie ses organisateurs et commerçants hors du système. Calendrier, validation et blocage : ceux
+     d'aujourd'hui, repris par la mission F.
+  7. **Contrat.** À la création d'un événement, `funds_holder` désigne le détenteur du guichet ; `issuer` est retiré
+     (ADR-307).
+- **Risques.** Concentration des fonds (écart accepté, **OP-N236**) ; prestataire redevenu intermédiaire qui détient
+  l'argent de ses commerçants (question au juriste) ; dette d'un guichet jamais versée (point 5, sans perte pour la
+  plateforme).
+- **Conséquences.** Mission C : `TOPUP_OTHER` suit le même modèle de dette (comptes « Autre » au nom du détenteur du
+  guichet). Mission F : versement unique au prestataire, plus de compensation entre détenteurs. Mission H : le
+  portefeuille de l'app a le même émetteur. Production fermée par OP-B3.
+- **Alternatives écartées.** Chaque prestataire émetteur (specify, Q1) ; guichet sans encaissement hors plateforme
+  (Q2) ; paiement direct de chaque bénéficiaire par la plateforme (Q3) ; grand livre propre à la plateforme avec
+  écritures entre grands livres (plan, Q1) ; deux transactions liées (Q2) ; règlement bloqué sans limite ou perte pour
+  la plateforme (Q5) ; compte cantonné exigé dès la mission (Q4) ; remise à zéro des bases (Q7).
+- **Références.** SPEC 2.0 §5, §6.5, §8.5, §11 ; ADR-48, ADR-70, ADR-275, ADR-294, ADR-298, ADR-302, ADR-307 ;
+  OP-B3, OP-N236.
+
+### ADR-313 : précisions de la réalisation (WP10, 4 décembre 2026)
+
+Ce qui a été livré, contrôlé contre le code des lanes. Où une précision diffère du plan, elle prime
+sur `plan.md` ; `interfaces.md` a été corrigé en conséquence.
+
+- **Migrations.** Trois migrations de base, plus une : `0106` (modèle), `0107` (garde, type, action,
+  condition), `0108` (vues, versement unique), `0109` (ADR-314). Droits : `post-roles.sql`, jamais
+  dans une migration (E2).
+- **E1 et E7 : `funds_model`.** La colonne vaut `LEGACY` par défaut, sur `event` et sur `ledger` ;
+  `open_event_ledger` recopie celle de l'événement. L'API de création d'événement pose toujours
+  `PLATFORM` et n'accepte pas le champ ; aucune route ne permet `LEGACY`. Le déclencheur
+  `event_funds_model_frozen` interdit tout changement après l'ouverture du grand livre. Les jeux de
+  test qui insèrent un grand livre à la main restent `LEGACY`.
+- **E3 : réglage du délai.** `desk_debt_writeoff_delay_days` (défaut 15, provisoire, §17.2) est une
+  clé de `edge_platform_setting`.
+- **E4 : scénario de référence.** Inchangé (`LEGACY`) ; la couverture est prouvée sur des scénarios
+  `PLATFORM` (pgTAP `tests_platform_views_payout.sql`, Jest
+  `apps/api/test/integration/platform-conversion/`).
+- **E5 : renforcement (configurations PSP).** En `PLATFORM`, une configuration PSP a pour titulaire
+  la plateforme ; un `OPERATOR_ADMIN` ou un `ORGANIZER_ADMIN` ne peut pas en créer une à ce
+  titulaire (403, aucune ligne écrite), ni demander son activation ; seule la décision d'un
+  `PLATFORM_ADMIN` l'active. Limite : aucune route ne permet à un `PLATFORM_ADMIN` de la créer
+  (ADR-315, OP-N237).
+- **E6 : passerelle V2.** `edge_counter_op` n'est pas adaptée ; en `PLATFORM`, sa recharge est
+  refusée par la garde (refus fermé, chemin déjà hors service, OP-N223). La colonne `funds_model`
+  n'est pas répliquée par `edge_ref_event` (OP-N243).
+- **Garde de conversion : quatre contrôles, pas trois.** Le plan en prévoyait trois ; la réalisation
+  en ajoute un (**renforcement**, WP02) : garde 4, en `PLATFORM`, un `TOPUP` ou `TOPUP_CASH` doit
+  faire entrer l'argent converti par un **débit d'un compte `ASSET` de la même transaction**
+  (`CL001`, `UV sans argent reçu`). Sans elle, une transaction « `C-CONVERSION` → portefeuille »
+  seule, équilibrée par un compte de droits, émettrait des UV sans argent. Les gardes 1 à 3
+  (`C-CONVERSION` soldé, UV créditées = débits de `C-CONVERSION`, type interdit sur `C-CONVERSION`)
+  se lisent sur les lignes de la transaction ; la garde 3 n'ajoute aucune requête.
+- **`C-CONVERSION` non soldé : `CL007`, pas `CL001`.** Le contrôle de solde non négatif par compte
+  (antérieur à la garde) refuse un `C-CONVERSION` débiteur ou créditeur net : le code réel est
+  `CL007`. `interfaces.md` §1.4 annonçait `CL001` : corrigé. Refus plus tôt, même effet ; test
+  `topup-conversion.spec.ts` (code `CL007`).
+- **Versement unique : retenue (P3).** En `PLATFORM`, le montant du versement au prestataire est la
+  **somme signée** des droits nets des parties autres que la plateforme (commerçants, organisateur,
+  prestataire), créance restante comprise ; refusé (`CL055`) si elle est nulle ou négative. Les
+  lignes de `PAYOUT_INITIATED` soldent **tous** ces droits, positifs (débit) et négatifs (crédit),
+  contre `L-VERS-ENCOURS`. Une créance sur le prestataire (point 5 de la décision) est donc
+  **retenue** sur son versement, et la plateforme ne verse jamais les droits des commerçants en
+  laissant la créance de côté. Ces lignes sont construites en SQL par `create_payout_batch` (0108),
+  seul chemin de production ; le constructeur serveur `buildPayoutInitiated` (registre) refuse les
+  montants négatifs. `interfaces.md` §1.6 disait « droits nets positifs » : corrigé.
+- **Bénéficiaire `LEGAL`.** En `PLATFORM`, la base admet les bénéficiaires `OPERATOR`, `PLATFORM`
+  **et `LEGAL`** (casse due au compte légal, `L-LEGAL-CASSE`). `LEGAL` n'est pas exprimable côté
+  serveur (`PAYEE_KINDS`), avant comme après J : le versement légal ne passe que par le chemin de la
+  base. `interfaces.md` §1.6 corrigé.
+- **Passage en créance.** `DESK_DEBT_TO_OPERATOR` : source `BACKOFFICE`, deux personnes, ouvert
+  après `ends_at` plus le délai (`CL019` avant, avec la date) ; le serveur exige que le demandeur et
+  le valideur soient tous deux `PLATFORM_ADMIN`. Les lignes ne sont imposées que par le constructeur
+  (la base exige seulement la source, le modèle et le délai) : test unitaire exact des lignes.
+  Montant : `outstanding` de la vue `desk_debt` au moment de l'exécution.
+- **Couverture : choix de transaction.** `check_issuance_coverage` ouvre l'anomalie
+  `ISSUANCE_COVERAGE_GAP` (une par grand livre et par jour). Avant `SETTLING`, le serveur refuse le
+  passage (409 `CLOSING_CONDITION_NOT_MET`) **sans annuler l'anomalie** : le refus est validé avec
+  elle (`CommittedProblem`), puis rejoué à l'identique.
+- **Lectures de la plateforme.** `/platform/cash-position` et `/platform/issuance-coverage`
+  parcourent les prestataires actifs et lisent les vues dans la transaction cloisonnée de chacun
+  (droits existants de `cashless_app`), puis agrègent côté serveur : aucun droit nouveau, aucune RLS
+  contournée. La première renvoie 409 s'il y a plusieurs devises (OP-N238).
+- **`ADJUSTMENT` à deux personnes.** Un `ADJUSTMENT` de source `BACKOFFICE` peut créditer des UV
+  sans conversion (comportement antérieur, non élargi par J) ; la vue `issuance_coverage` l'expose
+  dans `credited_other`, qui n'entre pas dans l'écart (OP-N242).
+- **Retrait du contrat.** `issuer` est retiré de `EventCreate`, `EventUpdate` et `Event`
+  (`admitted_removals`, `decision: ADR-313`) ; `Event.funds_model` est facultatif dans les types
+  générés (l'outil refuse l'ajout d'un champ obligatoire) mais toujours émis par le serveur.
+- **Écarts de sécurité ouverts après J** : OP-N236 (accepté, plan), OP-N237 (ADR-315, accepté le
+  04/12/2026). Aucun autre. Renforcements : garde 4, E5, refus fermé de
+  `desk_debt_writeoff_open_at`.
+- **Fichiers à faire relire par une personne** (règle 4) : `0106` à `0109`, `post-roles.sql` (droits
+  des vues et fonctions), `0108` (`create_payout_batch`), la pose de la configuration PSP de
+  démonstration (`tools/demo-data/seed-platform-demo.ts`).
+
+## ADR-314 — `desk_debt_writeoff_open_at` en `SECURITY DEFINER` étroit (migration 0109)
+
+- **Statut** : Acceptée, 4 décembre 2026 (mission J, lot WP06, décision du porteur). Complète
+  ADR-313 (point 5).
+- **Contexte.** La fonction de `0107` calcule la date d'ouverture du passage en créance (`ends_at` +
+  délai). Elle était `SECURITY INVOKER` et lisait `edge_platform_setting`, table fermée au rôle
+  applicatif (`post-roles.sql`, §9b) : `getDeskDebt` et la demande de passage en créance échouaient
+  en production (42501), sans que les tests, qui tournent avec le propriétaire, le voient.
+- **Décision.** Migration `0109` : même signature, même retour, mêmes `STABLE` et `search_path`
+  (`public, pg_temp`), même logique ; changent `SECURITY DEFINER` et
+  `assert_tenant(tenant_of_ledger(p_ledger))` en tête de corps (le grand livre doit être celui du
+  prestataire de la session, sinon `P0002 Objet introuvable`). La fonction ne lit que le réglage
+  `desk_debt_writeoff_delay_days` et la date de fin de l'événement du grand livre. Sans date de fin
+  ou sans réglage : `infinity` (refus fermé). `REVOKE ALL … FROM PUBLIC` ; `GRANT EXECUTE` à
+  `cashless_app` dans `post-roles.sql` (aucune migration ne nomme de rôle).
+- **Risque.** Un droit d'exécution de plus, en `DEFINER`. Il est étroit : une seule date en lecture,
+  aucune écriture, cloisonnement par `assert_tenant` ; elle ne peut pas servir à lire le réglage
+  d'un autre prestataire ni un autre réglage. Le risque d'une fonction `DEFINER` qui lit une table
+  fermée est l'élargissement ultérieur de son corps.
+- **Raison.** Les autres issues élargissaient davantage : ouvrir `edge_platform_setting` en lecture
+  à `cashless_app` (tous les réglages de la plateforme visibles) ou copier le délai dans une table
+  lisible (deux sources).
+- **Tests.** `packages/ledger-sql/tests/tests_desk_debt_open_at.sql` (date calculée ; `infinity`
+  sans fin ou sans réglage ; grand livre inconnu ou étranger refusé par `assert_tenant` ; `SECURITY
+  DEFINER` ; exécution refusée à `PUBLIC` et à `cashless_platform`, accordée à `cashless_app`) ;
+  `tests_execute_grants.sql` (la fonction est dans la liste des droits attendus) ;
+  `tests_conversion_guard.sql` (grand livre inconnu : `P0002` au lieu de `infinity`, toujours un
+  refus). Ils échouent si le droit s'élargit.
+- **Mission qui le lève.** Aucune : la fonction reste telle quelle. **Condition de réexamen** : tout
+  ajout de lecture à son corps repasse par une relecture humaine.
+- **Fichier à faire relire par une personne** (règle 4) : `0109_desk_debt_open_at_definer.sql`, et
+  la ligne de `post-roles.sql` qui accorde l'exécution.
+- **Références.** ADR-313, mission J (WP06).
+
+## ADR-315 — Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires : reporté
+
+- **Statut** : Acceptée, 4 décembre 2026 (mission J, décision du porteur au lot WP06). Écart
+  consigné (règle 3) : OP-N237. Ne change pas ADR-313.
+- **Contexte.** Les routes `/ledgers/{id}/…` et les décisions de `/approval-requests` s'exécutent
+  dans la transaction cloisonnée d'un prestataire ; `IdentityTenantContext` n'admet un
+  `PLATFORM_ADMIN` que sur `/operators/{operator_id}/…` et sur les routes de plateforme. Un
+  `PLATFORM_ADMIN` n'a donc aucun prestataire de transaction sur ces routes et reçoit 403, bien que
+  le contrat l'annonce. Quatre conséquences en J : (1) la demande de passage en créance
+  (`requestDeskDebtWriteoff`) n'est pas atteignable par HTTP ; (2) `getOperatorPayoutJustification`
+  répond 403 à un `PLATFORM_ADMIN` malgré le contrat (plus strict que le contrat) ; (3) aucune
+  configuration PSP au titulaire plateforme n'est créable par l'API (la route est réservée à
+  `OPERATOR_ADMIN`) ; (4) la démo la pose avec le rôle propriétaire de la base.
+- **Décision.** Ne pas élargir l'accès en J. Le passage en créance est prouvé par les services
+  (`DeskDebtWriteoffActions`, `ApprovalService`, registre et base réels) ; le 403 HTTP est figé par
+  un test, pour qu'il ne change pas sans décision.
+- **Risque.** Une dette de guichet non versée ne peut pas être passée en créance sur le prestataire
+  par l'API : elle reste une dette ouverte, sans perte pour la plateforme, mais sans moyen de la
+  solder en production. Aucune configuration PSP plateforme n'est posable par l'API : aucune
+  recharge PSP sur un événement `PLATFORM` sans pose manuelle. Ce n'est pas un droit plus large :
+  c'est un droit prévu et non servi. La démonstration pose la configuration hors API, en
+  développement seulement (règle 2 : le script refuse `NODE_ENV=production` et les bases hors
+  `seed-guard.ts`).
+- **Raison.** Donner à la plateforme un accès aux transactions des prestataires est une décision de
+  droits qui dépasse J (qui voit quoi, journal d'audit, cloisonnement) ; délai du 04/12/2026.
+- **Mission qui le lève.** Une mission d'accès de la plateforme aux prestataires (à créer ;
+  PROMPTS-A-ENVOYER.md : entrée « Mission P »), qui sert aussi la mission F pour
+  `getOperatorPayoutJustification`. **Condition de levée** : un `PLATFORM_ADMIN` atteint par HTTP
+  les routes citées avec un prestataire de transaction explicite et journalisé ; la création d'une
+  configuration PSP au titulaire plateforme par un `PLATFORM_ADMIN` ; les tests de 403 deviennent
+  des tests d'accès. Bloque l'exploitation du modèle `PLATFORM` en production (avec OP-B3).
+- **Tests qui échouent si la limite s'élargit.** `desk-debt.spec.ts` (« limite connue : un
+  PLATFORM_ADMIN sans prestataire reçoit 403 par HTTP (droit non élargi) ») ;
+  `operator-payout.spec.ts` (cas `PLATFORM_ADMIN` (403)) ; `platform-reads.spec.ts` (création et
+  activation d'une configuration plateforme : 403 pour les rôles de prestataire).
+- **Références.** ADR-313, ADR-314, OP-N237, OP-N244.
+
+## ADR-316 — Couverture de l'émission conforme à la spec (migration 0110)
+
+- **Statut** : Acceptée, 4 décembre 2026 (mission J, revue post-fusion ; correction demandée par le
+  porteur le 04/12/2026). Complète ADR-313. Lève OP-N242. Renforcement de la sécurité (règle 1 :
+  fait, puis consigné).
+- **Contexte.** La revue post-fusion de J a relevé deux écarts non consignés à FR-008 et à US5. (I1)
+  La vue `issuance_coverage` calculait `gap = converted − issued`, où `issued` ne compte que les
+  crédits des achats d'UV : le contrôle ne suivait pas la formule de la spec (« UV en circulation =
+  argent converti − UV dépensées − casse »), et un crédit de portefeuille d'un autre type
+  (`credited_other`) restait hors de l'écart. (I2) La garde de conversion (garde 2) ne portait que
+  sur `TOPUP` et `TOPUP_CASH` : un `ADJUSTMENT` à deux personnes pouvait créditer des UV sans argent,
+  et rien en base ne bornait une contre-passation à ce que l'original avait débité.
+- **Décision.** Migration `0110_issuance_coverage_spec.sql` :
+  1. `post_transaction`, garde 5 (grands livres `PLATFORM`) : hors `TOPUP` et `TOPUP_CASH`, une
+     écriture ne crédite pas net les portefeuilles payés (`CL001`, « UV sans conversion ») ; un
+     transfert entre portefeuilles (net nul) et un débit restent permis. Une `REVERSAL` ne rend que
+     ce que l'original a débité (net cumulé de l'original et de sa contre-passation borné ; `CL001`,
+     « contre-passation au-delà de l'original »). La caution rendue sur le solde (`DEPOSIT_REFUNDED`, mode
+     `FROM_BALANCE`) reste permise, bornée par la caution prélevée sur le même portefeuille : une
+     caution payée en argent hors solde ne peut pas revenir en UV (`CL001`).
+  2. `issuance_coverage` : `gap = converted − wallets_paid − spent − breakage − other_out`, la formule
+     de la spec, identique à `converted − issued − credited_other`. Les mouvements sont regroupés par
+     écriture d'origine (une contre-passation est rangée avec ce qu'elle annule). Colonnes ajoutées à
+     la fin : `spent`, `breakage`, `other_out` ; `credited_other` devient le crédit net par écriture
+     d'origine et entre dans l'écart. Droits inchangés.
+- **Risque résiduel.** Un débit manquant (une vente qui ne débite pas le portefeuille) reste
+  invisible à tout contrôle interne d'un grand livre en partie double : il relève des contrôles de
+  l'API et des terminaux, pas de cette vue. Une écriture insérée hors `post_transaction` par le
+  propriétaire de la base n'est pas refusée, mais elle est vue par l'écart.
+- **Tests qui échouent si la limite s'élargit.** `tests_platform_views_payout.sql` : `ADJUSTMENT` qui
+  crédite un portefeuille refusé (`CL001`) ; débit par ajustement permis ; contre-passation d'une
+  vente au-delà de l'original refusée, contre-passation exacte acceptée ; formule de la spec nulle à
+  chaque étape ; caution prise sur le solde puis rendue : permise ; caution payée en argent rendue
+  en UV : refusée ; un crédit hors achat inséré hors `post_transaction` entre dans l'écart
+  (`gap = −1100`, identité `converted − issued − credited_other`).
+- **Fichier à faire relire par une personne** (règle 4, invariant d'émission) :
+  `packages/ledger-sql/migrations/0110_issuance_coverage_spec.sql`.
+- **Références.** ADR-313, FR-008, US5, OP-N242 (levé).

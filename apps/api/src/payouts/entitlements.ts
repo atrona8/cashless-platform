@@ -3,6 +3,11 @@
 // `PAYOUT_FAILED` le recrédite) : `available = party_position` (plafond d'un nouveau versement), `in_progress` =
 // versements `INITIATED` non réglés, `net_claim = party_position + in_progress` (droit avant versements en cours).
 // Ainsi `available = net_claim - in_progress` sans double déduction. Une seule requête par page.
+//
+// Mission J (ADR-313, WP07) : dans un grand livre `PLATFORM`, les droits des commerçants, de l'organisateur et du
+// prestataire forment UN droit du prestataire (somme SIGNEE des droits nets de ces parties : une créance restante
+// s'y retient), payable en un seul versement ; la plateforme garde le sien, à part. Aucun droit `MERCHANT` ni
+// `ORGANIZER` n'est payable : le détail par partie est celui du justificatif (`operator_payout_justification`).
 import { Injectable } from '@nestjs/common';
 import type { TxClient } from '../db/tenant-tx';
 
@@ -59,6 +64,12 @@ const SELECT = `
            ON pend.beneficiary_id = pp.owner_party_id
    WHERE pp.ledger_id = $1 AND p.kind::text = ANY($2::text[])`;
 
+interface LedgerInfo {
+  funds_model: 'LEGACY' | 'PLATFORM';
+  operator_id: string;
+  operator_name: string;
+}
+
 @Injectable()
 export class EntitlementService {
   /** Une page de droits, par identifiant de partie croissant (`after` : dernier identifiant lu). */
@@ -67,6 +78,13 @@ export class EntitlementService {
     ledgerId: string,
     page: { after: string | null; limit: number },
   ): Promise<PartyEntitlement[]> {
+    const info = await this.ledgerInfo(client, ledgerId);
+    if (info?.funds_model === 'PLATFORM') {
+      const all = [...(await this.platformRights(client, ledgerId, info)).values()].sort((a, b) =>
+        a.partyId < b.partyId ? -1 : a.partyId > b.partyId ? 1 : 0,
+      );
+      return all.filter((r) => page.after === null || r.partyId > page.after).slice(0, page.limit);
+    }
     const { rows } = await client.query<Row>(
       `${SELECT} AND ($3::uuid IS NULL OR pp.owner_party_id > $3::uuid)
         ORDER BY pp.owner_party_id LIMIT $4`,
@@ -81,11 +99,64 @@ export class EntitlementService {
     ledgerId: string,
     partyIds: readonly string[],
   ): Promise<Map<string, PartyEntitlement>> {
+    const info = await this.ledgerInfo(client, ledgerId);
+    if (info?.funds_model === 'PLATFORM') {
+      const rights = await this.platformRights(client, ledgerId, info);
+      return new Map(partyIds.flatMap((id) => (rights.has(id) ? [[id, rights.get(id)!]] : [])));
+    }
     const { rows } = await client.query<Row>(`${SELECT} AND pp.owner_party_id = ANY($3::uuid[])`, [
       ledgerId,
       [...PAYEE_KINDS],
       [...partyIds],
     ]);
     return new Map(rows.map((row) => [row.party_id, toEntitlement(row)]));
+  }
+
+  private async ledgerInfo(client: TxClient, ledgerId: string): Promise<LedgerInfo | undefined> {
+    const { rows } = await client.query<LedgerInfo>(
+      `SELECT l.funds_model, l.operator_id, o.legal_name AS operator_name
+         FROM ledger l JOIN party o ON o.id = l.operator_id WHERE l.id = $1`,
+      [ledgerId],
+    );
+    return rows[0];
+  }
+
+  /** Droits d'un grand livre `PLATFORM` : le prestataire (droit unique) et la plateforme, par identifiant. */
+  private async platformRights(
+    client: TxClient,
+    ledgerId: string,
+    info: LedgerInfo,
+  ): Promise<Map<string, PartyEntitlement>> {
+    const { rows } = await client.query<Row>(SELECT, [ledgerId, [...PAYEE_KINDS]]);
+    const rights = new Map<string, PartyEntitlement>();
+    let position = 0n;
+    let pending = 0n;
+    let currency = '';
+    for (const row of rows) {
+      currency = row.currency;
+      if (row.party_kind === 'PLATFORM') {
+        rights.set(row.party_id, toEntitlement(row));
+      } else {
+        position += BigInt(row.net_claim);
+        pending += BigInt(row.in_progress);
+      }
+    }
+    if (currency === '') {
+      const ledger = await client.query<{ currency: string }>(
+        'SELECT trim(currency) AS currency FROM ledger WHERE id = $1',
+        [ledgerId],
+      );
+      currency = ledger.rows[0]?.currency ?? '';
+    }
+    rights.set(info.operator_id, {
+      partyId: info.operator_id,
+      partyKind: 'OPERATOR',
+      legalName: info.operator_name,
+      currency,
+      netClaim: position + pending,
+      inProgress: pending,
+      available: position > 0n ? position : 0n,
+    });
+    return rights;
   }
 }

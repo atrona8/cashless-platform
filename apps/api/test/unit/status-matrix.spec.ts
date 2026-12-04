@@ -98,6 +98,7 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       REVERSAL: SYNC,
       CASH_CLOSE: BO,
       CASH_DEPOSIT: ANY,
+      DESK_DEBT_TO_OPERATOR: BO,
       PSP_SETTLEMENT: ANY,
       ANOMALY_RESOLUTION: BO,
       ADJUSTMENT: BO,
@@ -113,6 +114,7 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
     {
       PITCH_FEE: ANY,
       MERCHANT_DEBT_TRANSFER: ANY,
+      DESK_DEBT_TO_OPERATOR: BO,
       OPERATOR_FEE: ANY,
       PLATFORM_FEE: ANY,
       PAYOUT_INITIATED: ANY,
@@ -244,6 +246,26 @@ describe('sources, variantes et cas obligatoires', () => {
   it('TOPUP en CLOSING : seulement PSP_WEBHOOK', () => {
     expect(check('CLOSING', 'TOPUP', 'PSP_WEBHOOK')).toBe(true);
     expect(check('CLOSING', 'TOPUP', 'ONLINE')).toBe(false);
+  });
+
+  it('DESK_DEBT_TO_OPERATOR : RECONCILING et SETTLING, source BACKOFFICE seulement (mission J)', () => {
+    const statuses: [EventStatus, LedgerStatus][] = [
+      ['DRAFT', 'OPEN'],
+      ['LIVE', 'OPEN'],
+      ['CLOSING', 'CLOSING'],
+      ['RECONCILING', 'CLOSING'],
+      ['SETTLING', 'CLOSING'],
+      ['CLOSED', 'CLOSING'],
+      ['CLOSED', 'LOCKED'],
+    ];
+    expect(
+      statuses
+        .filter(([e, l]) => check(e, 'DESK_DEBT_TO_OPERATOR', 'BACKOFFICE', {}, l))
+        .map(([e]) => e),
+    ).toEqual(['RECONCILING', 'SETTLING']);
+    for (const source of SOURCES.filter((src) => src !== 'BACKOFFICE'))
+      for (const [e, l] of statuses)
+        expect(check(e, 'DESK_DEBT_TO_OPERATOR', source, {}, l)).toBe(false);
   });
 
   it('PITCH_FEE accepté en SETTLING seulement (hors LIVE)', () => {

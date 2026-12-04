@@ -2,7 +2,10 @@
 // Les constructeurs sont purs : commande + contexte → lignes. Aucun accès base ici.
 import type { FeeRule } from '@cashless/shared-rules';
 
-/** Les 24 types de transaction, dans l'ordre de la contrainte CHECK de journal_transaction.type. */
+/**
+ * Les 25 types de transaction, dans l'ordre de la contrainte CHECK de journal_transaction.type ;
+ * `DESK_DEBT_TO_OPERATOR` (migration 0107, mission J) est le dernier.
+ */
 export const TRANSACTION_TYPES = [
   'TOPUP',
   'TOPUP_CASH',
@@ -28,6 +31,7 @@ export const TRANSACTION_TYPES = [
   'PAYOUT_FAILED',
   'ADJUSTMENT',
   'MERCHANT_DEBT_TRANSFER',
+  'DESK_DEBT_TO_OPERATOR',
 ] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
@@ -99,8 +103,13 @@ export interface WalletBalances {
   paid: bigint;
 }
 
+/** Modèle des fonds du grand livre (`ledger.funds_model`, migration 0106). */
+export type FundsModel = 'LEGACY' | 'PLATFORM';
+
 export interface BuildContext {
   config: ResolvedConfig;
+  /** `PLATFORM` : les achats d'UV passent par `C-CONVERSION` (ADR-313) ; `LEGACY` : lignes inchangées. */
+  fundsModel: FundsModel;
   balances?: WalletBalances;
   /** Lignes de la transaction contre-passée (REVERSAL). */
   original?: readonly Line[];

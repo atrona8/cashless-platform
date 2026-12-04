@@ -23,6 +23,31 @@ const isObj = (v: Json | undefined): v is Obj =>
 const obj = (v: Json | undefined): Obj => (isObj(v) ? v : {});
 const arr = (v: Json | undefined): Json[] => (Array.isArray(v) ? v : []);
 
+/** Mission J (ADR-313, WP04) : les dix-neuf ajouts décidés le 03/12/2026, ni plus ni moins. */
+const ADDED_BY_J = [
+  '/paths/~1ledgers~1{ledger_id}~1desk-debt-writeoffs~1approval-requests : ajouté',
+  '/paths/~1ledgers~1{ledger_id}~1desk-debt : ajouté',
+  '/paths/~1ledgers~1{ledger_id}~1operator-payout-justification : ajouté',
+  '/paths/~1platform~1cash-position : ajouté',
+  '/paths/~1platform~1issuance-coverage : ajouté',
+  '/components/schemas/TransactionType/enum/24 : élément ajouté',
+  '/components/schemas/ApprovalAction/enum/24 : élément ajouté',
+  '/components/schemas/FundsModel : ajouté',
+  '/components/schemas/Event/properties/funds_model : ajouté',
+  '/components/schemas/DeskDebt : ajouté',
+  '/components/schemas/DeskDebtWriteoffRequest : ajouté',
+  '/components/schemas/OperatorPayoutJustification : ajouté',
+  '/components/schemas/OperatorPayoutJustificationLine : ajouté',
+  '/components/schemas/PlatformCashPosition : ajouté',
+  '/components/schemas/PlatformCashEvent : ajouté',
+  '/components/schemas/PlatformCashAccount : ajouté',
+  '/components/schemas/IssuanceCoverage : ajouté',
+  '/components/schemas/IssuanceCoverageItem : ajouté',
+  '/components/schemas/Anomaly/properties/kind/enum/21 : élément ajouté',
+];
+const withoutJ = (found: string[]): string[] =>
+  found.filter((entry) => !ADDED_BY_J.includes(entry));
+
 function loadBase(): Obj {
   try {
     const text = execFileSync('git', ['show', `${BASE_COMMIT}:${CONTRACT}`], {
@@ -166,6 +191,8 @@ const WORDS_FORBIDDEN = [
  * pointeur par texte. Ni valeur, ni clé, ni type ne change ailleurs.
  */
 export const REWRITTEN_TEXTS = [
+  // Mission J (ADR-313) : « détenteur du guichet ».
+  '/components/schemas/FundsHolder/description',
   '/info/description',
   '/paths/~1media~1{media_id}~1release/post/description',
   '/paths/~1cash-sessions/post/description',
@@ -362,7 +389,7 @@ describe('contrat : retrait des remboursements de solde (mission B, ADR-307)', (
 
   it('aucun ajout par rapport à la base (C-005) : seuls des textes sont réécrits', () => {
     const texts: string[] = [];
-    expect(additions(base, next, '', texts)).toEqual([]);
+    expect(withoutJ(additions(base, next, '', texts))).toEqual([]);
     expect(texts.sort()).toEqual([...REWRITTEN_TEXTS].sort());
   });
 
@@ -379,7 +406,7 @@ describe('contrat : retrait des remboursements de solde (mission B, ADR-307)', (
     const run = (mutate: (doc: Obj) => void): string[] => {
       const copy = structuredClone(next);
       mutate(copy);
-      return additions(base, copy, '', []);
+      return withoutJ(additions(base, copy, '', []));
     };
     expect(run(() => undefined)).toEqual([]);
     expect(

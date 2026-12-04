@@ -29,6 +29,7 @@ export const ANOMALY_KINDS: readonly string[] = [
   'EDGE_REPLAY_FAILED',
   'CARD_VELOCITY',
   'PSP_TOPUP_NOT_CREDITED',
+  'ISSUANCE_COVERAGE_GAP',
 ];
 
 export const invalid = (detail: string, extensions?: Record<string, unknown>): ProblemException =>

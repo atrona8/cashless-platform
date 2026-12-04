@@ -6,17 +6,17 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'event_update_activation_modes.dart';
 import 'event_update_identity_mode.dart';
-import 'event_update_issuer.dart';
 import 'event_update_lost_media_policy.dart';
 import 'funds_holder.dart';
 
 part 'event_update.g.dart';
 
 /// Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,.
-/// `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,.
+/// `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,.
 /// `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,.
 /// `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
-/// Devise, fuseau et organisateur ne changent pas ; `funds_holder` et `issuer` seulement en `DRAFT`.
+/// Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est.
+/// l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
 ///
 @JsonSerializable()
 class EventUpdate {
@@ -28,7 +28,6 @@ class EventUpdate {
     this.contractId,
     this.fundsHolder,
     this.fundsHolderPartyId,
-    this.issuer,
     this.identityMode,
     this.activationModes,
     this.lostMediaPolicy,
@@ -63,7 +62,6 @@ class EventUpdate {
   final FundsHolder? fundsHolder;
   @JsonKey(name: 'funds_holder_party_id')
   final String? fundsHolderPartyId;
-  final EventUpdateIssuer? issuer;
   @JsonKey(name: 'identity_mode')
   final EventUpdateIdentityMode? identityMode;
   @JsonKey(name: 'activation_modes')

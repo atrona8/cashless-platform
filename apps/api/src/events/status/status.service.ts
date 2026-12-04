@@ -8,6 +8,7 @@ import { AuditService, type AuditContext } from '../../audit/audit.service';
 import type { TxClient } from '../../db/tenant-tx';
 import { ProblemException } from '../../errors/problem';
 import type { Language } from '../../http/language';
+import { CommittedProblem } from '../../idempotency/committed-problem';
 import type { EventRow } from '../events.dto';
 import { EventsService } from '../events.service';
 import { conditionText } from './status-messages';
@@ -60,12 +61,39 @@ export class StatusService {
       'SELECT code, met FROM event_transition_conditions($1, $2)',
       [event.id, to],
     );
-    const conditions: StatusCondition[] = rows.map((row) => ({
-      code: row.code,
-      met: row.met,
-      detail: conditionText(row.code, row.met, language),
-      source: 'DATABASE',
-    }));
+    const conditions: StatusCondition[] = [];
+    for (const row of rows) {
+      // Dette du guichet (mission J) : le montant dû est nommé dans le texte (lecture de la vue `desk_debt`).
+      const amount =
+        row.code === 'DESK_DEBT_OPEN' && !row.met
+          ? await this.deskDebtText(client, event)
+          : undefined;
+      conditions.push({
+        code: row.code,
+        met: row.met,
+        detail: conditionText(row.code, row.met, language, amount),
+        source: 'DATABASE',
+      });
+    }
+    if (to === 'SETTLING') {
+      const gaps = await this.coverageGaps(client, event);
+      // Aucun grand livre PLATFORM (LEGACY) : aucune condition de plus.
+      if (gaps.length > 0) {
+        const unmet = gaps.filter((gap) => gap.gap !== 0n);
+        const total = unmet.reduce((sum, gap) => sum + (gap.gap < 0n ? -gap.gap : gap.gap), 0n);
+        conditions.push({
+          code: 'ISSUANCE_COVERAGE',
+          met: unmet.length === 0,
+          detail: conditionText(
+            'ISSUANCE_COVERAGE',
+            unmet.length === 0,
+            language,
+            `${total} ${gaps[0]!.currency}`,
+          ),
+          source: 'DATABASE',
+        });
+      }
+    }
     if (to === 'LIVE') {
       for (const condition of await this.configuration(client, event)) {
         conditions.push({
@@ -85,6 +113,34 @@ export class StatusService {
       });
     }
     return conditions;
+  }
+
+  /** Dette du guichet de l'événement, avec sa devise, pour le texte de la condition `DESK_DEBT_OPEN`. */
+  private async deskDebtText(client: TxClient, event: EventRow): Promise<string> {
+    const { rows } = await client.query<{ amount: string; currency: string | null }>(
+      `SELECT coalesce(sum(d.outstanding), 0)::text AS amount, max(trim(l.currency)) AS currency
+         FROM desk_debt d JOIN ledger l ON l.id = d.ledger_id WHERE d.event_id = $1`,
+      [event.id],
+    );
+    return `${rows[0]!.amount} ${rows[0]!.currency ?? ''}`.trim();
+  }
+
+  /** Écart de couverture de chaque grand livre PLATFORM de l'événement (vue `issuance_coverage`, lecture seule). */
+  private async coverageGaps(
+    client: TxClient,
+    event: EventRow,
+  ): Promise<Array<{ ledgerId: string; gap: bigint; currency: string }>> {
+    const { rows } = await client.query<{ ledger_id: string; gap: string; currency: string }>(
+      `SELECT c.ledger_id, c.gap::text AS gap, trim(c.currency) AS currency
+         FROM issuance_coverage c JOIN ledger l ON l.id = c.ledger_id
+        WHERE l.scope_type = 'EVENT' AND l.scope_id = $1 ORDER BY c.ledger_id`,
+      [event.id],
+    );
+    return rows.map((row) => ({
+      ledgerId: row.ledger_id,
+      gap: BigInt(row.gap),
+      currency: row.currency,
+    }));
   }
 
   /** Conditions de configuration de la mise en service : détenteur des fonds, contrat, profil de législation, grand livre. */
@@ -136,11 +192,23 @@ export class StatusService {
       });
     }
     if (unmet.length > 0) {
-      throw new ProblemException('CLOSING_CONDITION_NOT_MET', {
+      const options = {
         status: 409,
         detail: unmet.map((condition) => `${condition.code} : ${condition.detail}`).join(' '),
         extensions: { conditions: unmet },
-      });
+      };
+      if (unmet.some((condition) => condition.code === 'ISSUANCE_COVERAGE')) {
+        // Un écart de couverture ouvre une anomalie (`check_issuance_coverage`, une par grand livre et par jour) :
+        // elle doit survivre au refus. Une `ProblemException` annulerait la transaction et l'anomalie avec elle ;
+        // `CommittedProblem` valide l'état écrit (l'anomalie seule, rien d'autre n'est écrit avant le refus) puis
+        // renvoie le même 409, rejoué à l'identique avec la clé d'idempotence.
+        for (const gap of await this.coverageGaps(client, event)) {
+          if (gap.gap !== 0n)
+            await client.query('SELECT check_issuance_coverage($1)', [gap.ledgerId]);
+        }
+        throw new CommittedProblem('CLOSING_CONDITION_NOT_MET', options);
+      }
+      throw new ProblemException('CLOSING_CONDITION_NOT_MET', options);
     }
   }
 

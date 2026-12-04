@@ -4,7 +4,10 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-/// Titulaire des comptes d'argent de l'événement (§4.4). Obligatoire, sans valeur par défaut, hors cascade.
+/// Détenteur du guichet : titulaire des caisses et de l'argent en transit, débiteur de la plateforme (ADR-313).
+/// Événements anciens (`funds_model = LEGACY`) : titulaire des comptes d'argent (§4.4). Obligatoire, sans.
+/// valeur par défaut, hors cascade.
+///
 @JsonEnum()
 enum FundsHolder {
   @JsonValue('ORGANIZER')

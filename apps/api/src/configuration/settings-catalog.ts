@@ -96,7 +96,8 @@ const DEFINITIONS: readonly SettingDefinition[] = [
     resolved: false,
   }),
   column('contract_id', { kind: 'uuid', nullable: true }, 'ORGANIZER_ADMIN', { resolved: false }),
-  // Détenteur des fonds : colonne qui fait foi, obligatoire, sans défaut, jamais dans la cascade (§4.4, C-003).
+  // Détenteur du guichet (ADR-313 ; en modèle PLATFORM, la plateforme détient l'argent et émet les
+  // UV) : colonne qui fait foi, obligatoire, sans défaut, jamais dans la cascade (§4.4, C-003).
   column('funds_holder', oneOf('ORGANIZER', 'OPERATOR', 'THIRD_PARTY'), 'ORGANIZER_ADMIN', {
     resolved: false,
     draftOnly: true,
@@ -107,10 +108,6 @@ const DEFINITIONS: readonly SettingDefinition[] = [
   }),
 
   // --- Réglages de l'événement portés par ses colonnes, réglés par l'organisateur (§4.2).
-  column('issuer', oneOf('ORGANIZER', 'OPERATOR'), 'ORGANIZER_ADMIN', {
-    default: 'ORGANIZER',
-    draftOnly: true,
-  }),
   column('identity_mode', oneOf('ANONYMOUS_ALLOWED', 'ACCOUNT_REQUIRED'), 'ORGANIZER_ADMIN', {
     default: 'ANONYMOUS_ALLOWED',
   }),

@@ -22,7 +22,7 @@ Console d'administration : `http://localhost:8180` (compte `KC_BOOTSTRAP_ADMIN_*
 
 ## Personnes de démonstration
 
-Mot de passe de démo des quatre personnes : `demo-cashless-2026` (variable `CASHLESS_DEMO_PASSWORD` de `.env`).
+Mot de passe de démo des cinq personnes : `demo-cashless-2026` (variable `CASHLESS_DEMO_PASSWORD` de `.env`).
 Secret du client `cashless-back-office` : `secret-demo-back-office-publique-2026` (`CASHLESS_BO_CLIENT_SECRET`).
 Compte administrateur Keycloak : `admin` / `admin-demo-publique-2026`.
 
@@ -32,9 +32,10 @@ Compte administrateur Keycloak : `admin` / `admin-demo-publique-2026`.
 | `presta.demo`      | `demo-cashless-2026` | `OPERATOR_ADMIN` (prestataire A)                  | prestataire : terminaux, modèles, recherche, demandes   |
 | `superviseur.demo` | `demo-cashless-2026` | `SUPERVISOR` (événement A)                        | superviseur : lecture de l'événement                    |
 | `sansrole.demo`    | `demo-cashless-2026` | aucun                                             | écran « aucun accès »                                   |
+| `plateforme.demo`  | `demo-cashless-2026` | `PLATFORM_ADMIN` (plateforme, aucun prestataire)  | plateforme : `/platform/cash-position`, couverture      |
 
 Les rôles **ne viennent pas du jeton** : l'API lit `iss` et `sub` et cherche la personne dans `app_user`. Les `sub` sont
-fixes (`5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001` à `…0004`).
+fixes (`5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001` à `…0005`).
 
 ## Relier l'API
 
@@ -60,6 +61,7 @@ Vérifier sans navigateur (crée puis supprime un client temporaire `cashless-ve
 ```bash
 bash tools/keycloak/verifier-jeton.sh orga.demo             # 200, rôle ORGANIZER_ADMIN
 bash tools/keycloak/verifier-jeton.sh sansrole.demo         # 200, aucun rôle
+bash tools/keycloak/verifier-jeton.sh plateforme.demo       # 200, rôle PLATFORM_ADMIN
 bash tools/keycloak/verifier-jeton.sh orga.demo --altere    # 401 (signature altérée)
 ```
 

@@ -4,16 +4,19 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+/// Modèle des fonds du grand livre de l'événement (lecture seule, ADR-313). `PLATFORM` : la plateforme émet les UV.
+/// et détient les comptes d'argent, chaque achat d'UV passe par `C-CONVERSION`. `LEGACY` : événements ouverts.
+/// avant la migration 0106, inchangés. Toute création d'événement par l'API pose `PLATFORM` ; aucun champ de.
+/// création ni de modification ne permet de le choisir.
+///
 @JsonEnum()
-enum EventCreateIssuer {
-  @JsonValue('ORGANIZER')
-  organizer('ORGANIZER'),
+enum FundsModel {
+  @JsonValue('LEGACY')
+  legacy('LEGACY'),
+  @JsonValue('PLATFORM')
+  platform('PLATFORM');
 
-  /// The name has been replaced because it contains a keyword. Original name: `OPERATOR`.
-  @JsonValue('OPERATOR')
-  valueOperator('OPERATOR');
-
-  const EventCreateIssuer(this.json);
+  const FundsModel(this.json);
 
   final String? json;
   String toJson() {

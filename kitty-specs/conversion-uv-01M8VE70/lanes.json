@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "mission_slug": "conversion-uv-01M8VE70",
+  "mission_id": "01M8VE70YFB39FMYQQAZRF8GZS",
+  "mission_branch": "kitty/mission-conversion-uv-01M8VE70",
+  "target_branch": "feat/conversion-uv",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0106_platform_ledger.sql",
+        "packages/ledger-sql/tests/tests_platform_ledger.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "packages/contracts/dart/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0107_conversion_guard.sql",
+        "packages/ledger-sql/tests/tests_conversion_guard.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0108_platform_views_payout.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_default_acl.sql",
+        "packages/ledger-sql/tests/tests_definer_search_path.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_platform_views_payout.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/ledger/builders/closing/cash.ts",
+        "apps/api/src/ledger/builders/closing/index.ts",
+        "apps/api/src/ledger/builders/festival/topup.ts",
+        "apps/api/src/ledger/builders/registry.ts",
+        "apps/api/src/ledger/db/ledger-queries.ts",
+        "apps/api/src/ledger/ledger-engine.service.ts",
+        "apps/api/src/ledger/status-matrix.ts",
+        "apps/api/src/ledger/types.ts",
+        "apps/api/src/statements/account-mappings.service.ts",
+        "apps/api/test/integration/platform-conversion/platform-fixtures.ts",
+        "apps/api/test/integration/platform-conversion/topup-conversion.spec.ts",
+        "apps/api/test/unit/builders/festival/topup-platform.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-d"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/cash-sessions/cash-sessions.module.ts",
+        "apps/api/src/cash-sessions/desk-debt-writeoff-action.ts",
+        "apps/api/src/cash-sessions/desk-debt.controller.ts",
+        "apps/api/src/cash-sessions/desk-debt.service.ts",
+        "apps/api/src/events/status/status-messages.ts",
+        "apps/api/src/events/status/status.service.ts",
+        "apps/api/test/integration/platform-conversion/desk-debt.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/src/ledger/builders/closing/payout.ts",
+        "apps/api/src/payouts/**",
+        "apps/api/test/integration/platform-conversion/operator-payout.spec.ts",
+        "apps/api/test/unit/builders/closing/payout-platform.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/src/anomalies/anomalies.dto.ts",
+        "apps/api/src/configuration/settings-catalog.ts",
+        "apps/api/src/events/events.dto.ts",
+        "apps/api/src/events/events.service.ts",
+        "apps/api/src/organization/platform/platform-ledger.controller.ts",
+        "apps/api/src/organization/platform/platform-ledger.service.ts",
+        "apps/api/src/organization/platform/platform.module.ts",
+        "apps/api/src/psp-configurations/**",
+        "apps/api/test/integration/end-to-end/configuration-journey.spec.ts",
+        "apps/api/test/integration/events/events.spec.ts",
+        "apps/api/test/integration/platform-conversion/platform-reads.spec.ts",
+        "apps/api/test/unit/configuration/cascade-resolve.spec.ts",
+        "apps/api/test/unit/configuration/settings-catalog.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "tools/demo-data/README-plateforme.md",
+        "tools/demo-data/seed-platform-demo.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-f",
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION-2.0-CIBLE.md",
+        "docs/SPECIFICATION.md",
+        "docs/passation-J/note-equipes.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-i"
+      ],
+      "parallel_group": 5
+    }
+  ],
+  "computed_at": "2026-12-03T15:28:09.121252+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "a50f0216e3acdbeb6cd997ff77aa81c08a535b47"
+}

@@ -47,7 +47,9 @@ enum AnomalyKind {
   @JsonValue('CARD_VELOCITY')
   cardVelocity('CARD_VELOCITY'),
   @JsonValue('PSP_TOPUP_NOT_CREDITED')
-  pspTopupNotCredited('PSP_TOPUP_NOT_CREDITED');
+  pspTopupNotCredited('PSP_TOPUP_NOT_CREDITED'),
+  @JsonValue('ISSUANCE_COVERAGE_GAP')
+  issuanceCoverageGap('ISSUANCE_COVERAGE_GAP');
 
   const AnomalyKind(this.json);
 

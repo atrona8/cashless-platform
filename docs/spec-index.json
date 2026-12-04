@@ -1916,5 +1916,87 @@
       "NFR-005 Démonstration de bout en bout le 04/12/2026"
     ],
     "source": "kitty-specs/back-office-web-01M8W82D/spec.md"
+  },
+  {
+    "mission": "conversion-uv-01M8VE70",
+    "titre_cas_usage": "Conversion en UV sur un compte de la plateforme (mission J de la refonte SPEC 2.0)",
+    "statut": "acceptée (0c8408c6) et fusionnée sur feat/conversion-uv (ad10ed58) le 04/12/2026, non fusionnée dans main ; revue post-fusion à faire",
+    "user_stories": [
+      {
+        "titre": "Achat d'UV dans l'app",
+        "detail": "En tant que festivalier, quand j'achète 10 000 UV dans l'app avec Wave, le paiement arrive sur le compte Wave de la plateforme et, dès la confirmation, le système enregistre dans la même transaction l'argent reçu puis sa conversion en 10 000 UV sur mon portefeuille."
+      },
+      {
+        "titre": "Achat d'UV au guichet",
+        "detail": "En tant que festivalier, quand je paie 5 000 FCFA en espèces au caissier, le système émet 5 000 UV sur mon bracelet par une écriture de conversion et inscrit une dette du détenteur du guichet envers la plateforme, arrêtée par moyen de paiement à la fermeture de caisse."
+      },
+      {
+        "titre": "Versement de la dette du guichet",
+        "detail": "En tant que détenteur du guichet, je verse à la plateforme ce que je lui dois ; elle enregistre la réception et la dette diminue ; tant qu'une dette reste ouverte, l'événement ne peut pas être réglé."
+      },
+      {
+        "titre": "Versement unique au prestataire",
+        "detail": "En tant que plateforme, quand l'événement est réglé, je verse au prestataire, en un seul versement justifié écriture par écriture, l'argent qui revient à ses organisateurs, commerçants et à lui-même."
+      },
+      {
+        "titre": "Émission toujours couverte",
+        "detail": "En tant qu'émetteur, je veux que les UV en circulation égalent à tout instant l'argent converti moins les UV dépensées et la casse, et qu'aucune UV ne soit émise sans argent reçu ou dû à la plateforme."
+      },
+      {
+        "titre": "Documents et contrat alignés",
+        "detail": "En tant qu'équipe cliente, je veux que SPECIFICATION.md, la SPEC 2.0 cible, les ADR et le contrat décrivent la plateforme comme émetteur et détenteur, la conversion et la dette du guichet, et être prévenue des changements visibles avant la fusion."
+      }
+    ],
+    "entites_cles": [
+      "Compte de la plateforme",
+      "Écriture de conversion",
+      "Dette du guichet",
+      "Réception d'un versement du guichet",
+      "Versement au prestataire"
+    ],
+    "resultat_mesurable": "100 % des achats d'UV passent par le compte de la plateforme et une écriture de conversion ; écart de couverture de l'émission nul à tout instant ; 100 % des événements avec une dette de guichet ouverte refusés au règlement ; exactement un versement au prestataire par événement réglé ; 0 double conversion sur 100 rejeux ; paiement inchangé (serveur seul p95 ≤ 200 ms)",
+    "hypotheses": [
+      "B (retrait des remboursements) est faite avant : aucune sortie d'argent vers le festivalier hors caution",
+      "La casse acquise suit sa règle actuelle ; sa destination est précisée au plan d'après les règles de frais existantes",
+      "Les règles de frais existantes s'appliquent sans changement de taux ; seul le titulaire de l'argent change",
+      "Un seul compte par devise suffit en V1 (XOF)",
+      "Le juriste sera consulté sur le montage plateforme émettrice, la dette du guichet, le rôle du prestataire et le compte cantonné"
+    ],
+    "contraintes": [
+      "Réseau limité intact : aucune règle du §6.5 affaiblie (C-001)",
+      "Production fermée sans l'avis écrit du juriste (OP-B3) (C-002)",
+      "Base en XOF, taux fixe 1 UV = 1 FCFA, aucun taux paramétrable (C-003)",
+      "Toute faiblesse nouvelle soumise au porteur au plan : concentration des fonds acceptée, OP-N236 (C-004)",
+      "Calendrier et validation des versements (F), portefeuille de l'app (H) et moyen « Autre » (C) restent à leurs missions (C-005)",
+      "Migrations 0106 à 0109, `.sql` générés intouchés, SQLSTATE libres hors CL065 à CL070 (C-006)"
+    ],
+    "cas_limites": [
+      "Paiement PSP confirmé deux fois (webhook rejoué) : une seule conversion",
+      "Achat au guichet annulé dans la fenêtre d'annulation : conversion et dette annulées ensemble",
+      "Écart de caisse à la fermeture : la dette suit le compté",
+      "Événement sans achat au guichet : aucune dette, règlement possible",
+      "Devise différente d'un autre événement : aucun refus, une position par devise (limite réalisée : 409 sur /platform/cash-position s'il y a plusieurs devises)",
+      "Versement du détenteur supérieur à sa dette : refusé, jamais converti en UV",
+      "Dette jamais versée : passage en créance sur le prestataire après 15 jours, à deux personnes"
+    ],
+    "fonctionnel": [
+      "FR-001 Compte de la plateforme par devise",
+      "FR-002 Écriture de conversion explicite",
+      "FR-003 Achats par PSP sur le compte de la plateforme",
+      "FR-004 Dette du guichet",
+      "FR-005 Réception des versements du guichet",
+      "FR-006 Règlement bloqué par une dette ouverte",
+      "FR-007 Versement unique au prestataire",
+      "FR-008 Couverture de l'émission",
+      "FR-009 Séparation par événement",
+      "FR-010 Détenteurs remplacés",
+      "FR-011 Contrat et documents alignés"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 Couverture exacte",
+      "NFR-002 Paiement inchangé",
+      "NFR-003 Idempotence"
+    ],
+    "source": "kitty-specs/conversion-uv-01M8VE70/spec.md"
   }
 ]

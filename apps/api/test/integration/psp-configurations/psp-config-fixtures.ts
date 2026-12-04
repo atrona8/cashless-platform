@@ -167,17 +167,30 @@ export async function createPspWorld(): Promise<PspWorld> {
       return id;
     },
     async createEvent() {
-      const res = await api(org1, 'post', `/operators/${op}/events`, {
-        organizer_id: org,
-        name: `Événement ${randomUUID().slice(0, 6)}`,
-        currency: 'XOF',
-        timezone: 'Africa/Dakar',
-        jurisdiction_id: fx.jurisdictionId,
-        funds_holder: 'ORGANIZER',
-        contract_id: fx.contractId,
+      // Ces suites éprouvent les configurations PSP du modèle LEGACY (titulaire = détenteur des
+      // fonds, ici
+      // l'organisateur) : l'événement est inséré en base (`funds_model` par défaut LEGACY). Celui
+      // qu'ouvre
+      // l'API est PLATFORM depuis la mission J (E7) ; `platform-reads.spec.ts` couvre ce cas.
+      const eventId = randomUUID();
+      await withOwner(async (db) => {
+        await db.query(
+          `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
+                                funds_holder, contract_id)
+             VALUES ($1, $2, $3, $4, 'XOF', 'Africa/Dakar', $5, 'ORGANIZER', $6)`,
+          [
+            eventId,
+            op,
+            org,
+            `Événement ${randomUUID().slice(0, 6)}`,
+            fx.jurisdictionId,
+            fx.contractId,
+          ],
+        );
+        await db.query(`SELECT set_config('app.operator_id', $1, false)`, [op]);
+        await db.query('SELECT open_event_ledger($1)', [eventId]);
       });
-      if (res.status !== 201) throw new Error(`événement : ${res.status} ${res.text}`);
-      return res.body.event_id as string;
+      return eventId;
     },
     async setLive(eventId) {
       await app
