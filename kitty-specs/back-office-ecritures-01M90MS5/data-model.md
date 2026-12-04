@@ -41,12 +41,12 @@ Index : `(client_ip, created_at)`. Invariant : au plus 20 lignes vivantes par `c
 
 ## États pilotés depuis le back-office (lus du contrat)
 
-- **Demande à deux personnes** : `PENDING` → `EXECUTED` | `FAILED` (approbation) ; `PENDING` → `REJECTED` (refus,
+- **Demande à deux personnes** : `PENDING` → `APPROVED` (transitoire) → `EXECUTED` | `FAILED` (approbation) ; `PENDING` → `REJECTED` (refus,
   note) ; `PENDING` → `EXPIRED` (24 h). Décision interdite à son auteur (API).
 - **Terminal** : `ACTIVE` ↔ `SUSPENDED` (motif) ; `ACTIVE` | `SUSPENDED` → `REVOKED` (motif, définitif).
 - **Bracelet** : liste noire (motif) ; perte → `BLOCKED` ; récupération selon `lost_media_policy` ; réintégration
   par demande `REINSTATE_MEDIA`.
-- **Identification** : `VERIFIED` → `REVOKED` (motif, auteur) ; aucune autre modification.
+- **Identification** : `VERIFIED` → `REVOKED` par une demande à deux personnes `KYC_REVOCATION` (`202`, motif d'au moins 10 caractères) ; aucune autre modification. Aucune route ne liste les identifications : la révocation part de l'identification créée dans la session ou d'un identifiant saisi.
 - **Version de configuration** : contenu complet, version suivante posée par le serveur ; jamais modifiée.
 - **Configuration PSP** : `DRAFT` → demande `ACTIVE` | `SUSPENDED` (à deux).
 - **Ligne de relevé** : non rattachée → rattachée à une transaction ou à une anomalie ouverte (exactement l'une).

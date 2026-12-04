@@ -32,7 +32,7 @@
 ## R-04 — Authentification récente
 
 - **Decision**: le relais refuse toute écriture (méthode POST) si `now − auth_time > 300 s` par `401` au code
-  `REAUTH_REQUIRED` (problème JSON, sans appel à l'API). Le client ouvre `/auth/reauth?nonce=…` dans une fenêtre ; la
+  `REAUTH_REQUIRED` (problème JSON, sans appel à l'API). Le client ouvre `/auth/reauth` dans une fenêtre ; la
   route lance une demande d'autorisation avec `max_age=300` et `prompt=login` ; au retour, le relais vérifie la
   signature et `auth_time` du jeton d'identité (refus s'il est absent ou trop ancien) et que `sub` est celui de la
   session (sinon la session est fermée). La session reçoit les nouveaux jetons et `auth_time` ; la fenêtre se ferme et

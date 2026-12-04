@@ -21,7 +21,7 @@ Colonnes : **É** = écriture (clé d'idempotence obligatoire, authentification 
 | | `recoverMedia` | `POST /operators/{operator_id}/media/{media_id}/recovery` | É | SUPERVISOR, CASHIER ; sans corps |
 | | `requestMediaReinstatement` | `POST /operators/{operator_id}/media/{media_id}/reinstatement` | É | SUPERVISOR ; crée une demande |
 | Identification (US3) | `createKycVerification` | `POST /kyc-verifications` | É | ORGANIZER_ADMIN, CASHIER ; corps jamais journalisé |
-| | `revokeKycVerification` | `POST /kyc-verifications/{kyc_verification_id}/revoke` | É | OPERATOR_ADMIN, ORGANIZER_ADMIN |
+| | `revokeKycVerification` | `POST /kyc-verifications/{kyc_verification_id}/revoke` | É | OPERATOR_ADMIN, ORGANIZER_ADMIN ; `202`, crée une demande `KYC_REVOCATION` |
 | Configuration (US4) | `listPlatformConfigVersions` | `GET /platform/config-versions` | | PLATFORM_ADMIN |
 | | `createPlatformConfigVersion` | `POST /platform/config-versions` | É | PLATFORM_ADMIN |
 | | `listOperatorConfigVersions` | `GET /operators/{operator_id}/config-versions` | | PLATFORM_ADMIN, OPERATOR_ADMIN |

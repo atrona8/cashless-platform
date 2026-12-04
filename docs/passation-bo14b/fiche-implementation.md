@@ -1,0 +1,110 @@
+# Fiche commune — implémentation et relecture des lots (back-office, second lot, mission 14b)
+
+- **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform` (`<R>`).
+- **Mission** : `back-office-ecritures-01M90MS5` (`<M>` = `<R>/kitty-specs/back-office-ecritures-01M90MS5`),
+  `<A>` = `apps/back-office`.
+- **Branche** : planification et fusion sur `feat/back-office-ecritures` (PR vers `main` à la fin).
+- La mission étend le back-office du premier lot (mission 14) : le code existant est la base, on l'étend.
+
+Ne relis pas CLAUDE.md, README ni la SPECIFICATION en entier : l'essentiel est ici. **Toute commande `spec-kitty` se
+lance avec `LC_ALL=C LANG=C`**.
+
+## Démarrer
+
+1. Lance la commande du lot :
+   ```
+   cd <R>
+   LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission back-office-ecritures-01M90MS5
+   ```
+   Pour une relecture : `… action review WPxx …`. Le prompt affiché est la source du lot. Lis aussi
+   `<M>/interfaces.md` (fait foi sur les noms, signatures et la répartition des fichiers). **Prends le lot (claim)
+   avant ton premier commit.**
+2. Travaille **uniquement** dans le worktree de la lane (`<R>/.worktrees/back-office-ecritures-01M90MS5-lane-x`).
+   Fais `cd <lane> || exit 1` avant toute commande. Écrire dans le checkout principal est une faute grave. Aucun
+   `git checkout`/`switch`/`stash` dans le checkout principal.
+3. Si ta lane dépend d'autres lanes : `bash <R>/docs/passation-bo14b/scripts/merge-deps.sh <lettre>` (depuis `<R>`).
+4. **Dépendances npm** : seul WP01 ajoute `pg` et `@types/pg` 8.23.1. Dans une lane : `npm ci --prefer-offline
+   --no-audit --no-fund` à la racine de la lane (une fois). Toute autre dépendance se signale (C-002).
+
+## Lots
+
+| Lot | Contenu | Dépend de |
+|---|---|---|
+| WP01 | Sessions en base PostgreSQL chiffrées, 12 h | — |
+| WP02 | Plafond 20 par adresse, réauthentification (`auth_time`) | WP01 |
+| WP03 | CSP stricte à nonce | — |
+| WP04 | Relais (51 opérations, garde de réauthentification), `useWrite`, `WriteDialog` | WP01, WP02 |
+| WP05 à WP11 | Décision, terminaux, bracelets, identification, configuration, PSP, relevé | WP04 |
+| WP12 | Menus, parcours Playwright, passation | WP03, WP05 à WP11 |
+| WP13 | ADR-317, levée d'ADR-310 et ADR-312 (docs) | WP01 à WP04 |
+
+Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/api/bff-client')`) et `useWrite` réel.
+
+## Règles du projet (résumé obligatoire)
+
+- **Sécurité (règle 1)** : tout écart qui affaiblit la sécurité (droit plus large, contrôle retiré ou reporté, secret
+  plus exposé, faux gardé) est soumis au porteur **avant d'être codé** : décris-le dans ton compte rendu (risque,
+  options), ne le code pas, continue le reste. Un renforcement se fait, puis se signale.
+- **Aucun faux en production (règle 2)** : magasin de sessions en mémoire, clé de démo, absence de clé ou d'URL de
+  base → démarrage refusé en production, avec un test. Les tests simulent par `jest.mock`, jamais par un interrupteur
+  lisible en production.
+- **NFR-001** : aucun jeton (accès, rafraîchissement, identité) ne sort du serveur : ni HTML, ni JSON, ni cookie
+  lisible, ni stockage du navigateur, ni journal, ni `postMessage`. En base, jetons chiffrés, identifiant haché.
+- **NFR-002** : le back-office n'accorde aucun droit. Masquer selon `x-roles` est du confort ; l'API juge.
+- **NFR-003** : toute écriture relayée exige une authentification de moins de 5 min (`401 REAUTH_REQUIRED` sinon,
+  sans appel à l'API). Jamais d'acceptation quand `auth_time` manque.
+- **Écritures** : uniquement par `useWrite` + `WriteDialog` (interfaces §4) ; clé d'idempotence créée à l'ouverture,
+  gardée pour les nouveaux essais et après réauthentification.
+- **C-001** : contrat `packages/contracts/openapi.yaml` **inchangé**. Une route manquante se signale.
+- **Données personnelles** (identification, téléphone) : jamais dans une URL, un journal, la console, ni un stockage
+  du navigateur.
+- **Base `cashless_bo`** : aucune migration ne nomme de rôle (droits dans `db/grants.sql`) ; le rôle de l'application
+  n'a aucun droit sur les bases du grand livre.
+- **Fichiers** : seulement les `owned_files` du lot (interfaces §6), plus une retouche hors carte justifiée en une
+  ligne dans la note. Lignes de 100 caractères au plus. Pas de `any` sans commentaire.
+- **Langues** : tout texte affiché passe par `useT`/`useCommonT` ; chaque clé existe en `fr` et en `en`.
+- **Fichiers temporaires** : dans le scratchpad de ta session, jamais dans le dépôt.
+- **Ne touche jamais** à l'API partagée du porteur (ngrok, `exports/cashless-api-main`, base `cashless-api-db-1`) ni à
+  Keycloak permanent (`exports/keycloak` : jamais `docker compose down`). Aucun `pkill`. Aucun serveur laissé en
+  marche à la fin du lot (arrêt par PID).
+
+## Base des sessions en local (WP01, WP02, WP12)
+
+- Serveur PostgreSQL du dépôt : `127.0.0.1:5433`, superutilisateur `postgres` sans mot de passe.
+- Chaque lane qui teste le magasin PostgreSQL prend **sa propre base** : `cashless_bo_test_<lettre de la lane>`
+  (`BO_SESSION_TEST_DATABASE_URL`). Jamais `cashless_test` ni `cashless_dev`.
+- Contrôle `env | grep DATABASE_URL` avant tout script.
+
+## Tests (mode accéléré)
+
+- Par lot : seulement les tests du lot, `cd <lane>/apps/back-office && npx jest <chemins> --runInBand`. Jamais en
+  tâche de fond. Jamais la batterie de l'API.
+- Chaque contrôle de sécurité ajouté a une **mutation vérifiée** : retire le contrôle, constate l'échec du test,
+  rétablis, `git status --short` propre.
+
+## Fin d'implémentation
+
+1. Depuis la lane : `npx eslint <tes fichiers>`, `npx prettier --check <tes fichiers>`,
+   `npm run typecheck -w @cashless/back-office` (**lis le code de sortie**, ne filtre pas par `| tail`).
+2. `git add <tes fichiers>` puis `git commit -m "feat(WPxx): …"`, message terminé par
+   `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Jamais de push.
+3. `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission back-office-ecritures-01M90MS5`.
+4. Depuis `<R>` : `bash docs/passation-bo14b/scripts/align-lane.sh <lettre>` avant `move-task`. Si la garde
+   `kitty-specs` bloque : pas de `--force`, signale-le.
+5. `LC_ALL=C LANG=C spec-kitty agent tasks move-task WPxx --to for_review --mission back-office-ecritures-01M90MS5
+   --note "…"` (retouches hors carte, écarts, mutations).
+6. Compte rendu final de 25 lignes au plus : commits et fichiers ; retouches hors carte ; écarts (renforcent ou
+   affaiblissent la sécurité) ; points soumis au porteur ; fichiers à faire relire par une personne ; preuves.
+
+## Relecture (agent distinct de l'implémenteur)
+
+- **Tente de casser** ce que la section « Ce que le relecteur doit casser » du prompt liste, plus : un jeton visible
+  du navigateur ; une écriture acceptée avec une authentification ancienne ou sans clé d'idempotence ; une opération
+  hors liste relayée ; un droit accordé côté écran ; un texte absent en anglais ; une donnée personnelle dans une URL
+  ou un journal ; une migration qui nomme un rôle ; un démarrage en production accepté avec un faux.
+- **Verdict** : `… move-task WPxx --to approved --note "…"`, ou `--to planned --review-feedback-file <fichier>`. Pas de
+  `--force`. Compte rendu final de 20 lignes au plus.
+
+## Consignes issues de l'analyse et des relectures
+
+(Complété par l'orchestrateur au fil de la mission.)
