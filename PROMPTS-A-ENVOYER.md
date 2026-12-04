@@ -1434,6 +1434,13 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 13 — Recette V1
 
+> **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :
+> (1) adresse du client du back-office dépendante du proxy : topologie du proxy fixée, `BO_TRUSTED_PROXY_HOPS` réglé et
+> vérifié en recette (démarrage déjà refusé en production à 0) ; (2) plafond global de 10 000 connexions en cours du
+> back-office (flot de nombreuses adresses = connexions refusées 10 min) : limitation de débit en tête (proxy ou pare-feu
+> applicatif) vérifiée en recette ; (3) clé de chiffrement des sessions du back-office dans la configuration du
+> processus : levée par la mission d'hébergement (clé tenue par un KMS, après OP-N11), à vérifier avant la recette.
+
 > **Hérité de la 12b-2 (30/11/2026, ADR-241 et ADR-242 ; classements décidés par le porteur le
 > 01/12/2026)** : OP-N213 (écart C-006 : le processus public détient `kms:Sign` et
 > `kms:GetPublicKey` sur les deux clés des terminaux ; ne bloque pas la production ; réexamen à

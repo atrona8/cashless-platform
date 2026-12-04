@@ -227,7 +227,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
 | OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
 | OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
-| OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, `readJsonBody`, identifications non listées (ADR-317) | Non | **Oui** (clé et proxy ; à confirmer par le porteur) | Porteur ; mission d'hébergement et mission 13 |
+| OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, `readJsonBody`, identifications non listées (ADR-317) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4388,8 +4388,8 @@ aucune mission ; réexamen et relecture humaine à tout ajout au corps de la fon
 ### OP-N246 — Back-office : risques restants des sessions en base et du relais (4 décembre 2026)
 
 Mission 14b `back-office-ecritures-01M90MS5` (WP13). Écarts décrits par **ADR-317** ; décision du porteur du 04/12/2026
-pour l'adresse du client (règle 1). **Bloque la production : oui** pour les points 1 et 2 (à confirmer par le porteur),
-non pour les autres.
+pour l'adresse du client (règle 1). **Bloque la production : oui** pour les points 1, 2 et 3 (**décision du porteur du
+04/12/2026**), non pour les autres.
 
 1. **Clé de chiffrement des sessions dans la configuration du processus** (`BO_SESSION_KEYS`) : compromettre le serveur
    donne les jetons des sessions vivantes ; la base seule ne suffit pas. Test : `config.test.ts` (« production : clé de
@@ -4402,8 +4402,10 @@ non pour les autres.
    V1) ; condition : topologie du proxy fixée et vérifiée.
 3. **Plafond global de 10 000 connexions en cours** : un flot venu de nombreuses adresses (ou d'adresses illisibles, qui
    comptent comme une seule, `unknown`) refuse les connexions pendant 10 min ; aucune éviction. Test :
-   `pending-login.test.ts` (« plafond global de sécurité : au-delà, refus »). Levé par : aucune mission planifiée ;
-   réexamen avec la limitation de débit en tête de l'application.
+   `pending-login.test.ts` (« plafond global de sécurité : au-delà, refus »). Levé par : mission 13 (recette V1,
+   décision du porteur du 04/12/2026 : bloque la production) ; condition : limitation de débit en tête de
+   l'application (proxy ou pare-feu applicatif) vérifiée en recette, ou plafond rendu non bloquant pour les adresses
+   connues.
 4. **Cookie `__Host-bo_login` égal au `state`** (clé de `take`), sans identifiant distinct : divergence acceptée avec le
    plan. Seuls les attributs du cookie sont épinglés (`cookie.test.ts`, « connexion en cours : 600 s ; effacement :
    maxAge 0, mêmes attributs ») ; la divergence elle-même n'a pas de test. Levé par :

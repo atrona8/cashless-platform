@@ -5725,8 +5725,8 @@ base : décision `01M90QNNDJ1AVH3Q8KJVSPC990`). Décrite d'après le code approu
   d'hébergement, après OP-N11) ; condition de levée : clé tenue par un KMS, non lisible par le processus. Adresse de
   confiance : déploiement (mission 13, recette V1), condition de levée : topologie du proxy fixée et vérifiée. Corps JSON
   non borné avant lecture : prochaine retouche du relais (second lot, ou lot de correction). Révocation sans liste :
-  mission qui ajoute une route de liste au contrat (aucune planifiée). **Bloque la production : oui** pour la clé et le
-  proxy (à confirmer par le porteur) ; non pour les autres.
+  mission qui ajoute une route de liste au contrat (aucune planifiée). **Bloque la production : oui** pour la clé, le
+  proxy et le plafond global de connexions en cours (décision du porteur du 04/12/2026) ; non pour les autres.
 - **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/crypto.ts`, `pg-store.ts`, `pool.ts`,
   `db/grants.sql`, `db/migrations/**`, `src/server/config.ts`, `src/server/auth/**` (`client-ip.ts`, `pending-login.ts`,
   `reauth.ts`), `src/app/auth/callback/**`, `src/app/auth/reauth/**`, `src/middleware.ts`, `src/server/security/csp.ts`,

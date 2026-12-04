@@ -735,6 +735,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   prestataire, organisateur) et configurations PSP, import de relevé bancaire et rapprochement ; il lève ou ressert les
   écarts de sécurité du premier lot (ADR-310 à ADR-312) et ajoute une défense en profondeur contre le XSS. Hors
   périmètre : personnel (E), guichet (C), versements (F), clôture (G), écrans de la plateforme de J (avec P).
+  **Risques restants (ADR-317, OP-N246, décision du porteur du 04/12/2026 : bloquent la production)** : clé de
+  chiffrement des sessions dans la configuration du processus (mission d'hébergement, KMS) ; adresse du client
+  dépendante du proxy et plafond global des connexions en cours (mission 13, recette : proxy et limitation de débit).
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,
