@@ -159,3 +159,15 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
 - **WP05, WP06, WP07 approuvés (04/12/2026, `256ce4e4`, `fd6c18b1`, `544455df`)**. U2 levé par l'orchestrateur :
   l'API pose `requested_by = principal.userId` (`apps/api/src/approval/approval.service.ts:100`), la même valeur que
   `StaffProfile.user_id`.
+- **WP08, WP09, WP10 approuvés (04/12/2026, `bbcfa828`, `ef31c9f7`, `b74bff82`)**. WP09 retouche hors carte
+  `src/lib/api/bff-client.ts` (`ConfigViolation`, `ApiFailure.violations`, vide par défaut) : à garder à la fusion
+  des lanes. Formulaires à plusieurs champs (identification, brouillon PSP) : `useWrite` + `ReauthPrompt` directs,
+  hors `WriteDialog`. Révocation d'identification : `202`, demande à deux (I1/C1). Manques communs à reprendre à la
+  fin par l'orchestrateur : `errors.CONFLICT_STATE` ; reformatage des lignes de plus de 100 caractères (commentaires,
+  JSON de messages). À faire relire par une personne : `features/kyc/kyc-form.tsx`, `features/kyc/kyc-panel.tsx`,
+  `features/psp/create-psp-dialog.tsx` (`secret_ref`).
+- **WP11 approuvé (04/12/2026, `8d9130a1`, `f33bdd62`)** : import CSV, lignes, rattachement (transaction XOR
+  anomalie). `ORGANIZER_ADMIN` a droit à l'import et au rattachement (contrat) ; `reconciliation-export.test.tsx`
+  vérifie désormais l'absence de boutons pour `SUPERVISOR`. **À reprendre par WP12** : dans `statement-lines.tsx`,
+  `useCursorList('listStatementLines')` part avant le contrôle `can('listStatementLines')` (requête refusée en 403
+  pour `SUPERVISOR`, rien d'affiché) : monter le composant seulement avec le droit, ou option `enabled`.
