@@ -26,6 +26,7 @@ const KINDS: Record<AnomalyKind, true> = {
   EDGE_REPLAY_FAILED: true,
   CARD_VELOCITY: true,
   PSP_TOPUP_NOT_CREDITED: true,
+  ISSUANCE_COVERAGE_GAP: true,
 };
 
 export const ANOMALY_KINDS = Object.keys(KINDS) as AnomalyKind[];
