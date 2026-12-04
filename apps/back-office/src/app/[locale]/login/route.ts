@@ -1,11 +1,18 @@
 // Sécurité : début de la connexion (code + PKCE S256 + state + nonce). Les valeurs secrètes restent côté
-// serveur ; URL de retour issue de `publicUrl` seulement. À faire relire par une personne.
+// serveur ; URL de retour issue de `publicUrl` seulement. Plafond de 20 connexions en cours par adresse :
+// la 21e reçoit 429 sans redirection. Le cookie de connexion (HttpOnly) lie le navigateur au `state`.
+// À faire relire par une personne.
 import { NextRequest, NextResponse } from 'next/server';
 import * as client from 'openid-client';
 import { getBoConfig } from '@/server/config';
-import { IdpUnavailableError, getOidcConfiguration } from '@/server/auth/oidc';
-import { consumePendingLogin, createPendingLogin } from '@/server/auth/pending-login';
-import { idpUnavailablePage } from '@/server/auth/pages';
+import {
+  IdpUnavailableError,
+  buildAuthorizationRequestUrl,
+  getOidcConfiguration,
+} from '@/server/auth/oidc';
+import { clientIp } from '@/server/auth/client-ip';
+import { getPendingLoginStore, PENDING_TTL_MS } from '@/server/auth/pending-login';
+import { htmlPage, idpUnavailablePage } from '@/server/auth/pages';
 import { logAuth } from '@/server/auth/log';
 import { safeReturnTo } from '@/server/auth/return-to';
 import { LOGIN_COOKIE, loginCookieOptions } from '@/server/session/cookie';
@@ -30,27 +37,41 @@ export async function GET(
     return idpUnavailablePage(retryHref);
   }
 
+  const pendings = getPendingLoginStore();
   // Une connexion déjà en cours dans ce navigateur est abandonnée.
-  consumePendingLogin(request.cookies.get(LOGIN_COOKIE)?.value);
+  const previous = request.cookies.get(LOGIN_COOKIE)?.value;
+  if (previous) await pendings.take(previous);
 
   const codeVerifier = client.randomPKCECodeVerifier();
   const state = client.randomState();
   const nonce = client.randomNonce();
   const codeChallenge = await client.calculatePKCECodeChallenge(codeVerifier);
-  const key = createPendingLogin({ state, nonce, codeVerifier, returnTo, locale });
+  const ip = clientIp(request, config.trustedProxyHops);
+  const put = await pendings.put(
+    { state, nonce, codeVerifier, returnTo, locale, purpose: 'login', createdAt: Date.now() },
+    ip,
+  );
+  if (put === 'limit') {
+    logAuth('login_failed', { reason: 'pending_limit' });
+    return htmlPage(
+      429,
+      'Trop de connexions en cours depuis cette adresse. Réessayez dans quelques minutes.',
+      'Too many sign-in attempts in progress from this address. Please try again in a few minutes.',
+      retryHref,
+      { 'retry-after': String(PENDING_TTL_MS / 1000) },
+    );
+  }
 
-  const url = client.buildAuthorizationUrl(oidc, {
-    redirect_uri: `${config.publicUrl}/auth/callback`,
-    scope: 'openid profile email',
-    code_challenge: codeChallenge,
-    code_challenge_method: 'S256',
+  const url = buildAuthorizationRequestUrl(oidc, {
+    redirectUri: `${config.publicUrl}/auth/callback`,
+    codeChallenge,
     state,
     nonce,
-    ui_locales: locale,
+    locale,
   });
 
   const response = NextResponse.redirect(url, 302);
-  response.cookies.set(LOGIN_COOKIE, key, loginCookieOptions());
+  response.cookies.set(LOGIN_COOKIE, state, loginCookieOptions());
   response.headers.set('cache-control', 'no-store');
   return response;
 }

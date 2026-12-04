@@ -30,8 +30,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const loginUrl = new URL(`/${locale}/login`, config.publicUrl);
 
   const sid = request.cookies.get(SESSION_COOKIE)?.value;
-  const session = sid ? getSessionStore().get(sid) : undefined;
-  if (sid) getSessionStore().delete(sid);
+  const session = sid ? await getSessionStore().get(sid) : undefined;
+  if (sid) await getSessionStore().delete(sid);
   if (session) logAuth('logout', { sub: session.subject });
 
   let target = loginUrl;

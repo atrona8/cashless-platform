@@ -65,13 +65,13 @@ describe('demandes à deux personnes', () => {
     expect(await screen.findByText('Aucune demande pour ce filtre.')).toBeInTheDocument();
   });
 
-  it('la fiche montre le contenu en texte et n offre aucun bouton d approbation', async () => {
+  it('la fiche montre le contenu en texte et propose approuver et refuser à une autre personne', async () => {
     get.mockResolvedValue(request);
     const { container } = renderWithShell(<ApprovalDetail approvalRequestId={ID} />);
     expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
     expect(get).toHaveBeenCalledWith('getApprovalRequest', { approval_request_id: ID });
-    expect(screen.getByText(/prochaine version/)).toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryByText(/prochaine version/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Approuver' })).toBeInTheDocument();
   });
 });

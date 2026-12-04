@@ -75,7 +75,7 @@ describe('terminaux', () => {
     );
   });
 
-  it('la fiche n a aucun bouton d action', async () => {
+  it('la fiche d un terminal suspendu propose réactiver et révoquer, jamais d action NFC', async () => {
     get.mockResolvedValue({
       ...dev(1, 'TOLERATED', 'SUSPENDED'),
       status_history: [
@@ -94,7 +94,10 @@ describe('terminaux', () => {
       device_id: '00000000-0000-4000-8000-000000000001',
     });
     expect(screen.getByText('Toléré')).toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Réactiver',
+      'Révoquer',
+    ]);
   });
 });
 

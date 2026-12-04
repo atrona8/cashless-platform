@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 24 opérations relayées vers l'API (R-05, C-001) ; tout le reste rend 404.
+// Sécurité : liste fermée des 51 opérations relayées vers l'API (R-05, C-001) ; tout le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -10,14 +10,36 @@ export interface BffOperation {
   enumParams?: Record<string, readonly string[]>;
   /** Paramètres de requête admis (les autres sont ignorés). */
   query: readonly string[];
-  /** Transmet `Idempotency-Key` (classifyAnomaly seulement). */
+  /** Transmet `Idempotency-Key` ; la clé est alors obligatoire. */
   idempotent?: true;
+  /** Écriture : soumise à la garde de l'authentification récente (NFR-003), avant toute lecture du corps. */
+  write?: true;
+  /** Corps de la requête (POST) : `json` par défaut (≤ 16 Kio), `csv` (≤ 1 Mio), `none` (aucun). */
+  body?: 'json' | 'csv' | 'none';
   /** Peut rendre text/csv. */
   csv?: true;
 }
 
 const OP = '/operators/{operator_id}';
 const PAGE = ['cursor', 'limit'] as const;
+
+/** Écriture du second lot : POST avec clé d'idempotence obligatoire, sous la garde de réauthentification. */
+function post(
+  path: string,
+  pathParams: readonly string[],
+  body: 'json' | 'csv' | 'none' = 'json',
+  query: readonly string[] = [],
+) {
+  return {
+    method: 'POST',
+    path,
+    pathParams,
+    query,
+    idempotent: true,
+    write: true,
+    body,
+  } as const satisfies BffOperation;
+}
 
 export const BFF_OPERATIONS = {
   getStaffProfile: { method: 'GET', path: '/staff/me', pathParams: [], query: [] },
@@ -63,6 +85,7 @@ export const BFF_OPERATIONS = {
     pathParams: ['anomaly_id'],
     query: [],
     idempotent: true,
+    write: true,
   },
   searchMedia: {
     method: 'GET',
@@ -154,6 +177,99 @@ export const BFF_OPERATIONS = {
     query: ['entity', 'from', 'to'],
     csv: true,
   },
+  // --- Second lot (mission 14b) : 27 opérations de contracts/bff-operations.md ---
+  approveApprovalRequest: post('/approval-requests/{approval_request_id}/approve', [
+    'approval_request_id',
+  ]),
+  rejectApprovalRequest: post('/approval-requests/{approval_request_id}/reject', [
+    'approval_request_id',
+  ]),
+  suspendDevice: post('/devices/{device_id}/suspend', ['device_id']),
+  reactivateDevice: post('/devices/{device_id}/reactivate', ['device_id']),
+  revokeDevice: post('/devices/{device_id}/revoke', ['device_id']),
+  listMedia: {
+    method: 'GET',
+    path: `${OP}/media`,
+    pathParams: ['operator_id'],
+    query: [...PAGE, 'batch_id', 'status'],
+  },
+  getMediaAdmin: {
+    method: 'GET',
+    path: `${OP}/media/{media_id}`,
+    pathParams: ['operator_id', 'media_id'],
+    query: [],
+  },
+  blacklistMedia: post(`${OP}/media/{media_id}/blacklist`, ['operator_id', 'media_id']),
+  reportMediaLost: post(`${OP}/media/{media_id}/loss`, ['operator_id', 'media_id']),
+  recoverMedia: post(`${OP}/media/{media_id}/recovery`, ['operator_id', 'media_id'], 'none'),
+  requestMediaReinstatement: post(`${OP}/media/{media_id}/reinstatement`, [
+    'operator_id',
+    'media_id',
+  ]),
+  // Corps jamais journalisé : log.ts ne consigne aucun corps pour aucune opération.
+  createKycVerification: post('/kyc-verifications', []),
+  revokeKycVerification: post('/kyc-verifications/{kyc_verification_id}/revoke', [
+    'kyc_verification_id',
+  ]),
+  listPlatformConfigVersions: {
+    method: 'GET',
+    path: '/platform/config-versions',
+    pathParams: [],
+    query: [...PAGE],
+  },
+  createPlatformConfigVersion: post('/platform/config-versions', []),
+  listOperatorConfigVersions: {
+    method: 'GET',
+    path: `${OP}/config-versions`,
+    pathParams: ['operator_id'],
+    query: [...PAGE],
+  },
+  createOperatorConfigVersion: post(`${OP}/config-versions`, ['operator_id']),
+  listOrganizers: {
+    method: 'GET',
+    path: `${OP}/organizers`,
+    pathParams: ['operator_id'],
+    query: [...PAGE],
+  },
+  listOrganizerConfigVersions: {
+    method: 'GET',
+    path: `${OP}/organizers/{organizer_id}/config-versions`,
+    pathParams: ['operator_id', 'organizer_id'],
+    query: [...PAGE],
+  },
+  createOrganizerConfigVersion: post(`${OP}/organizers/{organizer_id}/config-versions`, [
+    'operator_id',
+    'organizer_id',
+  ]),
+  listPspConfigurations: {
+    method: 'GET',
+    path: '/organizers/{organizer_id}/psp-configurations',
+    pathParams: ['organizer_id'],
+    query: ['status', ...PAGE],
+  },
+  getPspConfiguration: {
+    method: 'GET',
+    path: '/psp-configurations/{psp_config_id}',
+    pathParams: ['psp_config_id'],
+    query: [],
+  },
+  createPspConfiguration: post('/organizers/{organizer_id}/psp-configurations', ['organizer_id']),
+  requestPspConfigurationChange: post('/psp-configurations/{psp_config_id}/approval-requests', [
+    'psp_config_id',
+  ]),
+  importAccountStatement: post(
+    '/ledgers/{ledger_id}/accounts/{account_id}/statements',
+    ['ledger_id', 'account_id'],
+    'csv',
+    ['source', 'statement_date', 'closing_balance'],
+  ),
+  listStatementLines: {
+    method: 'GET',
+    path: '/ledgers/{ledger_id}/statement-lines',
+    pathParams: ['ledger_id'],
+    query: ['account_id', 'matched', ...PAGE],
+  },
+  matchStatementLine: post('/statement-lines/{statement_line_id}/match', ['statement_line_id']),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

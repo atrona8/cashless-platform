@@ -1,6 +1,13 @@
-import { ConfigError, DEMO_CLIENT_SECRET, loadBoConfig } from '@/server/config';
+import {
+  ConfigError,
+  DEMO_CLIENT_SECRET,
+  SESSION_ABSOLUTE_HOURS,
+  loadBoConfig,
+} from '@/server/config';
 
 const prodSecret = 'p'.repeat(40);
+const b64 = (n: number, fill = 1) => Buffer.alloc(n, fill).toString('base64');
+const dbUrl = 'postgres://cashless_bo_app:motdepasse-secret@db.cashless.example:5432/cashless_bo';
 const dev = {
   BO_ENV: 'development',
   BO_PUBLIC_URL: 'http://localhost:3100',
@@ -8,6 +15,8 @@ const dev = {
   BO_OIDC_ISSUER: 'http://localhost:8180/realms/cashless',
   BO_OIDC_CLIENT_ID: 'cashless-back-office',
   BO_OIDC_CLIENT_SECRET: DEMO_CLIENT_SECRET,
+  BO_SESSION_DATABASE_URL: 'postgres://cashless_bo_app:x@127.0.0.1:5433/cashless_bo',
+  BO_SESSION_KEYS: `k0:${b64(32, 9)}`,
 };
 const prod = {
   BO_ENV: 'production',
@@ -16,6 +25,9 @@ const prod = {
   BO_OIDC_ISSUER: 'https://id.cashless.example/realms/cashless',
   BO_OIDC_CLIENT_ID: 'cashless-back-office',
   BO_OIDC_CLIENT_SECRET: prodSecret,
+  BO_SESSION_DATABASE_URL: dbUrl,
+  BO_SESSION_KEYS: `k1:${b64(32, 3)}`,
+  BO_TRUSTED_PROXY_HOPS: '1',
 };
 const load = (e: Record<string, string>) => loadBoConfig(e as NodeJS.ProcessEnv);
 
@@ -133,6 +145,105 @@ describe('configuration du back-office', () => {
         load({ ...prod, BO_OIDC_CLIENT_SECRET: 'court' });
       } catch (e) {
         expect((e as Error).message).not.toContain('court');
+      }
+    });
+  });
+
+  describe('sessions : magasin, clés, durée (WP01)', () => {
+    it('défauts et valeurs lues', () => {
+      const c = load(dev);
+      expect(c.sessionStore).toBe('pg');
+      expect(c.sessionDatabaseUrl).toContain('postgres://');
+      expect(c.sessionKeys).toHaveLength(1);
+      expect(c.sessionKeys[0]?.key).toHaveLength(32);
+      expect(c.trustedProxyHops).toBe(0);
+      expect(SESSION_ABSOLUTE_HOURS).toBe(12);
+    });
+
+    it('la première clé chiffre, plusieurs clés acceptées', () => {
+      const c = load({ ...prod, BO_SESSION_KEYS: `k2:${b64(32, 2)},k1:${b64(32, 3)}` });
+      expect(c.sessionKeys.map((k) => k.id)).toEqual(['k2', 'k1']);
+    });
+
+    it('la durée absolue et le délai de réauthentification ne sont pas configurables', () => {
+      const c = load({
+        ...prod,
+        BO_SESSION_ABSOLUTE_HOURS: '99',
+        BO_REAUTH_MAX_AGE_SECONDS: '9999',
+      });
+      expect(JSON.stringify(c)).not.toContain('9999');
+      expect(Object.keys(c)).not.toEqual(expect.arrayContaining(['sessionAbsoluteHours']));
+    });
+
+    it('memory admis hors production sans base ni clé, refusé en production', () => {
+      const memory = { BO_SESSION_STORE: 'memory' };
+      const noDb = { ...dev, ...memory, BO_SESSION_DATABASE_URL: '', BO_SESSION_KEYS: '' };
+      expect(load(noDb).sessionStore).toBe('memory');
+      expect(() => load({ ...prod, ...memory })).toThrow(/BO_SESSION_STORE=memory.*production/);
+    });
+
+    it.each<[string, Record<string, string>, RegExp]>([
+      ['BO_SESSION_STORE inconnu', { BO_SESSION_STORE: 'redis' }, /BO_SESSION_STORE/],
+      ['sans URL de base', { BO_SESSION_DATABASE_URL: '' }, /absente.*BO_SESSION_DATABASE_URL/],
+      ['URL en http', { BO_SESSION_DATABASE_URL: 'http://db.cashless.example/x' }, /postgres/],
+      ['sans clé', { BO_SESSION_KEYS: '' }, /BO_SESSION_KEYS/],
+      ['clé de 31 octets', { BO_SESSION_KEYS: `k1:${b64(31)}` }, /32 octets/],
+      ['clé de 16 octets', { BO_SESSION_KEYS: `k1:${b64(16)}` }, /32 octets/],
+      ['format invalide', { BO_SESSION_KEYS: 'pasdedeuxpoints' }, /format/],
+      ['identifiant vide', { BO_SESSION_KEYS: `:${b64(32)}` }, /format/],
+      ['identifiants en double', { BO_SESSION_KEYS: `k1:${b64(32)},k1:${b64(32, 2)}` }, /double/],
+      ['hops 6', { BO_TRUSTED_PROXY_HOPS: '6' }, /BO_TRUSTED_PROXY_HOPS/],
+      ['hops -1', { BO_TRUSTED_PROXY_HOPS: '-1' }, /BO_TRUSTED_PROXY_HOPS/],
+      ['hops 1.5', { BO_TRUSTED_PROXY_HOPS: '1.5' }, /BO_TRUSTED_PROXY_HOPS/],
+    ])('refuse : %s', (_n, override, message) => {
+      expect(() => load({ ...prod, ...override })).toThrow(message);
+      expect(() => load({ ...dev, ...override })).toThrow(message);
+    });
+
+    it('production : clé de démonstration k0 refusée (admise en développement)', () => {
+      const k0 = { BO_SESSION_KEYS: `k0:${b64(32, 9)}` };
+      expect(() => load({ ...prod, ...k0 })).toThrow(/démonstration/);
+      expect(() => load({ ...prod, BO_SESSION_KEYS: `k1:${b64(32)},k0:${b64(32, 9)}` })).toThrow(
+        /démonstration/,
+      );
+      expect(load({ ...dev, ...k0 }).env).toBe('development');
+    });
+
+    it('hops 1 à 5 acceptés en production, 0 à 5 hors production', () => {
+      for (const h of ['1', '3', '5']) {
+        expect(load({ ...prod, BO_TRUSTED_PROXY_HOPS: h }).trustedProxyHops).toBe(Number(h));
+      }
+      for (const h of ['0', '3', '5']) {
+        expect(load({ ...dev, BO_TRUSTED_PROXY_HOPS: h }).trustedProxyHops).toBe(Number(h));
+      }
+      expect(load(dev).trustedProxyHops).toBe(0);
+    });
+
+    it('production : BO_TRUSTED_PROXY_HOPS absent, vide ou 0 refusé (proxy de tête obligatoire)', () => {
+      const noHops: Record<string, string> = { ...prod };
+      delete noHops.BO_TRUSTED_PROXY_HOPS;
+      expect(() => load(noHops)).toThrow(/BO_TRUSTED_PROXY_HOPS.*au moins 1/);
+      expect(() => load({ ...prod, BO_TRUSTED_PROXY_HOPS: '' })).toThrow(/au moins 1/);
+      expect(() => load({ ...prod, BO_TRUSTED_PROXY_HOPS: '0' })).toThrow(/au moins 1/);
+    });
+
+    it("aucun message d'erreur ne contient clé ni mot de passe de base", () => {
+      const secretKey = b64(31, 5);
+      const overrides: Array<Record<string, string>> = [
+        { BO_SESSION_KEYS: `k1:${secretKey}` },
+        { BO_SESSION_DATABASE_URL: 'http://u:motdepasse-secret@x/y' },
+        { BO_SESSION_STORE: 'memory' },
+        { BO_SESSION_KEYS: `k0:${b64(32, 9)}` },
+      ];
+      for (const override of overrides) {
+        try {
+          load({ ...prod, ...override });
+        } catch (e) {
+          const msg = (e as Error).message;
+          expect(msg).not.toContain(secretKey);
+          expect(msg).not.toContain('motdepasse-secret');
+          expect(msg).not.toContain(b64(32, 9));
+        }
       }
     });
   });

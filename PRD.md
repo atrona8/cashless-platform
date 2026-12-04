@@ -728,6 +728,16 @@ ADR des patchs renumérotés 243 à 306. Puis :
   absolue de session (inactivité 30 min, jeton de rafraîchissement 8 h), connexions en cours plafonnées à 1000 avec
   éviction de la plus ancienne, `id_token_hint` dans l'URL de déconnexion. Le second lot du back-office les lève ou les
   ressert ; chaque limite est épinglée par un test.
+- **Back-office, second lot (mission 14b, lancée par le porteur le 04/12/2026)** : les écritures à deux personnes
+  depuis le back-office, sur les routes déjà servies — décision des demandes d'approbation (refus avec note, jamais par
+  la personne qui a demandé), identification d'un festivalier (KYC) et sa révocation, suspension, réactivation et
+  révocation des terminaux, liste noire, perte et récupération des bracelets, versions de configuration (plateforme,
+  prestataire, organisateur) et configurations PSP, import de relevé bancaire et rapprochement ; il lève ou ressert les
+  écarts de sécurité du premier lot (ADR-310 à ADR-312) et ajoute une défense en profondeur contre le XSS. Hors
+  périmètre : personnel (E), guichet (C), versements (F), clôture (G), écrans de la plateforme de J (avec P).
+  **Risques restants (ADR-317, OP-N246, décision du porteur du 04/12/2026 : bloquent la production)** : clé de
+  chiffrement des sessions dans la configuration du processus (mission d'hébergement, KMS) ; adresse du client
+  dépendante du proxy et plafond global des connexions en cours (mission 13, recette : proxy et limitation de débit).
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

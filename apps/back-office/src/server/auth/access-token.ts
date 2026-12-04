@@ -21,20 +21,20 @@ function isRefusal(err: unknown): boolean {
 
 async function refresh(sessionId: string): Promise<AccessResult> {
   const store = getSessionStore();
-  const session = store.get(sessionId);
+  const session = await store.get(sessionId);
   if (!session) return { ok: false, reason: 'NO_SESSION' };
   const stillValid = session.accessTokenExpiresAt > Date.now();
-  const expire = (reason: string): AccessResult => {
-    store.delete(sessionId);
+  const expire = async (reason: string): Promise<AccessResult> => {
+    await store.delete(sessionId);
     logAuth('refresh_failed', { sub: session.subject, reason });
     return { ok: false, reason: 'EXPIRED' };
   };
-  if (!session.refreshToken) return expire('no_refresh_token');
+  if (!session.refreshToken) return await expire('no_refresh_token');
   try {
     const config = await getOidcConfiguration();
     const tokens = await client.refreshTokenGrant(config, session.refreshToken);
-    if (!store.get(sessionId)) return { ok: false, reason: 'NO_SESSION' };
-    store.update(sessionId, {
+    if (!(await store.get(sessionId))) return { ok: false, reason: 'NO_SESSION' };
+    await store.update(sessionId, {
       accessToken: tokens.access_token,
       accessTokenExpiresAt: Date.now() + (tokens.expires_in ?? 300) * 1000,
       refreshToken: tokens.refresh_token ?? session.refreshToken,
@@ -42,19 +42,19 @@ async function refresh(sessionId: string): Promise<AccessResult> {
     });
     return { ok: true, token: tokens.access_token, sessionId };
   } catch (err) {
-    if (isRefusal(err)) return expire('refused');
+    if (isRefusal(err)) return await expire('refused');
     // Serveur d'identité injoignable : on garde le jeton actuel tant qu'il est valide.
     if (stillValid) {
       logAuth('refresh_failed', { sub: session.subject, reason: 'idp_unavailable_token_kept' });
       return { ok: true, token: session.accessToken, sessionId };
     }
-    return expire('idp_unavailable_token_expired');
+    return await expire('idp_unavailable_token_expired');
   }
 }
 
 export async function getAccessToken(sessionId: string | undefined): Promise<AccessResult> {
   if (!sessionId) return { ok: false, reason: 'NO_SESSION' };
-  const session = getSessionStore().get(sessionId);
+  const session = await getSessionStore().get(sessionId);
   if (!session) return { ok: false, reason: 'NO_SESSION' };
   if (session.accessTokenExpiresAt - Date.now() >= REFRESH_MARGIN_MS) {
     return { ok: true, token: session.accessToken, sessionId };

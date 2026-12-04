@@ -1,6 +1,6 @@
 # Notes d'architecture : mission conversion-uv-01M8VE70
 
-> État : **implémentée, review terminée le 04/12/2026 (WP01 à WP10 approuvés), acceptée (`0c8408c6`), fusionnée sur `feat/conversion-uv` (`ad10ed58`) le 04/12/2026, pas encore dans `main`.** Code dans les lanes `a` à `j` ; ADR-313 complété, ADR-314 et ADR-315, OP-N236 à OP-N244 consignés par WP10 dans la lane `j`. Aucun conteneur nouveau ; aucun diagramme dans ce fichier (routage : prose et tableau seuls).
+> État : **implémentée, review terminée le 04/12/2026 (WP01 à WP10 approuvés), acceptée (`0c8408c6`), fusionnée sur `feat/conversion-uv` (`ad10ed58`) le 04/12/2026, dans `main` par la PR #40 (`c62a8b52`) le 04/12/2026.** Code dans les lanes `a` à `j` ; ADR-313 complété, ADR-314 et ADR-315, OP-N236 à OP-N244 consignés par WP10 dans la lane `j`. Aucun conteneur nouveau ; aucun diagramme dans ce fichier (routage : prose et tableau seuls).
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission (réalisés)
 

@@ -227,6 +227,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
 | OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
 | OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
+| OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, identifications non listées (ADR-317 ; `readJsonBody` levé le 04/12/2026) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4178,6 +4179,13 @@ plusieurs instances.**
 - **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Magasin de
   sessions partagé avant toute production à plusieurs instances. Ne bloque pas la démonstration.
 
+**LEVÉ le 04/12/2026 par la mission 14b (second lot du back-office, ADR-317).** Condition constatée : sessions en base
+PostgreSQL (`cashless_bo`, rôle `cashless_bo_app`), partagées entre instances et durables, jetons chiffrés AES-256-GCM.
+Tests : `apps/back-office/test/server/session/pg-store.test.ts` (« crée, relit par un second magasin sur le même pool
+(redémarrage simulé, NFR-006) », « jetons et identifiant absents en clair en base ») ; `test/server/config/config.test.ts`
+(« memory admis hors production sans base ni clé, refusé en production »). Les risques restants (clé de chiffrement dans
+la configuration du processus, adresse de confiance) sont dans OP-N246. Effectif à la fusion de la mission.
+
 ### OP-N231 — Keycloak de démonstration en mode développement (3 décembre 2026)
 
 Mission `back-office-web`, WP09. **Écart de sécurité accepté (porteur, 03/12/2026) : ADR-311.** **Bloque la production : oui.**
@@ -4196,12 +4204,15 @@ Mission `back-office-web`, relecture de WP03, consignées par WP09. **Écarts de
   seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas.
 - **Déconnexion.** `id_token_hint` passe dans l'adresse de redirection vers Keycloak (navigateur, journaux de Keycloak),
   comme le prévoit `contracts/session.md` ; jamais lisible par le JavaScript de l'application.
-- **Connexions en cours.** Plafonnées à 1000, éviction de la plus ancienne : un flot de `/login` anonymes peut annuler
-  des connexions légitimes (déni de service léger).
-- **Durée de session.** Pas de durée absolue : inactivité 30 min plus jeton de rafraîchissement Keycloak (8 h) ; magasin
-  en mémoire (voir OP-N230).
+- ~~**Connexions en cours.** Plafonnées à 1000, éviction de la plus ancienne~~ **Levé le 04/12/2026 (ADR-317)** : 20 par
+  adresse, sans éviction, 10 000 au total ; test `pending-login.test.ts` (« 21 put simultanés d'une adresse : exactement 20
+  acceptés, sans éviction »). Le reste du risque (plafond global, adresse de confiance) est dans OP-N246.
+- ~~**Durée de session.** Pas de durée absolue~~ **Levé le 04/12/2026 (ADR-317)** : 12 h absolues, même active ; test
+  `pg-store.test.ts` (« durée absolue : fermée 12 h + 1 s après la connexion malgré une activité continue »).
 - **Safari.** Refuse le cookie `Secure` en `http://localhost` ; la démonstration se fait sur Google Chrome.
-- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Plafond par adresse et durée absolue de session à décider avec le porteur.
+- **Mission qui le lève.** Plafond par adresse et durée absolue : levés par la mission 14b (ADR-317). Restent ouverts :
+  `id_token_hint` (déconnexion), URL de retour dans le journal de `next dev`, Safari. **Condition de levée.**
+  `id_token_hint` à revoir avec le serveur d'identité de production (ADR-311) ; les deux autres n'ont pas de levée prévue.
 
 ### OP-N233 — Données de démonstration : trous constatés par le parcours (3 décembre 2026)
 
@@ -4373,3 +4384,45 @@ exécutable par `cashless_app`, qui lit une table fermée (`edge_platform_settin
 réglage et une date, cloisonnée par `assert_tenant`. Tests qui échouent si le droit s'élargit :
 `tests_desk_debt_open_at.sql`, `tests_execute_grants.sql`. Bloque la production : non. Levé par :
 aucune mission ; réexamen et relecture humaine à tout ajout au corps de la fonction.
+
+### OP-N246 — Back-office : risques restants des sessions en base et du relais (4 décembre 2026)
+
+Mission 14b `back-office-ecritures-01M90MS5` (WP13). Écarts décrits par **ADR-317** ; décision du porteur du 04/12/2026
+pour l'adresse du client (règle 1). **Bloque la production : oui** pour les points 1, 2 et 3 (**décision du porteur du
+04/12/2026**), non pour les autres.
+
+1. **Clé de chiffrement des sessions dans la configuration du processus** (`BO_SESSION_KEYS`) : compromettre le serveur
+   donne les jetons des sessions vivantes ; la base seule ne suffit pas. Test : `config.test.ts` (« production : clé de
+   démonstration k0 refusée (admise en développement) », « refuse : %s » cas « sans clé »). Levé par : mission
+   d'hébergement (après OP-N11) ; condition : clé tenue par un service de clés, non lisible par le processus.
+2. **Adresse du client dépendante du proxy** : démarrage refusé en production si `BO_TRUSTED_PROXY_HOPS` vaut 0 ou manque ;
+   `x-real-ip` jamais cru en production ; un nombre de sauts mal réglé rend l'adresse forgeable. Tests : `config.test.ts`
+   (« production : BO_TRUSTED_PROXY_HOPS absent, vide ou 0 refusé (proxy de tête obligatoire) »), `client-ip.test.ts`
+   (« x-real-ip n'est jamais cru : hops = 0 ou X-Forwarded-For absent ou trop court »). Levé par : mission 13 (recette
+   V1) ; condition : topologie du proxy fixée et vérifiée.
+3. **Plafond global de 10 000 connexions en cours** : un flot venu de nombreuses adresses (ou d'adresses illisibles, qui
+   comptent comme une seule, `unknown`) refuse les connexions pendant 10 min ; aucune éviction. Test :
+   `pending-login.test.ts` (« plafond global de sécurité : au-delà, refus »). Levé par : mission 13 (recette V1,
+   décision du porteur du 04/12/2026 : bloque la production) ; condition : limitation de débit en tête de
+   l'application (proxy ou pare-feu applicatif) vérifiée en recette, ou plafond rendu non bloquant pour les adresses
+   connues.
+4. **Cookie `__Host-bo_login` égal au `state`** (clé de `take`), sans identifiant distinct : divergence acceptée avec le
+   plan. Attributs épinglés par `test/server/session/cookie.test.ts` (« connexion en cours : 600 s ; effacement :
+   maxAge 0, mêmes attributs ») ; la divergence est épinglée par `test/server/auth/flow.test.ts` (« redirige vers
+   Keycloak avec PKCE S256, state, nonce ; cookie de connexion HttpOnly » : valeur du cookie = `state`, ni vérificateur
+   ni nonce) et l'usage unique par « connexion en cours rejouée : 400 au second passage » (constat de l'orchestrateur
+   du 04/12/2026, le test existait). Levé par : aucune ; réexamen si le `state` cesse d'être à usage unique.
+5. ~~**`readJsonBody` lit le corps avant de le mesurer** quand `Content-Length` est absent ou faux.~~ **Levé le
+   04/12/2026 (mission 14b, décision du porteur, commit « fix(14b): corps JSON du relais lu en flux et borné »)** :
+   lecteur borné commun au JSON et au CSV (`src/server/bff/validate.ts`, `readBounded`), arrêt dès 16 Kio + 1 octet,
+   `Content-Length` absent ou faux sans effet. Tests : `test/server/bff/route-write.test.ts` (« JSON : flux sans fin ni
+   Content-Length, lecture interrompue juste après la borne », « JSON : Content-Length mensonger… ») ; mutation
+   vérifiée (l'ancienne lecture `request.text()` fait échouer le test du flux sans fin).
+6. **Identifications non listées** (I1/C1) : aucune route du contrat ne liste les identifications ; révocation depuis
+   l'identification créée dans la session ou un identifiant saisi (demande à deux, `202`). Levé par : mission qui ajoute
+   une route de liste au contrat (aucune planifiée).
+7. **Fenêtre de réauthentification ouverte par `window.open`** (bloquée : bouton de reprise) et retour par `postMessage`
+   de même origine. Test : `use-write.test.tsx` (« message d'une autre origine ou d'un autre type : ignoré »). Levé par :
+   aucune ; parcours Playwright de WP12 à relire.
+
+Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : hébergement, mission 13).

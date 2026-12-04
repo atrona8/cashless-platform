@@ -5,12 +5,12 @@ import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
-import { Banner } from '@/components/ui/banner';
 import { Card, CardContent } from '@/components/ui/card';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { STATUS_TONES } from './approvals-screen';
+import { DecisionPanel } from './decision-panel';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 
 export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: string }) {
@@ -57,9 +57,7 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
   return (
     <>
       <PageHeader title={`${t('detail.title')} : ${enumLabel(t, 'action', a.action)}`} />
-      <Banner tone="info" className="mb-4">
-        {t('readOnly')}
-      </Banner>
+      <DecisionPanel request={a} />
       <Card>
         <CardContent className="pt-6">
           <dl className="grid gap-3 sm:grid-cols-2">

@@ -1,6 +1,6 @@
 # Cas d'usage : mission conversion-uv-01M8VE70
 
-> État : **implémentée, review terminée le 04/12/2026 (WP01 à WP10 approuvés), acceptée (`0c8408c6`), fusionnée sur `feat/conversion-uv` (`ad10ed58`) le 04/12/2026, pas encore dans `main`** (mission J de la refonte SPEC 2.0, ADR-313). Code dans les lanes `a` à `j` (la lane `j` réunit tout), pas encore dans `feat/conversion-uv`. Décisions du porteur du 02/12/2026 (S1 à S3, au specify), du 03/12/2026 (P1 à P6, au plan) et du 04/12/2026 (WP06 : 0109 et accès HTTP de la plateforme reporté). Les cas ci-dessous sont des chaînes d'écritures entre les mêmes acteurs : pas de diagramme de cas d'usage séparé. Un diagramme `/illustre` de séquence dans `sequence.md`.
+> État : **implémentée, review terminée le 04/12/2026 (WP01 à WP10 approuvés), acceptée (`0c8408c6`), fusionnée sur `feat/conversion-uv` (`ad10ed58`) le 04/12/2026, dans `main` par la PR #40 (`c62a8b52`) le 04/12/2026** (mission J de la refonte SPEC 2.0, ADR-313). Code dans les lanes `a` à `j` (la lane `j` réunit tout), pas encore dans `feat/conversion-uv`. Décisions du porteur du 02/12/2026 (S1 à S3, au specify), du 03/12/2026 (P1 à P6, au plan) et du 04/12/2026 (WP06 : 0109 et accès HTTP de la plateforme reporté). Les cas ci-dessous sont des chaînes d'écritures entre les mêmes acteurs : pas de diagramme de cas d'usage séparé. Un diagramme `/illustre` de séquence dans `sequence.md`.
 
 ## Cas d'usage propres à cette mission (implémentés, approuvés, fusionnés sur `feat/conversion-uv`)
 

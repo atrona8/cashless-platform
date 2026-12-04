@@ -1,25 +1,18 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ApiFailure, bffPost } from '@/lib/api/bff-client';
+import { ReauthPrompt } from '@/components/reauth-prompt';
+import { bffPost } from '@/lib/api/bff-client';
+import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaffOptional } from '@/lib/staff/staff-context';
 import { anomaliesMessages } from './messages';
 
 export const REASON_MAX = 500;
-
-function newIdempotencyKey(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6]! & 0x0f) | 0x40;
-  b[8] = (b[8]! & 0x3f) | 0x80;
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
 
 /**
  * Dialogue de classement. La clé d'idempotence est créée à l'ouverture (montage) et gardée pour tous les
@@ -39,43 +32,35 @@ export function ClassifyDialog({
   const t = useT(anomaliesMessages);
   const tc = useCommonT();
   const staff = useStaffOptional();
-  const [key] = useState(newIdempotencyKey);
-  const sending = useRef(false);
-  const [pending, setPending] = useState(false);
   const [reason, setReason] = useState('');
-  const [failure, setFailure] = useState<ApiFailure | null>(null);
-
   const trimmed = reason.trim();
   const valid = trimmed.length >= 1 && reason.length <= REASON_MAX;
-  const fieldError = failure?.fieldErrors.find((e) => e.pointer === '/reason');
-
-  async function submit() {
-    if (sending.current || !valid) return;
-    sending.current = true;
-    setPending(true);
-    setFailure(null);
-    try {
-      await bffPost(
+  // Clé créée au montage par `useWrite` et gardée pour tous les essais, y compris après réauthentification.
+  const { state, submit, reauthenticate } = useWrite(
+    (idempotencyKey) =>
+      bffPost(
         'classifyAnomaly',
         { anomaly_id: anomalyId },
         { reason: trimmed },
-        {
-          idempotencyKey: key,
-        },
-      );
-      onDone();
-    } catch (err) {
-      if (err instanceof ApiFailure && err.status === 409 && err.code === 'CONFLICT_STATE') {
-        onConflict();
-        return;
-      }
-      // Droits retirés en cours de session (C2) : relire le profil, comme ErrorBanner.
-      if (err instanceof ApiFailure && err.status === 403) staff?.onForbidden();
-      setFailure(err instanceof ApiFailure ? err : new ApiFailure({ status: 0, code: 'UNKNOWN' }));
-    } finally {
-      sending.current = false;
-      setPending(false);
-    }
+        { idempotencyKey },
+      ),
+    { onSuccess: () => onDone() }, // aussi après une reprise suite à la réauthentification
+  );
+  const { pending, failure, needsReauth } = state;
+  const fieldError = failure?.fieldErrors.find((e) => e.pointer === '/reason');
+  const conflict = failure?.status === 409 && failure.code === 'CONFLICT_STATE';
+
+  useEffect(() => {
+    if (!failure) return;
+    if (conflict) onConflict();
+    // Droits retirés en cours de session (C2) : relire le profil, comme ErrorBanner.
+    else if (failure.status === 403) staff?.onForbidden();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par échec
+  }, [failure]);
+
+  async function send() {
+    if (pending || !valid) return;
+    await submit();
   }
 
   return (
@@ -89,7 +74,7 @@ export function ClassifyDialog({
         className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
         onSubmit={(e) => {
           e.preventDefault();
-          void submit();
+          void send();
         }}
       >
         <h2 id="classify-title" className="mb-4 text-lg font-semibold">
@@ -110,7 +95,12 @@ export function ClassifyDialog({
           </span>
           <span>{t('classify.counter', { n: reason.length })}</span>
         </div>
-        {failure && !fieldError ? (
+        {needsReauth ? (
+          <div className="mt-3">
+            <ReauthPrompt onReauthenticate={reauthenticate} />
+          </div>
+        ) : null}
+        {failure && !fieldError && !needsReauth && !conflict ? (
           <Banner tone="danger" className="mt-3">
             {messageForFailure(failure, tc)}
           </Banner>

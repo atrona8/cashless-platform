@@ -5319,6 +5319,11 @@ Décisions du porteur du 02/12/2026, prises au plan de la mission B (`retrait-re
 Décision du porteur du 03/12/2026, après la fusion de la mission 14 (`back-office-web-01M8W82D`, premier lot).
 
 - **Statut** : Acceptée, 3 décembre 2026. Écart de sécurité nommé (règle 3 de `CLAUDE.md`).
+  **Levée par ADR-317** (second lot du back-office, mission 14b, 4 décembre 2026 ; effective à la fusion de la mission).
+  Texte d'origine conservé ci-dessous (historique). Preuves de la levée : `apps/back-office/test/server/session/pg-store.test.ts`
+  (« crée, relit par un second magasin sur le même pool (redémarrage simulé, NFR-006) » ; « jetons et identifiant absents
+  en clair en base ») et `test/server/config/config.test.ts` (« memory admis hors production sans base ni clé, refusé en
+  production »).
 - **Contexte.** Les sessions du back-office vivent dans la mémoire du processus Next.js (`apps/back-office/src/server/session/store.ts`) ;
   aucun jeton ne sort vers le navigateur (NFR-001 tenue).
 - **Décision.** Garder le magasin en mémoire pour la démonstration et le premier lot.
@@ -5359,15 +5364,18 @@ Décision du porteur du 03/12/2026.
 
 Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et consignées par WP09.
 
-- **Statut** : Acceptée, 3 décembre 2026. Écarts de sécurité nommés (règle 3).
+- **Statut** : Acceptée, 3 décembre 2026. Écarts de sécurité nommés (règle 3). **Partiellement levée** par ADR-317
+  (4 décembre 2026, mission 14b) : points 1 et 2 levés ; points 3, 4 et 5 restent ouverts, inchangés.
 - **Contexte.** Connexion OIDC du personnel par code d'autorisation et PKCE, session côté serveur, cookie
   `__Host-bo_sid` `HttpOnly`.
 - **Décision et risque**, limite par limite.
-  1. **Pas de durée absolue de session** : inactivité 30 min plus jeton de rafraîchissement Keycloak de 8 h. Une
+  1. **[LEVÉ par ADR-317 : durée absolue de 12 h, `test/server/session/pg-store.test.ts` « durée absolue : fermée 12 h + 1 s
+     après la connexion malgré une activité continue » ; texte d'origine conservé]** **Pas de durée absolue de session** : inactivité 30 min plus jeton de rafraîchissement Keycloak de 8 h. Une
      session active reste ouverte tant que le jeton se rafraîchit ; un cookie volé dure aussi longtemps.
      Test : `test/server/session/store.test.ts` (« expire par inactivité », 30 min) et
      `test/server/config/config.test.ts` (défaut 30).
-  2. **Connexions en cours plafonnées à 1000, éviction de la plus ancienne** : un flot de `/login` anonymes peut annuler
+  2. **[LEVÉ par ADR-317 : 20 par adresse, sans éviction, `test/server/auth/pending-login.test.ts` « 21 put simultanés d'une
+     adresse : exactement 20 acceptés, sans éviction » ; texte d'origine conservé]** **Connexions en cours plafonnées à 1000, éviction de la plus ancienne** : un flot de `/login` anonymes peut annuler
      des connexions légitimes (déni de service léger). Test : `test/server/auth/pending-login.test.ts` (plafond 1000,
      ajouté le 03/12/2026).
   3. **`id_token_hint` dans l'URL de redirection de déconnexion** (navigateur, journaux de Keycloak), comme le prévoit
@@ -5378,9 +5386,10 @@ Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et
   5. **Safari refuse le cookie `Secure` en `http://localhost`** : démonstration sur Google Chrome. Test : `flow.test.ts`
      (cookie `Secure`, `HttpOnly`, `Lax`).
 - **Raison.** Délai du 04/12/2026 ; durée absolue et plafond par adresse demandent des décisions de produit.
-- **Mission qui le lève.** Second lot du back-office. **Condition de levée.** Durée absolue de session et plafond par
-  adresse décidés avec le porteur ; `id_token_hint` à revoir avec le serveur d'identité de production (ADR-311).
-  Bloque la production : à soumettre au porteur.
+- **Mission qui le lève.** Points 1 et 2 : levés par le second lot du back-office (ADR-317). Points 3, 4 et 5 : restent
+  ouverts. **Condition de levée (points restants).** `id_token_hint` à revoir avec le serveur d'identité de production
+  (ADR-311) ; point 4 : comportement de `next dev`, sans levée prévue ; point 5 : démonstration sur Chrome, sans levée
+  prévue. Bloque la production : à soumettre au porteur.
 - **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/store.ts`,
   `src/server/auth/pending-login.ts`, `src/app/auth/logout/route.ts`, `src/app/auth/callback/route.ts`.
 - **Références.** OP-N230, OP-N231, OP-N232, `contracts/session.md`.
@@ -5617,3 +5626,111 @@ sur `plan.md` ; `interfaces.md` a été corrigé en conséquence.
 - **Fichier à faire relire par une personne** (règle 4, invariant d'émission) :
   `packages/ledger-sql/migrations/0110_issuance_coverage_spec.sql`.
 - **Références.** ADR-313, FR-008, US5, OP-N242 (levé).
+
+## ADR-317 — Back-office : sessions en base chiffrées, authentification récente, plafond par adresse, CSP à nonce
+
+Décision du porteur du 04/12/2026 (second lot du back-office, mission 14b `back-office-ecritures-01M90MS5` ; magasin en
+base : décision `01M90QNNDJ1AVH3Q8KJVSPC990`). Décrite d'après le code approuvé de WP01 à WP04 (lanes a à d).
+
+- **Statut** : Acceptée, 4 décembre 2026. Lève ADR-310, lève les points 1 et 2 d'ADR-312. Écarts de sécurité nommés
+  (règle 3) pour les risques restants ci-dessous : OP-N246.
+- **Contexte.** ADR-310 et ADR-312 avaient accepté des sessions en mémoire d'une seule instance, sans durée absolue, avec un
+  plafond de 1000 connexions en cours à éviction. Le second lot remplace ces limites.
+- **Décision**, élément par élément (chemins sous `apps/back-office/`).
+  1. **Sessions en base.** Base `cashless_bo`, rôle `cashless_bo_app`, droits `SELECT/INSERT/UPDATE/DELETE` sur les seules
+     tables `staff_session` et `pending_login` (`db/grants.sql`, rejoué après les migrations ; aucune migration ne nomme de
+     rôle). Magasin `src/server/session/pg-store.ts`, pool `pool.ts` (10 connexions, `statement_timeout` 5 s).
+     Risque restant : l'application détient un accès en écriture à ces deux tables ; l'URL de la base est dans la
+     configuration du processus. Tests : `test/server/session/pg-store.test.ts` (« le rôle de l'application ne peut ni
+     créer, ni supprimer, ni lire hors de ses tables » ; « crée, relit par un second magasin sur le même pool
+     (redémarrage simulé, NFR-006) ») ; `describe('migrations des sessions')` (« aucune migration ne nomme de rôle ni de
+     droit »).
+  2. **Jetons chiffrés.** AES-256-GCM (`src/server/session/crypto.ts`), IV de 12 octets tiré à chaque écriture, identifiant
+     de session haché en SHA-256 (clé de ligne et données associées : un blob recollé sur une autre ligne est refusé).
+     Clés `BO_SESSION_KEYS` (`k1:<base64 32 octets>[,k2:…]`, la première chiffre, les autres déchiffrent : rotation).
+     Risque restant : **la clé est dans la configuration du processus** ; qui compromet le serveur lit les jetons des
+     sessions vivantes (la base seule ne suffit pas). Les jetons sont rafraîchis par le serveur à chaque appel de l'API
+     (la ligne est réécrite). Tests : `test/server/session/pg-store.test.ts` (« jetons et identifiant absents en clair en
+     base » ; « un blob recollé sur une autre ligne est refusé et la ligne supprimée » ; « rotation : k1 chiffre, k2
+     ajoutée en tête, ancienne session relisible, nouvelle sous k2 ») ; `test/server/session/crypto.test.ts` (« format
+     iv(12) | tag(16) | chiffré ; aucun jeton en clair ; IV différent à chaque écriture » ; « un blob recollé sur une autre
+     session (autre AAD) est refusé »).
+  3. **Durée de session.** Absolue 12 h après la connexion, même active (`SESSION_ABSOLUTE_HOURS`, non configurable) ;
+     inactivité 30 min (réglable de 5 à 240). Test : `pg-store.test.ts` (« durée absolue : fermée 12 h + 1 s après la
+     connexion malgré une activité continue » ; « inactivité : fermée et supprimée dans le même appel ») ;
+     `config.test.ts` (« la durée absolue et le délai de réauthentification ne sont pas configurables »).
+  4. **Authentification récente (NFR-003).** Toute écriture relayée exige `auth_time` de moins de 5 min (300 s, tolérance
+     de 60 s vers le futur) : sinon `401 REAUTH_REQUIRED` sans appel à l'API ; l'absence d'`auth_time` n'est jamais une
+     acceptation. La réauthentification passe par `prompt=login` et `max_age=300`, exige le même `sub` (sinon la session
+     est supprimée) et un `auth_time` présent et récent ; `createdAt` ne bouge pas. L'écriture reprend avec la **même clé
+     d'idempotence**. Risque restant : la fenêtre de réauthentification s'ouvre par `window.open` (bloquée : bouton de
+     reprise) et son retour passe par un `postMessage` de même origine sans donnée ; `reauth/done` n'émet son script
+     qu'avec un nonce valide en production. Tests : `test/server/bff/write-guard.test.ts` (« 299 s : acceptée ; 300 s :
+     acceptée ; 301 s : REAUTH_REQUIRED » ; « auth_time absent, non numérique ou dans le futur lointain : refus, jamais
+     acceptation ») ; `test/server/bff/route-write.test.ts` (« authTime à 301 s : 401 REAUTH_REQUIRED, API non appelée,
+     corps non lu » ; « réauthentification avant clé… ») ; `test/server/auth/reauth-flow.test.ts` (« redirige avec
+     prompt=login, max_age=300, PKCE S256, state et nonce » ; « auth_time absent n'est jamais remplacé par « maintenant »
+     en réauthentification… » ; « autre sub : session supprimée… » ; « sans x-nonce hors production : script sans nonce ;
+     en production : aucun script ») ; `test/ui/socle/use-write.test.tsx` (« une clé par action, créée au montage et
+     gardée pour tous les essais » ; « message d'une autre origine ou d'un autre type : ignoré »).
+  5. **Plafond de connexions en cours.** 20 par adresse, **sans éviction** (la 21e reçoit `429` avec `Retry-After`), 10 000
+     au total (au-delà : refus), 10 min de validité, verrou consultatif en base. L'adresse vient de `X-Forwarded-For`
+     (n-ième élément depuis la droite, `BO_TRUSTED_PROXY_HOPS`) ; **en production, démarrage refusé si
+     `BO_TRUSTED_PROXY_HOPS` vaut 0 ou manque, et `x-real-ip` n'est jamais cru** (décision du porteur du 04/12/2026,
+     règle 1 : `x-real-ip` est forgeable sans proxy de tête ; le back-office se déploie derrière un proxy ou un
+     équilibreur qui pose `X-Forwarded-For`). Risques restants : l'adresse de confiance dépend du bon réglage du proxy
+     (un nombre de sauts trop grand ou un proxy qui ne réécrit pas l'en-tête rend l'adresse forgeable) ; un flot venu de
+     nombreuses adresses (ou d'adresses `unknown`, qui comptent comme une seule) peut atteindre le plafond global de
+     10 000 et refuser les connexions pendant 10 min (déni de service léger, sans éviction des connexions légitimes) ;
+     le cookie `__Host-bo_login` porte le `state` (clé de `take`), non un identifiant distinct : divergence acceptée avec
+     le plan. Tests : `test/server/auth/pending-login.test.ts` (« constantes : 20 par adresse, 10 min, 10 000 au total » ;
+     « la 21e est refusée, les 20 premières restent intactes, une autre adresse passe » ; « plafond global de sécurité :
+     au-delà, refus » ; « 21 put simultanés d'une adresse : exactement 20 acceptés, sans éviction ») ;
+     `test/server/auth/client-ip.test.ts` (« hops = 0 : X-Forwarded-For forgé ignoré, adresse de x-real-ip » ; « x-real-ip
+     n'est jamais cru : hops = 0 ou X-Forwarded-For absent ou trop court ») ; `test/server/config/config.test.ts`
+     (« production : BO_TRUSTED_PROXY_HOPS absent, vide ou 0 refusé (proxy de tête obligatoire) » ; « hops 1 à 5 acceptés
+     en production, 0 à 5 hors production ») ; `test/server/auth/reauth-flow.test.ts` (« 21e /login d'une adresse : 429 +
+     Retry-After 600… » ; « BO_TRUSTED_PROXY_HOPS=0 : X-Forwarded-For forgé ne contourne pas le plafond »).
+  6. **CSP à nonce.** `src/middleware.ts` pose sur chaque requête (sauf `_next/static`, `_next/image`, `favicon.ico`) un
+     nonce de 128 bits et la politique du contrat (`src/server/security/csp.ts`) ; `x-nonce` et CSP forgés par le client
+     sont écrasés ; `unsafe-eval` **seulement hors production** ; aucun `unsafe-inline` dans `script-src`. Risque restant :
+     `unsafe-eval` présent en développement et en test ; `style-src` à nonce ; l'absence d'erreur CSP dans un navigateur
+     réel reste à prouver par le parcours Playwright de WP12. Tests : `test/server/security/csp.test.ts` (« production :
+     exactement la politique du contrat, sans unsafe-eval » ; « développement et test : unsafe-eval ajouté à script-src,
+     rien d autre » ; « aucun unsafe-inline dans script-src, frame-ancestors 'none' présent ») ;
+     `test/server/security/middleware.test.ts` (« nonce différent à deux requêtes consécutives, présent dans la réponse » ;
+     « un x-nonce ou une CSP forgés par le client sont écrasés » ; « le matcher exclut exactement _next/static,
+     _next/image et favicon.ico »).
+  7. **Aucun faux en production (règle 2).** Démarrage refusé en production avec le magasin en mémoire, avec une clé `k0`
+     (démonstration), avec `BO_TRUSTED_PROXY_HOPS` à 0, avec le secret de démonstration, des URL non https ou de test, ou une
+     variable `BO_TEST_*`. Tests : `config.test.ts` (« memory admis hors production sans base ni clé, refusé en
+     production » ; « production : clé de démonstration k0 refusée (admise en développement) » ; « refuse : %s » (cas « sans clé » et
+     « sans URL de base »)) ; `test/server/config/instrumentation.test.ts` (« refuse de démarrer en production avec
+     une variable BO_TEST_* »).
+- **Réserve connue, antérieure au lot — LEVÉE le 04/12/2026** (lecture en flux bornée, `readBounded` ; test « JSON : flux
+  sans fin ni Content-Length… » de `route-write.test.ts`, mutation vérifiée ; OP-N246 point 5). Texte d'origine : `readJsonBody` (`src/server/bff/validate.ts`) lit tout le corps
+  (`request.text()`) avant de mesurer sa taille quand `Content-Length` est absent ou faux ; seule la limite de 16 Kio est
+  appliquée après lecture. Le CSV, lui, est lu en flux avec borne dure. Risque : consommation de mémoire par un corps
+  volumineux sans `Content-Length` (membre du personnel authentifié, derrière la session et la garde d'écriture).
+  Aucun test n'épingle le cas sans `Content-Length` pour le JSON (le test « JSON de 16 Kio accepté, 16 Kio + 1 refusé sans
+  appel » couvre le corps déclaré). À durcir en flux, comme `readCsvBody`.
+- **Limite connue de la révocation des identifications (I1/C1, contrat inchangé).** Aucune route du contrat ne liste les
+  identifications d'un festivalier : la révocation se fait depuis l'identification créée dans la session ou depuis un
+  identifiant saisi, et elle crée une demande à deux personnes (`KYC_REVOCATION`, `202`). Le back-office suit le contrat ;
+  l'API reste seule juge (NFR-002).
+- **Raison.** Un magasin partagé et durable est nécessaire à toute production à plusieurs instances (condition de levée
+  d'ADR-310) ; la durée absolue et le plafond par adresse étaient les décisions de produit attendues d'ADR-312 ; la
+  réauthentification récente est exigée par NFR-003. Le chiffrement par `node:crypto` évite toute dépendance nouvelle
+  (ADR-78) ; `pg` 8.23.1 est déjà résolu par `apps/api` (`docs/08-pile-logicielle.md` §2).
+- **Mission qui le lève (risques restants).** Clé en configuration du processus : service de clés de l'hébergement (mission
+  d'hébergement, après OP-N11) ; condition de levée : clé tenue par un KMS, non lisible par le processus. Adresse de
+  confiance : déploiement (mission 13, recette V1), condition de levée : topologie du proxy fixée et vérifiée. Corps JSON
+  non borné avant lecture : levé le 04/12/2026 par la mission 14b (lecture en flux bornée). Révocation sans liste :
+  mission qui ajoute une route de liste au contrat (aucune planifiée). **Bloque la production : oui** pour la clé, le
+  proxy et le plafond global de connexions en cours (décision du porteur du 04/12/2026) ; non pour les autres.
+- **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/crypto.ts`, `pg-store.ts`, `pool.ts`,
+  `db/grants.sql`, `db/migrations/**`, `src/server/config.ts`, `src/server/auth/**` (`client-ip.ts`, `pending-login.ts`,
+  `reauth.ts`), `src/app/auth/callback/**`, `src/app/auth/reauth/**`, `src/middleware.ts`, `src/server/security/csp.ts`,
+  `src/app/api/bff/**`, `src/server/bff/**`. L'agent qui a écrit le code et ce texte ne vaut pas relecture indépendante.
+- **Références.** ADR-310 (levée), ADR-312 (points 1 et 2 levés ; 3, 4 et 5 ouverts), ADR-311, ADR-78, OP-N230 (levé),
+  OP-N232 (resserré), OP-N246, NFR-001, NFR-003, NFR-006.

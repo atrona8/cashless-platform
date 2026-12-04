@@ -1,0 +1,189 @@
+{
+  "mission_slug": "back-office-ecritures-01M90MS5",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "FR-001 \u2014 D\u00e9cider une demande",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/approvals/decision.test.tsx; apps/back-office/test/ui/approvals/approvals.test.tsx (approuver; refuser avec note obligatoire) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "FR-002 \u2014 Jamais sa propre demande",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/approvals/decision.test.tsx (aucune action pour requested_by = StaffProfile.user_id ; API seule juge; approval.service.ts:100) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "FR-003 \u2014 Demande d\u00e9cid\u00e9e ailleurs",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/approvals/decision.test.tsx (409 APPROVAL_INVALID : rechargement et \u00e9tat affich\u00e9) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "FR-004 \u2014 Terminaux",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/devices/device-actions.test.tsx (suspendre; r\u00e9activer; r\u00e9voquer ; motif ; avertissement destructif) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "FR-005 \u2014 Bracelets",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/media/media-actions.test.tsx (liste noire; perte; r\u00e9cup\u00e9ration sans corps; r\u00e9int\u00e9gration 202) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "FR-006 \u2014 Identification",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/kyc/kyc.test.tsx (cr\u00e9ation wallet_id seul ; r\u00e9vocation = demande \u00e0 deux 202; motif \u2265 10 ; aucune donn\u00e9e de pi\u00e8ce en console; stockage; URL) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "FR-007 \u2014 Version de configuration",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/config/config.test.tsx; apps/back-office/test/ui/config/diff.test.ts (table pr\u00e9remplie; aper\u00e7u; corps { settings } complet) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "FR-008 \u2014 Refus par r\u00e9glage",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/config/config.test.tsx (422 violations sous chaque cl\u00e9 ; 409 rechargement et reprise rebaseRows) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "FR-009 \u2014 Configurations PSP",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/psp/psp.test.tsx (brouillon; demande ACTIVE avec compliance_ref; SUSPENDED ; 202 ; secret_ref jamais r\u00e9p\u00e9t\u00e9) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "FR-010 \u2014 Relev\u00e9 et rapprochement",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/finance/statement-writes.test.tsx; apps/back-office/test/ui/shell/statement-lines-droit.test.tsx (import CSV born\u00e9; lignes; rattachement XOR) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "FR-011 \u2014 Reconnexion r\u00e9cente",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/bff/route-write.test.ts (\u00ab garde de r\u00e9authentification r\u00e9cente \u00bb 299/301 s; auth_time absent refus\u00e9); apps/back-office/test/server/auth/reauth*.test.ts; apps/back-office/test/ui/socle/use-write.test.tsx (reprise; m\u00eame cl\u00e9) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "FR-012 \u2014 Dur\u00e9e absolue de session",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/session/pg-store.test.ts (\u00ab dur\u00e9e absolue : ferm\u00e9e 12 h + 1 s \u2026 \u00bb); memory-store.test.ts ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "FR-013 \u2014 Plafond des connexions par adresse",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/auth/pending-login.test.ts (20 par adresse sans \u00e9viction; plafond global); apps/back-office/test/server/auth/client-ip.test.ts ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "FR-014 \u2014 Sessions durables",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/session/pg-store.test.ts (PostgreSQL; jetons chiffr\u00e9s; survit \u00e0 une nouvelle instance du magasin); apps/back-office/test/server/session/crypto.test.ts ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "FR-015 \u2014 Script inject\u00e9 sans effet",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/security/csp.test.ts; apps/back-office/test/server/security/middleware.test.ts (CSP \u00e0 nonce) ; v\u00e9rification Chrome par WP12 (next start; BO_ENV=production : aucune erreur CSP) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "FR-016 \u2014 Actions selon les r\u00f4les",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/server/socle/operation-roles.test.ts; apps/back-office/test/ui/shell/nav-ecritures.test.tsx et tests de r\u00f4les de chaque \u00e9cran (canCall) ; l'API reste juge ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "FR-017 \u2014 Une seule \u00e9criture par geste",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/socle/use-write.test.tsx; apps/back-office/test/ui/socle/write-dialog.test.tsx (cl\u00e9 d'idempotence \u00e0 l'ouverture; gard\u00e9e au nouvel essai et apr\u00e8s r\u00e9authentification); apps/back-office/test/server/bff/route-write.test.ts (cl\u00e9 exig\u00e9e) ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "FR-018 \u2014 Refus lisibles et deux langues",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/i18n-keys.test.ts (fr = en pour chaque fonctionnalit\u00e9); apps/back-office/test/ui/shell/errors.test.ts ; r\u00e9sultat : verts (apps/back-office, npx jest --runInBand : 666 verts, 13 saut\u00e9s, t\u00eate lane l + 17c4df03)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; suite compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T18:00:00Z",
+      "notes": "Parcours Playwright e2e/demo/ecritures.spec.ts \u00e9crit, non ex\u00e9cut\u00e9 (API partag\u00e9e et Keycloak permanents) : SC-001 \u00e0 SC-004, NFR-002 de bout en bout, NFR-005, NFR-006 non mesur\u00e9s (note-equipes.md)."
+    }
+  ],
+  "negative_invariants": []
+}

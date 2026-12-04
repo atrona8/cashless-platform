@@ -15,6 +15,9 @@ const base = {
   oidcClientId: 'c',
   oidcClientSecret: 's',
   sessionIdleMinutes: 30,
+  sessionStore: 'memory' as const,
+  sessionKeys: [],
+  trustedProxyHops: 0,
 };
 
 beforeEach(() => {

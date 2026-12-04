@@ -23,6 +23,10 @@ describe('démarrage du serveur (instrumentation)', () => {
     BO_OIDC_ISSUER: 'http://localhost:8180/realms/cashless',
     BO_OIDC_CLIENT_ID: 'cashless-back-office',
     BO_OIDC_CLIENT_SECRET: 'p'.repeat(40),
+    BO_SESSION_STORE: 'pg',
+    BO_SESSION_DATABASE_URL: 'postgres://cashless_bo_app:x@db.cashless.example:5432/cashless_bo',
+    BO_SESSION_KEYS: `k1:${Buffer.alloc(32, 7).toString('base64')}`,
+    BO_TRUSTED_PROXY_HOPS: '1',
   };
 
   it('refuse de démarrer en production avec un émetteur de test', async () => {

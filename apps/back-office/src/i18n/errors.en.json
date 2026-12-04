@@ -16,5 +16,6 @@
   "errors.PAYLOAD_TOO_LARGE": "The request is too large.",
   "errors.SESSION_EXPIRED": "Your session has expired. Please sign in again.",
   "errors.NETWORK_ERROR": "Cannot reach the server. Check your connection.",
-  "errors.UNKNOWN": "An unexpected error occurred. Please try again."
+  "errors.UNKNOWN": "An unexpected error occurred. Please try again.",
+  "errors.APPROVAL_INVALID": "This approval request is no longer valid (already decided, expired or refused). Reload the page."
 }

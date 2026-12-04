@@ -9,7 +9,22 @@ export interface BoConfig {
   oidcClientId: string; // BO_OIDC_CLIENT_ID
   oidcClientSecret: string; // BO_OIDC_CLIENT_SECRET
   sessionIdleMinutes: number; // BO_SESSION_IDLE_MINUTES, 5 à 240, défaut 30
+  sessionStore: 'pg' | 'memory'; // BO_SESSION_STORE, défaut pg ; memory refusé en production
+  sessionDatabaseUrl?: string; // BO_SESSION_DATABASE_URL, postgres://, obligatoire si pg
+  sessionKeys: SessionKey[]; // BO_SESSION_KEYS, k1:<base64 32 octets>[,k2:…] ; la première chiffre
+  trustedProxyHops: number; // BO_TRUSTED_PROXY_HOPS, entier 0 à 5, défaut 0 ; ≥ 1 exigé en production
 }
+
+export interface SessionKey {
+  id: string;
+  key: Buffer;
+}
+
+/** Durée absolue d'une session (12 h après la connexion, même active) : non configurable. */
+export const SESSION_ABSOLUTE_HOURS = 12;
+
+/** Identifiant de la clé de démonstration, refusée en production. */
+export const DEMO_SESSION_KEY_ID = 'k0';
 
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -81,6 +96,29 @@ function isTestHost(hostname: string): boolean {
   return false;
 }
 
+// Aucune valeur de clé ni d'URL dans les messages d'erreur.
+function parseSessionKeys(raw: string | undefined): SessionKey[] {
+  if (raw === undefined || raw.trim() === '') return [];
+  const keys: SessionKey[] = [];
+  for (const part of raw.split(',')) {
+    const sep = part.indexOf(':');
+    const id = sep < 0 ? '' : part.slice(0, sep).trim();
+    const b64 = sep < 0 ? '' : part.slice(sep + 1).trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(b64)) {
+      throw new ConfigError('BO_SESSION_KEYS : format attendu k1:<base64>[,k2:<base64>]');
+    }
+    const key = Buffer.from(b64, 'base64');
+    if (key.length !== 32) {
+      throw new ConfigError(`BO_SESSION_KEYS : la clé ${id} doit décoder en exactement 32 octets`);
+    }
+    if (keys.some((k) => k.id === id)) {
+      throw new ConfigError(`BO_SESSION_KEYS : identifiant de clé en double (${id})`);
+    }
+    keys.push({ id, key });
+  }
+  return keys;
+}
+
 export function loadBoConfig(env: NodeJS.ProcessEnv = process.env): BoConfig {
   const boEnv = required(env, 'BO_ENV');
   if (!(ENVS as readonly string[]).includes(boEnv)) {
@@ -107,7 +145,41 @@ export function loadBoConfig(env: NodeJS.ProcessEnv = process.env): BoConfig {
     }
   }
 
+  const rawStore = env.BO_SESSION_STORE?.trim() || 'pg';
+  if (rawStore !== 'pg' && rawStore !== 'memory') {
+    throw new ConfigError('BO_SESSION_STORE doit valoir pg ou memory');
+  }
+  const sessionStore: 'pg' | 'memory' = rawStore;
+  const sessionKeys = parseSessionKeys(env.BO_SESSION_KEYS);
+  const rawDbUrl = env.BO_SESSION_DATABASE_URL?.trim();
+  if (sessionStore === 'pg') {
+    if (!rawDbUrl) throw new ConfigError('Variable obligatoire absente : BO_SESSION_DATABASE_URL');
+    if (!/^postgres(ql)?:\/\//.test(rawDbUrl)) {
+      throw new ConfigError("BO_SESSION_DATABASE_URL n'est pas une URL postgres://");
+    }
+    if (sessionKeys.length === 0) {
+      throw new ConfigError('Variable obligatoire absente : BO_SESSION_KEYS');
+    }
+  }
+
+  let trustedProxyHops = 0;
+  const rawHops = env.BO_TRUSTED_PROXY_HOPS;
+  if (rawHops !== undefined && rawHops.trim() !== '') {
+    trustedProxyHops = /^\d+$/.test(rawHops.trim()) ? Number(rawHops) : NaN;
+    if (!Number.isInteger(trustedProxyHops) || trustedProxyHops > 5) {
+      throw new ConfigError('BO_TRUSTED_PROXY_HOPS doit être un entier de 0 à 5');
+    }
+  }
+
   if (mode === 'production') {
+    if (sessionStore === 'memory') {
+      throw new ConfigError('BO_SESSION_STORE=memory est refusé en production');
+    }
+    if (sessionKeys.some((k) => k.id === DEMO_SESSION_KEY_ID)) {
+      throw new ConfigError(
+        'BO_SESSION_KEYS contient la clé de démonstration, refusée en production',
+      );
+    }
     for (const [name, url] of [
       ['BO_PUBLIC_URL', publicUrl],
       ['BO_API_BASE_URL', apiBase],
@@ -137,6 +209,13 @@ export function loadBoConfig(env: NodeJS.ProcessEnv = process.env): BoConfig {
         'BO_OIDC_CLIENT_SECRET est le secret de démonstration, refusé en production',
       );
     }
+    // Décision du porteur (04/12/2026) : sans proxy de tête, x-real-ip est forgeable et le plafond par
+    // adresse ne vaut rien ; le back-office se déploie derrière un proxy qui pose X-Forwarded-For.
+    if (trustedProxyHops < 1) {
+      throw new ConfigError(
+        'BO_TRUSTED_PROXY_HOPS doit valoir au moins 1 en production (proxy de tête obligatoire)',
+      );
+    }
   }
 
   return {
@@ -147,6 +226,10 @@ export function loadBoConfig(env: NodeJS.ProcessEnv = process.env): BoConfig {
     oidcClientId,
     oidcClientSecret,
     sessionIdleMinutes,
+    sessionStore,
+    sessionDatabaseUrl: rawDbUrl || undefined,
+    sessionKeys,
+    trustedProxyHops,
   };
 }
 
