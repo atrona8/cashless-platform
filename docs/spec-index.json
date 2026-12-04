@@ -2002,7 +2002,7 @@
   {
     "mission": "back-office-ecritures-01M90MS5",
     "titre_cas_usage": "Back-office web, second lot : écritures à deux personnes",
-    "statut": "planifiée (plan finalisé le 04/12/2026, non implémenté)",
+    "statut": "implémentée, revue terminée (13 lots approuvés le 04/12/2026), acceptation et consolidation à venir (non mergée)",
     "user_stories": [
       {
         "titre": "Décider une demande à deux",
@@ -2044,7 +2044,8 @@
       "Rôles de chaque écriture : ceux que déclare le contrat (x-roles)",
       "Keycloak sait exiger une authentification récente et indiquer sa date (max_age, auth_time)",
       "Retrait du jeton d'identité de l'URL de déconnexion dépendant du serveur d'identité de production (ADR-311)",
-      "Données de démonstration de l'API partagée suffisantes pour jouer chaque famille d'écritures"
+      "Données de démonstration de l'API partagée suffisantes pour jouer chaque famille d'écritures",
+      "Écarts à l'implémentation : révocation d'identification en demande à deux (202) ; proxy de tête obligatoire en production (BO_TRUSTED_PROXY_HOPS ≥ 1) ; cookie __Host-bo_login égal au state ; parcours Playwright et script Keycloak écrits, non exécutés"
     ],
     "contraintes": [
       "Contrat inchangé, seulement des routes déjà servies (C-001)",

@@ -149,10 +149,10 @@
       "spec_index_a_jour": true
     },
     "back-office-ecritures-01M90MS5": {
-      "statut": "planifiée (plan finalisé le 04/12/2026, non implémenté)",
-      "verifie_le": "2026-12-04T20:00:00Z",
+      "statut": "implémentée, revue terminée (13 lots approuvés le 04/12/2026), acceptation et consolidation à venir (non mergée)",
+      "verifie_le": "2026-12-04T22:00:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   }
