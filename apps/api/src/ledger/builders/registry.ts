@@ -13,6 +13,7 @@ import {
   buildBreakage,
   buildCashClose,
   buildCashDeposit,
+  buildDeskDebtToOperator,
   buildMerchantDebtTransfer,
   buildOperatorFee,
   buildPayoutConfirmed,
@@ -85,6 +86,7 @@ export const BUILDERS = {
   PAYOUT_FAILED: lines(buildPayoutFailed),
   ADJUSTMENT: lines(buildAdjustment),
   MERCHANT_DEBT_TRANSFER: lines(buildMerchantDebtTransfer),
+  DESK_DEBT_TO_OPERATOR: lines(buildDeskDebtToOperator),
 } satisfies Record<TransactionType, RegistryEntry>;
 
 /** Ce que le service doit faire d'une commande : écrire des lignes, ou appeler une fonction SQL. */

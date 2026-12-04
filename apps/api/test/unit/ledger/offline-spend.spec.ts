@@ -59,7 +59,7 @@ describe('buildPurchase et coveredCap', () => {
     commissions: {},
     spendOrder: 'PROMO_FIRST',
   } as unknown as ResolvedConfig;
-  const ctx: BuildContext = { config, balances: { promo: 0n, paid: 6000n } };
+  const ctx: BuildContext = { config, fundsModel: 'LEGACY', balances: { promo: 0n, paid: 6000n } };
   const command = (source: 'ONLINE' | 'OFFLINE_SYNC', coveredCap?: bigint) =>
     ({
       type: 'PURCHASE',

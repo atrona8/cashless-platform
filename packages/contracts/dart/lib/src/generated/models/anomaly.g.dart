@@ -60,6 +60,7 @@ const _$AnomalyKindEnumMap = {
   AnomalyKind.edgeReplayFailed: 'EDGE_REPLAY_FAILED',
   AnomalyKind.cardVelocity: 'CARD_VELOCITY',
   AnomalyKind.pspTopupNotCredited: 'PSP_TOPUP_NOT_CREDITED',
+  AnomalyKind.issuanceCoverageGap: 'ISSUANCE_COVERAGE_GAP',
 };
 
 const _$AnomalyStatusEnumMap = {

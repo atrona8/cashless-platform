@@ -17,6 +17,7 @@ import { resolveProblem } from '../errors/problem.filter';
 import { isSqlError } from '../errors/sqlstate-map';
 import type { StaffRole } from '../identity/roles.decorator';
 import { isUuid, notFound, unprocessable } from '../organization/platform/platform.dto';
+import { isPlatformParty } from './psp-configurations.service';
 
 /** Rôles qui demandent et approuvent : l'OPERATOR_ADMIN seul (test de bornage). */
 export const PSP_CONFIGURATION_ROLES: readonly StaffRole[] = ['OPERATOR_ADMIN'];
@@ -76,12 +77,19 @@ export class PspConfigurationActions {
     actor: ApprovalActor,
   ): Promise<ApprovalRequestDto> {
     if (!isUuid(input.configId)) throw notFound();
-    const { rows } = await client.query<{ status: string; version: number; operator_id: string }>(
-      `SELECT status, version, operator_id FROM psp_configuration WHERE psp_configuration_id = $1`,
+    const { rows } = await client.query<{
+      status: string;
+      version: number;
+      operator_id: string;
+      holder_party_id: string;
+    }>(
+      `SELECT status, version, operator_id, holder_party_id FROM psp_configuration
+        WHERE psp_configuration_id = $1`,
       [input.configId],
     );
     const config = rows[0];
     if (!config) throw notFound();
+    await assertPlatformHolderPerson(client, config.holder_party_id, actor);
     if (!TRANSITIONS[config.status]?.includes(input.status))
       throw new ProblemException('CONFLICT_STATE', {
         detail: `Transition impossible : ${config.status} vers ${input.status}.`,
@@ -108,6 +116,15 @@ export class PspConfigurationActions {
       requiredRole: PSP_CONFIGURATION_ROLES,
       scopeOf: (payload) => ({ type: 'OPERATOR', id: payload.scope_id }),
       validate: validatePayload,
+      // E5 : au titulaire plateforme, la décision (approuver comme refuser) exige un
+      // PLATFORM_ADMIN.
+      guardDecision: async ({ client, payload, actor }) => {
+        const { rows } = await client.query<{ holder_party_id: string }>(
+          'SELECT holder_party_id FROM psp_configuration WHERE psp_configuration_id = $1',
+          [payload.psp_configuration_id],
+        );
+        if (rows[0]) await assertPlatformHolderPerson(client, rows[0].holder_party_id, actor);
+      },
       execute: async (client, { request, payload, requestedBy, approvedBy }) => {
         try {
           const before = await this.state(client, payload.psp_configuration_id);
@@ -171,6 +188,22 @@ export class PspConfigurationActions {
     );
     return rows.length > 0;
   }
+}
+
+/**
+ * E5 : une configuration au titulaire plateforme ne se demande ni ne se décide sans le rôle
+ * PLATFORM_ADMIN.
+ */
+async function assertPlatformHolderPerson(
+  client: TxClient,
+  holderPartyId: string,
+  actor: ApprovalActor,
+): Promise<void> {
+  if (!(await isPlatformParty(client, holderPartyId))) return;
+  if (actor.principal.assignments.some((a) => a.role === 'PLATFORM_ADMIN')) return;
+  throw new ProblemException('FORBIDDEN', {
+    detail: 'Une configuration au titulaire de la plateforme exige un PLATFORM_ADMIN.',
+  });
 }
 
 function failure(error: unknown): unknown {

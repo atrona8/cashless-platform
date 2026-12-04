@@ -144,16 +144,47 @@ const TEXTS: Record<string, Texts> = {
       unmet: 'Some closing steps of the phase are still to do.',
     },
   },
+  DESK_DEBT_OPEN: {
+    fr: {
+      met: 'La dette du détenteur du guichet envers la plateforme est soldée.',
+      unmet:
+        'Le détenteur du guichet doit encore {montant} à la plateforme : dépôt ou passage en créance requis.',
+    },
+    en: {
+      met: 'The desk holder debt to the platform is settled.',
+      unmet:
+        'The desk holder still owes {montant} to the platform: a bank deposit or a write-off is required.',
+    },
+  },
+  ISSUANCE_COVERAGE: {
+    fr: {
+      met: "Les UV émises sont couvertes par l'argent converti.",
+      unmet:
+        "Les UV émises ne sont pas couvertes par l'argent converti (écart de {montant}) : une anomalie est ouverte.",
+    },
+    en: {
+      met: 'Issued UV are covered by the converted money.',
+      unmet:
+        'Issued UV are not covered by the converted money (gap of {montant}): an anomaly is open.',
+    },
+  },
   DEVICES_REPORTED: {
     fr: { met: '', unmet: 'Terminaux synchronisés : pas encore calculable par le système.' },
     en: { met: '', unmet: 'Devices synced: not computable by the system yet.' },
   },
 };
 
-export function conditionText(code: string, met: boolean | null, language: Language): string {
+/** `amount` : montant (avec devise) mis à la place de `{montant}` dans les textes qui en portent un. */
+export function conditionText(
+  code: string,
+  met: boolean | null,
+  language: Language,
+  amount?: string,
+): string {
   const texts = TEXTS[code]?.[language];
   if (!texts) return code;
-  return met === true ? texts.met : texts.unmet;
+  const text = met === true ? texts.met : texts.unmet;
+  return amount === undefined ? text : text.replaceAll('{montant}', amount);
 }
 
 export const CONDITION_CODES: readonly string[] = Object.keys(TEXTS);

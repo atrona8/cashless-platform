@@ -1,5 +1,5 @@
 {
-  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout.",
+  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout. Mission J (conversion en UV sur un compte de la plateforme, 03/12/2026) : décision du porteur ADR-313 : cinq opérations (getDeskDebt, requestDeskDebtWriteoff, getOperatorPayoutJustification, getPlatformCashPosition, listIssuanceCoverage) et leurs schémas (DeskDebt, DeskDebtWriteoffRequest, OperatorPayoutJustification, PlatformCashPosition, IssuanceCoverage, FundsModel, et leurs sous-schémas OperatorPayoutJustificationLine, PlatformCashEvent, PlatformCashAccount, IssuanceCoverageItem), propriété funds_model (lecture) d'Event, valeurs DESK_DEBT_TO_OPERATOR (TransactionType), DESK_DEBT_WRITEOFF (ApprovalAction) et ISSUANCE_COVERAGE_GAP (Anomaly.kind), descriptions d'ApprovalAction, d'EventUpdate et de FundsHolder ; retrait de issuer (Event, EventCreate, EventUpdate) épinglé dans admitted_removals.",
   "baseline": {
     "commit": "d2a7c538c81a2a790c1aec6902aaf09283bab58f",
     "path": "packages/contracts/openapi.yaml",
@@ -378,7 +378,7 @@
       "pointer": "/components/schemas/EventUpdate/description",
       "kind": "description",
       "before": "Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,\n`refund_deadline`, `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`, `issuer`,\n`identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,\n`reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Devise, fuseau et organisateur ne\nchangent pas ; `funds_holder` et `issuer` seulement en `DRAFT`.\n",
-      "sha256": "6d35a6ec891874c047b6cbf5b48327913ab1452d6cb715b999ed9faf09cb9c78"
+      "sha256": "3ea9c1e545a9616606f15fa300cc93e0443585866b810f0cd0b393d9fa3625c2"
     },
     {
       "pointer": "/paths/~1staff~1me",
@@ -483,7 +483,7 @@
     {
       "pointer": "/components/schemas/Anomaly",
       "kind": "schema",
-      "sha256": "af6aed7b9e20092d05c35bded3b5fa0927ca13a67734f2f62bc5b9ee4efa4286"
+      "sha256": "24b24f94199aae51337d53de4b0a31443073d8e8ddbc3e4d32859868c8486703"
     },
     {
       "pointer": "/components/schemas/AnomalyPage",
@@ -748,7 +748,7 @@
       "pointer": "/components/schemas/ApprovalAction/description",
       "kind": "description",
       "before": "Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :\n`WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →\n`revokeKycVerification` ; `WALLET_REFUND` → `approveRefundRequest` ; `LATE_CLAIM` → `postLateClaim` ;\n`FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,\n`ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations\ndu back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.\nConfiguration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;\n`EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de\nl'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`\n(événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;\n`CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée\npar un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;\n`JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).\nBracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →\n`requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.\nRecharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`\n(charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge\n`{wallet_id}`) ; `LATE_CHARGEBACK` → `requestLateChargeback` ; `PSP_CONFIGURATION` →\n`requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`\npour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;\n`psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`\n(événement `LIVE`).\nPaiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée\npar un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).\n",
-      "sha256": "91c9d86d7ac91755bc122fd910e6579ebb8aeef2552b4863b5691564883e0b56"
+      "sha256": "fc820751e39dac6494d4a853efbc592c1841a79858604cca2ebc4751a9b8e787"
     },
     {
       "pointer": "/components/schemas/ApprovalRequest/properties/target_id/description",
@@ -761,6 +761,102 @@
       "kind": "description",
       "before": "Si `EXECUTED` : réponse de l'opération exécutée (`SeqStatus`, `DeviceJournalImportResult`,\n`KycVerification`, `RefundRequest`, `LateClaimResult`, `DebitAuthorityState` selon l'action).\n",
       "sha256": "8f7d01519ae2db4615335b5bdc0c111e5db74adb6f702047f1a48f08ec2eebe3"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1desk-debt",
+      "kind": "path",
+      "sha256": "30ab2d62f96ed1e1ed21ceac2f494102383cabbbdbb456ef3848420cc60326e8"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1desk-debt-writeoffs~1approval-requests",
+      "kind": "path",
+      "sha256": "301c618b48b2bc4478bb2d82ba73a70e4b95fd2d4a71b113e6c3d0785a6a1f55"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1operator-payout-justification",
+      "kind": "path",
+      "sha256": "29180c4a81603941c118ee2ef1b4972192c4cdb824c31061c354a32c3b7c1561"
+    },
+    {
+      "pointer": "/paths/~1platform~1cash-position",
+      "kind": "path",
+      "sha256": "e1e57394ceb3f053fbb7198e594ae8c36138fd4b83a771bf141d277b9ca3d604"
+    },
+    {
+      "pointer": "/paths/~1platform~1issuance-coverage",
+      "kind": "path",
+      "sha256": "b8d672789254f4bb9d8db37dcf617661ee0740643b2c5041c96b377479028b74"
+    },
+    {
+      "pointer": "/components/schemas/FundsModel",
+      "kind": "schema",
+      "sha256": "9e43301590637b910a68f72a06aeefe2d609c952bbea820e271e55d8b63edb75"
+    },
+    {
+      "pointer": "/components/schemas/DeskDebt",
+      "kind": "schema",
+      "sha256": "03f93de560f86314a5e5350060a9f4a8a3f2c80692746cea9fc9fbaaaf70d221"
+    },
+    {
+      "pointer": "/components/schemas/DeskDebtWriteoffRequest",
+      "kind": "schema",
+      "sha256": "3a0e39460914d4f812cf79757b7acaae6a057f9585f84b90762e4e9a9a4d01bb"
+    },
+    {
+      "pointer": "/components/schemas/OperatorPayoutJustification",
+      "kind": "schema",
+      "sha256": "68fb76adb616f5952111786a733a485dd52c2986912532704a8941518a1a546e"
+    },
+    {
+      "pointer": "/components/schemas/PlatformCashPosition",
+      "kind": "schema",
+      "sha256": "0816030f23f568c4c25883c4441429b839b0252c274d8ef0dd6226f3cb4d52d9"
+    },
+    {
+      "pointer": "/components/schemas/IssuanceCoverage",
+      "kind": "schema",
+      "sha256": "59c958db8346a2883ef41ad6a93e47db60796b234eed028807592b75ad563512"
+    },
+    {
+      "pointer": "/components/schemas/Event/properties/funds_model",
+      "kind": "property",
+      "sha256": "033a9705ba9f8334e1a2db2579393d2cbe2b30ebb243ef1fc728be946c53e119"
+    },
+    {
+      "pointer": "/components/schemas/TransactionType/enum/24",
+      "kind": "enum-value",
+      "sha256": "4ba0f9cf3cca6596dcc607c87ea7fabde1f43064fd470f4440cc96c530753777"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/enum/24",
+      "kind": "enum-value",
+      "sha256": "ec892ab77b6cf6099b3b87f60580d522e84e0d963c3d83e9e8d88cbbc72f4c15"
+    },
+    {
+      "pointer": "/components/schemas/FundsHolder/description",
+      "kind": "description",
+      "before": "Titulaire des comptes d'argent de l'événement (§4.4). Obligatoire, sans valeur par défaut, hors cascade.",
+      "sha256": "d4832d4c3624cc5646cb9f9e8918deb9f789b681e42aa6b0aaaf9db254d990a8"
+    },
+    {
+      "pointer": "/components/schemas/OperatorPayoutJustificationLine",
+      "kind": "schema",
+      "sha256": "7b6fcff8ddedb4af43cf52cb6a416ef2574999f0b4ffa95d55407cb673a6b8b0"
+    },
+    {
+      "pointer": "/components/schemas/PlatformCashEvent",
+      "kind": "schema",
+      "sha256": "077cbf14ad71755316c1280a3d5833de69bd21ff4cc7e3092c44605781f269df"
+    },
+    {
+      "pointer": "/components/schemas/PlatformCashAccount",
+      "kind": "schema",
+      "sha256": "f53f90e82f5524cfef8abc028be664eddb2625004dc403bb854d3410073fe549"
+    },
+    {
+      "pointer": "/components/schemas/IssuanceCoverageItem",
+      "kind": "schema",
+      "sha256": "84033c37a2172a7f920b8e3d62b17b08a51489ddca061a96838f9587f6223486"
     },
     {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
@@ -1986,6 +2082,24 @@
       "kind": "removal",
       "sha256": "817a10f941dcc47c522ee0582397bdfa8e17100ec816cba1ec7db9872ee89ade",
       "decision": "ADR-307"
+    },
+    {
+      "pointer": "/components/schemas/Event/properties/issuer",
+      "kind": "removal",
+      "sha256": "592ca91445cfb5ac71a84b0fa8b25c7f367db15e6a90ef085c3fd26cf1184162",
+      "decision": "ADR-313"
+    },
+    {
+      "pointer": "/components/schemas/EventCreate/properties/issuer",
+      "kind": "removal",
+      "sha256": "174e13cbd6155462ea46516a04dad1a4dbb92f3c8548752404b582c281d3e97b",
+      "decision": "ADR-313"
+    },
+    {
+      "pointer": "/components/schemas/EventUpdate/properties/issuer",
+      "kind": "removal",
+      "sha256": "ea5586ac926f1b0a732bdf4d0b043b7231217ceabfca9d653b58f91dff8ef2af",
+      "decision": "ADR-313"
     }
   ]
 }

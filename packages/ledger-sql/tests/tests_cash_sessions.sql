@@ -186,7 +186,11 @@ SELECT is((SELECT count(*)::int FROM information_schema.columns
             WHERE table_name = 'cash_session'
               AND column_name ~ '(balance|solde|current)'), 0,
           'cash_session : aucune colonne de solde courant (A27)');
-SELECT is((SELECT count(*)::int FROM pg_views WHERE viewname ~ 'cash_'), 0, 'aucune vue de caisse');
+-- platform_cash_position (0108, mission J) : position d'argent de la plateforme, pas une vue de
+-- caisse ; sa fermeture en écriture est prouvée dans tests_payment_rights.sql.
+SELECT is((SELECT count(*)::int FROM pg_views
+            WHERE viewname ~ 'cash_' AND viewname <> 'platform_cash_position'), 0,
+          'aucune vue de caisse');
 SELECT is((SELECT count(*)::int FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
             WHERE n.nspname = 'public' AND p.proname IN ('cash_actor_allowed','cash_session_usable',
               'cash_session_attach_own','open_cash_session','count_cash_session',

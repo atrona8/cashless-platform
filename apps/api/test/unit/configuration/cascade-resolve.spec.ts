@@ -169,7 +169,6 @@ describe('instantané d’un événement', () => {
     });
     expect(snapshot).not.toHaveProperty('name');
     expect(snapshot).not.toHaveProperty('funds_holder');
-    expect(snapshot.issuer).toBeNull();
   });
 
   it('montants : entier, ou texte au-delà de 2^53', () => {

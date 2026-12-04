@@ -230,7 +230,10 @@ SELECT is((SELECT array_agg(viewname::text ORDER BY viewname) FROM pg_views
             WHERE schemaname = 'public'
               AND (has_table_privilege('cashless_app', format('public.%I', viewname), 'INSERT')
                    OR has_table_privilege('cashless_app', format('public.%I', viewname), 'UPDATE'))
-              AND viewname IN ('vendor_public', 'sale_overview', 'anomaly_overview')), NULL::text[],
+              AND viewname IN ('vendor_public', 'sale_overview', 'anomaly_overview',
+                               -- Mission J (0108) : vues de lecture du modèle PLATFORM.
+                               'platform_cash_position', 'desk_debt', 'issuance_coverage',
+                               'operator_payout_justification')), NULL::text[],
   'vues de la mission : aucune modifiable par cashless_app');
 -- Vues des extensions (pgTAP : pg_all_foreign_keys, tap_funky) écartées : elles ne sont pas au
 -- schéma de l'application.
@@ -244,9 +247,13 @@ SELECT is((SELECT array_agg(viewname::text ORDER BY viewname) FROM pg_views v
               'trial_balance', 'party_position', 'ledger_invariant', 'hot_account_side_check',
               'balance_drift', 'counter_time_inversion', 'batch_inventory', 'ledgers_to_seal',
               'offline_snapshot_rows')),
-  ARRAY['anomaly_overview', 'edge_device_seq_acked', 'sale_overview', 'vendor_public'],
+  ARRAY['anomaly_overview', 'desk_debt', 'edge_device_seq_acked', 'issuance_coverage',
+        'operator_payout_justification', 'platform_cash_position', 'sale_overview',
+        'vendor_public'],
   'vues : vendor_public, edge_device_seq_acked (0063, passerelle), sale_overview et anomaly_overview (0102, mission '
-  || '11b) sont les seules vues ajoutées depuis la mission 5a (une vue nouvelle doit être fermée en écriture ici)');
+  || '11b), platform_cash_position, desk_debt, issuance_coverage et operator_payout_justification '
+  || '(0108, mission J) sont les seules vues ajoutées depuis la mission 5a (une vue nouvelle doit être '
+  || 'fermée en écriture ici)');
 -- edge_device_seq_acked (0063) : lecture étroite des terminaux de l'événement de la passerelle appelante. Ni PUBLIC ni
 -- aucun rôle cashless_* autre que cashless_app n'y écrit. cashless_app : roles.sql lui redonne arw sur toutes les vues
 -- (WP09 le retire) ; l'écriture est donc seulement bornée ici pour les autres rôles, et reste à fermer en WP09.

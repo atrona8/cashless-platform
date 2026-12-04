@@ -16,7 +16,7 @@ const FORM = 'application/x-www-form-urlencoded';
  */
 // Mission B (retrait des remboursements, ADR-307) : empreinte recalculée, le contrat de `main` privé de ses textes
 // est désormais celui d'après les retraits de la mission B (voir `contract-refund-removal.spec.ts`).
-const FINGERPRINT_WITHOUT_D9 = '1ee8ba12218823ff2b3af025e571d8fa5d1023aed3f119f413cc78ed703d8112';
+const FINGERPRINT_WITHOUT_D9 = 'aadb247417ff3a43516fcf6660462af2667e43040893623a94591019b566eac0';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };

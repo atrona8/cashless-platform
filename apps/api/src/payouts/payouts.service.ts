@@ -78,6 +78,40 @@ export class PayoutsService {
     };
   }
 
+  /**
+   * Justificatif du versement unique au prestataire (mission J, ADR-313) : une ligne par droit soldé, lue dans
+   * `operator_payout_justification` (vue security_invoker : la RLS borne au prestataire de la session). Le rôle
+   * (`OPERATOR_ADMIN`) est exigé par le contrôleur ; versement inconnu (ou d'un grand livre `LEGACY`) : 404.
+   */
+  async justification(client: TxClient, ledgerId: string, payoutId: string) {
+    const ledger = await readLedger(client, ledgerId);
+    const { rows } = await client.query<{
+      party_id: string;
+      party_kind: PayeeKind;
+      account_code: string;
+      amount: string;
+    }>(
+      `SELECT party_id, party_kind::text AS party_kind, account_code, amount::text AS amount
+         FROM operator_payout_justification
+        WHERE ledger_id = $1 AND payout_id = $2
+        ORDER BY account_code, party_id`,
+      [ledger.id, payoutId],
+    );
+    if (rows.length === 0) throw notFound();
+    const lines = rows.map((row) => ({
+      party_id: row.party_id,
+      party_kind: row.party_kind,
+      account_code: row.account_code,
+      amount: Number(row.amount),
+    }));
+    return {
+      ledger_id: ledger.id,
+      payout_id: payoutId,
+      lines,
+      total: lines.reduce((sum, line) => sum + line.amount, 0),
+    };
+  }
+
   /** Route 7 : versements, du plus récent au plus ancien ; jamais de destination. */
   async listPayouts(
     client: TxClient,

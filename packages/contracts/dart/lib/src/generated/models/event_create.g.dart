@@ -13,9 +13,6 @@ EventCreate _$EventCreateFromJson(Map<String, dynamic> json) => EventCreate(
   timezone: json['timezone'] as String,
   jurisdictionId: json['jurisdiction_id'] as String,
   fundsHolder: $enumDecode(_$FundsHolderEnumMap, json['funds_holder']),
-  issuer:
-      $enumDecodeNullable(_$EventCreateIssuerEnumMap, json['issuer']) ??
-      EventCreateIssuer.organizer,
   startsAt: json['starts_at'] == null
       ? null
       : DateTime.parse(json['starts_at'] as String),
@@ -51,7 +48,6 @@ Map<String, dynamic> _$EventCreateToJson(EventCreate instance) =>
       'contract_id': instance.contractId,
       'funds_holder': instance.fundsHolder,
       'funds_holder_party_id': instance.fundsHolderPartyId,
-      'issuer': instance.issuer,
       'identity_mode': instance.identityMode,
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
@@ -63,11 +59,6 @@ const _$FundsHolderEnumMap = {
   FundsHolder.organizer: 'ORGANIZER',
   FundsHolder.valueOperator: 'OPERATOR',
   FundsHolder.thirdParty: 'THIRD_PARTY',
-};
-
-const _$EventCreateIssuerEnumMap = {
-  EventCreateIssuer.organizer: 'ORGANIZER',
-  EventCreateIssuer.valueOperator: 'OPERATOR',
 };
 
 const _$EventCreateIdentityModeEnumMap = {

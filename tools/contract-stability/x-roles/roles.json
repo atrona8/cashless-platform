@@ -602,6 +602,31 @@
       "source": "apps/api/src/cash-sessions/cash-deposit.controller.ts:34",
       "note": "CASH_DEPOSIT_ROLES (cash-deposit-action.ts:21)"
     },
+    "getDeskDebt": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "kitty-specs/conversion-uv-01M8VE70/interfaces.md:137",
+      "note": "Route servie par WP06 (mission J, ADR-313)"
+    },
+    "requestDeskDebtWriteoff": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "kitty-specs/conversion-uv-01M8VE70/interfaces.md:138",
+      "note": "Route servie par WP06 ; demandeur et valideur PLATFORM_ADMIN (ADR-313)"
+    },
+    "getOperatorPayoutJustification": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
+      "source": "kitty-specs/conversion-uv-01M8VE70/interfaces.md:139",
+      "note": "Route servie par WP07 (mission J, ADR-313)"
+    },
+    "getPlatformCashPosition": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "kitty-specs/conversion-uv-01M8VE70/interfaces.md:140",
+      "note": "Route servie par WP08 (mission J, ADR-313)"
+    },
+    "listIssuanceCoverage": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "kitty-specs/conversion-uv-01M8VE70/interfaces.md:141",
+      "note": "Route servie par WP08 (mission J, ADR-313)"
+    },
     "requestWalletUnblock": {
       "roles": ["ORGANIZER_ADMIN"],
       "source": "apps/api/src/chargebacks/chargebacks.controller.ts:63",

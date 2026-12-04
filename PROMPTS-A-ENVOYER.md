@@ -1135,13 +1135,25 @@ vendeurs et le catalogue : la mission les ajoute.
 > SQLSTATE nouveau. **Hérité par C** (`TOPUP_OTHER` : comptes « Autre » au nom du détenteur du guichet, même dette),
 > **F** (versement unique au prestataire, plus de compensation entre détenteurs), **H** (même émetteur).
 >
+> **Livré par J (04/12/2026, lots WP01 à WP09 approuvés ; ADR-313 complété, ADR-314, ADR-315)** :
+> modèle `PLATFORM` (`0106`), garde de conversion à quatre contrôles (`0107`, dont « argent entrant
+> exigé »), vues et versement unique avec retenue (`0108`), `desk_debt_writeoff_open_at` en
+> `SECURITY DEFINER` étroit (`0109`), cinq routes, retrait d'`issuer`, démonstration
+> (`tools/demo-data/README-plateforme.md`). **Écarts consignés** : OP-N236 (concentration, accepté
+> au plan) et **OP-N237** (accès HTTP d'un `PLATFORM_ADMIN` reporté, décision du porteur du
+> 04/12/2026, ADR-315 : levé par la mission P ci-dessous). Autres points ouverts nés de J : OP-N238
+> à OP-N244 (position à une seule devise, export de la plateforme, relevé CSV à une ligne, purpose
+> `CONVERSION`, `ADJUSTMENT` et `credited_other`, `edge_ref_event`, `plateforme.demo` à semer sur
+> l'API partagée). Note aux équipes : `docs/passation-J/note-equipes.md`.
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : si la
 > mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts`.
 
 - [x] /spec-kitty.specify Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026 ; SPEC 2.0 §5, §6.5, §8.5, §11 ; ADR-48, ADR-275, ADR-294, ADR-302) : tout achat d'UV (guichet `CASH` et `OTHER`, app, PSP) crédite un compte de la plateforme qui reçoit l'argent du festivalier ; une écriture de conversion explicite, dans la même transaction, échange cet argent contre des UV au taux fixe 1 UV = 1 FCFA (la base reste en XOF, ADR-275) ; la plateforme est l'émetteur des UV ; les organisateurs et commerçants sont payés par versements depuis ce compte ; relevés et grand livre montrent la conversion ; aucune règle du réseau limité (§6.5) affaiblie (pas de retrait, de remboursement, de transfert entre festivaliers).
 - [x] /spec-kitty.plan (03/12/2026, ADR-313, OP-N236) B. Écrire l'ADR qui modifie ADR-294 (détenteurs : la plateforme à la place du prestataire et du détenteur du guichet, ou en plus) et dire ce qu'il change à C (guichet), F (versements et compensation) et H (grand livre de l'app). Points de sécurité §7.4 à soumettre au porteur : la plateforme détient l'argent de tous les événements (concentration, séparation par événement dans le grand livre) ; règle 7 de réversibilité du §6.5 (détenteur remplaçable par un établissement agréé sans changer le grand livre ni les API). **Avis écrit du juriste exigé avant la production** (OP-B3) : la conversion seule ne fait pas sortir du régime de la monnaie électronique, et un compte de la plateforme qui reçoit l'argent destiné aux commerçants peut relever des services de paiement. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre ; `.sql` générés jamais modifiés.
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel : conversion-uv-…]
+- [x] /spec-kitty.tasks (03/12/2026, dix lots WP01 à WP10, huit lanes)
+- [ ] spec-kitty next --agent claude --mission [slug réel : conversion-uv-…] (état du 04/12/2026 :
+  WP01 à WP09 approuvés, WP10 documents en relecture ; reste la fusion des lanes, la batterie
+  complète et la PR)
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty consolidate --mission [slug réel]
@@ -1151,6 +1163,17 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission C — Guichet et deux détenteurs (SPEC 2.0)
 
 > Dépend de : B, J (compte de la plateforme et écriture de conversion, besoin du porteur du 02/12/2026).
+
+> **Hérité de la mission J (ADR-313, livré le 04/12/2026)** : `TOPUP_OTHER` suit le modèle de dette
+> du guichet : les comptes « Autre » (`A-AUTRE-<moyen>`) sont au nom du détenteur du guichet, leur
+> solde est sa dette envers la plateforme, et l'achat passe par `C-CONVERSION` (garde de conversion
+> de `0107` : l'argent entre par un compte `ASSET`, `CL001` sinon ; `TOPUP_OTHER` est à ajouter aux
+> types admis de la garde, aujourd'hui `TOPUP`, `TOPUP_CASH`, `REVERSAL`). **À arbitrer par le
+> porteur au plan de C** : le plan de C prévoit de retirer `CASH_DEPOSIT` à deux (ADR-302), alors
+> que J le **garde** en
+> `PLATFORM` (il solde la dette du guichet, `DESK_DEBT_OPEN` en dépend) ; la SPEC 2.0 cible le
+> maintient pour `PLATFORM` (§5.3). Dette de J pour C : OP-N240 (relevé CSV à une ligne), OP-N241
+> (purpose `CONVERSION`).
 
 > **Hérité de la mission B (ADR-309)** : `createCashTopup` refuse déjà la recharge au-delà du plafond (`422
 > WALLET_LIMIT_EXCEEDED`, rien d'écrit, plus de découpage ni d'espèces dues) ; `createDeskTopup` hérite de ce refus
@@ -1214,6 +1237,16 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > Dépend de : C.
 
+> **Hérité de la mission J (ADR-313, livré le 04/12/2026)** : en `PLATFORM`, **plus de
+> compensation** entre détenteurs (`HOLDER_COMPENSATION*`, `A-COMP-TRANSIT`, `holder_position` ne
+> valent que pour `LEGACY`) ; **un seul versement** de la plateforme au prestataire par événement
+> (somme signée des droits nets, créance retenue, `CL055` si ≤ 0), justifié par
+> `operator_payout_justification` ; la redevance de la plateforme reste à part. F reprend le
+> calendrier, la validation et le blocage de ce versement. **Limites de J à lever ici ou à la
+> mission P** : `getOperatorPayoutJustification` répond 403 à un `PLATFORM_ADMIN` (OP-N237) ; le
+> bénéficiaire `LEGAL` n'est pas exprimable côté serveur (`PAYEE_KINDS`) alors que la base l'admet ;
+> le message de refus de `create_payout_batch` ne cite que le prestataire et la plateforme.
+
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
 - [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.
@@ -1245,6 +1278,13 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
 
 > Dépend de : C, D, F, G.
+
+> **Hérité de la mission J (ADR-313, livré le 04/12/2026)** : le portefeuille de l'app a le **même
+> émetteur** : la plateforme. Le grand livre de l'app (`ledger.kind = APP`) doit adopter la
+> conversion explicite (`C-CONVERSION`, mêmes gardes) et la couverture de l'émission
+> (`issuance_coverage`, anomalie `ISSUANCE_COVERAGE_GAP`) ; la passerelle V2 doit répliquer
+> `funds_model` (OP-N243). Les recharges PSP de bout en bout exigent une configuration PSP au nom de
+> la plateforme, non créable par l'API (OP-N237).
 
 > **Dette héritée de la mission B (OP-N222, ADR-309) — bloque la production, confirmé par le porteur le 02/12/2026** : depuis B, une contestation carte
 > reçue après le verrouillage d'un grand livre d'événement n'est écrite nulle part (`CL003`, webhook brut en échec).
@@ -1309,6 +1349,44 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS), formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.**
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : profil-utilisateur-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
+## Mission P — Accès de la plateforme aux prestataires (décision du porteur du 04/12/2026)
+
+> Dépend de : J. Hérite de l'écart **OP-N237** (ADR-315), reporté par J : un `PLATFORM_ADMIN` n'a
+> pas de prestataire de transaction sur `/ledgers/{id}/…` ni sur les décisions de
+> `/approval-requests` (403). **Bloque la production** du modèle `PLATFORM` avec OP-B3 (à confirmer
+> par le porteur). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`) ; nom et rang
+> de la mission à fixer par le porteur.  **Ce que la mission doit lever** : (1)
+> `requestDeskDebtWriteoff` et la décision de `DESK_DEBT_WRITEOFF` par HTTP, par deux
+> `PLATFORM_ADMIN`, avec un prestataire de transaction explicite et journalisé ; (2) `getDeskDebt`
+> et `getOperatorPayoutJustification` pour un `PLATFORM_ADMIN` (le contrat les annonce déjà) ; (3)
+> la création d'une configuration PSP au titulaire plateforme par un `PLATFORM_ADMIN` ; (4)
+> `plateforme.demo` (`PLATFORM_ADMIN`, déjà dans le royaume Keycloak) semée sur l'API partagée
+> (OP-N244) ; (5) la décision sur
+> `/platform/cash-position` à plusieurs devises (OP-N238). Tests de borne à transformer en tests
+> d'accès : `desk-debt.spec.ts` (« limite connue : un PLATFORM_ADMIN sans prestataire reçoit 403 par
+> HTTP (droit non élargi) »), `operator-payout.spec.ts` (cas `PLATFORM_ADMIN` (403)),
+> `platform-reads.spec.ts`, et les trois cas
+> à ajouter à `x-roles-matrix.spec.ts`. Point de sécurité §7.4 à soumettre : toute extension de
+> droits de la plateforme.
+
+- [ ] /spec-kitty.specify Accès de la plateforme aux prestataires (ADR-313, ADR-315, OP-N237,
+  OP-N244) : un `PLATFORM_ADMIN` agit sur les routes `/ledgers/{id}/…` et les décisions
+  d'approbation d'un prestataire avec un prestataire de transaction explicite, journalisé et
+  cloisonné ; passage en créance de la dette du guichet par HTTP (deux `PLATFORM_ADMIN`) ; création
+  d'une configuration PSP au titulaire plateforme ; `plateforme.demo` semée sur l'API partagée
+  (OP-N244) ; position de plateforme à plusieurs devises (OP-N238).
+- [ ] /spec-kitty.plan J. Choix du mécanisme de contexte de prestataire (`IdentityTenantContext`) à
+  soumettre au porteur avant d'être codé (règle 1 de `CLAUDE.md`) : aucun droit plus large que ceux
+  de la liste ci-dessus ; fichiers à faire relire par une personne : contexte de prestataire, droits
+  de la base.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : acces-plateforme-…]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty consolidate --mission [slug réel]

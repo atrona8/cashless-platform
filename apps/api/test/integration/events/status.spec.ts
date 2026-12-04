@@ -190,6 +190,10 @@ describe('statuts d’un événement', () => {
         'SUSPENSE_ZERO',
         // Mission 9b : calculée par la base (account_reconciliation), plus externe.
         'PSP_RECONCILED',
+        // Mission J (E7) : l'événement créé par l'API est en PLATFORM ; ces deux conditions ne
+        // s'ajoutent que pour ce modèle.
+        'DESK_DEBT_OPEN',
+        'ISSUANCE_COVERAGE',
       ]);
       expect(settling.filter((c) => c.source === 'EXTERNAL')).toEqual([
         {

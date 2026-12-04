@@ -213,7 +213,9 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'revoke_kyc_verification(uuid,uuid,text)', 'wallet_pending_offline_notice(uuid)',
   'claim_key_version_max()',
   -- 0103 : mission A, WP01 (lecture de l'interrupteur de la passerelle, ADR-308)
-  'gateway_v2_enabled(uuid)'
+  'gateway_v2_enabled(uuid)',
+  -- 0108 : mission J, WP03 (post-roles.sql §18) : couverture de l'émission et date d'ouverture du passage en créance
+  'check_issuance_coverage(uuid)', 'desk_debt_writeoff_open_at(uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -296,6 +298,8 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'ops_ledgers_to_seal()', 'ops_audit_chains_to_seal()',
                     'ops_record_seal_copy(text,uuid,integer,text)', 'ops_seals_since(interval)',
                     'ops_verify_ledger_seals(uuid,integer)', 'ops_verify_audit_chain(uuid,timestamptz)',
+                    -- 0106 : détenteur du guichet, lu par open_cash_session (DEFINER) seulement
+                    'ledger_desk_holder(uuid)',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
                     'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;

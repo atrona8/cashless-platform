@@ -267,7 +267,19 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   détenteur du guichet doit à la plateforme les espèces encaissées (règlement refusé tant que la dette est ouverte ;
   après 15 jours, créance sur le prestataire, à deux) ; un seul versement de la plateforme au prestataire par
   événement, qui paie ses organisateurs et commerçants hors du système. Concentration des fonds : OP-N236. Hérité par
-  C (moyen « Autre »), F (versements), H (portefeuille de l'app). Objectif du porteur :
+  C (moyen « Autre »), F (versements), H (portefeuille de l'app). **Livré par J (04/12/2026, ADR-313
+  complété, ADR-314, ADR-315)** : garde de conversion à quatre contrôles (argent entrant exigé,
+  `C-CONVERSION` soldé), dette du guichet et passage en créance à deux `PLATFORM_ADMIN` (délai de 15
+  jours, provisoire), versement unique au prestataire avec retenue de la créance, vues de la
+  plateforme (`/platform/cash-position`, `/platform/issuance-coverage`), `issuer` retiré du
+  contrat. **Limites consignées** : OP-N237 (accès HTTP d'un `PLATFORM_ADMIN` reporté, décision du
+  porteur du 04/12/2026 : passage en créance prouvé par les services seulement, justificatif de
+  versement en 403 pour la plateforme, aucune configuration PSP plateforme créable par l'API ; levé
+  par la mission P), OP-N238 (une seule devise), OP-N239 (export de la plateforme), OP-N240 (relevé
+  CSV à une ligne par recharge), OP-N241 (purpose `CONVERSION`), OP-N242 (`ADJUSTMENT` et
+  `credited_other`), OP-N243 (`edge_ref_event`), OP-N244 (`plateforme.demo` à semer sur l'API
+  partagée).
+  Objectif du porteur :
   rester hors du régime de la monnaie électronique ; **à valider par le juriste** (la qualification dépend des règles
   du réseau limité, §6.5, et non du nom de l'unité ; un compte de la plateforme qui reçoit l'argent destiné aux
   commerçants peut aussi relever des services de paiement). Production bloquée par OP-B3 jusqu'à l'avis écrit.
@@ -426,6 +438,10 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
    plateforme (guichet, app ou PSP), puis écriture de conversion explicite qui émet les UV (1 UV = 1 FCFA, base en
    XOF), dans la même transaction ; les UV sont ensuite dépensées dans le réseau limité (§6.5). La conversion ne
    change pas à elle seule la qualification juridique : avis écrit du juriste exigé avant la production (OP-B3).
+   **État : livré par J (04/12/2026)** : conversion en une transaction, argent entrant exigé,
+   couverture de l'émission contrôlée avant le règlement ; l'accès HTTP d'un `PLATFORM_ADMIN` à la
+   dette et au versement reste à la mission P (OP-N237) ; le relevé CSV du festivalier ne montre
+   qu'une ligne par recharge (OP-N240).
 4. Recharge PSP : demande, webhook signé, écriture `TOPUP`, prise de caution due. (§8.5, §11.1)
 5. Recharge en espèces au guichet ; caution rendue avec seconde personne au-delà du seuil (le remboursement du solde est retiré par la mission B). (§8.5)
 6. Activation, rattachement par code imprimé, perte et remplacement d'un bracelet. (§7.8)

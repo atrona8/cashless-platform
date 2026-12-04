@@ -56,6 +56,9 @@ const PLATFORM_ONLY = [
   'listPlatformConfigVersions',
   'createPlatformConfigVersion',
   'createPlatformFeeRule',
+  // Mission J (WP08) : lectures de la plateforme, `/platform/*`, réservées à PLATFORM_ADMIN.
+  'getPlatformCashPosition',
+  'listIssuanceCoverage',
 ];
 /** Données de référence sans prestataire, lisibles par tout administrateur : les profils de législation. */
 const SHARED_READS = ['listJurisdictionProfiles', 'getJurisdictionProfile'];
@@ -228,9 +231,9 @@ describe('balayage d’isolation des routes de configuration', () => {
         ).rows[0] as Record<string, unknown>,
     );
 
-  it('le contrat déclare les 48 opérations de la mission, et chaque écriture a un cas dans ce balayage', () => {
-    expect(routes).toHaveLength(48);
-    expect(new Set(routes.map((route) => route.operationId)).size).toBe(48);
+  it('le contrat déclare les 50 opérations (48 et les deux lectures `/platform/*` de la mission J) de la mission, et chaque écriture a un cas dans ce balayage', () => {
+    expect(routes).toHaveLength(50);
+    expect(new Set(routes.map((route) => route.operationId)).size).toBe(50);
     expect(
       routes
         .filter((route) => route.method !== 'get' && !(route.operationId in bodies))

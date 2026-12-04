@@ -2,7 +2,7 @@
 // Montants : lus en texte (`::text`) puis convertis en bigint, écrits en JSON construit sans passer par `number`.
 import type { Queryable } from '../ports/account-resolver';
 import type { EventStatus, LedgerStatus } from '../status-matrix';
-import type { Line } from '../types';
+import type { FundsModel, Line } from '../types';
 
 export interface LedgerContextRow {
   ledgerStatus: LedgerStatus;
@@ -10,6 +10,7 @@ export interface LedgerContextRow {
   eventId: string | null;
   eventStatus: EventStatus | null;
   depositMode: 'FROM_BALANCE' | 'SEPARATE' | null;
+  fundsModel: FundsModel;
 }
 
 /** Grand livre, événement et (si un support est donné) mode de caution de son lot, en une requête. */
@@ -25,9 +26,10 @@ export async function readLedgerContext(
     event_id: string | null;
     event_status: EventStatus | null;
     deposit_mode: 'FROM_BALANCE' | 'SEPARATE' | null;
+    funds_model: FundsModel;
   }>(
     `SELECT l.status AS ledger_status, l.currency, e.id AS event_id, e.status::text AS event_status,
-            b.deposit_mode
+            b.deposit_mode, l.funds_model
        FROM ledger l
        LEFT JOIN event e ON e.id = coalesce($2::uuid, CASE WHEN l.scope_type = 'EVENT' THEN l.scope_id END)
        LEFT JOIN media m ON m.id = $3::uuid
@@ -43,6 +45,7 @@ export async function readLedgerContext(
     eventId: row.event_id,
     eventStatus: row.event_status,
     depositMode: row.deposit_mode,
+    fundsModel: row.funds_model,
   };
 }
 

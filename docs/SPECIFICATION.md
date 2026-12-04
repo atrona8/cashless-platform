@@ -271,6 +271,17 @@ Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifi
 
 Le détenteur des fonds est la colonne `event.funds_holder`, qui fait foi ; aucune configuration de la cascade ne la remplace. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre. Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
 
+**Modèle `PLATFORM` (ADR-313, mission J).** Pour tout grand livre d'événement ouvert après la
+migration `0106` (`ledger.funds_model = 'PLATFORM'`), la plateforme est l'**émetteur** des UV et la
+**titulaire** des comptes d'argent `A-BANQUE` et `A-PSP-<canal>` ; les comptes marchands des PSP
+sont à son nom. `event.funds_holder` désigne alors le **détenteur du guichet**, titulaire de
+`A-CAISSE-<série>` et de `A-TRANSIT` : leur solde est sa **dette** envers la plateforme (§11.2). Les
+droits des commerçants, de l'organisateur et du prestataire forment un seul versement au prestataire
+(§11.4). Les grands livres antérieurs (`LEGACY`) gardent les règles de ce paragraphe sans changement
+; `event.funds_model` et `ledger.funds_model` sont immuables après l'ouverture du grand livre. L'API
+de création d'événement pose toujours `PLATFORM`. Le champ `issuer` du contrat est retiré (ADR-307).
+Concentration des fonds chez la plateforme : écart accepté (OP-N236) ; production fermée (OP-B3).
+
 ## 5. Grand livre et moteur d'écritures
 
 ### 5.1 Invariants
@@ -302,6 +313,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur des fonds | Un par caisse de recharge | D | Non | Non |
 | `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur des fonds | Espèces comptées, non déposées | D | Non | Non |
 | `A-BANQUE` | ASSET | `BANK` | Détenteur des fonds | Compte bancaire du pool | D | Non | Non |
+| `C-CONVERSION` | SUSPENSE | `CONVERSION` | Aucun | Compte de passage du modèle `PLATFORM` : l'argent reçu y entre, les UV en sortent ; solde nul à la fin de chaque transaction (ADR-313) | D | Non | Non |
 | `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits payés, remboursables | C | Non | **Jamais** |
 | `L-WAL-<id>-X` | CLAIM | `WALLET_PROMO` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits offerts, non remboursables | C | Non | **Jamais** |
 | `L-MCH-<id>` | CLAIM | `MERCHANT` | Commerçant | Un par participation | C | Oui (droit de place supérieur aux ventes ; compte chaud). Posé par la base à la création | Oui, toujours par défaut (ADR-62) |
@@ -359,6 +371,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `ANOMALY_RESOLUTION` | Décision sur une anomalie | `L-ORG-PERTES` ou `L-OPE-PERTES`, selon `offline_loss_bearer` | `S-ATTENTE` | Source `BACKOFFICE` obligatoire (contrainte), deux personnes |
 | `CASH_CLOSE` | Fermeture d'une session de caisse | `A-TRANSIT` (compté) + `L-ORG-PERTES` ou `L-OPE-PERTES` si manque | `A-CAISSE-<n>` (théorique) | Surplus : sens inverse. Payeur selon `cash_diff_bearer` |
 | `CASH_DEPOSIT` | Dépôt des espèces en banque | `A-BANQUE` | `A-TRANSIT` | |
+| `DESK_DEBT_TO_OPERATOR` | Passage en créance d'une dette du guichet non versée, modèle `PLATFORM` (ADR-313) | `L-OPE-PERTES` | `A-TRANSIT` | Source `BACKOFFICE`, demande `DESK_DEBT_WRITEOFF` approuvée par deux `PLATFORM_ADMIN` ; refusée avant `ends_at` + `desk_debt_writeoff_delay_days` (15 jours, provisoire, §17.2) (`CL019`) et hors modèle `PLATFORM` (`CL001`) ; montant = reste dû (`desk_debt.outstanding`) |
 | `PSP_SETTLEMENT` | Versement net d'un PSP sur le compte bancaire | `A-BANQUE` | `A-PSP-<canal>` | Rapproché avec le relevé du PSP |
 | `CHARGEBACK` | Contestation d'une recharge par carte | `L-WAL-P` (jusqu'au solde) + compte de pertes de la partie désignée par `contract.chargeback_bearer` (`L-ORG-PERTES` par défaut, ou `L-OPE-PERTES`) pour le reste | `A-PSP-<canal>` | Portefeuille bloqué si le solde ne suffit pas (ADR-77). Une contestation reçue après le verrouillage n'est écrite nulle part : refus `CL003`, webhook gardé (OP-N222, mission H) |
 | `BREAKAGE` | Première étape du règlement (`SETTLING`), ou restitution d'un bracelet au guichet de retour (§7.9) | `L-WAL-P` | `L-ORG-CASSE` + `L-OPE-CASSE`, ou `L-LEGAL-CASSE` | Casse définitive, jamais annulée (ADR-302) ; partage selon `breakage_organizer_bps` (§5.5) ; destination bornée par la loi ; un portefeuille à zéro n'écrit rien. Clés : `closing:<événement>:breakage…` (règlement), `breakage:<portefeuille>:<n° de rattachement>` (guichet) |
@@ -366,6 +379,18 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `PAYOUT_CONFIRMED` | Confirmation de la banque ou du PSP | `L-VERS-ENCOURS` | `A-BANQUE` ou `A-PSP` | L'argent ne quitte le pool qu'ici |
 | `PAYOUT_FAILED` | Échec du versement | `L-VERS-ENCOURS` | Compte d'origine | Le droit est recrédité |
 | `ADJUSTMENT` | Correction manuelle | Libre | Libre | Source `BACKOFFICE` obligatoire (contrainte), deux personnes, motif |
+
+**Achats d'UV en modèle `PLATFORM` (ADR-313).** `TOPUP` et `TOPUP_CASH` s'écrivent en deux temps
+dans **une** transaction : l'argent reçu (`A-PSP-<canal>` ou `A-CAISSE-<n>`) est crédité à
+`C-CONVERSION`, puis `C-CONVERSION` est débité vers `L-WAL-P`, au taux fixe 1 UV = 1 FCFA (base XOF,
+ADR-275). Les frais PSP restent hors de `C-CONVERSION`. Une garde de fin de transaction
+(`post_transaction`, `CL001` « Conversion en UV : écriture incomplète ») refuse : (1) un
+`C-CONVERSION` non soldé ; (2) un `TOPUP` ou `TOPUP_CASH` dont les crédits de `L-WAL-P` ne sont pas
+égaux aux débits de `C-CONVERSION` ; (3) un type autre que `TOPUP`, `TOPUP_CASH` ou `REVERSAL` qui
+touche `C-CONVERSION` ; (4) un `TOPUP` ou `TOPUP_CASH` qui ne fait pas entrer l'argent par le débit
+d'un compte `ASSET` de la même transaction (« UV sans argent reçu »). Un solde net non nul de
+`C-CONVERSION` est refusé plus tôt par le contrôle de solde par compte (`CL007`). Un `CASH_DEPOSIT`
+ne crée jamais d'UV. En `LEGACY`, les lignes sont inchangées.
 
 Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC`, `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
 
@@ -585,6 +610,11 @@ Le système est conçu pour que les crédits restent un **instrument à usage li
 5. **Durée limitée.** Les UV d'un bracelet non dépensées à la fin de l'événement passent en casse définitive (§12.1) ; les portefeuilles durables (`wallet_scope = ORGANIZER`) suivent `inactivity_breakage_days`.
 6. **Plafonds paramétrables** par profil de législation (§6.3), sans valeur codée en dur.
 7. **Réversibilité.** Si le juriste conclut que l'exemption ne s'applique pas, le détenteur des fonds (§4.4, ADR-11) DOIT pouvoir être un établissement agréé partenaire sans changer le grand livre ni les API.
+
+**Modèle `PLATFORM` (ADR-313).** Le réseau garde **un seul émetteur** (la plateforme) pour tous les
+prestataires ; les règles 1 à 7 ci-dessus s'appliquent à ses UV sans changement, et la conversion
+explicite ne change pas à elle seule leur qualification juridique : celle-ci dépend de ces règles et
+de l'avis écrit du juriste (OP-B3, OP-N236).
 
 ## 7. Bracelets NFC
 
@@ -1128,6 +1158,16 @@ Règles communes :
 
 Une caisse de recharge (`A-CAISSE-<n>`) fonctionne par **session** : ouverture par un agent, opérations, fermeture avec comptage. À la fermeture, `CASH_CLOSE` met le compté en `A-TRANSIT` et passe l'écart au payeur désigné par `contract.cash_diff_bearer`. Un surplus s'écrit en sens inverse. Le dépôt en banque est un `CASH_DEPOSIT`. La table des sessions est à créer (§14.2).
 
+**Dette du guichet (modèle `PLATFORM`, ADR-313).** Les espèces encaissées appartiennent à la
+plateforme : le solde de `A-CAISSE-<série>` puis de `A-TRANSIT`, au nom du détenteur du guichet, est
+sa **dette** (vue `desk_debt`). `CASH_CLOSE` l'arrête au compté ; `CASH_DEPOSIT` (`A-BANQUE` /
+`A-TRANSIT`) la solde ; un dépôt supérieur est refusé par le solde non négatif de `A-TRANSIT`. Le
+passage en `SETTLING` est refusé tant qu'elle reste (condition `DESK_DEBT_OPEN`, `CL019`, §12.1).
+Après `ends_at` + 15 jours (`desk_debt_writeoff_delay_days`, provisoire, §17.2), deux
+`PLATFORM_ADMIN` la passent en créance sur le prestataire (`DESK_DEBT_TO_OPERATOR`, débit
+`L-OPE-PERTES`), retenue sur son versement ; aucune dette n'est effacée. Limite connue : le passage
+en créance n'est pas servi à un `PLATFORM_ADMIN` par HTTP (ADR-315, OP-N237).
+
 ### 11.3 Rapprochements
 
 Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et rapproché ligne à ligne avec une transaction (`matched_tx_id`). Un compte `A-*` est rapproché quand toutes ses lignes le sont et que les soldes concordent.
@@ -1141,6 +1181,18 @@ Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et ra
 5. Une personne enregistre le résultat de chaque ligne : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). Un `PAYOUT_FAILED` est enregistré par une personne distincte de celle qui a préparé le lot et de celle qui l'a validé (elle devient le valideur de la transaction) ; `PAYOUT_CONFIRMED` reste à une personne (amendé le 17/11/2026, ADR-214).
 
 Table `payout` : bénéficiaire, montant, moyen (`method`, dont `ORANGE_MONEY`), date d'initiation (`initiated_at`), auteur (`initiated_by`) et valideur (`approved_by`, distinct de l'auteur), statut (`INITIATED`, `CONFIRMED`, `FAILED`), référence externe, transactions d'initiation et de règlement. Un versement initié depuis plus de 48 h (`initiated_at`) sans résultat DOIT déclencher une alerte.
+
+**Versement unique au prestataire (modèle `PLATFORM`, ADR-313).** Les droits des commerçants, de
+l'organisateur et du prestataire forment **un seul versement par événement**, de la plateforme au
+prestataire, qui paie ses organisateurs et commerçants hors du système ; la redevance de la
+plateforme reste à part. Le montant est la **somme signée** des droits nets de ces trois parties,
+créance restante comprise (retenue) ; il est refusé (`CL055`) s'il est nul ou négatif. Les lignes de
+`PAYOUT_INITIATED` soldent chaque droit (débit s'il est positif, crédit s'il est négatif) contre
+`L-VERS-ENCOURS`. En `PLATFORM`, les bénéficiaires admis par la base sont `OPERATOR`, `PLATFORM` et
+`LEGAL` (casse due au compte légal) ; un versement à un commerçant ou à l'organisateur est refusé
+(`CL001`). Le justificatif, ligne par ligne, est la vue `operator_payout_justification`
+(`getOperatorPayoutJustification`). Calendrier, validation et blocage : ceux de §11.4 ci-dessus,
+repris par la mission F. En `LEGACY` : inchangé.
 
 Aucun remboursement festivalier : le circuit de demande, d'approbation et de paiement des remboursements est retiré (ADR-302, ADR-309). Les clés d'idempotence du back-office portent le préfixe `bo:` (§10.2).
 
@@ -1201,6 +1253,12 @@ lock_settled_ledger(grand livre) — appelée aussi plus tard, quand les soldes 
 ```
 
 Les autres conditions (caisses comptées, PSP rapprochés, terminaux remontés) DOIVENT être contrôlées par le back-office avant l'appel. La base applique le statut du grand livre (§5.4, étape 4). Le moteur d'écritures DOIT en plus refuser tout type qui n'est pas dans la colonne « Types acceptés » du statut de l'événement (`VALIDATION_FAILED`), avant d'appeler `post_transaction`.
+
+**Condition `DESK_DEBT_OPEN` (modèle `PLATFORM`, ADR-313).** Le passage vers `SETTLING` est refusé
+(`CL019`, 409 `CLOSING_CONDITION_NOT_MET`, motif : montant dû en XOF) tant que `A-TRANSIT` et toute
+`A-CAISSE-*` du grand livre ne sont pas soldés. Avant ce passage, le serveur appelle
+`check_issuance_coverage` : un écart de couverture (`converti − émis ≠ 0`) ouvre l'anomalie
+`ISSUANCE_COVERAGE_GAP` et refuse le passage. En `LEGACY` : sans effet.
 
 | Statut de l'événement | Grand livre | Types acceptés | Condition pour passer au suivant |
 |---|---|---|---|

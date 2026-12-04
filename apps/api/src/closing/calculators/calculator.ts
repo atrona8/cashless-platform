@@ -88,7 +88,7 @@ export function closingCommand(
 
 /** Lignes que le constructeur écrirait (même fonction que le moteur). */
 export function builtLines(command: LedgerCommand, ctx: ClosingContext): Line[] {
-  const context: BuildContext = { config: ctx.config };
+  const context: BuildContext = { config: ctx.config, fundsModel: 'LEGACY' };
   const built = plan(command, context);
   if (built.kind !== 'lines') throw new Error(`${command.type} : type délégué`);
   return built.lines;

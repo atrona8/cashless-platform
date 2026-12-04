@@ -17,6 +17,22 @@ export interface TopupPayload {
   amount: bigint;
 }
 
+/** Compte de passage de la conversion de l'argent reçu en UV (modèle `PLATFORM`, ADR-313). */
+const CONVERSION = 'C-CONVERSION';
+
+/**
+ * Modèle `PLATFORM` : le montant `credited` crédité au portefeuille entre par `C-CONVERSION` (crédit : l'argent
+ * reçu), puis en sort (débit : conversion en UV 1 pour 1) vers le portefeuille. Les frais n'y passent jamais.
+ * Modèle `LEGACY` : crédit direct du portefeuille.
+ */
+function creditWallet(lines: Line[], ctx: BuildContext, walletId: string, credited: bigint): void {
+  if (ctx.fundsModel === 'PLATFORM') {
+    push(lines, money(CONVERSION), -credited);
+    push(lines, money(CONVERSION), credited);
+  }
+  push(lines, wallet(walletId, 'P'), -credited);
+}
+
 export function buildTopup(
   command: LedgerCommand<'TOPUP', TopupPayload>,
   ctx: BuildContext,
@@ -32,12 +48,12 @@ export function buildTopup(
   push(lines, psp, amount);
   if (config.pspFeeBearer === 'CUSTOMER') {
     // Le festivalier paie les frais : portefeuille crédité du net, frais facturés par l'organisateur (HT + taxe).
-    push(lines, wallet(walletId, 'P'), -(amount - pspFee));
+    creditWallet(lines, ctx, walletId, amount - pspFee);
     const from = lines.length;
     creditWithTax(lines, pspFee, config.taxBps, org('ORG_FFEST'), org('ORG_TAX'));
     tagFee(lines, from, config.pspFees[channel]);
   } else {
-    push(lines, wallet(walletId, 'P'), -amount);
+    creditWallet(lines, ctx, walletId, amount);
     const from = lines.length;
     push(lines, config.pspFeeBearer === 'ORGANIZER' ? org('ORG_FPSP') : ope('OPE_FPSP'), pspFee);
     push(lines, psp, -pspFee);
@@ -56,13 +72,13 @@ export interface TopupCashPayload {
 /** Caisse et `L-WAL-P` pour tout le montant ; au-delà du plafond, la base refuse (CL008), sans découpage. */
 export function buildTopupCash(
   command: LedgerCommand<'TOPUP_CASH', TopupCashPayload>,
-  _ctx: BuildContext,
+  ctx: BuildContext,
 ): Line[] {
   const { walletId, cashDesk, amount } = command.payload;
   requireId(walletId, 'portefeuille');
   requirePositive(amount, 'recharge en espèces');
   const lines: Line[] = [];
   push(lines, money(`A-CAISSE-${requireId(cashDesk, 'caisse')}`), amount);
-  push(lines, wallet(walletId, 'P'), -amount);
+  creditWallet(lines, ctx, walletId, amount);
   return balanced(lines);
 }

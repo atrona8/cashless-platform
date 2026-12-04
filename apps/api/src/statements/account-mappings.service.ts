@@ -42,6 +42,7 @@ export const TRANSACTION_TYPES: readonly string[] = [
   'PAYOUT_FAILED',
   'ADJUSTMENT',
   'MERCHANT_DEBT_TRANSFER',
+  'DESK_DEBT_TO_OPERATOR',
 ];
 
 export interface AccountMappingLine {

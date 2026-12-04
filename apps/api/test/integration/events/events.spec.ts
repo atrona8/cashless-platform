@@ -88,6 +88,8 @@ describe('événements', () => {
       cashier = await person(ops.a, [{ role: 'CASHIER', scopeType: 'ORGANIZER', scopeId: ids.a1 }]);
     });
     app = await createTestApp({ identity: idp });
+    platformId = (await rows<{ id: string }>(`SELECT id FROM party WHERE kind = 'PLATFORM'`))[0]!
+      .id;
   });
 
   afterAll(async () => {
@@ -124,6 +126,11 @@ describe('événements', () => {
     };
   const rows = <T>(sql: string, params: unknown[] = []) =>
     withOwner(async (db) => (await db.query(sql, params)).rows as T[]);
+  /**
+   * Partie PLATFORM : émettrice des UV et titulaire de l'argent des événements créés par l'API
+   * (ADR-313).
+   */
+  let platformId = '';
   const EVENTS = () => `/v1/operators/${ops.a}/events`;
   const base = (overrides: object = {}) => ({
     organizer_id: ids.a1,
@@ -169,7 +176,7 @@ describe('événements', () => {
         status: 'DRAFT',
         funds_holder: 'ORGANIZER',
         funds_holder_party_id: null,
-        issuer: 'ORGANIZER',
+        funds_model: 'PLATFORM',
         contract_id: ids.contract,
         jurisdiction_id: ids.free,
         identity_mode: 'ANONYMOUS_ALLOWED',
@@ -197,13 +204,14 @@ describe('événements', () => {
         id: event.ledger_id,
         currency: 'XOF',
         status: 'OPEN',
-        issuer_id: ids.a1,
-        funds_holder_id: ids.a1,
+        issuer_id: platformId,
+        funds_holder_id: platformId,
       });
-      // Profil à compte légal : 28 comptes fixes + L-LEGAL-CASSE.
+      // Profil à compte légal : 28 comptes fixes + L-LEGAL-CASSE ; en PLATFORM, + C-CONVERSION
+      // (ADR-313).
       expect(
         await rows('SELECT count(*)::int AS n FROM account WHERE ledger_id = $1', [ledger!.id]),
-      ).toEqual([{ n: 28 }]);
+      ).toEqual([{ n: 29 }]);
       const [version] = await rows<{
         id: string;
         version: number;
@@ -215,7 +223,7 @@ describe('événements', () => {
       expect(version).toMatchObject({
         id: event.config_version_id,
         version: 1,
-        settings: { sync_deadline_hours: 72, cash_refund_single_max: 50000, issuer: 'ORGANIZER' },
+        settings: { sync_deadline_hours: 72, cash_refund_single_max: 50000 },
       });
       expect(version!.settings).not.toHaveProperty('funds_holder');
       const audit = await rows(
@@ -270,13 +278,28 @@ describe('événements', () => {
       const event = await newEvent({
         funds_holder: 'THIRD_PARTY',
         funds_holder_party_id: ids.third,
+        // E7 : `issuer` n'existe plus dans l'API (ignoré comme toute clé inconnue), `funds_model`
+        // non plus.
         issuer: 'OPERATOR',
+        funds_model: 'LEGACY',
       });
+      // ADR-313 : la plateforme émet et détient l'argent ; la partie tierce est le détenteur du
+      // guichet.
       expect(
-        await rows(`SELECT issuer_id, funds_holder_id FROM ledger WHERE id = $1`, [
-          event.ledger_id,
-        ]),
-      ).toEqual([{ issuer_id: ops.a, funds_holder_id: ids.third }]);
+        await rows(
+          `SELECT l.issuer_id, l.funds_holder_id, l.funds_model, t.owner_party_id AS desk
+             FROM ledger l JOIN account t ON t.ledger_id = l.id AND t.code = 'A-TRANSIT'
+            WHERE l.id = $1`,
+          [event.ledger_id],
+        ),
+      ).toEqual([
+        {
+          issuer_id: platformId,
+          funds_holder_id: platformId,
+          funds_model: 'PLATFORM',
+          desk: ids.third,
+        },
+      ]);
     });
 
     it('refund_deadline : champ retiré, refusé à la modification, ignoré à la création comme tout champ inconnu', async () => {
@@ -536,12 +559,13 @@ describe('événements', () => {
         action: 'EVENT_OPERATOR_SETTINGS_CHANGE',
         status: 'PENDING',
       });
-      // Détenteur des fonds et émetteur : plus après DRAFT.
+      // Détenteur du guichet : plus après DRAFT ; `issuer` n'est plus un champ de l'API (ADR-313).
       expect(
-        problem(await patch(organizerAdmin, path, { issuer: 'OPERATOR' })).violations?.map(
+        problem(await patch(organizerAdmin, path, { funds_holder: 'OPERATOR' })).violations?.map(
           (v) => v.rule,
         ),
       ).toEqual(['catalog.draft_only']);
+      expect((await patch(organizerAdmin, path, { issuer: 'OPERATOR' })).status).toBe(400);
 
       const own = await post(
         organizerAdmin,

@@ -116,12 +116,14 @@ export interface LedgerRow {
   scope_id: string;
   currency: string;
   status: 'OPEN' | 'CLOSING' | 'LOCKED';
+  /** Modèle des fonds (ADR-313) : `PLATFORM` = un seul versement au prestataire. */
+  funds_model: 'LEGACY' | 'PLATFORM';
 }
 
 export async function readLedger(client: TxClient, id: string): Promise<LedgerRow> {
   if (!isUuid(id)) throw notFound();
   const { rows } = await client.query<LedgerRow>(
-    `SELECT id, operator_id, scope_type, scope_id, trim(currency) AS currency, status
+    `SELECT id, operator_id, scope_type, scope_id, trim(currency) AS currency, status, funds_model
        FROM ledger WHERE id = $1`,
     [id],
   );
@@ -176,6 +178,9 @@ export async function readAssignments(
     assignments: rows.map((r) => ({ role: r.role, scopeType: r.scope_type, scopeId: r.scope_id })),
   };
 }
+
+const PLATFORM_PAYEE_REFUSAL =
+  'Versement : en modèle plateforme, seul le prestataire ou la plateforme est payé.';
 
 /** Refus de l'exécution : la demande passe FAILED avec ce motif lisible ; rien n'est écrit. */
 const SQL_FAILURES: Readonly<Record<string, string>> = {
@@ -233,7 +238,7 @@ export class PayoutActions {
       throw new ProblemException('FORBIDDEN', {
         detail: `Le rôle ${absent} est exigé pour les bénéficiaires de ce lot.`,
       });
-    await this.precheck(client, ledger.id, lines);
+    await this.precheck(client, ledger, lines);
     const payload: PayoutBatchPayload = {
       ledger_id: ledger.id,
       scope_type: scope.type,
@@ -293,6 +298,16 @@ export class PayoutActions {
         throw unprocessable('Bénéficiaire inconnu ou qui ne peut pas recevoir de versement.');
       if (line.currency !== ledger.currency)
         throw unprocessable('currency : la devise du grand livre est attendue.');
+      // ADR-313 : en modèle plateforme, un lot ne paie que le prestataire du grand livre ou la plateforme
+      // (la base refuse aussi : CL001).
+      if (
+        ledger.funds_model === 'PLATFORM' &&
+        !(
+          kind === 'PLATFORM' ||
+          (kind === 'OPERATOR' && line.beneficiaryPartyId === ledger.operator_id)
+        )
+      )
+        throw unprocessable(PLATFORM_PAYEE_REFUSAL);
       const out: PayoutLinePayload = {
         beneficiary_party_id: line.beneficiaryPartyId,
         beneficiary_kind: kind as PayeeKind,
@@ -344,12 +359,12 @@ export class PayoutActions {
    * le respecte. */
   private async precheck(
     client: TxClient,
-    ledgerId: string,
+    ledger: LedgerRow,
     lines: PayoutLinePayload[],
   ): Promise<void> {
     const rights = await this.entitlements.forParties(
       client,
-      ledgerId,
+      ledger.id,
       lines.map((l) => l.beneficiary_party_id),
     );
     for (const line of lines) {
@@ -358,6 +373,15 @@ export class PayoutActions {
       if (BigInt(line.amount) > right.available)
         throw new ProblemException('PAYOUT_EXCEEDS_ENTITLEMENT', {
           detail: `Versement de ${line.amount} supérieur au droit net disponible de ${right.legalName} (${right.available}).`,
+        });
+      // Versement unique du prestataire : il solde exactement la somme des droits (la base refuse aussi : CL055).
+      if (
+        ledger.funds_model === 'PLATFORM' &&
+        line.beneficiary_kind === 'OPERATOR' &&
+        BigInt(line.amount) !== right.available
+      )
+        throw new ProblemException('PAYOUT_EXCEEDS_ENTITLEMENT', {
+          detail: `Le versement au prestataire solde exactement ses droits regroupés (${right.available}), pas ${line.amount}.`,
         });
     }
   }

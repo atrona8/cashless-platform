@@ -168,12 +168,13 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
       currency: 'XOF',
     });
     const eventId = event.body.event_id as string;
+    // 27 comptes + C-CONVERSION : l'événement créé par l'API est du modèle PLATFORM (E7, ADR-313).
     expect(
       await rows(
         `SELECT status, (SELECT count(*)::int FROM account a WHERE a.ledger_id = l.id) AS accounts FROM ledger l WHERE l.id = $1`,
         [event.body.ledger_id],
       ),
-    ).toEqual([{ status: 'OPEN', accounts: 27 }]);
+    ).toEqual([{ status: 'OPEN', accounts: 28 }]);
     expect(event.body).not.toHaveProperty('refund_deadline');
     // Plus de date limite de remboursement : le champ est refusé comme tout champ inconnu.
     const refused = await organizerAdmin.patch(`${O}/events/${eventId}`, {

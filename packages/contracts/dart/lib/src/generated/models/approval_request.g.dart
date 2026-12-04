@@ -74,6 +74,7 @@ const _$ApprovalActionEnumMap = {
   ApprovalAction.tagDekRotate: 'TAG_DEK_ROTATE',
   ApprovalAction.tagKeyRetire: 'TAG_KEY_RETIRE',
   ApprovalAction.saleReversal: 'SALE_REVERSAL',
+  ApprovalAction.deskDebtWriteoff: 'DESK_DEBT_WRITEOFF',
 };
 
 const _$ApprovalRequestStatusEnumMap = {

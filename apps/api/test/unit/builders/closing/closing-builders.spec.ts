@@ -25,7 +25,7 @@ const BANK_1007_NO = noOfKey('bank:PAY-1007');
 const BANK_1008_NO = noOfKey('bank:PAY-1008');
 
 const config = scenarioConfig();
-const ctx: BuildContext = { config };
+const ctx: BuildContext = { config, fundsModel: 'LEGACY' };
 const TWO_PEOPLE = { createdBy: 'user-a', approvedBy: 'user-b' };
 
 function expectBalanced(lines: Line[]): void {
@@ -249,6 +249,7 @@ describe('cas dédiés', () => {
       command(BREAKAGE_NO, { wallets: [{ walletId: 'W01', paid: 9500n }] }),
       {
         config: scenarioConfig({ breakageDestination: 'LEGAL_ACCOUNT' }),
+        fundsModel: 'LEGACY',
       },
     );
     expectBalanced(lines);
@@ -315,6 +316,7 @@ describe('OPERATOR_FEE régularisation : plafond (OP-N141)', () => {
   const rules = config.operatorFees;
   const only = (basis: 'TOPUP_AMOUNT' | 'PER_MEDIA'): BuildContext => ({
     config: { ...config, operatorFees: rules.filter((r) => r.basis === basis) },
+    fundsModel: 'LEGACY',
   });
   const regularize =
     (amount: bigint, bases: object, c: BuildContext = ctx) =>
@@ -358,7 +360,7 @@ describe('OPERATOR_FEE régularisation : plafond (OP-N141)', () => {
   });
 
   it('règles absentes : plafond zéro, refus', () => {
-    const none: BuildContext = { config: { ...config, operatorFees: [] } };
+    const none: BuildContext = { config: { ...config, operatorFees: [] }, fundsModel: 'LEGACY' };
     expect(regularize(1n, both, none)).toThrow(/supérieur aux frais bruts/);
   });
 

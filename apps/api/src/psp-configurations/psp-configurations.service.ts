@@ -27,6 +27,17 @@ export function assertOrganizerVisible(actor: TenantActor, organizerId: string):
     throw new ProblemException('NOT_FOUND');
 }
 
+/**
+ * La partie est-elle la plateforme ? (lecture seule ; une partie inconnue ou invisible vaut « non
+ * ».)
+ */
+export async function isPlatformParty(client: TxClient, partyId: string): Promise<boolean> {
+  const { rows } = await client.query(`SELECT 1 FROM party WHERE id = $1 AND kind = 'PLATFORM'`, [
+    partyId,
+  ]);
+  return rows.length > 0;
+}
+
 @Injectable()
 export class PspConfigurationsService {
   constructor(private readonly audit: AuditService) {}
@@ -49,6 +60,14 @@ export class PspConfigurationsService {
     input: PspConfigurationCreate,
   ): Promise<PspConfigurationDto> {
     await this.assertOrganizer(client, actor, organizerId);
+    // E5 (ADR-313, renforcement) : une configuration au titulaire plateforme vise le coffre
+    // `psp/<plateforme>/…` ;
+    // seul un PLATFORM_ADMIN peut la créer, jamais un administrateur de prestataire ou
+    // d'organisateur.
+    if (actor.role !== 'PLATFORM_ADMIN' && (await isPlatformParty(client, input.holder_party_id)))
+      throw new ProblemException('FORBIDDEN', {
+        detail: 'Une configuration au titulaire de la plateforme ne se crée que par la plateforme.',
+      });
     const validFrom =
       input.valid_from ??
       (await client.query<{ now: Date }>('SELECT clock_timestamp() AS now')).rows[0]!.now;

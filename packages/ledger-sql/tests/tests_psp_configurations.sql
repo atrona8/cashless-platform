@@ -194,10 +194,10 @@ SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname = 'fee_rule_guard' AN
   'fee_rule_guard reste SECURITY DEFINER avec search_path fixé');
 
 -- open_event_ledger : corps de 0008 sans la ligne L-ESP-A-RENDRE (0105, mission B) ; empreinte du
--- corps de 0105 ;
+-- corps de 0106 (mission J, WP01 : branche PLATFORM) ;
 -- mode de sécurité inchangé : aucun compte A-PSP-*.
 SELECT is((SELECT md5(prosrc) FROM pg_proc WHERE proname = 'open_event_ledger'),
-  '161cd3810fff40c212b9452bd733a247', 'open_event_ledger : corps de 0105 (sans L-ESP-A-RENDRE)');
+  '01611d7533cd61d2fe427ea9376685b6', 'open_event_ledger : corps de 0106 (modèle des fonds PLATFORM)');
 SELECT ok((SELECT NOT prosecdef AND proconfig = ARRAY['search_path=public'] FROM pg_proc
             WHERE proname = 'open_event_ledger'), 'open_event_ledger : toujours SECURITY INVOKER');
 SELECT is((SELECT count(*)::int FROM account a JOIN ledger l ON l.id = a.ledger_id

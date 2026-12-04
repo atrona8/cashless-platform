@@ -331,6 +331,22 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
     requestMediaReinstatement: { who: 'staff', body: () => ({ reason: INTRUS }) },
     reportMediaLost: { who: 'staff', body: () => ({ reason: INTRUS }) },
     recoverMedia: { who: 'staff', body: () => ({}) },
+    // ----- public : conversion en UV sur un compte de la plateforme (mission J, WP06/WP07) -----
+    getDeskDebt: {
+      who: 'staff',
+      note: 'Grand livre de A lu par le personnel de B : 403 ou 404 neutre, sans montant de A.',
+    },
+    requestDeskDebtWriteoff: {
+      who: 'staff',
+      body: () => ({ reason: INTRUS }),
+      note: 'Réservée à PLATFORM_ADMIN : 403 au personnel de B, aucune demande créée chez A.',
+    },
+    getOperatorPayoutJustification: {
+      who: 'staff',
+      note:
+        'Justificatif demandé sur le grand livre de A (`payout_id` obligatoire, au contrat) par le ' +
+        'personnel de B : 403 ou 404 neutre.',
+    },
     // ----- personalization -----
     registerPersonalizedMedia: {
       who: 'staff',
@@ -557,7 +573,10 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       .replace('{key_index}', String(MEDIA_KEY_INDEX))
       .replace('{job_id}', jobA)
       .replace('{transaction_id}', saleA)
-      .replace('{payment_request_id}', requestA)}`;
+      .replace('{ledger_id}', w.ids.ledgerA)
+      .replace('{payment_request_id}', requestA)}${
+      route.operationId === 'getOperatorPayoutJustification' ? `?payout_id=${randomUUID()}` : ''
+    }`;
 
   const send = (
     app: INestApplication,
@@ -688,9 +707,9 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       return rows[0] as Record<string, unknown>;
     });
 
-  it('le contrat déclare les 46 opérations (48 moins refundCashDue et refundPartialCash, retirées : ADR-307), chacune a un cas, aucun cas n’est orphelin', () => {
-    expect(routes).toHaveLength(46);
-    expect(new Set(routes.map((route) => route.operationId)).size).toBe(46);
+  it('le contrat déclare les 49 opérations (46, plus les trois routes de la mission J), chacune a un cas, aucun cas n’est orphelin', () => {
+    expect(routes).toHaveLength(49);
+    expect(new Set(routes.map((route) => route.operationId)).size).toBe(49);
     for (const route of routes) expect(PROCESSES).toContain(route.process);
     expect(
       routes.filter((route) => !(route.operationId in cases)).map((route) => route.operationId),
@@ -701,7 +720,7 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
     // Chaque paramètre de chemin a une valeur dans `url` : aucun `{…}` ne reste dans un
     // appel.
     const known =
-      /\{(operator_id|media_id|batch_id|key_index|job_id|transaction_id|payment_request_id)\}/g;
+      /\{(operator_id|media_id|batch_id|key_index|job_id|transaction_id|ledger_id|payment_request_id)\}/g;
     expect(
       routes.filter((route) => route.path.replace(known, '').includes('{')).map((r) => r.path),
     ).toEqual([]);
@@ -832,7 +851,7 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
   it('chez lui, B ne vise aucun objet de A ; ses listes n’en montrent aucun', async () => {
     const before = await snapshot();
     const problems: string[] = [];
-    const objectParam = /\{(media_id|batch_id|job_id|transaction_id)\}/;
+    const objectParam = /\{(media_id|batch_id|job_id|transaction_id|ledger_id)\}/;
     const staffRoutes = routes.filter((route) => cases[route.operationId]!.who === 'staff');
     const targeted = staffRoutes.filter((route) => objectParam.test(route.path));
     expect(targeted.length).toBeGreaterThanOrEqual(15);
@@ -859,7 +878,7 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
     const lists = staffRoutes.filter(
       (route) =>
         route.method === 'get' &&
-        !/\{(media_id|batch_id|job_id|key_index|transaction_id)\}/.test(route.path),
+        !/\{(media_id|batch_id|job_id|key_index|transaction_id|ledger_id)\}/.test(route.path),
     );
     expect(lists.length).toBeGreaterThanOrEqual(5);
     for (const route of lists) {

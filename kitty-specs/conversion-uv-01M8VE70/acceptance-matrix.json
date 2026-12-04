@@ -1,0 +1,125 @@
+{
+  "mission_slug": "conversion-uv-01M8VE70",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "FR-001 \u2014 Compte de la plateforme par devise",
+      "proof_type": "automated_test",
+      "evidence": "`packages/ledger-sql/tests/tests_platform_ledger.sql` (0106 : mod\u00e8le PLATFORM, A-BANQUE/A-PSP-* au titulaire plateforme, C-CONVERSION) ; `apps/api/test/integration/platform-conversion/platform-reads.spec.ts` (position par devise) ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP01, WP08. Limites consign\u00e9es : OP-N236 (concentration des fonds, ADR-313) ; OP-N238 (409 multi-devises)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "FR-002 \u2014 \u00c9criture de conversion explicite",
+      "proof_type": "automated_test",
+      "evidence": "`packages/ledger-sql/tests/tests_conversion_guard.sql` (gardes 1 \u00e0 4, C-CONVERSION sold\u00e9, CL001/CL007) ; `apps/api/test/unit/builders/festival/topup-platform.spec.ts` ; `apps/api/test/integration/platform-conversion/topup-conversion.spec.ts` ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP02, WP05. Limites consign\u00e9es : C-CONVERSION non sold\u00e9 refus\u00e9 par CL007 (ADR-313)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "FR-003 \u2014 Achats par PSP sur le compte de la plateforme",
+      "proof_type": "automated_test",
+      "evidence": "`apps/api/test/integration/platform-conversion/topup-conversion.spec.ts` (Wave) ; `apps/api/test/integration/platform-conversion/platform-reads.spec.ts` (E5 : configuration PSP au titulaire plateforme r\u00e9serv\u00e9e \u00e0 PLATFORM_ADMIN) ; `packages/ledger-sql/tests/tests_psp_configurations.sql` ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP05, WP08. Limites consign\u00e9es : OP-N237 : aucune configuration PSP plateforme cr\u00e9able par l'API (ADR-315)."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "FR-004 \u2014 Dette du guichet",
+      "proof_type": "automated_test",
+      "evidence": "`apps/api/test/integration/platform-conversion/desk-debt.spec.ts` (getDeskDebt) ; `packages/ledger-sql/tests/tests_platform_views_payout.sql` (vue desk_debt) ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03, WP06."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "FR-005 \u2014 R\u00e9ception des versements du guichet",
+      "proof_type": "automated_test",
+      "evidence": "`apps/api/test/integration/platform-conversion/desk-debt.spec.ts` (d\u00e9p\u00f4t qui solde la dette) ; `packages/ledger-sql/tests/tests_conversion_guard.sql` (d\u00e9p\u00f4t sans \u00e9mission d'UV) ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP02, WP06."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "FR-006 \u2014 R\u00e8glement bloqu\u00e9 par une dette ouverte",
+      "proof_type": "automated_test",
+      "evidence": "`apps/api/test/integration/platform-conversion/desk-debt.spec.ts` (DESK_DEBT_OPEN, ISSUANCE_COVERAGE) ; `apps/api/test/integration/events/status.spec.ts` ; `packages/ledger-sql/tests/tests_desk_debt_open_at.sql` (0109) ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP02, WP06. Limites consign\u00e9es : Passage en cr\u00e9ance prouv\u00e9 par les services seulement (OP-N237, ADR-315) ; 0109 DEFINER \u00e9troit (ADR-314)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "FR-007 \u2014 Versement unique au prestataire",
+      "proof_type": "automated_test",
+      "evidence": "`apps/api/test/integration/platform-conversion/operator-payout.spec.ts` (6 cas, dont 403 PLATFORM_ADMIN fig\u00e9) ; `apps/api/test/unit/builders/closing/payout-platform.spec.ts` ; `packages/ledger-sql/tests/tests_platform_views_payout.sql` (create_payout_batch, retenue en somme sign\u00e9e) ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03, WP07. Limites consign\u00e9es : getOperatorPayoutJustification refus\u00e9 au PLATFORM_ADMIN (OP-N237, ADR-315)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "FR-008 \u2014 Couverture de l'\u00e9mission",
+      "proof_type": "automated_test",
+      "evidence": "`packages/ledger-sql/tests/tests_platform_views_payout.sql` (issuance_coverage, check_issuance_coverage) ; `apps/api/test/integration/platform-conversion/platform-reads.spec.ts` ; d\u00e9mo WP09 : converti 23 000 = \u00e9mis 23 000, \u00e9cart 0 ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP03, WP06, WP08, WP09. Limites consign\u00e9es : Performance des lectures /platform/* lin\u00e9aire (OP-N238)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "FR-009 \u2014 S\u00e9paration par \u00e9v\u00e9nement",
+      "proof_type": "automated_test",
+      "evidence": "`packages/ledger-sql/tests/tests_platform_ledger.sql` et `packages/ledger-sql/tests/tests_conversion_guard.sql` (une transaction ne touche qu'un grand livre) ; `apps/api/test/scenario/api-config-replay.spec.ts` (LEGACY inchang\u00e9) ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP01, WP02."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "FR-010 \u2014 D\u00e9tenteurs remplac\u00e9s",
+      "proof_type": "automated_test",
+      "evidence": "`apps/api/test/integration/events/events.spec.ts` (E7 : \u00e9v\u00e9nement cr\u00e9\u00e9 en PLATFORM, issuer retir\u00e9) ; `packages/ledger-sql/tests/tests_platform_ledger.sql` ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP01, WP04, WP08. Limites consign\u00e9es : edge_ref_event sans funds_model (OP-N243)."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "FR-011 \u2014 Contrat et documents align\u00e9s",
+      "proof_type": "automated_test",
+      "evidence": "`node tools/contract-stability/check.mjs` (393 admises, 0 refus\u00e9e) ; `tools/contract-stability/check.test.mjs` ; `apps/api/test/integration/invariants-cloture/consignation.spec.ts` ; ADR-313 \u00e0 315, OP-N236 \u00e0 N244, note aux \u00e9quipes ; r\u00e9sultat : verts (batterie compl\u00e8te sur la lane j d'int\u00e9gration, 3 passes)",
+      "pass_fail": "pass",
+      "verified_by": "relecteurs distincts (sonnet) par lot ; batterie compl\u00e8te relanc\u00e9e par l'orchestrateur",
+      "verified_at": "2026-12-04T12:00:00Z",
+      "notes": "Lot(s) porteur(s) : WP04, WP10."
+    }
+  ],
+  "negative_invariants": [],
+  "battery": {
+    "date": "2026-12-04",
+    "head": "lane j 388741d4",
+    "pgtap": "toutes les suites vertes",
+    "jest_api": "5082 verts / 5107 (22 ignor\u00e9s) ; \u00e9checs restants instables, verts seuls : claim-code-order (connu), webhooks/rejections (compteur 17/18 en parall\u00e8le), accounting-export et edge/routes/replication-feed (altern\u00e9s entre passes)"
+  }
+}

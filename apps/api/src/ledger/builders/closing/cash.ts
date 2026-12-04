@@ -78,3 +78,24 @@ export function buildPspSettlement(
     { account: money(`A-PSP-${requireId(channel, 'canal PSP')}`), amount: -net },
   ]);
 }
+
+export interface DeskDebtToOperatorPayload {
+  amount: bigint;
+}
+
+/**
+ * Passage en créance sur le prestataire de la dette du guichet (modèle `PLATFORM`, ADR-313) : la dette
+ * (`A-TRANSIT`, crédit) devient une perte du prestataire (`L-OPE-PERTES`, débit). Source `BACKOFFICE`, deux
+ * personnes et délai : contrôlés par la base ; seules ces deux lignes sont imposées ici.
+ */
+export function buildDeskDebtToOperator(
+  command: LedgerCommand<'DESK_DEBT_TO_OPERATOR', DeskDebtToOperatorPayload>,
+  ctx: BuildContext,
+): Line[] {
+  const amount = requirePositive(command.payload.amount, 'passage en créance');
+  const { ope } = partyAccounts(ctx.config);
+  return balanced([
+    { account: ope('OPE_PERTES'), amount },
+    { account: money('A-TRANSIT'), amount: -amount },
+  ]);
+}
