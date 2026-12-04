@@ -1420,7 +1420,7 @@ vendeurs et le catalogue : la mission les ajoute.
   décision des demandes d'approbation, identification d'un festivalier et sa révocation, suspension, réactivation
   et révocation des terminaux, liste noire, perte et récupération des bracelets, versions de configuration et
   configurations PSP, import de relevé et rapprochement ; français et anglais ; sur les routes déjà servies.
-- [ ] /spec-kitty.plan Même pile que la mission 14 (Next.js, relais côté serveur `openid-client`, Jest/Testing
+- [x] /spec-kitty.plan Même pile que la mission 14 (Next.js, relais côté serveur `openid-client`, Jest/Testing
   Library + Playwright, `docs/08-pile-logicielle.md`) ; actions par le relais côté serveur seulement, jeton
   jamais exposé au navigateur ; clé d'idempotence par action ; carte des rôles générée du contrat ; fichiers à
   faire relire par une personne : relais d'authentification, sessions, en-têtes de sécurité.
