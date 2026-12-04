@@ -1920,7 +1920,7 @@
   {
     "mission": "conversion-uv-01M8VE70",
     "titre_cas_usage": "Conversion en UV sur un compte de la plateforme (mission J de la refonte SPEC 2.0)",
-    "statut": "acceptée (0c8408c6) et fusionnée sur feat/conversion-uv (ad10ed58) le 04/12/2026, non fusionnée dans main ; revue post-fusion à faire",
+    "statut": "acceptée (0c8408c6) et fusionnée sur feat/conversion-uv (ad10ed58) le 04/12/2026, dans main par la PR #40 (c62a8b52) le 04/12/2026 ; revue post-fusion : conforme avec réserves, constats I1 à I3 corrigés (0110, ADR-316)",
     "user_stories": [
       {
         "titre": "Achat d'UV dans l'app",

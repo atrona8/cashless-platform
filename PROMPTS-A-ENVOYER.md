@@ -1393,6 +1393,45 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14b — Back-office web, second lot : écritures à deux personnes (décision du porteur du 04/12/2026)
+
+> Dépend de : mission 14 (`back-office-web-01M8W82D`, premier lot en lecture, dans `main` par la PR #36) ; J pour les
+> types d'anomalie et la carte des rôles. Prévue par la décision 2 du 02/12/2026 et la contrainte C-005 du premier
+> lot ; lancée par le porteur le 04/12/2026. Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
+> **Périmètre** (écrans du dossier de design `docs/DOSSIER-DESIGN-BACKOFFICE.md`, opérations déjà servies par le
+> contrat) : (1) **approbations** T4 : `approveApprovalRequest`, `rejectApprovalRequest` (note obligatoire au refus,
+> la personne qui décide n'est jamais celle qui a demandé) ; (2) **identification** E17 : `createKycVerification`,
+> `revokeKycVerification` ; (3) **révocation** : terminaux O11 (`suspendDevice`, `reactivateDevice`,
+> `revokeDevice`) et bracelets E8 (`blacklistMedia`, `reportMediaLost`, `recoverMedia`,
+> `requestMediaReinstatement`) ; (4) **configuration** : versions de configuration plateforme, prestataire et
+> organisateur (P4, O5, O2 : `create*ConfigVersion`), configurations PSP O9 (`createPspConfiguration`,
+> `requestPspConfigurationChange`) ; (5) **import de relevé et rapprochement** E20 : `importAccountStatement`,
+> `listStatementLines`, `matchStatementLine`. Sécurité héritée du premier lot (ADR-310 à ADR-312, OP-N230 à
+> OP-N232, revue post-fusion de la mission 14) : durée absolue de session, plafond des connexions, `id_token_hint`,
+> défense en profondeur contre le XSS (CSP) — le second lot les lève ou les ressert, chaque limite épinglée par un
+> test. **Hors périmètre** : personnel (mission E), guichet (C), versements (F), clôture (G), remboursements (retirés
+> par B), écrans de la plateforme de J et accès de la plateforme aux prestataires (mission P). Points à soumettre au
+> porteur au specify : ordre et découpage du lot (démontrable d'abord), écrans de saisie de configuration (formulaires
+> ou JSON), qui voit quelles actions (carte `x-roles`). Règle 1 de `CLAUDE.md` : toute action plus large que le
+> contrat ou les rôles déclarés est soumise avant d'être codée.
+
+- [ ] /spec-kitty.specify Back-office web, second lot (décision 2 du 02/12/2026, C-005 de la mission 14 ;
+  SPECIFICATION §3.2, §7.7, §9.3, §11, §12 ; ADR-310 à ADR-312) : écritures à deux personnes depuis le back-office —
+  décision des demandes d'approbation, identification d'un festivalier et sa révocation, suspension, réactivation
+  et révocation des terminaux, liste noire, perte et récupération des bracelets, versions de configuration et
+  configurations PSP, import de relevé et rapprochement ; français et anglais ; sur les routes déjà servies.
+- [ ] /spec-kitty.plan Même pile que la mission 14 (Next.js, relais côté serveur `openid-client`, Jest/Testing
+  Library + Playwright, `docs/08-pile-logicielle.md`) ; actions par le relais côté serveur seulement, jeton
+  jamais exposé au navigateur ; clé d'idempotence par action ; carte des rôles générée du contrat ; fichiers à
+  faire relire par une personne : relais d'authentification, sessions, en-têtes de sécurité.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : back-office-ecritures-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 12b-2 (30/11/2026, ADR-241 et ADR-242 ; classements décidés par le porteur le
