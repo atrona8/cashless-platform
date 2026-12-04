@@ -150,3 +150,9 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
   `--selectProjects`). Production : `BO_TRUSTED_PROXY_HOPS` ≥ 1 obligatoire, `x-real-ip` jamais cru. Réserve
   (non bloquante, antérieure) : `readJsonBody` lit un corps sans `Content-Length` avant de le mesurer (à durcir en
   flux, consigné par WP13).
+- **WP05, WP06, WP07 (implémentés, 04/12/2026)** — conventions à reprendre par WP08 à WP11 : `WriteDialog` n'a pas de
+  `minLength` ni de compteur : une longueur minimale du contrat se contrôle dans `run` (aucun appel, erreur sous le
+  champ) ; `errors.CONFLICT_STATE` et `errors.APPROVAL_INVALID` n'existent pas dans les messages communs : message
+  local dans la fonctionnalité pour un 409, puis rechargement ; `key={op}` sur le dialogue pour une clé par action.
+  Ces deux manques communs seront repris par l'orchestrateur à la fin (une seule retouche de `WriteDialog` et des
+  messages communs), pas par les lots.
