@@ -99,6 +99,31 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-04T14:34:58.866555Z",
+      "decision_id": "01M90QNNDJ1AVH3Q8KJVSPC990",
+      "final_answer": "PostgreSQL : base d\u00e9di\u00e9e au back-office sur le serveur existant, r\u00f4le d\u00e9di\u00e9, jetons chiffr\u00e9s au repos (AES-256-GCM, cl\u00e9 en variable d'environnement) ; d\u00e9pendance pg 8.23.1 (d\u00e9j\u00e0 dans l'API) accord\u00e9e",
+      "input_key": "stockage_sessions",
+      "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+      "mission_slug": "back-office-ecritures-01M90MS5",
+      "opened_by": "cli",
+      "options": [
+        "PostgreSQL, base d\u00e9di\u00e9e au back-office, jetons chiffr\u00e9s au repos (pg 8.23.1)",
+        "Redis (ioredis), nouvelle infrastructure",
+        "Garder la m\u00e9moire, ADR-310 report\u00e9",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Stockage partag\u00e9 et durable des sessions du personnel (ADR-310)",
+      "rationale": null,
+      "resolved_at": "2026-12-04T14:40:43.790933Z",
+      "resolved_by": null,
+      "slot_key": "plan.architecture.stockage-sessions",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",

@@ -83,7 +83,8 @@ apps/back-office/
 ├── db/
 │   ├── migrations/001_sessions.sql     # tables staff_session, pending_login (propriétaire)
 │   └── grants.sql                      # droits de cashless_bo_app (rejoué après les migrations)
-├── scripts/db-migrate.mjs              # applique db/ avec l'URL propriétaire
+├── scripts/db-migrate.mjs              # applique db/ avec l'URL propriétaire (npm run db:migrate)
+├── scripts/db-create.mjs               # crée la base cashless_bo et le rôle en local (npm run db:create)
 ├── src/
 │   ├── middleware.ts                   # nonce CSP par requête
 │   ├── server/
@@ -94,7 +95,6 @@ apps/back-office/
 │   ├── app/api/bff/[operation]/route.ts
 │   └── features/{approvals,devices,media,kyc,config,psp,statements}/…
 └── test/…
-tools/dev-db/ (ou demarrer-local.sh)    # création de la base cashless_bo et du rôle en local
 ```
 
 **Structure Decision**: tout reste dans `apps/back-office` ; la base `cashless_bo` est séparée des bases du grand
