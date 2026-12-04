@@ -1,8 +1,9 @@
-// Personnel de DÉMONSTRATION du back-office : lie les quatre personnes du royaume Keycloak `cashless`
+// Personnel de DÉMONSTRATION du back-office : lie les cinq personnes du royaume Keycloak `cashless`
 // (tools/keycloak/realm-cashless.json) à l'API (`app_user`, `role_assignment`). Développement seulement.
 //
-// Idempotent : un second lancement ne change rien. Ne touche que les quatre personnes ci-dessous (jamais les rôles
-// d'autres personnes). Un rôle devenu inutile est RETIRÉ (revoked_at), jamais supprimé.
+// Idempotent : un second lancement ne change rien. Ne touche que les cinq personnes ci-dessous (jamais les rôles
+// d'autres personnes). `plateforme.demo` est une personne de la plateforme (aucun prestataire, portée PLATFORM) :
+// le schéma refuse de la rattacher à un prestataire (garde role_assignment_guard). Un rôle devenu inutile est RETIRÉ (revoked_at), jamais supprimé.
 //
 // Usage (variables de `tools/dev-db/env.sh` posées, base visée par DATABASE_URL_OWNER) :
 //   OIDC_ISSUER=http://localhost:8180/realms/cashless \
@@ -11,17 +12,20 @@ import type { Client } from 'pg';
 import { withOwner } from '../../apps/api/test/support/db';
 import { demoId } from './seed-demo';
 
-type ScopeType = 'ORGANIZER' | 'OPERATOR' | 'EVENT';
+type ScopeType = 'PLATFORM' | 'ORGANIZER' | 'OPERATOR' | 'EVENT';
 interface StaffRole {
-  role: 'ORGANIZER_ADMIN' | 'OPERATOR_ADMIN' | 'SUPERVISOR';
+  role: 'PLATFORM_ADMIN' | 'ORGANIZER_ADMIN' | 'OPERATOR_ADMIN' | 'SUPERVISOR';
   scopeType: ScopeType;
-  scopeId: string;
+  /** `null` seulement pour la portée PLATFORM. */
+  scopeId: string | null;
 }
 interface StaffPerson {
   username: string;
   /** `sub` du jeton Keycloak : identifiant fixe du royaume importé. */
   subject: string;
   displayName: string;
+  /** Personne de la plateforme : aucun prestataire de rattachement (`app_user.operator_id` nul). */
+  platform?: boolean;
   roles: StaffRole[];
 }
 
@@ -54,6 +58,13 @@ export const STAFF: StaffPerson[] = [
     displayName: 'Sans rôle Démo',
     roles: [],
   },
+  {
+    username: 'plateforme.demo',
+    subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005',
+    displayName: 'Plateforme Démo',
+    platform: true,
+    roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM', scopeId: null }],
+  },
 ];
 
 /** Applique une personne ; rend les changements faits (vide = rien à changer). */
@@ -69,7 +80,7 @@ async function seedPerson(db: Client, issuer: string, p: StaffPerson): Promise<s
      VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (issuer, subject) DO UPDATE SET display_name = EXCLUDED.display_name, email = EXCLUDED.email
      RETURNING id`,
-    [OPERATOR, issuer, p.subject, email, p.displayName],
+    [p.platform ? null : OPERATOR, issuer, p.subject, email, p.displayName],
   );
   const userId = rows[0]!.id;
   const before = found.rows[0];
@@ -77,15 +88,20 @@ async function seedPerson(db: Client, issuer: string, p: StaffPerson): Promise<s
   else if (before.display_name !== p.displayName || before.email !== email)
     changes.push('personne mise à jour');
 
-  const active = await db.query<{ id: string; role: string; scope_type: string; scope_id: string }>(
+  const active = await db.query<{
+    id: string;
+    role: string;
+    scope_type: string;
+    scope_id: string | null;
+  }>(
     `SELECT id, role, scope_type, scope_id FROM role_assignment
       WHERE user_id = $1 AND revoked_at IS NULL`,
     [userId],
   );
-  const wanted = (r: StaffRole) => `${r.role}|${r.scopeType}|${r.scopeId}`;
+  const wanted = (r: StaffRole) => `${r.role}|${r.scopeType}|${r.scopeId ?? ''}`;
   const wantedKeys = new Set(p.roles.map(wanted));
   for (const a of active.rows) {
-    if (wantedKeys.has(`${a.role}|${a.scope_type}|${a.scope_id}`)) continue;
+    if (wantedKeys.has(`${a.role}|${a.scope_type}|${a.scope_id ?? ''}`)) continue;
     // Retrait selon le mécanisme du schéma (jamais de DELETE) ; retiré par la personne elle-même (amorçage).
     await db.query(
       `UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = $2 WHERE id = $1`,
@@ -93,7 +109,9 @@ async function seedPerson(db: Client, issuer: string, p: StaffPerson): Promise<s
     );
     changes.push(`rôle retiré ${a.role}`);
   }
-  const activeKeys = new Set(active.rows.map((a) => `${a.role}|${a.scope_type}|${a.scope_id}`));
+  const activeKeys = new Set(
+    active.rows.map((a) => `${a.role}|${a.scope_type}|${a.scope_id ?? ''}`),
+  );
   for (const r of p.roles) {
     if (activeKeys.has(wanted(r))) continue;
     await db.query(
