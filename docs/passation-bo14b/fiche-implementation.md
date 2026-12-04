@@ -120,3 +120,9 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
   - U2 (WP05) : `requested_by` comparé à `StaffProfile.user_id`, à confirmer ; l'API reste seule juge.
   - A1 (WP12) : réauthentification après 5 min prouvée en reculant `auth_time` dans la base locale de test, jamais par
     un réglage lisible en production.
+- **WP03 (approuvé, 04/12/2026, `b8b2bbbc`)** : CSP posée par `src/middleware.ts` sur toutes les routes sauf
+  `_next/static`, `_next/image`, `favicon.ico` ; `x-nonce` disponible pour `reauth/done` (WP02). Retouche hors carte :
+  `test/ui/shell/middleware.test.ts` (matcher). **À vérifier par WP12 en navigateur (Playwright)** : aucune erreur CSP
+  dans la console (scripts d'amorçage de Next porteurs du nonce) ; aucune redirection de langue sur `/_next/…`
+  (`/_next/data`, `webpack-hmr` en développement). À faire relire par une personne : `src/middleware.ts`,
+  `src/server/security/csp.ts`.
