@@ -9,26 +9,29 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecritures
 merge_target_branch: feat/back-office-ecritures
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecritures. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecritures unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecritures-01M90MS5
+base_commit: fbacbf5d298d2019bf7bb8a7b83bacaf1957c0f8
+created_at: '2026-12-04T15:47:08.113573+00:00'
 subtasks: [T023, T024, T025]
 phase: Phase 2 - Familles d'écritures
 agent: claude
-model: sonnet
+history:
+- timestamp: '2026-12-04T15:00:00Z'
+  agent: claude
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
 authoritative_surface: apps/back-office/src/features/approvals/
 create_intent:
 - apps/back-office/src/features/approvals/decision-panel.tsx
 - apps/back-office/src/features/approvals/use-decision.ts
 - apps/back-office/test/ui/approvals/decision.test.tsx
+execution_mode: code_change
+model: sonnet
 owned_files:
 - apps/back-office/src/features/approvals/**
 - apps/back-office/src/app/[locale]/(staff)/approvals/**
 - apps/back-office/test/ui/approvals/**
-history:
-- timestamp: '2026-12-04T15:00:00Z'
-  agent: claude
-  action: Prompt generated via /spec-kitty.tasks
+role: implementer
 tags: []
 tracker_refs: []
 ---
