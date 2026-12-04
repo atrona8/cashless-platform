@@ -5707,7 +5707,8 @@ base : décision `01M90QNNDJ1AVH3Q8KJVSPC990`). Décrite d'après le code approu
      production » ; « production : clé de démonstration k0 refusée (admise en développement) » ; « refuse : %s » (cas « sans clé » et
      « sans URL de base »)) ; `test/server/config/instrumentation.test.ts` (« refuse de démarrer en production avec
      une variable BO_TEST_* »).
-- **Réserve connue, antérieure au lot (non élargie).** `readJsonBody` (`src/server/bff/validate.ts`) lit tout le corps
+- **Réserve connue, antérieure au lot — LEVÉE le 04/12/2026** (lecture en flux bornée, `readBounded` ; test « JSON : flux
+  sans fin ni Content-Length… » de `route-write.test.ts`, mutation vérifiée ; OP-N246 point 5). Texte d'origine : `readJsonBody` (`src/server/bff/validate.ts`) lit tout le corps
   (`request.text()`) avant de mesurer sa taille quand `Content-Length` est absent ou faux ; seule la limite de 16 Kio est
   appliquée après lecture. Le CSV, lui, est lu en flux avec borne dure. Risque : consommation de mémoire par un corps
   volumineux sans `Content-Length` (membre du personnel authentifié, derrière la session et la garde d'écriture).
@@ -5724,7 +5725,7 @@ base : décision `01M90QNNDJ1AVH3Q8KJVSPC990`). Décrite d'après le code approu
 - **Mission qui le lève (risques restants).** Clé en configuration du processus : service de clés de l'hébergement (mission
   d'hébergement, après OP-N11) ; condition de levée : clé tenue par un KMS, non lisible par le processus. Adresse de
   confiance : déploiement (mission 13, recette V1), condition de levée : topologie du proxy fixée et vérifiée. Corps JSON
-  non borné avant lecture : prochaine retouche du relais (second lot, ou lot de correction). Révocation sans liste :
+  non borné avant lecture : levé le 04/12/2026 par la mission 14b (lecture en flux bornée). Révocation sans liste :
   mission qui ajoute une route de liste au contrat (aucune planifiée). **Bloque la production : oui** pour la clé, le
   proxy et le plafond global de connexions en cours (décision du porteur du 04/12/2026) ; non pour les autres.
 - **Fichiers à faire relire par une personne** (règle 4) : `src/server/session/crypto.ts`, `pg-store.ts`, `pool.ts`,

@@ -227,7 +227,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
 | OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
 | OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
-| OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, `readJsonBody`, identifications non listées (ADR-317) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
+| OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, identifications non listées (ADR-317 ; `readJsonBody` levé le 04/12/2026) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4407,12 +4407,17 @@ pour l'adresse du client (règle 1). **Bloque la production : oui** pour les poi
    l'application (proxy ou pare-feu applicatif) vérifiée en recette, ou plafond rendu non bloquant pour les adresses
    connues.
 4. **Cookie `__Host-bo_login` égal au `state`** (clé de `take`), sans identifiant distinct : divergence acceptée avec le
-   plan. Seuls les attributs du cookie sont épinglés (`cookie.test.ts`, « connexion en cours : 600 s ; effacement :
-   maxAge 0, mêmes attributs ») ; la divergence elle-même n'a pas de test. Levé par :
-   aucune ; réexamen si le `state` cesse d'être à usage unique.
-5. **`readJsonBody` lit le corps avant de le mesurer** quand `Content-Length` est absent ou faux (le CSV est borné en
-   flux). Aucun test n'épingle ce cas : **dette sans test**, à durcir. Levé par : prochaine retouche du relais ;
-   condition : lecture en flux avec borne dure, test « flux sans fin » pour le JSON.
+   plan. Attributs épinglés par `test/server/session/cookie.test.ts` (« connexion en cours : 600 s ; effacement :
+   maxAge 0, mêmes attributs ») ; la divergence est épinglée par `test/server/auth/flow.test.ts` (« redirige vers
+   Keycloak avec PKCE S256, state, nonce ; cookie de connexion HttpOnly » : valeur du cookie = `state`, ni vérificateur
+   ni nonce) et l'usage unique par « connexion en cours rejouée : 400 au second passage » (constat de l'orchestrateur
+   du 04/12/2026, le test existait). Levé par : aucune ; réexamen si le `state` cesse d'être à usage unique.
+5. ~~**`readJsonBody` lit le corps avant de le mesurer** quand `Content-Length` est absent ou faux.~~ **Levé le
+   04/12/2026 (mission 14b, décision du porteur, commit « fix(14b): corps JSON du relais lu en flux et borné »)** :
+   lecteur borné commun au JSON et au CSV (`src/server/bff/validate.ts`, `readBounded`), arrêt dès 16 Kio + 1 octet,
+   `Content-Length` absent ou faux sans effet. Tests : `test/server/bff/route-write.test.ts` (« JSON : flux sans fin ni
+   Content-Length, lecture interrompue juste après la borne », « JSON : Content-Length mensonger… ») ; mutation
+   vérifiée (l'ancienne lecture `request.text()` fait échouer le test du flux sans fin).
 6. **Identifications non listées** (I1/C1) : aucune route du contrat ne liste les identifications ; révocation depuis
    l'identification créée dans la session ou un identifiant saisi (demande à deux, `202`). Levé par : mission qui ajoute
    une route de liste au contrat (aucune planifiée).
