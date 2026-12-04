@@ -108,3 +108,15 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse (04/12/2026, `analysis-report.md`, verdict « prêt »)** :
+  - I1/C1 (WP08) : la révocation d'une identification crée une demande à deux (`KYC_REVOCATION`, `202`) ; aucune
+    route ne liste les identifications (révocation depuis l'identification créée dans la session ou un identifiant
+    saisi). Suivre le contrat.
+  - F1 (WP02) : `reauth/done` lit `x-nonce` (middleware de WP03) ; sans nonce, le script n'est permis que hors
+    production ; l'intégration est prouvée par WP12.
+  - U1 (WP01) : la base de test des sessions en CI suppose un rôle propriétaire dans l'étape Jest de
+    `ledger-tests.yml` ; si impossible, laisser les tests pg sautés et le signaler.
+  - U2 (WP05) : `requested_by` comparé à `StaffProfile.user_id`, à confirmer ; l'API reste seule juge.
+  - A1 (WP12) : réauthentification après 5 min prouvée en reculant `auth_time` dans la base locale de test, jamais par
+    un réglage lisible en production.
