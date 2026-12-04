@@ -2,10 +2,9 @@
   "event_count": 95,
   "last_event_id": "01M90CX3MSW3BTS47NRW3FPRJQ",
   "materialized_at": "2026-12-04T11:26:48.473333+00:00",
-  "mission_number": "15",
+  "mission_number": "",
   "mission_slug": "conversion-uv-01M8VE70",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,333 +20,168 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CW9WJ2Q5M7GBE0J3Q59YA",
       "last_transition_at": "2026-12-04T11:26:22.098368+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "0106 : event/ledger.funds_model (defaut LEGACY), gel par declencheur CL001, open_event_ledger (A-BANQUE plateforme, C-CONVERSION en PLATFORM seul ; diff = lignes annoncees), ledger_desk_holder, open_cash_session (titulaire = detenteur du guichet, CL001 si absent). Retouche hors carte : tests_psp_configurations.sql, empreinte md5 du corps d'open_event_ledger (test qui fige le corps de 0105) mise a jour. Passerelle : edge_ref_event a une liste de colonnes figee sans funds_model, aucune rupture, colonne non repliquee. Mutations x4 verifiees (A-BANQUE, C-CONVERSION en LEGACY, caisse, gel). pgTAP 58 verts + suites existantes vertes. A relire par une personne : 0106_platform_ledger.sql.",
-        "Revue WP01 : diff open_event_ledger (0105) et open_cash_session (0036) = lignes annoncees seulement, LEGACY identique ; pgTAP complet vert (dont tests_platform_ledger 58, suites generees) ; sqlstate-map/errors Jest 224 verts ; contract-stability 0 refusee ; retouche tests_psp_configurations (md5) acceptee ; edge_ref_event ne replique pas funds_model (verifie, sans rupture) ; aucun role nomme, aucun GRANT. Anti-patterns : PASS/N-A. Relecture humaine : 0106."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP01-base-modele-plateforme/review-cycle-1.md",
         "reference": "review-cycle://conversion-uv-01M8VE70/WP01-base-modele-plateforme/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 76067,
-      "shell_pid_created_at": "1796312747.837304",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done"
-      }
+      "shell_pid": 66397,
+      "shell_pid_created_at": "1796312155.796046"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWFMF65R8WTZBXSWHGXKN",
       "last_transition_at": "2026-12-04T11:26:27.983609+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "0107 + tests_conversion_guard.sql (56 cas, 9 mutations vues echouer). Hors carte: tests_payments.sql 24->25 actions (liste fermee). Renforcement: garde 4 'UV sans argent recu' (conversion exige un debit ASSET de la meme transaction), a ajouter a interfaces 1.4. closing_new_conditions: aucune ligne DESK_DEBT_OPEN en LEGACY (contrat de statut inchange). post_transaction: 0 ligne retiree, ajouts seulement; 1 recherche C-CONVERSION en PLATFORM, 0 en LEGACY. E6 prouve par la forme de la recharge EDGE_SYNC, pas par l'appel d'edge_counter_op. A relire: 0107.",
-        "Revue WP02 : diff post_transaction et closing_new_conditions conforme a 0104 (ajouts seuls) ; listes fermees sans valeur perdue ; suite nouvelle (56) et suites citees vertes ; garde 4 (argent recu) renforce la securite. Observations non bloquantes consignees."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP02-base-garde-conversion/review-cycle-1.md",
         "reference": "review-cycle://conversion-uv-01M8VE70/WP02-base-garde-conversion/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 98040,
-      "shell_pid_created_at": "1796313797.729807",
-      "subtasks": {
-        "T005": "done",
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done"
-      }
+      "shell_pid": 83221,
+      "shell_pid_created_at": "1796313072.958363"
     },
     "WP03": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWJG5ZR41ZJCEMXBZ4NJ0",
       "last_transition_at": "2026-12-04T11:26:30.917618+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "0108 : 4 vues security_invoker, check_issuance_coverage (index unique anomaly_issuance_gap_daily, une anomalie/jour), create_payout_batch PLATFORM (lignes construites en SQL, forme de 0085 conservee ; prestataire ou plateforme seulement ; somme exacte des droits nets > 0 des parties non plateforme, une ligne par compte, compte debiteur ramene a 0 ; CL055 sinon). Droits post-roles s18 (SELECT 4 vues, EXECUTE check_issuance_coverage et desk_debt_writeoff_open_at a cashless_app ; ledger_desk_holder a personne). Retouche hors carte : tests_execute_grants.sql (listes). Mutations verifiees : security_invoker, controle beneficiaire, somme exacte, cle idempotente. Lignes >100 car. restantes : reformatage a la fusion.",
-        "Correction du rejet : versement PLATFORM = somme signee des droits nets hors plateforme (CL055 si <=0 ou montant different), lignes soldant tous les comptes non nuls (debit/credit), LEGAL admis. Tests ajoutes (creance 5000 + droits 20000 : 15000 OK, 20000 CL055 ; creance > droits CL055 ; LEGAL). Diff vs 0085 : LEGACY inchange. Mutations A a D verifiees, cmp OK. Pgtap cibles verts.",
-        "Correction vérifiée par l'orchestrateur (mode accéléré, sans seconde relecture) : somme signée (retenue P3), LEGAL admis en PLATFORM, portefeuilles exclus (sans titulaire) ; suites platform_views_payout (153), payouts, conversion_guard, platform_ledger, execute_grants vertes sur base neuve."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://conversion-uv-01M8VE70/WP03-base-vues-versement/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T011": "done",
-        "T012": "done",
-        "T013": "done",
-        "T014": "done",
-        "T015": "done"
-      }
+      "shell_pid": 11724,
+      "shell_pid_created_at": "1796314955.561597"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWCS1D1TEGZ8J1QCRKC24",
       "last_transition_at": "2026-12-04T11:26:25.057714+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Contrat J : 5 routes, funds_model (lecture), issuer retire, baseline ADR-313 (mutation admitted_removals verifiee). Hors carte : tools/contract-stability/check.test.mjs (compteur 373->393). tsc apps/api : 0 erreur (DTO ecrits a la main). Jest rouges attendus (empreintes du contrat) : contract-additions-9b, contract-refund-removal, device-keys-503, receive-psp-webhook-12b1 (9 cas) ; x-roles-matrix et api-docs non lances (a revoir WP06 a WP08).",
-        "Relecture WP04 : cinq routes et roles conformes a interfaces.md 2.2 (requestDeskDebtWriteoff PLATFORM_ADMIN seul), funds_model readOnly hors EventCreate/EventUpdate, seul issuer retire (3 removals ADR-313), baseline sans autre retrait, commit avec Decision du porteur 03/12/2026 ADR-313. check contracts, check:stability (72), x-roles guard, tsc api verts. Ecarts payout_id requis, funds_model facultatif, compteur 393 acceptes ; tests Jest d'empreinte rouges laisses a WP08."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP04-contrat/review-cycle-1.md",
         "reference": "review-cycle://conversion-uv-01M8VE70/WP04-contrat/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 90812,
-      "shell_pid_created_at": "1796313461.246012",
-      "subtasks": {
-        "T016": "done",
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
-      }
+      "shell_pid": 66397,
+      "shell_pid_created_at": "1796312155.796046"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWNBDRT88FCJW0JCW1CTH",
       "last_transition_at": "2026-12-04T11:26:33.837613+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Retouches hors carte : src/closing/calculators/calculator.ts (fundsModel LEGACY, 1 ligne) ; tests closing-builders, festival-builders, offline-spend (fundsModel LEGACY) ; registry.spec (25 types, DESK_DEBT_TO_OPERATOR ajouté par migration) ; status-matrix.spec (cellules du nouveau type). Frais PSP jamais sur C-CONVERSION. Mutations: branche PLATFORM retirée (11 rouges), fundsModel forcé LEGACY (4 rouges), ligne LEGACY modifiée (5 rouges). Purpose CONVERSION non mappé (WP10). Aucun écart de sécurité.",
-        "Review passed: LEGACY inchange (diff topup.ts + instantane), frais hors C-CONVERSION, lignes DESK_DEBT exactes, matrice BACKOFFICE, tests cites 110 verts, tsc OK"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP05-api-achats-uv/review-cycle-1.md",
         "reference": "review-cycle://conversion-uv-01M8VE70/WP05-api-achats-uv/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 9125,
-      "shell_pid_created_at": "1796314763.871543",
-      "subtasks": {
-        "T020": "done",
-        "T021": "done",
-        "T022": "done",
-        "T023": "done",
-        "T024": "done"
-      }
+      "shell_pid": 1206,
+      "shell_pid_created_at": "1796314026.909136"
     },
     "WP06": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWR6EQESBNRJCKXYWGQFQ",
       "last_transition_at": "2026-12-04T11:26:36.750958+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Commit a06413ab. 8 tests desk-debt.spec verts ; status-conditions, cash-deposit, approval verts. Mutations vérifiées (guardDecision, relecture outstanding, rôle élargi, appel de couverture, CommittedProblem, date, outstanding, garde LEGACY, assertReader, montant du texte). Aucune retouche hors carte. Couverture : check_issuance_coverage dans la transaction du refus, CommittedProblem garde l'anomalie. LEGACY : 200, compteurs 0, date null. A TRANCHER (porteur) : (1) desk_debt_writeoff_open_at illisible par cashless_app (edge_platform_setting fermée) : getDeskDebt et la demande échouent en 42501 en production ; le test pose un correctif provisoire DEFINER en base de test seulement ; (2) un PLATFORM_ADMIN (sans prestataire, la base refuse le rattachement) reçoit 403 sur les 2 routes (pas d'operator_id) et ses décisions vont à la transaction plateforme qui ne voit pas la demande : le passage en créance n'est pas utilisable par HTTP ; prouvé par les services. A relire : desk-debt-writeoff-action.ts, status.service.ts.",
-        "Relecture WP06 : approuve. desk-debt.spec 8/8, sqlstate-map et errors verts, status-conditions/cash-deposit/approval verts. Mutations rejouees et restaurees (cmp) : guardDecision retire -> echec ; CommittedProblem remplace par ProblemException -> echec (anomalie perdue). Contournement DEFINER confine a la base de test (pose apres preuve du 42501, restaure en afterAll ; aucune migration ni post-roles.sql touches). PLATFORM_ADMIN 403 sur les routes (limite figee par test). Blocages 1 et 2 soumis au porteur. A relire par une personne : desk-debt-writeoff-action.ts, status.service.ts.",
-        "Commit f1ca0391 : migration 0109 (desk_debt_writeoff_open_at SECURITY DEFINER, assert_tenant en tete, REVOKE PUBLIC, aucun role nomme). Retouches hors carte : post-roles.sql (commentaire + GRANT EXECUTE a cashless_app seul), tests_conversion_guard.sql (prosecdef true, grand livre inconnu P0002), nouveau tests_desk_debt_open_at.sql. Contournement ALTER FUNCTION retire de desk-debt.spec. Preuves : desk-debt 8/8 ; pgTAP conversion_guard, desk_debt_open_at, definer_search_path, execute_grants, default_acl, platform_views_payout verts. Mutations : sans assert_tenant -> pgTAP 3-5 et jest echouent ; sans GRANT -> 5 tests jest echouent ; restaures (cmp). A relire par une personne : 0109 et post-roles.sql.",
-        "Correctif f1ca0391 (0109 DEFINER étroit, décision du porteur du 04/12) vérifié par l'orchestrateur (mode accéléré) : pgTAP desk_debt_open_at 10, conversion_guard 56, execute_grants 131, definer_search_path 14 ; desk-debt.spec 8/8. Attente modifiée : grand livre inconnu P0002 au lieu de infinity (refus maintenu)."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://conversion-uv-01M8VE70/WP06-api-dette-guichet/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T025": "done",
-        "T026": "done",
-        "T027": "done",
-        "T028": "done"
-      }
+      "shell_pid": 20051,
+      "shell_pid_created_at": "1796315346.72478"
     },
     "WP07": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWV1N3G1B1P1G6410TZ59",
       "last_transition_at": "2026-12-04T11:26:39.670308+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Versement unique PLATFORM : EntitlementService regroupe (somme signée, P3) un droit OPERATOR + PLATFORM à part, sans MERCHANT/ORGANIZER ; payout-action refuse tout autre bénéficiaire (422) et un montant différent du droit unique (409), la base refuse aussi (CL055 vérifié par sonde) ; route getOperatorPayoutJustification (payout_id obligatoire, 400/404). buildPayoutInitiated non modifié (aucun appel de production, lignes en SQL) : test unitaire de la forme. Hors carte : aucune. Écart contrat : PayoutEntitlement sans details, non ajouté ; PLATFORM_ADMIN reçoit 403 sur la route (pas de prestataire de transaction sans chemin /operators/...), point au porteur. Mutations vérifiées : refus bénéficiaire, somme exacte, branche PLATFORM de forLedger, rôles du contrôleur, validation payout_id. A relire : entitlements.ts, payout-action.ts.",
-        "Relecture WP07 : approuve. 164 tests verts (operator-payout, payout-platform, sqlstate-map), contract-stability 0 refusee. LEGACY inchange (requete ledgerInfo en plus seulement). Creance retenue soldee par les lignes SQL de 0108 (debit positifs, credit negatifs, somme = v_exp), test 4. Reserve non bloquante : PLATFORM_ADMIN recoit 403 sur la nouvelle route (pas de prestataire de transaction), comme sur payout-entitlements/payouts qui n'admettent pas ce role ; LEGAL non exprimable cote serveur (PAYEE_KINDS), reste admis par la base. Mutations non rejouees (lane en lecture seule).",
-        "Commit 5ae779a6 postérieur à l'approbation : un seul cas de test ajouté (3b, 403 PLATFORM_ADMIN sur getOperatorPayoutJustification, fige ADR-315/OP-N237), mutation vérifiée par l'implémenteur ; diff relu par l'orchestrateur (mode accéléré).",
-        "Commit 5ae779a6 postérieur à l'approbation : un seul cas de test ajouté (3b, 403 PLATFORM_ADMIN sur getOperatorPayoutJustification, fige ADR-315/OP-N237), mutation vérifiée par l'implémenteur ; diff relu par l'orchestrateur (mode accéléré)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP07:20261204",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 13646,
-      "shell_pid_created_at": "1796377948.429068",
-      "subtasks": {
-        "T029": "done",
-        "T030": "done",
-        "T031": "done",
-        "T032": "done",
-        "T033": "done"
-      }
+      "shell_pid": 20051,
+      "shell_pid_created_at": "1796315346.72478"
     },
     "WP08": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CWXXN7XNDKHGZC7RXHEC3",
       "last_transition_at": "2026-12-04T11:26:42.613922+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Commit 0355819a. E7: création d'événement API pose funds_model=PLATFORM (issuer retiré). E5 (renforcement): config PSP au titulaire plateforme = 403 sauf PLATFORM_ADMIN (création, demande, guardDecision); NB: la base (create_psp_configuration) refuse déjà tout titulaire hors prestataire, donc aucune création par l'API n'est possible, même PLATFORM_ADMIN (décision porteur). Lectures plateforme: liste des prestataires en tx plateforme, vues lues en tx cloisonnée par prestataire, agrégation serveur; contrat PlatformCashPosition = une seule devise (409 si plusieurs). Retouches hors carte: 4 tests de contrat (listes/empreintes), bounds-validator, x-roles-cases/platform-ledger.cases.ts, psp-config-fixtures.ts + event-selection.spec.ts (événement LEGACY inséré en base), configuration-journey (27->28 comptes). Attentes changées: events.spec (funds_model, issuer_id/funds_holder_id = plateforme, 29 comptes, issuer->400 au PATCH). Mutations vérifiées: E5 création/demande/décision, funds_model PLATFORM, funds_model dans CREATE_KEYS, @Roles. x-roles-matrix: reste 3 cas manquants (WP06/WP07).",
-        "Relecture WP08 : approuve. E7/E5/lectures verifies, mutations E5 et funds_model rejouees (restaurees, cmp ok), 313 tests cibles verts, sqlstate-map et contract-stability ok, x-roles-matrix : seuls 3 echecs attendus (WP06/WP07). A consigner (WP10/porteur) : (1) cash-position renvoie 409 si plusieurs devises, contre U1 ; (2) E5 : aucune route ne permet a un PLATFORM_ADMIN de creer une config PSP plateforme, donc aucun PSP utilisable sur un evenement PLATFORM via l'API (plus restrictif, mort) ; (3) refus CL001 de la selection PSP PLATFORM non teste via l'API. A relire par une personne : platform-ledger.service.ts, psp-configurations.service.ts, psp-configuration-action.ts, events.service.ts."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP08-api-evenement-psp-plateforme/review-cycle-1.md",
         "reference": "review-cycle://conversion-uv-01M8VE70/WP08-api-evenement-psp-plateforme/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 22426,
-      "shell_pid_created_at": "1796378471.971928",
-      "subtasks": {
-        "T034": "done",
-        "T035": "done",
-        "T036": "done",
-        "T037": "done",
-        "T038": "done"
-      }
+      "shell_pid": 20051,
+      "shell_pid_created_at": "1796315346.72478"
     },
     "WP09": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CX0SA6VAG9J3P21J5XSK4",
       "last_transition_at": "2026-12-04T11:26:45.547137+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Démo PLATFORM: tools/demo-data/seed-platform-demo.ts + README-plateforme.md. Prouvé sur cashless_wp09 (seed-demo, staff, backoffice, platform x2: 2e passage sans écriture; écart 0, dette 0, 1 versement, événement A 99->99 transactions; NODE_ENV=production refusé). Dérogation démo: config PSP plateforme posée en base (propriétaire), refus en production. Passage en créance hors parcours HTTP (documenté). Aucune retouche hors carte.",
-        "Relecture WP09 : parcours rejoue sur cashless_wp09_rv (seed-demo, staff, backoffice, platform x2) : ecart 0, dette 0, 1 versement 22775, 2e passe sans ecriture (112/241 identiques), evenement A 99->99. NODE_ENV=production refuse avant toute connexion ; seed-guard.spec 7/7. Seule derogation : config PSP plateforme par le proprietaire (aucun SET ROLE, trigger desactive ni INSERT direct dans le journal). Remarques : cashless_rvNN refuse par seed-guard (utiliser cashless_wp*) ; pas de test du refus NODE_ENV dans main (idem seed-backoffice) ; README sans les montants attendus."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/conversion-uv-01M8VE70-coord/kitty-specs/conversion-uv-01M8VE70/tasks/WP09-demo-plateforme/review-cycle-1.md",
         "reference": "review-cycle://conversion-uv-01M8VE70/WP09-demo-plateforme/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 33492,
-      "shell_pid_created_at": "1796379375.255208",
-      "subtasks": {
-        "T039": "done",
-        "T040": "done"
-      }
+      "shell_pid": 30098,
+      "shell_pid_created_at": "1796378884.971136"
     },
     "WP10": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 2,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90CX3MSW3BTS47NRW3FPRJQ",
       "last_transition_at": "2026-12-04T11:26:48.473333+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Documents (T041-T044). ADR: ADR-313 complété (garde 4, retenue P3, LEGAL, CL007), ADR-314 (0109 DEFINER), ADR-315 (accès HTTP PLATFORM_ADMIN reporté). OP-N237 à OP-N244; OP-N236 tests nommés. Hors carte: kitty-specs/{spec,data-model,interfaces}.md, contracts/database-changes.md, tools/demo-data/README-plateforme.md. Mission P ajoutée à PROMPTS (héritage OP-N237). Contradictions: consignation.spec.ts plafonne OP à N229 (rouge déjà avec OP-N236, test hors périmètre: plafond à relever à N244); C prévoit de retirer CASH_DEPOSIT, J le garde en PLATFORM; message CL001 de create_payout_batch omet LEGAL. Mutations: aucune (docs).",
-        "Retour 1 traité: OP-N244 réduit (plateforme.demo à semer sur API partagée), cas PLATFORM_ADMIN (403) cité, faute PRD corrigée, C: arbitrage par le porteur. database-changes.md (oublié du commit 91de7dc1) commité sur feat.",
-        "Retour de relecture vérifié par l'orchestrateur (mode accéléré) : kitty-specs sur feat (91de7dc1, b47f3f03) ; cas PLATFORM_ADMIN 403 présent (lane-g 5ae779a6) et cité ; OP-N244 réduit ; faute PRD corrigée.",
-        "Lane-j d'intégration après approbation : chaînage des lanes (--no-ff), fix(J) 92686a41 (suites cassées par E7, aucun code de production), OP-N238 perf 388741d4. Batterie complète 3 passes : pgTAP vert ; Jest 5082/5107, échecs restants instables (claim-code-order connu, rejections.spec compteur 17/18, accounting-export et replication-feed alternés), tous verts seuls. Vérifié par l'orchestrateur (mode accéléré).",
-        "Lane-j d'intégration après approbation : chaînage des lanes (--no-ff), fix(J) 92686a41 (suites cassées par E7, aucun code de production), OP-N238 perf 388741d4. Batterie complète 3 passes : pgTAP vert ; Jest 5082/5107, échecs restants instables (claim-code-order connu, rejections.spec compteur 17/18, accounting-export et replication-feed alternés), tous verts seuls. Vérifié par l'orchestrateur (mode accéléré)."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "auto-approval:WP10:20261204",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T041": "done",
-        "T042": "done",
-        "T043": "done",
-        "T044": "done"
-      }
+      "shell_pid": 35142,
+      "shell_pid_created_at": "1796379694.257119"
     }
   }
 }
