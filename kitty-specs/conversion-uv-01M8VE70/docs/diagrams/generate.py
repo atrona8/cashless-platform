@@ -1,4 +1,4 @@
-# Diagramme de la mission J (conversion-uv) (rendu du skill /illustre, police sans-serif).
+# Diagramme de la mission J (conversion-uv), recalé le 04/12/2026 sur le code réalisé (rendu du skill /illustre, police sans-serif).
 # Usage : python3 generate.py <dossier de sortie> <render_excalidraw.py>
 import json, sys, os, importlib.util
 OUT = sys.argv[1]; RENDER = sys.argv[2]
@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non fusionné','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non fusionné','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -94,16 +94,16 @@ files.append(sequence('sequence-achat-guichet-dette','Achat d\'UV au guichet : c
  [P('t','Terminal du guichet','data'),P('o','Organisateur','data'),P('p','Plateforme','accent'),P('a','API centrale','primary'),P('d','Base')],
  [('t','a','Achat d\'UV en espèces (5 000 FCFA)'),
   ('a','d','TOPUP_CASH : A-CAISSE vers C-CONVERSION vers L-WAL-P'),
-  ('d','d','Garde : C-CONVERSION soldé, sinon refus','self'),
+  ('d','d','Garde : C-CONVERSION soldé, sinon CL007','self'),
   ('a','t','5 000 UV sur le bracelet ; dette du guichet +5 000','ret'),
   ('t','a','Fermeture de caisse'),
   ('a','d','CASH_CLOSE : A-CAISSE vers A-TRANSIT (dette arrêtée)'),
   ('o','a','Demande de règlement (SETTLING)'),
   ('a','d','Passage en SETTLING'),
   ('d','d','Refus CL019 DESK_DEBT_OPEN : 5 000 dus','bad'),
-  ('a','o','Règlement refusé, motif : dette ouverte','bad'),
+  ('a','o','409 : règlement refusé, dette de 5 000 ouverte','bad'),
   ('p','a','Dépôt de 5 000 reçu (CASH_DEPOSIT)'),
   ('a','d','A-TRANSIT vers A-BANQUE : dette soldée'),
   ('a','o','Nouvelle demande : règlement accepté','ret')],
- note="Plan du 03/12/2026 (mission J, ADR-313, plan.md IC-02 et IC-03) : prévu, non implémenté. A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet ; A-BANQUE est à la plateforme.\nUn dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT. La dette peut être passée en créance sur le prestataire après 15 jours, à deux personnes (hors schéma)."))
+ note="Réalisé et approuvé le 04/12/2026 (mission J, ADR-313, lots WP01 à WP10), non fusionné. A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet.\nA-BANQUE est à la plateforme. Un dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT.\nHors schéma : passage en créance après 15 jours, à deux personnes, prouvé par les services seulement (accès HTTP de la plateforme reporté, ADR-315)."))
 for f in files: print(r.render(f))

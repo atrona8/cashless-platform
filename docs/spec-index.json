@@ -1920,7 +1920,7 @@
   {
     "mission": "conversion-uv-01M8VE70",
     "titre_cas_usage": "Conversion en UV sur un compte de la plateforme (mission J de la refonte SPEC 2.0)",
-    "statut": "planifiée",
+    "statut": "implémentée, revue terminée (10 lots approuvés le 04/12/2026), acceptation et consolidation à venir (non mergée)",
     "user_stories": [
       {
         "titre": "Achat d'UV dans l'app",
@@ -1968,14 +1968,14 @@
       "Base en XOF, taux fixe 1 UV = 1 FCFA, aucun taux paramétrable (C-003)",
       "Toute faiblesse nouvelle soumise au porteur au plan : concentration des fonds acceptée, OP-N236 (C-004)",
       "Calendrier et validation des versements (F), portefeuille de l'app (H) et moyen « Autre » (C) restent à leurs missions (C-005)",
-      "Migration 0106, `.sql` générés intouchés, SQLSTATE libres hors CL065 à CL070 (C-006)"
+      "Migrations 0106 à 0109, `.sql` générés intouchés, SQLSTATE libres hors CL065 à CL070 (C-006)"
     ],
     "cas_limites": [
       "Paiement PSP confirmé deux fois (webhook rejoué) : une seule conversion",
       "Achat au guichet annulé dans la fenêtre d'annulation : conversion et dette annulées ensemble",
       "Écart de caisse à la fermeture : la dette suit le compté",
       "Événement sans achat au guichet : aucune dette, règlement possible",
-      "Devise de l'événement différente de celle du compte de la plateforme : refusé",
+      "Devise différente d'un autre événement : aucun refus, une position par devise (limite réalisée : 409 sur /platform/cash-position s'il y a plusieurs devises)",
       "Versement du détenteur supérieur à sa dette : refusé, jamais converti en UV",
       "Dette jamais versée : passage en créance sur le prestataire après 15 jours, à deux personnes"
     ],

@@ -29,7 +29,7 @@
 <rect x="1432.45" y="785.72" width="217.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <rect x="1525.0" y="868.72" width="420" height="56" rx="12" ry="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
 <polyline points="1341.5,974.72 580.5,974.72" fill="none" stroke="#DC2626" stroke-width="2"/><polygon points="580.5,974.72 599.8068163615882,964.1726381507076 599.8068163615882,985.2673618492925" fill="#DC2626" stroke="#DC2626" stroke-width="1"/>
-<rect x="747.2" y="937.72" width="425.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="710.8" y="937.72" width="498.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="966.0,1050.72 1339.5,1050.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1339.5,1050.72 1320.1931836384117,1061.2673618492925 1320.1931836384117,1040.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
 <rect x="966.95" y="1013.72" width="373.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="1353.5,1126.72 1727.0,1126.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,1126.72 1707.6931836384117,1137.2673618492925 1707.6931836384117,1116.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
@@ -38,7 +38,7 @@
 <rect x="762.8" y="1165.72" width="394.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Achat d&#x27;UV au guichet : conversion, dette, règlement refusé puis accepté</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Une transaction convertit l&#x27;argent en UV ; la caisse devient une dette du guichet envers la plateforme, versée avant le règlement</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, approuvé, non fusionné</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal du guichet</text>
 <text x="572.5" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Organisateur</text>
 <text x="960.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plateforme</text>
@@ -48,7 +48,7 @@
 <text x="34.0" y="293.77000000000004" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">1</text>
 <text x="1541.25" y="347.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">TOPUP_CASH : A-CAISSE vers C-CONVERSION vers L-WAL-P</text>
 <text x="34.0" y="369.77000000000004" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">2</text>
-<text x="1735.0" y="444.99499999999995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">Garde : C-CONVERSION soldé, sinon refus</text>
+<text x="1735.0" y="444.99499999999995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">Garde : C-CONVERSION soldé, sinon CL007</text>
 <text x="34.0" y="445.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">3</text>
 <text x="766.25" y="499.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">5 000 UV sur le bracelet ; dette du guichet +5 000</text>
 <text x="34.0" y="521.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">4</text>
@@ -62,7 +62,7 @@
 <text x="34.0" y="825.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
 <text x="1735.0" y="900.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Refus CL019 DESK_DEBT_OPEN : 5 000 dus</text>
 <text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
-<text x="960.0" y="955.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Règlement refusé, motif : dette ouverte</text>
+<text x="960.0" y="955.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">409 : règlement refusé, dette de 5 000 ouverte</text>
 <text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
 <text x="1153.75" y="1031.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Dépôt de 5 000 reçu (CASH_DEPOSIT)</text>
 <text x="34.0" y="1053.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">11</text>
@@ -70,7 +70,8 @@
 <text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">12</text>
 <text x="960.0" y="1183.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Nouvelle demande : règlement accepté</text>
 <text x="34.0" y="1205.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">13</text>
-<text x="60" y="1281.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 03/12/2026 (mission J, ADR-313, plan.md IC-02 et IC-03) : prévu, non implémenté. A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet ; A-BANQUE est à la plateforme.</text>
-<text x="60" y="1306.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Un dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT. La dette peut être passée en créance sur le prestataire après 15 jours, à deux personnes (hors schéma).</text>
+<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Réalisé et approuvé le 04/12/2026 (mission J, ADR-313, lots WP01 à WP10), non fusionné. A-CAISSE-série et A-TRANSIT sont au nom du détenteur du guichet.</text>
+<text x="60" y="1293.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">A-BANQUE est à la plateforme. Un dépôt supérieur à la dette est refusé par le solde non négatif de A-TRANSIT.</text>
+<text x="60" y="1318.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors schéma : passage en créance après 15 jours, à deux personnes, prouvé par les services seulement (accès HTTP de la plateforme reporté, ADR-315).</text>
 </g>
 </svg>
