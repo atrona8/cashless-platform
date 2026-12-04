@@ -738,6 +738,11 @@ ADR des patchs renumérotés 243 à 306. Puis :
   **Risques restants (ADR-317, OP-N246, décision du porteur du 04/12/2026 : bloquent la production)** : clé de
   chiffrement des sessions dans la configuration du processus (mission d'hébergement, KMS) ; adresse du client
   dépendante du proxy et plafond global des connexions en cours (mission 13, recette : proxy et limitation de débit).
+- **Refonte visuelle du back-office (mission 14c, décision du porteur du 04/12/2026)** : apparence des maquettes PC v2
+  transmises par le supérieur du porteur (`docs/maquettes-backoffice-v2/`, référence non normative) appliquée aux
+  écrans existants — coque par profil, barre du haut, composants communs, talon à deux signatures, piste des six étapes,
+  formats F CFA — sans route nouvelle ; carte des 62 écrans des maquettes face au contrat pour découper la suite (les
+  maquettes supposent la SPEC 2.0 et des routes absentes de `openapi.yaml`).
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

@@ -1,0 +1,3523 @@
+[
+ {
+  "id": "COM-01",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Connexion",
+  "statut_v2": "inchangé",
+  "objectif": "Ouvrir une session au back-office avec son compte du serveur d’identité.",
+  "vient_de": [
+   "Lien du back-office",
+   "COM-02"
+  ],
+  "mene_a": [
+   "COM-03",
+   "Espace du profil (tableau de bord)"
+  ],
+  "regles": [
+   "Un seul formulaire pour tous les profils : le rôle et la portée sont relus en base après la connexion, jamais pris du jeton.",
+   "Langue fr/en en haut à droite ; la préférence est gardée dans « Mon compte ».",
+   "Erreur : « Adresse ou mot de passe incorrect. » Après 5 essais faux : « Compte bloqué 15 min. Réessayez plus tard ou demandez à votre administrateur. »",
+   "Les caissiers et les vendeurs n’ont pas accès au back-office : message explicite si un tel compte tente de se connecter."
+  ],
+  "changements_spec2": [],
+  "url": "/connexion?retour={url}",
+  "acces": "Public. Toute personne qui a un compte du serveur d’identité ; le rôle et la portée sont relus en base après la connexion.",
+  "etats": [
+   "Formulaire vide",
+   "Erreur d’identifiants",
+   "Compte bloqué 15 min après 5 essais",
+   "Compte sans accès au back-office (caissier, vendeur)"
+  ],
+  "actions": [
+   {
+    "action": "Se connecter, un seul rôle",
+    "cible": "Accueil du profil",
+    "condition": "redirection vers PLT-01, OPE-01, ORG-01, SUP-01 ou MCH-01, ou vers {retour}"
+   },
+   {
+    "action": "Se connecter, plusieurs rôles",
+    "cible": "COM-03",
+    "condition": ""
+   },
+   {
+    "action": "Mot de passe oublié",
+    "cible": "Serveur d’identité",
+    "condition": "page externe, e-mail de réinitialisation"
+   },
+   {
+    "action": "Changer de langue FR / EN",
+    "cible": "COM-01",
+    "condition": "préférence gardée dans le navigateur"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "401 identifiants",
+    "cas": "Adresse ou mot de passe faux",
+    "message": "« Adresse ou mot de passe incorrect. »"
+   },
+   {
+    "code": "423 bloqué",
+    "cas": "5 essais faux",
+    "message": "« Compte bloqué 15 min. Réessayez plus tard ou demandez à votre administrateur. »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle CASHIER, VENDOR ou PERSONALIZER seul",
+    "message": "« Votre compte sert aux terminaux, pas au back-office. »"
+   },
+   {
+    "code": "Compte retiré",
+    "cas": "Rôle retiré ou personne désactivée",
+    "message": "« Ce compte n’a plus d’accès. Contactez votre administrateur. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/COM-01.svg",
+   "png": "png/COM-01.png",
+   "html": "html/COM-01.html"
+  }
+ },
+ {
+  "id": "COM-02",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Activer mon compte (invitation)",
+  "statut_v2": "inchangé",
+  "objectif": "Première connexion d’une personne invitée : choisir son mot de passe et accepter son rôle.",
+  "vient_de": [
+   "E-mail d’invitation (OPE-03, ORG-07, MCH-08)"
+  ],
+  "mene_a": [
+   "COM-01",
+   "COM-03"
+  ],
+  "regles": [
+   "Le lien d’invitation est à usage unique ; expiré : « Ce lien a expiré. Demandez une nouvelle invitation à la personne qui vous a invité. »",
+   "Le rôle et la portée sont affichés en clair avant l’activation.",
+   "Règles du mot de passe affichées sous le champ, cochées au fil de la saisie."
+  ],
+  "changements_spec2": [],
+  "url": "/invitation/{jeton}",
+  "acces": "Public, avec le lien d’invitation à usage unique (72 h). Invitations envoyées par OPE-03, ORG-07 et MCH-08, depuis le compte e-mail du prestataire.",
+  "etats": [
+   "Invitation valide : rôle et portée affichés",
+   "Lien expiré",
+   "Lien déjà utilisé",
+   "Mot de passe trop faible"
+  ],
+  "actions": [
+   {
+    "action": "Activer mon compte",
+    "cible": "COM-03 ou accueil du profil",
+    "condition": "compte créé, rôle attribué, journal d’audit"
+   },
+   {
+    "action": "Lien expiré : demander une nouvelle invitation",
+    "cible": "—",
+    "condition": "texte seulement : la personne qui a invité renvoie l’invitation"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "410 expiré",
+    "cas": "Plus de 72 h",
+    "message": "« Ce lien a expiré. Demandez une nouvelle invitation à la personne qui vous a invité. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Lien déjà utilisé",
+    "message": "« Ce lien a déjà servi. Connectez-vous. » + lien vers COM-01"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Mot de passe hors règles",
+    "message": "Règle non remplie cochée en rouge sous le champ"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/COM-02.svg",
+   "png": "png/COM-02.png",
+   "html": "html/COM-02.html"
+  }
+ },
+ {
+  "id": "COM-03",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Choisir un espace",
+  "statut_v2": "inchangé",
+  "objectif": "Une même personne peut avoir plusieurs rôles (organisateur, superviseur d’un événement…) : elle choisit l’espace de travail.",
+  "vient_de": [
+   "COM-01"
+  ],
+  "mene_a": [
+   "PLT-01",
+   "OPE-01",
+   "ORG-01",
+   "SUP-01",
+   "MCH-01"
+  ],
+  "regles": [
+   "Écran sauté si la personne n’a qu’un rôle.",
+   "Le sélecteur d’espace reste disponible en haut de la barre latérale.",
+   "Un rôle de superviseur affiche la fin de validité (passage de l’événement en « Clôturé »)."
+  ],
+  "changements_spec2": [],
+  "url": "/espaces",
+  "acces": "Toute personne connectée qui a au moins deux rôles ; sauté sinon.",
+  "etats": [
+   "Liste des espaces : prestataire, organisateur, événement (superviseur), commerçant",
+   "Superviseur : fin de validité à la clôture de l’événement",
+   "Événement clôturé : espace superviseur absent"
+  ],
+  "actions": [
+   {
+    "action": "Choisir un espace",
+    "cible": "PLT-01, OPE-01, ORG-01, SUP-01 ou MCH-01",
+    "condition": "le choix est mémorisé ; sélecteur d’espace en haut de la barre latérale"
+   },
+   {
+    "action": "Se déconnecter",
+    "cible": "COM-01",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle retiré entre-temps",
+    "message": "Espace retiré de la liste au rechargement"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/COM-03.svg",
+   "png": "png/COM-03.png",
+   "html": "html/COM-03.html"
+  }
+ },
+ {
+  "id": "COM-04",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Demandes d’approbation",
+  "statut_v2": "modifié",
+  "objectif": "Boîte commune des actions à deux personnes : ce que je dois valider, et ce que j’ai demandé.",
+  "vient_de": [
+   "Barre latérale",
+   "Icône tampon de la barre du haut",
+   "Toute action à deux personnes"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Onglets : « À valider par moi » (défaut), « Mes demandes », « Décidées ». Le nombre sur l’icône tampon = « À valider par moi ».",
+   "Une demande que j’ai créée n’apparaît jamais dans « À valider par moi » : la base refuse auteur = valideur.",
+   "Expiration : 24 h ; une demande expirée passe dans « Décidées » avec l’état « Expirée ».",
+   "La liste n’affiche que les demandes de ma portée (prestataire, organisateur, événement)."
+  ],
+  "changements_spec2": [
+   "Plus de demande de remboursement (ADR-292).",
+   "Nouvelles actions : passage en cours, au règlement et à la clôture (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), limites hors ligne (OFFLINE_LIMITS_CHANGE), moyens de paiement de l’app (APP_PSP_SELECTION) (ADR-295)."
+  ],
+  "url": "/approbations?onglet=a-valider | mes-demandes | decidees",
+  "acces": "Tout profil qui peut créer ou valider une action à deux personnes : plateforme, prestataire, organisateur, superviseur. Seulement les demandes de sa portée.",
+  "etats": [
+   "À valider par moi (défaut), Mes demandes, Décidées",
+   "Vide : « Aucune demande ne vous attend. »",
+   "Demande expirée : dans Décidées, état « Expirée »"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir une demande",
+    "cible": "COM-05",
+    "condition": ""
+   },
+   {
+    "action": "Icône tampon (barre du haut)",
+    "cible": "COM-04",
+    "condition": "nombre = demandes à valider par moi"
+   },
+   {
+    "action": "Filtrer par action, événement",
+    "cible": "COM-04",
+    "condition": "filtres dans l’URL"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "—",
+    "cas": "Ma propre demande",
+    "message": "N’apparaît jamais dans « À valider par moi » (auteur ≠ valideur)"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/COM-04.svg",
+   "png": "png/COM-04.png",
+   "html": "html/COM-04.html"
+  }
+ },
+ {
+  "id": "COM-05",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Détail d’une demande et décision",
+  "statut_v2": "modifié",
+  "objectif": "Voir les paramètres exacts figés de la demande et ses conséquences, puis approuver ou refuser.",
+  "vient_de": [
+   "COM-04",
+   "ORG-17",
+   "Notification"
+  ],
+  "mene_a": [
+   "COM-04 (demande « Exécutée » ou « Échouée »)",
+   "ORG-17"
+  ],
+  "regles": [
+   "Talon à deux signatures : l’auteur à gauche, la seconde personne à droite.",
+   "Refuser exige une note (champ obligatoire, visible de l’auteur).",
+   "À l’approbation, l’action s’exécute une seule fois avec les paramètres figés ; résultat « Exécutée » ou « Échouée » avec la raison (par exemple une condition qui n’est plus remplie).",
+   "Le valideur doit avoir le rôle exigé sur la même portée (ici ORGANIZER_ADMIN de l’organisateur), sinon les boutons sont absents et une phrase dit pourquoi.",
+   "Pour un passage d’étape, le bloc « Ce qui se passera » liste les écritures automatiques : elles sont irréversibles."
+  ],
+  "changements_spec2": [
+   "Exemple remplacé : le passage d’un événement au règlement, désormais à deux personnes (EVENT_SETTLE, ADR-295).",
+   "Un versement n’est plus une action à deux : il est préparé par le système puis validé par celui qui paie (ADR-296)."
+  ],
+  "url": "/approbations/{demandeId}",
+  "acces": "Auteur (lecture) ; valideur : rôle exigé par l’action, sur la même portée, différent de l’auteur.",
+  "etats": [
+   "PENDING : talon à deux signatures, boutons",
+   "APPROVED puis EXECUTED : référence de l’écriture",
+   "FAILED : raison (condition plus remplie)",
+   "REJECTED : note du refus",
+   "EXPIRED : après 24 h",
+   "Lecture seule : je suis l’auteur, ou je n’ai pas le rôle"
+  ],
+  "actions": [
+   {
+    "action": "Approuver",
+    "cible": "COM-04",
+    "condition": "exécute une fois l’action avec les paramètres figés"
+   },
+   {
+    "action": "Refuser (note obligatoire)",
+    "cible": "COM-04",
+    "condition": "la note est visible de l’auteur"
+   },
+   {
+    "action": "Retour",
+    "cible": "COM-04 ou écran d’origine (ORG-17…)",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 APPROVAL_INVALID (CL023)",
+    "cas": "Expirée, déjà décidée, ou décidée par son auteur",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle ou portée du valideur insuffisants",
+    "message": "Boutons absents ; « Seul un administrateur de l’organisateur peut valider cette demande. »"
+   },
+   {
+    "code": "FAILED + CL019 CLOSING_CONDITION_NOT_MET",
+    "cas": "Passage d’étape dont une condition n’est plus remplie",
+    "message": "Demande « Échouée », la condition est nommée ; refaire la demande depuis ORG-17"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Refus sans note",
+    "message": "Champ note en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/COM-05.svg",
+   "png": "png/COM-05.png",
+   "html": "html/COM-05.html"
+  }
+ },
+ {
+  "id": "COM-06",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Journal d’audit",
+  "statut_v2": "inchangé",
+  "objectif": "Retrouver qui a fait quoi, quand, d’où, avec les valeurs avant et après.",
+  "vient_de": [
+   "Barre latérale",
+   "Lien « Historique » des fiches"
+  ],
+  "mene_a": [
+   "Détail d’une ligne (panneau)"
+  ],
+  "regles": [
+   "Journal en ajout seul : aucune action de modification.",
+   "Filtres : période, personne, action, objet. Export CSV.",
+   "Chaque ligne d’une action à deux personnes affiche l’auteur et le valideur."
+  ],
+  "changements_spec2": [],
+  "url": "/journal?du=&au=&personne=&action=",
+  "acces": "Plateforme (ses propres actions et la redevance), prestataire, organisateur : leur portée. Lecture seule.",
+  "etats": [
+   "Liste des actions avec valideur",
+   "Vide sur la période",
+   "Export en préparation"
+  ],
+  "actions": [
+   {
+    "action": "Filtrer",
+    "cible": "COM-06",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir une ligne",
+    "cible": "Panneau de détail",
+    "condition": "valeurs avant et après"
+   },
+   {
+    "action": "Exporter en CSV",
+    "cible": "Téléchargement",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Superviseur ou commerçant",
+    "message": "Entrée absente du menu ; URL directe refusée"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/COM-06.svg",
+   "png": "png/COM-06.png",
+   "html": "html/COM-06.html"
+  }
+ },
+ {
+  "id": "COM-07",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Mon compte",
+  "statut_v2": "inchangé",
+  "objectif": "Préférences personnelles : langue, mot de passe, sessions ouvertes.",
+  "vient_de": [
+   "Avatar de la barre latérale",
+   "Menu « Plus » sur téléphone"
+  ],
+  "mene_a": [
+   "COM-01 (après déconnexion)"
+  ],
+  "regles": [
+   "Langue : français ou anglais (back-office en deux langues).",
+   "« Se déconnecter partout » coupe toutes les sessions ouvertes."
+  ],
+  "changements_spec2": [],
+  "url": "/compte",
+  "acces": "Toute personne connectée.",
+  "etats": [
+   "Profil, préférences, sessions ouvertes"
+  ],
+  "actions": [
+   {
+    "action": "Changer la langue",
+    "cible": "COM-07",
+    "condition": "fr ou en, appliquée à toute l’interface"
+   },
+   {
+    "action": "Changer mon mot de passe",
+    "cible": "Serveur d’identité",
+    "condition": ""
+   },
+   {
+    "action": "Fermer une session",
+    "cible": "COM-07",
+    "condition": ""
+   },
+   {
+    "action": "Se déconnecter partout",
+    "cible": "COM-01",
+    "condition": "toutes les sessions coupées"
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/COM-07.svg",
+   "png": "png/COM-07.png",
+   "html": "html/COM-07.html"
+  }
+ },
+ {
+  "id": "PLT-01",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Vue d’ensemble de la plateforme",
+  "statut_v2": "modifié",
+  "objectif": "Suivre les prestataires, les volumes par devise, les contrôles permanents et la redevance à valider.",
+  "vient_de": [
+   "COM-01",
+   "COM-03"
+  ],
+  "mene_a": [
+   "PLT-02",
+   "PLT-07",
+   "COM-04"
+  ],
+  "regles": [
+   "Pas de grille de cartes : une ligne de chiffres, puis les listes à traiter.",
+   "Les contrôles permanents en échec remontent en premier, avec le grand livre concerné.",
+   "Montants toujours avec la devise ; aucun total mélangeant deux devises."
+  ],
+  "changements_spec2": [
+   "« Recharges » devient « Achats d’UV » ; les achats dans l’app sont suivis à part (grand livre de l’app de chaque prestataire).",
+   "Nouveau contrôle permanent : écart de liaison entre le grand livre de l’app et les événements (liaison_drift, G10).",
+   "Colonne « Mode de l’app » par prestataire."
+  ],
+  "url": "/plateforme",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Contrôles permanents en échec en tête (écart de liaison, invariants, scellement)",
+   "Redevance à valider",
+   "Prestataires et mode de l’app"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir un contrôle en échec",
+    "cible": "Détail du contrôle",
+    "condition": "grand livre concerné"
+   },
+   {
+    "action": "Redevance à valider",
+    "cible": "PLT-07",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir un prestataire",
+    "cible": "PLT-03",
+    "condition": ""
+   },
+   {
+    "action": "Icône tampon",
+    "cible": "COM-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/PLT-01.svg",
+   "png": "png/PLT-01.png",
+   "html": "html/PLT-01.html"
+  }
+ },
+ {
+  "id": "PLT-02",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Prestataires",
+  "statut_v2": "inchangé",
+  "objectif": "Lister, chercher et créer les prestataires (tenants).",
+  "vient_de": [
+   "PLT-01",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "PLT-03",
+   "Nouveau prestataire (formulaire)"
+  ],
+  "regles": [
+   "Le code public du prestataire (operator_public_code) est affiché et copiable.",
+   "Créer un prestataire invite son premier administrateur par e-mail."
+  ],
+  "changements_spec2": [],
+  "url": "/plateforme/prestataires",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Liste, recherche, état (actif, en préparation)"
+  ],
+  "actions": [
+   {
+    "action": "Nouveau prestataire",
+    "cible": "Formulaire",
+    "condition": "invite son premier OPERATOR_ADMIN par e-mail"
+   },
+   {
+    "action": "Ouvrir",
+    "cible": "PLT-03",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Code public déjà pris",
+    "message": "« Ce code est déjà utilisé par un autre prestataire. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/PLT-02.svg",
+   "png": "png/PLT-02.png",
+   "html": "html/PLT-02.html"
+  }
+ },
+ {
+  "id": "PLT-03",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Fiche d’un prestataire",
+  "statut_v2": "inchangé",
+  "objectif": "Voir le contrat plateforme–prestataire en vigueur, ses versions, la redevance et les réglages propres.",
+  "vient_de": [
+   "PLT-02"
+  ],
+  "mene_a": [
+   "PLT-04",
+   "PLT-07"
+  ],
+  "regles": [
+   "Onglets : Contrat, Redevance, Réglages, Administrateurs.",
+   "Un contrat ne se modifie jamais : « Nouvelle version » crée une version à valider par une seconde personne.",
+   "Réglages par prestataire : délai et mode de confirmation de ses versements, contestation vers le haut."
+  ],
+  "changements_spec2": [],
+  "url": "/plateforme/prestataires/{ope}",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Onglets Contrat, Redevance, Réglages, Administrateurs",
+   "Contrat en vigueur et versions"
+  ],
+  "actions": [
+   {
+    "action": "Nouvelle version du contrat",
+    "cible": "PLT-04",
+    "condition": ""
+   },
+   {
+    "action": "Redevance",
+    "cible": "PLT-07",
+    "condition": "filtré sur ce prestataire"
+   },
+   {
+    "action": "Réglages : délai, confirmation, contestation",
+    "cible": "Formulaire",
+    "condition": "réglés par la plateforme pour ce prestataire"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "404 NOT_FOUND",
+    "cas": "Prestataire inconnu",
+    "message": "Page « Introuvable »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/PLT-03.svg",
+   "png": "png/PLT-03.png",
+   "html": "html/PLT-03.html"
+  }
+ },
+ {
+  "id": "PLT-04",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Nouvelle version du contrat plateforme–prestataire",
+  "statut_v2": "inchangé",
+  "objectif": "Préparer une version du contrat, envoyée en demande d’approbation (PLATFORM_CONTRACT_VERSION).",
+  "vient_de": [
+   "PLT-03"
+  ],
+  "mene_a": [
+   "COM-05 (seconde personne)",
+   "PLT-03"
+  ],
+  "regles": [
+   "Date d’effet : « maintenant » par défaut, jamais avant la version précédente.",
+   "Le bouton dit exactement ce qui se passe : « Envoyer pour validation ». Confirmation : « Demande envoyée. Une seconde personne de la plateforme doit la valider. »",
+   "Les champs repris de la version en vigueur sont pré-remplis ; les valeurs changées sont signalées."
+  ],
+  "changements_spec2": [],
+  "url": "/plateforme/prestataires/{ope}/contrat/nouvelle-version",
+  "acces": "PLATFORM_ADMIN (auteur) ; un autre PLATFORM_ADMIN valide (PLATFORM_CONTRACT_VERSION).",
+  "etats": [
+   "Champs pré-remplis, valeurs changées signalées"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05 (autre personne)",
+    "condition": "202, demande PENDING ; message « Demande envoyée. »"
+   },
+   {
+    "action": "Annuler",
+    "cible": "PLT-03",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Date d’effet avant la version précédente",
+    "message": "« La date d’effet doit suivre celle de la version 2. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/PLT-04.svg",
+   "png": "png/PLT-04.png",
+   "html": "html/PLT-04.html"
+  }
+ },
+ {
+  "id": "PLT-05",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Profils de législation",
+  "statut_v2": "modifié",
+  "objectif": "Tenir, par pays, les bornes que la configuration ne peut pas franchir : plafonds, modes de l’app, délais, taxes, casse.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "PLT-06"
+  ],
+  "regles": [
+   "Lecture seule pour les prestataires ; écriture par la plateforme seulement, à deux personnes.",
+   "Les valeurs non confirmées par le juriste portent la mention « Provisoire » : elles ne doivent jamais paraître validées.",
+   "Modes de l’app, du plus étroit au plus large : Aucun usage, Achat sur bracelet, Achat sur bracelet et QR, Portefeuille de l’app."
+  ],
+  "changements_spec2": [
+   "Nouvelle colonne : modes de l’app permis dans le pays (app_modes_allowed) ; « Aucun usage » tant que l’avis écrit du juriste manque (ADR-296).",
+   "Nouvelle colonne : délai des versements par défaut (3 jours ouvrés, ADR-296).",
+   "Colonne « Réclamations tardives » retirée : la casse est définitive (ADR-292)."
+  ],
+  "url": "/plateforme/legislation",
+  "acces": "PLATFORM_ADMIN ; lecture seule pour les prestataires (accès par leur fiche).",
+  "etats": [
+   "Pays, version, modes de l’app permis, plafonds, délai de versement",
+   "« Provisoire » tant que le juriste n’a pas confirmé"
+  ],
+  "actions": [
+   {
+    "action": "Nouvelle version",
+    "cible": "PLT-06",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/PLT-05.svg",
+   "png": "png/PLT-05.png",
+   "html": "html/PLT-05.html"
+  }
+ },
+ {
+  "id": "PLT-06",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Nouvelle version d’un profil de législation",
+  "statut_v2": "modifié",
+  "objectif": "Changer une borne légale ou les modes de l’app permis, à deux personnes.",
+  "vient_de": [
+   "PLT-05"
+  ],
+  "mene_a": [
+   "COM-05",
+   "PLT-05"
+  ],
+  "regles": [
+   "Un mode plus large ne se coche qu’avec l’avis écrit du juriste joint ; sans pièce jointe, la case reste grisée avec la raison.",
+   "Retirer un mode permis : les prestataires qui l’avaient choisi passent au mode permis le plus large ; l’écran les liste avant l’envoi.",
+   "Avant l’envoi, l’écran liste les événements dont la configuration deviendrait hors bornes."
+  ],
+  "changements_spec2": [
+   "Bloc « App festivalier » : modes permis, cochés seulement avec l’avis écrit du juriste joint (ADR-296).",
+   "Délai des versements par défaut du pays (ADR-296).",
+   "Retirés : délai minimal de remboursement, réclamations tardives, destination « aucune casse » (ADR-292)."
+  ],
+  "url": "/plateforme/legislation/{pays}/nouvelle-version",
+  "acces": "PLATFORM_ADMIN (auteur et valideur différents, JURISDICTION_LIMITS_CHANGE).",
+  "etats": [
+   "Modes de l’app : case grisée sans avis du juriste joint",
+   "Liste des événements qui deviendraient hors bornes",
+   "Liste des prestataires dont le mode serait réduit"
+  ],
+  "actions": [
+   {
+    "action": "Joindre l’avis du juriste",
+    "cible": "PLT-06",
+    "condition": "active les modes plus larges"
+   },
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "202 PENDING"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Mode coché sans avis joint",
+    "message": "« Joignez l’avis écrit du juriste pour permettre ce mode. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/PLT-06.svg",
+   "png": "png/PLT-06.png",
+   "html": "html/PLT-06.html"
+  }
+ },
+ {
+  "id": "PLT-07",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Redevance : versements à valider",
+  "statut_v2": "modifié",
+  "objectif": "Valider la redevance due par chaque prestataire ; le prestataire fait ensuite le virement et le confirme.",
+  "vient_de": [
+   "PLT-01",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05",
+   "Bloquer un versement (fenêtre)"
+  ],
+  "regles": [
+   "La plateforme valide, le prestataire paie et confirme (ADR-286, gardé par ADR-296).",
+   "Deux origines : les événements clôturés, et l’arrêté mensuel du grand livre de l’app de chaque prestataire.",
+   "Contestation vers le haut : selon le réglage par prestataire, un versement peut être « Contesté » ou « Bloqué », avec motif et durée maximale.",
+   "Bloquer exige un motif visible du prestataire."
+  ],
+  "changements_spec2": [
+   "Nouvelle ligne : la redevance de l’arrêté mensuel du grand livre de l’app (ADR-295).",
+   "Règle « celui qui paie valide » : la redevance reste l’exception, validée par la plateforme (ADR-296)."
+  ],
+  "url": "/plateforme/redevance?onglet=a-valider",
+  "acces": "PLATFORM_ADMIN : valide seulement la redevance (exception à « celui qui paie valide »).",
+  "etats": [
+   "À valider, À payer, Payés, Bloqués",
+   "Contesté (motif du prestataire)",
+   "Origine : événements clôturés ou arrêté mensuel de l’app"
+  ],
+  "actions": [
+   {
+    "action": "Valider",
+    "cible": "À payer",
+    "condition": "le prestataire fait le virement et le confirme"
+   },
+   {
+    "action": "Bloquer (motif obligatoire)",
+    "cible": "Bloqués",
+    "condition": "motif visible du prestataire ; débloqué par la plateforme"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 PAYOUT_EXCEEDS_ENTITLEMENT (CL055)",
+    "cas": "Montant supérieur au droit disponible",
+    "message": "Versement non validable, signalé à l’exploitation"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Blocage sans motif",
+    "message": "Champ motif en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/PLT-07.svg",
+   "png": "png/PLT-07.png",
+   "html": "html/PLT-07.html"
+  }
+ },
+ {
+  "id": "PLT-08",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Calendriers des jours ouvrés",
+  "statut_v2": "inchangé",
+  "objectif": "Tenir les jours fermés par pays (week-ends, fériés fixes, fêtes à date variable).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "Ajouter un jour fermé (fenêtre)"
+  ],
+  "regles": [
+   "Rappel automatique en début d’année : saisir les fêtes à date variable (Tabaski, Korité, Maouloud…).",
+   "Un prestataire peut ajouter ses propres jours fermés dans ses préférences (OPE-11)."
+  ],
+  "changements_spec2": [],
+  "url": "/plateforme/jours-ouvres?pays=SN",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Fêtes à date variable à saisir signalées en début d’année"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un jour fermé",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Date déjà fermée",
+    "message": "« Ce jour est déjà fermé. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/PLT-08.svg",
+   "png": "png/PLT-08.png",
+   "html": "html/PLT-08.html"
+  }
+ },
+ {
+  "id": "PLT-09",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Identité et SMS",
+  "statut_v2": "inchangé",
+  "objectif": "Régler le serveur d’identité commun et le choix du compte SMS de chaque prestataire.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "—"
+  ],
+  "regles": [
+   "Un seul serveur d’identité pour toute la plateforme ; comptes séparés par prestataire.",
+   "sms_operator_choice : la plateforme autorise ou non un prestataire à utiliser son propre compte SMS.",
+   "Les secrets ne s’affichent jamais : seuls leur état et la date de dernière rotation."
+  ],
+  "changements_spec2": [],
+  "url": "/plateforme/identite-sms",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Serveur d’identité, compte SMS par prestataire ; secrets jamais affichés"
+  ],
+  "actions": [
+   {
+    "action": "Autoriser un prestataire à son propre compte SMS",
+    "cible": "PLT-09",
+    "condition": "sms_operator_choice"
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/PLT-09.svg",
+   "png": "png/PLT-09.png",
+   "html": "html/PLT-09.html"
+  }
+ },
+ {
+  "id": "OPE-01",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Tableau de bord du prestataire",
+  "statut_v2": "modifié",
+  "objectif": "Voir les événements en cours de ses organisateurs, les alertes et les versements à traiter.",
+  "vient_de": [
+   "COM-01",
+   "COM-03"
+  ],
+  "mene_a": [
+   "OPE-04",
+   "OPE-09",
+   "OPE-12",
+   "COM-04"
+  ],
+  "regles": [
+   "Ordre : ce qui demande une action d’abord (escalades, anomalies de l’app, approbations, versements), puis l’activité.",
+   "Une escalade de clôture arrive après trois rappels sans action à l’organisateur ; le prestataire contacte l’organisateur, il ne peut pas faire avancer l’événement à sa place."
+  ],
+  "changements_spec2": [
+   "Alerte de passerelle retirée (passerelle en V2, ADR-294).",
+   "Nouvelle alerte : escalade d’un rappel de clôture après trois rappels sans action (ADR-295).",
+   "« Recharges » devient « Achats d’UV » ; achats dans l’app et au guichet distingués."
+  ],
+  "url": "/prestataire",
+  "acces": "OPERATOR_ADMIN de ce prestataire.",
+  "etats": [
+   "Escalades de clôture en tête",
+   "Anomalies de l’app (paiement trop tard)",
+   "Événements en cours, achats du jour"
+  ],
+  "actions": [
+   {
+    "action": "Contacter l’organisateur (escalade)",
+    "cible": "OPE-04",
+    "condition": "le prestataire ne fait pas avancer l’événement"
+   },
+   {
+    "action": "Ouvrir le grand livre de l’app",
+    "cible": "OPE-12",
+    "condition": ""
+   },
+   {
+    "action": "Versements à traiter",
+    "cible": "OPE-09",
+    "condition": ""
+   },
+   {
+    "action": "Icône tampon",
+    "cible": "COM-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/OPE-01.svg",
+   "png": "png/OPE-01.png",
+   "html": "html/OPE-01.html"
+  }
+ },
+ {
+  "id": "OPE-02",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Organisateurs",
+  "statut_v2": "modifié",
+  "objectif": "Lister et créer les organisateurs du prestataire.",
+  "vient_de": [
+   "Barre latérale",
+   "OPE-01"
+  ],
+  "mene_a": [
+   "OPE-03",
+   "OPE-04"
+  ],
+  "regles": [
+   "Le prestataire ne crée ni commerçant, ni vendeur, ni caissier, ni superviseur (décision Q1) : ces actions n’apparaissent pas dans ses écrans."
+  ],
+  "changements_spec2": [
+   "Colonne « Carte bancaire » retirée : les moyens de paiement sont ceux du prestataire, réglés une fois pour l’app (ADR-293).",
+   "Délai de versement par défaut : celui du pays (3 jours ouvrés)."
+  ],
+  "url": "/prestataire/organisateurs",
+  "acces": "OPERATOR_ADMIN.",
+  "etats": [
+   "Liste, délai de versement, contestation, état de l’invitation"
+  ],
+  "actions": [
+   {
+    "action": "Nouvel organisateur",
+    "cible": "OPE-03",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir",
+    "cible": "OPE-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/OPE-02.svg",
+   "png": "png/OPE-02.png",
+   "html": "html/OPE-02.html"
+  }
+ },
+ {
+  "id": "OPE-03",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Nouvel organisateur",
+  "statut_v2": "inchangé",
+  "objectif": "Créer l’organisateur et inviter son premier administrateur.",
+  "vient_de": [
+   "OPE-02"
+  ],
+  "mene_a": [
+   "OPE-04",
+   "COM-02 (côté invité)"
+  ],
+  "regles": [
+   "L’invitation part par le compte e-mail du prestataire (ADR-277). Si aucun compte d’envoi n’est enregistré, le bouton est remplacé par un lien vers OPE-11.",
+   "Après création : « Organisateur créé. Invitation envoyée à khady.sarr@sabar-prod.sn. » puis ouverture de la fiche pour créer le contrat."
+  ],
+  "changements_spec2": [],
+  "url": "/prestataire/organisateurs/nouveau",
+  "acces": "OPERATOR_ADMIN. Compte d’envoi des e-mails exigé (OPE-11).",
+  "etats": [
+   "Sans compte d’envoi : bouton remplacé par un lien vers OPE-11"
+  ],
+  "actions": [
+   {
+    "action": "Créer et envoyer l’invitation",
+    "cible": "OPE-04",
+    "condition": "invitation ORGANIZER_ADMIN, 72 h → COM-02"
+   },
+   {
+    "action": "Annuler",
+    "cible": "OPE-02",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Adresse invalide ou NINEA mal formé",
+    "message": "Champ en erreur"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Adresse déjà administratrice chez ce prestataire",
+    "message": "« Cette personne a déjà un compte : attribuez-lui le rôle. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-03.svg",
+   "png": "png/OPE-03.png",
+   "html": "html/OPE-03.html"
+  }
+ },
+ {
+  "id": "OPE-04",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Fiche d’un organisateur",
+  "statut_v2": "modifié",
+  "objectif": "Contrat, versements et réglages propres à un organisateur.",
+  "vient_de": [
+   "OPE-02",
+   "OPE-01"
+  ],
+  "mene_a": [
+   "OPE-05"
+  ],
+  "regles": [
+   "Onglets : Contrat, Versements, Événements, Administrateurs.",
+   "Réglages de la relation : délai de versement (défaut du pays), confirmation du virement à une ou deux personnes, contestation vers le haut."
+  ],
+  "changements_spec2": [
+   "Onglet « Moyens de paiement » retiré : ils sont réglés une fois par le prestataire (OPE-06, ADR-293).",
+   "Contrat sans assiette des frais ni payeur des contestations carte (retirés, ADR-292, ADR-295).",
+   "Versements : celui qui paie valide ; quand le prestataire détient l’argent du guichet, il valide le versement de l’organisateur (ADR-296)."
+  ],
+  "url": "/prestataire/organisateurs/{org}?onglet=contrat",
+  "acces": "OPERATOR_ADMIN.",
+  "etats": [
+   "Onglets Contrat, Versements, Événements, Administrateurs"
+  ],
+  "actions": [
+   {
+    "action": "Nouvelle version du contrat",
+    "cible": "OPE-05",
+    "condition": ""
+   },
+   {
+    "action": "Modifier les réglages de versement",
+    "cible": "Fenêtre",
+    "condition": "délai, confirmation à 1 ou 2, contestation vers le haut"
+   },
+   {
+    "action": "Renvoyer l’invitation",
+    "cible": "COM-02 (côté invité)",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/OPE-04.svg",
+   "png": "png/OPE-04.png",
+   "html": "html/OPE-04.html"
+  }
+ },
+ {
+  "id": "OPE-05",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Nouvelle version du contrat prestataire–organisateur",
+  "statut_v2": "modifié",
+  "objectif": "Préparer une version (CONTRACT_VERSION), validée par une seconde personne du prestataire.",
+  "vient_de": [
+   "OPE-04"
+  ],
+  "mene_a": [
+   "COM-05",
+   "OPE-04"
+  ],
+  "regles": [
+   "La part de casse est saisie une fois (organisateur) ; la part du prestataire est calculée et affichée.",
+   "Bloc « Ce qui change » à droite : ancienne et nouvelle valeur."
+  ],
+  "changements_spec2": [
+   "Retirés : assiette des frais (brut seul, ADR-295) et payeur des contestations carte (les achats carte passent par le grand livre de l’app, ADR-292)."
+  ],
+  "url": "/prestataire/organisateurs/{org}/contrat/nouvelle-version",
+  "acces": "OPERATOR_ADMIN (auteur) ; un autre OPERATOR_ADMIN valide (CONTRACT_VERSION).",
+  "etats": [
+   "Bloc « Ce qui change »"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "202 PENDING"
+   },
+   {
+    "action": "Annuler",
+    "cible": "OPE-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Part de casse hors 0 à 100 %",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-05.svg",
+   "png": "png/OPE-05.png",
+   "html": "html/OPE-05.html"
+  }
+ },
+ {
+  "id": "OPE-06",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "App festivalier : mode et moyens de paiement",
+  "statut_v2": "modifié",
+  "objectif": "Choisir ce que les festivaliers peuvent faire dans l’app, et par quels moyens ils paient leurs achats d’UV.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Un mode non permis par le pays est grisé, avec la raison (« Non permis au Sénégal : avis du juriste attendu »).",
+   "Par défaut, le mode le plus large permis ; ici le prestataire a choisi plus étroit.",
+   "Changer un moyen ou ses frais passe par deux personnes (APP_PSP_SELECTION) ; activer une configuration aussi (PSP_CONFIGURATION).",
+   "Surcoût : les frais du PSP s’ajoutent au prix payé, sans taxe. Frais de service : déduits du montant et taxés ; le prestataire paie les frais réels du PSP.",
+   "Les secrets des configurations ne s’affichent jamais."
+  ],
+  "changements_spec2": [
+   "Écran refait : il ne dépend plus d’un organisateur. Le prestataire choisit le mode de l’app parmi ceux que permet le pays (customer_app_mode, ADR-296).",
+   "Moyens de paiement de l’app réglés une fois par devise (app_psp_selection, ADR-293), avec les frais par moyen : surcoût (défaut) ou frais de service (customer_fee_mode, ADR-295).",
+   "Entrée propre dans la barre latérale."
+  ],
+  "url": "/prestataire/app",
+  "acces": "OPERATOR_ADMIN. Mode borné par le profil du pays ; changements de moyens à deux (APP_PSP_SELECTION, PSP_CONFIGURATION).",
+  "etats": [
+   "Mode choisi ; modes non permis grisés avec la raison",
+   "Moyens par devise : actif, en attente de validation, suspendu",
+   "Exemple de prix pour 10 000 F"
+  ],
+  "actions": [
+   {
+    "action": "Changer le mode",
+    "cible": "OPE-06",
+    "condition": "effet immédiat ; ne peut dépasser le pays"
+   },
+   {
+    "action": "Modifier un moyen ou ses frais",
+    "cible": "COM-05",
+    "condition": "APP_PSP_SELECTION"
+   },
+   {
+    "action": "Activer une configuration",
+    "cible": "COM-05",
+    "condition": "PSP_CONFIGURATION"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Mode non permis par le pays",
+    "message": "« Non permis au Sénégal : avis du juriste attendu. »"
+   },
+   {
+    "code": "409 PSP_NOT_CONFIGURED (CL042)",
+    "cas": "Aucun moyen actif pour la devise",
+    "message": "Bandeau : les achats dans l’app sont fermés tant qu’aucun moyen n’est actif"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-06.svg",
+   "png": "png/OPE-06.png",
+   "html": "html/OPE-06.html"
+  }
+ },
+ {
+  "id": "OPE-07",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Réglages des événements (prestataire)",
+  "statut_v2": "modifié",
+  "objectif": "Régler, par événement, ce qui revient au prestataire : plafonds hors ligne maximaux, réglages des terminaux et des caissiers.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05 (pendant l’événement)"
+  ],
+  "regles": [
+   "Seuls les réglages du prestataire sont modifiables ; ceux de l’organisateur sont en lecture, avec leur auteur.",
+   "Pendant « En cours », un changement passe par deux personnes ; après, plus de changement.",
+   "Les bornes de la base sont affichées sous chaque champ."
+  ],
+  "changements_spec2": [
+   "Retirés : verrouillage de la borne (borne retirée) et remboursement vers un autre numéro (plus de remboursement) (ADR-292).",
+   "Ajoutés : sessions des caissiers (inactivité, durée maximale) (§9.8).",
+   "Les limites hors ligne pendant l’événement passent par l’action OFFLINE_LIMITS_CHANGE (ADR-295)."
+  ],
+  "url": "/prestataire/evenements/{evt}/reglages",
+  "acces": "OPERATOR_ADMIN : réglages du prestataire seulement ; ceux de l’organisateur en lecture.",
+  "etats": [
+   "Brouillon : effet direct",
+   "En cours : à deux (EVENT_OPERATOR_SETTINGS_CHANGE, OFFLINE_LIMITS_CHANGE)",
+   "Après la fin des ventes : lecture seule"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "pendant En cours"
+   },
+   {
+    "action": "Enregistrer",
+    "cible": "OPE-07",
+    "condition": "en Brouillon"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Valeur hors bornes",
+    "message": "Borne citée sous le champ"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Événement sorti de En cours",
+    "message": "« Les réglages ne se modifient plus. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Écriture simultanée du même niveau",
+    "message": "« Une autre personne vient de modifier ces réglages. Rechargez. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-07.svg",
+   "png": "png/OPE-07.png",
+   "html": "html/OPE-07.html"
+  }
+ },
+ {
+  "id": "OPE-08",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Clés des bracelets",
+  "statut_v2": "inchangé",
+  "objectif": "Voir les index de clés, créer une clé, faire tourner une clé de données, retirer une clé dédiée.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Travaux de clé à deux personnes (TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE).",
+   "Aucune valeur de clé n’est jamais affichée : index, portée, état, dates.",
+   "Retirer une clé dédiée n’est possible que si tous ses lots sont clos ; texte d’avertissement : action irréversible."
+  ],
+  "changements_spec2": [],
+  "url": "/prestataire/cles",
+  "acces": "OPERATOR_ADMIN ; travaux de clé à deux (TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE).",
+  "etats": [
+   "Index, portée, lots, état ; aucune valeur de clé"
+  ],
+  "actions": [
+   {
+    "action": "Nouvelle clé",
+    "cible": "COM-05",
+    "condition": ""
+   },
+   {
+    "action": "Faire tourner",
+    "cible": "COM-05",
+    "condition": ""
+   },
+   {
+    "action": "Retirer une clé dédiée",
+    "cible": "COM-05",
+    "condition": "si tous ses lots sont clos ; irréversible"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 MEDIA_STATE_INVALID (CL020)",
+    "cas": "Retrait d’une clé dont un lot est encore ouvert",
+    "message": "« Clôturez d’abord les lots de cette clé. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-08.svg",
+   "png": "png/OPE-08.png",
+   "html": "html/OPE-08.html"
+  }
+ },
+ {
+  "id": "OPE-09",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Versements du prestataire",
+  "statut_v2": "modifié",
+  "objectif": "Suivre les versements préparés automatiquement, valider ceux qu’il paie, payer et confirmer, noter un échec, voir la compensation.",
+  "vient_de": [
+   "Barre latérale",
+   "OPE-01"
+  ],
+  "mene_a": [
+   "COM-05",
+   "OPE-12"
+  ],
+  "regles": [
+   "Cycle : Préparé, Bloqué, Contesté, À payer, Payé ou Échoué (onglets).",
+   "L’échec est noté par une personne distincte de celles qui ont validé et confirmé.",
+   "Un versement du prestataire à lui-même ne demande ni validation ni virement : il apparaît dans « Payés » avec la mention « Écrit par le système ».",
+   "Export CSV du lot « À payer » pour la banque ou Wave Business."
+  ],
+  "changements_spec2": [
+   "Celui qui paie valide (ADR-296) : le prestataire valide la compensation qu’il paie ; la redevance reste validée par la plateforme.",
+   "Compensation recalculée sans réserve pour remboursements : liaison réglée au début du règlement, un seul virement (ADR-292, ADR-295).",
+   "Versement du prestataire à lui-même : écrit par le système (arrêté mensuel de l’app, ADR-295)."
+  ],
+  "url": "/prestataire/versements?onglet=a-payer",
+  "acces": "OPERATOR_ADMIN : valide ce que le prestataire paie (compensation, commerçants si détenteur du guichet), confirme ses virements.",
+  "etats": [
+   "À valider, À payer, Payés, Échoués, Bloqués",
+   "Compensation par événement",
+   "Versement à soi-même : « Écrit par le système »"
+  ],
+  "actions": [
+   {
+    "action": "Valider",
+    "cible": "À payer",
+    "condition": ""
+   },
+   {
+    "action": "Confirmer le virement",
+    "cible": "Payés",
+    "condition": "1 ou 2 personnes selon payout_confirmation_mode"
+   },
+   {
+    "action": "Noter un échec",
+    "cible": "Échoués",
+    "condition": "par une personne distincte de celles qui ont validé et confirmé ; le droit est recrédité"
+   },
+   {
+    "action": "Exporter « À payer »",
+    "cible": "CSV",
+    "condition": ""
+   },
+   {
+    "action": "Grand livre de l’app",
+    "cible": "OPE-12",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 PAYOUT_EXCEEDS_ENTITLEMENT (CL055)",
+    "cas": "Montant > droit disponible",
+    "message": "Versement non validable"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Même personne pour l’échec que pour la validation",
+    "message": "« Une autre personne doit noter l’échec. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Versement bloqué ou déjà confirmé",
+    "message": "État rafraîchi"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-09.svg",
+   "png": "png/OPE-09.png",
+   "html": "html/OPE-09.html"
+  }
+ },
+ {
+  "id": "OPE-12",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Grand livre de l’app",
+  "statut_v2": "nouveau",
+  "objectif": "Suivre l’argent des achats dans l’app : ce qui attend sur chaque événement, l’arrêté du mois, et les paiements à rembourser à la main.",
+  "vient_de": [
+   "Barre latérale",
+   "OPE-01",
+   "OPE-09"
+  ],
+  "mene_a": [
+   "COM-05 (écriture à deux)",
+   "OPE-09"
+  ],
+  "regles": [
+   "Un grand livre par devise ; sélecteur de devise en haut si le prestataire en a plusieurs.",
+   "Liaison : UV achetées dans l’app pour un événement ; elle reste chez le prestataire jusqu’au début du règlement, jamais avant.",
+   "Arrêté mensuel : préparé le 1er de chaque mois ; la redevance part en validation à la plateforme (PLT-07), le versement du prestataire à lui-même est écrit par le système.",
+   "Paiement confirmé trop tard : le festivalier n’a pas reçu d’UV. Le prestataire le rembourse hors du système, puis « Noter le remboursement » crée une écriture à deux (ADJUSTMENT).",
+   "Achat au-delà d’un plafond : crédité en entier, signalé pour le juriste ; rien à faire au back-office sauf consulter."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : un grand livre par prestataire et par devise reçoit l’argent des achats dans l’app (ADR-292).",
+   "Liaisons par événement, réglées au début du règlement (ADR-295).",
+   "Arrêté mensuel : redevance et versement du prestataire à lui-même (ADR-295).",
+   "Achats confirmés trop tard à rembourser à la main (APP_DIRECT_LATE_PAYMENT, ADR-296)."
+  ],
+  "url": "/prestataire/grand-livre-app?devise=XOF",
+  "acces": "OPERATOR_ADMIN. Écritures manuelles à deux (ADJUSTMENT).",
+  "etats": [
+   "Argent chez les PSP, liaisons ouvertes, à rembourser à la main",
+   "Arrêté du mois : redevance à valider par la plateforme",
+   "Écart de liaison : bandeau rouge si le contrôle échoue"
+  ],
+  "actions": [
+   {
+    "action": "Noter le remboursement",
+    "cible": "COM-05",
+    "condition": "ADJUSTMENT à deux : débit L-APP-A-REMBOURSER"
+   },
+   {
+    "action": "Ouvrir une liaison",
+    "cible": "OPE-04",
+    "condition": "événement de l’organisateur"
+   },
+   {
+    "action": "Versements",
+    "cible": "OPE-09",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Remboursement déjà noté",
+    "message": "Ligne retirée de la liste"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-12.svg",
+   "png": "png/OPE-12.png",
+   "html": "html/OPE-12.html"
+  }
+ },
+ {
+  "id": "OPE-11",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Préférences du prestataire",
+  "statut_v2": "inchangé",
+  "objectif": "Valeurs par défaut pour ses organisateurs, compte d’envoi des e-mails, mode SMS, jours fermés propres.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "—"
+  ],
+  "regles": [
+   "Compte d’envoi SMTP : adresse, nom affiché, serveur, port, identifiant, mot de passe (masqué après enregistrement), « Envoyer un e-mail d’essai ».",
+   "Délai de versement par défaut et contestation vers le haut par défaut, appliqués aux nouveaux organisateurs."
+  ],
+  "changements_spec2": [],
+  "url": "/prestataire/preferences?onglet=e-mails",
+  "acces": "OPERATOR_ADMIN.",
+  "etats": [
+   "Versements (défauts), E-mails (SMTP), SMS, Jours fermés"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer un e-mail d’essai",
+    "cible": "OPE-11",
+    "condition": "résultat affiché"
+   },
+   {
+    "action": "Enregistrer",
+    "cible": "OPE-11",
+    "condition": "mot de passe masqué ensuite"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "502 envoi",
+    "cas": "Serveur SMTP injoignable ou refus",
+    "message": "« Envoi impossible : le serveur a répondu … » ; rien n’est enregistré tant que l’essai échoue"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/OPE-11.svg",
+   "png": "png/OPE-11.png",
+   "html": "html/OPE-11.html"
+  }
+ },
+ {
+  "id": "ORG-01",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Mes événements",
+  "statut_v2": "modifié",
+  "objectif": "Voir tous ses événements et leur étape, en créer un.",
+  "vient_de": [
+   "COM-01",
+   "COM-03"
+  ],
+  "mene_a": [
+   "ORG-02",
+   "ORG-03",
+   "ORG-17"
+  ],
+  "regles": [
+   "L’étape de chaque événement est donnée en mots : Brouillon, En cours, Fin des ventes, Rapprochement, Règlement, Clôturé.",
+   "Une étape qui attend une action de l’organisateur affiche le rappel sous l’étape.",
+   "Choisir un événement fixe le contexte de toute la navigation « événement »."
+  ],
+  "changements_spec2": [
+   "Étape « Remboursements » retirée : six étapes (ADR-292).",
+   "« Recharges » devient « Achats d’UV ».",
+   "Rappel visible quand une étape attend une action."
+  ],
+  "url": "/organisateur/evenements",
+  "acces": "ORGANIZER_ADMIN de l’organisateur.",
+  "etats": [
+   "Étape de chaque événement en mots",
+   "Rappel sous l’étape quand une action est attendue",
+   "Vide : « Créez votre premier événement. »"
+  ],
+  "actions": [
+   {
+    "action": "Nouvel événement",
+    "cible": "ORG-02",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir un événement",
+    "cible": "ORG-03",
+    "condition": "fixe le contexte {evt}"
+   },
+   {
+    "action": "Rappel",
+    "cible": "ORG-17",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/ORG-01.svg",
+   "png": "png/ORG-01.png",
+   "html": "html/ORG-01.html"
+  }
+ },
+ {
+  "id": "ORG-02",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Nouvel événement (assistant)",
+  "statut_v2": "modifié",
+  "objectif": "Créer un événement en quatre étapes : informations, argent, bracelets et caution, vérification.",
+  "vient_de": [
+   "ORG-01"
+  ],
+  "mene_a": [
+   "ORG-03 (en Brouillon)",
+   "ORG-04"
+  ],
+  "regles": [
+   "Étapes numérotées car c’est une vraie séquence.",
+   "Détenteur de l’argent du guichet, émetteur, devise et politique de caution ne se modifient plus après le Brouillon : l’écran le dit sous le champ.",
+   "Le passage en « En cours » se demande depuis ORG-17 et se valide à deux (EVENT_GO_LIVE)."
+  ],
+  "changements_spec2": [
+   "Étape 2 « Argent » : choix du détenteur de l’argent du guichet ; l’argent de l’app est toujours au prestataire (ADR-282, ADR-292).",
+   "Retirés : date limite de remboursement, remboursement en espèces (ADR-292).",
+   "Ajoutés : seuils du moyen « Autre » au guichet (ADR-283).",
+   "Étape 3 « Bracelets et caution » : politique de caution (deposit_policy, ADR-292)."
+  ],
+  "url": "/organisateur/evenements/nouveau?etape=1..4",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "Étapes 1 Informations, 2 Argent, 3 Bracelets et caution, 4 Vérification",
+   "Champs figés après le Brouillon signalés"
+  ],
+  "actions": [
+   {
+    "action": "Continuer",
+    "cible": "Étape suivante",
+    "condition": ""
+   },
+   {
+    "action": "Créer l’événement (étape 4)",
+    "cible": "ORG-03",
+    "condition": "événement en Brouillon"
+   },
+   {
+    "action": "Précédent",
+    "cible": "Étape précédente",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Contrat, détenteur ou profil de législation manquant",
+    "message": "Étape 4 liste ce qui manque"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Caution « rendue » avec mode C",
+    "message": "« Une caution rendue se paie en espèces (mode D). »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-02.svg",
+   "png": "png/ORG-02.png",
+   "html": "html/ORG-02.html"
+  }
+ },
+ {
+  "id": "ORG-03",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Vue d’ensemble de l’événement",
+  "statut_v2": "modifié",
+  "objectif": "Suivre l’événement en direct : achats d’UV, ventes, terminaux, hors ligne, anomalies, actions à faire.",
+  "vient_de": [
+   "ORG-01",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "ORG-09",
+   "ORG-15",
+   "ORG-05",
+   "ORG-17",
+   "COM-04"
+  ],
+  "regles": [
+   "Piste des étapes, bandeau de chiffres, histogramme par heure (barre dorée = heure en cours), liste « À traiter ».",
+   "Risque hors ligne maximal affiché en permanence pendant l’événement.",
+   "Pendant une coupure d’Internet du site, les stands vendent hors ligne ; le guichet et les achats dans l’app s’arrêtent : la vue le signale en tête.",
+   "Mise à jour toutes les 30 s ; l’heure de mise à jour est affichée."
+  ],
+  "changements_spec2": [
+   "Piste à six étapes (ADR-292).",
+   "Achats d’UV au guichet et dans l’app distingués.",
+   "« À traiter » : plus de remboursements ni de passerelle ; sessions de caisse et rappel de clôture."
+  ],
+  "url": "/organisateur/evenements/{evt}",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "Piste des 6 étapes",
+   "Chiffres du jour, ventes par heure, à traiter",
+   "Coupure d’Internet : bandeau, guichet et app arrêtés"
+  ],
+  "actions": [
+   {
+    "action": "Demandes à valider",
+    "cible": "COM-04",
+    "condition": ""
+   },
+   {
+    "action": "Anomalies",
+    "cible": "ORG-15",
+    "condition": ""
+   },
+   {
+    "action": "Terminaux",
+    "cible": "ORG-09",
+    "condition": ""
+   },
+   {
+    "action": "Risque hors ligne",
+    "cible": "ORG-05",
+    "condition": ""
+   },
+   {
+    "action": "Étape suivante",
+    "cible": "ORG-17",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/ORG-03.svg",
+   "png": "png/ORG-03.png",
+   "html": "html/ORG-03.html"
+  }
+ },
+ {
+  "id": "ORG-04",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Réglages de l’événement",
+  "statut_v2": "modifié",
+  "objectif": "Régler ce qui revient à l’organisateur : caution, usages de l’app, guichet, fenêtre d’annulation, PIN des vendeurs, accès des caissiers.",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-02"
+  ],
+  "mene_a": [
+   "ORG-05",
+   "ORG-20",
+   "COM-05 (pendant l’événement)"
+  ],
+  "regles": [
+   "Un réglage d’un autre rôle est en lecture avec la mention « Réglé par le prestataire ».",
+   "Une valeur hors bornes légales est refusée avec la règle citée.",
+   "Pendant l’événement, chaque changement est validé par une seconde personne."
+  ],
+  "changements_spec2": [
+   "Onglets revus : Général, Bracelets et caution, App festivalier (ORG-20), Guichet, Terminaux, Personnel, Hors ligne.",
+   "Retirés : modes d’activation, identité exigée, remboursements (ADR-292, ADR-294)."
+  ],
+  "url": "/organisateur/evenements/{evt}/reglages?onglet=…",
+  "acces": "ORGANIZER_ADMIN : réglages de l’organisateur ; ceux du prestataire en lecture.",
+  "etats": [
+   "Onglets Général, Bracelets et caution, App festivalier, Guichet, Terminaux, Personnel, Hors ligne",
+   "Brouillon : effet direct ; En cours : à deux ; après : lecture seule"
+  ],
+  "actions": [
+   {
+    "action": "Onglet App festivalier",
+    "cible": "ORG-20",
+    "condition": ""
+   },
+   {
+    "action": "Onglet Hors ligne",
+    "cible": "ORG-05",
+    "condition": ""
+   },
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "EVENT_SETTINGS_CHANGE"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Hors bornes légales",
+    "message": "Règle citée sous le champ"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Attribut figé après le Brouillon (détenteur, émetteur, caution)",
+    "message": "Champ en lecture seule"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-04.svg",
+   "png": "png/ORG-04.png",
+   "html": "html/ORG-04.html"
+  }
+ },
+ {
+  "id": "ORG-20",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Réglages : app festivalier",
+  "statut_v2": "nouveau",
+  "objectif": "Fermer, si besoin, des usages de l’app pour cet événement.",
+  "vient_de": [
+   "ORG-04 (onglet App festivalier)"
+  ],
+  "mene_a": [
+   "COM-05 (pendant l’événement)"
+  ],
+  "regles": [
+   "Les deux interrupteurs sont ouverts par défaut et ne peuvent que fermer un usage permis par le mode du prestataire.",
+   "Ici, le mode du prestataire (« Achat sur bracelet ») ne permet pas le QR : l’interrupteur QR est grisé avec la phrase qui dit pourquoi.",
+   "Fermer l’achat depuis l’app : les festivaliers achètent au guichet seulement ; l’app le leur dit.",
+   "Pendant l’événement, un changement passe par deux personnes."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : l’organisateur peut fermer, pour son événement, l’achat d’UV depuis l’app vers ses bracelets (app_load_allowed) et le paiement par QR à ses stands (app_qr_allowed) (ADR-296).",
+   "Interrupteur grisé, avec la raison, quand le mode du prestataire le rend sans effet (V1 = A)."
+  ],
+  "url": "/organisateur/evenements/{evt}/reglages/app",
+  "acces": "ORGANIZER_ADMIN. Ne peut que fermer un usage permis par le mode du prestataire.",
+  "etats": [
+   "Interrupteur actif",
+   "Interrupteur grisé avec la raison quand le mode le rend sans effet"
+  ],
+  "actions": [
+   {
+    "action": "Fermer ou rouvrir l’achat dans l’app",
+    "cible": "COM-05 si En cours",
+    "condition": "app_load_allowed"
+   },
+   {
+    "action": "Fermer ou rouvrir le QR",
+    "cible": "COM-05 si En cours",
+    "condition": "app_qr_allowed"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 APP_USE_NOT_ALLOWED",
+    "cas": "Tentative d’ouvrir un usage que le mode ne permet pas",
+    "message": "Interrupteur grisé, rien n’est envoyé"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-20.svg",
+   "png": "png/ORG-20.png",
+   "html": "html/ORG-20.html"
+  }
+ },
+ {
+  "id": "ORG-05",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Politique hors ligne",
+  "statut_v2": "modifié",
+  "objectif": "Autoriser ou non les ventes sans réseau, fixer leurs plafonds, voir le risque maximal.",
+  "vient_de": [
+   "ORG-04 (onglet Hors ligne)",
+   "ORG-03"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Par défaut : hors ligne interdit. L’activer est un choix explicite.",
+   "Le risque maximal se recalcule à chaque saisie (plafond par terminal × terminaux autorisés).",
+   "Un plafond raboté par le prestataire est signalé : « Limité à 400 000 F par le prestataire. »",
+   "Exceptions par terminal ; un téléphone personnel est toujours « Hors ligne interdit »."
+  ],
+  "changements_spec2": [
+   "« Recharges en espèces hors ligne » retiré : le guichet ne fonctionne jamais hors ligne (ADR-137, ADR-294).",
+   "Changement pendant l’événement : action OFFLINE_LIMITS_CHANGE à deux (ADR-295).",
+   "Sans passerelle, une coupure d’Internet arrête le guichet et l’app : rappel sur l’écran."
+  ],
+  "url": "/organisateur/evenements/{evt}/reglages/hors-ligne",
+  "acces": "ORGANIZER_ADMIN. Plafonds bornés par le prestataire.",
+  "etats": [
+   "Hors ligne interdit par défaut",
+   "Plafond raboté signalé",
+   "Risque maximal recalculé à chaque saisie"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "OFFLINE_LIMITS_CHANGE pendant En cours"
+   },
+   {
+    "action": "Ajouter une exception par terminal",
+    "cible": "ORG-05",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Hors ligne demandé pour un téléphone personnel",
+    "message": "« Un téléphone personnel ne vend jamais hors ligne. »"
+   },
+   {
+    "code": "404 NOT_FOUND (CL045)",
+    "cas": "Politique d’une autre portée",
+    "message": "Page « Introuvable »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-05.svg",
+   "png": "png/ORG-05.png",
+   "html": "html/ORG-05.html"
+  }
+ },
+ {
+  "id": "ORG-06",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Commerçants",
+  "statut_v2": "inchangé",
+  "objectif": "Lister les commerçants de l’événement (internes et externes) et leurs conditions.",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-03"
+  ],
+  "mene_a": [
+   "ORG-07",
+   "ORG-08"
+  ],
+  "regles": [
+   "Interne : recettes à l’organisateur, géré par lui. Externe : organisation tierce, comptabilité séparée, administrateur invité.",
+   "État de l’invitation de l’administrateur visible pour les externes."
+  ],
+  "changements_spec2": [],
+  "url": "/organisateur/evenements/{evt}/commercants?type=",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "Tous, Externes, Internes ; état de l’invitation"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un commerçant",
+    "cible": "ORG-07",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir un commerçant",
+    "cible": "ORG-08",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/ORG-06.svg",
+   "png": "png/ORG-06.png",
+   "html": "html/ORG-06.html"
+  }
+ },
+ {
+  "id": "ORG-07",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Ajouter un commerçant",
+  "statut_v2": "inchangé",
+  "objectif": "Créer le commerçant, sa participation à l’événement et inviter son premier administrateur (externe).",
+  "vient_de": [
+   "ORG-06"
+  ],
+  "mene_a": [
+   "ORG-08",
+   "COM-02 (côté invité)"
+  ],
+  "regles": [
+   "Choix interne / externe en premier : il change les champs suivants.",
+   "Externe : commission, droit de place et son mode, versement. Interne : « ajouté à mon versement » (défaut) ou « versement séparé » (V12).",
+   "Pendant l’événement, une participation créée passe par deux personnes."
+  ],
+  "changements_spec2": [],
+  "url": "/organisateur/evenements/{evt}/commercants/nouveau",
+  "acces": "ORGANIZER_ADMIN. Pendant En cours : à deux (PARTICIPATION_CHANGE).",
+  "etats": [
+   "Externe : commission, droit de place, administrateur à inviter",
+   "Interne : versement ajouté au mien ou séparé"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter et inviter",
+    "cible": "ORG-08",
+    "condition": "invitation MERCHANT_ADMIN → COM-02"
+   },
+   {
+    "action": "Annuler",
+    "cible": "ORG-06",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Commission hors bornes, adresse invalide",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-07.svg",
+   "png": "png/ORG-07.png",
+   "html": "html/ORG-07.html"
+  }
+ },
+ {
+  "id": "ORG-08",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Points de vente et catalogue",
+  "statut_v2": "inchangé",
+  "objectif": "Gérer les points de vente d’un commerçant et leur catalogue d’articles (prix TTC, taux de taxe).",
+  "vient_de": [
+   "ORG-06"
+  ],
+  "mene_a": [
+   "ORG-10",
+   "Article (fenêtre)"
+  ],
+  "regles": [
+   "Catégories et articles ; libellé français obligatoire, cinq traductions facultatives.",
+   "Pas de variantes, remises ni stock en V1.",
+   "Un changement part aux terminaux à la synchronisation suivante ; l’écran l’indique.",
+   "Interrupteur « Le commerçant gère son catalogue »."
+  ],
+  "changements_spec2": [],
+  "url": "/organisateur/evenements/{evt}/commercants/{mch}?onglet=catalogue",
+  "acces": "ORGANIZER_ADMIN ; le MERCHANT_ADMIN si l’organisateur l’autorise (MCH-06).",
+  "etats": [
+   "Onglets Points de vente, Catalogue, Vendeurs, Terminaux, Conditions"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un article",
+    "cible": "Fenêtre",
+    "condition": "effet à la prochaine synchronisation"
+   },
+   {
+    "action": "Créer un code d’enrôlement",
+    "cible": "ORG-10",
+    "condition": "pour ce point de vente"
+   },
+   {
+    "action": "Autoriser le commerçant à gérer son catalogue",
+    "cible": "ORG-08",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Libellé français manquant, prix négatif",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-08.svg",
+   "png": "png/ORG-08.png",
+   "html": "html/ORG-08.html"
+  }
+ },
+ {
+  "id": "ORG-09",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Terminaux",
+  "statut_v2": "modifié",
+  "objectif": "Voir les terminaux de l’événement, leur état, leur niveau NFC et leurs ventes en attente.",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-03"
+  ],
+  "mene_a": [
+   "ORG-10",
+   "SUP-04"
+  ],
+  "regles": [
+   "État : En ligne, Hors ligne (depuis), Suspendu, Révoqué ; temps depuis le dernier signal en clair.",
+   "Modes : caisse à catalogue, TPE clavier, guichet.",
+   "Modèle « toléré » ou non testé au banc NFC : signalé.",
+   "Révoquer : fenêtre de confirmation, effet immédiat, journal à importer ensuite par un superviseur."
+  ],
+  "changements_spec2": [
+   "Plus de borne de recharge (ADR-292).",
+   "Un guichet hors ligne est arrêté : l’écran le dit."
+  ],
+  "url": "/organisateur/evenements/{evt}/terminaux",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "En ligne, Hors ligne (depuis), Suspendu, Révoqué",
+   "Guichet hors ligne : arrêté",
+   "Modèle toléré ou non testé signalé"
+  ],
+  "actions": [
+   {
+    "action": "Créer un code d’enrôlement",
+    "cible": "ORG-10",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir un terminal",
+    "cible": "SUP-04",
+    "condition": "même fiche, actions selon le rôle"
+   },
+   {
+    "action": "Révoquer",
+    "cible": "Fenêtre de confirmation",
+    "condition": "effet immédiat ; journal à importer par un superviseur"
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/ORG-09.svg",
+   "png": "png/ORG-09.png",
+   "html": "html/ORG-09.html"
+  }
+ },
+ {
+  "id": "ORG-10",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Code d’enrôlement",
+  "statut_v2": "modifié",
+  "objectif": "Créer un code à usage unique (QR et 8 caractères) lié à l’événement, au point de vente et au mode.",
+  "vient_de": [
+   "ORG-09",
+   "ORG-08"
+  ],
+  "mene_a": [
+   "ORG-09"
+  ],
+  "regles": [
+   "Seul l’organisateur crée les codes.",
+   "QR et code en clair, compte à rebours ; il disparaît à l’usage.",
+   "Modes proposés : caisse à catalogue, TPE clavier, guichet ; le guichet n’est pas proposé pour un appareil iOS.",
+   "Case « Téléphone personnel du vendeur » : hors ligne interdit."
+  ],
+  "changements_spec2": [
+   "Mode « borne » retiré de la liste (ADR-292).",
+   "Code de 8 caractères (ADR-275)."
+  ],
+  "url": "/organisateur/evenements/{evt}/terminaux/code",
+  "acces": "ORGANIZER_ADMIN seulement.",
+  "etats": [
+   "Code de 8 caractères et QR, compte à rebours",
+   "Utilisé : remplacé par le terminal enrôlé"
+  ],
+  "actions": [
+   {
+    "action": "Annuler ce code",
+    "cible": "ORG-09",
+    "condition": ""
+   },
+   {
+    "action": "Nouveau code",
+    "cible": "ORG-10",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 DEVICE_MODE_NOT_ALLOWED",
+    "cas": "Mode incohérent avec l’appareil (iOS au guichet)",
+    "message": "Combinaison absente du formulaire"
+   },
+   {
+    "code": "429 trop d’échecs",
+    "cas": "Trop d’essais d’enrôlement par heure",
+    "message": "Alerte à l’organisateur ; codes suspendus pour l’heure"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-10.svg",
+   "png": "png/ORG-10.png",
+   "html": "html/ORG-10.html"
+  }
+ },
+ {
+  "id": "ORG-11",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Personnel de l’événement",
+  "statut_v2": "inchangé",
+  "objectif": "Gérer les caissiers et les superviseurs de l’événement.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "ORG-12",
+   "Donner le rôle de superviseur (fenêtre)"
+  ],
+  "regles": [
+   "Onglets Caissiers, Superviseurs. Les vendeurs sont gérés par commerçant (ORG-08 ou MCH-04).",
+   "Une personne ne peut pas être caissier et superviseur du même événement : le choix est grisé avec l’explication.",
+   "Actions caissier : renvoyer un accès (nouveau code, l’ancien PIN est retiré), débloquer, retirer.",
+   "Méthode d’accès des caissiers réglée pour l’événement : en main propre (défaut), SMS ou e-mail."
+  ],
+  "changements_spec2": [],
+  "url": "/organisateur/evenements/{evt}/personnel?onglet=caissiers|superviseurs",
+  "acces": "ORGANIZER_ADMIN seulement pour les caissiers et superviseurs de ses événements.",
+  "etats": [
+   "Caissier : actif, première connexion à faire, bloqué, retiré",
+   "Superviseur : actif jusqu’à la clôture"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un caissier",
+    "cible": "ORG-12",
+    "condition": ""
+   },
+   {
+    "action": "Donner le rôle de superviseur",
+    "cible": "Fenêtre",
+    "condition": "portée de l’événement"
+   },
+   {
+    "action": "Renvoyer un accès",
+    "cible": "ORG-12",
+    "condition": "ancien PIN retiré"
+   },
+   {
+    "action": "Débloquer",
+    "cible": "ORG-11",
+    "condition": ""
+   },
+   {
+    "action": "Retirer",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Même personne caissier et superviseur du même événement",
+    "message": "Choix grisé ; « Une personne ne peut pas être caissier et superviseur du même événement. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-11.svg",
+   "png": "png/ORG-11.png",
+   "html": "html/ORG-11.html"
+  }
+ },
+ {
+  "id": "ORG-12",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Nouveau caissier : code d’activation",
+  "statut_v2": "inchangé",
+  "objectif": "Créer le compte d’un caissier et afficher une seule fois son code d’activation (méthode « en main propre »).",
+  "vient_de": [
+   "ORG-11"
+  ],
+  "mene_a": [
+   "ORG-11"
+  ],
+  "regles": [
+   "Le code (8 chiffres, 72 h, usage unique) ne se réaffiche jamais : fermer la fenêtre demande confirmation.",
+   "Méthode SMS ou e-mail : l’écran confirme l’envoi au lieu d’afficher le code.",
+   "Les trois étapes au guichet sont rappelées pour être lues au caissier."
+  ],
+  "changements_spec2": [],
+  "url": "/organisateur/evenements/{evt}/personnel/caissiers/nouveau",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "En main propre : code de 8 chiffres affiché une fois",
+   "SMS ou e-mail : confirmation d’envoi"
+  ],
+  "actions": [
+   {
+    "action": "J’ai remis le code",
+    "cible": "ORG-11",
+    "condition": "fermer demande confirmation : le code ne se réaffiche plus"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "502 envoi",
+    "cas": "SMS ou e-mail non parti",
+    "message": "« Envoi impossible. Remettez le code en main propre ou réessayez. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-12.svg",
+   "png": "png/ORG-12.png",
+   "html": "html/ORG-12.html"
+  }
+ },
+ {
+  "id": "ORG-13",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Bracelets : lots et inventaire",
+  "statut_v2": "modifié",
+  "objectif": "Suivre les lots de bracelets et leur inventaire.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "Détail d’un lot",
+   "Suspendre le lot (fenêtre)"
+  ],
+  "regles": [
+   "Inventaire par lot : commandés, en stock, remis, actifs, suspendus, en liste noire, remplacés, rendus, retirés.",
+   "Suspendre un lot (stock volé) : effet en moins de 5 s sur les terminaux ; l’écran le dit.",
+   "Caution : la politique se choisit à la création de l’événement et ne change plus après le Brouillon."
+  ],
+  "changements_spec2": [
+   "Politique de caution de l’événement affichée : rendue (espèces seulement), aucune, ou jamais rendue (ADR-292).",
+   "Un bracelet sert un seul événement ; les bracelets sont retirés au début du règlement (ADR-294, ADR-295).",
+   "Activation au guichet pour un lot à crédits offerts ou à caution rendue ; sinon au premier crédit payé (ADR-295)."
+  ],
+  "url": "/organisateur/evenements/{evt}/bracelets",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "Inventaire par lot",
+   "Caution et activation du lot",
+   "Rappel : bracelets retirés au règlement"
+  ],
+  "actions": [
+   {
+    "action": "Commander un lot",
+    "cible": "Formulaire",
+    "condition": ""
+   },
+   {
+    "action": "Suspendre le lot",
+    "cible": "Fenêtre",
+    "condition": "effet en moins de 5 s sur les terminaux"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 MEDIA_STATE_INVALID (CL020)",
+    "cas": "Passage d’état non permis",
+    "message": "État nommé dans le message"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-13.svg",
+   "png": "png/ORG-13.png",
+   "html": "html/ORG-13.html"
+  }
+ },
+ {
+  "id": "ORG-15",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Anomalies",
+  "statut_v2": "modifié",
+  "objectif": "Lister les anomalies de l’événement par type et par état.",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-03"
+  ],
+  "mene_a": [
+   "ORG-16"
+  ],
+  "regles": [
+   "Type en mots simples, code technique en second (« Vente hors ligne non couverte », OFFLINE_SHORTFALL).",
+   "Les anomalies qui empêchent le règlement sont marquées « Bloque le règlement ».",
+   "Les anomalies des achats dans l’app (paiement trop tard, plafond) sont chez le prestataire (OPE-12), pas ici."
+  ],
+  "changements_spec2": [
+   "Anomalies retirées : espèces à rendre, recharge au-delà d’un plafond au guichet, contestation tardive, borne (ADR-292, ADR-294)."
+  ],
+  "url": "/organisateur/evenements/{evt}/anomalies?etat=ouvertes",
+  "acces": "ORGANIZER_ADMIN ; le superviseur voit celles de son événement.",
+  "etats": [
+   "Type en mots, code technique en second",
+   "« Bloque le règlement »"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir une anomalie",
+    "cible": "ORG-16",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/ORG-15.svg",
+   "png": "png/ORG-15.png",
+   "html": "html/ORG-15.html"
+  }
+ },
+ {
+  "id": "ORG-16",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Détail d’une anomalie et résolution",
+  "statut_v2": "inchangé",
+  "objectif": "Comprendre l’anomalie et proposer sa résolution (écriture à deux personnes).",
+  "vient_de": [
+   "ORG-15"
+  ],
+  "mene_a": [
+   "COM-05",
+   "ORG-15"
+  ],
+  "regles": [
+   "La partie qui supporte la perte vient du contrat (pertes hors ligne : prestataire) ; elle est affichée, pas choisie.",
+   "Motif obligatoire.",
+   "Le talon à deux signatures montre l’état de la résolution."
+  ],
+  "changements_spec2": [],
+  "url": "/organisateur/evenements/{evt}/anomalies/{id}",
+  "acces": "ORGANIZER_ADMIN (auteur) ; un autre ORGANIZER_ADMIN valide (ANOMALY_RESOLUTION).",
+  "etats": [
+   "Ce qui s’est passé, payeur de la perte selon le contrat",
+   "Talon à deux signatures"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "motif obligatoire"
+   },
+   {
+    "action": "Retour",
+    "cible": "ORG-15",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Motif manquant",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-16.svg",
+   "png": "png/ORG-16.png",
+   "html": "html/ORG-16.html"
+  }
+ },
+ {
+  "id": "ORG-17",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Clôture de l’événement",
+  "statut_v2": "modifié",
+  "objectif": "Faire avancer l’événement d’étape en étape, en voyant les conditions de chaque passage, leur état et ce qui se passera.",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-01",
+   "Notification de rappel"
+  ],
+  "mene_a": [
+   "COM-05",
+   "ORG-15",
+   "SUP-09",
+   "ORG-18"
+  ],
+  "regles": [
+   "Le bouton n’est actif que si toutes les conditions sont remplies ; sinon une phrase dit ce qui manque.",
+   "Règlement et clôture : le bouton crée une demande ; une autre personne de l’organisateur la valide (COM-05).",
+   "Rappels : une heure après la fin prévue puis toutes les 6 h tant que l’événement est en cours ; chaque jour quand les conditions de l’étape suivante sont remplies. Après trois rappels sans action, le prestataire est alerté.",
+   "Ordre de référence rappelé : caisses, anomalies, casse et retrait des bracelets, liaison, droits de place, frais, redevance, versements."
+  ],
+  "changements_spec2": [
+   "Six étapes : « Remboursements » retirée ; le règlement mène directement à « Clôturé » (ADR-292).",
+   "Passages en cours, au règlement et à la clôture demandés ici puis validés par une seconde personne (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE) ; fin des ventes et rapprochement se font seul (ADR-295).",
+   "Condition « autorité de débit revenue au central » retirée (passerelle en V2).",
+   "Ce qui se passera au règlement : casse, bracelets retirés, liaison réglée, frais, versements préparés.",
+   "Rappels par e-mail et notification ; escalade au prestataire après trois rappels (ADR-295, ADR-296)."
+  ],
+  "url": "/organisateur/evenements/{evt}/cloture",
+  "acces": "ORGANIZER_ADMIN de l’événement : seul pour Fin des ventes et Rapprochement ; à deux pour En cours, Règlement, Clôturé.",
+  "etats": [
+   "Piste des étapes",
+   "Conditions de l’étape suivante et leur état",
+   "Rappel n sur 3 ; escalade au prestataire",
+   "Ce qui se passera (irréversible)"
+  ],
+  "actions": [
+   {
+    "action": "Passer en fin des ventes / en rapprochement",
+    "cible": "ORG-17",
+    "condition": "seul, fenêtre de confirmation avec le nom de l’événement"
+   },
+   {
+    "action": "Demander le passage (en cours, règlement, clôture)",
+    "cible": "COM-05",
+    "condition": "EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE"
+   },
+   {
+    "action": "Résoudre les anomalies",
+    "cible": "ORG-15",
+    "condition": ""
+   },
+   {
+    "action": "Fermer les caisses",
+    "cible": "SUP-09",
+    "condition": ""
+   },
+   {
+    "action": "Versements",
+    "cible": "ORG-18",
+    "condition": "après le règlement"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CLOSING_CONDITION_NOT_MET (CL019)",
+    "cas": "Condition non remplie",
+    "message": "Bouton inactif, condition en rouge"
+   },
+   {
+    "code": "409 EVENT_TRANSITION_INVALID (CL018)",
+    "cas": "Passage non prévu ou retour en arrière",
+    "message": "Impossible depuis l’interface"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-17.svg",
+   "png": "png/ORG-17.png",
+   "html": "html/ORG-17.html"
+  }
+ },
+ {
+  "id": "ORG-18",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Versements de l’organisateur",
+  "statut_v2": "modifié",
+  "objectif": "Valider, bloquer et confirmer les versements des commerçants ; suivre le sien et la compensation.",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-17"
+  ],
+  "mene_a": [
+   "COM-05",
+   "Bloquer (fenêtre)"
+  ],
+  "regles": [
+   "Bloquer : motif obligatoire visible du commerçant ; débloquer par la même partie ; le versement repart au passage suivant.",
+   "Le commerçant est payé directement par le détenteur de l’argent du guichet ; ici le prestataire : l’organisateur valide, le prestataire paie.",
+   "Confirmation du virement à une ou deux personnes selon le réglage."
+  ],
+  "changements_spec2": [
+   "L’organisateur valide toujours les versements de ses commerçants, quel que soit le détenteur de l’argent (ADR-296, V4).",
+   "Son propre versement n’est plus à valider quand il détient l’argent : écrit par le système (ADR-296).",
+   "La compensation reçue du prestataire est affichée."
+  ],
+  "url": "/organisateur/evenements/{evt}/versements?onglet=a-valider",
+  "acces": "ORGANIZER_ADMIN : valide toujours les versements de ses commerçants ; confirme ce qu’il paie.",
+  "etats": [
+   "À valider, À payer, Payés, Bloqués",
+   "Son versement : écrit par le système, ou payé par le détenteur",
+   "Compensation à recevoir"
+  ],
+  "actions": [
+   {
+    "action": "Valider",
+    "cible": "À payer",
+    "condition": ""
+   },
+   {
+    "action": "Bloquer (motif)",
+    "cible": "Bloqués",
+    "condition": "motif visible du commerçant"
+   },
+   {
+    "action": "Débloquer",
+    "cible": "À valider",
+    "condition": "repart au passage suivant"
+   },
+   {
+    "action": "Délais et confirmation",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 PAYOUT_EXCEEDS_ENTITLEMENT (CL055)",
+    "cas": "Montant > droit disponible",
+    "message": "Non validable"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Blocage sans motif",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/ORG-18.svg",
+   "png": "png/ORG-18.png",
+   "html": "html/ORG-18.html"
+  }
+ },
+ {
+  "id": "ORG-19",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Relevés et exports",
+  "statut_v2": "modifié",
+  "objectif": "Produire les relevés (organisateur, commerçants) et l’export comptable.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "Téléchargement PDF ou CSV"
+  ],
+  "regles": [
+   "Relevé organisateur : ventes internes, commissions, droits de place, frais d’activation, part de casse, cautions acquises, moins frais du prestataire, crédits offerts et pertes.",
+   "Export comptable selon la table de correspondance (SYSCOHADA indicatif, à valider).",
+   "Un export long se prépare en arrière-plan ; l’écran le dit et l’ajoute à la liste."
+  ],
+  "changements_spec2": [
+   "Relevé de l’organisateur sans frais des moyens de paiement (supportés par le prestataire ou le festivalier, ADR-295) ; casse et cautions acquises ajoutées.",
+   "« Soldes restants » retiré (plus de solde dû aux festivaliers après la clôture, ADR-292)."
+  ],
+  "url": "/organisateur/evenements/{evt}/releves",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "Relevé de l’organisateur",
+   "Relevés commerçants, export comptable, casse par bracelet",
+   "Export long en préparation"
+  ],
+  "actions": [
+   {
+    "action": "Télécharger PDF ou CSV",
+    "cible": "Fichier",
+    "condition": ""
+   },
+   {
+    "action": "Préparer l’export comptable",
+    "cible": "ORG-19",
+    "condition": "ajouté à la liste quand prêt"
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/ORG-19.svg",
+   "png": "png/ORG-19.png",
+   "html": "html/ORG-19.html"
+  }
+ },
+ {
+  "id": "SUP-01",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Poste de supervision",
+  "statut_v2": "modifié",
+  "objectif": "Sur place, en un coup d’œil : appels des stands, terminaux en difficulté, personnel bloqué, demandes à valider.",
+  "vient_de": [
+   "COM-01",
+   "COM-03"
+  ],
+  "mene_a": [
+   "SUP-02",
+   "SUP-04",
+   "SUP-07",
+   "COM-04"
+  ],
+  "regles": [
+   "Pensé pour la tablette et le téléphone, debout et de nuit : texte de liste 15 px minimum, cibles de 44 px.",
+   "Les appels non pris en charge sont en tête, avec le temps d’attente.",
+   "Aucune entrée vers réglages, catalogues, commerçants ou versements."
+  ],
+  "changements_spec2": [
+   "Plus de borne à surveiller (ADR-292) ; un guichet hors ligne est arrêté et remonte en tête."
+  ],
+  "url": "/supervision/{evt}",
+  "acces": "SUPERVISOR de cet événement, jusqu’à sa clôture.",
+  "etats": [
+   "Appels en attente en tête",
+   "Terminaux à surveiller (guichet arrêté en premier)",
+   "Personnel bloqué, demandes"
+  ],
+  "actions": [
+   {
+    "action": "Prendre en charge un appel",
+    "cible": "SUP-02",
+    "condition": "le vendeur voit « Ibrahima Fall arrive »"
+   },
+   {
+    "action": "Ouvrir un terminal",
+    "cible": "SUP-04",
+    "condition": ""
+   },
+   {
+    "action": "Personnel bloqué",
+    "cible": "SUP-07",
+    "condition": ""
+   },
+   {
+    "action": "Icône tampon",
+    "cible": "COM-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Événement clôturé ou rôle retiré",
+    "message": "« Votre rôle de superviseur a pris fin. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-01.svg",
+   "png": "png/SUP-01.png",
+   "html": "html/SUP-01.html"
+  }
+ },
+ {
+  "id": "SUP-02",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Appel d’un stand",
+  "statut_v2": "inchangé",
+  "objectif": "Prendre en charge un appel, voir le contexte du terminal et clore l’appel.",
+  "vient_de": [
+   "SUP-01",
+   "Notification"
+  ],
+  "mene_a": [
+   "SUP-08",
+   "SUP-06",
+   "SUP-07",
+   "SUP-04"
+  ],
+  "regles": [
+   "« Prendre en charge » prévient le vendeur sur son terminal : « Ibrahima Fall arrive ».",
+   "Raccourcis vers l’action probable selon le motif (annulation, bracelet, terminal).",
+   "Clore l’appel demande un résultat court (liste) ; il est tracé."
+  ],
+  "changements_spec2": [],
+  "url": "/supervision/{evt}/appels/{appelId}",
+  "acces": "SUPERVISOR.",
+  "etats": [
+   "Non pris en charge, Pris en charge par moi, Pris par un autre, Clos"
+  ],
+  "actions": [
+   {
+    "action": "Demander l’annulation",
+    "cible": "SUP-08",
+    "condition": "motif « annulation hors délai »"
+   },
+   {
+    "action": "Bracelet",
+    "cible": "SUP-06",
+    "condition": "motif « bracelet refusé »"
+   },
+   {
+    "action": "Débloquer",
+    "cible": "SUP-07",
+    "condition": ""
+   },
+   {
+    "action": "Terminal",
+    "cible": "SUP-04",
+    "condition": ""
+   },
+   {
+    "action": "Clore l’appel",
+    "cible": "SUP-01",
+    "condition": "résultat choisi dans une liste"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Appel déjà pris par un autre superviseur",
+    "message": "« Awa Sow a pris cet appel à 16:30. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-02.svg",
+   "png": "png/SUP-02.png",
+   "html": "html/SUP-02.html"
+  }
+ },
+ {
+  "id": "SUP-03",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Terminaux de l’événement",
+  "statut_v2": "modifié",
+  "objectif": "Voir tous les terminaux, filtrer ceux qui ont un problème.",
+  "vient_de": [
+   "Barre latérale",
+   "SUP-01"
+  ],
+  "mene_a": [
+   "SUP-04"
+  ],
+  "regles": [
+   "Onglets : Tous, Hors ligne, Numéros manquants, Suspendus, Révoqués.",
+   "Pas de code d’enrôlement (organisateur seul)."
+  ],
+  "changements_spec2": [
+   "Plus de borne ni de code de maintenance (ADR-292)."
+  ],
+  "url": "/supervision/{evt}/terminaux?filtre=",
+  "acces": "SUPERVISOR.",
+  "etats": [
+   "Tous, Hors ligne, Numéros manquants, Suspendus, Révoqués"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir un terminal",
+    "cible": "SUP-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/SUP-03.svg",
+   "png": "png/SUP-03.png",
+   "html": "html/SUP-03.html"
+  }
+ },
+ {
+  "id": "SUP-04",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Détail d’un terminal",
+  "statut_v2": "modifié",
+  "objectif": "État, numéros de séquence, lots en attente ; demander la levée d’un numéro manquant ou l’import du journal d’un terminal révoqué.",
+  "vient_de": [
+   "SUP-03",
+   "ORG-09",
+   "SUP-01"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Levée d’un numéro manquant : deux personnes ; refusée si un lot en cours couvre le numéro, le bouton le dit.",
+   "Terminal révoqué : « Importer son journal » (fichier exporté de l’appareil), deux personnes."
+  ],
+  "changements_spec2": [
+   "Plus de code de maintenance de borne (ADR-292)."
+  ],
+  "url": "/supervision/{evt}/terminaux/{serial}",
+  "acces": "SUPERVISOR (et ORGANIZER_ADMIN par ORG-09). Actions à deux superviseurs.",
+  "etats": [
+   "État, numéros, lots, snapshot",
+   "Numéro manquant : bouton de levée",
+   "Révoqué : import du journal"
+  ],
+  "actions": [
+   {
+    "action": "Demander la levée du numéro",
+    "cible": "COM-05",
+    "condition": "WAIVE_SEQ_GAP"
+   },
+   {
+    "action": "Importer le journal",
+    "cible": "COM-05",
+    "condition": "DEVICE_JOURNAL_IMPORT, terminal révoqué seulement"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 BATCH_IN_PROGRESS (CL010)",
+    "cas": "Un lot en cours couvre le numéro",
+    "message": "Bouton inactif : « Un lot de ce terminal est en cours. Réessayez après son traitement. »"
+   },
+   {
+    "code": "409 SEQ_GAP_NOT_FOUND (CL012)",
+    "cas": "Le numéro est arrivé entre-temps",
+    "message": "Anomalie close, page rafraîchie"
+   },
+   {
+    "code": "409 CONFLICT_STATE (CL052, CL053)",
+    "cas": "Import sur un terminal non révoqué, ou déjà appliqué",
+    "message": "Message nommant la cause"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-04.svg",
+   "png": "png/SUP-04.png",
+   "html": "html/SUP-04.html"
+  }
+ },
+ {
+  "id": "SUP-06",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Bracelet : recherche et sortie de liste noire",
+  "statut_v2": "inchangé",
+  "objectif": "Retrouver un bracelet par son code imprimé, voir son historique, demander sa sortie de liste noire.",
+  "vient_de": [
+   "Barre latérale",
+   "SUP-02"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Recherche par code imprimé (K7QM-4XH9RT) ; aucun nom de festivalier affiché au superviseur.",
+   "Sortie de liste noire : motif obligatoire, seconde personne distincte (REINSTATE_MEDIA).",
+   "La raison de la mise en liste noire est donnée en clair."
+  ],
+  "changements_spec2": [],
+  "url": "/supervision/{evt}/bracelets?code=K7QM-4XH9RT",
+  "acces": "SUPERVISOR. Aucun nom de festivalier affiché.",
+  "etats": [
+   "Recherche par code imprimé",
+   "État, raison de la liste noire, derniers passages"
+  ],
+  "actions": [
+   {
+    "action": "Demander la sortie de liste noire",
+    "cible": "COM-05",
+    "condition": "REINSTATE_MEDIA, motif obligatoire"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "404 NOT_FOUND",
+    "cas": "Code inconnu ou d’un autre événement",
+    "message": "« Aucun bracelet de cet événement ne porte ce code. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-06.svg",
+   "png": "png/SUP-06.png",
+   "html": "html/SUP-06.html"
+  }
+ },
+ {
+  "id": "SUP-07",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Personnel bloqué",
+  "statut_v2": "inchangé",
+  "objectif": "Débloquer un vendeur ou un caissier bloqué après 5 PIN faux.",
+  "vient_de": [
+   "Barre latérale",
+   "SUP-01",
+   "SUP-02"
+  ],
+  "mene_a": [
+   "SUP-07 (débloqué)"
+  ],
+  "regles": [
+   "Le déblocage ne touche jamais au PIN ; il est tracé (qui, rôle, terminal, quand).",
+   "Confirmation : « Mamadou Cissé est débloqué. Il peut se reconnecter avec son code PIN. »",
+   "Alternative sur place rappelée : « Débloquer avec un superviseur » sur le terminal."
+  ],
+  "changements_spec2": [],
+  "url": "/supervision/{evt}/personnel-bloque",
+  "acces": "SUPERVISOR ; aussi ORGANIZER_ADMIN (ORG-11) et MERCHANT_ADMIN pour ses vendeurs (MCH-04).",
+  "etats": [
+   "Vendeurs et caissiers bloqués après 5 PIN faux",
+   "Vide : « Personne n’est bloqué. »"
+  ],
+  "actions": [
+   {
+    "action": "Débloquer",
+    "cible": "SUP-07",
+    "condition": "le PIN ne change pas ; journal d’audit"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Déjà débloqué",
+    "message": "Ligne retirée"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-07.svg",
+   "png": "png/SUP-07.png",
+   "html": "html/SUP-07.html"
+  }
+ },
+ {
+  "id": "SUP-08",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Ventes : demander une annulation",
+  "statut_v2": "inchangé",
+  "objectif": "Retrouver une vente de l’événement et demander son annulation (SALE_REVERSAL, deux personnes).",
+  "vient_de": [
+   "Barre latérale",
+   "SUP-02"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Recherche par reçu, terminal, heure, montant.",
+   "L’annulation rend exactement les lignes d’origine ; l’écran montre ce qui sera rendu au bracelet.",
+   "Motif obligatoire."
+  ],
+  "changements_spec2": [],
+  "url": "/supervision/{evt}/ventes?recu=",
+  "acces": "SUPERVISOR ou ORGANIZER_ADMIN demande ; une seconde personne valide (SALE_REVERSAL).",
+  "etats": [
+   "Recherche, vente choisie, ce qui sera rendu"
+  ],
+  "actions": [
+   {
+    "action": "Envoyer pour validation",
+    "cible": "COM-05",
+    "condition": "motif obligatoire"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 REVERSAL_NOT_ALLOWED (CL036)",
+    "cas": "Vente déjà annulée ou non annulable",
+    "message": "Bouton absent, raison affichée"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-08.svg",
+   "png": "png/SUP-08.png",
+   "html": "html/SUP-08.html"
+  }
+ },
+ {
+  "id": "SUP-09",
+  "profil": "SUP",
+  "profil_nom": "Superviseur d’un événement",
+  "role": "SUPERVISOR",
+  "titre": "Sessions de caisse",
+  "statut_v2": "inchangé",
+  "objectif": "Voir les sessions de caisse ouvertes et fermer une session (comptage, écart).",
+  "vient_de": [
+   "Barre latérale",
+   "ORG-17"
+  ],
+  "mene_a": [
+   "SUP-09 (fermée)"
+  ],
+  "regles": [
+   "Fermer : saisie du compté en espèces et par moyen « Autre » ; l’écart est calculé et imputé selon le contrat.",
+   "Sur place, le caissier ferme sa caisse avec le jeton d’un superviseur ; ici, la fermeture se fait depuis le back-office."
+  ],
+  "changements_spec2": [],
+  "url": "/supervision/{evt}/caisses",
+  "acces": "SUPERVISOR : ferme une session qu’il n’a pas comptée.",
+  "etats": [
+   "Sessions ouvertes",
+   "Écart calculé et payeur selon le contrat"
+  ],
+  "actions": [
+   {
+    "action": "Fermer la session",
+    "cible": "SUP-09",
+    "condition": "compté espèces + totaux « Autre » → compte du détenteur"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN (CL041)",
+    "cas": "Fermeture par la personne qui a compté",
+    "message": "« Une autre personne doit fermer cette caisse. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/SUP-09.svg",
+   "png": "png/SUP-09.png",
+   "html": "html/SUP-09.html"
+  }
+ },
+ {
+  "id": "MCH-01",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Tableau de bord du commerçant",
+  "statut_v2": "inchangé",
+  "objectif": "Ventes du jour par point de vente, vendeurs connectés, prochain versement.",
+  "vient_de": [
+   "COM-01",
+   "COM-02",
+   "COM-03"
+  ],
+  "mene_a": [
+   "MCH-02",
+   "MCH-04",
+   "MCH-07"
+  ],
+  "regles": [
+   "Le commerçant ne voit que ses ventes, ses vendeurs, son catalogue (si autorisé) et ses relevés.",
+   "Aucune donnée personnelle de festivalier."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}",
+  "acces": "MERCHANT_ADMIN de ce commerçant.",
+  "etats": [
+   "Ventes du jour, par point de vente, prochain versement"
+  ],
+  "actions": [
+   {
+    "action": "Ventes",
+    "cible": "MCH-02",
+    "condition": ""
+   },
+   {
+    "action": "Vendeurs",
+    "cible": "MCH-04",
+    "condition": ""
+   },
+   {
+    "action": "Relevés",
+    "cible": "MCH-07",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/MCH-01.svg",
+   "png": "png/MCH-01.png",
+   "html": "html/MCH-01.html"
+  }
+ },
+ {
+  "id": "MCH-02",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Ventes",
+  "statut_v2": "inchangé",
+  "objectif": "Toutes les ventes du commerçant, filtrées par point de vente, vendeur, date ; export.",
+  "vient_de": [
+   "Barre latérale",
+   "MCH-01"
+  ],
+  "mene_a": [
+   "MCH-03"
+  ],
+  "regles": [
+   "Au-delà des 7 jours gardés sur les terminaux, c’est ici que l’on retrouve l’historique.",
+   "Export PDF ou CSV sans aucune donnée de festivalier."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/ventes?date=&pdv=&vendeur=",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Liste filtrée ; à synchroniser pour les ventes hors ligne"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir une vente",
+    "cible": "MCH-03",
+    "condition": ""
+   },
+   {
+    "action": "Exporter PDF ou CSV",
+    "cible": "Fichier",
+    "condition": "sans donnée de festivalier"
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/MCH-02.svg",
+   "png": "png/MCH-02.png",
+   "html": "html/MCH-02.html"
+  }
+ },
+ {
+  "id": "MCH-03",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Détail d’une vente",
+  "statut_v2": "inchangé",
+  "objectif": "Lignes de la vente par article et taux de taxe, état, vendeur, terminal.",
+  "vient_de": [
+   "MCH-02"
+  ],
+  "mene_a": [
+   "MCH-02"
+  ],
+  "regles": [
+   "Prix et taux copiés au moment de la vente : un changement de catalogue ne modifie pas l’historique.",
+   "Le commerçant ne peut pas annuler au back-office ; il passe par un superviseur (texte d’aide)."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/ventes/{recu}",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Articles, taxe, état, commission"
+  ],
+  "actions": [
+   {
+    "action": "Retour",
+    "cible": "MCH-02",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "—",
+    "cas": "Annulation demandée par le commerçant",
+    "message": "Pas de bouton : « Demandez à un superviseur de l’événement. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/MCH-03.svg",
+   "png": "png/MCH-03.png",
+   "html": "html/MCH-03.html"
+  }
+ },
+ {
+  "id": "MCH-04",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Vendeurs",
+  "statut_v2": "inchangé",
+  "objectif": "Lister les vendeurs, voir leur état, les débloquer, réinitialiser leur PIN, les retirer.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "MCH-05"
+  ],
+  "regles": [
+   "État : Actif, Première connexion à faire, Bloqué, Retiré.",
+   "Réinitialiser le PIN : nouveau code d’activation, ancien PIN retiré.",
+   "Habilitation par point de vente : une puce texte par point de vente."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/vendeurs",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Actif, Première connexion à faire, Bloqué, Retiré"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un vendeur",
+    "cible": "MCH-05",
+    "condition": ""
+   },
+   {
+    "action": "Débloquer",
+    "cible": "MCH-04",
+    "condition": ""
+   },
+   {
+    "action": "Réinitialiser le PIN",
+    "cible": "Fenêtre",
+    "condition": "nouveau code, ancien PIN retiré"
+   },
+   {
+    "action": "Retirer",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/MCH-04.svg",
+   "png": "png/MCH-04.png",
+   "html": "html/MCH-04.html"
+  }
+ },
+ {
+  "id": "MCH-05",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Ajouter un vendeur",
+  "statut_v2": "inchangé",
+  "objectif": "Créer un vendeur, l’habiliter sur des points de vente, lui remettre son code d’activation.",
+  "vient_de": [
+   "MCH-04"
+  ],
+  "mene_a": [
+   "MCH-04"
+  ],
+  "regles": [
+   "Nom affiché sur le terminal : 40 caractères au plus.",
+   "Selon le réglage du PIN : le vendeur choisit son PIN à la première connexion (défaut), ou l’administrateur le donne.",
+   "Le code d’activation ne s’affiche qu’une fois."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/vendeurs/nouveau",
+  "acces": "MERCHANT_ADMIN ; mode du PIN réglé par le commerçant (Q2).",
+  "etats": [
+   "Code d’activation affiché une fois"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter le vendeur",
+    "cible": "MCH-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Nom de plus de 40 caractères, aucun point de vente",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/MCH-05.svg",
+   "png": "png/MCH-05.png",
+   "html": "html/MCH-05.html"
+  }
+ },
+ {
+  "id": "MCH-06",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Catalogue (si autorisé)",
+  "statut_v2": "inchangé",
+  "objectif": "Gérer son catalogue quand l’organisateur l’y autorise ; sinon le consulter.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "Article (fenêtre)"
+  ],
+  "regles": [
+   "Sans autorisation : même écran en lecture, bandeau « Catalogue géré par Sabar Productions ».",
+   "Fenêtre d’article : libellé FR obligatoire, traductions EN, ES, PT, IT facultatives, prix TTC, taux de taxe, catégorie."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/catalogue",
+  "acces": "MERCHANT_ADMIN si l’organisateur l’autorise ; sinon lecture seule.",
+  "etats": [
+   "Lecture seule : « Catalogue géré par Sabar Productions »"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un article",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Catalogue non délégué",
+    "message": "Boutons absents"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/MCH-06.svg",
+   "png": "png/MCH-06.png",
+   "html": "html/MCH-06.html"
+  }
+ },
+ {
+  "id": "MCH-07",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Relevés et versements",
+  "statut_v2": "inchangé",
+  "objectif": "Voir son relevé par événement et l’état de ses versements, avec le motif d’un éventuel blocage.",
+  "vient_de": [
+   "Barre latérale",
+   "MCH-01"
+  ],
+  "mene_a": [
+   "Téléchargement du relevé"
+  ],
+  "regles": [
+   "Relevé : ventes brutes, annulations, commissions, droit de place, versements, solde. Détail par article et par taux.",
+   "Versement bloqué : le motif saisi par l’organisateur est affiché tel quel.",
+   "Relevé « reste dû » si le droit de place dépasse les ventes."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/releves?evt=",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Relevé par événement",
+   "Versement : en validation, à payer, payé, bloqué (motif affiché)"
+  ],
+  "actions": [
+   {
+    "action": "Télécharger le relevé",
+    "cible": "Fichier",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "fichiers": {
+   "svg": "figma/svg/MCH-07.svg",
+   "png": "png/MCH-07.png",
+   "html": "html/MCH-07.html"
+  }
+ },
+ {
+  "id": "MCH-08",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Administrateurs du commerçant",
+  "statut_v2": "inchangé",
+  "objectif": "Inviter d’autres administrateurs du commerçant, retirer un accès.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-02 (côté invité)"
+  ],
+  "regles": [
+   "Invitation par e-mail, valable 72 h ; renvoi possible.",
+   "On ne peut pas se retirer soi-même s’il ne reste personne."
+  ],
+  "changements_spec2": [],
+  "url": "/commercant/{mch}/administrateurs",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Actif, Invitation envoyée (expire le…)"
+  ],
+  "actions": [
+   {
+    "action": "Inviter",
+    "cible": "COM-02 (côté invité)",
+    "condition": "72 h"
+   },
+   {
+    "action": "Renvoyer",
+    "cible": "COM-02",
+    "condition": ""
+   },
+   {
+    "action": "Retirer",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Retrait du dernier administrateur",
+    "message": "« Il doit rester au moins un administrateur. »"
+   }
+  ],
+  "fichiers": {
+   "svg": "figma/svg/MCH-08.svg",
+   "png": "png/MCH-08.png",
+   "html": "html/MCH-08.html"
+  }
+ }
+]
