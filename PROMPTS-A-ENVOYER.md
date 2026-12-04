@@ -1415,7 +1415,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > ou JSON), qui voit quelles actions (carte `x-roles`). Règle 1 de `CLAUDE.md` : toute action plus large que le
 > contrat ou les rôles déclarés est soumise avant d'être codée.
 
-- [ ] /spec-kitty.specify Back-office web, second lot (décision 2 du 02/12/2026, C-005 de la mission 14 ;
+- [x] /spec-kitty.specify Back-office web, second lot (décision 2 du 02/12/2026, C-005 de la mission 14 ;
   SPECIFICATION §3.2, §7.7, §9.3, §11, §12 ; ADR-310 à ADR-312) : écritures à deux personnes depuis le back-office —
   décision des demandes d'approbation, identification d'un festivalier et sa révocation, suspension, réactivation
   et révocation des terminaux, liste noire, perte et récupération des bracelets, versions de configuration et
@@ -1425,7 +1425,7 @@ vendeurs et le catalogue : la mission les ajoute.
   jamais exposé au navigateur ; clé d'idempotence par action ; carte des rôles générée du contrat ; fichiers à
   faire relire par une personne : relais d'authentification, sessions, en-têtes de sécurité.
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel : back-office-ecritures-…]
+- [ ] spec-kitty next --agent claude --mission back-office-ecritures-01M90MS5
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty consolidate --mission [slug réel]
