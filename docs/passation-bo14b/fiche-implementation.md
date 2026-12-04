@@ -141,3 +141,12 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
   ou un équilibreur qui pose `X-Forwarded-For` ; `x-real-ip` n'est cru qu'hors production. Codé par **WP04**
   (retouche hors carte de `src/server/config.ts`, `test/server/config/**`, et `client-ip.ts` si besoin), avec test et
   mutation. Consigné par WP13 (ADR-317).
+- **WP04 (approuvé, 04/12/2026, `d0c92789`)** : écritures par `useWrite(run, { onSuccess })` — **appeler `onDone`
+  par `onSuccess`** (sinon un envoi relancé après réauthentification perd son résultat) ; `WriteDialog`,
+  `ReauthPrompt`, `newIdempotencyKey` dans `src/lib/api/use-write.ts` ; une écriture sans corps métier envoie `{}`
+  (le relais exige un objet JSON), sauf `recoverMedia` (aucun corps) ; CSV par `bffPost(op, params, undefined,
+  { csv, idempotencyKey })`. Libellés `nav.media`, `nav.config`, `nav.psp` et `write.*` déjà dans
+  `src/i18n/common.*.json`. Piège Jest : écrire `npx jest <chemins> --selectProjects ui` (chemins AVANT
+  `--selectProjects`). Production : `BO_TRUSTED_PROXY_HOPS` ≥ 1 obligatoire, `x-real-ip` jamais cru. Réserve
+  (non bloquante, antérieure) : `readJsonBody` lit un corps sans `Content-Length` avant de le mesurer (à durcir en
+  flux, consigné par WP13).
