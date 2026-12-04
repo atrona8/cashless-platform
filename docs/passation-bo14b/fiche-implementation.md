@@ -132,3 +132,12 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
   le test pg crée le rôle `cashless_bo_app`) ; `db:create` lit `BO_SESSION_DATABASE_ADMIN_URL` (développement
   seulement). Jest pose `BO_SESSION_STORE=memory` (`test/setup-env.cjs`). À faire relire : `crypto.ts`, `pg-store.ts`,
   `pool.ts`, `config.ts`, `db/grants.sql`.
+- **WP02 (approuvé, 04/12/2026, `39496d37`)** : `PendingLoginStore` asynchrone (verrou consultatif, 20 par adresse,
+  global 10 000) ; cookie `__Host-bo_login` = `state` (clé de `take`, divergence acceptée) ; `reauth/done` émet son
+  script seulement avec un nonce valide en production. À faire relire : `pending-login.ts`, `client-ip.ts`,
+  `reauth.ts`, `app/auth/callback/**`, `app/auth/reauth/**`.
+- **Décision du porteur (04/12/2026, règle 1, adresse du client)** : `x-real-ip` est forgeable sans proxy de tête.
+  **En production, démarrage refusé si `BO_TRUSTED_PROXY_HOPS` vaut 0** : le back-office se déploie derrière un proxy
+  ou un équilibreur qui pose `X-Forwarded-For` ; `x-real-ip` n'est cru qu'hors production. Codé par **WP04**
+  (retouche hors carte de `src/server/config.ts`, `test/server/config/**`, et `client-ip.ts` si besoin), avec test et
+  mutation. Consigné par WP13 (ADR-317).
