@@ -2,10 +2,9 @@
   "event_count": 91,
   "last_event_id": "01M90ZJJ8BKH9QZ3QZ0MVMG4SP",
   "materialized_at": "2026-12-04T16:53:05.931691+00:00",
-  "mission_number": "16",
+  "mission_number": "",
   "mission_slug": "back-office-ecritures-01M90MS5",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,416 +20,223 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZHFW5BAMEEFMYGQ5P3GYT",
       "last_transition_at": "2026-12-04T16:52:30.725824+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "A RELIRE PAR UNE PERSONNE (regle 4) : src/server/session/{crypto,pg-store,pool}.ts, db/**, scripts/db-*.mjs, src/server/config.ts. Retouches hors carte (interfaces §1, awaits seulement) : app/auth/callback/route.ts (await + authTime: Date.now() provisoire, WP02 le remplace), app/api/bff/[operation]/route.ts (await), tests auth/** (flow, oidc, require-session) et bff/route.test.ts (await, authTime, BoConfig du test oidc). Ecarts : aucun qui affaiblisse la securite. Ecarts de forme : alive.ts ajoute (isSessionAlive re-exporte par store.ts, evite un import circulaire) ; pg get/update utilisent l'horloge injectee (now) en parametre au lieu de now() SQL ; update en transaction (SELECT FOR UPDATE). store.test.ts renomme memory-store.test.ts. Renforcements : REVOKE sur schema public et tables hors des deux, hors-production seulement k0 admise. Mutations verifiees : AAD (2 tests echouent), 12 h (alive+SQL : 3), inactivite (4), memory en prod, k0, sans URL, sans cle (1 test chacune). Tests : session+config+auth+bff 237 verts avec base cashless_bo_test_a ; pg-store saute sans variable. db:create/db:migrate rejoues 2 fois OK, db:create refuse en production, \\dp conforme. npm audit non lance (voir compte rendu). CI : BO_SESSION_TEST_DATABASE_URL + createdb cashless_bo_test dans l'etape Jest seulement ; U1 : le test cree le role cashless_bo_app (proprietaire superutilisateur requis).",
-        "Relecture WP01: 237 tests server OK (pg-store contre base réelle), tsc 0, droits SELECT/INSERT/UPDATE/DELETE sur 2 tables, AAD, 12 h, config prod, appelants tous await, seule dépendance pg/@types/pg 8.23.1"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP01-sessions-postgresql/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP01-sessions-postgresql/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 87971,
-      "shell_pid_created_at": "1796397321.008548",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done",
-        "T006": "done",
-        "T007": "done"
-      }
+      "shell_pid": 78368,
+      "shell_pid_created_at": "1796396745.195492"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZHNKEK380XVY7G3XRN4BA",
       "last_transition_at": "2026-12-04T16:52:36.590701+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Prêt : T008-T012, commit 39496d37. 19 mutations (X-Forwarded-For, plafond mémoire/pg, verrou, global, TTL, usage unique, auth_time absent/301s/futur, sub, cookie de session, postMessage '*', prompt, max_age, session exigée) font échouer un test. A relire : client-ip.ts, pending-login.ts, reauth.ts, callback/**, reauth/**. Repli auth_time absent -> maintenant limité à purpose=login (test). Divergence: cookie __Host-bo_login = state (take(state) de interfaces §2). Risque signalé: hops=0 se fie à x-real-ip, forgeable sans proxy de tête. Retouche hors carte: aucune (log.ts non modifié, raisons reauth_* sous login_failed).",
-        "Relu : auth_time obligatoire (<=300 s, futur >60 s refusé), sub différent -> session supprimée, session du cookie, createdAt intact, state/nonce/PKCE par openid-client, usage unique, plafond 20 par adresse sous verrou, postMessage origin sans donnée, nonce CSP, jeu de tests 278 verts, tsc 0"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP02-connexion-reauthentification/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP02-connexion-reauthentification/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 94745,
-      "shell_pid_created_at": "1796398041.897261",
-      "subtasks": {
-        "T008": "done",
-        "T009": "done",
-        "T010": "done",
-        "T011": "done",
-        "T012": "done"
-      }
+      "shell_pid": 89186,
+      "shell_pid_created_at": "1796397423.971956"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZHJQZBW5CJ93JB9WH5CSE",
       "last_transition_at": "2026-12-04T16:52:33.664082+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "CSP a nonce (buildCsp pur, generateNonce 16 octets, middleware, CSP statique retiree de next.config). Hors carte: test/ui/shell/middleware.test.ts (matcher change: /api et /auth passent maintenant par le middleware, sans redirection de langue). headers.test.ts adapte (plus de CSP statique). Mutations verifiees (unsafe-eval prod, strict-dynamic, unsafe-inline, nonce constant, nonce non valide, defaut BO_ENV). next build OK, next start: CSP+nonce unique par requete sur pages, /api, /auth, redirections; scripts Next portent le nonce; unsafe-eval absent en BO_ENV=production. A relire: src/middleware.ts, src/server/security/csp.ts. Aucun ecart de securite.",
-        "Relecture OK : CSP stricte à nonce 128 bits par requête, x-nonce/CSP forgés écrasés, BO_ENV absent/inconnu = production (sans unsafe-eval), CSP statique retirée avec 4 autres en-têtes gardés, /api et /auth couverts sans redirection, x-pathname et redirection de langue préservés. Tests ciblés 74/74, tsc 0."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP03-csp-nonce/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP03-csp-nonce/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 84211,
-      "shell_pid_created_at": "1796397139.899536",
-      "subtasks": {
-        "T013": "done",
-        "T014": "done",
-        "T015": "done",
-        "T016": "done"
-      }
+      "shell_pid": 78368,
+      "shell_pid_created_at": "1796396745.195492"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZHRG14RR5T4DTCTE8N4KR",
       "last_transition_at": "2026-12-04T16:52:39.553826+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP04 pret. Relais 51 operations, ordre op>methode>session>reauth>cle>corps, 401 REAUTH_REQUIRED sans appel API, JSON<=16Kio CSV<=1Mio (flux borne), useWrite/WriteDialog/ReauthPrompt, classifyAnomaly sous garde. Retouches hors carte: src/server/api-client.ts (corps text/csv), src/server/config.ts + test/server/config/** (BO_TRUSTED_PROXY_HOPS>=1 en production, decision du porteur 04/12), src/server/auth/client-ip.ts + son test (x-real-ip jamais cru en production), test/server/auth/reauth-flow.test.ts (hops=1 dans la config de production). Ajout non cassant: useWrite(run, {onSuccess}) pour que onDone suive aussi la reprise apres reauth. Mutations verifiees sur chaque controle. A relire: src/app/api/bff/**, src/server/bff/**, src/lib/api/use-write.ts, src/server/config.ts, src/server/auth/client-ip.ts, api-client.ts. Aucun ecart de securite non soumis.",
-        "Relu : 51 opérations = contrat, garde auth<5 min avant clé/corps/appel, CSV/JSON bornés, useWrite clé stable, hops>=1 et x-real-ip refusé en production ; tests ciblés 373 verts, tsc 0. Réserve non bloquante : readJsonBody lit tout le texte avant de mesurer si Content-Length est absent (chunked)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP04-relais-ecritures/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP04-relais-ecritures/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 3155,
-      "shell_pid_created_at": "1796399094.867782",
-      "subtasks": {
-        "T017": "done",
-        "T018": "done",
-        "T019": "done",
-        "T020": "done",
-        "T021": "done",
-        "T022": "done"
-      }
+      "shell_pid": 95975,
+      "shell_pid_created_at": "1796398195.091927"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZHVC0564DM22SSGTF5PER",
       "last_transition_at": "2026-12-04T16:52:42.496653+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Prêt. Incertitude U2 : requested_by comparé à StaffProfile.user_id (supposés égaux, à confirmer sur l'API). Note de refus : minimum 5 contrôlé dans run (erreur sous le champ, aucun appel) car WriteDialog n'a pas de minLength ; bouton non désactivé. 409/410 APPROVAL_INVALID : sentinelle, dialogue fermé, fiche rechargée. Mutations vérifiées (auteur, note). Aucune retouche hors carte.",
-        "Revue OK (256ce4e4): jest approvals+i18n-keys 27/27, tsc 0. Reserve non bloquante: identite requested_by (sub de la session) vs StaffProfile.user_id (uuid) non etablie formellement dans openapi.yaml (exemples identiques); l'API reste juge (409 APPROVAL_INVALID lisible). Aucun droit accorde cote ecran."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP05-decision-demandes/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP05-decision-demandes/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 16835,
-      "shell_pid_created_at": "1796399679.682251",
-      "subtasks": {
-        "T023": "done",
-        "T024": "done",
-        "T025": "done"
-      }
+      "shell_pid": 4358,
+      "shell_pid_created_at": "1796399202.091959"
     },
     "WP06": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZHY7N3J9CAPH8NQ18FEVZ",
       "last_transition_at": "2026-12-04T16:52:45.429376+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Terminaux: barre d'actions (suspendre/réactiver/révoquer) par WriteDialog+useWrite, motif 10-500 contrôlé avant envoi (message sous le champ, WriteDialog n'a pas de compteur ni de minimum : bouton non désactivé, compteur absent, écart UX), 409 CONFLICT_STATE relu et affiché sous le champ (clé errors.CONFLICT_STATE absente des messages communs, message local). REVOKED: aucune action. Mutations vérifiées (min 10, REVOKED sans action). Aucun fichier hors carte.",
-        "Relecture OK: 26 tests verts, tsc 0, fichiers dans owned_files, useWrite/WriteDialog seuls, cle stable, i18n FR/EN identique. Ecarts (controle des 10 car. avant envoi, 409 local) acceptes: ni droit ni controle de securite affaibli. Reserve mineure: a un 409 le dialogue se ferme si le statut relu retire l'action, message 409 non vu alors."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP06-terminaux/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP06-terminaux/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 16644,
-      "shell_pid_created_at": "1796399654.647138",
-      "subtasks": {
-        "T026": "done",
-        "T027": "done"
-      }
+      "shell_pid": 4358,
+      "shell_pid_created_at": "1796399202.091959"
     },
     "WP07": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJ12WXWHS72J4P94WYWJZ",
       "last_transition_at": "2026-12-04T16:52:48.348716+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Bracelets: media + media/[mediaId], 4 actions via WriteDialog/useWrite. Hypothese: statut de depart NON masque (contrat muet, l'API repond 409 et la fiche se recharge) ; actions masquees par canCall seulement. recoverMedia sans corps (test). Reintegration: 202 -> lien /approvals/{id}, statut inchange. Mutations verifiees: canCall retire, corps ajoute a recoverMedia (tests echouent). Aucune retouche hors carte ; nav.ts non touche (WP12). Phrase de politique de perte generale (REACTIVATE/END_OF_LIFE).",
-        "Relecture OK: 22 tests verts, tsc 0, aucun fichier hors owned_files, 4 actions via WriteDialog/useWrite, recoverMedia sans corps, reintegration = demande 202 avec lien, statuts de depart non masques (API 409), reserve: aucune"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP07-bracelets/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP07-bracelets/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 16835,
-      "shell_pid_created_at": "1796399679.682251",
-      "subtasks": {
-        "T028": "done",
-        "T029": "done",
-        "T030": "done"
-      }
+      "shell_pid": 4358,
+      "shell_pid_created_at": "1796399202.091959"
     },
     "WP08": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJ3YGME4CMR0KQ0Z8250D",
       "last_transition_at": "2026-12-04T16:52:51.281327+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "KYC: WriteDialog n'a que le champ motif, donc formulaire propre (useWrite+ReauthPrompt) pour l'identification; revocation via WriteDialog, min 10 controle dans run, plafond d'affichage 500. Revocation seulement depuis l'identification de la session ou un UUID saisi (aucune route ne liste les identifications). 409 CONFLICT_STATE: message generique commun (errors.CONFLICT_STATE absent). Aucune retouche hors carte. Mutations: min 10, gating roles, normalisation id_last4, validation id_last4 vide.",
-        "Revue WP08 OK (bbcfa828) : jest kyc+search 24/24, i18n-keys vert, eslint/prettier/tsc code 0. Corps KYC en etat local, vide a la reponse, conserve apres echec, meme cle au rejeu/reauth ; motif trim >=10 dans run ; 202 -> lien relatif /approvals/{id}, jamais 'revoquee' ; boutons masques par can(). Anti-patterns PASS. Reserve non bloquante : le 409 CONFLICT_STATE passe par le message commun generique (pas de message local) ; revoke-kyc.tsx prevu en create_intent est fusionne dans kyc-panel.tsx. A faire relire : kyc-form.tsx."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP08-identification/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP08-identification/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 35722,
-      "shell_pid_created_at": "1796401251.283436",
-      "subtasks": {
-        "T031": "done",
-        "T032": "done",
-        "T033": "done"
-      }
+      "shell_pid": 20203,
+      "shell_pid_created_at": "1796399807.093544"
     },
     "WP09": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJ6V2Y6RMH51BH9GETKRJ",
       "last_transition_at": "2026-12-04T16:52:54.242699+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Retouche hors carte: src/lib/api/bff-client.ts (ApiFailure.violations, lecture du champ violations du Problem, lecture seule de plus). Aucun écart de sécurité. Mutations vérifiées: corps != {settings}, Publier en lecture seule, 409 non traité (3, 1, 2 tests rouges). Reprise des modifications après 409 (rebaseRows).",
-        "Relu (ef31c9f7) : corps strictement {settings} complet, rebase après 409 sans renvoi auto, clé renouvelée à l'ouverture et conservée après REAUTH, 422 par clé, 403, lecture seule, __proto__, NotFound. Retouche hors carte bff-client.ts (ApiFailure.violations) minimale, sans any, tests socle verts. jest 52/52, eslint, prettier, tsc = 0. Réserve non bloquante : lignes >100 car. (commentaires, JSON, className), comme dans des lots approuvés."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP09-configuration/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP09-configuration/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 40382,
-      "shell_pid_created_at": "1796401350.378594",
-      "subtasks": {
-        "T034": "done",
-        "T035": "done",
-        "T036": "done",
-        "T037": "done"
-      }
+      "shell_pid": 21383,
+      "shell_pid_created_at": "1796399867.144302"
     },
     "WP10": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJ9PRABGM3HPBY8ZDBYKS",
       "last_transition_at": "2026-12-04T16:52:57.176857+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review. Retouche hors carte: aucune. create-psp-dialog.tsx utilise useWrite directement (WriteDialog sans champs de formulaire), meme garde cle/reauth. 409 : message local + rechargement. Refus API sur secret_ref/provider : texte fixe, valeur jamais repetee, champ vide. Mutations verifiees : compliance_ref envoye en suspension, motif secret_ref retire, canCall retire.",
-        "Relecture WP10 : approuve. jest psp + i18n-keys 33/33, eslint, prettier, typecheck (code 0). Points verifies : brouillon par useWrite direct (cle stable, ReauthPrompt), changement par WriteDialog (ACTIVE exige compliance_ref <=200 trim, SUSPENDED sans, destructif), 202 lien /approvals sans changement de statut, 409 rechargement + message local, secret_ref motif controle avant envoi, texte fixe, champ vide apres succes/422, ORGANIZER_ADMIN sans bouton. Lignes >100 : commentaires et JSON seulement (meme pratique que WP05-07 approuves), code conforme a prettier. Reserve mineure : apres un refus LOCAL (motif), la valeur collee reste dans le champ. A faire relire par une personne : create-psp-dialog.tsx (secret_ref)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP10-psp/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP10-psp/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 35843,
-      "shell_pid_created_at": "1796401258.098986",
-      "subtasks": {
-        "T038": "done",
-        "T039": "done",
-        "T040": "done"
-      }
+      "shell_pid": 21383,
+      "shell_pid_created_at": "1796399867.144302"
     },
     "WP11": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJCKKQHXZN9NZQ96Z9J9M",
       "last_transition_at": "2026-12-04T16:53:00.148360+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Retouches hors carte : aucune (test existant reconciliation-export.test.tsx, dans test/ui/finance, passe en SUPERVISOR car l'onglet a désormais des boutons pour ORGANIZER_ADMIN). Mutations vérifiées : contrôle CSV, taille, UUID, confirmation, cible unique. Aucun écart de sécurité. Prompt dit bffPost(op,params,{csv}) ; fiche et code : bffPost(op,params,undefined,{csv,idempotencyKey}) suivi.",
-        "WP11 approuvé : jest finance+i18n 49/49, eslint, prettier, tsc = 0. ORGANIZER_ADMIN a le droit (x-roles) : test existant passé en SUPERVISOR, justifié, SUPERVISOR sans bouton prouvé dans statement-writes. Réserve non bloquante : StatementLines appelle useCursorList avant le contrôle can(listStatementLines), donc une requête 403 part pour SUPERVISOR (rien n'est affiché ; l'API juge)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP11-releve-rapprochement/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP11-releve-rapprochement/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 42714,
-      "shell_pid_created_at": "1796401429.599499",
-      "subtasks": {
-        "T041": "done",
-        "T042": "done",
-        "T043": "done"
-      }
+      "shell_pid": 24084,
+      "shell_pid_created_at": "1796400822.107589"
     },
     "WP12": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJJ8BKH9QZ3QZ0MVMG4SP",
       "last_transition_at": "2026-12-04T16:53:05.931691+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Menus media/config/psp (config : listOrganizerConfigVersions, union des rôles). Retouche hors carte : features/finance/statement-lines.tsx (requête après le droit) + test. Parcours ecritures.spec.ts écrit, listé, NON exécuté (API partagée et Keycloak permanents interdits). CSP vérifiée en Chrome sur next start production : aucune erreur, reauth/done avec nonce OK. Défaut WP03 : /_next/webpack-hmr redirigé 307. verifier-auth-time.sh écrit, non exécuté. Mutations : nav, statement-lines, garde production du recul d'auth_time.",
-        "Relu 4c975f56 : menus (config gardé par listOrganizerConfigVersions = union des rôles, vérifié au contrat), garde et recul d'auth_time locaux seulement, script Keycloak sans jeton ni réglage, retouche statement-lines testée, note honnête (parcours et script Keycloak non exécutés, consignés). Jest shell+finance 100 verts, eslint, prettier, tsc = 0."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP12-demonstration-passation/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP12-demonstration-passation/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 55245,
-      "shell_pid_created_at": "1796402361.070975",
-      "subtasks": {
-        "T044": "done",
-        "T045": "done",
-        "T046": "done",
-        "T047": "done"
-      }
+      "shell_pid": 47011,
+      "shell_pid_created_at": "1796401630.615268"
     },
     "WP13": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M90ZJFEC4249PC6YXJR1CEWM",
       "last_transition_at": "2026-12-04T16:53:03.053076+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "ADR-317, levées ADR-310 et ADR-312 (1, 2), OP-N230 levé, OP-N232 resserré, OP-N246 ajouté, pile pg. Titres de tests vérifiés dans les lanes a à d.",
-        "Review passed: ADR-317 unique et conforme; 40+ tests cites verifies par grep dans les lanes a a d (CSP en lane c); decision BO_TRUSTED_PROXY_HOPS conforme a config.ts et client-ip.ts (lane d); pg 8.23.1 conforme. Reserves non bloquantes: 142 lignes ajoutees > 100 car. (docs, Markdown non formate), apostrophes typographiques des tests cites en droites."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecritures-01M90MS5-coord/kitty-specs/back-office-ecritures-01M90MS5/tasks/WP13-consignation-securite/review-cycle-1.md",
         "reference": "review-cycle://back-office-ecritures-01M90MS5/WP13-consignation-securite/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 50813,
-      "shell_pid_created_at": "1796401819.973604",
-      "subtasks": {
-        "T048": "done",
-        "T049": "done",
-        "T050": "done"
-      }
+      "shell_pid": 44951,
+      "shell_pid_created_at": "1796401570.822053"
     }
   }
 }
