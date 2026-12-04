@@ -73,10 +73,14 @@ Ajoutée **après** l'insertion des lignes et le contrôle `CL007`, seulement si
 2. pour `p_type IN ('TOPUP','TOPUP_CASH')` : la somme des crédits de comptes `WALLET_PAID` de la transaction est égale
    à la somme des débits de `C-CONVERSION` (aucune UV d'achat sans conversion) ;
 3. un type autre que `TOPUP`, `TOPUP_CASH` ou `REVERSAL` ne peut pas toucher `C-CONVERSION`.
+4. *(ajouté par WP02, renforcement ; relevé par WP10 le 04/12/2026)* pour `TOPUP` et `TOPUP_CASH`,
+   l'argent converti entre par un débit d'un compte `ASSET` de la même transaction (`CL001`, `UV
+   sans argent reçu`).
 
 | Cas | SQLSTATE | Message exact |
 |---|---|---|
-| garde 1, 2 ou 3 | `CL001` | `Conversion en UV : écriture incomplète (%)` (`%` = `C-CONVERSION non soldé`, `UV sans conversion`, `type % interdit sur C-CONVERSION`) |
+| garde 2, 3 ou 4 | `CL001` | `Conversion en UV : écriture incomplète (%)` (`%` = `UV sans conversion`, `type % interdit sur C-CONVERSION`, `UV sans argent reçu`) |
+| garde 1 : `C-CONVERSION` non soldé | `CL007` | existant (contrôle de solde par compte, antérieur à la garde) ; *relevé par WP10 : le plan annonçait `CL001`* |
 | dépôt supérieur à la dette | `CL007` | existant (`A-TRANSIT` non négatif) |
 | passage vers `SETTLING` avec dette | `CL019` | `Dette du guichet non soldée : % XOF` (montant, devise du grand livre) |
 | passage en créance avant le délai | `CL019` | `Passage en créance ouvert le %` (date) |
@@ -114,11 +118,15 @@ Toutes `WITH (security_invoker = true)`, modèle `M/0102_backoffice_read_views.s
 
 - `check_issuance_coverage(p_ledger uuid) RETURNS bigint` : lit `issuance_coverage` ; si `gap <> 0`, ouvre une anomalie
   `ISSUANCE_COVERAGE_GAP` (clé idempotente par grand livre et jour) ; retourne `gap`.
-- `create_payout_batch` en `PLATFORM` : bénéficiaires admis `OPERATOR` et `PLATFORM` seulement (`CL001` sinon,
-  `Versement : en modèle plateforme, seul le prestataire ou la plateforme est payé`). Pour `OPERATOR`, le montant doit
-  égaler la somme des droits nets positifs des commerçants, de l'organisateur et du prestataire (sinon `CL055`
-  existant) ; `PAYOUT_INITIATED` porte **une ligne de débit par compte de droit** (`L-ORG-*`, comptes commerçants,
-  `L-OPE-*`) et le crédit total sur `L-VERS-ENCOURS`. En `LEGACY` : inchangé.
+- `create_payout_batch` en `PLATFORM` : bénéficiaires admis `OPERATOR`, `PLATFORM` et `LEGAL` (casse
+  due au compte légal, `L-LEGAL-CASSE` ; non exprimable côté serveur, `PAYEE_KINDS`) ; `CL001` sinon
+  ( `Versement : en modèle plateforme, seul le prestataire ou la plateforme est payé`). Pour
+  `OPERATOR`, le montant égale la **somme signée** des droits nets des commerçants, de
+  l'organisateur et du prestataire, créance restante comprise (retenue, décision de l'orchestrateur
+  du 03/12/2026, P3), et doit être strictement positif (sinon `CL055`) ; `PAYOUT_INITIATED` porte
+  **une ligne par compte de droit** (`L-ORG-*`, comptes commerçants, `L-OPE-*`), en débit si le
+  droit est positif et en crédit s'il est négatif, et le crédit net sur `L-VERS-ENCOURS`. En
+  `LEGACY` : inchangé.
 
 ## 2. Serveur (TypeScript)
 

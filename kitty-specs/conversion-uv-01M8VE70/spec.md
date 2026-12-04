@@ -106,8 +106,11 @@ organisateurs, commerçants et à lui-même ; le prestataire les paie ensuite ho
 
 **Why this priority**: ferme la boucle de l'argent ; le calendrier et la validation détaillée viennent avec F.
 
-**Independent Test**: régler un événement : un seul versement de la plateforme vers le prestataire, égal à l'argent
-converti moins les UV restées en casse acquise à la plateforme et les frais de la plateforme.
+**Independent Test**: régler un événement : un seul versement de la plateforme vers le prestataire,
+égal à la somme des droits nets des commerçants, de l'organisateur et du prestataire (créance
+restante comprise, retenue), à la précision de 3 décimales des taux ; la redevance de la plateforme
+reste à part. *(Amendé le 04/12/2026, analyse I1 : l'ancienne formule « argent converti moins la
+casse et les frais » n'était pas celle du code.)*
 
 **Acceptance Scenarios**:
 
@@ -155,7 +158,10 @@ conversion et la dette du guichet ; les équipes clientes sont prévenues des ch
 - Achat au guichet annulé dans la fenêtre d'annulation : la conversion et la dette s'annulent ensemble.
 - Écart de caisse à la fermeture : imputé selon la règle existante, et la dette suit le compté.
 - Événement sans aucun achat au guichet : aucune dette, règlement possible.
-- Devise d'un événement différente de celle du compte de la plateforme : refusé (un compte par devise).
+- Devise d'un événement différente de celle d'un autre événement : aucun refus ; la plateforme tient
+  une position par devise (un compte et un grand livre par événement et par devise). *(Amendé le
+  04/12/2026, analyse U1.)* Limite réalisée : `/platform/cash-position` renvoie 409 s'il y a
+  plusieurs devises (OP-N238, décision du porteur à demander).
 - Versement du détenteur supérieur à sa dette : refusé, ou l'excédent signalé, jamais converti en UV.
 
 ## Requirements *(mandatory)*
@@ -207,8 +213,7 @@ conversion et la dette du guichet ; les équipes clientes sont prévenues des ch
 
 ### Measurable Outcomes
 
-- **SC-001**: 100 % des achats d'UV, quel que soit le lieu, passent par le compte de la plateforme et une écriture de
-  conversion visible sur les relevés. — [build] · no-op passable: no
+- **SC-001**: 100 % des achats d'UV des événements du modèle plateforme (`funds_model = PLATFORM`), quel que soit le lieu, passent par le compte de la plateforme et une écriture de conversion visible dans les lignes du grand livre ; le relevé CSV du festivalier n'en montre qu'une ligne (OP-N240) ; les événements `LEGACY` ne changent pas (amendé le 04/12/2026, analyse I3). — [build] · no-op passable: no
 - **SC-002**: L'écart de couverture de l'émission est nul à tout instant sur l'ensemble des parcours. — [build] · no-op passable: no
 - **SC-003**: 100 % des événements avec une dette de guichet ouverte sont refusés au règlement. — [build] · no-op passable: no
 - **SC-004**: Chaque événement réglé donne exactement un versement au prestataire, justifié écriture par écriture. — [build] · no-op passable: no
