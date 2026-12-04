@@ -127,7 +127,8 @@ SELECT columns_are('public', 'platform_cash_position', ARRAY['currency', 'ledger
 SELECT columns_are('public', 'desk_debt', ARRAY['ledger_id', 'event_id', 'desk_holder_id', 'in_cash_desks',
   'in_transit', 'deposited', 'written_off', 'outstanding'], 'desk_debt : colonnes de interfaces.md §1.6');
 SELECT columns_are('public', 'issuance_coverage', ARRAY['ledger_id', 'currency', 'converted', 'issued',
-  'wallets_paid', 'gap', 'credited_other'], 'issuance_coverage : colonnes (credited_other : relecture de WP02)');
+  'wallets_paid', 'gap', 'credited_other', 'spent', 'breakage', 'other_out'],
+  'issuance_coverage : colonnes (credited_other : relecture de WP02 ; spent, breakage, other_out : 0110)');
 SELECT columns_are('public', 'operator_payout_justification', ARRAY['ledger_id', 'payout_id', 'party_id',
   'party_kind', 'account_code', 'amount'], 'operator_payout_justification : colonnes de interfaces.md §1.6');
 SELECT is((SELECT count(*)::int FROM pg_class WHERE relname IN ('platform_cash_position', 'desk_debt',
@@ -228,15 +229,59 @@ SELECT is((SELECT count(*)::int FROM platform_cash_position WHERE ledger_id = pg
 SELECT is((SELECT currency FROM platform_cash_position WHERE ledger_id = pg_temp.lg('108e01')
             AND account_code = 'A-BANQUE'), 'XOF', 'position : la devise est celle du grand livre');
 
--- ===== 3. Un crédit d'un autre type est lu par credited_other, hors écart
+-- ===== 3. Garde 5 (0110) : aucun crédit de portefeuille payé hors achat d'UV ; formule de la spec
 -- ===========================
-SELECT lives_ok($$SELECT pg_temp.adj('108e01', 'adj-uv', jsonb_build_array(
-    pg_temp.ln('108e01', 'L-ORG-PROMO', 400), pg_temp.lw('108e01', -400)))$$,
-  'ADJUSTMENT à deux personnes : crédite des UV sans conversion (comportement antérieur)');
-SELECT is((SELECT credited_other FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 400::bigint,
-  'credited_other : 400 lus par la plateforme');
-SELECT is((SELECT gap FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 0::bigint,
-  'credited_other n''entre pas dans l''écart');
+SELECT is((SELECT spent FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 900::bigint,
+  '0110 : dépensé = 900 (la vente)');
+SELECT is((SELECT breakage FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 300::bigint,
+  '0110 : casse = 300');
+SELECT is((SELECT converted - wallets_paid - spent - breakage - other_out FROM issuance_coverage
+            WHERE ledger_id = pg_temp.lg('108e01')), 0::bigint,
+  'FR-008 : converti - en circulation - dépensé - casse - autres sorties = 0');
+SELECT is(pg_temp.try_post('108e01', 'ADJUSTMENT', 'adj-uv', jsonb_build_array(
+    pg_temp.ln('108e01', 'L-ORG-PROMO', 400), pg_temp.lw('108e01', -400)), 'BACKOFFICE',
+    pg_temp.id('108e91'), pg_temp.id('108e92')),
+  'CL001 Conversion en UV : écriture incomplète (UV sans conversion, type ADJUSTMENT)',
+  'I2 : ADJUSTMENT à deux personnes qui crédite des UV sans conversion : refusé');
+SELECT lives_ok($$SELECT pg_temp.adj('108e01', 'adj-debit', jsonb_build_array(
+    pg_temp.lw('108e01', 50), pg_temp.ln('108e01', 'L-ORG-PROMO', -50)))$$,
+  'un ADJUSTMENT qui débite un portefeuille reste permis');
+SELECT ok(pg_temp.cov('108e01'), 'après le débit par ajustement, écart nul (autre sortie)');
+SELECT is((SELECT other_out FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 50::bigint,
+  '0110 : autres sorties = 50');
+-- Caution prélevée sur le solde puis rendue (mode FROM_BALANCE) : retour permis, borné.
+SELECT is(pg_temp.try_post('108e01', 'DEPOSIT_TAKEN', 'dep-t', jsonb_build_array(
+    pg_temp.lw('108e01', 200), pg_temp.ln('108e01', 'L-ORG-CAUTION', -200))), 'OK', 'caution de 200 prélevée sur le solde');
+SELECT is(pg_temp.try_post('108e01', 'DEPOSIT_TAKEN', 'dep-cash', jsonb_build_array(
+    pg_temp.ln('108e01', 'A-PSP-WAVE', 300), pg_temp.ln('108e01', 'L-ORG-CAUTION', -300))), 'OK',
+  'caution de 300 payée en argent, hors solde (mode SEPARATE)');
+SELECT is(pg_temp.try_post('108e01', 'DEPOSIT_REFUNDED', 'dep-x', jsonb_build_array(
+    pg_temp.ln('108e01', 'L-ORG-CAUTION', 300), pg_temp.lw('108e01', -300))),
+  'CL001 Conversion en UV : écriture incomplète (caution rendue au-delà de la caution prélevée)',
+  'caution payée en argent rendue en UV sur le solde (300 > 200 prélevés) : refusée');
+SELECT is(pg_temp.try_post('108e01', 'DEPOSIT_REFUNDED', 'dep-r', jsonb_build_array(
+    pg_temp.ln('108e01', 'L-ORG-CAUTION', 200), pg_temp.lw('108e01', -200))), 'OK', 'caution de 200 rendue sur le solde');
+SELECT ok(pg_temp.cov('108e01'), 'après la caution prise et rendue, écart nul');
+-- Contre-passation de la vente : bornée par ce que la vente a débité (900).
+CREATE FUNCTION pg_temp.rev(p_key text, p_amount bigint) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM post_transaction(pg_temp.lg('108e01'), 'REVERSAL', p_key, clock_timestamp(), 'ONLINE',
+    jsonb_build_array(pg_temp.lw('108e01', -p_amount),
+                      pg_temp.ln('108e01', 'L-MCH-' || pg_temp.id('108f01'), p_amount)),
+    pg_temp.id('108e01'),
+    (SELECT id FROM journal_transaction WHERE idempotency_key = 'pu-1' AND ledger_id = pg_temp.lg('108e01')));
+  RETURN 'OK';
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE || ' ' || SQLERRM;
+END $$;
+SELECT is(pg_temp.rev('rv-pu-x', 1400),
+  'CL001 Conversion en UV : écriture incomplète (contre-passation au-delà de l''original)',
+  'I2 : contre-passation de la vente qui rend 1400 (au-delà des 900 débités) : refusée');
+SELECT is(pg_temp.rev('rv-pu-1', 900), 'OK', 'contre-passation exacte de la vente (900) : acceptée');
+SELECT ok(pg_temp.cov('108e01'), 'après la contre-passation de la vente, écart nul');
+SELECT is((SELECT spent FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 0::bigint,
+  'vente entièrement contre-passée : dépensé = 0');
+SELECT is((SELECT credited_other FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e01')), 0::bigint,
+  'credited_other : nul (aucun crédit hors achat d''UV)');
 
 -- ===== 4. Bornes P4 : un seul grand livre par transaction ; couverture contrôlée
 -- ===================
@@ -548,6 +593,25 @@ SELECT is((SELECT count(*)::int FROM platform_cash_position WHERE ledger_id <> p
 SELECT is((SELECT count(*)::int FROM operator_payout_justification), 0,
   'prestataire B : aucun justificatif du prestataire A');
 RESET ROLE;
+
+-- ===== 9. I1 (0110) : un crédit de portefeuille hors achat d'UV entre dans l'écart
+-- Inséré en propriétaire, hors post_transaction (la garde 5 le refuserait), sur e06 (écart déjà -700).
+INSERT INTO journal_transaction (id, operator_id, ledger_id, event_id, type, idempotency_key, request_hash,
+                                 occurred_at, source, created_by, approved_by)
+VALUES (pg_temp.id('108a98'), pg_temp.id('108a01'), pg_temp.lg('108e06'), pg_temp.id('108e06'), 'ADJUSTMENT',
+        'faute-2', 'h', clock_timestamp(), 'BACKOFFICE', pg_temp.id('108e91'), pg_temp.id('108e92'));
+INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
+SELECT pg_temp.id('108a01'), pg_temp.lg('108e06'), pg_temp.id('108a98'), v.n, v.a, v.m
+  FROM (VALUES (1, pg_temp.acc('108e06', 'L-ORG-PROMO'), 400::bigint),
+               (2, (SELECT id FROM account WHERE ledger_id = pg_temp.lg('108e06') AND purpose = 'WALLET_PAID'),
+                -400::bigint)) AS v(n, a, m);
+SELECT is((SELECT credited_other FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e06')), 400::bigint,
+  'I1 : credited_other = 400');
+SELECT is((SELECT gap FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e06')), -1100::bigint,
+  'I1 : le crédit hors achat entre dans l''écart (-700 - 400)');
+SELECT is((SELECT gap FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e06')),
+          (SELECT converted - issued - credited_other FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e06')),
+  'écart = converti - émis - crédité hors achat (identité de la formule)');
 
 SELECT * FROM finish();
 ROLLBACK;

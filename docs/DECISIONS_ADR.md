@@ -317,6 +317,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-313 | Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire | Acceptée, 3 décembre 2026 (mission J, plan) ; remplace ADR-294 ; modifie ADR-70, ADR-298 |
 | ADR-314 | `desk_debt_writeoff_open_at` en `SECURITY DEFINER` étroit (migration 0109) | Acceptée, 4 décembre 2026 (mission J, WP06, décision du porteur) ; complète ADR-313 |
 | ADR-315 | Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires : reporté, passage en créance prouvé par les services seulement | Acceptée, 4 décembre 2026 (mission J, décision du porteur) ; écart consigné (OP-N237) |
+| ADR-316 | Couverture de l'émission conforme à la spec : aucun crédit de portefeuille payé hors achat d'UV, écart « converti − en circulation − dépensé − casse » (migration 0110) | Acceptée, 4 décembre 2026 (mission J, revue post-fusion, constats I1 et I2 ; correction demandée par le porteur) ; complète ADR-313 ; lève OP-N242 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5578,3 +5579,41 @@ sur `plan.md` ; `interfaces.md` a été corrigé en conséquence.
   activation d'une configuration plateforme : 403 pour les rôles de prestataire).
 - **Références.** ADR-313, ADR-314, OP-N237, OP-N244.
 
+## ADR-316 — Couverture de l'émission conforme à la spec (migration 0110)
+
+- **Statut** : Acceptée, 4 décembre 2026 (mission J, revue post-fusion ; correction demandée par le
+  porteur le 04/12/2026). Complète ADR-313. Lève OP-N242. Renforcement de la sécurité (règle 1 :
+  fait, puis consigné).
+- **Contexte.** La revue post-fusion de J a relevé deux écarts non consignés à FR-008 et à US5. (I1)
+  La vue `issuance_coverage` calculait `gap = converted − issued`, où `issued` ne compte que les
+  crédits des achats d'UV : le contrôle ne suivait pas la formule de la spec (« UV en circulation =
+  argent converti − UV dépensées − casse »), et un crédit de portefeuille d'un autre type
+  (`credited_other`) restait hors de l'écart. (I2) La garde de conversion (garde 2) ne portait que
+  sur `TOPUP` et `TOPUP_CASH` : un `ADJUSTMENT` à deux personnes pouvait créditer des UV sans argent,
+  et rien en base ne bornait une contre-passation à ce que l'original avait débité.
+- **Décision.** Migration `0110_issuance_coverage_spec.sql` :
+  1. `post_transaction`, garde 5 (grands livres `PLATFORM`) : hors `TOPUP` et `TOPUP_CASH`, une
+     écriture ne crédite pas net les portefeuilles payés (`CL001`, « UV sans conversion ») ; un
+     transfert entre portefeuilles (net nul) et un débit restent permis. Une `REVERSAL` ne rend que
+     ce que l'original a débité (net cumulé de l'original et de sa contre-passation borné ; `CL001`,
+     « contre-passation au-delà de l'original »). La caution rendue sur le solde (`DEPOSIT_REFUNDED`, mode
+     `FROM_BALANCE`) reste permise, bornée par la caution prélevée sur le même portefeuille : une
+     caution payée en argent hors solde ne peut pas revenir en UV (`CL001`).
+  2. `issuance_coverage` : `gap = converted − wallets_paid − spent − breakage − other_out`, la formule
+     de la spec, identique à `converted − issued − credited_other`. Les mouvements sont regroupés par
+     écriture d'origine (une contre-passation est rangée avec ce qu'elle annule). Colonnes ajoutées à
+     la fin : `spent`, `breakage`, `other_out` ; `credited_other` devient le crédit net par écriture
+     d'origine et entre dans l'écart. Droits inchangés.
+- **Risque résiduel.** Un débit manquant (une vente qui ne débite pas le portefeuille) reste
+  invisible à tout contrôle interne d'un grand livre en partie double : il relève des contrôles de
+  l'API et des terminaux, pas de cette vue. Une écriture insérée hors `post_transaction` par le
+  propriétaire de la base n'est pas refusée, mais elle est vue par l'écart.
+- **Tests qui échouent si la limite s'élargit.** `tests_platform_views_payout.sql` : `ADJUSTMENT` qui
+  crédite un portefeuille refusé (`CL001`) ; débit par ajustement permis ; contre-passation d'une
+  vente au-delà de l'original refusée, contre-passation exacte acceptée ; formule de la spec nulle à
+  chaque étape ; caution prise sur le solde puis rendue : permise ; caution payée en argent rendue
+  en UV : refusée ; un crédit hors achat inséré hors `post_transaction` entre dans l'écart
+  (`gap = −1100`, identité `converted − issued − credited_other`).
+- **Fichier à faire relire par une personne** (règle 4, invariant d'émission) :
+  `packages/ledger-sql/migrations/0110_issuance_coverage_spec.sql`.
+- **Références.** ADR-313, FR-008, US5, OP-N242 (levé).

@@ -223,9 +223,10 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N239 | Mission J : l'export comptable ne traite pas la plateforme comme entité exportable (404) | Non | Non | Porteur ; mission des exports |
 | OP-N240 | Mission J : le relevé CSV du festivalier ne montre qu'une ligne par recharge (les deux temps de la conversion sont dans les lignes du grand livre) | Non | Non | Porteur (décision à demander) |
 | OP-N241 | Mission J : le purpose `CONVERSION` (compte `C-CONVERSION`) n'a pas de correspondance comptable (« non mappé ») | Non | Non | Mission des exports comptables |
-| OP-N242 | Mission J : un `ADJUSTMENT` à deux personnes peut créditer des UV sans conversion ; la plateforme le voit par `credited_other`, hors de l'écart | Non | Non | Porteur (revue des `ADJUSTMENT`) |
+| OP-N242 | ~~Mission J : un `ADJUSTMENT` à deux personnes peut créditer des UV sans conversion ; la plateforme le voit par `credited_other`, hors de l'écart~~ **Levé le 04/12/2026** (migration `0110`, ADR-316 : crédit refusé, `credited_other` dans l'écart) | Non | Non | — |
 | OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
 | OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
+| OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4341,6 +4342,11 @@ back-office, que seule la lecture de `credited_other` révèle. Test :
 production : non, mais à soumettre au porteur. Levé par : une décision sur le contrôle des
 `ADJUSTMENT` qui créditent un portefeuille.
 
+**Levé le 4 décembre 2026** (revue post-fusion de J, constat I2 ; correction demandée par le porteur) :
+migration `0110`, ADR-316. En `PLATFORM`, une écriture autre qu'un achat d'UV ne peut plus créditer
+net un portefeuille payé (`CL001`) ; une contre-passation est bornée par l'original ; un crédit de ce
+type inséré hors `post_transaction` entre dans l'écart et ouvre `ISSUANCE_COVERAGE_GAP`.
+
 ### OP-N243 — `edge_ref_event` sans `funds_model` (4 décembre 2026)
 
 Mission J (WP01). La liste de colonnes de `edge_ref_event` (migration `0063`) est figée :
@@ -4358,3 +4364,12 @@ qui doit d'abord porter la mission J ; sans cela, les écrans de plateforme ne s
 direct (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
 qu'OP-N237 (accès HTTP limité, 403 sur les routes de prestataire). Bloque la production : non
 (démonstration seulement). Levé par : le semis sur l'API partagée, par le porteur.
+
+### OP-N245 — `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (4 décembre 2026)
+
+Mission J (WP06, revue post-fusion, constat I3). Écart accepté par le porteur le 04/12/2026 et décrit
+par ADR-314 ; il n'avait pas d'entrée ici (règle 3). Risque : une fonction `DEFINER` de plus,
+exécutable par `cashless_app`, qui lit une table fermée (`edge_platform_setting`) ; elle ne lit qu'un
+réglage et une date, cloisonnée par `assert_tenant`. Tests qui échouent si le droit s'élargit :
+`tests_desk_debt_open_at.sql`, `tests_execute_grants.sql`. Bloque la production : non. Levé par :
+aucune mission ; réexamen et relecture humaine à tout ajout au corps de la fonction.

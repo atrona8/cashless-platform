@@ -277,7 +277,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   versement en 403 pour la plateforme, aucune configuration PSP plateforme créable par l'API ; levé
   par la mission P), OP-N238 (une seule devise), OP-N239 (export de la plateforme), OP-N240 (relevé
   CSV à une ligne par recharge), OP-N241 (purpose `CONVERSION`), OP-N242 (`ADJUSTMENT` et
-  `credited_other`), OP-N243 (`edge_ref_event`), OP-N244 (`plateforme.demo` à semer sur l'API
+  `credited_other`, **levé le 04/12/2026** par la migration `0110`, ADR-316), OP-N245 (`0109` en
+  `SECURITY DEFINER`, ADR-314), OP-N243 (`edge_ref_event`), OP-N244 (`plateforme.demo` à semer sur l'API
   partagée).
   Objectif du porteur :
   rester hors du régime de la monnaie électronique ; **à valider par le juriste** (la qualification dépend des règles

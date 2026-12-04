@@ -1143,8 +1143,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > au plan) et **OP-N237** (accès HTTP d'un `PLATFORM_ADMIN` reporté, décision du porteur du
 > 04/12/2026, ADR-315 : levé par la mission P ci-dessous). Autres points ouverts nés de J : OP-N238
 > à OP-N244 (position à une seule devise, export de la plateforme, relevé CSV à une ligne, purpose
-> `CONVERSION`, `ADJUSTMENT` et `credited_other`, `edge_ref_event`, `plateforme.demo` à semer sur
-> l'API partagée). Note aux équipes : `docs/passation-J/note-equipes.md`.
+> `CONVERSION`, `ADJUSTMENT` et `credited_other` (levé le 04/12/2026 : `0110`, ADR-316), `edge_ref_event`, `plateforme.demo` à semer sur
+> l'API partagée) ; OP-N245 (`0109` en `SECURITY DEFINER`, ADR-314). Note aux équipes : `docs/passation-J/note-equipes.md`.
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : si la
 > mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts`.
 

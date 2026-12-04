@@ -78,8 +78,9 @@ par un client sont **ignorés** (201, `funds_model` posé à `PLATFORM`, `issuer
    aujourd'hui (XOF).
 4. L'export comptable refuse la plateforme comme entité (404, OP-N239) ; `C-CONVERSION` n'a pas de
    correspondance comptable (OP-N241).
-5. Un `ADJUSTMENT` à deux personnes peut créditer des UV sans conversion ; la plateforme le lit par
-   `credited_other` (OP-N242).
+5. Depuis la migration `0110` (ADR-316), une écriture autre qu'un achat d'UV ne peut plus créditer
+   un portefeuille payé (`CL001`) ; la vue `issuance_coverage` gagne `spent`, `breakage`, `other_out`
+   et son écart suit la formule de la spec (OP-N242 levé).
 6. `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration ; reste à la
    semer sur l'API partagée, qui doit d'abord porter la mission J (OP-N244).
 7. Le délai de 15 jours avant le passage en créance est **provisoire** (§17.2), non validé.
