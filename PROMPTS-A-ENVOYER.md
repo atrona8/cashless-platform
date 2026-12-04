@@ -1424,7 +1424,7 @@ vendeurs et le catalogue : la mission les ajoute.
   Library + Playwright, `docs/08-pile-logicielle.md`) ; actions par le relais côté serveur seulement, jeton
   jamais exposé au navigateur ; clé d'idempotence par action ; carte des rôles générée du contrat ; fichiers à
   faire relire par une personne : relais d'authentification, sessions, en-têtes de sécurité.
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission back-office-ecritures-01M90MS5
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
