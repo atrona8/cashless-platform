@@ -156,3 +156,6 @@ Les écrans (WP05 à WP11) se testent avec le relais simulé (`jest.mock('@/lib/
   local dans la fonctionnalité pour un 409, puis rechargement ; `key={op}` sur le dialogue pour une clé par action.
   Ces deux manques communs seront repris par l'orchestrateur à la fin (une seule retouche de `WriteDialog` et des
   messages communs), pas par les lots.
+- **WP05, WP06, WP07 approuvés (04/12/2026, `256ce4e4`, `fd6c18b1`, `544455df`)**. U2 levé par l'orchestrateur :
+  l'API pose `requested_by = principal.userId` (`apps/api/src/approval/approval.service.ts:100`), la même valeur que
+  `StaffProfile.user_id`.
