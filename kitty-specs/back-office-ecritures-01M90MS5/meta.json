@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-04T16:45:23.763795+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "42be8793b2b12e97013e7b1e9eee67f033027c0d"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-04T16:45:23.763795+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "42be8793b2b12e97013e7b1e9eee67f033027c0d",
   "coordination_branch": "kitty/mission-back-office-ecritures-01M90MS5",
   "created_at": "2026-12-04T13:44:28.188360+00:00",
   "flattened": false,
