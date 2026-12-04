@@ -16,5 +16,6 @@
   "errors.PAYLOAD_TOO_LARGE": "La demande est trop volumineuse.",
   "errors.SESSION_EXPIRED": "Votre session a expiré. Reconnectez-vous.",
   "errors.NETWORK_ERROR": "Impossible de joindre le serveur. Vérifiez votre connexion.",
-  "errors.UNKNOWN": "Une erreur inattendue est survenue. Réessayez."
+  "errors.UNKNOWN": "Une erreur inattendue est survenue. Réessayez.",
+  "errors.APPROVAL_INVALID": "Cette demande d'approbation n'est plus valable (déjà décidée, expirée ou refusée). Rechargez la page."
 }

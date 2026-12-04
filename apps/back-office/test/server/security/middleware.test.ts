@@ -61,6 +61,15 @@ describe('middleware CSP', () => {
     }
   });
 
+  it('/_next/* (webpack-hmr, data) : CSP posée, jamais de redirection de langue', () => {
+    for (const p of ['/_next/webpack-hmr', '/_next/data/build/fr/events.json']) {
+      const res = middleware(req(p));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+      expect(csp(res)).toContain("script-src 'self' 'nonce-");
+    }
+  });
+
   it('la redirection vers la langue porte aussi la CSP', () => {
     const res = middleware(req('/events'));
     expect(res.status).toBe(307);

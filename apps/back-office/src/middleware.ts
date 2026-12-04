@@ -13,7 +13,7 @@ function currentEnv(): BoConfig['env'] {
   return v === 'development' || v === 'test' ? v : 'production';
 }
 
-const NO_REDIRECT = /^\/(api|auth)(\/|$)|\.[^/]*$/;
+const NO_REDIRECT = /^\/(api|auth|_next)(\/|$)|\.[^/]*$/;
 
 export function middleware(request: NextRequest): NextResponse {
   const nonce = generateNonce();

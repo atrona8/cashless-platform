@@ -224,6 +224,36 @@ describe('bornes de corps', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  // OP-N246, point 5 (levé) : le corps JSON est lu en flux et coupé à la borne, quel que soit Content-Length.
+  it('JSON : Content-Length mensonger, la borne tient sur les octets réellement lus', async () => {
+    const headers = { ...JSON_HEADERS, 'idempotency-key': KEY, 'content-length': '10' };
+    const body = JSON.stringify({ note: 'x'.repeat(MAX_BODY_BYTES) });
+    const res = await post('blacklistMedia', { qs: QS, headers, body }).send();
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('JSON : flux sans fin ni Content-Length, lecture interrompue juste après la borne', async () => {
+    let pulled = 0;
+    const chunk = new Uint8Array(1024).fill(32);
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 100_000) return controller.close();
+        controller.enqueue(chunk);
+      },
+    });
+    const res = await post('blacklistMedia', {
+      qs: QS,
+      headers: { ...JSON_HEADERS, 'idempotency-key': KEY },
+      body: stream,
+      duplex: true,
+    }).send();
+    expect(res.status).toBe(400);
+    expect(pulled).toBeLessThan(MAX_BODY_BYTES / chunk.length + 8);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   const csvQs = `?ledger_id=${ID}&account_id=${ID}&source=BANK&statement_date=2026-12-01&closing_balance=100&evil=1`;
   const csvHeaders = { ...JSON_HEADERS, 'content-type': 'text/csv', 'idempotency-key': KEY };
 
