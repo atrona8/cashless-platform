@@ -1,0 +1,106 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-04T13:44:49.885981Z",
+      "decision_id": "01M90MSTYX2CGBGG298G9KVPPZ",
+      "final_answer": "Approbations d'abord : 1) d\u00e9cider les demandes ; 2) terminaux et bracelets ; 3) identification ; 4) configuration et PSP ; 5) relev\u00e9 et rapprochement ; s\u00e9curit\u00e9 des sessions en parall\u00e8le ; chaque \u00e9tape d\u00e9montrable seule",
+      "input_key": "ordre_lot",
+      "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+      "mission_slug": "back-office-ecritures-01M90MS5",
+      "opened_by": "cli",
+      "options": [
+        "Approbations puis r\u00e9vocations (terminaux, bracelets) puis le reste",
+        "Tout le p\u00e9rim\u00e8tre d un bloc",
+        "Approbations et identification seulement, le reste en 14c",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": true,
+      "question": "Ordre et d\u00e9coupage du second lot : quelles actions livrer d'abord ?",
+      "rationale": null,
+      "resolved_at": "2026-12-04T13:46:14.834952Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.ordre-lot",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-04T13:46:31.761784Z",
+      "decision_id": "01M90MWYEHYSG9KRMH9JJEY2AE",
+      "final_answer": "Reconnexion r\u00e9cente exig\u00e9e (authentification de moins de 5 minutes aupr\u00e8s du serveur d'identit\u00e9) avant toute \u00e9criture ; sinon nouvelle authentification puis reprise de l'action",
+      "input_key": "confirmation_action",
+      "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+      "mission_slug": "back-office-ecritures-01M90MS5",
+      "opened_by": "cli",
+      "options": [
+        "Reconnexion r\u00e9cente exig\u00e9e (moins de 5 min) avant toute \u00e9criture",
+        "Confirmation \u00e0 l \u00e9cran seulement",
+        "Reconnexion r\u00e9cente seulement pour les d\u00e9cisions d approbation",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": true,
+      "question": "Que doit faire la personne avant une \u00e9criture (d\u00e9cision, r\u00e9vocation, configuration) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-04T14:19:27.713513Z",
+      "resolved_by": null,
+      "slot_key": "specify.security.confirmation-action",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-04T14:19:35.403189Z",
+      "decision_id": "01M90PSFKBSPRA8BS3D7ZCYXT5",
+      "final_answer": "Dur\u00e9e absolue de session 12 h (inactivit\u00e9 30 min inchang\u00e9e) ; connexions en cours plafonn\u00e9es \u00e0 20 par adresse IP",
+      "input_key": "duree_session",
+      "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+      "mission_slug": "back-office-ecritures-01M90MS5",
+      "opened_by": "cli",
+      "options": [
+        "8 h absolues, plafond par adresse",
+        "12 h absolues, plafond par adresse",
+        "4 h absolues, plafond par adresse",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": true,
+      "question": "Dur\u00e9e absolue de session et plafond des connexions en cours",
+      "rationale": null,
+      "resolved_at": "2026-12-04T14:25:20.806661Z",
+      "resolved_by": null,
+      "slot_key": "specify.security.duree-session",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-04T14:25:35.715453Z",
+      "decision_id": "01M90Q4FF3ENKWZZ2F6RVTRH48",
+      "final_answer": "Table cl\u00e9-valeur pr\u00e9remplie depuis la version en vigueur, aper\u00e7u des diff\u00e9rences avant publication, refus du serveur affich\u00e9s par cl\u00e9",
+      "input_key": "saisie_configuration",
+      "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+      "mission_slug": "back-office-ecritures-01M90MS5",
+      "opened_by": "cli",
+      "options": [
+        "Table cl\u00e9-valeur pr\u00e9remplie depuis la version en vigueur, contr\u00f4le par le serveur, aper\u00e7u des diff\u00e9rences",
+        "Formulaires d\u00e9di\u00e9s par r\u00e9glage du catalogue",
+        "\u00c9diteur JSON brut",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": true,
+      "question": "Comment saisir une nouvelle version de configuration ?",
+      "rationale": null,
+      "resolved_at": "2026-12-04T14:29:11.787866Z",
+      "resolved_by": null,
+      "slot_key": "specify.ux.saisie-configuration",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+  "version": 1
+}
