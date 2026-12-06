@@ -1458,10 +1458,10 @@ vendeurs et le catalogue : la mission les ajoute.
   polices auto-hébergées (CSP inchangée) ; Lucide seulement si la dépendance est acceptée par le porteur (C-002) ;
   comparaison visuelle aux PNG par Playwright ; tests existants gardés verts.
 - [x] /spec-kitty.tasks (06/12/2026, `2138fb6a` ; 11 lots, 50 sous-tâches, `interfaces.md` commun)
-- [ ] spec-kitty next --agent claude --mission back-office-maquettes-v2-01M95XY3
-- [ ] /spec-kitty.review --mission back-office-maquettes-v2-01M95XY3
-- [ ] /spec-kitty.accept --mission back-office-maquettes-v2-01M95XY3
-- [ ] spec-kitty consolidate --mission back-office-maquettes-v2-01M95XY3
+- [x] spec-kitty next --agent claude --mission back-office-maquettes-v2-01M95XY3 (06/12/2026 : 11 lots implémentés et relus par des agents distincts, WP03 et WP05 rejetés une fois puis approuvés)
+- [x] /spec-kitty.review --mission back-office-maquettes-v2-01M95XY3 (11/11 approuvés ; captures et essai du thème faits le 06/12/2026)
+- [x] /spec-kitty.accept --mission back-office-maquettes-v2-01M95XY3 (`5b299a74`, matrice 19/19 et 3 invariants négatifs)
+- [x] spec-kitty consolidate --mission back-office-maquettes-v2-01M95XY3 (`809f44ca` sur `feat/back-office-maquettes-v2`, mission n° 17 ; reste : PR vers `main` après la #41, revue post-fusion)
 
 ---
 

@@ -2090,7 +2090,7 @@
   {
     "mission": "back-office-maquettes-v2-01M95XY3",
     "titre_cas_usage": "Back-office, refonte visuelle selon les maquettes PC v2",
-    "statut": "implémentée, revue terminée (11 lots approuvés le 06/12/2026), non fusionnée",
+    "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17), non fusionnée dans main",
     "user_stories": [
       {
         "titre": "Retrouver la coque de son profil",
