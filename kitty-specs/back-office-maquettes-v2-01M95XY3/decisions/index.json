@@ -72,6 +72,78 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:10:05.551755Z",
+      "decision_id": "01M95YFCQF4GT7HV4JNT206NDE",
+      "final_answer": "Coque Personnel minimale : groupe Personnel avec les seuls \u00e9crans servis permis",
+      "input_key": "cashier_shell",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "Coque Personnel minimale",
+        "Rattach\u00e9s \u00e0 la coque SUP",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "R\u00f4les sans profil dans les maquettes (CASHIER, PERSONALIZER) : quelle coque ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:14:57.246433Z",
+      "resolved_by": null,
+      "slot_key": "plan.shell.cashier-profile",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:10:12.963921Z",
+      "decision_id": "01M95YFKZ3Z4N4DEV480M5R7GM",
+      "final_answer": "Th\u00e8me livr\u00e9 dans tools/keycloak avec proc\u00e9dure, test\u00e9 sur un Keycloak local jetable ; d\u00e9ploiement sur le partag\u00e9 par le porteur",
+      "input_key": "keycloak_theme_deploy",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "tools/keycloak, partag\u00e9 par le porteur",
+        "D\u00e9ploiement sur le partag\u00e9 par l agent",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Th\u00e8me Keycloak : d\u00e9ploy\u00e9 sur le Keycloak partag\u00e9 (exports/keycloak, red\u00e9marrage) ou seulement dans tools/keycloak ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:15:05.081854Z",
+      "resolved_by": null,
+      "slot_key": "plan.keycloak.deploy",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:18:50.363451Z",
+      "decision_id": "01M95YZD7V7GH6DYHFM21AKBNS",
+      "final_answer": "FCFA (ADR-275) ; espacement ins\u00e9cable et signe moins des maquettes",
+      "input_key": "currency_suffix",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "FCFA",
+        "F",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Suffixe des montants XOF au back-office : F (maquettes) ou FCFA (actuel, vocabulaire d'ADR-275) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:36:28.228847Z",
+      "resolved_by": null,
+      "slot_key": "plan.formats.currency-suffix",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M95XY3W9BZGW616W27K7H9D0",

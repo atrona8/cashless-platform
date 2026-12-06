@@ -19,6 +19,8 @@ En cas de contradiction avec `openapi.yaml`, le schéma SQL, `docs/SPECIFICATION
 - DM-01M95XZYNSKWQ5XWWY0F2TZQPV : barre latérale **par profil**, entrées non servies **grisées** (« bientôt disponible »).
 - DM-01M95Y2VKAFXZQKBKY3ABZKJ2E : icônes Lucide **recopiées en SVG** dans le dépôt (licence ISC), sans dépendance ajoutée.
 - DM-01M95Y33CQAVKKWPBXQC4K173N : **thème Keycloak** aux couleurs des maquettes (COM-01, COM-02) **dans** la mission.
+- DM-01M95YZD7V7GH6DYHFM21AKBNS (plan, 06/12/2026) : contradiction maquettes (« F ») et ADR-275 (« FCFA ») signalée au
+  porteur, tranchée pour **FCFA** ; seuls l'espacement et le signe moins suivent les maquettes.
 
 ## Domain Language
 
@@ -76,7 +78,7 @@ tableaux avec recherche et filtres, chiffres clés, onglets, états en mots colo
 
 **Acceptance Scenarios**:
 
-1. **Given** la liste des ventes, **When** elle s'affiche, **Then** les montants s'écrivent `1 184 500 F` (espace
+1. **Given** la liste des ventes, **When** elle s'affiche, **Then** les montants en XOF s'écrivent `1 184 500 FCFA` (espace
    insécable, signe moins `−` pour un négatif), les dates `4 déc., 10:12` dans le fuseau de l'événement, et les états
    en mots colorés sans pastille ronde.
 2. **Given** un écran avec des chiffres clés, **Then** les chiffres sont en Outfit et le reste en Public Sans.
@@ -177,7 +179,7 @@ du contrat qu'il utilise ou qui lui manquent, et l'écran actuel qui le sert.
 | FR-006 | Barre du haut | En tant que personne connectée, je veux une barre du haut avec fil d'Ariane, sélecteur d'événement et son étape (sur les écrans d'événement), et choix de la langue. (US1) | High | Open | [build] | no |
 | FR-007 | Composants communs | En tant que personne du personnel, je veux que les écrans servis utilisent les composants des maquettes : en-tête de page, carte, tableau avec recherche et filtres, liste à lignes, chiffres clés, onglets, liste clé-valeur, formulaire, boutons, bandeau, fenêtre. (US2) | High | Open | [build] | no |
 | FR-008 | États en mots colorés | En tant que personne du personnel, je veux chaque état (succès, attente, refus, action attendue, neutre) écrit en mot coloré, sans pastille ronde. (US2) | High | Open | [build] | no |
-| FR-009 | Formats | En tant que personne du personnel, je veux les montants en `1 184 500 F` (espace insécable, `−` pour un négatif) et les dates en `4 déc., 10:12` (listes) ou `4 décembre 2026` (textes), dans le fuseau de l'événement. (US2) | High | Open | [build] | no |
+| FR-009 | Formats | En tant que personne du personnel, je veux les montants en XOF en `1 184 500 FCFA` (suffixe d'ADR-275, espace insécable, `−` pour un négatif ; UV inchangées) et les dates en `4 déc., 10:12` (listes) ou `4 décembre 2026` (textes), dans le fuseau de l'événement. (US2) | High | Open | [build] | no |
 | FR-010 | Or réservé | En tant que personne du personnel, je veux que l'or ne marque que l'action attendue de moi. (US2) | Medium | Open | [build] | no |
 | FR-011 | Talon à deux signatures | En tant que personne habilitée, je veux voir sur le détail d'une demande à deux l'auteur, la date et la seconde signature (attendue ou faite, avec la décision). (US3) | High | Open | [build] | no |
 | FR-012 | Piste des six étapes | En tant que personne du personnel, je veux voir sur le détail d'un événement la piste des six étapes, l'étape en cours mise en avant ; un état inconnu n'en met aucune en avant. (US4) | Medium | Open | [build] | no |

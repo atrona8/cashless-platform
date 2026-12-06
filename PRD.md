@@ -741,7 +741,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - **Refonte visuelle du back-office (mission 14c, décision du porteur du 04/12/2026)** : apparence des maquettes PC v2
   transmises par le supérieur du porteur (`docs/maquettes-backoffice-v2/`, référence non normative) appliquée aux
   écrans existants — coque par profil, barre du haut, composants communs, talon à deux signatures, piste des six étapes,
-  formats F CFA — sans route nouvelle ; carte des 62 écrans des maquettes face au contrat pour découper la suite (les
+  formats (montants en FCFA, ADR-275, décision du porteur du 06/12/2026) — sans route nouvelle ; carte des 62 écrans des maquettes face au contrat pour découper la suite (les
   maquettes supposent la SPEC 2.0 et des routes absentes de `openapi.yaml`). Précisé à l'entretien du 06/12/2026
   (`kitty-specs/back-office-maquettes-v2-01M95XY3/spec.md`) : barre latérale par profil, entrées des écrans non servis
   grisées ; icônes Lucide recopiées en SVG (aucune dépendance) ; thème Keycloak des pages de connexion et d'activation

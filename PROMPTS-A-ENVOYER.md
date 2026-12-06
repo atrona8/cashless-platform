@@ -1454,7 +1454,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (06/12/2026, `back-office-maquettes-v2-01M95XY3`, `fd6b149` ; DM : barre par profil, entrées grisées ; icônes SVG recopiées ; thème Keycloak dans la 14c) Back-office, refonte visuelle selon les maquettes PC v2 (`docs/maquettes-backoffice-v2/`) :
   jetons, polices, coque par profil, barre du haut, composants communs, talon à deux signatures et piste des étapes,
   appliqués aux écrans existants (missions 14 et 14b) sans route nouvelle ; carte des 62 écrans face au contrat.
-- [ ] /spec-kitty.plan Même pile (Next.js, Tailwind ou CSS du back-office actuel, `docs/08-pile-logicielle.md`) ;
+- [x] /spec-kitty.plan (06/12/2026, `054790a2` ; DM : coque « Personnel » pour CASHIER et PERSONALIZER, thème livré dans `tools/keycloak` et appliqué au partagé par le porteur, suffixe FCFA d'ADR-275 gardé) Même pile (Next.js, Tailwind ou CSS du back-office actuel, `docs/08-pile-logicielle.md`) ;
   polices auto-hébergées (CSP inchangée) ; Lucide seulement si la dépendance est acceptée par le porteur (C-002) ;
   comparaison visuelle aux PNG par Playwright ; tests existants gardés verts.
 - [ ] /spec-kitty.tasks
