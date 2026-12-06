@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-back-office-maquettes-v2-01M95XY3",
+  "created_at": "2026-12-06T15:00:39.531711+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, refonte visuelle selon les maquettes PC v2",
+  "mid8": "01M95XY3",
+  "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+  "mission_number": null,
+  "mission_slug": "back-office-maquettes-v2-01M95XY3",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Les maquettes PC v2 transmises le 04/12/2026 fixent l'apparence attendue du back-office (coque par profil, barre du haut, composants, talon à deux signatures, piste des étapes). La mission les applique aux écrans déjà servis par les missions 14 et 14b et dresse la carte des 62 écrans face au contrat pour découper la suite.",
+  "purpose_tldr": "Donner au back-office existant l'apparence des maquettes PC v2, sans nouvelle route.",
+  "slug": "back-office-maquettes-v2-01M95XY3",
+  "target_branch": "feat/back-office-maquettes-v2",
+  "topology": "coord"
+}
