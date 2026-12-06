@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté (06/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue du 06/12/2026','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté (06/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue du 06/12/2026','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -99,7 +99,7 @@ files.append(usecase('usecase-back-office-maquettes-v2','Back-office, refonte vi
  [(U1,'accent'),(U2,'primary'),(U3,'data'),(U4,'data'),(U5,'data'),(U6,'primary'),(U7,'decision')],
  [(A1,U1),(A1,U2),(A1,U4),(A1,U5),(A2,U3),(A3,U6),(A4,U7)],
  includes=[(U2,U7,'alimenté par la carte')],
- note="Plan finalisé le 06/12/2026, rien n'est codé. Aucune route ni opération nouvelle ; griser une entrée ne protège rien (l'API refuse).\nProfils : PLT, OPE, ORG, SUP, MCH, et « Personnel » (CASHIER, PERSONALIZER). Montants en FCFA (ADR-275).\nHors périmètre : écrans non servis (grisés), tablette et téléphone, URL des maquettes."))
+ note="Code testé dans la lane k, non fusionné. Aucune route ni opération nouvelle ; griser une entrée ne protège rien (l'API refuse).\nProfils : PLT, OPE, ORG, SUP, MCH, et « Personnel » (CASHIER, PERSONALIZER). Montants en FCFA (ADR-275).\nCarte : 22 écrans partiels, 40 manquants (grisés). Hors périmètre : tablette et téléphone, URL des maquettes."))
 files.append(sequence('sequence-connexion-et-coque','Connexion thémée, puis rendu de la coque','Le profil vient de l\'API existante ; la barre est calculée depuis la carte des écrans et can(op) ; le serveur reste seul juge',
  [P('n','Navigateur','data'),P('k','Keycloak thémé','second'),P('b','Back-office','primary'),P('a','API centrale','neutral')],
  [('n','b','GET page protégée'),
@@ -116,5 +116,5 @@ files.append(sequence('sequence-connexion-et-coque','Connexion thémée, puis re
   ('a','b','Rôles et attributions','ret'),
   ('b','b','Profil, espace, entrées actives ou grisées','self'),
   ('b','n','Coque du profil, entrées grisées annoncées','ret')],
- note="Plan, non implémenté (FR-002, FR-003, FR-014, C-005). Aucun appel ajouté ; un écran grisé reste refusé par le serveur s'il est ouvert par l'URL."))
+ note="Implémenté, flux non joué sur un Keycloak (OP-N248) (FR-002, FR-003, FR-014, C-005). Aucun appel ajouté ; un écran grisé reste refusé par le serveur s'il est ouvert par l'URL."))
 for f in files: print(r.render(f))

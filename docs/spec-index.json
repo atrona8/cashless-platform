@@ -2090,11 +2090,11 @@
   {
     "mission": "back-office-maquettes-v2-01M95XY3",
     "titre_cas_usage": "Back-office, refonte visuelle selon les maquettes PC v2",
-    "statut": "planifiée (plan finalisé le 06/12/2026, plan 054790a2, artefacts ba94a7b2) ; prévu, non implémenté",
+    "statut": "implémentée, revue terminée (11 lots approuvés le 06/12/2026), non fusionnée",
     "user_stories": [
       {
         "titre": "Retrouver la coque de son profil",
-        "detail": "Barre latérale noire par profil (PLT, OPE, ORG, SUP, MCH, Personnel) avec entrées non servies grisées et annoncées « bientôt disponible », sélecteur d'espace, barre du haut avec fil d'Ariane, sélecteur d'événement et son étape, langue."
+        "detail": "Barre latérale noire par profil (PLT, OPE, ORG, SUP, MCH, Personnel) avec entrées non servies grisées et annoncées « bientôt disponible », sélecteur d'espace, barre du haut avec fil d'Ariane, sélecteur d'événement et son étape, langue. Entrées de la barre servies par un onglet de la finance (ORG-18, OPE-09, ORG-19, MCH-07, SUP-09) quand un événement est choisi."
       },
       {
         "titre": "Lire les écrans existants",
@@ -2134,7 +2134,9 @@
       "Les six étapes de la piste sont les six valeurs d'EventStatus",
       "Vérification visuelle par relecture humaine des captures, pas de comparaison au pixel",
       "COM-03 rendu par le sélecteur d'espace, sans page dédiée",
-      "Pastilles de nombre seulement si une opération existante les fournit"
+      "Pastilles de nombre seulement si une opération existante les fournit",
+      "Écarts à l'implémentation : carte de 62 écrans = 0 servi, 22 partiels, 40 manquants, + 13 entrées BO-xx ; entrées servies par un onglet (TAB_SERVED) ; MCH-02 grisée (impasse) ; aucune pastille de nombre ; can-decide.ts partagé ; thème Keycloak darkMode=false",
+      "Non prouvés : captures Playwright (OP-N247) et essai du thème Keycloak (OP-N248), faute de Docker"
     ],
     "contraintes": [
       "Contrat inchangé, aucune route ni opération nouvelle (C-001)",
@@ -2153,7 +2155,9 @@
       "Montant nul, très grand ou négatif : format respecté, aucune coupure",
       "Texte anglais plus long : pas de débordement en 1440 × 900",
       "Police non chargée : police de secours lisible",
-      "Navigation au clavier : focus visible, entrées grisées annoncées"
+      "Navigation au clavier : focus visible, entrées grisées annoncées",
+      "Entrée servie par un onglet sans événement choisi : grisée",
+      "Ventes du commerçant (MCH-02) : grisée, impasse (OP-N253)"
     ],
     "fonctionnel": [
       "FR-001 Jetons et polices",
@@ -2171,7 +2175,7 @@
       "NFR-001 Ressemblance : une capture par écran servi",
       "NFR-002 CSP inchangée",
       "NFR-003 Thème sans origine externe",
-      "NFR-004 Accessibilité : contraste 4,5:1, focus visible",
+      "NFR-004 Accessibilité : contraste 4,5:1 (ink3 sur sunk à 4,44:1, OP-N251), focus visible",
       "NFR-005 Non-régression des tests existants",
       "NFR-006 Textes en français et en anglais",
       "NFR-007 Carte de 62 lignes"
