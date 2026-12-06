@@ -10,6 +10,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-maquettes-v2
 merge_target_branch: feat/back-office-maquettes-v2
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-maquettes-v2. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-maquettes-v2 unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-maquettes-v2-01M95XY3
+base_commit: 5f5b6672254ac2f4e5c99f5afd28b215ed1bf5bf
+created_at: '2026-12-06T15:56:36.682586+00:00'
 subtasks: [T042, T043, T044, T045, T046]
 phase: Phase 1 - Socle
 agent: claude
