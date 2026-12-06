@@ -1494,7 +1494,7 @@ vendeurs et le catalogue : la mission les ajoute.
   profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
 - [x] /spec-kitty.plan (06/12/2026, `68daecdc` ; DM : premiers contrats et nouveau pays inclus ; relais +22, paramètre entier strict pour `key_index`) Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
   avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (06/12/2026, `94093f78` ; 7 lots, 25 sous-tâches, `interfaces.md` commun)
 - [ ] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6
 - [ ] /spec-kitty.review --mission back-office-prestataire-plateforme-01M96BW6
 - [ ] /spec-kitty.accept --mission back-office-prestataire-plateforme-01M96BW6
