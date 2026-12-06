@@ -1,0 +1,206 @@
+{
+  "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP03 approuve. apps/back-office/test/ui/operators/operators.test.tsx : 'liste des prestataires > lignes avec lien vers la fiche' ; 'un administrateur de prestataire : ni liste ni creation'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:26:14.981942+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP03 approuve. apps/back-office/test/ui/operators/operators.test.tsx : 'creation > pays passe en majuscules, corps exact, cle stable, 201 : fiche ouverte' ; 'refus de champ par l API : affiche sous le champ' ; 'pays libre refuse avant l envoi'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:26:24.747396+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lots WP03 et WP02 approuves. apps/back-office/test/ui/operators/operators.test.tsx : 'fiche > plateforme : fiche, panneau de contrats, organisateurs' ; 'OPERATOR_ADMIN : sa fiche' ; '404 : element introuvable' ; apps/back-office/test/ui/contracts/contracts-panel.test.tsx : 'versions > plateforme : liste des versions'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:26:34.466166+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP02 approuve. apps/back-office/test/ui/contracts/contracts-panel.test.tsx : 'nouvelle version > preremplie, 202 : bandeau et lien, liste inchangee' ; 'refus de l API sous le champ de la date' ; 'reauthentification puis reprise avec la meme cle'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:26:44.228493+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP05 approuve. apps/back-office/test/ui/organizers/organizers.test.tsx : 'liste > lit les organisateurs du prestataire et lie vers la fiche' ; 'creation > corps exact, cle stable, refus sous le champ, puis fiche' ; 'pays mal forme : refus local'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:26:54.013814+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP05 approuve. apps/back-office/test/ui/organizers/organizers.test.tsx : 'fiche > affiche l organisateur et le panneau de contrat de l organisateur' ; 'plateforme : acces refuse, aucune requete'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:27:03.711580+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP02 approuve. apps/back-office/test/ui/contracts/contracts-panel.test.tsx : 'nouvelle version > organisateur : version preremplie depuis la plus recente' ; 'versions > organisateur : pourcentage avec la valeur brute'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:27:13.462134+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP04 approuve. apps/back-office/test/ui/jurisdictions/jurisdictions.test.tsx : 'liste > lignes, lien vers le detail, filtre pays' ; 'detail > plafonds en unites mineures, rules en lecture seule' ; 'OPERATOR_ADMIN : lecture seule'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:27:23.299501+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP04 approuve. apps/back-office/test/ui/jurisdictions/jurisdictions.test.tsx : 'nouvelle version > rules : aucune saisie possible, corps identique en profondeur' ; 'controle positif' ; '202 : bandeau gold et lien vers la demande' ; 'date d effet et montant invalides' ; '409'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:27:32.998586+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP06 approuve. apps/back-office/test/ui/tag-keys/tag-keys.test.tsx : 'liste > proprietes du schema seulement, travaux avec lien vers la demande' ; 'detail > affiche les proprietes du schema, versions et travaux ; aucune saisie' ; 'sans droit : acces refuse'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:27:42.758615+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP06 approuve. apps/back-office/test/ui/tag-keys/tag-keys.test.tsx : 'nouvelle cle partagee : corps {scope}, 202' ; 'cle dediee : evenement obligatoire' ; 'rotation : aucun corps, 202' ; 'retrait : avertissement AVANT la confirmation, bouton destructeur' ; 'cle retiree : aucune action' ; '409'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:27:52.469136+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP03 approuve. apps/back-office/test/ui/platform/cash-position.test.tsx : 'affiche le total de l API tel quel et les comptes par evenement' ; 'sans evenement : texte vide ; erreur : bandeau' ; 'un administrateur de prestataire : acces refuse' ; 'en anglais'. Note : l'API partagee de demonstration repond 404 sur la route (mission J absente du deploiement), pas un defaut du back-office.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:28:02.245978+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP01 approuve. apps/back-office/test/server/bff/operations-list.test.ts : 'registre = 24 du premier lot + 27 du contrat + 22 en dur de la 14d, ni plus ni moins' (73 operations) ; '14d : %s est %s %s, sous garde si POST' ; '14d : rotation et retrait sans corps, key_index borne' ; apps/back-office/test/server/bff/operations-contract.test.ts : 'compte exactement 73 operations'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:28:12.066180+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP07 approuve. apps/back-office/test/ui/nav/nav-model.test.ts : 'ecrans du prestataire et de la plateforme (mission 14d)' (PLT-01/02/05, OPE-02/08 actifs, fiches rendent courante la liste, role sans droit grise, fenetres sans entree) ; apps/back-office/test/ui/nav/screen-map.test.ts ; apps/back-office/test/ui/nav/nav-regression.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:28:21.867741+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lots WP02, WP04, WP06 approuves. Bandeau 'en attente' + lien vers la demande, sans mise a jour locale : contracts-panel.test.tsx 'preremplie, 202 : bandeau et lien, liste inchangee' ; jurisdictions.test.tsx '202 : bandeau gold et lien vers la demande, rien d affiche comme fait' ; tag-keys.test.tsx 'nouvelle cle partagee ... 202 en bandeau or avec lien' et 'rotation ... 202 en bandeau or avec lien'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:28:31.618428+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lots WP01 a WP07 approuves. apps/back-office/test/ui/i18n-keys.test.ts : 'NFR-004 cles fr/en' (paires fr/en pour chaque fichier) ; versions anglaises : cash-position.test.tsx 'en anglais', nav-model.test.ts 'chaque libelle de la carte et cle de barre existe en fr et en'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:28:41.384097+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lots WP02, WP03, WP05 approuves. apps/back-office/test/ui/contracts/contracts-panel.test.tsx : 'premier contrat > etat vide, creation : corps exact, cle stable au second envoi, liste invalidee' ; 'organisateur : enumeres en listes fermees, corps complet' ; 'points de base hors bornes : aucun appel'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:28:51.134203+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "test",
+      "evidence": "Lot WP04 approuve. apps/back-office/test/ui/jurisdictions/jurisdictions.test.tsx : 'nouveau pays > pays invalide bloque ; corps avec rules {} ; 201 -> detail du profil cree' ; 'rules : aucune saisie possible'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:29:00.895884+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "NFR-001",
+      "description": "Relais borne : un test echoue si une operation hors liste (73 = 24 + 27 + 22) est ajoutee",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-lane-g/apps/back-office && npx jest test/server/bff/operations-list.test.ts --runInBand",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: "
+    },
+    {
+      "invariant_id": "NFR-002",
+      "description": "Aucun secret de cle affiche, demande ou journalise dans les ecrans des cles (absence de secret/material/console, plus test sans champ de saisie ni journal)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-lane-g/apps/back-office && ! grep -rniE 'secret|wrapped|key_material|material|console\\.|localStorage' src/features/tag-keys && npx jest test/ui/tag-keys --runInBand",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: "
+    }
+  ]
+}
