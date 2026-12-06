@@ -26,6 +26,7 @@
   "purpose_context": "La carte des écrans de la mission 14c montre que les opérations de gestion des prestataires, des organisateurs, des contrats, des profils de législation et des clés des bracelets existent au contrat sans écran. La mission les sert dans le back-office, en demandes à deux personnes là où le contrat l'exige, sans ajout au contrat.",
   "purpose_tldr": "Donner à la plateforme et au prestataire les écrans de gestion du réseau, sur les opérations déjà au contrat.",
   "slug": "back-office-prestataire-plateforme-01M96BW6",
+  "status_phase": "1",
   "target_branch": "feat/back-office-prestataire",
   "topology": "coord",
   "vcs": "git",
