@@ -225,7 +225,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N241 | Mission J : le purpose `CONVERSION` (compte `C-CONVERSION`) n'a pas de correspondance comptable (« non mappé ») | Non | Non | Mission des exports comptables |
 | OP-N242 | ~~Mission J : un `ADJUSTMENT` à deux personnes peut créditer des UV sans conversion ; la plateforme le voit par `credited_other`, hors de l'écart~~ **Levé le 04/12/2026** (migration `0110`, ADR-316 : crédit refusé, `credited_other` dans l'écart) | Non | Non | — |
 | OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
-| OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
+| OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration ; **semée sur l'API partagée le 06/12/2026** (accord du porteur) ; reste à redéployer l'API partagée sur un `main` qui porte la mission J (lectures `/platform/*` en 404) | Non | Non | Porteur ; mission d'accès de la plateforme |
 | OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
 | OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, identifications non listées (ADR-317 ; `readJsonBody` levé le 04/12/2026) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
 | OP-N247 | Back-office 14c : captures de relecture produites le 06/12/2026 (32 écrans, `captures-14c/index.md`), **à relire par une personne** (NFR-001) ; 7 non résolues faute de données de démonstration | Non | Non | Orchestrateur (parcours `captures.spec.ts`, Docker, API partagée et Keycloak), puis relecture : décision du porteur |
@@ -4387,7 +4387,10 @@ Mission J (WP09, décision du porteur du 04/12/2026). La personne `plateforme.de
 (`PLATFORM_ADMIN`, sub `5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005`) est dans le royaume Keycloak et dans
 `tools/demo-data/seed-staff.ts` (commit `6f6ab92e`). Reste à la semer sur l'API partagée du porteur,
 qui doit d'abord porter la mission J ; sans cela, les écrans de plateforme ne se montrent pas en
-direct (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
+direct. **06/12/2026** : semée sur l'API partagée (`app_user` sans prestataire, rôle `PLATFORM_ADMIN` de portée
+`PLATFORM`, accord du porteur), par une insertion limitée à cette personne (le script `seed-staff.ts`, qui
+réapplique les cinq personnes, n'a pas été lancé) ; la connexion au back-office marche. Reste : l'API partagée
+(`e47fd7d8`) ne porte pas la mission J, d'où le 404 de `/platform/cash-position` (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
 qu'OP-N237 (accès HTTP limité, 403 sur les routes de prestataire). Bloque la production : non
 (démonstration seulement). Levé par : le semis sur l'API partagée, par le porteur.
 
