@@ -5,6 +5,7 @@ import * as client from 'openid-client';
 import { getBoConfig } from '@/server/config';
 import { getOidcConfiguration } from '@/server/auth/oidc';
 import { logAuth } from '@/server/auth/log';
+import { logoutRelayPage } from '@/server/auth/pages';
 import { SESSION_COOKIE, clearedCookieOptions } from '@/server/session/cookie';
 import { getSessionStore } from '@/server/session/store';
 
@@ -34,20 +35,25 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (sid) await getSessionStore().delete(sid);
   if (session) logAuth('logout', { sub: session.subject });
 
-  let target = loginUrl;
-  if (session?.idToken) {
+  // Fin de session Keycloak sans `id_token_hint` (aucun jeton ne quitte le serveur, ADR-312) : `client_id` et
+  // l'adresse de retour enregistrée suffisent ; Keycloak demande une confirmation. La navigation vers Keycloak
+  // part d'une page de relais : une redirection 303 hors origine depuis le formulaire est bloquée par la CSP
+  // (`form-action 'self'`).
+  let response: NextResponse = NextResponse.redirect(loginUrl, 303);
+  if (session) {
     try {
       const oidc = await getOidcConfiguration(config);
-      target = client.buildEndSessionUrl(oidc, {
-        id_token_hint: session.idToken,
-        post_logout_redirect_uri: loginUrl.href,
-      });
+      response = logoutRelayPage(
+        client.buildEndSessionUrl(oidc, {
+          client_id: config.oidcClientId,
+          post_logout_redirect_uri: loginUrl.href,
+        }),
+      );
     } catch {
       logAuth('idp_unavailable', { reason: 'end_session_unavailable' });
     }
   }
 
-  const response = NextResponse.redirect(target, 303);
   response.cookies.set(SESSION_COOKIE, '', clearedCookieOptions());
   response.headers.set('cache-control', 'no-store');
   return response;

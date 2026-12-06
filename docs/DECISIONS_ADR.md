@@ -5380,7 +5380,11 @@ Décision du porteur du 03/12/2026, limites relevées à la relecture de WP03 et
      adresse : exactement 20 acceptés, sans éviction » ; texte d'origine conservé]** **Connexions en cours plafonnées à 1000, éviction de la plus ancienne** : un flot de `/login` anonymes peut annuler
      des connexions légitimes (déni de service léger). Test : `test/server/auth/pending-login.test.ts` (plafond 1000,
      ajouté le 03/12/2026).
-  3. **`id_token_hint` dans l'URL de redirection de déconnexion** (navigateur, journaux de Keycloak), comme le prévoit
+  3. **[LEVÉ le 06/12/2026 : la déconnexion n'envoie plus d'`id_token_hint` ; `client_id` et l'adresse de retour
+     enregistrée, Keycloak demande une confirmation. Correctif d'un défaut (la redirection 303 vers Keycloak était bloquée
+     par la CSP `form-action 'self'` : déconnexion sans effet dans Chrome), décision du porteur : page de relais
+     (`logoutRelayPage`) sans jeton. Test : `flow.test.ts` « déconnexion : aucun jeton dans les en-têtes, le corps ni
+     les cookies » ; texte d'origine conservé]** **`id_token_hint` dans l'URL de redirection de déconnexion** (navigateur, journaux de Keycloak), comme le prévoit
      `contracts/session.md` ; seul cet endroit en porte un jeton. Test : `test/server/auth/flow.test.ts` (« déconnexion :
      seul le Location porte l'id_token… », ajouté le 03/12/2026 ; « aucun jeton dans la réponse » à la connexion).
   4. **URL de retour Keycloak dans le journal de `next dev`** (code d'autorisation et `state`) en développement
