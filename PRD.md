@@ -746,6 +746,12 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (`kitty-specs/back-office-maquettes-v2-01M95XY3/spec.md`) : barre latérale par profil, entrées des écrans non servis
   grisées ; icônes Lucide recopiées en SVG (aucune dépendance) ; thème Keycloak des pages de connexion et d'activation
   (COM-01, COM-02) dans la mission, apparence seule, flux et réglages du royaume inchangés, gabarits à faire relire.
+- **Back-office, écrans du prestataire et de la plateforme (mission 14d, décision du porteur du 06/12/2026)** : sur
+  les seules opérations déjà au contrat, la plateforme gère les prestataires, les contrats plateforme–prestataire et
+  les profils de législation ; le prestataire gère ses organisateurs, les contrats prestataire–organisateur et les clés
+  des bracelets (métadonnées, demandes de clé, rotation et retrait, toutes à deux personnes). Le relais du back-office
+  est étendu à ces opérations seulement. Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs,
+  préférences, grand livre de l'app, journal d'audit (opérations absentes du contrat, décision du porteur requise).
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

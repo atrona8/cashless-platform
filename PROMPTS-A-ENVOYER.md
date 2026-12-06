@@ -1465,6 +1465,43 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14d — Back-office, écrans du prestataire et de la plateforme (décision du porteur du 06/12/2026)
+
+> Dépend de : mission 14c (`back-office-maquettes-v2-01M95XY3`, PR #42 empilée sur la #41). Source : carte des écrans
+> `docs/maquettes-backoffice-v2/carte-ecrans.md` (écrans « manquants alors que les opérations existent ») et maquettes
+> PC v2 (référence non normative). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
+> **Périmètre**, uniquement des opérations déjà au contrat :
+> - plateforme : PLT-02 Prestataires (`listOperators`, `createOperator`), PLT-03 fiche d'un prestataire (`getOperator`,
+>   `listPlatformContracts`), PLT-04 nouvelle version du contrat plateforme–prestataire
+>   (`createPlatformContractVersion`, demande à deux, `202`), PLT-05 profils de législation (`listJurisdictionProfiles`,
+>   `getJurisdictionProfile`), PLT-06 nouvelle version d'un profil (`createJurisdictionProfileVersion`, `202`) ;
+>   PLT-01 réduit à la position de trésorerie (`getPlatformCashPosition`) si le porteur le retient ;
+> - prestataire : OPE-02 Organisateurs (`listOrganizers`, `createOrganizer`), OPE-03 nouvel organisateur, OPE-04
+>   fiche d'un organisateur (`getOrganizer`, `listOrganizerContracts`), OPE-05 nouvelle version du contrat
+>   prestataire–organisateur (`createOrganizerContractVersion`, `202`), OPE-08 clés des bracelets (`listTagKeys`,
+>   `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs`, demandes à deux) ;
+> - dans l'apparence de la 14c (coque, composants), entrées de la barre dégrisées par la carte des écrans.
+> **Hors périmètre** : toute opération absente du contrat (PLT-07 redevance, PLT-08 jours ouvrés, PLT-09 identité et
+> SMS, OPE-01 indicateurs, OPE-11 préférences, OPE-12 grand livre de l'app, journal d'audit) ; écrans organisateur
+> (ORG) et clôture (missions suivantes). **Sécurité** : le relais du back-office n'accepte qu'une liste fermée
+> d'opérations ; la mission l'étend aux opérations ci-dessus, chacune avec ses `x-roles` du contrat, et rien d'autre
+> (écart à décrire, test qui échoue si la liste s'élargit au-delà) ; les écritures passent par `useWrite` et la
+> réauthentification récente de la 14b ; aucune clé ni secret n'est affiché (clés des bracelets : métadonnées et
+> état seulement). Fichiers à faire relire par une personne : liste du relais, écrans des clés des bracelets.
+
+- [ ] /spec-kitty.specify Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
+  OPE-08) sur les opérations existantes du contrat, demandes à deux personnes pour les versions de contrat, les
+  profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
+- [ ] /spec-kitty.plan Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
+  avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :

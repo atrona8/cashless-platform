@@ -45,6 +45,7 @@
 | 02/12/2026 | Besoin du directeur (transmis par le porteur) : comptabilité et finances de l'événement pour prestataires et organisateurs, au back-office | §8 (priorités) | Oui (mission 11 : bloc « comptabilité et finances », routes servies listées) |
 | 04/12/2026 | Décision du porteur : back-office, second lot (mission 14b) — écritures à deux personnes (approbations, identification, révocation des terminaux et des bracelets, configuration et PSP, import de relevé et rapprochement), sécurité héritée ADR-310 à ADR-312 | §8 (priorités) | Oui (mission 14b, avant la mission 13) |
 | 04/12/2026 | Maquettes PC v2 du back-office (62 écrans, transmises par le supérieur du porteur) ; décision du porteur : refonte visuelle d'abord (mission 14c), sur les écrans existants, sans route nouvelle ; maquettes copiées dans `docs/maquettes-backoffice-v2/` | §8 (priorités) | Oui (mission 14c, après 14b) |
+| 06/12/2026 | Décision du porteur : après la 14c, écrans du prestataire et de la plateforme (mission 14d) sur les opérations déjà au contrat : prestataires, contrats plateforme–prestataire, profils de législation, organisateurs, contrats prestataire–organisateur, clés des bracelets ; relais étendu à ces seules opérations | §8 (priorités) | Oui (mission 14d, après 14c) |
 
 ## Documents globaux
 
