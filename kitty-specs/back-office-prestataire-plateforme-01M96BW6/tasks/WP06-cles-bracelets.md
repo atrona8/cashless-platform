@@ -10,6 +10,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-prestataire
 merge_target_branch: feat/back-office-prestataire
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-prestataire. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-prestataire unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-prestataire-plateforme-01M96BW6
+base_commit: 94cf8f3d2968ef7244559e7f5ddf5f9d645eed40
+created_at: '2026-12-06T19:31:54.260971+00:00'
 subtasks: [T020, T021, T022]
 phase: Phase 3 - Écrans
 agent: claude
