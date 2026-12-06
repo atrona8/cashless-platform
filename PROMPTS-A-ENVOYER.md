@@ -1492,7 +1492,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (06/12/2026, `back-office-prestataire-plateforme-01M96BW6`, `d1d759b9` ; DM : PLT-01 réduit à la trésorerie, `rules` des profils repris en lecture) Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
   OPE-08) sur les opérations existantes du contrat, demandes à deux personnes pour les versions de contrat, les
   profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
-- [ ] /spec-kitty.plan Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
+- [x] /spec-kitty.plan (06/12/2026, `68daecdc` ; DM : premiers contrats et nouveau pays inclus ; relais +22, paramètre entier strict pour `key_index`) Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
   avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6
