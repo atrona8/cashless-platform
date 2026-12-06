@@ -8,6 +8,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-maquettes-v2
 merge_target_branch: feat/back-office-maquettes-v2
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-maquettes-v2. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-maquettes-v2 unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-maquettes-v2-01M95XY3
+base_commit: ff960d632694ecd5a937161696f43d2f168d8fc1
+created_at: '2026-12-06T16:25:38.571374+00:00'
 subtasks: [T031, T032, T033]
 phase: Phase 3 - Coque et écrans
 agent: claude
