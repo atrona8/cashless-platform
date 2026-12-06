@@ -158,7 +158,7 @@
       "criterion_id": "FR-016",
       "description": "Verify FR-016 is satisfied",
       "proof_type": "test",
-      "evidence": "Lots WP01 a WP07 approuves. apps/back-office/test/ui/i18n-keys.test.ts : 'NFR-004 cles fr/en' (paires fr/en pour chaque fichier) ; versions anglaises : cash-position.test.tsx 'en anglais', nav-model.test.ts 'chaque libelle de la carte et cle de barre existe en fr et en'",
+      "evidence": "Lots WP01 a WP07 approuves. apps/back-office/test/ui/i18n-keys.test.ts : (en-tête « NFR-004 » : numérotation de la mission 14b ; preuve de NFR-005 de la 14d) (paires fr/en pour chaque fichier) ; versions anglaises : cash-position.test.tsx 'en anglais', nav-model.test.ts 'chaque libelle de la carte et cle de barre existe en fr et en'",
       "pass_fail": "pass",
       "verified_by": "claude (orchestrateur)",
       "verified_at": "2026-12-06T20:28:41.384097+00:00",
@@ -183,6 +183,46 @@
       "verified_by": "claude (orchestrateur)",
       "verified_at": "2026-12-06T20:29:00.895884+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Verify NFR-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "Garde côté relais : apps/back-office/test/server/bff/route-write.test.ts, it.each(writes) (« ancienne → 401 sans appel ; récente → relayée ») couvre toutes les écritures, dont les 22 opérations de la 14d ; côté écrans : contracts-panel.test.tsx, jurisdictions.test.tsx, et (correctif C1) operators.test.tsx, organizers.test.tsx, tag-keys.test.tsx.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:47:59.326817+00:00",
+      "notes": "Ajouté après la revue post-fusion (constat C2), décision du porteur du 06/12/2026"
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Verify NFR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "Partielle : les actions sont masquées par can() (tests « bouton absent sans le droit » des écrans 14d) et le relais transmet à l'API sans décider (route-write.test.ts) ; aucun test ne montre un refus 403 de l'API réelle pour un rôle sans droit.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:47:59.326817+00:00",
+      "notes": "Limite consignée en OP-N262 (vérification en direct sur l'API partagée). Constat C2 de la revue post-fusion."
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Verify NFR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-keys.test.ts : mêmes clés fr/en, aucune valeur vide, pour chaque messages.*.json (dont ceux de la 14d).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:47:59.326817+00:00",
+      "notes": "Ajouté après la revue post-fusion (constat C2), décision du porteur du 06/12/2026"
+    },
+    {
+      "criterion_id": "NFR-006",
+      "description": "Verify NFR-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "Batterie de la lane finale (06/12/2026) : apps/back-office npx jest --runInBand 71 suites, 1062 tests verts ; npm run lint et npm run typecheck à 0 ; apps/api consignation.spec.ts vert. Code consolidé 9b1b66e3 identique à la tête testée.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T20:47:59.326817+00:00",
+      "notes": "Ajouté après la revue post-fusion (constat C2), décision du porteur du 06/12/2026"
     }
   ],
   "negative_invariants": [

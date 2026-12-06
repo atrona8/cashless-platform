@@ -243,6 +243,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N259 | Back-office 14d : les dialogues de création d'un organisateur (`create-organizer-dialog.tsx`) et d'un prestataire (`create-operator-dialog.tsx`), écrits à la main (`interfaces.md` §0.3), ont le focus initial et la sortie par Échap mais **pas de piège de focus** (Tab sort du dialogue) ; défaut d'accessibilité, sans lien avec la sécurité | Non | Non | Décision du porteur (reprendre sur un composant de dialogue commun, hors du périmètre de la 14d) |
 | OP-N260 | Back-office 14d : fichiers à faire relire par une personne (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) : `apps/back-office/src/server/bff/operations.ts` et `validate.ts` (relais à 73 opérations, entier strict `key_index`), `apps/back-office/src/features/tag-keys/**` (en particulier `tag-key-requests.tsx`), `features/organizers/create-organizer-dialog.tsx`, `features/operators/create-operator-dialog.tsx` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N261 | Back-office 14d : écrans de la carte restés sans page faute d'opération au contrat (OP-N254, OP-N255 inchangés) ; PLT-01 passe en `partiel` (position de trésorerie seule, agrégats de contrôles et de redevance absents) ; PLT-02 à PLT-06 et OPE-02 à OPE-05 et OPE-08 sont servis | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé) |
+| OP-N262 | Back-office 14d : refus `403` de l'API pour un rôle sans droit non montré en direct sur une écriture de la 14d (NFR-004 prouvée par le masquage et le relais seulement ; revue post-fusion, C2) | Non | Non | Orchestrateur ou porteur : vérification en direct sur l'API partagée |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4500,3 +4501,13 @@ exposé (le relais ajoute 22 opérations sous la garde des autres).
 6. **OP-N261, écrans sans page** : voir la ligne d'index.
 
 Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.
+
+### OP-N262 — Back-office 14d : refus de l'API pour un rôle sans droit non montré en direct (6 décembre 2026)
+
+Revue post-fusion de la mission 14d (constat C2), décision du porteur du 06/12/2026. NFR-004 (« l'API reste seule
+juge ») n'est prouvée que par le masquage des actions à l'écran (`can()`) et par le relais, qui transmet sans
+décider (`route-write.test.ts`) ; aucun test ni aucune démonstration ne montre un refus `403` de l'API réelle pour
+une écriture de la 14d avec un rôle sans droit. Le contrôle existe côté API (missions antérieures, `x-roles`). Ce
+n'est pas un écart de sécurité : rien n'est retiré, seule la preuve de bout en bout manque. Bloque la production :
+non. Levé par : une vérification en direct sur l'API partagée (par exemple `createOperator` avec `presta.demo`,
+ou une demande sur les clés avec `orga.demo`, réponse `403` attendue), consignée dans `captures-14d/index.md`.
