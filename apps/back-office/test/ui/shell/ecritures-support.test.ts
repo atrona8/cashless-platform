@@ -38,6 +38,22 @@ describe('garde du recul d’auth_time', () => {
       }),
     ).toThrow(/base attendue/);
   });
+  it('accepte la base de la CI (cashless_bo_test) et refuse un nom voisin', () => {
+    const ci = 'postgres://postgres:postgres@localhost:5432/cashless_bo_test';
+    expect(localOwnerUrl({ BO_ENV: 'test', BO_SESSION_DATABASE_OWNER_URL: ci })).toBe(ci);
+    expect(() =>
+      localOwnerUrl({
+        BO_ENV: 'test',
+        BO_SESSION_DATABASE_OWNER_URL: 'postgres://postgres@localhost:5432/cashless_bo_test_x_dev',
+      }),
+    ).toThrow(/base attendue/);
+    expect(() =>
+      localOwnerUrl({
+        BO_ENV: 'test',
+        BO_SESSION_DATABASE_OWNER_URL: 'postgres://postgres@localhost:5432/autre_cashless_bo',
+      }),
+    ).toThrow(/base attendue/);
+  });
   it('refuse sans URL propriétaire', () => {
     expect(() => localOwnerUrl({ BO_ENV: 'development' })).toThrow(/absente/);
   });
