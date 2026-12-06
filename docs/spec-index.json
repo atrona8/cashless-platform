@@ -2185,7 +2185,7 @@
   {
     "mission": "back-office-prestataire-plateforme-01M96BW6",
     "titre_cas_usage": "Back-office, écrans du prestataire et de la plateforme",
-    "statut": "implémentée, revue terminée le 06/12/2026 (7 lots approuvés, lane-g 165e4daf), non consolidée sur feat, non fusionnée ; ADR-319",
+    "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18), non fusionnée dans main ; ADR-319",
     "user_stories": [
       {
         "titre": "Gérer les prestataires",

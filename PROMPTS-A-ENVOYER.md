@@ -1497,8 +1497,8 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.tasks (06/12/2026, `94093f78` ; 7 lots, 25 sous-tâches, `interfaces.md` commun)
 - [x] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots implémentés, lane finale lane-g `165e4daf`)
 - [x] /spec-kitty.review --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots approuvés au 1er cycle ; ADR-319, OP-N256 à OP-N261 ; doc post-review `6c5c8448`)
-- [ ] /spec-kitty.accept --mission back-office-prestataire-plateforme-01M96BW6
-- [ ] spec-kitty consolidate --mission back-office-prestataire-plateforme-01M96BW6
+- [x] /spec-kitty.accept --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026, `a5ca2a4a` ; matrice 18/18)
+- [x] spec-kitty consolidate --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026, `9b1b66e3`, mission n° 18, sur `feat/back-office-prestataire` ; PR vers main après #41 et #42)
 
 ---
 

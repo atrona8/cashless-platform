@@ -163,7 +163,7 @@
       "spec_index_a_jour": true
     },
     "back-office-prestataire-plateforme-01M96BW6": {
-      "statut": "implémentée, revue terminée le 06/12/2026 (7 lots approuvés, lane-g 165e4daf), non consolidée sur feat, non fusionnée",
+      "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18), non fusionnée dans main",
       "verifie_le": "2026-12-06T21:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
