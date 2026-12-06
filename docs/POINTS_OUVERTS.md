@@ -237,6 +237,12 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N253 | Back-office 14c : l'entrée « Ventes » du commerçant (MCH-02) mène à une impasse (`/sales` sans `eventId`, `listEvents` non permis au commerçant) | Non | Non | Décision du porteur (choix de l'événement du commerçant : route ou opération du contrat) |
 | OP-N254 | Back-office 14c : entrées grisées dont l'écran attend une opération absente du contrat (opérations ou données absentes, liste dédoublonnée dans `docs/maquettes-backoffice-v2/carte-ecrans.md`) : PLT-01, OPE-01, MCH-01, SUP-01, PLT-06, COM-07, SUP-08 (aucune demande d'annulation de vente), ORG-13, OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19, SUP-06, SUP-09, MCH-07 | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé : ajouts rétrocompatibles signalés avant) |
 | OP-N255 | Back-office 14c : contradictions maquettes/contrat relevées par WP03, non tranchées : SUP-03 et SUP-04 (`listDevices` et `getDevice` non permis au superviseur) ; MCH-08 (`grantRole` et `revokeRole` non permises à `MERCHANT_ADMIN`) ; MCH-06 (`setCatalogPolicy` non permise à `MERCHANT_ADMIN`) ; SUP-08 (annulation de vente sans opération) ; PLT-07, PLT-08 et PLT-09 ; COM-06 ; OPE-11 et OPE-12 (sans opération) | Non | Non | Décision du porteur (le contrat gagne, §0.3 ; ajuster le contrat ou les maquettes) |
+| OP-N256 | Back-office 14d : captures de relecture des écrans du prestataire et de la plateforme (`captures-14d/index.md`) non encore produites (parcours écrit, compte `plateforme.demo` à ajouter à la liste des comptes lancés) ; **à relire par une personne** ; écrans vides faute de données de démonstration à signaler | Non | Non | Orchestrateur (parcours `captures.spec.ts`, API partagée et Keycloak), puis relecture : décision du porteur |
+| OP-N257 | Back-office 14d : `TagKeyJob.last_error` (clés des bracelets) est affiché tel quel ; le contrat ne garantit pas qu'il ne contienne rien de sensible (le back-office n'expose rien de plus que l'API) | Non | Non | Décision du porteur (l'API précise la description du champ, ou le back-office tronque ou masque le champ) |
+| OP-N258 | Back-office 14d : le bouton de retrait d'une clé est proposé sur une clé `SHARED` active, que l'API refuse (`409`) ; défaut de confort, l'API reste seule juge | Non | Non | Décision du porteur (masquer le bouton, ou le garder avec le message du refus) |
+| OP-N259 | Back-office 14d : les dialogues de création d'un organisateur (`create-organizer-dialog.tsx`) et d'un prestataire (`create-operator-dialog.tsx`), écrits à la main (`interfaces.md` §0.3), ont le focus initial et la sortie par Échap mais **pas de piège de focus** (Tab sort du dialogue) ; défaut d'accessibilité, sans lien avec la sécurité | Non | Non | Décision du porteur (reprendre sur un composant de dialogue commun, hors du périmètre de la 14d) |
+| OP-N260 | Back-office 14d : fichiers à faire relire par une personne (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) : `apps/back-office/src/server/bff/operations.ts` et `validate.ts` (relais à 73 opérations, entier strict `key_index`), `apps/back-office/src/features/tag-keys/**` (en particulier `tag-key-requests.tsx`), `features/organizers/create-organizer-dialog.tsx`, `features/operators/create-operator-dialog.tsx` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
+| OP-N261 | Back-office 14d : écrans de la carte restés sans page faute d'opération au contrat (OP-N254, OP-N255 inchangés) ; PLT-01 passe en `partiel` (position de trésorerie seule, agrégats de contrôles et de redevance absents) ; PLT-02 à PLT-06 et OPE-02 à OPE-05 et OPE-08 sont servis | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4469,5 +4475,24 @@ vide depuis le commit du plan).
    décision du porteur (le contrat est stable ; tout ajout rétrocompatible lui est signalé avant).
 9. **OP-N255, contradictions maquettes/contrat** : voir la ligne d'index ci-dessus ; le contrat (`x-roles`) l'emporte
    (§0.3), les maquettes ne sont pas normatives. Levé par : décision du porteur.
+
+Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.
+
+### OP-N256 à OP-N261 — Back-office 14d : restes des écrans du prestataire et de la plateforme (6 décembre 2026)
+
+Mission 14d `back-office-prestataire-plateforme-01M96BW6` (WP07). Décrits par **ADR-319**. **Aucun ne bloque la
+production et aucun n'affaiblit la sécurité** : le contrat est inchangé, aucune garde n'est retirée, aucun secret n'est
+exposé (le relais ajoute 22 opérations sous la garde des autres).
+
+1. **OP-N256, captures** : `apps/back-office/e2e/demo/captures.spec.ts` (lecture seule) prend aussi le compte
+   `plateforme.demo` (mot de passe `BO_E2E_PASSWORD_PLATEFORME_DEMO`) ; sortie dans `captures-14d/`. Les captures ne
+   sont pas encore produites ; reste leur relecture par une personne et la liste des écrans vides faute de données.
+2. **OP-N257, `last_error`** : champ de `TagKeyJob` affiché tel quel dans les tâches de clé. Options : demander à l'API
+   de préciser sa description (ce qu'elle y écrit), ou tronquer/masquer côté back-office.
+3. **OP-N258, retrait d'une clé `SHARED`** : bouton proposé, refus `409` de l'API affiché par `messageForFailure`.
+4. **OP-N259, focus** : pas de piège de focus dans les deux dialogues de création écrits à la main ; vérifié dans les
+   sources (aucune gestion de Tab). Test à écrire quand un dialogue commun existe.
+5. **OP-N260, relecture humaine (règle 4)** : liste dans la ligne d'index.
+6. **OP-N261, écrans sans page** : voir la ligne d'index.
 
 Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.

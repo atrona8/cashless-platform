@@ -33,8 +33,8 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 51 opérations ; tout POST est une écriture sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(51);
+  it('compte exactement 73 opérations ; tout POST est une écriture sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(73);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
       expect([name, op.write, op.idempotent]).toEqual([name, true, true]);
@@ -55,6 +55,16 @@ describe('registre du relais et contrat (garde de C-001)', () => {
     for (const [n, values] of Object.entries(op.enumParams ?? {})) {
       const p = found!.params.find((x) => x.in === 'path' && x.name === n);
       expect([...(p?.schema?.enum ?? [])].sort()).toEqual([...values].sort());
+    }
+    for (const [n, b] of Object.entries(op.intParams ?? {})) {
+      const p = found!.params.find((x) => x.in === 'path' && x.name === n) as
+        | (Param & { schema?: { type?: string; minimum?: number; maximum?: number } })
+        | undefined;
+      expect([p?.schema?.type, p?.schema?.minimum, p?.schema?.maximum]).toEqual([
+        'integer',
+        b.min,
+        b.max,
+      ]);
     }
     for (const q of op.query) {
       expect(found!.params.some((p) => p.in === 'query' && p.name === q)).toBe(true);

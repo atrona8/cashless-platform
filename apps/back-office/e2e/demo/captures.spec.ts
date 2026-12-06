@@ -5,24 +5,37 @@ import { SCREEN_MAP, type MapProfile, type ScreenMapEntry } from '../../src/lib/
 import { DEMO, login, type Staff } from './support';
 
 /**
- * Captures de la mission 14c (NFR-001) : une par couple (compte de démonstration, écran servi), pour la
+ * Captures des missions 14c et 14d (NFR-001) : une par couple (compte de démonstration, écran servi), pour la
  * relecture humaine à côté du PNG de référence. LECTURE SEULE : le parcours navigue et photographie, il ne
  * clique jamais sur une action ni sur une confirmation de dialogue. Le dossier de sortie se règle par
- * `BO_CAPTURES_DIR` (défaut : le dossier commité `docs/maquettes-backoffice-v2/captures-14c`).
+ * `BO_CAPTURES_DIR` (défaut : le dossier commité `captures-14c`, ou `captures-14d` pour le compte plateforme
+ * et pour les écrans du prestataire et de la plateforme de la 14d). Le mot de passe de chaque compte vient
+ * de `BO_E2E_PASSWORD_<IDENTIFIANT>` (ex. `BO_E2E_PASSWORD_PLATEFORME_DEMO`), jamais écrit dans le dépôt.
  */
 test.describe.configure({ mode: 'serial' });
 test.use({ channel: process.env.BO_E2E_CHANNEL || undefined });
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const OUT = resolve(
-  process.env.BO_CAPTURES_DIR ??
-    join(__dirname, '../../../../docs/maquettes-backoffice-v2/captures-14c'),
-);
+const DOCS = join(__dirname, '../../../../docs/maquettes-backoffice-v2');
+const OUT_14C = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14c'));
+const OUT_14D = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14d'));
+
+/** Écrans ajoutés par la 14d : leurs captures vont dans `captures-14d`. */
+const SCREENS_14D: ReadonlySet<string> = new Set([
+  'PLT-01',
+  'PLT-02',
+  'PLT-03',
+  'PLT-05',
+  'OPE-02',
+  'OPE-04',
+  'OPE-08',
+]);
 
 const ACCOUNTS: ReadonlyArray<{ staff: Staff; profile: MapProfile }> = [
   { staff: 'orga.demo', profile: 'ORG' },
   { staff: 'presta.demo', profile: 'OPE' },
   { staff: 'superviseur.demo', profile: 'SUP' },
+  { staff: 'plateforme.demo', profile: 'PLT' },
 ];
 
 /** Écrans à capturer : `servi` ou `partiel` avec une route (la liste est tirée de la carte). */
@@ -93,9 +106,10 @@ async function resolveRoute(page: Page, route: string): Promise<string | null> {
   return `/fr/${out.join('/')}`;
 }
 
-async function capture(page: Page, name: string): Promise<void> {
-  mkdirSync(OUT, { recursive: true });
-  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+async function capture(page: Page, name: string, to: 'c' | 'd' = 'c'): Promise<void> {
+  const dir = to === 'd' ? OUT_14D : OUT_14C;
+  mkdirSync(dir, { recursive: true });
+  await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
 }
 
 const unresolved: string[] = [];
@@ -132,7 +146,8 @@ for (const { staff, profile } of ACCOUNTS) {
         unresolved.push(`${entry.id}-${staff} (${url})`);
         continue;
       }
-      await capture(page, `${entry.id}-${staff}`);
+      const to = staff === 'plateforme.demo' || SCREENS_14D.has(entry.id) ? 'd' : 'c';
+      await capture(page, `${entry.id}-${staff}`, to);
     }
   });
 }

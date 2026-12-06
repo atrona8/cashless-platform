@@ -133,7 +133,7 @@ describe('garde de réauthentification récente', () => {
     ([, o]) => o.write,
   );
   it.each(writes)('%s : ancienne → 401 sans appel ; récente → relayée', async (name, op) => {
-    const qs = '?' + op.pathParams.map((p) => `${p}=${ID}`).join('&');
+    const qs = '?' + op.pathParams.map((p) => `${p}=${op.intParams?.[p] ? '7' : ID}`).join('&');
     const kind = op.body === 'csv' ? { 'content-type': 'text/csv' } : {};
     const headers = { ...JSON_HEADERS, ...kind, 'idempotency-key': KEY };
     const body = op.body === 'none' ? null : op.body === 'csv' ? 'a,b\n1,2\n' : '{}';
@@ -145,7 +145,9 @@ describe('garde de réauthentification récente', () => {
     const fresh = await post(name, { headers, body, qs }).send();
     expect(fresh.status).toBe(200);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe(`${API}${op.path.replace(/\{(\w+)\}/g, ID)}`);
+    expect(url).toBe(
+      `${API}${op.path.replace(/\{(\w+)\}/g, (_, n: string) => (op.intParams?.[n] ? '7' : ID))}`,
+    );
     expect(init.method).toBe('POST');
     expect(init.headers['Idempotency-Key']).toBe(KEY);
   });

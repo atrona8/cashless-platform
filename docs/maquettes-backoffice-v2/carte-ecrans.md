@@ -11,12 +11,12 @@
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
 | COM Communs | 0 | 5 | 2 | 7 |
-| PLT Plateforme | 0 | 0 | 9 | 9 |
-| OPE Prestataire | 0 | 3 | 8 | 11 |
+| PLT Plateforme | 5 | 1 | 3 | 9 |
+| OPE Prestataire | 5 | 3 | 3 | 11 |
 | ORG Organisateur | 0 | 8 | 11 | 19 |
 | SUP Superviseur | 0 | 3 | 5 | 8 |
 | MCH Commerçant | 0 | 3 | 5 | 8 |
-| **Total maquettes** | 0 | 22 | 40 | 62 |
+| **Total maquettes** | 10 | 23 | 29 | 62 |
 
 Entrées hors maquette (pages servies sans écran équivalent) : 13.
 
@@ -36,12 +36,12 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| PLT-01 | Vue d’ensemble de la plateforme | manquant | — | `getPlatformCashPosition` | aucune page ; agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) |
-| PLT-02 | Prestataires | manquant | — | `listOperators`, `createOperator` | aucune page, alors que les opérations existent |
-| PLT-03 | Fiche d’un prestataire | manquant | — | `getOperator`, `listPlatformContracts` | aucune page |
-| PLT-04 | Nouvelle version du contrat plateforme–prestataire | manquant | — | `createPlatformContractVersion` | aucune page |
-| PLT-05 | Profils de législation | manquant | — | `listJurisdictionProfiles`, `getJurisdictionProfile` | aucune page |
-| PLT-06 | Nouvelle version d’un profil de législation | manquant | — | `createJurisdictionProfileVersion` | aucune page ; opération absente du contrat : avis du juriste joint à la version |
+| PLT-01 | Vue d’ensemble de la plateforme | partiel | `/[locale]/platform` | `getPlatformCashPosition` | agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) |
+| PLT-02 | Prestataires | servi | `/[locale]/operators` | `listOperators`, `createOperator` | — |
+| PLT-03 | Fiche d’un prestataire | servi | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts` | — |
+| PLT-04 | Nouvelle version du contrat plateforme–prestataire | servi | — | `createPlatformContractVersion` | — |
+| PLT-05 | Profils de législation | servi | `/[locale]/jurisdictions` | `listJurisdictionProfiles`, `getJurisdictionProfile`, `createJurisdictionProfile` | — |
+| PLT-06 | Nouvelle version d’un profil de législation | servi | — | `createJurisdictionProfileVersion` | — |
 | PLT-07 | Redevance : versements à valider | manquant | — | — | opération absente du contrat : versements de redevance à valider ou bloquer |
 | PLT-08 | Calendriers des jours ouvrés | manquant | — | — | opération absente du contrat : calendriers de jours ouvrés |
 | PLT-09 | Identité et SMS | manquant | — | — | opération absente du contrat : fournisseur d'identité et compte SMS |
@@ -51,13 +51,13 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
 | OPE-01 | Tableau de bord du prestataire | manquant | — | — | aucune page ; indicateurs du prestataire absents du contrat |
-| OPE-02 | Organisateurs | manquant | — | `listOrganizers`, `createOrganizer` | aucune page, alors que les opérations existent |
-| OPE-03 | Nouvel organisateur | manquant | — | `createOrganizer` | aucune page |
-| OPE-04 | Fiche d’un organisateur | manquant | — | `getOrganizer`, `listOrganizerContracts` | aucune page |
-| OPE-05 | Nouvelle version du contrat prestataire–organisateur | manquant | — | `createOrganizerContractVersion` | aucune page |
+| OPE-02 | Organisateurs | servi | `/[locale]/organizers` | `listOrganizers`, `createOrganizer` | — |
+| OPE-03 | Nouvel organisateur | servi | — | `createOrganizer` | — |
+| OPE-04 | Fiche d’un organisateur | servi | `/[locale]/organizers/[organizerId]` | `getOrganizer`, `listOrganizerContracts` | — |
+| OPE-05 | Nouvelle version du contrat prestataire–organisateur | servi | — | `createOrganizerContractVersion` | — |
 | OPE-06 | App festivalier : mode et moyens de paiement | partiel | — | `listPspConfigurations`, `createPspConfiguration`, `requestPspConfigurationChange` | moyens de paiement servis par BO-09 ; choix du mode de l'app non servi par une page |
 | OPE-07 | Réglages des événements (prestataire) | partiel | — | `listOperatorConfigVersions`, `createOperatorConfigVersion` | versions de configuration servies par BO-06 ; réglages par événement du prestataire non servis |
-| OPE-08 | Clés des bracelets | manquant | — | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs` | aucune page, alors que les opérations existent |
+| OPE-08 | Clés des bracelets | servi | `/[locale]/tag-keys` | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs` | — |
 | OPE-09 | Versements du prestataire | partiel | — | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | lecture seule dans l'onglet Versements de BO-12 (par événement) ; pas d'écran du prestataire ; actions non servies : valider, confirmer le virement, noter un échec, exporter |
 | OPE-12 | Grand livre de l’app | manquant | — | — | opération absente du contrat : grand livre de l'app (seule la réconciliation par événement existe) |
 | OPE-11 | Préférences du prestataire | manquant | — | — | opération absente du contrat : préférences du prestataire (compte d'envoi des e-mails) |
@@ -137,19 +137,18 @@ Liste dédoublonnée des manques, avec les écrans concernés.
 - à comparer au PNG : lignes de la vente et vendeur non vérifiés (MCH-03)
 - action non servie : code d'enrôlement (createDeviceEnrollmentCode non appelée) ; révocation seulement dans la fiche (ORG-09)
 - action non servie : nouvel événement (createEvent existe, aucune page) ; rappels d'étape et chiffres clés absents (ORG-01)
+- agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) (PLT-01)
 - aucune opération de demande d'annulation de vente identifiée dans le contrat (SUP-08)
-- aucune page (PLT-03, PLT-04, PLT-05, OPE-03, OPE-04, OPE-05, ORG-20, ORG-07, ORG-08, ORG-11, ORG-12, MCH-05)
-- aucune page ; agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) (PLT-01)
+- aucune page (ORG-20, ORG-07, ORG-08, ORG-11, ORG-12, MCH-05)
 - aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise (MCH-08)
 - aucune page ; indicateurs du commerçant absents du contrat (MCH-01)
 - aucune page ; indicateurs du prestataire absents du contrat (OPE-01)
 - aucune page ; opération absente du contrat : appels des stands (SUP-01)
-- aucune page ; opération absente du contrat : avis du juriste joint à la version (PLT-06)
 - aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN (MCH-06)
 - aucune page de lots ; la liste des bracelets (BO-03) ne montre ni lots ni inventaire (ORG-13)
 - aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée (COM-07)
 - aucune page, alors que l'opération existe (ORG-02)
-- aucune page, alors que les opérations existent (PLT-02, OPE-02, OPE-08, ORG-05, ORG-06, ORG-10, ORG-17, MCH-04)
+- aucune page, alors que les opérations existent (ORG-05, ORG-06, ORG-10, ORG-17, MCH-04)
 - blocs « conditions au moment de la demande » et « ce qui se passera » absents (COM-05)
 - chiffres clés de l'en-tête absents (ouvertes, compte d'attente, résolues) ; colonnes terminal ou bracelet, montant et effet à vérifier (ORG-15)
 - filtres date, point de vente et vendeur absents ; export PDF ou CSV absent ; liste par événement, non par commerçant (MCH-02)
