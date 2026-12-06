@@ -1,6 +1,6 @@
 # Cas d'usage : mission back-office-prestataire-plateforme-01M96BW6
 
-> État : **planifiée (plan finalisé le 06/12/2026, plan `68daecdc`, artefacts `930f8909`), prévu, non implémenté** (mission 14d, écrans du prestataire et de la plateforme). Rien n'est codé ; tout ce qui suit est un engagement du plan.
+> État : **implémentée, revue terminée le 06/12/2026 (7 lots approuvés, lane-g `165e4daf`), non consolidée sur feat, non fusionnée** (mission 14d, écrans du prestataire et de la plateforme). Recalé le 06/12/2026 sur le code de la lane finale ; ADR-319, OP-N256 à OP-N261.
 > Diagramme `/illustre` généré le 06/12/2026 par [`diagrams/generate.py`](diagrams/generate.py) et relu en image (un débordement corrigé : deux libellés de cas d'usage raccourcis).
 
 ## Cas d'usage propres à cette mission
@@ -19,7 +19,9 @@ Sources : [`usecase-back-office-prestataire-plateforme.excalidraw`](diagrams/use
 | Voir la position de trésorerie (US6) | administrateur de la plateforme | total et détail par événement tels que rendus (PLT-01 réduit, DM-01M96BX8AH8ZA10XAPEC3FJDES) | `getPlatformCashPosition` |
 | Décider la demande dans les approbations | seconde personne (rôle de l'action) | écran des approbations de la mission 14b, sans écran nouveau ; jamais sa propre demande (l'API juge) | `approveApprovalRequest`, `rejectApprovalRequest` (inchangées) |
 
-Écrans servis : PLT-01 à PLT-06, OPE-02 à OPE-05, OPE-08 (11 écrans, 10 routes, 23 opérations dont 22 nouvelles au relais). PLT-04, PLT-06 et OPE-05 sont des fenêtres des fiches (sans entrée de barre).
+Écrans réalisés (carte des écrans de la lane finale) : PLT-02, PLT-03, PLT-05, OPE-02, OPE-04 et OPE-08 **servis** ; PLT-04, PLT-06, OPE-03 et OPE-05 **servis comme fenêtres** de la fiche parente (aucune route propre) ; PLT-01 **partiel** (position de trésorerie seule, agrégats de contrôles et de redevance absents du contrat, OP-N261). **9 routes**, 23 opérations dont 22 nouvelles au relais (73 au total).
+
+**Écart plan/implémentation (sans conséquence de sécurité)** : le plan annonçait 10 routes ; la réalisation en compte 9 et quatre fenêtres (PLT-04, PLT-06, OPE-03, OPE-05), parce qu'une route n'appartient qu'à une seule entrée de la carte. Restes consignés : captures non produites (OP-N256), `last_error` des travaux de clé affiché tel quel (OP-N257), bouton de retrait proposé sur une clé `SHARED` que l'API refuse (OP-N258), pas de piège de focus dans les deux dialogues de création (OP-N259).
 
 Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs du prestataire, préférences, grand livre de l'application, journal d'audit, écrans de l'organisateur, clôture.
 
@@ -27,6 +29,6 @@ Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs du pr
 
 Contribue à : `docs/02-use-case-diagram.md`, domaine « Administration et exploitation » (gestion du réseau : prestataires, organisateurs, contrats, profils de législation, clés des bracelets, position de trésorerie). Aucun domaine nouveau.
 
-## Nécessaire pour cette mission ? Oui : six cas d'usage de gestion du réseau nouveaux au back-office, dont trois créent une demande à deux ; proposition de l'Agent le 06/12/2026, en attente de confirmation du porteur.
-## Complet ? Oui pour le plan (les six récits de la spec et la décision de l'autre personne sont couverts) ; réserve : tout est prévu, non implémenté ; proposition de l'Agent le 06/12/2026, en attente de confirmation du porteur.
-## Validé par : en attente de confirmation du porteur (réponses proposées par l'Agent le 06/12/2026).
+## Nécessaire pour cette mission ? Oui : six cas d'usage de gestion du réseau nouveaux au back-office, dont trois créent une demande à deux ; proposition de l'Agent le 06/12/2026.
+## Complet ? Oui, recalé sur l'implémentation (réserves : PLT-01 partiel, captures non produites OP-N256, restes OP-N257 à OP-N261) ; proposition de l'Agent le 06/12/2026.
+## Validé par : en attente de confirmation du porteur (réponses proposées par l'Agent le 06/12/2026, recalées après la revue).

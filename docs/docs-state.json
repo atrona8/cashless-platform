@@ -1,5 +1,5 @@
 {
-  "derniere_verification_globale": "2026-12-04T20:00:00Z",
+  "derniere_verification_globale": "2026-12-06T21:00:00Z",
   "missions": {
     "fondations-grand-livre-01M4AY8M": {
       "statut": "mergée",
@@ -163,10 +163,10 @@
       "spec_index_a_jour": true
     },
     "back-office-prestataire-plateforme-01M96BW6": {
-      "statut": "planifiée (plan finalisé le 06/12/2026, plan 68daecdc, artefacts 930f8909), prévu, non implémenté",
-      "verifie_le": "2026-12-06T19:16:38Z",
+      "statut": "implémentée, revue terminée le 06/12/2026 (7 lots approuvés, lane-g 165e4daf), non consolidée sur feat, non fusionnée",
+      "verifie_le": "2026-12-06T21:00:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   }

@@ -1,6 +1,6 @@
 # Séquences : mission back-office-prestataire-plateforme-01M96BW6
 
-> État : **planifiée (plan finalisé le 06/12/2026, plan `68daecdc`, artefacts `930f8909`), prévu, non implémenté** (mission 14d, écrans du prestataire et de la plateforme). Rien n'est codé ; tout ce qui suit est un engagement du plan.
+> État : **implémentée, revue terminée le 06/12/2026 (7 lots approuvés, lane-g `165e4daf`), non consolidée sur feat, non fusionnée** (mission 14d, écrans du prestataire et de la plateforme). Recalé le 06/12/2026 sur le code de la lane finale ; ADR-319, OP-N256 à OP-N261.
 > Diagramme `/illustre` généré le 06/12/2026 par [`diagrams/generate.py`](diagrams/generate.py) et relu en image.
 
 ## Flux internes propres à cette mission
@@ -25,6 +25,6 @@ Restent en texte :
 
 Voir `docs/05-sequence-diagrams.md`, flux « Écriture au back-office avec authentification récente » (mission 14b) et « Double validation au back-office ». Un renvoi vers ce diagramme local est indexé dans `docs/05-sequence-diagrams.md`, sans flux global nouveau.
 
-## Nécessaire pour cette mission ? Oui : interaction navigateur, relais borné, API, seconde personne qui porte FR-013, FR-015, NFR-001 et NFR-003 ; proposition de l'Agent le 06/12/2026, en attente de confirmation du porteur.
-## Complet ? Oui pour le plan (un flux dessiné, variantes en texte) ; réserve : prévu, non implémenté ; proposition de l'Agent le 06/12/2026, en attente de confirmation du porteur.
-## Validé par : en attente de confirmation du porteur (réponses proposées par l'Agent le 06/12/2026).
+## Nécessaire pour cette mission ? Oui : interaction navigateur, relais borné, API, seconde personne (FR-013, FR-015, NFR-001, NFR-003) ; proposition de l'Agent le 06/12/2026.
+## Complet ? Oui, le flux dessiné correspond au code (bandeau 202 avec lien vers la demande, entier strict `key_index`) ; proposition de l'Agent le 06/12/2026.
+## Validé par : en attente de confirmation du porteur (réponses proposées par l'Agent le 06/12/2026, recalées après la revue).
