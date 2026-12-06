@@ -29,9 +29,14 @@ réécrit pas.
    `features/psp/change-request-dialog.tsx`.
 5. **Refus de l'API** : erreur de champ (`violations`, `VALIDATION_FAILED`) sous le champ concerné, saisie conservée ;
    sinon message par code stable (`messageForFailure`) ; un `409` invite à recharger et montre l'état réel.
-6. **Droits** : une action est masquée si `can(op)` est faux (confort : l'API juge). Chaque page est enveloppée dans
-   `RequireOperation` avec son opération de lecture **et** dans `OrganizerOnly` (§2). Un autre rôle voit « accès
-   refusé », sans requête d'écriture.
+6. **Droits** : une action est masquée si `can(op)` est faux (confort : l'API juge). Chaque page **nouvelle**
+   (`events/new`, `settings`, `offline`, `closing`) est enveloppée dans `RequireOperation` avec son opération de
+   lecture **et** dans `OrganizerOnly` (§2). Un autre rôle voit « accès refusé », sans requête d'écriture.
+   **Pages existantes** : la liste `events/page.tsx` et la fiche `events/[eventId]/page.tsx` ne sont **pas**
+   enveloppées dans `OrganizerOnly` et restent accessibles comme aujourd'hui aux rôles qui les ont (PLATFORM_ADMIN,
+   OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR ; NFR-006). Seules leurs **nouvelles actions** sont réservées à
+   l'organisateur : bouton « Nouvel événement » et liens vers `settings`, `offline` et `closing` (masqués aux autres
+   rôles par `OrganizerOnly` posé autour de l'action, pas de la page).
 7. **Apparence** : composants et jetons de la 14c seulement (`PageHeader`, `Card`, `Table`/`DataTable`, `KeyFigures`,
    `KeyValueList`, `Tabs`, `Badge`, `Banner`, `Button`, `Money`, `DateTime`). **Aucun attribut `style`** (CSP), aucune
    couleur hors jetons. L'or est réservé à l'action attendue et au bandeau `202`.
@@ -49,7 +54,7 @@ réécrit pas.
   `executeEventClosingStep`, `getEventOfflineRisk`, `getEventOfflinePolicy`, `setEventOfflinePolicy`,
   `getDeviceOfflinePolicy`, `setDeviceOfflinePolicy`, `getMerchant`, `listUsers`. Lectures déclarées comme les autres
   entrées ; chemins sans `/v1`.
-- **Méthodes `PATCH` et `PUT`** (`updateEvent`, `setEventOfflinePolicy`, `setDeviceOfflinePolicy`) : le relais ne connaît
+- **Méthodes `PATCH` et `PUT`** (DM `01M96Q6DP6BM1B8CWQP53D31DD`, acceptée par le porteur le 06/12/2026) (`updateEvent`, `setEventOfflinePolicy`, `setDeviceOfflinePolicy`) : le relais ne connaît
   que `GET` et `POST`. Décision de ce découpage : le **navigateur continue de n'envoyer que `POST`** au relais
   (`bffPost`, `useWrite` inchangés ; mêmes contrôles d'origine, d'en-tête, de garde de réauthentification et de clé
   d'idempotence) ; l'entrée porte `method: 'POST'` et une nouvelle propriété `upstream?: 'PATCH' | 'PUT'` ; seul
@@ -82,7 +87,8 @@ export interface NameSource {
 }
 export const NAME_SOURCES: Readonly<Record<ObjectType, NameSource>>;
 // event → getEvent.name ; organizer → getOrganizer.legal_name ; operator → getOperator.legal_name ;
-// merchant → getMerchant.legal_name ; jurisdiction → getJurisdictionProfile.country_code ;
+// merchant → getMerchant.legal_name ; jurisdiction → getJurisdictionProfile.country_code (le contrat n'a pas de
+// nom de profil : le libellé est « SN · abcd1234 », code pays puis identifiant abrégé, choix assumé) ;
 // user → listUsers.display_name ; device → { operationId: null, field: null }
 
 // <A>/src/lib/names/use-object-name.ts
@@ -105,6 +111,7 @@ export function useObjectName(type: ObjectType, id: string): string | undefined;
 export function ObjectLabel(props: { type: ObjectType; id: string; name?: string }): JSX.Element;
 ```
 
+Le type `jurisdiction` s'affiche par son code pays (« SN · abcd1234 ») : choix assumé, faute de nom au contrat.
 `ObjectLabel` : le nom est `props.name` s'il est fourni, sinon `useObjectName`. Affichage `Nom · id.slice(0, 8)` ; sans
 nom, `id.slice(0, 8)` seul. `title` = identifiant complet. Un bouton « Copier » (libellé `useCommonT`, `aria-label`)
 copie l'identifiant complet (`navigator.clipboard`, aucune trace). Aucun style en ligne ; jetons de la 14c.
@@ -122,17 +129,35 @@ Clés ajoutées à `common.{fr,en}.json` : `objectLabel.copy`, `objectLabel.copi
 
 | Lot | Route (`<S>/…`) | Fonctionnalité (`<A>/src/features/…`) | Opérations |
 |---|---|---|---|
-| WP05 | `events/page.tsx` (ORG-01) | `events/` | `listEvents`, `createEvent` (action) |
+| WP05 | `events/page.tsx` (ORG-01, existante, accessible comme aujourd'hui) | `events/` | `listEvents` ; `createEvent` (action réservée à l'organisateur) |
 | WP05 | `events/new/page.tsx` (ORG-02) | `events/` | `createEvent`, `listJurisdictionProfiles`, `listOrganizerContracts` |
-| WP05 | `events/[eventId]/page.tsx` (ORG-03) | `events/` | `getEvent`, `getEventStatusConditions`, `getEventOfflineRisk`, lectures de soldes, d'anomalies et de terminaux déjà au relais |
+| WP05 | `events/[eventId]/page.tsx` (ORG-03, existante, accessible comme aujourd'hui) | `events/` | `getEvent`, `getEventStatusConditions`, `getEventOfflineRisk`, lectures de soldes, d'anomalies et de terminaux déjà au relais |
 | WP06 | `events/[eventId]/settings/page.tsx` (ORG-04, ORG-20) | `event-settings/` | `getResolvedEventConfig`, `updateEvent` |
 | WP07 | `events/[eventId]/offline/page.tsx` (ORG-05) | `offline-policy/` | `getEventOfflinePolicy`, `setEventOfflinePolicy`, `getDeviceOfflinePolicy`, `setDeviceOfflinePolicy` |
 | WP08 | `events/[eventId]/closing/page.tsx` (ORG-17) | `closing/` | `listEventClosingSteps`, `previewEventClosingStep`, `executeEventClosingStep`, `getEventStatusConditions`, `transitionEventStatus` |
 
-WP05 relie la vue d'ensemble aux pages `settings`, `offline` et `closing` par des liens (chemins ci-dessus) ; ces
+WP05 relie la vue d'ensemble aux pages `settings`, `offline` et `closing` par des liens (chemins ci-dessus), visibles
+du seul organisateur (§0.6) ; ces
 pages n'existent qu'après WP06 à WP08, la barre n'est activée qu'en WP09. Le détail des lectures de la vue d'ensemble
 (soldes, anomalies, terminaux) est tiré des opérations **déjà au relais** : le lot les choisit par recherche dans
 `operations.ts` et le dit dans sa note ; aucune opération n'est ajoutée.
+
+## §3 bis Règles par rôle de `updateEvent` (WP06)
+
+D'après la description de l'opération dans `packages/contracts/openapi.yaml` (`PATCH` événement, `x-roles` :
+OPERATOR_ADMIN, ORGANIZER_ADMIN) et le schéma `EventUpdate` :
+
+- **Clés de `ORGANIZER_ADMIN`** : `name`, `starts_at`, `ends_at`, `jurisdiction_id`, `contract_id`, `funds_holder`,
+  `funds_holder_party_id`, `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,
+  `reversal_window_minutes`. **Clés de `OPERATOR_ADMIN`** : toutes les autres de `EventUpdate`. Le schéma fait foi ;
+  aucune clé n'est inventée. Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`.
+- Les écrans étant réservés à l'organisateur, seuls les champs de ses clés sont éditables ; les champs des clés du
+  prestataire sont affichés en **lecture seule** (valeur résolue). Un envoi ne porte donc que des clés d'un seul rôle.
+- Réponses : `200` en `DRAFT` (valeurs relues) ; `202` en `LIVE` (demande à deux, §0.4) ; `409 CONFLICT_STATE` à partir de
+  `CLOSING` (message, formulaire en lecture seule, rechargement) ; `403` si une clé n'est pas celle du rôle (message
+  « réglage réservé à un autre rôle », saisie conservée) ; `422` pour des clés de deux rôles (deux demandes distinctes)
+  ou hors bornes (`VALIDATION_FAILED`, `violations` sous le champ) ; `400` si une clé `status` est envoyée : **jamais
+  envoyée** (le statut ne change que par `transitionEventStatus`).
 
 ## §4 Navigation et consignation (WP09)
 
@@ -141,7 +166,8 @@ pages n'existent qu'après WP06 à WP08, la barre n'est activée qu'en WP09. Le 
   la carte le prévoit ; l'icône vient de la table de `nav-model.ts`.
 - `docs/maquettes-backoffice-v2/carte-ecrans.md` régénéré (`npm run gen:screen-map -w @cashless/back-office`).
 - Tests `<A>/test/ui/nav/**` : invariants de la 14c verts ; pour ORGANIZER_ADMIN, les entrées de la mission sont des
-  liens actifs ; pour les autres rôles, absentes.
+  liens actifs ; pour les autres rôles, absentes, **sauf ORG-01** (liste des événements) qui reste visible aux profils
+  qui l'ont aujourd'hui (PLT, OPE, ORG, SUP).
 - Captures : `e2e/demo/captures.spec.ts` étendu au compte `orga.demo` (lecture seule), sortie
   `docs/maquettes-backoffice-v2/captures-14e/` ; écrites, **pas lancées**.
 - Consignation : ADR-320 ; points ouverts après OP-N262 ; borne de

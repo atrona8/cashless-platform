@@ -138,9 +138,11 @@ suivant ; tenter une étape sans aperçu et constater que la confirmation n'est 
 
 ### User Story 6 - Lire les noms plutôt que les identifiants (Priority: P2)
 
-Partout dans le back-office (écrans des missions 14b à 14e), un objet référencé (prestataire, organisateur,
-événement, commerçant, terminal, profil, contrat, personne quand c'est permis) s'affiche « Nom · 8 premiers
-caractères de l'identifiant », l'identifiant complet étant visible au survol et copiable.
+Partout dans le back-office (écrans des missions 14b à 14e), un objet référencé de l'un des **7 types suivants** :
+événement, organisateur, prestataire, commerçant, profil de législation, personne (quand c'est permis) et terminal
+s'affiche « Nom · 8 premiers caractères de l'identifiant », l'identifiant complet étant visible au survol et copiable.
+Le terminal n'a aucun nom au contrat : son libellé reste l'identifiant abrégé seul. **Hors périmètre** : points de
+vente, vendeurs, bracelets (et contrats, versions, clés, demandes) gardent leur identifiant abrégé seul.
 
 **Why this priority** : demande explicite du porteur ; rend les écrans lisibles sans retirer la traçabilité.
 
@@ -163,7 +165,9 @@ le nom est lisible par le rôle.
 - Étape de clôture déjà exécutée : affichée comme faite, sans action.
 - Transition d'état refusée faute de condition : la condition manquante est nommée.
 - Réponse `202` sur un réglage : aucune valeur locale n'est présentée comme appliquée.
-- Écran ouvert par un rôle autre qu'organisateur : entrée absente de la barre, page en « accès refusé ».
+- Page nouvelle (création, réglages, hors ligne, clôture) ouverte par un rôle autre qu'organisateur : entrée absente de
+  la barre, page en « accès refusé ». La liste et la fiche existantes de l'événement restent ouvertes aux rôles qui les
+  ont déjà ; seuls la création et les liens vers les pages nouvelles leur sont cachés.
 
 ## Requirements *(mandatory)*
 
@@ -183,10 +187,10 @@ le nom est lisible par le rôle.
 | FR-010 | Aperçu obligatoire | Je veux ouvrir l'aperçu d'une étape ; l'exécution n'est proposée qu'après l'aperçu. (US5) | High | Open | [build] | no |
 | FR-011 | Exécution confirmée | Je veux exécuter une étape après une confirmation explicite, avec réauthentification récente ; un refus nomme la condition manquante. (US5) | High | Open | [build] | no |
 | FR-012 | Transitions d'état | Je veux demander une transition d'état de l'événement, avec les conditions affichées et le cas `202` traité. (US5) | High | Open | [build] | no |
-| FR-013 | Libellé d'objet | Dans tout le back-office, je veux voir « Nom · identifiant abrégé » pour chaque objet référencé dont le nom est lisible par mon rôle, l'identifiant complet au survol et copiable. (US6) | High | Open | [build] | no |
+| FR-013 | Libellé d'objet | Dans tout le back-office, je veux voir « Nom · identifiant abrégé » pour chaque objet référencé dont le nom est lisible par mon rôle, l'identifiant complet au survol et copiable. Liste fermée de 7 types : événement, organisateur, prestataire, commerçant, profil de législation, personne, terminal (ce dernier sans nom au contrat : identifiant abrégé seul). Points de vente, vendeurs et bracelets : identifiant abrégé seul, hors périmètre. (US6) | High | Open | [build] | no |
 | FR-014 | Repli sans nom | Si le nom n'est pas lisible par mon rôle ou si sa lecture échoue, je veux l'identifiant abrégé seul, sans erreur d'écran. (US6) | High | Open | [build] | no |
 | FR-015 | Barre et carte à jour | Je veux que les entrées de ces écrans soient actives dans la barre de l'organisateur, et la carte des écrans reclassée. (US1-US5) | Medium | Open | [build] | no |
-| FR-016 | Réservé à l'organisateur | Je veux que ces écrans ne soient proposés qu'à l'administrateur de l'organisateur ; un autre rôle voit « accès refusé » sans requête d'écriture. (US1-US5) | High | Open | [build] | no |
+| FR-016 | Réservé à l'organisateur | Je veux que les pages et actions **nouvelles** (création `events/new`, réglages, hors ligne, clôture, bouton « Nouvel événement », liens vers ces pages depuis la fiche) ne soient proposées qu'à l'administrateur de l'organisateur ; un autre rôle voit « accès refusé » sans requête d'écriture. La liste « Mes événements » (`events`) et la fiche (`events/[eventId]`) existantes restent accessibles comme aujourd'hui aux rôles qui les ont (PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR). (US1-US5) | High | Open | [build] | no |
 | FR-017 | Deux langues | Je veux tous les textes ajoutés en français et en anglais. (US1-US6) | Medium | Open | [build] | no |
 
 ### Non-Functional Requirements
@@ -199,7 +203,7 @@ le nom est lisible par le rôle.
 | NFR-004 | Lectures de noms économes | Un même objet n'entraîne qu'une lecture de nom par page ; une page avec 50 objets distincts reste utilisable en moins de 2 s sur l'API de démonstration. | Performance | Medium | Open |
 | NFR-005 | Textes | 100 % des clés ajoutées en français et en anglais ; le test existant des clés reste vert. | Qualité | Medium | Open |
 | NFR-006 | Non-régression | 100 % des tests existants du back-office et de l'API restent verts. | Qualité | High | Open |
-| NFR-007 | Aucune donnée en plus | Aucune donnée personnelle supplémentaire dans une URL, un journal, la console ou le stockage du navigateur ; vérifié par revue et test sur les libellés de personnes. | Sécurité | High | Open |
+| NFR-007 | Aucune donnée en plus | Aucune donnée personnelle supplémentaire dans une URL, un journal, la console ou le stockage du navigateur ; vérifié par revue et test sur les libellés de personnes. La réponse de `listUsers` porte aussi e-mail et téléphone : leur transit vers le navigateur est inchangé (lecture déjà permise au rôle), mais ils ne sont ni conservés au-delà de la réponse (cache compris) ni affichés ; seul `display_name` est retenu en cache. | Sécurité | High | Open |
 
 ### Constraints
 
@@ -224,12 +228,13 @@ le nom est lisible par le rôle.
 
 ### Measurable Outcomes
 
-- SC-001 : un organisateur crée un événement complet en moins de 3 minutes, sans quitter l'assistant. — [build] ·
-  no-op passable: no
+- SC-001 : un organisateur crée un événement complet en moins de 3 minutes, sans quitter l'assistant. Vérifié par les
+  captures et le parcours manuel (WP09), non par un test automatisé. — [build] · no-op passable: no
 - SC-002 : 100 % des étapes de clôture exécutées l'ont été après ouverture de leur aperçu et confirmation. — [build] ·
   no-op passable: no
-- SC-003 : 0 identifiant affiché seul dans les écrans de démonstration quand le rôle peut lire le nom de l'objet. —
-  [build] · no-op passable: no
+- SC-003 : 0 identifiant affiché seul dans les écrans de démonstration, pour les 7 types de FR-013 hors terminal, quand
+  le rôle peut lire le nom de l'objet. Vérifié par les captures et le parcours manuel (WP09), le test NFR-003 couvrant
+  les appels. — [build] · no-op passable: no
 - SC-004 : 0 réglage soumis à deux personnes présenté comme appliqué avant sa validation. — [build] · no-op passable:
   no
 

@@ -3,17 +3,10 @@ work_package_id: WP01
 title: Relais étendu de 14 opérations
 dependencies: []
 requirement_refs:
-- FR-001
-- FR-003
-- FR-004
-- FR-007
-- FR-008
-- FR-011
-- FR-012
-- FR-013
-- NFR-001
 - C-001
 - C-002
+- FR-013
+- NFR-001
 planning_base_branch: feat/back-office-evenement
 merge_target_branch: feat/back-office-evenement
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-evenement. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-evenement unless the human explicitly redirects the landing branch.
@@ -101,15 +94,19 @@ tous les autres.
   avec `ClosingStep`).
 - `upstream-method.test.ts` (nouveau) : `fetch` simulé ; la méthode envoyée à l'API est `PATCH` ou `PUT` pour les trois
   opérations et `POST` ailleurs ; une requête `PATCH`/`PUT` du navigateur vers le relais n'est pas servie ; `step` hors
-  énumération (`BREAKAGE2`, vide, minuscule) → 400/404 sans appel amont.
+  énumération (`BREAKAGE2`, vide, minuscule) → 400/404 sans appel amont. **Ajoute** : `route.ts`
+  (`apps/back-office/src/app/api/bff/[operation]/route.ts`, lu sans être modifié) **n'exporte ni `PATCH` ni `PUT`**
+  (vérifier la liste de ses exports) ; un test échoue si l'un des deux apparaît.
 - **Contrôle positif** : retire une opération de la liste en dur ou ajoute une opération fictive : un test échoue ;
   rétablis.
 
 ## Points de sécurité
 
-- Élargissement **nécessaire et borné** du relais (décision du porteur du 06/12/2026) : aucune opération hors
+- Élargissement **nécessaire et borné** du relais (DM `01M96Q6DP6BM1B8CWQP53D31DD`, décision du porteur du 06/12/2026 ;
+  plan IC-01 et `research.md` R7) : aucune opération hors
   `bff-operations.md`, aucun `x-roles` relu ni assoupli, aucune garde d'écriture retirée, aucune route `PATCH`/`PUT`.
-- **À faire relire par une personne** : `operations.ts`, `validate.ts`, `api-client.ts` ; dis-le dans la note.
+- **À faire relire par une personne** : `operations.ts`, `validate.ts` et surtout `api-client.ts` (transmission
+  `upstream`) ; dis-le dans la note.
 
 ## Definition of Done
 

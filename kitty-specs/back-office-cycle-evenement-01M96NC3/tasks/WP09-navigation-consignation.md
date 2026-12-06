@@ -31,6 +31,7 @@ owned_files:
 - apps/back-office/src/lib/nav/screen-map.json
 - apps/back-office/src/lib/nav/nav-model.ts
 - apps/back-office/test/ui/nav/**
+- apps/back-office/test/ui/shell/nav-ecritures.test.tsx
 - docs/maquettes-backoffice-v2/carte-ecrans.md
 - apps/back-office/e2e/demo/captures.spec.ts
 - apps/back-office/e2e/demo/support.ts
@@ -72,7 +73,14 @@ captures du compte `orga.demo`, et consigner. Dernier lot : WP03 à WP08 sont fu
   `servi` (ou `partiel` avec manques) ; une fenêtre ou étape a `nav: null` et la route de sa page parente. Icônes
   manquantes dans la table de `nav-model.ts`. Régénère la carte : `npm run gen:screen-map -w @cashless/back-office`.
 - Tests `test/ui/nav/**` : invariants de la 14c verts (identifiants, routes existantes, opérations du contrat, ancienne
-  barre) ; test ajouté : pour ORGANIZER_ADMIN, les entrées de la mission sont des liens actifs ; pour un autre rôle, absentes.
+  barre) ; test ajouté : pour ORGANIZER_ADMIN, les entrées de la mission sont des liens actifs ; pour un autre rôle, absentes,
+  **sauf ORG-01** (liste des événements, page existante) qui reste visible aux profils actuels (PLT, OPE, ORG, SUP :
+  ses `nav.profiles` ne changent pas) ; seules ORG-04, ORG-05, ORG-17 et ORG-20 sont réservées à l'organisateur.
+- **Tests existants touchés par le reclassement** : `apps/back-office/test/ui/nav/nav-model.test.ts` (vers la ligne
+  186, « les autres entrées sans route restent soon ») attend aujourd'hui ORG-04 `soon` : à changer (ORG-04 devient
+  lien actif pour l'organisateur) en justifiant l'attente dans le message de commit ; et
+  `apps/back-office/test/ui/shell/nav-ecritures.test.tsx` (profil ORG sur `/fr/events`), ajouté aux fichiers du lot,
+  à relancer et adapter si la barre change.
 
 ## Subtask T037 — Captures (écrites, pas lancées)
 

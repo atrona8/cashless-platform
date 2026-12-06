@@ -71,6 +71,10 @@ Ajouter à la liste fermée : `createEvent`, `updateEvent`, `getEventStatusCondi
 `listEventClosingSteps`, `previewEventClosingStep`, `executeEventClosingStep`, `transitionEventStatus`, `getMerchant`,
 `listUsers`. Paramètres de chemin validés comme les existants ; paramètre `step` validé contre l'énumération du
 contrat. Test de borne relevé (73 → 87) ; vérification par script que chaque ajout correspond au contrat.
+Transmission `upstream` : `updateEvent` (`PATCH`), `setEventOfflinePolicy` et `setDeviceOfflinePolicy` (`PUT`) restent
+reçues par `POST` du navigateur ; `upstream?: 'PATCH' | 'PUT'` n'est lu que par `api-client.ts` ; `route.ts` n'exporte ni
+`PATCH` ni `PUT` (testé). Décision du porteur : DM `01M96Q6DP6BM1B8CWQP53D31DD` (voir `research.md` R7). Fichiers à
+faire relire par une personne : `operations.ts`, `validate.ts`, `api-client.ts`.
 
 ### IC-02 — Libellé d'objet et résolveur de noms
 
@@ -87,14 +91,16 @@ la tâche par recherche). Aucune autre modification de ces écrans ; tests exist
 
 ### IC-04 — Mes événements, assistant de création, vue d'ensemble
 
-Action « Nouvel événement » (ORG-01) réservée à l'organisateur ; assistant en étapes (obligatoires puis facultatifs),
+Action « Nouvel événement » (ORG-01) réservée à l'organisateur, la liste et la fiche existantes restant accessibles aux
+rôles qui les ont ; assistant en étapes (obligatoires puis facultatifs),
 listes de choix par lectures déjà permises (profils de législation, contrats de l'organisateur) ; `useWrite`, clé
 stable, refus sous le champ, fiche ouverte sur `201`. Vue d'ensemble (ORG-03) : cartes indépendantes (conditions,
 soldes restants, risque hors ligne, anomalies ouvertes, terminaux), valeurs de l'API seulement, une erreur par carte.
 
 ### IC-05 — Réglages par onglets et app festivalier
 
-ORG-04 et ORG-20 : onglets à partir de `getResolvedEventConfig` ; envoi `updateEvent` des seules valeurs changées ;
+ORG-04 et ORG-20 : onglets à partir de `getResolvedEventConfig` ; envoi `updateEvent` des seules valeurs changées, avec
+les clés de l'organisateur seulement (règles par rôle : `interfaces.md` §3 bis) ;
 `200` → valeurs relues ; `202` → bandeau « en attente » avec lien vers la demande ; `409` → recharger.
 
 ### IC-06 — Politique hors ligne

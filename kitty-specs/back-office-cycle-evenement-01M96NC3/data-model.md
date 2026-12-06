@@ -15,14 +15,20 @@ Aucune donnée persistée par le back-office. Entités vues à l'écran (types d
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Brouillon: createEvent
-  Brouillon --> Ouvert: transitionEventStatus
-  Ouvert --> EnClôture: transitionEventStatus
-  EnClôture --> Clos: étapes de clôture exécutées
+  [*] --> DRAFT: createEvent
+  DRAFT --> LIVE: transitionEventStatus (202, deux personnes)
+  LIVE --> CLOSING: transitionEventStatus
+  CLOSING --> RECONCILING: transitionEventStatus
+  RECONCILING --> SETTLING: transitionEventStatus
+  SETTLING --> CLOSED: étapes de clôture exécutées
 ```
 
-Les états exacts sont ceux de `EventStatus` du contrat ; une transition refusée renvoie `409` avec la condition non
-remplie (`getEventStatusConditions`).
+Les 6 états sont ceux de `EventStatus` du contrat : `DRAFT`, `LIVE`, `CLOSING`, `RECONCILING`, `SETTLING`, `CLOSED`.
+Le statut ne change que par `transitionEventStatus` (jamais par `updateEvent`). `DRAFT → LIVE` est une opération à deux
+personnes (`202`) ; les autres passages sont immédiats (`200`). Passage non prévu : `409 EVENT_TRANSITION_INVALID` ;
+condition non remplie : `409 CLOSING_CONDITION_NOT_MET` (condition nommée, `getEventStatusConditions`). Les **étapes de
+clôture** (`ClosingStep`) ne s'exécutent qu'en `SETTLING` ; hors de cet état, la piste est affichée sans action et
+l'exécution est refusée par l'API (`409`).
 
 ## Étape de clôture (`ClosingStep`)
 

@@ -69,7 +69,14 @@ configuration résolue (`getResolvedEventConfig`). Écriture : `updateEvent`. R�
 - `settings/page.tsx` + `event-settings.tsx` avec le composant `Tabs` : général (nom, dates, contrat, législation) ;
   identité et bracelets ; argent (détenteur des fonds, plafonds, délais) ; synchronisation et terminaux (délais,
   tentatives, rétention) ; app festivalier (ORG-20). Valeurs de départ = configuration résolue ; seuls les champs que
-  `EventUpdate` admet sont éditables, les autres en lecture. Aucun champ inventé.
+  `EventUpdate` admet **et que l'organisateur règle** sont éditables, les autres en lecture. Aucun champ inventé.
+- **Champs répartis par rôle** (interfaces §3 bis, d'après la description de `updateEvent` et `EventUpdate`) : clés de
+  `ORGANIZER_ADMIN` (éditables) : `name`, `starts_at`, `ends_at`, `jurisdiction_id`, `contract_id`, `funds_holder`
+  (seulement en `DRAFT`), `funds_holder_party_id`, `identity_mode`, `activation_modes`, `lost_media_policy`,
+  `cash_refund_single_max`, `reversal_window_minutes` ; clés de `OPERATOR_ADMIN` (toutes les autres de `EventUpdate`,
+  par ex. les réglages de terminaux) : lecture seule. Un onglet qui mêle les deux n'envoie que les clés de
+  l'organisateur : **un envoi par rôle**, jamais de clés de deux rôles dans la même requête. La clé `status` n'est
+  **jamais** envoyée.
 
 ## Subtask T024 — Seules les valeurs changées
 
@@ -81,13 +88,18 @@ configuration résolue (`getResolvedEventConfig`). Écriture : `updateEvent`. R�
 
 - `200` : valeurs **relues** (invalidation de la configuration résolue et de l'événement). `202` : `Banner` `gold`
   « en attente d'une seconde personne » avec lien vers la demande ; **aucune valeur locale présentée comme appliquée**
-  (les champs reprennent la valeur résolue). `409` : message invitant à recharger, bouton de rechargement. `422` : sous
-  le champ, saisie conservée. Messages par code stable (`messageForFailure`).
+  (les champs reprennent la valeur résolue). `409` (`CONFLICT_STATE`, événement à partir de `CLOSING`) : message invitant à recharger, bouton de rechargement,
+  formulaire en lecture seule. `422` : sous le champ, saisie conservée (hors bornes, `violations`) ; `422` aussi pour
+  des clés de deux rôles (cas évité par l'envoi par rôle). `403` : clé d'un autre rôle, message dédié, saisie conservée.
+  `400` : clé `status` (ne doit jamais partir). Messages par code stable (`messageForFailure`).
 
 ## Subtask T026 — Textes et tests
 
 - `features/event-settings/messages.{fr,en}.json`. Tests `test/ui/event-settings/**` : corps limité aux champs changés
-  (un test par onglet) ; `200`, `202` (bandeau, valeurs non appliquées, lien), `409`, `422`, réauthentification
+  (un test par onglet) ; un cas par réponse du contrat : `200` (`DRAFT`), `202` (`LIVE` : bandeau, valeurs non
+  appliquées, lien), `409` (`CLOSING` : lecture seule, rechargement), `422` (hors bornes sous le champ), `403` (clé d'un
+  autre rôle), `400` (clé `status`, jamais envoyée : le corps n'en contient aucune) ; champs du prestataire en lecture
+  seule et absents du corps ; aucun corps ne mêle des clés de deux rôles ; réauthentification
   (**NFR-002**) puis envoi avec la même clé ; autre rôle → accès refusé ; aucun `style`. **Contrôle positif** : envoie
   l'événement entier ; le test de corps échoue.
 

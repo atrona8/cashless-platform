@@ -119,3 +119,11 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Réservation à l'organisateur** : elle ne vaut que pour les pages et actions **nouvelles** (`events/new`, réglages,
+  hors ligne, clôture, bouton « Nouvel événement », liens vers ces pages). La liste `events` et la fiche
+  `events/[eventId]` existantes restent accessibles aux rôles qui les ont (PLT, OPE, ORG, SUP).
+- **`updateEvent`** : clés réparties par rôle, un envoi par rôle, `status` jamais envoyée (`interfaces.md` §3 bis).
+- **Relais** : transmission `upstream` `PATCH`/`PUT` acceptée par le porteur (DM `01M96Q6DP6BM1B8CWQP53D31DD`) ;
+  `api-client.ts` à faire relire par une personne ; `route.ts` n'exporte ni `PATCH` ni `PUT`.
+- **Clôture** : étapes exécutables seulement en `SETTLING` ; le `202` de `executeEventClosingStep` est défensif.

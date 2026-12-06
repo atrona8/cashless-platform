@@ -65,14 +65,18 @@ Agent : claude). Lis ensuite la fiche commune `docs/passation-bo14e/fiche-implem
 ## Objective
 
 Trois écrans de l'organisateur : « Mes événements » avec l'action de création (ORG-01), l'assistant de création
-(ORG-02) et la vue d'ensemble d'un événement (ORG-03). Réservés à l'administrateur de l'organisateur (DM du 06/12) :
-chaque page est sous `RequireOperation` **et** `OrganizerOnly` (interfaces §0.6).
+(ORG-02) et la vue d'ensemble d'un événement (ORG-03). Réservés à l'administrateur de l'organisateur (DM du 06/12), **pour les pages
+et actions nouvelles seulement** : `events/new` est sous `RequireOperation` **et** `OrganizerOnly` ; la liste
+`events/page.tsx` et la fiche `events/[eventId]/page.tsx` **existent déjà** et restent accessibles comme aujourd'hui
+aux rôles qui les ont (PLT, OPE, ORG, SUP ; NFR-006) : n'y pose **pas** `OrganizerOnly` autour de la page, seulement
+autour des nouvelles actions (interfaces §0.6).
 
 ## Subtask T018 — ORG-01 « Mes événements »
 
 - `events/page.tsx` et `events-list.tsx` : le tableau existant reste ; le nom de l'organisateur, le cas échéant, passe
   par `ObjectLabel` (T022). Bouton « Nouvel événement » (lien vers `events/new`) visible si `can('createEvent')` **et**
-  rôle ORGANIZER_ADMIN ; sinon absent.
+  rôle ORGANIZER_ADMIN (`OrganizerOnly` autour du bouton) ; sinon absent. La liste reste rendue pour tous les rôles qui
+  l'ont déjà.
 
 ## Subtask T019 — ORG-02 assistant de création
 
@@ -95,7 +99,8 @@ chaque page est sous `RequireOperation` **et** `OrganizerOnly` (interfaces §0.6
   relais** (cherche-les dans `operations.ts`, dis lesquelles dans ta note ; aucune opération ajoutée).
 - **Valeurs de l'API seulement** (DM `…NDR5FTYP…`) : aucun total, pourcentage ni solde calculé à l'écran ; une valeur
   absente s'affiche « non disponible », des dates absentes « non définies ». Liens vers `settings`, `offline` et
-  `closing` de l'événement (chemins d'interfaces §3 ; pages livrées par WP06 à WP08).
+  `closing` de l'événement (chemins d'interfaces §3 ; pages livrées par WP06 à WP08), enveloppés dans `OrganizerOnly` :
+  masqués aux autres rôles, qui gardent la fiche telle qu'elle est aujourd'hui.
 
 ## Subtask T021 — Textes
 
@@ -106,8 +111,9 @@ chaque page est sous `RequireOperation` **et** `OrganizerOnly` (interfaces §0.6
 
 - Libellés : dans `events-list.tsx` et `event-detail.tsx`, les identifiants d'objets passent par `ObjectLabel` (comme
   WP03/WP04, attentes de test changées seulement pour le sélecteur).
-- Tests `test/ui/events/**` : bouton de création présent/absent selon le droit et le rôle ; autre rôle → « accès
-  refusé » et aucune requête d'écriture ; assistant (champs obligatoires, refus sous le champ, saisies gardées, même
+- Tests `test/ui/events/**` : bouton de création présent/absent selon le droit et le rôle ; `events/new` ouvert par un autre rôle →
+  « accès refusé » et aucune requête d'écriture ; **liste et fiche toujours rendues** pour PLT, OPE et SUP (sans bouton
+  de création ni liens vers les pages nouvelles) ; assistant (champs obligatoires, refus sous le champ, saisies gardées, même
   clé d'idempotence au 2e essai, `201` → navigation) ; vue d'ensemble : chaque chiffre égal à la réponse simulée, une
   carte en erreur n'efface pas les autres, aucun calcul (valeurs non arrondies/inchangées) ; **NFR-002** : réauth
   affichée pour la création ; aucun `style`. **Contrôle positif** : si un total est calculé, un test échoue.
@@ -126,5 +132,6 @@ chaque page est sous `RequireOperation` **et** `OrganizerOnly` (interfaces §0.6
 
 - Un total ou un solde calculé par le back-office ; une carte dont l'erreur masque les autres.
 - Une création sans réauthentification ou avec une nouvelle clé d'idempotence à chaque essai ; un doublon possible.
-- Un rôle autre qu'organisateur qui voit l'action de création ou la page ; un brouillon dans le stockage navigateur.
+- Un rôle autre qu'organisateur qui voit l'action de création, un lien vers une page nouvelle ou la page `events/new` ;
+  la liste ou la fiche existante qui devient inaccessible à PLT, OPE ou SUP ; un brouillon dans le stockage navigateur.
 - Un texte absent en anglais ; un `style` ; une opération non listée dans `bff-operations.md` appelée.

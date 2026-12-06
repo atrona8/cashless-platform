@@ -89,11 +89,18 @@ des conditions. Réservé à l'organisateur (`OrganizerOnly`, `RequireOperation 
   libellé de confirmation) ; la confirmation déclenche `executeEventClosingStep` par `useWrite` + `ReauthPrompt`
   (réauthentification récente, clé d'idempotence stable). `200` : invalider la piste et les conditions. `409` : la
   condition manquante est **nommée** (relecture de `getEventStatusConditions`, liste des conditions non remplies).
-  `202` : bandeau `gold` « en attente d'une seconde personne » avec lien, étape non présentée comme faite.
+  `202` : bandeau `gold` « en attente d'une seconde personne » avec lien, étape non présentée comme faite ; **traitement
+  défensif** : le contrat n'annonce pas de `202` pour `executeEventClosingStep` (seulement `200`, `409`, `422`...), ce cas
+  est géré par prudence et signalé comme tel dans la note.
 
 ## Subtask T034 — Transitions d'état
 
-- `status-transition.tsx` : états suivants proposés d'après le cycle de `EventStatus` du contrat ; conditions affichées
+- `EventStatus` du contrat a **6 états** : `DRAFT`, `LIVE`, `CLOSING`, `RECONCILING`, `SETTLING`, `CLOSED` (data-model).
+  **Les étapes de clôture ne s'exécutent qu'en `SETTLING`** : dans cet état, la piste est exécutable (aperçu puis
+  exécution) ; **hors `SETTLING`**, la piste s'affiche en lecture seule, sans bouton « Voir l'aperçu » ni « Exécuter »
+  actifs, avec l'état courant de l'événement nommé et un message expliquant que les étapes ne sont ouvertes qu'en
+  `SETTLING` (si l'API refuse malgré tout : `409` nommé). Prévois ces deux affichages et leurs tests.
+- `status-transition.tsx` : états suivants proposés d'après le cycle de `EventStatus` du contrat (6 états) ; conditions affichées
   (`getEventStatusConditions`) ; `transitionEventStatus` (`useWrite`, réauth, clé stable). `200` : état relu. `202` :
   affichée en attente, état inchangé à l'écran. `409` ou `422` : condition manquante nommée.
 
