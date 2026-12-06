@@ -151,3 +151,15 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - Les autres entrées sans route restent `soon`.
   - WP04 dresse la liste de ces entrées d'après les `manques` de la carte (OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19,
     SUP-06, SUP-09, MCH-07). Il ne crée un lien que si une page ou un onglet existant sert réellement l'écran.
+- **WP02 (06/12/2026) : tests d'écran cassés sur des classes de l'ancien style, à corriger par leur lot propriétaire**
+  (attentes de structure seulement, aucun cas de comportement retiré) :
+  - WP08 : `test/ui/anomalies/anomalies.test.tsx` lignes 163 et 175 (`.border-red-200`, ancien ton `danger` de `Banner`) ;
+  - WP08 : `test/ui/devices/devices.test.tsx` lignes 53, 54 et 129 (`/amber/`, `/slate/` sur `Badge`) ;
+  - WP07 : `test/ui/finance/finance.test.tsx` ligne 188 (`closest('span.rounded-md')`, `Badge` sans pastille).
+
+  Nouveautés de WP02 :
+  - `Banner` enveloppe ses enfants dans un `div` et affiche une icône : la mise en page flex va dans un `div` interne ;
+  - `Banner` prend les tons `info`, `warn`, `danger`, `success` et `gold` ;
+  - `CardFooter` est exporté ;
+  - `cn()` ne fusionne pas les classes en conflit : ne surchargez ni la taille ni la couleur d'un `Button` ou d'une `Card`
+    par `className`, utilisez les variantes.
