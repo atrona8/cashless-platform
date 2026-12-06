@@ -1,8 +1,18 @@
 # Captures des écrans du prestataire et de la plateforme (mission 14d)
 
-**État : captures non encore produites.** Le parcours est écrit ; l'orchestrateur le lance sur le code de la lane
-finale (back-office en `next start`, API partagée et Keycloak permanent) et complète ce fichier : date, commit de
-base, liens vers les PNG. À relire par une personne (colonne « Écarts visibles »).
+**État : captures produites le 06/12/2026** par l'orchestrateur, sur le code de la lane finale (`165e4daf`,
+identique au squash `9b1b66e3` de `feat/back-office-prestataire`), back-office en `next start` sur l'API partagée
+(`main` du 03/12, `e47fd7d8`) et le Keycloak permanent. `plateforme.demo` a été semé sur l'API partagée le même jour
+(accord du porteur ; OP-N244). **À relire par une personne** (colonne « Écarts visibles », OP-N256).
+
+- **PLT-01** affiche « Cet élément est introuvable » : l'API partagée ne porte pas encore la mission J, donc pas la
+  route `GET /platform/cash-position` (404). Ce n'est pas un défaut du back-office (tests d'écran verts) ; la capture
+  est à refaire après le redéploiement de l'API sur un `main` qui contient la mission J.
+- Captures non résolues (aucun élément de liste) : `COM-05` pour les deux comptes. Liste des travaux de clé vide
+  (« Aucun travail ») faute de données.
+- Le parcours capture aussi, pour `plateforme.demo`, les écrans communs ou de sa barre (`BO-01`, `BO-05`, `BO-06`,
+  `COM-04`, `ORG-01`), dans ce dossier. Les captures de `presta.demo` dans `captures-14c/` ont été refaites (barre
+  dégrisée par la 14d).
 
 - Comptes de démonstration : `plateforme.demo` (PLT, nouveau), `presta.demo` (OPE). Le mot de passe de chacun vient de
   `BO_E2E_PASSWORD_<IDENTIFIANT>` (`BO_E2E_PASSWORD_PLATEFORME_DEMO`, `BO_E2E_PASSWORD_PRESTA_DEMO`), jamais écrit dans
