@@ -1533,7 +1533,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.plan (06/12/2026, `5284e750` ; DM : noms des personnes si le rôle peut lister le personnel ; relais +14, 73 → 87) Même pile que la 14b à la 14d (`docs/08-pile-logicielle.md`) ; relais étendu avec test de borne ;
   `useWrite`, `WriteDialog`, réauthentification récente ; composant commun d'affichage « nom · identifiant » ; aucun
   ajout au contrat.
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (06/12/2026, `815cac5d` ; 9 lots, 39 sous-tâches, `interfaces.md` commun, fiche `docs/passation-bo14e/`)
 - [ ] spec-kitty next --agent claude --mission back-office-cycle-evenement-01M96NC3
 - [ ] /spec-kitty.review --mission back-office-cycle-evenement-01M96NC3
 - [ ] /spec-kitty.accept --mission back-office-cycle-evenement-01M96NC3
