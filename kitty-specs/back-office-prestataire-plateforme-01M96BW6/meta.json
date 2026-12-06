@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-06T20:30:12.807875+00:00",
+      "accepted_by": "claude (orchestrateur)",
+      "accepted_from_commit": "05c09953bbf9510817129bdb6b9e2be335ae6221"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-06T20:30:12.807875+00:00",
+  "accepted_by": "claude (orchestrateur)",
+  "accepted_from_commit": "05c09953bbf9510817129bdb6b9e2be335ae6221",
   "coordination_branch": "kitty/mission-back-office-prestataire-plateforme-01M96BW6",
   "created_at": "2026-12-06T19:04:16.920505+00:00",
   "flattened": false,
