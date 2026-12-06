@@ -126,3 +126,14 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - A1 (WP04) : les plafonds sont en unités mineures. Afficher la devise si le schéma la donne ; sinon, la valeur brute
     avec la mention « unités mineures ».
   - U2 (WP07) : signaler dans l'index des captures les écrans vides faute de données de démonstration.
+- **WP01 approuvé (06/12/2026)** : relais à 73 opérations. Le relecteur a vérifié par script que les 22 ajouts
+  correspondent au contrat et qu'aucune entrée existante n'a changé. `key_index` refuse toutes les valeurs piégeuses
+  essayées. À faire relire par une personne : `src/server/bff/operations.ts`, `validate.ts`.
+- **WP06 approuvé (06/12/2026)**. À consigner par WP07 :
+  - (a) `TagKeyJob.last_error` est affiché tel quel, sans garantie du contrat qu'il ne contienne rien de sensible. Le
+    back-office n'expose rien de plus que l'API. Ouvrir un point pour que l'API précise sa description, ou pour
+    tronquer ou masquer le champ.
+  - (b) Le bouton de retrait est proposé sur une clé `SHARED` active, alors que l'API refuse (`409`). C'est un défaut
+    de confort.
+
+  À faire relire par une personne : `features/tag-keys/**`, en particulier `tag-key-requests.tsx`.
