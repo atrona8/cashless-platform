@@ -358,13 +358,27 @@ describe('déconnexion', () => {
     expect(logoutGet().status).toBe(405);
   });
 
-  it('POST : cookie effacé, session absente, redirection 303 vers la fin de session avec id_token_hint', async () => {
+  // Page de relais (et non 303) : une redirection hors origine depuis le formulaire est bloquée par la CSP
+  // `form-action 'self'` ; correctif du 06/12/2026, décision du porteur (aucun id_token_hint, ADR-312).
+  const relayTarget = async (res: Response) => {
+    const html = await res.clone().text();
+    const meta = /<meta http-equiv="refresh" content="0;url=([^"]+)">/.exec(html);
+    expect(meta).not.toBeNull();
+    return new URL((meta?.[1] ?? '').replace(/&amp;/g, '&'));
+  };
+
+  it('POST : cookie effacé, session absente, page de relais vers la fin de session (client_id, sans jeton)', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=en');
-    expect(res.status).toBe(303);
-    const loc = new URL(res.headers.get('location') as string);
-    expect(loc.searchParams.get('id_token_hint')).toBe('IDT-SECRET-1');
-    expect(loc.searchParams.get('post_logout_redirect_uri')).toBe(`${ORIGIN}/en/login`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+    const target = await relayTarget(res);
+    expect(target.origin).toBe('http://localhost:8180');
+    expect(target.searchParams.get('client_id')).toBe('cashless-back-office');
+    expect(target.searchParams.get('post_logout_redirect_uri')).toBe(`${ORIGIN}/en/login`);
+    expect(target.searchParams.has('id_token_hint')).toBe(false);
     expect(globalThis.__boSessions?.has(sid)).toBe(false);
     const cleared = res.headers
       .getSetCookie()
@@ -374,28 +388,33 @@ describe('déconnexion', () => {
     expect(cleared).toMatch(/Secure/i);
   });
 
-  it("déconnexion : seul le Location porte l'id_token ; aucun jeton dans le corps ni les cookies (OP-N232)", async () => {
+  it('déconnexion : aucun jeton dans les en-têtes, le corps ni les cookies (OP-N232, ADR-312)', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=en');
-    // Tout ce qui part vers le navigateur, sauf l'en-tête Location (seule exception admise, ADR-312).
-    let rest = '';
-    res.headers.forEach((v, k) => (k === 'location' ? undefined : (rest += `${k}: ${v}\n`)));
-    rest += (await res.clone().text()) + res.headers.getSetCookie().join('\n');
+    let all = '';
+    res.headers.forEach((v, k) => (all += `${k}: ${v}\n`));
+    all += (await res.clone().text()) + res.headers.getSetCookie().join('\n');
     for (const s of ['AT-SECRET-1', 'RT-SECRET-1', 'IDT-SECRET-1']) {
-      expect(rest).not.toContain(s);
+      expect(all).not.toContain(s);
     }
-    const loc = new URL(res.headers.get('location') as string);
-    expect(loc.searchParams.get('id_token_hint')).toBe('IDT-SECRET-1');
-    expect(res.headers.get('location')).not.toContain('AT-SECRET-1');
-    expect(res.headers.get('location')).not.toContain('RT-SECRET-1');
+    expect(m.buildEndSessionUrl).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.not.objectContaining({ id_token_hint: expect.anything() }),
+    );
+  });
+
+  it('page de relais : aucun attribut style ni script (CSP)', async () => {
+    const sid = await connected();
+    const html = await (await post(`${SESSION_COOKIE}=${sid}`)).text();
+    expect(html).not.toMatch(/style=|<script/i);
   });
 
   it('langue invalide : /fr/login', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=//evil.com');
-    expect(
-      new URL(res.headers.get('location') as string).searchParams.get('post_logout_redirect_uri'),
-    ).toBe(`${ORIGIN}/fr/login`);
+    expect((await relayTarget(res)).searchParams.get('post_logout_redirect_uri')).toBe(
+      `${ORIGIN}/fr/login`,
+    );
   });
 
   it('sans session : redirection vers /fr/login', async () => {
