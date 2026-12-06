@@ -2,10 +2,9 @@
   "event_count": 49,
   "last_event_id": "01M96H37ER02JA97QMR23SKMWQ",
   "materialized_at": "2026-12-06T20:35:29.880670+00:00",
-  "mission_number": "18",
+  "mission_number": "",
   "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,223 +20,121 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H2P66C5KJF8BH9XJKRFS6",
       "last_transition_at": "2026-12-06T20:35:12.198348+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "22 operations ajoutees (liste fermee 73), intParams key_index strict, tests 51->73 en dur, validate-int.test.ts, controle positif fait. Hors carte: test/server/bff/route-write.test.ts (key_index entier dans la requete). A FAIRE RELIRE PAR UNE PERSONNE: operations.ts, validate.ts.",
-        "Relecture WP01 conforme : 22 ajouts, tous identiques a openapi.yaml (methode, chemin, parametres de chemin, query), aucune entree existante modifiee ; ecritures via post() ; rotation et retrait en corps none ; intParams strict (valeurs piegeuses refusees) ; BffOperationId = liste serveur (73) ; jest server 26 suites OK, typecheck 0. A faire relire par une personne : operations.ts, validate.ts. Remarque mineure : le commentaire 'Ecriture du second lot' est reste au-dessus de get() au lieu de post()."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP01-relais/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP01-relais/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 4267,
-      "shell_pid_created_at": "1796585276.318057",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done"
-      }
+      "shell_pid": 99688,
+      "shell_pid_created_at": "1796584920.528033"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H2S313EQW2ZBJD8NBKTDW",
       "last_transition_at": "2026-12-06T20:35:15.170023+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "ContractsPanel + ContractForm + messages fr/en dans features/contracts ; tests test/ui/contracts (12). Aucune retouche hors carte, aucune attente changée, aucune icône ajoutée. Contrôle positif vérifié (bandeau 202 remplacé par succès : test en échec, rétabli).",
-        "Relecture WP02 conforme : signature, corps et enum identiques a l'OpenAPI, cle d'idempotence par ouverture, 202 sans ajout local, bornes bps 0-10000 controlees avant envoi, tests 28/28 et typecheck rc=0"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP02-contrats/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP02-contrats/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 17571,
-      "shell_pid_created_at": "1796585882.053396",
-      "subtasks": {
-        "T005": "done",
-        "T006": "done",
-        "T007": "done",
-        "T008": "done"
-      }
+      "shell_pid": 5661,
+      "shell_pid_created_at": "1796585405.095806"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H31Q0D7FERA4GGR0RVD24",
       "last_transition_at": "2026-12-06T20:35:24.001069+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Aucune retouche hors carte, aucun écart, aucune icône ajoutée, aucune attente de test changée. Jest du lot + i18n-keys : 30 tests verts.",
-        "Relecture WP03 : conforme T009-T012, gardes intactes, 30 tests verts, eslint/prettier/typecheck propres"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP03-plateforme-prestataires/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP03-plateforme-prestataires/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 31381,
-      "shell_pid_created_at": "1796587628.413078",
-      "subtasks": {
-        "T009": "done",
-        "T010": "done",
-        "T011": "done",
-        "T012": "done"
-      }
+      "shell_pid": 21319,
+      "shell_pid_created_at": "1796586042.803143"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H2VYWM8NXNGCQZ42HW3M3",
       "last_transition_at": "2026-12-06T20:35:18.108910+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Profils de législation : liste, détail, nouvelle version 201/202, nouveau pays. rules repris à l'identique (jamais saisi), {} pour un nouveau pays. Plafonds en unités mineures (schéma sans devise). Aucune retouche hors carte ni attente changée.",
-        "Relecture WP04 conforme : rules jamais saisi (référence reprise telle quelle, {} au nouveau pays), 201/202 distingués (profile_id vs approval_request_id), plafonds entiers sûrs, useWrite+ReauthPrompt, 27 tests et typecheck OK"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP04-profils-legislation/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP04-profils-legislation/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 16519,
-      "shell_pid_created_at": "1796585853.682708",
-      "subtasks": {
-        "T013": "done",
-        "T014": "done",
-        "T015": "done",
-        "T016": "done"
-      }
+      "shell_pid": 6746,
+      "shell_pid_created_at": "1796585447.436027"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H34JZ7Y7GD3CWZFBX8M06",
       "last_transition_at": "2026-12-06T20:35:26.943786+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Aucune retouche hors carte, aucun écart, aucune icône, aucune attente de test changée. Plateforme (operatorId vide) : accès refusé sans requête.",
-        "Review passed: 25 tests, eslint, prettier, typecheck propres; gardes intactes; plateforme sans requete"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP05-organisateurs/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP05-organisateurs/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 30995,
-      "shell_pid_created_at": "1796587591.428133",
-      "subtasks": {
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
-      }
+      "shell_pid": 22423,
+      "shell_pid_created_at": "1796586085.948718"
     },
     "WP06": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H2YT4H8P0SCZQD451B3GQ",
       "last_transition_at": "2026-12-06T20:35:21.028243+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Aucune retouche hors carte, aucun écart, aucune icône, aucune attente de test changée. Fichiers à faire relire par une personne : features/tag-keys/** (écran sensible : clés, demandes à deux).",
-        "Conforme (tests 38/38, typecheck rc=0). Remarques non bloquantes : last_error rendu tel quel (schema sans garantie 'jamais de secret', contrairement a progress) ; retrait propose aussi sur cle SHARED alors que le contrat limite aux cles dediees (409 par l'API). Fichiers a faire relire par une personne : features/tag-keys/**"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP06-cles-bracelets/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP06-cles-bracelets/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 17760,
-      "shell_pid_created_at": "1796585906.820073",
-      "subtasks": {
-        "T020": "done",
-        "T021": "done",
-        "T022": "done"
-      }
+      "shell_pid": 7840,
+      "shell_pid_created_at": "1796585489.289017"
     },
     "WP07": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M96H37ER02JA97QMR23SKMWQ",
       "last_transition_at": "2026-12-06T20:35:29.880670+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "ADR-319, OP-N256 à OP-N261, borne consignation 261. Hors carte : retrait de la clé create.legalName.required (fr/en, inutilisée). Hors carte justifiée : nav-model.ts reste dans la carte (findParent : détail sans entrée rattaché à sa liste). PLT-04/06, OPE-03/05 : servi, route null (une route par entrée, test de la 14c gardé). Captures non produites. Aucune attente de test changée, 5 tests ajoutés.",
-        "Relecture WP07 : carte, findParent, captures, ADR-319, OP-N256 à N261 verifies ; tests ui 586, consignation, eslint, prettier, typecheck verts"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP07-navigation-consignation/review-cycle-1.md",
         "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP07-navigation-consignation/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 38404,
-      "shell_pid_created_at": "1796588064.90592",
-      "subtasks": {
-        "T023": "done",
-        "T024": "done",
-        "T025": "done"
-      }
+      "shell_pid": 34807,
+      "shell_pid_created_at": "1796587778.901749"
     }
   }
 }
