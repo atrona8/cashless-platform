@@ -9,6 +9,10 @@
     2. dans <body>, ouverture de <div class="cl-split"> puis <aside class="cl-art"> (panneau de marque, textes
        issus des messages cashlessBrandName et cashlessBrandTagline) puis <div class="cl-pane"> ;
     3. avant </body>, fermeture de </div> (cl-pane) et </div> (cl-split).
+    4. (correctif du 2026-12-06, conformite COM-01) panneau de marque complet (marque Xaamga, encadres, pied) ;
+       dans l'en-tete de la page, la liste deroulante des langues est remplacee par une bascule FR | EN (liens vers
+       locale.supported, memes URL que le parent) ; sous le formulaire, sur la seule page "login", le texte
+       d'invitation (message cashlessInvitationHint).
   Aucune autre ligne n'est changee : messages (message.summary), <#nested "form">, <#nested "info">,
   <#nested "socialProviders">, selecteur de langue, lien "Essayer une autre methode", attributs lang et dir,
   feuilles et scripts du parent (y compris ses <script type="module"> et son importmap) sont ceux du parent.
@@ -167,11 +171,16 @@
 <body id="keycloak-bg" class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
 <div class="cl-split">
 <aside class="cl-art">
-  <div class="cl-brand"><span class="cl-mark" aria-hidden="true">C</span><span class="cl-brand-name">${msg("cashlessBrandName")}</span></div>
+  <div class="cl-brand"><span class="cl-mark" aria-hidden="true">X</span><span class="cl-brand-name">${msg("cashlessBrandName")}</span></div>
   <div class="cl-art-body">
     <p class="cl-art-title">${msg("cashlessBrandTagline")}</p>
     <p class="cl-art-text">${msg("cashlessBrandText")}</p>
+    <div class="cl-art-stats">
+      <div class="cl-stat"><strong>${msg("cashlessStat1Value")}</strong><span>${msg("cashlessStat1Label")}</span></div>
+      <div class="cl-stat"><strong>${msg("cashlessStat2Value")}</strong><span>${msg("cashlessStat2Label")}</span></div>
+    </div>
   </div>
+  <p class="cl-art-foot">${msg("cashlessBrandFooter")}</p>
 </aside>
 <div class="cl-pane">
 <div class="${properties.kcLogin!}">
@@ -184,41 +193,11 @@
       <div class="${properties.kcLoginMainHeader!}">
         <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
         <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
-        <div class="${properties.kcLoginMainHeaderUtilities!}">
-          <div class="${properties.kcInputClass!}">
-            <select
-              aria-label="${msg("languages")}"
-              id="login-select-toggle"
-              onchange="if (this.value) window.location.href=this.value"
-            >
-              <#list locale.supported?sort_by("label") as l>
-                <option
-                  value="${l.url}"
-                  ${(l.languageTag == locale.currentLanguageTag)?then('selected','')}
-                >
-                  ${l.label}
-                </option>
-              </#list>
-            </select>
-            <span class="${properties.kcFormControlUtilClass}">
-              <span class="${properties.kcFormControlToggleIcon!}">
-                <svg
-                  class="pf-v5-svg"
-                  viewBox="0 0 320 512"
-                  fill="currentColor"
-                  aria-hidden="true"
-                  role="img"
-                  width="1em"
-                  height="1em"
-                >
-                  <path
-                    d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"
-                  >
-                  </path>
-                </svg>
-              </span>
-            </span>
-          </div>
+        <div class="${properties.kcLoginMainHeaderUtilities!} cl-lang" role="group" aria-label="${msg("languages")}">
+          <#list locale.supported?sort_by("languageTag")?reverse as l>
+            <a href="${l.url}" lang="${l.languageTag}" title="${l.label}"
+               class="cl-lang-item<#if l.languageTag == locale.currentLanguageTag> cl-lang-current</#if>"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?keep_before("-")?upper_case}</a>
+          </#list>
         </div>
         </#if>
       </div>
@@ -269,6 +248,10 @@
         </#if>
 
         <#nested "form">
+
+        <#if pageId?? && pageId == "login">
+            <p class="cl-hint">${msg("cashlessInvitationHint")}</p>
+        </#if>
 
         <#if auth?has_content && auth.showTryAnotherWayLink()>
           <form id="kc-select-try-another-way-form" action="${url.loginAction}" method="post" novalidate="novalidate">
