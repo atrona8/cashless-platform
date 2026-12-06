@@ -97,9 +97,10 @@ export function localOwnerUrl(env: Record<string, string | undefined> = process.
   if (!LOCAL_HOSTS.has(url.hostname)) {
     throw new Error('recul d’auth_time refusé : la base des sessions n’est pas locale');
   }
-  if (!/_test_[a-z]+$|^\/cashless_bo$/.test(url.pathname)) {
+  // cashless_bo (local), cashless_bo_test (CI, ledger-tests.yml) ou cashless_bo_test_<lane> ; rien d'autre.
+  if (!/^\/cashless_bo(?:_test(?:_[a-z]+)?)?$/.test(url.pathname)) {
     throw new Error(
-      'recul d’auth_time refusé : base attendue cashless_bo ou cashless_bo_test_<lane>',
+      'recul d’auth_time refusé : base attendue cashless_bo, cashless_bo_test ou cashless_bo_test_<lane>',
     );
   }
   return raw;
