@@ -138,3 +138,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - B3 (WP05) : chaque carte nouvelle de la fiche d'événement passe par `can(operationId)` avant sa lecture (la fiche
     reste ouverte à PLT, OPE, SUP) ; sans droit, la carte n'est pas rendue ; un test par rôle de démonstration.
   - B4 (WP08) : `executeEventClosingStep` ne déclare pas de `422` ; ne pas le traiter comme un cas du contrat.
+- **WP01 approuvé (06/12/2026)** : relais à 87 opérations, `upstream` PATCH/PUT sur 3 opérations seulement, `route.ts`
+  n'exporte que GET et POST (testé), `step` validé contre `ClosingStep`. À faire relire par une personne :
+  `src/server/api-client.ts`, `src/server/bff/operations.ts`, `src/server/bff/validate.ts`. Note : le commentaire de
+  tête de `route.ts` (« 51 opérations ») est périmé, à corriger par WP09 (retouche hors carte admise).
