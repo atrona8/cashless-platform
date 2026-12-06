@@ -4218,7 +4218,7 @@ Mission `back-office-web`, relecture de WP03, consignées par WP09. **Écarts de
 
 - **`next dev`.** Le journal imprime l'URL de retour Keycloak (code d'autorisation et `state`) en développement
   seulement ; code à usage unique lié au PKCE ; `next start` ne l'écrit pas.
-- **Déconnexion.** `id_token_hint` passe dans l'adresse de redirection vers Keycloak (navigateur, journaux de Keycloak),
+- **Déconnexion.** **[LEVÉ le 06/12/2026, ADR-312 point 3 : plus aucun jeton dans la déconnexion ; texte d'origine conservé]** `id_token_hint` passe dans l'adresse de redirection vers Keycloak (navigateur, journaux de Keycloak),
   comme le prévoit `contracts/session.md` ; jamais lisible par le JavaScript de l'application.
 - ~~**Connexions en cours.** Plafonnées à 1000, éviction de la plus ancienne~~ **Levé le 04/12/2026 (ADR-317)** : 20 par
   adresse, sans éviction, 10 000 au total ; test `pending-login.test.ts` (« 21 put simultanés d'une adresse : exactement 20
