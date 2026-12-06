@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-06T17:43:41.148703+00:00",
+      "accepted_by": "xaamga",
+      "accepted_from_commit": "1735a0ec7fc2789db66864fd0d77d7270ef56871"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-06T17:43:41.148703+00:00",
+  "accepted_by": "xaamga",
+  "accepted_from_commit": "1735a0ec7fc2789db66864fd0d77d7270ef56871",
   "coordination_branch": "kitty/mission-back-office-maquettes-v2-01M95XY3",
   "created_at": "2026-12-06T15:00:39.531711+00:00",
   "flattened": false,
