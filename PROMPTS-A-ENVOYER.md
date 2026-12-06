@@ -1502,6 +1502,71 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14e — Back-office, cycle de l'événement de l'organisateur (décision du porteur du 06/12/2026)
+
+> Dépend de : mission 14d (`back-office-prestataire-plateforme-01M96BW6`, PR #43 empilée sur la #42). Branche
+> `feat/back-office-evenement`. Source : carte des écrans `docs/maquettes-backoffice-v2/carte-ecrans.md` et maquettes
+> PC v2 (référence non normative). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
+> **Périmètre**, uniquement des opérations déjà au contrat :
+> - ORG-01 « Nouvel événement » et ORG-02 assistant de création (`createEvent`) ;
+> - ORG-03 vue d'ensemble de l'événement : conditions de clôture (`getEventStatusConditions`), chiffres clés à partir
+>   des lectures existantes (`listEventSales`, `listAnomalies`, `listDevices`, `getEventRemainingBalances`), risque hors
+>   ligne (`getEventOfflineRisk`) ;
+> - ORG-04 réglages par onglets et ORG-20 réglages de l'app festivalier (`getResolvedEventConfig`, `updateEvent`) ;
+> - ORG-05 politique hors ligne (`getEventOfflinePolicy`, `setEventOfflinePolicy`, `getDeviceOfflinePolicy`,
+>   `setDeviceOfflinePolicy`) ;
+> - ORG-17 clôture (`listEventClosingSteps`, `previewEventClosingStep`, `executeEventClosingStep`,
+>   `transitionEventStatus`), demandes à deux là où le contrat les prévoit (`202`) ;
+> - **exigence transversale du porteur** : partout où le back-office affiche un identifiant (anciens et nouveaux
+>   écrans), le nom lisible de l'objet vient d'abord, concaténé à l'identifiant ; le nom n'est lu que par une opération
+>   que le rôle a déjà le droit d'appeler, sinon l'identifiant reste seul.
+> **Hors périmètre** : opérations absentes du contrat (audit, Mon compte, redevance, jours ouvrés, identité et SMS,
+> indicateurs, grand livre de l'app, appels des stands, personnel bloqué) ; élargissement des droits (`x-roles` : SUP-03,
+> SUP-04, MCH-06, MCH-08) ; écrans de la 14f. **Sécurité** : liste fermée du relais étendue aux seules opérations
+> ci-dessus avec test de borne ; écritures par `useWrite` et réauthentification récente ; la résolution des noms
+> n'ajoute aucun appel non autorisé et n'expose aucune donnée personnelle de plus. Fichiers à faire relire par une
+> personne : liste du relais, écrans de clôture.
+
+- [ ] /spec-kitty.specify Back-office, cycle de l'événement de l'organisateur (ORG-01, ORG-02, ORG-03, ORG-04, ORG-05,
+  ORG-17, ORG-20) sur les opérations existantes du contrat, et noms lisibles devant les identifiants dans tout le
+  back-office.
+- [ ] /spec-kitty.plan Même pile que la 14b à la 14d (`docs/08-pile-logicielle.md`) ; relais étendu avec test de borne ;
+  `useWrite`, `WriteDialog`, réauthentification récente ; composant commun d'affichage « nom · identifiant » ; aucun
+  ajout au contrat.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug 14e>
+- [ ] /spec-kitty.review --mission <slug 14e>
+- [ ] /spec-kitty.accept --mission <slug 14e>
+- [ ] spec-kitty consolidate --mission <slug 14e>
+
+---
+
+## Mission 14f — Back-office, mise en place et argent (décision du porteur du 06/12/2026, après la 14e)
+
+> Dépend de : mission 14e. Même source et mêmes règles que la 14e. **Périmètre**, opérations déjà au contrat :
+> ORG-06 et ORG-07 commerçants (`listMerchants`, `listParticipations`, `createMerchant`, `createParticipation`) ; ORG-08
+> points de vente et catalogue (`listPointsOfSale`, `createPointOfSale`, `getCatalog`, `createCatalogItem`) ; ORG-09 et
+> ORG-10 enrôlement des terminaux (`createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes`) ; ORG-11 et ORG-12
+> personnel (`listUsers`, `createUser`, `grantRole`, `revokeRole`) ; ORG-13 lots de bracelets (`listMediaBatches`,
+> `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory`) ; ORG-16 détail d'une anomalie
+> (`classifyAnomaly`) ; ORG-18 et OPE-09 actions sur les versements (`requestPayoutBatch`, `confirmPayout`,
+> `exportPayoutBatch`, `listPayoutEntitlements`, `listPayouts`) ; ORG-19 relevés (`getPartyStatement`,
+> `exportAccounting`) ; SUP-09 fermeture d'une session de caisse (`closeCashSession`) ; MCH-04 et MCH-05 vendeurs
+> (`listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin`) ; COM-04 onglets et filtres, COM-05 talon à deux
+> signatures. **Hors périmètre et sécurité** : comme la 14e ; codes d'activation et PIN jamais journalisés ni gardés
+> dans le navigateur au-delà de leur affichage unique.
+
+- [ ] /spec-kitty.specify Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
+  SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat.
+- [ ] /spec-kitty.plan
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug 14f>
+- [ ] /spec-kitty.review --mission <slug 14f>
+- [ ] /spec-kitty.accept --mission <slug 14f>
+- [ ] spec-kitty consolidate --mission <slug 14f>
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :

@@ -752,6 +752,18 @@ ADR des patchs renumérotés 243 à 306. Puis :
   des bracelets (métadonnées, demandes de clé, rotation et retrait, toutes à deux personnes). Le relais du back-office
   est étendu à ces opérations seulement. Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs,
   préférences, grand livre de l'app, journal d'audit (opérations absentes du contrat, décision du porteur requise).
+- **Back-office, cycle de l'événement de l'organisateur (mission 14e, décision du porteur du 06/12/2026)** : sur les
+  seules opérations déjà au contrat, l'organisateur crée un événement (assistant), en voit la vue d'ensemble avec les
+  conditions de clôture, le règle par onglets (dont l'app festivalier), fixe sa politique hors ligne et le clôt étape par
+  étape (aperçu puis exécution, transitions d'état). **Exigence transversale** (tous les écrans du back-office, anciens
+  et nouveaux) : un identifiant affiché est précédé du nom lisible de l'objet, concaténé à l'identifiant (par exemple
+  « Organisateur Démo A · 670e7622… ») ; le nom vient d'une lecture que le rôle a déjà le droit de faire, sinon
+  l'identifiant reste seul. Hors périmètre : opérations absentes du contrat, élargissement des droits (`x-roles`).
+- **Back-office, mise en place et argent (mission 14f, décision du porteur du 06/12/2026, après la 14e)** : sur les
+  opérations déjà au contrat : commerçants et participations, points de vente et catalogue, codes d'enrôlement des
+  terminaux, personnel et code d'activation d'un caissier, lots et inventaire des bracelets, actions sur les versements
+  (organisateur et prestataire), liste des relevés, fermeture d'une session de caisse, détail d'une anomalie et
+  résolution à deux, vendeurs du commerçant, onglets et talon à deux signatures des demandes. Mêmes limites que la 14e.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

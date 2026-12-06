@@ -46,6 +46,7 @@
 | 04/12/2026 | Décision du porteur : back-office, second lot (mission 14b) — écritures à deux personnes (approbations, identification, révocation des terminaux et des bracelets, configuration et PSP, import de relevé et rapprochement), sécurité héritée ADR-310 à ADR-312 | §8 (priorités) | Oui (mission 14b, avant la mission 13) |
 | 04/12/2026 | Maquettes PC v2 du back-office (62 écrans, transmises par le supérieur du porteur) ; décision du porteur : refonte visuelle d'abord (mission 14c), sur les écrans existants, sans route nouvelle ; maquettes copiées dans `docs/maquettes-backoffice-v2/` | §8 (priorités) | Oui (mission 14c, après 14b) |
 | 06/12/2026 | Décision du porteur : après la 14c, écrans du prestataire et de la plateforme (mission 14d) sur les opérations déjà au contrat : prestataires, contrats plateforme–prestataire, profils de législation, organisateurs, contrats prestataire–organisateur, clés des bracelets ; relais étendu à ces seules opérations | §8 (priorités) | Oui (mission 14d, après 14c) |
+| 06/12/2026 | Décision du porteur : après la 14d, écrans manquants du back-office sur les opérations déjà au contrat, en deux missions : 14e cycle de l'événement de l'organisateur (création, vue d'ensemble, réglages, hors ligne, clôture) puis 14f mise en place et argent ; exigence transversale : nom lisible devant chaque identifiant affiché ; contrat et droits inchangés | PROMPTS-A-ENVOYER.md (missions 14e et 14f), PRD.md §8 | Besoin consigné avant specify |
 
 ## Documents globaux
 
