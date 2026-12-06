@@ -142,3 +142,10 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   n'exporte que GET et POST (testé), `step` validé contre `ClosingStep`. À faire relire par une personne :
   `src/server/api-client.ts`, `src/server/bff/operations.ts`, `src/server/bff/validate.ts`. Note : le commentaire de
   tête de `route.ts` (« 51 opérations ») est périmé, à corriger par WP09 (retouche hors carte admise).
+- **WP02 approuvé (06/12/2026)**. Composants à utiliser par WP03 à WP08 : `ObjectLabel`, `useObjectName`,
+  `OrganizerOnly` (`interfaces.md` §2). À consigner par WP09 :
+  - (a) les clés de cache des noms (`['name', type, id]`, `['name','user','*list*']`) ne contiennent pas l'`operatorId` ;
+    sans risque aujourd'hui (profil fixe par session, cache détruit à la déconnexion), à renforcer si un sélecteur de
+    prestataire apparaît (renforcement de sécurité, OP à ouvrir).
+  - (b) le cast `as BffOperationId` de `readName` masquerait une opération sortie du relais ; test à prévoir.
+  À faire relire par une personne : `src/lib/names/use-object-name.ts`.
