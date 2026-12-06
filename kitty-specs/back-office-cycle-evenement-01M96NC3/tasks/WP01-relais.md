@@ -10,6 +10,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-evenement
 merge_target_branch: feat/back-office-evenement
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-evenement. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-evenement unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-cycle-evenement-01M96NC3
+base_commit: 11455d05595486acff4bb7b21ea601d4f6d35ab8
+created_at: '2026-12-06T22:27:27.883994+00:00'
 subtasks: [T001, T002, T003, T004]
 phase: Phase 1 - Relais
 agent: claude

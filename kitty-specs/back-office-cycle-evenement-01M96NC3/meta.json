@@ -13,5 +13,7 @@
   "purpose_tldr": "L'organisateur crée, règle, suit et clôt son événement depuis le back-office, et chaque identifiant affiché porte son nom lisible.",
   "slug": "back-office-cycle-evenement-01M96NC3",
   "target_branch": "feat/back-office-evenement",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-06T22:27:21.061097+00:00"
 }
