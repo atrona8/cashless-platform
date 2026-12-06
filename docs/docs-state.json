@@ -154,6 +154,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "back-office-maquettes-v2-01M95XY3": {
+      "statut": "planifiée (plan finalisé le 06/12/2026, plan 054790a2, artefacts ba94a7b2), prévu, non implémenté",
+      "verifie_le": "2026-12-06T15:42:37Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }

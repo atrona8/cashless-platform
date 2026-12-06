@@ -2086,5 +2086,96 @@
       "FR-012 à FR-015 Session de 12 h, 20 connexions par adresse, sessions durables, CSP"
     ],
     "source": "kitty-specs/back-office-ecritures-01M90MS5/spec.md"
+  },
+  {
+    "mission": "back-office-maquettes-v2-01M95XY3",
+    "titre_cas_usage": "Back-office, refonte visuelle selon les maquettes PC v2",
+    "statut": "planifiée (plan finalisé le 06/12/2026, plan 054790a2, artefacts ba94a7b2) ; prévu, non implémenté",
+    "user_stories": [
+      {
+        "titre": "Retrouver la coque de son profil",
+        "detail": "Barre latérale noire par profil (PLT, OPE, ORG, SUP, MCH, Personnel) avec entrées non servies grisées et annoncées « bientôt disponible », sélecteur d'espace, barre du haut avec fil d'Ariane, sélecteur d'événement et son étape, langue."
+      },
+      {
+        "titre": "Lire les écrans existants",
+        "detail": "Les écrans déjà servis prennent les composants des maquettes : en-tête, cartes, tableaux, chiffres clés, onglets, états en mots colorés ; montants en FCFA (ADR-275), dates « 4 déc., 10:12 », or réservé à l'action attendue."
+      },
+      {
+        "titre": "Décider avec le talon",
+        "detail": "Sur le détail d'une demande à deux, le talon montre l'auteur, la date et la seconde signature attendue ou faite avec la décision ; boutons et conditions de la 14b inchangés."
+      },
+      {
+        "titre": "Voir où en est l'événement",
+        "detail": "Piste des six étapes (EventStatus) sur le détail d'un événement, étape en cours mise en avant ; état inconnu : aucune étape mise en avant, état brut affiché."
+      },
+      {
+        "titre": "Se connecter sur la page thémée",
+        "detail": "Pages de connexion et d'activation d'invité de Keycloak aux couleurs de COM-01 et COM-02, en français et en anglais, parcours inchangé, aucune ressource d'une autre origine."
+      },
+      {
+        "titre": "Savoir quels écrans restent",
+        "detail": "Carte des 62 écrans : servi, partiel ou manquant, opérations utilisées, manques ; la barre latérale en découle."
+      }
+    ],
+    "entites_cles": [
+      "Écran des maquettes",
+      "Entrée de la carte des écrans",
+      "Profil",
+      "Espace",
+      "Entrée de la barre latérale",
+      "Talon à deux signatures",
+      "Piste des six étapes",
+      "Thème Keycloak cashless"
+    ],
+    "resultat_mesurable": "100 % des écrans servis ont une capture 1440 × 900 à côté du PNG de référence ; 0 origine ajoutée à la CSP ; 0 ressource externe sur les pages de connexion ; 100 % des tests existants du back-office restent verts ; carte de 62 lignes, 0 sans classement",
+    "hypotheses": [
+      "Profil et espaces déduits des rôles que l'API renvoie déjà (aucune donnée nouvelle)",
+      "Le sélecteur d'événement ne fait que naviguer vers les écrans existants",
+      "Les six étapes de la piste sont les six valeurs d'EventStatus",
+      "Vérification visuelle par relecture humaine des captures, pas de comparaison au pixel",
+      "COM-03 rendu par le sélecteur d'espace, sans page dédiée",
+      "Pastilles de nombre seulement si une opération existante les fournit"
+    ],
+    "contraintes": [
+      "Contrat inchangé, aucune route ni opération nouvelle (C-001)",
+      "Aucune dépendance ajoutée : icônes SVG recopiées (ISC), polices auto-hébergées (OFL) (C-002)",
+      "Routes actuelles gardées (C-003)",
+      "Relais, sessions, CSP et gardes non touchés (C-004)",
+      "Griser n'est pas protéger : le serveur reste seul juge (C-005)",
+      "Cible ordinateur 1440 × 900 (C-006)",
+      "Thème Keycloak limité aux gabarits et CSS, relecture humaine (C-007)",
+      "Maquettes non normatives : toute contradiction signalée au porteur (C-008)"
+    ],
+    "cas_limites": [
+      "Personne sans espace reconnu : écran d'accès refusé actuel",
+      "Personne à plusieurs profils : le sélecteur change la barre sans recharger vers un écran non permis",
+      "Écran servi sans équivalent dans les maquettes : reste joignable, rangé dans le groupe le plus proche",
+      "Montant nul, très grand ou négatif : format respecté, aucune coupure",
+      "Texte anglais plus long : pas de débordement en 1440 × 900",
+      "Police non chargée : police de secours lisible",
+      "Navigation au clavier : focus visible, entrées grisées annoncées"
+    ],
+    "fonctionnel": [
+      "FR-001 Jetons et polices",
+      "FR-002 à FR-006 Barre latérale par profil, entrées grisées, aucun écran perdu, sélecteur d'espace, barre du haut",
+      "FR-007 à FR-010 Composants communs, états en mots colorés, formats FCFA et dates, or réservé",
+      "FR-011 Talon à deux signatures",
+      "FR-012 Piste des six étapes",
+      "FR-013 Icônes",
+      "FR-014 et FR-015 Thème de connexion, parcours inchangé",
+      "FR-016 et FR-017 Carte des écrans, barre alignée",
+      "FR-018 Deux langues",
+      "FR-019 Comportement des écritures inchangé"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 Ressemblance : une capture par écran servi",
+      "NFR-002 CSP inchangée",
+      "NFR-003 Thème sans origine externe",
+      "NFR-004 Accessibilité : contraste 4,5:1, focus visible",
+      "NFR-005 Non-régression des tests existants",
+      "NFR-006 Textes en français et en anglais",
+      "NFR-007 Carte de 62 lignes"
+    ],
+    "source": "kitty-specs/back-office-maquettes-v2-01M95XY3/spec.md"
   }
 ]
