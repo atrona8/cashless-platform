@@ -20,6 +20,9 @@ jamais tranchée en silence (`SPECIFICATION.md` §0.3).
 - DM-01M96BX8AH8ZA10XAPEC3FJDES : PLT-01 inclus, **réduit à la position de trésorerie** de la plateforme.
 - DM-01M96BXFN1F1WH75Y6MF81KP61 : profil de législation, le champ libre `rules` est **repris de la version en vigueur
   et affiché en lecture**, non modifiable ; seuls les champs typés se saisissent.
+- DM-01M96C7SVVQ4JAJ0MS81D74HAB (plan, 06/12/2026) : les trois **créations directes** du contrat sont incluses : premier
+  contrat plateforme–prestataire, premier contrat prestataire–organisateur, profil de législation d'un nouveau pays
+  (champs typés seulement, règles libres vides).
 
 ## Domain Language
 
@@ -175,13 +178,15 @@ détail par événement).
 | FR-013 | Relais étendu et borné | En tant que plateforme, je veux que le relais du back-office accepte les opérations de cette mission, et aucune autre en plus. (US1-US6) | High | Open | [build] | no |
 | FR-014 | Barre et carte à jour | En tant que personne connectée, je veux que les entrées de ces écrans soient actives dans la barre de mon profil quand mes rôles le permettent, la carte des écrans reclassée en conséquence. (US1-US6) | Medium | Open | [build] | no |
 | FR-015 | Demande à deux lisible | En tant que personne qui prépare une écriture à deux, je veux toujours voir « en attente d'une seconde personne » et un lien vers la demande, jamais un succès définitif, tant que la demande n'est pas exécutée. (US2, US4, US5) | High | Open | [build] | no |
+| FR-017 | Premier contrat d'une partie | En tant qu'administrateur de la plateforme (prestataire) ou du prestataire (organisateur), je veux, sur la fiche d'une partie sans contrat, créer son premier contrat (création directe du contrat de l'API) ; les versions suivantes passent par FR-004 ou FR-007. (US1, US3) | High | Open | [build] | no |
+| FR-018 | Profil d'un nouveau pays | En tant qu'administrateur de la plateforme, je veux créer le profil de législation d'un pays qui n'en a pas, avec les seuls champs typés ; les règles libres sont vides et ne se saisissent pas (C-005). (US4) | Medium | Open | [build] | no |
 | FR-016 | Deux langues | En tant que personne du personnel, je veux tous les textes ajoutés en français et en anglais. (US1-US6) | Medium | Open | [build] | no |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |---|---|---|---|---|---|
-| NFR-001 | Relais borné | Le nombre d'opérations du relais augmente exactement du nombre d'opérations de la mission (au plus 20) ; un test échoue si une opération hors liste est ajoutée. | Sécurité | High | Open |
+| NFR-001 | Relais borné | Le nombre d'opérations du relais augmente exactement du nombre d'opérations de la mission (22 : les 23 de la mission moins `listOrganizers`, déjà relayée) ; un test échoue si une opération hors liste est ajoutée. | Sécurité | High | Open |
 | NFR-002 | Aucun secret | 0 valeur secrète de clé affichée, demandée, journalisée ou placée dans une URL ; vérifié par un test sur les écrans des clés. | Sécurité | High | Open |
 | NFR-003 | Réauthentification récente | 100 % des écritures de la mission passent par la réauthentification récente de la 14b ; un test par famille (prestataire, contrat, profil, organisateur, clé). | Sécurité | High | Open |
 | NFR-004 | Serveur seul juge | 100 % des actions masquées à l'écran sont aussi refusées par l'API pour un rôle sans droit ; vérifié sur au moins une écriture par famille. | Sécurité | High | Open |
@@ -196,7 +201,7 @@ détail par événement).
 | C-002 | Aucune dépendance | Aucun paquet ajouté. | Pile | High | Open |
 | C-003 | Apparence de la 14c | Coque, composants et jetons de la 14c ; aucune couleur ni style en ligne nouveaux. | Périmètre | High | Open |
 | C-004 | Écritures de la 14b | Écritures par le mécanisme d'écriture unique et la réauthentification récente de la 14b ; aucun appel direct. | Sécurité | High | Open |
-| C-005 | Règles libres en lecture | Le champ `rules` d'un profil de législation n'est jamais saisi dans le back-office (DM-01M96BXFN1F1WH75Y6MF81KP61). | Sécurité | High | Open |
+| C-005 | Règles libres en lecture | Le champ `rules` d'un profil de législation n'est jamais saisi dans le back-office (DM-01M96BXFN1F1WH75Y6MF81KP61) ; à la création d'un pays, il est envoyé vide. | Sécurité | High | Open |
 | C-006 | Écart de sécurité | Tout écart qui affaiblit la sécurité est soumis au porteur avant d'être codé (règle du 13/10/2026). | Sécurité | High | Open |
 | C-007 | Hors périmètre | Redevance, jours ouvrés, identité et SMS, indicateurs du prestataire, préférences, grand livre de l'app, journal d'audit, écrans organisateur et clôture : non traités. | Périmètre | High | Open |
 
@@ -225,7 +230,8 @@ détail par événement).
 
 ## Assumptions
 
-- Les contrats existent déjà pour chaque partie (créés avec elle côté API) ; la mission ne crée que des versions.
+- Une partie nouvelle n'a pas de contrat : sa fiche propose « Créer le contrat » (FR-017) ; une partie qui en a un ne
+  propose que « Nouvelle version ».
 - Les demandes à deux créées ici se décident dans l'écran des approbations de la 14b, sans écran nouveau.
 - Les comptes de démonstration `plateforme.demo` (PLATFORM_ADMIN) et `presta.demo` (OPERATOR_ADMIN) servent aux essais.
 - La pagination, les codes d'erreur et les corps suivent le contrat ; aucune donnée n'est recalculée localement.
