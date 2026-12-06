@@ -121,3 +121,8 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   "#<valeur>" --verdict not-applicable --mission back-office-prestataire-plateforme-01M96BW6`, puis l'approbation sans
   `--force`.
 - **Écriture à deux (`202`)** : modèle `features/psp/change-request-dialog.tsx`.
+- **Analyse (06/12/2026, verdict « prêt »)** :
+  - U1 (WP04) : `createJurisdictionProfileVersion` rend 201 ou 202 ; traiter les deux réponses, sans supposer laquelle.
+  - A1 (WP04) : les plafonds sont en unités mineures. Afficher la devise si le schéma la donne ; sinon, la valeur brute
+    avec la mention « unités mineures ».
+  - U2 (WP07) : signaler dans l'index des captures les écrans vides faute de données de démonstration.
