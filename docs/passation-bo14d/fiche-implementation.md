@@ -137,3 +137,9 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
     de confort.
 
   À faire relire par une personne : `features/tag-keys/**`, en particulier `tag-key-requests.tsx`.
+- **WP05 approuvé (06/12/2026)**, sans constat bloquant. À consigner par WP07 :
+  - (c) Le dialogue de création d'un organisateur (écrit à la main, `interfaces.md` §0.3) n'a pas de piège de focus :
+    défaut d'accessibilité, sans lien avec la sécurité. Même vérification à faire sur la création d'un prestataire.
+  - (d) La clé `create.legalName.required` de `features/organizers/messages.*.json` n'est pas utilisée : à retirer.
+
+  À faire relire par une personne : `features/organizers/create-organizer-dialog.tsx`.
