@@ -127,3 +127,14 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - **Relais** : transmission `upstream` `PATCH`/`PUT` acceptée par le porteur (DM `01M96Q6DP6BM1B8CWQP53D31DD`) ;
   `api-client.ts` à faire relire par une personne ; `route.ts` n'exporte ni `PATCH` ni `PUT`.
 - **Clôture** : étapes exécutables seulement en `SETTLING` ; le `202` de `executeEventClosingStep` est défensif.
+- **Analyse, seconde passe (06/12/2026, verdict « prête », `6d9d8d9c`)** : consignes à appliquer sans modifier les lots.
+  - B1 (WP09) : `apps/back-office/test/ui/shell/nav-ecritures.test.tsx` est absent de `interfaces.md` §5 et du
+    `write_scope` de la lane i ; le modifier est une retouche hors carte admise, justifiée en une ligne dans la note.
+  - B2 (WP06) : avec la répartition par rôle (§3 bis), l'onglet « synchronisation et terminaux » est entièrement en
+    lecture seule pour l'organisateur (clés du prestataire). L'onglet app festivalier (ORG-20, FR-005) regroupe les
+    clés de l'organisateur qui concernent l'app (`identity_mode`, `activation_modes`, et toute autre clé de
+    l'organisateur qui la vise d'après le contrat), modifiables ; le reste de la configuration résolue de l'app en
+    lecture seule. Aucune clé hors contrat.
+  - B3 (WP05) : chaque carte nouvelle de la fiche d'événement passe par `can(operationId)` avant sa lecture (la fiche
+    reste ouverte à PLT, OPE, SUP) ; sans droit, la carte n'est pas rendue ; un test par rôle de démonstration.
+  - B4 (WP08) : `executeEventClosingStep` ne déclare pas de `422` ; ne pas le traiter comme un cas du contrat.
