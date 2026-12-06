@@ -11,6 +11,13 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+// Feuille servie par l'application (`public/auth-pages.css`) : la CSP refuse tout style en ligne.
+const HEAD =
+  '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Xaamga</title>' +
+  '<link rel="stylesheet" href="/auth-pages.css">';
+const BRAND = '<p class="brand"><span aria-hidden="true">X</span>Xaamga</p>';
+
 export function htmlPage(
   status: number,
   fr: string,
@@ -20,10 +27,9 @@ export function htmlPage(
 ): NextResponse {
   const href = escapeHtml(retryHref);
   const body =
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Cashless</title></head>` +
-    `<body style="font-family:sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem">` +
+    `${HEAD}</head><body><main>${BRAND}` +
     `<p>${escapeHtml(fr)}</p><p lang="en">${escapeHtml(en)}</p>` +
-    `<p><a href="${href}">Réessayer / Try again</a></p></body></html>`;
+    `<a class="action" href="${href}">Réessayer / Try again</a></main></body></html>`;
   return new NextResponse(body, {
     status,
     headers: {
@@ -48,16 +54,15 @@ export function idpUnavailablePage(retryHref: string): NextResponse {
  * déconnexion vers une autre origine est bloquée par `form-action 'self'` (CSP) : la navigation vers Keycloak
  * part donc de cette page (meta refresh, plus un lien de secours), qui n'est pas une soumission de formulaire.
  * L'URL ne porte AUCUN jeton (pas d'`id_token_hint`, ADR-312) : Keycloak demande une confirmation. Aucun style
- * en ligne (CSP).
+ * en ligne (CSP) : feuille `public/auth-pages.css`.
  */
 export function logoutRelayPage(target: URL): NextResponse {
   const href = escapeHtml(target.href);
   const body =
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Cashless</title>` +
-    `<meta name="referrer" content="no-referrer">` +
-    `<meta http-equiv="refresh" content="0;url=${href}"></head><body>` +
+    `${HEAD}<meta name="referrer" content="no-referrer">` +
+    `<meta http-equiv="refresh" content="0;url=${href}"></head><body><main>${BRAND}` +
     `<p>Déconnexion en cours…</p><p lang="en">Signing out…</p>` +
-    `<p><a href="${href}">Continuer / Continue</a></p></body></html>`;
+    `<a class="action" href="${href}">Continuer / Continue</a></main></body></html>`;
   return new NextResponse(body, {
     status: 200,
     headers: {
