@@ -9,7 +9,7 @@ jest.mock('@/features/contracts/contracts-panel', () => ({
   ),
 }));
 
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { OperatorDetail } from '@/features/operators/operator-detail';
@@ -38,6 +38,15 @@ const organizer = {
   tax_id: null,
   created_at: '2026-12-02T09:00:00Z',
 };
+const reauthDone = () =>
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        data: { type: 'bo-reauth-done' },
+      }),
+    );
+  });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -101,6 +110,20 @@ describe('création', () => {
       { legal_name: 'Acme', country_code: 'SN' },
       { idempotencyKey: expect.any(String) },
     );
+    expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
+    await waitFor(() => expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/operators/${NEW}`));
+  });
+
+  it('réauthentification puis reprise avec la même clé', async () => {
+    const user = await openForm();
+    await user.type(screen.getByLabelText('Raison sociale'), 'Acme');
+    await user.type(screen.getByLabelText('Pays (code à deux lettres)'), 'SN');
+    post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
+    await user.click(screen.getByRole('button', { name: 'Créer le prestataire' }));
+    expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
+    post.mockResolvedValue(operator({ operator_id: NEW }));
+    reauthDone();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
     await waitFor(() => expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/operators/${NEW}`));
   });

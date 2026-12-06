@@ -6,7 +6,7 @@ jest.mock('@/lib/api/bff-client', () => {
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { TagKeyDetail } from '@/features/tag-keys/tag-key-detail';
@@ -52,6 +52,15 @@ const detail = (status: string) => ({
 });
 const btn = (name: RegExp | string) => screen.getByRole('button', { name });
 const NETWORK = () => new ApiFailure({ status: 0, code: 'NETWORK_ERROR' });
+const reauthDone = () =>
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        data: { type: 'bo-reauth-done' },
+      }),
+    );
+  });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -143,6 +152,22 @@ describe('liste', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('nouvelle clé : réauthentification puis reprise avec la même clé', async () => {
+    const user = userEvent.setup();
+    mockList();
+    renderWithShell(<TagKeysList />, OPERATOR);
+    await screen.findByRole('link', { name: '2' });
+    await user.click(btn('Demander une clé'));
+    post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
+    await user.click(btn('Envoyer la demande'));
+    expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
+    post.mockResolvedValue({ approval_request_id: APPROVAL, status: 'PENDING' });
+    reauthDone();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
+    expect(await screen.findByText(/Demande créée/)).toBeInTheDocument();
+  });
+
   it('clé dédiée : événement obligatoire (aucun appel sinon), puis envoyé', async () => {
     const user = userEvent.setup();
     mockList();
@@ -225,6 +250,20 @@ describe('détail', () => {
       'href',
       `/fr/approvals/${APPROVAL}`,
     );
+  });
+
+  it('rotation : réauthentification puis reprise avec la même clé', async () => {
+    const user = userEvent.setup();
+    await open('ACTIVE');
+    await user.click(btn('Rotation'));
+    post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
+    await user.click(btn('Demander la rotation'));
+    expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
+    post.mockResolvedValue({ approval_request_id: APPROVAL });
+    reauthDone();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
+    expect(await screen.findByText(/Demande créée/)).toBeInTheDocument();
   });
 
   it('retrait : avertissement AVANT la confirmation, bouton destructeur, aucun corps, clé stable', async () => {

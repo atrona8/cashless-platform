@@ -4,13 +4,22 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { OrganizerDetail } from '@/features/organizers/organizer-detail';
 import { OrganizersList } from '@/features/organizers/organizers-list';
 import { navigationSpies } from '../support/navigation';
 import { DEMO_OPERATOR_ID as OP, renderWithShell } from '../support/render';
+const reauthDone = () =>
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        origin: window.location.origin,
+        data: { type: 'bo-reauth-done' },
+      }),
+    );
+  });
 
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
@@ -93,6 +102,23 @@ describe('création', () => {
     expect(post.mock.calls[0]![0]).toBe('createOrganizer');
     expect(post.mock.calls[0]![1]).toEqual({ operator_id: OP });
     expect(post.mock.calls[0]![2]).toEqual({ legal_name: 'Festival SA', country_code: 'SN' });
+    expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
+    await waitFor(() => expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/organizers/${ORG}`));
+  });
+
+  it('réauthentification puis reprise avec la même clé', async () => {
+    const user = userEvent.setup();
+    get.mockResolvedValue(page([]));
+    renderWithShell(<OrganizersList />, OPERATOR);
+    await user.click(await screen.findByRole('button', { name: 'Nouvel organisateur' }));
+    await user.type(screen.getByLabelText('Raison sociale'), 'Festival SA');
+    await user.type(screen.getByLabelText(/Pays/), 'SN');
+    post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
+    await user.click(screen.getByRole('button', { name: "Créer l'organisateur" }));
+    expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
+    post.mockResolvedValue(org());
+    reauthDone();
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
     await waitFor(() => expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/organizers/${ORG}`));
   });
