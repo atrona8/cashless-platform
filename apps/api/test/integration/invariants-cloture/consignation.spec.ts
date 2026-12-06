@@ -74,6 +74,9 @@ describe('consignation de la mission 9b', () => {
       // Mission 10a (WP11) : les fiches de la 10a (WP10, WP11) citent `production-refusals.spec.ts` de la passerelle, sous
       // `apps/gateway/test` ; le contrôle d'existence reste entier (le fichier doit y être).
       ...walk(join(ROOT, 'apps/gateway/test')),
+      // Mission 14c (WP11) : les OP-N247 à OP-N255 citent le parcours de captures du back-office,
+      // `apps/back-office/e2e/demo/captures.spec.ts` ; le contrôle d'existence reste entier.
+      ...walk(join(ROOT, 'apps/back-office/e2e')),
     ].map((f) => relative(ROOT, f));
     const missing = [...names].filter((name) => {
       const base = name.split('/').pop()!;
@@ -199,8 +202,8 @@ describe('consignation de la mission 12b-1', () => {
     for (const op of OPS_12B1) expect(rows.filter((r) => r === op)).toHaveLength(1);
     // La 12b-2 ajoute OP-N213 à OP-N217, la mission A OP-N218 à OP-N221 (§18) : au-delà, un numéro non consigné
     // échoue. La mission B ajoute OP-N222 à OP-N229 (§19). La mission J ajoute OP-N236 à OP-N245 (OP-N245 : revue post-fusion, ADR-314).
-    // La mission 14b ajoute OP-N246 (ADR-317).
-    expect(rows.filter((r) => Number(r.slice(4)) > 246)).toEqual([]);
+    // La mission 14b ajoute OP-N246 (ADR-317), la mission 14c OP-N247 à OP-N255 (ADR-318).
+    expect(rows.filter((r) => Number(r.slice(4)) > 255)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {

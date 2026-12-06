@@ -5767,8 +5767,8 @@ porteur du 06/12/2026 pour l'unité affichée (WP01) et les entrées sans route 
      attendue.
   6. **Thème Keycloak limité à l'apparence** (`tools/keycloak/themes/cashless/login/`, `realm-cashless.json`) : aucun
      flux d'authentification, aucune exigence de mot de passe ni durée n'est touché ; il est appliqué au Keycloak
-     partagé **par le porteur**, jamais par l'agent. Le thème n'a pas pu être essayé faute de Docker pendant les lots
-     (OP-N248).
+     partagé **par le porteur**, jamais par l'agent. Non essayé pendant les lots (pas de Docker), il l'a été le
+     06/12/2026 sur une instance jetable (`verifier-theme.sh` OK, OP-N248).
   7. **Coque « Personnel »** (décision du porteur du 06/12/2026, au plan, DM-01M95YFCQF4GT7HV4JNT206NDE).
      Le profil `STAFF` (rôles `CASHIER` et `PERSONALIZER`, `src/lib/nav/profile.ts`) a sa propre coque et sa
      barre tirée de la carte ; elle n'ouvre aucune opération de plus : les entrées restent celles que la carte
