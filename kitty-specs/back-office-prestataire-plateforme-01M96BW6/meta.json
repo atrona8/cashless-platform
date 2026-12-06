@@ -13,5 +13,7 @@
   "purpose_tldr": "Donner à la plateforme et au prestataire les écrans de gestion du réseau, sur les opérations déjà au contrat.",
   "slug": "back-office-prestataire-plateforme-01M96BW6",
   "target_branch": "feat/back-office-prestataire",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-06T19:22:18.237098+00:00"
 }

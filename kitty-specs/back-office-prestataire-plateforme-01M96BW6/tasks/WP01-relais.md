@@ -1,6 +1,6 @@
 ---
 work_package_id: WP01
-title: 'Relais étendu et borné'
+title: Relais étendu et borné
 dependencies: []
 requirement_refs:
 - FR-013
@@ -13,6 +13,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-prestataire
 merge_target_branch: feat/back-office-prestataire
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-prestataire. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-prestataire unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-prestataire-plateforme-01M96BW6
+base_commit: 63d39c02e53d29dcd7be11180949dbf43e27006b
+created_at: '2026-12-06T19:22:25.178823+00:00'
 subtasks: [T001, T002, T003, T004]
 phase: Phase 1 - Relais
 agent: claude
