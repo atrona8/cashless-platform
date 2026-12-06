@@ -1495,8 +1495,8 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.plan (06/12/2026, `68daecdc` ; DM : premiers contrats et nouveau pays inclus ; relais +22, paramètre entier strict pour `key_index`) Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
   avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
 - [x] /spec-kitty.tasks (06/12/2026, `94093f78` ; 7 lots, 25 sous-tâches, `interfaces.md` commun)
-- [ ] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6
-- [ ] /spec-kitty.review --mission back-office-prestataire-plateforme-01M96BW6
+- [x] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots implémentés, lane finale lane-g `165e4daf`)
+- [x] /spec-kitty.review --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots approuvés au 1er cycle ; ADR-319, OP-N256 à OP-N261 ; doc post-review `6c5c8448`)
 - [ ] /spec-kitty.accept --mission back-office-prestataire-plateforme-01M96BW6
 - [ ] spec-kitty consolidate --mission back-office-prestataire-plateforme-01M96BW6
 
