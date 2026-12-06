@@ -143,3 +143,6 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - (d) La clé `create.legalName.required` de `features/organizers/messages.*.json` n'est pas utilisée : à retirer.
 
   À faire relire par une personne : `features/organizers/create-organizer-dialog.tsx`.
+- **WP03 approuvé (06/12/2026)**, sans constat bloquant. Liste des organisateurs de la fiche prestataire bornée par
+  `GET /operators/{operator_id}/organizers`. Rien de nouveau à consigner. À faire relire par une personne :
+  `features/operators/create-operator-dialog.tsx`.
