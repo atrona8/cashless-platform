@@ -1445,21 +1445,23 @@ vendeurs et le catalogue : la mission les ajoute.
 > et au back-office actuel (servi, partiel, manquant ; routes absentes du contrat), pour découper les missions
 > suivantes. **Hors périmètre** : toute route ou opération absente de `openapi.yaml` (C-001, consigne du 05/11/2026) ;
 > écrans dont les données n'existent pas encore (signalés dans la carte) ; tablette et téléphone ; URL des maquettes
-> (propositions : garder les routes actuelles sauf décision). Sécurité : la refonte ne touche ni le relais, ni les
+> (propositions : garder les routes actuelles sauf décision). **Entretien du 06/12/2026** : barre par profil, entrées non servies
+> grisées ; icônes en SVG recopiés ; **thème Keycloak** de COM-01 et COM-02 ajouté au périmètre (apparence seule, flux
+> et réglages du royaume inchangés, gabarits à faire relire par une personne). Sécurité : la refonte ne touche ni le relais, ni les
 > sessions, ni la CSP (polices et icônes servies par l'application, aucune origine externe ajoutée à la CSP ; tout
 > écart se soumet avant d'être codé, règle 1). Échéance du directeur : démontrable en fin de semaine du 04/12/2026.
 
-- [ ] /spec-kitty.specify Back-office, refonte visuelle selon les maquettes PC v2 (`docs/maquettes-backoffice-v2/`) :
+- [x] /spec-kitty.specify (06/12/2026, `back-office-maquettes-v2-01M95XY3`, `fd6b149` ; DM : barre par profil, entrées grisées ; icônes SVG recopiées ; thème Keycloak dans la 14c) Back-office, refonte visuelle selon les maquettes PC v2 (`docs/maquettes-backoffice-v2/`) :
   jetons, polices, coque par profil, barre du haut, composants communs, talon à deux signatures et piste des étapes,
   appliqués aux écrans existants (missions 14 et 14b) sans route nouvelle ; carte des 62 écrans face au contrat.
 - [ ] /spec-kitty.plan Même pile (Next.js, Tailwind ou CSS du back-office actuel, `docs/08-pile-logicielle.md`) ;
   polices auto-hébergées (CSP inchangée) ; Lucide seulement si la dépendance est acceptée par le porteur (C-002) ;
   comparaison visuelle aux PNG par Playwright ; tests existants gardés verts.
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [ ] spec-kitty next --agent claude --mission back-office-maquettes-v2-01M95XY3
+- [ ] /spec-kitty.review --mission back-office-maquettes-v2-01M95XY3
+- [ ] /spec-kitty.accept --mission back-office-maquettes-v2-01M95XY3
+- [ ] spec-kitty consolidate --mission back-office-maquettes-v2-01M95XY3
 
 ---
 
