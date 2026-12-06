@@ -2270,5 +2270,84 @@
       "NFR-006 Non-régression"
     ],
     "source": "kitty-specs/back-office-prestataire-plateforme-01M96BW6/spec.md"
+  },
+  {
+    "mission": "back-office-cycle-evenement-01M96NC3",
+    "titre_cas_usage": "Back-office, cycle de l'événement de l'organisateur",
+    "statut": "planifiée (plan finalisé le 06/12/2026, plan 5284e750, artefacts 824fad71), prévu, non implémenté",
+    "user_stories": [
+      {
+        "titre": "Créer un événement",
+        "detail": "L'administrateur de l'organisateur ouvre « Mes événements », lance « Nouvel événement » et suit un assistant (obligatoire : nom, devise, fuseau, profil de législation, détenteur des fonds ; facultatif : dates, contrat, mode d'identité, modes d'activation, politique des bracelets perdus, plafond de remboursement en espèces, délai d'annulation) ; refus de l'API sous le champ, clé d'idempotence stable, fiche ouverte à la création."
+      },
+      {
+        "titre": "Suivre la vue d'ensemble",
+        "detail": "État, conditions de clôture, soldes restants, risque hors ligne, anomalies ouvertes et terminaux tels que l'API les rend, aucun total recalculé ; une erreur par carte."
+      },
+      {
+        "titre": "Régler un événement",
+        "detail": "Réglages par onglets (général, identité et bracelets, argent, synchronisation et terminaux, app festivalier) à partir de la configuration résolue ; seules les valeurs changées sont envoyées ; 202 affiché « en attente d'une seconde personne » avec lien vers la demande ; 409 invite à recharger."
+      },
+      {
+        "titre": "Fixer la politique hors ligne",
+        "detail": "Consulter et modifier la politique hors ligne de l'événement et celle d'un terminal, héritage affiché ; 422 sous le champ."
+      },
+      {
+        "titre": "Clore un événement",
+        "detail": "Piste des étapes de clôture ; aperçu obligatoire puis confirmation explicite avec réauthentification récente ; 409 nomme la condition manquante ; transition d'état, 202 affiché en attente."
+      },
+      {
+        "titre": "Lire les noms, pas les identifiants",
+        "detail": "Dans tout le back-office, un objet référencé s'affiche « Nom · 8 premiers caractères de l'identifiant », identifiant complet au survol et copiable ; identifiant seul si le rôle ne peut pas lire le nom."
+      }
+    ],
+    "entites_cles": [
+      "Événement",
+      "Conditions de clôture",
+      "Étape de clôture",
+      "Politique hors ligne",
+      "Libellé d'objet",
+      "Demande à deux personnes"
+    ],
+    "resultat_mesurable": "Un événement complet créé en moins de 3 minutes ; 100 % des étapes de clôture exécutées après aperçu et confirmation ; 0 identifiant affiché seul quand le rôle peut lire le nom ; 0 réglage soumis à deux présenté comme appliqué avant sa validation ; relais de 73 à 87 opérations (14 de plus, liste en dur dans les tests)",
+    "hypotheses": [
+      "Listes de choix de l'assistant (profils de législation, contrats) issues de lectures déjà permises au rôle",
+      "Noms des personnes affichés seulement si une lecture déjà permise au rôle les rend, sinon identifiant seul",
+      "Données de démonstration de l'API partagée suffisantes pour essayer chaque écran"
+    ],
+    "contraintes": [
+      "Contrat inchangé, aucune opération ajoutée à l'API (C-001)",
+      "Droits (x-roles) inchangés, aucune garde retirée (C-002)",
+      "Pile existante, aucune dépendance ajoutée (C-003)",
+      "Composants et jetons de la 14c, aucun style en ligne (C-004)",
+      "Hors périmètre : écrans de la 14f, opérations absentes du contrat, élargissement des droits (C-005)"
+    ],
+    "cas_limites": [
+      "Lecture d'un nom en échec ou refusée : identifiant abrégé seul",
+      "Même objet affiché plusieurs fois : une seule lecture de nom",
+      "Événement sans dates : « non définies »",
+      "Étape de clôture déjà exécutée : affichée comme faite, sans action",
+      "Transition refusée faute de condition : condition manquante nommée",
+      "Réponse 202 sur un réglage : aucune valeur locale présentée comme appliquée",
+      "Rôle autre qu'organisateur : entrée absente de la barre, page en « accès refusé »"
+    ],
+    "fonctionnel": [
+      "Mes événements et action de création, assistant de création (FR-001, FR-002)",
+      "Vue d'ensemble, réglages par onglets, app festivalier, demande à deux (FR-003 à FR-006)",
+      "Politique hors ligne de l'événement et d'un terminal (FR-007, FR-008)",
+      "Piste de clôture, aperçu obligatoire, exécution confirmée, transitions d'état (FR-009 à FR-012)",
+      "Libellé d'objet et repli sans nom (FR-013, FR-014)",
+      "Barre et carte à jour, réservé à l'organisateur, deux langues (FR-015 à FR-017)"
+    ],
+    "non_fonctionnel": [
+      "Relais borné : exactement 14 opérations ajoutées, test de borne (NFR-001)",
+      "100 % des écritures avec réauthentification récente (NFR-002)",
+      "0 appel de lecture de nom vers une opération non permise au rôle (NFR-003)",
+      "Une lecture de nom par objet et par page, 50 objets en moins de 2 s (NFR-004)",
+      "Textes en français et en anglais (NFR-005)",
+      "Non-régression des tests existants (NFR-006)",
+      "Aucune donnée personnelle de plus dans URL, journaux ou stockage (NFR-007)"
+    ],
+    "source": "kitty-specs/back-office-cycle-evenement-01M96NC3/spec.md"
   }
 ]
