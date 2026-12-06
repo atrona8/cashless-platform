@@ -61,7 +61,7 @@ export function KycPanel({ walletId }: { walletId: string }) {
   }
 
   return (
-    <div className="mt-6 space-y-4 border-t border-slate-200 pt-4">
+    <div className="mt-6 space-y-4 border-t border-line pt-4">
       {canCreate ? (
         <Button type="button" onClick={() => setFormOpen(true)}>
           {t('identify.button')}
@@ -106,9 +106,9 @@ export function KycPanel({ walletId }: { walletId: string }) {
           <h3 id="kyc-revoke-title" className="text-sm font-medium">
             {t('revoke.section')}
           </h3>
-          <p className="text-xs text-slate-600">{t('revoke.help')}</p>
+          <p className="text-xs text-ink2">{t('revoke.help')}</p>
           {created && typedId.trim() === '' ? (
-            <p className="text-xs text-slate-600">{t('revoke.fromSession')}</p>
+            <p className="text-xs text-ink2">{t('revoke.fromSession')}</p>
           ) : null}
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-64 flex-1 space-y-1">
@@ -125,7 +125,7 @@ export function KycPanel({ walletId }: { walletId: string }) {
             </Button>
           </div>
           {invalidId ? (
-            <p role="alert" className="text-sm text-red-700">
+            <p role="alert" className="text-sm text-red">
               {t('revoke.invalidId')}
             </p>
           ) : null}

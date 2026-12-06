@@ -66,5 +66,6 @@
   "reason.label": "Motif (obligatoire)",
   "reason.hint": "Entre {min} et {max} caractères, conservé dans l'historique et l'audit.",
   "reason.tooShort": "Le motif doit comporter au moins 10 caractères.",
-  "conflict": "Le statut du terminal a changé : la fiche est rechargée, vérifiez le statut réel."
+  "conflict": "Le statut du terminal a changé : la fiche est rechargée, vérifiez le statut réel.",
+  "detail.back": "Retour aux terminaux"
 }

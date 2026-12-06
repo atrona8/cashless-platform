@@ -1,7 +1,31 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import './globals.css';
+
+const publicSans = localFont({
+  src: [
+    { path: './fonts/public-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/public-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/public-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/public-sans-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-public-sans',
+  display: 'swap',
+  fallback: ['system-ui', 'sans-serif'],
+});
+
+const outfit = localFont({
+  src: [
+    { path: './fonts/outfit-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/outfit-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/outfit-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-outfit',
+  display: 'swap',
+  fallback: ['system-ui', 'sans-serif'],
+});
 
 export const metadata: Metadata = {
   title: 'Cashless — back-office',
@@ -14,7 +38,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   (await headers()).get('x-nonce');
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${publicSans.variable} ${outfit.variable}`}>
       <body>{children}</body>
     </html>
   );

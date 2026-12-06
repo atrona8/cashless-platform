@@ -156,3 +156,15 @@ describe('recherche par numéro', () => {
     expect(screen.getByLabelText('Valeur recherchée')).toBeInTheDocument();
   });
 });
+
+describe('apparence (CSP)', () => {
+  it('recherche de bracelet et de téléphone : aucun attribut style', async () => {
+    get.mockResolvedValue({ data: [media] });
+    const r = renderWithShell(<SearchScreen />);
+    await userEvent.type(screen.getByLabelText('Valeur recherchée'), 'B-0042');
+    await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+    await screen.findByText('B-0042', { selector: 'dd' });
+    expect(r.container.querySelector('[style]')).toBeNull();
+    expect(r.container.querySelector('svg[style], svg *[style]')).toBeNull();
+  });
+});

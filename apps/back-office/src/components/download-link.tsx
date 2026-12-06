@@ -16,7 +16,7 @@ export function DownloadLink({
     <a
       href={bffDownloadHref(op, params)}
       download
-      className="inline-flex h-9 items-center rounded-md bg-slate-100 px-4 text-sm text-slate-900 hover:bg-slate-200"
+      className="inline-flex h-9 items-center rounded-r border border-line2 bg-surface px-4 text-sm font-medium text-ink hover:bg-sunk"
     >
       {children}
     </a>

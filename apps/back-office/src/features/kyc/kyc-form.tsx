@@ -131,7 +131,7 @@ export function KycForm({
   }
 
   const err = (k: FieldKey) => (
-    <div role={fieldError(k) ? 'alert' : undefined} className="mt-1 text-xs text-red-700">
+    <div role={fieldError(k) ? 'alert' : undefined} className="mt-1 text-xs text-red">
       {fieldError(k) ?? ''}
     </div>
   );
@@ -141,18 +141,18 @@ export function KycForm({
       role="dialog"
       aria-modal="true"
       aria-labelledby="kyc-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
     >
       <form
         noValidate
         autoComplete="off"
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-md rounded-r2 bg-surface p-6"
         onSubmit={(ev) => void onSubmit(ev)}
       >
         <h2 id="kyc-title" className="mb-1 text-lg font-semibold">
           {t('identify.title')}
         </h2>
-        <p className="mb-4 text-sm text-slate-600">{t('identify.help')}</p>
+        <p className="mb-4 text-sm text-ink2">{t('identify.help')}</p>
         <div className="space-y-3">
           <div>
             <Label htmlFor="kyc-type">{t('field.idType')}</Label>
@@ -161,7 +161,7 @@ export function KycForm({
               value={idType}
               disabled={pending}
               onChange={(e) => setIdType(e.target.value as IdType | '')}
-              className="flex h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm"
+              className="flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
             >
               <option value="" />
               {ID_TYPES.map((x) => (

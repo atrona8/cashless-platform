@@ -100,19 +100,19 @@ export function WriteDialog<T>({
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
     >
       <form
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-[520px] rounded-r2 bg-surface p-6"
         onSubmit={(e) => {
           e.preventDefault();
           void onSubmit();
         }}
       >
-        <h2 id={`${id}-title`} className="mb-2 text-lg font-semibold">
+        <h2 id={`${id}-title`} className="mb-2 text-[17px] font-semibold">
           {title}
         </h2>
-        {summary ? <div className="mb-4 text-sm text-slate-700">{summary}</div> : null}
+        {summary ? <div className="mb-4 text-sm text-ink2">{summary}</div> : null}
         {destructive ? (
           <Banner tone="warn" className="mb-4">
             {tc('write.destructiveWarning')}
@@ -131,7 +131,7 @@ export function WriteDialog<T>({
             />
             <div
               role={localError || fieldError ? 'alert' : undefined}
-              className="mt-1 text-xs text-red-700"
+              className="mt-1 text-xs text-red"
             >
               {localError ? tc('write.reasonEmpty') : (fieldError ?? '')}
             </div>

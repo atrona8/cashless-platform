@@ -1,0 +1,99 @@
+/* Theme cashless (mission 14c, WP10) : apparence seulement, d'apres les maquettes COM-01 et COM-02.
+   Les classes visees sont celles du theme parent keycloak.v2 (PatternFly 5, gabarit template.ftl 26.8.2).
+   Aucune URL externe : polices en URL relatives. */
+@font-face{font-family:"Public Sans";font-weight:400;src:url(../fonts/public-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:500;src:url(../fonts/public-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:600;src:url(../fonts/public-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:700;src:url(../fonts/public-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:600;src:url(../fonts/outfit-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:700;src:url(../fonts/outfit-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  --cl-ink:#121214; --cl-ink2:#45454D; --cl-ink3:#6E6E76;
+  --cl-line:#E2E2E5; --cl-line2:#CFCFD4; --cl-surface:#FFFFFF;
+  --cl-gold:#F2B705; --cl-red:#B3261E; --cl-redbg:#FBE9E7;
+  --cl-green:#17713F; --cl-greenbg:#E6F2EA; --cl-orange:#A84B00; --cl-orangebg:#FCEEDF;
+  --cl-shell:#121214; --cl-r:6px;
+  --pf-v5-global--FontFamily--text:"Public Sans",sans-serif;
+  --pf-v5-global--FontFamily--heading:"Public Sans",sans-serif;
+  --pf-v5-global--primary-color--100:#121214;
+  --pf-v5-global--primary-color--200:#45454D;
+  --pf-v5-global--link--Color:#45454D;
+  --pf-v5-global--link--Color--hover:#121214;
+}
+
+html,body{height:100%}
+body{font-family:"Public Sans",sans-serif;color:var(--cl-ink);background:var(--cl-surface);font-size:14px;
+  -webkit-font-smoothing:antialiased}
+
+/* Deux panneaux : marque a gauche, formulaire a droite */
+.cl-split{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--cl-surface)}
+.cl-art{background:var(--cl-shell);color:#fff;padding:48px;display:flex;flex-direction:column;
+  justify-content:space-between}
+.cl-brand{display:flex;align-items:center;gap:10px}
+.cl-mark{width:22px;height:22px;border-radius:5px;background:var(--cl-gold);color:var(--cl-ink);
+  display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:700;font-size:14px}
+.cl-brand-name{font-family:Outfit,sans-serif;font-weight:600;font-size:18px;color:var(--cl-gold);letter-spacing:.2px}
+.cl-art-title{font-family:Outfit,sans-serif;font-weight:600;font-size:40px;line-height:46px;
+  letter-spacing:-.5px;max-width:13ch;margin:0}
+.cl-art-text{color:#A9A9B0;max-width:40ch;margin:14px 0 0;font-size:15px}
+.cl-pane{display:flex;align-items:center;justify-content:center;padding:40px;background:var(--cl-surface)}
+
+/* Le conteneur du parent perd son fond et son ombre de page pleine */
+.cl-pane .pf-v5-c-login{background:none;height:auto;min-height:0;width:100%;max-width:380px;padding:0}
+.cl-pane .pf-v5-c-login__container{display:block;max-width:none;padding:0;margin:0;width:100%}
+.cl-pane .pf-v5-c-login__header{display:none}
+.cl-pane .pf-v5-c-login__main{background:none;box-shadow:none;border:0;border-radius:0;margin:0;width:100%;
+  max-width:none;padding:0}
+.cl-pane .pf-v5-c-login__main-header{padding:0 0 16px;border:0;display:flex;flex-direction:column;gap:12px}
+.cl-pane .pf-v5-c-login__main-body{padding:0}
+.cl-pane .pf-v5-c-login__main-footer{padding:16px 0 0}
+.cl-pane .pf-v5-c-title,#kc-page-title{font-family:"Public Sans",sans-serif;font-size:24px;line-height:1.3;
+  font-weight:600;color:var(--cl-ink)}
+.cl-pane .pf-v5-c-form{gap:16px}
+.cl-pane .pf-v5-c-form__label-text{font-weight:500;font-size:13px;color:var(--cl-ink)}
+
+/* Champs de 36 px a bord #CFCFD4 */
+.cl-pane .pf-v5-c-form-control{--pf-v5-c-form-control--BorderColor:#CFCFD4;
+  --pf-v5-c-form-control--before--BorderColor:#CFCFD4;--pf-v5-c-form-control--BorderRadius:6px;
+  min-height:36px;border-radius:var(--cl-r);background:var(--cl-surface);font:400 14px "Public Sans",sans-serif;
+  color:var(--cl-ink)}
+.cl-pane .pf-v5-c-form-control input,.cl-pane .pf-v5-c-form-control select{height:34px;font:400 14px "Public Sans",sans-serif;
+  color:var(--cl-ink);background:transparent}
+.cl-pane .pf-v5-c-form-control:focus-within{--pf-v5-c-form-control--BorderColor:#121214;
+  --pf-v5-c-form-control--before--BorderColor:#121214;outline:2px solid var(--cl-ink);outline-offset:1px}
+.cl-pane .pf-v5-c-form-control.pf-m-error,.cl-pane .pf-v5-c-form-control[aria-invalid="true"]{
+  --pf-v5-c-form-control--BorderColor:#B3261E;--pf-v5-c-form-control--before--BorderColor:#B3261E}
+.cl-pane .pf-v5-c-form-control.pf-m-readonly{background:#F0F0F2}
+
+/* Boutons : principal #121214, secondaire contour, liens #45454D */
+.cl-pane .pf-v5-c-button{height:36px;min-height:36px;padding:0 14px;border-radius:var(--cl-r);
+  font:500 14px "Public Sans",sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cl-pane .pf-v5-c-button.pf-m-primary{background:var(--cl-ink);border:1px solid var(--cl-ink);color:#fff;
+  --pf-v5-c-button--m-primary--BackgroundColor:#121214;--pf-v5-c-button--m-primary--hover--BackgroundColor:#2A2A30}
+.cl-pane .pf-v5-c-button.pf-m-primary:hover{background:#2A2A30;border-color:#2A2A30}
+.cl-pane .pf-v5-c-button.pf-m-secondary{background:var(--cl-surface);border:1px solid var(--cl-line2);
+  color:var(--cl-ink);--pf-v5-c-button--m-secondary--Color:#121214;--pf-v5-c-button--m-secondary--BorderColor:#CFCFD4}
+.cl-pane .pf-v5-c-button.pf-m-control{height:34px;min-height:34px;border:0;background:transparent;color:var(--cl-ink2)}
+.cl-pane .pf-v5-c-button.pf-m-block{width:100%}
+.cl-pane a,.cl-pane .pf-v5-c-button.pf-m-link{color:var(--cl-ink2)}
+.cl-pane a:hover{color:var(--cl-ink)}
+.cl-pane .pf-v5-c-form__actions{margin-top:4px}
+
+/* Messages : erreurs #B3261E sur #FBE9E7 */
+.cl-pane .pf-v5-c-alert{border-radius:var(--cl-r);box-shadow:none;border:1px solid var(--cl-line2);
+  background:var(--cl-surface);font-size:13.5px}
+.cl-pane .pf-v5-c-alert.pf-m-danger{background:var(--cl-redbg);border-color:#E7B7B2;color:var(--cl-red)}
+.cl-pane .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon,
+.cl-pane .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__title{color:var(--cl-red)}
+.cl-pane .pf-v5-c-alert.pf-m-success{background:var(--cl-greenbg);border-color:#BBD9C6;color:var(--cl-green)}
+.cl-pane .pf-v5-c-alert.pf-m-warning{background:var(--cl-orangebg);border-color:#EBC9A5;color:var(--cl-orange)}
+.cl-pane .pf-v5-c-helper-text__item-text.pf-m-error{color:var(--cl-red)}
+
+/* Etroit : panneau de marque en bandeau */
+@media (max-width:900px){
+  .cl-split{grid-template-columns:1fr}
+  .cl-art{min-height:220px;padding:24px}
+  .cl-art-title{font-size:28px;line-height:33px}
+  .cl-pane{padding:24px 18px;align-items:flex-start}
+}

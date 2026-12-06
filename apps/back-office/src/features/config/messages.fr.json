@@ -41,5 +41,8 @@
   "dialog.title": "Publier une nouvelle version",
   "notice.published": "Version {version} publiée.",
   "notice.conflict": "Une autre version a été publiée depuis l'ouverture. Rien n'a été écrit. La table montre la dernière version avec vos modifications : vérifiez l'aperçu, puis publiez à nouveau.",
-  "notice.forbidden": "Un réglage que votre rôle ne peut pas modifier figure dans la publication. Rien n'a été écrit."
+  "notice.forbidden": "Un réglage que votre rôle ne peut pas modifier figure dans la publication. Rien n'a été écrit.",
+  "diff.col.key": "Réglage",
+  "diff.col.before": "Avant",
+  "diff.col.after": "Après"
 }

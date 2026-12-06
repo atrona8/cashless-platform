@@ -1,7 +1,7 @@
 'use client';
-import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
+import { KeyValueList } from '@/components/ui/key-value';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DataTable } from '@/components/data-table';
 import { DateTime } from '@/components/date-time';
@@ -44,39 +44,41 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
   return (
     <>
       <PageHeader
+        back={{
+          href: `/${locale}/sales?eventId=${encodeURIComponent(s.event_id)}`,
+          label: t('detail.back'),
+        }}
         title={t('detail.title')}
         subtitle={s.transaction_id}
         actions={
           <Badge tone={s.status === 'REVERSED' ? 'danger' : 'ok'}>{t(`status.${s.status}`)}</Badge>
         }
       />
-      <Link
-        className="mb-4 inline-block text-sm text-blue-700 hover:underline"
-        href={`/${locale}/sales?eventId=${encodeURIComponent(s.event_id)}`}
-      >
-        {t('detail.back')}
-      </Link>
       <Card className="mb-6">
         <CardContent>
-          <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-            <Item
-              label={t('col.date')}
-              value={<DateTime iso={s.occurred_at} timeZone={timeZone} />}
-            />
-            <Item label={t('col.amount')} value={<Uv minor={s.amount} />} />
-            <Item label={t('col.channel')} value={t(`channel.${s.channel}`)} />
-            <Item label={t('detail.source')} value={t(`source.${s.source}`)} />
-            <Item label={t('col.device')} value={<ShortId id={s.device_id} />} />
-            <Item label={t('col.vendor')} value={<ShortId id={s.vendor_id} />} />
-            <Item label={t('col.pos')} value={<ShortId id={s.pos_id} />} />
-            <Item label={t('col.merchant')} value={<ShortId id={s.merchant_id} />} />
-            <Item
-              label={t('detail.event')}
-              value={event.data?.name ?? <ShortId id={s.event_id} />}
-            />
-          </dl>
+          <p className="mb-4 font-figures text-2xl/8 font-semibold text-ink">
+            <Uv minor={s.amount} />
+          </p>
+          <KeyValueList
+            items={[
+              {
+                label: t('col.date'),
+                value: <DateTime iso={s.occurred_at} timeZone={timeZone} />,
+              },
+              { label: t('col.channel'), value: t(`channel.${s.channel}`) },
+              { label: t('detail.source'), value: t(`source.${s.source}`) },
+              { label: t('col.device'), value: <ShortId id={s.device_id} /> },
+              { label: t('col.vendor'), value: <ShortId id={s.vendor_id} /> },
+              { label: t('col.pos'), value: <ShortId id={s.pos_id} /> },
+              { label: t('col.merchant'), value: <ShortId id={s.merchant_id} /> },
+              {
+                label: t('detail.event'),
+                value: event.data?.name ?? <ShortId id={s.event_id} />,
+              },
+            ]}
+          />
           {s.reversal_transaction_id ? (
-            <p className="mt-4 text-sm text-red-800">
+            <p className="mt-4 text-sm text-red">
               {t('detail.reversal', { id: s.reversal_transaction_id.slice(0, 8) })}
             </p>
           ) : null}
@@ -101,14 +103,5 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
         </CardContent>
       </Card>
     </>
-  );
-}
-
-function Item({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-900">{value}</dd>
-    </div>
   );
 }

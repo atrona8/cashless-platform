@@ -8,13 +8,13 @@ export default function NoAccessPage() {
   const t = useCommonT();
   const locale = useLocale();
   return (
-    <main className="mx-auto mt-24 max-w-md p-4">
-      <Card>
+    <main className="grid min-h-screen place-items-center bg-canvas p-4">
+      <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{t('noAccess.title')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="mb-4 text-sm text-slate-700">{t('noAccess.text')}</p>
+          <p className="mb-4 text-sm text-ink2">{t('noAccess.text')}</p>
           <form method="post" action="/auth/logout">
             <input type="hidden" name="locale" value={locale} />
             <Button type="submit">{t('actions.logout')}</Button>

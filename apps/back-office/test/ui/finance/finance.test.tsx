@@ -107,7 +107,7 @@ describe('relevé', () => {
     const first = calls('getPartyStatement')[0]![1];
     expect(first).toMatchObject({ party_kind: 'ORGANIZER', party_id: ORGANIZER_ID });
     expect(screen.getByText(/12\s000\sFCFA/)).toBeInTheDocument();
-    expect(screen.getAllByText(/-1\s500\sFCFA/).length).toBe(2);
+    expect(screen.getAllByText(/−1\s500\sFCFA/).length).toBe(2);
     expect(screen.getAllByText('Vente').length).toBe(2);
     await userEvent.click(screen.getByRole('button', { name: 'Charger la suite' }));
     expect(await screen.findByText('ligne 50')).toBeInTheDocument();
@@ -184,8 +184,8 @@ describe('caisses', () => {
     navigationSpies.search = 'tab=cash';
     routeGet(mockGet, { ...NO_DATA, listCashSessions: page([session({})]) });
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['SUPERVISOR'] });
-    expect(await screen.findByText(/-1\s000\sFCFA/)).toBeInTheDocument();
-    expect(screen.getByText(/-1\s000\sFCFA/).closest('span.rounded-md')).not.toBeNull();
+    expect(await screen.findByText(/−1\s000\sFCFA/)).toBeInTheDocument();
+    expect(screen.getByText(/−1\s000\sFCFA/).closest('span.text-red')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Voir les anomalies' })).toHaveAttribute(
       'href',
       `/fr/anomalies?eventId=${EVENT_ID}`,

@@ -42,6 +42,24 @@ beforeEach(() => {
 });
 
 describe('terminaux', () => {
+  it('états en mots colorés, sans pastille ni attribut style', async () => {
+    get.mockResolvedValue({
+      data: [
+        dev(1, 'RECOMMENDED'),
+        dev(2, 'RECOMMENDED', 'SUSPENDED'),
+        dev(3, undefined, 'REVOKED'),
+      ],
+      has_more: false,
+      next_cursor: null,
+    });
+    const { container } = renderWithShell(<DevicesScreen />);
+    expect(await screen.findByText('SN-1')).toBeInTheDocument();
+    expect(screen.getByText('Actif', { selector: 'span' }).className).toMatch(/text-green/);
+    expect(screen.getByText('Suspendu', { selector: 'span' }).className).toMatch(/text-orange/);
+    expect(screen.getByText('Révoqué', { selector: 'span' }).className).toMatch(/text-red/);
+    expect(container.querySelector('[style]')).toBeNull();
+  });
+
   it('affiche les niveaux NFC en signalement, sans aucune action', async () => {
     get.mockResolvedValue({
       data: [dev(1, 'TOLERATED'), dev(2, 'UNTESTED'), dev(3, 'RECOMMENDED')],
@@ -50,8 +68,8 @@ describe('terminaux', () => {
     });
     renderWithShell(<DevicesScreen />);
     expect(await screen.findByText('SN-1')).toBeInTheDocument();
-    expect(screen.getByText('Toléré').className).toMatch(/amber/);
-    expect(screen.getByText('Non testé').className).toMatch(/slate/);
+    expect(screen.getByText('Toléré').className).toMatch(/orange/);
+    expect(screen.getByText('Non testé').className).toMatch(/ink2/);
     expect(screen.getByText('Recommandé').className).toMatch(/green/);
     expect(screen.getAllByText('Actif')).toHaveLength(4);
     expect(screen.getAllByText('Tecno Spark')).toHaveLength(3);
@@ -126,7 +144,7 @@ describe('modèles de téléphone', () => {
     renderWithShell(<PhoneModelsScreen />);
     expect(await screen.findByText('Samsung')).toBeInTheDocument();
     expect(screen.getByText('Recommandé').className).toMatch(/green/);
-    expect(screen.getByText('Toléré').className).toMatch(/amber/);
+    expect(screen.getByText('Toléré').className).toMatch(/orange/);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 

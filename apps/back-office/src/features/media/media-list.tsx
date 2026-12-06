@@ -79,7 +79,7 @@ function Filters() {
             id="media-status"
             value={pick}
             onChange={(e) => setPick(e.target.value)}
-            className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
           >
             <option value="">{t('filter.all')}</option>
             {MEDIA_STATUSES.map((s) => (
@@ -92,7 +92,7 @@ function Filters() {
         <Button type="submit">{t('filter.apply')}</Button>
       </form>
       {invalid ? (
-        <p role="alert" className="mb-3 text-xs text-red-700">
+        <p role="alert" className="mb-3 text-xs text-red">
           {t('filter.batchInvalid')}
         </p>
       ) : null}
@@ -126,7 +126,7 @@ function Rows({
     <>
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
-        <p className="text-sm text-slate-600">{tc('loading')}</p>
+        <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<Media>
           emptyText={t('empty')}
@@ -181,7 +181,7 @@ function Rows({
 function MediaLink({ id }: { id: string }) {
   const locale = useLocale();
   return (
-    <Link className="text-blue-700 underline" href={`/${locale}/media/${id}`}>
+    <Link className="font-semibold text-ink underline" href={`/${locale}/media/${id}`}>
       {id.slice(0, 8)}
     </Link>
   );

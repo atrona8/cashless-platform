@@ -430,3 +430,16 @@ describe('création d’un brouillon', () => {
     expect(screen.getByText(/Never type a secret/)).toBeVisible();
   });
 });
+
+describe('apparence (CSP)', () => {
+  it('fiche et liste : aucun attribut style, secret_ref toujours affiché tel quel', async () => {
+    const detail = await openDetail('ACTIVE');
+    expect(screen.getByText(SECRET)).toBeInTheDocument();
+    expect(detail.container.querySelector('[style]')).toBeNull();
+    detail.unmount();
+    get.mockResolvedValue({ data: [cfg('ACTIVE')], has_more: false, next_cursor: null });
+    const list = renderWithShell(<PspList organizerId={ORG} />, OPERATOR);
+    await screen.findAllByRole('link', { name: 'Wave' });
+    expect(list.container.querySelector('[style]')).toBeNull();
+  });
+});

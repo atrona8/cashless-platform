@@ -6,9 +6,10 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { KeyValueList } from '@/components/ui/key-value';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { DEVICES_MESSAGES, enumLabel } from './messages';
 import { DeviceActions } from './device-actions';
 import { NfcBadge } from './nfc-badge';
@@ -26,11 +27,12 @@ export function DeviceDetail({ deviceId }: { deviceId: string }) {
 function Detail({ deviceId }: { deviceId: string }) {
   const t = useT(DEVICES_MESSAGES);
   const tc = useCommonT();
+  const locale = useLocale();
   const q = useQuery({
     queryKey: ['getDevice', deviceId],
     queryFn: () => bffGet<Ok<'getDevice'>>('getDevice', { device_id: deviceId }),
   });
-  if (q.isPending) return <p className="text-sm text-slate-600">{tc('loading')}</p>;
+  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const d = q.data;
   const none = t('none');
@@ -38,42 +40,48 @@ function Detail({ deviceId }: { deviceId: string }) {
   const when = (iso: string | null | undefined) => (iso ? <DateTime iso={iso} /> : none);
   return (
     <>
-      <PageHeader title={`${t('detail.title')} ${d.serial}`} />
+      <PageHeader
+        title={`${t('detail.title')} ${d.serial}`}
+        back={{ href: `/${locale}/devices`, label: t('detail.back') }}
+        actions={
+          <Badge tone={TONES[d.status] ?? 'neutral'}>{enumLabel(t, 'status', d.status)}</Badge>
+        }
+      />
       <DeviceActions deviceId={deviceId} status={d.status} />
-      <Card>
+      <Card className="mt-4">
         <CardContent className="pt-6">
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <F label={t('col.status')}>
-              <Badge tone={TONES[d.status] ?? 'neutral'}>{enumLabel(t, 'status', d.status)}</Badge>
-            </F>
-            <F label={t('f.statusReason')}>{d.status_reason ?? none}</F>
-            <F label={t('f.kind')}>{d.kind}</F>
-            <F label={t('f.mode')}>{d.app_mode}</F>
-            <F label={t('f.model')}>
-              {d.device_model ? `${d.device_model.manufacturer} ${d.device_model.model}` : none}
-            </F>
-            <F label={t('col.nfc')}>
-              <NfcBadge level={d.nfc_level} />
-            </F>
-            <F label={t('f.nfcEnabled')}>{yn(d.nfc_enabled)}</F>
-            <F label={t('f.os')}>{d.os}</F>
-            <F label={t('f.personalPhone')}>{yn(d.personal_phone)}</F>
-            <F label={t('f.providedBy')}>{d.provided_by ?? none}</F>
-            <F label={t('f.event')}>{d.event_id ?? none}</F>
-            <F label={t('f.pos')}>{d.pos_id ?? none}</F>
-            <F label={t('f.station')}>{d.station_name ?? none}</F>
-            <F label={t('f.appVersion')}>{d.app_version ?? none}</F>
-            <F label={t('f.attestation')}>{d.attestation_kind ?? none}</F>
-            <F label={t('f.enrolledAt')}>{when(d.enrolled_at)}</F>
-            <F label={t('f.lastSeenAt')}>{when(d.last_seen_at)}</F>
-            <F label={t('f.certNotAfter')}>{when(d.cert_not_after)}</F>
-          </dl>
-          <p className="mt-4 text-xs text-slate-500">{t('nfc.hint')}</p>
-          <h3 className="mt-4 text-sm font-medium">{t('history')}</h3>
+          <KeyValueList
+            items={[
+              { label: t('f.statusReason'), value: d.status_reason ?? none },
+              { label: t('f.kind'), value: d.kind },
+              { label: t('f.mode'), value: d.app_mode },
+              {
+                label: t('f.model'),
+                value: d.device_model
+                  ? `${d.device_model.manufacturer} ${d.device_model.model}`
+                  : none,
+              },
+              { label: t('col.nfc'), value: <NfcBadge level={d.nfc_level} /> },
+              { label: t('f.nfcEnabled'), value: yn(d.nfc_enabled) },
+              { label: t('f.os'), value: d.os },
+              { label: t('f.personalPhone'), value: yn(d.personal_phone) },
+              { label: t('f.providedBy'), value: d.provided_by ?? none },
+              { label: t('f.event'), value: d.event_id ?? none },
+              { label: t('f.pos'), value: d.pos_id ?? none },
+              { label: t('f.station'), value: d.station_name ?? none },
+              { label: t('f.appVersion'), value: d.app_version ?? none },
+              { label: t('f.attestation'), value: d.attestation_kind ?? none },
+              { label: t('f.enrolledAt'), value: when(d.enrolled_at) },
+              { label: t('f.lastSeenAt'), value: when(d.last_seen_at) },
+              { label: t('f.certNotAfter'), value: when(d.cert_not_after) },
+            ]}
+          />
+          <p className="mt-4 text-xs text-ink3">{t('nfc.hint')}</p>
+          <h3 className="mt-4 text-sm font-semibold text-ink">{t('history')}</h3>
           {d.status_history.length === 0 ? (
-            <p className="text-sm text-slate-600">{t('h.empty')}</p>
+            <p className="text-sm text-ink2">{t('h.empty')}</p>
           ) : (
-            <ul className="mt-1 space-y-1 text-sm">
+            <ul className="mt-1 space-y-1 text-sm text-ink">
               {d.status_history.map((h, i) => (
                 <li key={i}>
                   {h.from_status ? enumLabel(t, 'status', h.from_status) : none} →{' '}
@@ -86,14 +94,5 @@ function Detail({ deviceId }: { deviceId: string }) {
         </CardContent>
       </Card>
     </>
-  );
-}
-
-function F({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
   );
 }

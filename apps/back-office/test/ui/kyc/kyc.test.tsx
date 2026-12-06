@@ -314,3 +314,12 @@ describe('révocation', () => {
     expect(screen.queryByText('Demande créée')).not.toBeInTheDocument();
   });
 });
+
+describe('apparence (CSP)', () => {
+  it('portefeuille, panneau et formulaire d’identification : aucun attribut style', async () => {
+    const r = await openForm();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(document.body.querySelector('[style]')).toBeNull();
+    r.unmount();
+  });
+});

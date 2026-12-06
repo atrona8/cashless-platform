@@ -73,6 +73,38 @@ mappeur d'audience `cashless-api`. Jeton d'accès : 5 minutes ; session SSO : 30
 inscription fermée, protection contre la force brute. Aucun mappeur de rôles. Secrets et mots de passe sont substitués
 à l'import (`${...}`) : aucun n'est écrit dans `realm-cashless.json`.
 
+## Thème de connexion (mission 14c)
+
+Le thème `themes/cashless/login` donne aux pages servies par Keycloak (connexion, définition du mot de passe d'un
+invité, code à usage unique, erreurs) l'apparence des maquettes COM-01 et COM-02 : deux panneaux, marque dorée sur fond
+`#121214`, champs de 36 px, bouton principal `#121214`.
+
+**Ce qu'il fait** : il hérite de `keycloak.v2`, remplace la mise en page générale (`template.ftl`), ajoute une feuille
+(`css/cashless.css`), des polices servies par Keycloak (`fonts/`, licence OFL) et des libellés (`messages_fr/en`).
+**Ce qu'il ne fait pas** : aucun gabarit de formulaire n'est surchargé, aucun `<script>` ni aucune URL externe n'est
+ajouté, aucun flux, action requise, politique de mot de passe, OTP, durée de session, client ou redirection ne change.
+Le seul changement du royaume est `"loginTheme": "cashless"`. Le thème est monté en lecture seule
+(`./themes/cashless:/opt/keycloak/themes/cashless:ro`).
+
+**Vérification sur une instance jetable** : `bash tools/keycloak/verifier-theme.sh` (conteneur `kc-theme-14c`, port
+8181, supprimé en fin de script ; ne touche jamais `cashless-keycloak` ni le port 8180). Prérequis : Docker démarré et
+`tools/keycloak/.env` (ou les valeurs de `.env.example`).
+
+**Appliquer au Keycloak partagé (à suivre par le porteur)** :
+
+1. Copier `tools/keycloak/themes/cashless` dans `exports/keycloak/themes/cashless`.
+2. Ajouter dans le `docker-compose.yml` partagé le volume `./themes/cashless:/opt/keycloak/themes/cashless:ro`.
+3. Le royaume n'est importé qu'au premier démarrage : deux voies. Soit, dans la console d'administration, royaume
+   `cashless` > Paramètres du royaume > Thèmes > « Login theme » = `cashless`. Soit ajouter `"loginTheme": "cashless"`
+   au royaume puis le réimporter.
+4. Recréer le conteneur pour monter le volume : **la connexion est coupée quelques dizaines de secondes**.
+
+**Retour arrière** : remettre « Login theme » à sa valeur d'origine (ou retirer `loginTheme` du royaume), puis
+retirer le volume si l'on veut.
+
+**À faire relire par une personne** (règle 4 du 13/10/2026) : `themes/cashless/login/template.ftl` (copie modifiée du
+gabarit parent, l'en-tête liste les modifications) et `realm-cashless.json`. C'est la page qui reçoit les mots de passe.
+
 ## Remplir les écrans : `seed-backoffice-demo.ts`
 
 Après `seed-demo.ts` et `seed-staff.ts`, sur la même base (de dev/test connue ; refusé en production) :

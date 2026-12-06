@@ -9,9 +9,9 @@ export const Textarea = forwardRef<
     <textarea
       ref={ref}
       className={cn(
-        'flex min-h-16 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs',
-        'placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600',
-        'disabled:cursor-not-allowed disabled:opacity-50',
+        'flex min-h-16 w-full rounded-r border border-line2 bg-surface px-3 py-2 text-sm',
+        'placeholder:text-ink3 focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-ink',
+        'disabled:cursor-not-allowed disabled:opacity-45',
         className,
       )}
       {...props}

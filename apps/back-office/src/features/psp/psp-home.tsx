@@ -33,7 +33,7 @@ function Organizers() {
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
-        <p className="text-sm text-slate-600">{tc('loading')}</p>
+        <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<Organizer>
           emptyText={t('organizers.empty')}
@@ -44,7 +44,7 @@ function Organizers() {
               key: 'name',
               header: t('col.organizer'),
               cell: (o) => (
-                <Link className="text-blue-700 underline" href={`/${locale}/psp/${o.organizer_id}`}>
+                <Link className="text-ink underline" href={`/${locale}/psp/${o.organizer_id}`}>
                   {o.legal_name}
                 </Link>
               ),

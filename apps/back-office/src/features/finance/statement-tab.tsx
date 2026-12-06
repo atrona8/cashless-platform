@@ -1,7 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { DataTable } from '@/components/data-table';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { KeyFigures } from '@/components/ui/key-figures';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
@@ -12,6 +13,7 @@ import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { CsvDownloadButton } from './csv-download';
 import { financeMessages } from './messages';
+import { FinanceTable } from './finance-table';
 import type { FinanceEvent } from './use-finance-event';
 
 type Statement = Ok<'getPartyStatement'>;
@@ -79,10 +81,10 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="space-y-1 text-sm font-medium">
+        <label className="space-y-1 text-sm font-medium text-ink">
           <span>{t('statement.party')}</span>
           <select
-            className="block h-9 rounded-md border border-slate-300 bg-white px-3 text-sm"
+            className="block h-9 rounded-r border border-line2 bg-surface px-3 text-sm"
             value={party.id}
             onChange={(e) => setChoice(e.target.value)}
           >
@@ -101,38 +103,46 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
       </div>
       {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
       {closing !== undefined ? (
-        <p className="text-sm">
-          {t('statement.closing')} :{' '}
-          <strong>
-            <Money minor={closing} currency={event.currency} />
-          </strong>
-        </p>
-      ) : null}
-      {q.error ? null : (
-        <DataTable<Line>
-          columns={[
+        <KeyFigures
+          items={[
             {
-              key: 'date',
-              header: t('statement.date'),
-              cell: (l) => <DateTime iso={l.occurred_at} timeZone={event.timezone} />,
-            },
-            { key: 'type', header: t('statement.type'), cell: (l) => typeLabel(l.type) },
-            { key: 'label', header: t('statement.label'), cell: (l) => l.label ?? '' },
-            {
-              key: 'amount',
-              header: t('statement.amount'),
-              cell: (l) => (
-                <>
-                  {l.amount > 0 ? '+' : ''}
-                  <Money minor={l.amount} currency={event.currency} />
-                </>
-              ),
+              label: t('statement.closing'),
+              value: <Money minor={closing} currency={event.currency} figures />,
             },
           ]}
-          rows={lines}
-          emptyText={q.isPending ? '…' : t('statement.empty')}
-          rowKey={(l, i) => `${l.transaction_id}:${i}`}
         />
+      ) : null}
+      {q.error ? null : (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('statement.title')}</CardTitle>
+          </CardHeader>
+          <FinanceTable<Line>
+            columns={[
+              {
+                key: 'date',
+                header: t('statement.date'),
+                cell: (l) => <DateTime iso={l.occurred_at} timeZone={event.timezone} />,
+              },
+              { key: 'type', header: t('statement.type'), cell: (l) => typeLabel(l.type) },
+              { key: 'label', header: t('statement.label'), cell: (l) => l.label ?? '' },
+              {
+                key: 'amount',
+                align: 'right',
+                header: t('statement.amount'),
+                cell: (l) => (
+                  <>
+                    {l.amount > 0 ? '+' : ''}
+                    <Money minor={l.amount} currency={event.currency} />
+                  </>
+                ),
+              },
+            ]}
+            rows={lines}
+            emptyText={q.isPending ? '…' : t('statement.empty')}
+            rowKey={(l, i) => `${l.transaction_id}:${i}`}
+          />
+        </Card>
       )}
       <LoadMore
         hasMore={q.hasNextPage}

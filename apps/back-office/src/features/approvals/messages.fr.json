@@ -74,5 +74,14 @@
   "state.APPROVED": "Demande approuvée, exécution en cours.",
   "state.PENDING.expired": "L'échéance est dépassée ; la demande ne peut plus être décidée.",
   "state.unknown": "État : {status}",
-  "badge.mine": "créée par vous"
+  "badge.mine": "créée par vous",
+  "back": "Retour aux demandes",
+  "stub.title": "Signatures de la demande",
+  "stub.requester": "Demande",
+  "stub.second": "Seconde personne",
+  "stub.you": "Vous",
+  "stub.waiting": "En attente d'une seconde personne, jusqu'au {date}",
+  "badge.toValidate": "À valider",
+  "tabs.label": "Statut des demandes",
+  "detail.card": "Détail"
 }

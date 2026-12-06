@@ -318,6 +318,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-314 | `desk_debt_writeoff_open_at` en `SECURITY DEFINER` étroit (migration 0109) | Acceptée, 4 décembre 2026 (mission J, WP06, décision du porteur) ; complète ADR-313 |
 | ADR-315 | Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires : reporté, passage en créance prouvé par les services seulement | Acceptée, 4 décembre 2026 (mission J, décision du porteur) ; écart consigné (OP-N237) |
 | ADR-316 | Couverture de l'émission conforme à la spec : aucun crédit de portefeuille payé hors achat d'UV, écart « converti − en circulation − dépensé − casse » (migration 0110) | Acceptée, 4 décembre 2026 (mission J, revue post-fusion, constats I1 et I2 ; correction demandée par le porteur) ; complète ADR-313 ; lève OP-N242 |
+| ADR-317 | Back-office : sessions en base chiffrées, authentification récente, plafond par adresse, CSP à nonce | Acceptée, 4 décembre 2026 (mission 14b, décision du porteur) ; lève ADR-310 ; écarts consignés (OP-N246) |
+| ADR-318 | Back-office : apparence des maquettes PC v2 (mission 14c) | Acceptée, 6 décembre 2026 (mission 14c, décisions du porteur) ; aucun écart de sécurité ; restes consignés (OP-N247 à OP-N255) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5734,3 +5736,45 @@ base : décision `01M90QNNDJ1AVH3Q8KJVSPC990`). Décrite d'après le code approu
   `src/app/api/bff/**`, `src/server/bff/**`. L'agent qui a écrit le code et ce texte ne vaut pas relecture indépendante.
 - **Références.** ADR-310 (levée), ADR-312 (points 1 et 2 levés ; 3, 4 et 5 ouverts), ADR-311, ADR-78, OP-N230 (levé),
   OP-N232 (resserré), OP-N246, NFR-001, NFR-003, NFR-006.
+
+## ADR-318 — Back-office : apparence des maquettes PC v2 (mission 14c)
+
+Mission 14c `back-office-maquettes-v2-01M95XY3` (refonte visuelle du back-office des missions 14 et 14b). Décisions du
+porteur du 06/12/2026 pour l'unité affichée (WP01) et les entrées sans route (WP04) ; les autres sont de la mission.
+
+- **Statut** : Acceptée, 6 décembre 2026. **Aucun écart qui affaiblit la sécurité** : aucun droit élargi, aucune garde
+  retirée, aucun secret exposé, aucun faux gardé. Les restes (captures, thème non essayé, contradictions
+  maquettes/contrat) sont consignés en OP-N247 à OP-N255.
+- **Contexte.** Les maquettes PC v2 (`docs/maquettes-backoffice-v2/`) redessinent le back-office. La mission change
+  l'apparence seulement : aucune logique d'écriture, garde, session, CSP, relais ni contrat n'est modifié (vérifié à la
+  fin : `git diff` vide sur `src/server`, `src/middleware.ts` et `packages/contracts` depuis le commit du plan).
+- **Décisions.**
+  1. **Maquettes non normatives.** Elles sont sous la règle de priorité de `SPECIFICATION.md` §0.3 : en cas de
+     contradiction avec le contrat (`openapi.yaml`, `x-roles`) ou la spécification, le contrat gagne, et la
+     contradiction est signalée, pas tranchée en silence (voir `carte-ecrans.md` et OP-N254 et OP-N255).
+  2. **Carte des écrans, source unique de la barre.** `src/lib/nav/screen-map.json` (62 écrans des maquettes et 13
+     écrans hors maquette `BO-xx`) fait foi pour la barre de navigation par profil ; une route n'appartient qu'à une
+     seule entrée ; le test `screen-map.test.ts` en valide le schéma, les opérations et les routes.
+  3. **Entrées grisées sans valeur de contrôle (C-005).** Une entrée dont l'écran n'a pas de page, ou dont l'opération
+     n'est pas permise, est grisée ou masquée, mais griser n'est pas protéger : l'API reste seule juge. Aucune garde
+     n'est retirée ni contournée. Les entrées « partiel » sans route servies par un onglet existant mènent à cet onglet
+     quand un événement est choisi (décision du porteur du 06/12/2026) ; sinon elles restent grisées.
+  4. **Suffixe FCFA gardé** contre le « F » des maquettes (décision du porteur du 06/12/2026, ADR-275) : l'unité affichée
+     ne change pas, seule la présentation change.
+  5. **Icônes et polices recopiées, sans dépendance.** Elles sont servies par l'application (aucune origine externe, la
+     CSP est inchangée) ; aucune dépendance n'est ajoutée (C-002) : `package.json` ne change que par le script
+     `gen:screen-map`. Aucun attribut `style` (CSP) ; couleurs et mesures par jetons seulement, l'or réservé à l'action
+     attendue.
+  6. **Thème Keycloak limité à l'apparence** (`tools/keycloak/themes/cashless/login/`, `realm-cashless.json`) : aucun
+     flux d'authentification, aucune exigence de mot de passe ni durée n'est touché ; il est appliqué au Keycloak
+     partagé **par le porteur**, jamais par l'agent. Le thème n'a pas pu être essayé faute de Docker pendant les lots
+     (OP-N248).
+  7. **Coque « Personnel »** (décision du porteur du 06/12/2026, au plan, DM-01M95YFCQF4GT7HV4JNT206NDE).
+     Le profil `STAFF` (rôles `CASHIER` et `PERSONALIZER`, `src/lib/nav/profile.ts`) a sa propre coque et sa
+     barre tirée de la carte ; elle n'ouvre aucune opération de plus : les entrées restent celles que la carte
+     `x-roles` ouvre au rôle.
+- **Conséquences.** Comparaison aux maquettes sur la structure et les composants, pas au pixel (NFR-001) ; captures
+  de relecture dans `docs/maquettes-backoffice-v2/captures-14c/` (OP-N247). Lignes de plus de 100 caractères
+  (commentaires, chaînes de classes) à reformater à la fusion (OP-N252).
+- **Références.** ADR-275, ADR-317 (relais et CSP inchangés), ADR-78 (pile), `SPECIFICATION.md` §0.3, spec de la mission
+  (C-001 à C-008, FR-019, NFR-001), `docs/maquettes-backoffice-v2/carte-ecrans.md`.

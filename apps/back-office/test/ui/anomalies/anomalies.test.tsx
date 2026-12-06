@@ -69,6 +69,17 @@ describe('liste des anomalies', () => {
     expect(screen.getAllByText(/2\s500\sUV/).length).toBeGreaterThan(0);
   });
 
+  it('« À traiter » (or) seulement si la personne peut classer, sans attribut style', async () => {
+    mockGet.mockResolvedValue(page(cash, gap, done));
+    const { container } = renderWithShell(<AnomaliesList />, { roles: ['ORGANIZER_ADMIN'] });
+    await screen.findByText('Trou de séquence', { selector: 'td' });
+    expect(screen.getAllByText('À traiter')).toHaveLength(1);
+    expect(screen.getByText('À traiter').className).toMatch(/goldink/);
+    expect(screen.getByText('Ouverte', { selector: 'span' }).className).toMatch(/orange/); // gap : non classable
+    expect(screen.getByText('Traitée', { selector: 'span' }).className).toMatch(/green/);
+    expect(container.querySelector('[style]')).toBeNull();
+  });
+
   it('sans le rôle : accès refusé, aucun bouton, aucun appel', async () => {
     mockGet.mockResolvedValue(page(cash));
     renderWithShell(<AnomaliesList />, { roles: ['SUPERVISOR'] });
@@ -160,7 +171,7 @@ describe('classement', () => {
       .mockResolvedValueOnce({});
     await userEvent.type(screen.getByLabelText(/Motif/), 'Motif');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
-    await screen.findByText(/./, { selector: '.border-red-200' });
+    await screen.findByRole('alert');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
     await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(2));
     const k1 = mockPost.mock.calls[0][3].idempotencyKey;
@@ -172,7 +183,7 @@ describe('classement', () => {
     mockPost.mockRejectedValue(new ApiFailure({ status: 0, code: 'NETWORK_ERROR' }));
     await userEvent.type(screen.getByLabelText(/Motif/), 'Motif');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
-    await screen.findByText(/./, { selector: '.border-red-200' });
+    await screen.findByRole('alert');
     await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     await userEvent.click(screen.getByRole('button', { name: 'Classer traitée' }));
     await userEvent.type(screen.getByLabelText(/Motif/), 'Motif');

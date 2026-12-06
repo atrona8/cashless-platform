@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Banner } from '@/components/ui/banner';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { KeyFigures } from '@/components/ui/key-figures';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorBanner } from '@/components/error-banner';
 import { Money } from '@/components/money';
@@ -30,7 +31,7 @@ export function ReconciliationTab({ event }: { event: FinanceEvent }) {
   const accounts = q.data?.data ?? [];
   return (
     <section className="space-y-4">
-      <p className="text-sm text-slate-600">{t('reconciliation.help')}</p>
+      <p className="text-sm text-ink2">{t('reconciliation.help')}</p>
       <StatementImport event={event} accounts={accounts} onImported={setImported} />
       {imported ? (
         <Banner tone="info">
@@ -47,33 +48,40 @@ export function ReconciliationTab({ event }: { event: FinanceEvent }) {
       {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.data && q.data.data.length === 0 ? <EmptyState text={t('reconciliation.empty')} /> : null}
       {q.data?.data.map((a) => (
-        <Card key={a.account_id} className="space-y-2 p-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">{t('reconciliation.account', { id: a.account_id })}</h2>
+        <Card key={a.account_id}>
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle>{t('reconciliation.account', { id: a.account_id })}</CardTitle>
             <Badge tone={a.reconciled ? 'ok' : 'danger'}>
               {a.reconciled ? t('reconciliation.ok') : t('reconciliation.ko')}
             </Badge>
-          </div>
-          <dl className="grid max-w-xl grid-cols-2 gap-x-6 gap-y-1 text-sm">
-            <dt>{t('reconciliation.lines')}</dt>
-            <dd className="tabular-nums">{a.lines_total}</dd>
-            <dt>{t('reconciliation.unmatched')}</dt>
-            <dd className="tabular-nums">{a.lines_unmatched}</dd>
-            <dt>{t('reconciliation.statementDate')}</dt>
-            <dd>{a.statement_date ?? none}</dd>
-            <dt>{t('reconciliation.statementBalance')}</dt>
-            <dd>
-              {a.statement_balance === null || a.statement_balance === undefined ? (
-                none
-              ) : (
-                <Money minor={a.statement_balance} currency={a.currency} />
-              )}
-            </dd>
-            <dt>{t('reconciliation.ledgerBalance')}</dt>
-            <dd>
-              <Money minor={a.ledger_balance} currency={a.currency} />
-            </dd>
-          </dl>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <KeyFigures
+              items={[
+                {
+                  label: t('reconciliation.statementBalance'),
+                  value:
+                    a.statement_balance === null || a.statement_balance === undefined ? (
+                      none
+                    ) : (
+                      <Money minor={a.statement_balance} currency={a.currency} figures />
+                    ),
+                },
+                {
+                  label: t('reconciliation.ledgerBalance'),
+                  value: <Money minor={a.ledger_balance} currency={a.currency} figures />,
+                },
+              ]}
+            />
+            <dl className="grid max-w-xl grid-cols-2 gap-x-6 gap-y-1 text-sm">
+              <dt className="text-ink2">{t('reconciliation.lines')}</dt>
+              <dd className="tabular-nums">{a.lines_total}</dd>
+              <dt className="text-ink2">{t('reconciliation.unmatched')}</dt>
+              <dd className="tabular-nums">{a.lines_unmatched}</dd>
+              <dt className="text-ink2">{t('reconciliation.statementDate')}</dt>
+              <dd>{a.statement_date ?? none}</dd>
+            </dl>
+          </CardContent>
         </Card>
       ))}
       <StatementLines event={event} accounts={accounts} />

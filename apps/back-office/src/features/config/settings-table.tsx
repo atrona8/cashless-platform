@@ -46,7 +46,7 @@ export function SettingsTable({
         <TBody>
           {rows.length === 0 ? (
             <TR>
-              <TD colSpan={4} className="text-slate-600">
+              <TD colSpan={4} className="text-ink2">
                 {t('table.empty')}
               </TD>
             </TR>
@@ -70,7 +70,7 @@ export function SettingsTable({
                 <TD>
                   <select
                     aria-label={t('col.type')}
-                    className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+                    className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm"
                     value={r.type}
                     disabled={lock}
                     onChange={(e) => setType(r, e.target.value as ValueType)}
@@ -86,7 +86,7 @@ export function SettingsTable({
                   {r.type === 'boolean' ? (
                     <select
                       aria-label={t('col.value')}
-                      className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+                      className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm"
                       value={r.text}
                       disabled={lock}
                       aria-invalid={invalid}
@@ -105,12 +105,12 @@ export function SettingsTable({
                     />
                   )}
                   {err ? (
-                    <p role="alert" className="mt-1 text-xs text-red-700">
+                    <p role="alert" className="mt-1 text-xs text-red">
                       {t(`error.${err}`)}
                     </p>
                   ) : null}
                   {mine.map((v, i) => (
-                    <p key={i} role="alert" className="mt-1 text-xs text-red-700">
+                    <p key={i} role="alert" className="mt-1 text-xs text-red">
                       {t('violation', {
                         rule: v.rule,
                         requested: JSON.stringify(v.requested) ?? '—',

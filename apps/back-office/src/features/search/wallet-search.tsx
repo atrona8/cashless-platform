@@ -2,6 +2,8 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -32,27 +34,34 @@ export function WalletSearch({ initialWalletId }: { initialWalletId: string }) {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-        <div className="min-w-64 flex-1 space-y-1">
-          <Label htmlFor="wallet-id">{t('wallet.id')}</Label>
-          <Input
-            id="wallet-id"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            autoComplete="off"
-          />
-        </div>
-        <Button type="submit">{tc('actions.search')}</Button>
-      </form>
+      <Card>
+        <CardContent className="pt-6">
+          <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+            <div className="min-w-64 flex-1 space-y-1">
+              <Label htmlFor="wallet-id">{t('wallet.id')}</Label>
+              <Input
+                id="wallet-id"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <Button type="submit">
+              <Icon name="search" size={16} />
+              {tc('actions.search')}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
       {invalid ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-red">
           {t('wallet.invalid')}
         </p>
       ) : null}
       {active ? (
         <WalletView walletId={active} />
       ) : (
-        <p className="text-sm text-slate-600">{t('wallet.empty')}</p>
+        <p className="text-sm text-ink2">{t('wallet.empty')}</p>
       )}
     </div>
   );

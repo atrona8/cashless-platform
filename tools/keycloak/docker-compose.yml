@@ -22,3 +22,4 @@ services:
       CASHLESS_DEMO_PASSWORD: ${CASHLESS_DEMO_PASSWORD:?voir .env.example}
     volumes:
       - ./realm-cashless.json:/opt/keycloak/data/import/realm-cashless.json:ro
+      - ./themes/cashless:/opt/keycloak/themes/cashless:ro

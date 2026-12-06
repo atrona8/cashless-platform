@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { KeyValueList } from '@/components/ui/key-value';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -45,7 +46,7 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
     queryFn: () =>
       bffGet<Ok<'getPspConfiguration'>>('getPspConfiguration', { psp_config_id: pspConfigId }),
   });
-  if (q.isPending) return <p className="text-sm text-slate-600">{tc('loading')}</p>;
+  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const d = q.data;
   const none = t('none');
@@ -57,14 +58,7 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
       <PageHeader
         title={`${t('detail.title')} ${enumLabel(t, 'method', d.method)}`}
         subtitle={enumLabel(t, 'provider', d.provider)}
-        actions={
-          <Link
-            className="text-sm text-blue-700 underline"
-            href={`/${locale}/psp/${d.organizer_id}`}
-          >
-            {t('back')}
-          </Link>
-        }
+        back={{ href: `/${locale}/psp/${d.organizer_id}`, label: t('back') }}
       />
       {outcome?.kind === 'created' ? (
         <Banner tone="info" className="mb-4">
@@ -108,41 +102,46 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
       ) : null}
       <Card>
         <CardContent className="pt-6">
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <F label={t('col.status')}>
-              <Badge tone={PSP_TONES[d.status] ?? 'neutral'}>
-                {enumLabel(t, 'status', d.status)}
-              </Badge>
-            </F>
-            <F label={t('col.default')}>{d.is_default ? t('yes') : t('no')}</F>
-            <F label={t('f.holder')}>{d.holder_party_id}</F>
-            {/* Référence rendue par l'API au seul OPERATOR_ADMIN : affichée telle quelle si présente, sinon
-                rien (aucune déduction, aucun message). */}
-            {d.secret_ref ? (
-              <F label={t('f.secretRef')}>
-                <code>{d.secret_ref}</code>
-                <span className="block text-xs text-slate-500">{t('f.secretRef.hint')}</span>
-              </F>
-            ) : null}
-            <F label={t('f.complianceRef')}>{d.compliance_ref ?? none}</F>
-            <F label={t('col.version')}>{d.version}</F>
-            <F label={t('col.validFrom')}>{when(d.valid_from)}</F>
-            <F label={t('f.validUntil')}>{when(d.valid_until)}</F>
-            <F label={t('f.createdBy')}>{d.created_by}</F>
-            <F label={t('f.createdAt')}>{when(d.created_at)}</F>
-            <F label={t('f.approvedBy')}>{d.approved_by ?? none}</F>
-          </dl>
+          <KeyValueList
+            items={[
+              {
+                label: t('col.status'),
+                value: (
+                  <Badge tone={PSP_TONES[d.status] ?? 'neutral'}>
+                    {enumLabel(t, 'status', d.status)}
+                  </Badge>
+                ),
+              },
+              { label: t('col.default'), value: d.is_default ? t('yes') : t('no') },
+              { label: t('f.holder'), value: d.holder_party_id },
+              // Référence rendue par l'API au seul OPERATOR_ADMIN : affichée telle quelle si présente,
+              // sinon rien (aucune déduction, aucun message).
+              ...(d.secret_ref
+                ? [
+                    {
+                      label: t('f.secretRef'),
+                      value: (
+                        <>
+                          <code>{d.secret_ref}</code>
+                          <span className="block text-[12.5px] text-ink3">
+                            {t('f.secretRef.hint')}
+                          </span>
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+              { label: t('f.complianceRef'), value: d.compliance_ref ?? none },
+              { label: t('col.version'), value: d.version },
+              { label: t('col.validFrom'), value: when(d.valid_from) },
+              { label: t('f.validUntil'), value: when(d.valid_until) },
+              { label: t('f.createdBy'), value: d.created_by },
+              { label: t('f.createdAt'), value: when(d.created_at) },
+              { label: t('f.approvedBy'), value: d.approved_by ?? none },
+            ]}
+          />
         </CardContent>
       </Card>
     </>
-  );
-}
-
-function F({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
   );
 }

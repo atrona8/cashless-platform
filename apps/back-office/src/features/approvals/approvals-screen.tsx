@@ -9,11 +9,12 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
+import { Tabs } from '@/components/ui/tabs';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { canDecide } from './can-decide';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 
 type Approval = components['schemas']['ApprovalRequest'];
@@ -51,7 +52,8 @@ function ApprovalsList() {
   const t = useT(APPROVALS_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
-  const myId = useStaff().profile.user_id;
+  const staff = useStaff();
+  const myId = staff.profile.user_id;
   const action = useSearchParams()?.get('action') ?? undefined;
   const [status, setStatus] = useState<string>('PENDING');
   const list = useCursorList<Approval>('listApprovalRequests', {
@@ -62,25 +64,20 @@ function ApprovalsList() {
   return (
     <>
       <PageHeader title={t('title')} />
-      <div className="mb-4 flex items-center gap-2">
-        <Label htmlFor="approval-status">{t('filter.status')}</Label>
-        <select
-          id="approval-status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
-        >
-          <option value="">{t('filter.all')}</option>
-          {APPROVAL_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {enumLabel(t, 'status', s)}
-            </option>
-          ))}
-        </select>
+      <div className="mb-4">
+        <Tabs
+          label={t('tabs.label')}
+          current={status}
+          onSelect={setStatus}
+          items={[
+            { key: '', label: t('filter.all') },
+            ...APPROVAL_STATUSES.map((s) => ({ key: s, label: enumLabel(t, 'status', s) })),
+          ]}
+        />
       </div>
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
-        <p className="text-sm text-slate-600">{tc('loading')}</p>
+        <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<Approval>
           emptyText={t('empty')}
@@ -92,7 +89,7 @@ function ApprovalsList() {
               header: t('col.action'),
               cell: (a) => (
                 <Link
-                  className="text-blue-700 underline"
+                  className="font-semibold text-ink underline"
                   href={`/${locale}/approvals/${a.approval_request_id}`}
                 >
                   {enumLabel(t, 'action', a.action)}
@@ -106,7 +103,7 @@ function ApprovalsList() {
                 <>
                   {a.requested_by.slice(0, 8)}
                   {a.requested_by === myId ? (
-                    <span className="ml-2 text-xs text-slate-500">{t('badge.mine')}</span>
+                    <span className="ml-2 text-xs text-ink3">{t('badge.mine')}</span>
                   ) : null}
                 </>
               ),
@@ -125,7 +122,7 @@ function ApprovalsList() {
                   <>
                     <DateTime iso={a.expires_at} />
                     {a.status === 'PENDING' ? (
-                      <span className="ml-2 text-xs text-slate-500">
+                      <span className="ml-2 text-xs text-ink3">
                         {h > 0 ? t('expiresIn', { h }) : t('expired')}
                       </span>
                     ) : null}
@@ -136,11 +133,14 @@ function ApprovalsList() {
             {
               key: 'status',
               header: t('col.status'),
-              cell: (a) => (
-                <Badge tone={STATUS_TONES[a.status] ?? 'neutral'}>
-                  {enumLabel(t, 'status', a.status)}
-                </Badge>
-              ),
+              cell: (a) =>
+                canDecide(a, myId, staff.can, now) ? (
+                  <Badge tone="gold">{t('badge.toValidate')}</Badge>
+                ) : (
+                  <Badge tone={STATUS_TONES[a.status] ?? 'neutral'}>
+                    {enumLabel(t, 'status', a.status)}
+                  </Badge>
+                ),
             },
           ]}
         />

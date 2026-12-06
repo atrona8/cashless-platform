@@ -11,7 +11,7 @@ export function EmptyState({
 }) {
   const t = useCommonT();
   return (
-    <div className="rounded-md border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
+    <div className="rounded-r2 border border-line bg-surface p-8 text-center text-sm text-ink2">
       {text ?? t(messageKey)}
     </div>
   );

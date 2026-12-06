@@ -1,0 +1,227 @@
+{
+  "mission_slug": "back-office-maquettes-v2-01M95XY3",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP01 approuv\u00e9 : jetons @theme, next/font/local, test CSP inchang\u00e9 vert ; contr\u00f4le T049 (aucune couleur en dur hors globals.css)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:39:11.551545+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP04 : shell.test.tsx, nav-model.test.ts ; contr\u00f4le positif (14/20 tests \u00e9chouent sur l'ancienne coque)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:39:21.414924+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP04 : nav-model.test.ts (\u00e9tats soon/forbidden), shell.test.tsx (aria-disabled, non focalisable)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:39:31.195086+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP04 : nav-regression.test.tsx, ancienne barre fig\u00e9e en dur, contr\u00f4le positif refait par le relecteur",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:39:41.061646+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP04 : profile.test.ts, test sessionStorage bo.space (cl\u00e9 forg\u00e9e sans effet sur can)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:39:50.894863+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP04 : shell.test.tsx (fil d'Ariane, s\u00e9lecteur d'\u00e9v\u00e9nement, un seul appel listEvents)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:00.709974+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP02 components-v2.test.tsx ; WP05 \u00e0 WP09 approuv\u00e9s ; captures-14c/index.md (relecture humaine OP-N247)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:10.659150+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP02 Badge = mot color\u00e9 ; tests devices/media/anomalies (pas de pastille)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:20.574954+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP01 format.test.ts (U+2212, U+00A0, FCFA, dates) ; contr\u00f4le positif 9/11 \u00e9checs sur l'ancien format.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:30.431764+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "Relectures WP02 \u00e0 WP09 : or r\u00e9serv\u00e9 \u00e0 l'action attendue (\u00c0 valider, \u00c0 rapprocher, \u00c0 traiter, entr\u00e9e active)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:40.276944+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP05 stub.test.tsx ; contr\u00f4le positif 8 tests \u00e9chouent sur l'ancien d\u00e9tail ; canDecide unique",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:50.123798+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP06 event-track.test.tsx (6 \u00e9tats, valeur inconnue, un seul aria-current=step)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:40:59.991466+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP01 icon.test.tsx (32 ic\u00f4nes, aucun style, licence ISC) ; package.json sans d\u00e9pendance",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:41:09.787197+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "tools/keycloak/verifier-theme.sh OK le 06/12/2026 sur kc-theme-14c ; captures-14c/COM-01-theme-keycloak.png",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:41:19.596893+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "verifier-theme.sh (champs #username #password #kc-login, aucun script ajout\u00e9) ; diff royaume = loginTheme seul",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:41:29.459183+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP03 screen-map.test.ts (62 identifiants, sch\u00e9ma, routes, op\u00e9rations) ; carte-ecrans.md r\u00e9g\u00e9n\u00e9r\u00e9",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:41:39.258080+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "WP03/WP04 : barre construite depuis SCREEN_MAP (nav-model.ts), test de coh\u00e9rence",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:41:49.071596+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "i18n-keys.test.ts vert sur la lane finale (fr et en)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:41:58.955962+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Verify FR-019 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "Lane finale : 509 tests UI et 396 tests serveur verts, build OK ; diff vide sur server, middleware, contrats depuis 054790a2",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-06T17:42:08.839729+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "NI-001",
+      "description": "Aucun attribut style en ligne dans le back-office (CSP \u00e0 nonce), code de la lane finale",
+      "verification_method": "grep_absence",
+      "verification_command": "style={",
+      "result": "confirmed_absent",
+      "evidence": "grep found zero matches",
+      "scope": ".worktrees/back-office-maquettes-v2-01M95XY3-lane-k/apps/back-office/src"
+    },
+    {
+      "invariant_id": "NI-002",
+      "description": "Aucune couleur slate de l'ancien style dans le back-office (jetons des maquettes seulement), code de la lane finale",
+      "verification_method": "grep_absence",
+      "verification_command": "slate-",
+      "result": "confirmed_absent",
+      "evidence": "grep found zero matches",
+      "scope": ".worktrees/back-office-maquettes-v2-01M95XY3-lane-k/apps/back-office/src"
+    },
+    {
+      "invariant_id": "NI-003",
+      "description": "Aucune couleur blue de l'ancien style dans le back-office, code de la lane finale",
+      "verification_method": "grep_absence",
+      "verification_command": "blue-",
+      "result": "confirmed_absent",
+      "evidence": "grep found zero matches",
+      "scope": ".worktrees/back-office-maquettes-v2-01M95XY3-lane-k/apps/back-office/src"
+    }
+  ]
+}

@@ -69,5 +69,6 @@
   "reinstate.summary": "Reinstatement is a two-person request: nothing changes until another person approves it.",
   "reason.label": "Reason (required, 500 characters at most)",
   "reinstate.created": "Request created: the wristband does not change until another person approves.",
-  "reinstate.link": "Open the request"
+  "reinstate.link": "Open the request",
+  "detail.back": "Back to wristbands"
 }

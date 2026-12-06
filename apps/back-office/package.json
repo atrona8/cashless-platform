@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "db:create": "node scripts/db-create.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "gen:roles": "node scripts/gen-operation-roles.mjs"
+    "gen:roles": "node scripts/gen-operation-roles.mjs",
+    "gen:screen-map": "node scripts/gen-screen-map-md.mjs"
   },
   "dependencies": {
     "@cashless/contracts": "*",

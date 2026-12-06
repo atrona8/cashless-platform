@@ -37,7 +37,7 @@ function readText(file: File): Promise<string> {
   });
 }
 
-const FIELD = 'block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm';
+const FIELD = 'block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm';
 
 /** Bouton « Importer un relevé » (masqué sans droit : confort, l'API juge) et son dialogue. */
 export function StatementImport({
@@ -164,7 +164,7 @@ function ImportDialog({
       confirmLabel={t('import.confirm')}
       summary={
         <div className="space-y-3">
-          <p className="text-xs text-slate-500">{t('import.help', { header: CSV_HEADER })}</p>
+          <p className="text-xs text-ink3">{t('import.help', { header: CSV_HEADER })}</p>
           <div>
             <Label htmlFor="import-account">{t('import.account')}</Label>
             <select
@@ -219,10 +219,10 @@ function ImportDialog({
               className="block w-full text-sm"
               onChange={(e) => void onFile(e)}
             />
-            {fileName ? <p className="mt-1 text-xs text-slate-500">{fileName}</p> : null}
+            {fileName ? <p className="mt-1 text-xs text-ink3">{fileName}</p> : null}
           </div>
           {errors.length > 0 ? (
-            <ul role="alert" className="list-disc space-y-1 pl-5 text-xs text-red-700">
+            <ul role="alert" className="list-disc space-y-1 pl-5 text-xs text-red">
               {errors.map((m, i) => (
                 <li key={i}>{m}</li>
               ))}

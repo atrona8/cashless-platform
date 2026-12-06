@@ -59,7 +59,7 @@ function EventsTable({ operatorId }: { operatorId: string }) {
           <Label htmlFor="events-status">{t('filter.status')}</Label>
           <select
             id="events-status"
-            className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            className="mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             value={status}
             onChange={(e) => setStatus(e.target.value as EventStatus | '')}
           >
@@ -85,7 +85,7 @@ function EventsTable({ operatorId }: { operatorId: string }) {
               header: t('col.name'),
               cell: (e) => (
                 <Link
-                  className="font-medium text-blue-700 hover:underline"
+                  className="font-semibold text-ink hover:underline"
                   href={`/${locale}/events/${e.event_id}`}
                 >
                   {e.name}
@@ -96,7 +96,11 @@ function EventsTable({ operatorId }: { operatorId: string }) {
               key: 'status',
               header: t('col.status'),
               cell: (e) => (
-                <Badge tone={eventStatusTone(e.status)}>{t(`status.${e.status}`)}</Badge>
+                <Badge tone={eventStatusTone(e.status)}>
+                  {(EVENT_STATUSES as string[]).includes(e.status)
+                    ? t(`status.${e.status}`)
+                    : e.status}
+                </Badge>
               ),
             },
             {

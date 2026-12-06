@@ -1,9 +1,8 @@
 'use client';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AccessDenied } from '@/components/access-denied';
 import { PageHeader } from '@/components/page-header';
-import { cn } from '@/lib/cn';
+import { Tabs } from '@/components/ui/tabs';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { OperationId } from '@/generated/operation-roles';
@@ -34,23 +33,17 @@ export function SearchScreen() {
   return (
     <>
       <PageHeader title={t('title')} />
-      <nav aria-label={t('tabs.label')} className="mb-6 flex gap-2 border-b border-slate-200">
-        {allowed.map((x) => (
-          <Link
-            key={x.key}
-            href={`/${locale}/search?tab=${x.key}`}
-            aria-current={x.key === active ? 'page' : undefined}
-            className={cn(
-              'px-3 py-2 text-sm font-medium',
-              x.key === active
-                ? 'border-b-2 border-blue-600 text-blue-700'
-                : 'text-slate-600 hover:text-slate-900',
-            )}
-          >
-            {t(`tab.${x.key}`)}
-          </Link>
-        ))}
-      </nav>
+      <div className="mb-6">
+        <Tabs
+          label={t('tabs.label')}
+          current={active}
+          items={allowed.map((x) => ({
+            key: x.key,
+            label: t(`tab.${x.key}`),
+            href: `/${locale}/search?tab=${x.key}`,
+          }))}
+        />
+      </div>
       {active === 'media' ? <MediaSearch /> : null}
       {active === 'wallet' ? <WalletSearch initialWalletId={walletId} /> : null}
       {active === 'customer' ? <CustomerSearch /> : null}

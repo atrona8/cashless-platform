@@ -68,16 +68,16 @@ export function ClassifyDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="classify-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
     >
       <form
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-md rounded-r2 bg-surface p-6"
         onSubmit={(e) => {
           e.preventDefault();
           void send();
         }}
       >
-        <h2 id="classify-title" className="mb-4 text-lg font-semibold">
+        <h2 id="classify-title" className="mb-4 text-[17px] font-semibold text-ink">
           {t('classify.title')}
         </h2>
         <Label htmlFor="classify-reason">{t('classify.reason')}</Label>
@@ -89,8 +89,8 @@ export function ClassifyDialog({
           aria-invalid={Boolean(fieldError)}
           onChange={(e) => setReason(e.target.value)}
         />
-        <div className="mt-1 flex justify-between text-xs text-slate-500">
-          <span role={fieldError ? 'alert' : undefined} className="text-red-700">
+        <div className="mt-1 flex justify-between text-xs text-ink3">
+          <span role={fieldError ? 'alert' : undefined} className="text-red">
             {fieldError ? fieldError.message : ''}
           </span>
           <span>{t('classify.counter', { n: reason.length })}</span>

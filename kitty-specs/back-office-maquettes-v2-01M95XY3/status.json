@@ -1,0 +1,386 @@
+{
+  "event_count": 93,
+  "last_event_id": "01M967T2YMVS4YQQ3J6R7GMQ61",
+  "materialized_at": "2026-12-06T17:53:13.173046+00:00",
+  "mission_number": "17",
+  "mission_slug": "back-office-maquettes-v2-01M95XY3",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 11,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967S6B7ECG50TEAKABWPF0P",
+      "last_transition_at": "2026-12-06T17:52:43.880052+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Socle livré. Contraste ink3 (#6E6E76) : 5,05:1 sur surface, 4,64:1 sur canvas (OK 14 px), 4,44:1 sur sunk (sous 4,5 : ink3 sur sunk réservé au texte >= 18 px). Hors carte : test/ui/finance/finance.test.tsx l.110, 187, 188 (tiret ASCII -> U+2212). A SIGNALER : test/ui/events/events.test.tsx l.38 (/05\\/12\\/2026/ -> format '5 déc., ...') est cassé et appartient a WP06, non corrige. components.test.tsx (WP02) n'a pas casse : 'Money suit la langue' passe tel quel (1,500 FCFA en en). 32 icones, aucune manquante. Controle positif FR-009 : ancien format.ts -> 9 tests rouges sur 11. csp.test.ts vert, package.json inchange.",
+        "Relecture WP01 conforme : formats verifies (U+2212 avant nombre, U+00A0 avant FCFA, annee si differente), polices locales branchees, aucun style, csp/middleware/package*.json/openapi inchanges, ui 32 suites OK, securite OK, typecheck et eslint 0. Reserve mineure : ink3 sur sunk = 4,44 (<4,5), usage a eviter pour du texte courant sur sunk."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP01-socle-visuel/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP01-socle-visuel/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 21584,
+      "shell_pid_created_at": "1796573247.451962",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SEZK6JVHS27NQTPKERM1",
+      "last_transition_at": "2026-12-06T17:52:52.723531+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Propriétés ajoutées: Button variant ok + icon; Badge ton gold + StatusWord; Banner tons success et gold; PageHeader back; CardFooter. Nouveaux: KeyFigures, Tabs, KeyValueList, ListRow. Aucune retouche hors carte, aucune icône ajoutée. Aucune attente de test existante modifiée. À signaler: 3 tests d'écran cassés sur des classes (anomalies.test.tsx 163/175 border-red-200 -> WP07/lot anomalies; finance.test.tsx 188 span.rounded-md -> WP07; devices.test.tsx 53/54/129 amber/slate -> WP08). Contrôle positif FR non concerné.",
+        "Relecture : 5 tests rouges attendus (classes anciennes), diff des fichiers a comportement = presentation seule, typecheck/eslint/prettier rc=0."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP02-composants/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP02-composants/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30332,
+      "shell_pid_created_at": "1796573709.113073",
+      "subtasks": {
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967S97WZPYHS9SYYG3174PC",
+      "last_transition_at": "2026-12-06T17:52:46.844760+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "62 ecrans: 2 servis, 20 partiels, 40 manquants + 13 BO-xx. Retouche hors carte: ligne gen:screen-map de apps/back-office/package.json (avertissement de garde de portee attendu). Cas douteux et contradictions: voir compte rendu. Controles: eslint 0, prettier 0, typecheck 0, jest test/ui/nav 96 verts.",
+        "cycle 1 : COM-04, COM-05 partiels ; impasse MCH-02 notée",
+        "Cycle 2 conforme : COM-04 et COM-05 partiels avec manques exacts, impasse MCH-02 notee ; carte regeneree (diff vide), jest nav 96/96, typecheck 0. Reserves WP04 non bloquantes : (1) entrees partiel avec route null (OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19, SUP-06, SUP-09, MCH-07) seront grisees soon alors que BO-12 sert l'essentiel de ORG-18, ORG-19, SUP-09 ; /finance/[eventId] n'a aucune entree de barre (BO-12 nav nul), comme l'ancien menu ; (2) routes a parametre (ORG-03 [eventId]) : WP04 doit fournir l'eventId ; (3) entree MCH-02 /sales sans eventId = page vide pour MERCHANT_ADMIN (pas de listEvents) ; a signaler au porteur si gênant pour la demo."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP03-carte-ecrans/review-cycle-2.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP03-carte-ecrans/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 24801,
+      "shell_pid_created_at": "1796573347.940709",
+      "subtasks": {
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done",
+        "T016": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SHTA5RR7S9F8EEC3XGZG",
+      "last_transition_at": "2026-12-06T17:52:55.626960+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Coque par profil livrée. Controles positifs : FR-002 (14 des 20 tests de shell.test.tsx echouent sur l'ancienne coque restauree), FR-004 (nav-regression echoue si ORG-15 est grise, + controle DOM integre). Importeurs de lib/nav.ts : seulement shell.tsx, dashboard.tsx, nav-ecritures.test.tsx (tous dans le lot). Cles nav.* gardees : nav.events/anomalies/devices/approvals servent de libelles et e2e/demo/parcours.spec.ts les lit ; retiree : shell.signedInAs. Ecarts : (1) le groupe event sans evenement choisi garde les entrees sans parametre (ORG-09 devices, ORG-15 anomalies), sinon FR-004 perdait /devices et /anomalies pour ORG et OPE ; (2) langue seulement en barre du haut (un seul lien, tests); (3) MCH-02 grise (impasse); (4) pas de pastilles de nombre; (5) choisir un autre evenement tronque ce qui suit l'eventId (session de caisse). Onglets: ORG-18, OPE-09 -> payouts, ORG-19, MCH-07 -> statement, SUP-09 -> cash. 5 tests rouges attribues a WP07/WP08 restent rouges. Aucun ecart de securite.",
+        "Relecture WP04 conforme. Controle positif FR-004 refait (ORG-15 et BO-06 grises : 5 echecs, rétabli, arbre propre). layout.tsx et RequireOperation intacts (aucun diff). Ecarts acceptes : (1) devices/anomalies gardes dans le groupe event hors evenement ; (2) cles nav.* conservees pour e2e ; (3) langue en barre du haut seulement ; (4) MCH-02 grisee (impasse) ; (5) aucune pastille ; (6) changer d'evenement tronque la suite de la route ; (7) fil d'Ariane Detail sans identifiant ; (8) event.status.* identiques a WP06 ; TAB_SERVED (ORG-18/OPE-09 payouts, ORG-19/MCH-07 statement, SUP-09 cash), OPE-06, OPE-07, ORG-04, SUP-06 soon. 5 rouges attendus WP07/WP08 (anomalies 2, devices 2, finance 1). Reserve non bloquante : ~35 lignes > 100 car. (commentaires et classes), prettier --check OK."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP04-coque-profil/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP04-coque-profil/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 56706,
+      "shell_pid_created_at": "1796574744.288842",
+      "subtasks": {
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T021": "done",
+        "T022": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SMN7WC9SEWZ1A7TB469K",
+      "last_transition_at": "2026-12-06T17:52:58.535372+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Talon TwoSignatureStub + detail + liste. Hors carte: bloc CSS unique stub (WP05) dans globals.css (exception interfaces 7; garde ACTIVE_WP_SCOPE en avertissement). Nouveau can-decide.ts (extrait en lecture seule des conditions du panneau, panneau non modifie). Table status->talon: PENDING->waiting (ou expired si expires_at depasse), APPROVED/EXECUTED->approved, REJECTED->rejected, EXPIRED->expired, FAILED et inconnu->other (libelle API/valeur brute); contrat: enum PENDING,APPROVED,REJECTED,EXPIRED,EXECUTED,FAILED, aucun ecart. Prop facultative label ajoutee au talon (i18n). Liste: Tabs a la place du select (7 onglets). Aucune attente de test existante changee. Controle positif FR-011: 8 tests du talon echouent sur l'ancien approval-detail. decision-panel.tsx: 1 classe (fond du pre); use-decision.ts intact. Aucune icone ajoutee.",
+        "cycle 1 : canDecide unique",
+        "Cycle 2 : panneau et liste partagent canDecide (diff du panneau = import + offerChoice + remplacement), test canDecide complet, label du talon obligatoire, typecheck rc=0, jest 108/108."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP05-approbations-talon/review-cycle-2.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP05-approbations-talon/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 53260,
+      "shell_pid_created_at": "1796574620.905316",
+      "subtasks": {
+        "T023": "done",
+        "T024": "done",
+        "T025": "done",
+        "T026": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SQGWC7PSW0BE5Z9XCKWN",
+      "last_transition_at": "2026-12-06T17:53:01.468975+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Piste EventTrack (classes Tailwind, prop stepLabel/ariaLabel ajoutees, facultatives en usage), evenements et ventes restyles. Libelles status.* alignes I1 (Fin des ventes, Cloture). EventStatus du contrat: DRAFT LIVE CLOSING RECONCILING SETTLING CLOSED. Chiffres cles: Debut, Fin, Devise (champs de getEvent deja lus), aucun appel ajoute. Attente de test: events.test.tsx (structure piste, ajout), aucun cas retire. Aucune retouche hors carte, aucune icone ajoutee.",
+        "Relecture WP06 : conforme. jest events/sales/i18n 39 verts, tsc 0, eslint 0. Aucun appel d'API ajouté, aucun style, or seulement sur l'étape en cours, dates dans le fuseau de l'événement, aucun test retiré."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP06-evenements-ventes/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP06-evenements-ventes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 39918,
+      "shell_pid_created_at": "1796574203.776177",
+      "subtasks": {
+        "T027": "done",
+        "T028": "done",
+        "T029": "done",
+        "T030": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967STBSRHGVPRB3H6GF1R15",
+      "last_transition_at": "2026-12-06T17:53:04.377726+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Finances restylées. Onglets: les 6 clés de tabs.ts, liens ?tab= inchangés (Tabs en liens). Chiffres clés: soldes (wallet_count, paid_total, promo_total de getEventRemainingBalances), solde du relevé (closing_balance), soldes relevé/grand livre par compte (getLedgerReconciliation). Hors carte: finance-table.tsx (nouveau, colonnes de montants à droite, dans features/finance), clé de message back. Test: finance.test.tsx l.188 sélecteur span.text-red; assertion ajoutée sur l'état or À rapprocher. Données des PNG non servies: pas d'export CSV dans l'en-tête (les exports restent par onglet), pas de filtre par période, pas d'agrégats par commerçant.",
+        "Relecture WP07 : conforme. Fichiers a logique sans diff, liens ?tab= et cles d'onglet inchanges, aucun appel ajoute, etat or sous canMatch && !matched, tests 55/55, typecheck/eslint/prettier rc=0."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP07-finances/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP07-finances/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 54361,
+      "shell_pid_created_at": "1796574651.701099",
+      "subtasks": {
+        "T031": "done",
+        "T032": "done",
+        "T033": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SX78YDMYREDCP2P279WR",
+      "last_transition_at": "2026-12-06T17:53:07.305101+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Tons: terminal ACTIVE ok, SUSPENDED warn, REVOKED danger ; NFC RECOMMENDED ok, TOLERATED warn, UNTESTED neutre (information) ; bracelet inchange (statusTone : ACTIVE/ISSUED ok, SUSPENDED warn, BLACKLISTED/DESTROYED danger, autres neutre) ; anomalie OPEN classable par la personne = gold A traiter (meme canClassify que le bouton), OPEN sinon warn, RESOLVED ok. Fichiers a comportement : classes seulement. KycPanel non monte dans la fiche bracelet, non modifie. Tests changes (apparence) : /amber/->/orange/, /slate/->/ink2/, .border-red-200->role alert. Cas ajoutes: etats colores sans style (3 ecrans), A traiter. Cles ajoutees: detail.back (devices, media), status.toTreat. Ligne Statut retiree du KeyValueList (etat en en-tete). Pas de controle positif requis.",
+        "Relecture : classes seulement dans les fichiers a comportement, canClassify unique, etat dans l'en-tete, tests sans cas retire; jest 57/57, typecheck 0, eslint 0"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP08-terminaux-bracelets-anomalies/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP08-terminaux-bracelets-anomalies/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 66314,
+      "shell_pid_created_at": "1796575435.217011",
+      "subtasks": {
+        "T034": "done",
+        "T035": "done",
+        "T036": "done",
+        "T037": "done"
+      }
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967T02GPM0WJK5N2DZJN468",
+      "last_transition_at": "2026-12-06T17:53:10.224588+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Restyle seul. Aucune retouche hors carte, aucune icône ajoutée (search, chevron-right existants), aucune attente de test changée. Ajout de 3 clés diff.col.* fr/en. Sans maquette : recherche, portefeuille, aperçu des différences, PSP. Table de réglages : pas de colonne valeur en vigueur ni unité (donnée absente de Row, logique intouchable).",
+        "Relecture WP09: classes et balisage seulement, logique intouchee, aucune donnee nouvelle exposee, 88 tests OK, typecheck/eslint rc=0"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP09-recherche-config-psp/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP09-recherche-config-psp/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 66548,
+      "shell_pid_created_at": "1796575455.946707",
+      "subtasks": {
+        "T038": "done",
+        "T039": "done",
+        "T040": "done",
+        "T041": "done"
+      }
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SC3YZT8CX518AYV20SFX",
+      "last_transition_at": "2026-12-06T17:52:49.790738+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Script verifier-theme.sh NON EXECUTE faute de Docker (bash -n ok, shellcheck absent) : l'orchestrateur le lancera ; pas de capture. Gabarit parent : keycloak/keycloak tag 26.8.2, themes/src/main/resources/theme/keycloak.v2/login/template.ftl (modif : panneau de marque et 2 div de mise en page seulement). Theme enfant sans darkMode (darkMode=false). A faire relire par une personne : template.ftl et realm-cashless.json (1 ligne loginTheme). Aucun gabarit de formulaire, aucun script ajouté, instance partagee non touchee (Docker non utilise). Classes CSS visees non verifiees sur page rendue.",
+        "Relecture adversariale OK. template.ftl diffe du parent 26.8.2 seulement par l'en-tete et la mise en page (div/aside). verifier-theme.sh NON execute (Docker arrete) : rendu a verifier avec Docker. Fichiers a faire relire par une personne : template.ftl, realm-cashless.json (regle 4).",
+        "Commit postérieur à l'approbation (orchestrateur) : f192fed2, correction du contrôle (d) de verifier-theme.sh et affichage des balises du parent absentes ; essai réel OK. Relecture courte demandée.",
+        "Relecture des retouches post-approbation : conforme (voir compte rendu)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "auto-approval:WP10:20261206",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 83085,
+      "shell_pid_created_at": "1796579213.611772",
+      "subtasks": {
+        "T042": "done",
+        "T043": "done",
+        "T044": "done",
+        "T045": "done",
+        "T046": "done"
+      }
+    },
+    "WP11": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967T2YMVS4YQQ3J6R7GMQ61",
+      "last_transition_at": "2026-12-06T17:53:13.173046+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Captures (T047) et essai du theme Keycloak (verifier-theme.sh) NON executes : Docker absent, a faire par l'orchestrateur. captures.spec.ts ecrit (lecture seule, BO_CAPTURES_DIR), liste (5 tests), tsc/eslint/prettier OK ; index.md 'captures non encore produites'. T049 : couleurs en dur 0 hors globals.css (jetons), style={ 0, git diff 054790a2 server/middleware/contracts vide, typecheck rc=0, jest ui rc=0 (509 ok), jest server rc=0 (396 ok), eslint max-warnings=0 rc=0, build rc=0, package.json : seule la ligne gen:screen-map. ADR-318 (+ ligne d'index ADR-317 manquante ajoutee), OP-N247 a OP-N255. Aucun ecart de securite. Aucune retouche hors carte.",
+        "Relecture WP11 conforme : captures en lecture seule, index honnête, ADR-318 et OP-N247 à N255 complets, contrôles T049 refaits. Captures et thème à exécuter par l'orchestrateur.",
+        "Commits postérieurs à l'approbation (orchestrateur) : 040bb05e (fusion de lane-j) et 3a50140c (captures.spec.ts : attente du contenu, timeout par page, organizerId ; captures ; index, OP-N247/248, ADR-318 point 7). Relecture courte demandée.",
+        "Relecture des retouches post-approbation : conforme (voir compte rendu)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "auto-approval:WP11:20261206",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 83276,
+      "shell_pid_created_at": "1796579235.066598",
+      "subtasks": {
+        "T047": "done",
+        "T048": "done",
+        "T049": "done",
+        "T050": "done"
+      }
+    }
+  }
+}

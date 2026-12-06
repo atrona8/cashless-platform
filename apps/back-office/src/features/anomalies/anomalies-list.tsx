@@ -51,6 +51,8 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
     from: period.from,
     to: period.to,
   });
+  // Source unique : la même condition décide du bouton de classement et de l'état « À traiter ».
+  const canClassify = (a: Anomaly) => !a.classification && a.classifiable && can('classifyAnomaly');
   const firstLoad = list.loading && list.items.length === 0;
   const kindLabel = (k: string) => {
     const key = kindMessageKey(k, anomaliesMessages.fr);
@@ -74,7 +76,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
           <Label htmlFor="an-status">{t('filter.status')}</Label>
           <select
             id="an-status"
-            className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            className="mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
             value={status}
             onChange={(e) => setStatus(e.target.value as Anomaly['status'] | '')}
           >
@@ -87,7 +89,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
           <Label htmlFor="an-kind">{t('filter.kind')}</Label>
           <select
             id="an-kind"
-            className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            className="mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
             value={kind}
             onChange={(e) => setKind(e.target.value as Anomaly['kind'] | '')}
           >
@@ -135,7 +137,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
         ) : null}
       </form>
       {!timeZone && !(eventId && event.isPending) ? (
-        <p className="mb-3 text-xs text-slate-500">{t('list.browserZone')}</p>
+        <p className="mb-3 text-xs text-ink3">{t('list.browserZone')}</p>
       ) : null}
       {notice ? (
         <Banner tone={notice.tone} className="mb-3" role="status">
@@ -159,9 +161,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
             {
               key: 'status',
               header: t('col.status'),
-              cell: (a) => (
-                <Badge tone={a.status === 'OPEN' ? 'warn' : 'ok'}>{t(`status.${a.status}`)}</Badge>
-              ),
+              cell: (a) => <StatusCell a={a} toTreat={canClassify(a)} />,
             },
             {
               key: 'amount',
@@ -192,12 +192,12 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
                 a.classification ? (
                   <div className="text-xs">
                     <div>{t('classified.reason', { reason: a.classification.reason })}</div>
-                    <div className="text-slate-500">
+                    <div className="text-ink3">
                       {t('classified.by', { id: a.classification.classified_by.slice(0, 8) })}{' '}
                       <DateTime iso={a.classification.classified_at} timeZone={timeZone} />
                     </div>
                   </div>
-                ) : a.classifiable && can('classifyAnomaly') ? (
+                ) : canClassify(a) ? (
                   <Button
                     size="sm"
                     variant="secondary"
@@ -215,7 +215,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
       ) : null}
       <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
       {!list.hasMore && !list.error && !firstLoad && list.items.length > 0 ? (
-        <p className="mt-4 text-center text-sm text-slate-500">{t('list.end')}</p>
+        <p className="mt-4 text-center text-sm text-ink3">{t('list.end')}</p>
       ) : null}
       {classifying ? (
         <ClassifyDialog
@@ -235,4 +235,11 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
       ) : null}
     </>
   );
+}
+
+/** État en mot coloré : « À traiter » (or) quand la personne peut classer, sinon ouverte (orange) ou traitée. */
+function StatusCell({ a, toTreat }: { a: Anomaly; toTreat: boolean }) {
+  const t = useT(anomaliesMessages);
+  if (a.status === 'OPEN' && toTreat) return <Badge tone="gold">{t('status.toTreat')}</Badge>;
+  return <Badge tone={a.status === 'OPEN' ? 'warn' : 'ok'}>{t(`status.${a.status}`)}</Badge>;
 }

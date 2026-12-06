@@ -11,14 +11,23 @@ export function LanguageSwitcher() {
   const hrefFor = (target: Locale) =>
     pathname.replace(/^\/(fr|en)(?=\/|$)/, `/${target}`) + (search ? `?${search}` : '');
   return (
-    <div className="flex items-center gap-2 text-sm" role="group" aria-label={t('language.label')}>
+    <div
+      className="flex items-center gap-2 text-[13px] font-semibold text-ink2"
+      role="group"
+      aria-label={t('language.label')}
+    >
       {LOCALES.map((l) =>
         l === locale ? (
-          <span key={l} aria-current="true" className="font-semibold">
+          <span key={l} aria-current="true" className="text-ink">
             {t(`language.${l}`)}
           </span>
         ) : (
-          <a key={l} href={hrefFor(l)} hrefLang={l} className="text-blue-700 underline">
+          <a
+            key={l}
+            href={hrefFor(l)}
+            hrefLang={l}
+            className="hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
             {t(`language.${l}`)}
           </a>
         ),

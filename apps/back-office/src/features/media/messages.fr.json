@@ -69,5 +69,6 @@
   "reinstate.summary": "La réintégration est une demande à deux personnes : rien ne change tant qu'une autre personne ne l'a pas approuvée.",
   "reason.label": "Motif (obligatoire, 500 caractères au plus)",
   "reinstate.created": "Demande créée : le bracelet ne change pas tant qu'une autre personne n'a pas approuvé.",
-  "reinstate.link": "Ouvrir la demande"
+  "reinstate.link": "Ouvrir la demande",
+  "detail.back": "Retour aux bracelets"
 }

@@ -55,7 +55,7 @@ export function MediaActions({ mediaId }: { mediaId: string }) {
         <Banner tone="info" className="mt-3">
           {t('reinstate.created')}{' '}
           <Link
-            className="underline"
+            className="font-semibold underline"
             href={`/${locale}/approvals/${encodeURIComponent(requestId)}`}
           >
             {t('reinstate.link')}
@@ -70,7 +70,7 @@ export function MediaActions({ mediaId }: { mediaId: string }) {
             <>
               <p>{t(SUMMARY[open])}</p>
               {open === 'recoverMedia' ? (
-                <p className="mt-2 text-xs text-slate-600">{t('recover.policy')}</p>
+                <p className="mt-2 text-xs text-ink2">{t('recover.policy')}</p>
               ) : null}
             </>
           }
