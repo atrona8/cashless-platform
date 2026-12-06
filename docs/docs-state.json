@@ -161,6 +161,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "back-office-prestataire-plateforme-01M96BW6": {
+      "statut": "planifiée (plan finalisé le 06/12/2026, plan 68daecdc, artefacts 930f8909), prévu, non implémenté",
+      "verifie_le": "2026-12-06T19:16:38Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }
