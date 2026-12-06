@@ -95,6 +95,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T22:03:51.224115Z",
+      "decision_id": "01M96P50HQR9Q4T99ACWB6HZTA",
+      "final_answer": "Nom affich\u00e9 si le r\u00f4le peut d\u00e9j\u00e0 lister le personnel",
+      "input_key": "person_names",
+      "mission_id": "01M96NC3ZT3NTFBRP11NT9CEQ0",
+      "mission_slug": "back-office-cycle-evenement-01M96NC3",
+      "opened_by": "cli",
+      "options": [
+        "Nom affich\u00e9 si le r\u00f4le peut d\u00e9j\u00e0 lister le personnel",
+        "Identifiant seul pour les personnes",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Noms des personnes (auteur et d\u00e9cideur d'une demande, personnel) : afficher le nom d'affichage quand le r\u00f4le peut lister le personnel, ou garder l'identifiant seul pour les personnes ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T22:04:43.160164Z",
+      "resolved_by": null,
+      "slot_key": "plan.names.persons",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M96NC3ZT3NTFBRP11NT9CEQ0",

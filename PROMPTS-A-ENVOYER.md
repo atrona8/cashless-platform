@@ -1530,7 +1530,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (06/12/2026, `back-office-cycle-evenement-01M96NC3`, `efcc769e` ; DM : « Nom · id abrégé », organisateur seul, chiffres de l'API seulement, aperçu puis confirmation à la clôture) Back-office, cycle de l'événement de l'organisateur (ORG-01, ORG-02, ORG-03, ORG-04, ORG-05,
   ORG-17, ORG-20) sur les opérations existantes du contrat, et noms lisibles devant les identifiants dans tout le
   back-office.
-- [ ] /spec-kitty.plan Même pile que la 14b à la 14d (`docs/08-pile-logicielle.md`) ; relais étendu avec test de borne ;
+- [x] /spec-kitty.plan (06/12/2026, `5284e750` ; DM : noms des personnes si le rôle peut lister le personnel ; relais +14, 73 → 87) Même pile que la 14b à la 14d (`docs/08-pile-logicielle.md`) ; relais étendu avec test de borne ;
   `useWrite`, `WriteDialog`, réauthentification récente ; composant commun d'affichage « nom · identifiant » ; aucun
   ajout au contrat.
 - [ ] /spec-kitty.tasks
