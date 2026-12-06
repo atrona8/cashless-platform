@@ -125,3 +125,13 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
     par `git diff --stat` face à la répartition d'interfaces §8.
   - C2 : pour FR-002 (WP04), FR-009 (WP01) et FR-011 (WP05), l'implémenteur montre qu'au moins un test ajouté échoue
     sur le code d'avant le lot (contrôle positif), et le dit dans sa note.
+- **Faux positif de l'outil (06/12/2026, relecture de WP10)** : `move-task --to approved` peut refuser avec « issue-matrix :
+  ligne manquante #121214 ». C'est une couleur des maquettes, prise pour un numéro de ticket GitHub. Réponse
+  admise : `LC_ALL=C LANG=C spec-kitty agent tasks issue-verdict --issue "#<couleur>" --verdict not-applicable
+  --mission back-office-maquettes-v2-01M95XY3`, puis la même commande d'approbation, sans `--force`. Signale-le dans le
+  compte rendu.
+- **WP10 approuvé (06/12/2026)** : le thème n'a pas pu être essayé, faute de Docker. `verifier-theme.sh` reste à lancer par
+  l'orchestrateur. À faire relire par une personne : `tools/keycloak/themes/cashless/login/template.ftl` et
+  `tools/keycloak/realm-cashless.json`.
+- **WP01, retouche hors carte étendue (06/12/2026)** : l'attente de date de `test/ui/events/events.test.tsx` (ligne 38) est
+  corrigée par WP01, au même titre que les attentes de finance. WP06 garde cette version.
