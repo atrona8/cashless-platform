@@ -1457,7 +1457,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.plan (06/12/2026, `054790a2` ; DM : coque « Personnel » pour CASHIER et PERSONALIZER, thème livré dans `tools/keycloak` et appliqué au partagé par le porteur, suffixe FCFA d'ADR-275 gardé) Même pile (Next.js, Tailwind ou CSS du back-office actuel, `docs/08-pile-logicielle.md`) ;
   polices auto-hébergées (CSP inchangée) ; Lucide seulement si la dépendance est acceptée par le porteur (C-002) ;
   comparaison visuelle aux PNG par Playwright ; tests existants gardés verts.
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (06/12/2026, `2138fb6a` ; 11 lots, 50 sous-tâches, `interfaces.md` commun)
 - [ ] spec-kitty next --agent claude --mission back-office-maquettes-v2-01M95XY3
 - [ ] /spec-kitty.review --mission back-office-maquettes-v2-01M95XY3
 - [ ] /spec-kitty.accept --mission back-office-maquettes-v2-01M95XY3
