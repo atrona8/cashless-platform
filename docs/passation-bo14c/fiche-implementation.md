@@ -135,3 +135,19 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `tools/keycloak/realm-cashless.json`.
 - **WP01, retouche hors carte étendue (06/12/2026)** : l'attente de date de `test/ui/events/events.test.tsx` (ligne 38) est
   corrigée par WP01, au même titre que les attentes de finance. WP06 garde cette version.
+- **WP03 approuvé (06/12/2026, cycle 2)** : 62 écrans, dont 0 servi, 22 partiels et 40 manquants ; 13 entrées `BO-xx`.
+  Règle de WP03 : une route n'appartient qu'à une seule entrée. Réserves pour WP04 :
+  - l'entrée MCH-02 (ventes du commerçant) mène à une impasse : `/sales` sans `eventId`, et `listEvents` n'est pas permis ;
+  - `/finance/[eventId]` (BO-12) n'a pas d'entrée de barre ;
+  - les routes à `[eventId]` prennent l'événement choisi.
+- **Décision du porteur (06/12/2026, WP04), entrées « partiel » sans route servies par un onglet existant** : quand un
+  événement est choisi, l'entrée mène à l'onglet existant, par exemple `/[locale]/finance/<eventId>?tab=payouts` pour
+  ORG-18 (onglets de `features/finance/tabs.ts` : `statement`, `balances`, `cash`, `payouts`, `reconciliation`,
+  `export`). Sans événement choisi, l'entrée reste grisée.
+  - La correspondance (identifiant d'écran → route et onglet) est une table de `nav-model.ts`. WP04 ne modifie pas
+    `screen-map.json`.
+  - Chaque cible est testée : la route existe et l'onglet existe dans `FINANCE_TABS`.
+  - L'état `forbidden` s'applique si l'opération de l'onglet n'est pas permise.
+  - Les autres entrées sans route restent `soon`.
+  - WP04 dresse la liste de ces entrées d'après les `manques` de la carte (OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19,
+    SUP-06, SUP-09, MCH-07). Il ne crée un lien que si une page ou un onglet existant sert réellement l'écran.
