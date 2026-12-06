@@ -26,6 +26,7 @@
   "purpose_context": "Les maquettes PC v2 transmises le 04/12/2026 fixent l'apparence attendue du back-office (coque par profil, barre du haut, composants, talon à deux signatures, piste des étapes). La mission les applique aux écrans déjà servis par les missions 14 et 14b et dresse la carte des 62 écrans face au contrat pour découper la suite.",
   "purpose_tldr": "Donner au back-office existant l'apparence des maquettes PC v2, sans nouvelle route.",
   "slug": "back-office-maquettes-v2-01M95XY3",
+  "status_phase": "1",
   "target_branch": "feat/back-office-maquettes-v2",
   "topology": "coord",
   "vcs": "git",
