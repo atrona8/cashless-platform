@@ -1071,7 +1071,7 @@
    "Une seule personne agit, sans demande d’approbation (décision du 7 décembre 2026).",
    "Personne ne s’attribue de rôle ni n’élargit ses droits ; le dernier PLATFORM_ADMIN ne peut pas être retiré (SPEC 2.0 §3.2).",
    "L’invitation expire au bout de 72 h, comme dans COM-02.",
-   "Retirer : fenêtre de confirmation. Le dernier PLATFORM_ADMIN ne peut pas être retiré (409 LAST_ADMIN, code à créer au contrat) (proposé, à valider)."
+   "Retirer : fenêtre de confirmation. Le dernier PLATFORM_ADMIN ne peut pas être retiré (409 CONFLICT_STATE, code existant du contrat) (proposé, à valider)."
   ],
   "changements_spec2": [
    "Nouvel écran : la SPEC 2.0 §3.2 prévoit l’attribution et le retrait du rôle, sans écran dans la v2 d’origine."
@@ -1116,7 +1116,7 @@
     "message": "« Cette adresse a déjà le rôle d’administrateur. »"
    },
    {
-    "code": "409 LAST_ADMIN (à créer au contrat)",
+    "code": "409 CONFLICT_STATE (code existant du contrat)",
     "cas": "Retrait du dernier PLATFORM_ADMIN",
     "message": "« Vous ne pouvez pas retirer le dernier administrateur de la plateforme. Invitez-en un autre d’abord. » (proposé, à valider)"
    }
@@ -2000,7 +2000,7 @@
     "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    },
    {
-    "code": "409 WALLET_NOT_BLOCKED (à créer au contrat)",
+    "code": "409 CONFLICT_STATE (code existant du contrat)",
     "cas": "Le portefeuille n’est plus bloqué (déjà débloqué)",
     "message": "« Ce portefeuille n’est plus bloqué. » ; la liste est rafraîchie (proposé, à valider)"
    },
