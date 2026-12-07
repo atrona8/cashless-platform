@@ -49,6 +49,12 @@ const reauthDone = () =>
       }),
     );
   });
+// Le bouton « Copier » d'ObjectLabel n'est pas une action d'écriture.
+const actionButtons = () =>
+  screen
+    .queryAllByRole('button')
+    .filter((b) => b.getAttribute('aria-label') !== "Copier l'identifiant complet");
+const detailReads = () => get.mock.calls.filter((c) => c[0] === 'getPspConfiguration').length;
 const btn = (name: RegExp | string) => screen.getByRole('button', { name });
 
 beforeEach(() => {
@@ -68,6 +74,13 @@ async function openDetail(status: string, opts: Parameters<typeof renderWithShel
 }
 
 describe('liste', () => {
+  it('libellé : organisateur abrégé, identifiant complet en title', async () => {
+    get.mockResolvedValue({ data: [], has_more: false });
+    renderWithShell(<PspList organizerId={ORG} />, OPERATOR);
+    await screen.findByText('Aucune configuration PSP.');
+    expect(screen.getByTitle(ORG)).toHaveTextContent('00000000');
+  });
+
   it('organisateurs puis configurations filtrées par organisateur', async () => {
     get.mockResolvedValue({
       data: [{ organizer_id: ORG, legal_name: 'Festival SA', country_code: 'SN' }],
@@ -101,6 +114,12 @@ describe('liste', () => {
 });
 
 describe('fiche', () => {
+  it('libellé user : créé par abrégé, identifiant complet en title', async () => {
+    const op = await openDetail('ACTIVE');
+    expect(screen.getByTitle('00000000-0000-4000-8000-0000000000ee')).toHaveTextContent('00000000');
+    op.unmount();
+  });
+
   it('secret_ref affiché pour OPERATOR_ADMIN, absent sans message pour ORGANIZER_ADMIN', async () => {
     const op = await openDetail('ACTIVE');
     expect(screen.getByText(SECRET)).toBeInTheDocument();
@@ -111,7 +130,7 @@ describe('fiche', () => {
     expect(screen.queryByText(SECRET)).not.toBeInTheDocument();
     expect(screen.queryByText(/Référence du secret/)).not.toBeInTheDocument();
     expect(screen.queryByText(/masqué/i)).not.toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('un bouton par statut, aucun pour un statut inconnu', async () => {
@@ -121,11 +140,11 @@ describe('fiche', () => {
       ['ACTIVE', 'Demander la suspension'],
     ] as const) {
       const r = await openDetail(status);
-      expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([label]);
+      expect(actionButtons().map((b) => b.textContent)).toEqual([label]);
       r.unmount();
     }
     await openDetail('WEIRD');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('404 : élément introuvable', async () => {
@@ -161,7 +180,7 @@ describe('demande de changement', () => {
     expect(link).toHaveAttribute('href', `/fr/approvals/${APPROVAL}`);
     expect(screen.getByText('Brouillon')).toBeInTheDocument();
     expect(screen.queryByText('Active')).not.toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(detailReads()).toBe(1);
   });
 
   it('référence de 201 caractères : aucun appel', async () => {
@@ -223,10 +242,8 @@ describe('demande de changement', () => {
     await user.click(btn("Envoyer la demande d'activation"));
     expect(await screen.findByText(/a changé entre-temps/)).toBeInTheDocument();
     expect(await screen.findByText('Active')).toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Demander la suspension',
-    ]);
+    expect(detailReads()).toBe(2);
+    expect(actionButtons().map((b) => b.textContent)).toEqual(['Demander la suspension']);
   });
 
   it('422 sous le champ ; rejeu avec la même clé ; double clic = un seul envoi', async () => {
@@ -417,7 +434,12 @@ describe('création d’un brouillon', () => {
     get.mockResolvedValue({ data: [], has_more: false });
     renderWithShell(<PspList organizerId={ORG} />, ORGANIZER);
     await screen.findByText('Aucune configuration PSP.');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // Le bouton « Copier » de l'identifiant n'est pas une action d'écriture.
+    expect(
+      screen
+        .queryAllByRole('button')
+        .filter((b) => b.getAttribute('aria-label') !== "Copier l'identifiant complet"),
+    ).toHaveLength(0);
   });
 
   it('textes en anglais', async () => {

@@ -33,7 +33,7 @@ describe('trésorerie de la plateforme', () => {
   it('affiche le total de l API tel quel et les comptes par événement', async () => {
     get.mockResolvedValue(position);
     const r = renderWithShell(<CashPosition />, { roles: ['PLATFORM_ADMIN'] });
-    expect(await screen.findByText(EV1)).toBeInTheDocument();
+    expect(await screen.findByTitle(EV1)).toHaveTextContent('00000000');
     expect(get).toHaveBeenCalledWith('getPlatformCashPosition', {});
     // Total rendu depuis `total`, jamais calculé depuis les comptes (1 250).
     expect(screen.getByText(/987\s?654/)).toBeInTheDocument();

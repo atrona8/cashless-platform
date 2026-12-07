@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import type { components } from '@cashless/contracts';
 import { DataTable } from '@/components/data-table';
+import { ObjectLabel } from '@/components/object-label';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
@@ -127,7 +128,16 @@ function List({ operatorId }: { operatorId: string }) {
                   header: t('col.scope'),
                   cell: (k) => enumLabel(t, 'scope', k.scope),
                 },
-                { key: 'event', header: t('col.event'), cell: (k) => k.dedicated_event_id ?? none },
+                {
+                  key: 'event',
+                  header: t('col.event'),
+                  cell: (k) =>
+                    k.dedicated_event_id ? (
+                      <ObjectLabel type="event" id={k.dedicated_event_id} />
+                    ) : (
+                      none
+                    ),
+                },
                 {
                   key: 'ref',
                   header: t('col.ref'),

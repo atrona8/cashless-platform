@@ -39,6 +39,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'ORG-01': 'calendar',
   'ORG-03': 'layout-dashboard',
   'ORG-04': 'settings',
+  'ORG-05': 'clock',
   'ORG-06': 'store',
   'ORG-09': 'monitor-smartphone',
   'ORG-11': 'users',

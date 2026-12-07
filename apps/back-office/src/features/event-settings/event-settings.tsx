@@ -1,0 +1,368 @@
+'use client';
+// Réglages d'un événement par onglets (ORG-04, ORG-20). Lecture : configuration résolue (+ l'événement pour les
+// clés hors cascade). Écriture : `updateEvent`, uniquement les clés de l'organisateur modifiées, en un seul envoi
+// (un envoi par rôle, jamais `status`). Un `202` n'est jamais présenté comme appliqué.
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import Link from 'next/link';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs } from '@/components/ui/tabs';
+import { ErrorBanner } from '@/components/error-banner';
+import { ObjectLabel } from '@/components/object-label';
+import { OrganizerOnly } from '@/components/organizer-only';
+import { PageHeader } from '@/components/page-header';
+import { ReauthPrompt } from '@/components/reauth-prompt';
+import { RequireOperation } from '@/components/require-operation';
+import { Loading } from '@/features/events/loading';
+import { bffGet, bffPost, type ApiFailure } from '@/lib/api/bff-client';
+import type { Ok } from '@/lib/api/types';
+import { useWrite } from '@/lib/api/use-write';
+import { messageForFailure } from '@/lib/errors';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
+import { ORGANIZER_KEYS, updateBody, type Values } from './diff';
+import { DATE_RE, TABS, UUID_RE, type FieldDef } from './fields';
+import { FieldView } from './field-view';
+import { EVENT_SETTINGS_MESSAGES as M } from './messages';
+
+const LOCKED_STATUSES = new Set(['CLOSING', 'RECONCILING', 'SETTLING', 'CLOSED']);
+
+type Outcome = { kind: 'applied' } | { kind: 'pending'; approvalId: string } | null;
+
+export function EventSettings({ eventId }: { eventId: string }) {
+  return (
+    <RequireOperation op="getResolvedEventConfig">
+      <OrganizerOnly>
+        <Body eventId={eventId} />
+      </OrganizerOnly>
+    </RequireOperation>
+  );
+}
+
+function Body({ eventId }: { eventId: string }) {
+  const t = useT(M);
+  const locale = useLocale();
+  const qc = useQueryClient();
+  const { operatorId, can } = useStaff();
+  const [version, setVersion] = useState(0);
+  const [outcome, setOutcome] = useState<Outcome>(null);
+  const [conflict, setConflict] = useState(false);
+  const onConflict = useCallback(() => setConflict(true), []);
+  const params = { operator_id: operatorId, event_id: eventId };
+  const ev = useQuery({
+    queryKey: ['event', operatorId, eventId],
+    queryFn: () => bffGet<Ok<'getEvent'>>('getEvent', params),
+  });
+  const cfg = useQuery({
+    queryKey: ['event-config', operatorId, eventId],
+    queryFn: () => bffGet<Ok<'getResolvedEventConfig'>>('getResolvedEventConfig', params),
+  });
+  const error = ev.error ?? cfg.error;
+  if (error) {
+    return (
+      <ErrorBanner
+        error={error}
+        onRetry={() => {
+          void ev.refetch();
+          void cfg.refetch();
+        }}
+      />
+    );
+  }
+  if (!ev.data || !cfg.data) return <Loading />;
+
+  const event = ev.data as unknown as Values;
+  const resolved = cfg.data as Record<string, { value: unknown } | undefined>;
+  /** Valeur de départ : configuration résolue, sinon l'événement (clés hors cascade). */
+  const valueOf = (key: string): unknown => {
+    const r = resolved[key];
+    return r !== undefined ? r.value : event[key];
+  };
+  const status = String(ev.data.status);
+  const locked = conflict || LOCKED_STATUSES.has(status) || !can('updateEvent');
+  const reload = (): void => {
+    setConflict(false);
+    setOutcome(null);
+    void qc.invalidateQueries({ queryKey: ['event', operatorId, eventId] });
+    void qc.invalidateQueries({ queryKey: ['event-config', operatorId, eventId] });
+    setVersion((v) => v + 1);
+  };
+
+  return (
+    <>
+      <PageHeader
+        title={t('title')}
+        back={{ href: `/${locale}/events/${eventId}`, label: t('back') }}
+      />
+      <p className="mb-4 text-sm text-ink2">
+        <ObjectLabel type="event" id={eventId} name={ev.data.name} />
+      </p>
+      {outcome?.kind === 'applied' ? (
+        <Banner tone="success" className="mb-4">
+          {t('applied')}
+        </Banner>
+      ) : null}
+      {outcome?.kind === 'pending' ? (
+        <Banner tone="gold" className="mb-4">
+          {t('pending')}{' '}
+          <Link className="underline" href={`/${locale}/approvals/${outcome.approvalId}`}>
+            {t('pending.link')}
+          </Link>
+        </Banner>
+      ) : null}
+      {conflict ? (
+        <Banner tone="warn" className="mb-4">
+          <div className="flex items-center justify-between gap-3">
+            <span>{t('conflict')}</span>
+            <Button type="button" size="sm" variant="secondary" onClick={reload}>
+              {t('reload')}
+            </Button>
+          </div>
+        </Banner>
+      ) : locked ? (
+        <Banner tone="info" className="mb-4">
+          {t('locked')}
+        </Banner>
+      ) : null}
+      <Form
+        key={version}
+        eventId={eventId}
+        status={status}
+        locked={locked}
+        valueOf={valueOf}
+        onConflict={onConflict}
+        onResult={(r) => {
+          // Les champs reprennent toujours la valeur résolue (remontage), jamais la saisie locale.
+          void qc.invalidateQueries({ queryKey: ['event-config', operatorId, eventId] });
+          void qc.invalidateQueries({ queryKey: ['event', operatorId, eventId] });
+          setOutcome(r);
+          setVersion((v) => v + 1);
+        }}
+      />
+    </>
+  );
+}
+
+function Form({
+  eventId,
+  status,
+  locked,
+  valueOf,
+  onConflict,
+  onResult,
+}: {
+  eventId: string;
+  status: string;
+  locked: boolean;
+  valueOf: (key: string) => unknown;
+  onConflict: () => void;
+  onResult: (o: NonNullable<Outcome>) => void;
+}) {
+  const t = useT(M);
+  const tc = useCommonT();
+  const { operatorId } = useStaff();
+  const [tab, setTab] = useState(TABS[0]!.key);
+  const [initial] = useState<Values>(() =>
+    Object.fromEntries(ORGANIZER_KEYS.map((k) => [k, valueOf(k) ?? null])),
+  );
+  const [current, setCurrent] = useState<Values>(initial);
+  const [local, setLocal] = useState<Record<string, string>>({});
+
+  // Une clé d'idempotence par envoi : l'API rejoue tout refus 4xx définitif sous sa clé, donc un renvoi
+  // corrigé doit repartir avec une clé neuve. `attempt` remonte l'expéditeur (jamais le formulaire).
+  const [attempt, setAttempt] = useState(0);
+  const [failure, setFailure] = useState<ApiFailure | null>(null);
+  const [pending, setPending] = useState(false);
+  const trigger = useRef<() => void>(() => undefined);
+  const onFailure = useCallback(
+    (f: ApiFailure) => {
+      setFailure(f);
+      if (f.code === 'CONFLICT_STATE') onConflict();
+      if (isDefinitive(f)) setAttempt((n) => n + 1);
+    },
+    [onConflict],
+  );
+  const onPending = useCallback((p: boolean) => {
+    setPending(p);
+    if (p) setFailure(null);
+  }, []);
+
+  const body = updateBody(initial, current);
+  const nothing = Object.keys(body).length === 0;
+
+  function validate(): Record<string, string> {
+    const e: Record<string, string> = {};
+    for (const key of Object.keys(body)) {
+      const v = body[key];
+      if (key === 'name' && (typeof v !== 'string' || v.length < 1 || v.length > 200))
+        e[key] = t('invalid.name');
+      if (
+        (key === 'jurisdiction_id' || key === 'contract_id' || key === 'funds_holder_party_id') &&
+        v !== null &&
+        !(typeof v === 'string' && UUID_RE.test(v))
+      )
+        e[key] = t('invalid.uuid');
+      if (
+        (key === 'starts_at' || key === 'ends_at') &&
+        v !== null &&
+        !(typeof v === 'string' && DATE_RE.test(v))
+      )
+        e[key] = t('invalid.date');
+      if (
+        (key === 'cash_refund_single_max' || key === 'reversal_window_minutes') &&
+        typeof v !== 'number'
+      )
+        e[key] = t('invalid.int');
+      if (key === 'activation_modes' && !(Array.isArray(v) && v.length > 0))
+        e[key] = t('invalid.modes');
+    }
+    return e;
+  }
+
+  function onSubmit(ev: React.FormEvent): void {
+    ev.preventDefault();
+    trigger.current();
+  }
+
+  /** Contrôle local avant l'envoi ; faux : aucun appel. */
+  function checkBeforeSend(): boolean {
+    const e = validate();
+    setLocal(e);
+    return Object.keys(e).length === 0;
+  }
+
+  const apiError = (key: string): string | undefined => {
+    const f = failure?.fieldErrors.find((x) => x.pointer.replace(/^\//, '') === key);
+    if (f) return f.message;
+    const v = failure?.violations.find((x) => x.field.replace(/^\//, '') === key);
+    return v ? t('violation', { rule: v.rule, limit: String(v.limit ?? '') }) : undefined;
+  };
+  const hasFieldError =
+    (failure?.fieldErrors.length ?? 0) > 0 || (failure?.violations.length ?? 0) > 0;
+  let banner: string | undefined;
+  if (failure && failure.code !== 'CONFLICT_STATE' && !hasFieldError) {
+    if (failure.status === 403) banner = t('error.otherRole');
+    else if (failure.status === 422) banner = t('error.twoRoles');
+    else banner = messageForFailure(failure, tc);
+  }
+
+  const items = TABS.map((x) => ({ key: x.key, label: t(`tab.${x.key}`) }));
+  const def = TABS.find((x) => x.key === tab) ?? TABS[0]!;
+  const editable = (f: FieldDef): boolean =>
+    f.organizer && !locked && (f.key !== 'funds_holder' || status === 'DRAFT');
+
+  return (
+    <form noValidate autoComplete="off" onSubmit={onSubmit}>
+      <Tabs items={items} current={tab} onSelect={setTab} label={t('tabs.label')} />
+      <Card className="mt-4">
+        <CardContent>
+          <p className="mb-3 text-xs text-ink3">
+            {t(`help.${tab === 'general' || tab === 'money' ? 'editable' : tab}`)}
+          </p>
+          <div className="space-y-4">
+            {def.fields.map((f) => (
+              <FieldView
+                key={f.key}
+                def={f}
+                editable={editable(f)}
+                value={f.organizer ? current[f.key] : valueOf(f.key)}
+                error={local[f.key] ?? apiError(f.key)}
+                disabled={pending}
+                hint={
+                  f.key === 'funds_holder' && status !== 'DRAFT' ? t('funds.draftOnly') : undefined
+                }
+                onChange={(v) => setCurrent((c) => ({ ...c, [f.key]: v }))}
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+      {banner ? (
+        <Banner tone="danger" className="mt-3">
+          {banner}
+        </Banner>
+      ) : null}
+      <Sender
+        key={attempt}
+        send={(idempotencyKey) =>
+          bffPost<Ok<'updateEvent'>>(
+            'updateEvent',
+            { operator_id: operatorId, event_id: eventId },
+            updateBody(initial, current),
+            { idempotencyKey },
+          )
+        }
+        blocked={locked || nothing}
+        nothing={nothing && !locked}
+        validate={checkBeforeSend}
+        trigger={trigger}
+        onPending={onPending}
+        onFailure={onFailure}
+        onResult={onResult}
+      />
+    </form>
+  );
+}
+
+/** Refus définitif de l'API (rejoué sous la même clé) : 4xx sauf reprise possible (401, 408, 425, 429). */
+export function isDefinitive(f: ApiFailure): boolean {
+  return f.status >= 400 && f.status < 500 && ![401, 408, 425, 429].includes(f.status);
+}
+
+/** Porte `useWrite` (donc la clé d'idempotence) : remonté après un refus définitif, jamais sinon. */
+function Sender({
+  send,
+  blocked,
+  nothing,
+  validate,
+  trigger,
+  onPending,
+  onFailure,
+  onResult,
+}: {
+  send: (idempotencyKey: string) => Promise<Ok<'updateEvent'>>;
+  blocked: boolean;
+  nothing: boolean;
+  validate: () => boolean;
+  trigger: MutableRefObject<() => void>;
+  onPending: (p: boolean) => void;
+  onFailure: (f: ApiFailure) => void;
+  onResult: (o: NonNullable<Outcome>) => void;
+}) {
+  const t = useT(M);
+  const { state, submit, reauthenticate } = useWrite(send, {
+    onSuccess: (r) =>
+      onResult(
+        'approval_request_id' in r
+          ? { kind: 'pending', approvalId: String(r.approval_request_id) }
+          : { kind: 'applied' },
+      ),
+  });
+  const { pending, failure, needsReauth } = state;
+  trigger.current = () => {
+    if (pending || blocked) return;
+    if (validate()) void submit();
+  };
+  useEffect(() => onPending(pending), [pending, onPending]);
+  useEffect(() => {
+    if (failure && !needsReauth) onFailure(failure);
+  }, [failure, needsReauth, onFailure]);
+
+  return (
+    <>
+      {needsReauth ? (
+        <div className="mt-3">
+          <ReauthPrompt onReauthenticate={reauthenticate} />
+        </div>
+      ) : null}
+      <div className="mt-4 flex items-center justify-end gap-3">
+        {nothing ? <span className="text-xs text-ink3">{t('nothing')}</span> : null}
+        <Button type="submit" disabled={pending || blocked}>
+          {pending ? t('saving') : t('save')}
+        </Button>
+      </div>
+    </>
+  );
+}

@@ -5,7 +5,7 @@ import { SCREEN_MAP, type MapProfile, type ScreenMapEntry } from '../../src/lib/
 import { DEMO, login, type Staff } from './support';
 
 /**
- * Captures des missions 14c et 14d (NFR-001) : une par couple (compte de démonstration, écran servi), pour la
+ * Captures des missions 14c, 14d et 14e (NFR-001) : une par couple (compte de démonstration, écran servi), pour la
  * relecture humaine à côté du PNG de référence. LECTURE SEULE : le parcours navigue et photographie, il ne
  * clique jamais sur une action ni sur une confirmation de dialogue. Le dossier de sortie se règle par
  * `BO_CAPTURES_DIR` (défaut : le dossier commité `captures-14c`, ou `captures-14d` pour le compte plateforme
@@ -19,6 +19,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 const DOCS = join(__dirname, '../../../../docs/maquettes-backoffice-v2');
 const OUT_14C = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14c'));
 const OUT_14D = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14d'));
+const OUT_14E = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14e'));
 
 /** Écrans ajoutés par la 14d : leurs captures vont dans `captures-14d`. */
 const SCREENS_14D: ReadonlySet<string> = new Set([
@@ -31,6 +32,18 @@ const SCREENS_14D: ReadonlySet<string> = new Set([
   'OPE-08',
 ]);
 
+/**
+ * Écrans de l'organisateur de la 14e (compte `orga.demo`, lecture seule) : captures dans `captures-14e`.
+ * ORG-02 (assistant de création) n'y figure pas : il n'a de sens que rempli, ce qui écrirait.
+ */
+const SCREENS_14E: ReadonlySet<string> = new Set([
+  'ORG-01',
+  'ORG-03',
+  'ORG-04',
+  'ORG-05',
+  'ORG-17',
+]);
+
 const ACCOUNTS: ReadonlyArray<{ staff: Staff; profile: MapProfile }> = [
   { staff: 'orga.demo', profile: 'ORG' },
   { staff: 'presta.demo', profile: 'OPE' },
@@ -41,7 +54,7 @@ const ACCOUNTS: ReadonlyArray<{ staff: Staff; profile: MapProfile }> = [
 /** Écrans à capturer : `servi` ou `partiel` avec une route (la liste est tirée de la carte). */
 const CAPTURABLE = SCREEN_MAP.filter(
   (e) => (e.classement === 'servi' || e.classement === 'partiel') && e.route !== null,
-);
+).filter((e) => e.id !== 'ORG-02');
 
 /** Un écran concerne un compte s'il est de son profil, commun, ou placé dans sa barre. */
 function concerns(entry: ScreenMapEntry, profile: MapProfile): boolean {
@@ -106,13 +119,29 @@ async function resolveRoute(page: Page, route: string): Promise<string | null> {
   return `/fr/${out.join('/')}`;
 }
 
-async function capture(page: Page, name: string, to: 'c' | 'd' = 'c'): Promise<void> {
-  const dir = to === 'd' ? OUT_14D : OUT_14C;
+async function capture(page: Page, name: string, to: 'c' | 'd' | 'e' = 'c'): Promise<void> {
+  const dir = { c: OUT_14C, d: OUT_14D, e: OUT_14E }[to];
   mkdirSync(dir, { recursive: true });
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
 }
 
 const unresolved: string[] = [];
+
+/**
+ * ORG-20 : onglet « App festivalier » de la page des réglages (ORG-04). Seule une navigation d'onglet : aucun
+ * champ n'est rempli, aucun bouton d'enregistrement n'est cliqué.
+ */
+async function captureAppTab(page: Page): Promise<void> {
+  await page.goto(`/fr/events/${DEMO.eventA}/settings`);
+  try {
+    await settle(page);
+    await page.getByRole('tab', { name: 'App festivalier' }).click();
+    await settle(page);
+    await capture(page, 'ORG-20-orga.demo', 'e');
+  } catch {
+    unresolved.push('ORG-20-orga.demo');
+  }
+}
 
 test('page de connexion (avant login)', async ({ page }) => {
   await page.goto('/fr/login');
@@ -146,9 +175,15 @@ for (const { staff, profile } of ACCOUNTS) {
         unresolved.push(`${entry.id}-${staff} (${url})`);
         continue;
       }
-      const to = staff === 'plateforme.demo' || SCREENS_14D.has(entry.id) ? 'd' : 'c';
+      const to =
+        staff === 'orga.demo' && SCREENS_14E.has(entry.id)
+          ? 'e'
+          : staff === 'plateforme.demo' || SCREENS_14D.has(entry.id)
+            ? 'd'
+            : 'c';
       await capture(page, `${entry.id}-${staff}`, to);
     }
+    if (staff === 'orga.demo') await captureAppTab(page);
   });
 }
 

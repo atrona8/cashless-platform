@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ObjectLabel } from '@/components/object-label';
 import { Badge } from '@/components/ui/badge';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
@@ -63,15 +64,15 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
               <dt>{t('cash.status')}</dt>
               <dd>{t(`cash.status.${s.status}`)}</dd>
               <dt>{t('cash.device')}</dt>
-              <dd>{s.device_id ?? none}</dd>
+              <dd>{s.device_id ? <ObjectLabel type="device" id={s.device_id} /> : none}</dd>
               <dt>{t('cash.opened')}</dt>
               <dd>{date(s.opened_at)}</dd>
               <dt>{t('cash.detail.openedBy')}</dt>
-              <dd>{s.opened_by}</dd>
+              <dd>{s.opened_by ? <ObjectLabel type="user" id={s.opened_by} /> : none}</dd>
               <dt>{t('cash.detail.closedAt')}</dt>
               <dd>{date(s.closed_at)}</dd>
               <dt>{t('cash.detail.closedBy')}</dt>
-              <dd>{s.closed_by ?? none}</dd>
+              <dd>{s.closed_by ? <ObjectLabel type="user" id={s.closed_by} /> : none}</dd>
               <dt>{t('cash.counted')}</dt>
               <dd>{money(s.counted_amount)}</dd>
               <dt>{t('cash.expected')}</dt>

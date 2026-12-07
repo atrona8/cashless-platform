@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
+import { ObjectLabel } from '@/components/object-label';
 import { Money } from '@/components/money';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useT } from '@/lib/i18n';
@@ -44,7 +45,11 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
             </CardHeader>
             <FinanceTable<Entitlement>
               columns={[
-                { key: 'party', header: t('payouts.party'), cell: (e) => e.party_id },
+                {
+                  key: 'party',
+                  header: t('payouts.party'),
+                  cell: (e) => <PartyLabel kind={e.party_kind} id={e.party_id} />,
+                },
                 { key: 'kind', header: t('payouts.kind'), cell: (e) => e.party_kind },
                 {
                   key: 'net',
@@ -146,4 +151,11 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
       </section>
     </div>
   );
+}
+
+function PartyLabel({ kind, id }: { kind: string; id: string }) {
+  if (kind === 'ORGANIZER') return <ObjectLabel type="organizer" id={id} />;
+  if (kind === 'OPERATOR') return <ObjectLabel type="operator" id={id} />;
+  if (kind === 'MERCHANT') return <ObjectLabel type="merchant" id={id} />;
+  return <>{id}</>;
 }

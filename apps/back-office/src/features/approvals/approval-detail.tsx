@@ -16,6 +16,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { STATUS_TONES } from './approvals-screen';
 import { DecisionPanel } from './decision-panel';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
+import { ObjectLabel } from '@/components/object-label';
 
 export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: string }) {
   return (
@@ -130,10 +131,13 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
               },
               { label: t('col.action'), value: enumLabel(t, 'action', a.action) },
               { label: t('f.target'), value: a.target_id ?? none },
-              { label: t('col.author'), value: a.requested_by },
+              { label: t('col.author'), value: <ObjectLabel type="user" id={a.requested_by} /> },
               { label: t('col.requestedAt'), value: when(a.requested_at) },
               { label: t('col.expiresAt'), value: when(a.expires_at) },
-              { label: t('f.decidedBy'), value: a.decided_by ?? none },
+              {
+                label: t('f.decidedBy'),
+                value: a.decided_by ? <ObjectLabel type="user" id={a.decided_by} /> : none,
+              },
               { label: t('f.decidedAt'), value: when(a.decided_at) },
               { label: t('f.note'), value: a.decision_note ?? none },
               { label: t('f.executedTx'), value: a.executed_tx_id ?? none },

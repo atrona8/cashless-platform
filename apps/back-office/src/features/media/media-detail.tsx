@@ -17,6 +17,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { MediaActions } from './media-actions';
 import { MEDIA_MESSAGES, enumLabel } from './messages';
 import { statusTone } from './status';
+import { ObjectLabel } from '@/components/object-label';
 
 export function MediaDetail({ mediaId }: { mediaId: string }) {
   return (
@@ -64,7 +65,10 @@ function Detail({ mediaId }: { mediaId: string }) {
                   ? `${m.batch_id}${m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}`
                   : none,
               },
-              { label: t('f.event'), value: m.event_id ?? none },
+              {
+                label: t('f.event'),
+                value: m.event_id ? <ObjectLabel type="event" id={m.event_id} /> : none,
+              },
               { label: t('f.deposit'), value: enumLabel(t, 'deposit', m.deposit_status) },
               { label: t('f.depositHeld'), value: <Uv minor={m.deposit_held} /> },
               {

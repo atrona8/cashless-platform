@@ -1,8 +1,10 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d, ces dernières écrites en dur ci-dessous) ; ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
+// 27 du second + 22 de la mission 14d + 14 de la 14e, ces dernières écrites en dur ci-dessous) ;
+// ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BFF_OPERATIONS } from '@/server/bff/operations';
+import { ADDED_14E } from './added-14e';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -79,14 +81,15 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 du premier lot + 27 du contrat + 22 en dur de la 14d, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 14 de la 14e, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
       ...ADDED_14D.map((a) => a[0]),
+      ...ADDED_14E.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(73);
-    expect(new Set(expected).size).toBe(73);
+    expect(expected).toHaveLength(87);
+    expect(new Set(expected).size).toBe(87);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
@@ -104,6 +107,26 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       method === 'POST',
     ]);
   });
+
+  it.each(ADDED_14E)(
+    '14e : %s est %s %s, écriture sous garde et idempotente',
+    (name, method, path) => {
+      const op = BFF_OPERATIONS[name] as {
+        method: string;
+        upstream?: string;
+        path: string;
+        write?: true;
+        idempotent?: true;
+      };
+      const isRead = method === 'GET';
+      expect(op.upstream ?? op.method).toBe(method);
+      expect(op.path).toBe(path);
+      // le navigateur n'envoie que GET ou POST
+      expect(op.method).toBe(isRead ? 'GET' : 'POST');
+      expect([op.write === true, op.idempotent === true]).toEqual([!isRead, !isRead]);
+      expect(op.upstream !== undefined).toBe(method === 'PATCH' || method === 'PUT');
+    },
+  );
 
   it('14d : rotation et retrait sans corps, key_index entier borné sur les trois opérations', () => {
     expect(BFF_OPERATIONS.requestDekRotation.body).toBe('none');

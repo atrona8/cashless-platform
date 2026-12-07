@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
+import { ObjectLabel } from '@/components/object-label';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
@@ -129,7 +130,14 @@ function Detail({ operatorId, keyIndex }: { operatorId: string; keyIndex: number
                 ),
               },
               { label: t('col.scope'), value: enumLabel(t, 'scope', d.scope) },
-              { label: t('col.event'), value: d.dedicated_event_id ?? none },
+              {
+                label: t('col.event'),
+                value: d.dedicated_event_id ? (
+                  <ObjectLabel type="event" id={d.dedicated_event_id} />
+                ) : (
+                  none
+                ),
+              },
               { label: t('col.ref'), value: <code>{d.kms_key_ref_suffix}</code> },
               {
                 label: t('f.disabledAt'),

@@ -3,13 +3,18 @@ import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { BFF_OPERATIONS, findOperation, type BffOperation } from '@/server/bff/operations';
 
-type Param = { name: string; in: string; $ref?: string; schema?: { enum?: string[] } };
+type Param = {
+  name: string;
+  in: string;
+  $ref?: string;
+  schema?: { enum?: string[]; $ref?: string };
+};
 type Oper = { operationId: string; parameters?: Param[] };
 const spec = parse(
   readFileSync(resolve(__dirname, '../../../../../packages/contracts/openapi.yaml'), 'utf8'),
 ) as {
   paths: Record<string, Record<string, Oper>>;
-  components: { parameters: Record<string, Param> };
+  components: { parameters: Record<string, Param>; schemas: Record<string, { enum?: string[] }> };
 };
 
 const resolveParam = (p: Param): Param =>
@@ -33,8 +38,8 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 73 opérations ; tout POST est une écriture sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(73);
+  it('compte exactement 87 opérations ; tout POST est sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(87);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
       expect([name, op.write, op.idempotent]).toEqual([name, true, true]);
@@ -45,7 +50,7 @@ describe('registre du relais et contrat (garde de C-001)', () => {
   it.each(entries)('%s correspond au contrat', (name, op) => {
     const found = find(name);
     expect(found).toBeDefined();
-    expect(found!.method).toBe(op.method);
+    expect(found!.method).toBe(op.upstream ?? op.method);
     expect(found!.path).toBe(op.path);
     const pathNames = [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
     expect([...op.pathParams]).toEqual(pathNames);
@@ -54,7 +59,10 @@ describe('registre du relais et contrat (garde de C-001)', () => {
     }
     for (const [n, values] of Object.entries(op.enumParams ?? {})) {
       const p = found!.params.find((x) => x.in === 'path' && x.name === n);
-      expect([...(p?.schema?.enum ?? [])].sort()).toEqual([...values].sort());
+      // l'énumération est en ligne, ou référencée (`$ref: …/ClosingStep`)
+      const ref = p?.schema?.$ref?.split('/').pop();
+      const enumValues = p?.schema?.enum ?? (ref ? spec.components.schemas[ref]?.enum : []) ?? [];
+      expect([...enumValues].sort()).toEqual([...values].sort());
     }
     for (const [n, b] of Object.entries(op.intParams ?? {})) {
       const p = found!.params.find((x) => x.in === 'path' && x.name === n) as

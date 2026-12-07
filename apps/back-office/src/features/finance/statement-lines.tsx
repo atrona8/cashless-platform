@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { ObjectLabel } from '@/components/object-label';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -130,7 +131,16 @@ function StatementLinesList({
               {
                 key: 'by',
                 header: t('lines.matchedBy'),
-                cell: (l) => (l.matched ? (l.matched_by ?? t('lines.auto')) : none),
+                cell: (l) =>
+                  l.matched ? (
+                    l.matched_by ? (
+                      <ObjectLabel type="user" id={l.matched_by} />
+                    ) : (
+                      t('lines.auto')
+                    )
+                  ) : (
+                    none
+                  ),
               },
               {
                 key: 'at',
