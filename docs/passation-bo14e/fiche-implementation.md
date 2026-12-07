@@ -149,3 +149,11 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
     prestataire apparaît (renforcement de sécurité, OP à ouvrir).
   - (b) le cast `as BffOperationId` de `readName` masquerait une opération sortie du relais ; test à prévoir.
   À faire relire par une personne : `src/lib/names/use-object-name.ts`.
+- **WP07 approuvé (07/12/2026)**. À consigner par WP09 :
+  - (a) l'état « hérite / surcharge » est déduit de la réponse (`version > 0` et au moins une valeur non nulle),
+    `OfflinePolicyLevelView` n'ayant pas d'indicateur ; lecture fidèle du contrat.
+  - (b) la garde `event_id === eventId` du sélecteur de terminal n'est qu'un affichage ; l'API reste seule juge
+    (`get/setDeviceOfflinePolicy` ne prennent que `device_id`).
+  - (c) un formulaire entièrement vidé n'envoie que `version`, ce qui efface le niveau (conforme au contrat).
+  - (d) tests à renforcer : absence de clés hors contrat dans le corps du `PUT`, corps du `PUT` d'un terminal.
+  À faire relire par une personne : `src/features/offline-policy/level-panel.tsx`.
