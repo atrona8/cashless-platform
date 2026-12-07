@@ -1,17 +1,20 @@
 ---
 work_package_id: WP06
-title: "Relais étendu de 31 opérations"
+title: Relais étendu de 31 opérations
 dependencies: [WP01]
 requirement_refs:
-- "C-005"
-- "NFR-001"
-- "NFR-002"
-- "NFR-004"
+- C-005
+- NFR-001
+- NFR-002
+- NFR-004
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: f9a9f102c7922b2783f008f6ac3b1f3c0f3e456c
+created_at: '2026-12-07T13:10:17.449812+00:00'
 subtasks: [T026, T027, T028, T029]
-phase: "Phase 3 - Relais"
+phase: Phase 3 - Relais
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -20,14 +23,14 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/server/bff/
 create_intent:
-- "apps/back-office/test/server/bff/no-secret-body-log.test.ts"
+- apps/back-office/test/server/bff/no-secret-body-log.test.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/server/bff/**"
-- "apps/back-office/src/server/api-client.ts"
-- "apps/back-office/src/lib/api/types.ts"
-- "apps/back-office/test/server/bff/**"
+- apps/back-office/src/server/bff/**
+- apps/back-office/src/server/api-client.ts
+- apps/back-office/src/lib/api/types.ts
+- apps/back-office/test/server/bff/**
 role: implementer
 tags: []
 tracker_refs: []
