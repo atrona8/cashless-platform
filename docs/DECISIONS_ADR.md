@@ -5894,7 +5894,8 @@ Décision du porteur : 07/12/2026 ADR-321
   d'identité, l'API sur le jeton d'accès ; le flux navigateur doit porter `auth_time` dans les deux (mappeur du scope `basic`
   de Keycloak 26.8.2, qui expose la revendication `auth_time`). La preuve n'a pas pu être produite (voir OP-N285) ; elle reste
   à faire avant d'activer le compte d'envoi en production : `presta.demo` enregistre le compte d'envoi après
-  réauthentification, sans boucle `REAUTH_REQUIRED`.
+  réauthentification, sans boucle `REAUTH_REQUIRED`. **Mise à jour du 07/12/2026 : preuve faite après la fusion**, OP-N285
+  levé : essai de bout en bout fait le 07/12/2026 (accord du porteur, port 3100) : `apps/back-office/e2e/demo/op-n285.spec.ts`, Keycloak de démo réel, API et back-office de la branche sur une base de démo dédiée, aucune écriture en base ni recul d'horloge ; statuts du relais `[200, 401 REAUTH_REQUIRED, 200]` : enregistrement direct à la connexion, puis, après 5 min 10 s réelles, un seul refus, réauthentification `prompt=login&max_age=300`, mot de passe ressaisi (jamais conservé), un seul succès, sans boucle ; l'API a accepté le nouveau jeton d'accès (PUT 200).
 - **Fichiers à faire relire par une personne** : `apps/api/src/identity/recent-auth.guard.ts`,
   `apps/api/src/identity/oidc-verifier.ts` (lecture d'`auth_time`), `apps/back-office/src/app/api/bff/[operation]/route.ts`,
   `tools/contract-stability/contract-baseline.json` (liste complète : OP-N280).

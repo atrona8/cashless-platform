@@ -158,6 +158,6 @@ Conforme à OP-N280, à compléter par le point M-1 :
     `test/unit/contracts/mission-14f-strip.ts` (retire les ajouts et lève une erreur si l'un manque) ;
   - la table `operator_email_settings` manquait à l'inventaire de `tests_offline_rights.sql` (la CI aurait échoué) :
     ajoutée, avec une suite de droits nouvelle `tests_14f_rights.sql` (droits exacts, RLS forcée, cloisonnement).
-- **Non traité ici** : OP-N285 (essai de bout en bout de `auth_time`, accord du porteur requis) ; relecture humaine
-  (OP-N280). Deux échecs pgTAP locaux de décompte des rôles (14 au lieu de 13) viennent du rôle `cashless_bo_app` créé
+- **OP-N285 levé** (accord du porteur, port 3100) : essai de bout en bout fait le 07/12/2026 (accord du porteur, port 3100) : `apps/back-office/e2e/demo/op-n285.spec.ts`, Keycloak de démo réel, API et back-office de la branche sur une base de démo dédiée, aucune écriture en base ni recul d'horloge ; statuts du relais `[200, 401 REAUTH_REQUIRED, 200]` : enregistrement direct à la connexion, puis, après 5 min 10 s réelles, un seul refus, réauthentification `prompt=login&max_age=300`, mot de passe ressaisi (jamais conservé), un seul succès, sans boucle ; l'API a accepté le nouveau jeton d'accès (PUT 200).
+- **Non traité ici** : relecture humaine (OP-N280). Deux échecs pgTAP locaux de décompte des rôles (14 au lieu de 13) viennent du rôle `cashless_bo_app` créé
   sur le cluster local par la 14b ; le cluster vierge de la CI ne l'a pas.

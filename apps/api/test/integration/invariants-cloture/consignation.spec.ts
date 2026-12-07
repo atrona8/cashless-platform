@@ -640,9 +640,11 @@ describe('consignation de la mission 14f', () => {
     expect(row('OP-N272')).toMatch(/\| Non \| Non tant que `NONE`/);
   });
 
-  it('OP-N285 : l’enregistrement de bout en bout par le back-office n’est pas déclaré fait', () => {
-    // auth_time vérifié en vrai le 07/12/2026 (verifier-auth-time.sh) ; le parcours complet reste à prouver.
-    expect(row('OP-N285')).toContain('de bout en bout par le back-office non fait');
+  it('OP-N285 : levé seulement avec la preuve de bout en bout nommée', () => {
+    // Levé le 07/12/2026 après l'essai réel (accord du porteur) : la ligne doit citer le parcours qui le prouve.
+    expect(row('OP-N285')).toContain('levé le 07/12/2026');
+    expect(row('OP-N285')).toContain('apps/back-office/e2e/demo/op-n285.spec.ts');
+    expect(row('OP-N285')).toContain('[200, 401 REAUTH_REQUIRED, 200]');
   });
 
   it('OP-N280 : la liste des relectures humaines cite les fichiers de sécurité de la mission', () => {
