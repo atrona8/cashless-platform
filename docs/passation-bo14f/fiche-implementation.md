@@ -177,3 +177,6 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - **WP08 approuvé (07/12/2026, `27a6a8291`)**. À consigner par WP13 : relecture humaine de `features/enrollment/enrollment-dialog.tsx`
   et `features/staff/role-scope.ts` ; pas de test de la reprise après réauthentification pour l'enrôlement (repose sur
   `useWrite`) ; conformité aux PNG ORG-09 à ORG-12 non vérifiée par la relecture.
+- **WP09 approuvé (07/12/2026, `4c726ceff`)**. À consigner par WP13 : relecture humaine de `features/vendors/pin-dialog.tsx` ;
+  pas de test dédié de la reprise du PIN après réauthentification ; conformité aux PNG ORG-13, MCH-04, MCH-05 non
+  vérifiée ; clôture d'un lot (`closeMediaBatch`) hors périmètre.
