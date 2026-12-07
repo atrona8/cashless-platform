@@ -239,6 +239,17 @@
     "nav": null
   },
   {
+    "id": "PLT-11",
+    "profile": "PLT",
+    "title_fr": "Dette du guichet",
+    "title_en": "Desk debt",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["getDeskDebt", "requestDeskDebtWriteoff"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
     "id": "OPE-01",
     "profile": "OPE",
     "title_fr": "Tableau de bord du prestataire",
@@ -449,6 +460,28 @@
     "route": null,
     "operations": ["revokeKycVerification"],
     "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-16",
+    "profile": "OPE",
+    "title_fr": "Rapprochement du grand livre de l'app",
+    "title_en": "App ledger reconciliation",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
+    "id": "OPE-17",
+    "profile": "OPE",
+    "title_fr": "Règles de frais",
+    "title_en": "Fee rules",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["listFeeRules", "createFeeRule", "replaceFeeRule"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
     "nav": null
   },
   {
@@ -759,6 +792,28 @@
     "nav": null
   },
   {
+    "id": "ORG-22",
+    "profile": "ORG",
+    "title_fr": "Rapprochement des relevés",
+    "title_en": "Statement reconciliation",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation", "getEventRemainingBalances"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
+    "id": "ORG-23",
+    "profile": "ORG",
+    "title_fr": "Dépôts d'espèces en banque",
+    "title_en": "Cash deposits to bank",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["requestCashDeposit"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
     "id": "SUP-01",
     "profile": "SUP",
     "title_fr": "Poste de supervision",
@@ -881,6 +936,17 @@
       "order": 6,
       "profiles": ["SUP"]
     }
+  },
+  {
+    "id": "SUP-10",
+    "profile": "SUP",
+    "title_fr": "Portefeuille d'un festivalier",
+    "title_en": "Customer wallet",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["searchCustomerByPhone", "getWalletOverview", "getMediaAdmin", "blacklistMedia", "reportMediaLost", "recoverMedia"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "MCH-01",

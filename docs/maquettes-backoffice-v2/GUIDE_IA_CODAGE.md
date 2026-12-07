@@ -22,7 +22,7 @@ En cas de contradiction : `screens.json` et la carte de navigation l'emportent p
 
 ## 2. Lire `screens.json`
 
-Un tableau de 68 objets, dans l'ordre des interactions, groupés par profil (COM, PLT, OPE, ORG, SUP, MCH).
+Un tableau de 74 objets, dans l'ordre des interactions, groupés par profil (COM, PLT, OPE, ORG, SUP, MCH).
 
 | Champ | Contenu | Usage dans le code |
 |---|---|---|
@@ -213,7 +213,7 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 
 ### 5.12 Variantes de maquette (fichiers `ID--nom.html`)
 
-Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`, `ORG-10--expire`, et les états transverses : `OPE-09--chargement`, `OPE-09--vide`, `OPE-09--erreur`, `OPE-09--hors-connexion`, `ORG-11--403`, `ORG-11--404`, `COM-01--session-expiree`, `ORG-04--demande-envoyee`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
+Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`, `ORG-10--expire`, et les états transverses : `OPE-09--chargement`, `OPE-09--vide`, `OPE-09--erreur`, `OPE-09--hors-connexion`, `ORG-11--403`, `ORG-11--404`, `COM-01--session-expiree`, `ORG-04--demande-envoyee`, `OPE-09--limite` (429), `OPE-09--indisponible` (503), `OPE-09--expiration`, `ORG-22--import-refuse`, et les fenêtres `ORG-23--demande`, `PLT-11--confirmation`, `OPE-17--confirmation`, `SUP-10--liste-noire`, `ORG-09--suspension`, `ORG-16--classer`, `ORG-13--lot`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
 
 
 ### 5.13 Champs, fenêtres et icônes dans les maquettes

@@ -462,3 +462,6 @@ details.tech div{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wra
 .f .in .eye:hover{color:var(--ink)}
 .f button.in{width:100%;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .f button.in:hover{border-color:var(--ink2)}
+.f .in input:focus,.f .in input:focus-visible{outline:0;box-shadow:none}
+.f .in:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(242,183,5,.45)}
+[data-theme="dark"] .f .in:focus-within{box-shadow:0 0 0 3px rgba(242,183,5,.35)}

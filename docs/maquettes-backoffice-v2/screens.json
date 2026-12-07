@@ -574,7 +574,8 @@
    "Contrôles permanents en échec en tête (écart de liaison, invariants, scellement)",
    "Redevance à valider",
    "Prestataires et mode de l’app",
-   "Aucun prestataire : « Aucun prestataire. Créez le premier. » (proposé, à valider)"
+   "Aucun prestataire : « Aucun prestataire. Créez le premier. » (proposé, à valider)",
+   "Position d’argent par devise et couverture de l’émission d’UV (proposé, à valider)"
   ],
   "actions": [
    {
@@ -596,6 +597,11 @@
     "action": "Icône tampon",
     "cible": "COM-04",
     "condition": ""
+   },
+   {
+    "action": "Voir la position d’argent et la couverture de l’émission d’UV",
+    "cible": "Bloc",
+    "condition": "bloc de chiffres en tête (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -705,6 +711,11 @@
     "action": "Réglages : délai, confirmation, contestation",
     "cible": "Formulaire",
     "condition": "réglés par la plateforme pour ce prestataire"
+   },
+   {
+    "action": "Modifier la fiche du prestataire",
+    "cible": "Fenêtre",
+    "condition": "(proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -1086,6 +1097,11 @@
     "action": "Retirer",
     "cible": "Fenêtre de confirmation",
     "condition": "pas le dernier PLATFORM_ADMIN, pas soi-même"
+   },
+   {
+    "action": "Désactiver une personne",
+    "cible": "Fenêtre de confirmation",
+    "condition": "pas soi-même, pas le dernier PLATFORM_ADMIN (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -1351,6 +1367,11 @@
     "action": "Retirer un administrateur",
     "cible": "Fenêtre de confirmation",
     "condition": "pas soi-même ; pas le dernier administrateur de l’organisateur (409 LAST_ADMIN, à créer au contrat) (proposé, à valider)"
+   },
+   {
+    "action": "Modifier la fiche de l’organisateur",
+    "cible": "Fenêtre",
+    "condition": "(proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -1594,6 +1615,16 @@
     "action": "Retirer une clé dédiée",
     "cible": "COM-05",
     "condition": "si tous ses lots sont clos ; irréversible"
+   },
+   {
+    "action": "Relancer un travail de clé en échec",
+    "cible": "Liste",
+    "condition": "travail en échec (proposé, à valider)"
+   },
+   {
+    "action": "Voir les comptes rendus du contrôle quotidien",
+    "cible": "Liste",
+    "condition": "(proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -1820,6 +1851,11 @@
     "action": "Enregistrer",
     "cible": "OPE-11",
     "condition": "mot de passe masqué ensuite"
+   },
+   {
+    "action": "Publier une version des correspondances comptables",
+    "cible": "Fenêtre",
+    "condition": "à deux personnes selon le contrat (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -2484,6 +2520,11 @@
     "action": "Ouvrir un commerçant",
     "cible": "ORG-08",
     "condition": ""
+   },
+   {
+    "action": "Modifier la fiche du commerçant",
+    "cible": "Fenêtre",
+    "condition": "(proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -2593,6 +2634,11 @@
     "action": "Autoriser le commerçant à gérer son catalogue",
     "cible": "ORG-08",
     "condition": ""
+   },
+   {
+    "action": "Renommer un point de vente",
+    "cible": "Fenêtre",
+    "condition": "(proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -2639,7 +2685,8 @@
   "etats": [
    "En ligne, Hors ligne (depuis), Suspendu, Révoqué",
    "Guichet hors ligne : arrêté",
-   "Modèle toléré ou non testé signalé"
+   "Modèle toléré ou non testé signalé",
+   "Terminal suspendu : « Réactiver » à la place de « Suspendre » ; confirmation (ORG-09--suspension) (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2656,6 +2703,16 @@
     "action": "Révoquer",
     "cible": "Fenêtre de confirmation",
     "condition": "effet immédiat ; journal à importer par un superviseur"
+   },
+   {
+    "action": "Suspendre",
+    "cible": "Fenêtre de confirmation",
+    "condition": "terminal actif (proposé, à valider)"
+   },
+   {
+    "action": "Réactiver",
+    "cible": "ORG-09",
+    "condition": "terminal suspendu (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -2909,7 +2966,8 @@
    "Inventaire par lot",
    "Caution et activation du lot",
    "Rappel : bracelets retirés au règlement",
-   "Aucun lot : « Aucun lot. Commandez le premier. » (proposé, à valider)"
+   "Aucun lot : « Aucun lot. Commandez le premier. » (proposé, à valider)",
+   "Fenêtre « Détail d’un lot » : fichier de commande, correspondance, clôture (maquette ORG-13--lot) (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2921,6 +2979,31 @@
     "action": "Suspendre le lot",
     "cible": "Fenêtre",
     "condition": "effet en moins de 5 s sur les terminaux"
+   },
+   {
+    "action": "Produire le fichier de commande des codes",
+    "cible": "Fichier",
+    "condition": "pour l’imprimeur (proposé, à valider)"
+   },
+   {
+    "action": "Importer la correspondance code et puce",
+    "cible": "Fichier",
+    "condition": "fichier de l’imprimeur (proposé, à valider)"
+   },
+   {
+    "action": "Modifier un lot commandé",
+    "cible": "Fenêtre",
+    "condition": "lot au statut Commandé (proposé, à valider)"
+   },
+   {
+    "action": "Clore le lot",
+    "cible": "Fenêtre",
+    "condition": "lot sans bracelet actif (proposé, à valider)"
+   },
+   {
+    "action": "Rattraper le préchargement",
+    "cible": "Fenêtre",
+    "condition": "lot actif (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -3022,7 +3105,8 @@
   "acces": "ORGANIZER_ADMIN (auteur) ; un autre ORGANIZER_ADMIN valide (ANOMALY_RESOLUTION).",
   "etats": [
    "Ce qui s’est passé, payeur de la perte selon le contrat",
-   "Talon à deux signatures"
+   "Talon à deux signatures",
+   "Classement sans suite : fenêtre avec motif (ORG-16--classer) (proposé, à valider)"
   ],
   "actions": [
    {
@@ -3034,6 +3118,11 @@
     "action": "Retour",
     "cible": "ORG-15",
     "condition": ""
+   },
+   {
+    "action": "Classer sans suite financière",
+    "cible": "Fenêtre de confirmation",
+    "condition": "motif obligatoire ; aucune écriture (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -3629,13 +3718,19 @@
   "etats": [
    "Recherche par code imprimé",
    "État, raison de la liste noire, derniers passages",
-   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)",
+   "Lien « Rechercher par téléphone » vers SUP-10 (proposé, à valider)"
   ],
   "actions": [
    {
     "action": "Demander la sortie de liste noire",
     "cible": "COM-05",
     "condition": "REINSTATE_MEDIA, motif obligatoire"
+   },
+   {
+    "action": "Rechercher par téléphone, voir le portefeuille",
+    "cible": "SUP-10",
+    "condition": "(proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -4246,6 +4341,408 @@
    "svg": "figma/svg/MCH-08.svg",
    "png": "png/MCH-08.png",
    "html": "html/MCH-08.html"
+  }
+ },
+ {
+  "id": "ORG-22",
+  "profil": "ORG",
+  "profil_nom": "Organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Rapprochement des relevés",
+  "statut_v2": "nouveau",
+  "objectif": "Rapprocher ligne à ligne les relevés (prestataires de paiement, banque, caisses) avec le grand livre pendant l’étape « Rapprochement ».",
+  "vient_de": [
+   "ORG-17",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "ORG-17",
+   "COM-05"
+  ],
+  "regles": [
+   "Importer un relevé au format CSV ; une ligne se rapproche à une ou plusieurs écritures, ou laisse un écart expliqué. (proposé, à valider)",
+   "Les soldes restants des portefeuilles sont affichés ; ils passent en casse au règlement. (proposé, à valider)",
+   "Les lignes non rapprochées et l’écart total sont des conditions du passage en règlement (ORG-17). (proposé, à valider)"
+  ],
+  "changements_spec2": [
+   "Écran ajouté par l’audit de complétude du 7 décembre 2026 : cas d’usage du contrat sans écran."
+  ],
+  "url": "/organisateur/evenements/{evt}/rapprochement (proposé)",
+  "acces": "ORGANIZER_ADMIN de l’événement",
+  "etats": [
+   "Vide : « Aucun relevé importé. Importez le premier. »",
+   "Lignes à rapprocher, rapprochées, avec écart",
+   "Après la fin des ventes : lecture seule sauf rapprochement"
+  ],
+  "actions": [
+   {
+    "action": "Importer un relevé (CSV)",
+    "cible": "Liste",
+    "condition": "fichier CSV du compte d’argent"
+   },
+   {
+    "action": "Rapprocher",
+    "cible": "Fenêtre",
+    "condition": "ligne choisie et écritures"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Fichier CSV invalide",
+    "message": "« Ce fichier n’est pas un relevé valide. Vérifiez les colonnes. » (proposé, à valider)"
+   },
+   {
+    "code": "413 PAYLOAD_TOO_LARGE",
+    "cas": "Fichier trop gros",
+    "message": "« Le fichier est trop gros. » (proposé, à valider)"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Ligne déjà rapprochée",
+    "message": "« Cette ligne est déjà rapprochée. » ; la liste est rafraîchie (proposé, à valider)"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. » (proposé, à valider)"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/ORG-22.png",
+   "html": "html/ORG-22.html",
+   "note": "maquette HTML et PNG ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "OPE-16",
+  "profil": "OPE",
+  "profil_nom": "Prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Rapprochement du grand livre de l’app",
+  "statut_v2": "nouveau",
+  "objectif": "Rapprocher les relevés des moyens de paiement de l’app avec le grand livre de l’app.",
+  "vient_de": [
+   "OPE-12",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "OPE-12"
+  ],
+  "regles": [
+   "Même fonctionnement qu’ORG-22, pour le grand livre de l’app ; un grand livre par devise. (proposé, à valider)",
+   "Un écart de liaison affiche le bandeau rouge d’OPE-12. (proposé, à valider)"
+  ],
+  "changements_spec2": [
+   "Écran ajouté par l’audit de complétude du 7 décembre 2026 : cas d’usage du contrat sans écran."
+  ],
+  "url": "/prestataire/grand-livre-app/rapprochement (proposé)",
+  "acces": "OPERATOR_ADMIN",
+  "etats": [
+   "Vide : « Aucun relevé importé. Importez le premier. »",
+   "Lignes à rapprocher, rapprochées, avec écart"
+  ],
+  "actions": [
+   {
+    "action": "Importer un relevé (CSV)",
+    "cible": "Liste",
+    "condition": "fichier CSV du PSP"
+   },
+   {
+    "action": "Rapprocher",
+    "cible": "Fenêtre",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Fichier CSV invalide",
+    "message": "« Ce fichier n’est pas un relevé valide. Vérifiez les colonnes. » (proposé, à valider)"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Ligne déjà rapprochée",
+    "message": "« Cette ligne est déjà rapprochée. » (proposé, à valider)"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. » (proposé, à valider)"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/OPE-16.png",
+   "html": "html/OPE-16.html",
+   "note": "maquette HTML et PNG ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "ORG-23",
+  "profil": "ORG",
+  "profil_nom": "Organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Dépôts d’espèces en banque",
+  "statut_v2": "nouveau",
+  "objectif": "Demander le dépôt en banque des espèces du guichet et suivre les dépôts (CASH_DEPOSIT).",
+  "vient_de": [
+   "ORG-17",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Demande à deux : une autre personne de l’organisateur la décide dans COM-05 ; l’auteur ne peut pas la valider (CL023). (proposé, à valider)",
+   "Le montant proposé vient des sessions de caisse fermées et non encore déposées.",
+   "Le prestataire a le même écran quand il détient l’argent du guichet. (proposé, à valider)"
+  ],
+  "changements_spec2": [
+   "Écran ajouté par l’audit de complétude du 7 décembre 2026 : cas d’usage du contrat sans écran."
+  ],
+  "url": "/organisateur/evenements/{evt}/depots (proposé)",
+  "acces": "ORGANIZER_ADMIN ou OPERATOR_ADMIN (détenteur de l’argent du guichet)",
+  "etats": [
+   "Vide : « Aucun dépôt. »",
+   "En attente d’une seconde personne",
+   "Déposé"
+  ],
+  "actions": [
+   {
+    "action": "Demander un dépôt",
+    "cible": "COM-05",
+    "condition": "montant, banque et bordereau"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Montant supérieur aux espèces à déposer",
+    "message": "« Le montant dépasse les espèces à déposer. » (proposé, à valider)"
+   },
+   {
+    "code": "409 APPROVAL_INVALID (CL023)",
+    "cas": "Demande décidée par son auteur, expirée ou déjà décidée",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi (proposé, à valider)"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. » (proposé, à valider)"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/ORG-23.png",
+   "html": "html/ORG-23.html",
+   "note": "maquette HTML et PNG ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "PLT-11",
+  "profil": "PLT",
+  "profil_nom": "Plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Dette du guichet",
+  "statut_v2": "nouveau",
+  "objectif": "Voir la dette du détenteur de l’argent du guichet envers la plateforme et la passer en créance sur le prestataire (DESK_DEBT_WRITEOFF).",
+  "vient_de": [
+   "PLT-01",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Passage en créance : demande à deux personnes de la plateforme ; irréversible. (proposé, à valider)",
+   "Un montant par prestataire et par événement, toujours avec la devise. (proposé, à valider)"
+  ],
+  "changements_spec2": [
+   "Écran ajouté par l’audit de complétude du 7 décembre 2026 : cas d’usage du contrat sans écran."
+  ],
+  "url": "/plateforme/dette-guichet (proposé)",
+  "acces": "PLATFORM_ADMIN",
+  "etats": [
+   "Vide : « Aucune dette. »",
+   "À régler",
+   "Soldée",
+   "En attente d’une seconde personne"
+  ],
+  "actions": [
+   {
+    "action": "Passer en créance sur le prestataire",
+    "cible": "COM-05",
+    "condition": "dette non soldée, pas de demande en cours"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Dette déjà soldée ou demande déjà en cours",
+    "message": "« Cette dette n’est plus à traiter. » ; la liste est rafraîchie (proposé, à valider)"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. » (proposé, à valider)"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/PLT-11.png",
+   "html": "html/PLT-11.html",
+   "note": "maquette HTML et PNG ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "OPE-17",
+  "profil": "OPE",
+  "profil_nom": "Prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Règles de frais",
+  "statut_v2": "nouveau",
+  "objectif": "Consulter, créer et remplacer les règles de frais du prestataire (FEE_RULE_CHANGE).",
+  "vient_de": [
+   "OPE-07",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Pendant « En cours », créer ou remplacer une règle passe par deux personnes ; avant, effet direct. (proposé, à valider)",
+   "Une règle ne se modifie jamais : « Remplacer » en crée une nouvelle, l’ancienne reste dans l’historique. (proposé, à valider)"
+  ],
+  "changements_spec2": [
+   "Écran ajouté par l’audit de complétude du 7 décembre 2026 : cas d’usage du contrat sans écran."
+  ],
+  "url": "/prestataire/regles-de-frais (proposé)",
+  "acces": "OPERATOR_ADMIN (organisateur : lecture et règles qui le concernent)",
+  "etats": [
+   "Vide : « Aucune règle. Créez la première. »",
+   "En vigueur",
+   "En attente d’une seconde personne",
+   "Remplacée"
+  ],
+  "actions": [
+   {
+    "action": "Nouvelle règle",
+    "cible": "Fenêtre",
+    "condition": "taux dans les bornes"
+   },
+   {
+    "action": "Remplacer",
+    "cible": "COM-05",
+    "condition": "événement en cours : à deux"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Taux hors bornes",
+    "message": "Sous le champ : bornes affichées, saisie conservée (proposé, à valider)"
+   },
+   {
+    "code": "409 APPROVAL_INVALID (CL023)",
+    "cas": "Demande décidée par son auteur, expirée ou déjà décidée",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi (proposé, à valider)"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. » (proposé, à valider)"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/OPE-17.png",
+   "html": "html/OPE-17.html",
+   "note": "maquette HTML et PNG ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "SUP-10",
+  "profil": "SUP",
+  "profil_nom": "Superviseur",
+  "role": "SUPERVISOR",
+  "titre": "Portefeuille d’un festivalier",
+  "statut_v2": "nouveau",
+  "objectif": "Retrouver un portefeuille par téléphone ou par code de bracelet ; voir son solde et ses bracelets ; mettre en liste noire, déclarer perdu ou retrouvé.",
+  "vient_de": [
+   "SUP-06",
+   "SUP-02",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "SUP-06",
+   "COM-05"
+  ],
+  "regles": [
+   "Aucun nom de festivalier : téléphone masqué, code imprimé du bracelet. (proposé, à valider)",
+   "Mise en liste noire : motif obligatoire ; la sortie demande deux personnes (REINSTATE_MEDIA, SUP-06). (proposé, à valider)",
+   "Déclarer perdu ou retrouvé : effet direct, tracé (qui, quand). (proposé, à valider)"
+  ],
+  "changements_spec2": [
+   "Écran ajouté par l’audit de complétude du 7 décembre 2026 : cas d’usage du contrat sans écran."
+  ],
+  "url": "/superviseur/evenements/{evt}/portefeuille (proposé)",
+  "acces": "SUPERVISOR de l’événement",
+  "etats": [
+   "Recherche vide : « Aucun portefeuille ne correspond. »",
+   "Bracelet actif, en liste noire, perdu",
+   "Après l’envoi : « Demande envoyée… » (guide §5.7)"
+  ],
+  "actions": [
+   {
+    "action": "Mettre en liste noire",
+    "cible": "Fenêtre",
+    "condition": "motif obligatoire"
+   },
+   {
+    "action": "Déclarer perdu",
+    "cible": "Fenêtre",
+    "condition": ""
+   },
+   {
+    "action": "Signaler retrouvé",
+    "cible": "Fenêtre",
+    "condition": "bracelet perdu"
+   },
+   {
+    "action": "Demander la sortie de liste noire",
+    "cible": "COM-05",
+    "condition": "seconde personne"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "404 NOT_FOUND",
+    "cas": "Aucun portefeuille ni bracelet pour cette recherche",
+    "message": "« Aucun portefeuille ne correspond. » (proposé, à valider)"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Motif absent",
+    "message": "Sous le champ : « Saisissez un motif. » (proposé, à valider)"
+   },
+   {
+    "code": "409 MEDIA_STATE_INVALID",
+    "cas": "État du bracelet incompatible",
+    "message": "« L’état du bracelet ne permet pas cette action. » (proposé, à valider)"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. » (proposé, à valider)"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/SUP-10.png",
+   "html": "html/SUP-10.html",
+   "note": "maquette HTML et PNG ; pas de SVG Figma"
   }
  }
 ]

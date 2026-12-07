@@ -1,6 +1,6 @@
 # Audit Impeccable des maquettes du back-office : index
 
-Date : 7 décembre 2026. Cible : `docs/maquettes-backoffice-v2/` (68 écrans, 62 avec maquette). Outil : skill Impeccable (pbakaus/impeccable, Apache 2.0), deux revues indépendantes puis synthèse.
+Date : 7 décembre 2026. Cible : `docs/maquettes-backoffice-v2/` (68 écrans au départ, 74 après l’audit de complétude). Outil : skill Impeccable (pbakaus/impeccable, Apache 2.0), deux revues indépendantes puis synthèse.
 
 Les corrections sont découpées en lots. Chaque lot a son fichier et son patch (`git am`, à appliquer dans l'ordre sur `f82debc2`). Le patch `01_audit_couverture.patch` (68 écrans, `screens.json`, carte du code) passe en premier.
 
@@ -25,3 +25,4 @@ Tous les textes marqués « proposé » sont à valider par le métier.
 - [10_lot9_champs_focus_sprite.md](10_lot9_champs_focus_sprite.md) : champs réels, focus des fenêtres, sprite, débordement.
 - [11_lot10_regles_communes.md](11_lot10_regles_communes.md) : règles d'interface communes, ORG-10, COM-04.
 - [12_audit_completude.md](12_audit_completude.md) : audit de complétude (cas d'usage, erreurs, états).
+- [13_lot12_corrections_completude.md](13_lot12_corrections_completude.md) : écrans ajoutés (74), états, corrections de l'audit de complétude.
