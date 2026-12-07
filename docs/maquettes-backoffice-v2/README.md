@@ -7,7 +7,7 @@ contradiction se signale au porteur sans être tranchée en silence.
 
 - `png/` : apparence de chaque écran (1440 × 900) ; `html/styles.css` et `tokens.json` : valeurs (couleurs, polices,
   espacements). Les `html/*.html` montrent la mise en page, à ne pas recopier.
-- `screens.json` : 62 écrans (profils COM, PLT, OPE, ORG, SUP, MCH) avec URL, accès, états, actions, erreurs, règles.
+- `screens.json` : 68 écrans, dont 62 avec maquette (profils COM, PLT, OPE, ORG, SUP, MCH) avec URL, accès, états, actions, erreurs, règles.
   Les URL et une partie des codes d'erreur sont des **propositions** ; beaucoup d'écrans supposent des routes que le
   contrat actuel ne sert pas.
 - `GUIDE_IA_CODAGE.md`, `LISEZ_MOI.md` : notes de l'auteur ; `Carte_navigation_back-office_PC_v2.pdf` : règles
@@ -16,4 +16,4 @@ contradiction se signale au porteur sans être tranchée en silence.
   13 Mo) ; ils restent chez le porteur.
 
 Usage décidé par le porteur le 04/12/2026 : **refonte visuelle d'abord** (mission 14c), appliquée aux écrans déjà
-codés, sans route nouvelle ; carte des 62 écrans face au contrat dressée dans la même mission.
+codés, sans route nouvelle ; carte des 68 écrans face au contrat dressée dans la même mission.

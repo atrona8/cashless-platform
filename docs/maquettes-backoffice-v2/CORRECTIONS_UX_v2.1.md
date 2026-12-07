@@ -99,3 +99,16 @@ Corrige F1, F2, F3, F17 (en partie), F29 et F28 (ton d'ORG-17). Textes proposés
 - `screens.json` : COM-05 (ordre de la page, confirmation, motif du refus), ORG-17 (états d'échec, ISSUANCE_COVERAGE_GAP, ton des rappels, message CL018), état « demande envoyée » et phrase « Une seconde personne… devra valider » sur ORG-04, ORG-05, ORG-17, OPE-07, SUP-06, SUP-08.
 - Maquettes à dessiner : les 6 états transverses, COM-05 réordonné avec confirmation et refus, ORG-17 en échec.
 
+## 10. Lot 2 de l'audit Impeccable : accessibilité et CSS de référence
+
+Corrige B1 à B9, B10, B12, B13 (partiel), B14, B17, B20, B21, B23, F9, F20, F21 (partiel), F22.
+
+- `styles.css` : bordures de contrôle à 3,4:1 (`--linectl`), états survol, focus-visible, actif, désactivé, chargement, reprise du mouvement réduit, cibles de 44 px à partir de la tablette (40 px pour SUP), `font-display:swap`, 16 couleurs passées en jetons, texte d'aide à 13 px, tableaux et onglets défilants, `.in.ph` devient `.in.is-ph`, `tr.sel` devient `tr.is-selected`.
+- `tokens.json` : 16 couleurs, points de rupture, cible tactile, états d'interaction.
+- 62 HTML : meta viewport, largeur fluide (max 1440), 399 `<button>` à la place des `<span class="btn">`, 1400 liens avec `href`, `<nav>` autour du menu et du fil d'Ariane, `<main>` partout, `aria-current`, `aria-label` des icônes, SVG masqués aux lecteurs, `scope` des colonnes, `aria-label` des tableaux, 22 champs simples en vrais `<input>` liés à leur étiquette.
+- 62 PNG régénérés depuis le HTML (rendu identique au pixel avant changement). SUP-08 et SUP-09 n'ont plus la ligne cassée.
+- Détecteur Impeccable : 86 constats avant, 80 après (75 faux positifs `cramped-padding`, 5 contrastes restants).
+- Guide : §7 complété, nouveau §7 bis.
+
+Reste du lot 2 : 44 champs composés encore en `<div>` (unité, icône, liste), un vrai `<select>` pour les listes déroulantes, polices variables (B16), sprite SVG (B15), contrastes de désactivé en OPE-06, PLT-06, ORG-20 (B13), débordements à 390 et 768 px (B22), `role="dialog"` des fenêtres.
+

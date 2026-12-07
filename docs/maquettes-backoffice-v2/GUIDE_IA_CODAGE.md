@@ -202,7 +202,23 @@ Pour chaque lot : coder les écrans dans l'ordre de `screens.json`, puis passer 
 - [ ] Les écritures envoient une clé d'idempotence ; les actions à deux créent une demande et affichent l'attente.
 - [ ] Les montants et les dates suivent les formats du §5.6.
 - [ ] Les textes sont dans les fichiers de traduction.
-- [ ] La navigation au clavier fonctionne, le focus est visible, les champs ont une étiquette.
+- [ ] La navigation au clavier fonctionne, le focus est visible, les champs ont une étiquette (règles du §7 bis).
+- [ ] Les bordures des champs, listes, cases et interrupteurs sont à 3:1 au moins (`--linectl`, pas `--line2`) ; le texte d'aide fait 13 px au moins.
+- [ ] Une seule ligne sélectionnée par tableau, avec la classe `is-selected` (jamais `.sel`, qui est la liste déroulante).
+
+### 7 bis. Règles d'accessibilité du code de référence
+
+Le HTML du dossier `html/` est une référence visuelle. Il suit ces règles, que le code de production reprend :
+
+- Boutons : `<button type="button">` ; liens : `<a href>` ; jamais un `<span>` ou un `<div>` cliquable. Les boutons qui écrivent restent inactifs (`disabled` ou `aria-disabled`) pendant l'envoi.
+- Champs : `<label for>` relié à un `<input>`, `<select>` ou `<textarea>` natif. Les champs composés (unité, icône, liste) gardent un `<input>` ou un `<select>` natif à l'intérieur de la boîte `.in`. Dans le HTML du dossier, seuls les champs de texte simples sont déjà des `<input>` (22 sur 66 champs).
+- Boutons-icônes : `aria-label` obligatoire (Rechercher, Notifications, Approbations à décider, Menu). Icônes décoratives : `aria-hidden="true"`.
+- Repères : `<nav aria-label>` autour de la barre latérale et du fil d'Ariane, `<main>` sur chaque page (connexion comprise), `aria-current="page"` sur l'entrée active.
+- Tableaux : `<th scope="col">` et un `aria-label` ou une légende ; défilement horizontal (`overflow-x:auto`) au lieu de couper les colonnes.
+- Focus : anneau de 2 px d'encre avec halo or (`:focus-visible`), jamais supprimé. Survol, actif, désactivé et chargement sont définis dans `styles.css`.
+- Fenêtres : `role="dialog"`, `aria-modal`, piège de focus, Échap pour fermer, retour du focus au bouton d'origine.
+- Largeur : l'écran suit la fenêtre (`width:100%`, `max-width:1440px`) ; les règles `@container` de `styles.css` adaptent tablette et téléphone ; cibles de 44 px au moins à partir de la tablette.
+- Couleur : un état n'est jamais porté par la couleur seule. Le texte qui explique une raison (option inactive) garde son contraste : l'opacité ne s'applique qu'au contrôle.
 
 ## 8. Ce qui n'est pas encore figé : demander avant de décider
 
