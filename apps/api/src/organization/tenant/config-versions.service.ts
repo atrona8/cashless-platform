@@ -2,7 +2,7 @@
 // prestataire et organisateur ici ; l'événement et la participation réutilisent ce service. Chaque écriture est le
 // contenu complet du niveau. Contrôles, dans l'ordre : qui règle les clés modifiées (403, ou 422 si elles relèvent de
 // deux rôles), puis bornes (422 avec `violations`), puis écriture de la version n+1 et de sa ligne d'audit.
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { AuditContext } from '../../audit/audit.service';
 import { assertSettableBy, assertWithinBounds } from '../../configuration/bounds-validator';
 import {
@@ -11,6 +11,7 @@ import {
   type ConfigScope,
   type ConfigVersionDto,
 } from '../../configuration/cascade.service';
+import { APP_CONFIG, type AppConfig } from '../../config/config';
 import type { SettingRole } from '../../configuration/settings-catalog';
 import type { TxClient } from '../../db/tenant-tx';
 import type { Language } from '../../http/language';
@@ -45,7 +46,10 @@ export function changedKeys(
 
 @Injectable()
 export class ConfigVersionsService {
-  constructor(private readonly cascade: CascadeService) {}
+  constructor(
+    private readonly cascade: CascadeService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   async list(
     client: TxClient,
@@ -88,7 +92,11 @@ export class ConfigVersionsService {
     );
     assertWithinBounds(
       settings,
-      { level: scope.level, resolved: await this.cascade.resolve(client, parents) },
+      {
+        level: scope.level,
+        resolved: await this.cascade.resolve(client, parents),
+        production: this.config.production,
+      },
       language,
     );
     return this.cascade.writeVersion(client, scope, settings, actor);

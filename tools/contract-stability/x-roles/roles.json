@@ -1169,6 +1169,31 @@
       "doubt": true,
       "question": "posClient : aucune route dans apps/api/src",
       "source": "packages/contracts/openapi.yaml (schéma de sécurité posClient/deviceMtls) ; aucun contrôle dans apps/api/src"
+    },
+    "getOperatorDashboard": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "packages/contracts/openapi.yaml:6836",
+      "note": "14f, ADR-321"
+    },
+    "getOperatorAppLedger": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "packages/contracts/openapi.yaml:6868",
+      "note": "14f, ADR-321"
+    },
+    "getOperatorEmailSettings": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "packages/contracts/openapi.yaml:6902",
+      "note": "14f, ADR-321"
+    },
+    "setOperatorEmailSettings": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "packages/contracts/openapi.yaml:6931",
+      "note": "14f, ADR-321"
+    },
+    "sendOperatorTestEmail": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "packages/contracts/openapi.yaml:6980",
+      "note": "14f, ADR-321"
     }
   }
 }

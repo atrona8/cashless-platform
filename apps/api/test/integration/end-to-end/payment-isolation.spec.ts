@@ -12,6 +12,7 @@
 //
 // Écritures directes en base : amorçage seulement (prestataire B, commerçants, personnes, festivaliers).
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
+import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -47,6 +48,9 @@ function missionOperations(): string[] {
       // Mission 11b : balayage dédié (`backoffice-isolation.spec.ts`), liste figée ; sans cette exclusion `getSale` et
       // `listEventSales` (étiquette de la mission) seraient exigés ici sans cas. Le reste du contrôle est inchangé.
       if (MISSION_11B_OPERATIONS.includes(operation.operationId)) continue;
+      // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq opérations du
+      // prestataire ne sont pas des opérations de cette mission. Le reste du contrôle est inchangé.
+      if (OPERATOR_CONSOLE_OPERATIONS.includes(operation.operationId)) continue;
       if (
         EXTRA_OPERATIONS.includes(operation.operationId) ||
         (operation.tags ?? []).some((tag) => MISSION_TAGS.includes(tag))

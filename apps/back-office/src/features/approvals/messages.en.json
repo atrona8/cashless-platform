@@ -83,5 +83,12 @@
   "stub.waiting": "Waiting for a second person, until {date}",
   "badge.toValidate": "To approve",
   "tabs.label": "Request status",
-  "detail.card": "Details"
+  "detail.card": "Details",
+  "view.toValidate": "To validate",
+  "view.mine": "My requests",
+  "view.decided": "Decided",
+  "filter.action": "Action",
+  "filter.event": "Event (identifier)",
+  "note.mine": "The contract has no requester filter: only requests in the loaded pages are shown, load more to see others.",
+  "note.event": "The contract has no event filter: the filter applies to the loaded pages."
 }

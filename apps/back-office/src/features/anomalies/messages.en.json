@@ -58,5 +58,15 @@
   "kind.CARD_VELOCITY": "Card velocity",
   "kind.PSP_TOPUP_NOT_CREDITED": "Top-up not credited",
   "kind.ISSUANCE_COVERAGE_GAP": "Issuance coverage gap",
-  "status.toTreat": "To handle"
+  "status.toTreat": "To handle",
+  "col.detail": "Detail",
+  "detail.link": "View",
+  "detail.title": "Anomaly",
+  "detail.back": "Back to anomalies",
+  "detail.notFound": "Anomaly not found among the most recent in your scope (bounded search).",
+  "detail.card": "Anomaly detail",
+  "detail.classification": "Classification",
+  "detail.none": "—",
+  "detail.pending": "Approval request created: the anomaly is not classified yet.",
+  "detail.pending.link": "View the request"
 }

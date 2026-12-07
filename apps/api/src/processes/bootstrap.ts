@@ -22,6 +22,7 @@ import { assertEdgeProcessAllowed } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
 import { EDGE_SYNC_CENTRAL } from '../edge/sync/edge-sync-central.port';
 import { TAP_PROOF_VERIFIER } from '../edge/sync/tap-proof.port';
+import { MAIL_SENDER } from '../operator-settings/mail/mail-sender.port';
 import { PSP_ADAPTERS, PSP_SECRET_STORE } from '../psp/psp.tokens';
 import {
   OTP_SMS_FALLBACK_PROVIDER,
@@ -72,6 +73,7 @@ export function assertProcessIsSafe(app: INestApplicationContext): AppConfig {
     'le coffre des secrets PSP': optional(app, PSP_SECRET_STORE),
     'le processeur d’opérations hors ligne': optional(app, OFFLINE_OPERATION_PROCESSOR),
     'la copie externe des scellements': optional(app, SEAL_COPY),
+    'l’envoi des e-mails d’essai': optional(app, MAIL_SENDER),
   });
   return config;
 }

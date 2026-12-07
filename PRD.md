@@ -773,6 +773,14 @@ ADR des patchs renumérotés 243 à 306. Puis :
   prestataire (OPE-01, indicateurs à définir), préférences du prestataire (OPE-11, compte d'envoi des e-mails) et grand
   livre de l'app (OPE-12, lecture). Droits nouveaux limités à `OPERATOR_ADMIN` (et `PLATFORM_ADMIN` en lecture si la
   spécification le justifie) ; tout écart qui élargit un droit est soumis au porteur avant le code.
+  **Dette consignée à la clôture de la 14f (07/12/2026, OP-N271 à OP-N285, ADR-321 à ADR-325)** : mot de passe SMTP scellé
+  par l'anneau `SMTP_KEYRING` sans KMS (OP-N271, **bloque la production**, levé par la mission d'hébergement) ; garde
+  anti-SSRF de l'e-mail d'essai incomplète (OP-N278) et service `mail.smtp` jamais essayé en réel (OP-N279, **bloque la
+  production**) ; limite d'essais en mémoire du processus (OP-N275) ; réauthentification récente exigée par l'API sur les
+  deux écritures du compte d'envoi seulement, les autres écritures du personnel restant gardées par le relais (OP-N277,
+  mission E) ; `customer_app_mode` sans contrôle d'usage, `NONE` seul en production (OP-N272, mission H) ; OPE-12 partiel
+  (OP-N273, mission H), ORG-12 sans code d'activation (OP-N274, mission E), alertes de retard de règlement (OP-N276,
+  mission G) ; vérification réelle d'`auth_time` non faite (OP-N285) ; fichiers à relire par une personne (OP-N280) ; captures de relecture non produites (OP-N281) ; restes d'écrans, d'indicateurs de l'API et de contrat (OP-N282, OP-N283, OP-N284 ; dont `topups_today` sans les annulations et `by_event` limité à 500).
   **Plan du 07/12/2026** : mot de passe SMTP scellé par un anneau de clés (`SMTP_KEYRING`) et non par le KMS, aucun droit
   KMS au processus public (écart accepté par le porteur, levé avec l'hébergement, mission 13) ; essai SMTP gardé contre
   la SSRF, TLS exigé, envoyé à la seule personne connectée ; grand livre de l'app réduit aux achats de l'app et aux

@@ -10,6 +10,8 @@ export const EXTERNAL_SERVICES = [
   // Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil.
   'device-ca',
   'device-token-signer',
+  // Mission 14f (WP05) : envoi d'e-mails du prestataire (essai SMTP).
+  'mail.smtp',
 ] as const;
 export type ExternalService = (typeof EXTERNAL_SERVICES)[number];
 

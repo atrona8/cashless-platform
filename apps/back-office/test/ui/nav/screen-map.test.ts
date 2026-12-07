@@ -93,7 +93,7 @@ describe('carte des écrans : conformité au schéma', () => {
       expect(e.nav).toBeNull();
     }
     for (const id of ['COM-04', 'COM-05']) {
-      expect(SCREEN_MAP.find((x) => x.id === id)!.classement).toBe('partiel');
+      expect(SCREEN_MAP.find((x) => x.id === id)!.classement).toBe('servi'); // 14f
     }
   });
 });

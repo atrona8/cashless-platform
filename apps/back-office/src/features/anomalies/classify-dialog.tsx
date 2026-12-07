@@ -23,11 +23,14 @@ export function ClassifyDialog({
   onClose,
   onDone,
   onConflict,
+  onPending,
 }: {
   anomalyId: string;
   onClose: () => void;
   onDone: () => void;
   onConflict: () => void;
+  /** `202` : une demande d'approbation est créée, l'anomalie n'est pas encore classée. */
+  onPending?: (approvalRequestId: string) => void;
 }) {
   const t = useT(anomaliesMessages);
   const tc = useCommonT();
@@ -38,13 +41,22 @@ export function ClassifyDialog({
   // Clé créée au montage par `useWrite` et gardée pour tous les essais, y compris après réauthentification.
   const { state, submit, reauthenticate } = useWrite(
     (idempotencyKey) =>
-      bffPost(
+      bffPost<unknown>(
         'classifyAnomaly',
         { anomaly_id: anomalyId },
         { reason: trimmed },
         { idempotencyKey },
       ),
-    { onSuccess: () => onDone() }, // aussi après une reprise suite à la réauthentification
+    {
+      // aussi après une reprise suite à la réauthentification
+      onSuccess: (r) => {
+        if (r && typeof r === 'object' && 'approval_request_id' in r)
+          (onPending ?? onDone)(
+            String((r as { approval_request_id: unknown }).approval_request_id),
+          );
+        else onDone();
+      },
+    },
   );
   const { pending, failure, needsReauth } = state;
   const fieldError = failure?.fieldErrors.find((e) => e.pointer === '/reason');

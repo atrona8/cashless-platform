@@ -1,5 +1,5 @@
 // 14e : le navigateur n'envoie que POST au relais ; la méthode envoyée à l'API est PATCH/PUT pour
-// trois opérations seulement (`upstream`), POST ailleurs. Le relais n'expose ni PATCH ni PUT, et
+// quatre opérations seulement (`upstream`), POST ailleurs. Le relais n'expose ni PATCH ni PUT, et
 // `step` est énuméré.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -22,6 +22,7 @@ const UPSTREAM_14E = {
   updateEvent: 'PATCH',
   setEventOfflinePolicy: 'PUT',
   setDeviceOfflinePolicy: 'PUT',
+  setOperatorEmailSettings: 'PUT',
 } as const;
 
 const mockToken = getAccessToken as jest.Mock;
@@ -116,7 +117,7 @@ describe('méthode envoyée à l’API (upstream)', () => {
     }
   });
 
-  it('seules trois entrées portent upstream', () => {
+  it('seules quatre entrées portent upstream', () => {
     const names = Object.entries(BFF_OPERATIONS)
       .filter(([, o]) => 'upstream' in o)
       .map(([n]) => n)

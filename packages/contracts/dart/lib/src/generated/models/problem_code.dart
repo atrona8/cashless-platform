@@ -138,6 +138,15 @@ import 'package:json_annotation/json_annotation.dart';
 ///   resynchroniser.
 /// - `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du.
 ///   bénéficiaire, versements en cours déduits (mission 9b).
+/// - `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas.
+///   encore enregistré de compte d'envoi des e-mails (14f).
+/// - `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).
+/// - `RECIPIENT_MISSING` (409) : la personne connectée n'a pas d'adresse e-mail, destinataire de l'essai (14f).
+/// - `SMTP_HOST_NOT_ALLOWED` (422) : le nom du serveur SMTP se résout vers une adresse privée, de bouclage,.
+///   de lien local ou réservée (garde anti-SSRF) ; rien n'est envoyé (14f).
+/// - `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès.
+///   absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer.
+///   (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).
 ///
 @JsonEnum()
 enum ProblemCode {
@@ -328,7 +337,17 @@ enum ProblemCode {
   @JsonValue('PAYOUT_EXCEEDS_ENTITLEMENT')
   payoutExceedsEntitlement('PAYOUT_EXCEEDS_ENTITLEMENT'),
   @JsonValue('GATEWAY_V2_ONLY')
-  gatewayV2Only('GATEWAY_V2_ONLY');
+  gatewayV2Only('GATEWAY_V2_ONLY'),
+  @JsonValue('EMAIL_SETTINGS_NOT_SET')
+  emailSettingsNotSet('EMAIL_SETTINGS_NOT_SET'),
+  @JsonValue('SMTP_PASSWORD_MISSING')
+  smtpPasswordMissing('SMTP_PASSWORD_MISSING'),
+  @JsonValue('RECIPIENT_MISSING')
+  recipientMissing('RECIPIENT_MISSING'),
+  @JsonValue('SMTP_HOST_NOT_ALLOWED')
+  smtpHostNotAllowed('SMTP_HOST_NOT_ALLOWED'),
+  @JsonValue('REAUTH_REQUIRED')
+  reauthRequired('REAUTH_REQUIRED');
 
   const ProblemCode(this.json);
 

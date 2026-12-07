@@ -1,17 +1,24 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ObjectLabel } from '@/components/object-label';
 import { Badge } from '@/components/ui/badge';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { ReauthPrompt } from '@/components/reauth-prompt';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
-import { bffGet } from '@/lib/api/bff-client';
+import { bffGet, bffPost } from '@/lib/api/bff-client';
+import { useWrite } from '@/lib/api/use-write';
+import { messageForFailure } from '@/lib/errors';
 import type { Ok } from '@/lib/api/types';
-import { useLocale, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
 import { financeMessages } from './messages';
 import { useFinanceEvent } from './use-finance-event';
 
@@ -38,8 +45,29 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
     queryFn: () =>
       bffGet<Ok<'getCashSession'>>('getCashSession', { cash_session_id: cashSessionId }),
   });
+  const tc = useCommonT();
+  const { can } = useStaff();
+  const [closed, setClosed] = useState<Ok<'closeCashSession'> | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  // Fermeture sans aucune saisie : le comptage a déjà été fait ; l'API rend théorique et écart.
+  const close = useWrite(
+    (idempotencyKey) =>
+      bffPost<Ok<'closeCashSession'>>(
+        'closeCashSession',
+        { cash_session_id: cashSessionId },
+        undefined,
+        { idempotencyKey },
+      ),
+    {
+      onSuccess: (r) => {
+        setClosed(r);
+        setConfirming(false);
+      },
+    },
+  );
+  const failure = close.state.failure;
   const error = q.error ?? event.error;
-  const s = q.data;
+  const s = closed ?? q.data;
   const ev = event.data;
   const none = t('cash.none');
   const money = (v: number | null | undefined) =>
@@ -115,6 +143,46 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
             </dl>
           </CardContent>
         </Card>
+      ) : null}
+      {s && ev && s.status === 'OPEN' && s.last_count && can('closeCashSession') ? (
+        <div className="mt-4 max-w-2xl space-y-3">
+          {confirming ? (
+            <Banner tone="info">
+              <p className="mb-2">{t('cash.close.confirm')}</p>
+              <div className="flex gap-2">
+                <Button disabled={close.state.pending} onClick={() => void close.submit()}>
+                  {close.state.pending ? t('cash.close.sending') : t('cash.close.confirmButton')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={close.state.pending}
+                  onClick={() => setConfirming(false)}
+                >
+                  {t('cash.close.cancel')}
+                </Button>
+              </div>
+            </Banner>
+          ) : (
+            <Button onClick={() => setConfirming(true)}>{t('cash.close.button')}</Button>
+          )}
+          {close.state.needsReauth ? (
+            <ReauthPrompt onReauthenticate={close.reauthenticate} />
+          ) : null}
+          {failure && !close.state.needsReauth ? (
+            <Banner tone={failure.status === 409 || failure.status === 403 ? 'warn' : 'danger'}>
+              {failure.status === 409
+                ? t('cash.close.conflict')
+                : failure.status === 403
+                  ? t('cash.close.forbidden')
+                  : messageForFailure(failure, tc)}
+            </Banner>
+          ) : null}
+        </div>
+      ) : null}
+      {closed ? (
+        <Banner tone="success" className="mt-4 max-w-2xl" role="status">
+          {t('cash.close.done')}
+        </Banner>
       ) : null}
     </div>
   );

@@ -245,7 +245,7 @@ describe('versements et rapprochement', () => {
     expect(screen.queryByText(ORGANIZER_ID)).not.toBeInTheDocument();
   });
 
-  test('lecture seule : aucun bouton d’action', async () => {
+  test('actions limitées au lot, à la confirmation et à l’export (lecture seule levée, WP10)', async () => {
     navigationSpies.search = 'tab=payouts';
     routeGet(mockGet, {
       ...NO_DATA,
@@ -276,7 +276,12 @@ describe('versements et rapprochement', () => {
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
     expect(await screen.findByText(/400\s000\sFCFA/)).toBeInTheDocument();
     expect(await screen.findByText('Wave')).toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    // Avant le WP10 : aucun bouton (C-005). Désormais seulement les trois actions du lot, rien d'autre.
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Demander un lot',
+      'Confirmer le virement',
+      'Exporter le lot',
+    ]);
     expect(calls('listPayouts')[0]![1]).toMatchObject({ ledger_id: expect.any(String) });
   });
 

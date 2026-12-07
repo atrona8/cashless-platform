@@ -9,6 +9,8 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { Tabs } from '@/components/ui/tabs';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
@@ -27,6 +29,43 @@ export const APPROVAL_STATUSES = [
   'EXECUTED',
   'FAILED',
 ] as const;
+export const APPROVAL_ACTIONS: readonly Approval['action'][] = [
+  'ADJUSTMENT',
+  'ANOMALY_RESOLUTION',
+  'WAIVE_SEQ_GAP',
+  'FORCE_CENTRAL_AUTHORITY',
+  'REINSTATE_MEDIA',
+  'PAYOUT',
+  'DEVICE_JOURNAL_IMPORT',
+  'KYC_REVOCATION',
+  'PSP_CONFIGURATION',
+  'EVENT_PSP_SELECTION',
+  'WALLET_UNBLOCK',
+  'CASH_DEPOSIT',
+  'EVENT_GO_LIVE',
+  'EVENT_SETTINGS_CHANGE',
+  'EVENT_OPERATOR_SETTINGS_CHANGE',
+  'PARTICIPATION_CHANGE',
+  'FEE_RULE_CHANGE',
+  'CONTRACT_VERSION',
+  'PLATFORM_CONTRACT_VERSION',
+  'JURISDICTION_LIMITS_CHANGE',
+  'TAG_KEY_CREATE',
+  'TAG_DEK_ROTATE',
+  'TAG_KEY_RETIRE',
+  'SALE_REVERSAL',
+  'DESK_DEBT_WRITEOFF',
+];
+type View = 'toValidate' | 'mine' | 'decided';
+const VIEWS: readonly View[] = ['toValidate', 'mine', 'decided'];
+
+/** Le contrat ne filtre ni par demandeur ni par événement : ces filtres portent sur les pages chargées. */
+function onEvent(a: Approval, eventId: string): boolean {
+  if (!eventId) return true;
+  const inPayload = (a.payload as Record<string, unknown> | undefined)?.event_id;
+  return a.target_id === eventId || inPayload === eventId;
+}
+
 export const STATUS_TONES: Record<string, BadgeTone> = {
   PENDING: 'info',
   APPROVED: 'ok',
@@ -55,34 +94,72 @@ function ApprovalsList() {
   const locale = useLocale();
   const staff = useStaff();
   const myId = staff.profile.user_id;
-  const action = useSearchParams()?.get('action') ?? undefined;
-  const [status, setStatus] = useState<string>('PENDING');
+  const urlAction = useSearchParams()?.get('action') ?? '';
+  const [view, setView] = useState<View>('toValidate');
+  const [action, setAction] = useState<string>(urlAction);
+  const [eventId, setEventId] = useState('');
   const list = useCursorList<Approval>('listApprovalRequests', {
-    status: status || undefined,
-    action,
+    status: view === 'toValidate' ? 'PENDING' : undefined,
+    action: action || undefined,
   });
   const now = Date.now();
+  const rows = list.items.filter((a) => {
+    if (!onEvent(a, eventId.trim())) return false;
+    if (view === 'toValidate') return canDecide(a, myId, staff.can, now);
+    if (view === 'mine') return a.requested_by === myId;
+    return a.status !== 'PENDING';
+  });
   return (
     <>
       <PageHeader title={t('title')} />
       <div className="mb-4">
         <Tabs
           label={t('tabs.label')}
-          current={status}
-          onSelect={setStatus}
-          items={[
-            { key: '', label: t('filter.all') },
-            ...APPROVAL_STATUSES.map((s) => ({ key: s, label: enumLabel(t, 'status', s) })),
-          ]}
+          current={view}
+          onSelect={(k) => setView(k as View)}
+          items={VIEWS.map((v) => ({ key: v, label: t(`view.${v}`) }))}
         />
       </div>
+      <div className="mb-4 flex flex-wrap items-end gap-4">
+        <div>
+          <Label htmlFor="ap-action">{t('filter.action')}</Label>
+          <select
+            id="ap-action"
+            value={action}
+            onChange={(e) => setAction(e.target.value)}
+            className="mt-1 flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
+          >
+            <option value="">{t('filter.all')}</option>
+            {APPROVAL_ACTIONS.map((x) => (
+              <option key={x} value={x}>
+                {enumLabel(t, 'action', x)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="ap-event">{t('filter.event')}</Label>
+          <Input
+            id="ap-event"
+            className="mt-1"
+            value={eventId}
+            autoComplete="off"
+            onChange={(e) => setEventId(e.target.value)}
+          />
+        </div>
+      </div>
+      {view === 'mine' || eventId.trim() ? (
+        <p className="mb-3 text-xs text-ink3">
+          {view === 'mine' ? t('note.mine') : null} {eventId.trim() ? t('note.event') : null}
+        </p>
+      ) : null}
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
         <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<Approval>
           emptyText={t('empty')}
-          rows={list.items}
+          rows={rows}
           rowKey={(a) => a.approval_request_id}
           columns={[
             {

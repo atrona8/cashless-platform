@@ -16,7 +16,7 @@
   "status.RECONCILING": "Reconciling",
   "status.SETTLING": "Settling",
   "status.CLOSED": "Closed",
-  "readonly": "Read-only, except statement import and matching (Reconciliation tab).",
+  "readonly": "Read-only, except statement import, matching (Reconciliation tab) and payouts.",
   "download.csv": "Download (CSV)",
   "download.running": "Downloading…",
   "download.done": "File downloaded: {name}",
@@ -173,5 +173,13 @@
   "cash.title": "Cash sessions",
   "export.title": "Ledger accounting export",
   "lines.state.toMatch": "To match",
-  "cash.detail.card": "Session detail"
+  "cash.detail.card": "Session detail",
+  "cash.close.button": "Close the session",
+  "cash.close.confirm": "Close this cash session? The platform computes the expected amount and the difference.",
+  "cash.close.confirmButton": "Confirm closing",
+  "cash.close.sending": "Closing…",
+  "cash.close.cancel": "Cancel",
+  "cash.close.conflict": "Session not counted or already closed.",
+  "cash.close.forbidden": "The supervisor who closes must not have counted.",
+  "cash.close.done": "Session closed."
 }

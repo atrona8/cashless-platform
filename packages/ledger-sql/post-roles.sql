@@ -1320,3 +1320,13 @@ GRANT SELECT ON
   platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification TO cashless_app;
 GRANT EXECUTE ON FUNCTION check_issuance_coverage(uuid), desk_debt_writeoff_open_at(uuid) TO cashless_app;
 -- 0109 : seul cashless_app exécute la fonction DEFINER (REVOKE FROM PUBLIC dans la migration).
+
+-- -----------------------------------------------------------------------------------------------
+-- 19. Mission 14f, lot WP04 (migration 0111 ; interfaces.md §4 ; ADR-321).
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, secret scellé) : l'agent qui l'a écrite ne la relit pas.
+-- operator_email_settings : SELECT, INSERT, UPDATE à cashless_app (déjà accordés en bloc par roles.sql, rappelés
+-- ici pour que la table soit lisible dans ce fichier) ; jamais DELETE ni TRUNCATE. La RLS forcée borne chaque
+-- ligne au prestataire de la session. Aucun autre rôle n'y accède.
+-- -----------------------------------------------------------------------------------------------
+REVOKE ALL ON operator_email_settings FROM cashless_app;
+GRANT SELECT, INSERT, UPDATE ON operator_email_settings TO cashless_app;

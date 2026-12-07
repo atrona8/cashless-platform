@@ -352,7 +352,8 @@ function resolved_without(key: string) {
 
 describe('droits, langue, CSP', () => {
   it('un autre rôle : accès refusé, aucune requête', async () => {
-    renderWithShell(<EventSettings eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
+    // Le prestataire a désormais accès (WP11, OPE-07, `operator.test.tsx`) : un rôle sans réglage de l'événement.
+    renderWithShell(<EventSettings eventId={EVENT_ID} />, { roles: ['SUPERVISOR'] });
     expect(await screen.findByText(/n'avez pas accès/)).toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
     expect(post).not.toHaveBeenCalled();

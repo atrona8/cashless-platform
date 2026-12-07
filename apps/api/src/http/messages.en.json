@@ -374,5 +374,25 @@
   "GATEWAY_V2_ONLY": {
     "title": "Gateway deferred to V2",
     "detail": "The local gateway is deferred to V2 (ADR-304): the requested change is refused."
+  },
+  "EMAIL_SETTINGS_NOT_SET": {
+    "title": "Sending account not set",
+    "detail": "The operator's e-mail sending account is not set yet."
+  },
+  "SMTP_PASSWORD_MISSING": {
+    "title": "SMTP password missing",
+    "detail": "No SMTP password is stored for this sending account."
+  },
+  "RECIPIENT_MISSING": {
+    "title": "Test recipient missing",
+    "detail": "The signed-in person has no e-mail address to receive the test."
+  },
+  "SMTP_HOST_NOT_ALLOWED": {
+    "title": "SMTP server not allowed",
+    "detail": "The requested SMTP server is not allowed (internal or non-public address)."
+  },
+  "REAUTH_REQUIRED": {
+    "title": "Recent authentication required",
+    "detail": "This operation requires a recent sign-in: sign in again and retry."
   }
 }

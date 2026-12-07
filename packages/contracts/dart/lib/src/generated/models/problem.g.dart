@@ -136,4 +136,9 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.saleLinesInvalid: 'SALE_LINES_INVALID',
   ProblemCode.payoutExceedsEntitlement: 'PAYOUT_EXCEEDS_ENTITLEMENT',
   ProblemCode.gatewayV2Only: 'GATEWAY_V2_ONLY',
+  ProblemCode.emailSettingsNotSet: 'EMAIL_SETTINGS_NOT_SET',
+  ProblemCode.smtpPasswordMissing: 'SMTP_PASSWORD_MISSING',
+  ProblemCode.recipientMissing: 'RECIPIENT_MISSING',
+  ProblemCode.smtpHostNotAllowed: 'SMTP_HOST_NOT_ALLOWED',
+  ProblemCode.reauthRequired: 'REAUTH_REQUIRED',
 };

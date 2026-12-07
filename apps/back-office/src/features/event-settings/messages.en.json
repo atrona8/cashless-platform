@@ -64,5 +64,6 @@
   "invalid.int": "Enter a whole number, zero or more.",
   "invalid.date": "Invalid date.",
   "invalid.modes": "Choose at least one activation mode.",
-  "violation": "Value refused ({rule}), limit: {limit}."
+  "violation": "Value refused ({rule}), limit: {limit}.",
+  "help.operator": "Editable fields are the operator's settings. The others, set by the organizer, are read-only."
 }

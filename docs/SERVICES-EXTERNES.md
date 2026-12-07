@@ -43,6 +43,7 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 | 20 | GitHub | Dépôt et intégration continue | En place (`.github/workflows/ledger-tests.yml`) | — | — | — |
 | 21 | jsDelivr (CDN) | Page `/docs` (Swagger UI) | En place, hors production seulement | — | — | — |
 | 22 | ngrok | Partager l'API locale de test | En place (`demarrer-local.sh`) | Porteur (jeton ngrok) | — | Intégration par une équipe cliente |
+| 23 | Serveur SMTP du prestataire (`mail.smtp`) | E-mail d'essai du compte d'envoi des e-mails (OPE-11, mission 14f) | Faux par défaut ; réel avec `MAIL_SMTP_REAL=1` (hors production) ; **jamais essayé contre un vrai serveur**, hors `PRODUCTION_ENABLED_SERVICES` donc refusé en production (OP-N279) ; mot de passe scellé par `SMTP_KEYRING` sans KMS (OP-N271) ; garde anti-SSRF incomplète (OP-N278) | Porteur (essai réel, anneau de clés) + nous | Après l'essai et la relecture humaine | E-mails du prestataire en production |
 
 ## 2. Détail, service par service
 
@@ -262,6 +263,26 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
 - **ngrok** : `demarrer-local.sh` (archive « API ») expose l'API locale de test sur Internet. Elle tourne avec des
   faux et des valeurs de test publiques : URL limitée à l'équipe qui intègre ; jamais pour des données réelles.
   Jeton personnel du porteur (`ngrok config add-authtoken …`), jamais dans le dépôt.
+
+### 2.23 Serveur SMTP du prestataire (`mail.smtp`, mission 14f)
+
+Le prestataire règle son compte d'envoi (OPE-11) : adresse, nom affiché, serveur, port (25, 465, 587 ou 2525), identifiant et
+mot de passe. L'API ne s'en sert que pour l'e-mail d'essai (`sendOperatorTestEmail`, vers l'adresse de la personne connectée).
+
+| Réglage | Rôle | Particularité |
+|---|---|---|
+| `SMTP_KEYRING` | anneau de clés (`kid:base64(32 octets)[,…]`) qui scelle le mot de passe SMTP en base (AES-256-GCM, AAD par prestataire) | **obligatoire en production**, démarrage refusé sans anneau valide ni avec une clé de test ; aucun droit KMS (écart accepté, OP-N271, ADR-322) ; à lever par la mission d'hébergement |
+| `SMTP_ACTIVE_KID` | `kid` de l'anneau qui scelle les nouveaux mots de passe | doit désigner un `kid` de l'anneau |
+| `MAIL_SMTP_REAL` | `1` : adaptateur réel (`nodemailer`) au lieu du faux | **hors production seulement** ; en production, `mail.smtp` n'est admis que s'il figure dans `PRODUCTION_ENABLED_SERVICES` (liste vide aujourd'hui) |
+
+- **Essai réel (porteur, OP-N279)** : poser un anneau, régler un compte d'envoi vers un serveur de test, lancer l'e-mail
+  d'essai avec `MAIL_SMTP_REAL=1`, garder le compte rendu sous `docs/essais/mail.smtp.json`, puis une PR relue par une
+  personne qui ajoute `mail.smtp` à `PRODUCTION_ENABLED_SERVICES` (et met à jour `production-enabled.spec.ts`).
+- **Garde anti-SSRF** : l'hôte est résolu, la connexion se fait à l'adresse admise (nom gardé pour SNI) ; adresses privées,
+  de bouclage, lien local, CGNAT, multidiffusion, ULA refusées. Reste ouvert : SIIT, `64:ff9b:1::/48`, `fec0::/10` (OP-N278).
+- **Limite d'essais** : 5 par 10 minutes et par prestataire, en mémoire du processus (OP-N275).
+- **Réauthentification** : `setOperatorEmailSettings` et `sendOperatorTestEmail` exigent un jeton d'accès avec `auth_time`
+  de moins de 300 s (`401 REAUTH_REQUIRED` sinon, ADR-321) ; vérification réelle avec le Keycloak de démo : OP-N285.
 
 ## 3. Intervenants externes (pas des services techniques, mais bloquants)
 

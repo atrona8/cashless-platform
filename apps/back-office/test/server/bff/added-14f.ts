@@ -1,0 +1,45 @@
+/**
+ * Les 31 ajouts de la mission 14f (liste en dur : nom, méthode envoyée à l'API, chemin) : 26 opérations
+ * existantes du contrat et 5 nouvelles (`contracts/bff-operations.md` de la mission).
+ */
+export const ADDED_14F = [
+  ['listMerchants', 'GET', '/operators/{operator_id}/merchants'],
+  ['createMerchant', 'POST', '/operators/{operator_id}/merchants'],
+  ['listParticipations', 'GET', '/operators/{operator_id}/events/{event_id}/participations'],
+  ['createParticipation', 'POST', '/operators/{operator_id}/events/{event_id}/participations'],
+  [
+    'listPointsOfSale',
+    'GET',
+    '/operators/{operator_id}/participations/{participation_id}/points-of-sale',
+  ],
+  [
+    'createPointOfSale',
+    'POST',
+    '/operators/{operator_id}/participations/{participation_id}/points-of-sale',
+  ],
+  ['getCatalog', 'GET', '/points-of-sale/{pos_id}/catalog'],
+  ['createCatalogCategory', 'POST', '/points-of-sale/{pos_id}/catalog/categories'],
+  ['createCatalogItem', 'POST', '/catalog-categories/{category_id}/items'],
+  ['createDeviceEnrollmentCode', 'POST', '/device-enrollment-codes'],
+  ['listDeviceEnrollmentCodes', 'GET', '/device-enrollment-codes'],
+  ['createUser', 'POST', '/operators/{operator_id}/users'],
+  ['grantRole', 'POST', '/operators/{operator_id}/users/{user_id}/role-assignments'],
+  ['revokeRole', 'POST', '/operators/{operator_id}/role-assignments/{assignment_id}/revoke'],
+  ['listMediaBatches', 'GET', '/operators/{operator_id}/media-batches'],
+  ['createMediaBatch', 'POST', '/operators/{operator_id}/media-batches'],
+  ['setMediaBatchStatus', 'POST', '/operators/{operator_id}/media-batches/{batch_id}/status'],
+  ['getMediaBatchInventory', 'GET', '/operators/{operator_id}/media-batches/{batch_id}/inventory'],
+  ['requestPayoutBatch', 'POST', '/ledgers/{ledger_id}/payout-batches/approval-requests'],
+  ['confirmPayout', 'POST', '/payouts/{payout_id}/confirm'],
+  ['exportPayoutBatch', 'GET', '/ledgers/{ledger_id}/payout-batches/{approval_request_id}/export'],
+  ['closeCashSession', 'POST', '/cash-sessions/{cash_session_id}/close'],
+  ['listVendors', 'GET', '/merchants/{merchant_id}/vendors'],
+  ['createVendor', 'POST', '/merchants/{merchant_id}/vendors'],
+  ['setVendorStatus', 'POST', '/vendors/{vendor_id}/status'],
+  ['setVendorPin', 'POST', '/vendors/{vendor_id}/pin'],
+  ['getOperatorDashboard', 'GET', '/operators/{operator_id}/dashboard'],
+  ['getOperatorAppLedger', 'GET', '/operators/{operator_id}/app-ledger'],
+  ['getOperatorEmailSettings', 'GET', '/operators/{operator_id}/email-settings'],
+  ['setOperatorEmailSettings', 'PUT', '/operators/{operator_id}/email-settings'],
+  ['sendOperatorTestEmail', 'POST', '/operators/{operator_id}/email-settings/test'],
+] as const;

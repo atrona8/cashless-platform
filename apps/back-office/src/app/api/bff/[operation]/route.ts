@@ -155,6 +155,16 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     }
 
     if (upstream.status === 401) {
+      // `REAUTH_REQUIRED` de l'API (garde de `auth_time` côté API, 14f WP05) : ce n'est pas une session morte. La
+      // session reste, la réponse est celle de la garde du relais, et `useWrite` rouvre la réauthentification.
+      if (op.write && (await isUpstreamReauth(upstream))) {
+        return finish(
+          problem(401, requestId, undefined, {
+            code: 'REAUTH_REQUIRED',
+            title: 'Authentification récente requise',
+          }),
+        );
+      }
       void upstream.body?.cancel();
       await getSessionStore().delete(access.sessionId);
       return finish(expired(requestId));
@@ -174,6 +184,16 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     return finish(new Response(upstream.body, { status: upstream.status, headers }));
   } catch {
     return finish(problem(502, requestId));
+  }
+}
+
+/** Vrai si la réponse 401 de l'API est un problème `REAUTH_REQUIRED` (corps lu sur une copie, jamais relayé). */
+async function isUpstreamReauth(upstream: Response): Promise<boolean> {
+  try {
+    const body = (await upstream.clone().json()) as { code?: unknown } | null;
+    return body?.code === 'REAUTH_REQUIRED';
+  } catch {
+    return false;
   }
 }
 

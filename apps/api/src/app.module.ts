@@ -21,6 +21,8 @@ import { HealthModule } from './health/health.controller';
 import { IdempotencyModule } from './idempotency/idempotency.module';
 import { IdentityModule } from './identity/identity.module';
 import { MediaPublicModule } from './media/media-public.module';
+import { OperatorConsoleModule } from './operator-console/operator-console.module';
+import { OperatorSettingsModule } from './operator-settings/operator-settings.module';
 import { OfflineBatchesModule } from './offline/batches/offline-batches.module';
 import { OfflineJournalModule } from './offline/journal/offline-journal.module';
 import { OfflineSeqModule } from './offline/seq/offline-seq.module';
@@ -110,6 +112,9 @@ import { WorkerRegistry } from './processes/worker';
     StatementsModule,
     // Mission 11b (lot WP07) : liste et classement des anomalies du back-office.
     AnomaliesModule,
+    // Mission 14f (lot WP03) : tableau de bord et grand livre de l'app du prestataire.
+    OperatorConsoleModule,
+    OperatorSettingsModule,
     // Simulation du paiement PSP : développement seulement, absente en production (OP-N121).
     ...devPspSimulationImports(),
   ],

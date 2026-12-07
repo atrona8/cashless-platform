@@ -17,6 +17,11 @@ export interface VerifiedToken {
   tokenId?: string;
   /** Claim `operator_id` facultatif : comparé au prestataire de la personne, jamais utilisé seul. */
   operatorClaim?: string;
+  /**
+   * Revendication `auth_time` du jeton VÉRIFIÉ (secondes epoch), seulement si c'est un nombre fini ; sinon absente.
+   * Lue par la garde `RecentAuthGuard` (réauthentification récente) ; jamais prise d'un en-tête.
+   */
+  authTime?: number;
   expiresAt: Date;
 }
 
@@ -129,6 +134,10 @@ function verified(payload: JWTPayload): VerifiedToken {
     subject: payload.sub,
     tokenId: typeof payload.jti === 'string' ? payload.jti : undefined,
     operatorClaim,
+    authTime:
+      typeof payload.auth_time === 'number' && Number.isFinite(payload.auth_time)
+        ? payload.auth_time
+        : undefined,
     expiresAt: new Date(payload.exp * 1000),
   };
 }

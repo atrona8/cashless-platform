@@ -5,7 +5,7 @@ import { SCREEN_MAP, type MapProfile, type ScreenMapEntry } from '../../src/lib/
 import { DEMO, login, type Staff } from './support';
 
 /**
- * Captures des missions 14c, 14d et 14e (NFR-001) : une par couple (compte de démonstration, écran servi), pour la
+ * Captures des missions 14c, 14d, 14e et 14f (NFR-001) : une par couple (compte de démonstration, écran servi), pour la
  * relecture humaine à côté du PNG de référence. LECTURE SEULE : le parcours navigue et photographie, il ne
  * clique jamais sur une action ni sur une confirmation de dialogue. Le dossier de sortie se règle par
  * `BO_CAPTURES_DIR` (défaut : le dossier commité `captures-14c`, ou `captures-14d` pour le compte plateforme
@@ -20,6 +20,7 @@ const DOCS = join(__dirname, '../../../../docs/maquettes-backoffice-v2');
 const OUT_14C = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14c'));
 const OUT_14D = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14d'));
 const OUT_14E = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14e'));
+const OUT_14F = resolve(process.env.BO_CAPTURES_DIR ?? join(DOCS, 'captures-14f'));
 
 /** Écrans ajoutés par la 14d : leurs captures vont dans `captures-14d`. */
 const SCREENS_14D: ReadonlySet<string> = new Set([
@@ -44,6 +45,38 @@ const SCREENS_14E: ReadonlySet<string> = new Set([
   'ORG-17',
 ]);
 
+/**
+ * Écrans de la 14f (mise en place, argent, écrans du prestataire) : captures dans `captures-14f`, pour
+ * les trois comptes de démonstration qui les voient. Les fenêtres (ORG-07, ORG-12, MCH-05) n'ont pas de
+ * route : elles ne se photographient pas sans ouvrir un dialogue d'écriture, ce que ce parcours ne fait
+ * jamais. Aucun compte commerçant n'existe dans les données de démonstration : MCH-04 n'est pas capturé.
+ */
+const SCREENS_14F: ReadonlySet<string> = new Set([
+  'ORG-06',
+  'ORG-08',
+  'ORG-09',
+  'ORG-10',
+  'ORG-11',
+  'ORG-13',
+  'ORG-16',
+  'MCH-04',
+  'COM-04',
+  'COM-05',
+  'OPE-01',
+  'OPE-06',
+  'OPE-09',
+  'OPE-11',
+  'OPE-12',
+]);
+
+/** Écrans servis par un onglet ou une page partagée : (compte, identifiant, chemin). */
+const TAB_SCREENS_14F: ReadonlyArray<{ staff: Staff; id: string; path: string }> = [
+  { staff: 'orga.demo', id: 'ORG-18', path: `/fr/finance/${DEMO.eventA}?tab=payouts` },
+  { staff: 'orga.demo', id: 'ORG-19', path: `/fr/finance/${DEMO.eventA}?tab=statement` },
+  { staff: 'superviseur.demo', id: 'SUP-09', path: `/fr/finance/${DEMO.eventA}?tab=cash` },
+  { staff: 'presta.demo', id: 'OPE-07', path: `/fr/events/${DEMO.eventA}/settings` },
+];
+
 const ACCOUNTS: ReadonlyArray<{ staff: Staff; profile: MapProfile }> = [
   { staff: 'orga.demo', profile: 'ORG' },
   { staff: 'presta.demo', profile: 'OPE' },
@@ -55,6 +88,8 @@ const ACCOUNTS: ReadonlyArray<{ staff: Staff; profile: MapProfile }> = [
 const CAPTURABLE = SCREEN_MAP.filter(
   (e) => (e.classement === 'servi' || e.classement === 'partiel') && e.route !== null,
 ).filter((e) => e.id !== 'ORG-02');
+// MCH-04 : aucun compte commerçant de démonstration (voir SCREENS_14F).
+const NO_ACCOUNT: ReadonlySet<string> = new Set(['MCH-04']);
 
 /** Un écran concerne un compte s'il est de son profil, commun, ou placé dans sa barre. */
 function concerns(entry: ScreenMapEntry, profile: MapProfile): boolean {
@@ -123,8 +158,8 @@ async function resolveRoute(page: Page, route: string): Promise<string | null> {
   return `/fr/${out.join('/')}`;
 }
 
-async function capture(page: Page, name: string, to: 'c' | 'd' | 'e' = 'c'): Promise<void> {
-  const dir = { c: OUT_14C, d: OUT_14D, e: OUT_14E }[to];
+async function capture(page: Page, name: string, to: 'c' | 'd' | 'e' | 'f' = 'c'): Promise<void> {
+  const dir = { c: OUT_14C, d: OUT_14D, e: OUT_14E, f: OUT_14F }[to];
   mkdirSync(dir, { recursive: true });
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
 }
@@ -165,7 +200,7 @@ for (const { staff, profile } of ACCOUNTS) {
   test(`écrans de ${staff}`, async ({ page }) => {
     test.setTimeout(20 * 60_000);
     await login(page, staff, 'fr');
-    for (const entry of CAPTURABLE.filter((e) => concerns(e, profile))) {
+    for (const entry of CAPTURABLE.filter((e) => concerns(e, profile) && !NO_ACCOUNT.has(e.id))) {
       const url = await resolveRoute(page, entry.route as string).catch(() => null);
       if (url === null) {
         unresolved.push(`${entry.id}-${staff}`);
@@ -179,8 +214,9 @@ for (const { staff, profile } of ACCOUNTS) {
         unresolved.push(`${entry.id}-${staff} (${url})`);
         continue;
       }
-      const to =
-        staff === 'orga.demo' && SCREENS_14E.has(entry.id)
+      const to = SCREENS_14F.has(entry.id)
+        ? 'f'
+        : staff === 'orga.demo' && SCREENS_14E.has(entry.id)
           ? 'e'
           : staff === 'plateforme.demo' || SCREENS_14D.has(entry.id)
             ? 'd'
@@ -188,6 +224,15 @@ for (const { staff, profile } of ACCOUNTS) {
       await capture(page, `${entry.id}-${staff}`, to);
     }
     if (staff === 'orga.demo') await captureAppTab(page);
+    for (const tab of TAB_SCREENS_14F.filter((x) => x.staff === staff)) {
+      await page.goto(tab.path);
+      try {
+        await settle(page);
+        await capture(page, `${tab.id}-${staff}`, 'f');
+      } catch {
+        unresolved.push(`${tab.id}-${staff} (${tab.path})`);
+      }
+    }
   });
 }
 

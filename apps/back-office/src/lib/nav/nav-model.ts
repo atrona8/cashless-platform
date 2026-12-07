@@ -91,11 +91,19 @@ export const NAV_LABEL_KEYS: Readonly<Record<string, string>> = {
  * de l'onglet décide de l'état `forbidden`. Les autres entrées sans route restent `soon`.
  */
 export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTab }>> = {
-  'OPE-09': { route: '/[locale]/finance/[eventId]', tab: 'payouts' },
   'ORG-18': { route: '/[locale]/finance/[eventId]', tab: 'payouts' },
   'ORG-19': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
   'SUP-09': { route: '/[locale]/finance/[eventId]', tab: 'cash' },
   'MCH-07': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
+};
+
+/**
+ * Entrées sans route propre dont la page d'un autre écran sert l'écran (14f : OPE-07 est la page des
+ * réglages de l'événement, rôle-dépendante, dont la route appartient à ORG-04). Sans événement choisi,
+ * l'entrée reste `soon`. Les opérations de l'entrée décident de l'état `forbidden`.
+ */
+export const SHARED_ROUTE: Readonly<Record<string, string>> = {
+  'OPE-07': '/[locale]/events/[eventId]/settings',
 };
 
 /**
@@ -193,7 +201,9 @@ export function buildNav(
   );
   const cur = findByRoute(path);
   const curTab = new URLSearchParams(search).get('tab');
-  const curId = currentId(entries, path);
+  // Une page partagée (OPE-07) rend courante l'entrée qui la sert, pas l'entrée de sa liste parente.
+  const sharedId = entries.find((e) => SHARED_ROUTE[e.id] && cur?.route === SHARED_ROUTE[e.id])?.id;
+  const curId = sharedId ?? currentId(entries, path);
 
   const items = entries.map((e): NavItem => {
     const base = { id: e.id, label: label(e, locale, t), icon: NAV_ICONS[e.id] ?? 'file-text' };
@@ -202,7 +212,8 @@ export function buildNav(
     const soon = (): NavItem => ({ ...base, group, href: null, state: 'soon' });
     if (DEAD_END.has(e.id)) return soon();
 
-    const route = served?.route ?? e.route;
+    const shared = SHARED_ROUTE[e.id];
+    const route = served?.route ?? shared ?? e.route;
     const ops: readonly OperationId[] = served
       ? (FINANCE_TABS.find((tab) => tab.key === served.tab)?.ops ?? [])
       : e.operations;

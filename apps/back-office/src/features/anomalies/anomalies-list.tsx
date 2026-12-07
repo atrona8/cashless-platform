@@ -14,7 +14,8 @@ import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
 import { Uv } from '@/components/uv';
 import { useCursorList } from '@/lib/api/use-cursor-list';
-import { useT } from '@/lib/i18n';
+import Link from 'next/link';
+import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { useEvent } from '@/features/events/use-event';
 import { localToUtcIso } from '@/features/events/zoned';
@@ -34,6 +35,7 @@ export function AnomaliesList({ eventId }: { eventId?: string }) {
 
 function AnomaliesTable({ eventId }: { eventId?: string }) {
   const t = useT(anomaliesMessages);
+  const locale = useLocale();
   const { can } = useStaff();
   const event = useEvent(eventId);
   const timeZone = event.data?.timezone;
@@ -202,6 +204,20 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
                 <Badge tone={a.classifiable ? 'info' : 'neutral'}>
                   {t(a.classifiable ? 'classifiable.yes' : 'classifiable.no')}
                 </Badge>
+              ),
+            },
+            {
+              key: 'detail',
+              header: t('col.detail'),
+              cell: (a) => (
+                <Link
+                  className="text-ink underline"
+                  href={`/${locale}/anomalies/${a.anomaly_id}${
+                    a.event_id ? `?eventId=${a.event_id}` : ''
+                  }`}
+                >
+                  {t('detail.link')}
+                </Link>
               ),
             },
             {

@@ -58,5 +58,15 @@
   "kind.CARD_VELOCITY": "Cadence de paiements par carte",
   "kind.PSP_TOPUP_NOT_CREDITED": "Recharge non créditée",
   "kind.ISSUANCE_COVERAGE_GAP": "Écart de couverture de l'émission",
-  "status.toTreat": "À traiter"
+  "status.toTreat": "À traiter",
+  "col.detail": "Détail",
+  "detail.link": "Voir",
+  "detail.title": "Anomalie",
+  "detail.back": "Retour aux anomalies",
+  "detail.notFound": "Anomalie introuvable parmi les plus récentes de votre portée (recherche bornée).",
+  "detail.card": "Détail de l'anomalie",
+  "detail.classification": "Classement",
+  "detail.none": "—",
+  "detail.pending": "Demande d'approbation créée : l'anomalie n'est pas encore classée.",
+  "detail.pending.link": "Voir la demande"
 }

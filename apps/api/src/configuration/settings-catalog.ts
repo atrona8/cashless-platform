@@ -14,6 +14,13 @@ export const CONFIG_LEVELS = [
 ] as const;
 export type ConfigLevel = (typeof CONFIG_LEVELS)[number];
 
+/**
+ * Modes de l'application cliente, du plus restreint au plus large (SPEC 2.0 §17, ADR-306 ; mission 14f, WP02).
+ * `APP_WALLET` est à part : permis seulement s'il est listé par le plafond du pays.
+ */
+export const CUSTOMER_APP_MODES = ['NONE', 'MEDIA_TOPUP', 'MEDIA_TOPUP_QR', 'APP_WALLET'] as const;
+export type CustomerAppMode = (typeof CUSTOMER_APP_MODES)[number];
+
 /** Rôles qui règlent une configuration. */
 export type SettingRole = 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN';
 
@@ -166,6 +173,11 @@ const DEFINITIONS: readonly SettingDefinition[] = [
   ),
   // Maximum fixé par le prestataire pour `cash_refund_single_max` des événements (§4.2).
   setting('cash_refund_single_max_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN'),
+  // Mode de l'app cliente du prestataire (OP-B3) : `NONE` par défaut, seul `NONE` en production. Aucun usage ne
+  // le lit encore (contrôles `APP_USE_NOT_ALLOWED` : mission H).
+  setting('customer_app_mode', ['OPERATOR'], oneOf(...CUSTOMER_APP_MODES), 'OPERATOR_ADMIN', {
+    default: 'NONE',
+  }),
 ];
 
 export const SETTINGS_CATALOG: ReadonlyMap<string, SettingDefinition> = new Map(

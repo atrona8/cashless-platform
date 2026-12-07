@@ -41,7 +41,9 @@ describe('demandes à deux personnes', () => {
   it('liste les demandes en attente par défaut, avec l échéance', async () => {
     get.mockResolvedValue({ data: [request], has_more: false, next_cursor: null });
     renderWithShell(<ApprovalsScreen />);
-    expect(await screen.findByText('Renonciation à un trou de séquence')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Renonciation à un trou de séquence' }),
+    ).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith(
       'listApprovalRequests',
       expect.objectContaining({ status: 'PENDING' }),

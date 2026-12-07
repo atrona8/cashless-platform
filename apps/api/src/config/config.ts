@@ -160,6 +160,15 @@ export interface AppConfig {
   /** `kid` de l'anneau qui chiffre les nouveaux IBAN (`IBAN_ACTIVE_KID`). */
   ibanActiveKid: string;
   /**
+   * Anneau de clés du mot de passe SMTP du prestataire (`SMTP_KEYRING`, même forme que `IBAN_KEYRING`).
+   * Écart de sécurité accepté par le porteur (14f, au lieu du KMS). Jamais journalisé.
+   */
+  smtpKeyring: ReadonlyMap<string, Buffer>;
+  /** `kid` de l'anneau qui scelle les nouveaux mots de passe SMTP (`SMTP_ACTIVE_KID`). */
+  smtpActiveKid: string;
+  /** Envoi SMTP réel de l'e-mail d'essai (`MAIL_SMTP_REAL === '1'`) ; sinon aucun envoi (WP05). */
+  mailSmtpReal: boolean;
+  /**
    * Secret argon2 du dérivé du PIN dans l'empreinte d'idempotence (`VENDOR_PIN_IDEMPOTENCY_SECRET`, 32 octets
    * au moins, ADR-126) : distinct de `VENDOR_PIN_SECRET`, pour qu'un registre d'idempotence volé ne serve pas
    * à attaquer `vendor.pin_hash` (et inversement). Hors de la base, jamais journalisé.
@@ -325,6 +334,8 @@ const TEST_VENDOR_PIN_CALL_KEY = Buffer.from(
 );
 /** Clé d'IBAN de test (32 octets), hors production seulement : sa valeur est publique. */
 const TEST_IBAN_KEY = Buffer.from('cashless-iban-key-de-test-uniq-0', 'utf8');
+/** Clé SMTP de test (32 octets), hors production seulement : sa valeur est publique. */
+const TEST_SMTP_KEY = Buffer.from('cashless-smtp-key-de-test-uniq-0', 'utf8');
 
 /** Les secrets de test : refusés en production même posés explicitement (ex. `env.sh` sourcé par erreur). */
 const TEST_HMAC_KEYS = [
@@ -805,6 +816,53 @@ function ibanKeyring(
   if (!ring.has(ibanActiveKid))
     throw new Error('IBAN_ACTIVE_KID : doit désigner un kid de IBAN_KEYRING');
   return { ibanKeyring: ring, ibanActiveKid };
+}
+
+/**
+ * Anneau de clés du mot de passe SMTP (`SMTP_KEYRING`, `SMTP_ACTIVE_KID`) : mêmes règles que l'anneau d'IBAN
+ * (décodage strict, 32 octets, production obligatoire, clé de test refusée). Dupliqué, non factorisé : les
+ * messages d'erreur de l'IBAN sont figés par des tests.
+ */
+function smtpKeyring(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+): { smtpKeyring: ReadonlyMap<string, Buffer>; smtpActiveKid: string } {
+  const raw = env.SMTP_KEYRING;
+  const ring = new Map<string, Buffer>();
+  if (!raw) {
+    if (production)
+      throw new Error('SMTP_KEYRING manquant : anneau de clés SMTP obligatoire en production');
+    ring.set('test', TEST_SMTP_KEY);
+  } else {
+    raw.split(',').forEach((item, index) => {
+      const at = `SMTP_KEYRING : élément ${index + 1}`;
+      const colon = item.indexOf(':');
+      if (colon < 0) throw new Error(`${at} sans « : » (attendu kid:clé en base64)`);
+      const kid = item.slice(0, colon);
+      const encoded = item.slice(colon + 1);
+      if (!IBAN_KID.test(kid))
+        throw new Error(`${at} : kid invalide (1 à 32 caractères parmi A-Z a-z 0-9 _ -)`);
+      if (ring.has(kid)) throw new Error(`${at} : kid en double`);
+      const key = STRICT_BASE64.test(encoded) ? Buffer.from(encoded, 'base64') : Buffer.alloc(0);
+      if (
+        key.length !== 32 ||
+        key.toString('base64').replace(/=+$/, '') !== encoded.replace(/=+$/, '')
+      )
+        throw new Error(`${at} : clé de 32 octets en base64 attendue`);
+      if (production && key.equals(TEST_SMTP_KEY))
+        throw new Error('SMTP_KEYRING : clé de test refusée en production');
+      ring.set(kid, key);
+    });
+  }
+  const active = env.SMTP_ACTIVE_KID;
+  if (!active) {
+    if (raw || production)
+      throw new Error('SMTP_ACTIVE_KID manquant : kid actif de l’anneau SMTP obligatoire');
+  }
+  const smtpActiveKid = active || 'test';
+  if (!ring.has(smtpActiveKid))
+    throw new Error('SMTP_ACTIVE_KID : doit désigner un kid de SMTP_KEYRING');
+  return { smtpKeyring: ring, smtpActiveKid };
 }
 
 const PIN_PROCESS_OTHER_SECRETS = [
@@ -1312,6 +1370,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     vendorPinUrl: vendorPinUrl(env.VENDOR_PIN_URL, production),
     pinDatabaseUrl: tagUrl('DATABASE_URL_PIN'),
     ...ibanKeyring(env, production),
+    ...smtpKeyring(env, production),
+    mailSmtpReal: env.MAIL_SMTP_REAL === '1',
     ...externalServiceSettings(env, production),
   };
 }

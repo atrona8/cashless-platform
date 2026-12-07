@@ -374,5 +374,25 @@
   "GATEWAY_V2_ONLY": {
     "title": "Passerelle reportée en V2",
     "detail": "La passerelle locale est reportée en V2 (ADR-304) : la demande est refusée."
+  },
+  "EMAIL_SETTINGS_NOT_SET": {
+    "title": "Compte d'envoi non réglé",
+    "detail": "Le compte d'envoi des e-mails du prestataire n'est pas encore réglé."
+  },
+  "SMTP_PASSWORD_MISSING": {
+    "title": "Mot de passe SMTP absent",
+    "detail": "Aucun mot de passe SMTP n'est enregistré pour ce compte d'envoi."
+  },
+  "RECIPIENT_MISSING": {
+    "title": "Destinataire de l'essai absent",
+    "detail": "La personne connectée n'a pas d'adresse e-mail pour recevoir l'essai."
+  },
+  "SMTP_HOST_NOT_ALLOWED": {
+    "title": "Serveur SMTP non autorisé",
+    "detail": "Le serveur SMTP demandé n'est pas autorisé (adresse interne ou non publique)."
+  },
+  "REAUTH_REQUIRED": {
+    "title": "Réauthentification requise",
+    "detail": "Cette opération exige une authentification récente : reconnectez-vous puis réessayez."
   }
 }

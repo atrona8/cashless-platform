@@ -39,6 +39,9 @@ export function parseArgs(argv: readonly string[]): Parsed | { error: string } {
     return { error: 'service hors périmètre de la mission' };
   if (!(EXTERNAL_SERVICES as readonly string[]).includes(service))
     return { error: `service inconnu ; attendus : ${EXTERNAL_SERVICES.join(', ')}` };
+  // `mail.smtp` (14f, WP05) : aucun essai contre un vrai serveur n'est livré ; sans ce refus, la commande
+  // retomberait sur l'essai de la copie des scellements et en rendrait un compte rendu sous un faux nom.
+  if (service === 'mail.smtp') return { error: 'essai de mail.smtp non livré (14f)' };
   const found: Record<string, string> = {};
   let sandbox = false;
   for (let i = 0; i < rest.length; i += 1) {
