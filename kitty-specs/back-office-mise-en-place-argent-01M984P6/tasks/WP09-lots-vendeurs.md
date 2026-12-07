@@ -1,18 +1,21 @@
 ---
 work_package_id: WP09
-title: "Lots de bracelets et vendeurs"
+title: Lots de bracelets et vendeurs
 dependencies: [WP06]
 requirement_refs:
-- "FR-005"
-- "FR-010"
-- "FR-018"
-- "NFR-001"
-- "NFR-004"
+- FR-005
+- FR-010
+- FR-018
+- NFR-001
+- NFR-004
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 5b48b401079620b779c63090e3ef9b350ffda26c
+created_at: '2026-12-07T13:28:14.071944+00:00'
 subtasks: [T040, T041, T042, T043, T044]
-phase: "Phase 4 - Écrans"
+phase: Phase 4 - Écrans
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -21,22 +24,22 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/vendors/
 create_intent:
-- "apps/back-office/src/app/[locale]/(staff)/media/batches/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/media/batches/[batchId]/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/vendors/page.tsx"
-- "apps/back-office/src/features/media-batches/batches-screen.tsx"
-- "apps/back-office/src/features/vendors/vendors-screen.tsx"
-- "apps/back-office/test/ui/media-batches/batches.test.tsx"
-- "apps/back-office/test/ui/vendors/vendors.test.tsx"
+- apps/back-office/src/app/[locale]/(staff)/media/batches/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/media/batches/[batchId]/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/vendors/page.tsx
+- apps/back-office/src/features/media-batches/batches-screen.tsx
+- apps/back-office/src/features/vendors/vendors-screen.tsx
+- apps/back-office/test/ui/media-batches/batches.test.tsx
+- apps/back-office/test/ui/vendors/vendors.test.tsx
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/media-batches/**"
-- "apps/back-office/src/features/vendors/**"
-- "apps/back-office/src/app/[locale]/(staff)/media/batches/**"
-- "apps/back-office/src/app/[locale]/(staff)/vendors/**"
-- "apps/back-office/test/ui/media-batches/**"
-- "apps/back-office/test/ui/vendors/**"
+- apps/back-office/src/features/media-batches/**
+- apps/back-office/src/features/vendors/**
+- apps/back-office/src/app/[locale]/(staff)/media/batches/**
+- apps/back-office/src/app/[locale]/(staff)/vendors/**
+- apps/back-office/test/ui/media-batches/**
+- apps/back-office/test/ui/vendors/**
 role: implementer
 tags: []
 tracker_refs: []
