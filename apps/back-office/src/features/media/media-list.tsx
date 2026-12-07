@@ -151,9 +151,14 @@ function Rows({
               key: 'batch',
               header: t('col.batch'),
               cell: (m) =>
-                m.batch_id
-                  ? `${m.batch_id.slice(0, 8)}${m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}`
-                  : none,
+                m.batch_id ? (
+                  <>
+                    <ObjectLabel type="media_batch" id={m.batch_id} />
+                    {m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}
+                  </>
+                ) : (
+                  none
+                ),
             },
             {
               key: 'event',

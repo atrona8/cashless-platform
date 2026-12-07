@@ -25,6 +25,10 @@ function pathParams(type: ObjectType, id: string, operatorId: string): Params | 
       return operatorId ? { operator_id: operatorId, organizer_id: id } : null;
     case 'merchant':
       return operatorId ? { operator_id: operatorId, merchant_id: id } : null;
+    case 'device':
+      return { device_id: id };
+    case 'media_batch':
+      return operatorId ? { operator_id: operatorId, batch_id: id } : null;
     default:
       return null;
   }
@@ -49,13 +53,16 @@ async function readUsers(operatorId: string): Promise<Record<string, string>> {
 async function readName(type: ObjectType, id: string, operatorId: string): Promise<string> {
   const source = NAME_SOURCES[type];
   const params = pathParams(type, id, operatorId);
-  if (!source.operationId || !source.field || !params) return '';
+  if (!source.operationId || source.fields.length === 0 || !params) return '';
   const res = await bffGet<Record<string, unknown>>(
-    source.operationId as BffOperationId, // les cinq lectures de NAME_SOURCES sont au relais
+    source.operationId as BffOperationId, // toutes les lectures de NAME_SOURCES sont au relais
     params,
   );
-  const value = res[source.field];
-  return typeof value === 'string' ? value : '';
+  for (const field of source.fields) {
+    const value = res[field];
+    if (typeof value === 'string' && value.trim() !== '') return value;
+  }
+  return '';
 }
 
 /**

@@ -284,7 +284,7 @@ function DevicesCard({ ev }: { ev: Ev }) {
         <ul className="divide-y divide-line text-sm">
           {rows.map((d) => (
             <li key={d.device_id} className="flex justify-between gap-2 py-2">
-              <span className="font-medium text-ink">{d.serial}</span>
+              <span className="font-medium text-ink">{d.station_name || d.serial}</span>
               <Badge tone={d.status === 'ACTIVE' ? 'ok' : 'warn'}>{d.status}</Badge>
             </li>
           ))}

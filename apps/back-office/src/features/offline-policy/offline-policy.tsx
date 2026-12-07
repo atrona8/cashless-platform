@@ -114,7 +114,7 @@ function DeviceSection({
             <option value="">{t('device.choose')}</option>
             {devices.map((d) => (
               <option key={d.device_id} value={d.device_id}>
-                {d.serial} · {d.device_id.slice(0, 8)}
+                {d.station_name || d.serial} · {d.device_id.slice(0, 8)}
               </option>
             ))}
           </select>

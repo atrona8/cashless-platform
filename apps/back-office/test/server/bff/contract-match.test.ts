@@ -37,9 +37,9 @@ function find(operationId: string) {
   return undefined;
 }
 
-describe('14e : correspondance des 14 ajouts au contrat', () => {
-  it('la liste en dur compte 14 noms distincts', () => {
-    expect(new Set(ADDED_14E.map((a) => a[0])).size).toBe(14);
+describe('14e : correspondance des 15 ajouts au contrat', () => {
+  it('la liste en dur compte 15 noms distincts', () => {
+    expect(new Set(ADDED_14E.map((a) => a[0])).size).toBe(15);
   });
 
   it.each(ADDED_14E)('%s (%s %s) correspond à openapi.yaml', (name, method, path) => {

@@ -1,5 +1,5 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d + 14 de la 14e, ces dernières écrites en dur ci-dessous) ;
+// 27 du second + 22 de la mission 14d + 15 de la 14e, ces dernières écrites en dur ci-dessous) ;
 // ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -81,15 +81,15 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 14 de la 14e, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
       ...ADDED_14D.map((a) => a[0]),
       ...ADDED_14E.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(87);
-    expect(new Set(expected).size).toBe(87);
+    expect(expected).toHaveLength(88);
+    expect(new Set(expected).size).toBe(88);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 

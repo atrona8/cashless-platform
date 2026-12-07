@@ -61,9 +61,14 @@ function Detail({ mediaId }: { mediaId: string }) {
               { label: t('f.personalizedAt'), value: when(m.personalized_at) },
               {
                 label: t('f.batch'),
-                value: m.batch_id
-                  ? `${m.batch_id}${m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}`
-                  : none,
+                value: m.batch_id ? (
+                  <>
+                    <ObjectLabel type="media_batch" id={m.batch_id} />
+                    {m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}
+                  </>
+                ) : (
+                  none
+                ),
               },
               {
                 label: t('f.event'),

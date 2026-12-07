@@ -6,4 +6,5 @@ export type ObjectType =
   | 'merchant'
   | 'jurisdiction'
   | 'user'
-  | 'device';
+  | 'device'
+  | 'media_batch';

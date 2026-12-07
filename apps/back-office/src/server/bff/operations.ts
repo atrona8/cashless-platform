@@ -234,6 +234,12 @@ export const BFF_OPERATIONS = {
   suspendDevice: post('/devices/{device_id}/suspend', ['device_id']),
   reactivateDevice: post('/devices/{device_id}/reactivate', ['device_id']),
   revokeDevice: post('/devices/{device_id}/revoke', ['device_id']),
+  getMediaBatch: {
+    method: 'GET',
+    path: `${OP}/media-batches/{batch_id}`,
+    pathParams: ['operator_id', 'batch_id'],
+    query: [],
+  },
   listMedia: {
     method: 'GET',
     path: `${OP}/media`,

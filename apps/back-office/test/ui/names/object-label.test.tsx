@@ -58,6 +58,26 @@ describe('ObjectLabel', () => {
     expect(get).toHaveBeenCalledWith('getJurisdictionProfile', { profile_id: ID });
   });
 
+  it('terminal : nom de poste, sinon numéro de série', async () => {
+    get.mockResolvedValueOnce({ station_name: 'Bar 2', serial: 'SN-1' });
+    renderWithShell(<ObjectLabel type="device" id={ID} />);
+    expect(await screen.findByText('Bar 2 · abc12345')).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith('getDevice', { device_id: ID });
+  });
+
+  it('terminal sans nom de poste : numéro de série', async () => {
+    get.mockResolvedValueOnce({ station_name: null, serial: 'SN-1' });
+    renderWithShell(<ObjectLabel type="device" id={ID} />);
+    expect(await screen.findByText('SN-1 · abc12345')).toBeInTheDocument();
+  });
+
+  it('lot de bracelets : référence de commande d’impression, sinon identifiant seul', async () => {
+    get.mockResolvedValueOnce({ print_order_ref: 'CMD-42' });
+    renderWithShell(<ObjectLabel type="media_batch" id={ID} />);
+    expect(await screen.findByText('CMD-42 · abc12345')).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith('getMediaBatch', expect.objectContaining({ batch_id: ID }));
+  });
+
   it('aucun bouton : l’identifiant complet n’est lisible qu’au survol (title)', () => {
     renderWithShell(<ObjectLabel type="device" id={ID} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

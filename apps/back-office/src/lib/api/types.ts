@@ -22,6 +22,7 @@ export type BffOperationId = Extract<
   | 'searchCustomerByPhone'
   | 'listDevices'
   | 'getDevice'
+  | 'getMediaBatch'
   | 'listPhoneModels'
   | 'listApprovalRequests'
   | 'getApprovalRequest'
