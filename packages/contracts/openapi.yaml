@@ -13316,6 +13316,11 @@ components:
           resynchroniser.
         - `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du
           bénéficiaire, versements en cours déduits (mission 9b).
+        - `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou
+          décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,
+          ADR-286).
+        - `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du
+          terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).
         - `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas
           encore enregistré de compte d'envoi des e-mails (14f).
         - `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).
@@ -13420,6 +13425,8 @@ components:
         - SALE_LINES_INVALID
         - PAYOUT_EXCEEDS_ENTITLEMENT
         - GATEWAY_V2_ONLY
+        - PIN_TOO_WEAK
+        - VENDOR_NOT_ALLOWED
         - EMAIL_SETTINGS_NOT_SET
         - SMTP_PASSWORD_MISSING
         - RECIPIENT_MISSING
@@ -17146,11 +17153,16 @@ components:
         par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
         Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur
         `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
+        Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →
+        `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et
+        `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →
+        `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
       enum: [ADJUSTMENT, ANOMALY_RESOLUTION, WAIVE_SEQ_GAP, FORCE_CENTRAL_AUTHORITY, REINSTATE_MEDIA, PAYOUT, DEVICE_JOURNAL_IMPORT, KYC_REVOCATION, PSP_CONFIGURATION, EVENT_PSP_SELECTION,
              WALLET_UNBLOCK, CASH_DEPOSIT,
              EVENT_GO_LIVE, EVENT_SETTINGS_CHANGE, EVENT_OPERATOR_SETTINGS_CHANGE, PARTICIPATION_CHANGE, FEE_RULE_CHANGE,
              CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, JURISDICTION_LIMITS_CHANGE,
-             TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE, SALE_REVERSAL, DESK_DEBT_WRITEOFF]
+             TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE, SALE_REVERSAL, DESK_DEBT_WRITEOFF,
+             APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE, OFFLINE_LIMITS_CHANGE]
     ApprovalRequestStatus:
       type: string
       description: |

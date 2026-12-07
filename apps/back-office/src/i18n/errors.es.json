@@ -1,0 +1,21 @@
+{
+  "errors.generic": "Error {code}",
+  "errors.VALIDATION_FAILED": "Algunos datos no son válidos. Revise lo introducido.",
+  "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "Este tipo de anomalía no se puede clasificar desde el back-office.",
+  "errors.UNAUTHENTICATED": "Su sesión ya no es válida. Vuelva a iniciar sesión.",
+  "errors.FORBIDDEN": "No tiene permiso para realizar esta acción.",
+  "errors.NOT_FOUND": "No se encuentra este elemento.",
+  "errors.RATE_LIMITED": "Demasiadas solicitudes, inténtelo de nuevo en {s} s.",
+  "errors.RATE_LIMITED_NO_DELAY": "Demasiadas solicitudes, inténtelo de nuevo en unos instantes.",
+  "errors.INTERNAL_ERROR": "Se ha producido un error por nuestra parte. Inténtelo de nuevo en un momento.",
+  "errors.SERVICE_UNAVAILABLE": "El servicio no está disponible momentáneamente. Inténtelo de nuevo en un momento.",
+  "errors.IDEMPOTENCY_KEY_REQUIRED": "La solicitud está incompleta. Inténtelo de nuevo.",
+  "errors.IDEMPOTENCY_KEY_REUSED": "Esta solicitud ya se envió con un contenido distinto. Recargue la página.",
+  "errors.IDEMPOTENCY_KEY_IN_PROGRESS": "Esta solicitud ya se está procesando. Espere un momento.",
+  "errors.CONFLICT_STATE": "Este elemento ya ha cambiado de estado. Recargue la página.",
+  "errors.PAYLOAD_TOO_LARGE": "La solicitud es demasiado voluminosa.",
+  "errors.SESSION_EXPIRED": "Su sesión ha caducado. Vuelva a iniciar sesión.",
+  "errors.NETWORK_ERROR": "No se puede contactar con el servidor. Compruebe su conexión.",
+  "errors.UNKNOWN": "Se ha producido un error inesperado. Inténtelo de nuevo.",
+  "errors.APPROVAL_INVALID": "Esta solicitud de aprobación ya no es válida (ya decidida, caducada o rechazada). Recargue la página."
+}

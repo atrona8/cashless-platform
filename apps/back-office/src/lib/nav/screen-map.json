@@ -55,7 +55,9 @@
     "classement": "servi",
     "route": "/[locale]/approvals/[approvalRequestId]",
     "operations": ["getApprovalRequest", "approveApprovalRequest", "rejectApprovalRequest"],
-    "manques": [],
+    "manques": [
+      "blocs « conditions au moment de la demande » et « ce qui se passera » absents"
+    ],
     "nav": null
   },
   {
@@ -84,6 +86,17 @@
     "manques": [
       "aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée"
     ],
+    "nav": null
+  },
+  {
+    "id": "COM-08",
+    "profile": "COM",
+    "title_fr": "Notifications",
+    "title_en": "Notifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": [],
+    "manques": ["aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner"],
     "nav": null
   },
   {
@@ -214,6 +227,28 @@
       "order": 5,
       "profiles": ["PLT"]
     }
+  },
+  {
+    "id": "PLT-10",
+    "profile": "PLT",
+    "title_fr": "Administrateurs de la plateforme",
+    "title_en": "Platform administrators",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["grantRole", "revokeRole"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "PLT-11",
+    "profile": "PLT",
+    "title_fr": "Dette du guichet",
+    "title_en": "Desk debt",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["getDeskDebt", "requestDeskDebtWriteoff"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "OPE-01",
@@ -382,6 +417,61 @@
       "order": 2,
       "profiles": ["OPE"]
     }
+  },
+  {
+    "id": "OPE-13",
+    "profile": "OPE",
+    "title_fr": "Administrateurs et postes de personnalisation",
+    "title_en": "Administrators and personalization desks",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["grantRole", "revokeRole"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-14",
+    "profile": "OPE",
+    "title_fr": "Portefeuilles de l'app bloqués",
+    "title_en": "Blocked app wallets",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["requestWalletUnblock"],
+    "manques": ["aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-15",
+    "profile": "OPE",
+    "title_fr": "Identifications des clients",
+    "title_en": "Customer identifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["revokeKycVerification"],
+    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-16",
+    "profile": "OPE",
+    "title_fr": "Rapprochement du grand livre de l'app",
+    "title_en": "App ledger reconciliation",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
+    "id": "OPE-17",
+    "profile": "OPE",
+    "title_fr": "Règles de frais",
+    "title_en": "Fee rules",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["listFeeRules", "createFeeRule", "replaceFeeRule"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "ORG-01",
@@ -679,6 +769,39 @@
     }
   },
   {
+    "id": "ORG-21",
+    "profile": "ORG",
+    "title_fr": "Identifications des clients de l'événement",
+    "title_en": "Event customer identifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["revokeKycVerification"],
+    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "ORG-22",
+    "profile": "ORG",
+    "title_fr": "Rapprochement des relevés",
+    "title_en": "Statement reconciliation",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation", "getEventRemainingBalances"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
+    "id": "ORG-23",
+    "profile": "ORG",
+    "title_fr": "Dépôts d'espèces en banque",
+    "title_en": "Cash deposits to bank",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["requestCashDeposit"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
     "id": "SUP-01",
     "profile": "SUP",
     "title_fr": "Poste de supervision",
@@ -799,6 +922,17 @@
       "order": 6,
       "profiles": ["SUP"]
     }
+  },
+  {
+    "id": "SUP-10",
+    "profile": "SUP",
+    "title_fr": "Portefeuille d'un festivalier",
+    "title_en": "Customer wallet",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["searchCustomerByPhone", "getWalletOverview", "getMediaAdmin", "blacklistMedia", "reportMediaLost", "recoverMedia"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "MCH-01",

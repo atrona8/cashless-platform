@@ -138,6 +138,11 @@ import 'package:json_annotation/json_annotation.dart';
 ///   resynchroniser.
 /// - `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du.
 ///   bénéficiaire, versements en cours déduits (mission 9b).
+/// - `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou.
+///   décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,.
+///   ADR-286).
+/// - `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du.
+///   terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).
 /// - `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas.
 ///   encore enregistré de compte d'envoi des e-mails (14f).
 /// - `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).
@@ -338,6 +343,10 @@ enum ProblemCode {
   payoutExceedsEntitlement('PAYOUT_EXCEEDS_ENTITLEMENT'),
   @JsonValue('GATEWAY_V2_ONLY')
   gatewayV2Only('GATEWAY_V2_ONLY'),
+  @JsonValue('PIN_TOO_WEAK')
+  pinTooWeak('PIN_TOO_WEAK'),
+  @JsonValue('VENDOR_NOT_ALLOWED')
+  vendorNotAllowed('VENDOR_NOT_ALLOWED'),
   @JsonValue('EMAIL_SETTINGS_NOT_SET')
   emailSettingsNotSet('EMAIL_SETTINGS_NOT_SET'),
   @JsonValue('SMTP_PASSWORD_MISSING')

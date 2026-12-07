@@ -1,6 +1,6 @@
 # Back-office cashless Xaamga : maquettes PC v2, paquet Figma et dossier pour l'IA
 
-Version du 4 décembre 2026, sur la SPEC 2.0 (ADR-01 à ADR-296). 62 écrans, format ordinateur 1440 × 900. Données fictives, montants en francs CFA (XOF).
+Version du 7 décembre 2026 (v2.1), sur la SPEC 2.0 (ADR-01 à ADR-306, numérotation du dépôt). 74 écrans définis dans `screens.json`, format ordinateur 1440 × 900. Tous ont une maquette HTML et PNG ; les 62 premiers ont aussi le SVG et le PDF. Les 12 ajoutés ensuite (COM-08, PLT-10, OPE-13 à OPE-17, ORG-21 à ORG-23, PLT-11, SUP-10) n'ont pas encore de SVG Figma. Voir `CORRECTIONS_UX_v2.1.md`. Données fictives, montants en francs CFA (XOF).
 
 ## Contenu
 
@@ -27,13 +27,13 @@ Avec le plugin (recommandé) :
 
 Sans le plugin : glisser les fichiers de `figma/svg/` sur le canevas.
 
-Polices à avoir dans Figma : Public Sans (400 à 700) et Outfit (500 à 700), toutes deux sur Google Fonts. Chaque écran arrive comme un cadre de 1440 px de large, nommé par son code et son titre (par exemple « ORG-17 Clôture de l'événement »). Les calques sont plats (pas d'auto-layout ni de composants) : c'est une conversion de la maquette, à restructurer en composants si le designer veut maintenir le fichier.
+Police à avoir dans Figma : Poppins (400 à 700), sur Google Fonts. Les PNG sont en thème sombre ; le thème clair est dans `html/styles.css` (`data-theme="light"`). Chaque écran arrive comme un cadre de 1440 px de large, nommé par son code et son titre (par exemple « ORG-17 Clôture de l'événement »). Les calques sont plats (pas d'auto-layout ni de composants) : c'est une conversion de la maquette, à restructurer en composants si le designer veut maintenir le fichier.
 
 ## Donner le dossier à une IA qui code
 
 Donner tout le dossier et faire lire d'abord `GUIDE_IA_CODAGE.md`. Version courte du message de départ (à adapter à la pile technique choisie) :
 
-> Tu codes le back-office web d'un système cashless pour événements. Le dossier joint décrit 62 écrans pour ordinateur.
+> Tu codes le back-office web d'un système cashless pour événements. Le dossier joint décrit 74 écrans pour ordinateur (tous avec maquette HTML et PNG ; 12 sans SVG Figma).
 > - Reproduis l'apparence de `png/` ; prends les mesures, couleurs et polices dans `html/styles.css` et `tokens.json`.
 > - Prends la structure des écrans, les URL, les rôles autorisés, les états, les actions et les erreurs dans `screens.json`. La carte de navigation PDF explique le cycle de l'événement, les demandes à deux personnes et les versements.
 > - Les fichiers de `html/` montrent la mise en page ; ne les copie pas tels quels. Construis des composants réutilisables : barre latérale par profil, barre du haut, tableau, carte de chiffres, piste des six étapes, talon à deux signatures, bandeaux d'alerte, formulaires.
@@ -46,3 +46,5 @@ Donner tout le dossier et faire lire d'abord `GUIDE_IA_CODAGE.md`. Version court
 - **Codes retirés, non réutilisés.** OPE-10, ORG-14, SUP-05.
 - **Responsive.** Seule la version PC est à jour. Les versions tablette et téléphone sont encore sur l'ancienne spécification ; `styles.css` contient déjà les règles responsive (requêtes de conteneur à 1279, 1023 et 699 px), à vérifier quand elles seront mises à jour.
 - **Hauteur.** Trois écrans dépassent 900 px de haut (PLT-01, ORG-02, ORG-03) : la page défile.
+
+Audit Impeccable (7 déc. 2026) : voir [audit-impeccable/00_INDEX.md](audit-impeccable/00_INDEX.md).

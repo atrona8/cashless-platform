@@ -77,5 +77,8 @@
   "event.status.SETTLING": "Règlement",
   "event.status.CLOSED": "Clôturé",
   "dashboard.soon.one": "{count} écran arrive bientôt.",
-  "dashboard.soon.other": "{count} écrans arrivent bientôt."
+  "dashboard.soon.other": "{count} écrans arrivent bientôt.",
+  "language.es": "Español",
+  "language.it": "Italiano",
+  "language.pt": "Português"
 }

@@ -1,6 +1,7 @@
 // Client du relais `/api/bff` (navigateur). Aucun jeton ici : le cookie de session suit tout seul.
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import type { BffOperationId } from './types';
+import { LOCALE_PREFIX_STRICT, type ApiLocale } from '@/lib/i18n/locales';
 
 /** Une borne franchie par un réglage (`violations` de `Problem`, `422 VALIDATION_FAILED`). */
 export interface ConfigViolation {
@@ -58,8 +59,8 @@ export const navigation = {
   },
 };
 
-function currentLocale(): 'fr' | 'en' {
-  const m = /^\/(fr|en)(\/|$)/.exec(window.location.pathname);
+function currentLocale(): ApiLocale {
+  const m = LOCALE_PREFIX_STRICT.exec(window.location.pathname);
   return m?.[1] === 'en' ? 'en' : 'fr';
 }
 

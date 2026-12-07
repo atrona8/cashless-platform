@@ -375,6 +375,14 @@
     "title": "Gateway deferred to V2",
     "detail": "The local gateway is deferred to V2 (ADR-304): the requested change is refused."
   },
+  "PIN_TOO_WEAK": {
+    "title": "PIN too simple",
+    "detail": "This PIN is too simple (repeated digits, a sequence or a common code); choose another one."
+  },
+  "VENDOR_NOT_ALLOWED": {
+    "title": "Vendor not allowed",
+    "detail": "This vendor is not allowed to sell at this terminal's point of sale."
+  },
   "EMAIL_SETTINGS_NOT_SET": {
     "title": "Sending account not set",
     "detail": "The operator's e-mail sending account is not set yet."

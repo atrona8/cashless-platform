@@ -703,3 +703,43 @@ test('WP08 13 admitted_removals absent ou mal formé', () => {
   writeFileSync(bad, JSON.stringify({ ...PINNED, admitted_removals: { pointer: OP_PTR } }));
   assert.equal(runTool(['--candidate', candidate(dropOp), '--baseline-json', bad]).code, 1);
 });
+
+test('WP09 bis : autant de valeurs ajoutées (épinglées) que retirées, longueur égale, admis ; non épinglées, refusé', () => {
+  const ptr = '/components/schemas/ProblemCode/enum';
+  const [first, second] = fresh().components.schemas.ProblemCode.enum;
+  const A = 'VALEUR_AJOUTEE_UN';
+  const B = 'VALEUR_AJOUTEE_DEUX';
+  const len = fresh().components.schemas.ProblemCode.enum.length;
+  const pinned = (values) => ({
+    ...PINNED,
+    admitted_removals: [enumRemoval(first, ptr), enumRemoval(second, ptr)],
+    admitted_additions: [
+      ...PINNED.admitted_additions,
+      ...values.map((v, i) => ({
+        pointer: `${ptr}/${len - 2 + i}`,
+        kind: 'enum-value',
+        sha256: subtreeHash(v),
+      })),
+    ],
+  });
+  const run = (pin) => {
+    counter += 1;
+    const file = join(TMP, `pinned-eq-${counter}.json`);
+    writeFileSync(file, JSON.stringify(pin));
+    return runTool([
+      '--candidate',
+      candidate((d) => {
+        const e = d.components.schemas.ProblemCode.enum;
+        e.splice(0, 2);
+        e.push(A, B);
+      }),
+      '--baseline-json',
+      file,
+      '--adr-file',
+      ADR_FILE,
+    ]);
+  };
+  const ok = run(pinned([A, B]));
+  assert.equal(ok.code, 0, ok.out);
+  refusedAt(run(pinned([A, 'AUTRE'])), ptr);
+});

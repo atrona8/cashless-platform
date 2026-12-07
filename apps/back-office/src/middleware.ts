@@ -5,6 +5,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { buildCsp, generateNonce } from '@/server/security/csp';
 import type { BoConfig } from '@/server/config';
+import { LOCALE_PREFIX_STRICT } from '@/lib/i18n/locales';
 
 // Runtime Edge : `server/config.ts` n'y tourne pas, on lit BO_ENV ici. Toute valeur inconnue ou absente vaut
 // `production` (sans `unsafe-eval`).
@@ -20,7 +21,7 @@ export function middleware(request: NextRequest): NextResponse {
   const csp = buildCsp(nonce, currentEnv());
   const { pathname, search } = request.nextUrl;
 
-  if (!NO_REDIRECT.test(pathname) && !/^\/(fr|en)(\/|$)/.test(pathname)) {
+  if (!NO_REDIRECT.test(pathname) && !LOCALE_PREFIX_STRICT.test(pathname)) {
     const target = request.nextUrl.clone();
     target.pathname = pathname === '/' ? '/fr' : `/fr${pathname}`;
     const redirect = NextResponse.redirect(target, 307);

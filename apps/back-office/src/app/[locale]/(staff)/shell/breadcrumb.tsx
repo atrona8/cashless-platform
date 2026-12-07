@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { useCommonT, useLocale } from '@/lib/i18n';
 import { SHARED_ROUTE, TAB_SERVED, findByRoute } from '@/lib/nav';
 import { useNavItems, useShell } from './shell-context';
+import { LOCALE_PREFIX } from '@/lib/i18n/locales';
 
 /** Groupe ou profil, puis l'entrée de barre, puis « Détail » sur un écran de détail (sans identifiant). */
 export function Breadcrumb() {
@@ -23,7 +24,7 @@ export function Breadcrumb() {
   }
   if (current) {
     levels.push(current.label);
-    const screen = findByRoute(pathname.replace(/^\/(fr|en)(?=\/|$)/, ''));
+    const screen = findByRoute(pathname.replace(LOCALE_PREFIX, ''));
     if (
       screen &&
       screen.id !== current.id &&
