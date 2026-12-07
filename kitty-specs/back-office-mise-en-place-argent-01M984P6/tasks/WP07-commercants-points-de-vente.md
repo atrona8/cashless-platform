@@ -1,19 +1,22 @@
 ---
 work_package_id: WP07
-title: "Commerçants, points de vente, catalogue"
+title: Commerçants, points de vente, catalogue
 dependencies: [WP06]
 requirement_refs:
-- "FR-001"
-- "FR-002"
-- "FR-018"
-- "NFR-004"
-- "NFR-006"
-- "SC-001"
+- FR-001
+- FR-002
+- FR-018
+- NFR-004
+- NFR-006
+- SC-001
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: a4fe2fbe720f3bb81e091da10df449833e7280e1
+created_at: '2026-12-07T13:18:00.139662+00:00'
 subtasks: [T030, T031, T032, T033, T034]
-phase: "Phase 4 - Écrans"
+phase: Phase 4 - Écrans
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -22,16 +25,16 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/merchants/
 create_intent:
-- "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/[participationId]/page.tsx"
-- "apps/back-office/src/features/merchants/merchants-screen.tsx"
-- "apps/back-office/test/ui/merchants/merchants.test.tsx"
+- apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/[participationId]/page.tsx
+- apps/back-office/src/features/merchants/merchants-screen.tsx
+- apps/back-office/test/ui/merchants/merchants.test.tsx
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/merchants/**"
-- "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/**"
-- "apps/back-office/test/ui/merchants/**"
+- apps/back-office/src/features/merchants/**
+- apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/**
+- apps/back-office/test/ui/merchants/**
 role: implementer
 tags: []
 tracker_refs: []
