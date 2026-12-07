@@ -215,6 +215,12 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
 
 
+### 5.13 Champs, fenêtres et icônes dans les maquettes
+
+- Un champ avec unité (« 75 % », « 15 min ») est un `<input>` dans une enveloppe `.in`, avec `<label for>` et l'aide reliée par `aria-describedby`. Un mot de passe est un `<input type="password">` avec un bouton « Afficher le mot de passe ». Une liste déroulante est un `<button aria-haspopup="listbox">` relié à son libellé ; en code final, utiliser un `<select>` natif ou un composant de liste conforme au motif ARIA.
+- Les fenêtres chargent `html/dialog.js` : le focus va au premier contrôle, Tab et Maj+Tab restent dans la fenêtre, Échap ferme, le focus revient au bouton d'origine, le reste de la page est inerte. À reproduire dans le composant final.
+- Les icônes sont des `<symbol>` dans un sprite en tête de page (`<svg class="sprite">`) appelés par `<use href="#icN">`. En code final : un seul sprite partagé.
+
 ## 6. Ordre de développement conseillé
 
 1. **Socle** : jetons de `tokens.json` et `styles.css`, polices, icônes, composants de base (bouton, champ, carte, tableau, état coloré, bandeau).

@@ -28,3 +28,5 @@ Valider les textes « proposés » ; décider du wolof ; décider d'une confirma
 Mise à jour : voir [07_lot5_et_theme_i18n.md](07_lot5_et_theme_i18n.md) pour le lot 5, le thème et les cinq langues.
 
 Mise à jour : F14, F23 et F36 traités dans [08_lot6_listes_confirmations.md](08_lot6_listes_confirmations.md).
+
+Lot 9 ([10_lot9_champs_focus_sprite.md](10_lot9_champs_focus_sprite.md)) : champs composites, focus des fenêtres, sprite et débordement sont traités.
