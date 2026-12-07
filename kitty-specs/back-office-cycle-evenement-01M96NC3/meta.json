@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-07T10:11:20.130295+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "785a225abe900bd34818db8d4c0045be8279e086"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-07T10:11:20.130295+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "785a225abe900bd34818db8d4c0045be8279e086",
   "coordination_branch": "kitty/mission-back-office-cycle-evenement-01M96NC3",
   "created_at": "2026-12-06T21:50:15.651438+00:00",
   "flattened": false,
