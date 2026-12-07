@@ -1218,6 +1218,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission E — Personnel et droits (SPEC 2.0)
 
+> **Hérité de la 14f (plan du 07/12/2026)** : `createUser` ne rend aucun code d'activation ; l'écran ORG-12 « Nouveau caissier : code d'activation » reste « partiel » (création et rôle seulement). Le code d'activation à affichage unique (jamais journalisé, ni dans l'adresse, ni dans le stockage du navigateur) est à servir avec la connexion du personnel, puis l'écran à compléter.
+
 > Dépend de : Étape 0. **Prioritaire (décision du porteur du 02/12/2026)** : lancée avant J et C, en parallèle du back-office
 > (mission 11), dont elle stabilise les droits et la connexion du personnel.
 
@@ -1276,6 +1278,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
+
+> **Hérité de la 14f (plan du 07/12/2026, DM `01M985VN2K87QJVVQV7B0BMMCC` et `01M985VWF4Z94YNTKVV65W04TC`)** : la 14f livre `customer_app_mode` au catalogue des réglages (niveau `OPERATOR`, défaut `NONE`, plafond lu dans `jurisdiction_profile.rules.app_modes_allowed`, `NONE` seul en production) sans aucun contrôle d'usage, et un écran OPE-12 « partiel » lu sur `psp_topup` `CUSTOMER` et les anomalies `PSP_TOPUP_NOT_CREDITED`. Reste à H : contrôles d'usage (`APP_USE_NOT_ALLOWED`), `app_load_allowed` et `app_qr_allowed` par événement, défaut « le plus large permis par le pays » (SPEC 2.0 cible §17, au lieu de `NONE`), `app_modes_allowed` au profil du pays, liaisons et comptes `L-APP` dans `getOperatorAppLedger` (ajout rétrocompatible), « Noter le remboursement », arrêté mensuel.
 
 > Dépend de : C, D, F, G.
 
@@ -1567,7 +1571,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (07/12/2026, `back-office-mise-en-place-argent-01M984P6`, branche `feat/back-office-mise-en-place`) Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
   SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
   (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
-- [ ] /spec-kitty.plan
+- [x] /spec-kitty.plan (07/12/2026, plan `92cf67184`, artefacts `0681d28a2` ; 6 DM au plan dont 4 après lecture du code : mot de passe SMTP par anneau de clés `SMTP_KEYRING` au lieu du KMS (écart accepté, DM `01M985VDHS3K4H731M0WV60XRA`), grand livre de l'app réduit à l'existant, `customer_app_mode` ajouté au niveau du prestataire (NONE seul en production), indicateurs approchés du tableau de bord ; relais 88 → 119)
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission <slug 14f>
 - [ ] /spec-kitty.review --mission <slug 14f>
@@ -1577,6 +1581,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission 13 — Recette V1
+
+> **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :
 > (1) adresse du client du back-office dépendante du proxy : topologie du proxy fixée, `BO_TRUSTED_PROXY_HOPS` réglé et

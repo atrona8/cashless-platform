@@ -175,6 +175,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "back-office-mise-en-place-argent-01M984P6": {
+      "statut": "planifiée (plan finalisé le 07/12/2026, plan 92cf67184, artefacts 0681d28a2, rien n'est codé)",
+      "verifie_le": "2026-12-07T12:07:39Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }

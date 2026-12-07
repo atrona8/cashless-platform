@@ -31,6 +31,7 @@ C4Context
     System_Ext(bank, "Banque", "Virements, relevés")
     System_Ext(print, "Imprimeur bracelets", "Codes imprimés, correspondance UID")
     System_Ext(goog, "Révocations Google", "Attestations Android")
+    System_Ext(smtp, "Serveur SMTP du prestataire", "E-mails d'essai (prévu, mission 14f)")
 
     Rel(fest, cashless, "App, bracelet, QR")
     Rel(staff, cashless, "Terminaux Android et iOS")
@@ -43,6 +44,7 @@ C4Context
     Rel(cashless, bank, "Relevés importés")
     Rel(cashless, print, "Fichiers de commande")
     Rel(cashless, goog, "Liste en cache", "HTTPS")
+    Rel(cashless, smtp, "E-mail d'essai, TLS exigé (prévu)")
 ```
 
 ## Acteurs et systèmes externes (tableau de référence)
@@ -62,6 +64,7 @@ C4Context
 | Imprimeur de bracelets | Système externe | Reçoit les codes de rattachement ; renvoie la correspondance code ↔ UID s'il encode les puces |
 | Liste de révocation des attestations Android (Google, `android.googleapis.com/attestation/status`) | Système externe | Lue et mise en cache par l'API publique pour refuser à l'enrôlement une chaîne Key Attestation révoquée (intégré par la mission « Identité et enrôlement des terminaux ») |
 | Racines d'attestation Google et Apple App Attest | Réglage de déploiement | Racines de confiance des chaînes d'attestation, vérifiées localement à l'enrôlement ; aucun appel à Apple |
+| Serveur SMTP du prestataire (service `mail.smtp`) | Système externe, **prévu, non implémenté** (mission 14f, plan du 07/12/2026) | Reçoit l'e-mail d'essai envoyé par l'API publique avec le compte d'envoi réglé par le prestataire (adresse, serveur, port 25, 465, 587 ou 2525, identifiant, mot de passe scellé) ; hôte vérifié par une garde anti-SSRF, TLS exigé, destinataire imposé ; faux client refusé au démarrage en production, adaptateur réel soumis à `PRODUCTION_ENABLED_SERVICES` |
 
 La passerelle locale (mini-PC sur site) fait partie du système : elle figure dans `04-architecture-diagram.md`. Mission 8 (relue le 12/11/2026) : elle ne parle qu'au central (TLS mutuel) et aux terminaux du site, et ne dépend d'aucun service AWS ; ses clés passent par un port de stockage matériel (faux jusqu'à 12b).
 

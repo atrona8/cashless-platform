@@ -125,3 +125,13 @@ Quatre dépendances nouvelles installées dans `apps/api/package.json` et `packa
 | AWS | @aws-sdk/client-s3 | 3.1172.0 | installée (mission 12b-1) | copie des scellements, Object Lock |
 
 Écartées : bibliothèques officielles Stripe et PayDunya (surface large pour quelques appels). Installation avec `--ignore-scripts` puis vérification du lockfile ; les paquets transitifs `@smithy/*` du SDK AWS sont relus à la revue.
+
+## 9. Compte d'envoi des e-mails (mission 14f, plan du 07/12/2026, prévu, non implémenté)
+
+Une dépendance nouvelle prévue, dans `apps/api/package.json` seulement (DM `01M98581WGBCSABW4DB0RB43B3`, DIRECTIVE_051) :
+
+| Domaine | Logiciel | Version | Statut | Remarque |
+|---|---|---|---|---|
+| Envoi SMTP de l'e-mail d'essai | nodemailer | version exacte épinglée au lot (pas de `^`) | prévue, non installée | licence MIT-0 ; contrôles à rendre au lot : aucune dépendance transitive, `npm audit --omit=dev`, provenance, aucun script d'installation, `npm ci` propre ; **ADR à écrire au lot** ; `logger` et `debug` coupés, TLS exigé |
+
+Écartés : client SMTP écrit à la main (risque plus grand), service d'envoi HTTP (nouveau prestataire). Le mot de passe SMTP est scellé par un anneau de clés applicatif (AES-256-GCM, `SMTP_KEYRING`), sans paquet nouveau (`node:crypto`).
