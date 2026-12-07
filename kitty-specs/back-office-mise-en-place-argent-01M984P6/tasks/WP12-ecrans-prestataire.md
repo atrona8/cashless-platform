@@ -1,22 +1,25 @@
 ---
 work_package_id: WP12
-title: "Écrans nouveaux du prestataire"
+title: Écrans nouveaux du prestataire
 dependencies: [WP06]
 requirement_refs:
-- "FR-014"
-- "FR-015"
-- "FR-016"
-- "FR-017"
-- "NFR-001"
-- "NFR-002"
-- "NFR-006"
-- "SC-004"
-- "SC-005"
+- FR-014
+- FR-015
+- FR-016
+- FR-017
+- NFR-001
+- NFR-002
+- NFR-006
+- SC-004
+- SC-005
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: d430508e92b0c41e2e337eea8f60798ee9b5e9fd
+created_at: '2026-12-07T13:43:05.915038+00:00'
 subtasks: [T056, T057, T058, T059, T060]
-phase: "Phase 4 - Écrans"
+phase: Phase 4 - Écrans
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -25,27 +28,27 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/operator-preferences/
 create_intent:
-- "apps/back-office/src/app/[locale]/(staff)/dashboard/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/preferences/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/app-ledger/page.tsx"
-- "apps/back-office/src/features/operator-dashboard/dashboard-screen.tsx"
-- "apps/back-office/src/features/operator-preferences/email-settings-form.tsx"
-- "apps/back-office/src/features/app-ledger/app-ledger-screen.tsx"
-- "apps/back-office/test/ui/operator-dashboard/dashboard.test.tsx"
-- "apps/back-office/test/ui/operator-preferences/email-settings.test.tsx"
-- "apps/back-office/test/ui/app-ledger/app-ledger.test.tsx"
+- apps/back-office/src/app/[locale]/(staff)/dashboard/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/preferences/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/app-ledger/page.tsx
+- apps/back-office/src/features/operator-dashboard/dashboard-screen.tsx
+- apps/back-office/src/features/operator-preferences/email-settings-form.tsx
+- apps/back-office/src/features/app-ledger/app-ledger-screen.tsx
+- apps/back-office/test/ui/operator-dashboard/dashboard.test.tsx
+- apps/back-office/test/ui/operator-preferences/email-settings.test.tsx
+- apps/back-office/test/ui/app-ledger/app-ledger.test.tsx
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/operator-dashboard/**"
-- "apps/back-office/src/features/operator-preferences/**"
-- "apps/back-office/src/features/app-ledger/**"
-- "apps/back-office/src/app/[locale]/(staff)/dashboard/**"
-- "apps/back-office/src/app/[locale]/(staff)/preferences/**"
-- "apps/back-office/src/app/[locale]/(staff)/app-ledger/**"
-- "apps/back-office/test/ui/operator-dashboard/**"
-- "apps/back-office/test/ui/operator-preferences/**"
-- "apps/back-office/test/ui/app-ledger/**"
+- apps/back-office/src/features/operator-dashboard/**
+- apps/back-office/src/features/operator-preferences/**
+- apps/back-office/src/features/app-ledger/**
+- apps/back-office/src/app/[locale]/(staff)/dashboard/**
+- apps/back-office/src/app/[locale]/(staff)/preferences/**
+- apps/back-office/src/app/[locale]/(staff)/app-ledger/**
+- apps/back-office/test/ui/operator-dashboard/**
+- apps/back-office/test/ui/operator-preferences/**
+- apps/back-office/test/ui/app-ledger/**
 role: implementer
 tags: []
 tracker_refs: []
