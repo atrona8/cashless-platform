@@ -1564,7 +1564,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > `OPERATOR_ADMIN` seulement sauf décision contraire ; migrations éventuelles par la série numérotée. Avant la PR :
 > `check.mjs`, `check-baseline-decision.mjs`, tests `x-roles`, `gen:roles` et Jest du back-office.
 
-- [ ] /spec-kitty.specify Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
+- [x] /spec-kitty.specify (07/12/2026, `back-office-mise-en-place-argent-01M984P6`, branche `feat/back-office-mise-en-place`) Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
   SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
   (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
 - [ ] /spec-kitty.plan
