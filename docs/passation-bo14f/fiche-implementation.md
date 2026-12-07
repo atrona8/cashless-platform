@@ -224,3 +224,16 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   réponse `401` sur les deux opérations, base de stabilité, types générés), message fr/en, fichiers de WP04
   (`operator-settings/`) pour poser la garde. Les autres écritures du personnel (`createUser`…) restent garde au relais
   seul : à consigner par WP13 (OP, limite connue).
+- **WP05 approuvé (07/12/2026, `a4ab41009`)**. Garde `RecentAuthGuard` / `@RequireRecentAuth()` (API) sur les deux
+  opérations, avant l'idempotence ; relais : un 401 `REAUTH_REQUIRED` sur une écriture garde la session (tout autre 401
+  la supprime). À consigner par WP13 : relecture humaine de `smtp-host-guard.ts`, `smtp-mail-sender.ts`,
+  `recent-auth.guard.ts`, `oidc-verifier.ts` (lecture d'`auth_time`), `route.ts` du relais, `contract-baseline.json` ;
+  garde SSRF sans `::ffff:0:a.b.c.d` (SIIT), `64:ff9b:1::/48`, `fec0::/10` ; limite de 5 essais en mémoire du
+  processus ; `mail.smtp` hors `PRODUCTION_ENABLED_SERVICES`, jamais essayé contre un vrai serveur (à ajouter à
+  `docs/SERVICES-EXTERNES.md` avec `SMTP_KEYRING`, `SMTP_ACTIVE_KID`, `MAIL_SMTP_REAL`) ; mot de passe en chaîne JS
+  pour nodemailer (non effaçable) ; écritures du personnel (`createUser`…) gardées au relais seul.
+- **WP13 doit vérifier `auth_time` en vrai** : le relais juge la fraîcheur sur le jeton d'identité, l'API sur le jeton
+  d'accès. Un jeton obtenu par flux direct (mot de passe) n'a `auth_time` ni dans l'un ni dans l'autre ; le flux
+  navigateur doit le porter (mappeur `auth_time` du scope `basic`, jetons d'accès compris). Preuve attendue : par le
+  back-office branché sur le Keycloak de démo, `presta.demo` enregistre le compte d'envoi après réauthentification
+  (pas de boucle `REAUTH_REQUIRED`). Sinon, le signaler au porteur sans contourner la garde.
