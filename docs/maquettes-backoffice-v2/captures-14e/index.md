@@ -1,8 +1,6 @@
 # Captures des écrans de l'organisateur (mission 14e)
 
-**État : captures non encore produites.** Le lot WP09 a écrit le parcours mais ne l'a pas lancé : l'orchestrateur le
-produit sur l'API partagée et le Keycloak permanent, puis met cet état à jour (date, commit, écarts visibles ;
-OP-N263). **À relire par une personne** après production.
+**État : captures produites le 7 décembre 2026** (orchestrateur, branche `feat/back-office-evenement`, API partagée et Keycloak permanent, compte `orga.demo`, parcours en lecture seule, serveur local en session mémoire ; OP-N263). **À relire par une personne** à côté des PNG de référence. Écarts visibles : sur ORG-03, codes bruts (`TRANSITION_ALLOWED`, `CASH_DIFF`, clés de configuration) et terminaux désignés par leur numéro de série (le contrat ne donne aucun nom de terminal) ; sur ORG-17, l'étape `OPERATOR_FEE_REGULARIZATION` sans libellé : l'API partagée (version `e47fd7d8`) la renvoie encore alors qu'elle est retirée du contrat (`ClosingStep`, SPECIFICATION, OP-N228) ; elle disparaîtra quand l'API partagée sera mise à jour.
 
 - Compte : `orga.demo` (`ORGANIZER_ADMIN`). Mot de passe lu dans `BO_E2E_PASSWORD_ORGA_DEMO`, jamais écrit dans le dépôt.
 - Écrans visés : ORG-01 (mes événements), ORG-03 (vue d'ensemble), ORG-04 (réglages), ORG-20 (onglet « App festivalier »

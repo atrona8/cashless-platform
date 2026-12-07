@@ -81,6 +81,10 @@ async function settle(page: Page): Promise<void> {
   await expect(busy)
     .toHaveCount(0, { timeout: 30_000 })
     .catch(() => {});
+  // Les cartes de la 14e affichent un texte « Chargement… » (sans indicateur animé) : on attend qu'il disparaisse.
+  await expect(page.locator('main').getByText(/^(Chargement…|Loading…)$/))
+    .toHaveCount(0, { timeout: 30_000 })
+    .catch(() => {});
   await page
     .locator('main h1')
     .first()
