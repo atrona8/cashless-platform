@@ -1,17 +1,20 @@
 ---
 work_package_id: WP05
-title: "API : e-mail d’essai"
+title: 'API : e-mail d’essai'
 dependencies: [WP04]
 requirement_refs:
-- "FR-016"
-- "NFR-002"
-- "NFR-003"
-- "C-003"
+- FR-016
+- NFR-002
+- NFR-003
+- C-003
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 719d028304ce93833231349b2ec5b535f4e13576
+created_at: '2026-12-07T15:17:44.609341+00:00'
 subtasks: [T020, T021, T022, T023, T024, T025]
-phase: "Phase 2 - API"
+phase: Phase 2 - API
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -20,30 +23,30 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/operator-settings/mail/
 create_intent:
-- "apps/api/src/operator-settings/mail/mail-sender.port.ts"
-- "apps/api/src/operator-settings/mail/smtp-mail-sender.ts"
-- "apps/api/src/operator-settings/mail/fake-mail-sender.ts"
-- "apps/api/src/operator-settings/mail/smtp-host-guard.ts"
-- "apps/api/src/operator-settings/mail/test-email.controller.ts"
-- "apps/api/src/operator-settings/mail/test-email.service.ts"
-- "apps/api/src/operator-settings/mail/mail.module.ts"
-- "apps/api/test/unit/operator-settings/mail/smtp-host-guard.spec.ts"
-- "apps/api/test/unit/operator-settings/mail/smtp-mail-sender.spec.ts"
-- "apps/api/test/integration/operator-settings/test-email.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/test-email.cases.ts"
+- apps/api/src/operator-settings/mail/mail-sender.port.ts
+- apps/api/src/operator-settings/mail/smtp-mail-sender.ts
+- apps/api/src/operator-settings/mail/fake-mail-sender.ts
+- apps/api/src/operator-settings/mail/smtp-host-guard.ts
+- apps/api/src/operator-settings/mail/test-email.controller.ts
+- apps/api/src/operator-settings/mail/test-email.service.ts
+- apps/api/src/operator-settings/mail/mail.module.ts
+- apps/api/test/unit/operator-settings/mail/smtp-host-guard.spec.ts
+- apps/api/test/unit/operator-settings/mail/smtp-mail-sender.spec.ts
+- apps/api/test/integration/operator-settings/test-email.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/test-email.cases.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/api/src/operator-settings/mail/**"
-- "apps/api/src/external-services/services.ts"
-- "apps/api/src/processes/bootstrap.ts"
-- "apps/api/package.json"
-- "package-lock.json"
-- "apps/api/test/unit/operator-settings/mail/**"
-- "apps/api/test/integration/operator-settings/test-email.spec.ts"
-- "apps/api/test/unit/processes.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/test-email.cases.ts"
-- "docs/08-pile-logicielle.md"
+- apps/api/src/operator-settings/mail/**
+- apps/api/src/external-services/services.ts
+- apps/api/src/processes/bootstrap.ts
+- apps/api/package.json
+- package-lock.json
+- apps/api/test/unit/operator-settings/mail/**
+- apps/api/test/integration/operator-settings/test-email.spec.ts
+- apps/api/test/unit/processes.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/test-email.cases.ts
+- docs/08-pile-logicielle.md
 role: implementer
 tags: []
 tracker_refs: []
