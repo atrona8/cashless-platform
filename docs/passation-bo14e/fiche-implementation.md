@@ -161,3 +161,12 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   abrégés dans des textes interpolés (`who()` du talon d'approbation, `classified_by`, `actor_id`, `approved_by` de
   l'historique média) et `provided_by` des terminaux (type de partie non établi). Les convertir demande des clés de
   texte nouvelles, hors périmètre de WP03.
+- **WP05 approuvé (07/12/2026)**. Points pour WP09 :
+  - (a) `useIsOrganizer()` (défini dans `features/events/event-overview.tsx`, `roles.has('ORGANIZER_ADMIN')`)
+    double le critère d'`OrganizerOnly`, qui n'a pas de variante de masquage ; à mutualiser si WP09 en a besoin
+    (retouche hors carte admise), sinon à consigner.
+  - (b) `ConditionsCard` affiche « aucune condition » sur une réponse mal formée au lieu d'une erreur ; affichage
+    seulement (l'API juge la clôture), à consigner.
+  - (c) clé d'idempotence identique après un refus 4xx puis correction de la saisie : comportement de `useWrite`
+    commun à tous les formulaires (signalé aussi par WP06), à consigner pour une mission ultérieure.
+  - (d) ORG-02 en 2 étapes et ORG-03 sans graphique ni « À traiter » : conformes au prompt, plus simples que les PNG.
