@@ -1,0 +1,236 @@
+{
+  "mission_slug": "back-office-cycle-evenement-01M96NC3",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Mes \u00e9v\u00e9nements et action de cr\u00e9ation : l'administrateur de l'organisateur voit la liste de ses \u00e9v\u00e9nements et un bouton \u00ab Nouvel \u00e9v\u00e9nement \u00bb ; les autres r\u00f4les ne voient pas le bouton.",
+      "proof_type": "test",
+      "evidence": "Lots WP04, WP05, WP09 approuv\u00e9s. apps/back-office/test/ui/events/events.test.tsx : 'liste des \u00e9v\u00e9nements > rend les lignes, dates dans le fuseau de l'\u00e9v\u00e9nement, et filtre par statut' ; 'liste vide : message explicite' ; 'sans le r\u00f4le : acc\u00e8s refus\u00e9, aucun appel' ; apps/back-office/test/ui/events/event-wizard.test.tsx : 'bouton \u00ab Nouvel \u00e9v\u00e9nement \u00bb' (it.each par r\u00f4le)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076036+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Assistant de cr\u00e9ation : champs obligatoires puis facultatifs, refus de l'API affich\u00e9 sous le champ, cl\u00e9 d'idempotence stable, fiche ouverte sur 201.",
+      "proof_type": "test",
+      "evidence": "Lot WP05 approuv\u00e9. apps/back-office/test/ui/events/event-wizard.test.tsx : 'champs obligatoires : aucune \u00e9criture tant que le formulaire est incomplet' ; 'cr\u00e9ation : corps, cl\u00e9 d'idempotence, navigation sur 201, sans stockage' ; 'refus 422 : message sous le champ, saisies gard\u00e9es, NOUVELLE cl\u00e9 au 2e essai' ; '5xx : m\u00eame cl\u00e9 au nouvel essai' ; 'apr\u00e8s la r\u00e9authentification : m\u00eame cl\u00e9'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076326+00:00",
+      "notes": "Le test automatis\u00e9 ne couvre pas SC-001 (cr\u00e9ation compl\u00e8te en moins de 3 minutes), qui rel\u00e8ve du parcours manuel et des captures de WP09, non produits (OP-N263)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Vue d'ensemble d'un \u00e9v\u00e9nement : \u00e9tat, conditions de cl\u00f4ture, soldes restants, risque hors ligne, anomalies ouvertes, terminaux, chaque valeur telle que l'API la rend, une carte en erreur n'effa\u00e7ant pas les autres, cartes masqu\u00e9es sans droit.",
+      "proof_type": "test",
+      "evidence": "Lot WP05 approuv\u00e9. apps/back-office/test/ui/events/event-overview.test.tsx : 'organisateur : chaque valeur est celle de l'API, sans calcul' ; 'valeur absente : \u00ab Non disponible \u00bb' ; 'une carte en erreur n'efface pas les autres' ; '%s : fiche rendue, sans lien nouveau, cartes selon les droits' (PLATFORM_ADMIN, OPERATOR_ADMIN, SUPERVISOR) ; apps/back-office/test/ui/events/event-track.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076336+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "R\u00e9glages par onglets \u00e0 partir de la configuration r\u00e9solue, avec envoi des seules valeurs modifi\u00e9es, r\u00e9partition des cl\u00e9s par r\u00f4le et sans cl\u00e9 hors contrat.",
+      "proof_type": "test",
+      "evidence": "Lot WP06 approuv\u00e9 apr\u00e8s correctif. apps/back-office/test/ui/event-settings/event-settings.test.tsx : 'corps limit\u00e9 aux champs chang\u00e9s, un test par onglet' (g\u00e9n\u00e9ral, identit\u00e9 et bracelets, argent, synchronisation, app festivalier) ; 'rien de modifi\u00e9 : bouton d\u00e9sactiv\u00e9, aucun appel' ; 'saisie invalide : aucun appel' ; 'valeur relue absente : option vide, jamais la premi\u00e8re option' ; apps/back-office/test/ui/event-settings/diff.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076341+00:00",
+      "notes": "Dates affich\u00e9es par slice(0,16) et envoy\u00e9es en :00Z, d\u00e9calage possible si l'API renvoie un autre fuseau (OP-N270 a)."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Onglet d\u00e9di\u00e9 aux r\u00e9glages de l'app festivalier : cl\u00e9s de l'organisateur concernant l'app modifiables, reste de la configuration r\u00e9solue en lecture seule.",
+      "proof_type": "test",
+      "evidence": "Lot WP06 approuv\u00e9. apps/back-office/test/ui/event-settings/event-settings.test.tsx : 'app festivalier : identit\u00e9 et modes, le reste en lecture seule' ; 'synchronisation : tout en lecture seule, rien \u00e0 envoyer'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076346+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "R\u00e9ponse 202 \u00e0 un r\u00e9glage ou \u00e0 une transition : \u00ab en attente d'une seconde personne \u00bb avec lien vers la demande, jamais pr\u00e9sent\u00e9e comme un succ\u00e8s ni appliqu\u00e9e \u00e0 l'\u00e9cran.",
+      "proof_type": "test",
+      "evidence": "Lots WP06, WP07, WP08 approuv\u00e9s. apps/back-office/test/ui/event-settings/event-settings.test.tsx : '202 (LIVE) : bandeau, lien, valeur non appliqu\u00e9e' ; apps/back-office/test/ui/closing/status-transition.test.tsx : '202 : en attente avec lien, \u00e9tat inchang\u00e9 \u00e0 l'\u00e9cran' ; apps/back-office/test/ui/closing/step-panel.test.tsx : '202 (d\u00e9fensif) : bandeau or en attente avec lien, \u00e9tape non pr\u00e9sent\u00e9e comme faite' ; apps/back-office/test/ui/offline-policy/offline-policy.test.tsx : '202 : bandeau, rien pr\u00e9sent\u00e9 comme appliqu\u00e9'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076353+00:00",
+      "notes": "Attente d'approbation d'une \u00e9tape gard\u00e9e seulement en m\u00e9moire de l'\u00e9cran : apr\u00e8s rechargement, un nouvel aper\u00e7u puis \u00ab Ex\u00e9cuter \u00bb cr\u00e9erait une seconde demande d'approbation, pas une seconde ex\u00e9cution (OP-N270 b)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Consulter et modifier la politique hors ligne de l'\u00e9v\u00e9nement : valeurs de l'API, relecture apr\u00e8s \u00e9criture, corps du PUT sans cl\u00e9 hors contrat.",
+      "proof_type": "test",
+      "evidence": "Lot WP07 approuv\u00e9 apr\u00e8s correctif. apps/back-office/test/ui/offline-policy/offline-policy.test.tsx : 'lecture > affiche les valeurs de l'API et l'exposition maximale' ; '\u00e9criture de l'\u00e9v\u00e9nement > modifie puis relit : la valeur affich\u00e9e est celle relue, pas la saisie' ; '422 : message sous le champ, saisie conserv\u00e9e' ; 'corps du PUT > \u00e9v\u00e9nement : aucune cl\u00e9 hors contrat'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076358+00:00",
+      "notes": "Formulaire enti\u00e8rement vid\u00e9 : n'envoie que version, ce qui efface le niveau, conforme au contrat (OP-N268 c)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Politique hors ligne d'un terminal de l'\u00e9v\u00e9nement : s\u00e9lecteur limit\u00e9 aux terminaux de l'\u00e9v\u00e9nement, indication h\u00e9rite / surcharge, \u00e9criture avec r\u00e9authentification.",
+      "proof_type": "test",
+      "evidence": "Lot WP07 approuv\u00e9. apps/back-office/test/ui/offline-policy/offline-policy.test.tsx : 'terminal > ne propose que les terminaux de l'\u00e9v\u00e9nement ; h\u00e9rite quand rien n'est pos\u00e9' ; 'surcharge quand le niveau pose une valeur ; \u00e9criture avec r\u00e9authentification' ; 'corps du PUT > terminal : corps exact, sans version pour un niveau jamais pos\u00e9'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076363+00:00",
+      "notes": "L'\u00e9tat h\u00e9rite / surcharge est d\u00e9duit de la r\u00e9ponse (version > 0 et une valeur non nulle) faute d'indicateur au contrat ; la garde event_id du s\u00e9lecteur n'est qu'un affichage, l'API reste seule juge (OP-N268 a, b)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Piste de cl\u00f4ture : liste ordonn\u00e9e des \u00e9tapes avec l'\u00e9tat rendu par l'API, sans recalcul ; lecture seule hors SETTLING.",
+      "proof_type": "test",
+      "evidence": "Lot WP08 approuv\u00e9. apps/back-office/test/ui/closing/closing-track.test.tsx : 'liste les \u00e9tapes dans l'ordre et l'\u00e9tat rendus par l'API, sans les recalculer' ; 'une \u00e9tape faite ou sans objet n'a aucune action' ; 'hors SETTLING : lecture seule, \u00e9tat nomm\u00e9, aucun bouton d'aper\u00e7u ni d'ex\u00e9cution' ; 'en SETTLING : une \u00e9tape \u00e0 faire propose l'ouverture'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076369+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Aper\u00e7u obligatoire : l'ex\u00e9cution d'une \u00e9tape n'est propos\u00e9e qu'apr\u00e8s un aper\u00e7u 200 de cette \u00e9tape ; un aper\u00e7u en erreur, d'une autre \u00e9tape ou p\u00e9rim\u00e9 n'active rien.",
+      "proof_type": "test",
+      "evidence": "Lot WP08 approuv\u00e9 apr\u00e8s correctif. apps/back-office/test/ui/closing/step-panel.test.tsx : 'aper\u00e7u obligatoire (SC-002) > sans aper\u00e7u, aucun bouton \u00ab Ex\u00e9cuter \u00bb et aucun appel d'ex\u00e9cution' ; 'un aper\u00e7u en erreur n'active pas \u00ab Ex\u00e9cuter \u00bb' ; 'une r\u00e9ponse d'une autre \u00e9tape n'active pas \u00ab Ex\u00e9cuter \u00bb' ; 'l'aper\u00e7u de l'\u00e9tape A n'active pas l'\u00e9tape B ; changer d'\u00e9tape remet \u00e0 z\u00e9ro' ; '200 sans changement de la liste : \u00ab Ex\u00e9cuter \u00bb exige un nouvel aper\u00e7u 200'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076375+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Ex\u00e9cution d'une \u00e9tape apr\u00e8s confirmation explicite et r\u00e9authentification r\u00e9cente ; un refus 409 nomme la condition manquante ; jamais pr\u00e9sent\u00e9e comme faite sans relecture de l'API.",
+      "proof_type": "test",
+      "evidence": "Lot WP08 approuv\u00e9 apr\u00e8s correctif. apps/back-office/test/ui/closing/step-panel.test.tsx : 'ex\u00e9cution confirm\u00e9e > demande une confirmation explicite (irr\u00e9versible) avant tout appel' ; 'confirmation, r\u00e9authentification, puis ex\u00e9cution avec la m\u00eame cl\u00e9 (NFR-002)' ; '200 : relit la piste ; l'\u00e9tape n'est faite que si l'API la rend faite' ; '409 : la condition manquante est nomm\u00e9e, l'\u00e9tape n'est pas faite' ; 'annuler la confirmation n'\u00e9crit rien et garde l'aper\u00e7u' ; 'pendant un envoi : pas de second envoi'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076381+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Transition d'\u00e9tat de l'\u00e9v\u00e9nement : \u00e9tats suivants du cycle \u00e0 6 \u00e9tats, conditions rendues par l'API affich\u00e9es, cas 202 trait\u00e9, refus 409/422 nommant la condition.",
+      "proof_type": "test",
+      "evidence": "Lot WP08 approuv\u00e9 apr\u00e8s correctif. apps/back-office/test/ui/closing/status-transition.test.tsx : '\u00e9tats propos\u00e9s (cycle du contrat, 6 \u00e9tats)' ; 'CLOSED : aucun \u00e9tat suivant' ; 'transition > affiche l'\u00e9tat suivant et les conditions rendues par l'API' ; '200 : l'\u00e9tat est relu depuis l'API' ; '202 : en attente avec lien, \u00e9tat inchang\u00e9 \u00e0 l'\u00e9cran' ; '%i : la condition manquante est nomm\u00e9e' (409, 422)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076387+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Libell\u00e9 d'objet \u00ab Nom \u00b7 identifiant abr\u00e9g\u00e9 \u00bb pour les 7 types de la liste ferm\u00e9e, identifiant complet au survol et copiable, terminal en identifiant abr\u00e9g\u00e9 seul, utilis\u00e9 dans les \u00e9crans existants.",
+      "proof_type": "test",
+      "evidence": "Lots WP02, WP03 approuv\u00e9s. apps/back-office/test/ui/names/object-label.test.tsx : 'affiche \u00ab Nom \u00b7 8 caract\u00e8res \u00bb et porte l'identifiant complet en title' ; 'le bouton copier copie l'identifiant complet, en fran\u00e7ais et en anglais' ; 'device : aucun appel, identifiant abr\u00e9g\u00e9' ; 'jurisdiction : code pays puis identifiant abr\u00e9g\u00e9' ; apps/back-office/test/ui/names/roles.test.tsx : 'NFR-003 : aucune op\u00e9ration refus\u00e9e n'est appel\u00e9e' (7 r\u00f4les) ; apps/back-office/test/ui/names/use-object-name.test.tsx : 'NFR-004' et 'NFR-007'. Usage dans 26 fichiers de src/features (sales, psp, finance, anomalies, media, devices, approvals, tag-keys, events, platform, search).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076393+00:00",
+      "notes": "RESERVE consign\u00e9e : identifiants d'utilisateur encore abr\u00e9g\u00e9s dans des textes interpol\u00e9s (who() du talon d'approbation, classified_by, actor_id, approved_by de l'historique m\u00e9dia) et provided_by des terminaux, \u00e0 convertir avec des cl\u00e9s de texte communes (OP-N266, docs/POINTS_OUVERTS.md, ADR-320). SC-003 (0 identifiant seul en d\u00e9monstration) non v\u00e9rifi\u00e9 par captures : captures non produites (OP-N263)."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Repli sans nom : identifiant abr\u00e9g\u00e9 seul, sans erreur d'\u00e9cran, quand le nom est illisible pour le r\u00f4le ou que sa lecture \u00e9choue ; aucune lecture vers une op\u00e9ration refus\u00e9e au r\u00f4le.",
+      "proof_type": "test",
+      "evidence": "Lot WP02 approuv\u00e9. apps/back-office/test/ui/names/object-label.test.tsx : 'se replie sur l'identifiant abr\u00e9g\u00e9 quand la lecture \u00e9choue, sans exception' ; 'se replie sur l'identifiant abr\u00e9g\u00e9 quand le nom est vide' ; 'un identifiant vide n'affiche rien' ; apps/back-office/test/ui/names/roles.test.tsx : 'NFR-003 : aucune op\u00e9ration refus\u00e9e n'est appel\u00e9e' ; 'plateforme sans prestataire : pas de chemin impossible \u00e0 construire'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076399+00:00",
+      "notes": "Cast `as BffOperationId` de readName : test d'op\u00e9ration sortie du relais \u00e0 pr\u00e9voir (OP-N265 b)."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Barre de l'organisateur et carte des \u00e9crans \u00e0 jour : entr\u00e9es actives, ORG-02 et ORG-20 sans entr\u00e9e de barre, /events/new rend ORG-01 courante, anciennes entr\u00e9es inchang\u00e9es.",
+      "proof_type": "test",
+      "evidence": "Lot WP09 approuv\u00e9. apps/back-office/test/ui/nav/nav-model.test.ts : 'cycle de l'\u00e9v\u00e9nement de l'organisateur (mission 14e)' (it.each ORG_ONLY ; 'ORG-02 et ORG-20 n'ont pas d'entr\u00e9e de barre ; /events/new rend ORG-01 courante' ; 'seules ORG-04, ORG-05 et ORG-17 sont r\u00e9serv\u00e9es \u00e0 l'organisateur ; ORG-01 reste visible') ; apps/back-office/test/ui/nav/screen-map.test.ts ; apps/back-office/test/ui/nav/nav-regression.test.tsx ; apps/back-office/test/ui/shell/nav-ecritures.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076405+00:00",
+      "notes": "Aucune r\u00e9serve."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Pages et actions nouvelles (events/new, r\u00e9glages, hors ligne, cl\u00f4ture, bouton \u00ab Nouvel \u00e9v\u00e9nement \u00bb, liens depuis la fiche) r\u00e9serv\u00e9es \u00e0 l'administrateur de l'organisateur : \u00ab acc\u00e8s refus\u00e9 \u00bb sans requ\u00eate d'\u00e9criture pour les autres ; liste et fiche existantes inchang\u00e9es.",
+      "proof_type": "test",
+      "evidence": "Lots WP02 \u00e0 WP09 approuv\u00e9s. apps/back-office/test/ui/events/event-wizard.test.tsx : 'un autre r\u00f4le : acc\u00e8s refus\u00e9, aucun appel' ; 'bouton \u00ab Nouvel \u00e9v\u00e9nement \u00bb' ; apps/back-office/test/ui/event-settings/event-settings.test.tsx : 'un autre r\u00f4le : acc\u00e8s refus\u00e9, aucune requ\u00eate' ; apps/back-office/test/ui/closing/status-transition.test.tsx : 'autre r\u00f4le : acc\u00e8s refus\u00e9, aucune \u00e9criture' ; apps/back-office/test/ui/closing/closing-track.test.tsx (it.each OPERATOR_ADMIN, SUPERVISOR, PLATFORM_ADMIN) ; apps/back-office/test/ui/offline-policy/offline-policy.test.tsx : 'autre r\u00f4le : acc\u00e8s refus\u00e9, aucune lecture' ; apps/back-office/test/ui/events/event-overview.test.tsx : fiche sans lien nouveau pour PLT, OPE, SUP ; apps/back-office/test/ui/names/object-label.test.tsx : 'OrganizerOnly'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076410+00:00",
+      "notes": "useIsOrganizer() double le crit\u00e8re d'OrganizerOnly, sans variante de masquage (OP-N269 a)."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Tous les textes ajout\u00e9s existent en fran\u00e7ais et en anglais, sans cl\u00e9 brute affich\u00e9e.",
+      "proof_type": "test",
+      "evidence": "Lots WP03 \u00e0 WP09 approuv\u00e9s. apps/back-office/test/ui/i18n-keys.test.ts : m\u00eames cl\u00e9s fr/en et aucune valeur vide pour chaque messages.*.json ; versions anglaises : event-wizard.test.tsx 'anglais : aucune cl\u00e9 brute', event-settings.test.tsx 'textes en anglais', offline-policy.test.tsx 'textes en anglais', closing-track.test.tsx 'textes en anglais', step-panel.test.tsx 'textes en anglais et aucun attribut style', status-transition.test.tsx 'textes en anglais, aucun attribut style', nav-model.test.ts 'chaque libell\u00e9 de la carte et cl\u00e9 de barre existe en fr et en'",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T10:08:04.076414+00:00",
+      "notes": "Aucune r\u00e9serve."
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "C-001",
+      "description": "Contrat inchange : packages/contracts/openapi.yaml identique a la branche cible, aucune operation ajoutee a l'API (le relais ne fait que correspondre au contrat)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i && git diff --quiet $(git merge-base HEAD feat/back-office-evenement) HEAD -- packages/contracts/openapi.yaml && cd apps/back-office && npx jest test/server/bff/contract-match.test.ts --runInBand",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: "
+    },
+    {
+      "invariant_id": "C-004",
+      "description": "Aucun attribut style (CSP) dans les ecrans de la 14e : absence de style= dans le code, plus les tests 'aucun attribut style'",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i/apps/back-office && ! grep -rnE 'style=|style:' src/features/events src/features/event-settings src/features/offline-policy src/features/closing src/components/object-label.tsx src/lib/names && npx jest --selectProjects ui --runInBand test/ui/events test/ui/event-settings test/ui/closing test/ui/offline-policy -t 'style'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: Running one project: ui"
+    },
+    {
+      "invariant_id": "INV-CLOTURE-APERCU",
+      "description": "Aucune execution d'etape de cloture sans apercu 200 de cette etape : pas de bouton ni d'appel d'execution sans apercu, apercu remis a zero apres execution",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i/apps/back-office && npx jest --selectProjects ui --runInBand test/ui/closing/step-panel.test.tsx",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: Running one project: ui"
+    },
+    {
+      "invariant_id": "INV-CLE-IDEMPOTENCE",
+      "description": "Aucune nouvelle cle d'idempotence hors refus 4xx definitif : meme cle apres 5xx, erreur reseau ou REAUTH_REQUIRED, nouvelle cle seulement apres 4xx definitif",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i/apps/back-office && npx jest --selectProjects ui --runInBand test/ui/event-settings test/ui/closing test/ui/offline-policy test/ui/events/event-wizard.test.tsx -t 'cle|cl\u00e9|NFR-002|reauth|r\u00e9auth'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: Running one project: ui"
+    },
+    {
+      "invariant_id": "NFR-001",
+      "description": "Relais borne : un test echoue si une operation hors liste (24 + 27 + 22 + 14) est ajoutee",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i/apps/back-office && npx jest test/server/bff/operations-list.test.ts --runInBand",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: "
+    },
+    {
+      "invariant_id": "INV-UPDATEEVENT-STATUS",
+      "description": "updateEvent n'envoie jamais status : le corps est limite aux cles de l'organisateur (diff.ts) et un test verifie l'absence de status dans le corps",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i/apps/back-office && ! grep -nE \"['\\\"]status['\\\"]|status:\" src/features/event-settings/diff.ts src/features/event-settings/fields.ts && npx jest --selectProjects ui --runInBand test/ui/event-settings -t 'jamais status|corps limit\u00e9'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: Running one project: ui"
+    },
+    {
+      "invariant_id": "INV-RELAIS-PATCH-PUT",
+      "description": "route.ts n'exporte ni PATCH ni PUT : le navigateur ne peut pas les envoyer, seules 3 entrees portent upstream",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-cycle-evenement-01M96NC3-lane-i/apps/back-office && ! grep -nE 'export .*(PATCH|PUT)' 'src/app/api/bff/[operation]/route.ts' && npx jest test/server/bff/upstream-method.test.ts --runInBand",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0: "
+    }
+  ]
+}
