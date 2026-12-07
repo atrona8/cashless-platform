@@ -11,7 +11,7 @@ export function Spinner({ className, ...props }: SpinnerProps) {
     <span
       role="status"
       className={cn(
-        'inline-block size-5 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600',
+        'inline-block size-5 animate-spin rounded-full border-2 border-line2 border-t-ink3',
         className,
       )}
       {...props}

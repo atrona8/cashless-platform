@@ -74,5 +74,14 @@
   "state.APPROVED": "Request approved, execution in progress.",
   "state.PENDING.expired": "The deadline has passed; the request can no longer be decided.",
   "state.unknown": "State: {status}",
-  "badge.mine": "created by you"
+  "badge.mine": "created by you",
+  "back": "Back to requests",
+  "stub.title": "Request signatures",
+  "stub.requester": "Request",
+  "stub.second": "Second person",
+  "stub.you": "You",
+  "stub.waiting": "Waiting for a second person, until {date}",
+  "badge.toValidate": "To approve",
+  "tabs.label": "Request status",
+  "detail.card": "Details"
 }

@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/page-header';
 import { AccessDenied } from '@/components/access-denied';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { LEVELS, LEVEL_ORDER } from './levels';
@@ -25,18 +26,15 @@ export function ConfigHome() {
         {levels.map((l) => (
           <li key={l}>
             <Card>
-              <CardContent className="pt-6">
+              <CardContent className="flex items-center justify-between gap-2 pt-6">
                 <Link
                   href={`/${locale}/config/${l}`}
-                  className="font-medium text-blue-700 underline"
+                  className="inline-flex items-center gap-1 font-medium text-ink hover:underline"
                 >
                   {t(`level.${l}`)}
+                  <Icon name="chevron-right" size={16} className="text-ink3" />
                 </Link>
-                {can(LEVELS[l].write) ? null : (
-                  <Badge tone="neutral" className="ml-2">
-                    {t('readonly.badge')}
-                  </Badge>
-                )}
+                {can(LEVELS[l].write) ? null : <Badge tone="neutral">{t('readonly.badge')}</Badge>}
               </CardContent>
             </Card>
           </li>

@@ -2,6 +2,7 @@
   "title": "Finances de l'événement",
   "event.meta": "{status} · devise {currency} · fuseau {timezone}",
   "event.loading": "Chargement de l'événement…",
+  "back": "Retour à l'événement",
   "tabs.label": "Sections des finances",
   "tab.statement": "Relevé",
   "tab.balances": "Soldes restants",
@@ -166,5 +167,11 @@
   "match.understood": "Je comprends que ce rapprochement est définitif.",
   "match.err.uuid": "Saisissez un identifiant valide (UUID).",
   "match.err.understood": "Cochez la confirmation avant de rattacher.",
-  "match.err.conflict": "Cette ligne est déjà rapprochée : la liste a été rechargée."
+  "match.err.conflict": "Cette ligne est déjà rapprochée : la liste a été rechargée.",
+  "balances.title": "Soldes restants des portefeuilles",
+  "statement.title": "Écritures du relevé",
+  "cash.title": "Sessions de caisse",
+  "export.title": "Export comptable du grand livre",
+  "lines.state.toMatch": "À rapprocher",
+  "cash.detail.card": "Détail de la session"
 }

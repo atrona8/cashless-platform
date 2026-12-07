@@ -81,9 +81,7 @@ function ActionDialog({
             </Banner>
           ) : null}
           <p>{t(`${k}.summary`)}</p>
-          <p className="mt-1 text-xs text-slate-500">
-            {t('reason.hint', { min: 10, max: REASON_MAX })}
-          </p>
+          <p className="mt-1 text-xs text-ink3">{t('reason.hint', { min: 10, max: REASON_MAX })}</p>
         </>
       }
       reason={{

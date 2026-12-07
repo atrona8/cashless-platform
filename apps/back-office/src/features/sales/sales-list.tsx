@@ -70,7 +70,7 @@ function SalesTable({ eventId }: { eventId: string }) {
     <>
       <PageHeader title={t('list.title')} subtitle={event.data ? event.data.name : undefined} />
       <form
-        className="mb-4 flex flex-wrap items-end gap-3"
+        className="mb-4 flex flex-wrap items-end gap-3 rounded-r2 border border-line bg-surface p-3"
         onSubmit={(e) => {
           e.preventDefault();
           setPeriod({
@@ -83,7 +83,7 @@ function SalesTable({ eventId }: { eventId: string }) {
           <Label htmlFor="sales-status">{t('filter.status')}</Label>
           <select
             id="sales-status"
-            className="mt-1 h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+            className="mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             value={status}
             onChange={(e) => setStatus(e.target.value as SaleStatus | '')}
           >
@@ -128,7 +128,7 @@ function SalesTable({ eventId }: { eventId: string }) {
         ) : null}
       </form>
       {!timeZone && !event.isPending ? (
-        <p className="mb-3 text-xs text-slate-500">{t('list.browserZone')}</p>
+        <p className="mb-3 text-xs text-ink3">{t('list.browserZone')}</p>
       ) : null}
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {firstLoad ? <Loading /> : null}
@@ -143,14 +143,22 @@ function SalesTable({ eventId }: { eventId: string }) {
               header: t('col.date'),
               cell: (s) => (
                 <Link
-                  className="font-medium text-blue-700 hover:underline"
+                  className="font-semibold text-ink hover:underline"
                   href={`/${locale}/sales/${s.transaction_id}`}
                 >
                   <DateTime iso={s.occurred_at} timeZone={timeZone} />
                 </Link>
               ),
             },
-            { key: 'amount', header: t('col.amount'), cell: (s) => <Uv minor={s.amount} /> },
+            {
+              key: 'amount',
+              header: t('col.amount'),
+              cell: (s) => (
+                <span className="block text-right font-semibold">
+                  <Uv minor={s.amount} />
+                </span>
+              ),
+            },
             { key: 'pos', header: t('col.pos'), cell: (s) => <ShortId id={s.pos_id} /> },
             {
               key: 'merchant',
@@ -174,7 +182,7 @@ function SalesTable({ eventId }: { eventId: string }) {
       ) : null}
       <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
       {!list.hasMore && !list.error && !firstLoad && list.items.length > 0 ? (
-        <p className="mt-4 text-center text-sm text-slate-500">{t('list.end')}</p>
+        <p className="mt-4 text-center text-sm text-ink3">{t('list.end')}</p>
       ) : null}
     </>
   );

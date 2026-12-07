@@ -1,0 +1,37 @@
+{
+  "accept_commit": "5b299a74ee57030efa147ef31665e8d1fb75aea9",
+  "acceptance_history": [
+    {
+      "accept_commit": "5b299a74ee57030efa147ef31665e8d1fb75aea9",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-06T17:43:41.148703+00:00",
+      "accepted_by": "xaamga",
+      "accepted_from_commit": "1735a0ec7fc2789db66864fd0d77d7270ef56871"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-06T17:43:41.148703+00:00",
+  "accepted_by": "xaamga",
+  "accepted_from_commit": "1735a0ec7fc2789db66864fd0d77d7270ef56871",
+  "baseline_merge_commit": "441108114b45a580ed01d2dca2afbde5b0a76a5d",
+  "coordination_branch": "kitty/mission-back-office-maquettes-v2-01M95XY3",
+  "created_at": "2026-12-06T15:00:39.531711+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, refonte visuelle selon les maquettes PC v2",
+  "merged_at": "2026-12-06T17:53:26.192578+00:00",
+  "merged_commit": "809f44caf25ea43c5542f4c1fa9e8c771e1c71de",
+  "mid8": "01M95XY3",
+  "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+  "mission_number": 17,
+  "mission_slug": "back-office-maquettes-v2-01M95XY3",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Les maquettes PC v2 transmises le 04/12/2026 fixent l'apparence attendue du back-office (coque par profil, barre du haut, composants, talon à deux signatures, piste des étapes). La mission les applique aux écrans déjà servis par les missions 14 et 14b et dresse la carte des 62 écrans face au contrat pour découper la suite.",
+  "purpose_tldr": "Donner au back-office existant l'apparence des maquettes PC v2, sans nouvelle route.",
+  "slug": "back-office-maquettes-v2-01M95XY3",
+  "status_phase": "1",
+  "target_branch": "feat/back-office-maquettes-v2",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-06T15:55:10.013439+00:00"
+}

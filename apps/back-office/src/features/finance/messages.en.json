@@ -2,6 +2,7 @@
   "title": "Event finances",
   "event.meta": "{status} · currency {currency} · time zone {timezone}",
   "event.loading": "Loading the event…",
+  "back": "Back to the event",
   "tabs.label": "Finance sections",
   "tab.statement": "Statement",
   "tab.balances": "Remaining balances",
@@ -166,5 +167,11 @@
   "match.understood": "I understand this match is permanent.",
   "match.err.uuid": "Enter a valid identifier (UUID).",
   "match.err.understood": "Tick the confirmation before matching.",
-  "match.err.conflict": "This line is already matched: the list has been reloaded."
+  "match.err.conflict": "This line is already matched: the list has been reloaded.",
+  "balances.title": "Remaining wallet balances",
+  "statement.title": "Statement entries",
+  "cash.title": "Cash sessions",
+  "export.title": "Ledger accounting export",
+  "lines.state.toMatch": "To match",
+  "cash.detail.card": "Session detail"
 }

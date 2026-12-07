@@ -1432,6 +1432,76 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14c — Back-office, refonte visuelle selon les maquettes PC v2 (décision du porteur du 04/12/2026)
+
+> Dépend de : mission 14b (`back-office-ecritures-01M90MS5`, PR #41). Source : maquettes transmises par le supérieur du
+> porteur le 04/12/2026, copiées dans `docs/maquettes-backoffice-v2/` (référence non normative, `README.md` du dossier).
+> Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`). **Périmètre** : appliquer l'apparence des
+> maquettes (jetons `tokens.json`, `styles.css`, polices Public Sans et Outfit, icônes Lucide) au back-office existant :
+> coque par profil (barre latérale noire, sélecteur d'espace, barre du haut avec fil d'Ariane, sélecteur d'événement
+> et son étape, langue), composants (carte, tableau, chiffres clés, onglets, états en mots colorés, bandeaux, piste
+> des six étapes, talon à deux signatures pour la décision des demandes), formats (F CFA, dates). Uniquement sur les
+> écrans et les opérations déjà servis (missions 14 et 14b). **Livrable annexe** : carte des 62 écrans face au contrat
+> et au back-office actuel (servi, partiel, manquant ; routes absentes du contrat), pour découper les missions
+> suivantes. **Hors périmètre** : toute route ou opération absente de `openapi.yaml` (C-001, consigne du 05/11/2026) ;
+> écrans dont les données n'existent pas encore (signalés dans la carte) ; tablette et téléphone ; URL des maquettes
+> (propositions : garder les routes actuelles sauf décision). **Entretien du 06/12/2026** : barre par profil, entrées non servies
+> grisées ; icônes en SVG recopiés ; **thème Keycloak** de COM-01 et COM-02 ajouté au périmètre (apparence seule, flux
+> et réglages du royaume inchangés, gabarits à faire relire par une personne). Sécurité : la refonte ne touche ni le relais, ni les
+> sessions, ni la CSP (polices et icônes servies par l'application, aucune origine externe ajoutée à la CSP ; tout
+> écart se soumet avant d'être codé, règle 1). Échéance du directeur : démontrable en fin de semaine du 04/12/2026.
+
+- [x] /spec-kitty.specify (06/12/2026, `back-office-maquettes-v2-01M95XY3`, `fd6b149` ; DM : barre par profil, entrées grisées ; icônes SVG recopiées ; thème Keycloak dans la 14c) Back-office, refonte visuelle selon les maquettes PC v2 (`docs/maquettes-backoffice-v2/`) :
+  jetons, polices, coque par profil, barre du haut, composants communs, talon à deux signatures et piste des étapes,
+  appliqués aux écrans existants (missions 14 et 14b) sans route nouvelle ; carte des 62 écrans face au contrat.
+- [x] /spec-kitty.plan (06/12/2026, `054790a2` ; DM : coque « Personnel » pour CASHIER et PERSONALIZER, thème livré dans `tools/keycloak` et appliqué au partagé par le porteur, suffixe FCFA d'ADR-275 gardé) Même pile (Next.js, Tailwind ou CSS du back-office actuel, `docs/08-pile-logicielle.md`) ;
+  polices auto-hébergées (CSP inchangée) ; Lucide seulement si la dépendance est acceptée par le porteur (C-002) ;
+  comparaison visuelle aux PNG par Playwright ; tests existants gardés verts.
+- [x] /spec-kitty.tasks (06/12/2026, `2138fb6a` ; 11 lots, 50 sous-tâches, `interfaces.md` commun)
+- [x] spec-kitty next --agent claude --mission back-office-maquettes-v2-01M95XY3 (06/12/2026 : 11 lots implémentés et relus par des agents distincts, WP03 et WP05 rejetés une fois puis approuvés)
+- [x] /spec-kitty.review --mission back-office-maquettes-v2-01M95XY3 (11/11 approuvés ; captures et essai du thème faits le 06/12/2026)
+- [x] /spec-kitty.accept --mission back-office-maquettes-v2-01M95XY3 (`5b299a74`, matrice 19/19 et 3 invariants négatifs)
+- [x] spec-kitty consolidate --mission back-office-maquettes-v2-01M95XY3 (`809f44ca` sur `feat/back-office-maquettes-v2`, mission n° 17 ; reste : PR vers `main` après la #41, revue post-fusion)
+
+---
+
+## Mission 14d — Back-office, écrans du prestataire et de la plateforme (décision du porteur du 06/12/2026)
+
+> Dépend de : mission 14c (`back-office-maquettes-v2-01M95XY3`, PR #42 empilée sur la #41). Source : carte des écrans
+> `docs/maquettes-backoffice-v2/carte-ecrans.md` (écrans « manquants alors que les opérations existent ») et maquettes
+> PC v2 (référence non normative). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
+> **Périmètre**, uniquement des opérations déjà au contrat :
+> - plateforme : PLT-02 Prestataires (`listOperators`, `createOperator`), PLT-03 fiche d'un prestataire (`getOperator`,
+>   `listPlatformContracts`), PLT-04 nouvelle version du contrat plateforme–prestataire
+>   (`createPlatformContractVersion`, demande à deux, `202`), PLT-05 profils de législation (`listJurisdictionProfiles`,
+>   `getJurisdictionProfile`), PLT-06 nouvelle version d'un profil (`createJurisdictionProfileVersion`, `202`) ;
+>   PLT-01 réduit à la position de trésorerie (`getPlatformCashPosition`) si le porteur le retient ;
+> - prestataire : OPE-02 Organisateurs (`listOrganizers`, `createOrganizer`), OPE-03 nouvel organisateur, OPE-04
+>   fiche d'un organisateur (`getOrganizer`, `listOrganizerContracts`), OPE-05 nouvelle version du contrat
+>   prestataire–organisateur (`createOrganizerContractVersion`, `202`), OPE-08 clés des bracelets (`listTagKeys`,
+>   `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs`, demandes à deux) ;
+> - dans l'apparence de la 14c (coque, composants), entrées de la barre dégrisées par la carte des écrans.
+> **Hors périmètre** : toute opération absente du contrat (PLT-07 redevance, PLT-08 jours ouvrés, PLT-09 identité et
+> SMS, OPE-01 indicateurs, OPE-11 préférences, OPE-12 grand livre de l'app, journal d'audit) ; écrans organisateur
+> (ORG) et clôture (missions suivantes). **Sécurité** : le relais du back-office n'accepte qu'une liste fermée
+> d'opérations ; la mission l'étend aux opérations ci-dessus, chacune avec ses `x-roles` du contrat, et rien d'autre
+> (écart à décrire, test qui échoue si la liste s'élargit au-delà) ; les écritures passent par `useWrite` et la
+> réauthentification récente de la 14b ; aucune clé ni secret n'est affiché (clés des bracelets : métadonnées et
+> état seulement). Fichiers à faire relire par une personne : liste du relais, écrans des clés des bracelets.
+
+- [ ] /spec-kitty.specify Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
+  OPE-08) sur les opérations existantes du contrat, demandes à deux personnes pour les versions de contrat, les
+  profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
+- [ ] /spec-kitty.plan Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
+  avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :

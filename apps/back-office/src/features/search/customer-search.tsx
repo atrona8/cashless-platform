@@ -7,6 +7,7 @@ import { Uv } from '@/components/uv';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -68,29 +69,34 @@ export function CustomerSearch() {
   const result = search.data;
   return (
     <div className="space-y-4">
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-3" autoComplete="off">
-        <div className="min-w-64 flex-1 space-y-1">
-          <Label htmlFor="customer-phone">{t('customer.phone')}</Label>
-          <Input
-            id="customer-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            placeholder={t('customer.placeholder')}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </div>
-        <Button type="submit" disabled={search.isPending || wait > 0}>
-          {tc('actions.search')}
-        </Button>
-      </form>
-      <p className="text-xs text-slate-500">{t('customer.hint')}</p>
-      {invalid ? (
-        <p role="alert" className="text-sm text-red-700">
-          {t('customer.invalid')}
-        </p>
-      ) : null}
+      <Card>
+        <CardContent className="space-y-3 pt-6">
+          <form onSubmit={submit} className="flex flex-wrap items-end gap-3" autoComplete="off">
+            <div className="min-w-64 flex-1 space-y-1">
+              <Label htmlFor="customer-phone">{t('customer.phone')}</Label>
+              <Input
+                id="customer-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                placeholder={t('customer.placeholder')}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={search.isPending || wait > 0}>
+              <Icon name="search" size={16} />
+              {tc('actions.search')}
+            </Button>
+          </form>
+          <p className="text-[12.5px] text-ink3">{t('customer.hint')}</p>
+          {invalid ? (
+            <p role="alert" className="text-sm text-red">
+              {t('customer.invalid')}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
       {limited ? (
         <Banner tone="warn">
           {wait > 0 ? t('customer.rateLimited', { s: wait }) : t('customer.rateLimitedNoDelay')}
@@ -98,24 +104,27 @@ export function CustomerSearch() {
       ) : search.error ? (
         <ErrorBanner error={search.error} />
       ) : null}
-      {search.isPending ? <p className="text-sm text-slate-600">{tc('loading')}</p> : null}
+      {search.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
       {result ? (
         <Card>
           <CardContent className="pt-6">
             <p className="text-sm">
-              <span className="text-slate-500">{t('customer.masked')} : </span>
-              <span className="font-mono">{result.masked_phone}</span>
+              <span className="text-ink2">{t('customer.masked')} : </span>
+              <span className="font-mono font-semibold">{result.masked_phone}</span>
             </p>
-            <h3 className="mt-4 text-sm font-medium">{t('customer.wallets')}</h3>
+            <h3 className="mt-4 text-sm font-semibold">{t('customer.wallets')}</h3>
             {result.wallets.length === 0 ? (
-              <p className="text-sm text-slate-600">{t('customer.noWallets')}</p>
+              <p className="text-sm text-ink2">{t('customer.noWallets')}</p>
             ) : (
-              <ul className="mt-1 space-y-2 text-sm">
+              <ul className="mt-2 divide-y divide-line rounded-r2 border border-line text-sm">
                 {result.wallets.map((w) => (
-                  <li key={w.wallet_id} className="flex flex-wrap items-center gap-3">
+                  <li
+                    key={w.wallet_id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5"
+                  >
                     {can('getWalletOverview') ? (
                       <Link
-                        className="text-blue-700 underline"
+                        className="text-ink underline"
                         href={`/${locale}/search?tab=wallet&walletId=${w.wallet_id}`}
                       >
                         {t('customer.walletLink')} {w.wallet_id.slice(0, 8)}

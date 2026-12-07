@@ -1,0 +1,206 @@
+{
+  "event_count": 93,
+  "last_event_id": "01M967T2YMVS4YQQ3J6R7GMQ61",
+  "materialized_at": "2026-12-06T17:53:13.173046+00:00",
+  "mission_number": "",
+  "mission_slug": "back-office-maquettes-v2-01M95XY3",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 11,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967S6B7ECG50TEAKABWPF0P",
+      "last_transition_at": "2026-12-06T17:52:43.880052+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP01-socle-visuel/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP01-socle-visuel/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 6515,
+      "shell_pid_created_at": "1796572493.107936"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SEZK6JVHS27NQTPKERM1",
+      "last_transition_at": "2026-12-06T17:52:52.723531+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP02-composants/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP02-composants/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 26354,
+      "shell_pid_created_at": "1796573398.836111"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967S97WZPYHS9SYYG3174PC",
+      "last_transition_at": "2026-12-06T17:52:46.844760+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP03-carte-ecrans/review-cycle-2.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP03-carte-ecrans/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 20615,
+      "shell_pid_created_at": "1796573210.739519"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SHTA5RR7S9F8EEC3XGZG",
+      "last_transition_at": "2026-12-06T17:52:55.626960+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP04-coque-profil/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP04-coque-profil/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 34978,
+      "shell_pid_created_at": "1796574009.36947"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SMN7WC9SEWZ1A7TB469K",
+      "last_transition_at": "2026-12-06T17:52:58.535372+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP05-approbations-talon/review-cycle-2.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP05-approbations-talon/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 45859,
+      "shell_pid_created_at": "1796574451.032072"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SQGWC7PSW0BE5Z9XCKWN",
+      "last_transition_at": "2026-12-06T17:53:01.468975+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP06-evenements-ventes/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP06-evenements-ventes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 33701,
+      "shell_pid_created_at": "1796573927.619557"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967STBSRHGVPRB3H6GF1R15",
+      "last_transition_at": "2026-12-06T17:53:04.377726+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP07-finances/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP07-finances/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 43159,
+      "shell_pid_created_at": "1796574314.404465"
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SX78YDMYREDCP2P279WR",
+      "last_transition_at": "2026-12-06T17:53:07.305101+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP08-terminaux-bracelets-anomalies/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP08-terminaux-bracelets-anomalies/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 54712,
+      "shell_pid_created_at": "1796574673.097632"
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967T02GPM0WJK5N2DZJN468",
+      "last_transition_at": "2026-12-06T17:53:10.224588+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-maquettes-v2-01M95XY3-coord/kitty-specs/back-office-maquettes-v2-01M95XY3/tasks/WP09-recherche-config-psp/review-cycle-1.md",
+        "reference": "review-cycle://back-office-maquettes-v2-01M95XY3/WP09-recherche-config-psp/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 58397,
+      "shell_pid_created_at": "1796574823.571481"
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967SC3YZT8CX518AYV20SFX",
+      "last_transition_at": "2026-12-06T17:52:49.790738+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP10:20261206",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 6515,
+      "shell_pid_created_at": "1796572493.107936"
+    },
+    "WP11": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M967T2YMVS4YQQ3J6R7GMQ61",
+      "last_transition_at": "2026-12-06T17:53:13.173046+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP11:20261206",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 70378,
+      "shell_pid_created_at": "1796575638.908803"
+    }
+  }
+}

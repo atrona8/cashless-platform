@@ -105,7 +105,7 @@ export function CsvDownloadButton({
       </Button>
       {error ? <ErrorBanner error={error} /> : null}
       {done ? (
-        <p role="status" className="text-sm text-slate-700">
+        <p role="status" className="text-sm text-ink2">
           {t('download.done', { name: done.name })}
           {done.unmapped !== null && done.unmapped > 0
             ? ` ${t('download.unmapped', { count: done.unmapped })}`

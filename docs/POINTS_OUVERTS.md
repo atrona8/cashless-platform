@@ -228,6 +228,15 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
 | OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
 | OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, identifications non listées (ADR-317 ; `readJsonBody` levé le 04/12/2026) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
+| OP-N247 | Back-office 14c : captures de relecture produites le 06/12/2026 (32 écrans, `captures-14c/index.md`), **à relire par une personne** (NFR-001) ; 7 non résolues faute de données de démonstration | Non | Non | Orchestrateur (parcours `captures.spec.ts`, Docker, API partagée et Keycloak), puis relecture : décision du porteur |
+| OP-N248 | Back-office 14c : thème Keycloak (WP10) essayé le 06/12/2026 sur l'instance jetable (`verifier-theme.sh` OK) ; **mis en conformité avec la maquette COM-01 (marque Xaamga, bascule FR/EN) et appliqué au Keycloak permanent le 06/12/2026 à la demande du porteur** (thème copié dans le conteneur, `loginTheme` du royaume, montage ajouté à `exports/keycloak`) ; reste : relecture humaine du thème (OP-N249) | Non | Non | Décision du porteur (essai par l'orchestrateur, application au Keycloak permanent par le porteur) |
+| OP-N249 | Back-office 14c : fichiers à faire relire par une personne : `tools/keycloak/themes/cashless/login/template.ftl` et `tools/keycloak/realm-cashless.json` (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) | Non | **Oui** (avant d'appliquer le thème au Keycloak partagé) | Décision du porteur |
+| OP-N250 | Back-office 14c : pastilles de nombre des maquettes absentes de la barre et des onglets (aucune opération de compteur dans le contrat) | Non | Non | Décision du porteur (suppose une opération de compteur au contrat, aujourd'hui figé) |
+| OP-N251 | Back-office 14c : contraste de `ink3` sur `sunk` de 4,44:1 (sous 4,5:1 du texte normal), jetons repris des maquettes | Non | Non | Décision du porteur (assombrir `ink3` ou garder les jetons des maquettes) |
+| OP-N252 | Back-office 14c : lignes de plus de 100 caractères (commentaires, chaînes de classes) à reformater (Prettier, décision du 14/10/2026) | Non | Non | Fusion de la mission (reformatage global) : décision du porteur |
+| OP-N253 | Back-office 14c : l'entrée « Ventes » du commerçant (MCH-02) mène à une impasse (`/sales` sans `eventId`, `listEvents` non permis au commerçant) | Non | Non | Décision du porteur (choix de l'événement du commerçant : route ou opération du contrat) |
+| OP-N254 | Back-office 14c : entrées grisées dont l'écran attend une opération absente du contrat (opérations ou données absentes, liste dédoublonnée dans `docs/maquettes-backoffice-v2/carte-ecrans.md`) : PLT-01, OPE-01, MCH-01, SUP-01, PLT-06, COM-07, SUP-08 (aucune demande d'annulation de vente), ORG-13, OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19, SUP-06, SUP-09, MCH-07 | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé : ajouts rétrocompatibles signalés avant) |
+| OP-N255 | Back-office 14c : contradictions maquettes/contrat relevées par WP03, non tranchées : SUP-03 et SUP-04 (`listDevices` et `getDevice` non permis au superviseur) ; MCH-08 (`grantRole` et `revokeRole` non permises à `MERCHANT_ADMIN`) ; MCH-06 (`setCatalogPolicy` non permise à `MERCHANT_ADMIN`) ; SUP-08 (annulation de vente sans opération) ; PLT-07, PLT-08 et PLT-09 ; COM-06 ; OPE-11 et OPE-12 (sans opération) | Non | Non | Décision du porteur (le contrat gagne, §0.3 ; ajuster le contrat ou les maquettes) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4426,3 +4435,39 @@ pour l'adresse du client (règle 1). **Bloque la production : oui** pour les poi
    aucune ; parcours Playwright de WP12 à relire.
 
 Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : hébergement, mission 13).
+
+### OP-N247 à OP-N255 — Back-office 14c : restes de la refonte visuelle (6 décembre 2026)
+
+Mission 14c `back-office-maquettes-v2-01M95XY3` (WP11). Décrits par **ADR-318**. **Aucun ne bloque la production et
+aucun n'affaiblit la sécurité** (relais, sessions, CSP, middleware et contrat sont inchangés, vérifié par `git diff`
+vide depuis le commit du plan).
+
+1. **OP-N247, captures** : `apps/back-office/e2e/demo/captures.spec.ts` (lecture seule, `BO_CAPTURES_DIR`) est écrit et
+   lancé le 06/12/2026 par l'orchestrateur (back-office en `next start`, API partagée, Keycloak permanent, Chrome du
+   poste : Playwright ne fournit plus Chromium pour macOS 13) : 32 captures ; COM-05, BO-08, BO-11, BO-13 et SUP-04
+   non résolues (aucun élément dans les données de démonstration). Reste la relecture par une personne (colonne
+   « écarts visibles » de `captures-14c/index.md`). Levé par : décision du porteur.
+2. **OP-N248, thème Keycloak** : essayé le 06/12/2026 sur `kc-theme-14c` (8181) : `verifier-theme.sh` passe (champs,
+   une seule origine, aucun script ajouté ; seule absence, la bascule sombre retirée par `darkMode=false`), capture
+   `captures-14c/COM-01-theme-keycloak.png`. Le contrôle (d) a été corrigé (`f192fed2`) : il prenait un script du
+   parent, servi sous le chemin du thème, pour un ajout. Reste : la marque affiche « Cashless » (maquette : « Xaamga »),
+   et le porteur applique le thème au Keycloak partagé (`exports/keycloak`) après OP-N249 : l'agent n'y touche jamais.
+   Levé par : décision du porteur.
+3. **OP-N249, relecture humaine (règle 4)** : `tools/keycloak/themes/cashless/login/template.ftl` (gabarit de la page
+   de connexion : il porte le formulaire d'identification) et `tools/keycloak/realm-cashless.json` (royaume). À relire
+   avant d'appliquer le thème au Keycloak partagé. Levé par : décision du porteur.
+4. **OP-N250, pastilles de nombre** : les maquettes affichent des nombres sur certaines entrées ; aucune opération du
+   contrat ne les fournit, elles sont absentes (pas de faux nombre). Levé par : décision du porteur.
+5. **OP-N251, contraste** : `ink3` (#6e6e76) sur `sunk` (#f0f0f2) donne 4,44:1. Les jetons viennent des maquettes
+   (`tokens.json`). Levé par : décision du porteur.
+6. **OP-N252, lignes longues** : commentaires et chaînes de classes de plus de 100 caractères, à reformater à la fusion
+   de la mission (Prettier est configuré). Levé par : décision du porteur (fusion).
+7. **OP-N253, MCH-02** : l'entrée « Ventes » du commerçant ouvre `/sales` sans `eventId` et `listEvents` n'est pas
+   permis au rôle ; impasse constatée par WP03 et WP04. Levé par : décision du porteur.
+8. **OP-N254, entrées grisées** : un écran dont l'opération manque au contrat reste grisé (« bientôt ») ; la liste est
+   dans `carte-ecrans.md` (« Opérations ou données absentes du contrat »). Griser n'est pas protéger (C-005). Levé par :
+   décision du porteur (le contrat est stable ; tout ajout rétrocompatible lui est signalé avant).
+9. **OP-N255, contradictions maquettes/contrat** : voir la ligne d'index ci-dessus ; le contrat (`x-roles`) l'emporte
+   (§0.3), les maquettes ne sont pas normatives. Levé par : décision du porteur.
+
+Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.

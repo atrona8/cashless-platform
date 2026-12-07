@@ -1,0 +1,151 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-06T15:01:39.641401Z",
+      "decision_id": "01M95XZYNSKWQ5XWWY0F2TZQPV",
+      "final_answer": "Par profil, entr\u00e9es non servies gris\u00e9es",
+      "input_key": "shell_navigation",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "Par profil, entr\u00e9es non servies masqu\u00e9es",
+        "Par profil, entr\u00e9es non servies gris\u00e9es",
+        "Liste actuelle restyl\u00e9e",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Barre lat\u00e9rale : organis\u00e9e par profil comme les maquettes (entr\u00e9es non servies masqu\u00e9es ou gris\u00e9es) ou liste actuelle restyl\u00e9e ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:03:06.776223Z",
+      "resolved_by": null,
+      "slot_key": "specify.shell.navigation",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:03:14.794302Z",
+      "decision_id": "01M95Y2VKAFXZQKBKY3ABZKJ2E",
+      "final_answer": "SVG Lucide recopi\u00e9s dans le d\u00e9p\u00f4t (licence ISC), sans nouvelle d\u00e9pendance",
+      "input_key": "icons_source",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "D\u00e9pendance lucide-react",
+        "SVG recopi\u00e9s dans le d\u00e9p\u00f4t",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Ic\u00f4nes Lucide : d\u00e9pendance lucide-react (C-002) ou SVG Lucide recopi\u00e9s dans le d\u00e9p\u00f4t ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:05:10.072594Z",
+      "resolved_by": null,
+      "slot_key": "specify.assets.icons",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:03:22.775980Z",
+      "decision_id": "01M95Y33CQAVKKWPBXQC4K173N",
+      "final_answer": "Th\u00e8me Keycloak aux couleurs des maquettes dans la 14c",
+      "input_key": "login_screens",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "Hors p\u00e9rim\u00e8tre",
+        "Th\u00e8me Keycloak dans la 14c",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "\u00c9crans de connexion COM-01 \u00e0 COM-03 (servis par Keycloak) : dans le p\u00e9rim\u00e8tre (th\u00e8me Keycloak) ou hors p\u00e9rim\u00e8tre ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:05:17.899261Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.login",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:10:05.551755Z",
+      "decision_id": "01M95YFCQF4GT7HV4JNT206NDE",
+      "final_answer": "Coque Personnel minimale : groupe Personnel avec les seuls \u00e9crans servis permis",
+      "input_key": "cashier_shell",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "Coque Personnel minimale",
+        "Rattach\u00e9s \u00e0 la coque SUP",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "R\u00f4les sans profil dans les maquettes (CASHIER, PERSONALIZER) : quelle coque ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:14:57.246433Z",
+      "resolved_by": null,
+      "slot_key": "plan.shell.cashier-profile",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:10:12.963921Z",
+      "decision_id": "01M95YFKZ3Z4N4DEV480M5R7GM",
+      "final_answer": "Th\u00e8me livr\u00e9 dans tools/keycloak avec proc\u00e9dure, test\u00e9 sur un Keycloak local jetable ; d\u00e9ploiement sur le partag\u00e9 par le porteur",
+      "input_key": "keycloak_theme_deploy",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "tools/keycloak, partag\u00e9 par le porteur",
+        "D\u00e9ploiement sur le partag\u00e9 par l agent",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Th\u00e8me Keycloak : d\u00e9ploy\u00e9 sur le Keycloak partag\u00e9 (exports/keycloak, red\u00e9marrage) ou seulement dans tools/keycloak ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:15:05.081854Z",
+      "resolved_by": null,
+      "slot_key": "plan.keycloak.deploy",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T15:18:50.363451Z",
+      "decision_id": "01M95YZD7V7GH6DYHFM21AKBNS",
+      "final_answer": "FCFA (ADR-275) ; espacement ins\u00e9cable et signe moins des maquettes",
+      "input_key": "currency_suffix",
+      "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+      "mission_slug": "back-office-maquettes-v2-01M95XY3",
+      "opened_by": "cli",
+      "options": [
+        "FCFA",
+        "F",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Suffixe des montants XOF au back-office : F (maquettes) ou FCFA (actuel, vocabulaire d'ADR-275) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T15:36:28.228847Z",
+      "resolved_by": null,
+      "slot_key": "plan.formats.currency-suffix",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M95XY3W9BZGW616W27K7H9D0",
+  "version": 1
+}

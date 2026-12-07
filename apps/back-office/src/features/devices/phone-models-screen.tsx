@@ -33,7 +33,7 @@ function Models() {
       <PageHeader title={t('phoneModels.title')} />
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
-        <p className="text-sm text-slate-600">{tc('loading')}</p>
+        <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<PhoneModel>
           emptyText={t('pm.empty')}

@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { KeyValueList } from '@/components/ui/key-value';
 import { Uv } from '@/components/uv';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
@@ -36,8 +37,8 @@ function Detail({ mediaId }: { mediaId: string }) {
       bffGet<Ok<'getMediaAdmin'>>('getMediaAdmin', { operator_id: operatorId, media_id: mediaId }),
     enabled: operatorId !== '',
   });
-  if (operatorId === '') return <p className="text-sm text-slate-600">{t('noOperator')}</p>;
-  if (q.isPending) return <p className="text-sm text-slate-600">{tc('loading')}</p>;
+  if (operatorId === '') return <p className="text-sm text-ink2">{t('noOperator')}</p>;
+  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const m = q.data;
   const none = t('none');
@@ -45,37 +46,40 @@ function Detail({ mediaId }: { mediaId: string }) {
   const history = [...m.status_history].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <>
-      <PageHeader title={`${t('detail.title')} ${m.media_id.slice(0, 8)}`} />
+      <PageHeader
+        title={`${t('detail.title')} ${m.media_id.slice(0, 8)}`}
+        back={{ href: `/${locale}/media`, label: t('detail.back') }}
+        actions={<Badge tone={statusTone(m.status)}>{enumLabel(t, 'status', m.status)}</Badge>}
+      />
       <Card>
         <CardContent className="pt-6">
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <F label={t('f.status')}>
-              <Badge tone={statusTone(m.status)}>{enumLabel(t, 'status', m.status)}</Badge>
-            </F>
-            <F label={t('f.kind')}>{enumLabel(t, 'kind', m.kind)}</F>
-            <F label={t('f.keyIndex')}>{m.key_index}</F>
-            <F label={t('f.personalizedAt')}>{when(m.personalized_at)}</F>
-            <F label={t('f.batch')}>
-              {m.batch_id
-                ? `${m.batch_id}${m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}`
-                : none}
-            </F>
-            <F label={t('f.event')}>{m.event_id ?? none}</F>
-            <F label={t('f.deposit')}>{enumLabel(t, 'deposit', m.deposit_status)}</F>
-            <F label={t('f.depositHeld')}>
-              <Uv minor={m.deposit_held} />
-            </F>
-            <F label={t('f.claimCode')}>
-              {m.claim_code_used_at
-                ? t('claim.used', { date: m.claim_code_used_at.slice(0, 10) })
-                : m.has_claim_code
-                  ? t('claim.present')
-                  : t('claim.none')}
-            </F>
-          </dl>
-          <h3 className="mt-4 text-sm font-medium">{t('wallets')}</h3>
+          <KeyValueList
+            items={[
+              { label: t('f.kind'), value: enumLabel(t, 'kind', m.kind) },
+              { label: t('f.keyIndex'), value: m.key_index },
+              { label: t('f.personalizedAt'), value: when(m.personalized_at) },
+              {
+                label: t('f.batch'),
+                value: m.batch_id
+                  ? `${m.batch_id}${m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}`
+                  : none,
+              },
+              { label: t('f.event'), value: m.event_id ?? none },
+              { label: t('f.deposit'), value: enumLabel(t, 'deposit', m.deposit_status) },
+              { label: t('f.depositHeld'), value: <Uv minor={m.deposit_held} /> },
+              {
+                label: t('f.claimCode'),
+                value: m.claim_code_used_at
+                  ? t('claim.used', { date: m.claim_code_used_at.slice(0, 10) })
+                  : m.has_claim_code
+                    ? t('claim.present')
+                    : t('claim.none'),
+              },
+            ]}
+          />
+          <h3 className="mt-4 text-sm font-semibold text-ink">{t('wallets')}</h3>
           {m.wallets.length === 0 ? (
-            <p className="text-sm text-slate-600">{t('wallets.empty')}</p>
+            <p className="text-sm text-ink2">{t('wallets.empty')}</p>
           ) : (
             <ul className="mt-1 space-y-1 text-sm">
               {m.wallets.map((w) => (
@@ -86,7 +90,7 @@ function Detail({ mediaId }: { mediaId: string }) {
                     <>
                       {' · '}
                       <Link
-                        className="text-blue-700 underline"
+                        className="font-semibold text-ink underline"
                         href={`/${locale}/search?tab=wallet&walletId=${w.wallet_id}`}
                       >
                         {t('wallet.link')}
@@ -97,9 +101,9 @@ function Detail({ mediaId }: { mediaId: string }) {
               ))}
             </ul>
           )}
-          <h3 className="mt-4 text-sm font-medium">{t('history')}</h3>
+          <h3 className="mt-4 text-sm font-semibold text-ink">{t('history')}</h3>
           {history.length === 0 ? (
-            <p className="text-sm text-slate-600">{t('history.empty')}</p>
+            <p className="text-sm text-ink2">{t('history.empty')}</p>
           ) : (
             <ul className="mt-1 space-y-1 text-sm">
               {history.map((h, i) => (
@@ -119,14 +123,5 @@ function Detail({ mediaId }: { mediaId: string }) {
       </Card>
       <MediaActions mediaId={mediaId} />
     </>
-  );
-}
-
-function F({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
   );
 }

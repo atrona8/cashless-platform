@@ -154,6 +154,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "back-office-maquettes-v2-01M95XY3": {
+      "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17), non fusionnée dans main",
+      "verifie_le": "2026-12-06T16:56:58Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   }
 }

@@ -5,6 +5,7 @@ import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { canDecide } from './can-decide';
 import { enumLabel, APPROVALS_MESSAGES } from './messages';
 import {
   NOTE_MAX,
@@ -51,6 +52,7 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   const mine = request.requested_by === staff.profile.user_id;
   const canApprove = staff.can('approveApprovalRequest');
   const canReject = staff.can('rejectApprovalRequest');
+  const offerChoice = canDecide(request, staff.profile.user_id, staff.can, Date.now());
 
   const done = (outcome: DecisionOutcome): void => {
     setMode(null);
@@ -67,7 +69,7 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
       {stale ? <Banner tone="warn">{t('decision.stale')}</Banner> : null}
       <StateBanner request={request} expired={expired} />
       {decidable && mine ? <Banner tone="info">{t('decision.author')}</Banner> : null}
-      {decidable && !mine && (canApprove || canReject) ? (
+      {offerChoice ? (
         <div className="flex gap-2">
           {canApprove ? (
             <Button onClick={() => setMode('approve')}>{t('decision.approve')}</Button>
@@ -121,7 +123,7 @@ function Frozen({ text, payload }: { text: string; payload: ApprovalRequest['pay
   return (
     <>
       <p>{text}</p>
-      <pre className="mt-2 max-h-40 overflow-auto rounded bg-slate-100 p-2 text-xs">
+      <pre className="mt-2 max-h-40 overflow-auto rounded-r bg-sunk p-2 text-xs">
         {JSON.stringify(payload ?? {}, null, 1)}
       </pre>
     </>

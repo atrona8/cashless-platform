@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
@@ -49,70 +50,70 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
     <div>
       <PageHeader
         title={t('cash.detail.title')}
-        actions={
-          <Link
-            className="text-sm text-blue-700 underline"
-            href={`/${locale}/finance/${eventId}?tab=cash`}
-          >
-            {t('cash.detail.back')}
-          </Link>
-        }
+        back={{ href: `/${locale}/finance/${eventId}?tab=cash`, label: t('cash.detail.back') }}
       />
       {error ? <ErrorBanner error={error} onRetry={() => void q.refetch()} /> : null}
       {s && ev ? (
-        <dl className="grid max-w-xl grid-cols-2 gap-x-6 gap-y-2 text-sm">
-          <dt>{t('cash.status')}</dt>
-          <dd>{t(`cash.status.${s.status}`)}</dd>
-          <dt>{t('cash.device')}</dt>
-          <dd>{s.device_id ?? none}</dd>
-          <dt>{t('cash.opened')}</dt>
-          <dd>{date(s.opened_at)}</dd>
-          <dt>{t('cash.detail.openedBy')}</dt>
-          <dd>{s.opened_by}</dd>
-          <dt>{t('cash.detail.closedAt')}</dt>
-          <dd>{date(s.closed_at)}</dd>
-          <dt>{t('cash.detail.closedBy')}</dt>
-          <dd>{s.closed_by ?? none}</dd>
-          <dt>{t('cash.counted')}</dt>
-          <dd>{money(s.counted_amount)}</dd>
-          <dt>{t('cash.expected')}</dt>
-          <dd>{money(s.expected_amount)}</dd>
-          <dt>{t('cash.difference')}</dt>
-          <dd>
-            {s.difference === null || s.difference === undefined ? (
-              none
-            ) : s.difference !== 0 ? (
-              <Badge tone="danger">{money(s.difference)}</Badge>
-            ) : (
-              money(0)
-            )}
-          </dd>
-          <dt>{t('cash.anomaly')}</dt>
-          <dd>
-            {s.cash_diff_anomaly_id ? (
-              <Link
-                className="text-blue-700 underline"
-                href={`/${locale}/anomalies?eventId=${eventId}`}
-              >
-                {t('cash.anomalyLink')}
-              </Link>
-            ) : (
-              none
-            )}
-          </dd>
-          <dt>{t('cash.detail.closeTransaction')}</dt>
-          <dd>{s.cash_close_transaction_id ?? none}</dd>
-          <dt>{t('cash.detail.lastCount')}</dt>
-          <dd>
-            {s.last_count ? (
-              <>
-                {money(s.last_count.counted_amount)} · {date(s.last_count.counted_at)}
-              </>
-            ) : (
-              t('cash.detail.noCount')
-            )}
-          </dd>
-        </dl>
+        <Card className="max-w-2xl">
+          <CardHeader>
+            <CardTitle>{t('cash.detail.card')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm [&>dt]:text-ink2 [&>dd]:tabular-nums">
+              <dt>{t('cash.status')}</dt>
+              <dd>{t(`cash.status.${s.status}`)}</dd>
+              <dt>{t('cash.device')}</dt>
+              <dd>{s.device_id ?? none}</dd>
+              <dt>{t('cash.opened')}</dt>
+              <dd>{date(s.opened_at)}</dd>
+              <dt>{t('cash.detail.openedBy')}</dt>
+              <dd>{s.opened_by}</dd>
+              <dt>{t('cash.detail.closedAt')}</dt>
+              <dd>{date(s.closed_at)}</dd>
+              <dt>{t('cash.detail.closedBy')}</dt>
+              <dd>{s.closed_by ?? none}</dd>
+              <dt>{t('cash.counted')}</dt>
+              <dd>{money(s.counted_amount)}</dd>
+              <dt>{t('cash.expected')}</dt>
+              <dd>{money(s.expected_amount)}</dd>
+              <dt>{t('cash.difference')}</dt>
+              <dd>
+                {s.difference === null || s.difference === undefined ? (
+                  none
+                ) : s.difference !== 0 ? (
+                  <Badge tone="danger">{money(s.difference)}</Badge>
+                ) : (
+                  money(0)
+                )}
+              </dd>
+              <dt>{t('cash.anomaly')}</dt>
+              <dd>
+                {s.cash_diff_anomaly_id ? (
+                  <Link
+                    className="text-ink underline"
+                    href={`/${locale}/anomalies?eventId=${eventId}`}
+                  >
+                    {t('cash.anomalyLink')}
+                  </Link>
+                ) : (
+                  none
+                )}
+              </dd>
+              <dt>{t('cash.detail.closeTransaction')}</dt>
+              <dd>{s.cash_close_transaction_id ?? none}</dd>
+              <dt>{t('cash.detail.lastCount')}</dt>
+              <dd>
+                {s.last_count ? (
+                  <>
+                    {money(s.last_count.counted_amount)} · {date(s.last_count.counted_at)}
+                  </>
+                ) : (
+                  t('cash.detail.noCount')
+                )}
+              </dd>
+            </dl>
+          </CardContent>
+        </Card>
       ) : null}
     </div>
   );

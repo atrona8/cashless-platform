@@ -4,6 +4,8 @@ import { ErrorBanner } from '@/components/error-banner';
 import { Uv } from '@/components/uv';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { KeyFigures } from '@/components/ui/key-figures';
+import { KeyValueList } from '@/components/ui/key-value';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
@@ -18,26 +20,36 @@ export function WalletView({ walletId }: { walletId: string }) {
     queryKey: ['getWalletOverview', walletId],
     queryFn: () => bffGet<Ok<'getWalletOverview'>>('getWalletOverview', { wallet_id: walletId }),
   });
-  if (q.isPending) return <p className="text-sm text-slate-600">{tc('loading')}</p>;
+  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const w = q.data;
   const money = (minor: number) => <Uv minor={minor} />;
   return (
     <Card>
       <CardContent className="pt-6">
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <Row label={t('wallet.status')}>
-            <Badge>{enumLabel(t, 'walletStatus', w.status)}</Badge>
-          </Row>
-          <Row label={t('wallet.event')}>{w.event_id}</Row>
-          <Row label={t('wallet.paid')}>{money(w.paid_balance)}</Row>
-          <Row label={t('wallet.promo')}>{money(w.promo_balance)}</Row>
-          <Row label={t('wallet.deposit')}>{money(w.deposit)}</Row>
-          <Row label={t('wallet.customer')}>{w.customer_ref ?? t('wallet.noCustomer')}</Row>
-        </dl>
-        <h3 className="mt-4 text-sm font-medium">{t('wallet.media')}</h3>
+        <KeyFigures
+          items={[
+            { label: t('wallet.paid'), value: money(w.paid_balance) },
+            { label: t('wallet.promo'), value: money(w.promo_balance) },
+            { label: t('wallet.deposit'), value: money(w.deposit) },
+          ]}
+        />
+        <div className="mt-4">
+          <KeyValueList
+            variant="rows"
+            items={[
+              {
+                label: t('wallet.status'),
+                value: <Badge>{enumLabel(t, 'walletStatus', w.status)}</Badge>,
+              },
+              { label: t('wallet.event'), value: w.event_id },
+              { label: t('wallet.customer'), value: w.customer_ref ?? t('wallet.noCustomer') },
+            ]}
+          />
+        </div>
+        <h3 className="mt-4 text-sm font-semibold">{t('wallet.media')}</h3>
         {w.media.length === 0 ? (
-          <p className="text-sm text-slate-600">{t('wallet.noMedia')}</p>
+          <p className="text-sm text-ink2">{t('wallet.noMedia')}</p>
         ) : (
           <ul className="mt-1 space-y-1 text-sm">
             {w.media.map((m) => (
@@ -51,14 +63,5 @@ export function WalletView({ walletId }: { walletId: string }) {
         <KycPanel walletId={walletId} />
       </CardContent>
     </Card>
-  );
-}
-
-export function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
   );
 }

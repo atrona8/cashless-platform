@@ -1,15 +1,88 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
+/* Jetons des maquettes PC v2 (docs/maquettes-backoffice-v2/tokens.json), interfaces §1. */
+@theme {
+  --color-ink: #121214;
+  --color-ink2: #45454d;
+  --color-ink3: #6e6e76;
+  --color-line: #e2e2e5;
+  --color-line2: #cfcfd4;
+  --color-canvas: #f5f5f6;
+  --color-surface: #ffffff;
+  --color-sunk: #f0f0f2;
+  --color-gold: #f2b705;
+  --color-goldbg: #fdf3d3;
+  --color-goldink: #6b4e00;
+  --color-green: #17713f;
+  --color-greenbg: #e6f2ea;
+  --color-red: #b3261e;
+  --color-redbg: #fbe9e7;
+  --color-orange: #a84b00;
+  --color-orangebg: #fceedf;
+  --color-shell: #121214;
+  --color-shelltext: #c8c8ce;
+  --color-shellline: #26262b;
+  --color-shellmuted: #8e8e96;
+  --color-shellactive: #232328;
+  --radius-r: 6px;
+  --radius-r2: 8px;
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-figures: var(--font-outfit), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  @apply bg-canvas text-ink font-sans;
+  font-size: 14px;
+  line-height: 20px;
 }
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Blocs réservés : stub (WP05), track (WP06) */
+
+/* stub (WP05) */
+@layer components {
+  .stub {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line2);
+    border-radius: var(--radius-r2);
+  }
+  .stub-half {
+    padding: 16px 20px;
+  }
+  .stub-half + .stub-half {
+    border-left: 2px dashed var(--color-line2);
+  }
+  .stub-you {
+    background: linear-gradient(var(--color-goldbg), var(--color-goldbg)) top / 100% 3px no-repeat;
+  }
+  .stub::before,
+  .stub::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    border-radius: 50%;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-line2);
+  }
+  .stub::before {
+    top: -10px;
+    clip-path: inset(50% 0 0 0);
+  }
+  .stub::after {
+    bottom: -10px;
+    clip-path: inset(0 0 50% 0);
+  }
+}
+/* fin stub (WP05) */

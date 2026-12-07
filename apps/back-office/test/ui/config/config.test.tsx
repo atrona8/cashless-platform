@@ -311,3 +311,18 @@ describe('configuration', () => {
     ).rejects.toThrow('NEXT_NOT_FOUND');
   });
 });
+
+describe('apparence (CSP)', () => {
+  it('accueil, table et aperçu des différences : aucun attribut style', async () => {
+    const home = renderWithShell(<ConfigHome />, { roles: ['PLATFORM_ADMIN'] });
+    expect(home.container.querySelector('[style]')).toBeNull();
+    home.unmount();
+    await openOperator();
+    await userEvent.clear(values()[0]!);
+    await userEvent.type(values()[0]!, '150');
+    await userEvent.click(publishBtn());
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Avant', { selector: 'th' })).toBeInTheDocument();
+    expect(document.body.querySelector('[style]')).toBeNull();
+  });
+});

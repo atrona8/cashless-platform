@@ -79,7 +79,7 @@ export function ChangeRequestDialog({
             <p>{t('change.activate.summary')}</p>
           )}
           {suspend ? null : (
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink3">
               {t('change.compliance.hint', { max: COMPLIANCE_MAX })}
             </p>
           )}

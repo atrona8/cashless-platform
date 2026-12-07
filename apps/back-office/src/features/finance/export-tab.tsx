@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -31,39 +32,44 @@ export function ExportTab({ event }: { event: FinanceEvent }) {
   const valid = entity !== '' && from !== '' && to !== '' && from <= to;
 
   return (
-    <section className="max-w-xl space-y-4">
-      <div className="grid grid-cols-3 gap-4">
-        <label className="space-y-1 text-sm font-medium">
-          <span>{t('export.entity')}</span>
-          <select
-            className="block h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm"
-            value={entity}
-            onChange={(e) => setEntity(e.target.value)}
-          >
-            {entities.map((e) => (
-              <option key={e.id} value={e.id}>
-                {t(`export.entity.${e.kind}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-sm font-medium">
-          <span>{t('export.from')}</span>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </label>
-        <label className="space-y-1 text-sm font-medium">
-          <span>{t('export.to')}</span>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        </label>
-      </div>
-      <CsvDownloadButton
-        op="exportAccounting"
-        params={{ operator_id: operatorId, entity, from, to }}
-        label={t('export.button')}
-        fallbackName="export-comptable.csv"
-        disabled={!valid}
-      />
-      <p className="text-sm text-slate-600">{t('export.help')}</p>
-    </section>
+    <Card className="max-w-2xl">
+      <CardHeader>
+        <CardTitle>{t('export.title')}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-3 gap-4">
+          <label className="space-y-1 text-sm font-medium text-ink">
+            <span>{t('export.entity')}</span>
+            <select
+              className="block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
+              value={entity}
+              onChange={(e) => setEntity(e.target.value)}
+            >
+              {entities.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {t(`export.entity.${e.kind}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-sm font-medium text-ink">
+            <span>{t('export.from')}</span>
+            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <label className="space-y-1 text-sm font-medium text-ink">
+            <span>{t('export.to')}</span>
+            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </label>
+        </div>
+        <CsvDownloadButton
+          op="exportAccounting"
+          params={{ operator_id: operatorId, entity, from, to }}
+          label={t('export.button')}
+          fallbackName="export-comptable.csv"
+          disabled={!valid}
+        />
+        <p className="text-sm text-ink2">{t('export.help')}</p>
+      </CardContent>
+    </Card>
   );
 }

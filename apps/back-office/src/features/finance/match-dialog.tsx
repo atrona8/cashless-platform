@@ -134,7 +134,7 @@ export function MatchDialog({
               <Label htmlFor="match-proposals">{t('match.proposals')}</Label>
               <select
                 id="match-proposals"
-                className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm"
+                className="h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
                 value=""
                 onChange={(e) => setId(e.target.value)}
               >
@@ -156,7 +156,7 @@ export function MatchDialog({
             <span>{t('match.understood')}</span>
           </label>
           {errors.length > 0 ? (
-            <ul role="alert" className="list-disc space-y-1 pl-5 text-xs text-red-700">
+            <ul role="alert" className="list-disc space-y-1 pl-5 text-xs text-red">
               {errors.map((m, i) => (
                 <li key={i}>{m}</li>
               ))}

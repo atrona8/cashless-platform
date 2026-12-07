@@ -289,6 +289,8 @@ describe('rattachement', () => {
   test('la liste montre les lignes non rattachées par défaut', async () => {
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
     expect(await screen.findByText('REF-1')).toBeVisible();
+    // Même condition que le bouton Rattacher : l'état « À rapprocher » est en or.
+    expect(screen.getByText('À rapprocher')).toHaveClass('text-goldink');
     expect(mockGet).toHaveBeenCalledWith(
       'listStatementLines',
       expect.objectContaining({ ledger_id: LEDGER_ID, matched: 'false' }),

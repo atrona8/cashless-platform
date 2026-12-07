@@ -3,6 +3,10 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EventTrack, EVENT_STEPS } from '@/components/ui/event-track';
+import { KeyFigures } from '@/components/ui/key-figures';
+import { KeyValueList } from '@/components/ui/key-value';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { DateTime } from '@/components/date-time';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorBanner } from '@/components/error-banner';
@@ -15,7 +19,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { useEvent } from './use-event';
 import { eventsMessages } from './messages';
-import { eventStatusTone } from './status';
+import { EVENT_STATUSES, eventStatusTone } from './status';
 
 export function EventDetail({ eventId }: { eventId: string }) {
   return (
@@ -34,40 +38,84 @@ function EventDetailBody({ eventId }: { eventId: string }) {
   const ev = q.data;
   if (!ev) return <Loading />;
 
-  const links: Array<{ key: string; href: string; label: string }> = [];
+  const links: Array<{ key: string; href: string; label: string; icon: IconName }> = [];
   const q1 = `eventId=${encodeURIComponent(ev.event_id)}`;
   if (can('listEventSales'))
-    links.push({ key: 'sales', href: `/${locale}/sales?${q1}`, label: t('links.sales') });
+    links.push({
+      key: 'sales',
+      href: `/${locale}/sales?${q1}`,
+      label: t('links.sales'),
+      icon: 'banknote',
+    });
   if (can('listAnomalies'))
-    links.push({ key: 'an', href: `/${locale}/anomalies?${q1}`, label: t('links.anomalies') });
+    links.push({
+      key: 'an',
+      href: `/${locale}/anomalies?${q1}`,
+      label: t('links.anomalies'),
+      icon: 'triangle-alert',
+    });
   if (can('getPartyStatement') || can('getEventRemainingBalances'))
     links.push({
       key: 'fin',
       href: `/${locale}/finance/${encodeURIComponent(ev.event_id)}`,
       label: t('links.finance'),
+      icon: 'file-text',
     });
   if (can('listDevices'))
-    links.push({ key: 'dev', href: `/${locale}/devices?${q1}`, label: t('links.devices') });
+    links.push({
+      key: 'dev',
+      href: `/${locale}/devices?${q1}`,
+      label: t('links.devices'),
+      icon: 'smartphone',
+    });
 
   const dateCell = (iso: string | null) =>
     iso ? <DateTime iso={iso} timeZone={ev.timezone} /> : t('detail.noDate');
 
+  const trackLabels = Object.fromEntries(EVENT_STEPS.map((s) => [s, t(`status.${s}`)])) as Record<
+    (typeof EVENT_STEPS)[number],
+    string
+  >;
+  const known = (EVENT_STATUSES as string[]).includes(ev.status);
+
   return (
     <>
       <PageHeader
+        back={{ href: `/${locale}/events`, label: t('detail.back') }}
         title={ev.name}
         subtitle={ev.timezone}
-        actions={<Badge tone={eventStatusTone(ev.status)}>{t(`status.${ev.status}`)}</Badge>}
+        actions={
+          <Badge tone={eventStatusTone(ev.status)}>
+            {known ? t(`status.${ev.status}`) : ev.status}
+          </Badge>
+        }
       />
+      <div className="mb-6">
+        <EventTrack
+          status={ev.status}
+          labels={trackLabels}
+          unknownLabel={t('track.unknown')}
+          stepLabel={(n) => t('track.step', { n })}
+          ariaLabel={t('track.title')}
+        />
+      </div>
+      <div className="mb-6">
+        <KeyFigures
+          items={[
+            { label: t('detail.starts'), value: dateCell(ev.starts_at) },
+            { label: t('detail.ends'), value: dateCell(ev.ends_at) },
+            { label: t('detail.currency'), value: ev.currency },
+          ]}
+        />
+      </div>
       <Card className="mb-6">
         <CardContent>
-          <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-            <Item label={t('detail.organizer')} value={ev.organizer_id} />
-            <Item label={t('detail.currency')} value={ev.currency} />
-            <Item label={t('detail.starts')} value={dateCell(ev.starts_at)} />
-            <Item label={t('detail.ends')} value={dateCell(ev.ends_at)} />
-            <Item label={t('detail.timezone')} value={ev.timezone} />
-          </dl>
+          <KeyValueList
+            items={[
+              { label: t('detail.organizer'), value: ev.organizer_id },
+              { label: t('detail.timezone'), value: ev.timezone },
+            ]}
+          />
         </CardContent>
       </Card>
       {links.length > 0 ? (
@@ -76,8 +124,9 @@ function EventDetailBody({ eventId }: { eventId: string }) {
             <Link
               key={l.key}
               href={l.href}
-              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-2 rounded-r border border-line2 bg-surface px-4 text-sm font-medium text-ink hover:bg-sunk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
+              <Icon name={l.icon} size={16} />
               {l.label}
             </Link>
           ))}
@@ -85,15 +134,6 @@ function EventDetailBody({ eventId }: { eventId: string }) {
       ) : null}
       {can('getResolvedEventConfig') ? <ResolvedConfig eventId={eventId} /> : null}
     </>
-  );
-}
-
-function Item({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-900">{value}</dd>
-    </div>
   );
 }
 
@@ -133,12 +173,12 @@ function ResolvedConfig({ eventId }: { eventId: string }) {
         {q.isPending ? <span>{tc('loading')}</span> : null}
         {q.data && entries.length === 0 ? <EmptyState text={t('config.empty')} /> : null}
         {entries.length > 0 ? (
-          <dl className="divide-y divide-slate-100 text-sm">
+          <dl className="divide-y divide-line text-sm">
             {entries.map(([key, v]) => (
               <div key={key} className="grid gap-1 py-2 sm:grid-cols-3">
-                <dt className="text-slate-600">{label(key)}</dt>
-                <dd className="font-medium break-all text-slate-900">{show(v.value)}</dd>
-                <dd className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <dt className="text-ink2">{label(key)}</dt>
+                <dd className="font-medium break-all text-ink">{show(v.value)}</dd>
+                <dd className="flex flex-wrap items-center gap-2 text-xs text-ink3">
                   <span>
                     {v.level ? t('config.level', { level: v.level }) : t('config.default')}
                   </span>

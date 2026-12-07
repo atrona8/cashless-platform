@@ -7,11 +7,13 @@ import { useCommonT } from '@/lib/i18n';
 export function ReauthPrompt({ onReauthenticate }: { onReauthenticate: () => void }) {
   const tc = useCommonT();
   return (
-    <Banner tone="warn" role="alert" className="flex items-center justify-between gap-3">
-      <span>{tc('write.reauth.required')}</span>
-      <Button type="button" size="sm" variant="secondary" onClick={onReauthenticate}>
-        {tc('write.reauth.button')}
-      </Button>
+    <Banner tone="warn" role="alert">
+      <div className="flex items-center justify-between gap-3">
+        <span>{tc('write.reauth.required')}</span>
+        <Button type="button" size="sm" variant="secondary" onClick={onReauthenticate}>
+          {tc('write.reauth.button')}
+        </Button>
+      </div>
     </Banner>
   );
 }

@@ -77,14 +77,14 @@ function OrganizerPicker({
     queryKey: ['listOrganizers', operatorId],
     queryFn: () => bffGet<Ok<'listOrganizers'>>('listOrganizers', { operator_id: operatorId }),
   });
-  if (q.isPending) return <p className="text-sm text-slate-600">{tc('loading')}</p>;
+  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   return (
     <div className="mb-4">
       <Label htmlFor="organizer-select">{t('organizer.label')}</Label>
       <select
         id="organizer-select"
-        className="mt-1 block h-9 w-full max-w-md rounded-md border border-slate-300 bg-white px-2 text-sm"
+        className="mt-1 block h-9 w-full max-w-md rounded-r border border-line2 bg-surface px-2 text-sm"
         value={organizerId ?? ''}
         onChange={(e) => {
           if (e.target.value) router.push(`/${locale}/config/organizer/${e.target.value}`);
@@ -109,7 +109,7 @@ function Loader({ level, params }: { level: Level; params: Record<string, string
     // Première page seulement : la plus récente version est la première.
     queryFn: () => bffGet<CursorPage<ConfigVersion>>(LEVELS[level].read, params),
   });
-  if (q.isPending) return <p className="text-sm text-slate-600">{tc('loading')}</p>;
+  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   return <Editor level={level} params={params} queryKey={queryKey} base={q.data.data[0]} />;
 }
@@ -200,7 +200,7 @@ function Editor({
 
   return (
     <>
-      <p className="mb-3 text-sm text-slate-700">
+      <p className="mb-3 text-sm text-ink2">
         {base ? (
           <>
             {t('current', { version: base.version })} · <DateTime iso={base.valid_from} />
@@ -257,7 +257,7 @@ function Editor({
         />
       </div>
       {tooBig ? (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-red">
           {t('error.tooBig')}
         </p>
       ) : null}
@@ -266,7 +266,7 @@ function Editor({
           <Button disabled={!canPublish} onClick={openDialog}>
             {t('action.publish')}
           </Button>
-          {nothing ? <span className="text-sm text-slate-600">{t('nothing')}</span> : null}
+          {nothing ? <span className="text-sm text-ink2">{t('nothing')}</span> : null}
         </div>
       ) : null}
       {dialog !== null && edited !== null && diff !== null ? (

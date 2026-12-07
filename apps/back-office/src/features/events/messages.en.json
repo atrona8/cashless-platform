@@ -6,9 +6,9 @@
   "filter.all": "All",
   "status.DRAFT": "Draft",
   "status.LIVE": "Live",
-  "status.CLOSING": "Closing",
-  "status.RECONCILING": "Reconciling",
-  "status.SETTLING": "Settling",
+  "status.CLOSING": "End of sales",
+  "status.RECONCILING": "Reconciliation",
+  "status.SETTLING": "Settlement",
   "status.CLOSED": "Closed",
   "col.name": "Name",
   "col.status": "Status",
@@ -39,5 +39,9 @@
   "config.key.sync_deadline_hours": "Synchronisation deadline (hours)",
   "config.key.identity_mode": "Identity mode",
   "config.key.activation_modes": "Activation modes",
-  "config.key.lost_media_policy": "Lost wristband policy"
+  "config.key.lost_media_policy": "Lost wristband policy",
+  "track.title": "Event steps",
+  "track.step": "Step {n} of 6",
+  "track.unknown": "Unknown status:",
+  "detail.back": "Back to events"
 }

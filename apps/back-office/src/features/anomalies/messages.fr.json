@@ -57,5 +57,6 @@
   "kind.EDGE_REPLAY_FAILED": "Rejeu du serveur local en échec",
   "kind.CARD_VELOCITY": "Cadence de paiements par carte",
   "kind.PSP_TOPUP_NOT_CREDITED": "Recharge non créditée",
-  "kind.ISSUANCE_COVERAGE_GAP": "Écart de couverture de l'émission"
+  "kind.ISSUANCE_COVERAGE_GAP": "Écart de couverture de l'émission",
+  "status.toTreat": "À traiter"
 }

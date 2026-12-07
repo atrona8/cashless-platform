@@ -41,5 +41,8 @@
   "dialog.title": "Publish a new version",
   "notice.published": "Version {version} published.",
   "notice.conflict": "Another version was published since you opened this page. Nothing was written. The table shows the latest version with your changes: check the preview, then publish again.",
-  "notice.forbidden": "The publication contains a setting your role cannot change. Nothing was written."
+  "notice.forbidden": "The publication contains a setting your role cannot change. Nothing was written.",
+  "diff.col.key": "Setting",
+  "diff.col.before": "Before",
+  "diff.col.after": "After"
 }

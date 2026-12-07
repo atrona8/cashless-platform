@@ -45,14 +45,14 @@ function DevicesList() {
         title={t('title')}
         subtitle={eventId ? t('filter.event', { id: eventId.slice(0, 8) }) : undefined}
       />
-      <p className="mb-4 text-xs text-slate-500">{t('nfc.hint')}</p>
+      <p className="mb-4 text-xs text-ink3">{t('nfc.hint')}</p>
       <div className="mb-4 flex items-center gap-2">
         <Label htmlFor="device-status">{t('filter.status')}</Label>
         <select
           id="device-status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="h-9 rounded-md border border-slate-300 bg-white px-2 text-sm"
+          className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
         >
           <option value="">{t('filter.all')}</option>
           {STATUSES.map((s) => (
@@ -64,7 +64,7 @@ function DevicesList() {
       </div>
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
-        <p className="text-sm text-slate-600">{tc('loading')}</p>
+        <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<Device>
           emptyText={t('empty')}
@@ -76,21 +76,12 @@ function DevicesList() {
               header: t('col.serial'),
               cell: (d) => (
                 <Link
-                  className="text-blue-700 underline"
+                  className="font-semibold text-ink underline"
                   href={`/${locale}/devices/${d.device_id}`}
                 >
                   {d.serial}
                   {d.station_name ? ` (${d.station_name})` : ''}
                 </Link>
-              ),
-            },
-            {
-              key: 'status',
-              header: t('col.status'),
-              cell: (d) => (
-                <Badge tone={TONES[d.status] ?? 'neutral'}>
-                  {enumLabel(t, 'status', d.status)}
-                </Badge>
               ),
             },
             {
@@ -104,6 +95,15 @@ function DevicesList() {
               key: 'seen',
               header: t('col.lastSeen'),
               cell: (d) => (d.last_seen_at ? <DateTime iso={d.last_seen_at} /> : none),
+            },
+            {
+              key: 'status',
+              header: t('col.status'),
+              cell: (d) => (
+                <Badge tone={TONES[d.status] ?? 'neutral'}>
+                  {enumLabel(t, 'status', d.status)}
+                </Badge>
+              ),
             },
             { key: 'event', header: t('col.event'), cell: (d) => d.event_id?.slice(0, 8) ?? none },
           ]}

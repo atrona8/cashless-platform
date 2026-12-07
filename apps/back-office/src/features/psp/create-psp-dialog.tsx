@@ -165,11 +165,11 @@ export function CreatePspDialog({
     void submit();
   };
   const err = (text: string | undefined) => (
-    <div role={text ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red-700">
+    <div role={text ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">
       {text ?? ''}
     </div>
   );
-  const selectClass = 'h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm';
+  const selectClass = 'h-9 w-full rounded-r border border-line2 bg-surface px-2 text-sm';
 
   return (
     <div
@@ -177,10 +177,10 @@ export function CreatePspDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
     >
       <form
-        className="max-h-full w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
+        className="max-h-full w-full max-w-lg overflow-y-auto rounded-r2 bg-surface p-6"
         onSubmit={onSubmit}
         autoComplete="off"
       >
@@ -241,7 +241,7 @@ export function CreatePspDialog({
           aria-invalid={Boolean(secretError)}
           onChange={(e) => set({ secretRef: e.target.value })}
         />
-        <p id={`${id}-secret-help`} className="mt-1 text-xs text-slate-500">
+        <p id={`${id}-secret-help`} className="mt-1 text-xs text-ink3">
           {t('create.secretRef.help')}
         </p>
         {err(secretError)}

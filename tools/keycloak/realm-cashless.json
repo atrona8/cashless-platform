@@ -11,6 +11,7 @@
   "internationalizationEnabled": true,
   "supportedLocales": ["fr", "en"],
   "defaultLocale": "fr",
+  "loginTheme": "cashless",
   "clients": [
     {
       "clientId": "cashless-back-office",

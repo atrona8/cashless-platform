@@ -6,10 +6,10 @@
   "filter.all": "Tous",
   "status.DRAFT": "Brouillon",
   "status.LIVE": "En cours",
-  "status.CLOSING": "Clôture",
+  "status.CLOSING": "Fin des ventes",
   "status.RECONCILING": "Rapprochement",
   "status.SETTLING": "Règlement",
-  "status.CLOSED": "Clos",
+  "status.CLOSED": "Clôturé",
   "col.name": "Nom",
   "col.status": "Statut",
   "col.starts": "Début",
@@ -39,5 +39,9 @@
   "config.key.sync_deadline_hours": "Délai de synchronisation (heures)",
   "config.key.identity_mode": "Mode d'identité",
   "config.key.activation_modes": "Modes d'activation",
-  "config.key.lost_media_policy": "Politique des bracelets perdus"
+  "config.key.lost_media_policy": "Politique des bracelets perdus",
+  "track.title": "Étapes de l'événement",
+  "track.step": "Étape {n} sur 6",
+  "track.unknown": "Statut inconnu :",
+  "detail.back": "Retour aux événements"
 }

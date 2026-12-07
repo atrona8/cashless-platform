@@ -1,0 +1,214 @@
+import type { OperationId } from '@/generated/operation-roles';
+import { FINANCE_TABS, type FinanceTab } from '@/features/finance/tabs';
+import type { IconName } from '@/components/ui/icon';
+import type { Locale, TFunction } from '@/lib/i18n';
+import type { Profile } from './profile';
+import { SCREEN_MAP, findByRoute, type NavGroup, type ScreenMapEntry } from './screen-map';
+
+export type NavState = 'active' | 'current' | 'soon' | 'forbidden';
+
+export interface NavItem {
+  id: string;
+  label: string;
+  href: string | null;
+  state: NavState;
+  icon: IconName;
+  group: NavGroup;
+}
+
+const GROUP_ORDER: readonly NavGroup[] = ['main', 'event', 'control', 'staff'];
+
+/** Icône de chaque entrée de barre : table fixe, l'identifiant vient de la carte des écrans. */
+export const NAV_ICONS: Readonly<Record<string, IconName>> = {
+  'COM-04': 'shield-check',
+  'COM-06': 'scroll-text',
+  'PLT-01': 'layout-dashboard',
+  'PLT-02': 'building',
+  'PLT-05': 'globe',
+  'PLT-07': 'banknote',
+  'PLT-08': 'calendar',
+  'PLT-09': 'settings',
+  'OPE-01': 'layout-dashboard',
+  'OPE-02': 'building',
+  'OPE-06': 'credit-card',
+  'OPE-07': 'settings',
+  'OPE-08': 'lock',
+  'OPE-09': 'banknote',
+  'OPE-11': 'settings',
+  'OPE-12': 'scroll-text',
+  'ORG-01': 'calendar',
+  'ORG-03': 'layout-dashboard',
+  'ORG-04': 'settings',
+  'ORG-06': 'store',
+  'ORG-09': 'monitor-smartphone',
+  'ORG-11': 'users',
+  'ORG-13': 'nfc',
+  'ORG-15': 'triangle-alert',
+  'ORG-17': 'flag',
+  'ORG-18': 'banknote',
+  'ORG-19': 'file-text',
+  'SUP-01': 'layout-dashboard',
+  'SUP-02': 'bell',
+  'SUP-03': 'monitor-smartphone',
+  'SUP-06': 'nfc',
+  'SUP-07': 'lock',
+  'SUP-08': 'credit-card',
+  'SUP-09': 'banknote',
+  'MCH-01': 'layout-dashboard',
+  'MCH-02': 'banknote',
+  'MCH-04': 'users',
+  'MCH-06': 'store',
+  'MCH-07': 'file-text',
+  'MCH-08': 'users',
+  'BO-01': 'layout-dashboard',
+  'BO-02': 'search',
+  'BO-03': 'nfc',
+  'BO-05': 'smartphone',
+  'BO-06': 'settings',
+  'BO-09': 'credit-card',
+};
+
+/**
+ * Les écrans de l'ancienne barre gardent leur libellé (les parcours e2e cherchent le lien par ce texte).
+ */
+export const NAV_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'ORG-01': 'nav.events',
+  'ORG-09': 'nav.devices',
+  'ORG-15': 'nav.anomalies',
+  'COM-04': 'nav.approvals',
+  'BO-01': 'nav.dashboard',
+  'BO-02': 'nav.search',
+  'BO-03': 'nav.media',
+  'BO-05': 'nav.phoneModels',
+  'BO-06': 'nav.config',
+  'BO-09': 'nav.psp',
+};
+
+/**
+ * Entrées `partiel` sans page propre dont un onglet existant de la page des finances sert l'écran
+ * (décision du porteur du 06/12/2026). L'entrée n'a de lien que si un événement est choisi ; l'opération
+ * de l'onglet décide de l'état `forbidden`. Les autres entrées sans route restent `soon`.
+ */
+export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTab }>> = {
+  'OPE-09': { route: '/[locale]/finance/[eventId]', tab: 'payouts' },
+  'ORG-18': { route: '/[locale]/finance/[eventId]', tab: 'payouts' },
+  'ORG-19': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
+  'SUP-09': { route: '/[locale]/finance/[eventId]', tab: 'cash' },
+  'MCH-07': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
+};
+
+/**
+ * Entrées dont la page actuelle est une impasse : la barre les grise tant que l'écran n'est pas servi.
+ * MCH-02 : `/sales` sans `eventId` n'affiche rien et le rôle MERCHANT_ADMIN n'a pas `listEvents`.
+ */
+const DEAD_END: ReadonlySet<string> = new Set(['MCH-02']);
+
+const stripLocale = (pathname: string): string => pathname.replace(/^\/(fr|en)(?=\/|$)/, '');
+
+const isParam = (segment: string): boolean => /^\[.+\]$/.test(segment);
+
+/** `eventId` de la route courante, quand la page courante est servie par une route à `[eventId]`. */
+export function eventIdFromPath(pathname: string): string | undefined {
+  const path = stripLocale(pathname);
+  const entry = findByRoute(path);
+  if (!entry?.route) return undefined;
+  const segments = entry.route.split('/').filter(Boolean).slice(1); // sans `[locale]`
+  const parts = path.split('/').filter(Boolean);
+  const index = segments.indexOf('[eventId]');
+  return index >= 0 ? parts[index] : undefined;
+}
+
+/** Entrée de barre dont la page courante est l'écran ou l'un de ses écrans de détail. */
+function currentId(entries: readonly ScreenMapEntry[], path: string): string | undefined {
+  const cur = findByRoute(path);
+  if (!cur) return undefined;
+  if (entries.some((e) => e.id === cur.id)) return cur.id;
+  if (cur.route === null) return undefined;
+  let best: ScreenMapEntry | undefined;
+  for (const e of entries) {
+    if (e.route === null || e.route === '/[locale]') continue;
+    if (cur.route.startsWith(`${e.route}/`) && (!best || e.route.length > best.route!.length)) {
+      best = e;
+    }
+  }
+  return best?.id;
+}
+
+function resolveRoute(route: string, locale: Locale, eventId: string | undefined): string | null {
+  const segments = route.split('/').filter(Boolean).slice(1);
+  const out: string[] = [];
+  for (const [i, seg] of segments.entries()) {
+    if (!isParam(seg)) {
+      out.push(seg);
+    } else if (seg === '[eventId]' && eventId) {
+      out.push(eventId);
+    } else if (seg === '[eventId]') {
+      return null;
+    } else {
+      // Autre paramètre : la liste parente, si une page la sert.
+      const parent = `/[locale]${i > 0 ? `/${segments.slice(0, i).join('/')}` : ''}`;
+      return SCREEN_MAP.some((e) => e.route === parent)
+        ? resolveRoute(parent, locale, eventId)
+        : null;
+    }
+  }
+  return `/${[locale, ...out].join('/')}`;
+}
+
+function label(entry: ScreenMapEntry, locale: Locale, t: TFunction): string {
+  const key = NAV_LABEL_KEYS[entry.id];
+  if (key) return t(key);
+  return locale === 'fr' ? entry.title_fr : entry.title_en;
+}
+
+/**
+ * Barre latérale d'un profil, calculée depuis la carte des écrans et les droits actuels. Aucun appel d'API,
+ * aucune garde : griser n'est pas protéger (C-005). `search` sert seulement à repérer l'onglet courant.
+ */
+export function buildNav(
+  profile: Profile,
+  can: (op: OperationId) => boolean,
+  pathname: string,
+  locale: Locale,
+  t: TFunction,
+  search = '',
+): NavItem[] {
+  const path = stripLocale(pathname);
+  const eventId = eventIdFromPath(pathname);
+  const entries = SCREEN_MAP.filter((e) => e.nav?.profiles.includes(profile)).sort(
+    (a, b) =>
+      GROUP_ORDER.indexOf(a.nav!.group) - GROUP_ORDER.indexOf(b.nav!.group) ||
+      a.nav!.order - b.nav!.order,
+  );
+  const cur = findByRoute(path);
+  const curTab = new URLSearchParams(search).get('tab');
+  const curId = currentId(entries, path);
+
+  const items = entries.map((e): NavItem => {
+    const base = { id: e.id, label: label(e, locale, t), icon: NAV_ICONS[e.id] ?? 'file-text' };
+    const group = e.nav!.group;
+    const served = TAB_SERVED[e.id];
+    const soon = (): NavItem => ({ ...base, group, href: null, state: 'soon' });
+    if (DEAD_END.has(e.id)) return soon();
+
+    const route = served?.route ?? e.route;
+    const ops: readonly OperationId[] = served
+      ? (FINANCE_TABS.find((tab) => tab.key === served.tab)?.ops ?? [])
+      : e.operations;
+    if ((e.classement === 'manquant' && !served) || route === null) return soon();
+    const href = resolveRoute(route, locale, eventId);
+    if (href === null) return soon();
+    if (!ops.every((op) => can(op))) return { ...base, group, href: null, state: 'forbidden' };
+    const target = served ? `${href}?tab=${served.tab}` : href;
+    const isCurrent = served
+      ? cur?.route === served.route && curTab === served.tab
+      : curId === e.id;
+    return { ...base, group, href: target, state: isCurrent ? 'current' : 'active' };
+  });
+
+  // Sans événement choisi, le groupe `event` ne garde que les écrans qui n'en demandent pas.
+  return items.filter(
+    (i) =>
+      i.group !== 'event' || eventId !== undefined || i.state === 'active' || i.state === 'current',
+  );
+}

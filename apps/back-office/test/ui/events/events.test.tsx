@@ -34,8 +34,8 @@ describe('liste des événements', () => {
       'href',
       '/fr/events/' + EV.event_id,
     );
-    // 15:00 UTC = 05/12 00:00 à Tokyo
-    expect(screen.getByText(/05\/12\/2026/)).toBeInTheDocument();
+    // 15:00 UTC = 5 déc., 00:00 à Tokyo (l'année n'apparaît que si elle diffère de l'année courante)
+    expect(screen.getByText(/^5 déc\.(?: 2026)?, 00:00$/)).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith(
       'listEvents',
       expect.objectContaining({ operator_id: DEMO_OPERATOR_ID, limit: 50 }),
@@ -101,6 +101,11 @@ describe("fiche d'un événement", () => {
     renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
     expect(await screen.findByRole('heading', { name: 'Festival Test' })).toBeInTheDocument();
     expect(await screen.findByText("Fenêtre d'annulation (minutes)")).toBeInTheDocument();
+    // piste des six étapes : LIVE est l'étape en cours
+    expect(
+      screen.getAllByRole('listitem').filter((li) => li.getAttribute('aria-current') === 'step'),
+    ).toHaveLength(1);
+    expect(screen.getByText('Étape 2 sur 6')).toBeInTheDocument();
     expect(screen.getByText('custom_key')).toBeInTheDocument();
     expect(screen.getByText('{"a":1}')).toBeInTheDocument();
     expect(screen.getByText('Provisoire')).toBeInTheDocument();

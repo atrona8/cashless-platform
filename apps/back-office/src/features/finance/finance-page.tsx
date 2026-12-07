@@ -1,9 +1,10 @@
 'use client';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AccessDenied } from '@/components/access-denied';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
+import { Banner } from '@/components/ui/banner';
+import { Tabs } from '@/components/ui/tabs';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { BalancesTab } from './balances-tab';
@@ -52,6 +53,7 @@ export function FinancePage({ eventId }: { eventId: string }) {
     <div>
       <PageHeader
         title={ev ? `${t('title')} — ${ev.name}` : t('title')}
+        back={{ href: `/${locale}/events/${eventId}`, label: t('back') }}
         subtitle={
           ev
             ? t('event.meta', {
@@ -62,26 +64,20 @@ export function FinancePage({ eventId }: { eventId: string }) {
             : undefined
         }
       />
-      <p className="mb-4 text-sm text-slate-600">{t('readonly')}</p>
-      <nav
-        aria-label={t('tabs.label')}
-        className="mb-6 flex flex-wrap gap-2 border-b border-slate-200"
-      >
-        {allowed.map((tab) => (
-          <Link
-            key={tab.key}
-            href={`/${locale}/finance/${eventId}?tab=${tab.key}`}
-            aria-current={!forbiddenTab && tab.key === current ? 'page' : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${
-              !forbiddenTab && tab.key === current
-                ? 'border-blue-600 font-medium text-blue-700'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {t(`tab.${tab.key}`)}
-          </Link>
-        ))}
-      </nav>
+      <Banner tone="info" className="mb-4">
+        {t('readonly')}
+      </Banner>
+      <div className="mb-6">
+        <Tabs
+          label={t('tabs.label')}
+          current={forbiddenTab ? '' : current}
+          items={allowed.map((tab) => ({
+            key: tab.key,
+            label: t(`tab.${tab.key}`),
+            href: `/${locale}/finance/${eventId}?tab=${tab.key}`,
+          }))}
+        />
+      </div>
       {forbiddenTab ? (
         <AccessDenied />
       ) : event.error ? (
@@ -89,7 +85,7 @@ export function FinancePage({ eventId }: { eventId: string }) {
       ) : ev ? (
         renderTab(current, ev)
       ) : (
-        <p className="text-sm text-slate-600">{t('event.loading')}</p>
+        <p className="text-sm text-ink2">{t('event.loading')}</p>
       )}
     </div>
   );

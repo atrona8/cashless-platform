@@ -64,6 +64,14 @@ describe('liste des bracelets', () => {
 });
 
 describe('fiche d un bracelet', () => {
+  it('état en mot coloré dans l en-tête, sans attribut style', async () => {
+    get.mockResolvedValue({ ...media('BLACKLISTED'), status_history: [] });
+    const { container } = renderWithShell(<MediaDetail mediaId={ID} />, { roles: ['SUPERVISOR'] });
+    const word = await screen.findByText('En liste noire', { selector: 'span' });
+    expect(word.className).toMatch(/text-red/);
+    expect(container.querySelector('[style]')).toBeNull();
+  });
+
   it('rend l historique, sans identité', async () => {
     get.mockResolvedValue({
       ...media('BLACKLISTED'),

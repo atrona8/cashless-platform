@@ -1,0 +1,206 @@
+# Guide pour l'IA qui code le back-office cashless
+
+Ce guide s'adresse à l'IA (ou au développeur) qui code le back-office web à partir de ce dossier. Le lire en entier avant d'écrire du code. Il complète `LISEZ_MOI.md`.
+
+Version du 4 décembre 2026, maquette PC v2, SPEC 2.0 (ADR-01 à ADR-296). 62 écrans, format ordinateur 1440 × 900.
+
+---
+
+## 1. Ce que contient le dossier, et quelle source croire
+
+| Besoin | Source à lire | Remarque |
+|---|---|---|
+| À quoi ressemble un écran | `png/<CODE>.png` | Image exacte, 1440 px de large. Fait foi pour l'apparence. |
+| Mesures, couleurs, polices, espacements | `html/styles.css`, `tokens.json` | Fait foi pour les valeurs. Ne pas mesurer les PNG au pixel. |
+| Structure HTML d'un écran | `html/<CODE>.html` | Montre la mise en page ; **ne pas recopier** : reconstruire avec des composants (§4). |
+| Comportement : URL, accès, états, actions, erreurs | `screens.json` | Fait foi pour le comportement. |
+| Règles métier transverses | `Carte_navigation_back-office_PC_v2.pdf` | Cycle de l'événement, demandes à deux, versements, matrice « qui fait quoi », catalogue des erreurs. |
+| Textes, règles fines, exemples | `Maquettes_back-office_PC_v2.pdf` | Chaque écran y est annoté : objectif, vient de, mène à, règles et textes. |
+| Import Figma | `figma/` | Pour le designer. L'IA n'en a pas besoin. |
+
+En cas de contradiction : `screens.json` et la carte de navigation l'emportent pour le comportement, les PNG et `styles.css` pour l'apparence. Signaler toute contradiction au lieu de trancher.
+
+## 2. Lire `screens.json`
+
+Un tableau de 62 objets, dans l'ordre des interactions, groupés par profil (COM, PLT, OPE, ORG, SUP, MCH).
+
+| Champ | Contenu | Usage dans le code |
+|---|---|---|
+| `id` | Code de l'écran, par exemple `ORG-17`. | Nom du composant de page et des tests. |
+| `profil`, `profil_nom`, `role` | Profil et rôle qui ouvrent l'écran. | Garde d'accès de la route. |
+| `titre`, `objectif` | Titre de la page et ce que l'utilisateur vient y faire. | Titre de page, fil d'Ariane. |
+| `url` | Chemin proposé. `{evt}`, `{mch}`, `{org}`, `{serial}`… sont des identifiants ; `?x=` des paramètres de requête. | Table des routes. |
+| `acces` | Qui peut ouvrir l'écran, et sur quelle portée. | Garde d'accès et filtrage des données. |
+| `etats` | Ce que l'écran peut montrer (vide, chargement, lecture seule, attente d'une seconde personne…). | Un rendu par état ; un test par état. |
+| `actions[]` | `action` (bouton ou lien), `cible` (écran ou effet), `condition` (quand l'action est possible, ou son effet). | Boutons, liens, désactivation conditionnelle. |
+| `erreurs[]` | `code` (code HTTP, ProblemCode ou code SQL CLxxx), `cas`, `message` (texte affiché). | Correspondance code d'erreur → message, à l'endroit indiqué. |
+| `vient_de`, `mene_a` | Écrans d'origine et de destination. | Navigation, bouton retour. |
+| `regles` | Règles, textes et cas particuliers de l'écran. | À implémenter tels quels. |
+| `statut_v2`, `changements_spec2` | Nouveau, modifié ou inchangé par rapport à la v1, et pourquoi. | Information seulement. |
+| `fichiers` | Chemins du SVG, du PNG et du HTML de l'écran. | Référence. |
+
+Les codes OPE-10, ORG-14 et SUP-05 n'existent plus : ne pas les créer.
+
+## 3. Architecture conseillée
+
+La pile technique est libre ; ce qui suit vaut pour toute pile d'interface web à composants.
+
+- **Une route par écran**, depuis le champ `url`. Les fenêtres (ORG-12, MCH-06) ont leur URL mais s'ouvrent au-dessus de l'écran d'origine.
+- **Une garde d'accès par route**, depuis `role` et `acces`. Le rôle, la portée et le prestataire viennent de l'API (relus en base à chaque requête), jamais du jeton côté navigateur. Un objet hors de la portée répond 404 : afficher « introuvable », sans détail.
+- **Une coque par profil** : barre latérale, barre du haut, zone de contenu (§4). Les écrans COM-01 à COM-03 n'ont pas de coque.
+- **Une couche d'accès à l'API** qui gère : clé d'idempotence sur chaque écriture, réponse 202 des actions à deux, traduction des erreurs (§5.5).
+- **Données factices** pour commencer : reprendre les données visibles dans les PNG (mêmes noms, montants, dates). Ne pas inventer de points d'accès d'API : le contrat OpenAPI n'est pas encore aligné sur la SPEC 2.0. Écrire une API simulée derrière une interface, à remplacer plus tard.
+- **Textes en français**, prêts pour l'anglais (sélecteur FR / EN dans la barre du haut) : tous les textes dans des fichiers de traduction.
+
+### Barre latérale par profil
+
+| Profil | Rôle | Entrées, dans l'ordre |
+|---|---|---|
+| PLT Plateforme | PLATFORM_ADMIN | PLT-01 Vue d'ensemble, PLT-02 Prestataires, PLT-05 Législation, PLT-07 Redevance, PLT-08 Jours ouvrés, PLT-09 Identité et SMS ; groupe Contrôle : COM-04 Approbations, COM-06 Journal d'audit |
+| OPE Prestataire | OPERATOR_ADMIN | OPE-01 Tableau de bord, OPE-02 Organisateurs, OPE-07 Réglages des événements, OPE-06 App festivalier, OPE-12 Grand livre de l'app, OPE-08 Clés des bracelets, OPE-09 Versements ; groupe Contrôle : COM-04, COM-06, OPE-11 Préférences |
+| ORG Organisateur | ORGANIZER_ADMIN | ORG-01 Mes événements ; groupe au nom de l'événement choisi : ORG-03 Vue d'ensemble, ORG-06 Commerçants, ORG-09 Terminaux, ORG-11 Personnel, ORG-13 Bracelets, ORG-15 Anomalies, ORG-17 Clôture, ORG-18 Versements, ORG-19 Relevés et exports, ORG-04 Réglages ; groupe Contrôle : COM-04 |
+| SUP Superviseur | SUPERVISOR | SUP-01 Supervision, SUP-02 Appels des stands, SUP-03 Terminaux, SUP-06 Bracelets, SUP-07 Personnel bloqué, SUP-08 Ventes, SUP-09 Caisses ; groupe Contrôle : COM-04 |
+| MCH Commerçant | MERCHANT_ADMIN | MCH-01 Tableau de bord, MCH-02 Ventes, MCH-04 Vendeurs, MCH-06 Catalogue, MCH-07 Relevés et versements, MCH-08 Administrateurs |
+
+En haut de la barre : le sélecteur d'espace (COM-03), pour qui a plusieurs rôles. En bas : la personne connectée (lien vers COM-07). Les pastilles de nombre (anomalies, approbations) viennent de l'API.
+
+## 4. Composants à construire
+
+Construire ces composants une fois, puis assembler les écrans. La classe CSS de la maquette permet de retrouver le style dans `styles.css`.
+
+| Composant | Classe CSS | Exemples d'écrans |
+|---|---|---|
+| Coque : barre latérale, groupes, entrée active, pastille de nombre | `.app`, `.side`, `.nav`, `.grp`, `.cnt` | 59 écrans (tous sauf COM-01 à COM-03) |
+| Sélecteur d'espace | `.space` | Tous les écrans avec coque |
+| Barre du haut : fil d'Ariane, sélecteur d'événement et son étape, recherche, cloche, tampon des approbations, langue | `.top`, `.crumb`, `.ctx`, `.iconbtn`, `.lang` | Tous les écrans avec coque |
+| Page de connexion en deux panneaux | `.login` | COM-01, COM-02, COM-03 |
+| En-tête de page : titre, sous-titre, actions, lien retour | `.ph`, `.back`, `.acts` | Presque tous |
+| Carte (encadré blanc) avec en-tête et pied | `.box`, `.hd`, `.bd`, `.ft` | Presque tous |
+| Tableau de données, avec recherche et filtres | `.tw`, `.bar`, `.search`, `.sel` | COM-04, COM-06, MCH-02, OPE-02, ORG-01, ORG-09, PLT-02, SUP-08… |
+| Liste à lignes (titre, sous-titre, montant, chevron) | `.lrow`, `.chev` | COM-03, COM-04, OPE-01, ORG-03… |
+| Chiffres clés (carte de chiffres) | `.figs`, `.fig` | MCH-01, OPE-01, OPE-12, ORG-03, ORG-15, PLT-01, SUP-01 |
+| Histogramme horizontal ou vertical | `.hb`, `.hbx` | MCH-01, ORG-03 |
+| Jauge | `.meter` | ORG-05 |
+| Onglets | `.tabs` | COM-04, OPE-04, OPE-09, ORG-04, ORG-18, PLT-07, SUP-03… |
+| Liste clé-valeur | `.kv`, `.dl` | OPE-05, OPE-12, ORG-13, ORG-16, SUP-02, SUP-04… |
+| Formulaire : champ, aide, unité, liste déroulante | `.form`, `.f`, `.hint`, `.u`, `.dd` | ORG-02, ORG-04, ORG-05, ORG-07, OPE-05, PLT-04, PLT-06… |
+| Choix exclusif en cartes (radio) | `.radio`, `.ro`, `.dot` | ORG-02, ORG-04, ORG-07, OPE-06, PLT-04, MCH-05 |
+| Bouton segmenté | `.seg` | COM-01, COM-07, OPE-05, ORG-07 |
+| Case à cocher, interrupteur | `.chk`, `.switch` | ORG-05, ORG-08, ORG-10, ORG-20, PLT-06 |
+| Boutons : principal, secondaire, discret, danger | `.btn`, `.pri`, `.ghost` | Partout |
+| État en mot coloré (pas de pastille ronde) | `.st-ok`, `.st-warn`, `.st-bad`, `.st-gold`, `.st-n` | Partout |
+| Bandeau d'information ou d'alerte | `.note`, `.info` | COM-05, OPE-06, OPE-12, ORG-04, ORG-17, ORG-20… |
+| Liste de conditions (remplie, non remplie, en attente) | `.cond` | COM-05, ORG-17, PLT-01 |
+| **Piste des six étapes de l'événement** | `.track` | ORG-03, ORG-17 |
+| **Talon à deux signatures** (demande, seconde personne) | `.stub` | COM-05, ORG-16 |
+| Fenêtre au-dessus de la page, avec fond assombri | `.modal`, `.scrim` | ORG-12, MCH-06 |
+| Code QR et code d'enrôlement | `.qr` | ORG-10 |
+
+Le talon à deux signatures et les états en mots colorés sont la signature visuelle du produit : les reproduire fidèlement. L'or (`--gold`) est réservé à l'action attendue de l'utilisateur ; ne pas l'utiliser comme décoration.
+
+## 5. Règles communes à respecter partout
+
+### 5.1 Session et accès
+
+- Connexion par le serveur d'identité (COM-01). Session expirée : retour à COM-01 avec `?retour=<page>`, puis retour à la page.
+- Les rôles CASHIER, VENDOR et PERSONALIZER n'ont pas accès au back-office (message de COM-01).
+- Personne ne s'attribue un rôle ni n'élargit ses droits. Une personne ne peut pas être caissier et superviseur du même événement (409).
+
+### 5.2 Demandes à deux personnes
+
+- Une action sensible crée une demande (réponse 202, état PENDING, valable 24 h) au lieu de s'exécuter.
+- La demande apparaît dans COM-04 ; la seconde personne la décide dans COM-05 (talon à deux signatures).
+- États : PENDING, EXECUTED, FAILED, REJECTED, EXPIRED. L'auteur ne peut jamais valider sa propre demande (APPROVAL_INVALID, CL023).
+- La liste des 17 actions concernées, avec auteur et valideur, est partie 4 de la carte de navigation. Exemples : passage en cours, au règlement et à la clôture d'un événement (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), réglages d'un événement en cours, nouvelle version de contrat, clés des bracelets, annulation d'une vente.
+- Après l'envoi, l'écran d'origine montre l'état « en attente d'une seconde personne » et ne permet pas d'envoyer une seconde demande identique.
+
+### 5.3 Cycle de l'événement
+
+Six étapes, sans retour en arrière : Brouillon (DRAFT), En cours (LIVE), Fin des ventes (CLOSING), Rapprochement (RECONCILING), Règlement (SETTLING), Clôturé (CLOSED).
+
+- Les passages en cours, au règlement et à la clôture se font à deux ; la fin des ventes et le rapprochement se font seuls.
+- En Brouillon, tout réglage se fait seul ; à partir d'En cours, les réglages passent par une demande à deux ; à partir de Fin des ventes, tout est en lecture seule.
+- Rappels : 1 h après la fin prévue, puis toutes les 6 h, puis chaque jour ; après 3 rappels, le prestataire est alerté (OPE-01) mais ne peut pas avancer à la place de l'organisateur.
+- La piste des étapes (`.track`) et le sélecteur d'événement de la barre du haut affichent l'étape courante.
+- Tableau complet (ventes, guichet, app, rappels par étape) : partie 3 de la carte de navigation.
+
+### 5.4 Versements
+
+- Règle générale : celui qui paie valide.
+- Exceptions : la redevance est validée par la plateforme ; les versements des commerçants sont toujours validés par l'organisateur ; un versement à soi-même est écrit par le système.
+- Un versement ne dépasse jamais ce qui est dû (PAYOUT_EXCEEDS_ENTITLEMENT, CL055).
+- Détail : partie 5 de la carte de navigation, écrans OPE-09, ORG-18, PLT-07, MCH-07.
+
+### 5.5 Erreurs
+
+Les textes des lignes 403, 404 et 429 sont des propositions ; les autres viennent de la carte de navigation.
+
+| Cas | Comportement |
+|---|---|
+| 401 | Session expirée : retour à COM-01 avec `?retour=`. |
+| 403 FORBIDDEN | Entrée absente du menu ; URL directe refusée avec « Vous n'avez pas accès à cette page. », sans détail. |
+| 404 NOT_FOUND | « Introuvable. » ; même réponse pour un objet d'un autre prestataire. |
+| 409 (CONFLICT_STATE, EVENT_TRANSITION_INVALID…) | Recharger les données et afficher le message de l'écran. |
+| 422 VALIDATION_FAILED | Message sous le champ concerné ; garder la saisie. |
+| 429 | « Trop de demandes, réessayez dans un instant. » |
+| 500 | « Une erreur est survenue. Référence : `<X-Request-Id>`. » ; garder la saisie. |
+| Navigateur hors connexion | Bandeau « Connexion perdue. Les données affichées datent de HH:MM. » ; boutons d'écriture désactivés. |
+
+Les messages propres à chaque écran sont dans `screens.json` (`erreurs`). Chaque bouton qui écrit envoie une clé d'idempotence et reste désactivé pendant l'envoi.
+
+### 5.6 Formats
+
+- Montants : francs CFA (XOF), entiers, séparateur de milliers espace insécable, suffixe « F » (exemple : `1 184 500 F`). Les montants négatifs s'écrivent avec le signe moins (`−2 000 F`).
+- Dates : `4 déc., 10:12` dans les listes ; `4 décembre 2026` dans les textes. Fuseau du pays de l'événement (Africa/Dakar pour le Sénégal).
+- Chiffres dans les cartes de chiffres et les montants mis en avant : police Outfit. Reste de l'interface : Public Sans.
+- Icônes : Lucide, trait 2 px.
+
+## 6. Ordre de développement conseillé
+
+1. **Socle** : jetons de `tokens.json` et `styles.css`, polices, icônes, composants de base (bouton, champ, carte, tableau, état coloré, bandeau).
+2. **Authentification et coque** : COM-01, COM-02, COM-03, puis la coque (barre latérale par profil, barre du haut), les gardes d'accès et COM-07 Mon compte.
+3. **Demandes à deux** : COM-04, COM-05, le talon à deux signatures et la gestion de la réponse 202. Beaucoup d'écrans en dépendent.
+4. **Organisateur** (le plus gros profil, 19 écrans) : ORG-01 à ORG-05 et ORG-20 (événement et réglages), ORG-06 à ORG-08 (commerçants), ORG-09 à ORG-12 (terminaux et personnel), ORG-13, ORG-15, ORG-16 (bracelets et anomalies), ORG-17 (clôture), ORG-18, ORG-19 (versements, relevés).
+5. **Superviseur** : SUP-01 à SUP-09.
+6. **Commerçant** : MCH-01 à MCH-08.
+7. **Prestataire** : OPE-01 à OPE-09, OPE-11, OPE-12.
+8. **Plateforme** : PLT-01 à PLT-09, puis COM-06 Journal d'audit.
+
+Pour chaque lot : coder les écrans dans l'ordre de `screens.json`, puis passer la liste de contrôle (§7).
+
+## 7. Liste de contrôle pour chaque écran
+
+- [ ] L'écran ressemble au PNG à 1440 × 900 : disposition, textes, couleurs, polices, états colorés.
+- [ ] La route correspond au champ `url` ; le fil d'Ariane et l'entrée active de la barre latérale sont justes.
+- [ ] La garde d'accès refuse les autres rôles et les objets hors portée (403 ou 404).
+- [ ] Chaque état de `etats` est affiché et testé (y compris vide, chargement, lecture seule, attente d'une seconde personne).
+- [ ] Chaque action de `actions` existe, mène à la bonne `cible` et respecte sa `condition` (désactivée ou masquée sinon).
+- [ ] Chaque erreur de `erreurs` affiche son `message` au bon endroit.
+- [ ] Les règles de `regles` sont appliquées.
+- [ ] Les écritures envoient une clé d'idempotence ; les actions à deux créent une demande et affichent l'attente.
+- [ ] Les montants et les dates suivent les formats du §5.6.
+- [ ] Les textes sont dans les fichiers de traduction.
+- [ ] La navigation au clavier fonctionne, le focus est visible, les champs ont une étiquette.
+
+## 8. Ce qui n'est pas encore figé : demander avant de décider
+
+- **URL** : toutes sont des propositions.
+- **Codes d'erreur** : ceux marqués « proposé » dans le catalogue de la carte de navigation (partie 7) ne sont pas encore dans la SPEC ni dans le contrat d'API.
+- **Contrat d'API** : pas encore aligné sur la SPEC 2.0. Ne pas deviner les points d'accès ; travailler sur une API simulée.
+- **Données** : toutes fictives (Teranga Cashless, Sabar Productions, Nuits de Gorée 2026…). Les choix d'exemple (Sénégal en « Achat sur bracelet et QR », Teranga Cashless en « Achat sur bracelet ») ne sont pas des décisions.
+- **Tablette et téléphone** : `styles.css` contient des règles responsive (requêtes de conteneur à 1279, 1023 et 699 px), mais les maquettes tablette et téléphone ne sont pas encore à jour. Coder d'abord pour ordinateur ; ne pas figer le responsive.
+- **Durée de session** : proposée à 8 h, et 30 min sans activité ; à confirmer.
+
+## 9. Messages types à donner à l'IA
+
+Pour démarrer :
+
+> Lis `GUIDE_IA_CODAGE.md` en entier, puis `screens.json`. Propose l'architecture (pile, structure des dossiers, routes, gardes d'accès, couche d'API simulée) et la liste des composants du §4. Attends ma validation avant de coder.
+
+Pour un lot d'écrans :
+
+> Code les écrans ORG-01 à ORG-05 et ORG-20. Pour chacun, suis le PNG pour l'apparence et `screens.json` pour le comportement. Réutilise les composants existants. À la fin, passe la liste de contrôle du §7 écran par écran et dis-moi ce qui reste.
+
+Pour vérifier :
+
+> Compare la capture de ton écran ORG-17 à `png/ORG-17.png` et liste les écarts (disposition, textes, couleurs, états). Corrige-les.

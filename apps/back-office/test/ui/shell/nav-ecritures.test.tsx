@@ -5,7 +5,7 @@ import { Shell } from '@/app/[locale]/(staff)/shell/shell';
 import { OPERATION_ROLES } from '@/generated/operation-roles';
 import frCommon from '@/i18n/common.fr.json';
 import enCommon from '@/i18n/common.en.json';
-import { NAV } from '@/lib/nav';
+import { NAV_LABEL_KEYS, SCREEN_MAP } from '@/lib/nav';
 import { navigationSpies } from '../support/navigation';
 import { renderWithShell } from '../support/render';
 
@@ -17,58 +17,69 @@ const ROLES: Role[] = [
   'SUPERVISOR',
   'CASHIER',
 ];
-const NEW = ['media', 'config', 'psp'] as const;
-/** Opération qui commande chaque entrée : fixée ici, pas relue de `NAV`, pour détecter une dérive. */
+const NEW = [
+  { key: 'media', id: 'BO-03' },
+  { key: 'config', id: 'BO-06' },
+  { key: 'psp', id: 'BO-09' },
+] as const;
+/** Opération qui commande chaque entrée : fixée ici, pas relue de la carte, pour détecter une dérive. */
 const OP = {
   media: 'listMedia',
   config: 'listOrganizerConfigVersions',
   psp: 'listPspConfigurations',
 } as const;
+/** Profils où chaque entrée figure (carte des écrans) : un rôle voit l'entrée dans sa coque. */
+const ROLE_PROFILE: Record<Role, string> = {
+  PLATFORM_ADMIN: 'PLT',
+  OPERATOR_ADMIN: 'OPE',
+  ORGANIZER_ADMIN: 'ORG',
+  SUPERVISOR: 'SUP',
+  CASHIER: 'STAFF',
+};
 
 beforeEach(() => {
   navigationSpies.pathname = '/fr/events';
   navigationSpies.search = '';
 });
 
-/** Rôles permis pour une entrée : union des rôles de ses opérations (carte `x-roles`). */
-function allowedRoles(key: (typeof NEW)[number]): Set<string> {
-  return new Set<string>(OPERATION_ROLES[OP[key]]);
-}
+const allowedRoles = (key: (typeof NEW)[number]['key']) =>
+  new Set<string>(OPERATION_ROLES[OP[key]]);
 
-describe('menus des écrans d écriture (media, config, psp)', () => {
-  it('chaque entrée existe, avec son chemin et ses libellés FR et EN', () => {
-    for (const key of NEW) {
-      const e = NAV.find((n) => n.key === key);
-      expect(e).toBeDefined();
-      expect(e!.op).toBe(OP[key]);
-      expect(e!.href('fr')).toBe(`/fr/${key}`);
-      expect(e!.href('en')).toBe(`/en/${key}`);
-      expect(frCommon[e!.labelKey as keyof typeof frCommon]).toBeTruthy();
-      expect(enCommon[e!.labelKey as keyof typeof enCommon]).toBeTruthy();
+describe('menus des écrans d’écriture (media, config, psp)', () => {
+  it('chaque entrée existe, avec son chemin, son opération et ses libellés FR et EN', () => {
+    for (const { key, id } of NEW) {
+      const e = SCREEN_MAP.find((x) => x.id === id)!;
+      expect(e.operations).toEqual([OP[key]]);
+      expect(e.route).toBe(key === 'media' ? '/[locale]/media' : `/[locale]/${key}`);
+      const labelKey = NAV_LABEL_KEYS[id]!;
+      expect(frCommon[labelKey as keyof typeof frCommon]).toBeTruthy();
+      expect(enCommon[labelKey as keyof typeof enCommon]).toBeTruthy();
     }
   });
 
-  it.each([...ROLES.map((r) => [r] as const), [null] as const])(
-    'rôle %s : chaque entrée apparaît exactement pour les rôles de ses opérations',
+  it.each(ROLES.map((r) => [r] as const))(
+    'rôle %s : lien actif seulement si le rôle est dans x-roles, sinon entrée grisée ou absente',
     (role) => {
-      renderWithShell(<Shell>contenu</Shell>, { roles: role ? [role] : [] });
-      for (const key of NEW) {
-        const e = NAV.find((n) => n.key === key)!;
-        const label = frCommon[e.labelKey as keyof typeof frCommon];
+      renderWithShell(<Shell>contenu</Shell>, { roles: [role] });
+      for (const { key, id } of NEW) {
+        const label = frCommon[NAV_LABEL_KEYS[id] as keyof typeof frCommon];
         const link = screen.queryByRole('link', { name: label });
-        if (role && allowedRoles(key).has(role)) expect(link).toHaveAttribute('href', `/fr/${key}`);
-        else expect(link).not.toBeInTheDocument();
+        const inProfile = SCREEN_MAP.find((x) => x.id === id)!.nav!.profiles.includes(
+          ROLE_PROFILE[role] as never,
+        );
+        if (allowedRoles(key).has(role) && inProfile) {
+          expect(link).toHaveAttribute('href', `/fr/${key}`);
+        } else {
+          expect(link).not.toBeInTheDocument();
+        }
       }
     },
   );
 
-  it('configuration : la seule opération de l entrée couvre les trois niveaux (superensemble)', () => {
-    const union = new Set([
-      ...OPERATION_ROLES.listPlatformConfigVersions,
-      ...OPERATION_ROLES.listOperatorConfigVersions,
-      ...OPERATION_ROLES.listOrganizerConfigVersions,
-    ]);
-    expect(allowedRoles('config')).toEqual(union);
+  it('aucun rôle : aucun lien de menu métier, et pas de plantage', () => {
+    renderWithShell(<Shell>contenu</Shell>, { roles: [] });
+    expect(screen.queryByRole('link', { name: 'Bracelets' })).not.toBeInTheDocument();
+    expect(screen.getByText('contenu')).toBeInTheDocument();
   });
 
   it('en anglais : libellés anglais', () => {

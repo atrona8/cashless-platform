@@ -64,7 +64,7 @@ function List({ organizerId }: { organizerId: string }) {
       ) : null}
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
-        <p className="text-sm text-slate-600">{tc('loading')}</p>
+        <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<Psp>
           emptyText={t('list.empty')}
@@ -76,7 +76,7 @@ function List({ organizerId }: { organizerId: string }) {
               header: t('col.method'),
               cell: (p) => (
                 <Link
-                  className="text-blue-700 underline"
+                  className="text-ink underline"
                   href={`/${locale}/psp/config/${p.psp_config_id}`}
                 >
                   {enumLabel(t, 'method', p.method)}

@@ -28,13 +28,15 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
 
   const unavailable = error instanceof ApiFailure && UNAVAILABLE.has(failure.status);
   return (
-    <Banner tone="danger" className="flex items-center justify-between gap-4">
-      <span>{unavailable ? t('serviceUnavailable') : messageForFailure(failure, t)}</span>
-      {onRetry ? (
-        <Button variant="secondary" size="sm" onClick={onRetry}>
-          {t('actions.retry')}
-        </Button>
-      ) : null}
+    <Banner tone="danger">
+      <div className="flex items-center justify-between gap-4">
+        <span>{unavailable ? t('serviceUnavailable') : messageForFailure(failure, t)}</span>
+        {onRetry ? (
+          <Button variant="secondary" size="sm" onClick={onRetry}>
+            {t('actions.retry')}
+          </Button>
+        ) : null}
+      </div>
     </Banner>
   );
 }
