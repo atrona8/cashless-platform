@@ -1,18 +1,21 @@
 ---
 work_package_id: WP11
-title: "Demandes et réglages du prestataire"
+title: Demandes et réglages du prestataire
 dependencies: [WP06]
 requirement_refs:
-- "FR-011"
-- "FR-012"
-- "FR-013"
-- "FR-018"
-- "NFR-004"
+- FR-011
+- FR-012
+- FR-013
+- FR-018
+- NFR-004
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: fdf5d9bf0e9345a5097d572cb6906509e29b7691
+created_at: '2026-12-07T13:41:01.047799+00:00'
 subtasks: [T051, T052, T053, T054, T055]
-phase: "Phase 4 - Écrans"
+phase: Phase 4 - Écrans
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -21,21 +24,21 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/app-mode/
 create_intent:
-- "apps/back-office/src/app/[locale]/(staff)/app-mode/page.tsx"
-- "apps/back-office/src/features/app-mode/app-mode-screen.tsx"
-- "apps/back-office/test/ui/app-mode/app-mode.test.tsx"
+- apps/back-office/src/app/[locale]/(staff)/app-mode/page.tsx
+- apps/back-office/src/features/app-mode/app-mode-screen.tsx
+- apps/back-office/test/ui/app-mode/app-mode.test.tsx
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/approvals/**"
-- "apps/back-office/src/features/event-settings/**"
-- "apps/back-office/src/features/app-mode/**"
-- "apps/back-office/src/app/[locale]/(staff)/approvals/**"
-- "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/settings/**"
-- "apps/back-office/src/app/[locale]/(staff)/app-mode/**"
-- "apps/back-office/test/ui/approvals/**"
-- "apps/back-office/test/ui/event-settings/**"
-- "apps/back-office/test/ui/app-mode/**"
+- apps/back-office/src/features/approvals/**
+- apps/back-office/src/features/event-settings/**
+- apps/back-office/src/features/app-mode/**
+- apps/back-office/src/app/[locale]/(staff)/approvals/**
+- apps/back-office/src/app/[locale]/(staff)/events/[eventId]/settings/**
+- apps/back-office/src/app/[locale]/(staff)/app-mode/**
+- apps/back-office/test/ui/approvals/**
+- apps/back-office/test/ui/event-settings/**
+- apps/back-office/test/ui/app-mode/**
 role: implementer
 tags: []
 tracker_refs: []
