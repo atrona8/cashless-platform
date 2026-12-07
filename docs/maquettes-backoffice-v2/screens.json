@@ -223,8 +223,8 @@
    "La liste n’affiche que les demandes de ma portée (prestataire, organisateur, événement)."
   ],
   "changements_spec2": [
-   "Plus de demande de remboursement (ADR-292).",
-   "Nouvelles actions : passage en cours, au règlement et à la clôture (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), limites hors ligne (OFFLINE_LIMITS_CHANGE), moyens de paiement de l’app (APP_PSP_SELECTION) (ADR-295)."
+   "Plus de demande de remboursement (ADR-302).",
+   "Nouvelles actions : passage en cours, au règlement et à la clôture (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), limites hors ligne (OFFLINE_LIMITS_CHANGE), moyens de paiement de l’app (APP_PSP_SELECTION) (ADR-305)."
   ],
   "url": "/approbations?onglet=a-valider | mes-demandes | decidees",
   "acces": "Tout profil qui peut créer ou valider une action à deux personnes : plateforme, prestataire, organisateur, superviseur. Seulement les demandes de sa portée.",
@@ -274,7 +274,10 @@
   "vient_de": [
    "COM-04",
    "ORG-17",
-   "Notification"
+   "COM-08",
+   "OPE-14",
+   "OPE-15",
+   "ORG-21"
   ],
   "mene_a": [
    "COM-04 (demande « Exécutée » ou « Échouée »)",
@@ -288,8 +291,9 @@
    "Pour un passage d’étape, le bloc « Ce qui se passera » liste les écritures automatiques : elles sont irréversibles."
   ],
   "changements_spec2": [
-   "Exemple remplacé : le passage d’un événement au règlement, désormais à deux personnes (EVENT_SETTLE, ADR-295).",
-   "Un versement n’est plus une action à deux : il est préparé par le système puis validé par celui qui paie (ADR-296)."
+   "Exemple remplacé : le passage d’un événement au règlement, désormais à deux personnes (EVENT_SETTLE, ADR-305).",
+   "Un versement n’est plus une action à deux : il est préparé par le système puis validé par celui qui paie (ADR-306).",
+   "Nouvelles demandes d’origine : WALLET_UNBLOCK (OPE-14), KYC_REVOCATION (OPE-15, ORG-21)."
   ],
   "url": "/approbations/{demandeId}",
   "acces": "Auteur (lecture) ; valideur : rôle exigé par l’action, sur la même portée, différent de l’auteur.",
@@ -459,6 +463,57 @@
   }
  },
  {
+  "id": "COM-08",
+  "profil": "COM",
+  "profil_nom": "Commun à tous les profils",
+  "role": "Toute personne du back-office",
+  "titre": "Notifications",
+  "statut_v2": "nouveau",
+  "objectif": "Lister les rappels de clôture et les escalades annoncés par la cloche de la barre du haut.",
+  "vient_de": [
+   "Barre du haut (cloche)"
+  ],
+  "mene_a": [
+   "ORG-17",
+   "OPE-01"
+  ],
+  "regles": [
+   "Seulement deux sortes de notifications : rappels de clôture et escalades au prestataire (décision du 7 décembre 2026). Les demandes à valider restent au tampon des approbations (COM-04).",
+   "Rappels : une heure après la fin prévue, puis toutes les 6 h, puis chaque jour ; après trois rappels sans action, le prestataire est alerté (SPEC 2.0 §12.1). Envoi aussi par e-mail.",
+   "La cloche affiche le nombre de notifications non lues."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : la cloche était décrite dans les règles communes de la carte, sans panneau."
+  ],
+  "url": "/notifications (proposé)",
+  "acces": "Toute personne du back-office",
+  "etats": [
+   "Vide : « Aucune notification. »",
+   "Rappel n sur 3",
+   "Escalade au prestataire"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir la notification",
+    "cible": "ORG-17 (rappel) ou OPE-01 (escalade)",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle sans notification",
+    "message": "Page « Vous n’avez pas accès à cette page. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran défini dans screens.json, maquette à dessiner"
+  }
+ },
+ {
   "id": "PLT-01",
   "profil": "PLT",
   "profil_nom": "Administrateur de la plateforme",
@@ -473,7 +528,8 @@
   "mene_a": [
    "PLT-02",
    "PLT-07",
-   "COM-04"
+   "COM-04",
+   "PLT-10"
   ],
   "regles": [
    "Pas de grille de cartes : une ligne de chiffres, puis les listes à traiter.",
@@ -700,9 +756,9 @@
    "Modes de l’app, du plus étroit au plus large : Aucun usage, Achat sur bracelet, Achat sur bracelet et QR, Portefeuille de l’app."
   ],
   "changements_spec2": [
-   "Nouvelle colonne : modes de l’app permis dans le pays (app_modes_allowed) ; « Aucun usage » tant que l’avis écrit du juriste manque (ADR-296).",
-   "Nouvelle colonne : délai des versements par défaut (3 jours ouvrés, ADR-296).",
-   "Colonne « Réclamations tardives » retirée : la casse est définitive (ADR-292)."
+   "Nouvelle colonne : modes de l’app permis dans le pays (app_modes_allowed) ; « Aucun usage » tant que l’avis écrit du juriste manque (ADR-306).",
+   "Nouvelle colonne : délai des versements par défaut (3 jours ouvrés, ADR-306).",
+   "Colonne « Réclamations tardives » retirée : la casse est définitive (ADR-302)."
   ],
   "url": "/plateforme/legislation",
   "acces": "PLATFORM_ADMIN ; lecture seule pour les prestataires (accès par leur fiche).",
@@ -745,9 +801,9 @@
    "Avant l’envoi, l’écran liste les événements dont la configuration deviendrait hors bornes."
   ],
   "changements_spec2": [
-   "Bloc « App festivalier » : modes permis, cochés seulement avec l’avis écrit du juriste joint (ADR-296).",
-   "Délai des versements par défaut du pays (ADR-296).",
-   "Retirés : délai minimal de remboursement, réclamations tardives, destination « aucune casse » (ADR-292)."
+   "Bloc « App festivalier » : modes permis, cochés seulement avec l’avis écrit du juriste joint (ADR-306).",
+   "Délai des versements par défaut du pays (ADR-306).",
+   "Retirés : délai minimal de remboursement, réclamations tardives, destination « aucune casse » (ADR-302)."
   ],
   "url": "/plateforme/legislation/{pays}/nouvelle-version",
   "acces": "PLATFORM_ADMIN (auteur et valideur différents, JURISDICTION_LIMITS_CHANGE).",
@@ -798,14 +854,14 @@
    "Bloquer un versement (fenêtre)"
   ],
   "regles": [
-   "La plateforme valide, le prestataire paie et confirme (ADR-286, gardé par ADR-296).",
+   "La plateforme valide, le prestataire paie et confirme (ADR-296, gardé par ADR-306).",
    "Deux origines : les événements clôturés, et l’arrêté mensuel du grand livre de l’app de chaque prestataire.",
    "Contestation vers le haut : selon le réglage par prestataire, un versement peut être « Contesté » ou « Bloqué », avec motif et durée maximale.",
    "Bloquer exige un motif visible du prestataire."
   ],
   "changements_spec2": [
-   "Nouvelle ligne : la redevance de l’arrêté mensuel du grand livre de l’app (ADR-295).",
-   "Règle « celui qui paie valide » : la redevance reste l’exception, validée par la plateforme (ADR-296)."
+   "Nouvelle ligne : la redevance de l’arrêté mensuel du grand livre de l’app (ADR-305).",
+   "Règle « celui qui paie valide » : la redevance reste l’exception, validée par la plateforme (ADR-306)."
   ],
   "url": "/plateforme/redevance?onglet=a-valider",
   "acces": "PLATFORM_ADMIN : valide seulement la redevance (exception à « celui qui paie valide »).",
@@ -928,6 +984,78 @@
   }
  },
  {
+  "id": "PLT-10",
+  "profil": "PLT",
+  "profil_nom": "Plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Administrateurs de la plateforme",
+  "statut_v2": "nouveau",
+  "objectif": "Inviter un autre PLATFORM_ADMIN, renvoyer une invitation, retirer un administrateur.",
+  "vient_de": [
+   "PLT-01",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-02 (côté invité)",
+   "PLT-01"
+  ],
+  "regles": [
+   "Une seule personne agit, sans demande d’approbation (décision du 7 décembre 2026).",
+   "Personne ne s’attribue de rôle ni n’élargit ses droits ; le dernier PLATFORM_ADMIN ne peut pas être retiré (SPEC 2.0 §3.2).",
+   "L’invitation expire au bout de 72 h, comme dans COM-02.",
+   "Retirer : fenêtre de confirmation. Code d’erreur et texte du refus pour le dernier administrateur : à décider."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : la SPEC 2.0 §3.2 prévoit l’attribution et le retrait du rôle, sans écran dans la v2 d’origine."
+  ],
+  "url": "/plateforme/administrateurs (proposé)",
+  "acces": "PLATFORM_ADMIN",
+  "etats": [
+   "Liste : actif, invitation envoyée (expire le…), retiré",
+   "Un seul administrateur : « Retirer » inactif, raison affichée"
+  ],
+  "actions": [
+   {
+    "action": "Inviter un administrateur",
+    "cible": "COM-02 (côté invité)",
+    "condition": "adresse e-mail valide"
+   },
+   {
+    "action": "Renvoyer l’invitation",
+    "cible": "COM-02 (côté invité)",
+    "condition": "invitation non acceptée"
+   },
+   {
+    "action": "Retirer",
+    "cible": "Fenêtre de confirmation",
+    "condition": "pas le dernier PLATFORM_ADMIN, pas soi-même"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Adresse déjà administratrice",
+    "message": "« Cette adresse est déjà administratrice. »"
+   },
+   {
+    "code": "à décider",
+    "cas": "Retrait du dernier PLATFORM_ADMIN",
+    "message": "à décider"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran défini dans screens.json, maquette à dessiner"
+  }
+ },
+ {
   "id": "OPE-01",
   "profil": "OPE",
   "profil_nom": "Administrateur du prestataire",
@@ -937,21 +1065,24 @@
   "objectif": "Voir les événements en cours de ses organisateurs, les alertes et les versements à traiter.",
   "vient_de": [
    "COM-01",
-   "COM-03"
+   "COM-03",
+   "COM-08"
   ],
   "mene_a": [
    "OPE-04",
    "OPE-09",
    "OPE-12",
-   "COM-04"
+   "COM-04",
+   "OPE-13",
+   "OPE-15"
   ],
   "regles": [
    "Ordre : ce qui demande une action d’abord (escalades, anomalies de l’app, approbations, versements), puis l’activité.",
    "Une escalade de clôture arrive après trois rappels sans action à l’organisateur ; le prestataire contacte l’organisateur, il ne peut pas faire avancer l’événement à sa place."
   ],
   "changements_spec2": [
-   "Alerte de passerelle retirée (passerelle en V2, ADR-294).",
-   "Nouvelle alerte : escalade d’un rappel de clôture après trois rappels sans action (ADR-295).",
+   "Alerte de passerelle retirée (passerelle en V2, ADR-304).",
+   "Nouvelle alerte : escalade d’un rappel de clôture après trois rappels sans action (ADR-305).",
    "« Recharges » devient « Achats d’UV » ; achats dans l’app et au guichet distingués."
   ],
   "url": "/prestataire",
@@ -1010,7 +1141,7 @@
    "Le prestataire ne crée ni commerçant, ni vendeur, ni caissier, ni superviseur (décision Q1) : ces actions n’apparaissent pas dans ses écrans."
   ],
   "changements_spec2": [
-   "Colonne « Carte bancaire » retirée : les moyens de paiement sont ceux du prestataire, réglés une fois pour l’app (ADR-293).",
+   "Colonne « Carte bancaire » retirée : les moyens de paiement sont ceux du prestataire, réglés une fois pour l’app (ADR-303).",
    "Délai de versement par défaut : celui du pays (3 jours ouvrés)."
   ],
   "url": "/prestataire/organisateurs",
@@ -1053,7 +1184,7 @@
    "COM-02 (côté invité)"
   ],
   "regles": [
-   "L’invitation part par le compte e-mail du prestataire (ADR-277). Si aucun compte d’envoi n’est enregistré, le bouton est remplacé par un lien vers OPE-11.",
+   "L’invitation part par le compte e-mail du prestataire (ADR-287). Si aucun compte d’envoi n’est enregistré, le bouton est remplacé par un lien vers OPE-11.",
    "Après création : « Organisateur créé. Invitation envoyée à khady.sarr@sabar-prod.sn. » puis ouverture de la fiche pour créer le contrat."
   ],
   "changements_spec2": [],
@@ -1109,17 +1240,21 @@
   ],
   "regles": [
    "Onglets : Contrat, Versements, Événements, Administrateurs.",
-   "Réglages de la relation : délai de versement (défaut du pays), confirmation du virement à une ou deux personnes, contestation vers le haut."
+   "Réglages de la relation : délai de versement (défaut du pays), confirmation du virement à une ou deux personnes, contestation vers le haut.",
+   "Le prestataire invite seul le second ORGANIZER_ADMIN, sans demande d’approbation (décision du 7 décembre 2026) : sans second administrateur, EVENT_GO_LIVE, EVENT_SETTLE et EVENT_CLOSE ne peuvent pas être validés (« un autre ORGANIZER_ADMIN », carte p.4)."
   ],
   "changements_spec2": [
-   "Onglet « Moyens de paiement » retiré : ils sont réglés une fois par le prestataire (OPE-06, ADR-293).",
-   "Contrat sans assiette des frais ni payeur des contestations carte (retirés, ADR-292, ADR-295).",
-   "Versements : celui qui paie valide ; quand le prestataire détient l’argent du guichet, il valide le versement de l’organisateur (ADR-296)."
+   "Onglet « Moyens de paiement » retiré : ils sont réglés une fois par le prestataire (OPE-06, ADR-303).",
+   "Contrat sans assiette des frais ni payeur des contestations carte (retirés, ADR-302, ADR-305).",
+   "Versements : celui qui paie valide ; quand le prestataire détient l’argent du guichet, il valide le versement de l’organisateur (ADR-306).",
+   "Onglet Administrateurs : invitation, renvoi et retrait d’un second administrateur de l’organisateur."
   ],
   "url": "/prestataire/organisateurs/{org}?onglet=contrat",
   "acces": "OPERATOR_ADMIN.",
   "etats": [
-   "Onglets Contrat, Versements, Événements, Administrateurs"
+   "Onglets Contrat, Versements, Événements, Administrateurs",
+   "Administrateurs : actif, invitation envoyée (expire le…)",
+   "Un seul administrateur : bandeau « Cet organisateur ne peut pas valider ses demandes à deux tant qu’il n’a pas un second administrateur. »"
   ],
   "actions": [
    {
@@ -1133,12 +1268,28 @@
     "condition": "délai, confirmation à 1 ou 2, contestation vers le haut"
    },
    {
+    "action": "Inviter un administrateur de l’organisateur",
+    "cible": "Fenêtre : adresse e-mail",
+    "condition": "onglet Administrateurs ; le prestataire agit seul"
+   },
+   {
     "action": "Renvoyer l’invitation",
     "cible": "COM-02 (côté invité)",
-    "condition": ""
+    "condition": "invitation non acceptée"
+   },
+   {
+    "action": "Retirer un administrateur",
+    "cible": "Fenêtre de confirmation",
+    "condition": "à décider"
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Adresse déjà administratrice chez ce prestataire",
+    "message": "« Cette adresse est déjà administratrice chez ce prestataire. »"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/OPE-04.svg",
    "png": "png/OPE-04.png",
@@ -1165,7 +1316,7 @@
    "Bloc « Ce qui change » à droite : ancienne et nouvelle valeur."
   ],
   "changements_spec2": [
-   "Retirés : assiette des frais (brut seul, ADR-295) et payeur des contestations carte (les achats carte passent par le grand livre de l’app, ADR-292)."
+   "Retirés : assiette des frais (brut seul, ADR-305) et payeur des contestations carte (les achats carte passent par le grand livre de l’app, ADR-302)."
   ],
   "url": "/prestataire/organisateurs/{org}/contrat/nouvelle-version",
   "acces": "OPERATOR_ADMIN (auteur) ; un autre OPERATOR_ADMIN valide (CONTRACT_VERSION).",
@@ -1219,8 +1370,8 @@
    "Les secrets des configurations ne s’affichent jamais."
   ],
   "changements_spec2": [
-   "Écran refait : il ne dépend plus d’un organisateur. Le prestataire choisit le mode de l’app parmi ceux que permet le pays (customer_app_mode, ADR-296).",
-   "Moyens de paiement de l’app réglés une fois par devise (app_psp_selection, ADR-293), avec les frais par moyen : surcoût (défaut) ou frais de service (customer_fee_mode, ADR-295).",
+   "Écran refait : il ne dépend plus d’un organisateur. Le prestataire choisit le mode de l’app parmi ceux que permet le pays (customer_app_mode, ADR-306).",
+   "Moyens de paiement de l’app réglés une fois par devise (app_psp_selection, ADR-303), avec les frais par moyen : surcoût (défaut) ou frais de service (customer_fee_mode, ADR-305).",
    "Entrée propre dans la barre latérale."
   ],
   "url": "/prestataire/app",
@@ -1285,9 +1436,9 @@
    "Les bornes de la base sont affichées sous chaque champ."
   ],
   "changements_spec2": [
-   "Retirés : verrouillage de la borne (borne retirée) et remboursement vers un autre numéro (plus de remboursement) (ADR-292).",
+   "Retirés : verrouillage de la borne (borne retirée) et remboursement vers un autre numéro (plus de remboursement) (ADR-302).",
    "Ajoutés : sessions des caissiers (inactivité, durée maximale) (§9.8).",
-   "Les limites hors ligne pendant l’événement passent par l’action OFFLINE_LIMITS_CHANGE (ADR-295)."
+   "Les limites hors ligne pendant l’événement passent par l’action OFFLINE_LIMITS_CHANGE (ADR-305)."
   ],
   "url": "/prestataire/evenements/{evt}/reglages",
   "acces": "OPERATOR_ADMIN : réglages du prestataire seulement ; ceux de l’organisateur en lecture.",
@@ -1409,9 +1560,9 @@
    "Export CSV du lot « À payer » pour la banque ou Wave Business."
   ],
   "changements_spec2": [
-   "Celui qui paie valide (ADR-296) : le prestataire valide la compensation qu’il paie ; la redevance reste validée par la plateforme.",
-   "Compensation recalculée sans réserve pour remboursements : liaison réglée au début du règlement, un seul virement (ADR-292, ADR-295).",
-   "Versement du prestataire à lui-même : écrit par le système (arrêté mensuel de l’app, ADR-295)."
+   "Celui qui paie valide (ADR-306) : le prestataire valide la compensation qu’il paie ; la redevance reste validée par la plateforme.",
+   "Compensation recalculée sans réserve pour remboursements : liaison réglée au début du règlement, un seul virement (ADR-302, ADR-305).",
+   "Versement du prestataire à lui-même : écrit par le système (arrêté mensuel de l’app, ADR-305)."
   ],
   "url": "/prestataire/versements?onglet=a-payer",
   "acces": "OPERATOR_ADMIN : valide ce que le prestataire paie (compensation, commerçants si détenteur du guichet), confirme ses virements.",
@@ -1495,10 +1646,10 @@
    "Achat au-delà d’un plafond : crédité en entier, signalé pour le juriste ; rien à faire au back-office sauf consulter."
   ],
   "changements_spec2": [
-   "Nouvel écran : un grand livre par prestataire et par devise reçoit l’argent des achats dans l’app (ADR-292).",
-   "Liaisons par événement, réglées au début du règlement (ADR-295).",
-   "Arrêté mensuel : redevance et versement du prestataire à lui-même (ADR-295).",
-   "Achats confirmés trop tard à rembourser à la main (APP_DIRECT_LATE_PAYMENT, ADR-296)."
+   "Nouvel écran : un grand livre par prestataire et par devise reçoit l’argent des achats dans l’app (ADR-302).",
+   "Liaisons par événement, réglées au début du règlement (ADR-305).",
+   "Arrêté mensuel : redevance et versement du prestataire à lui-même (ADR-305).",
+   "Achats confirmés trop tard à rembourser à la main (APP_DIRECT_LATE_PAYMENT, ADR-306)."
   ],
   "url": "/prestataire/grand-livre-app?devise=XOF",
   "acces": "OPERATOR_ADMIN. Écritures manuelles à deux (ADJUSTMENT).",
@@ -1587,6 +1738,205 @@
   }
  },
  {
+  "id": "OPE-13",
+  "profil": "OPE",
+  "profil_nom": "Prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Administrateurs et postes de personnalisation",
+  "statut_v2": "nouveau",
+  "objectif": "Inviter ou retirer un OPERATOR_ADMIN de son prestataire ; attribuer ou retirer le rôle PERSONALIZER.",
+  "vient_de": [
+   "OPE-01",
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-02 (côté invité)",
+   "OPE-01"
+  ],
+  "regles": [
+   "Une seule personne agit, sans demande d’approbation (décision du 7 décembre 2026).",
+   "Deux onglets : Administrateurs (OPERATOR_ADMIN) et Postes de personnalisation (PERSONALIZER).",
+   "Un PERSONALIZER n’a pas accès au back-office : il utilise le poste de personnalisation.",
+   "Personne ne s’attribue de rôle ; l’invitation part par le compte e-mail du prestataire ; elle expire au bout de 72 h.",
+   "Comptes de personnalisation créés sans e-mail ? Moyen d’envoi du code : à décider."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : la SPEC 2.0 §3.2 (OPERATOR_ADMIN attribue OPERATOR_ADMIN, ORGANIZER_ADMIN et PERSONALIZER) n’avait aucun écran pour OPERATOR_ADMIN et PERSONALIZER."
+  ],
+  "url": "/prestataire/administrateurs?onglet=administrateurs|personnalisation (proposé)",
+  "acces": "OPERATOR_ADMIN",
+  "etats": [
+   "Liste : actif, invitation envoyée (expire le…), retiré",
+   "Onglet Postes de personnalisation : liste des PERSONALIZER",
+   "Aucun compte d’envoi : bouton remplacé par un lien vers OPE-11"
+  ],
+  "actions": [
+   {
+    "action": "Inviter un administrateur",
+    "cible": "COM-02 (côté invité)",
+    "condition": "compte d’envoi du prestataire enregistré"
+   },
+   {
+    "action": "Attribuer le rôle de personnalisation",
+    "cible": "Fenêtre",
+    "condition": "à décider"
+   },
+   {
+    "action": "Retirer",
+    "cible": "Fenêtre de confirmation",
+    "condition": "pas soi-même"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Adresse déjà administratrice chez ce prestataire",
+    "message": "« Cette adresse est déjà administratrice chez ce prestataire. »"
+   },
+   {
+    "code": "502 envoi proposé",
+    "cas": "E-mail non parti",
+    "message": "« Envoi impossible : … » ; rien n’est enregistré"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran défini dans screens.json, maquette à dessiner"
+  }
+ },
+ {
+  "id": "OPE-14",
+  "profil": "OPE",
+  "profil_nom": "Prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Portefeuilles de l’app bloqués",
+  "statut_v2": "nouveau",
+  "objectif": "Lister les portefeuilles de l’app bloqués après une contestation de paiement par carte et demander leur déblocage (WALLET_UNBLOCK).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Visible seulement si le mode de l’app « portefeuille de l’app » (APP_WALLET) est permis par le pays et choisi (OPE-06) : sinon l’entrée de la barre latérale et l’écran sont cachés (décision du 7 décembre 2026).",
+   "Demande à deux : un autre OPERATOR_ADMIN la décide dans COM-05 ; l’auteur ne peut pas la valider (CL023).",
+   "Le bouton n’existe que si la contestation est la seule cause du blocage ; une autre cause (perte, fraude, décision du back-office) rend la demande impossible, raison affichée (SPEC 2.0 §6.1).",
+   "Après l’envoi, la ligne passe en « En attente d’une seconde personne » et ne permet pas une seconde demande."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : WALLET_UNBLOCK (SPEC 2.0 §3.4, §6.1) n’avait pas d’écran ; la mention « Pas d’écran en v2 » de la carte p.4 est caduque."
+  ],
+  "url": "/prestataire/portefeuilles-bloques (proposé)",
+  "acces": "OPERATOR_ADMIN",
+  "etats": [
+   "Vide : « Aucun portefeuille bloqué. »",
+   "Bloqué après contestation : bouton actif",
+   "Bloqué pour une autre cause : bouton absent, raison affichée",
+   "En attente d’une seconde personne"
+  ],
+  "actions": [
+   {
+    "action": "Demander le déblocage",
+    "cible": "COM-05",
+    "condition": "contestation = seule cause du blocage"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 APPROVAL_INVALID (CL023)",
+    "cas": "Demande décidée par son auteur, expirée ou déjà décidée",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant ou mode APP_WALLET fermé",
+    "message": "Page « Vous n’avez pas accès à cette page. »"
+   },
+   {
+    "code": "à décider",
+    "cas": "Autre cause de blocage",
+    "message": "à décider"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran défini dans screens.json, maquette à dessiner"
+  }
+ },
+ {
+  "id": "OPE-15",
+  "profil": "OPE",
+  "profil_nom": "Prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Identifications des clients",
+  "statut_v2": "nouveau",
+  "objectif": "Lister les clients identifiés dans les événements du prestataire et demander la révocation d’une identification (KYC_REVOCATION).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Demande à deux : une autre personne habilitée la décide dans COM-05 ; l’auteur ne peut pas la valider (CL023).",
+   "Motif obligatoire, 10 caractères au moins.",
+   "Une fois la révocation exécutée, les plafonds non identifiés s’appliquent au client (SPEC 2.0 §6.3).",
+   "On n’affiche que les 4 derniers caractères du numéro de la pièce, jamais la pièce entière."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : KYC_REVOCATION (SPEC 2.0 §3.4, §6.3) n’avait pas d’écran."
+  ],
+  "url": "/prestataire/identifications (proposé)",
+  "acces": "OPERATOR_ADMIN",
+  "etats": [
+   "Vide : « Aucune identification. »",
+   "Identification valable",
+   "Pièce expirée",
+   "Révoquée",
+   "En attente d’une seconde personne"
+  ],
+  "actions": [
+   {
+    "action": "Demander la révocation",
+    "cible": "COM-05",
+    "condition": "motif de 10 caractères au moins"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 APPROVAL_INVALID (CL023)",
+    "cas": "Demande décidée par son auteur, expirée ou déjà décidée",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Motif trop court",
+    "message": "Message sous le champ : 10 caractères au moins"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran défini dans screens.json, maquette à dessiner"
+  }
+ },
+ {
   "id": "ORG-01",
   "profil": "ORG",
   "profil_nom": "Administrateur de l’organisateur",
@@ -1609,7 +1959,7 @@
    "Choisir un événement fixe le contexte de toute la navigation « événement »."
   ],
   "changements_spec2": [
-   "Étape « Remboursements » retirée : six étapes (ADR-292).",
+   "Étape « Remboursements » retirée : six étapes (ADR-302).",
    "« Recharges » devient « Achats d’UV ».",
    "Rappel visible quand une étape attend une action."
   ],
@@ -1665,10 +2015,10 @@
    "Le passage en « En cours » se demande depuis ORG-17 et se valide à deux (EVENT_GO_LIVE)."
   ],
   "changements_spec2": [
-   "Étape 2 « Argent » : choix du détenteur de l’argent du guichet ; l’argent de l’app est toujours au prestataire (ADR-282, ADR-292).",
-   "Retirés : date limite de remboursement, remboursement en espèces (ADR-292).",
-   "Ajoutés : seuils du moyen « Autre » au guichet (ADR-283).",
-   "Étape 3 « Bracelets et caution » : politique de caution (deposit_policy, ADR-292)."
+   "Étape 2 « Argent » : choix du détenteur de l’argent du guichet ; l’argent de l’app est toujours au prestataire (ADR-292, ADR-302).",
+   "Retirés : date limite de remboursement, remboursement en espèces (ADR-302).",
+   "Ajoutés : seuils du moyen « Autre » au guichet (ADR-293).",
+   "Étape 3 « Bracelets et caution » : politique de caution (deposit_policy, ADR-302)."
   ],
   "url": "/organisateur/evenements/nouveau?etape=1..4",
   "acces": "ORGANIZER_ADMIN.",
@@ -1737,7 +2087,7 @@
    "Mise à jour toutes les 30 s ; l’heure de mise à jour est affichée."
   ],
   "changements_spec2": [
-   "Piste à six étapes (ADR-292).",
+   "Piste à six étapes (ADR-302).",
    "Achats d’UV au guichet et dans l’app distingués.",
    "« À traiter » : plus de remboursements ni de passerelle ; sessions de caisse et rappel de clôture."
   ],
@@ -1806,7 +2156,7 @@
   ],
   "changements_spec2": [
    "Onglets revus : Général, Bracelets et caution, App festivalier (ORG-20), Guichet, Terminaux, Personnel, Hors ligne.",
-   "Retirés : modes d’activation, identité exigée, remboursements (ADR-292, ADR-294)."
+   "Retirés : modes d’activation, identité exigée, remboursements (ADR-302, ADR-304)."
   ],
   "url": "/organisateur/evenements/{evt}/reglages?onglet=…",
   "acces": "ORGANIZER_ADMIN : réglages de l’organisateur ; ceux du prestataire en lecture.",
@@ -1870,7 +2220,7 @@
    "Pendant l’événement, un changement passe par deux personnes."
   ],
   "changements_spec2": [
-   "Nouvel écran : l’organisateur peut fermer, pour son événement, l’achat d’UV depuis l’app vers ses bracelets (app_load_allowed) et le paiement par QR à ses stands (app_qr_allowed) (ADR-296).",
+   "Nouvel écran : l’organisateur peut fermer, pour son événement, l’achat d’UV depuis l’app vers ses bracelets (app_load_allowed) et le paiement par QR à ses stands (app_qr_allowed) (ADR-306).",
    "Interrupteur grisé, avec la raison, quand le mode du prestataire le rend sans effet (V1 = A)."
   ],
   "url": "/organisateur/evenements/{evt}/reglages/app",
@@ -1926,8 +2276,8 @@
    "Exceptions par terminal ; un téléphone personnel est toujours « Hors ligne interdit »."
   ],
   "changements_spec2": [
-   "« Recharges en espèces hors ligne » retiré : le guichet ne fonctionne jamais hors ligne (ADR-137, ADR-294).",
-   "Changement pendant l’événement : action OFFLINE_LIMITS_CHANGE à deux (ADR-295).",
+   "« Recharges en espèces hors ligne » retiré : le guichet ne fonctionne jamais hors ligne (ADR-137, ADR-304).",
+   "Changement pendant l’événement : action OFFLINE_LIMITS_CHANGE à deux (ADR-305).",
    "Sans passerelle, une coupure d’Internet arrête le guichet et l’app : rappel sur l’écran."
   ],
   "url": "/organisateur/evenements/{evt}/reglages/hors-ligne",
@@ -2144,7 +2494,7 @@
    "Révoquer : fenêtre de confirmation, effet immédiat, journal à importer ensuite par un superviseur."
   ],
   "changements_spec2": [
-   "Plus de borne de recharge (ADR-292).",
+   "Plus de borne de recharge (ADR-302).",
    "Un guichet hors ligne est arrêté : l’écran le dit."
   ],
   "url": "/organisateur/evenements/{evt}/terminaux",
@@ -2200,8 +2550,8 @@
    "Case « Téléphone personnel du vendeur » : hors ligne interdit."
   ],
   "changements_spec2": [
-   "Mode « borne » retiré de la liste (ADR-292).",
-   "Code de 8 caractères (ADR-275)."
+   "Mode « borne » retiré de la liste (ADR-302).",
+   "Code de 8 caractères (ADR-285)."
   ],
   "url": "/organisateur/evenements/{evt}/terminaux/code",
   "acces": "ORGANIZER_ADMIN seulement.",
@@ -2374,9 +2724,9 @@
    "Caution : la politique se choisit à la création de l’événement et ne change plus après le Brouillon."
   ],
   "changements_spec2": [
-   "Politique de caution de l’événement affichée : rendue (espèces seulement), aucune, ou jamais rendue (ADR-292).",
-   "Un bracelet sert un seul événement ; les bracelets sont retirés au début du règlement (ADR-294, ADR-295).",
-   "Activation au guichet pour un lot à crédits offerts ou à caution rendue ; sinon au premier crédit payé (ADR-295)."
+   "Politique de caution de l’événement affichée : rendue (espèces seulement), aucune, ou jamais rendue (ADR-302).",
+   "Un bracelet sert un seul événement ; les bracelets sont retirés au début du règlement (ADR-304, ADR-305).",
+   "Activation au guichet pour un lot à crédits offerts ou à caution rendue ; sinon au premier crédit payé (ADR-305)."
   ],
   "url": "/organisateur/evenements/{evt}/bracelets",
   "acces": "ORGANIZER_ADMIN.",
@@ -2428,16 +2778,19 @@
   "regles": [
    "Type en mots simples, code technique en second (« Vente hors ligne non couverte », OFFLINE_SHORTFALL).",
    "Les anomalies qui empêchent le règlement sont marquées « Bloque le règlement ».",
-   "Les anomalies des achats dans l’app (paiement trop tard, plafond) sont chez le prestataire (OPE-12), pas ici."
+   "Les anomalies des achats dans l’app (paiement trop tard, plafond) sont chez le prestataire (OPE-12), pas ici.",
+   "Texte du type et message de l’anomalie ISSUANCE_COVERAGE_GAP : à décider."
   ],
   "changements_spec2": [
-   "Anomalies retirées : espèces à rendre, recharge au-delà d’un plafond au guichet, contestation tardive, borne (ADR-292, ADR-294)."
+   "Anomalies retirées : espèces à rendre, recharge au-delà d’un plafond au guichet, contestation tardive, borne (ADR-302, ADR-304).",
+   "Nouveau type d’anomalie ISSUANCE_COVERAGE_GAP (ADR-316) : le serveur refuse le passage en SETTLING tant qu’elle est ouverte."
   ],
   "url": "/organisateur/evenements/{evt}/anomalies?etat=ouvertes",
   "acces": "ORGANIZER_ADMIN ; le superviseur voit celles de son événement.",
   "etats": [
    "Type en mots, code technique en second",
-   "« Bloque le règlement »"
+   "« Bloque le règlement »",
+   "Type « Écart de couverture de l’émission » (ISSUANCE_COVERAGE_GAP) : une anomalie par grand livre et par jour, « Bloque le règlement »"
   ],
   "actions": [
    {
@@ -2459,7 +2812,7 @@
   "profil_nom": "Administrateur de l’organisateur",
   "role": "ORGANIZER_ADMIN",
   "titre": "Détail d’une anomalie et résolution",
-  "statut_v2": "inchangé",
+  "statut_v2": "modifié",
   "objectif": "Comprendre l’anomalie et proposer sa résolution (écriture à deux personnes).",
   "vient_de": [
    "ORG-15"
@@ -2471,7 +2824,8 @@
   "regles": [
    "La partie qui supporte la perte vient du contrat (pertes hors ligne : prestataire) ; elle est affichée, pas choisie.",
    "Motif obligatoire.",
-   "Le talon à deux signatures montre l’état de la résolution."
+   "Le talon à deux signatures montre l’état de la résolution.",
+   "Vaut aussi pour l’anomalie ISSUANCE_COVERAGE_GAP : résolution par demande à deux, comme les autres anomalies."
   ],
   "changements_spec2": [],
   "url": "/organisateur/evenements/{evt}/anomalies/{id}",
@@ -2516,7 +2870,7 @@
   "vient_de": [
    "Barre latérale",
    "ORG-01",
-   "Notification de rappel"
+   "COM-08"
   ],
   "mene_a": [
    "COM-05",
@@ -2528,14 +2882,16 @@
    "Le bouton n’est actif que si toutes les conditions sont remplies ; sinon une phrase dit ce qui manque.",
    "Règlement et clôture : le bouton crée une demande ; une autre personne de l’organisateur la valide (COM-05).",
    "Rappels : une heure après la fin prévue puis toutes les 6 h tant que l’événement est en cours ; chaque jour quand les conditions de l’étape suivante sont remplies. Après trois rappels sans action, le prestataire est alerté.",
-   "Ordre de référence rappelé : caisses, anomalies, casse et retrait des bracelets, liaison, droits de place, frais, redevance, versements."
+   "Ordre de référence rappelé : caisses, anomalies, casse et retrait des bracelets, liaison, droits de place, frais, redevance, versements.",
+   "Les conditions du passage en règlement citent l’anomalie ISSUANCE_COVERAGE_GAP, avec un lien vers ORG-15."
   ],
   "changements_spec2": [
-   "Six étapes : « Remboursements » retirée ; le règlement mène directement à « Clôturé » (ADR-292).",
-   "Passages en cours, au règlement et à la clôture demandés ici puis validés par une seconde personne (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE) ; fin des ventes et rapprochement se font seul (ADR-295).",
+   "Six étapes : « Remboursements » retirée ; le règlement mène directement à « Clôturé » (ADR-302).",
+   "Passages en cours, au règlement et à la clôture demandés ici puis validés par une seconde personne (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE) ; fin des ventes et rapprochement se font seul (ADR-305).",
    "Condition « autorité de débit revenue au central » retirée (passerelle en V2).",
    "Ce qui se passera au règlement : casse, bracelets retirés, liaison réglée, frais, versements préparés.",
-   "Rappels par e-mail et notification ; escalade au prestataire après trois rappels (ADR-295, ADR-296)."
+   "Rappels par e-mail et notification ; escalade au prestataire après trois rappels (ADR-305, ADR-306).",
+   "Condition ISSUANCE_COVERAGE_GAP (ADR-316) avant le règlement."
   ],
   "url": "/organisateur/evenements/{evt}/cloture",
   "acces": "ORGANIZER_ADMIN de l’événement : seul pour Fin des ventes et Rapprochement ; à deux pour En cours, Règlement, Clôturé.",
@@ -2543,7 +2899,8 @@
    "Piste des étapes",
    "Conditions de l’étape suivante et leur état",
    "Rappel n sur 3 ; escalade au prestataire",
-   "Ce qui se passera (irréversible)"
+   "Ce qui se passera (irréversible)",
+   "Condition « Aucune anomalie ISSUANCE_COVERAGE_GAP ouverte » (passage en règlement) : bouton inactif tant qu’elle l’est"
   ],
   "actions": [
    {
@@ -2612,8 +2969,8 @@
    "Confirmation du virement à une ou deux personnes selon le réglage."
   ],
   "changements_spec2": [
-   "L’organisateur valide toujours les versements de ses commerçants, quel que soit le détenteur de l’argent (ADR-296, V4).",
-   "Son propre versement n’est plus à valider quand il détient l’argent : écrit par le système (ADR-296).",
+   "L’organisateur valide toujours les versements de ses commerçants, quel que soit le détenteur de l’argent (ADR-306, V4).",
+   "Son propre versement n’est plus à valider quand il détient l’argent : écrit par le système (ADR-306).",
    "La compensation reçue du prestataire est affichée."
   ],
   "url": "/organisateur/evenements/{evt}/versements?onglet=a-valider",
@@ -2683,8 +3040,8 @@
    "Un export long se prépare en arrière-plan ; l’écran le dit et l’ajoute à la liste."
   ],
   "changements_spec2": [
-   "Relevé de l’organisateur sans frais des moyens de paiement (supportés par le prestataire ou le festivalier, ADR-295) ; casse et cautions acquises ajoutées.",
-   "« Soldes restants » retiré (plus de solde dû aux festivaliers après la clôture, ADR-292)."
+   "Relevé de l’organisateur sans frais des moyens de paiement (supportés par le prestataire ou le festivalier, ADR-305) ; casse et cautions acquises ajoutées.",
+   "« Soldes restants » retiré (plus de solde dû aux festivaliers après la clôture, ADR-302)."
   ],
   "url": "/organisateur/evenements/{evt}/releves",
   "acces": "ORGANIZER_ADMIN.",
@@ -2713,6 +3070,70 @@
   }
  },
  {
+  "id": "ORG-21",
+  "profil": "ORG",
+  "profil_nom": "Organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Identifications des clients de l’événement",
+  "statut_v2": "nouveau",
+  "objectif": "Lister les clients identifiés lors de l’événement et demander la révocation d’une identification (KYC_REVOCATION).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Demande à deux : une autre personne habilitée la décide dans COM-05 ; l’auteur ne peut pas la valider (CL023).",
+   "Motif obligatoire, 10 caractères au moins.",
+   "Une fois la révocation exécutée, les plafonds non identifiés s’appliquent au client (SPEC 2.0 §6.3).",
+   "On n’affiche que les 4 derniers caractères du numéro de la pièce, jamais la pièce entière.",
+   "Limité à l’événement choisi dans la barre du haut ; lecture seule dès la fin des ventes si la SPEC l’impose : à décider."
+  ],
+  "changements_spec2": [
+   "Nouvel écran : KYC_REVOCATION (SPEC 2.0 §3.4, §6.3) n’avait pas d’écran."
+  ],
+  "url": "/organisateur/evenements/{evt}/identifications (proposé)",
+  "acces": "ORGANIZER_ADMIN de l’événement",
+  "etats": [
+   "Vide : « Aucune identification. »",
+   "Identification valable",
+   "Pièce expirée",
+   "Révoquée",
+   "En attente d’une seconde personne"
+  ],
+  "actions": [
+   {
+    "action": "Demander la révocation",
+    "cible": "COM-05",
+    "condition": "motif de 10 caractères au moins"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 APPROVAL_INVALID (CL023)",
+    "cas": "Demande décidée par son auteur, expirée ou déjà décidée",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Motif trop court",
+    "message": "Message sous le champ : 10 caractères au moins"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran défini dans screens.json, maquette à dessiner"
+  }
+ },
+ {
   "id": "SUP-01",
   "profil": "SUP",
   "profil_nom": "Superviseur d’un événement",
@@ -2736,7 +3157,7 @@
    "Aucune entrée vers réglages, catalogues, commerçants ou versements."
   ],
   "changements_spec2": [
-   "Plus de borne à surveiller (ADR-292) ; un guichet hors ligne est arrêté et remonte en tête."
+   "Plus de borne à surveiller (ADR-302) ; un guichet hors ligne est arrêté et remonte en tête."
   ],
   "url": "/supervision/{evt}",
   "acces": "SUPERVISOR de cet événement, jusqu’à sa clôture.",
@@ -2869,7 +3290,7 @@
    "Pas de code d’enrôlement (organisateur seul)."
   ],
   "changements_spec2": [
-   "Plus de borne ni de code de maintenance (ADR-292)."
+   "Plus de borne ni de code de maintenance (ADR-302)."
   ],
   "url": "/supervision/{evt}/terminaux?filtre=",
   "acces": "SUPERVISOR.",
@@ -2911,7 +3332,7 @@
    "Terminal révoqué : « Importer son journal » (fichier exporté de l’appareil), deux personnes."
   ],
   "changements_spec2": [
-   "Plus de code de maintenance de borne (ADR-292)."
+   "Plus de code de maintenance de borne (ADR-302)."
   ],
   "url": "/supervision/{evt}/terminaux/{serial}",
   "acces": "SUPERVISOR (et ORGANIZER_ADMIN par ORG-09). Actions à deux superviseurs.",

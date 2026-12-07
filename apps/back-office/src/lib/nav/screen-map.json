@@ -59,7 +59,6 @@
     "route": "/[locale]/approvals/[approvalRequestId]",
     "operations": ["getApprovalRequest", "approveApprovalRequest", "rejectApprovalRequest"],
     "manques": [
-      "talon à deux signatures absent (prévu par WP05 de cette mission, pas encore fait)",
       "blocs « conditions au moment de la demande » et « ce qui se passera » absents"
     ],
     "nav": null
@@ -90,6 +89,17 @@
     "manques": [
       "aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée"
     ],
+    "nav": null
+  },
+  {
+    "id": "COM-08",
+    "profile": "COM",
+    "title_fr": "Notifications",
+    "title_en": "Notifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": [],
+    "manques": ["aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner"],
     "nav": null
   },
   {
@@ -216,6 +226,17 @@
       "order": 5,
       "profiles": ["PLT"]
     }
+  },
+  {
+    "id": "PLT-10",
+    "profile": "PLT",
+    "title_fr": "Administrateurs de la plateforme",
+    "title_en": "Platform administrators",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["grantRole", "revokeRole"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
   },
   {
     "id": "OPE-01",
@@ -398,6 +419,39 @@
     }
   },
   {
+    "id": "OPE-13",
+    "profile": "OPE",
+    "title_fr": "Administrateurs et postes de personnalisation",
+    "title_en": "Administrators and personalization desks",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["grantRole", "revokeRole"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-14",
+    "profile": "OPE",
+    "title_fr": "Portefeuilles de l'app bloqués",
+    "title_en": "Blocked app wallets",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["requestWalletUnblock"],
+    "manques": ["aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-15",
+    "profile": "OPE",
+    "title_fr": "Identifications des clients",
+    "title_en": "Customer identifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["revokeKycVerification"],
+    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
     "id": "ORG-01",
     "profile": "ORG",
     "title_fr": "Mes événements",
@@ -442,7 +496,7 @@
       "getPartyStatement"
     ],
     "manques": [
-      "piste des six étapes absente ; conditions de clôture non affichées (getEventStatusConditions non appelée) ; risque hors ligne absent"
+      "conditions de clôture non affichées (getEventStatusConditions non appelée) ; risque hors ligne absent"
     ],
     "nav": {
       "group": "event",
@@ -692,6 +746,17 @@
       "order": 8,
       "profiles": ["ORG"]
     }
+  },
+  {
+    "id": "ORG-21",
+    "profile": "ORG",
+    "title_fr": "Identifications des clients de l'événement",
+    "title_en": "Event customer identifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["revokeKycVerification"],
+    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
   },
   {
     "id": "SUP-01",

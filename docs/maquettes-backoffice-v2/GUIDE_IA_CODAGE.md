@@ -2,7 +2,7 @@
 
 Ce guide s'adresse à l'IA (ou au développeur) qui code le back-office web à partir de ce dossier. Le lire en entier avant d'écrire du code. Il complète `LISEZ_MOI.md`.
 
-Version du 4 décembre 2026, maquette PC v2, SPEC 2.0 (ADR-01 à ADR-296). 62 écrans, format ordinateur 1440 × 900.
+Version du 7 décembre 2026 (v2.1), maquette PC v2, SPEC 2.0 (ADR-01 à ADR-306, numérotation du dépôt : les anciens ADR-233 à ADR-296 sont devenus ADR-243 à ADR-306). 68 écrans, format ordinateur 1440 × 900 ; les 6 écrans ajoutés en v2.1 (COM-08, PLT-10, OPE-13, OPE-14, OPE-15, ORG-21) sont définis dans `screens.json` mais leur maquette (PNG, HTML, SVG) reste à dessiner. Voir `CORRECTIONS_UX_v2.1.md`.
 
 ---
 
@@ -22,7 +22,7 @@ En cas de contradiction : `screens.json` et la carte de navigation l'emportent p
 
 ## 2. Lire `screens.json`
 
-Un tableau de 62 objets, dans l'ordre des interactions, groupés par profil (COM, PLT, OPE, ORG, SUP, MCH).
+Un tableau de 68 objets, dans l'ordre des interactions, groupés par profil (COM, PLT, OPE, ORG, SUP, MCH).
 
 | Champ | Contenu | Usage dans le code |
 |---|---|---|
@@ -56,13 +56,13 @@ La pile technique est libre ; ce qui suit vaut pour toute pile d'interface web �
 
 | Profil | Rôle | Entrées, dans l'ordre |
 |---|---|---|
-| PLT Plateforme | PLATFORM_ADMIN | PLT-01 Vue d'ensemble, PLT-02 Prestataires, PLT-05 Législation, PLT-07 Redevance, PLT-08 Jours ouvrés, PLT-09 Identité et SMS ; groupe Contrôle : COM-04 Approbations, COM-06 Journal d'audit |
-| OPE Prestataire | OPERATOR_ADMIN | OPE-01 Tableau de bord, OPE-02 Organisateurs, OPE-07 Réglages des événements, OPE-06 App festivalier, OPE-12 Grand livre de l'app, OPE-08 Clés des bracelets, OPE-09 Versements ; groupe Contrôle : COM-04, COM-06, OPE-11 Préférences |
-| ORG Organisateur | ORGANIZER_ADMIN | ORG-01 Mes événements ; groupe au nom de l'événement choisi : ORG-03 Vue d'ensemble, ORG-06 Commerçants, ORG-09 Terminaux, ORG-11 Personnel, ORG-13 Bracelets, ORG-15 Anomalies, ORG-17 Clôture, ORG-18 Versements, ORG-19 Relevés et exports, ORG-04 Réglages ; groupe Contrôle : COM-04 |
+| PLT Plateforme | PLATFORM_ADMIN | PLT-01 Vue d'ensemble, PLT-02 Prestataires, PLT-05 Législation, PLT-07 Redevance, PLT-08 Jours ouvrés, PLT-09 Identité et SMS, PLT-10 Administrateurs ; groupe Contrôle : COM-04 Approbations, COM-06 Journal d'audit |
+| OPE Prestataire | OPERATOR_ADMIN | OPE-01 Tableau de bord, OPE-02 Organisateurs, OPE-07 Réglages des événements, OPE-06 App festivalier, OPE-12 Grand livre de l'app, OPE-08 Clés des bracelets, OPE-09 Versements, OPE-13 Administrateurs, OPE-15 Identifications, OPE-14 Portefeuilles bloqués (entrée cachée tant que le mode « portefeuille de l'app » n'est pas permis par le pays et choisi dans OPE-06) ; groupe Contrôle : COM-04, COM-06, OPE-11 Préférences |
+| ORG Organisateur | ORGANIZER_ADMIN | ORG-01 Mes événements ; groupe au nom de l'événement choisi : ORG-03 Vue d'ensemble, ORG-06 Commerçants, ORG-09 Terminaux, ORG-11 Personnel, ORG-13 Bracelets, ORG-15 Anomalies, ORG-17 Clôture, ORG-18 Versements, ORG-19 Relevés et exports, ORG-21 Identifications, ORG-04 Réglages ; groupe Contrôle : COM-04 |
 | SUP Superviseur | SUPERVISOR | SUP-01 Supervision, SUP-02 Appels des stands, SUP-03 Terminaux, SUP-06 Bracelets, SUP-07 Personnel bloqué, SUP-08 Ventes, SUP-09 Caisses ; groupe Contrôle : COM-04 |
 | MCH Commerçant | MERCHANT_ADMIN | MCH-01 Tableau de bord, MCH-02 Ventes, MCH-04 Vendeurs, MCH-06 Catalogue, MCH-07 Relevés et versements, MCH-08 Administrateurs |
 
-En haut de la barre : le sélecteur d'espace (COM-03), pour qui a plusieurs rôles. En bas : la personne connectée (lien vers COM-07). Les pastilles de nombre (anomalies, approbations) viennent de l'API.
+En haut de la barre : le sélecteur d'espace (COM-03), pour qui a plusieurs rôles. La cloche de la barre du haut ouvre les notifications (COM-08). En bas : la personne connectée (lien vers COM-07). Les pastilles de nombre (anomalies, approbations) viennent de l'API.
 
 ## 4. Composants à construire
 
@@ -93,7 +93,9 @@ Construire ces composants une fois, puis assembler les écrans. La classe CSS de
 | Liste de conditions (remplie, non remplie, en attente) | `.cond` | COM-05, ORG-17, PLT-01 |
 | **Piste des six étapes de l'événement** | `.track` | ORG-03, ORG-17 |
 | **Talon à deux signatures** (demande, seconde personne) | `.stub` | COM-05, ORG-16 |
-| Fenêtre au-dessus de la page, avec fond assombri | `.modal`, `.scrim` | ORG-12, MCH-06 |
+| Fenêtre au-dessus de la page, avec fond assombri | `.modal`, `.scrim` | ORG-12, MCH-06, OPE-04, OPE-13, PLT-10 |
+| Bandeau « Connexion perdue » (navigateur hors connexion) | à définir dans `styles.css` | Tous les écrans avec coque ; maquette à dessiner une fois |
+| Écran « Session expirée » (retour à COM-01 avec `?retour=`) | à définir dans `styles.css` | Tous les écrans ; maquette à dessiner une fois, texte à décider |
 | Code QR et code d'enrôlement | `.qr` | ORG-10 |
 
 Le talon à deux signatures et les états en mots colorés sont la signature visuelle du produit : les reproduire fidèlement. L'or (`--gold`) est réservé à l'action attendue de l'utilisateur ; ne pas l'utiliser comme décoration.
@@ -104,14 +106,14 @@ Le talon à deux signatures et les états en mots colorés sont la signature vis
 
 - Connexion par le serveur d'identité (COM-01). Session expirée : retour à COM-01 avec `?retour=<page>`, puis retour à la page.
 - Les rôles CASHIER, VENDOR et PERSONALIZER n'ont pas accès au back-office (message de COM-01).
-- Personne ne s'attribue un rôle ni n'élargit ses droits. Une personne ne peut pas être caissier et superviseur du même événement (409).
+- Personne ne s'attribue un rôle ni n'élargit ses droits. Inviter ou retirer un PLATFORM_ADMIN, un OPERATOR_ADMIN, un PERSONALIZER ou le second ORGANIZER_ADMIN d'un organisateur se fait par une seule personne, sans demande d'approbation (PLT-10, OPE-13, OPE-04). Une personne ne peut pas être caissier et superviseur du même événement (409).
 
 ### 5.2 Demandes à deux personnes
 
 - Une action sensible crée une demande (réponse 202, état PENDING, valable 24 h) au lieu de s'exécuter.
 - La demande apparaît dans COM-04 ; la seconde personne la décide dans COM-05 (talon à deux signatures).
 - États : PENDING, EXECUTED, FAILED, REJECTED, EXPIRED. L'auteur ne peut jamais valider sa propre demande (APPROVAL_INVALID, CL023).
-- La liste des 17 actions concernées, avec auteur et valideur, est partie 4 de la carte de navigation. Exemples : passage en cours, au règlement et à la clôture d'un événement (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), réglages d'un événement en cours, nouvelle version de contrat, clés des bracelets, annulation d'une vente.
+- Les 17 lignes de la partie 4 de la carte de navigation (23 codes d'action), avec auteur et valideur, donnent la liste complète ; WALLET_UNBLOCK et KYC_REVOCATION ont désormais un écran (OPE-14, OPE-15, ORG-21). Exemples : passage en cours, au règlement et à la clôture d'un événement (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), réglages d'un événement en cours, nouvelle version de contrat, clés des bracelets, annulation d'une vente.
 - Après l'envoi, l'écran d'origine montre l'état « en attente d'une seconde personne » et ne permet pas d'envoyer une seconde demande identique.
 
 ### 5.3 Cycle de l'événement
@@ -137,12 +139,12 @@ Les textes des lignes 403, 404 et 429 sont des propositions ; les autres viennen
 
 | Cas | Comportement |
 |---|---|
-| 401 | Session expirée : retour à COM-01 avec `?retour=`. |
+| 401 | Session expirée : écran « Session expirée » (composant commun), puis retour à COM-01 avec `?retour=`. |
 | 403 FORBIDDEN | Entrée absente du menu ; URL directe refusée avec « Vous n'avez pas accès à cette page. », sans détail. |
 | 404 NOT_FOUND | « Introuvable. » ; même réponse pour un objet d'un autre prestataire. |
 | 409 (CONFLICT_STATE, EVENT_TRANSITION_INVALID…) | Recharger les données et afficher le message de l'écran. |
 | 422 VALIDATION_FAILED | Message sous le champ concerné ; garder la saisie. |
-| 429 | « Trop de demandes, réessayez dans un instant. » |
+| 429 | « Trop de demandes. Réessayez dans une minute. » (texte de la carte de navigation, partie 7) |
 | 500 | « Une erreur est survenue. Référence : `<X-Request-Id>`. » ; garder la saisie. |
 | Navigateur hors connexion | Bandeau « Connexion perdue. Les données affichées datent de HH:MM. » ; boutons d'écriture désactivés. |
 
@@ -189,7 +191,7 @@ Pour chaque lot : coder les écrans dans l'ordre de `screens.json`, puis passer 
 - **Contrat d'API** : pas encore aligné sur la SPEC 2.0. Ne pas deviner les points d'accès ; travailler sur une API simulée.
 - **Données** : toutes fictives (Teranga Cashless, Sabar Productions, Nuits de Gorée 2026…). Les choix d'exemple (Sénégal en « Achat sur bracelet et QR », Teranga Cashless en « Achat sur bracelet ») ne sont pas des décisions.
 - **Tablette et téléphone** : `styles.css` contient des règles responsive (requêtes de conteneur à 1279, 1023 et 699 px), mais les maquettes tablette et téléphone ne sont pas encore à jour. Coder d'abord pour ordinateur ; ne pas figer le responsive.
-- **Durée de session** : proposée à 8 h, et 30 min sans activité ; à confirmer.
+- **Durée de session** : 8 h au total, 30 min sans activité (confirmée le 7 décembre 2026). Les demandes à deux restent valables 24 h, indépendamment de la session.
 
 ## 9. Messages types à donner à l'IA
 
