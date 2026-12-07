@@ -764,6 +764,13 @@ ADR des patchs renumérotés 243 à 306. Puis :
   terminaux, personnel et code d'activation d'un caissier, lots et inventaire des bracelets, actions sur les versements
   (organisateur et prestataire), liste des relevés, fermeture d'une session de caisse, détail d'une anomalie et
   résolution à deux, vendeurs du commerçant, onglets et talon à deux signatures des demandes. Mêmes limites que la 14e.
+  **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du prestataire** : réglages des événements par le
+  prestataire (OPE-07, ses clés d'`updateEvent` : synchronisation, terminaux, cartes de l'app, l'onglet étant en lecture
+  seule dans la 14e), mode de l'app festivalier (OPE-06), et, **avec ajouts rétrocompatibles au contrat et à l'API**
+  (accord du porteur du 07/12/2026, à inscrire dans `contract-baseline.json` avec sa décision) : tableau de bord du
+  prestataire (OPE-01, indicateurs à définir), préférences du prestataire (OPE-11, compte d'envoi des e-mails) et grand
+  livre de l'app (OPE-12, lecture). Droits nouveaux limités à `OPERATOR_ADMIN` (et `PLATFORM_ADMIN` en lecture si la
+  spécification le justifie) ; tout écart qui élargit un droit est soumis au porteur avant le code.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

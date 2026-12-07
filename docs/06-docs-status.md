@@ -47,6 +47,7 @@
 | 04/12/2026 | Maquettes PC v2 du back-office (62 écrans, transmises par le supérieur du porteur) ; décision du porteur : refonte visuelle d'abord (mission 14c), sur les écrans existants, sans route nouvelle ; maquettes copiées dans `docs/maquettes-backoffice-v2/` | §8 (priorités) | Oui (mission 14c, après 14b) |
 | 06/12/2026 | Décision du porteur : après la 14c, écrans du prestataire et de la plateforme (mission 14d) sur les opérations déjà au contrat : prestataires, contrats plateforme–prestataire, profils de législation, organisateurs, contrats prestataire–organisateur, clés des bracelets ; relais étendu à ces seules opérations | §8 (priorités) | Oui (mission 14d, après 14c) |
 | 06/12/2026 | Décision du porteur : après la 14d, écrans manquants du back-office sur les opérations déjà au contrat, en deux missions : 14e cycle de l'événement de l'organisateur (création, vue d'ensemble, réglages, hors ligne, clôture) puis 14f mise en place et argent ; exigence transversale : nom lisible devant chaque identifiant affiché ; contrat et droits inchangés | PROMPTS-A-ENVOYER.md (missions 14e et 14f), PRD.md §8 | Besoin consigné avant specify |
+| 07/12/2026 | Mission 14f élargie aux écrans restants du prestataire (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API), décision du porteur | Paragraphe « Back-office, mise en place et argent (mission 14f) » | Oui (mission 14f, entrée élargie) |
 
 ## Documents globaux
 

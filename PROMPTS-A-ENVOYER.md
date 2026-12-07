@@ -1555,9 +1555,18 @@ vendeurs et le catalogue : la mission les ajoute.
 > (`listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin`) ; COM-04 onglets et filtres, COM-05 talon à deux
 > signatures. **Hors périmètre et sécurité** : comme la 14e ; codes d'activation et PIN jamais journalisés ni gardés
 > dans le navigateur au-delà de leur affichage unique.
+>
+> **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du prestataire** : OPE-07 réglages des événements
+> (clés du prestataire d'`updateEvent`, un envoi par rôle comme la 14e §3 bis), OPE-06 mode de l'app festivalier, et,
+> **avec ajouts rétrocompatibles au contrat** (`openapi.yaml`, API, `x-roles`, `contract-baseline.json` avec la décision
+> du porteur, garde `tools/contract-stability`) : OPE-01 tableau de bord du prestataire (indicateurs à définir au
+> specify), OPE-11 préférences (compte d'envoi des e-mails), OPE-12 grand livre de l'app (lecture). Droits nouveaux :
+> `OPERATOR_ADMIN` seulement sauf décision contraire ; migrations éventuelles par la série numérotée. Avant la PR :
+> `check.mjs`, `check-baseline-decision.mjs`, tests `x-roles`, `gen:roles` et Jest du back-office.
 
 - [ ] /spec-kitty.specify Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
-  SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat.
+  SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
+  (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
 - [ ] /spec-kitty.plan
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission <slug 14f>
