@@ -1,16 +1,19 @@
 ---
 work_package_id: WP02
-title: "Réglage customer_app_mode"
+title: Réglage customer_app_mode
 dependencies: []
 requirement_refs:
-- "FR-013"
-- "C-002"
-- "C-003"
+- FR-013
+- C-002
+- C-003
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 9077bfb3e6ac510b8ceff79e5536956fefa14fa6
+created_at: '2026-12-07T12:44:06.516400+00:00'
 subtasks: [T006, T007, T008, T009]
-phase: "Phase 2 - API"
+phase: Phase 2 - API
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -19,17 +22,17 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/configuration/
 create_intent:
-- "apps/api/src/configuration/customer-app-mode.ts"
-- "apps/api/test/unit/configuration/customer-app-mode.spec.ts"
-- "apps/api/test/integration/configuration/customer-app-mode.spec.ts"
+- apps/api/src/configuration/customer-app-mode.ts
+- apps/api/test/unit/configuration/customer-app-mode.spec.ts
+- apps/api/test/integration/configuration/customer-app-mode.spec.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/api/src/configuration/settings-catalog.ts"
-- "apps/api/src/configuration/customer-app-mode.ts"
-- "apps/api/src/configuration/bounds-validator.ts"
-- "apps/api/test/unit/configuration/customer-app-mode.spec.ts"
-- "apps/api/test/integration/configuration/customer-app-mode.spec.ts"
+- apps/api/src/configuration/settings-catalog.ts
+- apps/api/src/configuration/customer-app-mode.ts
+- apps/api/src/configuration/bounds-validator.ts
+- apps/api/test/unit/configuration/customer-app-mode.spec.ts
+- apps/api/test/integration/configuration/customer-app-mode.spec.ts
 role: implementer
 tags: []
 tracker_refs: []
