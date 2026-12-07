@@ -283,6 +283,8 @@ describe('retour de Keycloak', () => {
     expect(m.authorizationCodeGrant).not.toHaveBeenCalled();
     expect(globalThis.__boSessions?.size).toBe(1);
     expect(logs.join('\n')).toContain('no_pending_login:already_signed_in');
+    expect(second.headers.get('cache-control')).toBe('no-store');
+    expect(second.cookies.get(LOGIN_COOKIE)?.value).toBe('');
   });
 
   it('échange refusé avec une session valide : page visée de la connexion, aucune session de plus', async () => {

@@ -261,6 +261,17 @@ describe('retour de Keycloak, réauthentification', () => {
     });
   });
 
+  it('échange refusé en réauthentification, session valide : reste 400, session inchangée', async () => {
+    const s = await connected();
+    const { key } = await startReauth(s.id);
+    m.authorizationCodeGrant.mockRejectedValueOnce(
+      Object.assign(new Error('state'), { code: 'X' }),
+    );
+    const res = await back(key, s.id);
+    expect(res.status).toBe(400);
+    expect((await getSessionStore().get(s.id))?.accessToken).toBe('AT-OLD');
+  });
+
   it("cookie de session absent ou d'une autre session : refus, aucune session modifiée", async () => {
     const s = await connected();
     const other = await connected('autre');
