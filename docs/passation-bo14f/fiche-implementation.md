@@ -170,3 +170,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `<R>`, `bash docs/passation-bo14f/scripts/merge-deps.sh <lettre>` (fusionne les lanes a et f), puis `npm ci` et les
   liens `node_modules/@cashless/*` dans la lane. À consigner par WP13 : relecture humaine de `operations.ts`, `log.ts`,
   `test/server/bff/no-secret-body-log.test.ts`.
+- **WP07 approuvé (07/12/2026, `905553353`)**. Règle commune pour les `202` : détection par `'approval_request_id' in r`
+  (comme `event-settings.tsx`), sûre quand le schéma du succès n'a pas ce champ (à vérifier par lot). À consigner par
+  WP13 : ORG-06 sans décompte des points de vente (lien), ORG-07 sans commission ni e-mail d'administrateur (absents
+  du contrat).
