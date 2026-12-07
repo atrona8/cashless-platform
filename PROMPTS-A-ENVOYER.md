@@ -1611,7 +1611,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 - [x] /spec-kitty.specify (07/12/2026, `back-office-restes-servables-01M993VC`, `9adb0cc4e` ; découverte réduite, aucune DM) Back-office, restes servables sur l'existant (MCH-02, MCH-03, ORG-03, ORG-15, ORG-01,
   COM-05) : opérations et droits existants seulement, aucun ajout au contrat.
-- [ ] /spec-kitty.plan Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
+- [x] /spec-kitty.plan (07/12/2026 ; aucune DM, aucun écart de sécurité ; relais, contrat et droits inchangés) Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
   permise ; export CSV côté navigateur, sans donnée personnelle de festivalier.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission back-office-restes-servables-01M993VC
