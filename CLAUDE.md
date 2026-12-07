@@ -97,3 +97,4 @@ impossible.
 | Les balayages d'isolement ne cassent pas quand le contrat gagne des opérations | **Consigne seule** (listes d'exclusion à la main : `MISSION_11B_OPERATIONS`, `OPERATOR_CONSOLE_OPERATIONS`) ; à remplacer par une source unique après la 14f |
 | Lire le code de sortie du typecheck, jamais à travers `\| tail` | **Consigne seule** (fiches de passation) |
 | `align-lane.sh <lettre>` avant `move-task`, sans `--force` | **Consigne seule** (fiches de passation), outil `docs/passation-bo14f/scripts/align-lane.sh` |
+| Aucune commande d'agent ne reste bloquée des heures sans qu'on le sache | Hook local `.claude/hooks/garde-duree.py` (non versionné, `.claude/settings.json`) : arrêt du groupe de processus après 45 min ; pour attendre un résultat, Monitor et non une boucle `until … sleep` |
