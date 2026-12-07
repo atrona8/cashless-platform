@@ -1,20 +1,23 @@
 ---
 work_package_id: WP03
-title: "API : tableau de bord et grand livre de l’app"
+title: 'API : tableau de bord et grand livre de l’app'
 dependencies: [WP01, WP02]
 requirement_refs:
-- "FR-014"
-- "FR-017"
-- "NFR-003"
-- "NFR-005"
-- "SC-004"
-- "SC-005"
-- "C-007"
+- FR-014
+- FR-017
+- NFR-003
+- NFR-005
+- SC-004
+- SC-005
+- C-007
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 01e36b49f364d2f9d4bf938a81b9a3bc021a299d
+created_at: '2026-12-07T13:09:31.821192+00:00'
 subtasks: [T010, T011, T012, T013, T014]
-phase: "Phase 2 - API"
+phase: Phase 2 - API
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -23,27 +26,27 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/operator-console/
 create_intent:
-- "apps/api/src/operator-console/operator-console.module.ts"
-- "apps/api/src/operator-console/operator-dashboard.controller.ts"
-- "apps/api/src/operator-console/operator-dashboard.service.ts"
-- "apps/api/src/operator-console/operator-app-ledger.controller.ts"
-- "apps/api/src/operator-console/operator-app-ledger.service.ts"
-- "apps/api/src/operator-console/operator-console.sql.ts"
-- "apps/api/test/integration/operator-console/dashboard.spec.ts"
-- "apps/api/test/integration/operator-console/app-ledger.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/reads.cases.ts"
+- apps/api/src/operator-console/operator-console.module.ts
+- apps/api/src/operator-console/operator-dashboard.controller.ts
+- apps/api/src/operator-console/operator-dashboard.service.ts
+- apps/api/src/operator-console/operator-app-ledger.controller.ts
+- apps/api/src/operator-console/operator-app-ledger.service.ts
+- apps/api/src/operator-console/operator-console.sql.ts
+- apps/api/test/integration/operator-console/dashboard.spec.ts
+- apps/api/test/integration/operator-console/app-ledger.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/reads.cases.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/api/src/operator-console/**"
-- "apps/api/src/app.module.ts"
-- "apps/api/test/unit/operator-console/**"
-- "apps/api/test/integration/operator-console/**"
-- "apps/api/test/integration/end-to-end/operator-console-isolation.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/reads.cases.ts"
+- apps/api/src/operator-console/**
+- apps/api/src/app.module.ts
+- apps/api/test/unit/operator-console/**
+- apps/api/test/integration/operator-console/**
+- apps/api/test/integration/end-to-end/operator-console-isolation.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/reads.cases.ts
 role: implementer
 tags: []
 tracker_refs: []
