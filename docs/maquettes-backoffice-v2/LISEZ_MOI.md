@@ -1,6 +1,6 @@
 # Back-office cashless Xaamga : maquettes PC v2, paquet Figma et dossier pour l'IA
 
-Version du 7 décembre 2026 (v2.1), sur la SPEC 2.0 (ADR-01 à ADR-306, numérotation du dépôt). 68 écrans définis dans `screens.json`, format ordinateur 1440 × 900. Les 62 premiers ont leur maquette (PNG, HTML, SVG, PDF) ; les 6 ajoutés en v2.1 (COM-08, PLT-10, OPE-13, OPE-14, OPE-15, ORG-21) n'ont pas encore la leur. Voir `CORRECTIONS_UX_v2.1.md`. Données fictives, montants en francs CFA (XOF).
+Version du 7 décembre 2026 (v2.1), sur la SPEC 2.0 (ADR-01 à ADR-306, numérotation du dépôt). 68 écrans définis dans `screens.json`, format ordinateur 1440 × 900. Tous ont une maquette HTML et PNG ; les 62 premiers ont aussi le SVG et le PDF. Les 6 ajoutés en v2.1 (COM-08, PLT-10, OPE-13, OPE-14, OPE-15, ORG-21) n'ont pas encore de SVG Figma. Voir `CORRECTIONS_UX_v2.1.md`. Données fictives, montants en francs CFA (XOF).
 
 ## Contenu
 
@@ -33,7 +33,7 @@ Police à avoir dans Figma : Poppins (400 à 700), sur Google Fonts. Les PNG son
 
 Donner tout le dossier et faire lire d'abord `GUIDE_IA_CODAGE.md`. Version courte du message de départ (à adapter à la pile technique choisie) :
 
-> Tu codes le back-office web d'un système cashless pour événements. Le dossier joint décrit 68 écrans pour ordinateur (62 avec maquette, 6 définis dans `screens.json` sans maquette).
+> Tu codes le back-office web d'un système cashless pour événements. Le dossier joint décrit 68 écrans pour ordinateur (tous avec maquette HTML et PNG ; 6 sans SVG Figma).
 > - Reproduis l'apparence de `png/` ; prends les mesures, couleurs et polices dans `html/styles.css` et `tokens.json`.
 > - Prends la structure des écrans, les URL, les rôles autorisés, les états, les actions et les erreurs dans `screens.json`. La carte de navigation PDF explique le cycle de l'événement, les demandes à deux personnes et les versements.
 > - Les fichiers de `html/` montrent la mise en page ; ne les copie pas tels quels. Construis des composants réutilisables : barre latérale par profil, barre du haut, tableau, carte de chiffres, piste des six étapes, talon à deux signatures, bandeaux d'alerte, formulaires.

@@ -7,7 +7,7 @@ contradiction se signale au porteur sans être tranchée en silence.
 
 - `png/` : apparence de chaque écran (1440 × 900) ; `html/styles.css` et `tokens.json` : valeurs (couleurs, polices,
   espacements). Les `html/*.html` montrent la mise en page, à ne pas recopier.
-- `screens.json` : 68 écrans, dont 62 avec maquette (profils COM, PLT, OPE, ORG, SUP, MCH) avec URL, accès, états, actions, erreurs, règles.
+- `screens.json` : 68 écrans, tous avec maquette HTML et PNG (62 avec SVG Figma) (profils COM, PLT, OPE, ORG, SUP, MCH) avec URL, accès, états, actions, erreurs, règles.
   Les URL et une partie des codes d'erreur sont des **propositions** ; beaucoup d'écrans supposent des routes que le
   contrat actuel ne sert pas.
 - `GUIDE_IA_CODAGE.md`, `LISEZ_MOI.md` : notes de l'auteur ; `Carte_navigation_back-office_PC_v2.pdf` : règles

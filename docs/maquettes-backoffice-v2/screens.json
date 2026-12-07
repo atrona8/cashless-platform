@@ -514,9 +514,9 @@
   ],
   "fichiers": {
    "svg": null,
-   "png": null,
-   "html": null,
-   "note": "écran défini dans screens.json, maquette à dessiner"
+   "png": "png/COM-08.png",
+   "html": "html/COM-08.html",
+   "note": "maquette HTML et PNG dessinées le 7 décembre 2026 ; pas de SVG Figma"
   }
  },
  {
@@ -1061,9 +1061,9 @@
   ],
   "fichiers": {
    "svg": null,
-   "png": null,
-   "html": null,
-   "note": "écran défini dans screens.json, maquette à dessiner"
+   "png": "png/PLT-10.png",
+   "html": "html/PLT-10.html",
+   "note": "maquette HTML et PNG dessinées le 7 décembre 2026 ; pas de SVG Figma"
   }
  },
  {
@@ -1823,9 +1823,9 @@
   ],
   "fichiers": {
    "svg": null,
-   "png": null,
-   "html": null,
-   "note": "écran défini dans screens.json, maquette à dessiner"
+   "png": "png/OPE-13.png",
+   "html": "html/OPE-13.html",
+   "note": "maquette HTML et PNG dessinées le 7 décembre 2026 ; pas de SVG Figma"
   }
  },
  {
@@ -1885,9 +1885,9 @@
   ],
   "fichiers": {
    "svg": null,
-   "png": null,
-   "html": null,
-   "note": "écran défini dans screens.json, maquette à dessiner"
+   "png": "png/OPE-14.png",
+   "html": "html/OPE-14.html",
+   "note": "maquette HTML et PNG dessinées le 7 décembre 2026 ; pas de SVG Figma"
   }
  },
  {
@@ -1948,9 +1948,9 @@
   ],
   "fichiers": {
    "svg": null,
-   "png": null,
-   "html": null,
-   "note": "écran défini dans screens.json, maquette à dessiner"
+   "png": "png/OPE-15.png",
+   "html": "html/OPE-15.html",
+   "note": "maquette HTML et PNG dessinées le 7 décembre 2026 ; pas de SVG Figma"
   }
  },
  {
@@ -3169,9 +3169,9 @@
   ],
   "fichiers": {
    "svg": null,
-   "png": null,
-   "html": null,
-   "note": "écran défini dans screens.json, maquette à dessiner"
+   "png": "png/ORG-21.png",
+   "html": "html/ORG-21.html",
+   "note": "maquette HTML et PNG dessinées le 7 décembre 2026 ; pas de SVG Figma"
   }
  },
  {

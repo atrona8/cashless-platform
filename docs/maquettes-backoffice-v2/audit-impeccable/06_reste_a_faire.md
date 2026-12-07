@@ -3,7 +3,8 @@
 Retour à l'[index](00_INDEX.md).
 
 ## À dessiner (maquettes absentes)
-Les six écrans de la v2.1 (COM-08, PLT-10, OPE-13, OPE-14, OPE-15, ORG-21), les états transverses du guide §5.7, COM-05 réordonné avec confirmation et refus, ORG-17 en échec, états vides et d'erreur.
+Les six écrans de la v2.1 sont dessinés (lot 8, [09_lot8_ecrans_v2_1.md](09_lot8_ecrans_v2_1.md)). Reste :
+Les états transverses du guide §5.7, COM-05 réordonné avec confirmation et refus, ORG-17 en échec, états vides et d'erreur.
 
 ## Écrans à retoucher (P2 non traités)
 - F8 : une seule règle pour les boutons de décision positive (COM-05 vert contre boutons noirs).
