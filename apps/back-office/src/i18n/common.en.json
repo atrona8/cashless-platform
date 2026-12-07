@@ -77,8 +77,5 @@
   "event.status.SETTLING": "Settlement",
   "event.status.CLOSED": "Closed",
   "dashboard.soon.one": "{count} screen is coming soon.",
-  "dashboard.soon.other": "{count} screens are coming soon.",
-  "objectLabel.copy": "Copy",
-  "objectLabel.copied": "Copied",
-  "objectLabel.fullId": "Copy the full identifier"
+  "dashboard.soon.other": "{count} screens are coming soon."
 }

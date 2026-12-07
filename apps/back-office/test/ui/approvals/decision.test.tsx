@@ -38,11 +38,7 @@ const request = {
 const keyOf = (call: unknown[]) => (call[3] as { idempotencyKey: string }).idempotencyKey;
 const confirmApprove = () =>
   userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approuver' }));
-// Les boutons « Copier » des libellés d'objet ne sont pas des actions de décision.
-const actionButtons = () =>
-  screen
-    .queryAllByRole('button')
-    .filter((b) => b.getAttribute('aria-label') !== "Copier l'identifiant complet");
+const actionButtons = () => screen.queryAllByRole('button');
 // Les lectures de noms du résolveur ne comptent pas parmi les lectures de la demande.
 const isNameRead = (call: unknown[]) => call[0] !== 'getApprovalRequest';
 const show = (over = {}, opts: Parameters<typeof renderWithShell>[1] = {}) => {

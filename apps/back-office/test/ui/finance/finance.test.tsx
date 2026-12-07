@@ -276,12 +276,7 @@ describe('versements et rapprochement', () => {
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
     expect(await screen.findByText(/400\s000\sFCFA/)).toBeInTheDocument();
     expect(await screen.findByText('Wave')).toBeInTheDocument();
-    // Le bouton « Copier » de l'identifiant n'est pas une action d'écriture.
-    expect(
-      screen
-        .queryAllByRole('button')
-        .filter((b) => b.getAttribute('aria-label') !== "Copier l'identifiant complet"),
-    ).toHaveLength(0);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(calls('listPayouts')[0]![1]).toMatchObject({ ledger_id: expect.any(String) });
   });
 

@@ -49,11 +49,7 @@ const reauthDone = () =>
       }),
     );
   });
-// Le bouton « Copier » d'ObjectLabel n'est pas une action d'écriture.
-const actionButtons = () =>
-  screen
-    .queryAllByRole('button')
-    .filter((b) => b.getAttribute('aria-label') !== "Copier l'identifiant complet");
+const actionButtons = () => screen.queryAllByRole('button');
 const detailReads = () => get.mock.calls.filter((c) => c[0] === 'getPspConfiguration').length;
 const btn = (name: RegExp | string) => screen.getByRole('button', { name });
 
@@ -437,12 +433,7 @@ describe('création d’un brouillon', () => {
     get.mockResolvedValue({ data: [], has_more: false });
     renderWithShell(<PspList organizerId={ORG} />, ORGANIZER);
     await screen.findByText('Aucune configuration PSP.');
-    // Le bouton « Copier » de l'identifiant n'est pas une action d'écriture.
-    expect(
-      screen
-        .queryAllByRole('button')
-        .filter((b) => b.getAttribute('aria-label') !== "Copier l'identifiant complet"),
-    ).toHaveLength(0);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('textes en anglais', async () => {

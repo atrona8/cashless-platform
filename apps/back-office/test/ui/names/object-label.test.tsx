@@ -1,5 +1,4 @@
 import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { ObjectLabel } from '@/components/object-label';
 import { OrganizerOnly } from '@/components/organizer-only';
 import { bffGet } from '@/lib/api/bff-client';
@@ -59,21 +58,10 @@ describe('ObjectLabel', () => {
     expect(get).toHaveBeenCalledWith('getJurisdictionProfile', { profile_id: ID });
   });
 
-  it('le bouton copier copie l’identifiant complet, en français et en anglais', async () => {
-    const writeText = jest.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    renderWithShell(<ObjectLabel type="device" id={ID} />, { locale: 'en' });
-    await userEvent.click(screen.getByRole('button', { name: 'Copy the full identifier' }));
-    expect(writeText).toHaveBeenCalledWith(ID);
-    expect(await screen.findByText('Copied')).toBeInTheDocument();
-  });
-
-  it('un échec du presse-papiers est ignoré en silence', async () => {
-    const writeText = jest.fn().mockRejectedValue(new Error('refus'));
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  it('aucun bouton : l’identifiant complet n’est lisible qu’au survol (title)', () => {
     renderWithShell(<ObjectLabel type="device" id={ID} />);
-    await userEvent.click(screen.getByRole('button', { name: /identifiant complet/ }));
-    expect(screen.getByText('Copier')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('abc12345')).toHaveAttribute('title', ID);
   });
 });
 
