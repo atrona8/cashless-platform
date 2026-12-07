@@ -174,3 +174,6 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   (comme `event-settings.tsx`), sûre quand le schéma du succès n'a pas ce champ (à vérifier par lot). À consigner par
   WP13 : ORG-06 sans décompte des points de vente (lien), ORG-07 sans commission ni e-mail d'administrateur (absents
   du contrat).
+- **WP08 approuvé (07/12/2026, `27a6a8291`)**. À consigner par WP13 : relecture humaine de `features/enrollment/enrollment-dialog.tsx`
+  et `features/staff/role-scope.ts` ; pas de test de la reprise après réauthentification pour l'enrôlement (repose sur
+  `useWrite`) ; conformité aux PNG ORG-09 à ORG-12 non vérifiée par la relecture.
