@@ -147,3 +147,10 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   prestataire non encore servies (`interfaces.md` §1). Rien d'autre ne doit être rouge.
 - **Secrets** : code d'enrôlement, PIN, mot de passe SMTP : jamais dans une URL, le stockage du navigateur, la
   console, un journal, le cache de requêtes (`interfaces.md` §0.5).
+- **Analyse (07/12/2026, verdict « prête », `779c3a745`)** : consignes à appliquer sans modifier les lots.
+  - I1 : la spec garde trois formulations contraires au contrat (SUP-09 avec montants, code d'activation de FR-004,
+    mode par événement) ; **le contrat prime**, suivre le plan et `interfaces.md`.
+  - I2 (WP13) : carte attendue à 20 écrans « servi » + ORG-12 et OPE-12 « partiel » avec leurs manques nommés.
+  - U1 (WP10) : vérifier si `listAnomalies` filtre par identifiant ; sinon recherche paginée bornée et « introuvable »,
+    noté ; aucune opération ajoutée.
+  - U2 (WP11) : « Mes demandes » : filtre du contrat par demandeur s'il existe ; sinon le dire à l'écran.
