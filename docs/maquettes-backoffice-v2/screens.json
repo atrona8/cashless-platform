@@ -508,7 +508,7 @@
    {
     "code": "403 FORBIDDEN",
     "cas": "Rôle sans notification",
-    "message": "Page « Vous n’avez pas accès à cette page. »"
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    }
   ],
   "fichiers": {
@@ -885,6 +885,11 @@
     "action": "Bloquer (motif obligatoire)",
     "cible": "Bloqués",
     "condition": "motif visible du prestataire ; débloqué par la plateforme"
+   },
+   {
+    "action": "Examiner (versement contesté)",
+    "cible": "Détail du versement",
+    "condition": "remplace « Valider » tant que la contestation est ouverte ; valider malgré la contestation exige une note"
    }
   ],
   "erreurs": [
@@ -1008,7 +1013,7 @@
    "Une seule personne agit, sans demande d’approbation (décision du 7 décembre 2026).",
    "Personne ne s’attribue de rôle ni n’élargit ses droits ; le dernier PLATFORM_ADMIN ne peut pas être retiré (SPEC 2.0 §3.2).",
    "L’invitation expire au bout de 72 h, comme dans COM-02.",
-   "Retirer : fenêtre de confirmation. Code d’erreur et texte du refus pour le dernier administrateur : à décider."
+   "Retirer : fenêtre de confirmation. Le dernier PLATFORM_ADMIN ne peut pas être retiré (409 LAST_ADMIN, code à créer au contrat) (proposé, à valider)."
   ],
   "changements_spec2": [
    "Nouvel écran : la SPEC 2.0 §3.2 prévoit l’attribution et le retrait du rôle, sans écran dans la v2 d’origine."
@@ -1040,17 +1045,17 @@
    {
     "code": "403 FORBIDDEN",
     "cas": "Rôle insuffisant",
-    "message": "Page « Vous n’avez pas accès à cette page. »"
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    },
    {
     "code": "409 CONFLICT_STATE",
     "cas": "Adresse déjà administratrice",
-    "message": "« Cette adresse est déjà administratrice. »"
+    "message": "« Cette adresse a déjà le rôle d’administrateur. »"
    },
    {
-    "code": "à décider",
+    "code": "409 LAST_ADMIN (à créer au contrat)",
     "cas": "Retrait du dernier PLATFORM_ADMIN",
-    "message": "à décider"
+    "message": "« Vous ne pouvez pas retirer le dernier administrateur de la plateforme. Invitez-en un autre d’abord. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -1285,7 +1290,7 @@
    {
     "action": "Retirer un administrateur",
     "cible": "Fenêtre de confirmation",
-    "condition": "à décider"
+    "condition": "pas soi-même ; pas le dernier administrateur de l’organisateur (409 LAST_ADMIN, à créer au contrat) (proposé, à valider)"
    }
   ],
   "erreurs": [
@@ -1475,7 +1480,7 @@
    {
     "code": "409 CONFLICT_STATE",
     "cas": "Événement sorti de En cours",
-    "message": "« Les réglages ne se modifient plus. »"
+    "message": "« Les réglages sont verrouillés depuis la fin des ventes. »"
    },
    {
     "code": "409 CONFLICT_STATE",
@@ -1765,7 +1770,7 @@
    "Deux onglets : Administrateurs (OPERATOR_ADMIN) et Postes de personnalisation (PERSONALIZER).",
    "Un PERSONALIZER n’a pas accès au back-office : il utilise le poste de personnalisation.",
    "Personne ne s’attribue de rôle ; l’invitation part par le compte e-mail du prestataire ; elle expire au bout de 72 h.",
-   "Comptes de personnalisation créés sans e-mail ? Moyen d’envoi du code : à décider."
+   "Compte de personnalisation créé sans e-mail : le code d’activation s’affiche une fois à l’écran, avec « Copier » et « Imprimer », comme en ORG-12 (proposé, à valider)."
   ],
   "changements_spec2": [
    "Nouvel écran : la SPEC 2.0 §3.2 (OPERATOR_ADMIN attribue OPERATOR_ADMIN, ORGANIZER_ADMIN et PERSONALIZER) n’avait aucun écran pour OPERATOR_ADMIN et PERSONALIZER."
@@ -1786,7 +1791,7 @@
    {
     "action": "Attribuer le rôle de personnalisation",
     "cible": "Fenêtre",
-    "condition": "à décider"
+    "condition": "adresse e-mail ou, à défaut, code d’activation affiché une fois (proposé, à valider)"
    },
    {
     "action": "Retirer",
@@ -1798,7 +1803,7 @@
    {
     "code": "403 FORBIDDEN",
     "cas": "Rôle insuffisant",
-    "message": "Page « Vous n’avez pas accès à cette page. »"
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    },
    {
     "code": "409 CONFLICT_STATE",
@@ -1865,12 +1870,12 @@
    {
     "code": "403 FORBIDDEN",
     "cas": "Rôle insuffisant ou mode APP_WALLET fermé",
-    "message": "Page « Vous n’avez pas accès à cette page. »"
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    },
    {
-    "code": "à décider",
-    "cas": "Autre cause de blocage",
-    "message": "à décider"
+    "code": "409 WALLET_NOT_BLOCKED (à créer au contrat)",
+    "cas": "Le portefeuille n’est plus bloqué (déjà débloqué)",
+    "message": "« Ce portefeuille n’est plus bloqué. » ; la liste est rafraîchie (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -1933,7 +1938,7 @@
    {
     "code": "403 FORBIDDEN",
     "cas": "Rôle insuffisant",
-    "message": "Page « Vous n’avez pas accès à cette page. »"
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    }
   ],
   "fichiers": {
@@ -2696,7 +2701,17 @@
   ],
   "actions": [
    {
-    "action": "J’ai remis le code",
+    "action": "Copier le code",
+    "cible": "ORG-12",
+    "condition": ""
+   },
+   {
+    "action": "Imprimer",
+    "cible": "ORG-12",
+    "condition": ""
+   },
+   {
+    "action": "J’ai transmis le code à Ndèye",
     "cible": "ORG-11",
     "condition": "fermer demande confirmation : le code ne se réaffiche plus"
    }
@@ -2790,7 +2805,7 @@
    "Type en mots simples, code technique en second (« Vente hors ligne non couverte », OFFLINE_SHORTFALL).",
    "Les anomalies qui empêchent le règlement sont marquées « Bloque le règlement ».",
    "Les anomalies des achats dans l’app (paiement trop tard, plafond) sont chez le prestataire (OPE-12), pas ici.",
-   "Texte du type et message de l’anomalie ISSUANCE_COVERAGE_GAP : à décider."
+   "Anomalie ISSUANCE_COVERAGE_GAP : libellé « Émission non couverte » ; message « Des bracelets ont été émis sans couverture complète. Résolvez cette anomalie avant le règlement. » (proposé, à valider)."
   ],
   "changements_spec2": [
    "Anomalies retirées : espèces à rendre, recharge au-delà d’un plafond au guichet, contestation tardive, borne (ADR-302, ADR-304).",
@@ -2836,7 +2851,9 @@
    "La partie qui supporte la perte vient du contrat (pertes hors ligne : prestataire) ; elle est affichée, pas choisie.",
    "Motif obligatoire.",
    "Le talon à deux signatures montre l’état de la résolution.",
-   "Vaut aussi pour l’anomalie ISSUANCE_COVERAGE_GAP : résolution par demande à deux, comme les autres anomalies."
+   "Vaut aussi pour l’anomalie ISSUANCE_COVERAGE_GAP : résolution par demande à deux, comme les autres anomalies.",
+   "Le motif est vide au départ ; deux exemples sont suggérés sous le champ, jamais pré-remplis.",
+   "La partie qui supporte la perte est une valeur calculée affichée en lecture (pas un champ)."
   ],
   "changements_spec2": [],
   "url": "/organisateur/evenements/{evt}/anomalies/{id}",
@@ -3104,7 +3121,7 @@
    "Motif obligatoire, 10 caractères au moins.",
    "Une fois la révocation exécutée, les plafonds non identifiés s’appliquent au client (SPEC 2.0 §6.3).",
    "On n’affiche que les 4 derniers caractères du numéro de la pièce, jamais la pièce entière.",
-   "Limité à l’événement choisi dans la barre du haut ; lecture seule dès la fin des ventes si la SPEC l’impose : à décider."
+   "Limité à l’événement choisi dans la barre du haut ; lecture seule dès la fin des ventes, comme les autres réglages (SPEC 2.0 §6.3) (proposé, à valider)."
   ],
   "changements_spec2": [
    "Nouvel écran : KYC_REVOCATION (SPEC 2.0 §3.4, §6.3) n’avait pas d’écran."
@@ -3139,7 +3156,7 @@
    {
     "code": "403 FORBIDDEN",
     "cas": "Rôle insuffisant",
-    "message": "Page « Vous n’avez pas accès à cette page. »"
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
    }
   ],
   "fichiers": {
@@ -3238,7 +3255,8 @@
   "regles": [
    "« Prendre en charge » prévient le vendeur sur son terminal : « Ibrahima Fall arrive ».",
    "Raccourcis vers l’action probable selon le motif (annulation, bracelet, terminal).",
-   "Clore l’appel demande un résultat court (liste) ; il est tracé."
+   "Clore l’appel demande un résultat court (liste) ; il est tracé.",
+   "Le chemin le plus rapide (valider sur le terminal avec le code du superviseur) est présenté en premier ; la demande à distance est un bouton secondaire, avec « Une seconde personne devra valider. Valable 24 h. »."
   ],
   "changements_spec2": [],
   "url": "/supervision/{evt}/appels/{appelId}",
@@ -3248,7 +3266,7 @@
   ],
   "actions": [
    {
-    "action": "Demander l’annulation",
+    "action": "Demander l’annulation à distance",
     "cible": "SUP-08",
     "condition": "motif « annulation hors délai »"
    },

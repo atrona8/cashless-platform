@@ -91,7 +91,7 @@ Les renvois d'ADR de `screens.json` suivent la numérotation du dépôt : les an
 
 Ce patch ne touche que la définition UI et UX, la carte du code (`screen-map.json`, `carte-ecrans.md`) et son test. Il ne change aucun écran codé. Restent à faire dans des missions de code : messages d'erreur manquants, clé `cash_refund_single_max`, type `REFUND`, contrat (B3 à B5 de l'audit), PNG, HTML et SVG des six écrans, PDF de la carte.
 
-## 9. Lot 1 de l'audit Impeccable (7 déc.)
+## 9. Lot 1 de l'audit Impeccable (voir [audit-impeccable/02_lot1_etats_et_parcours.md](audit-impeccable/02_lot1_etats_et_parcours.md))
 
 Corrige F1, F2, F3, F17 (en partie), F29 et F28 (ton d'ORG-17). Textes proposés, à valider.
 
@@ -99,7 +99,7 @@ Corrige F1, F2, F3, F17 (en partie), F29 et F28 (ton d'ORG-17). Textes proposés
 - `screens.json` : COM-05 (ordre de la page, confirmation, motif du refus), ORG-17 (états d'échec, ISSUANCE_COVERAGE_GAP, ton des rappels, message CL018), état « demande envoyée » et phrase « Une seconde personne… devra valider » sur ORG-04, ORG-05, ORG-17, OPE-07, SUP-06, SUP-08.
 - Maquettes à dessiner : les 6 états transverses, COM-05 réordonné avec confirmation et refus, ORG-17 en échec.
 
-## 10. Lot 2 de l'audit Impeccable : accessibilité et CSS de référence
+## 10. Lots 2 à 4 de l'audit Impeccable (voir [audit-impeccable/00_INDEX.md](audit-impeccable/00_INDEX.md))
 
 Corrige B1 à B9, B10, B12, B13 (partiel), B14, B17, B20, B21, B23, F9, F20, F21 (partiel), F22.
 

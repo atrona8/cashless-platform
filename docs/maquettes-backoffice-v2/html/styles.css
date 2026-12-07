@@ -239,8 +239,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13.5px}
 
 /* hourly bars */
 .hb{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px}
-.hb div{flex:1;background:var(--ink);border-radius:2px 2px 0 0;min-width:4px}
-.hb div.now{background:var(--gold)}
+.hb div{flex:1;background:var(--ink3);border-radius:2px 2px 0 0;min-width:4px}
+.hb div.now{background:var(--ink)}
 .hbx{display:flex;gap:6px;font-size:11.5px;color:var(--ink3);margin-top:6px}
 .hbx span{flex:1;text-align:center}
 
@@ -406,3 +406,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .iconbtn{min-width:44px}
 }
 [data-id^="SUP-"] .btn,[data-id^="SUP-"] .btn.sm{height:40px}
+
+/* ---------- options non permises : le contrôle s'efface, la raison reste lisible ---------- */
+.ro.is-off .dot,.ro.is-off .tt,.chk.is-off i{opacity:.45}
+.chk.is-off>span{color:var(--ink2)}
+
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.f textarea.in{display:block;height:auto;min-height:76px;padding:10px 12px;resize:vertical;font:inherit;color:inherit;width:100%}
+.f textarea.in::placeholder{color:var(--ink3);opacity:1}

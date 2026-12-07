@@ -46,3 +46,5 @@ Donner tout le dossier et faire lire d'abord `GUIDE_IA_CODAGE.md`. Version court
 - **Codes retirés, non réutilisés.** OPE-10, ORG-14, SUP-05.
 - **Responsive.** Seule la version PC est à jour. Les versions tablette et téléphone sont encore sur l'ancienne spécification ; `styles.css` contient déjà les règles responsive (requêtes de conteneur à 1279, 1023 et 699 px), à vérifier quand elles seront mises à jour.
 - **Hauteur.** Trois écrans dépassent 900 px de haut (PLT-01, ORG-02, ORG-03) : la page défile.
+
+Audit Impeccable (7 déc. 2026) : voir [audit-impeccable/00_INDEX.md](audit-impeccable/00_INDEX.md).

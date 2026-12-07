@@ -177,6 +177,12 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 | Demande envoyée | Remplace le bouton de l'écran d'origine. | « Demande envoyée à {hh:mm}. En attente d'une seconde personne de {organisation}. Expire dans {durée}. » [Voir la demande] |
 | Action en cours | Le bouton qui écrit reste inactif et affiche « Envoi… ». Un résultat s'affiche ensuite. | « {Action} faite. » ou le message d'erreur de l'écran |
 
+### 5.8 Aide contextuelle (proposé, à valider)
+
+- Le bouton « Aide » de la barre du haut ouvre un tiroir à droite, propre à l'écran : à quoi sert la page, les termes du [glossaire](audit-impeccable/GLOSSAIRE.md) qui y figurent, et le contact du support.
+- À la première occurrence d'un terme technique d'un écran (UV, compte d'attente, rapprochement…), une définition courte au survol et au focus (`<abbr title>` dans les maquettes).
+- Le tiroir se ferme avec Échap et rend le focus au bouton « Aide ».
+
 ## 6. Ordre de développement conseillé
 
 1. **Socle** : jetons de `tokens.json` et `styles.css`, polices, icônes, composants de base (bouton, champ, carte, tableau, état coloré, bandeau).
