@@ -1,19 +1,22 @@
 ---
 work_package_id: WP04
-title: "API : compte d’envoi des e-mails"
+title: 'API : compte d’envoi des e-mails'
 dependencies: [WP03]
 requirement_refs:
-- "FR-015"
-- "NFR-002"
-- "NFR-003"
-- "NFR-004"
-- "C-003"
-- "C-006"
+- FR-015
+- NFR-002
+- NFR-003
+- NFR-004
+- C-003
+- C-006
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 61f7914e8787a4de22a8cffe6069cefa88b8f0f5
+created_at: '2026-12-07T13:47:49.434804+00:00'
 subtasks: [T015, T016, T017, T018, T019]
-phase: "Phase 2 - API"
+phase: Phase 2 - API
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -22,29 +25,29 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/operator-settings/
 create_intent:
-- "packages/ledger-sql/migrations/0111_operator_email_settings.sql"
-- "apps/api/src/operator-settings/operator-settings.module.ts"
-- "apps/api/src/operator-settings/email-settings.controller.ts"
-- "apps/api/src/operator-settings/email-settings.service.ts"
-- "apps/api/src/operator-settings/email-settings.repository.ts"
-- "apps/api/src/operator-settings/smtp-vault.ts"
-- "apps/api/test/unit/operator-settings/smtp-vault.spec.ts"
-- "apps/api/test/integration/operator-settings/email-settings.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/email-settings.cases.ts"
+- packages/ledger-sql/migrations/0111_operator_email_settings.sql
+- apps/api/src/operator-settings/operator-settings.module.ts
+- apps/api/src/operator-settings/email-settings.controller.ts
+- apps/api/src/operator-settings/email-settings.service.ts
+- apps/api/src/operator-settings/email-settings.repository.ts
+- apps/api/src/operator-settings/smtp-vault.ts
+- apps/api/test/unit/operator-settings/smtp-vault.spec.ts
+- apps/api/test/integration/operator-settings/email-settings.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/email-settings.cases.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "packages/ledger-sql/migrations/0111_operator_email_settings.sql"
-- "packages/ledger-sql/post-roles.sql"
-- "apps/api/src/operator-settings/operator-settings.module.ts"
-- "apps/api/src/operator-settings/email-settings.controller.ts"
-- "apps/api/src/operator-settings/email-settings.service.ts"
-- "apps/api/src/operator-settings/email-settings.repository.ts"
-- "apps/api/src/operator-settings/smtp-vault.ts"
-- "apps/api/src/config/config.ts"
-- "apps/api/test/unit/operator-settings/smtp-vault.spec.ts"
-- "apps/api/test/integration/operator-settings/email-settings.spec.ts"
-- "apps/api/test/integration/end-to-end/operator-console-isolation-cases/email-settings.cases.ts"
+- packages/ledger-sql/migrations/0111_operator_email_settings.sql
+- packages/ledger-sql/post-roles.sql
+- apps/api/src/operator-settings/operator-settings.module.ts
+- apps/api/src/operator-settings/email-settings.controller.ts
+- apps/api/src/operator-settings/email-settings.service.ts
+- apps/api/src/operator-settings/email-settings.repository.ts
+- apps/api/src/operator-settings/smtp-vault.ts
+- apps/api/src/config/config.ts
+- apps/api/test/unit/operator-settings/smtp-vault.spec.ts
+- apps/api/test/integration/operator-settings/email-settings.spec.ts
+- apps/api/test/integration/end-to-end/operator-console-isolation-cases/email-settings.cases.ts
 role: implementer
 tags: []
 tracker_refs: []
