@@ -94,8 +94,12 @@ Construire ces composants une fois, puis assembler les écrans. La classe CSS de
 | **Piste des six étapes de l'événement** | `.track` | ORG-03, ORG-17 |
 | **Talon à deux signatures** (demande, seconde personne) | `.stub` | COM-05, ORG-16 |
 | Fenêtre au-dessus de la page, avec fond assombri | `.modal`, `.scrim` | ORG-12, MCH-06, OPE-04, OPE-13, PLT-10 |
-| Bandeau « Connexion perdue » (navigateur hors connexion) | à définir dans `styles.css` | Tous les écrans avec coque ; maquette à dessiner une fois |
-| Écran « Session expirée » (retour à COM-01 avec `?retour=`) | à définir dans `styles.css` | Tous les écrans ; maquette à dessiner une fois, texte à décider |
+| Bandeau « Connexion perdue » (navigateur hors connexion) | à définir dans `styles.css` | Tous les écrans avec coque ; texte au §5.7, maquette à dessiner une fois |
+| Écran « Session expirée » et avertissement avant expiration (retour à COM-01 avec `?retour=`) | à définir dans `styles.css` | Tous les écrans ; textes au §5.7, maquette à dessiner une fois |
+| Squelette de chargement (tableaux, chiffres clés) | à définir dans `styles.css` | Tous les écrans de données ; maquette à dessiner une fois |
+| Écran d'erreur serveur (500) avec bouton « Réessayer » | à définir dans `styles.css` | Tous les écrans ; maquette à dessiner une fois |
+| Bloc « Demande envoyée » (remplace le bouton après un envoi à deux) | à définir dans `styles.css` | ORG-04, ORG-05, ORG-17, OPE-07, SUP-06, SUP-08 ; maquette à dessiner une fois |
+| Fenêtre de confirmation d'une action irréversible | `.modal`, `.scrim` | COM-05, ORG-17, OPE-09, ORG-18 |
 | Code QR et code d'enrôlement | `.qr` | ORG-10 |
 
 Le talon à deux signatures et les états en mots colorés sont la signature visuelle du produit : les reproduire fidèlement. L'or (`--gold`) est réservé à l'action attendue de l'utilisateur ; ne pas l'utiliser comme décoration.
@@ -114,7 +118,9 @@ Le talon à deux signatures et les états en mots colorés sont la signature vis
 - La demande apparaît dans COM-04 ; la seconde personne la décide dans COM-05 (talon à deux signatures).
 - États : PENDING, EXECUTED, FAILED, REJECTED, EXPIRED. L'auteur ne peut jamais valider sa propre demande (APPROVAL_INVALID, CL023).
 - Les 17 lignes de la partie 4 de la carte de navigation (23 codes d'action), avec auteur et valideur, donnent la liste complète ; WALLET_UNBLOCK et KYC_REVOCATION ont désormais un écran (OPE-14, OPE-15, ORG-21). Exemples : passage en cours, au règlement et à la clôture d'un événement (EVENT_GO_LIVE, EVENT_SETTLE, EVENT_CLOSE), réglages d'un événement en cours, nouvelle version de contrat, clés des bracelets, annulation d'une vente.
-- Après l'envoi, l'écran d'origine montre l'état « en attente d'une seconde personne » et ne permet pas d'envoyer une seconde demande identique.
+- Après l'envoi, l'écran d'origine remplace le bouton par le bloc « Demande envoyée » (texte au §5.7) et ne permet pas d'envoyer une seconde demande identique.
+- Sous chaque bouton qui crée une demande : « Une seconde personne de {organisation} devra valider. Valable 24 h. »
+- COM-05 : les conséquences d'abord, puis le talon ; une confirmation avec récapitulatif avant toute approbation irréversible ; un refus exige un motif.
 
 ### 5.3 Cycle de l'événement
 
@@ -156,6 +162,20 @@ Les messages propres à chaque écran sont dans `screens.json` (`erreurs`). Chaq
 - Dates : `4 déc., 10:12` dans les listes ; `4 décembre 2026` dans les textes. Fuseau du pays de l'événement (Africa/Dakar pour le Sénégal).
 - Chiffres dans les cartes de chiffres et les montants mis en avant : police Outfit. Reste de l'interface : Public Sans.
 - Icônes : Lucide, trait 2 px.
+
+### 5.7 États transverses de la coque (textes proposés, à valider)
+
+Ces états valent pour tous les écrans avec coque ; les construire une fois.
+
+| État | Comportement | Texte |
+|---|---|---|
+| Chargement | Squelette des tableaux et des chiffres clés, pas de roue au milieu. Après 10 s : message et bouton. | « Le chargement prend plus de temps que prévu. » [Réessayer] |
+| Connexion perdue | Bandeau en haut de page. Les boutons qui écrivent sont inactifs. Reprise automatique au retour du réseau. | « Connexion perdue. Les données affichées datent de {hh:mm}. Vos modifications ne sont pas envoyées. » [Réessayer] |
+| Session bientôt expirée | Bandeau 5 min avant la fin des 30 min d'inactivité. | « Votre session expire dans 5 minutes. » [Rester connecté] |
+| Session expirée | Retour à COM-01 avec `?retour=<page>`. Les champs d'un formulaire en cours (hors codes et mots de passe) sont gardés sur l'appareil jusqu'à la reconnexion. | « Votre session a expiré. Reconnectez-vous : vous reviendrez sur cette page. » |
+| Erreur serveur (500) | Écran dans la coque, référence copiable. | « Un problème est survenu de notre côté. Réessayez. Si cela continue, donnez cette référence au support : {X-Request-Id}. » [Réessayer] |
+| Demande envoyée | Remplace le bouton de l'écran d'origine. | « Demande envoyée à {hh:mm}. En attente d'une seconde personne de {organisation}. Expire dans {durée}. » [Voir la demande] |
+| Action en cours | Le bouton qui écrit reste inactif et affiche « Envoi… ». Un résultat s'affiche ensuite. | « {Action} faite. » ou le message d'erreur de l'écran |
 
 ## 6. Ordre de développement conseillé
 

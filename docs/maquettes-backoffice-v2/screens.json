@@ -288,7 +288,10 @@
    "Refuser exige une note (champ obligatoire, visible de l’auteur).",
    "À l’approbation, l’action s’exécute une seule fois avec les paramètres figés ; résultat « Exécutée » ou « Échouée » avec la raison (par exemple une condition qui n’est plus remplie).",
    "Le valideur doit avoir le rôle exigé sur la même portée (ici ORGANIZER_ADMIN de l’organisateur), sinon les boutons sont absents et une phrase dit pourquoi.",
-   "Pour un passage d’étape, le bloc « Ce qui se passera » liste les écritures automatiques : elles sont irréversibles."
+   "Pour un passage d’étape, le bloc « Ce qui se passera » liste les écritures automatiques : elles sont irréversibles.",
+   "Ordre de la page : résumé de la demande, puis « Ce qui se passera » (montant, nombre, effets irréversibles), puis le talon et les boutons ; le bouton « Approuver » n’est jamais au-dessus des conséquences.",
+   "Au clic sur « Approuver » pour une demande irréversible : fenêtre de confirmation qui répète l’action, le montant et la mention « Irréversible » ; le bouton de confirmation reste inactif pendant l’envoi.",
+   "« Refuser » ouvre sous le talon un champ « Motif du refus » obligatoire (au moins 10 caractères), avec le texte d’aide « L’auteur de la demande verra ce motif »."
   ],
   "changements_spec2": [
    "Exemple remplacé : le passage d’un événement au règlement, désormais à deux personnes (EVENT_SETTLE, ADR-305).",
@@ -303,7 +306,9 @@
    "FAILED : raison (condition plus remplie)",
    "REJECTED : note du refus",
    "EXPIRED : après 24 h",
-   "Lecture seule : je suis l’auteur, ou je n’ai pas le rôle"
+   "Lecture seule : je suis l’auteur, ou je n’ai pas le rôle",
+   "Confirmation avant approbation (demande irréversible) : récapitulatif, bouton « Approuver le passage » inactif pendant l’envoi",
+   "Refus : champ « Motif du refus » ouvert, en erreur si vide ou trop court"
   ],
   "actions": [
    {
@@ -1433,7 +1438,8 @@
   "regles": [
    "Seuls les réglages du prestataire sont modifiables ; ceux de l’organisateur sont en lecture, avec leur auteur.",
    "Pendant « En cours », un changement passe par deux personnes ; après, plus de changement.",
-   "Les bornes de la base sont affichées sous chaque champ."
+   "Les bornes de la base sont affichées sous chaque champ.",
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
   ],
   "changements_spec2": [
    "Retirés : verrouillage de la borne (borne retirée) et remboursement vers un autre numéro (plus de remboursement) (ADR-302).",
@@ -1445,7 +1451,8 @@
   "etats": [
    "Brouillon : effet direct",
    "En cours : à deux (EVENT_OPERATOR_SETTINGS_CHANGE, OFFLINE_LIMITS_CHANGE)",
-   "Après la fin des ventes : lecture seule"
+   "Après la fin des ventes : lecture seule",
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
   ],
   "actions": [
    {
@@ -2152,7 +2159,8 @@
   "regles": [
    "Un réglage d’un autre rôle est en lecture avec la mention « Réglé par le prestataire ».",
    "Une valeur hors bornes légales est refusée avec la règle citée.",
-   "Pendant l’événement, chaque changement est validé par une seconde personne."
+   "Pendant l’événement, chaque changement est validé par une seconde personne.",
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
   ],
   "changements_spec2": [
    "Onglets revus : Général, Bracelets et caution, App festivalier (ORG-20), Guichet, Terminaux, Personnel, Hors ligne.",
@@ -2162,7 +2170,8 @@
   "acces": "ORGANIZER_ADMIN : réglages de l’organisateur ; ceux du prestataire en lecture.",
   "etats": [
    "Onglets Général, Bracelets et caution, App festivalier, Guichet, Terminaux, Personnel, Hors ligne",
-   "Brouillon : effet direct ; En cours : à deux ; après : lecture seule"
+   "Brouillon : effet direct ; En cours : à deux ; après : lecture seule",
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
   ],
   "actions": [
    {
@@ -2273,7 +2282,8 @@
    "Par défaut : hors ligne interdit. L’activer est un choix explicite.",
    "Le risque maximal se recalcule à chaque saisie (plafond par terminal × terminaux autorisés).",
    "Un plafond raboté par le prestataire est signalé : « Limité à 400 000 F par le prestataire. »",
-   "Exceptions par terminal ; un téléphone personnel est toujours « Hors ligne interdit »."
+   "Exceptions par terminal ; un téléphone personnel est toujours « Hors ligne interdit ».",
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
   ],
   "changements_spec2": [
    "« Recharges en espèces hors ligne » retiré : le guichet ne fonctionne jamais hors ligne (ADR-137, ADR-304).",
@@ -2285,7 +2295,8 @@
   "etats": [
    "Hors ligne interdit par défaut",
    "Plafond raboté signalé",
-   "Risque maximal recalculé à chaque saisie"
+   "Risque maximal recalculé à chaque saisie",
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
   ],
   "actions": [
    {
@@ -2883,7 +2894,9 @@
    "Règlement et clôture : le bouton crée une demande ; une autre personne de l’organisateur la valide (COM-05).",
    "Rappels : une heure après la fin prévue puis toutes les 6 h tant que l’événement est en cours ; chaque jour quand les conditions de l’étape suivante sont remplies. Après trois rappels sans action, le prestataire est alerté.",
    "Ordre de référence rappelé : caisses, anomalies, casse et retrait des bracelets, liaison, droits de place, frais, redevance, versements.",
-   "Les conditions du passage en règlement citent l’anomalie ISSUANCE_COVERAGE_GAP, avec un lien vers ORG-15."
+   "Les conditions du passage en règlement citent l’anomalie ISSUANCE_COVERAGE_GAP, avec un lien vers ORG-15.",
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »",
+   "Ton des rappels : neutre et factuel (« Les conditions du règlement sont remplies depuis le {date}. Il reste à demander le passage. Votre prestataire sera prévenu aujourd’hui. »), sans formule de menace."
   ],
   "changements_spec2": [
    "Six étapes : « Remboursements » retirée ; le règlement mène directement à « Clôturé » (ADR-302).",
@@ -2900,7 +2913,10 @@
    "Conditions de l’étape suivante et leur état",
    "Rappel n sur 3 ; escalade au prestataire",
    "Ce qui se passera (irréversible)",
-   "Condition « Aucune anomalie ISSUANCE_COVERAGE_GAP ouverte » (passage en règlement) : bouton inactif tant qu’elle l’est"
+   "Condition « Aucune anomalie ISSUANCE_COVERAGE_GAP ouverte » (passage en règlement) : bouton inactif tant qu’elle l’est",
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)",
+   "Conditions non remplies : chaque condition en rouge avec son nombre (par exemple « Anomalies ouvertes : 7, dont 3 bloquent le règlement ») et un lien d’action (« Résoudre » vers ORG-15) ; bouton inactif ; la raison est écrite à côté du bouton, pas seulement dans une infobulle",
+   "Condition ISSUANCE_COVERAGE_GAP non remplie : « Une anomalie de couverture d’émission est ouverte. Résolvez-la avant le règlement. » avec lien vers ORG-15"
   ],
   "actions": [
    {
@@ -2938,7 +2954,7 @@
    {
     "code": "409 EVENT_TRANSITION_INVALID (CL018)",
     "cas": "Passage non prévu ou retour en arrière",
-    "message": "Impossible depuis l’interface"
+    "message": "« Ce passage n’est pas possible depuis l’étape actuelle. » ; la piste est rafraîchie"
    }
   ],
   "fichiers": {
@@ -3394,14 +3410,16 @@
   "regles": [
    "Recherche par code imprimé (K7QM-4XH9RT) ; aucun nom de festivalier affiché au superviseur.",
    "Sortie de liste noire : motif obligatoire, seconde personne distincte (REINSTATE_MEDIA).",
-   "La raison de la mise en liste noire est donnée en clair."
+   "La raison de la mise en liste noire est donnée en clair.",
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
   ],
   "changements_spec2": [],
   "url": "/supervision/{evt}/bracelets?code=K7QM-4XH9RT",
   "acces": "SUPERVISOR. Aucun nom de festivalier affiché.",
   "etats": [
    "Recherche par code imprimé",
-   "État, raison de la liste noire, derniers passages"
+   "État, raison de la liste noire, derniers passages",
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
   ],
   "actions": [
    {
@@ -3489,13 +3507,15 @@
   "regles": [
    "Recherche par reçu, terminal, heure, montant.",
    "L’annulation rend exactement les lignes d’origine ; l’écran montre ce qui sera rendu au bracelet.",
-   "Motif obligatoire."
+   "Motif obligatoire.",
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
   ],
   "changements_spec2": [],
   "url": "/supervision/{evt}/ventes?recu=",
   "acces": "SUPERVISOR ou ORGANIZER_ADMIN demande ; une seconde personne valide (SALE_REVERSAL).",
   "etats": [
-   "Recherche, vente choisie, ce qui sera rendu"
+   "Recherche, vente choisie, ce qui sera rendu",
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
   ],
   "actions": [
    {
