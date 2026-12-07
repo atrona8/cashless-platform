@@ -455,3 +455,4 @@ details.tech div{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wra
 .lang{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:5px 8px;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2)}
 .lang svg{width:14px;height:14px}
 .login .art .sm{color:var(--shelllight)}
+.hint.err{color:var(--red)}

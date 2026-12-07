@@ -210,6 +210,11 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 - **Infobulle** : sert à expliquer un terme (UV, ADJUSTMENT, liaison) ; au survol et au focus clavier, jamais seule pour une information indispensable. Le glossaire (`audit-impeccable/GLOSSAIRE.md`) fournit les textes.
 - **Confirmations d'argent** : toute action qui engage de l'argent (virement, validation de versement, blocage, remboursement, fermeture de caisse) passe par la fenêtre de confirmation avec montant, devise et bénéficiaire en toutes lettres ; le bouton reprend le verbe et le montant ; la touche Échap annule ; le focus revient sur le bouton d'origine.
 
+### 5.12 Variantes de maquette (fichiers `ID--nom.html`)
+
+Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
+
+
 ## 6. Ordre de développement conseillé
 
 1. **Socle** : jetons de `tokens.json` et `styles.css`, polices, icônes, composants de base (bouton, champ, carte, tableau, état coloré, bandeau).
