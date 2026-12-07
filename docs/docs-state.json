@@ -177,10 +177,17 @@
       "spec_index_a_jour": true
     },
     "back-office-mise-en-place-argent-01M984P6": {
-      "statut": "relue, 13 lots approuvés le 07/12/2026, acceptation et fusion à venir (code dans la lane m, pas encore consolidé sur feat)",
-      "verifie_le": "2026-12-07T16:00:00Z",
+      "statut": "acceptée et consolidée sur feat/back-office-mise-en-place, revue post-fusion « conforme avec réserves », OP-N285 levé, PR #46 ouverte (07/12/2026), fusion dans main à venir",
+      "verifie_le": "2026-12-07T21:30:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
+      "spec_index_a_jour": true
+    },
+    "back-office-restes-servables-01M993VC": {
+      "statut": "plan finalisé le 07/12/2026",
+      "verifie_le": "2026-12-07T21:30:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
       "spec_index_a_jour": true
     }
   }

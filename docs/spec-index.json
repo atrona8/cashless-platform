@@ -2361,7 +2361,7 @@
   {
     "mission": "back-office-mise-en-place-argent-01M984P6",
     "titre_cas_usage": "Back-office, mise en place, argent et écrans du prestataire",
-    "statut": "relue, 13 lots approuvés le 07/12/2026, acceptation et fusion à venir",
+    "statut": "acceptée et consolidée sur feat/back-office-mise-en-place, revue post-fusion « conforme avec réserves », OP-N285 levé, PR #46 ouverte (07/12/2026), fusion dans main à venir",
     "user_stories": [
       {
         "titre": "Préparer un événement",
@@ -2455,5 +2455,67 @@
       "Textes en français et en anglais"
     ],
     "source": "kitty-specs/back-office-mise-en-place-argent-01M984P6/spec.md"
+  },
+  {
+    "mission": "back-office-restes-servables-01M993VC",
+    "titre_cas_usage": "Back-office, restes servables sur l'existant (14g)",
+    "statut": "plan finalisé le 07/12/2026",
+    "user_stories": [
+      {
+        "titre": "Ventes filtrées et exportées",
+        "detail": "L'organisateur restreint les ventes d'un événement à un point de vente (et à un vendeur si son rôle liste les vendeurs), puis exporte la liste affichée en CSV."
+      },
+      {
+        "titre": "Vue d'ensemble complète",
+        "detail": "L'organisateur voit le montant vendu par heure et une carte « À traiter » (anomalies ouvertes, conditions de passage manquantes)."
+      },
+      {
+        "titre": "Chiffres clés",
+        "detail": "En tête des anomalies : ouvertes et résolues ; en tête des événements : nombre par statut et étape suivante de chaque événement affiché."
+      },
+      {
+        "titre": "Contexte avant décision",
+        "detail": "Le détail d'une vente nomme le vendeur ; le détail d'une demande à deux montre ses conditions et ce qui se passera avant les boutons."
+      }
+    ],
+    "entites_cles": [
+      "Vente",
+      "Anomalie",
+      "Événement",
+      "Demande à deux"
+    ],
+    "resultat_mesurable": "MCH-02, MCH-03, ORG-01, ORG-03, ORG-15 et COM-05 sans manque servable restant ; CSV d'un point de vente en 3 gestes ; 0 ajout au contrat, 0 droit élargi.",
+    "hypotheses": [
+      "Plafond de 500 éléments suffisant pour une vue indicative",
+      "Filtre par vendeur réservé aux rôles qui listent les vendeurs",
+      "Textes « ce qui se passera » écrits par action d'après le contrat"
+    ],
+    "contraintes": [
+      "Contrat, x-roles et relais inchangés",
+      "Aucune écriture nouvelle",
+      "Composants 14c-14f, aucun attribut style",
+      "Commerçant, superviseur, audit, Mon compte, plateforme hors périmètre"
+    ],
+    "cas_limites": [
+      "Événement sans vente : état vide",
+      "Lecture refusée : erreur limitée à la carte",
+      "Au-delà de 500 : minimum affiché",
+      "Fuseau inconnu : UTC signalé"
+    ],
+    "fonctionnel": [
+      "Filtres point de vente et vendeur, export CSV des ventes",
+      "Graphique horaire et carte « À traiter »",
+      "Chiffres clés des anomalies et des événements, étape suivante",
+      "Vendeur nommé, contexte d'une demande à deux",
+      "Carte des écrans à jour"
+    ],
+    "non_fonctionnel": [
+      "Plafond de 500 éléments par lecture",
+      "Contenu principal < 2 s p95",
+      "Export sans donnée de festivalier ni de paiement",
+      "Textes fr et en, repli fr",
+      "Graphique accessible"
+    ],
+    "source": "kitty-specs/back-office-restes-servables-01M993VC/spec.md"
   }
 ]
