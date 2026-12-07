@@ -6,6 +6,7 @@ import type { Pool } from 'pg';
 import { getBoConfig, type SessionKey } from '../config';
 import { hashId, openTokens, sealTokens } from '../session/crypto';
 import { getSessionPool } from '../session/pool';
+import type { Locale } from '@/lib/i18n/locales';
 
 export type PendingPurpose = 'login' | 'reauth';
 
@@ -14,7 +15,7 @@ export interface PendingLogin {
   nonce: string;
   codeVerifier: string;
   returnTo: string;
-  locale: 'fr' | 'en';
+  locale: Locale;
   purpose: PendingPurpose;
   sessionId?: string;
   createdAt: number;

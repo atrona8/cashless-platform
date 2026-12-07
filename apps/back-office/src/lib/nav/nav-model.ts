@@ -4,6 +4,7 @@ import type { IconName } from '@/components/ui/icon';
 import type { Locale, TFunction } from '@/lib/i18n';
 import type { Profile } from './profile';
 import { SCREEN_MAP, findByRoute, type NavGroup, type ScreenMapEntry } from './screen-map';
+import { LOCALE_PREFIX } from '@/lib/i18n/locales';
 
 export type NavState = 'active' | 'current' | 'soon' | 'forbidden';
 
@@ -103,7 +104,7 @@ export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTa
  */
 const DEAD_END: ReadonlySet<string> = new Set(['MCH-02']);
 
-const stripLocale = (pathname: string): string => pathname.replace(/^\/(fr|en)(?=\/|$)/, '');
+const stripLocale = (pathname: string): string => pathname.replace(LOCALE_PREFIX, '');
 
 const isParam = (segment: string): boolean => /^\[.+\]$/.test(segment);
 
@@ -158,7 +159,7 @@ function resolveRoute(route: string, locale: Locale, eventId: string | undefined
 function label(entry: ScreenMapEntry, locale: Locale, t: TFunction): string {
   const key = NAV_LABEL_KEYS[entry.id];
   if (key) return t(key);
-  return locale === 'fr' ? entry.title_fr : entry.title_en;
+  return locale === 'en' ? entry.title_en : entry.title_fr;
 }
 
 /**

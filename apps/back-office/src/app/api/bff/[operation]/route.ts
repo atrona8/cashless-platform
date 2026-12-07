@@ -17,6 +17,7 @@ import {
 import { checkWrite } from '@/server/bff/write-guard';
 import { logBff } from '@/server/bff/log';
 import { ApiUnavailableError, callApi } from '@/server/api-client';
+import { localeFromAcceptLanguage, toApiLocale } from '@/lib/i18n/locales';
 
 export const dynamic = 'force-dynamic';
 
@@ -135,9 +136,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     }
 
     // 6. appel
-    const locale = (request.headers.get('accept-language') ?? '').toLowerCase().startsWith('en')
-      ? 'en'
-      : 'fr';
+    const locale = toApiLocale(localeFromAcceptLanguage(request.headers.get('accept-language')));
     let upstream: Response;
     try {
       upstream = await callApi(op, {

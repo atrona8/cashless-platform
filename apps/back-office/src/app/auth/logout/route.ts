@@ -8,17 +8,19 @@ import { logAuth } from '@/server/auth/log';
 import { logoutRelayPage } from '@/server/auth/pages';
 import { SESSION_COOKIE, clearedCookieOptions } from '@/server/session/cookie';
 import { getSessionStore } from '@/server/session/store';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/locales';
 
 export function GET(): NextResponse {
   return new NextResponse('Method Not Allowed', { status: 405, headers: { allow: 'POST' } });
 }
 
-async function readLocale(request: NextRequest): Promise<'fr' | 'en'> {
+async function readLocale(request: NextRequest): Promise<Locale> {
   try {
     const form = await request.formData();
-    return form.get('locale') === 'en' ? 'en' : 'fr';
+    const value = form.get('locale');
+    return typeof value === 'string' && isLocale(value) ? value : DEFAULT_LOCALE;
   } catch {
-    return 'fr';
+    return DEFAULT_LOCALE;
   }
 }
 

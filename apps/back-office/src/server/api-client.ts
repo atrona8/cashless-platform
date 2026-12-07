@@ -4,6 +4,7 @@ import { getBoConfig } from './config';
 import { isUuid } from './bff/validate';
 import type { BffOperation } from './bff/operations';
 import { logBffStreamTimeout } from './bff/log';
+import type { ApiLocale } from '@/lib/i18n/locales';
 
 export const API_TIMEOUT_MS = 15_000; // jusqu'aux en-têtes ; total pour les opérations JSON
 export const CSV_BODY_TIMEOUT_MS = 120_000; // lecture du corps des opérations csv
@@ -20,7 +21,7 @@ export interface CallApiArgs {
   query: Record<string, string>;
   body?: unknown;
   token: string;
-  locale: 'fr' | 'en';
+  locale: ApiLocale;
   idempotencyKey?: string;
   requestId: string;
 }

@@ -4,10 +4,18 @@ import commonFr from '@/i18n/common.fr.json';
 import commonEn from '@/i18n/common.en.json';
 import errorsFr from '@/i18n/errors.fr.json';
 import errorsEn from '@/i18n/errors.en.json';
+import commonEs from '@/i18n/common.es.json';
+import commonIt from '@/i18n/common.it.json';
+import commonPt from '@/i18n/common.pt.json';
+import errorsEs from '@/i18n/errors.es.json';
+import errorsIt from '@/i18n/errors.it.json';
+import errorsPt from '@/i18n/errors.pt.json';
 
 import type { Locale } from './locales';
 export { LOCALES, type Locale } from './locales';
-export type Messages = { fr: Record<string, string>; en: Record<string, string> };
+type Dict = Record<string, string>;
+/** `fr` et `en` sont complets ; `es`, `it` et `pt` peuvent être partiels : une clé absente retombe sur le français. */
+export type Messages = { fr: Dict; en: Dict; es?: Dict; it?: Dict; pt?: Dict };
 export type TFunction = (key: string, vars?: Record<string, string | number>) => string;
 
 const LocaleContext = createContext<Locale | null>(null);
@@ -32,7 +40,7 @@ export function translate(
   key: string,
   vars?: Record<string, string | number>,
 ): string {
-  const template = messages[locale][key];
+  const template = messages[locale]?.[key] ?? (locale === 'fr' ? undefined : messages.fr[key]);
   if (template === undefined) {
     if (process.env.NODE_ENV === 'development') console.warn(`[i18n] clé absente : ${key}`);
     return key;
@@ -50,6 +58,9 @@ export function useT(messages: Messages): TFunction {
 const COMMON: Messages = {
   fr: { ...commonFr, ...errorsFr },
   en: { ...commonEn, ...errorsEn },
+  es: { ...commonEs, ...errorsEs },
+  it: { ...commonIt, ...errorsIt },
+  pt: { ...commonPt, ...errorsPt },
 };
 
 /** Textes communs (`src/i18n/common.*.json`) et messages d'erreur (`errors.*.json`). */
