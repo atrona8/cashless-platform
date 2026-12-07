@@ -193,3 +193,9 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `acceptance-matrix.json`.** À consigner par WP13 : relecture humaine de `operator-console.sql.ts` et `phone-mask.ts` ;
   `topups_today` sans déduction des annulations (`REVERSAL`) ni des remboursements PSP ; `to_validate` sur tous les
   événements ; `by_event` limité à 500 sans signal ; `ends_at` nul rendu à `now` ; p95 23,8 ms.
+- **WP12 approuvé (07/12/2026)**. À consigner par WP13 : relecture humaine de
+  `features/operator-preferences/email-settings-form.tsx` (secret SMTP, reprise après réauthentification) ;
+  conformité aux PNG OPE-01, OPE-11, OPE-12 non vérifiée ; OPE-12 partiel (liaisons et remboursements : mission H),
+  OPE-11 limité à l'onglet E-mails ; `failure_reason` du grand livre affiché tel que rendu (texte libre du PSP, à
+  vérifier côté API) ; statut des événements du tableau de bord en code brut (`e.status`) ; chiffres hérités des
+  réserves de WP03.
