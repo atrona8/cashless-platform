@@ -41,7 +41,7 @@ describe('recherche de bracelet', () => {
     await userEvent.type(screen.getByLabelText('Valeur recherchée'), 'B-0042');
     await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
     expect(await screen.findByText('B-0042', { selector: 'dd' })).toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get.mock.calls.filter((c) => c[0] === 'searchMedia')).toHaveLength(1);
     expect(get).toHaveBeenCalledWith('searchMedia', { printed_code: 'B-0042' });
     const link = screen.getByRole('link', { name: 'Voir le portefeuille' });
     expect(link).toHaveAttribute('href', `/fr/search?tab=wallet&walletId=${WALLET}`);
@@ -166,5 +166,16 @@ describe('apparence (CSP)', () => {
     await screen.findByText('B-0042', { selector: 'dd' });
     expect(r.container.querySelector('[style]')).toBeNull();
     expect(r.container.querySelector('svg[style], svg *[style]')).toBeNull();
+  });
+});
+
+describe('libellé des objets', () => {
+  it('événement du bracelet : identifiant abrégé, identifiant complet en title', async () => {
+    get.mockResolvedValue({ data: [media] });
+    renderWithShell(<SearchScreen />);
+    await userEvent.selectOptions(screen.getByLabelText('Critère'), 'printed_code');
+    await userEvent.type(screen.getByLabelText('Valeur recherchée'), 'B-0042');
+    await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+    expect((await screen.findAllByTitle(media.event_id))[0]).toHaveTextContent('55555555');
   });
 });

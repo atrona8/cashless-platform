@@ -38,6 +38,9 @@ const request = {
 const keyOf = (call: unknown[]) => (call[3] as { idempotencyKey: string }).idempotencyKey;
 const confirmApprove = () =>
   userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approuver' }));
+const actionButtons = () => screen.queryAllByRole('button');
+// Les lectures de noms du résolveur ne comptent pas parmi les lectures de la demande.
+const isNameRead = (call: unknown[]) => call[0] !== 'getApprovalRequest';
 const show = (over = {}, opts: Parameters<typeof renderWithShell>[1] = {}) => {
   get.mockResolvedValue({ ...request, ...over });
   return renderWithShell(<ApprovalDetail approvalRequestId={ID} />, opts);
@@ -79,7 +82,7 @@ describe('décision des demandes à deux personnes', () => {
   it('l auteur ne voit aucun bouton, même avec des rôles suffisants', async () => {
     show({ requested_by: ME });
     expect(await screen.findByText(/Vous avez créé cette demande/)).toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -92,7 +95,7 @@ describe('décision des demandes à deux personnes', () => {
     await confirmApprove();
     expect(await screen.findByText(/a changé entre-temps/)).toBeInTheDocument();
     expect(await screen.findByText("Demande refusée ; rien n'a été exécuté.")).toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(2);
+    expect(get.mock.calls.filter((c) => !isNameRead(c))).toHaveLength(2);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Approuver' })).toBeNull();
   });
@@ -141,7 +144,7 @@ describe('décision des demandes à deux personnes', () => {
   it('rôle sans droit de décision : aucun bouton', async () => {
     // Le panneau seul : la fiche entière exige déjà les mêmes rôles pour être lue.
     renderWithShell(<DecisionPanel request={request as never} />, { roles: ['CASHIER'] });
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('REAUTH_REQUIRED : invite affichée, reprise avec la même clé', async () => {
@@ -167,13 +170,13 @@ describe('décision des demandes à deux personnes', () => {
     unmount();
     show({ status: 'NEW_STATE' });
     expect((await screen.findAllByText(/NEW_STATE/)).length).toBeGreaterThan(0);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('échéance dépassée côté client : aucun bouton', async () => {
     show({ expires_at: inHours(-1) });
     expect(await screen.findByText(/échéance est dépassée/)).toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('anglais : libellés et note de refus', async () => {

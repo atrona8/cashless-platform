@@ -265,6 +265,57 @@ describe('retour de Keycloak', () => {
     expect(globalThis.__boSessions?.size).toBe(1);
   });
 
+  it('second retour de Keycloak avec la session déjà ouverte : page visée, aucun échange ni session de plus', async () => {
+    const { key } = await startLogin('/fr/events');
+    const first = await callback(
+      req('/auth/callback?code=c&state=s', { cookie: `${LOGIN_COOKIE}=${key}` }),
+    );
+    const sid = first.cookies.get(SESSION_COOKIE)!.value;
+    m.authorizationCodeGrant.mockClear();
+    const second = await callback(
+      req('/auth/callback?code=c2&state=s', {
+        cookie: `${LOGIN_COOKIE}=${key}; ${SESSION_COOKIE}=${sid}`,
+      }),
+    );
+    expect(second.status).toBe(303);
+    expect(second.headers.get('location')).toBe(`${ORIGIN}/fr`);
+    expect(second.cookies.get(SESSION_COOKIE)).toBeUndefined();
+    expect(m.authorizationCodeGrant).not.toHaveBeenCalled();
+    expect(globalThis.__boSessions?.size).toBe(1);
+    expect(logs.join('\n')).toContain('no_pending_login:already_signed_in');
+    expect(second.headers.get('cache-control')).toBe('no-store');
+    expect(second.cookies.get(LOGIN_COOKIE)?.value).toBe('');
+  });
+
+  it('échange refusé avec une session valide : page visée de la connexion, aucune session de plus', async () => {
+    const existing = await getSessionStore().create({
+      accessToken: 'x',
+      accessTokenExpiresAt: Date.now() + 60_000,
+      subject: 'user-sub-1',
+      authTime: Date.now(),
+    });
+    const { key } = await startLogin('/fr/events');
+    m.authorizationCodeGrant.mockRejectedValueOnce(
+      Object.assign(new Error('state'), { code: 'X' }),
+    );
+    const res = await callback(
+      req('/auth/callback?code=c&state=autre', {
+        cookie: `${LOGIN_COOKIE}=${key}; ${SESSION_COOKIE}=${existing.id}`,
+      }),
+    );
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/fr/events`);
+    expect(globalThis.__boSessions?.size).toBe(1);
+  });
+
+  it('session inconnue ou expirée : la page d’échec reste la règle', async () => {
+    const res = await callback(
+      req('/auth/callback?code=c&state=s', { cookie: `${SESSION_COOKIE}=inconnue` }),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain('href="/fr/login"');
+  });
+
   it('cookie absent ou inconnu : 400 avec lien vers /fr/login', async () => {
     for (const cookie of [undefined, `${LOGIN_COOKIE}=inconnu`]) {
       const res = await callback(req('/auth/callback?code=c&state=s', { cookie }));

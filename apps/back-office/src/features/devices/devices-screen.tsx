@@ -15,6 +15,7 @@ import type { components } from '@cashless/contracts';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { DEVICES_MESSAGES, enumLabel } from './messages';
 import { NfcBadge } from './nfc-badge';
+import { ObjectLabel } from '@/components/object-label';
 
 type Device = components['schemas']['DeviceAdmin'];
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'REVOKED'] as const;
@@ -105,7 +106,11 @@ function DevicesList() {
                 </Badge>
               ),
             },
-            { key: 'event', header: t('col.event'), cell: (d) => d.event_id?.slice(0, 8) ?? none },
+            {
+              key: 'event',
+              header: t('col.event'),
+              cell: (d) => (d.event_id ? <ObjectLabel type="event" id={d.event_id} /> : none),
+            },
           ]}
         />
       ) : null}

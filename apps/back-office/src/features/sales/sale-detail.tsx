@@ -16,6 +16,7 @@ import { useLocale, useT } from '@/lib/i18n';
 import { useEvent } from '@/features/events/use-event';
 import { salesMessages } from './messages';
 import { ShortId } from './short-id';
+import { ObjectLabel } from '@/components/object-label';
 
 type Line = Ok<'getSale'>['lines'][number];
 
@@ -67,13 +68,27 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
               },
               { label: t('col.channel'), value: t(`channel.${s.channel}`) },
               { label: t('detail.source'), value: t(`source.${s.source}`) },
-              { label: t('col.device'), value: <ShortId id={s.device_id} /> },
+              {
+                label: t('col.device'),
+                value: s.device_id ? (
+                  <ObjectLabel type="device" id={s.device_id} />
+                ) : (
+                  <ShortId id={s.device_id} />
+                ),
+              },
               { label: t('col.vendor'), value: <ShortId id={s.vendor_id} /> },
               { label: t('col.pos'), value: <ShortId id={s.pos_id} /> },
-              { label: t('col.merchant'), value: <ShortId id={s.merchant_id} /> },
+              {
+                label: t('col.merchant'),
+                value: s.merchant_id ? (
+                  <ObjectLabel type="merchant" id={s.merchant_id} />
+                ) : (
+                  <ShortId id={s.merchant_id} />
+                ),
+              },
               {
                 label: t('detail.event'),
-                value: event.data?.name ?? <ShortId id={s.event_id} />,
+                value: <ObjectLabel type="event" id={s.event_id} name={event.data?.name} />,
               },
             ]}
           />

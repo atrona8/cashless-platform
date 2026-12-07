@@ -75,3 +75,13 @@ describe('demandes à deux personnes', () => {
     expect(screen.getByRole('button', { name: 'Approuver' })).toBeInTheDocument();
   });
 });
+
+describe('libellé des objets', () => {
+  it('auteur de la demande : identifiant abrégé, identifiant complet en title', async () => {
+    get.mockResolvedValue({ data: [request], has_more: false, next_cursor: null });
+    renderWithShell(<ApprovalsScreen />);
+    const label = (await screen.findAllByTitle(request.requested_by))[0];
+    expect(label).toHaveTextContent('77777777');
+    expect(label?.textContent).not.toBe(request.requested_by);
+  });
+});

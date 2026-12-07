@@ -36,6 +36,36 @@ describe('useWrite', () => {
     expect(run.mock.calls[0][0]).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  // OP-N267 : un 4xx définitif est enregistré et rejoué par l'API sous sa clé ; la correction exige une nouvelle clé.
+  it('refus définitif (422) : nouvelle clé à l’essai suivant, puis gardée', async () => {
+    const run = jest
+      .fn()
+      .mockRejectedValueOnce(new ApiFailure({ status: 422, code: 'VALIDATION_FAILED' }))
+      .mockRejectedValueOnce(new ApiFailure({ status: 503, code: 'UNAVAILABLE' }))
+      .mockResolvedValueOnce('ok');
+    const { result } = renderHook(() => useWrite(run));
+    await act(() => result.current.submit());
+    await act(() => result.current.submit());
+    await act(() => result.current.submit());
+    expect(run.mock.calls[1][0]).not.toBe(run.mock.calls[0][0]);
+    expect(run.mock.calls[2][0]).toBe(run.mock.calls[1][0]);
+  });
+
+  it.each([
+    [409, 'IDEMPOTENCY_KEY_IN_PROGRESS'],
+    [429, 'RATE_LIMITED'],
+    [500, 'INTERNAL_ERROR'],
+  ])('%i %s : même clé (l’écriture a pu avoir lieu ou est en cours)', async (status, code) => {
+    const run = jest
+      .fn()
+      .mockRejectedValueOnce(new ApiFailure({ status, code }))
+      .mockResolvedValueOnce('ok');
+    const { result } = renderHook(() => useWrite(run));
+    await act(() => result.current.submit());
+    await act(() => result.current.submit());
+    expect(run.mock.calls[1][0]).toBe(run.mock.calls[0][0]);
+  });
+
   it('un second submit pendant l’attente est ignoré (une seule écriture)', async () => {
     let release: (v: string) => void = () => undefined;
     const run = jest.fn(() => new Promise<string>((r) => (release = r)));

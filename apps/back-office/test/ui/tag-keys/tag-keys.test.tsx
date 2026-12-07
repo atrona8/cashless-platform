@@ -87,6 +87,14 @@ function mockList() {
 }
 
 describe('liste', () => {
+  it('libellé : événement dédié abrégé, identifiant complet en title', async () => {
+    mockList();
+    renderWithShell(<TagKeysList />, OPERATOR);
+    const label = await screen.findByTitle(EVENT);
+    expect(label).toHaveTextContent('00000000');
+    expect(screen.queryByText(EVENT)).not.toBeInTheDocument();
+  });
+
   it('propriétés du schéma seulement, travaux avec lien vers la demande', async () => {
     mockList();
     const { container } = renderWithShell(<TagKeysList />, OPERATOR);
@@ -95,7 +103,7 @@ describe('liste', () => {
       '/fr/tag-keys/2',
     );
     expect(screen.getAllByText(SUFFIX)).toHaveLength(2);
-    expect(screen.getByText(EVENT)).toBeInTheDocument();
+    expect(screen.getByTitle(EVENT)).toHaveTextContent('00000000');
     expect(screen.getByText('Lecture seule')).toBeInTheDocument();
     expect(await screen.findByText('Délai dépassé')).toBeInTheDocument();
     expect(screen.getByText('done : 4')).toBeInTheDocument();

@@ -8,6 +8,7 @@ import { KeyFigures } from '@/components/ui/key-figures';
 import { KeyValueList } from '@/components/ui/key-value';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { DateTime } from '@/components/date-time';
+import { ObjectLabel } from '@/components/object-label';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
@@ -17,6 +18,7 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { EventOverviewCards, ManageLinks } from './event-overview';
 import { useEvent } from './use-event';
 import { eventsMessages } from './messages';
 import { EVENT_STATUSES, eventStatusTone } from './status';
@@ -112,12 +114,16 @@ function EventDetailBody({ eventId }: { eventId: string }) {
         <CardContent>
           <KeyValueList
             items={[
-              { label: t('detail.organizer'), value: ev.organizer_id },
+              {
+                label: t('detail.organizer'),
+                value: <ObjectLabel type="organizer" id={ev.organizer_id} />,
+              },
               { label: t('detail.timezone'), value: ev.timezone },
             ]}
           />
         </CardContent>
       </Card>
+      <ManageLinks eventId={ev.event_id} />
       {links.length > 0 ? (
         <nav aria-label={t('links.title')} className="mb-6 flex flex-wrap gap-3">
           {links.map((l) => (
@@ -132,6 +138,7 @@ function EventDetailBody({ eventId }: { eventId: string }) {
           ))}
         </nav>
       ) : null}
+      <EventOverviewCards ev={ev} />
       {can('getResolvedEventConfig') ? <ResolvedConfig eventId={eventId} /> : null}
     </>
   );

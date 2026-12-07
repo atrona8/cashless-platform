@@ -321,6 +321,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-317 | Back-office : sessions en base chiffrées, authentification récente, plafond par adresse, CSP à nonce | Acceptée, 4 décembre 2026 (mission 14b, décision du porteur) ; lève ADR-310 ; écarts consignés (OP-N246) |
 | ADR-318 | Back-office : apparence des maquettes PC v2 (mission 14c) | Acceptée, 6 décembre 2026 (mission 14c, décisions du porteur) ; aucun écart de sécurité ; restes consignés (OP-N247 à OP-N255) |
 | ADR-319 | Back-office : écrans du prestataire et de la plateforme (mission 14d), relais étendu de 22 opérations | Acceptée, 6 décembre 2026 (mission 14d) ; aucun écart de sécurité ; restes consignés (OP-N256 à OP-N261) |
+| ADR-320 | Back-office : cycle de l'événement de l'organisateur (mission 14e), relais étendu de 14 opérations, libellé d'objet | Acceptée, 7 décembre 2026 (mission 14e) ; aucun écart qui affaiblit la sécurité ; restes consignés (OP-N263 à OP-N270) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5810,3 +5811,52 @@ contrat, dans l'apparence de la 14c (ADR-318).
 - **Conséquences.** Captures de relecture dans `docs/maquettes-backoffice-v2/captures-14d/` (OP-N256) ; fichiers à faire
   relire par une personne (OP-N260) ; défauts de confort et d'accessibilité (OP-N257 à OP-N259).
 - **Références.** ADR-318, ADR-317 (relais et CSP), ADR-78 (pile), `kitty-specs/back-office-prestataire-plateforme-01M96BW6/`.
+
+## ADR-320 — Back-office : cycle de l'événement de l'organisateur (mission 14e)
+
+Mission 14e `back-office-cycle-evenement-01M96NC3` : écrans de l'organisateur (création, vue d'ensemble, réglages,
+politique hors ligne, clôture) sur des opérations **existantes** du contrat, et libellé « Nom · identifiant abrégé »
+dans tout le back-office, dans l'apparence de la 14c (ADR-318).
+
+- **Statut** : Acceptée, 7 décembre 2026. **Aucun écart qui affaiblit la sécurité** : aucun droit élargi, aucune garde
+  retirée, aucun secret exposé, aucun faux gardé. Le seul élargissement du relais (méthodes amont `PATCH`/`PUT`, point 2)
+  est borné, accepté par le porteur (DM `01M96Q6DP6BM1B8CWQP53D31DD`, 06/12/2026) et à relire (OP-N264). Les restes sont
+  consignés en OP-N263 à OP-N270.
+- **Contexte.** L'organisateur n'avait pas de page pour créer un événement, le régler, fixer sa politique hors ligne ni
+  le clôturer, alors que le contrat porte les opérations ; les identifiants d'objet s'affichaient bruts.
+- **Décisions.**
+  1. **Relais étendu de 14 opérations, liste fermée** (87 au total), écrites en dur dans les tests ; toute écriture
+     reste sous les gardes du relais (session, origine, réauthentification récente, clé d'idempotence, corps borné).
+     Le paramètre `step` est validé contre l'énumération `ClosingStep` du contrat.
+  2. **`PATCH` et `PUT` par `POST` du navigateur** : le navigateur n'envoie que `POST` au relais ; la propriété
+     `upstream` d'une entrée (3 opérations : `updateEvent`, `setEventOfflinePolicy`, `setDeviceOfflinePolicy`) ne sert
+     qu'à `api-client.ts`. `route.ts` n'exporte ni `PATCH` ni `PUT` (testé).
+  3. **Libellé d'objet** : `ObjectLabel` et `useObjectName`, table fixe `NAME_SOURCES` (une opération de lecture et un
+     champ par type), `can(op)` testé avant tout appel, cache de 5 min, échec = identifiant abrégé seul. Les personnes
+     viennent de `listUsers` du prestataire, **limitée à 5 pages de 100**, seul `display_name` retenu (jamais e-mail ni
+     téléphone). Le profil de législation s'affiche par son code pays (le contrat n'a pas de nom) ; le terminal n'a pas
+     de nom au contrat.
+  4. **Clôture** : aperçu obligatoire avant toute exécution d'étape ; étapes exécutables seulement en `SETTLING` ;
+     `202` (demande à deux) affiché par un bandeau sans valeur appliquée localement.
+  5. **Réservé à l'organisateur** : pages **nouvelles** seulement (`events/new`, réglages, hors ligne, clôture), par
+     `RequireOperation` et `OrganizerOnly`. La liste et la fiche d'événement restent accessibles aux rôles qui les ont
+     (PLT, OPE, ORG, SUP). Griser ou masquer n'est pas protéger : l'API reste seule juge.
+  6. **Réglages par rôle** : `updateEvent` n'envoie que les clés d'un seul rôle, `status` jamais ; l'onglet
+     synchronisation et terminaux est en lecture seule pour l'organisateur.
+  7. **Clé d'idempotence** : dans les écrans de la 14e, nouvelle clé seulement après un refus 4xx définitif (remontage
+     du composant porteur de `useWrite`), jamais après `REAUTH_REQUIRED`, une 5xx ni une erreur réseau. Les écrans
+     antérieurs gardent le défaut (OP-N267).
+  8. **Carte des écrans** : ORG-02 à ORG-05 et ORG-17 sont `servi` ; ORG-20 est un onglet de la page des réglages
+     (aucune route propre : une route n'appartient qu'à une seule entrée) ; ORG-04, ORG-05 et ORG-17 sont dans la barre
+     du seul organisateur, ORG-01 reste visible des profils actuels. Contrat et dépendances inchangés.
+- **Conséquences.** Captures de relecture dans `docs/maquettes-backoffice-v2/captures-14e/` (OP-N263) ; fichiers à faire
+  relire par une personne (OP-N264) ; restes d'affichage, de cache et de formulaires (OP-N265 à OP-N270).
+- **Références.** ADR-318, ADR-319, ADR-317 (relais et CSP), ADR-78 (pile), `kitty-specs/back-office-cycle-evenement-01M96NC3/`.
+
+**Complément du 7 décembre 2026 (revue post-fusion, constat I-1, renforcement).** La règle « nouvelle clé d'idempotence seulement après un refus 4xx définitif » était écrite de quatre façons dans les écrans de la 14e ; trois d'entre elles produisaient une nouvelle clé sur `409 IDEMPOTENCY_KEY_IN_PROGRESS`, alors que la première requête n'est pas finie et que seule la même clé en rend la réponse (`idempotency.repository.ts`). Un renvoi après perte de réponse pouvait donc repartir comme une demande neuve (pour une étape de clôture, seul l'état côté API l'aurait arrêté). Correction : une seule fonction, `apps/back-office/src/lib/api/refusal.ts` (`isDefinitiveRefusal` : 4xx sauf 401, 408, 425, 429, `IDEMPOTENCY_KEY_IN_PROGRESS` et `REAUTH_REQUIRED`), utilisée par l'assistant de création, les réglages, la politique hors ligne et la clôture ; test `test/ui/api/refusal.test.ts`. À faire relire par une personne avec les fichiers d'OP-N264.
+
+**Complément (OP-N267 levé, même jour).** `useWrite` applique la même règle à tous les formulaires (`77a5eb42a`) : nouvelle clé après un refus définitif, même clé sinon. Limite connue, relevée par la relecture : une route `transient` (ex. `createDeviceEnrollmentCode`) répond à un renvoi de la même clé par `409 CONFLICT_STATE` (`notReplayable`), indiscernable d'un vrai conflit d'état ; `useWrite` y produirait une nouvelle clé alors que l'écriture a eu lieu. Aucun écran n'appelle une telle route aujourd'hui. Condition : la mission qui câblera une route `transient` garde la clé après un `409` sur cet écran (ou n'utilise pas `useWrite`), avec un test.
+
+**Complément (connexion, même jour, signalé par le porteur).** Après la connexion, une page « La connexion a échoué. Recommencez. » s'affichait parfois alors que la session était ouverte : un second retour de Keycloak (deux onglets de connexion, rechargement de la page Keycloak) arrivait avec une connexion en cours déjà consommée (`no_pending_login`). `src/app/auth/callback/route.ts` mène désormais à la page visée (303) quand le navigateur a déjà une session valide, au lieu de la page d'échec : rien n'est échangé ni créé, la liaison du cookie de connexion au `state` est inchangée, l'échec reste journalisé (`…:already_signed_in`). Sans session valide, la page d'échec reste la règle. Le second passage d'une réauthentification rejouée reste refusé (aucun échange, session inchangée) mais mène lui aussi à l'accueil. Tests : `test/server/auth/flow.test.ts`, `test/server/auth/reauth-flow.test.ts`. À faire relire par une personne (fichier de sécurité). Relecture distincte : bon, pas d'affaiblissement. Limites consignées : la lecture de la session avance `lastSeenAt` (une navigation vers `/auth/callback` prolonge l'inactivité, comme toute page du back-office, dans la limite absolue de 12 h) ; un rejeu de réauthentification fait arriver la fenêtre sur `/fr` au lieu de la page de fin de réauthentification (sans effet de sécurité). Le libellé d'objet n'a plus de bouton « Copier » (demande du porteur) ; l'identifiant complet reste au survol.
+
+**Complément (noms des terminaux et des lots, même jour, demande du porteur).** `ObjectLabel` nomme un terminal par son nom de poste (`station_name`), sinon son numéro de série (`getDevice`, déjà au relais), et un lot de bracelets par sa référence de commande d'impression (`print_order_ref`, le contrat n'a pas de nom de lot), sinon l'identifiant abrégé. Le relais gagne une lecture, `getMediaBatch` (88 opérations, liste fermée mise à jour, droits de l'API inchangés : OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR, CASHIER) ; la lecture n'a lieu que si `can('getMediaBatch')`. La vue d'ensemble et le sélecteur de la politique hors ligne affichent aussi le nom de poste avant le numéro de série. `src/server/bff/operations.ts` reste à faire relire par une personne (OP-N264).

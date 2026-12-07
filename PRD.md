@@ -752,6 +752,25 @@ ADR des patchs renumérotés 243 à 306. Puis :
   des bracelets (métadonnées, demandes de clé, rotation et retrait, toutes à deux personnes). Le relais du back-office
   est étendu à ces opérations seulement. Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs,
   préférences, grand livre de l'app, journal d'audit (opérations absentes du contrat, décision du porteur requise).
+- **Back-office, cycle de l'événement de l'organisateur (mission 14e, décision du porteur du 06/12/2026)** : sur les
+  seules opérations déjà au contrat, l'organisateur crée un événement (assistant), en voit la vue d'ensemble avec les
+  conditions de clôture, le règle par onglets (dont l'app festivalier), fixe sa politique hors ligne et le clôt étape par
+  étape (aperçu puis exécution, transitions d'état). **Exigence transversale** (tous les écrans du back-office, anciens
+  et nouveaux) : un identifiant affiché est précédé du nom lisible de l'objet, concaténé à l'identifiant (par exemple
+  « Organisateur Démo A · 670e7622… ») ; le nom vient d'une lecture que le rôle a déjà le droit de faire, sinon
+  l'identifiant reste seul. Hors périmètre : opérations absentes du contrat, élargissement des droits (`x-roles`).
+- **Back-office, mise en place et argent (mission 14f, décision du porteur du 06/12/2026, après la 14e)** : sur les
+  opérations déjà au contrat : commerçants et participations, points de vente et catalogue, codes d'enrôlement des
+  terminaux, personnel et code d'activation d'un caissier, lots et inventaire des bracelets, actions sur les versements
+  (organisateur et prestataire), liste des relevés, fermeture d'une session de caisse, détail d'une anomalie et
+  résolution à deux, vendeurs du commerçant, onglets et talon à deux signatures des demandes. Mêmes limites que la 14e.
+  **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du prestataire** : réglages des événements par le
+  prestataire (OPE-07, ses clés d'`updateEvent` : synchronisation, terminaux, cartes de l'app, l'onglet étant en lecture
+  seule dans la 14e), mode de l'app festivalier (OPE-06), et, **avec ajouts rétrocompatibles au contrat et à l'API**
+  (accord du porteur du 07/12/2026, à inscrire dans `contract-baseline.json` avec sa décision) : tableau de bord du
+  prestataire (OPE-01, indicateurs à définir), préférences du prestataire (OPE-11, compte d'envoi des e-mails) et grand
+  livre de l'app (OPE-12, lecture). Droits nouveaux limités à `OPERATOR_ADMIN` (et `PLATFORM_ADMIN` en lecture si la
+  spécification le justifie) ; tout écart qui élargit un droit est soumis au porteur avant le code.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

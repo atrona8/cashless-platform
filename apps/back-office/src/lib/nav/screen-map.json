@@ -410,7 +410,7 @@
     "route": "/[locale]/events",
     "operations": ["listEvents"],
     "manques": [
-      "action non servie : nouvel événement (createEvent existe, aucune page) ; rappels d'étape et chiffres clés absents"
+      "rappels d'étape et chiffres clés de l'en-tête absents ; le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"
     ],
     "nav": {
       "group": "main",
@@ -423,10 +423,10 @@
     "profile": "ORG",
     "title_fr": "Nouvel événement (assistant)",
     "title_en": "New event (wizard)",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/new",
     "operations": ["createEvent"],
-    "manques": ["aucune page, alors que l'opération existe"],
+    "manques": [],
     "nav": null
   },
   {
@@ -443,10 +443,12 @@
       "listAnomalies",
       "listDevices",
       "getEventRemainingBalances",
-      "getPartyStatement"
+      "getPartyStatement",
+      "getEventStatusConditions",
+      "getEventOfflineRisk"
     ],
     "manques": [
-      "piste des six étapes absente ; conditions de clôture non affichées (getEventStatusConditions non appelée) ; risque hors ligne absent"
+      "graphique des ventes et carte « À traiter » absents (plus simples que la maquette)"
     ],
     "nav": {
       "group": "event",
@@ -459,12 +461,10 @@
     "profile": "ORG",
     "title_fr": "Réglages de l’événement",
     "title_en": "Event settings",
-    "classement": "partiel",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/settings",
     "operations": ["getResolvedEventConfig", "updateEvent"],
-    "manques": [
-      "lecture seule de la configuration résolue dans la fiche événement ; pas de réglages par onglets ; configuration à trois niveaux servie par BO-06"
-    ],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 9,
@@ -476,10 +476,10 @@
     "profile": "ORG",
     "title_fr": "Réglages : app festivalier",
     "title_en": "Settings: attendee app",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["getResolvedEventConfig", "updateEvent"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -487,8 +487,8 @@
     "profile": "ORG",
     "title_fr": "Politique hors ligne",
     "title_en": "Offline policy",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/offline",
     "operations": [
       "getEventOfflinePolicy",
       "setEventOfflinePolicy",
@@ -496,8 +496,12 @@
       "getDeviceOfflinePolicy",
       "setDeviceOfflinePolicy"
     ],
-    "manques": ["aucune page, alors que les opérations existent"],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "event",
+      "order": 10,
+      "profiles": ["ORG"]
+    }
   },
   {
     "id": "ORG-06",
@@ -647,8 +651,8 @@
     "profile": "ORG",
     "title_fr": "Clôture de l’événement",
     "title_en": "Event closing",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/closing",
     "operations": [
       "listEventClosingSteps",
       "getEventStatusConditions",
@@ -656,7 +660,7 @@
       "executeEventClosingStep",
       "transitionEventStatus"
     ],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 6,

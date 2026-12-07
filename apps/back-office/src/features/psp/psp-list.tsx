@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { DataTable } from '@/components/data-table';
+import { ObjectLabel } from '@/components/object-label';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
@@ -45,7 +46,6 @@ function List({ organizerId }: { organizerId: string }) {
     <>
       <PageHeader
         title={t('list.title')}
-        subtitle={organizerId}
         actions={
           can('createPspConfiguration') ? (
             <Button type="button" onClick={() => setCreating(true)}>
@@ -54,6 +54,9 @@ function List({ organizerId }: { organizerId: string }) {
           ) : undefined
         }
       />
+      <p className="mb-4 text-sm text-ink2">
+        <ObjectLabel type="organizer" id={organizerId} />
+      </p>
       {created ? (
         <Banner tone="info" className="mb-4">
           {t('create.done')}{' '}

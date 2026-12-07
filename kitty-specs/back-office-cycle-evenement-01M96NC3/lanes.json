@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-cycle-evenement-01M96NC3",
+  "mission_id": "01M96NC3ZT3NTFBRP11NT9CEQ0",
+  "mission_branch": "kitty/mission-back-office-cycle-evenement-01M96NC3",
+  "target_branch": "feat/back-office-evenement",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/back-office/src/lib/api/types.ts",
+        "apps/back-office/src/server/api-client.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/src/server/bff/validate.ts",
+        "apps/back-office/test/server/bff/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/back-office/src/components/object-label.tsx",
+        "apps/back-office/src/components/organizer-only.tsx",
+        "apps/back-office/src/i18n/common.en.json",
+        "apps/back-office/src/i18n/common.fr.json",
+        "apps/back-office/src/lib/names/**",
+        "apps/back-office/test/ui/names/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/anomalies/**",
+        "apps/back-office/src/features/approvals/**",
+        "apps/back-office/src/features/devices/**",
+        "apps/back-office/src/features/media/**",
+        "apps/back-office/src/features/sales/**",
+        "apps/back-office/src/features/search/**",
+        "apps/back-office/test/ui/anomalies/**",
+        "apps/back-office/test/ui/approvals/**",
+        "apps/back-office/test/ui/devices/**",
+        "apps/back-office/test/ui/media/**",
+        "apps/back-office/test/ui/sales/**",
+        "apps/back-office/test/ui/search/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/config/**",
+        "apps/back-office/src/features/contracts/**",
+        "apps/back-office/src/features/finance/**",
+        "apps/back-office/src/features/jurisdictions/**",
+        "apps/back-office/src/features/kyc/**",
+        "apps/back-office/src/features/operators/**",
+        "apps/back-office/src/features/organizers/**",
+        "apps/back-office/src/features/platform/**",
+        "apps/back-office/src/features/psp/**",
+        "apps/back-office/src/features/tag-keys/**",
+        "apps/back-office/test/ui/config/**",
+        "apps/back-office/test/ui/contracts/**",
+        "apps/back-office/test/ui/finance/**",
+        "apps/back-office/test/ui/jurisdictions/**",
+        "apps/back-office/test/ui/kyc/**",
+        "apps/back-office/test/ui/operators/**",
+        "apps/back-office/test/ui/organizers/**",
+        "apps/back-office/test/ui/platform/**",
+        "apps/back-office/test/ui/psp/**",
+        "apps/back-office/test/ui/tag-keys/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/page.tsx",
+        "apps/back-office/src/app/[locale]/(staff)/events/new/**",
+        "apps/back-office/src/app/[locale]/(staff)/events/page.tsx",
+        "apps/back-office/src/features/events/**",
+        "apps/back-office/test/ui/events/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/settings/**",
+        "apps/back-office/src/features/event-settings/**",
+        "apps/back-office/test/ui/event-settings/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/offline/**",
+        "apps/back-office/src/features/offline-policy/**",
+        "apps/back-office/test/ui/offline-policy/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/closing/**",
+        "apps/back-office/src/features/closing/**",
+        "apps/back-office/test/ui/closing/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/invariants-cloture/consignation.spec.ts",
+        "apps/back-office/e2e/demo/captures.spec.ts",
+        "apps/back-office/e2e/demo/support.ts",
+        "apps/back-office/src/lib/nav/nav-model.ts",
+        "apps/back-office/src/lib/nav/screen-map.json",
+        "apps/back-office/test/ui/nav/**",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/maquettes-backoffice-v2/captures-14e/**",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f",
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 3
+    }
+  ],
+  "computed_at": "2026-12-06T22:14:07.362882+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "c18fdac7df445a44dd1435bfd8ef9d229c15f46b"
+}

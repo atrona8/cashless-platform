@@ -212,6 +212,10 @@ describe('caisses', () => {
     );
     expect(await screen.findByText('Dernier comptage')).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByText(/9\s000\sFCFA/).length).toBe(2));
+    // Libellé `user` : identifiant abrégé, identifiant complet en title.
+    expect(screen.getAllByTitle('88888888-8888-4888-8888-888888888888')[0]).toHaveTextContent(
+      '88888888',
+    );
     expect(calls('getCashSession')[0]![1]).toEqual({
       cash_session_id: '66666666-6666-4666-8666-666666666666',
     });
@@ -219,6 +223,28 @@ describe('caisses', () => {
 });
 
 describe('versements et rapprochement', () => {
+  it('libellé : bénéficiaire du droit abrégé, identifiant complet en title', async () => {
+    navigationSpies.search = 'tab=payouts';
+    routeGet(mockGet, {
+      ...NO_DATA,
+      listPayoutEntitlements: page([
+        {
+          party_id: ORGANIZER_ID,
+          party_kind: 'ORGANIZER',
+          currency: 'XOF',
+          net_claim: 500000,
+          pending_payouts: 100000,
+          available: 400000,
+        },
+      ]),
+    });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    await screen.findByText(/400\s000\sFCFA/);
+    const label = screen.getAllByTitle(ORGANIZER_ID)[0]!;
+    expect(label).toHaveTextContent(ORGANIZER_ID.slice(0, 8));
+    expect(screen.queryByText(ORGANIZER_ID)).not.toBeInTheDocument();
+  });
+
   test('lecture seule : aucun bouton d’action', async () => {
     navigationSpies.search = 'tab=payouts';
     routeGet(mockGet, {

@@ -3,6 +3,7 @@
 // chiffre n'est calculé ici.
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
+import { ObjectLabel } from '@/components/object-label';
 import { ErrorBanner } from '@/components/error-banner';
 import { Money } from '@/components/money';
 import { PageHeader } from '@/components/page-header';
@@ -65,8 +66,16 @@ function Loaded({ position }: { position: Position }) {
             rows={position.events}
             rowKey={(e) => e.event_id}
             columns={[
-              { key: 'event', header: t('col.event'), cell: (e) => e.event_id },
-              { key: 'operator', header: t('col.operator'), cell: (e) => e.operator_id },
+              {
+                key: 'event',
+                header: t('col.event'),
+                cell: (e) => <ObjectLabel type="event" id={e.event_id} />,
+              },
+              {
+                key: 'operator',
+                header: t('col.operator'),
+                cell: (e) => <ObjectLabel type="operator" id={e.operator_id} />,
+              },
               {
                 key: 'accounts',
                 header: t('col.accounts'),

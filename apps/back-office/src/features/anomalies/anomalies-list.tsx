@@ -22,6 +22,7 @@ import { ShortId } from '@/features/sales/short-id';
 import { ClassifyDialog } from './classify-dialog';
 import { ANOMALY_KINDS, kindMessageKey, type Anomaly } from './kinds';
 import { anomaliesMessages } from './messages';
+import { ObjectLabel } from '@/components/object-label';
 
 export function AnomaliesList({ eventId }: { eventId?: string }) {
   return (
@@ -168,9 +169,27 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
               header: t('col.amount'),
               cell: (a) => (a.amount === null ? '—' : <Uv minor={a.amount} />),
             },
-            { key: 'event', header: t('col.event'), cell: (a) => <ShortId id={a.event_id} /> },
+            {
+              key: 'event',
+              header: t('col.event'),
+              cell: (a) =>
+                a.event_id ? (
+                  <ObjectLabel type="event" id={a.event_id} />
+                ) : (
+                  <ShortId id={a.event_id} />
+                ),
+            },
             { key: 'media', header: t('col.media'), cell: (a) => <ShortId id={a.media_id} /> },
-            { key: 'device', header: t('col.device'), cell: (a) => <ShortId id={a.device_id} /> },
+            {
+              key: 'device',
+              header: t('col.device'),
+              cell: (a) =>
+                a.device_id ? (
+                  <ObjectLabel type="device" id={a.device_id} />
+                ) : (
+                  <ShortId id={a.device_id} />
+                ),
+            },
             {
               key: 'tx',
               header: t('col.transaction'),

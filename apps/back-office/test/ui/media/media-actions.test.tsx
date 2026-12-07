@@ -11,6 +11,8 @@ import { DEMO_OPERATOR_ID, renderWithShell } from '../support/render';
 import { MEDIA_ID, media } from './fixtures';
 
 const get = bffGet as jest.Mock;
+// Lectures de la fiche seulement : la lecture du nom du lot (`getMediaBatch`, ObjectLabel) ne compte pas.
+const detailReads = () => get.mock.calls.filter((c) => c[0] !== 'getMediaBatch').length;
 const post = bffPost as jest.Mock;
 const ID = MEDIA_ID;
 const detail = (status: string) => ({ ...media(status), status_history: [] });
@@ -73,7 +75,7 @@ describe('actions sur un bracelet', () => {
     expect(link).toHaveAttribute('href', '/fr/approvals/dddddddd-0000-4000-8000-000000000001');
     expect(post.mock.calls[0]![2]).toEqual({ reason: 'erreur de saisie' });
     expect(screen.getAllByText('En liste noire').length).toBeGreaterThan(0);
-    expect(get).toHaveBeenCalledTimes(1); // aucun rechargement : rien n'a changé
+    expect(detailReads()).toBe(1); // aucun rechargement : rien n'a changé
   });
 
   it('SUPERVISOR voit les quatre actions, CASHIER ni liste noire ni réintégration', async () => {
@@ -95,7 +97,7 @@ describe('actions sur un bracelet', () => {
     type('fraude');
     confirm();
     expect(await screen.findByText(/a déjà changé d'état/)).toBeInTheDocument();
-    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(detailReads()).toBe(2));
   });
 
   it('409 en anglais', async () => {
