@@ -83,3 +83,17 @@ contradiction, appliquer la règle de priorité de `SPECIFICATION.md` §0.3 (tes
 `openapi.yaml`, `sync_protocol.md` > SPECIFICATION > `PRD.md`) et signaler la contradiction, sans choisir en
 silence. Ne jamais modifier les fichiers `.sql` générés de `packages/ledger-sql/` : modifier les générateurs
 (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`.
+
+## Erreurs répétées des agents et ce qui les empêche (skill `/correct`)
+
+Tenu à jour à chaque correction du porteur : corriger l'erreur au plus haut niveau possible (architecture, typage,
+lint ou CI, test), et n'écrire ici une consigne seule que pour un jugement. Retirer une ligne quand l'erreur devient
+impossible.
+
+| Règle | Ce qui la fait respecter |
+|---|---|
+| Les tests de l'API visent la base du lot, jamais `cashless_test` en silence | `apps/api/test/support/db.ts` déduit toutes les URL de `PGDATABASE` (comme `reset-db.sh`) et refuse au chargement une `DATABASE_URL_*` vers une autre base ; test `apps/api/test/unit/test-database.spec.ts` |
+| Tout code de `ProblemCode` ajouté au contrat a un message fr et en | `satisfies` dans `apps/api/src/http/language.ts` : le typecheck de l'API échoue |
+| Les balayages d'isolement ne cassent pas quand le contrat gagne des opérations | **Consigne seule** (listes d'exclusion à la main : `MISSION_11B_OPERATIONS`, `OPERATOR_CONSOLE_OPERATIONS`) ; à remplacer par une source unique après la 14f |
+| Lire le code de sortie du typecheck, jamais à travers `\| tail` | **Consigne seule** (fiches de passation) |
+| `align-lane.sh <lettre>` avant `move-task`, sans `--force` | **Consigne seule** (fiches de passation), outil `docs/passation-bo14f/scripts/align-lane.sh` |
