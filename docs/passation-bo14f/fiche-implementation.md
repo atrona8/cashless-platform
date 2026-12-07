@@ -199,3 +199,10 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   OPE-11 limité à l'onglet E-mails ; `failure_reason` du grand livre affiché tel que rendu (texte libre du PSP, à
   vérifier côté API) ; statut des événements du tableau de bord en code brut (`e.status`) ; chiffres hérités des
   réserves de WP03.
+- **WP11 approuvé (07/12/2026, `405eb4004`)**. À consigner par WP13 : relecture humaine de
+  `features/app-mode/app-mode-screen.tsx` (renvoi du contenu complet du niveau) et `features/event-settings/diff.ts`
+  (répartition des clés par rôle) ; COM-05 sans blocs « conditions au moment de la demande » ni « ce qui se passera » ;
+  COM-04 sans colonne Montant, filtres demandeur et événement locaux aux pages chargées (absents du contrat) ; un
+  compte organisateur et prestataire est traité en organisateur (restriction, pas d'élargissement) ; OPE-06 ne lit que
+  la première page des versions du niveau ; pas de test de reprise après réauthentification ; PNG COM-04, COM-05,
+  OPE-06, OPE-07 non comparés.
