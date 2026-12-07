@@ -31,6 +31,27 @@ function refuse(reason: string): NextResponse {
   return response;
 }
 
+/**
+ * Retour de connexion sans suite possible (connexion en cours déjà consommée, ou `state` d'une autre connexion) alors
+ * que le navigateur a DÉJÀ une session valide : cas d'un second retour de Keycloak (deux onglets de connexion,
+ * rechargement de la page Keycloak). Rien n'est échangé ni créé ; on mène à la page visée au lieu de la page d'échec.
+ * L'échec reste journalisé. Sans session valide, la page d'échec reste la règle.
+ */
+async function signedInLanding(
+  request: NextRequest,
+  reason: string,
+  returnTo: string,
+  publicUrl: string,
+): Promise<NextResponse | undefined> {
+  const sid = request.cookies.get(SESSION_COOKIE)?.value;
+  if (!sid || (await getSessionStore().get(sid)) === undefined) return undefined;
+  logAuth('login_failed', { reason: `${reason}:already_signed_in` });
+  const response = NextResponse.redirect(new URL(returnTo, publicUrl), 303);
+  response.cookies.set(LOGIN_COOKIE, '', clearedCookieOptions());
+  response.headers.set('cache-control', 'no-store');
+  return response;
+}
+
 function refuseReauth(reason: string): NextResponse {
   logAuth('login_failed', { reason });
   const response = htmlPage(
@@ -59,7 +80,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const config = getBoConfig();
   const loginKey = request.cookies.get(LOGIN_COOKIE)?.value;
   const pending = loginKey ? await getPendingLoginStore().take(loginKey) : undefined;
-  if (!pending) return refuse('no_pending_login');
+  if (!pending) {
+    return (
+      (await signedInLanding(request, 'no_pending_login', '/fr', config.publicUrl)) ??
+      refuse('no_pending_login')
+    );
+  }
   if (request.nextUrl.searchParams.has('error')) return refuse('idp_error');
 
   let oidc: client.Configuration;
@@ -85,7 +111,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
     subject = tokens.claims()?.sub;
   } catch (err) {
-    return refuse(`exchange_failed:${(err as { code?: string } | null)?.code ?? 'unknown'}`);
+    const reason = `exchange_failed:${(err as { code?: string } | null)?.code ?? 'unknown'}`;
+    if (pending.purpose === 'login') {
+      const landing = await signedInLanding(request, reason, pending.returnTo, config.publicUrl);
+      if (landing) return landing;
+    }
+    return refuse(reason);
   }
   if (!subject) return refuse('no_subject');
   const authTimeClaim = tokens.claims()?.auth_time;

@@ -245,10 +245,20 @@ describe('retour de Keycloak, réauthentification', () => {
     const s = await connected();
     const { key } = await startReauth(s.id);
     expect((await back(key, s.id)).status).toBe(302);
+    const after = await getSessionStore().get(s.id);
     m.authorizationCodeGrant.mockClear();
     const again = await back(key, s.id);
-    expect(again.status).toBe(400);
+    // Session déjà valide : le second retour mène à l'accueil (303) au lieu de la page d'échec ; il reste refusé :
+    // aucun échange, session non modifiée une 2e fois (ADR-320, complément du 7 décembre 2026).
+    expect(again.status).toBe(303);
+    expect(again.headers.get('location')).toMatch(/\/fr$/);
+    expect(again.cookies.get(SESSION_COOKIE)).toBeUndefined();
     expect(m.authorizationCodeGrant).not.toHaveBeenCalled();
+    // La lecture du magasin avance `lastSeenAt` ; jetons et `authTime` restent ceux du premier passage.
+    expect(await getSessionStore().get(s.id)).toMatchObject({
+      accessToken: after?.accessToken,
+      authTime: after?.authTime,
+    });
   });
 
   it("cookie de session absent ou d'une autre session : refus, aucune session modifiée", async () => {
