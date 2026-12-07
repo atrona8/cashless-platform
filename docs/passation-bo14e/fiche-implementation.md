@@ -157,3 +157,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - (c) un formulaire entièrement vidé n'envoie que `version`, ce qui efface le niveau (conforme au contrat).
   - (d) tests à renforcer : absence de clés hors contrat dans le corps du `PUT`, corps du `PUT` d'un terminal.
   À faire relire par une personne : `src/features/offline-policy/level-panel.tsx`.
+- **WP03 approuvé (07/12/2026)**. À consigner par WP09 comme reste de FR-013 : identifiants d'utilisateur encore
+  abrégés dans des textes interpolés (`who()` du talon d'approbation, `classified_by`, `actor_id`, `approved_by` de
+  l'historique média) et `provided_by` des terminaux (type de partie non établi). Les convertir demande des clés de
+  texte nouvelles, hors périmètre de WP03.
