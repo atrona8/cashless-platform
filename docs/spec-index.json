@@ -2274,7 +2274,7 @@
   {
     "mission": "back-office-cycle-evenement-01M96NC3",
     "titre_cas_usage": "Back-office, cycle de l'événement de l'organisateur",
-    "statut": "implémentée, revue terminée (9 lots approuvés le 07/12/2026), approuvée, à accepter ; acceptation et consolidation à venir (non mergée) ; code dans la lane i",
+    "statut": "acceptée et consolidée sur feat/back-office-evenement le 07/12/2026 (squash 7996b3ed1) ; revue post-fusion faite (mission-review.md) ; suites de la revue (I-1, OP-N267, connexion) et captures sur feat ; PR vers main à venir, empilée sur #43 (non mergée)",
     "user_stories": [
       {
         "titre": "Créer un événement",
