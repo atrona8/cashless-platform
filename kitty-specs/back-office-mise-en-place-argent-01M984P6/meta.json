@@ -26,6 +26,7 @@
   "purpose_context": "Après la 14e (cycle de l'événement), les rôles doivent encore passer par l'API pour préparer un événement (commerçants, points de vente, terminaux, personnel, bracelets) et pour agir sur l'argent (versements, relevés, sessions de caisse). La mission ajoute ces écrans sur les opérations existantes, plus les écrans restants du prestataire, dont trois demandent des ajouts au contrat de l'API.",
   "purpose_tldr": "Donner à l'organisateur, au prestataire, au superviseur et au commerçant les écrans de mise en place et d'argent qui leur manquent encore dans le back-office.",
   "slug": "back-office-mise-en-place-argent-01M984P6",
+  "status_phase": "1",
   "target_branch": "feat/back-office-mise-en-place",
   "topology": "coord",
   "vcs": "git",
