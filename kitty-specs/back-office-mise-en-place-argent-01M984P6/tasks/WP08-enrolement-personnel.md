@@ -1,19 +1,22 @@
 ---
 work_package_id: WP08
-title: "Enrôlement des terminaux et personnel"
+title: Enrôlement des terminaux et personnel
 dependencies: [WP06]
 requirement_refs:
-- "FR-003"
-- "FR-004"
-- "FR-018"
-- "NFR-001"
-- "NFR-004"
-- "SC-003"
+- FR-003
+- FR-004
+- FR-018
+- NFR-001
+- NFR-004
+- SC-003
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 03f560f34c658ae808c9393bdf8d7e0bc458f103
+created_at: '2026-12-07T13:18:46.401893+00:00'
 subtasks: [T035, T036, T037, T038, T039]
-phase: "Phase 4 - Écrans"
+phase: Phase 4 - Écrans
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -22,22 +25,22 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/enrollment/
 create_intent:
-- "apps/back-office/src/app/[locale]/(staff)/devices/enrollment-codes/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/staff/page.tsx"
-- "apps/back-office/src/features/enrollment/enrollment-dialog.tsx"
-- "apps/back-office/src/features/staff/staff-screen.tsx"
-- "apps/back-office/test/ui/enrollment/enrollment.test.tsx"
-- "apps/back-office/test/ui/staff/staff.test.tsx"
+- apps/back-office/src/app/[locale]/(staff)/devices/enrollment-codes/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/staff/page.tsx
+- apps/back-office/src/features/enrollment/enrollment-dialog.tsx
+- apps/back-office/src/features/staff/staff-screen.tsx
+- apps/back-office/test/ui/enrollment/enrollment.test.tsx
+- apps/back-office/test/ui/staff/staff.test.tsx
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/enrollment/**"
-- "apps/back-office/src/features/staff/**"
-- "apps/back-office/src/features/devices/devices-screen.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/devices/enrollment-codes/**"
-- "apps/back-office/src/app/[locale]/(staff)/staff/**"
-- "apps/back-office/test/ui/enrollment/**"
-- "apps/back-office/test/ui/staff/**"
+- apps/back-office/src/features/enrollment/**
+- apps/back-office/src/features/staff/**
+- apps/back-office/src/features/devices/devices-screen.tsx
+- apps/back-office/src/app/[locale]/(staff)/devices/enrollment-codes/**
+- apps/back-office/src/app/[locale]/(staff)/staff/**
+- apps/back-office/test/ui/enrollment/**
+- apps/back-office/test/ui/staff/**
 role: implementer
 tags: []
 tracker_refs: []
