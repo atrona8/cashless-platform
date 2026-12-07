@@ -1609,15 +1609,15 @@ vendeurs et le catalogue : la mission les ajoute.
 > lecture déjà permise au rôle, avec test de borne ; l'export CSV ne sort que ce que l'écran affiche, sans identifiant
 > de festivalier ni donnée de paiement ; aucune écriture nouvelle.
 
-- [ ] /spec-kitty.specify Back-office, restes servables sur l'existant (MCH-02, MCH-03, ORG-03, ORG-15, ORG-01,
+- [x] /spec-kitty.specify (07/12/2026, `back-office-restes-servables-01M993VC`, `9adb0cc4e` ; découverte réduite, aucune DM) Back-office, restes servables sur l'existant (MCH-02, MCH-03, ORG-03, ORG-15, ORG-01,
   COM-05) : opérations et droits existants seulement, aucun ajout au contrat.
 - [ ] /spec-kitty.plan Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
   permise ; export CSV côté navigateur, sans donnée personnelle de festivalier.
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [ ] spec-kitty next --agent claude --mission back-office-restes-servables-01M993VC
+- [ ] /spec-kitty.review --mission back-office-restes-servables-01M993VC
+- [ ] /spec-kitty.accept --mission back-office-restes-servables-01M993VC
+- [ ] spec-kitty consolidate --mission back-office-restes-servables-01M993VC
 
 ---
 
