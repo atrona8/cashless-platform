@@ -215,3 +215,12 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   (`SMTP_KEYRING`, `SMTP_ACTIVE_KID`) ; mineurs : mot de passe commençant par `enc:v1:` → 500 au lieu de 422 ; kid
   hors AAD ; hôte IP ou `localhost` accepté à l'enregistrement (garde anti-SSRF en WP05) ; `from_address` et
   `smtp_username` en clair dans l'audit ; pgTAP non lancé (`pg_prove` absent).
+- **Décision du porteur (07/12/2026) sur la réserve de WP04 : garde de réauthentification côté API, faite par WP05**
+  (écart qui renforce la sécurité). Sur `setOperatorEmailSettings` et `sendOperatorTestEmail` : l'API lit `auth_time`
+  du jeton d'accès (secondes epoch) ; absent, non numérique, plus vieux que 300 s ou plus de 60 s dans le futur → `401`
+  `REAUTH_REQUIRED` (mêmes bornes que `apps/back-office/src/server/auth/reauth.ts`). L'absence n'est jamais une
+  acceptation. Keycloak : le mappeur `auth_time` du scope `basic` est actif sur le jeton d'accès (flux navigateur).
+  Retouches hors carte admises pour WP05 : ajout rétrocompatible au contrat (`REAUTH_REQUIRED` dans `ProblemCode`,
+  réponse `401` sur les deux opérations, base de stabilité, types générés), message fr/en, fichiers de WP04
+  (`operator-settings/`) pour poser la garde. Les autres écritures du personnel (`createUser`…) restent garde au relais
+  seul : à consigner par WP13 (OP, limite connue).
