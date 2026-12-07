@@ -211,7 +211,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `setOperatorEmailSettings` (ni sur `sendOperatorTestEmail` sans décision) ; T019 prévoyait un test côté API. Un jeton
   `OPERATOR_ADMIN` volé, utilisé directement sur l'API, change l'hôte et le mot de passe SMTP sans réauthentification.
   À consigner par WP13 : relecture humaine de `smtp-vault.ts`, `0111_operator_email_settings.sql`, `post-roles.sql`
-  §19 et du parseur `SMTP_KEYRING` de `config.ts` ; `SMTP_SERVICES` à ajouter à `docs/SERVICES-EXTERNES.md`
+  §19 et du parseur `SMTP_KEYRING` de `config.ts` ; à ajouter à `docs/SERVICES-EXTERNES.md`
   (`SMTP_KEYRING`, `SMTP_ACTIVE_KID`) ; mineurs : mot de passe commençant par `enc:v1:` → 500 au lieu de 422 ; kid
   hors AAD ; hôte IP ou `localhost` accepté à l'enregistrement (garde anti-SSRF en WP05) ; `from_address` et
   `smtp_username` en clair dans l'audit ; pgTAP non lancé (`pg_prove` absent).
