@@ -7,6 +7,7 @@
 // dont les ajouts sont déjà dans la cible. Base absente : le test ÉCHOUE (il ne passe jamais en silence).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { withoutMission14f } from './mission-14f-strip';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -363,7 +364,8 @@ export function additions(
   return [`${pointer} : valeur modifiée`];
 }
 
-const next = parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj;
+// Mission 14f : ses ajouts rétrocompatibles (C-001) sont retirés ici et gardés par `mission-14f-strip.ts`.
+const next = withoutMission14f(parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj);
 
 describe('contrat : retrait des remboursements de solde (mission B, ADR-307)', () => {
   const base = loadBase();

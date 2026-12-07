@@ -193,6 +193,186 @@
       "verified_by": "claude (orchestrateur)",
       "verified_at": "2026-12-07T17:15:31.427852+00:00",
       "notes": "Captures de relecture non produites (OP-N281) : conformit\u00e9 visuelle aux PNG non v\u00e9rifi\u00e9e pour aucun des \u00e9crans de la mission."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Secrets \u00e0 affichage unique (codes, PIN).",
+      "proof_type": "test",
+      "evidence": "Invariant INV-SECRETS-UNIQUES (m\u00eame matrice). Batterie du back-office rejou\u00e9e le 07/12 sur feat : 102 suites, 1610 tests pass\u00e9s, 13 ignor\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Mot de passe du compte d\u2019envoi jamais rendu, scell\u00e9, jamais journalis\u00e9.",
+      "proof_type": "test",
+      "evidence": "Invariants INV-MDP-SMTP et INV-SMTP-SANS-KMS. Suites operator-settings de l'API (email-settings, test-email) rejou\u00e9es le 07/12 : vertes. Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Scell\u00e9 par l'anneau SMTP_KEYRING, sans KMS : \u00e9cart accept\u00e9 (OP-N271, bloque la production)."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Cloisonnement du prestataire (tableau de bord, pr\u00e9f\u00e9rences, grand livre).",
+      "proof_type": "test",
+      "evidence": "Invariant INV-ISOLEMENT-PRESTATAIRE. Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "R\u00e9authentification r\u00e9cente des \u00e9critures, cl\u00e9 d\u2019idempotence stable.",
+      "proof_type": "test",
+      "evidence": "Invariant INV-REAUTH-AVANT-EFFET ; suite recent-auth de l'API rejou\u00e9e le 07/12 : verte. Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Limit\u00e9 par OP-N277 ; essai de bout en bout de auth_time encore \u00e0 faire (OP-N285)."
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Tableau de bord et grand livre : p95 \u2264 1 s sur donn\u00e9es de d\u00e9monstration.",
+      "proof_type": "manual_review",
+      "evidence": "WP03 : p95 23,8 ms sur les donn\u00e9es de d\u00e9monstration (compte rendu de relecture du lot).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Mesure locale, non rejou\u00e9e \u00e0 la cl\u00f4ture."
+    },
+    {
+      "criterion_id": "NFR-006",
+      "description": "Textes en fran\u00e7ais et en anglais.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-keys.test.ts, compris dans la batterie du back-office. Batterie du back-office rejou\u00e9e le 07/12 sur feat : 102 suites, 1610 tests pass\u00e9s, 13 ignor\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-001",
+      "description": "Contrat : ajouts r\u00e9trocompatibles seulement, inscrits dans la base de stabilit\u00e9.",
+      "proof_type": "test",
+      "evidence": "Rejou\u00e9 le 07/12 : check.mjs (402 diff\u00e9rences, 402 admises, 0 refus\u00e9e), check-baseline-decision.mjs (d\u00e9cision consign\u00e9e), node --test des trois suites (72/72). Ajouts exacts gard\u00e9s par apps/api/test/unit/contracts/mission-14f-strip.ts avec les tests \u00ab aucun ajout \u00bb des missions pr\u00e9c\u00e9dentes (4 chemins, 5 op\u00e9rations, 5 sch\u00e9mas, 5 codes).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Relecture humaine de contract-baseline.json : OP-N280."
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Droits nouveaux r\u00e9serv\u00e9s \u00e0 OPERATOR_ADMIN sur ses propres donn\u00e9es.",
+      "proof_type": "review",
+      "evidence": "openapi.yaml : x-roles [OPERATOR_ADMIN] sur les 5 op\u00e9rations ajout\u00e9es (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail) ; refus d'un autre prestataire par INV-ISOLEMENT-PRESTATAIRE.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Aucun faux en production pour l\u2019envoi des e-mails.",
+      "proof_type": "test",
+      "evidence": "Invariant INV-PAS-DE-FAUX-EN-PRODUCTION ; test/unit/processes.spec.ts ; ajout\u00e9s \u00e0 la cl\u00f4ture : FakeMailSender dans test/unit/production-guard.spec.ts et, sur le graphe r\u00e9el, device-latency.spec.ts (\u00ab sans rempla\u00e7ant : le module pose le faux, la garde refuse et le nomme seul \u00bb). Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Le r\u00e9el mail.smtp reste refus\u00e9 en production tant que OP-N279 n\u2019est pas lev\u00e9e."
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Composants de la 14b et visuels de la 14c ; aucun attribut style, aucune origine externe.",
+      "proof_type": "review",
+      "evidence": "Invariant INV-STYLE-CSP ; recherche du 07/12 sur feat dans les dossiers features de la 14f : 0 attribut style, 0 adresse http(s).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Relais en liste ferm\u00e9e, chaque op\u00e9ration test\u00e9e.",
+      "proof_type": "test",
+      "evidence": "Invariant INV-RELAIS-BORNE ; apps/back-office/test/server/bff/operations-contract.test.ts (119 op\u00e9rations) et operations-list.test.ts. Batterie du back-office rejou\u00e9e le 07/12 sur feat : 102 suites, 1610 tests pass\u00e9s, 13 ignor\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-006",
+      "description": "Fichiers .sql g\u00e9n\u00e9r\u00e9s de packages/ledger-sql jamais modifi\u00e9s \u00e0 la main.",
+      "proof_type": "review",
+      "evidence": "git diff origin/main..feat sur packages/ledger-sql : seuls migrations/0111_operator_email_settings.sql et post-roles.sql (\u00e9crits \u00e0 la main, non g\u00e9n\u00e9r\u00e9s).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-007",
+      "description": "Hors p\u00e9rim\u00e8tre : onglets Versements, SMS, Jours ferm\u00e9s d\u2019OPE-11 ; \u00e9critures depuis OPE-12.",
+      "proof_type": "review",
+      "evidence": "Voir FR de la matrice (notes OPE-11 et OPE-12) et la revue post-fusion : seul l'onglet E-mails est servi, OPE-12 en lecture.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "Organisateur de d\u00e9monstration : \u00e9v\u00e9nement complet pr\u00e9par\u00e9 dans le back-office.",
+      "proof_type": "manual_qa",
+      "evidence": "Parcours couvert \u00e9cran par \u00e9cran par les tests UI de FR-001 \u00e0 FR-019 ; aucune capture de bout en bout.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 : sans captures, \u00e9cart consign\u00e9 OP-N281."
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Les 22 \u00e9crans vis\u00e9s passent \u00ab servi \u00bb.",
+      "proof_type": "review",
+      "evidence": "Carte des \u00e9crans : 20 \u00ab servi \u00bb et 2 \u00ab partiels \u00bb (ORG-12, OPE-12).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 : \u00e9carts accept\u00e9s OP-N273 et OP-N274."
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "Aucun secret dans un journal, une adresse ou une seconde r\u00e9ponse.",
+      "proof_type": "test",
+      "evidence": "Voir NFR-001 et NFR-002.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "Aucune fuite entre prestataires.",
+      "proof_type": "test",
+      "evidence": "Voir NFR-003.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-005",
+      "description": "Tableau de bord du prestataire en moins d\u2019une seconde.",
+      "proof_type": "manual_review",
+      "evidence": "Voir NFR-005.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
     }
   ],
   "negative_invariants": [

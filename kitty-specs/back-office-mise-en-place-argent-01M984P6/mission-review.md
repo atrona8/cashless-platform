@@ -141,3 +141,23 @@ Conforme à OP-N280, à compléter par le point M-1 :
 `retrospective.yaml` est présent dans le dossier de la mission (capturé à la fusion, commit `8acfe8c0d`). Surfaçage éventuel :
 `spec-kitty retrospect summary` et `spec-kitty agent retrospect synthesize --mission back-office-mise-en-place-argent-01M984P6`
 (sans `--apply` par défaut).
+
+## Suites traitées par l'orchestrateur (07/12/2026, soir)
+
+- **M-1** : en-tête du relais corrigé (119 opérations : 88 + 31).
+- **M-3** : matrice d'acceptation complétée (NFR-001 à 006, C-001 à 007, SC-001 à 005 : 37 critères). SC-001 et SC-002
+  restent « partiels assumés » (OP-N273, N274, N281).
+- **Batterie complète rejouée sur feat** : contrat (3 étapes du job, 72/72), lint, typecheck, back-office (1610 tests),
+  API (5346 tests ; `claim-code-order` instable connu, 18/18 seule après remise à zéro), pgTAP.
+- **Régressions trouvées par la batterie et corrigées** (non vues aux relectures de lots, la batterie complète
+  n'ayant pas été rejouée avant la consolidation) :
+  - le faux `FakeMailSender` n'était pas connu des balayages « aucun faux en production » (missions 6, 7, 12b-2) :
+    ajouté à `test/unit/production-guard.spec.ts`, aux graphes réels de `device-latency.spec.ts` et
+    `enrollment.spec.ts`, avec un cas nouveau « sans remplaçant, le module pose le faux et la garde le refuse » ;
+  - les tests de contrat figés des missions 9b, 11b, B, 12b-1 et 12b-2 voyaient les ajouts de la 14f : aide commune
+    `test/unit/contracts/mission-14f-strip.ts` (retire les ajouts et lève une erreur si l'un manque) ;
+  - la table `operator_email_settings` manquait à l'inventaire de `tests_offline_rights.sql` (la CI aurait échoué) :
+    ajoutée, avec une suite de droits nouvelle `tests_14f_rights.sql` (droits exacts, RLS forcée, cloisonnement).
+- **Non traité ici** : OP-N285 (essai de bout en bout de `auth_time`, accord du porteur requis) ; relecture humaine
+  (OP-N280). Deux échecs pgTAP locaux de décompte des rôles (14 au lieu de 13) viennent du rôle `cashless_bo_app` créé
+  sur le cluster local par la 14b ; le cluster vierge de la CI ne l'a pas.

@@ -2,6 +2,7 @@
 // par le porteur le 17/11/2026, et ne modifie rien d'existant. Base : contrat de la fin de la 9a.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { withoutMission14f } from './mission-14f-strip';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -33,7 +34,8 @@ function loadBase(): Obj {
 }
 
 const base = loadBase();
-const next = parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj;
+// Mission 14f : ses ajouts rétrocompatibles (C-001) sont retirés ici et gardés par `mission-14f-strip.ts`.
+const next = withoutMission14f(parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj);
 
 const ADDED_OPERATIONS = [
   'listEventClosingSteps',

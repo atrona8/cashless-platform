@@ -27,6 +27,7 @@ import * as x509 from '@peculiar/x509';
 import { Test } from '@nestjs/testing';
 import { createAttestationVerifier } from '../../../src/attestation/attestation.module';
 import { FakeAttestation } from '../../../src/attestation/fake-attestation';
+import { MAIL_SENDER } from '../../../src/operator-settings/mail/mail-sender.port';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../../../src/config/config';
 import {
   CUSTOMER_IDENTITY,
@@ -910,7 +911,10 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
       .overrideProvider(OTP_SMS_FALLBACK_PROVIDER)
       .useValue(realLike.otpProvider)
       .overrideProvider(DEV_NOTIFICATION_FABRICATOR)
-      .useValue(realLike[DEV_NOTIFICATION_FABRICATOR]);
+      .useValue(realLike[DEV_NOTIFICATION_FABRICATOR])
+      // Envoi des e-mails d'essai (mission 14f) : « réel » neutre, pour que seul le vérificateur d'attestation soit visé.
+      .overrideProvider(MAIL_SENDER)
+      .useValue({ send: () => Promise.reject(new Error('non appelé')) });
     if (attestation) builder.overrideProvider(ATTESTATION_VERIFIER).useValue(attestation);
     return builder.compile();
   };
