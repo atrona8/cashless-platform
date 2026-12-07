@@ -2181,5 +2181,94 @@
       "NFR-007 Carte de 62 lignes"
     ],
     "source": "kitty-specs/back-office-maquettes-v2-01M95XY3/spec.md"
+  },
+  {
+    "mission": "back-office-prestataire-plateforme-01M96BW6",
+    "titre_cas_usage": "Back-office, écrans du prestataire et de la plateforme",
+    "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18), non fusionnée dans main ; ADR-319",
+    "user_stories": [
+      {
+        "titre": "Gérer les prestataires",
+        "detail": "L'administrateur de la plateforme liste et crée un prestataire (raison sociale, pays, identifiant fiscal facultatif), ouvre sa fiche et ses contrats plateforme–prestataire ; l'administrateur du prestataire voit sa propre fiche en lecture."
+      },
+      {
+        "titre": "Faire évoluer un contrat à deux",
+        "detail": "Nouvelle version datée d'un contrat, préremplie depuis la version en vigueur ; l'écran crée une demande à deux personnes (202) affichée en attente avec un lien vers la demande, jamais un succès avant exécution."
+      },
+      {
+        "titre": "Gérer les organisateurs",
+        "detail": "L'administrateur du prestataire liste et crée les organisateurs de son prestataire, ouvre leur fiche et leurs contrats prestataire–organisateur."
+      },
+      {
+        "titre": "Tenir les profils de législation",
+        "detail": "Profils par pays et versions ; nouvelle version des champs typés par demande à deux (201 ou 202) ; règles libres reprises de la version en vigueur et affichées en lecture ; création du profil d'un nouveau pays."
+      },
+      {
+        "titre": "Suivre et demander les clés",
+        "detail": "Clés des bracelets du prestataire (index, état, portée, événement dédié), travaux en cours ; nouvelle clé, rotation et retrait par demande à deux, avertissement avant le retrait définitif ; aucune valeur secrète."
+      },
+      {
+        "titre": "Voir la trésorerie",
+        "detail": "Vue d'ensemble de la plateforme : position de trésorerie (total, détail par événement) telle que rendue par l'API."
+      }
+    ],
+    "entites_cles": [
+      "Prestataire",
+      "Organisateur",
+      "Contrat et version de contrat",
+      "Profil de législation",
+      "Clé des bracelets et travail",
+      "Position de trésorerie",
+      "Demande à deux personnes"
+    ],
+    "resultat_mesurable": "Prestataire créé et version de contrat préparée en moins de 3 minutes ; 100 % des écritures soumises à deux personnes affichées en attente et présentes dans les approbations ; 0 opération relayée hors des 22 de la mission (relais de 51 à 73) ; 10 écrans servis et PLT-01 partiel (carte des écrans reclassée), 9 routes, relais à 73 opérations (liste en dur dans les tests)",
+    "hypotheses": [
+      "Une partie nouvelle n'a pas de contrat : sa fiche propose de le créer ; sinon seulement une nouvelle version",
+      "Les demandes à deux se décident dans l'écran des approbations de la 14b, sans écran nouveau",
+      "Comptes de démonstration plateforme.demo et presta.demo pour les essais",
+      "Pagination, codes d'erreur et corps suivent le contrat ; rien n'est recalculé localement",
+      "Quatre écrans (PLT-04, PLT-06, OPE-03, OPE-05) sont des fenêtres de la fiche parente, sans route propre (le plan annonçait 10 routes, 9 réalisées)"
+    ],
+    "contraintes": [
+      "Contrat inchangé, aucune route nouvelle de l'API (C-001)",
+      "Aucune dépendance ajoutée (C-002)",
+      "Apparence de la 14c, aucun style en ligne (C-003)",
+      "Écritures par le mécanisme et la réauthentification récente de la 14b (C-004)",
+      "Champ rules jamais saisi, vide à la création d'un pays (C-005)",
+      "Tout écart de sécurité soumis au porteur avant d'être codé (C-006)",
+      "Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs, préférences, journal d'audit, écrans organisateur, clôture (C-007)",
+      "Restes consignés : OP-N256 à OP-N261 (ADR-319), aucun écart de sécurité"
+    ],
+    "cas_limites": [
+      "Prestataire ou organisateur sans contrat",
+      "Date d'effet passée ou incohérente : refus sous la date",
+      "Demande à deux déjà en attente : conflit de l'API affiché",
+      "Clé déjà retirée : aucune action proposée",
+      "Rôle manquant en accès direct par l'URL : accès refusé",
+      "Réauthentification de plus de 5 minutes : reprise avec les mêmes données",
+      "Retrait d'une clé SHARED : bouton proposé, refus 409 de l'API affiché (OP-N258)"
+    ],
+    "fonctionnel": [
+      "FR-001 à FR-003 Prestataires : liste, création, fiche",
+      "FR-004 et FR-007 Versions de contrat par demande à deux",
+      "FR-005 et FR-006 Organisateurs",
+      "FR-008, FR-009 et FR-018 Profils de législation",
+      "FR-010 et FR-011 Clés des bracelets",
+      "FR-012 Position de trésorerie",
+      "FR-013 Relais étendu et borné",
+      "FR-014 Barre et carte à jour",
+      "FR-015 Demande à deux lisible",
+      "FR-016 Deux langues",
+      "FR-017 Premier contrat d'une partie"
+    ],
+    "non_fonctionnel": [
+      "NFR-001 Relais borné : +22 opérations exactement",
+      "NFR-002 Aucun secret de clé",
+      "NFR-003 Réauthentification récente sur toutes les écritures",
+      "NFR-004 Le serveur seul juge",
+      "NFR-005 Textes en français et en anglais",
+      "NFR-006 Non-régression"
+    ],
+    "source": "kitty-specs/back-office-prestataire-plateforme-01M96BW6/spec.md"
   }
 ]

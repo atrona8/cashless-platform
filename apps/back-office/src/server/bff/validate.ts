@@ -7,6 +7,8 @@ export const MAX_CSV_BYTES = 1024 * 1024;
 export const MAX_IDEMPOTENCY_KEY = 255;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Entier strict de chemin : chiffres seuls, sans signe, espace ni zéro de tête (0 excepté), 5 chiffres au plus. */
+const STRICT_INT = /^(0|[1-9][0-9]{0,4})$/;
 const KEY_CHARS = /^[\x21-\x7e]+$/; // ASCII visible : ni espace, ni retour chariot
 
 export const isUuid = (value: string | null | undefined): value is string =>
@@ -22,7 +24,14 @@ export function validatePathValues(
   for (const name of op.pathParams) {
     const raw = search.get(name);
     const allowed = op.enumParams?.[name];
-    const valid = raw !== null && (allowed ? allowed.includes(raw) : UUID.test(raw));
+    const bounds = op.intParams?.[name];
+    const valid =
+      raw !== null &&
+      (bounds
+        ? STRICT_INT.test(raw) && Number(raw) >= bounds.min && Number(raw) <= bounds.max
+        : allowed
+          ? allowed.includes(raw)
+          : UUID.test(raw));
     if (!valid) return { ok: false, detail: `Paramètre invalide : ${name}` };
     values[name] = raw;
   }

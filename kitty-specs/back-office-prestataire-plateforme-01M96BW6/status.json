@@ -1,0 +1,140 @@
+{
+  "event_count": 49,
+  "last_event_id": "01M96H37ER02JA97QMR23SKMWQ",
+  "materialized_at": "2026-12-06T20:35:29.880670+00:00",
+  "mission_number": "",
+  "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 7,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H2P66C5KJF8BH9XJKRFS6",
+      "last_transition_at": "2026-12-06T20:35:12.198348+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP01-relais/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP01-relais/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 99688,
+      "shell_pid_created_at": "1796584920.528033"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H2S313EQW2ZBJD8NBKTDW",
+      "last_transition_at": "2026-12-06T20:35:15.170023+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP02-contrats/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP02-contrats/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 5661,
+      "shell_pid_created_at": "1796585405.095806"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H31Q0D7FERA4GGR0RVD24",
+      "last_transition_at": "2026-12-06T20:35:24.001069+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP03-plateforme-prestataires/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP03-plateforme-prestataires/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 21319,
+      "shell_pid_created_at": "1796586042.803143"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H2VYWM8NXNGCQZ42HW3M3",
+      "last_transition_at": "2026-12-06T20:35:18.108910+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP04-profils-legislation/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP04-profils-legislation/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 6746,
+      "shell_pid_created_at": "1796585447.436027"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H34JZ7Y7GD3CWZFBX8M06",
+      "last_transition_at": "2026-12-06T20:35:26.943786+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP05-organisateurs/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP05-organisateurs/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 22423,
+      "shell_pid_created_at": "1796586085.948718"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H2YT4H8P0SCZQD451B3GQ",
+      "last_transition_at": "2026-12-06T20:35:21.028243+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP06-cles-bracelets/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP06-cles-bracelets/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 7840,
+      "shell_pid_created_at": "1796585489.289017"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M96H37ER02JA97QMR23SKMWQ",
+      "last_transition_at": "2026-12-06T20:35:29.880670+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-prestataire-plateforme-01M96BW6-coord/kitty-specs/back-office-prestataire-plateforme-01M96BW6/tasks/WP07-navigation-consignation/review-cycle-1.md",
+        "reference": "review-cycle://back-office-prestataire-plateforme-01M96BW6/WP07-navigation-consignation/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 34807,
+      "shell_pid_created_at": "1796587778.901749"
+    }
+  }
+}

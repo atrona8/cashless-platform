@@ -1,0 +1,11 @@
+{
+  "title": "Platform cash position",
+  "subtitle": "Money held by the platform, as returned by the API.",
+  "total": "Total held",
+  "total.hint": "Currency: {currency}",
+  "events.title": "By event",
+  "events.empty": "No event carries a balance.",
+  "col.event": "Event",
+  "col.operator": "Operator",
+  "col.accounts": "Accounts"
+}

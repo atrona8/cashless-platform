@@ -320,6 +320,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-316 | Couverture de l'émission conforme à la spec : aucun crédit de portefeuille payé hors achat d'UV, écart « converti − en circulation − dépensé − casse » (migration 0110) | Acceptée, 4 décembre 2026 (mission J, revue post-fusion, constats I1 et I2 ; correction demandée par le porteur) ; complète ADR-313 ; lève OP-N242 |
 | ADR-317 | Back-office : sessions en base chiffrées, authentification récente, plafond par adresse, CSP à nonce | Acceptée, 4 décembre 2026 (mission 14b, décision du porteur) ; lève ADR-310 ; écarts consignés (OP-N246) |
 | ADR-318 | Back-office : apparence des maquettes PC v2 (mission 14c) | Acceptée, 6 décembre 2026 (mission 14c, décisions du porteur) ; aucun écart de sécurité ; restes consignés (OP-N247 à OP-N255) |
+| ADR-319 | Back-office : écrans du prestataire et de la plateforme (mission 14d), relais étendu de 22 opérations | Acceptée, 6 décembre 2026 (mission 14d) ; aucun écart de sécurité ; restes consignés (OP-N256 à OP-N261) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5782,3 +5783,30 @@ porteur du 06/12/2026 pour l'unité affichée (WP01) et les entrées sans route 
   (commentaires, chaînes de classes) à reformater à la fusion (OP-N252).
 - **Références.** ADR-275, ADR-317 (relais et CSP inchangés), ADR-78 (pile), `SPECIFICATION.md` §0.3, spec de la mission
   (C-001 à C-008, FR-019, NFR-001), `docs/maquettes-backoffice-v2/carte-ecrans.md`.
+
+## ADR-319 — Back-office : écrans du prestataire et de la plateforme (mission 14d)
+
+Mission 14d `back-office-prestataire-plateforme-01M96BW6` : écrans nouveaux sur des opérations **existantes** du
+contrat, dans l'apparence de la 14c (ADR-318).
+
+- **Statut** : Acceptée, 6 décembre 2026. **Aucun écart qui affaiblit la sécurité** : aucun droit élargi, aucune garde
+  retirée, aucun secret exposé, aucun faux gardé. Les restes sont consignés en OP-N256 à OP-N261.
+- **Contexte.** Les profils plateforme (PLT) et prestataire (OPE) n'avaient pas de page pour des opérations déjà au
+  contrat (prestataires, organisateurs, contrats, profils de législation, clés des bracelets, trésorerie).
+- **Décisions.**
+  1. **Relais étendu de 22 opérations, liste fermée** (73 au total), écrites en dur dans les tests. Toute écriture
+     reste sous les gardes du relais (session, origine, réauthentification récente, corps borné).
+  2. **Entier strict** : `key_index` (clés des bracelets) est déclaré en `intParams` (0 à 65535, sans signe, sans zéro
+     initial, sans notation scientifique ni espace) ; toute autre valeur est refusée avant l'appel.
+  3. **Règles en lecture** : les profils de législation s'affichent et se versionnent, sans édition libre des règles.
+  4. **Créations directes** (prestataire, organisateur, contrat initial, profil) par `useWrite` ; **demandes à deux**
+     (nouvelle version de contrat, nouvelle version de profil, clés des bracelets) : réponse `202` affichée par un
+     bandeau avec lien vers la demande, sans mise à jour locale de l'objet.
+  5. **Carte des écrans** : PLT-02, PLT-03, PLT-05, OPE-02, OPE-04 et OPE-08 sont `servi`, PLT-01 `partiel` ;
+     PLT-04, PLT-06, OPE-03 et OPE-05 sont des fenêtres de la fiche parente (aucune route propre : une route
+     n'appartient qu'à une seule entrée). Les détails sans entrée (profil, clé) rendent courante l'entrée de leur
+     liste. Griser n'est pas protéger : l'API reste seule juge.
+  6. **Contrat et dépendances inchangés** (`openapi.yaml`, `package.json`).
+- **Conséquences.** Captures de relecture dans `docs/maquettes-backoffice-v2/captures-14d/` (OP-N256) ; fichiers à faire
+  relire par une personne (OP-N260) ; défauts de confort et d'accessibilité (OP-N257 à OP-N259).
+- **Références.** ADR-318, ADR-317 (relais et CSP), ADR-78 (pile), `kitty-specs/back-office-prestataire-plateforme-01M96BW6/`.

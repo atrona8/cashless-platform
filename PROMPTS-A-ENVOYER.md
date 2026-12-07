@@ -1489,16 +1489,16 @@ vendeurs et le catalogue : la mission les ajoute.
 > réauthentification récente de la 14b ; aucune clé ni secret n'est affiché (clés des bracelets : métadonnées et
 > état seulement). Fichiers à faire relire par une personne : liste du relais, écrans des clés des bracelets.
 
-- [ ] /spec-kitty.specify Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
+- [x] /spec-kitty.specify (06/12/2026, `back-office-prestataire-plateforme-01M96BW6`, `d1d759b9` ; DM : PLT-01 réduit à la trésorerie, `rules` des profils repris en lecture) Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
   OPE-08) sur les opérations existantes du contrat, demandes à deux personnes pour les versions de contrat, les
   profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
-- [ ] /spec-kitty.plan Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
+- [x] /spec-kitty.plan (06/12/2026, `68daecdc` ; DM : premiers contrats et nouveau pays inclus ; relais +22, paramètre entier strict pour `key_index`) Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
   avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [x] /spec-kitty.tasks (06/12/2026, `94093f78` ; 7 lots, 25 sous-tâches, `interfaces.md` commun)
+- [x] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots implémentés, lane finale lane-g `165e4daf`)
+- [x] /spec-kitty.review --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots approuvés au 1er cycle ; ADR-319, OP-N256 à OP-N261 ; doc post-review `6c5c8448`)
+- [x] /spec-kitty.accept --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026, `a5ca2a4a` ; matrice 18/18)
+- [x] spec-kitty consolidate --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026, `9b1b66e3`, mission n° 18, sur `feat/back-office-prestataire` ; PR vers main après #41 et #42)
 
 ---
 

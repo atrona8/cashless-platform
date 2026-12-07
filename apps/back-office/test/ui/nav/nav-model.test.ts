@@ -194,3 +194,38 @@ describe('libellés', () => {
     }
   });
 });
+
+describe('écrans du prestataire et de la plateforme (mission 14d)', () => {
+  it('PLATFORM_ADMIN : PLT-01, PLT-02 et PLT-05 sont des liens actifs', () => {
+    const items = nav('PLT', ['PLATFORM_ADMIN'], '/fr');
+    expect(byId(items, 'PLT-02')).toMatchObject({ state: 'active', href: '/fr/operators' });
+    expect(byId(items, 'PLT-05')).toMatchObject({ state: 'active', href: '/fr/jurisdictions' });
+    expect(byId(items, 'PLT-01')).toMatchObject({ state: 'active', href: '/fr/platform' });
+  });
+
+  it('OPERATOR_ADMIN : OPE-02 et OPE-08 sont des liens actifs', () => {
+    const items = nav('OPE', ['OPERATOR_ADMIN'], '/fr');
+    expect(byId(items, 'OPE-02')).toMatchObject({ state: 'active', href: '/fr/organizers' });
+    expect(byId(items, 'OPE-08')).toMatchObject({ state: 'active', href: '/fr/tag-keys' });
+  });
+
+  it('une fiche ou un détail rend courante l’entrée de sa liste', () => {
+    const plt = (p: string) => nav('PLT', ['PLATFORM_ADMIN'], p);
+    const ope = (p: string) => nav('OPE', ['OPERATOR_ADMIN'], p);
+    expect(byId(plt('/fr/operators/op-1'), 'PLT-02')?.state).toBe('current');
+    expect(byId(plt('/fr/jurisdictions/p-1'), 'PLT-05')?.state).toBe('current');
+    expect(byId(ope('/fr/organizers/o-1'), 'OPE-02')?.state).toBe('current');
+    expect(byId(ope('/fr/tag-keys/3'), 'OPE-08')?.state).toBe('current');
+  });
+
+  it('un rôle sans les droits voit l’entrée grisée, sans lien', () => {
+    const denied = buildNav('OPE', canOf('SUPERVISOR'), '/fr', 'fr', t);
+    expect(byId(denied, 'OPE-08')).toMatchObject({ state: 'forbidden', href: null });
+  });
+
+  it('les fenêtres (PLT-04, PLT-06, OPE-03, OPE-05) n’ont pas d’entrée de barre', () => {
+    for (const id of ['PLT-04', 'PLT-06', 'OPE-03', 'OPE-05']) {
+      expect(SCREEN_MAP.find((e) => e.id === id)?.nav).toBeNull();
+    }
+  });
+});

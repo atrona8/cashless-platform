@@ -13,7 +13,12 @@ export const DEMO = {
   phone: '+221770000001',
 } as const;
 
-export type Staff = 'orga.demo' | 'presta.demo' | 'superviseur.demo' | 'sansrole.demo';
+export type Staff =
+  | 'orga.demo'
+  | 'presta.demo'
+  | 'superviseur.demo'
+  | 'plateforme.demo'
+  | 'sansrole.demo';
 export type Locale = 'fr' | 'en';
 
 /** Mot de passe lu de `BO_E2E_PASSWORD_<IDENTIFIANT>` (ex. `BO_E2E_PASSWORD_ORGA_DEMO`), jamais écrit ici. */

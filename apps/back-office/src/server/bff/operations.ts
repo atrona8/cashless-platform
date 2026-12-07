@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 51 opérations relayées vers l'API (R-05, C-001) ; tout le reste rend 404.
+// Sécurité : liste fermée des 73 opérations relayées vers l'API (R-05, C-001) ; tout le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -16,6 +16,8 @@ export interface BffOperation {
   write?: true;
   /** Corps de la requête (POST) : `json` par défaut (≤ 16 Kio), `csv` (≤ 1 Mio), `none` (aucun). */
   body?: 'json' | 'csv' | 'none';
+  /** Paramètres de chemin entiers stricts (chiffres seuls, sans signe ni zéro de tête), bornes incluses. */
+  intParams?: Record<string, { min: number; max: number }>;
   /** Peut rendre text/csv. */
   csv?: true;
 }
@@ -24,11 +26,29 @@ const OP = '/operators/{operator_id}';
 const PAGE = ['cursor', 'limit'] as const;
 
 /** Écriture du second lot : POST avec clé d'idempotence obligatoire, sous la garde de réauthentification. */
+function get(
+  path: string,
+  pathParams: readonly string[],
+  query: readonly string[] = [],
+  intParams?: Record<string, { min: number; max: number }>,
+) {
+  return {
+    method: 'GET',
+    path,
+    pathParams,
+    query,
+    ...(intParams ? { intParams } : {}),
+  } as const satisfies BffOperation;
+}
+
+const KEY_INDEX = { key_index: { min: 0, max: 65535 } } as const;
+
 function post(
   path: string,
   pathParams: readonly string[],
   body: 'json' | 'csv' | 'none' = 'json',
   query: readonly string[] = [],
+  intParams?: Record<string, { min: number; max: number }>,
 ) {
   return {
     method: 'POST',
@@ -38,6 +58,7 @@ function post(
     idempotent: true,
     write: true,
     body,
+    ...(intParams ? { intParams } : {}),
   } as const satisfies BffOperation;
 }
 
@@ -270,6 +291,56 @@ export const BFF_OPERATIONS = {
     query: ['account_id', 'matched', ...PAGE],
   },
   matchStatementLine: post('/statement-lines/{statement_line_id}/match', ['statement_line_id']),
+  // --- Mission 14d : 22 opérations de contracts/bff-operations.md (listOrganizers existe déjà) ---
+  getPlatformCashPosition: get('/platform/cash-position', []),
+  listOperators: get('/operators', [], [...PAGE]),
+  createOperator: post('/operators', []),
+  getOperator: get(OP, ['operator_id']),
+  listPlatformContracts: get(`${OP}/platform-contracts`, ['operator_id'], [...PAGE]),
+  createPlatformContract: post(`${OP}/platform-contracts`, ['operator_id']),
+  createPlatformContractVersion: post(`${OP}/platform-contracts/{contract_id}/versions`, [
+    'operator_id',
+    'contract_id',
+  ]),
+  listJurisdictionProfiles: get('/jurisdiction-profiles', [], ['country_code', ...PAGE]),
+  getJurisdictionProfile: get('/jurisdiction-profiles/{profile_id}', ['profile_id']),
+  createJurisdictionProfile: post('/jurisdiction-profiles', []),
+  createJurisdictionProfileVersion: post('/jurisdiction-profiles/{profile_id}/versions', [
+    'profile_id',
+  ]),
+  createOrganizer: post(`${OP}/organizers`, ['operator_id']),
+  getOrganizer: get(`${OP}/organizers/{organizer_id}`, ['operator_id', 'organizer_id']),
+  listOrganizerContracts: get(
+    `${OP}/organizers/{organizer_id}/contracts`,
+    ['operator_id', 'organizer_id'],
+    [...PAGE],
+  ),
+  createOrganizerContract: post(`${OP}/organizers/{organizer_id}/contracts`, [
+    'operator_id',
+    'organizer_id',
+  ]),
+  createOrganizerContractVersion: post(`${OP}/contracts/{contract_id}/versions`, [
+    'operator_id',
+    'contract_id',
+  ]),
+  listTagKeys: get(`${OP}/tag-keys`, ['operator_id'], [...PAGE]),
+  getTagKey: get(`${OP}/tag-keys/{key_index}`, ['operator_id', 'key_index'], [], KEY_INDEX),
+  requestTagKey: post(`${OP}/tag-keys`, ['operator_id']),
+  requestDekRotation: post(
+    `${OP}/tag-keys/{key_index}/dek-rotations`,
+    ['operator_id', 'key_index'],
+    'none',
+    [],
+    KEY_INDEX,
+  ),
+  requestTagKeyRetirement: post(
+    `${OP}/tag-keys/{key_index}/retirement`,
+    ['operator_id', 'key_index'],
+    'none',
+    [],
+    KEY_INDEX,
+  ),
+  listTagKeyJobs: get(`${OP}/tag-key-jobs`, ['operator_id'], [...PAGE]),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

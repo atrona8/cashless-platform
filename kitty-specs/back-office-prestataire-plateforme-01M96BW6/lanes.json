@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+  "mission_id": "01M96BW6NPP73HW2EN57B9A76G",
+  "mission_branch": "kitty/mission-back-office-prestataire-plateforme-01M96BW6",
+  "target_branch": "feat/back-office-prestataire",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/back-office/src/lib/api/types.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/src/server/bff/validate.ts",
+        "apps/back-office/test/server/bff/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/contracts/**",
+        "apps/back-office/test/ui/contracts/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/jurisdictions/**",
+        "apps/back-office/src/features/jurisdictions/**",
+        "apps/back-office/test/ui/jurisdictions/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/tag-keys/**",
+        "apps/back-office/src/features/tag-keys/**",
+        "apps/back-office/test/ui/tag-keys/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/operators/**",
+        "apps/back-office/src/app/[locale]/(staff)/platform/**",
+        "apps/back-office/src/features/operators/**",
+        "apps/back-office/src/features/platform/**",
+        "apps/back-office/test/ui/operators/**",
+        "apps/back-office/test/ui/platform/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/organizers/**",
+        "apps/back-office/src/features/organizers/**",
+        "apps/back-office/test/ui/organizers/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/invariants-cloture/consignation.spec.ts",
+        "apps/back-office/e2e/demo/captures.spec.ts",
+        "apps/back-office/e2e/demo/support.ts",
+        "apps/back-office/src/lib/nav/nav-model.ts",
+        "apps/back-office/src/lib/nav/screen-map.json",
+        "apps/back-office/test/ui/nav/**",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/maquettes-backoffice-v2/captures-14d/**",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f"
+      ],
+      "parallel_group": 3
+    }
+  ],
+  "computed_at": "2026-12-06T19:21:09.415395+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "9558c1ff88cbb2933999d5510493fc8ac5bcb8dd"
+}

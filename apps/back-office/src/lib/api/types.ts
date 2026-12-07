@@ -1,7 +1,8 @@
 import type { components, operations } from '@cashless/contracts';
 
 /**
- * Les 51 opérations de la liste fermée du relais (`contracts/bff-operations.md`, premier et second lot). Copie navigateur de la
+ * Les 73 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot, second lot et
+ * 22 de la mission 14d). Copie navigateur de la
  * liste serveur `BFF_OPERATIONS` (WP04) : ce module ne doit pas importer le code serveur. Chaque nom est
  * vérifié par le compilateur contre `operations` du contrat.
  */
@@ -58,6 +59,28 @@ export type BffOperationId = Extract<
   | 'importAccountStatement'
   | 'listStatementLines'
   | 'matchStatementLine'
+  | 'getPlatformCashPosition'
+  | 'listOperators'
+  | 'createOperator'
+  | 'getOperator'
+  | 'listPlatformContracts'
+  | 'createPlatformContract'
+  | 'createPlatformContractVersion'
+  | 'listJurisdictionProfiles'
+  | 'getJurisdictionProfile'
+  | 'createJurisdictionProfile'
+  | 'createJurisdictionProfileVersion'
+  | 'createOrganizer'
+  | 'getOrganizer'
+  | 'listOrganizerContracts'
+  | 'createOrganizerContract'
+  | 'createOrganizerContractVersion'
+  | 'listTagKeys'
+  | 'getTagKey'
+  | 'requestTagKey'
+  | 'requestDekRotation'
+  | 'requestTagKeyRetirement'
+  | 'listTagKeyJobs'
 >;
 
 type OkStatus = 200 | 201 | 202;

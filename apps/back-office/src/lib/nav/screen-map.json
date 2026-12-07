@@ -97,11 +97,11 @@
     "profile": "PLT",
     "title_fr": "Vue d’ensemble de la plateforme",
     "title_en": "Platform overview",
-    "classement": "manquant",
-    "route": null,
+    "classement": "partiel",
+    "route": "/[locale]/platform",
     "operations": ["getPlatformCashPosition"],
     "manques": [
-      "aucune page ; agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe)"
+      "agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe)"
     ],
     "nav": {
       "group": "main",
@@ -114,10 +114,10 @@
     "profile": "PLT",
     "title_fr": "Prestataires",
     "title_en": "Operators",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/operators",
     "operations": ["listOperators", "createOperator"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 1,
@@ -129,10 +129,10 @@
     "profile": "PLT",
     "title_fr": "Fiche d’un prestataire",
     "title_en": "Operator detail",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["getOperator", "listPlatformContracts"],
-    "manques": ["aucune page"],
+    "classement": "servi",
+    "route": "/[locale]/operators/[operatorId]",
+    "operations": ["getOperator", "listOrganizers", "listPlatformContracts"],
+    "manques": [],
     "nav": null
   },
   {
@@ -140,10 +140,10 @@
     "profile": "PLT",
     "title_fr": "Nouvelle version du contrat plateforme–prestataire",
     "title_en": "New platform-operator contract version",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createPlatformContractVersion"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -151,10 +151,14 @@
     "profile": "PLT",
     "title_fr": "Profils de législation",
     "title_en": "Legislation profiles",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["listJurisdictionProfiles", "getJurisdictionProfile"],
-    "manques": ["aucune page"],
+    "classement": "servi",
+    "route": "/[locale]/jurisdictions",
+    "operations": [
+      "listJurisdictionProfiles",
+      "getJurisdictionProfile",
+      "createJurisdictionProfile"
+    ],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 2,
@@ -166,10 +170,10 @@
     "profile": "PLT",
     "title_fr": "Nouvelle version d’un profil de législation",
     "title_en": "New legislation profile version",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createJurisdictionProfileVersion"],
-    "manques": ["aucune page ; opération absente du contrat : avis du juriste joint à la version"],
+    "manques": [],
     "nav": null
   },
   {
@@ -237,10 +241,10 @@
     "profile": "OPE",
     "title_fr": "Organisateurs",
     "title_en": "Organizers",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/organizers",
     "operations": ["listOrganizers", "createOrganizer"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 1,
@@ -252,10 +256,10 @@
     "profile": "OPE",
     "title_fr": "Nouvel organisateur",
     "title_en": "New organizer",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createOrganizer"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -263,10 +267,10 @@
     "profile": "OPE",
     "title_fr": "Fiche d’un organisateur",
     "title_en": "Organizer detail",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/organizers/[organizerId]",
     "operations": ["getOrganizer", "listOrganizerContracts"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -274,10 +278,10 @@
     "profile": "OPE",
     "title_fr": "Nouvelle version du contrat prestataire–organisateur",
     "title_en": "New operator-organizer contract version",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createOrganizerContractVersion"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -323,8 +327,8 @@
     "profile": "OPE",
     "title_fr": "Clés des bracelets",
     "title_en": "Wristband keys",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/tag-keys",
     "operations": [
       "listTagKeys",
       "getTagKey",
@@ -333,7 +337,7 @@
       "requestTagKeyRetirement",
       "listTagKeyJobs"
     ],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 5,
