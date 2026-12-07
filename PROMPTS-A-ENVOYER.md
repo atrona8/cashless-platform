@@ -1572,7 +1572,7 @@ vendeurs et le catalogue : la mission les ajoute.
   SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
   (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
 - [x] /spec-kitty.plan (07/12/2026, plan `92cf67184`, artefacts `0681d28a2` ; 6 DM au plan dont 4 après lecture du code : mot de passe SMTP par anneau de clés `SMTP_KEYRING` au lieu du KMS (écart accepté, DM `01M985VDHS3K4H731M0WV60XRA`), grand livre de l'app réduit à l'existant, `customer_app_mode` ajouté au niveau du prestataire (NONE seul en production), indicateurs approchés du tableau de bord ; relais 88 → 119)
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (07/12/2026, `49d33653e`, 13 lots : contrat, mode de l'app, chaîne API WP03→WP05, relais, 6 lots d'écrans, consignation ; interfaces et fiche commune `docs/passation-bo14f/`)
 - [ ] spec-kitty next --agent claude --mission <slug 14f>
 - [ ] /spec-kitty.review --mission <slug 14f>
 - [ ] /spec-kitty.accept --mission <slug 14f>
