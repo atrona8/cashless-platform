@@ -2361,7 +2361,7 @@
   {
     "mission": "back-office-mise-en-place-argent-01M984P6",
     "titre_cas_usage": "Back-office, mise en place, argent et écrans du prestataire",
-    "statut": "planifiée",
+    "statut": "relue, 13 lots approuvés le 07/12/2026, acceptation et fusion à venir",
     "user_stories": [
       {
         "titre": "Préparer un événement",
@@ -2407,21 +2407,24 @@
       "Compte d'envoi des e-mails",
       "Grand livre de l'app"
     ],
-    "resultat_mesurable": "Un organisateur de démonstration prépare un événement complet en moins de 15 minutes sans appel direct à l'API ; les 22 écrans visés passent « servi » ; aucun secret dans un journal, une adresse, le stockage du navigateur ou une réponse relue ; 0 fuite entre prestataires ; tableau de bord et grand livre en moins d'une seconde (p95) sur les données de démonstration",
+    "resultat_mesurable": "Un organisateur de démonstration prépare un événement complet en moins de 15 minutes sans appel direct à l'API ; 22 écrans visés, 20 servis et 2 partiels (ORG-12, OPE-12) ; aucun secret dans un journal, une adresse, le stockage du navigateur ou une réponse relue ; 0 fuite entre prestataires ; tableau de bord et grand livre en moins d'une seconde (p95 de 23,8 ms mesuré sur le tableau de bord)",
     "hypotheses": [
       "Les écrans de la partie 1 s'appuient sur des opérations déjà au contrat",
       "Le compte d'envoi des e-mails est propre à chaque prestataire ; sans réglage, l'envoi suit le comportement actuel",
       "Les achats d'UV du jour s'entendent dans le fuseau de l'événement",
-      "Alertes du tableau de bord : achats de l'app à rembourser à la main, événements terminés encore en cours (retard de règlement à la mission G)"
+      "Alertes du tableau de bord : achats de l'app à rembourser à la main, événements terminés encore en cours (retard de règlement à la mission G)",
+      "Le tableau de bord est approché : achats d'UV du jour sans annulations ni remboursements PSP, événements à valider sur tous les événements, 500 événements au plus sans signal (OP-N283)"
     ],
     "contraintes": [
       "Contrat : partie 1 inchangée, partie 2 ajouts rétrocompatibles seulement avec décision du porteur",
       "Droits nouveaux réservés à OPERATOR_ADMIN sur ses propres données",
       "Aucun faux en production (faux client SMTP refusé au démarrage)",
-      "Aucun droit KMS ajouté au processus public : anneau de clés SMTP_KEYRING (écart de sécurité accepté, OP et ADR à écrire)",
+      "Aucun droit KMS ajouté au processus public : anneau de clés SMTP_KEYRING (écart de sécurité accepté, OP-N271 et ADR-322)",
       "Relais en liste fermée (88 à 119 opérations), aucun attribut style, aucune origine externe",
       "Fichiers SQL générés jamais modifiés à la main",
-      "Hors périmètre : onglets Versements, SMS et Jours fermés, remboursement manuel, liaisons de l'app (mission H)"
+      "Hors périmètre : onglets Versements, SMS et Jours fermés, remboursement manuel, liaisons de l'app (mission H)",
+      "Réauthentification récente exigée aussi par l'API sur le compte d'envoi (401 REAUTH_REQUIRED, ADR-321) ; autres écritures du personnel gardées au relais seul (OP-N277)",
+      "Service mail.smtp jamais essayé contre un vrai serveur, hors PRODUCTION_ENABLED_SERVICES (OP-N279, bloque la production) ; garde anti-SSRF incomplète (OP-N278)"
     ],
     "cas_limites": [
       "Rôle sans droit : page absente de la barre, « accès refusé » par l'adresse, l'API reste seule juge",
@@ -2430,14 +2433,16 @@
       "Tableau de bord ou grand livre sans événement en cours : écran vide lisible",
       "Double clic sur un lot ou un code d'enrôlement : un seul envoi",
       "Prestataire sans compte d'envoi réglé : l'écran le dit et propose de le régler",
-      "Code d'enrôlement perdu après une erreur réseau : en créer un autre (jamais rejoué)"
+      "Code d'enrôlement perdu après une erreur réseau : en créer un autre (jamais rejoué)",
+      "Jeton d'accès sans auth_time récent sur le compte d'envoi : 401 REAUTH_REQUIRED, la session du relais est gardée",
+      "Valeur inconnue de customer_app_mode en production : refusée (catalog.enum)"
     ],
     "fonctionnel": [
       "Commerçants, participations, points de vente, catalogue, codes d'enrôlement, personnel et rôles, lots de bracelets",
       "Détail et classement d'une anomalie, versements, relevés, export comptable, fermeture d'une session de caisse comptée",
       "Vendeurs et PIN, onglets et talon des demandes",
       "Réglages d'événement et mode de l'app par le prestataire",
-      "Tableau de bord, compte d'envoi des e-mails et e-mail d'essai, grand livre de l'app (5 opérations nouvelles de l'API)",
+      "Tableau de bord, compte d'envoi des e-mails et e-mail d'essai, grand livre de l'app (5 opérations nouvelles de l'API, relais de 119 opérations)",
       "Demande à deux : « en attente d'une seconde personne » et lien, jamais un succès",
       "Navigation et carte des écrans"
     ],
@@ -2445,7 +2450,7 @@
       "Secrets à affichage unique : 0 occurrence dans journaux, adresse, stockage navigateur",
       "Mot de passe du compte d'envoi : jamais rendu, scellé au repos, absent des journaux",
       "Cloisonnement du prestataire : 100 % des appels pour un autre prestataire refusés",
-      "Écritures par réauthentification récente et clé d'idempotence stable",
+      "Écritures par réauthentification récente (relais, et API pour le compte d'envoi) et clé d'idempotence stable",
       "Tableau de bord et grand livre p95 ≤ 1 s",
       "Textes en français et en anglais"
     ],

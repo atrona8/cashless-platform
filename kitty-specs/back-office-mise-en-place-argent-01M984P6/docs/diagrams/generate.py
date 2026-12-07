@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Prévu, non implémenté (07/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée (07/12/2026)','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Prévu, non implémenté (07/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée (07/12/2026)','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -100,17 +100,19 @@ files.append(usecase('usecase-back-office-mise-en-place-argent',"Back-office : m
  [A1,A2,A3,A4],
  [(U1,'primary'),(U2,'data'),(U3,'data'),(U4,'data'),(U5,'accent'),(U6,'second'),(U7,'accent'),(U8,'second')],
  [(A1,U1),(A1,U2),(A2,U2),(A2,U5),(A2,U6),(A2,U7),(A2,U8),(A3,U3),(A4,U4)],
- note="Prévu, non implémenté (plan du 07/12/2026). Relais du back-office de 88 à 119 opérations ; 5 routes nouvelles /operators/{operator_id}/... pour OPERATOR_ADMIN seul.\nSecrets à affichage unique (code d'enrôlement, PIN) et mot de passe du compte d'envoi en écriture seule. Grand livre de l'app en lecture seule.\nHors périmètre : onglets Versements, SMS et Jours fermés, remboursement manuel, liaisons et comptes de l'app (mission H), code d'activation (mission E)."))
+ note="Implémenté (13 lots approuvés le 07/12/2026). Relais du back-office de 119 opérations (88 + 31) ; 5 routes nouvelles pour OPERATOR_ADMIN seul.\n20 écrans servis ; ORG-12 et OPE-12 partiels. Secrets à affichage unique (code d'enrôlement, PIN) et mot de passe du compte d'envoi en écriture seule. Grand livre de l'app en lecture seule.\nHors périmètre : onglets Versements, SMS et Jours fermés, remboursement manuel, liaisons et comptes de l'app (mission H), code d'activation (mission E)."))
 files.append(sequence('sequence-compte-envoi-email-essai',"Compte d'envoi des e-mails : enregistrement, puis essai",'Mot de passe scellé par l\'anneau SMTP_KEYRING (aucun droit KMS au processus public) ; garde anti-SSRF avant toute connexion au serveur saisi',
  [P('n','Navigateur','data'),P('b','Relais du back-office','primary'),P('a','API centrale','neutral'),P('k','Anneau SMTP_KEYRING','accent'),P('g','Garde anti-SSRF','warn'),P('s','Serveur SMTP','second')],
  [('n','b','Enregistrer (POST), clé K'),
-  ('b','a','PUT, jeton, réauth. récente'),
+  ('b','a','PUT + jeton d\'accès'),
+  ('a','a','auth_time ≤ 300 s, sinon 401 REAUTH_REQUIRED','self'),
   ('a','k','Sceller le mot de passe'),
   ('k','a','enc:v1:<kid>:…','ret'),
   ('a','b','200, jamais le mot de passe','ret'),
   ('b','n','« Enregistré le … »','ret'),
   ('n','b','Essai (POST), clé K'),
-  ('b','a','POST + jeton'),
+  ('b','a','POST + jeton d\'accès'),
+  ('a','a','Même garde de réauthentification','self'),
   ('a','a','5 essais par 10 min ; envoi à la personne connectée','self'),
   ('a','k','Ouvrir (mémoire seule)'),
   ('a','g','Hôte et port permis ?'),
@@ -119,5 +121,5 @@ files.append(sequence('sequence-compte-envoi-email-essai',"Compte d'envoi des e-
   ('s','a','Réussite ou échec','ret'),
   ('a','b','200 {ok, failure_code}','ret'),
   ('b','n','Résultat lisible, sans détail','ret')],
- note="Prévu, non implémenté (IC-03, R1 et R6 de research.md) : ports 25, 465, 587, 2525 ; délai 10 s ; logger et debug de nodemailer coupés ; démarrage refusé en production sans anneau ni avec un faux client.\nPUT sans mot de passe : le mot de passe scellé en place est gardé. Essai sans mot de passe enregistré : 409 SMTP_PASSWORD_MISSING."))
+ note="Implémenté (WP04 et WP05) : ports 25, 465, 587, 2525 ; délai 10 s ; logger et debug de nodemailer coupés ; démarrage refusé en production sans anneau ni avec un faux client.\nGarde de réauthentification faite par l'API (décision du porteur du 07/12/2026).\nPUT sans mot de passe : le mot de passe scellé en place est gardé. Essai sans mot de passe enregistré : 409 SMTP_PASSWORD_MISSING.\nUn 401 REAUTH_REQUIRED garde la session du relais."))
 for f in files: print(r.render(f))

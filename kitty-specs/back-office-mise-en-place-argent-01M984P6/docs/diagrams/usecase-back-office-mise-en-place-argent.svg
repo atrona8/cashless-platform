@@ -25,7 +25,7 @@
 <polyline points="448,887.5 1000,528.75" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,528.75 989.559279261325,548.1146933995094 978.0640268845805,530.4272249341074" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office : mise en place, argent et écrans du prestataire</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Partie 1 : 26 opérations déjà au contrat ; partie 2 : 5 opérations nouvelles de l&#x27;API, réservées au prestataire sur ses propres données</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Prévu, non implémenté (07/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revue terminée (07/12/2026)</text>
 <text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
 <text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
 <text x="275.0" y="277.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Organisateur</text>
@@ -40,8 +40,8 @@
 <text x="1225.0" y="738.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Suivre le tableau de bord</text>
 <text x="1225.0" y="841.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Régler le compte d&#x27;envoi e-mails</text>
 <text x="1225.0" y="943.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lire le grand livre de l&#x27;app</text>
-<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Prévu, non implémenté (plan du 07/12/2026). Relais du back-office de 88 à 119 opérations ; 5 routes nouvelles /operators/{operator_id}/... pour OPERATOR_ADMIN seul.</text>
-<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Secrets à affichage unique (code d&#x27;enrôlement, PIN) et mot de passe du compte d&#x27;envoi en écriture seule. Grand livre de l&#x27;app en lecture seule.</text>
+<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté (13 lots approuvés le 07/12/2026). Relais du back-office de 119 opérations (88 + 31) ; 5 routes nouvelles pour OPERATOR_ADMIN seul.</text>
+<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">20 écrans servis ; ORG-12 et OPE-12 partiels. Secrets à affichage unique (code d&#x27;enrôlement, PIN) et mot de passe du compte d&#x27;envoi en écriture seule. Grand livre de l&#x27;app en lecture seule.</text>
 <text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : onglets Versements, SMS et Jours fermés, remboursement manuel, liaisons et comptes de l&#x27;app (mission H), code d&#x27;activation (mission E).</text>
 </g>
 </svg>
