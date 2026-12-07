@@ -180,3 +180,6 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - **WP09 approuvé (07/12/2026, `4c726ceff`)**. À consigner par WP13 : relecture humaine de `features/vendors/pin-dialog.tsx` ;
   pas de test dédié de la reprise du PIN après réauthentification ; conformité aux PNG ORG-13, MCH-04, MCH-05 non
   vérifiée ; clôture d'un lot (`closeMediaBatch`) hors périmètre.
+- **WP10 approuvé (07/12/2026, `66d24d67a`)**. À consigner par WP13 : relecture humaine de `features/payouts/batch-request-dialog.tsx` ;
+  ORG-18 sans Valider/Bloquer ni onglets À valider/À payer/Payés (opérations absentes du contrat) ; destinations de
+  versement gardées en mémoire du dialogue tant qu'une erreur est affichée ; recherche d'une anomalie bornée à 500.
