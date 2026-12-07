@@ -154,3 +154,6 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - U1 (WP10) : vérifier si `listAnomalies` filtre par identifiant ; sinon recherche paginée bornée et « introuvable »,
     noté ; aucune opération ajoutée.
   - U2 (WP11) : « Mes demandes » : filtre du contrat par demandeur s'il existe ; sinon le dire à l'écran.
+- **WP02 (en relecture)** : les violations de configuration portent `rule` (pas `code`) :
+  `{field: 'settings.customer_app_mode', rule: 'APP_MODE_NOT_ALLOWED_IN_PRODUCTION', …}`. WP11 lit `rule`.
+  Retouche hors carte admise : `apps/api/src/organization/tenant/config-versions.service.ts` (drapeau de production).
