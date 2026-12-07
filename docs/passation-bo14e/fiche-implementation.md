@@ -181,3 +181,8 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `select`. À consigner : dates `slice(0,16)` / `:00Z`, décalage possible si l'API renvoie un autre fuseau que `Z`.
 - **WP08 rejeté (07/12/2026)** : aperçu non remis à zéro après exécution et course aperçu / envoi (double exécution
   possible avec une nouvelle clé) ; `422` limité à la transition (B4).
+- **WP06 et WP08 approuvés après correctif vérifié par l'orchestrateur (07/12/2026)** ; correctifs de clé de WP05
+  (`0df1a4a68`) et WP07 (`64cd0f50d`) vérifiés. À consigner par WP09 : dans la clôture, l'attente d'approbation
+  d'une étape (`202`) n'est gardée qu'en mémoire de l'écran ; après un rechargement, un nouvel aperçu puis « Exécuter »
+  créerait une seconde demande d'approbation (pas une seconde exécution). À faire relire par une personne :
+  `features/closing/step-panel.tsx`, `status-transition.tsx`, `write-feedback.tsx` (`isDefinitiveRefusal`).
