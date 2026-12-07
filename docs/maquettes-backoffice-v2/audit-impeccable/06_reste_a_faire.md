@@ -25,3 +25,5 @@ F27, F31, F33 (wolof), F34 (actions en lot), F35, B24 à B30.
 Valider les textes « proposés » ; décider du wolof ; décider d'une confirmation par ligne ou en lot pour les versements.
 
 Mise à jour : voir [07_lot5_et_theme_i18n.md](07_lot5_et_theme_i18n.md) pour le lot 5, le thème et les cinq langues.
+
+Mise à jour : F14, F23 et F36 traités dans [08_lot6_listes_confirmations.md](08_lot6_listes_confirmations.md).

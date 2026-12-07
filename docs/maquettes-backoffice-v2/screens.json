@@ -98,7 +98,8 @@
   "regles": [
    "Le lien d’invitation est à usage unique ; expiré : « Ce lien a expiré. Demandez une nouvelle invitation à la personne qui vous a invité. »",
    "Le rôle et la portée sont affichés en clair avant l’activation.",
-   "Règles du mot de passe affichées sous le champ, cochées au fil de la saisie."
+   "Règles du mot de passe affichées sous le champ, cochées au fil de la saisie.",
+   "« Lien déjà utilisé » : même message que le lien expiré, avec renvoi vers COM-01 pour se connecter si le compte existe (proposé, à valider)."
   ],
   "changements_spec2": [],
   "url": "/invitation/{jeton}",
@@ -1569,7 +1570,8 @@
    "Cycle : Préparé, Bloqué, Contesté, À payer, Payé ou Échoué (onglets).",
    "L’échec est noté par une personne distincte de celles qui ont validé et confirmé.",
    "Un versement du prestataire à lui-même ne demande ni validation ni virement : il apparaît dans « Payés » avec la mention « Écrit par le système ».",
-   "Export CSV du lot « À payer » pour la banque ou Wave Business."
+   "Export CSV du lot « À payer » pour la banque ou Wave Business.",
+   "Confirmation avant envoi (proposé, à valider) : fenêtre rappelant le montant, la devise et le bénéficiaire ; le bouton reprend l'action (« Confirmer le virement de 1 284 300 F à Bar du Fleuve »). Après succès : message d'état en bas de l'écran (toast) et ligne mise à jour."
   ],
   "changements_spec2": [
    "Celui qui paie valide (ADR-306) : le prestataire valide la compensation qu’il paie ; la redevance reste validée par la plateforme.",
@@ -1581,7 +1583,8 @@
   "etats": [
    "À valider, À payer, Payés, Échoués, Bloqués",
    "Compensation par événement",
-   "Versement à soi-même : « Écrit par le système »"
+   "Versement à soi-même : « Écrit par le système »",
+   "Confirmation du virement : montant, bénéficiaire, mode 1 ou 2 personnes"
   ],
   "actions": [
    {
@@ -1655,7 +1658,8 @@
    "Liaison : UV achetées dans l’app pour un événement ; elle reste chez le prestataire jusqu’au début du règlement, jamais avant.",
    "Arrêté mensuel : préparé le 1er de chaque mois ; la redevance part en validation à la plateforme (PLT-07), le versement du prestataire à lui-même est écrit par le système.",
    "Paiement confirmé trop tard : le festivalier n’a pas reçu d’UV. Le prestataire le rembourse hors du système, puis « Noter le remboursement » crée une écriture à deux (ADJUSTMENT).",
-   "Achat au-delà d’un plafond : crédité en entier, signalé pour le juriste ; rien à faire au back-office sauf consulter."
+   "Achat au-delà d’un plafond : crédité en entier, signalé pour le juriste ; rien à faire au back-office sauf consulter.",
+   "Confirmation avant « Noter le remboursement » (proposé, à valider) : montant, devise, festivalier ; l'écriture ADJUSTMENT part en demande à deux (talon COM-05), le message d'état le dit."
   ],
   "changements_spec2": [
    "Nouvel écran : un grand livre par prestataire et par devise reçoit l’argent des achats dans l’app (ADR-302).",
@@ -1668,7 +1672,8 @@
   "etats": [
    "Argent chez les PSP, liaisons ouvertes, à rembourser à la main",
    "Arrêté du mois : redevance à valider par la plateforme",
-   "Écart de liaison : bandeau rouge si le contrôle échoue"
+   "Écart de liaison : bandeau rouge si le contrôle échoue",
+   "Confirmation du remboursement : montant et festivalier"
   ],
   "actions": [
    {
@@ -2624,7 +2629,7 @@
    "Onglets Caissiers, Superviseurs. Les vendeurs sont gérés par commerçant (ORG-08 ou MCH-04).",
    "Une personne ne peut pas être caissier et superviseur du même événement : le choix est grisé avec l’explication.",
    "Actions caissier : renvoyer un accès (nouveau code, l’ancien PIN est retiré), débloquer, retirer.",
-   "Méthode d’accès des caissiers réglée pour l’événement : en main propre (défaut), SMS ou e-mail."
+   "Méthode d'accès (proposé, à valider) : choisie par caissier à l'ajout (ORG-12) ; la valeur par défaut de l'événement est préremplie. La maquette montre une méthode par ligne."
   ],
   "changements_spec2": [],
   "url": "/organisateur/evenements/{evt}/personnel?onglet=caissiers|superviseurs",
@@ -2747,7 +2752,8 @@
   "regles": [
    "Inventaire par lot : commandés, en stock, remis, actifs, suspendus, en liste noire, remplacés, rendus, retirés.",
    "Suspendre un lot (stock volé) : effet en moins de 5 s sur les terminaux ; l’écran le dit.",
-   "Caution : la politique se choisit à la création de l’événement et ne change plus après le Brouillon."
+   "Caution : la politique se choisit à la création de l’événement et ne change plus après le Brouillon.",
+   "Confirmation avant « Suspendre le lot » (proposé, à valider) : nombre de bracelets touchés et délai de 5 s ; action sensible, motif conseillé."
   ],
   "changements_spec2": [
    "Politique de caution de l’événement affichée : rendue (espèces seulement), aucune, ou jamais rendue (ADR-302).",
@@ -2999,7 +3005,8 @@
   "regles": [
    "Bloquer : motif obligatoire visible du commerçant ; débloquer par la même partie ; le versement repart au passage suivant.",
    "Le commerçant est payé directement par le détenteur de l’argent du guichet ; ici le prestataire : l’organisateur valide, le prestataire paie.",
-   "Confirmation du virement à une ou deux personnes selon le réglage."
+   "Confirmation du virement à une ou deux personnes selon le réglage.",
+   "Confirmation avant « Valider » et « Bloquer » (proposé, à valider) : fenêtre rappelant le montant et le commerçant ; le blocage garde le motif obligatoire. Après succès : message d'état (toast)."
   ],
   "changements_spec2": [
    "L’organisateur valide toujours les versements de ses commerçants, quel que soit le détenteur de l’argent (ADR-306, V4).",
@@ -3011,7 +3018,8 @@
   "etats": [
    "À valider, À payer, Payés, Bloqués",
    "Son versement : écrit par le système, ou payé par le détenteur",
-   "Compensation à recevoir"
+   "Compensation à recevoir",
+   "Confirmation de validation ou de blocage : montant et commerçant"
   ],
   "actions": [
    {
@@ -3572,14 +3580,16 @@
   ],
   "regles": [
    "Fermer : saisie du compté en espèces et par moyen « Autre » ; l’écart est calculé et imputé selon le contrat.",
-   "Sur place, le caissier ferme sa caisse avec le jeton d’un superviseur ; ici, la fermeture se fait depuis le back-office."
+   "Sur place, le caissier ferme sa caisse avec le jeton d’un superviseur ; ici, la fermeture se fait depuis le back-office.",
+   "Confirmation avant « Fermer la session » (proposé, à valider) : fenêtre avec le compté, le théorique, l'écart et le payeur ; la fermeture ne se défait pas."
   ],
   "changements_spec2": [],
   "url": "/supervision/{evt}/caisses",
   "acces": "SUPERVISOR : ferme une session qu’il n’a pas comptée.",
   "etats": [
    "Sessions ouvertes",
-   "Écart calculé et payeur selon le contrat"
+   "Écart calculé et payeur selon le contrat",
+   "Confirmation de fermeture : compté, écart, payeur"
   ],
   "actions": [
    {

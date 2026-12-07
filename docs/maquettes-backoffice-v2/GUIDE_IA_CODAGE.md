@@ -99,7 +99,7 @@ Construire ces composants une fois, puis assembler les écrans. La classe CSS de
 | Squelette de chargement (tableaux, chiffres clés) | à définir dans `styles.css` | Tous les écrans de données ; maquette à dessiner une fois |
 | Écran d'erreur serveur (500) avec bouton « Réessayer » | à définir dans `styles.css` | Tous les écrans ; maquette à dessiner une fois |
 | Bloc « Demande envoyée » (remplace le bouton après un envoi à deux) | à définir dans `styles.css` | ORG-04, ORG-05, ORG-17, OPE-07, SUP-06, SUP-08 ; maquette à dessiner une fois |
-| Fenêtre de confirmation d'une action irréversible | `.modal`, `.scrim` | COM-05, ORG-17, OPE-09, ORG-18 |
+| Fenêtre de confirmation d'une action irréversible ou d'argent (§5.11) | `.modal`, `.scrim` | COM-05, ORG-17, OPE-09, ORG-18, OPE-12, SUP-09, ORG-13 |
 | Code QR et code d'enrôlement | `.qr` | ORG-10 |
 
 Le talon à deux signatures et les états en mots colorés sont la signature visuelle du produit : les reproduire fidèlement. L'or (`--gold`) est réservé à l'action attendue de l'utilisateur ; ne pas l'utiliser comme décoration.
@@ -199,6 +199,16 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 - Le choix est une préférence personnelle (COM-07) ; à défaut, le thème du système.
 - L'or (`--gold`) désigne l'action attendue : bouton principal (un seul par écran), pastilles de nombre, entrée active, case ou interrupteur actif. Le texte sur or est `--on-gold`.
 - Le QR garde un fond blanc dans les deux thèmes.
+
+### 5.11 Listes, retours d'action et infobulles (proposé, à valider)
+
+- **Pagination** : 25 lignes par page par défaut (choix 25, 50, 100) ; « Précédent / Suivant » et « 26 à 50 sur 1 284 » sous le tableau (`.pager`). Au-delà de 10 000 résultats, demander d'affiner le filtre. Page et filtres dans l'URL.
+- **Tri** : en-tête de colonne cliquable (bouton) sur les colonnes de date, montant et état ; `aria-sort` à jour ; flèche affichée. Tri par défaut : le plus récent d'abord ; montants alignés à droite.
+- **Chargement** : squelette (`.skel`) pour les tableaux et les chiffres clés ; pas de roue qui tourne seule. Après 10 s : message et bouton « Réessayer ».
+- **Liste vide** : `.empty` avec une phrase et l'action utile (« Aucun caissier. Ajouter un caissier »). Une liste vide à cause d'un filtre propose « Effacer les filtres ».
+- **Message d'état (toast)** : en bas à droite, 5 s, lu par les lecteurs d'écran (`role="status"`) ; confirme une action réussie, jamais une erreur. Une erreur reste à l'écran près du champ ou dans un bandeau, avec le code traduit (§5.5). Un message ne porte aucune action obligatoire.
+- **Infobulle** : sert à expliquer un terme (UV, ADJUSTMENT, liaison) ; au survol et au focus clavier, jamais seule pour une information indispensable. Le glossaire (`audit-impeccable/GLOSSAIRE.md`) fournit les textes.
+- **Confirmations d'argent** : toute action qui engage de l'argent (virement, validation de versement, blocage, remboursement, fermeture de caisse) passe par la fenêtre de confirmation avec montant, devise et bénéficiaire en toutes lettres ; le bouton reprend le verbe et le montant ; la touche Échap annule ; le focus revient sur le bouton d'origine.
 
 ## 6. Ordre de développement conseillé
 

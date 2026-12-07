@@ -19,3 +19,5 @@ Documents voisins : [../GUIDE_IA_CODAGE.md](../GUIDE_IA_CODAGE.md) (§5.7, §7, 
 
 Tous les textes marqués « proposé » sont à valider par le métier.
 - [07_lot5_et_theme_i18n.md](07_lot5_et_theme_i18n.md) : lot 5, thème sombre/clair, Poppins, cinq langues.
+
+- [08_lot6_listes_confirmations.md](08_lot6_listes_confirmations.md) : F14, F23, F36.
