@@ -24,3 +24,4 @@ Tous les textes marqués « proposé » sont à valider par le métier.
 - [09_lot8_ecrans_v2_1.md](09_lot8_ecrans_v2_1.md) : les six écrans v2.1 dessinés.
 - [10_lot9_champs_focus_sprite.md](10_lot9_champs_focus_sprite.md) : champs réels, focus des fenêtres, sprite, débordement.
 - [11_lot10_regles_communes.md](11_lot10_regles_communes.md) : règles d'interface communes, ORG-10, COM-04.
+- [12_audit_completude.md](12_audit_completude.md) : audit de complétude (cas d'usage, erreurs, états).

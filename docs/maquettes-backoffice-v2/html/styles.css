@@ -451,7 +451,7 @@ details.tech div{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wra
 [data-theme="dark"] .f .in.focus{box-shadow:0 0 0 3px rgba(242,183,5,.35)}
 [data-theme="dark"] .btn:hover,[data-theme="dark"] .btn.ghost:hover,[data-theme="dark"] .iconbtn:hover,[data-theme="dark"] .tabs a:hover{background:var(--shell2)}
 [data-theme="dark"] .btn.pri:hover{background:var(--gold-strong)}
-[data-theme="dark"] .skel{background:linear-gradient(90deg,var(--surface),var(--shell2),var(--surface))}
+[data-theme="dark"] .skel{background:linear-gradient(90deg,var(--line),var(--line2),var(--line))}
 .lang{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:5px 8px;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2)}
 .lang svg{width:14px;height:14px}
 .login .art .sm{color:var(--shelllight)}

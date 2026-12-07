@@ -406,6 +406,11 @@
     "code": "403 FORBIDDEN",
     "cas": "Superviseur ou commerçant",
     "message": "Entrée absente du menu ; URL directe refusée"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Période de filtre invalide",
+    "message": "« La date de fin doit suivre la date de début. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -461,7 +466,23 @@
     "condition": "toutes les sessions coupées"
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Session déjà fermée",
+    "message": "« Cette session est déjà fermée. » ; la liste est rafraîchie (proposé, à valider)"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Nouveau mot de passe trop faible ou identique à l’ancien",
+    "message": "Sous le champ : « 12 caractères au moins, dont un chiffre. » ou « Choisissez un mot de passe différent de l’actuel. » (proposé, à valider)"
+   },
+   {
+    "code": "429 RATE_LIMITED",
+    "cas": "Trop d’essais du mot de passe actuel",
+    "message": "« Trop de demandes. Réessayez dans une minute. » (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/COM-07.svg",
    "png": "png/COM-07.png",
@@ -552,7 +573,8 @@
   "etats": [
    "Contrôles permanents en échec en tête (écart de liaison, invariants, scellement)",
    "Redevance à valider",
-   "Prestataires et mode de l’app"
+   "Prestataires et mode de l’app",
+   "Aucun prestataire : « Aucun prestataire. Créez le premier. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -576,7 +598,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "500 INTERNAL_ERROR",
+    "cas": "Un bloc de chiffres ne se charge pas",
+    "message": "« Ce bloc n’a pas pu être chargé. Réessayer. » ; les autres blocs restent affichés (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/PLT-01.svg",
    "png": "png/PLT-01.png",
@@ -607,7 +635,8 @@
   "url": "/plateforme/prestataires",
   "acces": "PLATFORM_ADMIN.",
   "etats": [
-   "Liste, recherche, état (actif, en préparation)"
+   "Liste, recherche, état (actif, en préparation)",
+   "Aucun prestataire : « Aucun prestataire. Créez le premier. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -683,6 +712,11 @@
     "code": "404 NOT_FOUND",
     "cas": "Prestataire inconnu",
     "message": "Page « Introuvable »"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Délai ou mode de confirmation hors bornes",
+    "message": "Sous le champ : bornes affichées, saisie conservée (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -779,7 +813,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/PLT-05.svg",
    "png": "png/PLT-05.png",
@@ -987,7 +1027,13 @@
     "condition": "sms_operator_choice"
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/PLT-09.svg",
    "png": "png/PLT-09.png",
@@ -1125,7 +1171,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "500 INTERNAL_ERROR",
+    "cas": "Un bloc de chiffres ne se charge pas",
+    "message": "« Ce bloc n’a pas pu être chargé. Réessayer. » ; les autres blocs restent affichés (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/OPE-01.svg",
    "png": "png/OPE-01.png",
@@ -1158,7 +1210,8 @@
   "url": "/prestataire/organisateurs",
   "acces": "OPERATOR_ADMIN.",
   "etats": [
-   "Liste, délai de versement, contestation, état de l’invitation"
+   "Liste, délai de versement, contestation, état de l’invitation",
+   "Aucun organisateur : « Aucun organisateur. Créez le premier. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -1172,7 +1225,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/OPE-02.svg",
    "png": "png/OPE-02.png",
@@ -1584,7 +1643,8 @@
    "À valider, À payer, Payés, Échoués, Bloqués",
    "Compensation par événement",
    "Versement à soi-même : « Écrit par le système »",
-   "Confirmation du virement : montant, bénéficiaire, mode 1 ou 2 personnes"
+   "Confirmation du virement : montant, bénéficiaire, mode 1 ou 2 personnes",
+   "Onglet vide : « Aucun versement à cette étape. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -1628,6 +1688,11 @@
     "code": "409 CONFLICT_STATE",
     "cas": "Versement bloqué ou déjà confirmé",
     "message": "État rafraîchi"
+   },
+   {
+    "code": "422 AMOUNT_OUT_OF_RANGE",
+    "cas": "Montant confirmé hors bornes",
+    "message": "« Le montant doit être celui du versement. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -1673,7 +1738,8 @@
    "Argent chez les PSP, liaisons ouvertes, à rembourser à la main",
    "Arrêté du mois : redevance à valider par la plateforme",
    "Écart de liaison : bandeau rouge si le contrôle échoue",
-   "Confirmation du remboursement : montant et festivalier"
+   "Confirmation du remboursement : montant et festivalier",
+   "Aucune liaison : « Aucune liaison ouverte. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -1697,6 +1763,21 @@
     "code": "409 CONFLICT_STATE",
     "cas": "Remboursement déjà noté",
     "message": "Ligne retirée de la liste"
+   },
+   {
+    "code": "409 EVENT_CLOSING",
+    "cas": "Événement en clôture : écriture refusée",
+    "message": "« L’événement est en clôture. Cette écriture n’est plus possible. » (proposé, à valider)"
+   },
+   {
+    "code": "409 LEDGER_LOCKED",
+    "cas": "Grand livre verrouillé",
+    "message": "« Le grand livre est verrouillé. Contactez la plateforme. » (proposé, à valider)"
+   },
+   {
+    "code": "409 PERIOD_CLOSED",
+    "cas": "Date dans une période close",
+    "message": "« Cette date est dans une période close. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -1746,6 +1827,11 @@
     "code": "502 envoi",
     "cas": "Serveur SMTP injoignable ou refus",
     "message": "« Envoi impossible : le serveur a répondu … » ; rien n’est enregistré tant que l’essai échoue"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Compte d’envoi : serveur, port ou adresse invalides",
+    "message": "Sous le champ concerné : « Adresse invalide. » ou « Port entre 1 et 65535. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -1881,6 +1967,11 @@
     "code": "409 WALLET_NOT_BLOCKED (à créer au contrat)",
     "cas": "Le portefeuille n’est plus bloqué (déjà débloqué)",
     "message": "« Ce portefeuille n’est plus bloqué. » ; la liste est rafraîchie (proposé, à valider)"
+   },
+   {
+    "code": "422 WALLET_BLOCKED",
+    "cas": "Portefeuille déjà débloqué",
+    "message": "« Ce portefeuille n’est plus bloqué. » ; la liste est rafraîchie (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -2004,7 +2095,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/ORG-01.svg",
    "png": "png/ORG-01.png",
@@ -2113,7 +2210,8 @@
   "etats": [
    "Piste des 6 étapes",
    "Chiffres du jour, ventes par heure, à traiter",
-   "Coupure d’Internet : bandeau, guichet et app arrêtés"
+   "Coupure d’Internet : bandeau, guichet et app arrêtés",
+   "Aucune alerte : « Rien à traiter. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2142,7 +2240,18 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "500 INTERNAL_ERROR",
+    "cas": "Un bloc de chiffres ne se charge pas",
+    "message": "« Ce bloc n’a pas pu être chargé. Réessayer. » ; les autres blocs restent affichés (proposé, à valider)"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Étape de clôture déjà demandée",
+    "message": "« Une demande est déjà en cours. » avec le lien « Voir la demande » (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/ORG-03.svg",
    "png": "png/ORG-03.png",
@@ -2362,7 +2471,8 @@
   "url": "/organisateur/evenements/{evt}/commercants?type=",
   "acces": "ORGANIZER_ADMIN.",
   "etats": [
-   "Tous, Externes, Internes ; état de l’invitation"
+   "Tous, Externes, Internes ; état de l’invitation",
+   "Aucun commerçant : « Aucun commerçant. Ajoutez le premier. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2376,7 +2486,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/ORG-06.svg",
    "png": "png/ORG-06.png",
@@ -2542,7 +2658,18 @@
     "condition": "effet immédiat ; journal à importer par un superviseur"
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Terminal déjà révoqué ou suspendu",
+    "message": "« Ce terminal est déjà révoqué. » ; la liste est rafraîchie (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/ORG-09.svg",
    "png": "png/ORG-09.png",
@@ -2608,6 +2735,16 @@
     "code": "429 trop d’échecs",
     "cas": "Trop d’essais d’enrôlement par heure",
     "message": "Alerte à l’organisateur ; codes suspendus pour l’heure"
+   },
+   {
+    "code": "422 ENROLLMENT_CODE_EXPIRED",
+    "cas": "Code expiré",
+    "message": "« Ce code a expiré. Créez-en un nouveau. » (maquette ORG-10--expire) (proposé, à valider)"
+   },
+   {
+    "code": "422 DEVICE_SERIAL_IN_USE",
+    "cas": "Numéro de série déjà utilisé par un terminal actif",
+    "message": "« Ce terminal est déjà enrôlé. Révoquez-le avant de le réutiliser. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -2771,7 +2908,8 @@
   "etats": [
    "Inventaire par lot",
    "Caution et activation du lot",
-   "Rappel : bracelets retirés au règlement"
+   "Rappel : bracelets retirés au règlement",
+   "Aucun lot : « Aucun lot. Commandez le premier. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2828,7 +2966,8 @@
   "etats": [
    "Type en mots, code technique en second",
    "« Bloque le règlement »",
-   "Type « Écart de couverture de l’émission » (ISSUANCE_COVERAGE_GAP) : une anomalie par grand livre et par jour, « Bloque le règlement »"
+   "Type « Écart de couverture de l’émission » (ISSUANCE_COVERAGE_GAP) : une anomalie par grand livre et par jour, « Bloque le règlement »",
+   "Aucune anomalie : « Aucune anomalie ouverte. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2837,7 +2976,18 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Anomalie déjà résolue par une autre personne",
+    "message": "« Cette anomalie a déjà été traitée. » ; la liste est rafraîchie (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/ORG-15.svg",
    "png": "png/ORG-15.png",
@@ -2891,6 +3041,16 @@
     "code": "422 VALIDATION_FAILED",
     "cas": "Motif manquant",
     "message": "Champ en erreur"
+   },
+   {
+    "code": "409 EVENT_CLOSING",
+    "cas": "Événement en clôture",
+    "message": "« L’événement est en clôture. Cette résolution n’est plus possible. » (proposé, à valider)"
+   },
+   {
+    "code": "409 PERIOD_CLOSED",
+    "cas": "Période close",
+    "message": "« Cette date est dans une période close. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -3025,7 +3185,8 @@
    "À valider, À payer, Payés, Bloqués",
    "Son versement : écrit par le système, ou payé par le détenteur",
    "Compensation à recevoir",
-   "Confirmation de validation ou de blocage : montant et commerçant"
+   "Confirmation de validation ou de blocage : montant et commerçant",
+   "Onglet vide : « Aucun versement à cette étape. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -3109,7 +3270,18 @@
     "condition": "ajouté à la liste quand prêt"
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   },
+   {
+    "code": "413 PAYLOAD_TOO_LARGE",
+    "cas": "Export trop volumineux",
+    "message": "« L’export est trop gros. Réduisez la période ou préparez-le en arrière-plan. » (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/ORG-19.svg",
    "png": "png/ORG-19.png",
@@ -3352,7 +3524,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/SUP-03.svg",
    "png": "png/SUP-03.png",
@@ -3465,6 +3643,16 @@
     "code": "404 NOT_FOUND",
     "cas": "Code inconnu ou d’un autre événement",
     "message": "« Aucun bracelet de cet événement ne porte ce code. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Bracelet déjà sorti de la liste noire ou demande déjà en cours",
+    "message": "« Une demande existe déjà pour ce bracelet. » avec le lien « Voir la demande » (proposé, à valider)"
+   },
+   {
+    "code": "404 MEDIA_UNKNOWN",
+    "cas": "Code imprimé inconnu",
+    "message": "« Aucun bracelet ne porte ce code. Vérifiez la saisie. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -3561,6 +3749,16 @@
     "code": "422 REVERSAL_NOT_ALLOWED (CL036)",
     "cas": "Vente déjà annulée ou non annulable",
     "message": "Bouton absent, raison affichée"
+   },
+   {
+    "code": "409 ALREADY_REVERSED",
+    "cas": "Vente déjà annulée",
+    "message": "« Cette vente a déjà été annulée. » (proposé, à valider)"
+   },
+   {
+    "code": "409 REVERSAL_WINDOW_EXPIRED",
+    "cas": "Fenêtre d’annulation passée",
+    "message": "« Le délai d’annulation est passé. La demande passe par deux personnes. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -3609,6 +3807,16 @@
     "code": "403 FORBIDDEN (CL041)",
     "cas": "Fermeture par la personne qui a compté",
     "message": "« Une autre personne doit fermer cette caisse. »"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Session déjà fermée ou comptée par la même personne",
+    "message": "« Cette session est déjà fermée. » ou « Une autre personne doit la fermer. » (proposé, à valider)"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Montant compté absent ou négatif",
+    "message": "Sous le champ : « Saisissez le montant compté. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -3662,7 +3870,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "500 INTERNAL_ERROR",
+    "cas": "Un bloc de chiffres ne se charge pas",
+    "message": "« Ce bloc n’a pas pu être chargé. Réessayer. » ; les autres blocs restent affichés (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/MCH-01.svg",
    "png": "png/MCH-01.png",
@@ -3706,7 +3920,18 @@
     "condition": "sans donnée de festivalier"
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Période d’export invalide ou trop longue",
+    "message": "« Choisissez une période de 31 jours au maximum. » (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/MCH-02.svg",
    "png": "png/MCH-02.png",
@@ -3780,7 +4005,8 @@
   "url": "/commercant/{mch}/vendeurs",
   "acces": "MERCHANT_ADMIN.",
   "etats": [
-   "Actif, Première connexion à faire, Bloqué, Retiré"
+   "Actif, Première connexion à faire, Bloqué, Retiré",
+   "Aucun vendeur : « Aucun vendeur. Ajoutez le premier. » (proposé, à valider)"
   ],
   "actions": [
    {
@@ -3804,7 +4030,23 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   },
+   {
+    "code": "422 PIN_TOO_WEAK",
+    "cas": "PIN trop simple (six chiffres identiques, suite, liste de refus)",
+    "message": "« Ce code est trop simple. Choisissez-en un autre. » ; code absent de la liste ProblemCode du contrat, à créer (proposé, à valider)"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Vendeur déjà retiré ou débloqué",
+    "message": "« Ce vendeur a déjà été mis à jour. » ; la ligne est rafraîchie (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/MCH-04.svg",
    "png": "png/MCH-04.png",
@@ -3848,6 +4090,11 @@
     "code": "422 VALIDATION_FAILED",
     "cas": "Nom de plus de 40 caractères, aucun point de vente",
     "message": "Champ en erreur"
+   },
+   {
+    "code": "422 PIN_TOO_WEAK",
+    "cas": "PIN trop simple",
+    "message": "« Ce code est trop simple. Choisissez-en un autre. » (proposé, à valider)"
    }
   ],
   "fichiers": {
@@ -3934,7 +4181,13 @@
     "condition": ""
    }
   ],
-  "erreurs": [],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec le bouton « Réessayer » ; les données déjà affichées restent visibles (proposé, à valider)"
+   }
+  ],
   "fichiers": {
    "svg": "figma/svg/MCH-07.svg",
    "png": "png/MCH-07.png",

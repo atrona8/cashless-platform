@@ -151,7 +151,8 @@ Les textes des lignes 403, 404 et 429 sont des propositions ; les autres viennen
 | 409 (CONFLICT_STATE, EVENT_TRANSITION_INVALID…) | Recharger les données et afficher le message de l'écran. |
 | 422 VALIDATION_FAILED | Message sous le champ concerné ; garder la saisie. |
 | 429 | « Trop de demandes. Réessayez dans une minute. » (texte de la carte de navigation, partie 7) |
-| 500 | « Une erreur est survenue. Référence : `<X-Request-Id>`. » ; garder la saisie. |
+| 500 INTERNAL_ERROR | « Une erreur est survenue. Référence : `<X-Request-Id>`. » ; garder la saisie. |
+| 503 SERVICE_UNAVAILABLE | « Le service ne répond pas. Réessayez dans un instant. » ; bouton « Réessayer » avec la même clé d'idempotence ; garder la saisie (proposé). |
 | Navigateur hors connexion | Bandeau « Connexion perdue. Les données affichées datent de HH:MM. » ; boutons d'écriture désactivés. |
 
 Les messages propres à chaque écran sont dans `screens.json` (`erreurs`). Chaque bouton qui écrit envoie une clé d'idempotence et reste désactivé pendant l'envoi.
@@ -212,7 +213,7 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 
 ### 5.12 Variantes de maquette (fichiers `ID--nom.html`)
 
-Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`, `ORG-10--expire`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
+Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`, `ORG-10--expire`, et les états transverses : `OPE-09--chargement`, `OPE-09--vide`, `OPE-09--erreur`, `OPE-09--hors-connexion`, `ORG-11--403`, `ORG-11--404`, `COM-01--session-expiree`, `ORG-04--demande-envoyee`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
 
 
 ### 5.13 Champs, fenêtres et icônes dans les maquettes
@@ -232,6 +233,45 @@ Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (m
 - **Listes** : « Mis à jour il y a 12 s » avec un bouton d'actualisation ; actions en lot (cases, « Valider la sélection ») seulement pour des actions sans montant ; une recherche rapide (Ctrl+K) dans le code final.
 - **États vides** : dire quoi faire ensuite (« Aucun caissier. Ajoutez le premier. »).
 - **Codes à durée limitée** (enrôlement, activation) : bouton « Copier », compte à rebours, état « expiré » avec seul « Nouveau code » (ORG-10, ORG-12).
+
+### 5.15 Catalogue des messages d'erreur du back-office (proposé, à valider)
+
+Les codes de `ProblemCode` que le back-office peut rencontrer, avec le message affiché. Un code qui n'est pas ici ne doit jamais s'afficher tel quel : afficher le message du 500 avec la référence. Tous les textes sont traduits dans les cinq langues (§5.9). Les messages propres à un écran sont dans `screens.json` (`erreurs`).
+
+| Code | Message | Où |
+|---|---|---|
+| `UNAUTHENTICATED` (401) | Écran « Session expirée » | Partout |
+| `FORBIDDEN` (403) | « Vous n'avez pas accès à cette page. Demandez l'accès à l'administrateur de votre organisation. » | Page ; pour une action : message sous le bouton |
+| `NOT_FOUND` (404) | « Introuvable. » | Page |
+| `RATE_LIMITED` (429) | « Trop de demandes. Réessayez dans une minute. » (délai de `Retry-After`) | Sous le bouton |
+| `VALIDATION_FAILED` (400, 422) | Message sous le champ avec la borne ; saisie gardée | Formulaires |
+| `IDEMPOTENCY_KEY_IN_PROGRESS` (409) | « Votre demande est en cours. Patientez. » | Bouton déjà cliqué |
+| `IDEMPOTENCY_KEY_REUSED` (409) | « Cette demande a changé depuis l'envoi. Rechargez la page. » | Formulaire |
+| `IDEMPOTENCY_KEY_REQUIRED` (400) | Erreur du développeur : message du 500 avec la référence | Jamais en usage normal |
+| `INTERNAL_ERROR` (500) | « Une erreur est survenue. Référence : … » | Partout |
+| `SERVICE_UNAVAILABLE` (503) | « Le service ne répond pas. Réessayez dans un instant. » | Partout |
+| `CONFLICT_STATE` (409) | Message de l'écran ; rafraîchir la ligne ou la page | Actions |
+| `APPROVAL_INVALID` (409) | « Cette demande n'est plus à décider. » ; état rafraîchi | COM-05, écrans d'origine |
+| `EVENT_TRANSITION_INVALID` (409) | « Ce passage n'est pas possible dans l'état actuel. » | ORG-17 |
+| `CLOSING_CONDITION_NOT_MET` (409) | Liste des conditions en rouge avec le nombre | ORG-17 |
+| `EVENT_CLOSING` (409) | « L'événement est en clôture. Cette écriture n'est plus possible. » | OPE-12, ORG-16, SUP-08 |
+| `LEDGER_LOCKED` (409) | « Le grand livre est verrouillé. Contactez la plateforme. » | OPE-12, ORG-16 |
+| `PERIOD_CLOSED` (409) | « Cette date est dans une période close. » | OPE-12, ORG-16 |
+| `PAYOUT_EXCEEDS_ENTITLEMENT` (409) | « Ce versement dépasse le droit disponible. » | OPE-09, ORG-18 |
+| `AMOUNT_OUT_OF_RANGE`, `CURRENCY_MISMATCH` (422) | « Le montant ou la devise ne convient pas. » avec la borne | Écritures, versements |
+| `WALLET_BLOCKED` (422) | « Ce portefeuille n'est plus bloqué » (déblocage) ou « Ce portefeuille est bloqué. » | OPE-14, SUP-07 |
+| `ALREADY_REVERSED` (409) | « Cette vente a déjà été annulée. » | SUP-08 |
+| `REVERSAL_NOT_ALLOWED` (422), `REVERSAL_WINDOW_EXPIRED` (409) | Message de l'écran ; la demande passe par deux personnes | SUP-08 |
+| `MEDIA_UNKNOWN` (404) | « Aucun bracelet ne porte ce code. » | SUP-06 |
+| `MEDIA_STATE_INVALID` (409) | « L'état du bracelet ne permet pas cette action. » | SUP-06, ORG-13 |
+| `ENROLLMENT_CODE_EXPIRED` (422) | « Ce code a expiré. Créez-en un nouveau. » | ORG-10 |
+| `DEVICE_SERIAL_IN_USE` (409) | « Ce terminal est déjà enrôlé. » | ORG-10 |
+| `DEVICE_MODE_NOT_ALLOWED` (422) | « Ce mode n'est pas permis pour ce terminal. » | ORG-09 |
+| `PSP_NOT_CONFIGURED` (409) | « Aucun moyen de paiement configuré. » | OPE-06 |
+| `PAYLOAD_TOO_LARGE` (413) | « Le fichier est trop gros. » | Imports, exports |
+| `PIN_TOO_WEAK` (422) | « Ce code est trop simple. Choisissez-en un autre. » | MCH-04, MCH-05, ORG-11 |
+
+`PIN_TOO_WEAK` et `VENDOR_NOT_ALLOWED` sont cités par la SPEC §3.3 mais absents de `ProblemCode` au contrat : à y ajouter. Les codes du terminal, du hors ligne, des bracelets au passage, du festivalier et de la passerelle V2 n'atteignent pas le back-office.
 
 ## 6. Ordre de développement conseillé
 
