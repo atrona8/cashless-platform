@@ -2002,7 +2002,7 @@
   {
     "mission": "back-office-ecritures-01M90MS5",
     "titre_cas_usage": "Back-office web, second lot : écritures à deux personnes",
-    "statut": "implémentée, revue terminée (13 lots approuvés le 04/12/2026), acceptation et consolidation à venir (non mergée)",
+    "statut": "implémentée, revue terminée (13 lots approuvés le 04/12/2026), acceptée et consolidée sur feat/back-office-ecritures, mergée dans main par la PR #41 le 07/12/2026 (c25fb538e)",
     "user_stories": [
       {
         "titre": "Décider une demande à deux",
@@ -2090,7 +2090,7 @@
   {
     "mission": "back-office-maquettes-v2-01M95XY3",
     "titre_cas_usage": "Back-office, refonte visuelle selon les maquettes PC v2",
-    "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17), non fusionnée dans main",
+    "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17) ; mergée dans main par la PR #42 le 07/12/2026 (7524e61d3)",
     "user_stories": [
       {
         "titre": "Retrouver la coque de son profil",
@@ -2185,7 +2185,7 @@
   {
     "mission": "back-office-prestataire-plateforme-01M96BW6",
     "titre_cas_usage": "Back-office, écrans du prestataire et de la plateforme",
-    "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18), non fusionnée dans main ; ADR-319",
+    "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18) ; ADR-319 ; mergée dans main par la PR #43 le 07/12/2026 (b9ac8ad71)",
     "user_stories": [
       {
         "titre": "Gérer les prestataires",
@@ -2274,7 +2274,7 @@
   {
     "mission": "back-office-cycle-evenement-01M96NC3",
     "titre_cas_usage": "Back-office, cycle de l'événement de l'organisateur",
-    "statut": "acceptée et consolidée sur feat/back-office-evenement le 07/12/2026 (squash 7996b3ed1) ; revue post-fusion faite (mission-review.md) ; suites de la revue (I-1, OP-N267, connexion) et captures sur feat ; PR vers main à venir, empilée sur #43 (non mergée)",
+    "statut": "acceptée et consolidée sur feat/back-office-evenement le 07/12/2026 (squash 7996b3ed1) ; revue post-fusion faite (mission-review.md) ; suites de la revue (I-1, OP-N267, connexion) et captures sur feat ; mergée dans main par la PR #44 le 07/12/2026 (9e79d2139)",
     "user_stories": [
       {
         "titre": "Créer un événement",
