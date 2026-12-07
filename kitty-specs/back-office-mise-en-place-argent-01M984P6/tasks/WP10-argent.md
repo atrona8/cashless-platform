@@ -1,19 +1,22 @@
 ---
 work_package_id: WP10
-title: "Argent : anomalie, versements, relevés, caisse"
+title: 'Argent : anomalie, versements, relevés, caisse'
 dependencies: [WP06]
 requirement_refs:
-- "FR-006"
-- "FR-007"
-- "FR-008"
-- "FR-009"
-- "FR-018"
-- "NFR-004"
+- FR-006
+- FR-007
+- FR-008
+- FR-009
+- FR-018
+- NFR-004
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: bcba8b1abbdcd978d85657826c0c9d6c16cab2f8
+created_at: '2026-12-07T13:29:37.064982+00:00'
 subtasks: [T045, T046, T047, T048, T049, T050]
-phase: "Phase 4 - Écrans"
+phase: Phase 4 - Écrans
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -22,24 +25,24 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/finance/
 create_intent:
-- "apps/back-office/src/app/[locale]/(staff)/anomalies/[anomalyId]/page.tsx"
-- "apps/back-office/src/app/[locale]/(staff)/payouts/page.tsx"
-- "apps/back-office/src/features/anomalies/anomaly-detail.tsx"
-- "apps/back-office/src/features/payouts/operator-payouts.tsx"
-- "apps/back-office/test/ui/payouts/operator-payouts.test.tsx"
-- "apps/back-office/test/ui/anomalies/anomaly-detail.test.tsx"
+- apps/back-office/src/app/[locale]/(staff)/anomalies/[anomalyId]/page.tsx
+- apps/back-office/src/app/[locale]/(staff)/payouts/page.tsx
+- apps/back-office/src/features/anomalies/anomaly-detail.tsx
+- apps/back-office/src/features/payouts/operator-payouts.tsx
+- apps/back-office/test/ui/payouts/operator-payouts.test.tsx
+- apps/back-office/test/ui/anomalies/anomaly-detail.test.tsx
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/finance/**"
-- "apps/back-office/src/features/anomalies/**"
-- "apps/back-office/src/features/payouts/**"
-- "apps/back-office/src/app/[locale]/(staff)/finance/**"
-- "apps/back-office/src/app/[locale]/(staff)/anomalies/[anomalyId]/**"
-- "apps/back-office/src/app/[locale]/(staff)/payouts/**"
-- "apps/back-office/test/ui/finance/**"
-- "apps/back-office/test/ui/anomalies/**"
-- "apps/back-office/test/ui/payouts/**"
+- apps/back-office/src/features/finance/**
+- apps/back-office/src/features/anomalies/**
+- apps/back-office/src/features/payouts/**
+- apps/back-office/src/app/[locale]/(staff)/finance/**
+- apps/back-office/src/app/[locale]/(staff)/anomalies/[anomalyId]/**
+- apps/back-office/src/app/[locale]/(staff)/payouts/**
+- apps/back-office/test/ui/finance/**
+- apps/back-office/test/ui/anomalies/**
+- apps/back-office/test/ui/payouts/**
 role: implementer
 tags: []
 tracker_refs: []
