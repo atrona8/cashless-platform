@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-07T17:16:26.544845+00:00",
+      "accepted_by": "xaamga",
+      "accepted_from_commit": "44fe7bc12dca1b2411551dbfc8c50ef696824ed3"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-07T17:16:26.544845+00:00",
+  "accepted_by": "xaamga",
+  "accepted_from_commit": "44fe7bc12dca1b2411551dbfc8c50ef696824ed3",
   "coordination_branch": "kitty/mission-back-office-mise-en-place-argent-01M984P6",
   "created_at": "2026-12-07T11:37:08.549578+00:00",
   "flattened": false,
