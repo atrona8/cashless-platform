@@ -98,4 +98,6 @@ export const PROBLEM_STATUSES: Readonly<Record<components['schemas']['ProblemCod
   SALE_LINES_INVALID: [422],
   PAYOUT_EXCEEDS_ENTITLEMENT: [409],
   GATEWAY_V2_ONLY: [422],
+  PIN_TOO_WEAK: [422],
+  VENDOR_NOT_ALLOWED: [403],
 };

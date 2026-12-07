@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { withoutContractStep1 } from './gateway-v2-strip';
 
 /** Fin de la 9a (fusion de la PR #17) : base de comparaison de la mission. */
 const BASE_COMMIT = 'b537c16d';
@@ -33,7 +34,8 @@ function loadBase(): Obj {
 }
 
 const base = loadBase();
-const next = parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj;
+// Étape 1 du contrat 2.0 (ADR-277, ADR-305) : ses ajouts sont retirés ici, gardés par `contract-step1-2.0.spec.ts`.
+const next = withoutContractStep1(parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj) as Obj;
 
 const ADDED_OPERATIONS = [
   'listEventClosingSteps',

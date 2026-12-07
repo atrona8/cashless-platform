@@ -30,6 +30,10 @@ import 'package:json_annotation/json_annotation.dart';
 /// par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
 /// Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur.
 /// `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
+/// Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →.
+/// `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et.
+/// `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →.
+/// `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
 ///
 @JsonEnum()
 enum ApprovalAction {
@@ -82,7 +86,15 @@ enum ApprovalAction {
   @JsonValue('SALE_REVERSAL')
   saleReversal('SALE_REVERSAL'),
   @JsonValue('DESK_DEBT_WRITEOFF')
-  deskDebtWriteoff('DESK_DEBT_WRITEOFF');
+  deskDebtWriteoff('DESK_DEBT_WRITEOFF'),
+  @JsonValue('APP_PSP_SELECTION')
+  appPspSelection('APP_PSP_SELECTION'),
+  @JsonValue('EVENT_SETTLE')
+  eventSettle('EVENT_SETTLE'),
+  @JsonValue('EVENT_CLOSE')
+  eventClose('EVENT_CLOSE'),
+  @JsonValue('OFFLINE_LIMITS_CHANGE')
+  offlineLimitsChange('OFFLINE_LIMITS_CHANGE');
 
   const ApprovalAction(this.json);
 

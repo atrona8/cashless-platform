@@ -138,6 +138,11 @@ import 'package:json_annotation/json_annotation.dart';
 ///   resynchroniser.
 /// - `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du.
 ///   bénéficiaire, versements en cours déduits (mission 9b).
+/// - `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou.
+///   décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,.
+///   ADR-286).
+/// - `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du.
+///   terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).
 ///
 @JsonEnum()
 enum ProblemCode {
@@ -328,7 +333,11 @@ enum ProblemCode {
   @JsonValue('PAYOUT_EXCEEDS_ENTITLEMENT')
   payoutExceedsEntitlement('PAYOUT_EXCEEDS_ENTITLEMENT'),
   @JsonValue('GATEWAY_V2_ONLY')
-  gatewayV2Only('GATEWAY_V2_ONLY');
+  gatewayV2Only('GATEWAY_V2_ONLY'),
+  @JsonValue('PIN_TOO_WEAK')
+  pinTooWeak('PIN_TOO_WEAK'),
+  @JsonValue('VENDOR_NOT_ALLOWED')
+  vendorNotAllowed('VENDOR_NOT_ALLOWED');
 
   const ProblemCode(this.json);
 

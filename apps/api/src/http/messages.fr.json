@@ -374,5 +374,13 @@
   "GATEWAY_V2_ONLY": {
     "title": "Passerelle reportée en V2",
     "detail": "La passerelle locale est reportée en V2 (ADR-304) : la demande est refusée."
+  },
+  "PIN_TOO_WEAK": {
+    "title": "Code PIN trop simple",
+    "detail": "Ce code PIN est trop simple (chiffres identiques, suite ou code courant) ; choisissez-en un autre."
+  },
+  "VENDOR_NOT_ALLOWED": {
+    "title": "Vendeur non habilité",
+    "detail": "Ce vendeur n'est pas habilité sur le point de vente de ce terminal."
   }
 }
