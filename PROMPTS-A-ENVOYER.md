@@ -1489,16 +1489,90 @@ vendeurs et le catalogue : la mission les ajoute.
 > réauthentification récente de la 14b ; aucune clé ni secret n'est affiché (clés des bracelets : métadonnées et
 > état seulement). Fichiers à faire relire par une personne : liste du relais, écrans des clés des bracelets.
 
-- [ ] /spec-kitty.specify Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
+- [x] /spec-kitty.specify (06/12/2026, `back-office-prestataire-plateforme-01M96BW6`, `d1d759b9` ; DM : PLT-01 réduit à la trésorerie, `rules` des profils repris en lecture) Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
   OPE-08) sur les opérations existantes du contrat, demandes à deux personnes pour les versions de contrat, les
   profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
-- [ ] /spec-kitty.plan Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
+- [x] /spec-kitty.plan (06/12/2026, `68daecdc` ; DM : premiers contrats et nouveau pays inclus ; relais +22, paramètre entier strict pour `key_index`) Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
   avec test de borne ; `useWrite`, `WriteDialog`, réauthentification récente ; aucun ajout au contrat (C-001).
+- [x] /spec-kitty.tasks (06/12/2026, `94093f78` ; 7 lots, 25 sous-tâches, `interfaces.md` commun)
+- [x] spec-kitty next --agent claude --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots implémentés, lane finale lane-g `165e4daf`)
+- [x] /spec-kitty.review --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026 ; 7 lots approuvés au 1er cycle ; ADR-319, OP-N256 à OP-N261 ; doc post-review `6c5c8448`)
+- [x] /spec-kitty.accept --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026, `a5ca2a4a` ; matrice 18/18)
+- [x] spec-kitty consolidate --mission back-office-prestataire-plateforme-01M96BW6 (06/12/2026, `9b1b66e3`, mission n° 18, sur `feat/back-office-prestataire` ; PR vers main après #41 et #42)
+
+---
+
+## Mission 14e — Back-office, cycle de l'événement de l'organisateur (décision du porteur du 06/12/2026)
+
+> Dépend de : mission 14d (`back-office-prestataire-plateforme-01M96BW6`, PR #43 empilée sur la #42). Branche
+> `feat/back-office-evenement`. Source : carte des écrans `docs/maquettes-backoffice-v2/carte-ecrans.md` et maquettes
+> PC v2 (référence non normative). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
+> **Périmètre**, uniquement des opérations déjà au contrat :
+> - ORG-01 « Nouvel événement » et ORG-02 assistant de création (`createEvent`) ;
+> - ORG-03 vue d'ensemble de l'événement : conditions de clôture (`getEventStatusConditions`), chiffres clés à partir
+>   des lectures existantes (`listEventSales`, `listAnomalies`, `listDevices`, `getEventRemainingBalances`), risque hors
+>   ligne (`getEventOfflineRisk`) ;
+> - ORG-04 réglages par onglets et ORG-20 réglages de l'app festivalier (`getResolvedEventConfig`, `updateEvent`) ;
+> - ORG-05 politique hors ligne (`getEventOfflinePolicy`, `setEventOfflinePolicy`, `getDeviceOfflinePolicy`,
+>   `setDeviceOfflinePolicy`) ;
+> - ORG-17 clôture (`listEventClosingSteps`, `previewEventClosingStep`, `executeEventClosingStep`,
+>   `transitionEventStatus`), demandes à deux là où le contrat les prévoit (`202`) ;
+> - **exigence transversale du porteur** : partout où le back-office affiche un identifiant (anciens et nouveaux
+>   écrans), le nom lisible de l'objet vient d'abord, concaténé à l'identifiant ; le nom n'est lu que par une opération
+>   que le rôle a déjà le droit d'appeler, sinon l'identifiant reste seul.
+> **Hors périmètre** : opérations absentes du contrat (audit, Mon compte, redevance, jours ouvrés, identité et SMS,
+> indicateurs, grand livre de l'app, appels des stands, personnel bloqué) ; élargissement des droits (`x-roles` : SUP-03,
+> SUP-04, MCH-06, MCH-08) ; écrans de la 14f. **Sécurité** : liste fermée du relais étendue aux seules opérations
+> ci-dessus avec test de borne ; écritures par `useWrite` et réauthentification récente ; la résolution des noms
+> n'ajoute aucun appel non autorisé et n'expose aucune donnée personnelle de plus. Fichiers à faire relire par une
+> personne : liste du relais, écrans de clôture.
+
+- [x] /spec-kitty.specify (06/12/2026, `back-office-cycle-evenement-01M96NC3`, `efcc769e` ; DM : « Nom · id abrégé », organisateur seul, chiffres de l'API seulement, aperçu puis confirmation à la clôture) Back-office, cycle de l'événement de l'organisateur (ORG-01, ORG-02, ORG-03, ORG-04, ORG-05,
+  ORG-17, ORG-20) sur les opérations existantes du contrat, et noms lisibles devant les identifiants dans tout le
+  back-office.
+- [x] /spec-kitty.plan (06/12/2026, `5284e750` ; DM : noms des personnes si le rôle peut lister le personnel ; relais +14, 73 → 87) Même pile que la 14b à la 14d (`docs/08-pile-logicielle.md`) ; relais étendu avec test de borne ;
+  `useWrite`, `WriteDialog`, réauthentification récente ; composant commun d'affichage « nom · identifiant » ; aucun
+  ajout au contrat.
+- [x] /spec-kitty.tasks (06/12/2026, `815cac5d` ; 9 lots, 39 sous-tâches, `interfaces.md` commun, fiche `docs/passation-bo14e/`)
+- [ ] spec-kitty next --agent claude --mission back-office-cycle-evenement-01M96NC3
+- [ ] /spec-kitty.review --mission back-office-cycle-evenement-01M96NC3
+- [ ] /spec-kitty.accept --mission back-office-cycle-evenement-01M96NC3
+- [ ] spec-kitty consolidate --mission back-office-cycle-evenement-01M96NC3
+
+---
+
+## Mission 14f — Back-office, mise en place et argent (décision du porteur du 06/12/2026, après la 14e)
+
+> Dépend de : mission 14e. Même source et mêmes règles que la 14e. **Périmètre**, opérations déjà au contrat :
+> ORG-06 et ORG-07 commerçants (`listMerchants`, `listParticipations`, `createMerchant`, `createParticipation`) ; ORG-08
+> points de vente et catalogue (`listPointsOfSale`, `createPointOfSale`, `getCatalog`, `createCatalogItem`) ; ORG-09 et
+> ORG-10 enrôlement des terminaux (`createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes`) ; ORG-11 et ORG-12
+> personnel (`listUsers`, `createUser`, `grantRole`, `revokeRole`) ; ORG-13 lots de bracelets (`listMediaBatches`,
+> `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory`) ; ORG-16 détail d'une anomalie
+> (`classifyAnomaly`) ; ORG-18 et OPE-09 actions sur les versements (`requestPayoutBatch`, `confirmPayout`,
+> `exportPayoutBatch`, `listPayoutEntitlements`, `listPayouts`) ; ORG-19 relevés (`getPartyStatement`,
+> `exportAccounting`) ; SUP-09 fermeture d'une session de caisse (`closeCashSession`) ; MCH-04 et MCH-05 vendeurs
+> (`listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin`) ; COM-04 onglets et filtres, COM-05 talon à deux
+> signatures. **Hors périmètre et sécurité** : comme la 14e ; codes d'activation et PIN jamais journalisés ni gardés
+> dans le navigateur au-delà de leur affichage unique.
+>
+> **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du prestataire** : OPE-07 réglages des événements
+> (clés du prestataire d'`updateEvent`, un envoi par rôle comme la 14e §3 bis), OPE-06 mode de l'app festivalier, et,
+> **avec ajouts rétrocompatibles au contrat** (`openapi.yaml`, API, `x-roles`, `contract-baseline.json` avec la décision
+> du porteur, garde `tools/contract-stability`) : OPE-01 tableau de bord du prestataire (indicateurs à définir au
+> specify), OPE-11 préférences (compte d'envoi des e-mails), OPE-12 grand livre de l'app (lecture). Droits nouveaux :
+> `OPERATOR_ADMIN` seulement sauf décision contraire ; migrations éventuelles par la série numérotée. Avant la PR :
+> `check.mjs`, `check-baseline-decision.mjs`, tests `x-roles`, `gen:roles` et Jest du back-office.
+
+- [ ] /spec-kitty.specify Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
+  SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
+  (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
+- [ ] /spec-kitty.plan
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [ ] spec-kitty next --agent claude --mission <slug 14f>
+- [ ] /spec-kitty.review --mission <slug 14f>
+- [ ] /spec-kitty.accept --mission <slug 14f>
+- [ ] spec-kitty consolidate --mission <slug 14f>
 
 ---
 

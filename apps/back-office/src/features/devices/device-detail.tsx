@@ -13,6 +13,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { DEVICES_MESSAGES, enumLabel } from './messages';
 import { DeviceActions } from './device-actions';
 import { NfcBadge } from './nfc-badge';
+import { ObjectLabel } from '@/components/object-label';
 
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', SUSPENDED: 'warn', REVOKED: 'danger' };
 
@@ -66,7 +67,10 @@ function Detail({ deviceId }: { deviceId: string }) {
               { label: t('f.os'), value: d.os },
               { label: t('f.personalPhone'), value: yn(d.personal_phone) },
               { label: t('f.providedBy'), value: d.provided_by ?? none },
-              { label: t('f.event'), value: d.event_id ?? none },
+              {
+                label: t('f.event'),
+                value: d.event_id ? <ObjectLabel type="event" id={d.event_id} /> : none,
+              },
               { label: t('f.pos'), value: d.pos_id ?? none },
               { label: t('f.station'), value: d.station_name ?? none },
               { label: t('f.appVersion'), value: d.app_version ?? none },

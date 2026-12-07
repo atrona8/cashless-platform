@@ -1,0 +1,11 @@
+{
+  "title": "Trésorerie de la plateforme",
+  "subtitle": "Argent détenu par la plateforme, tel que rendu par l'API.",
+  "total": "Total détenu",
+  "total.hint": "Devise : {currency}",
+  "events.title": "Par événement",
+  "events.empty": "Aucun événement ne porte de solde.",
+  "col.event": "Événement",
+  "col.operator": "Prestataire",
+  "col.accounts": "Comptes"
+}

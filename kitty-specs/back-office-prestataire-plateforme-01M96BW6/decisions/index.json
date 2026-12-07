@@ -1,0 +1,79 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-06T19:04:51.281815Z",
+      "decision_id": "01M96BX8AH8ZA10XAPEC3FJDES",
+      "final_answer": "Oui : PLT-01 r\u00e9duit \u00e0 la position de tr\u00e9sorerie (getPlatformCashPosition), class\u00e9 partiel",
+      "input_key": "plt01_cash_position",
+      "mission_id": "01M96BW6NPP73HW2EN57B9A76G",
+      "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+      "opened_by": "cli",
+      "options": [
+        "Oui, carte de tr\u00e9sorerie",
+        "Non, PLT-01 reste gris\u00e9",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "PLT-01 r\u00e9duit \u00e0 la position de tr\u00e9sorerie de la plateforme : dans la 14d ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T19:07:40.253798Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.plt01",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T19:04:58.785350Z",
+      "decision_id": "01M96BXFN1F1WH75Y6MF81KP61",
+      "final_answer": "rules repris de la version en vigueur, affich\u00e9 en lecture, non modifiable ; champs typ\u00e9s en formulaire",
+      "input_key": "jurisdiction_rules_editing",
+      "mission_id": "01M96BW6NPP73HW2EN57B9A76G",
+      "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+      "opened_by": "cli",
+      "options": [
+        "Repris de la version en vigueur, non modifiable",
+        "\u00c9diteur JSON valid\u00e9 par l API",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Profil de l\u00e9gislation : comment saisir le champ libre rules ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T19:07:47.809059Z",
+      "resolved_by": null,
+      "slot_key": "specify.forms.jurisdiction-rules",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-06T19:10:36.923131Z",
+      "decision_id": "01M96C7SVVQ4JAJ0MS81D74HAB",
+      "final_answer": "Les trois : premier contrat plateforme-prestataire, premier contrat prestataire-organisateur, profil d un nouveau pays (champs typ\u00e9s, r\u00e8gles libres vides)",
+      "input_key": "initial_creations",
+      "mission_id": "01M96BW6NPP73HW2EN57B9A76G",
+      "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+      "opened_by": "cli",
+      "options": [
+        "Premiers contrats oui, nouveau pays non",
+        "Les trois",
+        "Aucune",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Cr\u00e9ations directes du contrat (premier contrat plateforme-prestataire, premier contrat prestataire-organisateur, profil d un nouveau pays) : dans la 14d ?",
+      "rationale": null,
+      "resolved_at": "2026-12-06T19:12:17.746668Z",
+      "resolved_by": null,
+      "slot_key": "plan.scope.initial-creations",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M96BW6NPP73HW2EN57B9A76G",
+  "version": 1
+}

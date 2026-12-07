@@ -11,6 +11,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { KycPanel } from '@/features/kyc/kyc-panel';
 import { enumLabel, SEARCH_MESSAGES } from './messages';
+import { ObjectLabel } from '@/components/object-label';
 
 /** Portefeuille d'après l'API ; `customer_ref` est affiché tel que rendu (masqué par l'API). */
 export function WalletView({ walletId }: { walletId: string }) {
@@ -42,7 +43,7 @@ export function WalletView({ walletId }: { walletId: string }) {
                 label: t('wallet.status'),
                 value: <Badge>{enumLabel(t, 'walletStatus', w.status)}</Badge>,
               },
-              { label: t('wallet.event'), value: w.event_id },
+              { label: t('wallet.event'), value: <ObjectLabel type="event" id={w.event_id} /> },
               { label: t('wallet.customer'), value: w.customer_ref ?? t('wallet.noCustomer') },
             ]}
           />

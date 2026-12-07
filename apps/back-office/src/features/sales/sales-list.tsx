@@ -21,6 +21,7 @@ import { localToUtcIso } from '@/features/events/zoned';
 import { useEvent } from '@/features/events/use-event';
 import { salesMessages } from './messages';
 import { ShortId } from './short-id';
+import { ObjectLabel } from '@/components/object-label';
 
 type SaleRow = Ok<'listEventSales'>['data'][number];
 type SaleStatus = SaleRow['status'];
@@ -163,10 +164,24 @@ function SalesTable({ eventId }: { eventId: string }) {
             {
               key: 'merchant',
               header: t('col.merchant'),
-              cell: (s) => <ShortId id={s.merchant_id} />,
+              cell: (s) =>
+                s.merchant_id ? (
+                  <ObjectLabel type="merchant" id={s.merchant_id} />
+                ) : (
+                  <ShortId id={s.merchant_id} />
+                ),
             },
             { key: 'vendor', header: t('col.vendor'), cell: (s) => <ShortId id={s.vendor_id} /> },
-            { key: 'device', header: t('col.device'), cell: (s) => <ShortId id={s.device_id} /> },
+            {
+              key: 'device',
+              header: t('col.device'),
+              cell: (s) =>
+                s.device_id ? (
+                  <ObjectLabel type="device" id={s.device_id} />
+                ) : (
+                  <ShortId id={s.device_id} />
+                ),
+            },
             { key: 'channel', header: t('col.channel'), cell: (s) => t(`channel.${s.channel}`) },
             {
               key: 'status',

@@ -54,7 +54,7 @@ export async function callApi(op: BffOperation, args: CallApiArgs): Promise<Resp
   timer.unref?.();
   try {
     const res = await fetch(url, {
-      method: op.method,
+      method: op.upstream ?? op.method, // PATCH/PUT du contrat ; le navigateur n'envoie que POST
       headers,
       body: hasBody ? (isCsvBody ? (args.body as string) : JSON.stringify(args.body)) : undefined,
       redirect: 'manual',

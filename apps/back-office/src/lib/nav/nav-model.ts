@@ -40,6 +40,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'ORG-01': 'calendar',
   'ORG-03': 'layout-dashboard',
   'ORG-04': 'settings',
+  'ORG-05': 'clock',
   'ORG-06': 'store',
   'ORG-09': 'monitor-smartphone',
   'ORG-11': 'users',
@@ -119,9 +120,19 @@ export function eventIdFromPath(pathname: string): string | undefined {
   return index >= 0 ? parts[index] : undefined;
 }
 
+/** Détail sans entrée propre (clé, profil) : l'entrée de la liste, par le chemin du parent. */
+function findParent(path: string): ScreenMapEntry | undefined {
+  const parts = path.split('/').filter(Boolean);
+  for (let n = parts.length - 1; n > 0; n -= 1) {
+    const parent = findByRoute(`/${parts.slice(0, n).join('/')}`);
+    if (parent) return parent;
+  }
+  return undefined;
+}
+
 /** Entrée de barre dont la page courante est l'écran ou l'un de ses écrans de détail. */
 function currentId(entries: readonly ScreenMapEntry[], path: string): string | undefined {
-  const cur = findByRoute(path);
+  const cur = findByRoute(path) ?? findParent(path);
   if (!cur) return undefined;
   if (entries.some((e) => e.id === cur.id)) return cur.id;
   if (cur.route === null) return undefined;

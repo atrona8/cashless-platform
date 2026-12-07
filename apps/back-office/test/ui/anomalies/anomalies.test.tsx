@@ -264,3 +264,13 @@ describe('classement', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Motif trop court');
   });
 });
+
+describe('libellé des objets', () => {
+  it('événement et terminal : identifiant abrégé, identifiant complet en title', async () => {
+    const DEVICE = 'dddddddd-1111-4111-8111-aaaaaaaaaaaa';
+    mockGet.mockResolvedValue(page({ ...cash, device_id: DEVICE }));
+    renderWithShell(<AnomaliesList />, { roles: ['ORGANIZER_ADMIN'] });
+    expect((await screen.findAllByTitle(base.event_id))[0]).toHaveTextContent('aaaaaaaa');
+    expect(screen.getAllByTitle(DEVICE)[0]).toHaveTextContent('dddddddd');
+  });
+});

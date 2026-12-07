@@ -1,8 +1,14 @@
-// Sécurité : liste fermée des 51 opérations relayées vers l'API (R-05, C-001) ; tout le reste rend 404.
+// Sécurité : liste fermée des 87 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
+  /** Méthode acceptée du navigateur : le relais n'expose que GET et POST. */
   method: 'GET' | 'POST';
+  /**
+   * Méthode envoyée à l'API quand le contrat veut PATCH ou PUT (14e, DM 01M96Q6DP6BM1B8CWQP53D31DD) ;
+   * le navigateur n'envoie toujours que POST, seul `api-client.ts` lit cette propriété.
+   */
+  upstream?: 'PATCH' | 'PUT';
   /** Chemin du contrat sans /v1. */
   path: string;
   /** Noms du contrat ; valeur UUID sauf si listée dans `enumParams`. */
@@ -16,6 +22,8 @@ export interface BffOperation {
   write?: true;
   /** Corps de la requête (POST) : `json` par défaut (≤ 16 Kio), `csv` (≤ 1 Mio), `none` (aucun). */
   body?: 'json' | 'csv' | 'none';
+  /** Paramètres de chemin entiers stricts (chiffres seuls, sans signe ni zéro de tête), bornes incluses. */
+  intParams?: Record<string, { min: number; max: number }>;
   /** Peut rendre text/csv. */
   csv?: true;
 }
@@ -24,11 +32,29 @@ const OP = '/operators/{operator_id}';
 const PAGE = ['cursor', 'limit'] as const;
 
 /** Écriture du second lot : POST avec clé d'idempotence obligatoire, sous la garde de réauthentification. */
+function get(
+  path: string,
+  pathParams: readonly string[],
+  query: readonly string[] = [],
+  intParams?: Record<string, { min: number; max: number }>,
+) {
+  return {
+    method: 'GET',
+    path,
+    pathParams,
+    query,
+    ...(intParams ? { intParams } : {}),
+  } as const satisfies BffOperation;
+}
+
+const KEY_INDEX = { key_index: { min: 0, max: 65535 } } as const;
+
 function post(
   path: string,
   pathParams: readonly string[],
   body: 'json' | 'csv' | 'none' = 'json',
   query: readonly string[] = [],
+  intParams?: Record<string, { min: number; max: number }>,
 ) {
   return {
     method: 'POST',
@@ -38,8 +64,29 @@ function post(
     idempotent: true,
     write: true,
     body,
+    ...(intParams ? { intParams } : {}),
   } as const satisfies BffOperation;
 }
+
+/** Écriture dont le contrat veut PATCH ou PUT : reçue en POST, transmise en `upstream`. */
+function postAs(
+  upstream: 'PATCH' | 'PUT',
+  path: string,
+  pathParams: readonly string[],
+  body: 'json' | 'none' = 'json',
+) {
+  return { ...post(path, pathParams, body), upstream } as const satisfies BffOperation;
+}
+
+/** Les six valeurs de `ClosingStep` du contrat (vérifiées par `contract-match.test.ts`). */
+const CLOSING_STEPS = [
+  'PITCH_FEES',
+  'OPERATOR_FEE',
+  'PLATFORM_FEE',
+  'BREAKAGE',
+  'DEPOSIT_FORFEIT',
+  'PROMO_EXPIRY',
+] as const;
 
 export const BFF_OPERATIONS = {
   getStaffProfile: { method: 'GET', path: '/staff/me', pathParams: [], query: [] },
@@ -187,6 +234,12 @@ export const BFF_OPERATIONS = {
   suspendDevice: post('/devices/{device_id}/suspend', ['device_id']),
   reactivateDevice: post('/devices/{device_id}/reactivate', ['device_id']),
   revokeDevice: post('/devices/{device_id}/revoke', ['device_id']),
+  getMediaBatch: {
+    method: 'GET',
+    path: `${OP}/media-batches/{batch_id}`,
+    pathParams: ['operator_id', 'batch_id'],
+    query: [],
+  },
   listMedia: {
     method: 'GET',
     path: `${OP}/media`,
@@ -270,6 +323,92 @@ export const BFF_OPERATIONS = {
     query: ['account_id', 'matched', ...PAGE],
   },
   matchStatementLine: post('/statement-lines/{statement_line_id}/match', ['statement_line_id']),
+  // --- Mission 14d : 22 opérations de contracts/bff-operations.md (listOrganizers existe déjà) ---
+  getPlatformCashPosition: get('/platform/cash-position', []),
+  listOperators: get('/operators', [], [...PAGE]),
+  createOperator: post('/operators', []),
+  getOperator: get(OP, ['operator_id']),
+  listPlatformContracts: get(`${OP}/platform-contracts`, ['operator_id'], [...PAGE]),
+  createPlatformContract: post(`${OP}/platform-contracts`, ['operator_id']),
+  createPlatformContractVersion: post(`${OP}/platform-contracts/{contract_id}/versions`, [
+    'operator_id',
+    'contract_id',
+  ]),
+  listJurisdictionProfiles: get('/jurisdiction-profiles', [], ['country_code', ...PAGE]),
+  getJurisdictionProfile: get('/jurisdiction-profiles/{profile_id}', ['profile_id']),
+  createJurisdictionProfile: post('/jurisdiction-profiles', []),
+  createJurisdictionProfileVersion: post('/jurisdiction-profiles/{profile_id}/versions', [
+    'profile_id',
+  ]),
+  createOrganizer: post(`${OP}/organizers`, ['operator_id']),
+  getOrganizer: get(`${OP}/organizers/{organizer_id}`, ['operator_id', 'organizer_id']),
+  listOrganizerContracts: get(
+    `${OP}/organizers/{organizer_id}/contracts`,
+    ['operator_id', 'organizer_id'],
+    [...PAGE],
+  ),
+  createOrganizerContract: post(`${OP}/organizers/{organizer_id}/contracts`, [
+    'operator_id',
+    'organizer_id',
+  ]),
+  createOrganizerContractVersion: post(`${OP}/contracts/{contract_id}/versions`, [
+    'operator_id',
+    'contract_id',
+  ]),
+  listTagKeys: get(`${OP}/tag-keys`, ['operator_id'], [...PAGE]),
+  getTagKey: get(`${OP}/tag-keys/{key_index}`, ['operator_id', 'key_index'], [], KEY_INDEX),
+  requestTagKey: post(`${OP}/tag-keys`, ['operator_id']),
+  requestDekRotation: post(
+    `${OP}/tag-keys/{key_index}/dek-rotations`,
+    ['operator_id', 'key_index'],
+    'none',
+    [],
+    KEY_INDEX,
+  ),
+  requestTagKeyRetirement: post(
+    `${OP}/tag-keys/{key_index}/retirement`,
+    ['operator_id', 'key_index'],
+    'none',
+    [],
+    KEY_INDEX,
+  ),
+  listTagKeyJobs: get(`${OP}/tag-key-jobs`, ['operator_id'], [...PAGE]),
+  // --- Mission 14e : 14 opérations de contracts/bff-operations.md ---
+  createEvent: post(`${OP}/events`, ['operator_id']),
+  updateEvent: postAs('PATCH', `${OP}/events/{event_id}`, ['operator_id', 'event_id']),
+  getEventStatusConditions: get(
+    `${OP}/events/{event_id}/status-conditions`,
+    ['operator_id', 'event_id'],
+    ['to'],
+  ),
+  transitionEventStatus: post(`${OP}/events/{event_id}/status-transitions`, [
+    'operator_id',
+    'event_id',
+  ]),
+  listEventClosingSteps: get(`${OP}/events/{event_id}/closing-steps`, ['operator_id', 'event_id']),
+  previewEventClosingStep: {
+    ...get(`${OP}/events/{event_id}/closing-steps/{step}/preview`, [
+      'operator_id',
+      'event_id',
+      'step',
+    ]),
+    enumParams: { step: CLOSING_STEPS },
+  },
+  executeEventClosingStep: {
+    ...post(
+      `${OP}/events/{event_id}/closing-steps/{step}`,
+      ['operator_id', 'event_id', 'step'],
+      'none',
+    ),
+    enumParams: { step: CLOSING_STEPS },
+  },
+  getEventOfflineRisk: get('/events/{event_id}/offline-risk', ['event_id']),
+  getEventOfflinePolicy: get('/events/{event_id}/offline-policy', ['event_id']),
+  setEventOfflinePolicy: postAs('PUT', '/events/{event_id}/offline-policy', ['event_id']),
+  getDeviceOfflinePolicy: get('/devices/{device_id}/offline-policy', ['device_id']),
+  setDeviceOfflinePolicy: postAs('PUT', '/devices/{device_id}/offline-policy', ['device_id']),
+  getMerchant: get(`${OP}/merchants/{merchant_id}`, ['operator_id', 'merchant_id']),
+  listUsers: get(`${OP}/users`, ['operator_id'], [...PAGE]),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

@@ -19,6 +19,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { MEDIA_MESSAGES, enumLabel } from './messages';
 import { MEDIA_STATUSES, statusTone } from './status';
+import { ObjectLabel } from '@/components/object-label';
 
 type Media = components['schemas']['MediaAdmin'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -150,11 +151,20 @@ function Rows({
               key: 'batch',
               header: t('col.batch'),
               cell: (m) =>
-                m.batch_id
-                  ? `${m.batch_id.slice(0, 8)}${m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}`
-                  : none,
+                m.batch_id ? (
+                  <>
+                    <ObjectLabel type="media_batch" id={m.batch_id} />
+                    {m.batch_kind ? ` (${enumLabel(t, 'batchKind', m.batch_kind)})` : ''}
+                  </>
+                ) : (
+                  none
+                ),
             },
-            { key: 'event', header: t('col.event'), cell: (m) => m.event_id?.slice(0, 8) ?? none },
+            {
+              key: 'event',
+              header: t('col.event'),
+              cell: (m) => (m.event_id ? <ObjectLabel type="event" id={m.event_id} /> : none),
+            },
             {
               key: 'deposit',
               header: t('col.deposit'),

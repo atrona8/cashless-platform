@@ -1,0 +1,36 @@
+{
+  "accept_commit": "4c09845a42101ecabc527522f2cd07eb60ab47ab",
+  "acceptance_history": [
+    {
+      "accept_commit": "4c09845a42101ecabc527522f2cd07eb60ab47ab",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-07T10:11:20.130295+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "785a225abe900bd34818db8d4c0045be8279e086"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-07T10:11:20.130295+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "785a225abe900bd34818db8d4c0045be8279e086",
+  "baseline_merge_commit": "016ab2de69f71ef95ab11e8d99edeedcac6e46ab",
+  "coordination_branch": "kitty/mission-back-office-cycle-evenement-01M96NC3",
+  "created_at": "2026-12-06T21:50:15.651438+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, cycle de l'événement de l'organisateur",
+  "merged_at": "2026-12-07T10:15:31.854834+00:00",
+  "merged_commit": "7996b3ed13aa96e17a377454ee51e925268ce161",
+  "mid8": "01M96NC3",
+  "mission_id": "01M96NC3ZT3NTFBRP11NT9CEQ0",
+  "mission_number": 19,
+  "mission_slug": "back-office-cycle-evenement-01M96NC3",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Mission 14e, décidée par le porteur le 06/12/2026 après la 14d : écrans de l'organisateur pour le cycle de l'événement (création, vue d'ensemble, réglages, politique hors ligne, clôture) sur les seules opérations déjà au contrat, et exigence transversale de noms lisibles devant les identifiants dans tout le back-office.",
+  "purpose_tldr": "L'organisateur crée, règle, suit et clôt son événement depuis le back-office, et chaque identifiant affiché porte son nom lisible.",
+  "slug": "back-office-cycle-evenement-01M96NC3",
+  "target_branch": "feat/back-office-evenement",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-06T22:27:21.061097+00:00"
+}

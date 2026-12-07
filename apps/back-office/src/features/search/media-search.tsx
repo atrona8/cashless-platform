@@ -17,6 +17,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { enumLabel, SEARCH_MESSAGES } from './messages';
+import { ObjectLabel } from '@/components/object-label';
 
 type Criterion = 'nfc_uid' | 'printed_code';
 
@@ -87,7 +88,14 @@ export function MediaSearch() {
                   value: <Badge>{enumLabel(t, 'mediaStatus', found.status)}</Badge>,
                 },
                 { label: t('media.printed'), value: found.printed_number ?? t('unit.none') },
-                { label: t('media.event'), value: found.event_id ?? t('unit.none') },
+                {
+                  label: t('media.event'),
+                  value: found.event_id ? (
+                    <ObjectLabel type="event" id={found.event_id} />
+                  ) : (
+                    t('unit.none')
+                  ),
+                },
                 { label: t('media.paid'), value: uv(found.paid_balance, t('unit.none')) },
                 { label: t('media.promo'), value: uv(found.promo_balance, t('unit.none')) },
                 { label: t('media.deposit'), value: uv(found.deposit, t('unit.none')) },

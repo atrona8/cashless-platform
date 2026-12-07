@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { ObjectLabel } from '@/components/object-label';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
@@ -64,7 +65,11 @@ export function CashTab({ event }: { event: FinanceEvent }) {
                   </Badge>
                 ),
               },
-              { key: 'device', header: t('cash.device'), cell: (s) => s.device_id ?? none },
+              {
+                key: 'device',
+                header: t('cash.device'),
+                cell: (s) => (s.device_id ? <ObjectLabel type="device" id={s.device_id} /> : none),
+              },
               {
                 key: 'counted',
                 align: 'right',

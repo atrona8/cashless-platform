@@ -225,7 +225,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N241 | Mission J : le purpose `CONVERSION` (compte `C-CONVERSION`) n'a pas de correspondance comptable (« non mappé ») | Non | Non | Mission des exports comptables |
 | OP-N242 | ~~Mission J : un `ADJUSTMENT` à deux personnes peut créditer des UV sans conversion ; la plateforme le voit par `credited_other`, hors de l'écart~~ **Levé le 04/12/2026** (migration `0110`, ADR-316 : crédit refusé, `credited_other` dans l'écart) | Non | Non | — |
 | OP-N243 | Mission J : `edge_ref_event` (`0063`) a une liste de colonnes figée sans `funds_model` ; la passerelle ne le reçoit pas | Non | Non | Mission V2 (passerelle) |
-| OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration, pas encore semée sur l'API partagée du porteur (qui doit d'abord porter la mission J) | Non | Non | Porteur ; mission d'accès de la plateforme |
+| OP-N244 | Mission J : `plateforme.demo` (`PLATFORM_ADMIN`) est dans le royaume Keycloak de démonstration ; **semée sur l'API partagée le 06/12/2026** (accord du porteur) ; reste à redéployer l'API partagée sur un `main` qui porte la mission J (lectures `/platform/*` en 404) | Non | Non | Porteur ; mission d'accès de la plateforme |
 | OP-N245 | Mission J : `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (migration `0109`, ADR-314) : un droit d'exécution de plus pour `cashless_app`, étroit (une date en lecture, `assert_tenant`) | Non | Non | Aucune (réexamen à tout ajout au corps de la fonction) |
 | OP-N246 | Back-office 14b : clé des sessions dans la configuration du processus, adresse du client dépendante du proxy (`BO_TRUSTED_PROXY_HOPS` ≥ 1 en production), plafond global, identifications non listées (ADR-317 ; `readJsonBody` levé le 04/12/2026) | Non | **Oui** (clé, proxy et plafond global ; décision du porteur du 04/12/2026) | Mission d'hébergement (clé) et mission 13 (proxy, plafond global) |
 | OP-N247 | Back-office 14c : captures de relecture produites le 06/12/2026 (32 écrans, `captures-14c/index.md`), **à relire par une personne** (NFR-001) ; 7 non résolues faute de données de démonstration | Non | Non | Orchestrateur (parcours `captures.spec.ts`, Docker, API partagée et Keycloak), puis relecture : décision du porteur |
@@ -237,6 +237,21 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N253 | Back-office 14c : l'entrée « Ventes » du commerçant (MCH-02) mène à une impasse (`/sales` sans `eventId`, `listEvents` non permis au commerçant) | Non | Non | Décision du porteur (choix de l'événement du commerçant : route ou opération du contrat) |
 | OP-N254 | Back-office 14c : entrées grisées dont l'écran attend une opération absente du contrat (opérations ou données absentes, liste dédoublonnée dans `docs/maquettes-backoffice-v2/carte-ecrans.md`) : PLT-01, OPE-01, MCH-01, SUP-01, PLT-06, COM-07, SUP-08 (aucune demande d'annulation de vente), ORG-13, OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19, SUP-06, SUP-09, MCH-07 | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé : ajouts rétrocompatibles signalés avant) |
 | OP-N255 | Back-office 14c : contradictions maquettes/contrat relevées par WP03, non tranchées : SUP-03 et SUP-04 (`listDevices` et `getDevice` non permis au superviseur) ; MCH-08 (`grantRole` et `revokeRole` non permises à `MERCHANT_ADMIN`) ; MCH-06 (`setCatalogPolicy` non permise à `MERCHANT_ADMIN`) ; SUP-08 (annulation de vente sans opération) ; PLT-07, PLT-08 et PLT-09 ; COM-06 ; OPE-11 et OPE-12 (sans opération) | Non | Non | Décision du porteur (le contrat gagne, §0.3 ; ajuster le contrat ou les maquettes) |
+| OP-N256 | Back-office 14d : captures de relecture des écrans du prestataire et de la plateforme (`captures-14d/index.md`) produites le 06/12/2026 ; **à relire par une personne** ; PLT-01 à refaire après redéploiement de l'API partagée avec la mission J | Non | Non | Orchestrateur (parcours `captures.spec.ts`, API partagée et Keycloak), puis relecture : décision du porteur |
+| OP-N257 | Back-office 14d : `TagKeyJob.last_error` (clés des bracelets) est affiché tel quel ; le contrat ne garantit pas qu'il ne contienne rien de sensible (le back-office n'expose rien de plus que l'API) | Non | Non | Décision du porteur (l'API précise la description du champ, ou le back-office tronque ou masque le champ) |
+| OP-N258 | Back-office 14d : le bouton de retrait d'une clé est proposé sur une clé `SHARED` active, que l'API refuse (`409`) ; défaut de confort, l'API reste seule juge | Non | Non | Décision du porteur (masquer le bouton, ou le garder avec le message du refus) |
+| OP-N259 | Back-office 14d : les dialogues de création d'un organisateur (`create-organizer-dialog.tsx`) et d'un prestataire (`create-operator-dialog.tsx`), écrits à la main (`interfaces.md` §0.3), ont le focus initial et la sortie par Échap mais **pas de piège de focus** (Tab sort du dialogue) ; défaut d'accessibilité, sans lien avec la sécurité | Non | Non | Décision du porteur (reprendre sur un composant de dialogue commun, hors du périmètre de la 14d) |
+| OP-N260 | Back-office 14d : fichiers à faire relire par une personne (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) : `apps/back-office/src/server/bff/operations.ts` et `validate.ts` (relais à 73 opérations, entier strict `key_index`), `apps/back-office/src/features/tag-keys/**` (en particulier `tag-key-requests.tsx`), `features/organizers/create-organizer-dialog.tsx`, `features/operators/create-operator-dialog.tsx` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
+| OP-N261 | Back-office 14d : écrans de la carte restés sans page faute d'opération au contrat (OP-N254, OP-N255 inchangés) ; PLT-01 passe en `partiel` (position de trésorerie seule, agrégats de contrôles et de redevance absents) ; PLT-02 à PLT-06 et OPE-02 à OPE-05 et OPE-08 sont servis | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé) |
+| OP-N262 | Back-office 14d : refus `403` de l'API pour un rôle sans droit non montré en direct sur une écriture de la 14d (NFR-004 prouvée par le masquage et le relais seulement ; revue post-fusion, C2) | Non | Non | Orchestrateur ou porteur : vérification en direct sur l'API partagée |
+| OP-N263 | Back-office 14e : captures de relecture des écrans de l'organisateur (`captures-14e/index.md`, ORG-01, ORG-03, ORG-04, ORG-20, ORG-05, ORG-17, compte `orga.demo`, lecture seule) **non encore produites** ; écrans vides probables faute de données de démonstration ; à relire par une personne | Non | Non | **Captures produites le 7 décembre 2026** (`05345252c`, écarts visibles notés dans `captures-14e/index.md`) ; reste la relecture par une personne |
+| OP-N264 | Back-office 14e : fichiers à faire relire par une personne (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) : `apps/back-office/src/server/api-client.ts` (méthodes amont `PATCH`/`PUT`), `src/server/bff/operations.ts` et `validate.ts` (relais à 87 opérations, `step` énuméré), `src/lib/names/use-object-name.ts`, `src/features/offline-policy/level-panel.tsx`, `src/features/closing/step-panel.tsx`, `status-transition.tsx` et `write-feedback.tsx` (`isDefinitiveRefusal`) | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
+| OP-N265 | Back-office 14e : noms d'objets. (a) les clés de cache (`['name', type, id]`, `['name','user','*list*']`) ne contiennent pas l'`operatorId` : sans risque aujourd'hui (profil fixe par session, cache détruit à la déconnexion), **renforcement de sécurité** à faire si un sélecteur de prestataire apparaît ; (b) le cast `as BffOperationId` de `readName` masquerait une opération sortie du relais (test à prévoir) ; (c) une personne absente des 5 premières pages de `listUsers` s'affiche sans nom ; (d) un terminal n'a pas de nom au contrat ; (e) un profil de législation s'affiche par son code pays | Non | Non | Mission qui introduit un sélecteur de prestataire (a), ajout au contrat (c, d, e) : décision du porteur ; (b) lot de test ultérieur |
+| OP-N266 | Back-office 14e : restes de FR-013 (WP03) : identifiants d'utilisateur encore abrégés dans des textes interpolés (`who()` du talon d'approbation, `classified_by`, `actor_id`, `approved_by` de l'historique média) et `provided_by` des terminaux (type de partie non établi) ; les convertir demande des clés de texte nouvelles | Non | Non | Mission ultérieure sur les textes communs (décision du porteur) |
+| OP-N267 | Back-office 14b et missions précédentes : après un refus 4xx définitif, la même clé d'idempotence est rejouée avec la saisie corrigée (`useWrite` la garde), et l'API répond `409` (`idempotency.interceptor.ts`, `onError`) ; **corrigé dans les écrans de la 14e** (nouvelle clé par remontage de `key={attempt}`), le défaut reste dans les formulaires de la 14b et des missions précédentes ; `useWrite` ne se modifie pas dans la 14e | Non | Non | **Levé le 7 décembre 2026** (décision du porteur) : `useWrite` renouvelle la clé après un refus définitif (`lib/api/refusal.ts`, même règle que les écrans de la 14e, même clé sur `IDEMPOTENCY_KEY_IN_PROGRESS`, 401, 408, 425, 429, 5xx et erreur réseau) ; tests `test/ui/socle/use-write.test.tsx`, `test/ui/api/refusal.test.ts` ; `use-write.ts` et `refusal.ts` à faire relire par une personne (OP-N264) |
+| OP-N268 | Back-office 14e, politique hors ligne (WP07) : (a) l'état « hérite / surcharge » est déduit de la réponse (`version > 0` et une valeur non nulle), `OfflinePolicyLevelView` n'ayant pas d'indicateur ; (b) la garde `event_id === eventId` du sélecteur de terminal n'est qu'un affichage (`get/setDeviceOfflinePolicy` ne prennent que `device_id`, l'API juge) ; (c) un formulaire entièrement vidé n'envoie que `version` et efface le niveau (conforme au contrat) ; (d) tests à renforcer : absence de clés hors contrat dans le corps du `PUT`, corps du `PUT` d'un terminal | Non | Non | Décision du porteur (indicateur au contrat, confirmation avant effacement) ; tests : lot ultérieur |
+| OP-N269 | Back-office 14e, création et vue d'ensemble (WP05) : (a) `useIsOrganizer()` (`features/events/event-overview.tsx`) double le critère d'`OrganizerOnly`, qui n'a pas de variante de masquage ; (b) `ConditionsCard` affiche « aucune condition » sur une réponse mal formée au lieu d'une erreur (affichage seulement, l'API juge la clôture) ; (c) ORG-02 en 2 étapes et ORG-03 sans graphique ni « À traiter » : plus simples que les PNG de référence | Non | Non | Décision du porteur (mutualiser le critère ; compléter les écrans) |
+| OP-N270 | Back-office 14e, restes d'affichage : (a) réglages (WP06) : dates affichées par `slice(0,16)` et envoyées en `:00Z` (`field-view.tsx`), décalage possible si l'API renvoie un autre fuseau que `Z` ; (b) clôture (WP08) : l'attente d'approbation d'une étape (`202`) n'est gardée qu'en mémoire de l'écran, un rechargement puis un nouvel aperçu et « Exécuter » créent une seconde demande d'approbation (pas une seconde exécution) ; (c) liste des PSP (WP04) : l'identifiant de l'organisateur est placé dans un `<p>` (`psp-list.tsx`) au lieu d'un champ clé-valeur ; défaut de structure, sans lien avec la sécurité | Non | Non | Décision du porteur (fuseau du contrat, lecture des demandes en attente au chargement) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4381,7 +4396,10 @@ Mission J (WP09, décision du porteur du 04/12/2026). La personne `plateforme.de
 (`PLATFORM_ADMIN`, sub `5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005`) est dans le royaume Keycloak et dans
 `tools/demo-data/seed-staff.ts` (commit `6f6ab92e`). Reste à la semer sur l'API partagée du porteur,
 qui doit d'abord porter la mission J ; sans cela, les écrans de plateforme ne se montrent pas en
-direct (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
+direct. **06/12/2026** : semée sur l'API partagée (`app_user` sans prestataire, rôle `PLATFORM_ADMIN` de portée
+`PLATFORM`, accord du porteur), par une insertion limitée à cette personne (le script `seed-staff.ts`, qui
+réapplique les cinq personnes, n'a pas été lancé) ; la connexion au back-office marche. Reste : l'API partagée
+(`e47fd7d8`) ne porte pas la mission J, d'où le 404 de `/platform/cash-position` (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
 qu'OP-N237 (accès HTTP limité, 403 sur les routes de prestataire). Bloque la production : non
 (démonstration seulement). Levé par : le semis sur l'API partagée, par le porteur.
 
@@ -4469,5 +4487,56 @@ vide depuis le commit du plan).
    décision du porteur (le contrat est stable ; tout ajout rétrocompatible lui est signalé avant).
 9. **OP-N255, contradictions maquettes/contrat** : voir la ligne d'index ci-dessus ; le contrat (`x-roles`) l'emporte
    (§0.3), les maquettes ne sont pas normatives. Levé par : décision du porteur.
+
+Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.
+
+### OP-N256 à OP-N261 — Back-office 14d : restes des écrans du prestataire et de la plateforme (6 décembre 2026)
+
+Mission 14d `back-office-prestataire-plateforme-01M96BW6` (WP07). Décrits par **ADR-319**. **Aucun ne bloque la
+production et aucun n'affaiblit la sécurité** : le contrat est inchangé, aucune garde n'est retirée, aucun secret n'est
+exposé (le relais ajoute 22 opérations sous la garde des autres).
+
+1. **OP-N256, captures** : `apps/back-office/e2e/demo/captures.spec.ts` (lecture seule) prend aussi le compte
+   `plateforme.demo` (mot de passe `BO_E2E_PASSWORD_PLATEFORME_DEMO`) ; sortie dans `captures-14d/`. Captures
+   produites le 06/12/2026 par l'orchestrateur (`captures-14d/index.md`, écrans vides signalés) ; PLT-01 en 404 tant que
+   l'API partagée ne porte pas la mission J (capture à refaire). Reste leur relecture par une personne.
+2. **OP-N257, `last_error`** : champ de `TagKeyJob` affiché tel quel dans les tâches de clé. Options : demander à l'API
+   de préciser sa description (ce qu'elle y écrit), ou tronquer/masquer côté back-office.
+3. **OP-N258, retrait d'une clé `SHARED`** : bouton proposé, refus `409` de l'API affiché par `messageForFailure`.
+4. **OP-N259, focus** : pas de piège de focus dans les deux dialogues de création écrits à la main ; vérifié dans les
+   sources (aucune gestion de Tab). Test à écrire quand un dialogue commun existe.
+5. **OP-N260, relecture humaine (règle 4)** : liste dans la ligne d'index.
+6. **OP-N261, écrans sans page** : voir la ligne d'index.
+
+Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.
+
+### OP-N262 — Back-office 14d : refus de l'API pour un rôle sans droit non montré en direct (6 décembre 2026)
+
+Revue post-fusion de la mission 14d (constat C2), décision du porteur du 06/12/2026. NFR-004 (« l'API reste seule
+juge ») n'est prouvée que par le masquage des actions à l'écran (`can()`) et par le relais, qui transmet sans
+décider (`route-write.test.ts`) ; aucun test ni aucune démonstration ne montre un refus `403` de l'API réelle pour
+une écriture de la 14d avec un rôle sans droit. Le contrôle existe côté API (missions antérieures, `x-roles`). Ce
+n'est pas un écart de sécurité : rien n'est retiré, seule la preuve de bout en bout manque. Bloque la production :
+non. Levé par : une vérification en direct sur l'API partagée (par exemple `createOperator` avec `presta.demo`,
+ou une demande sur les clés avec `orga.demo`, réponse `403` attendue), consignée dans `captures-14d/index.md`.
+
+### OP-N263 à OP-N270 — Back-office 14e : restes des écrans du cycle de l'événement (7 décembre 2026)
+
+Mission 14e `back-office-cycle-evenement-01M96NC3` (WP09). Décrits par **ADR-320**. **Aucun ne bloque la production et
+aucun n'affaiblit la sécurité** : le contrat est inchangé, aucune garde n'est retirée, aucun secret n'est exposé (le
+relais ajoute 14 opérations sous la garde des autres). OP-N265 (a) est un **renforcement** de sécurité à prévoir, non un
+écart.
+
+1. **OP-N263, captures** : `apps/back-office/e2e/demo/captures.spec.ts` (lecture seule) prend le compte `orga.demo`
+   (mot de passe `BO_E2E_PASSWORD_ORGA_DEMO`) ; sortie dans `captures-14e/`. Non produites par le lot ; reste leur
+   production puis leur relecture par une personne. Levé par : `captures-14e/index.md` mis à jour avec la date.
+2. **OP-N264, relecture humaine (règle 4)** : liste dans la ligne d'index. Levé par : relecture avant la fusion.
+3. **OP-N265, noms d'objets** : voir la ligne d'index. Risque faible (cache d'un profil fixe). Condition de levée : clés de
+   cache avec `operatorId` dès qu'un sélecteur de prestataire existe, test sur le cast `as BffOperationId`.
+4. **OP-N266, FR-013** : voir la ligne d'index. Condition de levée : clés de texte communes pour les personnes.
+5. **OP-N267, clé d'idempotence** : voir la ligne d'index. Risque : une saisie corrigée après un refus 4xx reçoit un
+   `409` au lieu d'être traitée ; l'utilisateur doit recharger. Levée par : une mission qui corrige les formulaires de
+   la 14b et des missions précédentes ; condition : test par formulaire (refus 4xx, puis nouvel envoi avec une autre clé).
+6. **OP-N268 à OP-N270** : voir les lignes d'index ; aucune ne change un droit ni une garde.
 
 Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.

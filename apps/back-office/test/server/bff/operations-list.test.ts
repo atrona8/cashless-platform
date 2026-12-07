@@ -1,8 +1,10 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second) ; ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
+// 27 du second + 22 de la mission 14d + 15 de la 14e, ces dernières écrites en dur ci-dessous) ;
+// ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BFF_OPERATIONS } from '@/server/bff/operations';
+import { ADDED_14E } from './added-14e';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -31,6 +33,44 @@ const FIRST_LOT = [
   'exportAccounting',
 ];
 
+/** Les 22 ajouts de la mission 14d (liste en dur : nom, méthode, chemin ; `listOrganizers` existe déjà). */
+const ADDED_14D = [
+  ['getPlatformCashPosition', 'GET', '/platform/cash-position'],
+  ['listOperators', 'GET', '/operators'],
+  ['createOperator', 'POST', '/operators'],
+  ['getOperator', 'GET', '/operators/{operator_id}'],
+  ['listPlatformContracts', 'GET', '/operators/{operator_id}/platform-contracts'],
+  ['createPlatformContract', 'POST', '/operators/{operator_id}/platform-contracts'],
+  [
+    'createPlatformContractVersion',
+    'POST',
+    '/operators/{operator_id}/platform-contracts/{contract_id}/versions',
+  ],
+  ['listJurisdictionProfiles', 'GET', '/jurisdiction-profiles'],
+  ['getJurisdictionProfile', 'GET', '/jurisdiction-profiles/{profile_id}'],
+  ['createJurisdictionProfile', 'POST', '/jurisdiction-profiles'],
+  ['createJurisdictionProfileVersion', 'POST', '/jurisdiction-profiles/{profile_id}/versions'],
+  ['createOrganizer', 'POST', '/operators/{operator_id}/organizers'],
+  ['getOrganizer', 'GET', '/operators/{operator_id}/organizers/{organizer_id}'],
+  ['listOrganizerContracts', 'GET', '/operators/{operator_id}/organizers/{organizer_id}/contracts'],
+  [
+    'createOrganizerContract',
+    'POST',
+    '/operators/{operator_id}/organizers/{organizer_id}/contracts',
+  ],
+  [
+    'createOrganizerContractVersion',
+    'POST',
+    '/operators/{operator_id}/contracts/{contract_id}/versions',
+  ],
+  ['listTagKeys', 'GET', '/operators/{operator_id}/tag-keys'],
+  ['getTagKey', 'GET', '/operators/{operator_id}/tag-keys/{key_index}'],
+  ['requestTagKey', 'POST', '/operators/{operator_id}/tag-keys'],
+  ['requestDekRotation', 'POST', '/operators/{operator_id}/tag-keys/{key_index}/dek-rotations'],
+  ['requestTagKeyRetirement', 'POST', '/operators/{operator_id}/tag-keys/{key_index}/retirement'],
+  ['listTagKeyJobs', 'GET', '/operators/{operator_id}/tag-key-jobs'],
+] as const;
+
 const MISSION = resolve(__dirname, '../../../../../kitty-specs/back-office-ecritures-01M90MS5');
 const doc = readFileSync(resolve(MISSION, 'contracts/bff-operations.md'), 'utf8');
 // Lignes de table : | Famille | `operationId` | `METHODE chemin` | É | rôles |
@@ -41,10 +81,65 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 opérations du premier lot + 27 du contrat, ni plus ni moins', () => {
-    const expected = [...FIRST_LOT, ...rows.map((r) => r[1]!)].sort();
-    expect(expected).toHaveLength(51);
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e, ni plus ni moins', () => {
+    const expected = [
+      ...FIRST_LOT,
+      ...rows.map((r) => r[1]!),
+      ...ADDED_14D.map((a) => a[0]),
+      ...ADDED_14E.map((a) => a[0]),
+    ].sort();
+    expect(expected).toHaveLength(88);
+    expect(new Set(expected).size).toBe(88);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
+  });
+
+  it.each(ADDED_14D)('14d : %s est %s %s, sous garde si POST', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as {
+      method: string;
+      path: string;
+      write?: true;
+      idempotent?: true;
+    };
+    expect(op.method).toBe(method);
+    expect(op.path).toBe(path);
+    expect([op.write === true, op.idempotent === true]).toEqual([
+      method === 'POST',
+      method === 'POST',
+    ]);
+  });
+
+  it.each(ADDED_14E)(
+    '14e : %s est %s %s, écriture sous garde et idempotente',
+    (name, method, path) => {
+      const op = BFF_OPERATIONS[name] as {
+        method: string;
+        upstream?: string;
+        path: string;
+        write?: true;
+        idempotent?: true;
+      };
+      const isRead = method === 'GET';
+      expect(op.upstream ?? op.method).toBe(method);
+      expect(op.path).toBe(path);
+      // le navigateur n'envoie que GET ou POST
+      expect(op.method).toBe(isRead ? 'GET' : 'POST');
+      expect([op.write === true, op.idempotent === true]).toEqual([!isRead, !isRead]);
+      expect(op.upstream !== undefined).toBe(method === 'PATCH' || method === 'PUT');
+    },
+  );
+
+  it('14d : rotation et retrait sans corps, key_index entier borné sur les trois opérations', () => {
+    expect(BFF_OPERATIONS.requestDekRotation.body).toBe('none');
+    expect(BFF_OPERATIONS.requestTagKeyRetirement.body).toBe('none');
+    for (const n of ['getTagKey', 'requestDekRotation', 'requestTagKeyRetirement'] as const) {
+      expect(BFF_OPERATIONS[n].intParams).toEqual({ key_index: { min: 0, max: 65535 } });
+    }
+    const withInt = Object.entries(BFF_OPERATIONS).filter(([, o]) => 'intParams' in o);
+    expect(withInt.map(([n]) => n).sort()).toEqual([
+      'getTagKey',
+      'requestDekRotation',
+      'requestTagKeyRetirement',
+    ]);
   });
 
   it.each(rows.map((r) => [r[1]!, r[2]!, r[3]!, r[4]!.trim() === 'É'] as const))(

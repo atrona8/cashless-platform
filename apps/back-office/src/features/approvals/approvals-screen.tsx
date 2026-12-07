@@ -16,6 +16,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { canDecide } from './can-decide';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
+import { ObjectLabel } from '@/components/object-label';
 
 type Approval = components['schemas']['ApprovalRequest'];
 export const APPROVAL_STATUSES = [
@@ -101,7 +102,7 @@ function ApprovalsList() {
               header: t('col.author'),
               cell: (a) => (
                 <>
-                  {a.requested_by.slice(0, 8)}
+                  <ObjectLabel type="user" id={a.requested_by} />
                   {a.requested_by === myId ? (
                     <span className="ml-2 text-xs text-ink3">{t('badge.mine')}</span>
                   ) : null}

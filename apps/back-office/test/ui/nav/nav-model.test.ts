@@ -183,7 +183,7 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
     for (const id of ['OPE-06', 'OPE-07']) {
       expect(byId(items, id)).toMatchObject({ state: 'soon', href: null });
     }
-    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`), 'ORG-04')?.state).toBe('soon');
+    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`), 'ORG-06')?.state).toBe('soon');
   });
 });
 
@@ -193,4 +193,80 @@ describe('libellés', () => {
       expect((enCommon as Record<string, string>)[k]).toBeTruthy();
     }
   });
+});
+
+describe('écrans du prestataire et de la plateforme (mission 14d)', () => {
+  it('PLATFORM_ADMIN : PLT-01, PLT-02 et PLT-05 sont des liens actifs', () => {
+    const items = nav('PLT', ['PLATFORM_ADMIN'], '/fr');
+    expect(byId(items, 'PLT-02')).toMatchObject({ state: 'active', href: '/fr/operators' });
+    expect(byId(items, 'PLT-05')).toMatchObject({ state: 'active', href: '/fr/jurisdictions' });
+    expect(byId(items, 'PLT-01')).toMatchObject({ state: 'active', href: '/fr/platform' });
+  });
+
+  it('OPERATOR_ADMIN : OPE-02 et OPE-08 sont des liens actifs', () => {
+    const items = nav('OPE', ['OPERATOR_ADMIN'], '/fr');
+    expect(byId(items, 'OPE-02')).toMatchObject({ state: 'active', href: '/fr/organizers' });
+    expect(byId(items, 'OPE-08')).toMatchObject({ state: 'active', href: '/fr/tag-keys' });
+  });
+
+  it('une fiche ou un détail rend courante l’entrée de sa liste', () => {
+    const plt = (p: string) => nav('PLT', ['PLATFORM_ADMIN'], p);
+    const ope = (p: string) => nav('OPE', ['OPERATOR_ADMIN'], p);
+    expect(byId(plt('/fr/operators/op-1'), 'PLT-02')?.state).toBe('current');
+    expect(byId(plt('/fr/jurisdictions/p-1'), 'PLT-05')?.state).toBe('current');
+    expect(byId(ope('/fr/organizers/o-1'), 'OPE-02')?.state).toBe('current');
+    expect(byId(ope('/fr/tag-keys/3'), 'OPE-08')?.state).toBe('current');
+  });
+
+  it('un rôle sans les droits voit l’entrée grisée, sans lien', () => {
+    const denied = buildNav('OPE', canOf('SUPERVISOR'), '/fr', 'fr', t);
+    expect(byId(denied, 'OPE-08')).toMatchObject({ state: 'forbidden', href: null });
+  });
+
+  it('les fenêtres (PLT-04, PLT-06, OPE-03, OPE-05) n’ont pas d’entrée de barre', () => {
+    for (const id of ['PLT-04', 'PLT-06', 'OPE-03', 'OPE-05']) {
+      expect(SCREEN_MAP.find((e) => e.id === id)?.nav).toBeNull();
+    }
+  });
+});
+
+describe('cycle de l’événement de l’organisateur (mission 14e)', () => {
+  const ORG_ONLY = ['ORG-04', 'ORG-05', 'ORG-17'] as const;
+  const SEGMENT = { 'ORG-04': 'settings', 'ORG-05': 'offline', 'ORG-17': 'closing' } as const;
+  const ROLES = ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'SUPERVISOR'] as const;
+  const PROFILE = { PLATFORM_ADMIN: 'PLT', OPERATOR_ADMIN: 'OPE', SUPERVISOR: 'SUP' } as const;
+
+  it.each(ORG_ONLY.map((id) => [id] as const))(
+    'ORGANIZER_ADMIN : %s est un lien actif de l’événement choisi, courant sur sa page',
+    (id) => {
+      const href = `/fr/events/${EV}/${SEGMENT[id]}`;
+      const items = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`);
+      expect(byId(items, id)).toMatchObject({ state: 'active', href });
+      expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], href), id)?.state).toBe('current');
+    },
+  );
+
+  it('ORG-02 et ORG-20 n’ont pas d’entrée de barre ; /events/new rend ORG-01 courante', () => {
+    expect(SCREEN_MAP.find((e) => e.id === 'ORG-02')?.nav).toBeNull();
+    expect(SCREEN_MAP.find((e) => e.id === 'ORG-20')?.nav).toBeNull();
+    const items = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/events/new');
+    expect(byId(items, 'ORG-01')?.state).toBe('current');
+  });
+
+  it('seules ORG-04, ORG-05 et ORG-17 sont réservées à l’organisateur ; ORG-01 reste visible', () => {
+    for (const id of ORG_ONLY) {
+      expect(SCREEN_MAP.find((e) => e.id === id)?.nav?.profiles).toEqual(['ORG']);
+    }
+    const profiles = SCREEN_MAP.find((e) => e.id === 'ORG-01')?.nav?.profiles;
+    expect(profiles).toEqual(['PLT', 'OPE', 'ORG', 'SUP']);
+  });
+
+  it.each(ROLES.map((r) => [r] as const))(
+    '%s : aucune entrée réservée à l’organisateur, ORG-01 visible',
+    (role) => {
+      const items = nav(PROFILE[role], [role], `/fr/events/${EV}`);
+      for (const id of ORG_ONLY) expect(byId(items, id)).toBeUndefined();
+      expect(byId(items, 'ORG-01')).toBeDefined();
+    },
+  );
 });

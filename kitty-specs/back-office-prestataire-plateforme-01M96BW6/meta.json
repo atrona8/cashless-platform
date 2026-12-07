@@ -1,0 +1,37 @@
+{
+  "accept_commit": "a5ca2a4a4de4b2858c63973a203f2122909ce2b1",
+  "acceptance_history": [
+    {
+      "accept_commit": "a5ca2a4a4de4b2858c63973a203f2122909ce2b1",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-06T20:30:12.807875+00:00",
+      "accepted_by": "claude (orchestrateur)",
+      "accepted_from_commit": "05c09953bbf9510817129bdb6b9e2be335ae6221"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-06T20:30:12.807875+00:00",
+  "accepted_by": "claude (orchestrateur)",
+  "accepted_from_commit": "05c09953bbf9510817129bdb6b9e2be335ae6221",
+  "baseline_merge_commit": "4ec4550443b70e0889cba5a3a3f8a96d357e4854",
+  "coordination_branch": "kitty/mission-back-office-prestataire-plateforme-01M96BW6",
+  "created_at": "2026-12-06T19:04:16.920505+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, écrans du prestataire et de la plateforme",
+  "merged_at": "2026-12-06T20:35:42.689806+00:00",
+  "merged_commit": "9b1b66e39ff67c8f7431d925e8ba14287ec7451a",
+  "mid8": "01M96BW6",
+  "mission_id": "01M96BW6NPP73HW2EN57B9A76G",
+  "mission_number": 18,
+  "mission_slug": "back-office-prestataire-plateforme-01M96BW6",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "La carte des écrans de la mission 14c montre que les opérations de gestion des prestataires, des organisateurs, des contrats, des profils de législation et des clés des bracelets existent au contrat sans écran. La mission les sert dans le back-office, en demandes à deux personnes là où le contrat l'exige, sans ajout au contrat.",
+  "purpose_tldr": "Donner à la plateforme et au prestataire les écrans de gestion du réseau, sur les opérations déjà au contrat.",
+  "slug": "back-office-prestataire-plateforme-01M96BW6",
+  "status_phase": "1",
+  "target_branch": "feat/back-office-prestataire",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-06T19:22:18.237098+00:00"
+}

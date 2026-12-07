@@ -1,5 +1,5 @@
 {
-  "derniere_verification_globale": "2026-12-04T20:00:00Z",
+  "derniere_verification_globale": "2026-12-07T12:00:00Z",
   "missions": {
     "fondations-grand-livre-01M4AY8M": {
       "statut": "mergée",
@@ -158,6 +158,20 @@
     "back-office-maquettes-v2-01M95XY3": {
       "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17), non fusionnée dans main",
       "verifie_le": "2026-12-06T16:56:58Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
+    },
+    "back-office-prestataire-plateforme-01M96BW6": {
+      "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18), non fusionnée dans main",
+      "verifie_le": "2026-12-06T21:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
+    },
+    "back-office-cycle-evenement-01M96NC3": {
+      "statut": "acceptée et consolidée sur feat/back-office-evenement le 07/12/2026 (squash 7996b3ed1) ; revue post-fusion faite (mission-review.md) ; suites de la revue (I-1, OP-N267, connexion) et captures sur feat ; PR vers main à venir, empilée sur #43 (non mergée)",
+      "verifie_le": "2026-12-07T12:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true

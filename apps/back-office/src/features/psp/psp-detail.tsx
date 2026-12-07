@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
+import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
@@ -135,9 +136,12 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
               { label: t('col.version'), value: d.version },
               { label: t('col.validFrom'), value: when(d.valid_from) },
               { label: t('f.validUntil'), value: when(d.valid_until) },
-              { label: t('f.createdBy'), value: d.created_by },
+              { label: t('f.createdBy'), value: <ObjectLabel type="user" id={d.created_by} /> },
               { label: t('f.createdAt'), value: when(d.created_at) },
-              { label: t('f.approvedBy'), value: d.approved_by ?? none },
+              {
+                label: t('f.approvedBy'),
+                value: d.approved_by ? <ObjectLabel type="user" id={d.approved_by} /> : none,
+              },
             ]}
           />
         </CardContent>

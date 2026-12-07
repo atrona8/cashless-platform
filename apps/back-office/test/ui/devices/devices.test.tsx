@@ -154,3 +154,16 @@ describe('modèles de téléphone', () => {
     expect(await screen.findByText('Aucun modèle de téléphone enregistré.')).toBeInTheDocument();
   });
 });
+
+describe('libellé des objets', () => {
+  it('événement du terminal : identifiant abrégé, identifiant complet en title', async () => {
+    const EVENT = 'aaaaaaaa-0000-4000-8000-000000000000';
+    get.mockResolvedValue({
+      data: [{ ...dev(1, 'RECOMMENDED'), event_id: EVENT }],
+      has_more: false,
+      next_cursor: null,
+    });
+    renderWithShell(<DevicesScreen />);
+    expect((await screen.findAllByTitle(EVENT))[0]).toHaveTextContent('aaaaaaaa');
+  });
+});

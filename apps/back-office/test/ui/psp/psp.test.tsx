@@ -49,6 +49,8 @@ const reauthDone = () =>
       }),
     );
   });
+const actionButtons = () => screen.queryAllByRole('button');
+const detailReads = () => get.mock.calls.filter((c) => c[0] === 'getPspConfiguration').length;
 const btn = (name: RegExp | string) => screen.getByRole('button', { name });
 
 beforeEach(() => {
@@ -68,6 +70,13 @@ async function openDetail(status: string, opts: Parameters<typeof renderWithShel
 }
 
 describe('liste', () => {
+  it('libellé : organisateur abrégé, identifiant complet en title', async () => {
+    get.mockResolvedValue({ data: [], has_more: false });
+    renderWithShell(<PspList organizerId={ORG} />, OPERATOR);
+    await screen.findByText('Aucune configuration PSP.');
+    expect(screen.getByTitle(ORG)).toHaveTextContent('00000000');
+  });
+
   it('organisateurs puis configurations filtrées par organisateur', async () => {
     get.mockResolvedValue({
       data: [{ organizer_id: ORG, legal_name: 'Festival SA', country_code: 'SN' }],
@@ -101,6 +110,12 @@ describe('liste', () => {
 });
 
 describe('fiche', () => {
+  it('libellé user : créé par abrégé, identifiant complet en title', async () => {
+    const op = await openDetail('ACTIVE');
+    expect(screen.getByTitle('00000000-0000-4000-8000-0000000000ee')).toHaveTextContent('00000000');
+    op.unmount();
+  });
+
   it('secret_ref affiché pour OPERATOR_ADMIN, absent sans message pour ORGANIZER_ADMIN', async () => {
     const op = await openDetail('ACTIVE');
     expect(screen.getByText(SECRET)).toBeInTheDocument();
@@ -111,7 +126,7 @@ describe('fiche', () => {
     expect(screen.queryByText(SECRET)).not.toBeInTheDocument();
     expect(screen.queryByText(/Référence du secret/)).not.toBeInTheDocument();
     expect(screen.queryByText(/masqué/i)).not.toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('un bouton par statut, aucun pour un statut inconnu', async () => {
@@ -121,11 +136,11 @@ describe('fiche', () => {
       ['ACTIVE', 'Demander la suspension'],
     ] as const) {
       const r = await openDetail(status);
-      expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([label]);
+      expect(actionButtons().map((b) => b.textContent)).toEqual([label]);
       r.unmount();
     }
     await openDetail('WEIRD');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('404 : élément introuvable', async () => {
@@ -161,7 +176,7 @@ describe('demande de changement', () => {
     expect(link).toHaveAttribute('href', `/fr/approvals/${APPROVAL}`);
     expect(screen.getByText('Brouillon')).toBeInTheDocument();
     expect(screen.queryByText('Active')).not.toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(detailReads()).toBe(1);
   });
 
   it('référence de 201 caractères : aucun appel', async () => {
@@ -223,13 +238,11 @@ describe('demande de changement', () => {
     await user.click(btn("Envoyer la demande d'activation"));
     expect(await screen.findByText(/a changé entre-temps/)).toBeInTheDocument();
     expect(await screen.findByText('Active')).toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Demander la suspension',
-    ]);
+    expect(detailReads()).toBe(2);
+    expect(actionButtons().map((b) => b.textContent)).toEqual(['Demander la suspension']);
   });
 
-  it('422 sous le champ ; rejeu avec la même clé ; double clic = un seul envoi', async () => {
+  it('422 sous le champ ; nouvelle clé après le refus, même clé après une erreur réseau ; double clic = un seul envoi', async () => {
     const user = userEvent.setup();
     await openDetail('DRAFT');
     await user.click(btn("Demander l'activation"));
@@ -253,8 +266,11 @@ describe('demande de changement', () => {
     expect(post).toHaveBeenCalledTimes(3);
     release({ approval_request_id: APPROVAL });
     await screen.findByText(/Demande créée/);
+    // OP-N267 : le 422 est enregistré et rejoué par l'API sous sa clé ; la correction part sous une nouvelle clé,
+    // puis la même clé repart après l'erreur réseau (l'écriture a pu avoir lieu).
     const keys = post.mock.calls.map((c) => c[3].idempotencyKey);
-    expect(new Set(keys).size).toBe(1);
+    expect(keys[1]).not.toBe(keys[0]);
+    expect(keys[2]).toBe(keys[1]);
   });
 
   it('REAUTH_REQUIRED : reprise avec la même clé et la même référence', async () => {

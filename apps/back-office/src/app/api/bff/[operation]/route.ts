@@ -1,4 +1,4 @@
-// Sécurité : relais fermé vers l'API (51 opérations), jeton ajouté côté serveur seulement, POST protégés par
+// Sécurité : relais fermé vers l'API (88 opérations), jeton ajouté côté serveur seulement, POST protégés par
 // Origin + X-Requested-With, écritures sous garde d'authentification récente, en-têtes de réponse en liste blanche. À faire relire par une personne.
 import { NextRequest } from 'next/server';
 import { getBoConfig } from '@/server/config';

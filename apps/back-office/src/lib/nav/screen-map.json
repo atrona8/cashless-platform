@@ -107,11 +107,11 @@
     "profile": "PLT",
     "title_fr": "Vue d’ensemble de la plateforme",
     "title_en": "Platform overview",
-    "classement": "manquant",
-    "route": null,
+    "classement": "partiel",
+    "route": "/[locale]/platform",
     "operations": ["getPlatformCashPosition"],
     "manques": [
-      "aucune page ; agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe)"
+      "agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe)"
     ],
     "nav": {
       "group": "main",
@@ -124,10 +124,10 @@
     "profile": "PLT",
     "title_fr": "Prestataires",
     "title_en": "Operators",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/operators",
     "operations": ["listOperators", "createOperator"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 1,
@@ -139,10 +139,10 @@
     "profile": "PLT",
     "title_fr": "Fiche d’un prestataire",
     "title_en": "Operator detail",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["getOperator", "listPlatformContracts"],
-    "manques": ["aucune page"],
+    "classement": "servi",
+    "route": "/[locale]/operators/[operatorId]",
+    "operations": ["getOperator", "listOrganizers", "listPlatformContracts"],
+    "manques": [],
     "nav": null
   },
   {
@@ -150,10 +150,10 @@
     "profile": "PLT",
     "title_fr": "Nouvelle version du contrat plateforme–prestataire",
     "title_en": "New platform-operator contract version",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createPlatformContractVersion"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -161,10 +161,14 @@
     "profile": "PLT",
     "title_fr": "Profils de législation",
     "title_en": "Legislation profiles",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["listJurisdictionProfiles", "getJurisdictionProfile"],
-    "manques": ["aucune page"],
+    "classement": "servi",
+    "route": "/[locale]/jurisdictions",
+    "operations": [
+      "listJurisdictionProfiles",
+      "getJurisdictionProfile",
+      "createJurisdictionProfile"
+    ],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 2,
@@ -176,10 +180,10 @@
     "profile": "PLT",
     "title_fr": "Nouvelle version d’un profil de législation",
     "title_en": "New legislation profile version",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createJurisdictionProfileVersion"],
-    "manques": ["aucune page ; opération absente du contrat : avis du juriste joint à la version"],
+    "manques": [],
     "nav": null
   },
   {
@@ -269,10 +273,10 @@
     "profile": "OPE",
     "title_fr": "Organisateurs",
     "title_en": "Organizers",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/organizers",
     "operations": ["listOrganizers", "createOrganizer"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 1,
@@ -284,10 +288,10 @@
     "profile": "OPE",
     "title_fr": "Nouvel organisateur",
     "title_en": "New organizer",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createOrganizer"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -295,10 +299,10 @@
     "profile": "OPE",
     "title_fr": "Fiche d’un organisateur",
     "title_en": "Organizer detail",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/organizers/[organizerId]",
     "operations": ["getOrganizer", "listOrganizerContracts"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -306,10 +310,10 @@
     "profile": "OPE",
     "title_fr": "Nouvelle version du contrat prestataire–organisateur",
     "title_en": "New operator-organizer contract version",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createOrganizerContractVersion"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -355,8 +359,8 @@
     "profile": "OPE",
     "title_fr": "Clés des bracelets",
     "title_en": "Wristband keys",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/tag-keys",
     "operations": [
       "listTagKeys",
       "getTagKey",
@@ -365,7 +369,7 @@
       "requestTagKeyRetirement",
       "listTagKeyJobs"
     ],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 5,
@@ -493,7 +497,7 @@
     "route": "/[locale]/events",
     "operations": ["listEvents"],
     "manques": [
-      "action non servie : nouvel événement (createEvent existe, aucune page) ; rappels d'étape et chiffres clés absents"
+      "rappels d'étape et chiffres clés de l'en-tête absents ; le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"
     ],
     "nav": {
       "group": "main",
@@ -506,10 +510,10 @@
     "profile": "ORG",
     "title_fr": "Nouvel événement (assistant)",
     "title_en": "New event (wizard)",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/new",
     "operations": ["createEvent"],
-    "manques": ["aucune page, alors que l'opération existe"],
+    "manques": [],
     "nav": null
   },
   {
@@ -526,10 +530,12 @@
       "listAnomalies",
       "listDevices",
       "getEventRemainingBalances",
-      "getPartyStatement"
+      "getPartyStatement",
+      "getEventStatusConditions",
+      "getEventOfflineRisk"
     ],
     "manques": [
-      "conditions de clôture non affichées (getEventStatusConditions non appelée) ; risque hors ligne absent"
+      "graphique des ventes et carte « À traiter » absents (plus simples que la maquette)"
     ],
     "nav": {
       "group": "event",
@@ -542,12 +548,10 @@
     "profile": "ORG",
     "title_fr": "Réglages de l’événement",
     "title_en": "Event settings",
-    "classement": "partiel",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/settings",
     "operations": ["getResolvedEventConfig", "updateEvent"],
-    "manques": [
-      "lecture seule de la configuration résolue dans la fiche événement ; pas de réglages par onglets ; configuration à trois niveaux servie par BO-06"
-    ],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 9,
@@ -559,10 +563,10 @@
     "profile": "ORG",
     "title_fr": "Réglages : app festivalier",
     "title_en": "Settings: attendee app",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["getResolvedEventConfig", "updateEvent"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -570,8 +574,8 @@
     "profile": "ORG",
     "title_fr": "Politique hors ligne",
     "title_en": "Offline policy",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/offline",
     "operations": [
       "getEventOfflinePolicy",
       "setEventOfflinePolicy",
@@ -579,8 +583,12 @@
       "getDeviceOfflinePolicy",
       "setDeviceOfflinePolicy"
     ],
-    "manques": ["aucune page, alors que les opérations existent"],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "event",
+      "order": 10,
+      "profiles": ["ORG"]
+    }
   },
   {
     "id": "ORG-06",
@@ -730,8 +738,8 @@
     "profile": "ORG",
     "title_fr": "Clôture de l’événement",
     "title_en": "Event closing",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/closing",
     "operations": [
       "listEventClosingSteps",
       "getEventStatusConditions",
@@ -739,7 +747,7 @@
       "executeEventClosingStep",
       "transitionEventStatus"
     ],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 6,

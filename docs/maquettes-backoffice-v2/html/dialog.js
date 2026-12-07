@@ -1,4 +1,5 @@
 /* Fenêtre de dialogue : focus piégé, Échap, retour du focus. Référence pour le code final. */
+/* global document -- maquette exécutée dans le navigateur */
 (function () {
   var dlg = document.querySelector('[role="dialog"][aria-modal="true"]');
   if (!dlg) return;

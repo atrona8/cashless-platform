@@ -155,3 +155,12 @@ describe("détail d'une vente", () => {
     expect(await screen.findByText('Beer')).toBeInTheDocument();
   });
 });
+
+describe('libellé des objets', () => {
+  it('terminal : identifiant abrégé, identifiant complet en title', async () => {
+    route({ first: { data: [sale(1)], next_cursor: null, has_more: false } });
+    renderWithShell(<SalesList eventId={EVENT_ID} />);
+    const label = (await screen.findAllByTitle('dddddddd-1111-4111-8111-aaaaaaaaaaaa'))[0];
+    expect(label?.textContent).toBe('dddddddd');
+  });
+});

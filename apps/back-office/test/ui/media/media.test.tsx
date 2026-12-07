@@ -96,3 +96,16 @@ describe('fiche d un bracelet', () => {
     expect(screen.queryByText(/uid|identité|mot de passe/i)).toBeNull();
   });
 });
+
+describe('libellé des objets', () => {
+  it('événement du bracelet : identifiant abrégé, identifiant complet en title', async () => {
+    const EVENT = 'eeeeeeee-0000-4000-8000-000000000001';
+    get.mockResolvedValue({
+      data: [{ ...media(), event_id: EVENT }],
+      has_more: false,
+      next_cursor: null,
+    });
+    renderWithShell(<MediaList />, { roles: ['SUPERVISOR'] });
+    expect((await screen.findAllByTitle(EVENT))[0]).toHaveTextContent('eeeeeeee');
+  });
+});

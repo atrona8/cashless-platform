@@ -1,10 +1,13 @@
 'use client';
 // Client d'écriture : une clé d'idempotence par action (créée au montage, gardée pour tous les essais et après la
-// réauthentification, FR-017), garde contre le double envoi, reprise après `REAUTH_REQUIRED`. Aucun jeton ni
+// réauthentification, FR-017), garde contre le double envoi, reprise après `REAUTH_REQUIRED`. Seule exception : après
+// un refus définitif (`isDefinitiveRefusal`, 4xx que l'API enregistre sous la clé et rejoue), l'essai suivant part avec
+// une nouvelle clé, sinon la saisie corrigée reçoit un `409` (OP-N267, revue post-fusion de la 14e). Aucun jeton ni
 // aucune donnée de formulaire ici : seulement l'état du composant. À faire relire par une personne (fenêtre,
 // postMessage).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiFailure } from './bff-client';
+import { isDefinitiveRefusal } from './refusal';
 
 /** Même littéral que `REAUTH_DONE_MESSAGE_TYPE` (serveur) : ce module ne doit pas importer le code serveur. */
 const REAUTH_DONE_MESSAGE_TYPE = 'bo-reauth-done';
@@ -40,7 +43,8 @@ export function useWrite<T>(
   submit(): Promise<T | undefined>;
   reauthenticate(): void;
 } {
-  const [key] = useState(newIdempotencyKey);
+  const key = useRef<string | null>(null);
+  key.current ??= newIdempotencyKey();
   const [state, setState] = useState<WriteState>(IDLE);
   const runRef = useRef(run);
   runRef.current = run;
@@ -64,7 +68,7 @@ export function useWrite<T>(
     sending.current = true;
     setState({ pending: true, failure: null, needsReauth: false });
     try {
-      const result = await runRef.current(key);
+      const result = await runRef.current(key.current!);
       if (mounted.current) setState(IDLE);
       successRef.current?.(result);
       return result;
@@ -72,6 +76,8 @@ export function useWrite<T>(
       const failure =
         err instanceof ApiFailure ? err : new ApiFailure({ status: 0, code: 'UNKNOWN' });
       const needsReauth = failure.status === 401 && failure.code === 'REAUTH_REQUIRED';
+      // Refus enregistré et rejoué par l'API : rien n'a été écrit, la correction part sous une nouvelle clé.
+      if (isDefinitiveRefusal(failure)) key.current = newIdempotencyKey();
       if (mounted.current) setState({ pending: false, failure, needsReauth });
       // Meilleur effort sur le geste encore chaud ; sinon le navigateur bloque et le bouton prend le relais.
       if (needsReauth) openReauthWindow();
@@ -79,7 +85,7 @@ export function useWrite<T>(
     } finally {
       sending.current = false;
     }
-  }, [key, openReauthWindow]);
+  }, [openReauthWindow]);
 
   // Écoute : même origine ET type attendu ET une réauthentification en attente ; reprise avec la même clé.
   useEffect(() => {
