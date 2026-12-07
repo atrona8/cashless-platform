@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import type { ApiFailure } from '@/lib/api/bff-client';
+import { isDefinitiveRefusal } from '@/lib/api/refusal';
+
+export { isDefinitiveRefusal };
 import type { WriteState } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -27,13 +30,6 @@ export function WriteFeedback({
   if (!failure) return null;
   if (hideDefinitive && isDefinitiveRefusal(failure)) return null;
   return <FailureBanner failure={failure} named422={named422} />;
-}
-
-/** Refus 4xx définitif : l'API l'enregistre sous la clé d'idempotence et le rejoue (nouvelle clé au nouvel essai). */
-export function isDefinitiveRefusal(f: ApiFailure): boolean {
-  return (
-    f.status >= 400 && f.status < 500 && f.status !== 401 && f.status !== 408 && f.status !== 429
-  );
 }
 
 export function FailureBanner({ failure, named422 }: { failure: ApiFailure; named422?: boolean }) {

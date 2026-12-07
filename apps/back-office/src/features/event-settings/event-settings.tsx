@@ -17,6 +17,7 @@ import { ReauthPrompt } from '@/components/reauth-prompt';
 import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
 import { bffGet, bffPost, type ApiFailure } from '@/lib/api/bff-client';
+import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import type { Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
@@ -180,7 +181,7 @@ function Form({
     (f: ApiFailure) => {
       setFailure(f);
       if (f.code === 'CONFLICT_STATE') onConflict();
-      if (isDefinitive(f)) setAttempt((n) => n + 1);
+      if (isDefinitiveRefusal(f)) setAttempt((n) => n + 1);
     },
     [onConflict],
   );
@@ -304,11 +305,6 @@ function Form({
       />
     </form>
   );
-}
-
-/** Refus définitif de l'API (rejoué sous la même clé) : 4xx sauf reprise possible (401, 408, 425, 429). */
-export function isDefinitive(f: ApiFailure): boolean {
-  return f.status >= 400 && f.status < 500 && ![401, 408, 425, 429].includes(f.status);
 }
 
 /** Porte `useWrite` (donc la clé d'idempotence) : remonté après un refus définitif, jamais sinon. */

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
+import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useWrite } from '@/lib/api/use-write';
@@ -157,14 +158,6 @@ function WizardBody() {
     );
   }
   return <Wizard organizerId={organizerId} />;
-}
-
-/**
- * Refus 4xx que l'API enregistre sous la clé d'idempotence et rejoue : la saisie corrigée doit partir avec une
- * nouvelle clé. Jamais pour la réauthentification, un 409, un 408, un 429, une 5xx ni une erreur réseau.
- */
-export function isDefinitiveRefusal(f: ApiFailure): boolean {
-  return [400, 403, 404, 422].includes(f.status);
 }
 
 function fieldKeysOf(f: ApiFailure): FieldKey[] {

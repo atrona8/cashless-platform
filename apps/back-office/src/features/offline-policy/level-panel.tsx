@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { KeyValueList } from '@/components/ui/key-value';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
+import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT, type TFunction } from '@/lib/i18n';
@@ -204,13 +205,6 @@ export function LevelPanel({
       ) : null}
     </div>
   );
-}
-
-/** Refus définitif de l'API : enregistré sous la clé d'idempotence et rejoué ; la correction exige une nouvelle clé. */
-export function isDefinitiveRefusal(f: ApiFailure): boolean {
-  if (f.status < 400 || f.status > 499) return false;
-  if (f.status === 401 || f.status === 408 || f.status === 425 || f.status === 429) return false;
-  return true;
 }
 
 interface EditorProps {
