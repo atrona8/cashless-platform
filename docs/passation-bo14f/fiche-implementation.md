@@ -157,3 +157,6 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - **WP02 (en relecture)** : les violations de configuration portent `rule` (pas `code`) :
   `{field: 'settings.customer_app_mode', rule: 'APP_MODE_NOT_ALLOWED_IN_PRODUCTION', …}`. WP11 lit `rule`.
   Retouche hors carte admise : `apps/api/src/organization/tenant/config-versions.service.ts` (drapeau de production).
+- **WP02 approuvé (07/12/2026)**. À consigner par WP13 : à faire relire par une personne `apps/api/src/configuration/customer-app-mode.ts`
+  et `apps/api/src/organization/tenant/config-versions.service.ts` (câblage du drapeau de production) ; réserve mineure :
+  une valeur inconnue en production est refusée par `catalog.enum` et non par `APP_MODE_NOT_ALLOWED_IN_PRODUCTION`.
