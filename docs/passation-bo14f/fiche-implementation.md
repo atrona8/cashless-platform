@@ -237,3 +237,10 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   navigateur doit le porter (mappeur `auth_time` du scope `basic`, jetons d'accès compris). Preuve attendue : par le
   back-office branché sur le Keycloak de démo, `presta.demo` enregistre le compte d'envoi après réauthentification
   (pas de boucle `REAUTH_REQUIRED`). Sinon, le signaler au porteur sans contourner la garde.
+- **WP13 approuvé (07/12/2026, `6ca7bebc3`)** : ADR-321 à 325, OP-N271 à N285, tous les points des lots retrouvés par
+  le relecteur. **`auth_time` vérifié en vrai par l'orchestrateur (07/12/2026)** sur le Keycloak de démo, flux
+  code + PKCE du client `cashless-back-office` : présent et identique dans le jeton d'identité et le jeton d'accès,
+  rafraîchi par `prompt=login` ; outil `bash tools/keycloak/verifier-auth-time.sh presta.demo` (étendu au jeton
+  d'accès, et réparé : cookies `Secure` de Keycloak 26 non renvoyés en http). **OP-N285 à lever après la fusion**
+  (la ligne est dans la lane m approuvée : ne pas y commiter). Reste à prouver de bout en bout par le back-office
+  (enregistrement réel du compte d'envoi).
