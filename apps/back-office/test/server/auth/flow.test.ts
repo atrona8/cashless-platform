@@ -132,9 +132,10 @@ describe('connexion', () => {
     expect(setCookie).toMatch(/Max-Age=600/i);
     expect(setCookie).toMatch(/Path=\//i);
     expect(setCookie).not.toMatch(/Domain/i);
-    for (const secret of ['VERIFIER-SECRET', 'STATE-SECRET', 'NONCE-SECRET']) {
+    // Le cookie lie le navigateur au `state` (déjà visible dans l'URL d'autorisation) ; ni vérificateur ni nonce.
+    expect(key).toBe('STATE-SECRET-abc');
+    for (const secret of ['VERIFIER-SECRET', 'NONCE-SECRET']) {
       expect(setCookie).not.toContain(secret);
-      expect(key).not.toContain(secret);
     }
   });
 
@@ -190,7 +191,7 @@ describe('retour de Keycloak', () => {
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(`${ORIGIN}/fr/events`);
     const sid = res.cookies.get(SESSION_COOKIE)?.value as string;
-    expect(getSessionStore().get(sid)?.subject).toBe('user-sub-1');
+    expect((await getSessionStore().get(sid))?.subject).toBe('user-sub-1');
     const cookies = res.headers.getSetCookie();
     const sidCookie = cookies.find((c) => c.startsWith(`${SESSION_COOKIE}=`)) as string;
     expect(sidCookie).toMatch(/HttpOnly/i);
@@ -291,10 +292,11 @@ describe('retour de Keycloak', () => {
   });
 
   it('une session préexistante du navigateur est supprimée (pas de fixation)', async () => {
-    const old = getSessionStore().create({
+    const old = await getSessionStore().create({
       accessToken: 'x',
       accessTokenExpiresAt: 0,
       subject: 'old',
+      authTime: 0,
     });
     const { key } = await startLogin();
     const res = await callback(
@@ -356,13 +358,27 @@ describe('déconnexion', () => {
     expect(logoutGet().status).toBe(405);
   });
 
-  it('POST : cookie effacé, session absente, redirection 303 vers la fin de session avec id_token_hint', async () => {
+  // Page de relais (et non 303) : une redirection hors origine depuis le formulaire est bloquée par la CSP
+  // `form-action 'self'` ; correctif du 06/12/2026, décision du porteur (aucun id_token_hint, ADR-312).
+  const relayTarget = async (res: Response) => {
+    const html = await res.clone().text();
+    const meta = /<meta http-equiv="refresh" content="0;url=([^"]+)">/.exec(html);
+    expect(meta).not.toBeNull();
+    return new URL((meta?.[1] ?? '').replace(/&amp;/g, '&'));
+  };
+
+  it('POST : cookie effacé, session absente, page de relais vers la fin de session (client_id, sans jeton)', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=en');
-    expect(res.status).toBe(303);
-    const loc = new URL(res.headers.get('location') as string);
-    expect(loc.searchParams.get('id_token_hint')).toBe('IDT-SECRET-1');
-    expect(loc.searchParams.get('post_logout_redirect_uri')).toBe(`${ORIGIN}/en/login`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('location')).toBeNull();
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+    const target = await relayTarget(res);
+    expect(target.origin).toBe('http://localhost:8180');
+    expect(target.searchParams.get('client_id')).toBe('cashless-back-office');
+    expect(target.searchParams.get('post_logout_redirect_uri')).toBe(`${ORIGIN}/en/login`);
+    expect(target.searchParams.has('id_token_hint')).toBe(false);
     expect(globalThis.__boSessions?.has(sid)).toBe(false);
     const cleared = res.headers
       .getSetCookie()
@@ -372,28 +388,33 @@ describe('déconnexion', () => {
     expect(cleared).toMatch(/Secure/i);
   });
 
-  it("déconnexion : seul le Location porte l'id_token ; aucun jeton dans le corps ni les cookies (OP-N232)", async () => {
+  it('déconnexion : aucun jeton dans les en-têtes, le corps ni les cookies (OP-N232, ADR-312)', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=en');
-    // Tout ce qui part vers le navigateur, sauf l'en-tête Location (seule exception admise, ADR-312).
-    let rest = '';
-    res.headers.forEach((v, k) => (k === 'location' ? undefined : (rest += `${k}: ${v}\n`)));
-    rest += (await res.clone().text()) + res.headers.getSetCookie().join('\n');
+    let all = '';
+    res.headers.forEach((v, k) => (all += `${k}: ${v}\n`));
+    all += (await res.clone().text()) + res.headers.getSetCookie().join('\n');
     for (const s of ['AT-SECRET-1', 'RT-SECRET-1', 'IDT-SECRET-1']) {
-      expect(rest).not.toContain(s);
+      expect(all).not.toContain(s);
     }
-    const loc = new URL(res.headers.get('location') as string);
-    expect(loc.searchParams.get('id_token_hint')).toBe('IDT-SECRET-1');
-    expect(res.headers.get('location')).not.toContain('AT-SECRET-1');
-    expect(res.headers.get('location')).not.toContain('RT-SECRET-1');
+    expect(m.buildEndSessionUrl).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.not.objectContaining({ id_token_hint: expect.anything() }),
+    );
+  });
+
+  it('page de relais : aucun attribut style ni script (CSP)', async () => {
+    const sid = await connected();
+    const html = await (await post(`${SESSION_COOKIE}=${sid}`)).text();
+    expect(html).not.toMatch(/style=|<script/i);
   });
 
   it('langue invalide : /fr/login', async () => {
     const sid = await connected();
     const res = await post(`${SESSION_COOKIE}=${sid}`, { origin: ORIGIN }, 'locale=//evil.com');
-    expect(
-      new URL(res.headers.get('location') as string).searchParams.get('post_logout_redirect_uri'),
-    ).toBe(`${ORIGIN}/fr/login`);
+    expect((await relayTarget(res)).searchParams.get('post_logout_redirect_uri')).toBe(
+      `${ORIGIN}/fr/login`,
+    );
   });
 
   it('sans session : redirection vers /fr/login', async () => {
@@ -419,10 +440,11 @@ describe("jeton d'accès", () => {
       accessTokenExpiresAt: Date.now() + expiresInMs,
       refreshToken: 'RT-SECRET-1',
       subject: 's',
+      authTime: 0,
     });
 
   it('jeton valide : rendu sans rafraîchir ; sans session : NO_SESSION', async () => {
-    const s = make(120_000);
+    const s = await make(120_000);
     expect(await getAccessToken(s.id)).toEqual({ ok: true, token: 'AT-SECRET-1', sessionId: s.id });
     expect(m.refreshTokenGrant).not.toHaveBeenCalled();
     expect(await getAccessToken(undefined)).toEqual({ ok: false, reason: 'NO_SESSION' });
@@ -430,7 +452,7 @@ describe("jeton d'accès", () => {
   });
 
   it('deux appels simultanés : un seul refreshTokenGrant', async () => {
-    const s = make(10_000);
+    const s = await make(10_000);
     m.refreshTokenGrant.mockResolvedValue(
       tokenResponse({ access_token: 'AT-SECRET-2', refresh_token: 'RT-SECRET-2' }) as never,
     );
@@ -438,11 +460,11 @@ describe("jeton d'accès", () => {
     expect(m.refreshTokenGrant).toHaveBeenCalledTimes(1);
     expect(a).toEqual({ ok: true, token: 'AT-SECRET-2', sessionId: s.id });
     expect(b).toEqual(a);
-    expect(getSessionStore().get(s.id)?.refreshToken).toBe('RT-SECRET-2');
+    expect((await getSessionStore().get(s.id))?.refreshToken).toBe('RT-SECRET-2');
   });
 
   it('refus du jeton de rafraîchissement : EXPIRED et session supprimée', async () => {
-    const s = make(10_000);
+    const s = await make(10_000);
     m.refreshTokenGrant.mockRejectedValueOnce(
       Object.assign(new Error('invalid_grant'), { code: 'OAUTH_RESPONSE_BODY_ERROR' }),
     );
@@ -452,24 +474,25 @@ describe("jeton d'accès", () => {
   });
 
   it('Keycloak injoignable, jeton encore valide : on garde le jeton actuel', async () => {
-    const s = make(10_000);
+    const s = await make(10_000);
     m.refreshTokenGrant.mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(await getAccessToken(s.id)).toEqual({ ok: true, token: 'AT-SECRET-1', sessionId: s.id });
     expect(globalThis.__boSessions?.has(s.id)).toBe(true);
   });
 
   it('Keycloak injoignable, jeton expiré : EXPIRED', async () => {
-    const s = make(-1_000);
+    const s = await make(-1_000);
     m.refreshTokenGrant.mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(await getAccessToken(s.id)).toEqual({ ok: false, reason: 'EXPIRED' });
     expect(globalThis.__boSessions?.has(s.id)).toBe(false);
   });
 
   it('sans jeton de rafraîchissement et jeton proche de la fin : EXPIRED', async () => {
-    const s = getSessionStore().create({
+    const s = await getSessionStore().create({
       accessToken: 'a',
       accessTokenExpiresAt: Date.now() + 1_000,
       subject: 's',
+      authTime: 0,
     });
     expect(await getAccessToken(s.id)).toEqual({ ok: false, reason: 'EXPIRED' });
   });

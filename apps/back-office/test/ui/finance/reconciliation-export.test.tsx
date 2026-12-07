@@ -54,7 +54,7 @@ describe('rapprochement', () => {
         ],
       },
     });
-    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['SUPERVISOR'] });
     expect(await screen.findByText(/70\s000\sFCFA/)).toBeInTheDocument();
     expect(screen.getByText(/65\s000\sFCFA/)).toBeInTheDocument();
     expect(screen.getByText('Non rapproché')).toBeInTheDocument();

@@ -31,4 +31,14 @@ export const NAV: readonly NavEntry[] = [
     op: 'listApprovalRequests',
     labelKey: 'nav.approvals',
   },
+  { key: 'media', href: (l) => `/${l}/media`, op: 'listMedia', labelKey: 'nav.media' },
+  {
+    // Trois niveaux de configuration : `listOrganizerConfigVersions` couvre les rôles des deux autres
+    // (PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN), la page ne propose que les niveaux permis.
+    key: 'config',
+    href: (l) => `/${l}/config`,
+    op: 'listOrganizerConfigVersions',
+    labelKey: 'nav.config',
+  },
+  { key: 'psp', href: (l) => `/${l}/psp`, op: 'listPspConfigurations', labelKey: 'nav.psp' },
 ];

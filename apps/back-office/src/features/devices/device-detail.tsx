@@ -10,6 +10,7 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { DEVICES_MESSAGES, enumLabel } from './messages';
+import { DeviceActions } from './device-actions';
 import { NfcBadge } from './nfc-badge';
 
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', SUSPENDED: 'warn', REVOKED: 'danger' };
@@ -38,6 +39,7 @@ function Detail({ deviceId }: { deviceId: string }) {
   return (
     <>
       <PageHeader title={`${t('detail.title')} ${d.serial}`} />
+      <DeviceActions deviceId={deviceId} status={d.status} />
       <Card>
         <CardContent className="pt-6">
           <dl className="grid gap-3 sm:grid-cols-2">

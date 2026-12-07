@@ -33,10 +33,13 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 24 opérations, deux POST seulement', () => {
-    expect(entries).toHaveLength(24);
-    const posts = entries.filter(([, o]) => o.method === 'POST').map(([n]) => n);
-    expect(posts.sort()).toEqual(['classifyAnomaly', 'searchCustomerByPhone']);
+  it('compte exactement 51 opérations ; tout POST est une écriture sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(51);
+    for (const [name, op] of entries) {
+      if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
+      expect([name, op.write, op.idempotent]).toEqual([name, true, true]);
+    }
+    expect(BFF_OPERATIONS.searchCustomerByPhone).not.toHaveProperty('write');
   });
 
   it.each(entries)('%s correspond au contrat', (name, op) => {
@@ -56,6 +59,7 @@ describe('registre du relais et contrat (garde de C-001)', () => {
     for (const q of op.query) {
       expect(found!.params.some((p) => p.in === 'query' && p.name === q)).toBe(true);
     }
+    if (op.method === 'GET') expect(op.write).toBeUndefined();
     if (op.idempotent) {
       expect(found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name))).toBe(
         true,

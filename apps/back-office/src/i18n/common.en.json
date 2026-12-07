@@ -37,5 +37,20 @@
   "roles.MERCHANT_ADMIN": "Merchant administrator",
   "roles.SUPERVISOR": "Supervisor",
   "roles.CASHIER": "Cashier",
-  "roles.PERSONALIZER": "Personalizer"
+  "roles.PERSONALIZER": "Personalizer",
+  "nav.media": "Wristbands",
+  "nav.config": "Configuration",
+  "nav.psp": "Online payments",
+  "write.confirm": "Confirm",
+  "write.cancel": "Cancel",
+  "write.sending": "Sending…",
+  "write.reason": "Reason",
+  "write.reasonRequired": "Reason (required)",
+  "write.note": "Note",
+  "write.noteRequired": "Note (required)",
+  "write.reasonEmpty": "This field is required.",
+  "write.destructiveWarning": "This action cannot be undone.",
+  "write.reauth.required": "To confirm this action, please confirm your identity (within the last 5 minutes).",
+  "write.reauth.button": "Re-authenticate",
+  "write.sessionClosed": "Your session is closed. Please sign in again to continue."
 }

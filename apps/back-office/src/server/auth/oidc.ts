@@ -42,6 +42,37 @@ export function getOidcConfiguration(
   return pending;
 }
 
+export interface AuthorizationRequestParams {
+  redirectUri: string;
+  codeChallenge: string;
+  state: string;
+  nonce: string;
+  locale: 'fr' | 'en';
+  /** Réauthentification seulement : `prompt=login` et `max_age` (secondes) forcent le mot de passe. */
+  reauthMaxAgeSeconds?: number;
+}
+
+/** URL d'autorisation (code + PKCE S256). La connexion normale n'ajoute ni `prompt` ni `max_age`. */
+export function buildAuthorizationRequestUrl(
+  oidc: client.Configuration,
+  p: AuthorizationRequestParams,
+): URL {
+  const params: Record<string, string> = {
+    redirect_uri: p.redirectUri,
+    scope: 'openid profile email',
+    code_challenge: p.codeChallenge,
+    code_challenge_method: 'S256',
+    state: p.state,
+    nonce: p.nonce,
+    ui_locales: p.locale,
+  };
+  if (p.reauthMaxAgeSeconds !== undefined) {
+    params.prompt = 'login';
+    params.max_age = String(p.reauthMaxAgeSeconds);
+  }
+  return client.buildAuthorizationUrl(oidc, params);
+}
+
 /** Réservé aux tests. */
 export function resetOidcConfigurationForTests(): void {
   pending = undefined;

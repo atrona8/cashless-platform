@@ -1,0 +1,37 @@
+{
+  "accept_commit": "842c0192fa255c3afb2d05c8060957d10e018e05",
+  "acceptance_history": [
+    {
+      "accept_commit": "842c0192fa255c3afb2d05c8060957d10e018e05",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-04T16:45:23.763795+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "42be8793b2b12e97013e7b1e9eee67f033027c0d"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-04T16:45:23.763795+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "42be8793b2b12e97013e7b1e9eee67f033027c0d",
+  "baseline_merge_commit": "ed69af7cec35bef89cfeecfbe262fe4f3879b52d",
+  "coordination_branch": "kitty/mission-back-office-ecritures-01M90MS5",
+  "created_at": "2026-12-04T13:44:28.188360+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office web, second lot : écritures à deux personnes",
+  "merged_at": "2026-12-04T16:53:18.380108+00:00",
+  "merged_commit": "a3628f939b48d36fda18b7725ec3704469847823",
+  "mid8": "01M90MS5",
+  "mission_id": "01M90MS5NTGTD6PYG5PBKVPWA0",
+  "mission_number": 16,
+  "mission_slug": "back-office-ecritures-01M90MS5",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Le premier lot du back-office (mission 14) ne fait que lire. Ce second lot ajoute les actions du personnel sur les routes déjà servies par l'API : décision des demandes d'approbation, identification d'un festivalier, révocation des terminaux et des bracelets, configuration et PSP, import de relevé et rapprochement ; il resserre aussi la sécurité des sessions du premier lot.",
+  "purpose_tldr": "Permettre au personnel d'agir depuis le back-office (approuver, identifier, révoquer, configurer, rapprocher), avec la double validation.",
+  "slug": "back-office-ecritures-01M90MS5",
+  "status_phase": "1",
+  "target_branch": "feat/back-office-ecritures",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-04T15:06:02.914774+00:00"
+}

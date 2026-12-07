@@ -6,5 +6,5 @@ import { getSessionStore } from '../session/store';
 
 export async function hasSession(): Promise<boolean> {
   const sid = (await cookies()).get(SESSION_COOKIE)?.value;
-  return sid !== undefined && getSessionStore().get(sid) !== undefined;
+  return sid !== undefined && (await getSessionStore().get(sid)) !== undefined;
 }

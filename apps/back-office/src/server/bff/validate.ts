@@ -3,6 +3,7 @@
 import type { BffOperation } from './operations';
 
 export const MAX_BODY_BYTES = 16 * 1024;
+export const MAX_CSV_BYTES = 1024 * 1024;
 export const MAX_IDEMPOTENCY_KEY = 255;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,17 +51,46 @@ export function validateIdempotencyKey(raw: string | null): Validated<string> {
   return { ok: true, value: raw };
 }
 
-export async function readJsonBody(request: Request): Promise<Validated<unknown>> {
+/**
+ * Lecture en flux avec borne dure : arrêt dès `max` + 1 octet lu, `Content-Length` absent ou faux sans effet
+ * (OP-N246, point 5, levé). `empty` : aucun octet lu.
+ */
+async function readBounded(
+  request: Request,
+  max: number,
+): Promise<Validated<Buffer> | { ok: false; detail: string; empty: true }> {
   const declared = Number(request.headers.get('content-length') ?? '0');
-  if (declared > MAX_BODY_BYTES) return { ok: false, detail: 'Corps trop volumineux' };
-  let text: string;
+  if (declared > max) return { ok: false, detail: 'Corps trop volumineux' };
+  if (request.body === null) return { ok: false, detail: 'Corps absent', empty: true };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
   try {
-    text = await request.text();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        void reader.cancel().catch(() => undefined);
+        return { ok: false, detail: 'Corps trop volumineux' };
+      }
+      chunks.push(value);
+    }
   } catch {
     return { ok: false, detail: 'Corps illisible' };
   }
-  if (Buffer.byteLength(text, 'utf8') > MAX_BODY_BYTES) {
-    return { ok: false, detail: 'Corps trop volumineux' };
+  if (total === 0) return { ok: false, detail: 'Corps absent', empty: true };
+  return { ok: true, value: Buffer.concat(chunks) };
+}
+
+export async function readJsonBody(request: Request): Promise<Validated<unknown>> {
+  const read = await readBounded(request, MAX_BODY_BYTES);
+  if (!read.ok) return { ok: false, detail: 'empty' in read ? 'Corps JSON invalide' : read.detail };
+  let text: string;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(read.value);
+  } catch {
+    return { ok: false, detail: 'Corps illisible' };
   }
   try {
     const parsed: unknown = JSON.parse(text);
@@ -70,5 +100,21 @@ export async function readJsonBody(request: Request): Promise<Validated<unknown>
     return { ok: true, value: parsed };
   } catch {
     return { ok: false, detail: 'Corps JSON invalide' };
+  }
+}
+
+/**
+ * Corps CSV : `content-type: text/csv` exigé, lecture en flux avec borne dure (arrêt dès 1 Mio + 1 octet,
+ * `Content-Length` absent ou faux sans effet), UTF-8 strict. Rend le texte tel quel.
+ */
+export async function readCsvBody(request: Request): Promise<Validated<string>> {
+  const type = (request.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase();
+  if (type !== 'text/csv') return { ok: false, detail: 'Le corps doit être text/csv' };
+  const read = await readBounded(request, MAX_CSV_BYTES);
+  if (!read.ok) return { ok: false, detail: read.detail };
+  try {
+    return { ok: true, value: new TextDecoder('utf-8', { fatal: true }).decode(read.value) };
+  } catch {
+    return { ok: false, detail: 'Corps illisible' };
   }
 }
