@@ -30,3 +30,5 @@ Mise à jour : voir [07_lot5_et_theme_i18n.md](07_lot5_et_theme_i18n.md) pour le
 Mise à jour : F14, F23 et F36 traités dans [08_lot6_listes_confirmations.md](08_lot6_listes_confirmations.md).
 
 Lot 9 ([10_lot9_champs_focus_sprite.md](10_lot9_champs_focus_sprite.md)) : champs composites, focus des fenêtres, sprite et débordement sont traités.
+
+Lot 10 ([11_lot10_regles_communes.md](11_lot10_regles_communes.md)) : F8, F13, F15, F24, F25, F27, F31, F34, F35 traités en règles ; reste le redessin des menus et onglets après validation.

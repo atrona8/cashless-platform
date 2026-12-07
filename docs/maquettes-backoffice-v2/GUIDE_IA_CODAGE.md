@@ -212,7 +212,7 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 
 ### 5.12 Variantes de maquette (fichiers `ID--nom.html`)
 
-Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
+Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (message d'état et pager), `ORG-18--confirmation`, `OPE-12--confirmation`, `SUP-09--confirmation`, `ORG-13--confirmation`, `COM-02--lien-utilise`, `COM-02--mot-de-passe-faible`, `OPE-13--personnalisation`, `OPE-15--demande`, `ORG-10--expire`. Chaque variante a son HTML et son PNG dans `html/` et `png/`, et ne compte pas parmi les 68 écrans de `screens.json`.
 
 
 ### 5.13 Champs, fenêtres et icônes dans les maquettes
@@ -220,6 +220,18 @@ Un écran peut avoir des variantes : `OPE-09--confirmation`, `OPE-09--retour` (m
 - Un champ avec unité (« 75 % », « 15 min ») est un `<input>` dans une enveloppe `.in`, avec `<label for>` et l'aide reliée par `aria-describedby`. Un mot de passe est un `<input type="password">` avec un bouton « Afficher le mot de passe ». Une liste déroulante est un `<button aria-haspopup="listbox">` relié à son libellé ; en code final, utiliser un `<select>` natif ou un composant de liste conforme au motif ARIA.
 - Les fenêtres chargent `html/dialog.js` : le focus va au premier contrôle, Tab et Maj+Tab restent dans la fenêtre, Échap ferme, le focus revient au bouton d'origine, le reste de la page est inerte. À reproduire dans le composant final.
 - Les icônes sont des `<symbol>` dans un sprite en tête de page (`<svg class="sprite">`) appelés par `<use href="#icN">`. En code final : un seul sprite partagé.
+
+### 5.14 Règles d'interface communes (proposé, à valider)
+
+- **Bouton principal** : un seul par écran, en or. Dans un tableau, les boutons de ligne sont secondaires (« Valider », « Confirmer le virement ») ; un bouton de refus ou de blocage est « danger » ou secondaire, jamais en or. Une décision positive n'a pas de couleur propre.
+- **Lignes cliquables** : le premier texte de la ligne est un lien souligné (`.rowlink`) ; toute la ligne réagit au survol et au clavier. Les listes à lignes ont un chevron.
+- **Menus** : au plus 7 entrées par groupe, groupes nommés (Préparer, Suivre, Argent, Configurer, Contrôle) ; un badge a toujours un libellé pour lecteur d'écran (« 7 en attente »). Les réglages à plus de 5 onglets se regroupent.
+- **Contexte** : un seul marqueur de contexte à la fois (espace dans la barre latérale ; événement dans la barre du haut). Il disparaît sur les pages transversales (approbations, notifications, compte).
+- **Codes techniques** (identifiants de grand livre, codes d'erreur, numéros de séquence) : repliés sous « Détails techniques » (`details.tech`) sauf sur les écrans d'anomalies, où ils sont l'information.
+- **Chiffres clés** : une tendance (« +12 % depuis hier ») quand une comparaison existe ; les valeurs d'un graphique s'affichent au survol et au focus ; les axes sont nommés.
+- **Listes** : « Mis à jour il y a 12 s » avec un bouton d'actualisation ; actions en lot (cases, « Valider la sélection ») seulement pour des actions sans montant ; une recherche rapide (Ctrl+K) dans le code final.
+- **États vides** : dire quoi faire ensuite (« Aucun caissier. Ajoutez le premier. »).
+- **Codes à durée limitée** (enrôlement, activation) : bouton « Copier », compte à rebours, état « expiré » avec seul « Nouveau code » (ORG-10, ORG-12).
 
 ## 6. Ordre de développement conseillé
 

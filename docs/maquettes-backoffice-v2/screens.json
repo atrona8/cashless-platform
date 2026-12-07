@@ -2578,7 +2578,8 @@
   "acces": "ORGANIZER_ADMIN seulement.",
   "etats": [
    "Code de 8 caractères et QR, compte à rebours",
-   "Utilisé : remplacé par le terminal enrôlé"
+   "Utilisé : remplacé par le terminal enrôlé",
+   "Code expiré : « Code expiré » ; seul « Nouveau code » reste (proposé, à valider)"
   ],
   "actions": [
    {
@@ -2590,6 +2591,11 @@
     "action": "Nouveau code",
     "cible": "ORG-10",
     "condition": ""
+   },
+   {
+    "action": "Copier le code",
+    "cible": "Presse-papiers",
+    "condition": "code valable"
    }
   ],
   "erreurs": [
