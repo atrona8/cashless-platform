@@ -1,0 +1,149 @@
+# Fiche commune : implémentation et relecture des lots (back-office, mise en place, argent et écrans du prestataire, mission 14f)
+
+- **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform`, noté `<R>`.
+- **Mission** : `back-office-mise-en-place-argent-01M984P6`, notée `<M>` pour `<R>/kitty-specs/back-office-mise-en-place-argent-01M984P6`.
+  `<A>` désigne `apps/back-office`, `<D>` désigne `docs/maquettes-backoffice-v2`.
+- **Branche** : planification et fusion sur `feat/back-office-mise-en-place` (partie de `main` après la fusion des
+  14b à 14e, PR #41 à #44). `<P>` désigne `apps/api`.
+- **Nature** : partie 1, écrans de mise en place et d'argent sur les opérations **existantes** (relais étendu de 26
+  opérations) ; partie 2, cinq opérations **nouvelles** de l'API réservées au prestataire (WP01 contrat, WP03 à WP05
+  API) et le réglage `customer_app_mode` (WP02), avec leurs écrans (WP12). Logique d'écriture : `useWrite` (14b),
+  visuels de la 14c, libellés de la 14e.
+- **Décisions du porteur à respecter** (DM dans `<M>/decisions/`) : mot de passe SMTP scellé par l'anneau
+  `SMTP_KEYRING`, **aucun droit KMS** au processus public (écart accepté) ; grand livre de l'app réduit à l'existant ;
+  `customer_app_mode` au niveau du prestataire, `NONE` seul en production ; indicateurs approchés du tableau de bord.
+
+Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essentiel est ici. **Toute commande
+`spec-kitty` se lance avec `LC_ALL=C LANG=C`.**
+
+## Démarrer
+
+1. Lance la commande du lot :
+   ```
+   cd <R>
+   LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission back-office-mise-en-place-argent-01M984P6
+   ```
+   Pour une relecture, remplace `implement` par `review`. Le prompt affiché est la source du lot. Lis aussi
+   `<M>/interfaces.md` : il fait foi sur les noms, les signatures, la répartition des fichiers et les règles communes
+   (§0). **Prends le lot (claim) avant ton premier commit.**
+2. Travaille **uniquement** dans le worktree de la lane : `<R>/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-x`.
+   Fais `cd <lane> || exit 1` avant toute commande. Écrire dans le checkout principal est une faute grave. Aucun
+   `git checkout`, `switch` ni `stash` dans le checkout principal.
+3. Si ta lane dépend d'autres lanes, lance depuis `<R>` : `bash docs/passation-bo14f/scripts/merge-deps.sh <lettre>`.
+4. Dans la lane, lance `npm ci --prefer-offline --no-audit --no-fund` à la racine, une fois. **Aucune dépendance
+   ajoutée**, sauf `nodemailer` par WP05.
+
+## Lots
+
+| Lot | Contenu | Dépend de |
+|---|---|---|
+| WP01 | Contrat : 5 opérations, `x-roles`, base de stabilité, types générés | — |
+| WP02 | API : réglage `customer_app_mode` | — |
+| WP03 | API : tableau de bord et grand livre de l'app | WP01, WP02 |
+| WP04 | API : compte d'envoi des e-mails (migration 0111, coffre) | WP03 |
+| WP05 | API : e-mail d'essai (`nodemailer`, garde anti-SSRF) | WP04 |
+| WP06 | Relais : 31 opérations | WP01 |
+| WP07 | Commerçants, points de vente, catalogue | WP06 |
+| WP08 | Enrôlement des terminaux, personnel | WP06 |
+| WP09 | Lots de bracelets, vendeurs | WP06 |
+| WP10 | Argent : anomalie, versements, relevés, caisse | WP06 |
+| WP11 | Demandes, réglages du prestataire, mode de l'app | WP06 |
+| WP12 | Écrans du prestataire : tableau de bord, e-mails, grand livre | WP06 |
+| WP13 | Navigation, captures, consignation | WP05, WP07 à WP12 |
+
+## Règles du projet (résumé obligatoire)
+
+- **Sécurité (règle 1)** : un écart qui affaiblit la sécurité (droit plus large, contrôle retiré, donnée ou secret
+  plus exposé) est soumis au porteur **avant d'être codé**. Décris-le dans ton compte rendu avec le risque et les
+  options, ne le code pas, et continue le reste.
+- **Code existant** : on ne modifie ni `useWrite`, ni `WriteDialog`, ni `RequireOperation`, ni `ReauthPrompt` ; on les utilise
+  (`interfaces.md` §0.2 de la 14e). Les écrans des missions précédentes ne changent que dans les fichiers du lot
+  (`interfaces.md` §9).
+- **Masquer n'est pas protéger** : on ne retire ni ne contourne aucune garde. L'API reste seule juge.
+- **CSP** : aucun attribut `style`, ni en JSX ni dans les SVG. Aucune origine externe : polices et icônes sont servies
+  par l'application.
+- **Valeurs** : seulement les composants et jetons de la 14c (§0.7 de l'interface de la 14e). L'or est réservé à l'action attendue et au bandeau `202`.
+- **Contrat** : seul WP01 le modifie, par ajouts rétrocompatibles (`interfaces.md` §1). Aucun autre appel d'API que
+  ceux de `contracts/bff-operations.md`.
+- **Données personnelles** : leur exposition ne change pas. Rien de plus dans une URL, un journal, la console ou le
+  stockage du navigateur.
+- **Fichiers** : seulement les `owned_files` du lot (`interfaces.md` §5), plus une retouche hors carte justifiée en une
+  ligne dans la note. Lignes de 100 caractères au plus. Pas de `any` sans commentaire.
+- **Langues** : tout texte affiché passe par `useT` ou `useCommonT`, et chaque clé existe en `fr` et en `en`. Seul
+  WP13 modifie `src/i18n/common.*.json` : demande tes clés communes dans ta note.
+- **Fichiers temporaires** : dans le scratchpad de ta session, jamais dans le dépôt.
+- **Ne touche jamais** à l'API partagée du porteur (ngrok, `exports/cashless-api-main`, base `cashless-api-db-1`) ni
+  au Keycloak permanent (`exports/keycloak`, conteneur `cashless-keycloak`, port 8180) : jamais de `docker compose
+  down`, `stop` ou `restart` sur eux, et jamais de `pkill`. Aucun serveur laissé en marche à la fin du lot (arrêt par
+  PID).
+
+## Tests
+
+- Par lot, seulement les tests du lot :
+  `cd <lane>/apps/back-office && npx jest <chemins> --selectProjects ui --runInBand`. Les chemins viennent **avant**
+  `--selectProjects`. Jamais en tâche de fond.
+- WP13 lance en plus tout `test/ui`.
+- WP06 : `npx jest test/server --selectProjects server --runInBand`.
+- Les tests d'écran simulent le relais par `jest.mock('@/lib/api/bff-client')`.
+- Une attente de test changée ne porte que sur l'apparence : sélecteur, classe, format. Justifie-la dans le message de
+  commit. Ne retire aucun cas de comportement.
+
+### Tests de l'API (WP02 à WP05, WP13)
+
+- Base Docker partagée `cashless-platform-pg17` (`127.0.0.1:5433`). Si colima est arrêté : `colima start --memory 3`
+  puis `docker start cashless-platform-pg17`. **Ta propre base** : `cashless_wpXX` (ex. `cashless_wp04`), créée par
+  `PGDATABASE=cashless_wpXX bash packages/ledger-sql/scripts/reset-db.sh` depuis la lane ; puis **toutes** les URL
+  `DATABASE_URL_*` lues par `apps/api/test/support/db.ts` pointées vers elle (mot de passe `<rôle>_local`), sinon les
+  tests retombent en silence sur `cashless_test` (réservée à l'orchestrateur).
+- `cd <lane>/apps/api && npx jest <chemins> --runInBand` ; jamais en tâche de fond ; jamais la batterie complète.
+- Dans la lane, créer `node_modules/@cashless/{api,contracts,ledger-sql}` en liens vers `../../apps/api`,
+  `../../packages/contracts`, `../../packages/ledger-sql` avant `typecheck`/`jest` (sinon types du principal).
+- Horloge Docker décalée de quelques dizaines de ms : ne compare jamais l'heure de Node à une date posée par la base.
+
+## Fin d'implémentation
+
+1. Depuis la lane :
+   - `npx eslint <tes fichiers>` ;
+   - `npx prettier --check <tes fichiers>` ;
+   - `npm run typecheck -w @cashless/back-office` ou `-w @cashless/api` selon le lot (**lis le code de sortie**, ne
+     filtre pas par `| tail`).
+2. `git add <tes fichiers>`, puis `git commit -m "feat(14f-WPxx): …"`. Le message se termine par
+   `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Jamais de push.
+3. `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission back-office-mise-en-place-argent-01M984P6`.
+4. Depuis `<R>`, avant `move-task` : `bash docs/passation-bo14f/scripts/align-lane.sh <lettre>`. Si la garde
+   `kitty-specs` bloque : pas de `--force`, signale-le.
+5. `LC_ALL=C LANG=C spec-kitty agent tasks move-task WPxx --to for_review --mission back-office-mise-en-place-argent-01M984P6 --note "…"`.
+   La note dit : retouches hors carte, écarts, icônes ajoutées, attentes de test changées.
+6. Compte rendu final de 25 lignes au plus :
+   - commits et fichiers ;
+   - retouches hors carte ;
+   - écarts, en précisant s'ils renforcent ou affaiblissent la sécurité ;
+   - points soumis au porteur ;
+   - fichiers à faire relire par une personne ;
+   - preuves.
+
+## Relecture (agent distinct de l'implémenteur)
+
+- **Tente de casser** ce que liste la section « Ce que le relecteur doit casser » du prompt, plus :
+  - un diff de logique dans un fichier à comportement ;
+  - un attribut `style` ;
+  - une couleur hors jetons ;
+  - l'or employé comme décoration ;
+  - un texte absent en anglais ;
+  - une propriété de composant retirée ;
+  - un fichier hors répartition non signalé ;
+  - un test de comportement retiré ou affaibli ;
+  - un appel d'API hors de `contracts/bff-operations.md` ;
+  - pour l'API : un droit élargi, un secret journalisé ou rendu, une requête sans cloisonnement explicite.
+- Compare l'écran aux PNG de référence cités dans le prompt, sur la structure et les composants (pas au pixel).
+- **Verdict** : `… move-task WPxx --to approved --note "…"`, ou `--to planned --review-feedback-file <fichier>`. Pas de
+  `--force`. Compte rendu final de 20 lignes au plus.
+
+## Consignes issues de l'analyse et des relectures
+
+(Complété par l'orchestrateur au fil de la mission.)
+
+- **Rouge attendu** : entre WP01 et WP05, la matrice `x-roles` signale « route non servie » pour les opérations du
+  prestataire non encore servies (`interfaces.md` §1). Rien d'autre ne doit être rouge.
+- **Secrets** : code d'enrôlement, PIN, mot de passe SMTP : jamais dans une URL, le stockage du navigateur, la
+  console, un journal, le cache de requêtes (`interfaces.md` §0.5).
