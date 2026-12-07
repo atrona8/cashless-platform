@@ -2,10 +2,9 @@
   "event_count": 91,
   "last_event_id": "01M98RW4HCCEMQT26QXJVXQTFX",
   "materialized_at": "2026-12-07T17:29:54.988536+00:00",
-  "mission_number": "20",
+  "mission_number": "",
   "mission_slug": "back-office-mise-en-place-argent-01M984P6",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,431 +20,223 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RV0HD7RM6V14YXS8AB3T2",
       "last_transition_at": "2026-12-07T17:29:18.126217+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Contrat : 5 operations (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail), x-roles OPERATOR_ADMIN seul, 5 schemas (OperatorDashboard, OperatorAppLedger, OperatorEmailSettings sans propriete de mot de passe, OperatorEmailSettingsUpdate avec password writeOnly, OperatorTestEmailResult) ; reutilises : Timestamp, Currency, Amount, EventStatus, ProblemCode. Codes ajoutes a ProblemCode (enum 94-97 + puces de description repinnee) : EMAIL_SETTINGS_NOT_SET, SMTP_PASSWORD_MISSING, RECIPIENT_MISSING, SMTP_HOST_NOT_ALLOWED. Pas d'enumeration de codes de violation : APP_MODE_NOT_ALLOWED_IN_PRODUCTION non ajoute (a citer par WP02). Pointeurs ajoutes : 4 path, 5 schema, 4 enum-value ; description de ProblemCode repinnee. Hors carte : tools/contract-stability/check.test.mjs (decompte 393 -> 402). registry.ts inchange (lit le dossier). Matrice x-roles : rouge seulement 'route non servie' pour les 5 operations (404) ; autres rouges (registerPersonalizedMedia, associateClaimCode, 500) presents aussi sans mes changements (verifie par stash). Commit fd950c67d (message avec Decision du porteur : 07/12/2026 ADR-321). Fichiers a faire relire : contract-baseline.json.",
-        "Relecture: diff YAML = ajouts seuls (519+, 0 retrait); OPERATOR_ADMIN seul; aucun password dans les reponses (writeOnly dans Update seulement); 4 codes dans l'enum ProblemCode; check:stability 402/0, check-baseline-decision, contracts check (TS+Dart), gen:roles --check, apply --check: 0. Matrice: seuls les 5 ops en route non servie (+ 404 routeur sur roles non declares, meme cause) + registerPersonalizedMedia/associateClaimCode pre-existants. A faire relire par une personne: contract-baseline.json."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP01-contrat/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP01-contrat/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 94228,
-      "shell_pid_created_at": "1796648604.633764",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
-      }
+      "shell_pid": 74125,
+      "shell_pid_created_at": "1796647373.463975"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RV3PQ5R8HXP56MMTW4T7N",
       "last_transition_at": "2026-12-07T17:29:21.367906+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review. Retouche hors carte: apps/api/src/organization/tenant/config-versions.service.ts (injecte APP_CONFIG, passe production au BoundsContext; seul point ou le drapeau de production atteint la validation). Ecart de forme: violation {field:'settings.customer_app_mode', rule:'APP_MODE_NOT_ALLOWED_IN_PRODUCTION'} (le contrat nomme la cle 'rule', pas 'code'). Aucune attente de test changee. Controle positif fait (3 echecs sans le refus).",
-        "Relecture WP02: 145 tests verts (config unit+integration, base cashless_wp02), controle positif OK (3 echecs sans le refus), tsc/eslint propres, aucune lecture du mode hors lot, defaut NONE, APP_WALLET jamais deduit."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP02-mode-app/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP02-mode-app/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 82711,
-      "shell_pid_created_at": "1796647808.652964",
-      "subtasks": {
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done"
-      }
+      "shell_pid": 74125,
+      "shell_pid_created_at": "1796647373.463975"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RV6RGDESQ1PFKYX24G9GN",
       "last_transition_at": "2026-12-07T17:29:24.496868+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP03 pret : getOperatorDashboard et getOperatorAppLedger (module operator-console, 5 fichiers src + safe-amount/phone-mask). p95 dashboard 23.8 ms (20 appels, jeu construit, mediane 22 ms) < 300 ms donc pas d'EXPLAIN. Retouches hors carte : aucune (seul app.module.ts, deja dans la carte). Ecarts securite : aucun. Approximations (DM indicateurs approches) : to_validate = couples (grand livre EVENT, partie MERCHANT/ORGANIZER/OPERATOR) avec droit net > 0, entitlements.ts non reutilise (pagine par grand livre) ; achats du jour et alertes bornes aux evenements LIVE ; confirmed_at = date de l'anomalie ; by_event limite a 500 ; ends_at null rendu a now. Matrice x-roles : seules getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail restent non servies (plus rouge pre-existant registerPersonalizedMedia/associateClaimCode). Rouge hors carte constate : media-isolation, payment-isolation, configuration-isolation (comptes d'operations 54 au lieu de 50 et cas manquants) causes par les 5 operations ajoutees au contrat en WP01, a traiter par WP13 ou un lot dedie (exclure OPERATOR_CONSOLE_OPERATIONS comme MISSION_11B_OPERATIONS). A relire par une personne : requetes de operator-console.sql.ts (cloisonnement, jour local) et operator-app-ledger.service.ts (numero masque, mode en production).",
-        "Relecture par un agent distinct (reviewer-renata), verdict enregistré par l'orchestrateur : 5 suites et 32 tests verts sur cashless_wp03, tsc 0. SQL relu requête par requête : RLS et operator_id=$1 partout. 403/404 et jour local OK, phone_masked seul champ personnel, NONE en production, bigint de bout en bout. Réserves non bloquantes pour WP13 : REVERSAL et remboursements non déduits de topups_today, to_validate sur tous les événements, by_event limité à 500, ends_at nul rendu à now."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP03-lectures-prestataire/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP03-lectures-prestataire/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 34034,
-      "shell_pid_created_at": "1796650934.737368",
-      "subtasks": {
-        "T010": "done",
-        "T011": "done",
-        "T012": "done",
-        "T013": "done",
-        "T014": "done"
-      }
+      "shell_pid": 99466,
+      "shell_pid_created_at": "1796648941.73261"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVCVCHR2KPX51M8NQRHEN",
       "last_transition_at": "2026-12-07T17:29:30.733142+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Retouches hors carte : audit.service.ts (action OPERATOR_EMAIL_SETTINGS_UPDATED), http/messages.{fr,en}.json (4 codes de WP01 sans message : le filtre d'erreurs plantait), operator-console-isolation.spec.ts (Idempotency-Key sur les ecritures du balayage), app.module.ts et tls.ts (SMTP_KEYRING de la fixture de production), email-settings.dto.ts (nouveau). Ecart accepte : anneau SMTP_KEYRING, aucun KMS. REAUTH_REQUIRED est exige par le relais, pas par l'API (non teste ici). Matrice x-roles : seule sendOperatorTestEmail reste rouge. A relire : smtp-vault.ts, 0111, post-roles.sql s19.",
-        "Approuvé avec réserve explicite : l'API n'exige pas la réauthentification récente sur setOperatorEmailSettings (relais seul, comme createUser) alors que le prompt T019 prévoyait un test REAUTH_REQUIRED ; à soumettre au porteur. Pas d'import kms, AES-GCM+AAD ok, RLS forcée, tests 196 verts, typecheck/eslint/prettier ok."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP04-compte-envoi/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP04-compte-envoi/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 56124,
-      "shell_pid_created_at": "1796656294.870976",
-      "subtasks": {
-        "T015": "done",
-        "T016": "done",
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
-      }
+      "shell_pid": 40434,
+      "shell_pid_created_at": "1796651235.760805"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RW1JRZC512NEG538H7DBB",
       "last_transition_at": "2026-12-07T17:29:51.960829+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "a4ab41009. nodemailer 10.6.4 exact (npm ls: aucune dep transitive; audit --omit=dev: 0 avis; provenance SLSA dist.attestations; scripts sans install/postinstall; MIT-0; @types/nodemailer NON ajouté: types livrés par le paquet, typecheck 0 sans lui). Garde auth_time côté API (RecentAuthGuard, avant tout effet: aucune clé d'idempotence consommée, aucun essai décompté; 401 avant le contrôle de rôle). Retouches hors carte: openapi/baseline/types (REAUTH_REQUIRED, ADR-321), identity/{oidc-verifier,principal,authentication.guard}, recent-auth.guard, messages fr/en, audit.service (action), operator-settings/{controller,module}, trial/main.ts (refus mail.smtp, sinon retombait sur l'essai seal-copy) + trial.spec (9 services), fake-idp (auth_time par défaut), 3 balayages d'isolement (OPERATOR_CONSOLE_OPERATIONS), relais app/api/bff/[operation]/route.ts (401 REAUTH_REQUIRED de l'API relayé au lieu de supprimer la session) + route-write.test.ts. Attentes de test changées: trial.spec 8->9 services. Test bff des 2 ops vérifié sur lane-f en worktree jetable.",
-        "Revue WP05 : tests API (247), relais (566), eslint, prettier, typechecks, contrat/stabilité verts. Reserves mineures consignees dans le compte rendu (garde SSRF : ::ffff:0:a.b.c.d, 64:ff9b:1::/48, fec0::/10 non couverts)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP05-essai-smtp/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP05-essai-smtp/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 70091,
-      "shell_pid_created_at": "1796657952.546082",
-      "subtasks": {
-        "T020": "done",
-        "T021": "done",
-        "T022": "done",
-        "T023": "done",
-        "T024": "done",
-        "T025": "done"
-      }
+      "shell_pid": 58483,
+      "shell_pid_created_at": "1796656637.050866"
     },
     "WP06": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RV9VDZN8Z8YKM5XHCW1ZK",
       "last_transition_at": "2026-12-07T17:29:27.661530+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "31 opérations ajoutées (26+5), 119 au total ; exports CSV : exportPayoutBatch copie le traitement de exportAccounting (csv: true, flux borné) ; setOperatorEmailSettings POST->PUT (upstream) ; closeCashSession, revokeRole, sendOperatorTestEmail sans corps ; log.ts inchangé (déjà sans corps), test no-secret-body-log ajouté ; aucune retouche hors carte ; attentes changées : bornes 88->119 et 3->4 upstream seulement.",
-        "31 operations conformes au contrat (contract-match), borne 119, upstream PUT, exports CSV, log.ts inchange, test sans secret OK; jest 685 verts, tsc/eslint/prettier OK"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP06-relais/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP06-relais/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 6332,
-      "shell_pid_created_at": "1796649334.557637",
-      "subtasks": {
-        "T026": "done",
-        "T027": "done",
-        "T028": "done",
-        "T029": "done"
-      }
+      "shell_pid": 99466,
+      "shell_pid_created_at": "1796648941.73261"
     },
     "WP07": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVFTRSK7W7RWPT08FZ093",
       "last_transition_at": "2026-12-07T17:29:33.785390+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "ORG-06/07/08. Aucune retouche hors carte, aucune icône, aucune attente de test changée, aucun écart de sécurité. Choix : un composant générique FieldsDialog (useWrite, contrôles locaux, refus sous le champ) ; ajout en deux temps, le commerçant créé reste retenu si la participation échoue (pas de recréation) ; 202 détecté par approval_request_id dans la réponse (bffPost ne rend pas le statut). Devise lue par getEvent (useEvent) pour Money ; sans droit getEvent, montant brut en unités mineures. Participation sans champ d'état au contrat : colonnes lien, mode, droit ; pas de compte de points de vente par ligne. Montants saisis en unités mineures, TVA en points de base (champs du schéma). Clés communes demandées à WP13 : aucune. Entrée de navigation vers merchants : WP13.",
-        "Relu : jest 36/36 (merchants + i18n), tsc 0, eslint/prettier propres, FR/EN 76 cles. 202 detecte par approval_request_id (absent de Participation, coherent event-settings), champs = schemas, reprise sans recreer le commercant, montants minor via Money."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP07-commercants-points-de-vente/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP07-commercants-points-de-vente/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 16836,
-      "shell_pid_created_at": "1796649932.940244",
-      "subtasks": {
-        "T030": "done",
-        "T031": "done",
-        "T032": "done",
-        "T033": "done",
-        "T034": "done"
-      }
+      "shell_pid": 7812,
+      "shell_pid_created_at": "1796649450.235537"
     },
     "WP08": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVJRVNT1C9GTMCY0AAR7P",
       "last_transition_at": "2026-12-07T17:29:36.795469+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Retouches hors carte : test/ui/devices/devices.test.tsx (sélecteur : lien du terminal par son nom, l'en-tête porte le lien Codes en cours). Écrans : enrollment-dialog, enrollment-codes-screen, staff-screen, grant-role-dialog, new-member-dialog. useWrite ne rejoue pas seul après erreur réseau (même clé gardée : le dialogue ne propose plus d'envoi, nouveau formulaire = nouvelle clé). Aucune icône. Clés communes demandées à WP13 : aucune (textes dans messages.* des deux fonctionnalités). ORG-12 reste partiel (aucun code d'activation). Choix : événement par select listEvents, point de vente par identifiant (pas de lecture dédiée), durée en heures entières 1 à 168, pas de QR.",
-        "Relecture: 60 tests verts, tsc 0; secret absent URL/stockages/console/caches/DOM; useWrite sans rejeu; perte -> nouvelle cle; portees grantRole conformes au contrat"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP08-enrolement-personnel/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP08-enrolement-personnel/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 18709,
-      "shell_pid_created_at": "1796650005.842538",
-      "subtasks": {
-        "T035": "done",
-        "T036": "done",
-        "T037": "done",
-        "T038": "done",
-        "T039": "done"
-      }
+      "shell_pid": 7812,
+      "shell_pid_created_at": "1796649450.235537"
     },
     "WP09": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVNQPZ353MVJ2Y5BYN7KW",
       "last_transition_at": "2026-12-07T17:29:39.831171+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP09 pret : lots (ORG-13 liste, creation, fiche, inventaire, transitions du contrat seules, 409 recharge) et vendeurs (MCH-04/05 liste, creation, statut, PIN). Retouche hors carte : aucune. Icones : aucune. Attentes de test changees : aucune. PIN : champ password, vide apres toute reponse (succes, 422, reseau), jamais conserve ; apres reauthentification la reprise automatique trouve le champ vide, la personne le ressaisit (non teste). A relire par une personne : features/vendors/pin-dialog.tsx. ORG-13 : getMediaBatch utilise pour la fiche (aucune operation ajoutee). Cles communes : aucune. Conformite aux PNG ORG-13/MCH-04/05 non verifiee.",
-        "Relu: jest 50/50 (lots, vendeurs, i18n), tsc 0. Transitions conformes au contrat, 409 recharge, PIN 6 chiffres (pattern du contrat) vide apres toute reponse, jamais reutilise apres reauth, aucune trace (URL, stockage, console, cache). Fichier a faire relire par une personne: pin-dialog.tsx"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP09-lots-vendeurs/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP09-lots-vendeurs/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 30109,
-      "shell_pid_created_at": "1796650704.215341",
-      "subtasks": {
-        "T040": "done",
-        "T041": "done",
-        "T042": "done",
-        "T043": "done",
-        "T044": "done"
-      }
+      "shell_pid": 20119,
+      "shell_pid_created_at": "1796650064.220517"
     },
     "WP10": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVRPS621EYM4J7C0HJ5F3",
       "last_transition_at": "2026-12-07T17:29:42.873226+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Retouches hors carte : aucune. Écarts : aucun (sécurité inchangée). Icônes : aucune. Test changé : finance.test.tsx 'lecture seule' -> liste exacte des 3 actions (C-005 levé). U1 : listAnomalies sans filtre d'identifiant : recherche bornée (5 pages de 100, filtre event_id si connu), 'introuvable' sinon. Texte 'readonly' de finance mis à jour. Messages nouveaux dans features/payouts/messages.*.json (aucune clé commune). ORG-19 : relevé/export existants suffisants, non modifiés.",
-        "Relecture WP10 : jest 97/97 vert, typecheck 0. 202 sans ambiguite (schemas 200 sans approval_request_id), aucun calcul local, destinations sans fuite. Reserve non bloquante : pas de test de masquage des 3 actions par role (roles de lecture = roles d'ecriture au contrat)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP10-argent/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP10-argent/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 29914,
-      "shell_pid_created_at": "1796650679.522933",
-      "subtasks": {
-        "T045": "done",
-        "T046": "done",
-        "T047": "done",
-        "T048": "done",
-        "T049": "done",
-        "T050": "done"
-      }
+      "shell_pid": 23262,
+      "shell_pid_created_at": "1796650148.319663"
     },
     "WP11": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVVN7CGS5PFG0KSFB02A9",
       "last_transition_at": "2026-12-07T17:29:45.896258+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Hors carte: aucune. Tests changés (apparence): approvals (onglet Mes demandes/Décidées à ouvrir, lien par rôle, badge en span), event-settings (accès refusé testé avec SUPERVISOR car OPERATOR_ADMIN est désormais admis). Écarts: COM-04 filtres demandeur/événement locaux aux pages chargées (contrat sans filtre, dit à l'écran), pas de colonne Montant (payload libre); COM-05 talon existant, blocs conditions/ce qui se passera non ajoutés (pas dans le schéma); OPE-07 champs maquette absents d'EventUpdate non ajoutés. Aucune icône. Pas de clé commune demandée.",
-        "Review passed: jest ui 76/76, eslint/prettier/typecheck 0. U2 ok (pas de filtre demandeur au contrat, dit a l'ecran), rule lue, 202 par 'approval_request_id' in r, useWrite, corps d'un seul role sans status, niveau OPERATOR complet. Anti-patterns PASS. Notes: comptes rendus WP13."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP11-demandes-reglages-prestataire/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP11-demandes-reglages-prestataire/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 47785,
-      "shell_pid_created_at": "1796654781.974573",
-      "subtasks": {
-        "T051": "done",
-        "T052": "done",
-        "T053": "done",
-        "T054": "done",
-        "T055": "done"
-      }
+      "shell_pid": 32469,
+      "shell_pid_created_at": "1796650821.734444"
     },
     "WP12": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RVYMKZWA5PQHTTPWP038E",
       "last_transition_at": "2026-12-07T17:29:48.947560+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Aucune retouche hors carte, aucune icône, aucune attente de test changée. Écarts : aucun. Mot de passe SMTP : état local, jamais prérempli, envoyé seulement rempli, vidé après toute réponse ; après 422/réseau/réauth, renvoi à vide refusé (ressaisie demandée). Formulaire et panneau d'essai remontés après succès (nouvelle clé d'idempotence). Onglet E-mails seul. Clés communes demandées à WP13 : aucune. À relire par une personne : features/operator-preferences/email-settings-form.tsx.",
-        "Review passed: 34 tests ui verts, eslint/prettier/typecheck 0. Mot de passe SMTP en écriture seule prouvé (vidé après 200/422/réseau/réauth, jamais stocké/console/URL/cache) ; useWrite pour les deux écritures ; phone_masked tel quel ; aucun bouton sur OPE-12 ; indicateurs présentés comme approchés ; fr/en à parité, aucun style."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP12-ecrans-prestataire/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP12-ecrans-prestataire/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 47738,
-      "shell_pid_created_at": "1796654778.61804",
-      "subtasks": {
-        "T056": "done",
-        "T057": "done",
-        "T058": "done",
-        "T059": "done",
-        "T060": "done"
-      }
+      "shell_pid": 34034,
+      "shell_pid_created_at": "1796650934.737368"
     },
     "WP13": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M98RW4HCCEMQT26QXJVXQTFX",
       "last_transition_at": "2026-12-07T17:29:54.988536+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP13 : carte (20 servis, ORG-12 et OPE-12 partiels), OPE-07 par SHARED_ROUTE, OPE-09 sur /payouts ; captures 14f écrites non lancées (accord du porteur) ; ADR-321 à 325, OP-N271 à N285 ; SERVICES-EXTERNES, PRD, PROMPTS reportés. Retouches hors carte : shell/breadcrumb.tsx (SHARED_ROUTE, 1 ligne), docs/SERVICES-EXTERNES.md, PRD.md, PROMPTS-A-ENVOYER.md (règle 3). Attentes de test changées : nav-model.test.ts et screen-map.test.ts (écrans actifs au lieu de soon, COM-04/05 servis, TAB_SERVED sans OPE-09). Aucune clé commune demandée. Vérifié : jest test/ui 921 verts, test/server 689 verts, typecheck BO et API 0, check:stability, check-baseline-decision, gen:roles --check, x-roles-matrix, operator-console-isolation, consignation 206. auth_time réel NON vérifié (OP-N285) : Keycloak n'accepte que http://localhost:3100/auth/callback.",
-        "Relecture WP13 : consignation complète (OP-N271 à N285, ADR-321 à 325), bornes prouvées par mutation, auth_time déclaré non fait, carte 20 servis + ORG-12/OPE-12 partiels, captures lecture seule. Suites ui 921, server 689, eslint, typecheck, contrat OK."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP13-navigation-consignation/review-cycle-1.md",
         "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP13-navigation-consignation/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 85183,
-      "shell_pid_created_at": "1796659538.780411",
-      "subtasks": {
-        "T061": "done",
-        "T062": "done",
-        "T063": "done",
-        "T064": "done",
-        "T065": "done"
-      }
+      "shell_pid": 74917,
+      "shell_pid_created_at": "1796658449.432434"
     }
   }
 }
