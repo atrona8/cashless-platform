@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-back-office-restes-servables-01M993VC",
+  "created_at": "2026-12-07T20:41:45.069721+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, restes servables sur l'existant (14g)",
+  "mid8": "01M993VC",
+  "mission_id": "01M993VCR62BM56CG3XJ5JN6QS",
+  "mission_number": null,
+  "mission_slug": "back-office-restes-servables-01M993VC",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Le porteur a demandé le 07/12/2026 d'avancer seul sur la complétude du back-office. Cette mission prend les écrans partiels servables avec les opérations et droits existants : ventes (filtres, export), détail d'une vente, vue d'ensemble et anomalies de l'événement, mes événements, détail d'une demande à deux.",
+  "purpose_tldr": "Compléter les écrans partiels du back-office sans ajout au contrat ni droit nouveau.",
+  "slug": "back-office-restes-servables-01M993VC",
+  "target_branch": "feat/back-office-restes",
+  "topology": "coord"
+}
