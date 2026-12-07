@@ -2274,11 +2274,11 @@
   {
     "mission": "back-office-cycle-evenement-01M96NC3",
     "titre_cas_usage": "Back-office, cycle de l'événement de l'organisateur",
-    "statut": "planifiée (plan finalisé le 06/12/2026, plan 5284e750, artefacts 824fad71), prévu, non implémenté",
+    "statut": "implémentée, revue terminée (9 lots approuvés le 07/12/2026), approuvée, à accepter ; acceptation et consolidation à venir (non mergée) ; code dans la lane i",
     "user_stories": [
       {
         "titre": "Créer un événement",
-        "detail": "L'administrateur de l'organisateur ouvre « Mes événements », lance « Nouvel événement » et suit un assistant (obligatoire : nom, devise, fuseau, profil de législation, détenteur des fonds ; facultatif : dates, contrat, mode d'identité, modes d'activation, politique des bracelets perdus, plafond de remboursement en espèces, délai d'annulation) ; refus de l'API sous le champ, clé d'idempotence stable, fiche ouverte à la création."
+        "detail": "L'administrateur de l'organisateur ouvre « Mes événements », lance « Nouvel événement » et suit un assistant (obligatoire : nom, devise, fuseau, profil de législation, détenteur des fonds ; facultatif : dates, contrat, mode d'identité, modes d'activation, politique des bracelets perdus, plafond de remboursement en espèces, délai d'annulation) ; refus de l'API sous le champ, clé d'idempotence neuve après un refus 4xx définitif, fiche ouverte à la création."
       },
       {
         "titre": "Suivre la vue d'ensemble",
@@ -2294,7 +2294,7 @@
       },
       {
         "titre": "Clore un événement",
-        "detail": "Piste des étapes de clôture ; aperçu obligatoire puis confirmation explicite avec réauthentification récente ; 409 nomme la condition manquante ; transition d'état, 202 affiché en attente."
+        "detail": "Piste des étapes de clôture ; aperçu obligatoire (remis à zéro après exécution) puis confirmation explicite avec réauthentification récente ; double envoi bloqué ; étapes exécutables en SETTLING seulement ; 409 nomme la condition manquante ; transition d'état, 202 affiché en attente."
       },
       {
         "titre": "Lire les noms, pas les identifiants",
@@ -2309,18 +2309,22 @@
       "Libellé d'objet",
       "Demande à deux personnes"
     ],
-    "resultat_mesurable": "Un événement complet créé en moins de 3 minutes ; 100 % des étapes de clôture exécutées après aperçu et confirmation ; 0 identifiant affiché seul quand le rôle peut lire le nom ; 0 réglage soumis à deux présenté comme appliqué avant sa validation ; relais de 73 à 87 opérations (14 de plus, liste en dur dans les tests)",
+    "resultat_mesurable": "Un événement complet créé en moins de 3 minutes ; 100 % des étapes de clôture exécutées après aperçu et confirmation ; 0 identifiant affiché seul quand le rôle peut lire le nom ; 0 réglage soumis à deux présenté comme appliqué avant sa validation ; relais de 73 à 87 opérations (14 de plus, liste en dur dans les tests) ; réalisé : relais à 87 opérations, libellé repris dans 27 fichiers (environ 43 prévus)",
     "hypotheses": [
       "Listes de choix de l'assistant (profils de législation, contrats) issues de lectures déjà permises au rôle",
       "Noms des personnes affichés seulement si une lecture déjà permise au rôle les rend, sinon identifiant seul",
-      "Données de démonstration de l'API partagée suffisantes pour essayer chaque écran"
+      "Données de démonstration de l'API partagée suffisantes pour essayer chaque écran",
+      "Méthodes amont PATCH/PUT du relais acceptées par le porteur (3 opérations, le navigateur n'envoie que POST)",
+      "Captures de relecture non produites (OP-N263)"
     ],
     "contraintes": [
       "Contrat inchangé, aucune opération ajoutée à l'API (C-001)",
       "Droits (x-roles) inchangés, aucune garde retirée (C-002)",
       "Pile existante, aucune dépendance ajoutée (C-003)",
       "Composants et jetons de la 14c, aucun style en ligne (C-004)",
-      "Hors périmètre : écrans de la 14f, opérations absentes du contrat, élargissement des droits (C-005)"
+      "Hors périmètre : écrans de la 14f, opérations absentes du contrat, élargissement des droits (C-005)",
+      "Réservation à l'organisateur limitée aux pages nouvelles ; liste et fiche d'événement existantes ouvertes aux rôles qui les ont",
+      "updateEvent réparti par rôle, status jamais envoyée"
     ],
     "cas_limites": [
       "Lecture d'un nom en échec ou refusée : identifiant abrégé seul",
@@ -2329,7 +2333,11 @@
       "Étape de clôture déjà exécutée : affichée comme faite, sans action",
       "Transition refusée faute de condition : condition manquante nommée",
       "Réponse 202 sur un réglage : aucune valeur locale présentée comme appliquée",
-      "Rôle autre qu'organisateur : entrée absente de la barre, page en « accès refusé »"
+      "Rôle autre qu'organisateur : entrée absente de la barre, page en « accès refusé »",
+      "Refus 4xx définitif : clé d'idempotence neuve ; jamais après REAUTH_REQUIRED, 5xx ou erreur réseau",
+      "Double envoi d'une étape de clôture : bloqué",
+      "Attente d'approbation d'une étape perdue au rechargement (OP-N270)",
+      "Restes de FR-013 : identifiants d'utilisateur abrégés dans des textes interpolés (OP-N266)"
     ],
     "fonctionnel": [
       "Mes événements et action de création, assistant de création (FR-001, FR-002)",

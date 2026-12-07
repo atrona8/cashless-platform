@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2006" height="1208" viewBox="0 0 2006 1208">
+<svg xmlns="http://www.w3.org/2000/svg" width="2006" height="1240" viewBox="0 0 2006 1240">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <g transform="translate(66,50)">
 <rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
@@ -28,7 +28,7 @@
 <rect x="364.9" y="937.72" width="415.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Clôture d&#x27;une étape : aperçu obligatoire, puis confirmation</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">L&#x27;exécution n&#x27;est proposée qu&#x27;après un aperçu ; elle exige une réauthentification récente ; l&#x27;API reste seule juge des conditions</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan, non implémenté (06/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revu (07/12/2026)</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Navigateur</text>
 <text x="960.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">Relais du back-office</text>
 <text x="1735.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">API centrale</text>
@@ -52,6 +52,7 @@
 <text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
 <text x="572.5" y="955.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Piste mise à jour, ou condition nommée</text>
 <text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
-<text x="60" y="1065.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan, non implémenté (FR-009 à FR-012, NFR-001, NFR-002). Transition d&#x27;état : même chemin, 202 affiché en attente avec lien vers la demande.</text>
+<text x="60" y="1065.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté (FR-009 à FR-012, NFR-001, NFR-002) : exécution possible en SETTLING seulement, double envoi bloqué, nouvelle clé K après un refus 4xx définitif.</text>
+<text x="60" y="1097.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Transition d&#x27;état : même chemin, 202 affiché en attente avec lien vers la demande.</text>
 </g>
 </svg>

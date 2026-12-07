@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté (06/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revu (07/12/2026)','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté (06/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revu (07/12/2026)','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -84,7 +84,7 @@ def sequence(name,title,sub,parts,msgs,note=None):
             d._b('rectangle',mx-tw/2,y-37,tw,28,backgroundColor='#FFFFFF',strokeColor='#FFFFFF',strokeWidth=1)
             d.text(min(x1,x2)+10,y-38,abs(x2-x1)-20,30,lab,19,'#0F172A')
             k+=1; d.text(14,y-16,40,30,str(k),18,'#94A3B8')
-    if note: d.text(60,max(bottom+24,1000),1800,34,note,20,'#64748B','left')
+    for i,l in enumerate((note or '').split('\n')): d.text(60,max(bottom+24,1000)+i*32,1800,34,l,20,'#64748B','left')
     return d.save(name)
 files=[]
 P=lambda k,l,s='neutral':(k,l,s)
@@ -97,7 +97,7 @@ files.append(usecase('usecase-back-office-cycle-evenement',"Back-office : cycle 
  [A1,A2,A3],
  [(U1,'primary'),(U2,'data'),(U3,'accent'),(U4,'data'),(U5,'accent'),(U6,'second'),(U7,'decision')],
  [(A1,U1),(A1,U2),(A1,U3),(A1,U4),(A1,U5),(A1,U6),(A2,U7),(A3,U6)],
- note="Plan finalisé le 06/12/2026, rien n'est codé. 14 opérations de plus relayées par le back-office (73 à 87), aucune route nouvelle à l'API.\nÉcrans d'événement réservés à l'administrateur de l'organisateur ; chiffres de la vue d'ensemble tels que l'API les rend, aucun total recalculé.\nHors périmètre : opérations absentes du contrat, élargissement des droits, écrans de la mission 14f, position de trésorerie."))
+ note="Implémentée, revue terminée le 07/12/2026 (lane i). 14 opérations de plus relayées par le back-office (73 à 87), aucune route nouvelle à l'API.\nÉcrans d'événement réservés à l'administrateur de l'organisateur ; chiffres de la vue d'ensemble tels que l'API les rend, aucun total recalculé.\nHors périmètre : opérations absentes du contrat, élargissement des droits, écrans de la mission 14f, position de trésorerie."))
 files.append(sequence('sequence-cloture-apercu-confirmation',"Clôture d'une étape : aperçu obligatoire, puis confirmation",'L\'exécution n\'est proposée qu\'après un aperçu ; elle exige une réauthentification récente ; l\'API reste seule juge des conditions',
  [P('n','Navigateur','data'),P('b','Relais du back-office','primary'),P('a','API centrale','neutral')],
  [('n','b','GET …/closing-steps/{step}/preview'),
@@ -110,5 +110,5 @@ files.append(sequence('sequence-cloture-apercu-confirmation',"Clôture d'une ét
   ('b','a','POST + jeton, Idempotency-Key K'),
   ('a','b','200 : étape faite, ou 409 : condition manquante','ret'),
   ('b','n','Piste mise à jour, ou condition nommée','ret')],
- note="Plan, non implémenté (FR-009 à FR-012, NFR-001, NFR-002). Transition d'état : même chemin, 202 affiché en attente avec lien vers la demande."))
+ note="Implémenté (FR-009 à FR-012, NFR-001, NFR-002) : exécution possible en SETTLING seulement, double envoi bloqué, nouvelle clé K après un refus 4xx définitif.\nTransition d'état : même chemin, 202 affiché en attente avec lien vers la demande."))
 for f in files: print(r.render(f))
