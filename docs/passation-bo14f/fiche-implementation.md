@@ -187,3 +187,9 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `configuration-isolation` (`apps/api/test/integration/end-to-end/`) comptent toutes les opérations du contrat et
   deviennent rouges avec les 5 opérations du prestataire ; les en exclure par `OPERATOR_CONSOLE_OPERATIONS` (liste du
   registre de `operator-console-isolation-cases/`), comme `MISSION_11B_OPERATIONS`, sans affaiblir le reste.
+- **WP03 approuvé (07/12/2026, `b2ce6ae2c`)**, verdict enregistré par l'orchestrateur après réalignement de la lane
+  (`align-lane.sh c` : des prompts de `kitty-specs/` venus d'une fusion bloquaient `move-task` ; aucun `--force`).
+  **Avant `move-task`, lancer toujours `align-lane.sh <lettre>` et vérifier qu'il ne reste que `status.*` et
+  `acceptance-matrix.json`.** À consigner par WP13 : relecture humaine de `operator-console.sql.ts` et `phone-mask.ts` ;
+  `topups_today` sans déduction des annulations (`REVERSAL`) ni des remboursements PSP ; `to_validate` sur tous les
+  événements ; `by_event` limité à 500 sans signal ; `ends_at` nul rendu à `now` ; p95 23,8 ms.
