@@ -160,3 +160,8 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - **WP02 approuvé (07/12/2026)**. À consigner par WP13 : à faire relire par une personne `apps/api/src/configuration/customer-app-mode.ts`
   et `apps/api/src/organization/tenant/config-versions.service.ts` (câblage du drapeau de production) ; réserve mineure :
   une valeur inconnue en production est refusée par `catalog.enum` et non par `APP_MODE_NOT_ALLOWED_IN_PRODUCTION`.
+- **WP01 approuvé (07/12/2026, `fd950c67d`)**. Codes `EMAIL_SETTINGS_NOT_SET`, `SMTP_PASSWORD_MISSING`, `RECIPIENT_MISSING`,
+  `SMTP_HOST_NOT_ALLOWED` dans `ProblemCode` ; `RATE_LIMITED` existait. Schémas réutilisés : `Timestamp`, `Currency`,
+  `Amount`, `EventStatus`. Les cas `x-roles` sont lus par dossier (`registry.ts` inchangé). À consigner par WP13 :
+  relecture humaine de `contract-baseline.json` ; rouge pré-existant de la matrice `x-roles` (`registerPersonalizedMedia`,
+  `associateClaimCode` en 500, hors 14f) ; noms Dart génériques des schémas en ligne (cosmétique).
