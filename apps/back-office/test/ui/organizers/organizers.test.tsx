@@ -75,7 +75,7 @@ describe('liste', () => {
 });
 
 describe('création', () => {
-  it('corps exact, clé stable au second envoi, refus sous le champ, puis fiche', async () => {
+  it('corps exact, nouvelle clé après un refus 422, refus sous le champ, puis fiche', async () => {
     const user = userEvent.setup();
     get.mockResolvedValue(page([]));
     renderWithShell(<OrganizersList />, OPERATOR);
@@ -102,7 +102,8 @@ describe('création', () => {
     expect(post.mock.calls[0]![0]).toBe('createOrganizer');
     expect(post.mock.calls[0]![1]).toEqual({ operator_id: OP });
     expect(post.mock.calls[0]![2]).toEqual({ legal_name: 'Festival SA', country_code: 'SN' });
-    expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
+    // OP-N267 : un 422 est enregistré et rejoué par l'API sous sa clé ; le renvoi part sous une nouvelle clé.
+    expect(post.mock.calls[1]![3].idempotencyKey).not.toBe(post.mock.calls[0]![3].idempotencyKey);
     await waitFor(() => expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/organizers/${ORG}`));
   });
 

@@ -246,7 +246,7 @@ describe('demande de changement', () => {
     expect(actionButtons().map((b) => b.textContent)).toEqual(['Demander la suspension']);
   });
 
-  it('422 sous le champ ; rejeu avec la même clé ; double clic = un seul envoi', async () => {
+  it('422 sous le champ ; nouvelle clé après le refus, même clé après une erreur réseau ; double clic = un seul envoi', async () => {
     const user = userEvent.setup();
     await openDetail('DRAFT');
     await user.click(btn("Demander l'activation"));
@@ -270,8 +270,11 @@ describe('demande de changement', () => {
     expect(post).toHaveBeenCalledTimes(3);
     release({ approval_request_id: APPROVAL });
     await screen.findByText(/Demande créée/);
+    // OP-N267 : le 422 est enregistré et rejoué par l'API sous sa clé ; la correction part sous une nouvelle clé,
+    // puis la même clé repart après l'erreur réseau (l'écriture a pu avoir lieu).
     const keys = post.mock.calls.map((c) => c[3].idempotencyKey);
-    expect(new Set(keys).size).toBe(1);
+    expect(keys[1]).not.toBe(keys[0]);
+    expect(keys[2]).toBe(keys[1]);
   });
 
   it('REAUTH_REQUIRED : reprise avec la même clé et la même référence', async () => {
