@@ -50,7 +50,7 @@ La pile technique est libre ; ce qui suit vaut pour toute pile d'interface web �
 - **Une coque par profil** : barre latérale, barre du haut, zone de contenu (§4). Les écrans COM-01 à COM-03 n'ont pas de coque.
 - **Une couche d'accès à l'API** qui gère : clé d'idempotence sur chaque écriture, réponse 202 des actions à deux, traduction des erreurs (§5.5).
 - **Données factices** pour commencer : reprendre les données visibles dans les PNG (mêmes noms, montants, dates). Ne pas inventer de points d'accès d'API : le contrat OpenAPI n'est pas encore aligné sur la SPEC 2.0. Écrire une API simulée derrière une interface, à remplacer plus tard.
-- **Textes en français**, prêts pour l'anglais (sélecteur FR / EN dans la barre du haut) : tous les textes dans des fichiers de traduction.
+- **Cinq langues** : français (défaut et repli), anglais, espagnol, italien, portugais (sélecteur dans la barre du haut) : tous les textes dans des fichiers de traduction, règles au §5.9. Pas de wolof ni d'arabe.
 
 ### Barre latérale par profil
 
@@ -160,7 +160,7 @@ Les messages propres à chaque écran sont dans `screens.json` (`erreurs`). Chaq
 
 - Montants : francs CFA (XOF), entiers, séparateur de milliers espace insécable, suffixe « F » (exemple : `1 184 500 F`). Les montants négatifs s'écrivent avec le signe moins (`−2 000 F`).
 - Dates : `4 déc., 10:12` dans les listes ; `4 décembre 2026` dans les textes. Fuseau du pays de l'événement (Africa/Dakar pour le Sénégal).
-- Chiffres dans les cartes de chiffres et les montants mis en avant : police Outfit. Reste de l'interface : Public Sans.
+- Police : Poppins (400 à 700) pour toute l'interface, chiffres compris (`font-variant-numeric:tabular-nums`).
 - Icônes : Lucide, trait 2 px.
 
 ### 5.7 États transverses de la coque (textes proposés, à valider)
@@ -183,6 +183,23 @@ Ces états valent pour tous les écrans avec coque ; les construire une fois.
 - À la première occurrence d'un terme technique d'un écran (UV, compte d'attente, rapprochement…), une définition courte au survol et au focus (`<abbr title>` dans les maquettes).
 - Le tiroir se ferme avec Échap et rend le focus au bouton « Aide ».
 
+### 5.9 Langues et formats (cinq langues)
+
+- Langues : français (défaut et repli), anglais, espagnol, italien, portugais. Le wolof et l'arabe ne sont pas pris en charge ; pas de mise en page miroir.
+- Choix : sélecteur de la barre du haut et de COM-01, préférence enregistrée dans « Mon compte » (COM-07) ; à défaut, la langue du navigateur si elle est prise en charge, sinon le français.
+- Tous les textes passent par des clés de traduction (cinq fichiers). Une clé absente retombe sur le français, jamais sur une clé affichée. Les messages d'erreur de l'API sont traduits côté back-office d'après leur code.
+- Les textes espagnol, italien et portugais sont souvent 20 à 30 % plus longs que l'anglais : aucune largeur fixe sur un libellé, retour à la ligne autorisé, test des écrans dans la langue la plus longue.
+- Formats par la langue du navigateur et `Intl` : nombres, dates, heures. Montants en F CFA sans décimale, espace insécable entre les milliers (« 1 284 300 F »). Pluriels par la règle de la langue (format ICU), jamais « (s) ».
+- Les libellés du catalogue (ORG-08, MCH-06) ont le français obligatoire et quatre traductions facultatives (EN, ES, IT, PT). Sans traduction, le français s'affiche.
+- Aucun texte dans une image. Le glossaire (`audit-impeccable/GLOSSAIRE.md`) est traduit dans les cinq langues avant la mise en service.
+
+### 5.10 Thème
+
+- Deux thèmes, comme la console Xaamga Ticket de référence : sombre par défaut, clair en variante, par l'attribut `data-theme` de `html`. Les jetons des deux thèmes sont dans `tokens.json` (`theme`) et `html/styles.css`.
+- Le choix est une préférence personnelle (COM-07) ; à défaut, le thème du système.
+- L'or (`--gold`) désigne l'action attendue : bouton principal (un seul par écran), pastilles de nombre, entrée active, case ou interrupteur actif. Le texte sur or est `--on-gold`.
+- Le QR garde un fond blanc dans les deux thèmes.
+
 ## 6. Ordre de développement conseillé
 
 1. **Socle** : jetons de `tokens.json` et `styles.css`, polices, icônes, composants de base (bouton, champ, carte, tableau, état coloré, bandeau).
@@ -198,7 +215,8 @@ Pour chaque lot : coder les écrans dans l'ordre de `screens.json`, puis passer 
 
 ## 7. Liste de contrôle pour chaque écran
 
-- [ ] L'écran ressemble au PNG à 1440 × 900 : disposition, textes, couleurs, polices, états colorés.
+- [ ] L'écran ressemble au PNG à 1440 × 900 (thème sombre) : disposition, textes, couleurs, polices, états colorés ; le thème clair s'obtient en posant `data-theme="light"` sur `html`.
+- [ ] L'écran tient dans les cinq langues sans texte coupé (la plus longue sert de test).
 - [ ] La route correspond au champ `url` ; le fil d'Ariane et l'entrée active de la barre latérale sont justes.
 - [ ] La garde d'accès refuse les autres rôles et les objets hors portée (403 ou 404).
 - [ ] Chaque état de `etats` est affiché et testé (y compris vide, chargement, lecture seule, attente d'une seconde personne).

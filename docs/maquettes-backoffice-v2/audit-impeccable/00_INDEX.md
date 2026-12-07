@@ -18,3 +18,4 @@ Les corrections sont découpées en lots. Chaque lot a son fichier et son patch 
 Documents voisins : [../GUIDE_IA_CODAGE.md](../GUIDE_IA_CODAGE.md) (§5.7, §7, §7 bis, §5.8), [../CORRECTIONS_UX_v2.1.md](../CORRECTIONS_UX_v2.1.md), [../screens.json](../screens.json), [../tokens.json](../tokens.json).
 
 Tous les textes marqués « proposé » sont à valider par le métier.
+- [07_lot5_et_theme_i18n.md](07_lot5_et_theme_i18n.md) : lot 5, thème sombre/clair, Poppins, cinq langues.

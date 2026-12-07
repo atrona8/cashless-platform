@@ -27,7 +27,7 @@ Avec le plugin (recommandé) :
 
 Sans le plugin : glisser les fichiers de `figma/svg/` sur le canevas.
 
-Polices à avoir dans Figma : Public Sans (400 à 700) et Outfit (500 à 700), toutes deux sur Google Fonts. Chaque écran arrive comme un cadre de 1440 px de large, nommé par son code et son titre (par exemple « ORG-17 Clôture de l'événement »). Les calques sont plats (pas d'auto-layout ni de composants) : c'est une conversion de la maquette, à restructurer en composants si le designer veut maintenir le fichier.
+Police à avoir dans Figma : Poppins (400 à 700), sur Google Fonts. Les PNG sont en thème sombre ; le thème clair est dans `html/styles.css` (`data-theme="light"`). Chaque écran arrive comme un cadre de 1440 px de large, nommé par son code et son titre (par exemple « ORG-17 Clôture de l'événement »). Les calques sont plats (pas d'auto-layout ni de composants) : c'est une conversion de la maquette, à restructurer en composants si le designer veut maintenir le fichier.
 
 ## Donner le dossier à une IA qui code
 

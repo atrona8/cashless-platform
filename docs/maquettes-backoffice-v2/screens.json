@@ -17,7 +17,7 @@
   ],
   "regles": [
    "Un seul formulaire pour tous les profils : le rôle et la portée sont relus en base après la connexion, jamais pris du jeton.",
-   "Langue fr/en en haut à droite ; la préférence est gardée dans « Mon compte ».",
+   "Langue en haut à droite : français, anglais, espagnol, italien, portugais. La préférence est gardée dans « Mon compte » ; à défaut, la langue du navigateur si elle est prise en charge, sinon le français.",
    "Erreur : « Adresse ou mot de passe incorrect. » Après 5 essais faux : « Compte bloqué 15 min. Réessayez plus tard ou demandez à votre administrateur. »",
    "Les caissiers et les vendeurs n’ont pas accès au back-office : message explicite si un tel compte tente de se connecter."
   ],
@@ -47,7 +47,7 @@
     "condition": "page externe, e-mail de réinitialisation"
    },
    {
-    "action": "Changer de langue FR / EN",
+    "action": "Changer de langue (FR, EN, ES, IT, PT)",
     "cible": "COM-01",
     "condition": "préférence gardée dans le navigateur"
    }
@@ -429,7 +429,7 @@
    "COM-01 (après déconnexion)"
   ],
   "regles": [
-   "Langue : français ou anglais (back-office en deux langues).",
+   "Langue : français, anglais, espagnol, italien ou portugais (back-office en cinq langues, comme l’app terminal moins l’arabe, ADR-266).",
    "« Se déconnecter partout » coupe toutes les sessions ouvertes."
   ],
   "changements_spec2": [],
@@ -2446,7 +2446,7 @@
    "Article (fenêtre)"
   ],
   "regles": [
-   "Catégories et articles ; libellé français obligatoire, cinq traductions facultatives.",
+   "Catégories et articles ; libellé français obligatoire, quatre traductions facultatives (EN, ES, IT, PT).",
    "Pas de variantes, remises ni stock en V1.",
    "Un changement part aux terminaux à la synchronisation suivante ; l’écran l’indique.",
    "Interrupteur « Le commerçant gère son catalogue »."
@@ -3856,7 +3856,7 @@
   ],
   "regles": [
    "Sans autorisation : même écran en lecture, bandeau « Catalogue géré par Sabar Productions ».",
-   "Fenêtre d’article : libellé FR obligatoire, traductions EN, ES, PT, IT facultatives, prix TTC, taux de taxe, catégorie."
+   "Fenêtre d’article : libellé FR obligatoire, traductions EN, ES, IT, PT facultatives, prix TTC, taux de taxe, catégorie."
   ],
   "changements_spec2": [],
   "url": "/commercant/{mch}/catalogue",
