@@ -165,3 +165,8 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `Amount`, `EventStatus`. Les cas `x-roles` sont lus par dossier (`registry.ts` inchangé). À consigner par WP13 :
   relecture humaine de `contract-baseline.json` ; rouge pré-existant de la matrice `x-roles` (`registerPersonalizedMedia`,
   `associateClaimCode` en 500, hors 14f) ; noms Dart génériques des schémas en ligne (cosmétique).
+- **WP06 approuvé (07/12/2026, `97fbaf79d`)** : relais à 119 opérations ; `exportPayoutBatch` en `csv: true` comme
+  `exportAccounting` ; `closeCashSession` par la voie `humanBearer` (sans corps). Lots d'écrans : avant tout, depuis
+  `<R>`, `bash docs/passation-bo14f/scripts/merge-deps.sh <lettre>` (fusionne les lanes a et f), puis `npm ci` et les
+  liens `node_modules/@cashless/*` dans la lane. À consigner par WP13 : relecture humaine de `operations.ts`, `log.ts`,
+  `test/server/bff/no-secret-body-log.test.ts`.
