@@ -1588,6 +1588,39 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14g — Back-office, restes servables sur l'existant (autonomie accordée par le porteur le 07/12/2026)
+
+> Dépend de : mission 14f (PR #46, qui contient la #45). Branche `feat/back-office-restes`. Source : carte des écrans
+> (`apps/back-office/src/lib/nav/screen-map.json`, `docs/maquettes-backoffice-v2/carte-ecrans.md`) et maquettes v2.1.
+> Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`). Le porteur a demandé le 07/12/2026 d'avancer seul
+> sur la complétude du back-office : ce lot ne prend que ce qui ne demande **aucune décision** de sa part.
+> **Périmètre**, uniquement des opérations déjà au contrat et des droits déjà accordés :
+> - MCH-02 ventes : filtres de l'API (`from`, `to`, `pos_id`, `vendor_id`, `status` de `listEventSales`) et export CSV
+>   des ventes chargées, pour les rôles qui atteignent déjà la liste (organisateur, prestataire, superviseur) ;
+> - MCH-03 détail d'une vente : lignes et vendeur tels que `getSale` les rend ;
+> - ORG-03 vue d'ensemble : graphique des ventes et carte « À traiter » à partir des lectures déjà appelées ;
+> - ORG-15 anomalies : chiffres clés de l'en-tête (ouvertes, résolues) par les filtres de `listAnomalies` ;
+> - ORG-01 mes événements : chiffres clés par statut et rappel de l'étape suivante (`getEventStatusConditions`) ;
+> - COM-05 détail d'une demande : blocs « conditions au moment de la demande » et « ce qui se passera » à partir de
+>   `getApprovalRequest`, si l'opération porte ces informations (sinon écart consigné, sans ajout au contrat).
+> **Hors périmètre** (décisions du porteur, listées à part) : écrans du commerçant sans `listEvents` (MCH-01, MCH-02 en
+> impasse, MCH-06 à MCH-08), superviseur (SUP-01 à SUP-08, droits `x-roles`), audit (COM-06), Mon compte (COM-07),
+> plateforme (PLT-01, PLT-07 à PLT-09), ajouts au contrat. **Sécurité** : aucune opération nouvelle au relais sauf
+> lecture déjà permise au rôle, avec test de borne ; l'export CSV ne sort que ce que l'écran affiche, sans identifiant
+> de festivalier ni donnée de paiement ; aucune écriture nouvelle.
+
+- [ ] /spec-kitty.specify Back-office, restes servables sur l'existant (MCH-02, MCH-03, ORG-03, ORG-15, ORG-01,
+  COM-05) : opérations et droits existants seulement, aucun ajout au contrat.
+- [ ] /spec-kitty.plan Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
+  permise ; export CSV côté navigateur, sans donnée personnelle de festivalier.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
