@@ -170,3 +170,14 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - (c) clé d'idempotence identique après un refus 4xx puis correction de la saisie : comportement de `useWrite`
     commun à tous les formulaires (signalé aussi par WP06), à consigner pour une mission ultérieure.
   - (d) ORG-02 en 2 étapes et ORG-03 sans graphique ni « À traiter » : conformes au prompt, plus simples que les PNG.
+- **Clé d'idempotence après un refus 4xx (07/12/2026, constat C1 de la relecture de WP06)** : l'API enregistre tout
+  refus 4xx définitif sous la clé et le rejoue (`apps/api/src/idempotency/idempotency.interceptor.ts`, `onError`) ;
+  une saisie corrigée renvoyée avec la même clé reçoit un `409`. Règle pour les écrans de la 14e : nouvelle clé
+  seulement après une réponse 4xx définitive, par remontage du composant porteur de `useWrite` (`key={attempt}`) ;
+  jamais après `REAUTH_REQUIRED`, une 5xx, une erreur réseau ni un code non définitif. Correctifs demandés à WP05,
+  WP06, WP07, WP08. À consigner par WP09 (point ouvert) : les formulaires de la 14b et des missions précédentes ont le
+  même défaut ; correction à faire dans une mission ultérieure (`useWrite` ne se modifie pas ici).
+- **WP06 rejeté (07/12/2026)** : C1 ci-dessus, `409` verrouillant seulement sur `CONFLICT_STATE`, option vide dans les
+  `select`. À consigner : dates `slice(0,16)` / `:00Z`, décalage possible si l'API renvoie un autre fuseau que `Z`.
+- **WP08 rejeté (07/12/2026)** : aperçu non remis à zéro après exécution et course aperçu / envoi (double exécution
+  possible avec une nouvelle clé) ; `422` limité à la transition (B4).
