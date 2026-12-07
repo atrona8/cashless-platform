@@ -183,3 +183,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - **WP10 approuvé (07/12/2026, `66d24d67a`)**. À consigner par WP13 : relecture humaine de `features/payouts/batch-request-dialog.tsx` ;
   ORG-18 sans Valider/Bloquer ni onglets À valider/À payer/Payés (opérations absentes du contrat) ; destinations de
   versement gardées en mémoire du dialogue tant qu'une erreur est affichée ; recherche d'une anomalie bornée à 500.
+- **Régression de WP01 à corriger par WP05** (retouche hors carte admise) : `media-isolation`, `payment-isolation` et
+  `configuration-isolation` (`apps/api/test/integration/end-to-end/`) comptent toutes les opérations du contrat et
+  deviennent rouges avec les 5 opérations du prestataire ; les en exclure par `OPERATOR_CONSOLE_OPERATIONS` (liste du
+  registre de `operator-console-isolation-cases/`), comme `MISSION_11B_OPERATIONS`, sans affaiblir le reste.
