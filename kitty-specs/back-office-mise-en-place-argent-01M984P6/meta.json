@@ -13,5 +13,7 @@
   "purpose_tldr": "Donner à l'organisateur, au prestataire, au superviseur et au commerçant les écrans de mise en place et d'argent qui leur manquent encore dans le back-office.",
   "slug": "back-office-mise-en-place-argent-01M984P6",
   "target_branch": "feat/back-office-mise-en-place",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-07T12:43:13.558030+00:00"
 }

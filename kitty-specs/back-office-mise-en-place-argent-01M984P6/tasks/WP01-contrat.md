@@ -1,21 +1,24 @@
 ---
 work_package_id: WP01
-title: "Contrat : cinq opérations du prestataire"
+title: 'Contrat : cinq opérations du prestataire'
 dependencies: []
 requirement_refs:
-- "C-001"
-- "C-002"
-- "FR-014"
-- "FR-015"
-- "FR-016"
-- "FR-017"
-- "NFR-002"
-- "NFR-003"
+- C-001
+- C-002
+- FR-014
+- FR-015
+- FR-016
+- FR-017
+- NFR-002
+- NFR-003
 planning_base_branch: feat/back-office-mise-en-place
 merge_target_branch: feat/back-office-mise-en-place
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-mise-en-place. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-mise-en-place unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-mise-en-place-argent-01M984P6
+base_commit: 3ef5a89394fa0e140941308f7e4b53e6f4e73e7e
+created_at: '2026-12-07T12:43:21.333880+00:00'
 subtasks: [T001, T002, T003, T004, T005]
-phase: "Phase 1 - Contrat"
+phase: Phase 1 - Contrat
 agent: claude
 history:
 - timestamp: '2026-12-07T13:00:00Z'
@@ -24,18 +27,18 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: packages/contracts/
 create_intent:
-- "apps/api/test/integration/end-to-end/x-roles-cases/operator-console.cases.ts"
+- apps/api/test/integration/end-to-end/x-roles-cases/operator-console.cases.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "packages/contracts/openapi.yaml"
-- "packages/contracts/generated/**"
-- "packages/contracts/dart/**"
-- "tools/contract-stability/contract-baseline.json"
-- "tools/contract-stability/x-roles/roles.json"
-- "apps/back-office/src/generated/operation-roles.ts"
-- "apps/api/test/integration/end-to-end/x-roles-cases/operator-console.cases.ts"
-- "apps/api/test/integration/end-to-end/x-roles-cases/registry.ts"
+- packages/contracts/openapi.yaml
+- packages/contracts/generated/**
+- packages/contracts/dart/**
+- tools/contract-stability/contract-baseline.json
+- tools/contract-stability/x-roles/roles.json
+- apps/back-office/src/generated/operation-roles.ts
+- apps/api/test/integration/end-to-end/x-roles-cases/operator-console.cases.ts
+- apps/api/test/integration/end-to-end/x-roles-cases/registry.ts
 role: implementer
 tags: []
 tracker_refs: []
