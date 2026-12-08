@@ -1613,7 +1613,7 @@ vendeurs et le catalogue : la mission les ajoute.
   COM-05) : opérations et droits existants seulement, aucun ajout au contrat.
 - [x] /spec-kitty.plan (07/12/2026 ; aucune DM, aucun écart de sécurité ; relais, contrat et droits inchangés) Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
   permise ; export CSV côté navigateur, sans donnée personnelle de festivalier.
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (08/12/2026, `5ea8472a1` ; 5 lots : aides, ventes, événement, anomalies et demandes, carte ; fiche `docs/passation-bo14g/`)
 - [ ] spec-kitty next --agent claude --mission back-office-restes-servables-01M993VC
 - [ ] /spec-kitty.review --mission back-office-restes-servables-01M993VC
 - [ ] /spec-kitty.accept --mission back-office-restes-servables-01M993VC
