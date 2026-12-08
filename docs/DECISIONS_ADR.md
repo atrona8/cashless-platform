@@ -6098,8 +6098,10 @@ Décision du porteur : 08/12/2026 ADR-328
 - **Test de borne.** Contrat : tests figés `apps/api/test/unit/contracts/mission-14i-strip.ts` (un `x-roles` de plus ou un
   droit élargi ailleurs fait rougir) et base de stabilité `contract-baseline.json` ; code : `stand-calls.cases.ts`
   (superviseur d'un autre événement : `404`, événement `CLOSED` : `403`), matrice `x-roles` (`takeStandCall`,
-  `closeStandCall`, `setRoyaltyContestDelay`), isolement `royalty.cases.ts` ; bloc 14i de
-  `apps/api/test/integration/invariants-cloture/consignation.spec.ts` (à tenir par les lots suivants).
+  `closeStandCall`, `setRoyaltyContestDelay`), isolement `royalty.cases.ts` ; (4) sans écriture :
+  `apps/api/test/integration/royalty/royalty.spec.ts` (« les six écritures … laissent posting et journal_transaction
+  inchangés (NFR-002) »). [Corrigé à la revue post-fusion du 08/12/2026 : le bloc 14i annoncé dans
+  `invariants-cloture/consignation.spec.ts` n'a pas été écrit.]
 - **Fichiers à faire relire par une personne** : `tools/contract-stability/contract-baseline.json`,
   `tools/contract-stability/x-roles/roles.json` ; migrations 0112 à 0114 et `packages/ledger-sql/post-roles.sql` § 20
   (WP02) ; `stand-calls/` (périmètre du superviseur) et `royalty/` (transitions, délai) de l'API (WP03, WP04).
