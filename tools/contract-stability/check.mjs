@@ -204,7 +204,7 @@ export function listRemovals(baseline, candidate) {
   const out = [];
   for (const d of diff(baseline, candidate)) {
     const arrayPointer =
-      d.kind === 'REMOVE' && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
+      (d.kind === 'REMOVE' || d.kind === 'CHANGE') && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
     const before = resolvePointer(baseline, arrayPointer).value;
     const after = resolvePointer(candidate, arrayPointer).value;
     if (Array.isArray(before) && Array.isArray(after) && d.kind !== 'ADD') {
@@ -247,7 +247,7 @@ export function classify(baseline, candidate, whitelist, opts = {}) {
   const handled = [];
   const arrayPointers = new Set();
   for (const d of diff(baseline, candidate)) {
-    const p = d.kind === 'REMOVE' && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
+    const p = (d.kind === 'REMOVE' || d.kind === 'CHANGE') && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
     if (d.kind !== 'ADD') arrayPointers.add(p);
   }
   for (const pointer of arrayPointers) {

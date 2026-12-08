@@ -6829,6 +6829,206 @@ paths:
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
 
+  # ---------------------------------------------------------------- Console du prestataire (14f)
+  /operators/{operator_id}/dashboard:
+    get:
+      tags: [Organisation]
+      operationId: getOperatorDashboard
+      x-roles: [OPERATOR_ADMIN]
+      summary: Tableau de bord du prestataire
+      description: |
+        Indicateurs approchés du prestataire du chemin, calculés à la lecture (aucun stockage) : événements et
+        organisateurs en cours, achats du jour (jour local de chaque événement), terminaux en ligne ou hors ligne,
+        versements à traiter, alertes et événements en cours. Rôle : `OPERATOR_ADMIN` du prestataire. Un autre
+        prestataire : `404 NOT_FOUND`, jamais `403`. Aucune donnée personnelle.
+      x-process: public
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Indicateurs du prestataire.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorDashboard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/app-ledger:
+    get:
+      tags: [Organisation]
+      operationId: getOperatorAppLedger
+      x-roles: [OPERATOR_ADMIN]
+      summary: Grand livre de l'application cliente du prestataire (partiel, lecture)
+      description: |
+        Recharges de l'application cliente réussies par moyen de paiement et par événement, et recharges à
+        rembourser (anomalie `PSP_TOPUP_NOT_CREDITED` ouverte sur un achat du festivalier). Le mode de
+        l'application cliente est celui du prestataire, forcé à `NONE` en production. Numéro de téléphone masqué,
+        aucun autre champ personnel ; `to_refund.items` porte au plus 100 lignes, les plus récentes, `count` est le
+        total réel. Aucune action. Rôle : `OPERATOR_ADMIN` du prestataire ; un autre prestataire : `404 NOT_FOUND`,
+        jamais `403`.
+      x-process: public
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Grand livre de l'application cliente.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorAppLedger'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/email-settings:
+    get:
+      tags: [Organisation]
+      operationId: getOperatorEmailSettings
+      x-roles: [OPERATOR_ADMIN]
+      summary: Consulter le compte d'envoi des e-mails du prestataire
+      description: |
+        Réglages du compte d'envoi (serveur SMTP) du prestataire. Le mot de passe n'est JAMAIS rendu : seuls
+        `password_set` et `password_set_at` disent s'il est enregistré. Rien de réglé : `404 EMAIL_SETTINGS_NOT_SET`.
+        Rôle : `OPERATOR_ADMIN` du prestataire ; un autre prestataire : `404 NOT_FOUND`, jamais `403`.
+      x-process: public
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Réglages du compte d'envoi, sans mot de passe.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorEmailSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Organisation]
+      operationId: setOperatorEmailSettings
+      x-roles: [OPERATOR_ADMIN]
+      summary: Enregistrer le compte d'envoi des e-mails du prestataire
+      description: |
+        Crée ou remplace les réglages du compte d'envoi. `password` est facultatif : absent, le mot de passe déjà
+        enregistré est conservé ; premier enregistrement sans mot de passe : aucun mot de passe (l'essai est alors
+        refusé `409 SMTP_PASSWORD_MISSING`). Le mot de passe est scellé avant son stockage et n'apparaît dans aucune
+        réponse ni aucun journal. Exige une réauthentification récente de la personne connectée : l'API lit la
+        revendication `auth_time` du jeton d'accès vérifié ; absente, de plus de 300 secondes ou plus de 60 secondes
+        dans le futur : `401 REAUTH_REQUIRED`, avant tout effet (rien n'est écrit, la clé d'idempotence n'est pas
+        consommée). Journalisé
+        (`OPERATOR_EMAIL_SETTINGS_UPDATED`, champs changés nommés, jamais la valeur du mot de passe). Valeur hors
+        bornes : `422 VALIDATION_FAILED`. Rôle : `OPERATOR_ADMIN` du prestataire ; un autre prestataire :
+        `404 NOT_FOUND`, jamais `403`.
+      x-process: public
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperatorEmailSettingsUpdate'
+      responses:
+        '200':
+          description: Réglages enregistrés, sans mot de passe.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorEmailSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /operators/{operator_id}/email-settings/test:
+    post:
+      tags: [Organisation]
+      operationId: sendOperatorTestEmail
+      x-roles: [OPERATOR_ADMIN]
+      summary: Envoyer un e-mail d'essai avec le compte d'envoi du prestataire
+      description: |
+        Envoie un e-mail d'essai à l'adresse de la personne connectée (jamais à une adresse du corps : aucun
+        corps). Exige une réauthentification récente de la personne connectée : `auth_time` du jeton d'accès vérifié
+        absent, de plus de 300 secondes ou plus de 60 secondes dans le futur : `401 REAUTH_REQUIRED`, avant tout
+        effet (aucun envoi, aucune écriture, aucune clé d'idempotence consommée). Le serveur SMTP doit répondre en TLS (certificat vérifié) ; son nom est résolu et refusé si l'une des
+        adresses est privée, de bouclage, de lien local ou réservée (garde anti-SSRF) : `422 SMTP_HOST_NOT_ALLOWED`.
+        Aucun réglage : `409 EMAIL_SETTINGS_NOT_SET` ; aucun mot de passe : `409 SMTP_PASSWORD_MISSING` ; la
+        personne connectée n'a pas d'adresse e-mail : `409 RECIPIENT_MISSING`. Au plus 5 essais par fenêtre de
+        10 minutes et par prestataire : `429 RATE_LIMITED`. Un échec d'envoi n'est pas une erreur HTTP : `200` avec
+        `ok: false` et un `failure_code` ; le texte d'erreur du serveur n'est jamais rendu. Le résultat est
+        enregistré comme dernier essai et journalisé (`OPERATOR_TEST_EMAIL_SENT`). Rôle : `OPERATOR_ADMIN` du
+        prestataire ; un autre prestataire : `404 NOT_FOUND`, jamais `403`.
+      x-process: public
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Résultat de l'essai (réussi ou non).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorTestEmailResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   # ---------------------------------------------------------------- Personnes
   /operators/{operator_id}/users:
     get:
@@ -13116,6 +13316,20 @@ components:
           resynchroniser.
         - `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du
           bénéficiaire, versements en cours déduits (mission 9b).
+        - `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou
+          décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,
+          ADR-286).
+        - `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du
+          terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).
+        - `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas
+          encore enregistré de compte d'envoi des e-mails (14f).
+        - `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).
+        - `RECIPIENT_MISSING` (409) : la personne connectée n'a pas d'adresse e-mail, destinataire de l'essai (14f).
+        - `SMTP_HOST_NOT_ALLOWED` (422) : le nom du serveur SMTP se résout vers une adresse privée, de bouclage,
+          de lien local ou réservée (garde anti-SSRF) ; rien n'est envoyé (14f).
+        - `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès
+          absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer
+          (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).
       enum:
         - VALIDATION_FAILED
         - UNAUTHENTICATED
@@ -13211,6 +13425,13 @@ components:
         - SALE_LINES_INVALID
         - PAYOUT_EXCEEDS_ENTITLEMENT
         - GATEWAY_V2_ONLY
+        - PIN_TOO_WEAK
+        - VENDOR_NOT_ALLOWED
+        - EMAIL_SETTINGS_NOT_SET
+        - SMTP_PASSWORD_MISSING
+        - RECIPIENT_MISSING
+        - SMTP_HOST_NOT_ALLOWED
+        - REAUTH_REQUIRED
     PageMeta:
       type: object
       required: [next_cursor, has_more]
@@ -16932,11 +17153,16 @@ components:
         par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
         Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur
         `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
+        Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →
+        `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et
+        `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →
+        `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
       enum: [ADJUSTMENT, ANOMALY_RESOLUTION, WAIVE_SEQ_GAP, FORCE_CENTRAL_AUTHORITY, REINSTATE_MEDIA, PAYOUT, DEVICE_JOURNAL_IMPORT, KYC_REVOCATION, PSP_CONFIGURATION, EVENT_PSP_SELECTION,
              WALLET_UNBLOCK, CASH_DEPOSIT,
              EVENT_GO_LIVE, EVENT_SETTINGS_CHANGE, EVENT_OPERATOR_SETTINGS_CHANGE, PARTICIPATION_CHANGE, FEE_RULE_CHANGE,
              CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, JURISDICTION_LIMITS_CHANGE,
-             TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE, SALE_REVERSAL, DESK_DEBT_WRITEOFF]
+             TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE, SALE_REVERSAL, DESK_DEBT_WRITEOFF,
+             APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE, OFFLINE_LIMITS_CHANGE]
     ApprovalRequestStatus:
       type: string
       description: |
@@ -17392,6 +17618,318 @@ components:
         role: CASHIER
         scope_type: EVENT
         scope_id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+    OperatorDashboard:
+      type: object
+      additionalProperties: false
+      description: |
+        Indicateurs approchés du prestataire (14f), calculés à la lecture. Montants en unités mineures, par devise.
+      required: [generated_at, events_live, organizers_live, topups_today, devices, payouts_to_process,
+                 alerts, live_events]
+      properties:
+        generated_at:
+          $ref: '#/components/schemas/Timestamp'
+        events_live:
+          type: integer
+          minimum: 0
+        organizers_live:
+          type: integer
+          minimum: 0
+        topups_today:
+          type: array
+          description: Achats du jour par devise ; `app` = part faite par l'application cliente.
+          items:
+            type: object
+            additionalProperties: false
+            required: [currency, total, app]
+            properties:
+              currency:
+                $ref: '#/components/schemas/Currency'
+              total:
+                type: integer
+                format: int64
+                minimum: 0
+              app:
+                type: integer
+                format: int64
+                minimum: 0
+        devices:
+          type: object
+          additionalProperties: false
+          required: [online, offline]
+          properties:
+            online:
+              type: integer
+              minimum: 0
+            offline:
+              type: integer
+              minimum: 0
+        payouts_to_process:
+          type: object
+          additionalProperties: false
+          required: [to_validate, to_pay]
+          properties:
+            to_validate:
+              type: integer
+              minimum: 0
+            to_pay:
+              type: integer
+              minimum: 0
+        alerts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, count, event_id]
+            properties:
+              kind:
+                type: string
+                enum: [APP_TOPUP_TO_REFUND, EVENT_ENDED_STILL_LIVE]
+              count:
+                type: integer
+                minimum: 1
+              event_id:
+                type: [string, 'null']
+                format: uuid
+        live_events:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [event_id, name, organizer_id, organizer_name, ends_at, currency, topups_today,
+                       topups_today_app, open_anomalies]
+            properties:
+              event_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              organizer_id:
+                type: string
+                format: uuid
+              organizer_name:
+                type: string
+              ends_at:
+                $ref: '#/components/schemas/Timestamp'
+              currency:
+                $ref: '#/components/schemas/Currency'
+              topups_today:
+                type: integer
+                format: int64
+                minimum: 0
+              topups_today_app:
+                type: integer
+                format: int64
+                minimum: 0
+              open_anomalies:
+                type: integer
+                minimum: 0
+    OperatorAppLedger:
+      type: object
+      additionalProperties: false
+      description: |
+        Grand livre partiel de l'application cliente d'un prestataire (14f), en lecture. Montants en unités mineures.
+        `to_refund.items` : au plus 100 lignes, les plus récentes ; `count` = total réel. Aucun champ personnel autre
+        que le numéro masqué.
+      required: [generated_at, customer_app_mode, by_method, by_event, to_refund]
+      properties:
+        generated_at:
+          $ref: '#/components/schemas/Timestamp'
+        customer_app_mode:
+          type: string
+          description: Mode de l'application cliente du prestataire ; `NONE` en production.
+          enum: [NONE, MEDIA_TOPUP, MEDIA_TOPUP_QR, APP_WALLET]
+        by_method:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [method, currency, succeeded_amount, count]
+            properties:
+              method:
+                type: string
+                enum: [WAVE, ORANGE_MONEY, CARD]
+              currency:
+                $ref: '#/components/schemas/Currency'
+              succeeded_amount:
+                type: integer
+                format: int64
+                minimum: 0
+              count:
+                type: integer
+                minimum: 0
+        by_event:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [event_id, name, status, currency, succeeded_amount, pending_amount]
+            properties:
+              event_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              status:
+                $ref: '#/components/schemas/EventStatus'
+              currency:
+                $ref: '#/components/schemas/Currency'
+              succeeded_amount:
+                type: integer
+                format: int64
+                minimum: 0
+              pending_amount:
+                type: integer
+                format: int64
+                minimum: 0
+        to_refund:
+          type: object
+          additionalProperties: false
+          required: [total, count, items]
+          properties:
+            total:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [currency, amount]
+                properties:
+                  currency:
+                    $ref: '#/components/schemas/Currency'
+                  amount:
+                    type: integer
+                    format: int64
+                    minimum: 0
+            count:
+              type: integer
+              minimum: 0
+            items:
+              type: array
+              maxItems: 100
+              items:
+                type: object
+                additionalProperties: false
+                required: [anomaly_id, topup_id, event_id, method, currency, amount, confirmed_at,
+                           phone_masked, failure_reason]
+                properties:
+                  anomaly_id:
+                    type: string
+                    format: uuid
+                  topup_id:
+                    type: string
+                    format: uuid
+                  event_id:
+                    type: string
+                    format: uuid
+                  method:
+                    type: string
+                    enum: [WAVE, ORANGE_MONEY, CARD]
+                  currency:
+                    $ref: '#/components/schemas/Currency'
+                  amount:
+                    $ref: '#/components/schemas/Amount'
+                  confirmed_at:
+                    $ref: '#/components/schemas/Timestamp'
+                  phone_masked:
+                    type: [string, 'null']
+                    description: Numéro masqué (indicatif, 2 chiffres, `•••`, 4 derniers en groupes).
+                  failure_reason:
+                    type: [string, 'null']
+    OperatorEmailSettings:
+      type: object
+      additionalProperties: false
+      description: |
+        Compte d'envoi des e-mails d'un prestataire (14f). AUCUNE propriété de mot de passe : `password_set` dit
+        seulement s'il est enregistré.
+      required: [from_address, display_name, smtp_host, smtp_port, smtp_username, password_set,
+                 password_set_at, last_test, updated_at]
+      properties:
+        from_address:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 100
+          pattern: '^[^\r\n]*$'
+        smtp_host:
+          type: string
+          format: hostname
+          maxLength: 253
+        smtp_port:
+          type: integer
+          enum: [25, 465, 587, 2525]
+        smtp_username:
+          type: string
+          maxLength: 254
+        password_set:
+          type: boolean
+        password_set_at:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        last_test:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [tested_at, ok, failure_code]
+              properties:
+                tested_at:
+                  $ref: '#/components/schemas/Timestamp'
+                ok:
+                  type: boolean
+                failure_code:
+                  type: [string, 'null']
+                  enum: [AUTH_FAILED, CONNECTION_FAILED, TLS_REQUIRED, TIMEOUT, ADDRESS_REFUSED, null]
+            - type: 'null'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
+    OperatorEmailSettingsUpdate:
+      type: object
+      additionalProperties: false
+      description: |
+        Réglages du compte d'envoi (14f). `password` : facultatif, en écriture seule ; absent = mot de passe
+        conservé.
+      required: [from_address, display_name, smtp_host, smtp_port, smtp_username]
+      properties:
+        from_address:
+          type: string
+          format: email
+          maxLength: 254
+        display_name:
+          type: string
+          maxLength: 100
+          pattern: '^[^\r\n]*$'
+        smtp_host:
+          type: string
+          format: hostname
+          maxLength: 253
+        smtp_port:
+          type: integer
+          enum: [25, 465, 587, 2525]
+        smtp_username:
+          type: string
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+    OperatorTestEmailResult:
+      type: object
+      additionalProperties: false
+      description: Résultat d'un e-mail d'essai (14f). Le texte d'erreur du serveur n'est jamais rendu.
+      required: [ok, failure_code, tested_at, recipient_masked]
+      properties:
+        ok:
+          type: boolean
+        failure_code:
+          type: [string, 'null']
+          enum: [AUTH_FAILED, CONNECTION_FAILED, TLS_REQUIRED, TIMEOUT, ADDRESS_REFUSED, null]
+        tested_at:
+          $ref: '#/components/schemas/Timestamp'
+        recipient_masked:
+          type: string
+          description: Destinataire masqué, par exemple `a•••@exemple.sn`.
     StaffUserCreate:
       type: object
       required: [issuer, subject, display_name]

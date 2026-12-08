@@ -9,10 +9,12 @@ export interface ProblemMessage {
   detail: string;
 }
 
-export const MESSAGES: Record<Language, Record<ProblemCode, ProblemMessage>> = { fr, en } as Record<
-  Language,
-  Record<ProblemCode, ProblemMessage>
->;
+// `satisfies`, pas `as` : un code ajouté à `ProblemCode` (contrat) sans message dans messages.fr.json ou
+// messages.en.json ne compile pas. Avec `as`, il compilait, puis le filtre d'erreurs plantait sur `message.title` et
+// la requête restait pendue (14f : quatre codes de WP01 sans message, vus par WP04).
+const FR = fr satisfies Record<ProblemCode, ProblemMessage>;
+const EN = en satisfies Record<ProblemCode, ProblemMessage>;
+export const MESSAGES: Record<Language, Record<ProblemCode, ProblemMessage>> = { fr: FR, en: EN };
 
 export function pickLanguage(header: string | undefined): Language {
   if (!header) return 'fr';

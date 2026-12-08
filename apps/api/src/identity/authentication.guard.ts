@@ -81,6 +81,7 @@ export class AuthenticationGuard implements CanActivate {
       ),
       issuer: verified.issuer,
       subject: verified.subject,
+      authTime: verified.authTime,
     };
   }
 

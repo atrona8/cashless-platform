@@ -1,8 +1,11 @@
 import fr from './messages.fr.json';
 import en from './messages.en.json';
+import es from './messages.es.json';
+import it from './messages.it.json';
+import pt from './messages.pt.json';
 import type { Messages, TFunction } from '@/lib/i18n';
 
-export const SEARCH_MESSAGES: Messages = { fr, en };
+export const SEARCH_MESSAGES: Messages = { fr, en, es, it, pt };
 
 /** Libellé traduit d'une valeur d'énumération ; la valeur brute si la clé manque. */
 export function enumLabel(t: TFunction, prefix: string, value: string): string {

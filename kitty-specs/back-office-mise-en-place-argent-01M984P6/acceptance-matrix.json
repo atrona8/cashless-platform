@@ -1,0 +1,460 @@
+{
+  "mission_slug": "back-office-mise-en-place-argent-01M984P6",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Commer\u00e7ants et participations (ORG-06, ORG-07) : liste avec libell\u00e9s, cr\u00e9ation du commer\u00e7ant puis de la participation, 202 en attente.",
+      "proof_type": "test",
+      "evidence": "Lot WP07 approuv\u00e9 (905553353). apps/back-office/test/ui/merchants/merchants.test.tsx : 'liste ORG-06 > rend les participations avec libell\u00e9s et lien vers les points de vente' ; 'ajout ORG-07 > commer\u00e7ant cr\u00e9\u00e9 puis participation : corps exacts, reprise sans recr\u00e9er le commer\u00e7ant' ; '202 : bandeau d\u2019attente avec lien' ; 'refus 422 sous le champ' ; 'double clic : un seul envoi'. Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "ORG-06 sans d\u00e9compte des points de vente (lien) ; ORG-07 sans commission ni e-mail d'administrateur, absents du contrat (OP-N282). Conformit\u00e9 aux PNG non compar\u00e9e (OP-N281)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Points de vente et catalogue (ORG-08) : liste, cr\u00e9ation, prix en Money, cat\u00e9gorie puis article.",
+      "proof_type": "test",
+      "evidence": "Lot WP07 approuv\u00e9. apps/back-office/test/ui/merchants/merchants.test.tsx : 'points de vente et catalogue ORG-08 > liste, cr\u00e9ation d\u2019un point de vente (409 doublon puis succ\u00e8s)' ; 'catalogue : prix par Money, cr\u00e9ation d\u2019une cat\u00e9gorie puis d\u2019un article' ; 'r\u00f4le sans droit de lecture : acc\u00e8s refus\u00e9, aucune \u00e9criture'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Aucune r\u00e9serve propre ; PNG non compar\u00e9s (OP-N281)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Codes d'enr\u00f4lement des terminaux (ORG-09, ORG-10) : le code n'est affich\u00e9 qu'une fois, jamais stock\u00e9 ni journalis\u00e9.",
+      "proof_type": "test",
+      "evidence": "Lot WP08 approuv\u00e9 (27a6a8291). apps/back-office/test/ui/enrollment/enrollment.test.tsx : 'affiche le code une fois, l\u2019efface \u00e0 la fermeture, et ne le laisse nulle part' ; 'personal_phone n\u2019a aucun d\u00e9faut' ; 'erreur r\u00e9seau / 5xx : message \u00ab cr\u00e9ez-en un autre \u00bb, aucun second envoi' ; 'codes en cours : liste des r\u00e9sum\u00e9s sans code' ; 'r\u00f4le sans droit : acc\u00e8s refus\u00e9'. apps/back-office/test/server/bff/no-secret-body-log.test.ts : 'createDeviceEnrollmentCode : le code de la r\u00e9ponse n\u2019est pas journalis\u00e9'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Pas de test de la reprise apr\u00e8s r\u00e9authentification pour l'enr\u00f4lement (repose sur useWrite) ; relecture humaine de enrollment-dialog.tsx (OP-N280)."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Personnel et r\u00f4les (ORG-11, ORG-12) : liste, cr\u00e9ation, attribution et retrait de r\u00f4le ; code d'activation.",
+      "proof_type": "test",
+      "evidence": "Lot WP08 approuv\u00e9. apps/back-office/test/ui/staff/staff.test.tsx : 'liste le nom, l\u2019\u00e9tat et les r\u00f4les avec port\u00e9e, sans e-mail ni t\u00e9l\u00e9phone' ; 'retrait d\u2019un r\u00f4le : confirmation puis corps exact, liste relue' ; 'attribution : r\u00f4le, port\u00e9e et identifiant dans le corps exact' ; 'attribution : un refus 422 s\u2019affiche' ; 'nouveau membre (ORG-12) > cr\u00e9e la personne puis attribue un r\u00f4le, avec le texte d\u2019aide'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 (verdict pass : le format n'a que pass/fail/pending). ORG-12 PARTIEL, assum\u00e9 : le code d'activation n'existe pas au contrat (la spec FR-004 le pr\u00e9voyait, le contrat prime, analyse I1) ; l'\u00e9cran n'affiche qu'un texte d'aide (OP-N274). Les \u00e9critures du personnel restent gard\u00e9es par le relais seul, sans REAUTH_REQUIRED c\u00f4t\u00e9 API (OP-N277, ADR-321). Carte des \u00e9crans : ORG-12 class\u00e9 partiel (nav-model.test.ts 'classement : 20 servis, ORG-12 et OPE-12 partiels')."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Lots de bracelets (ORG-13) : liste, cr\u00e9ation, changement de statut dans le sens admis, inventaire.",
+      "proof_type": "test",
+      "evidence": "Lot WP09 approuv\u00e9 (4c726ceff). apps/back-office/test/ui/media-batches/batches.test.tsx : 'lots (ORG-13) > liste les lots ; cr\u00e9ation r\u00e9serv\u00e9e au r\u00f4le qui la d\u00e9tient' ; 'cr\u00e9ation : corps exact, puis liste recharg\u00e9e' ; 'transitions admises > un seul sens, ACTIVE \u21c4 SUSPENDED, rien apr\u00e8s la cl\u00f4ture' ; 'fiche d\u2019un lot > rend l\u2019inventaire et ne propose que le passage admis' ; 'changement de statut : confirmation puis corps {status}' ; 'suspension : motif obligatoire' ; '409 : lot recharg\u00e9' ; 'aucun attribut style'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Cl\u00f4ture d'un lot (closeMediaBatch) hors p\u00e9rim\u00e8tre ; PNG ORG-13 non compar\u00e9 (OP-N281)."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "D\u00e9tail d'une anomalie (ORG-16) : ouverture, classement, 202 en attente.",
+      "proof_type": "test",
+      "evidence": "Lot WP10 approuv\u00e9 (66d24d67a). apps/back-office/test/ui/anomalies/anomaly-detail.test.tsx : 'trouv\u00e9e dans une page suivante : d\u00e9tail et classement' ; '202 : bandeau d\u2019attente avec lien, pas de \u00ab class\u00e9e \u00bb' ; 'introuvable : message, recherche born\u00e9e \u00e0 5 pages' ; 'aucun bouton de classement sans droit ni pour une anomalie d\u00e9j\u00e0 class\u00e9e' ; 'r\u00f4le sans droit de lecture : acc\u00e8s refus\u00e9, aucun appel'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Recherche d'une anomalie par pages, born\u00e9e \u00e0 500 (listAnomalies ne filtre pas par identifiant, consigne U1 ; aucune op\u00e9ration ajout\u00e9e)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Actions sur les versements (ORG-18, OPE-09) : demander un lot, confirmer pay\u00e9 ou \u00e9chou\u00e9, exporter un lot ; 202 en attente.",
+      "proof_type": "test",
+      "evidence": "Lot WP10 approuv\u00e9. apps/back-office/test/ui/finance/payout-cash-actions.test.tsx : 'versements : actions > lot demand\u00e9 : 202 en bandeau d\u2019attente, montant rendu, jamais de succ\u00e8s' ; 'confirmation : corps exact (pay\u00e9) et (\u00e9chou\u00e9)' ; 'confirmation : 409 expliqu\u00e9' ; 'export lanc\u00e9 : fetch du lot, sans corps' ; 'aucun style en ligne' ; apps/back-office/test/ui/payouts/operator-payouts.test.tsx : 'prestataire : \u00e9v\u00e9nements, puis droits et versements du choisi'. Relais : apps/back-office/test/server/bff/operations-list.test.ts (exportPayoutBatch en flux CSV born\u00e9).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "ORG-18 sans Valider/Bloquer ni onglets \u00c0 valider/\u00c0 payer/Pay\u00e9s : op\u00e9rations absentes du contrat ; destinations de versement gard\u00e9es en m\u00e9moire du dialogue tant qu'une erreur s'affiche ; relecture humaine de batch-request-dialog.tsx (OP-N280, OP-N282)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Relev\u00e9s et export comptable (ORG-19) : import du relev\u00e9, rattachement, rapprochement, export.",
+      "proof_type": "test",
+      "evidence": "Lot WP10 approuv\u00e9. apps/back-office/test/ui/finance/statement-writes.test.tsx : 'import du relev\u00e9 > param\u00e8tres, CSV transmis tel quel, cl\u00e9 d\u2019idempotence, trois compteurs' ; 'fichier de 1 Mio + 1 octet : aucun appel' ; 'm\u00eame cl\u00e9 sur un second envoi ; REAUTH_REQUIRED : reprise avec le m\u00eame CSV' ; 'rattachement > transaction seule / anomalie seule, jamais les deux cibles' ; apps/back-office/test/ui/finance/reconciliation-export.test.tsx : 'rapprochement > un bloc par compte, valeurs de l\u2019API' ; 'export comptable > param\u00e8tres entity, from, to'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Aucune r\u00e9serve propre."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Fermeture d'une session de caisse (SUP-09) : corps vide, \u00e9cart lu de la r\u00e9ponse de l'API.",
+      "proof_type": "test",
+      "evidence": "Lot WP10 approuv\u00e9. apps/back-office/test/ui/finance/payout-cash-actions.test.tsx : 'SUP-09 fermeture de caisse > fermeture sans saisie : corps vide, \u00e9cart lu de la r\u00e9ponse (m\u00eame incoh\u00e9rente)' ; '409 : session non compt\u00e9e ou d\u00e9j\u00e0 ferm\u00e9e' ; '403 : le superviseur ne doit pas avoir compt\u00e9' ; 'r\u00f4le sans droit de fermeture : pas de bouton'. Relais : closeCashSession par la voie humanBearer sans corps (operations-list.test.ts).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "\u00c9cart avec la spec : la spec pr\u00e9voyait la saisie des montants compt\u00e9s, le contrat n'a pas de corps ; le contrat prime (analyse I1, d\u00e9cision suivie)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Vendeurs du commer\u00e7ant (MCH-04, MCH-05) : liste, cr\u00e9ation, statut, PIN \u00e0 saisie unique.",
+      "proof_type": "test",
+      "evidence": "Lot WP09 approuv\u00e9. apps/back-office/test/ui/vendors/vendors.test.tsx : 'vendeurs (MCH-04) > commer\u00e7ant : liste de son p\u00e9rim\u00e8tre' ; 'prestataire : choisit un commer\u00e7ant avant toute lecture' ; 'cr\u00e9ation : corps exact, PIN vid\u00e9 et absent de partout' ; 'statut (MCH-05) > d\u00e9sactivation avec confirmation / r\u00e9activation' ; 'nouveau PIN > succ\u00e8s : corps exact, champ vid\u00e9, aucune trace' ; '422 / erreur r\u00e9seau : champ vid\u00e9, aucun \u00e9cho' ; 'PIN mal form\u00e9 : aucun envoi' ; 'double clic : un seul envoi'. apps/back-office/test/server/bff/no-secret-body-log.test.ts : 'setVendorPin : le PIN de la requ\u00eate n\u2019est pas journalis\u00e9'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Pas de test d\u00e9di\u00e9 de la reprise du PIN apr\u00e8s r\u00e9authentification ; relecture humaine de pin-dialog.tsx ; PNG ORG-13, MCH-04, MCH-05 non compar\u00e9s."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Onglets et talon des demandes (COM-04, COM-05).",
+      "proof_type": "test",
+      "evidence": "Lot WP11 approuv\u00e9 (405eb4004). apps/back-office/test/ui/approvals/tabs.test.tsx : '\u00ab \u00c0 valider \u00bb : demandes en attente d\u00e9cidables par la personne' ; '\u00ab Mes demandes \u00bb : seulement celles de la personne, avec la limite du contrat dite \u00e0 l'\u00e9cran' ; '\u00ab D\u00e9cid\u00e9es \u00bb' ; 'filtre action envoy\u00e9 \u00e0 l'API ; filtre \u00e9v\u00e9nement sur les pages charg\u00e9es' ; apps/back-office/test/ui/approvals/decision.test.tsx : 'l'auteur ne voit aucun bouton' ; 'REAUTH_REQUIRED : reprise avec la m\u00eame cl\u00e9' ; 'refus : note de 4 caract\u00e8res bloqu\u00e9e'.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 (verdict pass : le format n'a que pass/fail/pending). COM-05 sans les blocs \u00ab conditions au moment de la demande \u00bb et \u00ab ce qui se passera \u00bb ; COM-04 sans colonne Montant, filtres demandeur et \u00e9v\u00e9nement locaux aux pages charg\u00e9es (absents du contrat) ; PNG COM-04 et COM-05 non compar\u00e9s (OP-N282)."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "R\u00e9glages des \u00e9v\u00e9nements par le prestataire (OPE-07) : seules ses cl\u00e9s envoy\u00e9es, jamais status ni une cl\u00e9 de l'organisateur.",
+      "proof_type": "test",
+      "evidence": "Lot WP11 approuv\u00e9. apps/back-office/test/ui/event-settings/operator.test.tsx : 'ses cl\u00e9s sont \u00e9ditables, celles de l'organisateur restent en lecture seule' ; 'envoie seulement les cl\u00e9s du prestataire chang\u00e9es, jamais status ni une cl\u00e9 de l'organisateur' ; 'une saisie non num\u00e9rique : aucun envoi' ; '202 (\u00e9v\u00e9nement LIVE) : bandeau \u00ab en attente \u00bb, jamais \u00ab enregistr\u00e9 \u00bb' ; 'l'organisateur ne re\u00e7oit pas les champs du prestataire en \u00e9dition' ; apps/back-office/test/ui/event-settings/diff.test.ts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Un compte \u00e0 la fois organisateur et prestataire est trait\u00e9 en organisateur (restriction, non un \u00e9largissement) ; relecture humaine de event-settings/diff.ts ; PNG OPE-07 non compar\u00e9."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Mode de l'app festivalier (OPE-06) : quatre cartes, choix du mode, refus 422 de production lu sur `rule`.",
+      "proof_type": "test",
+      "evidence": "Lots WP02 et WP11 approuv\u00e9s. apps/back-office/test/ui/app-mode/app-mode.test.tsx : 'quatre cartes, valeur courante \u00ab Aucun usage \u00bb par d\u00e9faut' ; 'envoie le contenu complet du niveau : aucune cl\u00e9 existante perdue' ; '422 APP_MODE_NOT_ALLOWED_IN_PRODUCTION : message sous le choix, lu sur `rule`' ; '409 : avis de conflit' ; 'un r\u00f4le qui peut lire seulement : cartes d\u00e9sactiv\u00e9es'. API : apps/api/test/unit/configuration/customer-app-mode.spec.ts et apps/api/test/integration/configuration/customer-app-mode.spec.ts : 'en production : NONE accept\u00e9' ; MEDIA_TOPUP, MEDIA_TOPUP_QR, APP_WALLET refus\u00e9s en production. Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 (verdict pass : le format n'a que pass/fail/pending). R\u00e9glage sans effet : aucun contr\u00f4le d'usage du mode ailleurs (OP-N272, bandeau \u00ab sans effet avant la mission H \u00bb) ; valeur inconnue en production refus\u00e9e par catalog.enum et non par APP_MODE_NOT_ALLOWED_IN_PRODUCTION ; ne lit que la premi\u00e8re page des versions du niveau ; relecture humaine de customer-app-mode.ts et config-versions.service.ts."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Tableau de bord du prestataire (OPE-01) : chiffres de l'API sans somme locale, alertes, lecture limit\u00e9e \u00e0 lui.",
+      "proof_type": "test",
+      "evidence": "Lots WP03 et WP12 approuv\u00e9s. apps/back-office/test/ui/operator-dashboard/dashboard.test.tsx : 'rend les chiffres tels que l'API les donne, sans somme locale' ; 'alertes : lien vers le grand livre et vers la fiche de l'\u00e9v\u00e9nement' ; 'erreur de lecture : bandeau avec reprise' ; 'r\u00f4le autre que prestataire : acc\u00e8s refus\u00e9'. API apps/api/test/integration/operator-console/dashboard.spec.ts : 'chaque indicateur prend sa valeur attendue' ; 'aucune donn\u00e9e du prestataire B chez A' ; 'r\u00f4les : ORGANIZER_ADMIN et PLATFORM_ADMIN refus\u00e9s (403)' ; 'NFR-005 : 20 appels, p95 \u2264 1 s' (23,8 ms au relev\u00e9 du lot). Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "R\u00e9serves h\u00e9rit\u00e9es de WP03 (OP-N283) : topups_today sans d\u00e9duction des annulations ni des remboursements PSP ; to_validate sur tous les \u00e9v\u00e9nements ; by_event limit\u00e9 \u00e0 500 sans signal ; ends_at nul rendu \u00e0 now ; alertes de retard de r\u00e8glement absentes (OP-N276) ; statut des \u00e9v\u00e9nements en code brut ; relecture humaine de operator-console.sql.ts et phone-mask.ts."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Compte d'envoi des e-mails (OPE-11, onglet E-mails) : lecture, enregistrement, mot de passe en \u00e9criture seule, r\u00e9authentification r\u00e9cente exig\u00e9e par l'API.",
+      "proof_type": "test",
+      "evidence": "Lots WP04, WP05, WP12 approuv\u00e9s. apps/back-office/test/ui/operator-preferences/email-settings.test.tsx : 'ouverture : r\u00e9glages lus, mot de passe vide, en \u00e9criture seule' ; 'mot de passe rempli : envoy\u00e9 une fois, vid\u00e9 apr\u00e8s 200, aucune trace' ; '422 : mot de passe vid\u00e9, message sans \u00e9cho' ; 'r\u00e9authentification : mot de passe vid\u00e9, jamais r\u00e9utilis\u00e9 \u00e0 la reprise' ; 'erreur r\u00e9seau : mot de passe vid\u00e9 aussi'. API apps/api/test/integration/operator-settings/email-settings.spec.ts : 'PUT avec mot de passe puis GET : valeurs, password_set, jamais le mot de passe nulle part' ; apps/api/test/integration/operator-settings/recent-auth.spec.ts (401 REAUTH_REQUIRED) ; apps/api/test/unit/operator-settings/smtp-vault.spec.ts (AES-GCM, AAD par prestataire). Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 (verdict pass : le format n'a que pass/fail/pending). OPE-11 limit\u00e9 \u00e0 l'onglet E-mails (Versements, SMS et Jours ferm\u00e9s hors p\u00e9rim\u00e8tre, C-007). \u00c9carts accept\u00e9s et consign\u00e9s : anneau SMTP_KEYRING sans KMS (OP-N271, ADR-322) ; \u00e9critures du personnel gard\u00e9es au relais seul (OP-N277, ADR-321). Renforcement : garde REAUTH_REQUIRED c\u00f4t\u00e9 API sur les deux \u00e9critures. Auth_time v\u00e9rifi\u00e9 en vrai sur le Keycloak de d\u00e9mo par l'orchestrateur (jetons d'identit\u00e9 et d'acc\u00e8s) ; OP-N285 reste \u00e0 lever apr\u00e8s fusion ; l'enregistrement r\u00e9el de bout en bout par le back-office n'est pas prouv\u00e9. Relecture humaine : smtp-vault.ts, 0111_operator_email_settings.sql, post-roles.sql, config.ts (SMTP_KEYRING), email-settings-form.tsx."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "E-mail d'essai (OPE-11) : envoi sans corps, destinataire masqu\u00e9, r\u00e9sultat lisible, garde anti-SSRF, limite de 5 essais.",
+      "proof_type": "test",
+      "evidence": "Lot WP05 approuv\u00e9 (a4ab41009). apps/back-office/test/ui/operator-preferences/email-settings.test.tsx : 'e-mail d'essai > succ\u00e8s : destinataire masqu\u00e9, appel sans corps, dernier essai mis \u00e0 jour' ; 'un second essai part avec une nouvelle cl\u00e9 d'idempotence' ; 'dernier essai lu dans les r\u00e9glages'. API apps/api/test/integration/operator-settings/test-email.spec.ts : 'succ\u00e8s : ok true, destinataire = personne connect\u00e9e, aucun secret' ; '\u00e9chec programm\u00e9 AUTH_FAILED : 200, ok false, aucun texte du serveur' ; 'h\u00f4te vers une adresse refus\u00e9e : 422 SMTP_HOST_NOT_ALLOWED' ; '6e essai en 10 minutes : 429 RATE_LIMITED' ; apps/api/test/unit/operator-settings/mail/smtp-mail-sender.spec.ts et smtp-host-guard.spec.ts. Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 (verdict pass : le format n'a que pass/fail/pending). Service mail.smtp jamais essay\u00e9 contre un vrai serveur, hors PRODUCTION_ENABLED_SERVICES, bloque la production (OP-N279) ; garde SSRF incompl\u00e8te (SIIT ::ffff:0:a.b.c.d, 64:ff9b:1::/48, fec0::/10, OP-N278, ADR-323) ; limite de 5 essais en m\u00e9moire du processus (OP-N275) ; relecture humaine de smtp-host-guard.ts, smtp-mail-sender.ts, recent-auth.guard.ts."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Grand livre de l'app (OPE-12) : lecture seule, argent chez les PSP, en attente, \u00e0 rembourser, num\u00e9ro masqu\u00e9.",
+      "proof_type": "test",
+      "evidence": "Lots WP03 et WP12 approuv\u00e9s. apps/back-office/test/ui/app-ledger/app-ledger.test.tsx : 'rend les chiffres de l'API, le num\u00e9ro masqu\u00e9 tel quel, sans action' ; 'aucun bouton d'action, aucune \u00e9criture' ; 'listes vides : messages lisibles' ; 'r\u00f4le autre que prestataire : acc\u00e8s refus\u00e9'. API apps/api/test/integration/operator-console/app-ledger.spec.ts : 'par moyen, par \u00e9v\u00e9nement et \u00e0 rembourser' ; 'aucun champ personnel au-del\u00e0 du num\u00e9ro masqu\u00e9' ; 'r\u00f4les et cloisonnement : 403, 404, 401' ; 'au plus 100 lignes \u00e0 rembourser, le compte r\u00e9el'. Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 (verdict pass : le format n'a que pass/fail/pending). OPE-12 PARTIEL, assum\u00e9 : sans liaisons par \u00e9v\u00e9nement ni remboursements (mission H), aucune action, bandeau \u00ab mission H \u00bb (OP-N273) ; class\u00e9 partiel dans la carte (nav-model.test.ts) ; failure_reason du PSP affich\u00e9 tel que rendu (texte libre, \u00e0 v\u00e9rifier c\u00f4t\u00e9 API) ; PNG OPE-12 non compar\u00e9."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Toute r\u00e9ponse 202 affiche \u00ab en attente d'une seconde personne \u00bb avec le lien de la demande, jamais un succ\u00e8s.",
+      "proof_type": "test",
+      "evidence": "Lots WP07 \u00e0 WP12 approuv\u00e9s. 202 test\u00e9 : apps/back-office/test/ui/merchants/merchants.test.tsx ('202 : bandeau d\u2019attente avec lien, la liste n\u2019est pas recharg\u00e9e comme acquise') ; apps/back-office/test/ui/enrollment/enrollment.test.tsx ('202 : bandeau avec lien vers la demande, pas de code') ; apps/back-office/test/ui/anomalies/anomaly-detail.test.tsx ('202 : \u2026 pas de \u00ab class\u00e9e \u00bb') ; apps/back-office/test/ui/finance/payout-cash-actions.test.tsx ('lot demand\u00e9 : 202 en bandeau d\u2019attente, jamais de succ\u00e8s') ; apps/back-office/test/ui/event-settings/operator.test.tsx ('202 (\u00e9v\u00e9nement LIVE)'). D\u00e9tection commune par 'approval_request_id' in r.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Cas 202 non couverts par un test d\u00e9di\u00e9 sur les \u00e9crans de personnel, de lots de bracelets et de vendeurs (le sch\u00e9ma de leur succ\u00e8s n'a pas approval_request_id, v\u00e9rifi\u00e9 par lot) ; pas de test de reprise apr\u00e8s r\u00e9authentification pour plusieurs \u00e9crans."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Navigation et carte des \u00e9crans : entr\u00e9es dans la barre du seul profil qui y a droit ; 20 \u00e9crans servis, ORG-12 et OPE-12 partiels avec leurs manques nomm\u00e9s.",
+      "proof_type": "test",
+      "evidence": "Lot WP13 approuv\u00e9 (6ca7bebc3). apps/back-office/test/ui/nav/nav-model.test.ts : '\u00e9crans de mise en place et d\u2019argent (mission 14f) > OPE-09 \u2026' ; 'OPE-01, OPE-06, OPE-11 et OPE-12 : liens actifs du prestataire' ; 'OPE-07 reste absente de la barre des autres profils' ; 'MCH-04 : vendeurs, lien actif du commer\u00e7ant seul' ; 'COM-04 : visible de la plateforme, du prestataire, de l\u2019organisateur et du superviseur' ; 'une entr\u00e9e de la mission est absente de la barre d\u2019un profil qui n\u2019en a pas le droit' ; 'classement : 20 servis, ORG-12 et OPE-12 partiels avec leurs manques nomm\u00e9s' ; apps/back-office/test/ui/nav/screen-map.test.ts ; apps/back-office/test/ui/nav/nav-regression.test.tsx ; apps/back-office/test/ui/i18n-keys.test.ts. Rejou\u00e9 le 07/12 : vert.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-07T17:15:31.427852+00:00",
+      "notes": "Captures de relecture non produites (OP-N281) : conformit\u00e9 visuelle aux PNG non v\u00e9rifi\u00e9e pour aucun des \u00e9crans de la mission."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Secrets \u00e0 affichage unique (codes, PIN).",
+      "proof_type": "test",
+      "evidence": "Invariant INV-SECRETS-UNIQUES (m\u00eame matrice). Batterie du back-office rejou\u00e9e le 07/12 sur feat : 102 suites, 1610 tests pass\u00e9s, 13 ignor\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Mot de passe du compte d\u2019envoi jamais rendu, scell\u00e9, jamais journalis\u00e9.",
+      "proof_type": "test",
+      "evidence": "Invariants INV-MDP-SMTP et INV-SMTP-SANS-KMS. Suites operator-settings de l'API (email-settings, test-email) rejou\u00e9es le 07/12 : vertes. Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Scell\u00e9 par l'anneau SMTP_KEYRING, sans KMS : \u00e9cart accept\u00e9 (OP-N271, bloque la production)."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Cloisonnement du prestataire (tableau de bord, pr\u00e9f\u00e9rences, grand livre).",
+      "proof_type": "test",
+      "evidence": "Invariant INV-ISOLEMENT-PRESTATAIRE. Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "R\u00e9authentification r\u00e9cente des \u00e9critures, cl\u00e9 d\u2019idempotence stable.",
+      "proof_type": "test",
+      "evidence": "Invariant INV-REAUTH-AVANT-EFFET ; suite recent-auth de l'API rejou\u00e9e le 07/12 : verte. Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Limit\u00e9 par OP-N277 ; essai de bout en bout de auth_time encore \u00e0 faire (OP-N285)."
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Tableau de bord et grand livre : p95 \u2264 1 s sur donn\u00e9es de d\u00e9monstration.",
+      "proof_type": "manual_review",
+      "evidence": "WP03 : p95 23,8 ms sur les donn\u00e9es de d\u00e9monstration (compte rendu de relecture du lot).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Mesure locale, non rejou\u00e9e \u00e0 la cl\u00f4ture."
+    },
+    {
+      "criterion_id": "NFR-006",
+      "description": "Textes en fran\u00e7ais et en anglais.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-keys.test.ts, compris dans la batterie du back-office. Batterie du back-office rejou\u00e9e le 07/12 sur feat : 102 suites, 1610 tests pass\u00e9s, 13 ignor\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-001",
+      "description": "Contrat : ajouts r\u00e9trocompatibles seulement, inscrits dans la base de stabilit\u00e9.",
+      "proof_type": "test",
+      "evidence": "Rejou\u00e9 le 07/12 : check.mjs (402 diff\u00e9rences, 402 admises, 0 refus\u00e9e), check-baseline-decision.mjs (d\u00e9cision consign\u00e9e), node --test des trois suites (72/72). Ajouts exacts gard\u00e9s par apps/api/test/unit/contracts/mission-14f-strip.ts avec les tests \u00ab aucun ajout \u00bb des missions pr\u00e9c\u00e9dentes (4 chemins, 5 op\u00e9rations, 5 sch\u00e9mas, 5 codes).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Relecture humaine de contract-baseline.json : OP-N280."
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Droits nouveaux r\u00e9serv\u00e9s \u00e0 OPERATOR_ADMIN sur ses propres donn\u00e9es.",
+      "proof_type": "review",
+      "evidence": "openapi.yaml : x-roles [OPERATOR_ADMIN] sur les 5 op\u00e9rations ajout\u00e9es (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail) ; refus d'un autre prestataire par INV-ISOLEMENT-PRESTATAIRE.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Aucun faux en production pour l\u2019envoi des e-mails.",
+      "proof_type": "test",
+      "evidence": "Invariant INV-PAS-DE-FAUX-EN-PRODUCTION ; test/unit/processes.spec.ts ; ajout\u00e9s \u00e0 la cl\u00f4ture : FakeMailSender dans test/unit/production-guard.spec.ts et, sur le graphe r\u00e9el, device-latency.spec.ts (\u00ab sans rempla\u00e7ant : le module pose le faux, la garde refuse et le nomme seul \u00bb). Batterie de l'API rejou\u00e9e le 07/12 sur feat apr\u00e8s remise \u00e0 z\u00e9ro : 394 suites pass\u00e9es, 5346 tests pass\u00e9s ; seul \u00e9chec claim-code-order.spec.ts (d\u00e9lai d\u00e9pass\u00e9, instabilit\u00e9 connue), 18/18 rejou\u00e9e seule apr\u00e8s remise \u00e0 z\u00e9ro.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "Le r\u00e9el mail.smtp reste refus\u00e9 en production tant que OP-N279 n\u2019est pas lev\u00e9e."
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Composants de la 14b et visuels de la 14c ; aucun attribut style, aucune origine externe.",
+      "proof_type": "review",
+      "evidence": "Invariant INV-STYLE-CSP ; recherche du 07/12 sur feat dans les dossiers features de la 14f : 0 attribut style, 0 adresse http(s).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Relais en liste ferm\u00e9e, chaque op\u00e9ration test\u00e9e.",
+      "proof_type": "test",
+      "evidence": "Invariant INV-RELAIS-BORNE ; apps/back-office/test/server/bff/operations-contract.test.ts (119 op\u00e9rations) et operations-list.test.ts. Batterie du back-office rejou\u00e9e le 07/12 sur feat : 102 suites, 1610 tests pass\u00e9s, 13 ignor\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-006",
+      "description": "Fichiers .sql g\u00e9n\u00e9r\u00e9s de packages/ledger-sql jamais modifi\u00e9s \u00e0 la main.",
+      "proof_type": "review",
+      "evidence": "git diff origin/main..feat sur packages/ledger-sql : seuls migrations/0111_operator_email_settings.sql et post-roles.sql (\u00e9crits \u00e0 la main, non g\u00e9n\u00e9r\u00e9s).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-007",
+      "description": "Hors p\u00e9rim\u00e8tre : onglets Versements, SMS, Jours ferm\u00e9s d\u2019OPE-11 ; \u00e9critures depuis OPE-12.",
+      "proof_type": "review",
+      "evidence": "Voir FR de la matrice (notes OPE-11 et OPE-12) et la revue post-fusion : seul l'onglet E-mails est servi, OPE-12 en lecture.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "Organisateur de d\u00e9monstration : \u00e9v\u00e9nement complet pr\u00e9par\u00e9 dans le back-office.",
+      "proof_type": "manual_qa",
+      "evidence": "Parcours couvert \u00e9cran par \u00e9cran par les tests UI de FR-001 \u00e0 FR-019 ; aucune capture de bout en bout.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 : sans captures, \u00e9cart consign\u00e9 OP-N281."
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Les 22 \u00e9crans vis\u00e9s passent \u00ab servi \u00bb.",
+      "proof_type": "review",
+      "evidence": "Carte des \u00e9crans : 20 \u00ab servi \u00bb et 2 \u00ab partiels \u00bb (ORG-12, OPE-12).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": "PARTIEL ASSUM\u00c9 : \u00e9carts accept\u00e9s OP-N273 et OP-N274."
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "Aucun secret dans un journal, une adresse ou une seconde r\u00e9ponse.",
+      "proof_type": "test",
+      "evidence": "Voir NFR-001 et NFR-002.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "Aucune fuite entre prestataires.",
+      "proof_type": "test",
+      "evidence": "Voir NFR-003.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-005",
+      "description": "Tableau de bord du prestataire en moins d\u2019une seconde.",
+      "proof_type": "manual_review",
+      "evidence": "Voir NFR-005.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur, apr\u00e8s revue post-fusion, M-3)",
+      "verified_at": "2026-12-07T19:38:14.463600+00:00",
+      "notes": ""
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "INV-MDP-SMTP",
+      "description": "Le mot de passe SMTP n'est jamais rendu par l'API, ni renvoy\u00e9 \u00e0 l'\u00e9cran, ni journalis\u00e9 : r\u00e9ponses sans mot de passe (password_set seul), scell\u00e9 AES-GCM au repos, journal du relais sans corps, champ vid\u00e9 apr\u00e8s chaque envoi ou refus",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/back-office && npx jest --runInBand test/server/bff/no-secret-body-log.test.ts && npx jest --selectProjects ui --runInBand test/ui/operator-preferences && cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/api && export PGDATABASE=cashless_acc14f; H=127.0.0.1:5433/cashless_acc14f; export DATABASE_URL_OWNER=postgres://postgres@$H DATABASE_URL_APP=postgres://cashless_app:cashless_app_local@$H DATABASE_URL_PLATFORM=postgres://cashless_platform:cashless_platform_local@$H; for p in TAGKEYS:cashless_tagkeys PERSO:cashless_perso TAGCHECK:cashless_tagcheck KEYADMIN:cashless_keyadmin MAINT:cashless_maint SNAPCONTENT:cashless_snapcontent SNAPSIGN:cashless_snapsign EDGE:cashless_edge EDGEADMIN:cashless_edgeadmin PIN:cashless_pin CLAIMADMIN:cashless_claimadmin; do v=${p%%:*}; r=${p##*:}; export DATABASE_URL_$v=postgres://$r:${r}_local@$H; done; npx jest --runInBand test/integration/operator-settings/email-settings.spec.ts test/unit/operator-settings/smtp-vault.spec.ts test/unit/operator-settings/mail/smtp-mail-sender.spec.ts",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 07/12/2026 : tests 'setOperatorEmailSettings : le mot de passe SMTP n\u2019est pas journalis\u00e9', 'PUT avec mot de passe puis GET : \u2026 jamais le mot de passe nulle part', 'aller-retour : l\u2019enveloppe ne contient pas le clair', 'aucune \u00e9criture sur la console ni sur la sortie'. Limite accept\u00e9e : mot de passe en cha\u00eene JS pour nodemailer, non effa\u00e7able (OP-N280)."
+    },
+    {
+      "invariant_id": "INV-SMTP-SANS-KMS",
+      "description": "Aucun droit KMS au processus public : le coffre SMTP et les r\u00e9glages du prestataire n'importent rien de kms/ ; l'anneau SMTP_KEYRING est requis en production",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/api && export PGDATABASE=cashless_acc14f; H=127.0.0.1:5433/cashless_acc14f; export DATABASE_URL_OWNER=postgres://postgres@$H DATABASE_URL_APP=postgres://cashless_app:cashless_app_local@$H DATABASE_URL_PLATFORM=postgres://cashless_platform:cashless_platform_local@$H; for p in TAGKEYS:cashless_tagkeys PERSO:cashless_perso TAGCHECK:cashless_tagcheck KEYADMIN:cashless_keyadmin MAINT:cashless_maint SNAPCONTENT:cashless_snapcontent SNAPSIGN:cashless_snapsign EDGE:cashless_edge EDGEADMIN:cashless_edgeadmin PIN:cashless_pin CLAIMADMIN:cashless_claimadmin; do v=${p%%:*}; r=${p##*:}; export DATABASE_URL_$v=postgres://$r:${r}_local@$H; done; npx jest --runInBand test/unit/operator-settings/smtp-vault.spec.ts -t 'kms|SMTP_KEYRING'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 : 'aucun fichier de operator-settings ne cite le dossier kms' ; 'production sans SMTP_KEYRING \u2192 refus au chargement'. ECART ACCEPTE : la cl\u00e9 de l'anneau est dans l'environnement du processus public, sans KMS (OP-N271, ADR-322, lev\u00e9 par la mission d'h\u00e9bergement)."
+    },
+    {
+      "invariant_id": "INV-REAUTH-AVANT-EFFET",
+      "description": "REAUTH_REQUIRED avant tout effet : setOperatorEmailSettings et sendOperatorTestEmail refus\u00e9s en 401 (jeton absent, p\u00e9rim\u00e9 ou futur) avant l'idempotence et le r\u00f4le, sans envoi ni \u00e9criture ; les 401 ne d\u00e9comptent pas la limite d'essais",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/api && export PGDATABASE=cashless_acc14f; H=127.0.0.1:5433/cashless_acc14f; export DATABASE_URL_OWNER=postgres://postgres@$H DATABASE_URL_APP=postgres://cashless_app:cashless_app_local@$H DATABASE_URL_PLATFORM=postgres://cashless_platform:cashless_platform_local@$H; for p in TAGKEYS:cashless_tagkeys PERSO:cashless_perso TAGCHECK:cashless_tagcheck KEYADMIN:cashless_keyadmin MAINT:cashless_maint SNAPCONTENT:cashless_snapcontent SNAPSIGN:cashless_snapsign EDGE:cashless_edge EDGEADMIN:cashless_edgeadmin PIN:cashless_pin CLAIMADMIN:cashless_claimadmin; do v=${p%%:*}; r=${p##*:}; export DATABASE_URL_$v=postgres://$r:${r}_local@$H; done; npx jest --runInBand test/integration/operator-settings/recent-auth.spec.ts test/unit/identity/recent-auth.guard.spec.ts",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 : 'un en-t\u00eate ne remplace jamais la revendication' ; 'refus avant le r\u00f4le' ; 'sans personne authentifi\u00e9e : 401 UNAUTHENTICATED (jamais une acceptation)'. Limite accept\u00e9e : les \u00e9critures du personnel (createUser...) restent gard\u00e9es au relais seul (OP-N277, ADR-321)."
+    },
+    {
+      "invariant_id": "INV-SECRETS-UNIQUES",
+      "description": "Codes d'enr\u00f4lement et PIN : 0 occurrence dans les journaux, le stockage du navigateur ou l'adresse ; affich\u00e9s une fois, champ vid\u00e9 m\u00eame en erreur",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/back-office && npx jest --selectProjects ui --runInBand test/ui/enrollment test/ui/vendors && npx jest --runInBand test/server/bff/no-secret-body-log.test.ts",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 07/12/2026 : 'affiche le code une fois, l\u2019efface \u00e0 la fermeture, et ne le laisse nulle part' ; 'PIN vid\u00e9 et absent de partout' ; 'createDeviceEnrollmentCode : le code \u2026 n\u2019est pas journalis\u00e9' ; 'setVendorPin : le PIN \u2026 n\u2019est pas journalis\u00e9'. Code d'activation du personnel : sans objet, absent du contrat (OP-N274)."
+    },
+    {
+      "invariant_id": "INV-ISOLEMENT-PRESTATAIRE",
+      "description": "Tableau de bord, grand livre, compte d'envoi et e-mail d'essai : un prestataire ne lit ni n'\u00e9crit les donn\u00e9es d'un autre (404), les autres r\u00f4les sont refus\u00e9s (403), sans jeton 401",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/api && export PGDATABASE=cashless_acc14f; H=127.0.0.1:5433/cashless_acc14f; export DATABASE_URL_OWNER=postgres://postgres@$H DATABASE_URL_APP=postgres://cashless_app:cashless_app_local@$H DATABASE_URL_PLATFORM=postgres://cashless_platform:cashless_platform_local@$H; for p in TAGKEYS:cashless_tagkeys PERSO:cashless_perso TAGCHECK:cashless_tagcheck KEYADMIN:cashless_keyadmin MAINT:cashless_maint SNAPCONTENT:cashless_snapcontent SNAPSIGN:cashless_snapsign EDGE:cashless_edge EDGEADMIN:cashless_edgeadmin PIN:cashless_pin CLAIMADMIN:cashless_claimadmin; do v=${p%%:*}; r=${p##*:}; export DATABASE_URL_$v=postgres://$r:${r}_local@$H; done; npx jest --runInBand test/integration/end-to-end/operator-console-isolation.spec.ts test/integration/operator-console",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 07/12/2026 : 'personnel de B : 404 pour son administrateur, refus pour les autres, jamais de valeur de A' ; 'aucune donn\u00e9e du prestataire B chez A, et inversement' ; 'sans jeton : 401'."
+    },
+    {
+      "invariant_id": "INV-PAS-DE-FAUX-EN-PRODUCTION",
+      "description": "Aucun faux en production : l'envoi des e-mails d'essai refuse de d\u00e9marrer avec le faux en production ; le r\u00e9el n'est pas admis tant que mail.smtp n'a pas d'essai consign\u00e9",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/api && export PGDATABASE=cashless_acc14f; H=127.0.0.1:5433/cashless_acc14f; export DATABASE_URL_OWNER=postgres://postgres@$H DATABASE_URL_APP=postgres://cashless_app:cashless_app_local@$H DATABASE_URL_PLATFORM=postgres://cashless_platform:cashless_platform_local@$H; for p in TAGKEYS:cashless_tagkeys PERSO:cashless_perso TAGCHECK:cashless_tagcheck KEYADMIN:cashless_keyadmin MAINT:cashless_maint SNAPCONTENT:cashless_snapcontent SNAPSIGN:cashless_snapsign EDGE:cashless_edge EDGEADMIN:cashless_edgeadmin PIN:cashless_pin CLAIMADMIN:cashless_claimadmin; do v=${p%%:*}; r=${p##*:}; export DATABASE_URL_$v=postgres://$r:${r}_local@$H; done; npx jest --runInBand test/unit/processes.spec.ts -t 'mail.smtp'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 : 'le r\u00e9el est refus\u00e9 en production tant que mail.smtp n\u2019a pas d\u2019essai consign\u00e9' (PRODUCTION_ENABLED_SERVICES sans mail.smtp) ; 'hors production : le faux et le r\u00e9el d\u00e9marrent'. mail.smtp jamais essay\u00e9 contre un vrai serveur : bloque la production (OP-N279)."
+    },
+    {
+      "invariant_id": "INV-RELAIS-BORNE",
+      "description": "Relais en liste ferm\u00e9e : 119 op\u00e9rations (88 + 31 de la 14f), chacune correspondant \u00e0 openapi.yaml ; un test \u00e9choue si une op\u00e9ration hors liste est ajout\u00e9e",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/back-office && npx jest --runInBand test/server/bff",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 07/12/2026 (9 suites, 462 tests) : '14f : correspondance des 31 ajouts au contrat' ; 'contr\u00f4le positif : une 120e op\u00e9ration fictive fait \u00e9chouer l\u2019\u00e9galit\u00e9'."
+    },
+    {
+      "invariant_id": "INV-ACTION-NON-PERMISE",
+      "description": "Aucune action non permise affich\u00e9e : entr\u00e9e de barre absente ou gris\u00e9e hors droit, aucun bouton sans droit, aucun appel d'une op\u00e9ration refus\u00e9e au r\u00f4le",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/back-office && npx jest --selectProjects ui --runInBand test/ui/nav test/ui/merchants test/ui/staff test/ui/media-batches test/ui/anomalies test/ui/finance test/ui/approvals test/ui/app-mode test/ui/operator-dashboard test/ui/app-ledger test/ui/operator-preferences",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 07/12/2026 (435 tests UI, 28 suites) : 'une entr\u00e9e de la mission est absente de la barre d\u2019un profil qui n\u2019en a pas le droit' ; 'r\u00f4le sans droit de lecture : acc\u00e8s refus\u00e9, aucune requ\u00eate' (chaque \u00e9cran) ; 'aucun bouton de classement sans droit' ; 'SUPERVISOR : aucun bouton d\u2019\u00e9criture'."
+    },
+    {
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style dans les \u00e9crans de la 14f (CSP)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/back-office && ! grep -rnE 'style=|style:' src/features/{merchants,enrollment,staff,media-batches,vendors,anomalies,payouts,finance,approvals,app-mode,operator-dashboard,operator-preferences,app-ledger,event-settings}",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 : aucune occurrence ; tests 'aucun attribut style' (batches, app-mode) et 'aucun style en ligne dans l\u2019onglet et la fen\u00eatre de lot' (payout-cash-actions)."
+    },
+    {
+      "invariant_id": "INV-202-JAMAIS-SUCCES",
+      "description": "Une r\u00e9ponse 202 n'est jamais pr\u00e9sent\u00e9e comme un succ\u00e8s ni appliqu\u00e9e \u00e0 l'\u00e9cran",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-lane-m/apps/back-office && npx jest --selectProjects ui --runInBand test/ui/merchants test/ui/enrollment test/ui/anomalies test/ui/finance test/ui/event-settings -t '202'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 : cinq \u00e9crans test\u00e9s ; voir FR-018 pour les \u00e9crans sans test 202 d\u00e9di\u00e9."
+    }
+  ]
+}

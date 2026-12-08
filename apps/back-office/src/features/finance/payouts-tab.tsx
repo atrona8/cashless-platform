@@ -9,7 +9,14 @@ import { LoadMore } from '@/components/load-more';
 import { ObjectLabel } from '@/components/object-label';
 import { Money } from '@/components/money';
 import { useCursorList } from '@/lib/api/use-cursor-list';
+import { Button } from '@/components/ui/button';
+import { BatchRequestDialog } from '@/features/payouts/batch-request-dialog';
+import { ConfirmPayoutDialog } from '@/features/payouts/confirm-payout-dialog';
+import { payoutsMessages } from '@/features/payouts/messages';
+import { PendingBatchBanner, type PendingBatch } from '@/features/payouts/pending-banner';
 import { useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
+import { CsvDownloadButton } from './csv-download';
 import { financeMessages } from './messages';
 import { FinanceTable } from './finance-table';
 import type { FinanceEvent } from './use-finance-event';
@@ -23,9 +30,18 @@ const STATUS_TONE: Record<Payout['status'], BadgeTone> = {
   FAILED: 'danger',
 };
 
-/** Lecture seule : ni lot, ni confirmation, ni échec (C-005). */
+/**
+ * Droits et versements ; actions (lot, confirmation, export) masquées sans droit : l'API reste seule juge.
+ * Un lot demandé répond `202` : bandeau d'attente, jamais « versé ». Montants toujours ceux de l'API.
+ */
 export function PayoutsTab({ event }: { event: FinanceEvent }) {
   const t = useT(financeMessages);
+  const tp = useT(payoutsMessages);
+  const { can } = useStaff();
+  const [requesting, setRequesting] = useState(false);
+  const [pendingBatch, setPendingBatch] = useState<PendingBatch | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [doneNotice, setDoneNotice] = useState(false);
   const [status, setStatus] = useState('');
   const ent = useCursorList<Entitlement>('listPayoutEntitlements', { ledger_id: event.ledger_id });
   const pay = useCursorList<Payout>('listPayouts', {
@@ -37,6 +53,17 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
   return (
     <div className="space-y-8">
       <section className="space-y-3">
+        {pendingBatch ? <PendingBatchBanner batch={pendingBatch} /> : null}
+        {doneNotice ? (
+          <p role="status" className="text-sm text-ink2">
+            {tp('confirm.done')}
+          </p>
+        ) : null}
+        {can('requestPayoutBatch') ? (
+          <Button onClick={() => setRequesting(true)} disabled={ent.items.length === 0}>
+            {tp('request.button')}
+          </Button>
+        ) : null}
         {ent.error ? <ErrorBanner error={ent.error} onRetry={ent.reload} /> : null}
         {ent.error ? null : (
           <Card>
@@ -140,6 +167,41 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                   header: t('payouts.failure'),
                   cell: (p) => p.failure_reason ?? t('cash.none'),
                 },
+                ...(can('confirmPayout') || can('exportPayoutBatch')
+                  ? [
+                      {
+                        key: 'actions',
+                        header: tp('actions'),
+                        cell: (p: Payout) => (
+                          <div className="flex flex-wrap items-start gap-2">
+                            {can('confirmPayout') && p.status === 'INITIATED' ? (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => {
+                                  setDoneNotice(false);
+                                  setConfirming(p.payout_id);
+                                }}
+                              >
+                                {tp('confirm.button')}
+                              </Button>
+                            ) : null}
+                            {can('exportPayoutBatch') ? (
+                              <CsvDownloadButton
+                                op="exportPayoutBatch"
+                                params={{
+                                  ledger_id: event.ledger_id,
+                                  approval_request_id: p.approval_request_id,
+                                }}
+                                label={tp('export.button')}
+                                fallbackName="lot-versements.csv"
+                              />
+                            ) : null}
+                          </div>
+                        ),
+                      },
+                    ]
+                  : []),
               ]}
               rows={pay.items}
               emptyText={pay.loading ? '…' : t('payouts.list.empty')}
@@ -149,6 +211,30 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
         )}
         <LoadMore hasMore={pay.hasMore} onLoadMore={pay.loadMore} loading={pay.loading} />
       </section>
+      {requesting ? (
+        <BatchRequestDialog
+          ledgerId={event.ledger_id}
+          currency={event.currency}
+          entitlements={ent.items}
+          onClose={() => setRequesting(false)}
+          onPending={(b) => {
+            setRequesting(false);
+            setPendingBatch(b);
+          }}
+        />
+      ) : null}
+      {confirming ? (
+        <ConfirmPayoutDialog
+          payoutId={confirming}
+          onClose={() => setConfirming(null)}
+          onDone={() => {
+            setConfirming(null);
+            setDoneNotice(true);
+            pay.reload();
+            ent.reload();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

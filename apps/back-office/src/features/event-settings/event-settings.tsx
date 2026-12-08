@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs } from '@/components/ui/tabs';
 import { ErrorBanner } from '@/components/error-banner';
 import { ObjectLabel } from '@/components/object-label';
-import { OrganizerOnly } from '@/components/organizer-only';
+import { AccessDenied } from '@/components/access-denied';
 import { PageHeader } from '@/components/page-header';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { RequireOperation } from '@/components/require-operation';
@@ -23,7 +23,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
-import { ORGANIZER_KEYS, updateBody, type Values } from './diff';
+import { keysOf, updateBody, type SettingsRole, type Values } from './diff';
 import { DATE_RE, TABS, UUID_RE, type FieldDef } from './fields';
 import { FieldView } from './field-view';
 import { EVENT_SETTINGS_MESSAGES as M } from './messages';
@@ -35,18 +35,31 @@ type Outcome = { kind: 'applied' } | { kind: 'pending'; approvalId: string } | n
 export function EventSettings({ eventId }: { eventId: string }) {
   return (
     <RequireOperation op="getResolvedEventConfig">
-      <OrganizerOnly>
+      <OrganizerOrOperator>
         <Body eventId={eventId} />
-      </OrganizerOnly>
+      </OrganizerOrOperator>
     </RequireOperation>
   );
+}
+
+/** Rôle réglé par la personne connectée : l'organisateur d'abord, sinon le prestataire (confort : l'API juge). */
+function roleOf(roles: ReadonlySet<string>): SettingsRole | null {
+  if (roles.has('ORGANIZER_ADMIN')) return 'ORGANIZER';
+  if (roles.has('OPERATOR_ADMIN')) return 'OPERATOR';
+  return null;
+}
+
+function OrganizerOrOperator({ children }: { children: React.ReactNode }) {
+  const { roles } = useStaff();
+  return roleOf(roles) ? <>{children}</> : <AccessDenied />;
 }
 
 function Body({ eventId }: { eventId: string }) {
   const t = useT(M);
   const locale = useLocale();
   const qc = useQueryClient();
-  const { operatorId, can } = useStaff();
+  const { operatorId, can, roles } = useStaff();
+  const role = roleOf(roles) ?? 'ORGANIZER';
   const [version, setVersion] = useState(0);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [conflict, setConflict] = useState(false);
@@ -131,6 +144,7 @@ function Body({ eventId }: { eventId: string }) {
         key={version}
         eventId={eventId}
         status={status}
+        role={role}
         locked={locked}
         valueOf={valueOf}
         onConflict={onConflict}
@@ -149,6 +163,7 @@ function Body({ eventId }: { eventId: string }) {
 function Form({
   eventId,
   status,
+  role,
   locked,
   valueOf,
   onConflict,
@@ -156,6 +171,7 @@ function Form({
 }: {
   eventId: string;
   status: string;
+  role: SettingsRole;
   locked: boolean;
   valueOf: (key: string) => unknown;
   onConflict: () => void;
@@ -166,7 +182,7 @@ function Form({
   const { operatorId } = useStaff();
   const [tab, setTab] = useState(TABS[0]!.key);
   const [initial] = useState<Values>(() =>
-    Object.fromEntries(ORGANIZER_KEYS.map((k) => [k, valueOf(k) ?? null])),
+    Object.fromEntries(keysOf(role).map((k) => [k, valueOf(k) ?? null])),
   );
   const [current, setCurrent] = useState<Values>(initial);
   const [local, setLocal] = useState<Record<string, string>>({});
@@ -190,7 +206,7 @@ function Form({
     if (p) setFailure(null);
   }, []);
 
-  const body = updateBody(initial, current);
+  const body = updateBody(initial, current, role);
   const nothing = Object.keys(body).length === 0;
 
   function validate(): Record<string, string> {
@@ -212,7 +228,9 @@ function Form({
       )
         e[key] = t('invalid.date');
       if (
-        (key === 'cash_refund_single_max' || key === 'reversal_window_minutes') &&
+        (key === 'cash_refund_single_max' ||
+          key === 'reversal_window_minutes' ||
+          role === 'OPERATOR') &&
         typeof v !== 'number'
       )
         e[key] = t('invalid.int');
@@ -251,8 +269,9 @@ function Form({
 
   const items = TABS.map((x) => ({ key: x.key, label: t(`tab.${x.key}`) }));
   const def = TABS.find((x) => x.key === tab) ?? TABS[0]!;
+  const mine = (f: FieldDef): boolean => f.organizer === (role === 'ORGANIZER');
   const editable = (f: FieldDef): boolean =>
-    f.organizer && !locked && (f.key !== 'funds_holder' || status === 'DRAFT');
+    mine(f) && !locked && (f.key !== 'funds_holder' || status === 'DRAFT');
 
   return (
     <form noValidate autoComplete="off" onSubmit={onSubmit}>
@@ -260,7 +279,9 @@ function Form({
       <Card className="mt-4">
         <CardContent>
           <p className="mb-3 text-xs text-ink3">
-            {t(`help.${tab === 'general' || tab === 'money' ? 'editable' : tab}`)}
+            {role === 'OPERATOR'
+              ? t('help.operator')
+              : t(`help.${tab === 'general' || tab === 'money' ? 'editable' : tab}`)}
           </p>
           <div className="space-y-4">
             {def.fields.map((f) => (
@@ -268,7 +289,8 @@ function Form({
                 key={f.key}
                 def={f}
                 editable={editable(f)}
-                value={f.organizer ? current[f.key] : valueOf(f.key)}
+                value={mine(f) ? current[f.key] : valueOf(f.key)}
+                showReadonly={!mine(f)}
                 error={local[f.key] ?? apiError(f.key)}
                 disabled={pending}
                 hint={
@@ -291,7 +313,7 @@ function Form({
           bffPost<Ok<'updateEvent'>>(
             'updateEvent',
             { operator_id: operatorId, event_id: eventId },
-            updateBody(initial, current),
+            updateBody(initial, current, role),
             { idempotencyKey },
           )
         }

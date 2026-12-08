@@ -37,13 +37,10 @@
     "profile": "COM",
     "title_fr": "Demandes d’approbation",
     "title_en": "Approval requests",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/approvals",
     "operations": ["listApprovalRequests"],
-    "manques": [
-      "trois onglets absents (à valider, mes demandes, décidées) : la page n'a qu'un filtre d'état",
-      "recherche, filtres par action et par événement, et colonne Montant absents"
-    ],
+    "manques": [],
     "nav": {
       "group": "control",
       "order": 0,
@@ -55,11 +52,10 @@
     "profile": "COM",
     "title_fr": "Détail d’une demande et décision",
     "title_en": "Request detail and decision",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/approvals/[approvalRequestId]",
     "operations": ["getApprovalRequest", "approveApprovalRequest", "rejectApprovalRequest"],
     "manques": [
-      "talon à deux signatures absent (prévu par WP05 de cette mission, pas encore fait)",
       "blocs « conditions au moment de la demande » et « ce qui se passera » absents"
     ],
     "nav": null
@@ -90,6 +86,17 @@
     "manques": [
       "aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée"
     ],
+    "nav": null
+  },
+  {
+    "id": "COM-08",
+    "profile": "COM",
+    "title_fr": "Notifications",
+    "title_en": "Notifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": [],
+    "manques": ["aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner"],
     "nav": null
   },
   {
@@ -222,14 +229,36 @@
     }
   },
   {
+    "id": "PLT-10",
+    "profile": "PLT",
+    "title_fr": "Administrateurs de la plateforme",
+    "title_en": "Platform administrators",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["grantRole", "revokeRole"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "PLT-11",
+    "profile": "PLT",
+    "title_fr": "Dette du guichet",
+    "title_en": "Desk debt",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["getDeskDebt", "requestDeskDebtWriteoff"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
     "id": "OPE-01",
     "profile": "OPE",
     "title_fr": "Tableau de bord du prestataire",
     "title_en": "Operator dashboard",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["aucune page ; indicateurs du prestataire absents du contrat"],
+    "classement": "servi",
+    "route": "/[locale]/dashboard",
+    "operations": ["getOperatorDashboard"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 0,
@@ -289,16 +318,10 @@
     "profile": "OPE",
     "title_fr": "App festivalier : mode et moyens de paiement",
     "title_en": "Attendee app: mode and payment methods",
-    "classement": "partiel",
-    "route": null,
-    "operations": [
-      "listPspConfigurations",
-      "createPspConfiguration",
-      "requestPspConfigurationChange"
-    ],
-    "manques": [
-      "moyens de paiement servis par BO-09 ; choix du mode de l'app non servi par une page"
-    ],
+    "classement": "servi",
+    "route": "/[locale]/app-mode",
+    "operations": ["listOperatorConfigVersions", "createOperatorConfigVersion"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 3,
@@ -310,12 +333,10 @@
     "profile": "OPE",
     "title_fr": "Réglages des événements (prestataire)",
     "title_en": "Event settings (operator)",
-    "classement": "partiel",
+    "classement": "servi",
     "route": null,
-    "operations": ["listOperatorConfigVersions", "createOperatorConfigVersion"],
-    "manques": [
-      "versions de configuration servies par BO-06 ; réglages par événement du prestataire non servis"
-    ],
+    "operations": ["getResolvedEventConfig", "updateEvent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 2,
@@ -349,8 +370,8 @@
     "profile": "OPE",
     "title_fr": "Versements du prestataire",
     "title_en": "Operator payouts",
-    "classement": "partiel",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/payouts",
     "operations": [
       "listPayouts",
       "listPayoutEntitlements",
@@ -358,9 +379,7 @@
       "requestPayoutBatch",
       "exportPayoutBatch"
     ],
-    "manques": [
-      "lecture seule dans l'onglet Versements de BO-12 (par événement) ; pas d'écran du prestataire ; actions non servies : valider, confirmer le virement, noter un échec, exporter"
-    ],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 6,
@@ -372,11 +391,11 @@
     "profile": "OPE",
     "title_fr": "Grand livre de l’app",
     "title_en": "App ledger",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
+    "classement": "partiel",
+    "route": "/[locale]/app-ledger",
+    "operations": ["getOperatorAppLedger"],
     "manques": [
-      "opération absente du contrat : grand livre de l'app (seule la réconciliation par événement existe)"
+      "liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran"
     ],
     "nav": {
       "group": "main",
@@ -389,17 +408,70 @@
     "profile": "OPE",
     "title_fr": "Préférences du prestataire",
     "title_en": "Operator preferences",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": [
-      "opération absente du contrat : préférences du prestataire (compte d'envoi des e-mails)"
-    ],
+    "classement": "servi",
+    "route": "/[locale]/preferences",
+    "operations": ["getOperatorEmailSettings", "setOperatorEmailSettings", "sendOperatorTestEmail"],
+    "manques": [],
     "nav": {
       "group": "control",
       "order": 2,
       "profiles": ["OPE"]
     }
+  },
+  {
+    "id": "OPE-13",
+    "profile": "OPE",
+    "title_fr": "Administrateurs et postes de personnalisation",
+    "title_en": "Administrators and personalization desks",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["grantRole", "revokeRole"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-14",
+    "profile": "OPE",
+    "title_fr": "Portefeuilles de l'app bloqués",
+    "title_en": "Blocked app wallets",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["requestWalletUnblock"],
+    "manques": ["aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-15",
+    "profile": "OPE",
+    "title_fr": "Identifications des clients",
+    "title_en": "Customer identifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["revokeKycVerification"],
+    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "OPE-16",
+    "profile": "OPE",
+    "title_fr": "Rapprochement du grand livre de l'app",
+    "title_en": "App ledger reconciliation",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
+    "id": "OPE-17",
+    "profile": "OPE",
+    "title_fr": "Règles de frais",
+    "title_en": "Fee rules",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["listFeeRules", "createFeeRule", "replaceFeeRule"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "ORG-01",
@@ -508,10 +580,10 @@
     "profile": "ORG",
     "title_fr": "Commerçants",
     "title_en": "Merchants",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/merchants",
     "operations": ["listMerchants", "listParticipations"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 1,
@@ -523,10 +595,10 @@
     "profile": "ORG",
     "title_fr": "Ajouter un commerçant",
     "title_en": "Add a merchant",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createMerchant", "createParticipation"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -534,10 +606,10 @@
     "profile": "ORG",
     "title_fr": "Points de vente et catalogue",
     "title_en": "Points of sale and catalogue",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/merchants/[participationId]",
     "operations": ["listPointsOfSale", "getCatalog", "createCatalogItem", "createPointOfSale"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {
@@ -545,12 +617,10 @@
     "profile": "ORG",
     "title_fr": "Terminaux",
     "title_en": "Terminals",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/devices",
-    "operations": ["listDevices", "listPhoneModels"],
-    "manques": [
-      "action non servie : code d'enrôlement (createDeviceEnrollmentCode non appelée) ; révocation seulement dans la fiche"
-    ],
+    "operations": ["listDevices", "listPhoneModels", "createDeviceEnrollmentCode"],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 2,
@@ -562,10 +632,10 @@
     "profile": "ORG",
     "title_fr": "Code d’enrôlement",
     "title_en": "Enrolment code",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/devices/enrollment-codes",
     "operations": ["createDeviceEnrollmentCode", "listDeviceEnrollmentCodes"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": null
   },
   {
@@ -573,10 +643,10 @@
     "profile": "ORG",
     "title_fr": "Personnel de l’événement",
     "title_en": "Event staff",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/staff",
     "operations": ["listUsers", "createUser", "grantRole", "revokeRole"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 3,
@@ -588,10 +658,10 @@
     "profile": "ORG",
     "title_fr": "Nouveau caissier : code d’activation",
     "title_en": "New cashier: activation code",
-    "classement": "manquant",
+    "classement": "partiel",
     "route": null,
     "operations": ["createUser"],
-    "manques": ["aucune page"],
+    "manques": ["code d'activation absent du contrat (mission E : connexion du personnel)"],
     "nav": null
   },
   {
@@ -599,17 +669,15 @@
     "profile": "ORG",
     "title_fr": "Bracelets : lots et inventaire",
     "title_en": "Wristbands: batches and inventory",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/media/batches",
     "operations": [
       "listMediaBatches",
       "createMediaBatch",
       "setMediaBatchStatus",
       "getMediaBatchInventory"
     ],
-    "manques": [
-      "aucune page de lots ; la liste des bracelets (BO-03) ne montre ni lots ni inventaire"
-    ],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 4,
@@ -638,12 +706,10 @@
     "profile": "ORG",
     "title_fr": "Détail d’une anomalie et résolution",
     "title_en": "Anomaly detail and resolution",
-    "classement": "partiel",
-    "route": null,
-    "operations": ["classifyAnomaly"],
-    "manques": [
-      "résolution par une boîte de dialogue de la liste (ORG-15), sans écran de détail ni talon à deux signatures"
-    ],
+    "classement": "servi",
+    "route": "/[locale]/anomalies/[anomalyId]",
+    "operations": ["listAnomalies", "classifyAnomaly"],
+    "manques": [],
     "nav": null
   },
   {
@@ -672,12 +738,15 @@
     "profile": "ORG",
     "title_fr": "Versements de l’organisateur",
     "title_en": "Organizer payouts",
-    "classement": "partiel",
+    "classement": "servi",
     "route": null,
-    "operations": ["listPayoutEntitlements", "listPayouts"],
-    "manques": [
-      "lecture seule dans l'onglet Versements de BO-12 ; actions non servies : valider, bloquer, débloquer, délais et confirmation"
+    "operations": [
+      "listPayoutEntitlements",
+      "listPayouts",
+      "requestPayoutBatch",
+      "exportPayoutBatch"
     ],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 7,
@@ -689,17 +758,48 @@
     "profile": "ORG",
     "title_fr": "Relevés et exports",
     "title_en": "Statements and exports",
-    "classement": "partiel",
+    "classement": "servi",
     "route": null,
     "operations": ["getPartyStatement", "exportAccounting"],
-    "manques": [
-      "onglets Relevé et Export de BO-12 ; pas de liste des relevés ni de génération PDF"
-    ],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 8,
       "profiles": ["ORG"]
     }
+  },
+  {
+    "id": "ORG-21",
+    "profile": "ORG",
+    "title_fr": "Identifications des clients de l'événement",
+    "title_en": "Event customer identifications",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["revokeKycVerification"],
+    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "nav": null
+  },
+  {
+    "id": "ORG-22",
+    "profile": "ORG",
+    "title_fr": "Rapprochement des relevés",
+    "title_en": "Statement reconciliation",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation", "getEventRemainingBalances"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
+  },
+  {
+    "id": "ORG-23",
+    "profile": "ORG",
+    "title_fr": "Dépôts d'espèces en banque",
+    "title_en": "Cash deposits to bank",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["requestCashDeposit"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "SUP-01",
@@ -813,17 +913,26 @@
     "profile": "SUP",
     "title_fr": "Sessions de caisse",
     "title_en": "Cash sessions",
-    "classement": "partiel",
+    "classement": "servi",
     "route": null,
     "operations": ["listCashSessions", "getCashSession", "closeCashSession"],
-    "manques": [
-      "lecture dans l'onglet Caisse de BO-12 ; action non servie : fermer la session (closeCashSession non appelée)"
-    ],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 6,
       "profiles": ["SUP"]
     }
+  },
+  {
+    "id": "SUP-10",
+    "profile": "SUP",
+    "title_fr": "Portefeuille d'un festivalier",
+    "title_en": "Customer wallet",
+    "classement": "manquant",
+    "route": null,
+    "operations": ["searchCustomerByPhone", "getWalletOverview", "getMediaAdmin", "blacklistMedia", "reportMediaLost", "recoverMedia"],
+    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "nav": null
   },
   {
     "id": "MCH-01",
@@ -874,10 +983,10 @@
     "profile": "MCH",
     "title_fr": "Vendeurs",
     "title_en": "Vendors",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/vendors",
     "operations": ["listVendors", "createVendor", "setVendorStatus", "setVendorPin"],
-    "manques": ["aucune page, alors que les opérations existent"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 2,
@@ -889,10 +998,10 @@
     "profile": "MCH",
     "title_fr": "Ajouter un vendeur",
     "title_en": "Add a vendor",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": ["createVendor"],
-    "manques": ["aucune page"],
+    "manques": [],
     "nav": null
   },
   {

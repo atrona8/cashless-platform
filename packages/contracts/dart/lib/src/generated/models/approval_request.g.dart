@@ -75,6 +75,10 @@ const _$ApprovalActionEnumMap = {
   ApprovalAction.tagKeyRetire: 'TAG_KEY_RETIRE',
   ApprovalAction.saleReversal: 'SALE_REVERSAL',
   ApprovalAction.deskDebtWriteoff: 'DESK_DEBT_WRITEOFF',
+  ApprovalAction.appPspSelection: 'APP_PSP_SELECTION',
+  ApprovalAction.eventSettle: 'EVENT_SETTLE',
+  ApprovalAction.eventClose: 'EVENT_CLOSE',
+  ApprovalAction.offlineLimitsChange: 'OFFLINE_LIMITS_CHANGE',
 };
 
 const _$ApprovalRequestStatusEnumMap = {
@@ -182,4 +186,11 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.saleLinesInvalid: 'SALE_LINES_INVALID',
   ProblemCode.payoutExceedsEntitlement: 'PAYOUT_EXCEEDS_ENTITLEMENT',
   ProblemCode.gatewayV2Only: 'GATEWAY_V2_ONLY',
+  ProblemCode.pinTooWeak: 'PIN_TOO_WEAK',
+  ProblemCode.vendorNotAllowed: 'VENDOR_NOT_ALLOWED',
+  ProblemCode.emailSettingsNotSet: 'EMAIL_SETTINGS_NOT_SET',
+  ProblemCode.smtpPasswordMissing: 'SMTP_PASSWORD_MISSING',
+  ProblemCode.recipientMissing: 'RECIPIENT_MISSING',
+  ProblemCode.smtpHostNotAllowed: 'SMTP_HOST_NOT_ALLOWED',
+  ProblemCode.reauthRequired: 'REAUTH_REQUIRED',
 };

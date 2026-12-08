@@ -1,0 +1,158 @@
+'use client';
+// ORG-11 : personnel et rôles. Liste par nom d'affichage seulement (ni e-mail ni téléphone) ; retrait d'un rôle
+// avec confirmation (`WriteDialog` : `useWrite`, réauthentification) ; attribution et création en dialogue.
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { DataTable } from '@/components/data-table';
+import { ErrorBanner } from '@/components/error-banner';
+import { LoadMore } from '@/components/load-more';
+import { PageHeader } from '@/components/page-header';
+import { RequireOperation } from '@/components/require-operation';
+import { WriteDialog } from '@/components/write-dialog';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { bffPost } from '@/lib/api/bff-client';
+import { useCursorList } from '@/lib/api/use-cursor-list';
+import { useCommonT, useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
+import type { components } from '@cashless/contracts';
+import { GrantRoleDialog } from './grant-role-dialog';
+import { STAFF_MESSAGES, enumLabel } from './messages';
+import { NewMemberDialog } from './new-member-dialog';
+
+type User = components['schemas']['StaffUser'];
+type Assignment = components['schemas']['RoleAssignment'];
+const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
+
+export function StaffScreen() {
+  return (
+    <RequireOperation op="listUsers">
+      <StaffList />
+    </RequireOperation>
+  );
+}
+
+function StaffList() {
+  const t = useT(STAFF_MESSAGES);
+  const tc = useCommonT();
+  const qc = useQueryClient();
+  const { can, operatorId } = useStaff();
+  const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
+  const [creating, setCreating] = useState(false);
+  const [granting, setGranting] = useState<User | null>(null);
+  const [revoking, setRevoking] = useState<{ user: User; assignment: Assignment } | null>(null);
+  if (!operatorId) return <Banner tone="info">{t('noOperator')}</Banner>;
+  const roleText = (a: Assignment): string =>
+    `${enumLabel(t, 'role', a.role)} (${enumLabel(t, 'scope', a.scope_type)})`;
+  return (
+    <>
+      <PageHeader
+        title={t('title')}
+        subtitle={t('subtitle')}
+        actions={
+          can('createUser') ? (
+            <Button onClick={() => setCreating(true)}>{t('new.open')}</Button>
+          ) : undefined
+        }
+      />
+      {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
+      {list.loading && list.items.length === 0 ? (
+        <p className="text-sm text-ink2">{tc('loading')}</p>
+      ) : !list.error ? (
+        <DataTable<User>
+          emptyText={t('empty')}
+          rows={list.items}
+          rowKey={(u) => u.user_id}
+          columns={[
+            { key: 'name', header: t('col.name'), cell: (u) => u.display_name },
+            {
+              key: 'status',
+              header: t('col.status'),
+              cell: (u) => (
+                <Badge tone={TONES[u.status] ?? 'neutral'}>
+                  {enumLabel(t, 'status', u.status)}
+                </Badge>
+              ),
+            },
+            {
+              key: 'roles',
+              header: t('col.roles'),
+              cell: (u) =>
+                u.role_assignments.length === 0 ? (
+                  t('noRole')
+                ) : (
+                  <ul className="space-y-1">
+                    {u.role_assignments.map((a) => (
+                      <li key={a.assignment_id} className="flex items-center gap-2">
+                        <span>{roleText(a)}</span>
+                        {can('revokeRole') ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`${t('revoke.open')} : ${roleText(a)} — ${u.display_name}`}
+                            onClick={() => setRevoking({ user: u, assignment: a })}
+                          >
+                            {t('revoke.open')}
+                          </Button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ),
+            },
+            {
+              key: 'actions',
+              header: t('col.actions'),
+              cell: (u) =>
+                can('grantRole') && u.status === 'ACTIVE' ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    aria-label={`${t('grant.open')} : ${u.display_name}`}
+                    onClick={() => setGranting(u)}
+                  >
+                    {t('grant.open')}
+                  </Button>
+                ) : null,
+            },
+          ]}
+        />
+      ) : null}
+      <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+      {creating ? <NewMemberDialog onClose={() => setCreating(false)} /> : null}
+      {granting ? (
+        <GrantRoleDialog
+          userId={granting.user_id}
+          userName={granting.display_name}
+          onClose={() => setGranting(null)}
+        />
+      ) : null}
+      {revoking ? (
+        <WriteDialog<unknown>
+          title={t('revoke.title')}
+          summary={t('revoke.summary', {
+            role: enumLabel(t, 'role', revoking.assignment.role),
+            scope: enumLabel(t, 'scope', revoking.assignment.scope_type),
+            name: revoking.user.display_name,
+          })}
+          destructive
+          confirmLabel={t('revoke.confirm')}
+          run={(idempotencyKey) =>
+            bffPost(
+              'revokeRole',
+              { operator_id: operatorId, assignment_id: revoking.assignment.assignment_id },
+              undefined,
+              { idempotencyKey },
+            )
+          }
+          onDone={() => {
+            void qc.invalidateQueries({ queryKey: ['listUsers'] });
+            setRevoking(null);
+          }}
+          onClose={() => setRevoking(null)}
+        />
+      ) : null}
+    </>
+  );
+}

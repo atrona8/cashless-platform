@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 87 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 119 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -409,6 +409,70 @@ export const BFF_OPERATIONS = {
   setDeviceOfflinePolicy: postAs('PUT', '/devices/{device_id}/offline-policy', ['device_id']),
   getMerchant: get(`${OP}/merchants/{merchant_id}`, ['operator_id', 'merchant_id']),
   listUsers: get(`${OP}/users`, ['operator_id'], [...PAGE]),
+  // --- Mission 14f : 26 opérations existantes du contrat + 5 nouvelles de contracts/bff-operations.md ---
+  listMerchants: get(`${OP}/merchants`, ['operator_id'], [...PAGE]),
+  createMerchant: post(`${OP}/merchants`, ['operator_id']),
+  listParticipations: get(
+    `${OP}/events/{event_id}/participations`,
+    ['operator_id', 'event_id'],
+    [...PAGE],
+  ),
+  createParticipation: post(`${OP}/events/{event_id}/participations`, ['operator_id', 'event_id']),
+  listPointsOfSale: get(
+    `${OP}/participations/{participation_id}/points-of-sale`,
+    ['operator_id', 'participation_id'],
+    [...PAGE],
+  ),
+  createPointOfSale: post(`${OP}/participations/{participation_id}/points-of-sale`, [
+    'operator_id',
+    'participation_id',
+  ]),
+  getCatalog: get('/points-of-sale/{pos_id}/catalog', ['pos_id']),
+  createCatalogCategory: post('/points-of-sale/{pos_id}/catalog/categories', ['pos_id']),
+  createCatalogItem: post('/catalog-categories/{category_id}/items', ['category_id']),
+  // Le corps de la réponse porte le code d'enrôlement : jamais journalisé (log.ts n'a pas de champ corps).
+  createDeviceEnrollmentCode: post('/device-enrollment-codes', []),
+  listDeviceEnrollmentCodes: get('/device-enrollment-codes', [], ['event_id', ...PAGE]),
+  createUser: post(`${OP}/users`, ['operator_id']),
+  grantRole: post(`${OP}/users/{user_id}/role-assignments`, ['operator_id', 'user_id']),
+  revokeRole: post(
+    `${OP}/role-assignments/{assignment_id}/revoke`,
+    ['operator_id', 'assignment_id'],
+    'none',
+  ),
+  listMediaBatches: get(
+    `${OP}/media-batches`,
+    ['operator_id'],
+    ['organizer_id', 'event_id', 'status', ...PAGE],
+  ),
+  createMediaBatch: post(`${OP}/media-batches`, ['operator_id']),
+  setMediaBatchStatus: post(`${OP}/media-batches/{batch_id}/status`, ['operator_id', 'batch_id']),
+  getMediaBatchInventory: get(`${OP}/media-batches/{batch_id}/inventory`, [
+    'operator_id',
+    'batch_id',
+  ]),
+  requestPayoutBatch: post('/ledgers/{ledger_id}/payout-batches/approval-requests', ['ledger_id']),
+  confirmPayout: post('/payouts/{payout_id}/confirm', ['payout_id']),
+  // Réponse text/csv : même traitement en flux borné que `exportAccounting`.
+  exportPayoutBatch: {
+    ...get('/ledgers/{ledger_id}/payout-batches/{approval_request_id}/export', [
+      'ledger_id',
+      'approval_request_id',
+    ]),
+    csv: true,
+  },
+  closeCashSession: post('/cash-sessions/{cash_session_id}/close', ['cash_session_id'], 'none'),
+  listVendors: get('/merchants/{merchant_id}/vendors', ['merchant_id'], ['status', ...PAGE]),
+  createVendor: post('/merchants/{merchant_id}/vendors', ['merchant_id']),
+  setVendorStatus: post('/vendors/{vendor_id}/status', ['vendor_id']),
+  // Le corps de la requête porte le PIN : jamais journalisé.
+  setVendorPin: post('/vendors/{vendor_id}/pin', ['vendor_id']),
+  getOperatorDashboard: get(`${OP}/dashboard`, ['operator_id']),
+  getOperatorAppLedger: get(`${OP}/app-ledger`, ['operator_id']),
+  getOperatorEmailSettings: get(`${OP}/email-settings`, ['operator_id']),
+  // Le corps de la requête porte le mot de passe SMTP : jamais journalisé.
+  setOperatorEmailSettings: postAs('PUT', `${OP}/email-settings`, ['operator_id']),
+  sendOperatorTestEmail: post(`${OP}/email-settings/test`, ['operator_id'], 'none'),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

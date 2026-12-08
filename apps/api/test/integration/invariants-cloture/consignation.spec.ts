@@ -204,8 +204,8 @@ describe('consignation de la mission 12b-1', () => {
     // échoue. La mission B ajoute OP-N222 à OP-N229 (§19). La mission J ajoute OP-N236 à OP-N245 (OP-N245 : revue post-fusion, ADR-314).
     // La mission 14b ajoute OP-N246 (ADR-317), la mission 14c OP-N247 à OP-N255 (ADR-318).
     // Mission 14d : OP-N256 à OP-N261 (ADR-319), OP-N262 (revue post-fusion).
-    // Mission 14e : OP-N263 à OP-N270 (ADR-320).
-    expect(rows.filter((r) => Number(r.slice(4)) > 270)).toEqual([]);
+    // Mission 14e : OP-N263 à OP-N270 (ADR-320). Mission 14f : OP-N271 à OP-N285 (ADR-321 à ADR-325).
+    expect(rows.filter((r) => Number(r.slice(4)) > 285)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -573,5 +573,134 @@ describe('consignation de la mission 12b-2', () => {
     expect(services).toContain('`device-ca`');
     expect(services).toContain('`device-token-signer`');
     expect(services).toMatch(/Une seule personne lance `create-token-key` à la fois/);
+  });
+});
+
+// Mission 14f, WP13 (règles 3 et 4 de CLAUDE.md) : OP-N271 à OP-N285 et ADR-321 à ADR-325. Aucune base : lit les
+// documents et quelques fichiers de code dont l'état est une limite consignée. Un OP ou un ADR retiré, ou une limite
+// élargie sans mise à jour de ces fiches, fait échouer ce bloc.
+describe('consignation de la mission 14f', () => {
+  const OPS_14F = Array.from({ length: 15 }, (_, i) => `OP-N${271 + i}`);
+  const ADRS_14F = ['ADR-321', 'ADR-322', 'ADR-323', 'ADR-324', 'ADR-325'];
+  // Écarts qui affaiblissent la sécurité : ADR qui les porte.
+  const ADR_OF_14F: Record<string, string> = {
+    'OP-N271': 'ADR-322',
+    'OP-N275': 'ADR-323',
+    'OP-N277': 'ADR-321',
+    'OP-N278': 'ADR-323',
+  };
+  const ops = read('docs/POINTS_OUVERTS.md');
+  const adr = read('docs/DECISIONS_ADR.md');
+  const prd = read('PRD.md');
+  const prompts = read('PROMPTS-A-ENVOYER.md');
+  const row = (op: string): string => ops.match(new RegExp(`^\\| ${op} \\|.*$`, 'm'))![0];
+  const adrSection = (id: string): string => {
+    const match = adr.match(
+      new RegExp(`^## ${id} — [^\\n]*\\n([\\s\\S]*?)(?=^## ADR-|(?![\\s\\S]))`, 'm'),
+    );
+    expect(match).not.toBeNull();
+    return match![0];
+  };
+
+  it.each(OPS_14F)('%s : ligne du tableau, une seule fois, avec un porteur de la levée', (op) => {
+    const rows = [...ops.matchAll(/^\| (OP-N\d+) \|/gm)].map((m) => m[1]!);
+    expect(rows.filter((r) => r === op)).toHaveLength(1);
+    expect(row(op).split(' | ').length).toBeGreaterThanOrEqual(4);
+  });
+
+  it.each(OPS_14F)('%s : reportée dans PRD.md et PROMPTS-A-ENVOYER.md', (op) => {
+    // PRD.md cite la plage OP-N271 à OP-N285 et chaque numéro utile ; un OP absent des deux échoue.
+    expect(prd).toContain(op);
+    expect(prompts).toContain(op);
+  });
+
+  it.each(ADRS_14F)('%s : fiche présente et rattachée à un OP', (id) => {
+    expect(adrSection(id)).toMatch(/OP-N\d+/);
+  });
+
+  it('chaque écart de sécurité accepté a un risque, une mission, une condition de levée et un test de borne', () => {
+    for (const [op, id] of Object.entries(ADR_OF_14F)) {
+      const text = adrSection(id).replace(/\s*\n\s*/g, ' ');
+      expect(text).toContain(op);
+      expect(text).toMatch(/\*\*Risque\.?\*\*/);
+      expect(text).toMatch(/\*\*Mission qui le lève\.\*\*/);
+      expect(text).toMatch(/\*\*Condition de levée\.\*\*/);
+      expect(text).toMatch(/\*\*Test de borne\.?\*\*/);
+    }
+  });
+
+  it('ADR-321 porte la ligne lue par check-baseline-decision.mjs', () => {
+    expect(adrSection('ADR-321')).toMatch(/^Décision du porteur : 07\/12\/2026 ADR-321$/m);
+  });
+
+  it('OP-N271 et OP-N279 bloquent la production, OP-N275 et OP-N272 non', () => {
+    expect(row('OP-N271')).toMatch(/\| Non \| \*\*Oui\*\* \|/);
+    expect(row('OP-N279')).toMatch(/\| Non \| \*\*Oui\*\* \|/);
+    expect(row('OP-N275')).toMatch(/\| Non \| Non \|/);
+    expect(row('OP-N272')).toMatch(/\| Non \| Non tant que `NONE`/);
+  });
+
+  it('OP-N285 : levé seulement avec la preuve de bout en bout nommée', () => {
+    // Levé le 07/12/2026 après l'essai réel (accord du porteur) : la ligne doit citer le parcours qui le prouve.
+    expect(row('OP-N285')).toContain('levé le 07/12/2026');
+    expect(row('OP-N285')).toContain('apps/back-office/e2e/demo/op-n285.spec.ts');
+    expect(row('OP-N285')).toContain('[200, 401 REAUTH_REQUIRED, 200]');
+  });
+
+  it('OP-N280 : la liste des relectures humaines cite les fichiers de sécurité de la mission', () => {
+    const list = row('OP-N280');
+    for (const file of [
+      'smtp-vault.ts',
+      '0111_operator_email_settings.sql',
+      'smtp-host-guard.ts',
+      'smtp-mail-sender.ts',
+      'recent-auth.guard.ts',
+      'oidc-verifier.ts',
+      'contract-baseline.json',
+      'pin-dialog.tsx',
+      'enrollment-dialog.tsx',
+      'email-settings-form.tsx',
+    ])
+      expect(list).toContain(file);
+    for (const file of list.matchAll(/`((?:apps|packages|tools)\/[\w./[\]-]+)`/g))
+      expect(existsSync(join(ROOT, file[1]!))).toBe(true);
+  });
+
+  it('OP-N271 : le coffre SMTP n’importe rien de kms/ ni aucun droit KMS n’est ajouté', () => {
+    const src = read('apps/api/src/operator-settings/smtp-vault.ts');
+    expect(src).not.toMatch(/from '[^']*\/kms\//);
+    expect(src).not.toMatch(/DataKeyPort|DecryptPort|KmsClient/);
+  });
+
+  it('OP-N277 : seuls les deux contrôleurs du compte d’envoi exigent l’authentification récente', () => {
+    const using = walk(join(ROOT, 'apps/api/src'))
+      .filter((f) => f.endsWith('.controller.ts'))
+      .filter((f) => /@RequireRecentAuth\(/.test(readFileSync(f, 'utf8')))
+      .map((f) => relative(ROOT, f))
+      .sort();
+    expect(using).toEqual([
+      'apps/api/src/operator-settings/email-settings.controller.ts',
+      'apps/api/src/operator-settings/mail/test-email.controller.ts',
+    ]);
+  });
+
+  it('OP-N278 : la garde anti-SSRF ne couvre pas encore SIIT, 64:ff9b:1::/48 ni fec0::/10', () => {
+    const src = read('apps/api/src/operator-settings/mail/smtp-host-guard.ts');
+    expect(src).not.toContain('64:ff9b:1');
+    expect(src).not.toMatch(/fec0/i);
+  });
+
+  it('OP-N275 : le limiteur d’essais reste en mémoire du processus', () => {
+    const src = read('apps/api/src/operator-settings/mail/test-email.limiter.ts');
+    expect(src).toContain('new Map<string, number[]>()');
+    expect(src).not.toMatch(/from '[^']*(database|repository|pg)[^']*'/);
+  });
+
+  it('OP-N279 : mail.smtp reste hors PRODUCTION_ENABLED_SERVICES', () => {
+    const list = read('apps/api/src/external-services/production-enabled.ts');
+    expect(list).toMatch(/PRODUCTION_ENABLED_SERVICES: readonly ExternalService\[\] = \[\];/);
+    const services = read('docs/SERVICES-EXTERNES.md');
+    for (const word of ['mail.smtp', 'SMTP_KEYRING', 'SMTP_ACTIVE_KID', 'MAIL_SMTP_REAL'])
+      expect(services).toContain(word);
   });
 });

@@ -5,6 +5,7 @@
 // « Qui règle quoi » (FR-010) : une clé d'un autre rôle ⇒ 403 ; des clés de deux rôles ⇒ 422.
 import { ProblemException } from '../errors/problem';
 import type { Language } from '../http/language';
+import { appModeViolation } from './customer-app-mode';
 import { violationMessage, type Violation } from './messages';
 import {
   regulatingRole,
@@ -30,6 +31,8 @@ export interface BoundsContext {
   current?: Record<string, unknown>;
   /** Statut de l'événement : les clés `draftOnly` ne changent qu'en `DRAFT`. */
   eventStatus?: string;
+  /** Configuration de production : `customer_app_mode` ne s'écrit alors que `NONE` (OP-B3). */
+  production?: boolean;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -148,6 +151,13 @@ export function findViolations(
     if (type) {
       add(type);
       continue;
+    }
+    if (key === 'customer_app_mode') {
+      const refused = appModeViolation(value, context.production === true);
+      if (refused) {
+        add(refused);
+        continue;
+      }
     }
     // Maximum fixé par un niveau supérieur.
     const cap = definition.cappedBy ? context.resolved?.[definition.cappedBy] : undefined;

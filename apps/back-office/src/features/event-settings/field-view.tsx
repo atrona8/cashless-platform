@@ -21,6 +21,7 @@ export function FieldView({
   error,
   disabled,
   hint,
+  showReadonly,
   onChange,
 }: {
   def: FieldDef;
@@ -29,6 +30,8 @@ export function FieldView({
   error: string | undefined;
   disabled: boolean;
   hint?: string;
+  /** Étiquette « lecture seule » : par défaut pour les clés qui ne sont pas à l'organisateur. */
+  showReadonly?: boolean;
   onChange: (v: unknown) => void;
 }) {
   const t = useT(M);
@@ -49,9 +52,9 @@ export function FieldView({
           data-testid={`ro-${def.key}`}
         >
           {show(value, t('empty'))}
-          {def.organizer ? null : (
+          {(showReadonly ?? !def.organizer) ? (
             <span className="ml-2 text-xs font-normal text-ink3">{t('readonly')}</span>
-          )}
+          ) : null}
         </span>
         {hint ? <span className="text-xs text-ink3 sm:col-span-3">{hint}</span> : null}
       </div>

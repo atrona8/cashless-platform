@@ -1,0 +1,37 @@
+{
+  "accept_commit": "248cc2226f58b820133fbe6167fd3de8c3095c23",
+  "acceptance_history": [
+    {
+      "accept_commit": "248cc2226f58b820133fbe6167fd3de8c3095c23",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-07T17:16:26.544845+00:00",
+      "accepted_by": "xaamga",
+      "accepted_from_commit": "44fe7bc12dca1b2411551dbfc8c50ef696824ed3"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-07T17:16:26.544845+00:00",
+  "accepted_by": "xaamga",
+  "accepted_from_commit": "44fe7bc12dca1b2411551dbfc8c50ef696824ed3",
+  "baseline_merge_commit": "b55a2d5d1be25336b625e37d6fb3c86b566d661c",
+  "coordination_branch": "kitty/mission-back-office-mise-en-place-argent-01M984P6",
+  "created_at": "2026-12-07T11:37:08.549578+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, mise en place, argent et écrans du prestataire (14f)",
+  "merged_at": "2026-12-07T17:30:11.246107+00:00",
+  "merged_commit": "09f843eb7a6ba1a632b317eb5926440d20bb4179",
+  "mid8": "01M984P6",
+  "mission_id": "01M984P630Y8JT6J13T5F66YFS",
+  "mission_number": 20,
+  "mission_slug": "back-office-mise-en-place-argent-01M984P6",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Après la 14e (cycle de l'événement), les rôles doivent encore passer par l'API pour préparer un événement (commerçants, points de vente, terminaux, personnel, bracelets) et pour agir sur l'argent (versements, relevés, sessions de caisse). La mission ajoute ces écrans sur les opérations existantes, plus les écrans restants du prestataire, dont trois demandent des ajouts au contrat de l'API.",
+  "purpose_tldr": "Donner à l'organisateur, au prestataire, au superviseur et au commerçant les écrans de mise en place et d'argent qui leur manquent encore dans le back-office.",
+  "slug": "back-office-mise-en-place-argent-01M984P6",
+  "status_phase": "1",
+  "target_branch": "feat/back-office-mise-en-place",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-07T12:43:13.558030+00:00"
+}

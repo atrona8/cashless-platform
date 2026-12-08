@@ -38,8 +38,8 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 88 opérations ; tout POST est sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(88);
+  it('compte exactement 119 opérations ; tout POST est sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(119);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
       expect([name, op.write, op.idempotent]).toEqual([name, true, true]);

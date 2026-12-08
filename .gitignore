@@ -20,6 +20,8 @@ __pycache__/
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/spec-kitty-docs-maintain/
+!.claude/skills/correct/
+!.claude/skills/principle-build-the-lever/
 .codex/
 .vibe/
 .pi/

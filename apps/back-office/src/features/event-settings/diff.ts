@@ -38,6 +38,10 @@ export type OperatorKey = (typeof OPERATOR_KEYS)[number];
 export type Values = Record<string, unknown>;
 
 const ORGANIZER_SET: ReadonlySet<string> = new Set(ORGANIZER_KEYS);
+const OPERATOR_SET: ReadonlySet<string> = new Set(OPERATOR_KEYS);
+
+/** Rôle dont on règle les clés : un envoi ne porte jamais les clés de deux rôles. */
+export type SettingsRole = 'ORGANIZER' | 'OPERATOR';
 
 function same(a: unknown, b: unknown): boolean {
   if (Array.isArray(a) && Array.isArray(b)) {
@@ -57,10 +61,23 @@ export function changedFields(initial: Values, current: Values): Values {
   return out;
 }
 
-/** Corps de `updateEvent` : valeurs modifiées, limitées aux clés de l'organisateur (donc sans `status`). */
-export function updateBody(initial: Values, current: Values): Values {
+/** Clés d'un rôle (jamais `status`). */
+export function keysOf(role: SettingsRole): readonly string[] {
+  return role === 'ORGANIZER' ? ORGANIZER_KEYS : OPERATOR_KEYS;
+}
+
+/**
+ * Corps de `updateEvent` : valeurs modifiées, limitées aux clés du rôle (donc sans `status` et sans clé de
+ * l'autre rôle). Par défaut le rôle de l'organisateur.
+ */
+export function updateBody(
+  initial: Values,
+  current: Values,
+  role: SettingsRole = 'ORGANIZER',
+): Values {
   const changed = changedFields(initial, current);
+  const set = role === 'ORGANIZER' ? ORGANIZER_SET : OPERATOR_SET;
   const out: Values = {};
-  for (const key of Object.keys(changed)) if (ORGANIZER_SET.has(key)) out[key] = changed[key];
+  for (const key of Object.keys(changed)) if (set.has(key)) out[key] = changed[key];
   return out;
 }

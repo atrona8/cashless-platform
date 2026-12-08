@@ -2,7 +2,13 @@ import type { Locale } from '@/lib/i18n';
 
 const NBSP = '\u00a0';
 const MINUS = '\u2212';
-const INTL_LOCALE: Record<Locale, string> = { fr: 'fr-SN', en: 'en-GB' };
+const INTL_LOCALE: Record<Locale, string> = {
+  fr: 'fr-SN',
+  en: 'en-GB',
+  es: 'es-ES',
+  it: 'it-IT',
+  pt: 'pt-PT',
+};
 
 function fractionDigits(currency: string, locale: Locale): number {
   return new Intl.NumberFormat(INTL_LOCALE[locale], {
@@ -15,6 +21,8 @@ function formatNumber(value: number, digits: number, locale: Locale): string {
   return new Intl.NumberFormat(INTL_LOCALE[locale], {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
+    // Espagnol et portugais ne groupent pas les nombres à quatre chiffres par défaut : on groupe toujours.
+    useGrouping: true,
   }).format(value);
 }
 

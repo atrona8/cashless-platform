@@ -5,6 +5,7 @@ jest.mock('@/lib/api/bff-client', () => {
 });
 
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { bffGet } from '@/lib/api/bff-client';
 import { ApprovalDetail } from '@/features/approvals/approval-detail';
 import { ApprovalsScreen } from '@/features/approvals/approvals-screen';
@@ -135,7 +136,7 @@ describe('« À valider » dans la liste', () => {
 
   it('affiché pour une autre personne avec le droit, pas pour l auteur', async () => {
     list([request, { ...request, approval_request_id: 'b', requested_by: ME }]);
-    expect(await screen.findAllByText('À valider')).toHaveLength(1);
+    expect(await screen.findAllByText('À valider', { selector: 'span' })).toHaveLength(1);
   });
 
   it('absent pour une demande échue ou déjà décidée', async () => {
@@ -143,8 +144,10 @@ describe('« À valider » dans la liste', () => {
       { ...request, expires_at: inHours(-1) },
       { ...request, approval_request_id: 'c', status: 'REJECTED' },
     ]);
+    // L'onglet « Décidées » montre la demande rejetée ; l'échue n'y est pas (encore en attente).
+    await userEvent.click(screen.getByRole('tab', { name: 'Décidées' }));
     expect(await screen.findByText('Rejetée', { selector: 'span' })).toBeInTheDocument();
-    expect(screen.queryByText('À valider')).toBeNull();
+    expect(screen.queryByText('À valider', { selector: 'span' })).toBeNull();
   });
 
   it('canDecide reprend les conditions du panneau', () => {

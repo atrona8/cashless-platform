@@ -9,7 +9,11 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { EnrollmentDialog } from '@/features/enrollment/enrollment-dialog';
+import { ENROLLMENT_MESSAGES } from '@/features/enrollment/messages';
+import { useStaff } from '@/lib/staff/staff-context';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -34,6 +38,9 @@ function DevicesList() {
   const tc = useCommonT();
   const locale = useLocale();
   const eventId = useSearchParams()?.get('eventId') ?? undefined;
+  const te = useT(ENROLLMENT_MESSAGES);
+  const { can } = useStaff();
+  const [enrolling, setEnrolling] = useState(false);
   const [status, setStatus] = useState('');
   const list = useCursorList<Device>('listDevices', {
     event_id: eventId,
@@ -45,7 +52,25 @@ function DevicesList() {
       <PageHeader
         title={t('title')}
         subtitle={eventId ? t('filter.event', { id: eventId.slice(0, 8) }) : undefined}
+        actions={
+          <div className="flex gap-2">
+            {can('listDeviceEnrollmentCodes') ? (
+              <Link
+                className="inline-flex h-9 items-center rounded-r border border-line2 bg-surface px-4 text-sm text-ink hover:bg-sunk"
+                href={`/${locale}/devices/enrollment-codes`}
+              >
+                {te('list.link')}
+              </Link>
+            ) : null}
+            {can('createDeviceEnrollmentCode') ? (
+              <Button onClick={() => setEnrolling(true)}>{te('open')}</Button>
+            ) : null}
+          </div>
+        }
       />
+      {enrolling ? (
+        <EnrollmentDialog initialEventId={eventId} onClose={() => setEnrolling(false)} />
+      ) : null}
       <p className="mb-4 text-xs text-ink3">{t('nfc.hint')}</p>
       <div className="mb-4 flex items-center gap-2">
         <Label htmlFor="device-status">{t('filter.status')}</Label>

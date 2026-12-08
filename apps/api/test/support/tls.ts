@@ -175,6 +175,8 @@ export const DEVICE_PRODUCTION = {
   VENDOR_PIN_CALL_KEY: '3c'.repeat(32),
   IBAN_KEYRING: `k1:${Buffer.alloc(32, 0x08).toString('base64')}`,
   IBAN_ACTIVE_KID: 'k1',
+  SMTP_KEYRING: `k1:${Buffer.alloc(32, 0x09).toString('base64')}`,
+  SMTP_ACTIVE_KID: 'k1',
   CLOCK_TOLERANCE_SECONDS: '120',
   DEVICE_REQUEST_AUTHORITIES: 'api.cashless.example',
 };

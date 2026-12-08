@@ -2745,6 +2745,119 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/operators/{operator_id}/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tableau de bord du prestataire
+         * @description Indicateurs approchés du prestataire du chemin, calculés à la lecture (aucun stockage) : événements et
+         *     organisateurs en cours, achats du jour (jour local de chaque événement), terminaux en ligne ou hors ligne,
+         *     versements à traiter, alertes et événements en cours. Rôle : `OPERATOR_ADMIN` du prestataire. Un autre
+         *     prestataire : `404 NOT_FOUND`, jamais `403`. Aucune donnée personnelle.
+         */
+        get: operations["getOperatorDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/operators/{operator_id}/app-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Grand livre de l'application cliente du prestataire (partiel, lecture)
+         * @description Recharges de l'application cliente réussies par moyen de paiement et par événement, et recharges à
+         *     rembourser (anomalie `PSP_TOPUP_NOT_CREDITED` ouverte sur un achat du festivalier). Le mode de
+         *     l'application cliente est celui du prestataire, forcé à `NONE` en production. Numéro de téléphone masqué,
+         *     aucun autre champ personnel ; `to_refund.items` porte au plus 100 lignes, les plus récentes, `count` est le
+         *     total réel. Aucune action. Rôle : `OPERATOR_ADMIN` du prestataire ; un autre prestataire : `404 NOT_FOUND`,
+         *     jamais `403`.
+         */
+        get: operations["getOperatorAppLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/operators/{operator_id}/email-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consulter le compte d'envoi des e-mails du prestataire
+         * @description Réglages du compte d'envoi (serveur SMTP) du prestataire. Le mot de passe n'est JAMAIS rendu : seuls
+         *     `password_set` et `password_set_at` disent s'il est enregistré. Rien de réglé : `404 EMAIL_SETTINGS_NOT_SET`.
+         *     Rôle : `OPERATOR_ADMIN` du prestataire ; un autre prestataire : `404 NOT_FOUND`, jamais `403`.
+         */
+        get: operations["getOperatorEmailSettings"];
+        /**
+         * Enregistrer le compte d'envoi des e-mails du prestataire
+         * @description Crée ou remplace les réglages du compte d'envoi. `password` est facultatif : absent, le mot de passe déjà
+         *     enregistré est conservé ; premier enregistrement sans mot de passe : aucun mot de passe (l'essai est alors
+         *     refusé `409 SMTP_PASSWORD_MISSING`). Le mot de passe est scellé avant son stockage et n'apparaît dans aucune
+         *     réponse ni aucun journal. Exige une réauthentification récente de la personne connectée : l'API lit la
+         *     revendication `auth_time` du jeton d'accès vérifié ; absente, de plus de 300 secondes ou plus de 60 secondes
+         *     dans le futur : `401 REAUTH_REQUIRED`, avant tout effet (rien n'est écrit, la clé d'idempotence n'est pas
+         *     consommée). Journalisé
+         *     (`OPERATOR_EMAIL_SETTINGS_UPDATED`, champs changés nommés, jamais la valeur du mot de passe). Valeur hors
+         *     bornes : `422 VALIDATION_FAILED`. Rôle : `OPERATOR_ADMIN` du prestataire ; un autre prestataire :
+         *     `404 NOT_FOUND`, jamais `403`.
+         */
+        put: operations["setOperatorEmailSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/operators/{operator_id}/email-settings/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Envoyer un e-mail d'essai avec le compte d'envoi du prestataire
+         * @description Envoie un e-mail d'essai à l'adresse de la personne connectée (jamais à une adresse du corps : aucun
+         *     corps). Exige une réauthentification récente de la personne connectée : `auth_time` du jeton d'accès vérifié
+         *     absent, de plus de 300 secondes ou plus de 60 secondes dans le futur : `401 REAUTH_REQUIRED`, avant tout
+         *     effet (aucun envoi, aucune écriture, aucune clé d'idempotence consommée). Le serveur SMTP doit répondre en TLS (certificat vérifié) ; son nom est résolu et refusé si l'une des
+         *     adresses est privée, de bouclage, de lien local ou réservée (garde anti-SSRF) : `422 SMTP_HOST_NOT_ALLOWED`.
+         *     Aucun réglage : `409 EMAIL_SETTINGS_NOT_SET` ; aucun mot de passe : `409 SMTP_PASSWORD_MISSING` ; la
+         *     personne connectée n'a pas d'adresse e-mail : `409 RECIPIENT_MISSING`. Au plus 5 essais par fenêtre de
+         *     10 minutes et par prestataire : `429 RATE_LIMITED`. Un échec d'envoi n'est pas une erreur HTTP : `200` avec
+         *     `ok: false` et un `failure_code` ; le texte d'erreur du serveur n'est jamais rendu. Le résultat est
+         *     enregistré comme dernier essai et journalisé (`OPERATOR_TEST_EMAIL_SENT`). Rôle : `OPERATOR_ADMIN` du
+         *     prestataire ; un autre prestataire : `404 NOT_FOUND`, jamais `403`.
+         */
+        post: operations["sendOperatorTestEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/operators/{operator_id}/users": {
         parameters: {
             query?: never;
@@ -5171,9 +5284,23 @@ export type components = {
          *       resynchroniser.
          *     - `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du
          *       bénéficiaire, versements en cours déduits (mission 9b).
+         *     - `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou
+         *       décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,
+         *       ADR-286).
+         *     - `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du
+         *       terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).
+         *     - `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas
+         *       encore enregistré de compte d'envoi des e-mails (14f).
+         *     - `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).
+         *     - `RECIPIENT_MISSING` (409) : la personne connectée n'a pas d'adresse e-mail, destinataire de l'essai (14f).
+         *     - `SMTP_HOST_NOT_ALLOWED` (422) : le nom du serveur SMTP se résout vers une adresse privée, de bouclage,
+         *       de lien local ou réservée (garde anti-SSRF) ; rien n'est envoyé (14f).
+         *     - `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès
+         *       absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer
+         *       (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).
          * @enum {string}
          */
-        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY";
+        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY" | "PIN_TOO_WEAK" | "VENDOR_NOT_ALLOWED" | "EMAIL_SETTINGS_NOT_SET" | "SMTP_PASSWORD_MISSING" | "RECIPIENT_MISSING" | "SMTP_HOST_NOT_ALLOWED" | "REAUTH_REQUIRED";
         PageMeta: {
             next_cursor: string | null;
             has_more: boolean;
@@ -7570,9 +7697,13 @@ export type components = {
          *     par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
          *     Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur
          *     `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
+         *     Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →
+         *     `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et
+         *     `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →
+         *     `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
          * @enum {string}
          */
-        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF";
+        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF" | "APP_PSP_SELECTION" | "EVENT_SETTLE" | "EVENT_CLOSE" | "OFFLINE_LIMITS_CHANGE";
         /**
          * @description `PENDING` → `APPROVED` | `REJECTED` | `EXPIRED` ; `APPROVED` → `EXECUTED` | `FAILED` (garde de la base).
          *     `APPROVED` est un état de passage : `approveApprovalRequest` exécute l'action dans la foulée.
@@ -7858,6 +7989,153 @@ export type components = {
             scope_type: components["schemas"]["RoleScopeType"];
             /** Format: uuid */
             scope_id?: string | null;
+        };
+        /** @description Indicateurs approchés du prestataire (14f), calculés à la lecture. Montants en unités mineures, par devise. */
+        OperatorDashboard: {
+            generated_at: components["schemas"]["Timestamp"];
+            events_live: number;
+            organizers_live: number;
+            /** @description Achats du jour par devise ; `app` = part faite par l'application cliente. */
+            topups_today: {
+                currency: components["schemas"]["Currency"];
+                /** Format: int64 */
+                total: number;
+                /** Format: int64 */
+                app: number;
+            }[];
+            devices: {
+                online: number;
+                offline: number;
+            };
+            payouts_to_process: {
+                to_validate: number;
+                to_pay: number;
+            };
+            alerts: {
+                /** @enum {string} */
+                kind: "APP_TOPUP_TO_REFUND" | "EVENT_ENDED_STILL_LIVE";
+                count: number;
+                /** Format: uuid */
+                event_id: string | null;
+            }[];
+            live_events: {
+                /** Format: uuid */
+                event_id: string;
+                name: string;
+                /** Format: uuid */
+                organizer_id: string;
+                organizer_name: string;
+                ends_at: components["schemas"]["Timestamp"];
+                currency: components["schemas"]["Currency"];
+                /** Format: int64 */
+                topups_today: number;
+                /** Format: int64 */
+                topups_today_app: number;
+                open_anomalies: number;
+            }[];
+        };
+        /**
+         * @description Grand livre partiel de l'application cliente d'un prestataire (14f), en lecture. Montants en unités mineures.
+         *     `to_refund.items` : au plus 100 lignes, les plus récentes ; `count` = total réel. Aucun champ personnel autre
+         *     que le numéro masqué.
+         */
+        OperatorAppLedger: {
+            generated_at: components["schemas"]["Timestamp"];
+            /**
+             * @description Mode de l'application cliente du prestataire ; `NONE` en production.
+             * @enum {string}
+             */
+            customer_app_mode: "NONE" | "MEDIA_TOPUP" | "MEDIA_TOPUP_QR" | "APP_WALLET";
+            by_method: {
+                /** @enum {string} */
+                method: "WAVE" | "ORANGE_MONEY" | "CARD";
+                currency: components["schemas"]["Currency"];
+                /** Format: int64 */
+                succeeded_amount: number;
+                count: number;
+            }[];
+            by_event: {
+                /** Format: uuid */
+                event_id: string;
+                name: string;
+                status: components["schemas"]["EventStatus"];
+                currency: components["schemas"]["Currency"];
+                /** Format: int64 */
+                succeeded_amount: number;
+                /** Format: int64 */
+                pending_amount: number;
+            }[];
+            to_refund: {
+                total: {
+                    currency: components["schemas"]["Currency"];
+                    /** Format: int64 */
+                    amount: number;
+                }[];
+                count: number;
+                items: {
+                    /** Format: uuid */
+                    anomaly_id: string;
+                    /** Format: uuid */
+                    topup_id: string;
+                    /** Format: uuid */
+                    event_id: string;
+                    /** @enum {string} */
+                    method: "WAVE" | "ORANGE_MONEY" | "CARD";
+                    currency: components["schemas"]["Currency"];
+                    amount: components["schemas"]["Amount"];
+                    confirmed_at: components["schemas"]["Timestamp"];
+                    /** @description Numéro masqué (indicatif, 2 chiffres, `•••`, 4 derniers en groupes). */
+                    phone_masked: string | null;
+                    failure_reason: string | null;
+                }[];
+            };
+        };
+        /**
+         * @description Compte d'envoi des e-mails d'un prestataire (14f). AUCUNE propriété de mot de passe : `password_set` dit
+         *     seulement s'il est enregistré.
+         */
+        OperatorEmailSettings: {
+            /** Format: email */
+            from_address: string;
+            display_name: string;
+            /** Format: hostname */
+            smtp_host: string;
+            /** @enum {integer} */
+            smtp_port: 25 | 465 | 587 | 2525;
+            smtp_username: string;
+            password_set: boolean;
+            password_set_at: components["schemas"]["Timestamp"] | null;
+            last_test: {
+                tested_at: components["schemas"]["Timestamp"];
+                ok: boolean;
+                /** @enum {string|null} */
+                failure_code: "AUTH_FAILED" | "CONNECTION_FAILED" | "TLS_REQUIRED" | "TIMEOUT" | "ADDRESS_REFUSED" | null;
+            } | null;
+            updated_at: components["schemas"]["Timestamp"];
+        };
+        /**
+         * @description Réglages du compte d'envoi (14f). `password` : facultatif, en écriture seule ; absent = mot de passe
+         *     conservé.
+         */
+        OperatorEmailSettingsUpdate: {
+            /** Format: email */
+            from_address: string;
+            display_name: string;
+            /** Format: hostname */
+            smtp_host: string;
+            /** @enum {integer} */
+            smtp_port: 25 | 465 | 587 | 2525;
+            smtp_username: string;
+            password?: string;
+        };
+        /** @description Résultat d'un e-mail d'essai (14f). Le texte d'erreur du serveur n'est jamais rendu. */
+        OperatorTestEmailResult: {
+            ok: boolean;
+            /** @enum {string|null} */
+            failure_code: "AUTH_FAILED" | "CONNECTION_FAILED" | "TLS_REQUIRED" | "TIMEOUT" | "ADDRESS_REFUSED" | null;
+            tested_at: components["schemas"]["Timestamp"];
+            /** @description Destinataire masqué, par exemple `a•••@exemple.sn`. */
+            recipient_masked: string;
         };
         /**
          * @description Personne connue du serveur d'identité : `issuer` et `subject` sont les claims `iss` et `sub` de ses jetons.
@@ -17054,6 +17332,220 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
+        };
+    };
+    getOperatorDashboard: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Indicateurs du prestataire. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorDashboard"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getOperatorAppLedger: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Grand livre de l'application cliente. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorAppLedger"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getOperatorEmailSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Réglages du compte d'envoi, sans mot de passe. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorEmailSettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setOperatorEmailSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperatorEmailSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Réglages enregistrés, sans mot de passe. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorEmailSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    sendOperatorTestEmail: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Résultat de l'essai (réussi ou non). */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorTestEmailResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     listUsers: {

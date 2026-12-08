@@ -1,4 +1,4 @@
-// Sécurité : relais fermé vers l'API (88 opérations), jeton ajouté côté serveur seulement, POST protégés par
+// Sécurité : relais fermé vers l'API (119 opérations : 88 + 31 du back-office), jeton ajouté côté serveur seulement, POST protégés par
 // Origin + X-Requested-With, écritures sous garde d'authentification récente, en-têtes de réponse en liste blanche. À faire relire par une personne.
 import { NextRequest } from 'next/server';
 import { getBoConfig } from '@/server/config';
@@ -17,6 +17,7 @@ import {
 import { checkWrite } from '@/server/bff/write-guard';
 import { logBff } from '@/server/bff/log';
 import { ApiUnavailableError, callApi } from '@/server/api-client';
+import { localeFromAcceptLanguage, toApiLocale } from '@/lib/i18n/locales';
 
 export const dynamic = 'force-dynamic';
 
@@ -135,9 +136,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     }
 
     // 6. appel
-    const locale = (request.headers.get('accept-language') ?? '').toLowerCase().startsWith('en')
-      ? 'en'
-      : 'fr';
+    const locale = toApiLocale(localeFromAcceptLanguage(request.headers.get('accept-language')));
     let upstream: Response;
     try {
       upstream = await callApi(op, {
@@ -155,6 +154,16 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     }
 
     if (upstream.status === 401) {
+      // `REAUTH_REQUIRED` de l'API (garde de `auth_time` côté API, 14f WP05) : ce n'est pas une session morte. La
+      // session reste, la réponse est celle de la garde du relais, et `useWrite` rouvre la réauthentification.
+      if (op.write && (await isUpstreamReauth(upstream))) {
+        return finish(
+          problem(401, requestId, undefined, {
+            code: 'REAUTH_REQUIRED',
+            title: 'Authentification récente requise',
+          }),
+        );
+      }
       void upstream.body?.cancel();
       await getSessionStore().delete(access.sessionId);
       return finish(expired(requestId));
@@ -174,6 +183,16 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     return finish(new Response(upstream.body, { status: upstream.status, headers }));
   } catch {
     return finish(problem(502, requestId));
+  }
+}
+
+/** Vrai si la réponse 401 de l'API est un problème `REAUTH_REQUIRED` (corps lu sur une copie, jamais relayé). */
+async function isUpstreamReauth(upstream: Response): Promise<boolean> {
+  try {
+    const body = (await upstream.clone().json()) as { code?: unknown } | null;
+    return body?.code === 'REAUTH_REQUIRED';
+  } catch {
+    return false;
   }
 }
 

@@ -1,5 +1,6 @@
 'use client';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { LOCALE_PREFIX } from '@/lib/i18n/locales';
 import { LOCALES, useCommonT, useLocale, type Locale } from '@/lib/i18n';
 
 /** Même chemin et même requête, autre langue. */
@@ -9,7 +10,7 @@ export function LanguageSwitcher() {
   const pathname = usePathname() ?? `/${locale}`;
   const search = useSearchParams()?.toString() ?? '';
   const hrefFor = (target: Locale) =>
-    pathname.replace(/^\/(fr|en)(?=\/|$)/, `/${target}`) + (search ? `?${search}` : '');
+    pathname.replace(LOCALE_PREFIX, `/${target}`) + (search ? `?${search}` : '');
   return (
     <div
       className="flex items-center gap-2 text-[13px] font-semibold text-ink2"

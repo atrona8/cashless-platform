@@ -25,6 +25,8 @@ import { join } from 'node:path';
 import type { Request } from 'express';
 import { Test } from '@nestjs/testing';
 import { FakeAttestation } from '../../../src/attestation/fake-attestation';
+import { FakeMailSender } from '../../../src/operator-settings/mail/fake-mail-sender';
+import { MAIL_SENDER } from '../../../src/operator-settings/mail/mail-sender.port';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../../../src/config/config';
 import {
   FakeSmsFallbackProvider,
@@ -319,6 +321,8 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     [DEV_NOTIFICATION_FABRICATOR]: () => {
       throw new Error('non appelé');
     },
+    // Envoi des e-mails d'essai (mission 14f) : sans `MAIL_SMTP_REAL`, le module pose le faux ; « réel » neutre ici.
+    [MAIL_SENDER]: { send: () => Promise.reject(new Error('non appelé')) },
   };
   const NEUTRAL = [
     DEVICE_CA,
@@ -328,6 +332,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     OTP_SMS_PRIMARY_PROVIDER,
     OTP_SMS_FALLBACK_PROVIDER,
     DEV_NOTIFICATION_FABRICATOR,
+    MAIL_SENDER,
   ];
   const saved = process.env.DEVICE_IDENTITY_FAKE;
   // Gabarits RÉELS du faisceau et du JWKS (`DEVICE_KEYS` vaut `real` en production) : sans eux, le refus viendrait d'un
@@ -407,6 +412,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       OTP_SMS_FALLBACK_PROVIDER,
       () => new FakeSmsFallbackProvider(),
     ],
+    ['l’envoi des e-mails d’essai', MAIL_SENDER, () => new FakeMailSender()],
   ])('faux de %s seul : démarrage refusé, et seul ce faux est nommé', async (name, token, make) => {
     const app = await compile({ token, provider: await make() });
     try {
@@ -474,6 +480,27 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     }
     expect(error).toBeInstanceOf(FakeInProductionError);
     expect((error as FakeInProductionError).names).toEqual(['la simulation de paiement PSP']);
+  });
+
+  it('envoi des e-mails d’essai sans remplaçant : le module pose le faux, la garde refuse et le nomme seul', async () => {
+    // Mission 14f : sans `MAIL_SMTP_REAL`, `MailModule` pose `FakeMailSender` ; la garde de démarrage le refuse.
+    const app = await compile(
+      undefined,
+      NEUTRAL.filter((token) => token !== MAIL_SENDER),
+    );
+    try {
+      expect(app.get(MAIL_SENDER, { strict: false })).toBeInstanceOf(FakeMailSender);
+      let error: unknown;
+      try {
+        assertProcessIsSafe(app);
+      } catch (caught) {
+        error = caught;
+      }
+      expect(error).toBeInstanceOf(FakeInProductionError);
+      expect((error as FakeInProductionError).names).toEqual(['l’envoi des e-mails d’essai']);
+    } finally {
+      await app.close();
+    }
   });
 
   it.each([

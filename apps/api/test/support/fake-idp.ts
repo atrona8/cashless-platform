@@ -93,7 +93,14 @@ export class FakeIdp {
 
   /** Jeton d'accès valide (5 min) ; `overrides` remplace ou ajoute des claims (ex. `operator_id`, `roles`). */
   accessToken(subject: string, overrides: JWTPayload = {}): Promise<string> {
-    return this.sign({ aud: this.config.audience, ...overrides }, subject, 300);
+    // `auth_time` : instant de l'authentification (secondes epoch), maintenant par défaut, comme un jeton frais de
+    // Keycloak ; `{ auth_time: undefined }` l'omet, une autre valeur la remplace (garde de réauthentification, WP05).
+    const authTime = Math.floor(Date.now() / 1000);
+    return this.sign(
+      { aud: this.config.audience, auth_time: authTime, ...overrides },
+      subject,
+      300,
+    );
   }
 
   approvalToken(input: ApprovalTokenInput): Promise<string> {

@@ -2,6 +2,7 @@
 // production et pour un émetteur http (défense en profondeur avec la garde de config.ts). À faire relire par une personne.
 import * as client from 'openid-client';
 import { getBoConfig, type BoConfig } from '../config';
+import type { Locale } from '@/lib/i18n/locales';
 
 export class IdpUnavailableError extends Error {
   constructor() {
@@ -47,7 +48,7 @@ export interface AuthorizationRequestParams {
   codeChallenge: string;
   state: string;
   nonce: string;
-  locale: 'fr' | 'en';
+  locale: Locale;
   /** Réauthentification seulement : `prompt=login` et `max_age` (secondes) forcent le mot de passe. */
   reauthMaxAgeSeconds?: number;
 }

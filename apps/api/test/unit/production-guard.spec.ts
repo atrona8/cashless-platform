@@ -21,6 +21,8 @@ import { FakeDeviceIdentity } from '../../src/device-identity/fake-device-identi
 import { RealDeviceIdentity } from '../../src/device-identity/real-device-identity';
 import { FakeKms } from '../../src/kms/fake-kms';
 import { FakeSealCopy } from '../../src/sealing/fake-seal-copy';
+import { FakeMailSender } from '../../src/operator-settings/mail/fake-mail-sender';
+import { MAIL_SENDER } from '../../src/operator-settings/mail/mail-sender.port';
 import { createSealCopy } from '../../src/sealing/sealing.module';
 import { FakeOperationProcessor } from '../../src/offline/batches/fake-operation-processor';
 import { OFFLINE_OPERATION_PROCESSOR } from '../../src/offline/batches/batch.types';
@@ -202,6 +204,18 @@ describe('aucun faux en production', () => {
     expect(() => assertProcessIsSafe(processWith(true, SEAL_COPY, {}) as never)).not.toThrow();
   });
 
+  // Mission 14f (WP05) : le faux envoi des e-mails d'essai est refusé au démarrage en production (règle 2) ; le réel
+  // (`SmtpMailSender`, service `mail.smtp`) est gardé par la liste des services permis (`processes.spec.ts`).
+  it("envoi des e-mails d'essai : la garde de démarrage nomme FakeMailSender, et rien d'autre ne passe", () => {
+    expect(() =>
+      assertProcessIsSafe(processWith(true, MAIL_SENDER, new FakeMailSender()) as never),
+    ).toThrow(/l’envoi des e-mails d’essai est un faux/);
+    expect(() =>
+      assertProcessIsSafe(processWith(false, MAIL_SENDER, new FakeMailSender()) as never),
+    ).not.toThrow();
+    expect(() => assertProcessIsSafe(processWith(true, MAIL_SENDER, {}) as never)).not.toThrow();
+  });
+
   it.each([
     ['le service de clés', new FakeKms()],
     ['la copie externe des scellements', new FakeSealCopy()],
@@ -213,6 +227,7 @@ describe('aucun faux en production', () => {
     // fournisseurs (instanciée ici par l'un d'eux) portent `isFake` : la garde les refuse en production.
     ['l’envoi des codes, FakeOtpSender', new FakeOtpSender()],
     ['l’envoi des codes, FakeProvider', new FakeWhatsAppProvider()],
+    ['l’envoi des e-mails d’essai', new FakeMailSender()],
   ])('garde de démarrage : %s en production fait échouer le démarrage', (name, fake) => {
     expect(() => assertNoFakeInProduction(true, { [name]: fake })).toThrow(new RegExp(name));
     expect(() => assertNoFakeInProduction(false, { [name]: fake })).not.toThrow();

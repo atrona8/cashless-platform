@@ -10,13 +10,13 @@
 
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
-| COM Communs | 0 | 5 | 2 | 7 |
-| PLT Plateforme | 5 | 1 | 3 | 9 |
-| OPE Prestataire | 5 | 3 | 3 | 11 |
-| ORG Organisateur | 5 | 7 | 7 | 19 |
-| SUP Superviseur | 0 | 3 | 5 | 8 |
-| MCH Commerçant | 0 | 3 | 5 | 8 |
-| **Total maquettes** | 15 | 22 | 25 | 62 |
+| COM Communs | 2 | 3 | 3 | 8 |
+| PLT Plateforme | 5 | 1 | 5 | 11 |
+| OPE Prestataire | 10 | 1 | 5 | 16 |
+| ORG Organisateur | 15 | 4 | 3 | 22 |
+| SUP Superviseur | 1 | 2 | 6 | 9 |
+| MCH Commerçant | 2 | 3 | 3 | 8 |
+| **Total maquettes** | 35 | 14 | 25 | 74 |
 
 Entrées hors maquette (pages servies sans écran équivalent) : 13.
 
@@ -27,10 +27,11 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | COM-01 | Connexion | partiel | — | — | servi par le serveur d'identité (thème Keycloak, lot 10) |
 | COM-02 | Activer mon compte (invitation) | partiel | — | — | servi par le serveur d'identité (thème Keycloak, lot 10) |
 | COM-03 | Choisir un espace | partiel | — | — | rendu par le sélecteur d'espace de la coque, pas par une page dédiée |
-| COM-04 | Demandes d’approbation | partiel | `/[locale]/approvals` | `listApprovalRequests` | trois onglets absents (à valider, mes demandes, décidées) : la page n'a qu'un filtre d'état ; recherche, filtres par action et par événement, et colonne Montant absents |
-| COM-05 | Détail d’une demande et décision | partiel | `/[locale]/approvals/[approvalRequestId]` | `getApprovalRequest`, `approveApprovalRequest`, `rejectApprovalRequest` | talon à deux signatures absent (prévu par WP05 de cette mission, pas encore fait) ; blocs « conditions au moment de la demande » et « ce qui se passera » absents |
+| COM-04 | Demandes d’approbation | servi | `/[locale]/approvals` | `listApprovalRequests` | — |
+| COM-05 | Détail d’une demande et décision | servi | `/[locale]/approvals/[approvalRequestId]` | `getApprovalRequest`, `approveApprovalRequest`, `rejectApprovalRequest` | blocs « conditions au moment de la demande » et « ce qui se passera » absents |
 | COM-06 | Journal d’audit | manquant | — | — | opération absente du contrat : journal d'audit (lecture, filtres, export CSV) |
 | COM-07 | Mon compte | manquant | — | — | aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée |
+| COM-08 | Notifications | manquant | — | — | aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner |
 
 ## PLT Plateforme
 
@@ -45,22 +46,29 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | PLT-07 | Redevance : versements à valider | manquant | — | — | opération absente du contrat : versements de redevance à valider ou bloquer |
 | PLT-08 | Calendriers des jours ouvrés | manquant | — | — | opération absente du contrat : calendriers de jours ouvrés |
 | PLT-09 | Identité et SMS | manquant | — | — | opération absente du contrat : fournisseur d'identité et compte SMS |
+| PLT-10 | Administrateurs de la plateforme | manquant | — | `grantRole`, `revokeRole` | aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner |
+| PLT-11 | Dette du guichet | manquant | — | `getDeskDebt`, `requestDeskDebtWriteoff` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
 
 ## OPE Prestataire
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| OPE-01 | Tableau de bord du prestataire | manquant | — | — | aucune page ; indicateurs du prestataire absents du contrat |
+| OPE-01 | Tableau de bord du prestataire | servi | `/[locale]/dashboard` | `getOperatorDashboard` | — |
 | OPE-02 | Organisateurs | servi | `/[locale]/organizers` | `listOrganizers`, `createOrganizer` | — |
 | OPE-03 | Nouvel organisateur | servi | — | `createOrganizer` | — |
 | OPE-04 | Fiche d’un organisateur | servi | `/[locale]/organizers/[organizerId]` | `getOrganizer`, `listOrganizerContracts` | — |
 | OPE-05 | Nouvelle version du contrat prestataire–organisateur | servi | — | `createOrganizerContractVersion` | — |
-| OPE-06 | App festivalier : mode et moyens de paiement | partiel | — | `listPspConfigurations`, `createPspConfiguration`, `requestPspConfigurationChange` | moyens de paiement servis par BO-09 ; choix du mode de l'app non servi par une page |
-| OPE-07 | Réglages des événements (prestataire) | partiel | — | `listOperatorConfigVersions`, `createOperatorConfigVersion` | versions de configuration servies par BO-06 ; réglages par événement du prestataire non servis |
+| OPE-06 | App festivalier : mode et moyens de paiement | servi | `/[locale]/app-mode` | `listOperatorConfigVersions`, `createOperatorConfigVersion` | — |
+| OPE-07 | Réglages des événements (prestataire) | servi | — | `getResolvedEventConfig`, `updateEvent` | — |
 | OPE-08 | Clés des bracelets | servi | `/[locale]/tag-keys` | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs` | — |
-| OPE-09 | Versements du prestataire | partiel | — | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | lecture seule dans l'onglet Versements de BO-12 (par événement) ; pas d'écran du prestataire ; actions non servies : valider, confirmer le virement, noter un échec, exporter |
-| OPE-12 | Grand livre de l’app | manquant | — | — | opération absente du contrat : grand livre de l'app (seule la réconciliation par événement existe) |
-| OPE-11 | Préférences du prestataire | manquant | — | — | opération absente du contrat : préférences du prestataire (compte d'envoi des e-mails) |
+| OPE-09 | Versements du prestataire | servi | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | — |
+| OPE-12 | Grand livre de l’app | partiel | `/[locale]/app-ledger` | `getOperatorAppLedger` | liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran |
+| OPE-11 | Préférences du prestataire | servi | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
+| OPE-13 | Administrateurs et postes de personnalisation | manquant | — | `grantRole`, `revokeRole` | aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner |
+| OPE-14 | Portefeuilles de l'app bloqués | manquant | — | `requestWalletUnblock` | aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner |
+| OPE-15 | Identifications des clients | manquant | — | `revokeKycVerification` | aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner |
+| OPE-16 | Rapprochement du grand livre de l'app | manquant | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
+| OPE-17 | Règles de frais | manquant | — | `listFeeRules`, `createFeeRule`, `replaceFeeRule` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
 
 ## ORG Organisateur
 
@@ -72,19 +80,22 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | ORG-04 | Réglages de l’événement | servi | `/[locale]/events/[eventId]/settings` | `getResolvedEventConfig`, `updateEvent` | — |
 | ORG-20 | Réglages : app festivalier | servi | — | `getResolvedEventConfig`, `updateEvent` | — |
 | ORG-05 | Politique hors ligne | servi | `/[locale]/events/[eventId]/offline` | `getEventOfflinePolicy`, `setEventOfflinePolicy`, `getEventOfflineRisk`, `getDeviceOfflinePolicy`, `setDeviceOfflinePolicy` | — |
-| ORG-06 | Commerçants | manquant | — | `listMerchants`, `listParticipations` | aucune page, alors que les opérations existent |
-| ORG-07 | Ajouter un commerçant | manquant | — | `createMerchant`, `createParticipation` | aucune page |
-| ORG-08 | Points de vente et catalogue | manquant | — | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `createPointOfSale` | aucune page |
-| ORG-09 | Terminaux | partiel | `/[locale]/devices` | `listDevices`, `listPhoneModels` | action non servie : code d'enrôlement (createDeviceEnrollmentCode non appelée) ; révocation seulement dans la fiche |
-| ORG-10 | Code d’enrôlement | manquant | — | `createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes` | aucune page, alors que les opérations existent |
-| ORG-11 | Personnel de l’événement | manquant | — | `listUsers`, `createUser`, `grantRole`, `revokeRole` | aucune page |
-| ORG-12 | Nouveau caissier : code d’activation | manquant | — | `createUser` | aucune page |
-| ORG-13 | Bracelets : lots et inventaire | manquant | — | `listMediaBatches`, `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory` | aucune page de lots ; la liste des bracelets (BO-03) ne montre ni lots ni inventaire |
+| ORG-06 | Commerçants | servi | `/[locale]/events/[eventId]/merchants` | `listMerchants`, `listParticipations` | — |
+| ORG-07 | Ajouter un commerçant | servi | — | `createMerchant`, `createParticipation` | — |
+| ORG-08 | Points de vente et catalogue | servi | `/[locale]/events/[eventId]/merchants/[participationId]` | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `createPointOfSale` | — |
+| ORG-09 | Terminaux | servi | `/[locale]/devices` | `listDevices`, `listPhoneModels`, `createDeviceEnrollmentCode` | — |
+| ORG-10 | Code d’enrôlement | servi | `/[locale]/devices/enrollment-codes` | `createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes` | — |
+| ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `grantRole`, `revokeRole` | — |
+| ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createUser` | code d'activation absent du contrat (mission E : connexion du personnel) |
+| ORG-13 | Bracelets : lots et inventaire | servi | `/[locale]/media/batches` | `listMediaBatches`, `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory` | — |
 | ORG-15 | Anomalies | partiel | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | chiffres clés de l'en-tête absents (ouvertes, compte d'attente, résolues) ; colonnes terminal ou bracelet, montant et effet à vérifier |
-| ORG-16 | Détail d’une anomalie et résolution | partiel | — | `classifyAnomaly` | résolution par une boîte de dialogue de la liste (ORG-15), sans écran de détail ni talon à deux signatures |
+| ORG-16 | Détail d’une anomalie et résolution | servi | `/[locale]/anomalies/[anomalyId]` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-17 | Clôture de l’événement | servi | `/[locale]/events/[eventId]/closing` | `listEventClosingSteps`, `getEventStatusConditions`, `previewEventClosingStep`, `executeEventClosingStep`, `transitionEventStatus` | — |
-| ORG-18 | Versements de l’organisateur | partiel | — | `listPayoutEntitlements`, `listPayouts` | lecture seule dans l'onglet Versements de BO-12 ; actions non servies : valider, bloquer, débloquer, délais et confirmation |
-| ORG-19 | Relevés et exports | partiel | — | `getPartyStatement`, `exportAccounting` | onglets Relevé et Export de BO-12 ; pas de liste des relevés ni de génération PDF |
+| ORG-18 | Versements de l’organisateur | servi | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
+| ORG-19 | Relevés et exports | servi | — | `getPartyStatement`, `exportAccounting` | — |
+| ORG-21 | Identifications des clients de l'événement | manquant | — | `revokeKycVerification` | aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner |
+| ORG-22 | Rapprochement des relevés | manquant | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
+| ORG-23 | Dépôts d'espèces en banque | manquant | — | `requestCashDeposit` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
 
 ## SUP Superviseur
 
@@ -97,7 +108,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | SUP-06 | Bracelet : recherche et sortie de liste noire | partiel | — | `searchMedia`, `requestMediaReinstatement` | servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur |
 | SUP-07 | Personnel bloqué | manquant | — | — | opération absente du contrat : personnel bloqué et déblocage |
 | SUP-08 | Ventes : demander une annulation | manquant | — | — | aucune opération de demande d'annulation de vente identifiée dans le contrat |
-| SUP-09 | Sessions de caisse | partiel | — | `listCashSessions`, `getCashSession`, `closeCashSession` | lecture dans l'onglet Caisse de BO-12 ; action non servie : fermer la session (closeCashSession non appelée) |
+| SUP-09 | Sessions de caisse | servi | — | `listCashSessions`, `getCashSession`, `closeCashSession` | — |
+| SUP-10 | Portefeuille d'un festivalier | manquant | — | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
 
 ## MCH Commerçant
 
@@ -106,8 +118,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | MCH-01 | Tableau de bord du commerçant | manquant | — | — | aucune page ; indicateurs du commerçant absents du contrat |
 | MCH-02 | Ventes | partiel | `/[locale]/sales` | `listEventSales` | filtres date, point de vente et vendeur absents ; export PDF ou CSV absent ; liste par événement, non par commerçant ; impasse : /sales sans eventId affiche « aucun événement » et MERCHANT_ADMIN n'a pas listEvents ; l'entrée de barre du commerçant mène à une page vide |
 | MCH-03 | Détail d’une vente | partiel | `/[locale]/sales/[transactionId]` | `getSale` | à comparer au PNG : lignes de la vente et vendeur non vérifiés |
-| MCH-04 | Vendeurs | manquant | — | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | aucune page, alors que les opérations existent |
-| MCH-05 | Ajouter un vendeur | manquant | — | `createVendor` | aucune page |
+| MCH-04 | Vendeurs | servi | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | — |
+| MCH-05 | Ajouter un vendeur | servi | — | `createVendor` | — |
 | MCH-06 | Catalogue (si autorisé) | manquant | — | `getCatalog`, `createCatalogItem` | aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN |
 | MCH-07 | Relevés et versements | partiel | — | `getPartyStatement` | relevé par événement dans BO-12 ; pas d'écran commerçant ni de versements du commerçant |
 | MCH-08 | Administrateurs du commerçant | manquant | — | — | aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise |
@@ -135,45 +147,34 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 Liste dédoublonnée des manques, avec les écrans concernés.
 
 - à comparer au PNG : lignes de la vente et vendeur non vérifiés (MCH-03)
-- action non servie : code d'enrôlement (createDeviceEnrollmentCode non appelée) ; révocation seulement dans la fiche (ORG-09)
 - agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) (PLT-01)
 - aucune opération de demande d'annulation de vente identifiée dans le contrat (SUP-08)
-- aucune page (ORG-07, ORG-08, ORG-11, ORG-12, MCH-05)
 - aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise (MCH-08)
 - aucune page ; indicateurs du commerçant absents du contrat (MCH-01)
-- aucune page ; indicateurs du prestataire absents du contrat (OPE-01)
 - aucune page ; opération absente du contrat : appels des stands (SUP-01)
+- aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner (COM-08)
+- aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner (OPE-14)
 - aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN (MCH-06)
-- aucune page de lots ; la liste des bracelets (BO-03) ne montre ni lots ni inventaire (ORG-13)
 - aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée (COM-07)
-- aucune page, alors que les opérations existent (ORG-06, ORG-10, MCH-04)
-- blocs « conditions au moment de la demande » et « ce qui se passera » absents (COM-05)
+- aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner (OPE-15, ORG-21)
+- aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner (PLT-10, OPE-13)
+- aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée (PLT-11, OPE-16, OPE-17, ORG-22, ORG-23, SUP-10)
 - chiffres clés de l'en-tête absents (ouvertes, compte d'attente, résolues) ; colonnes terminal ou bracelet, montant et effet à vérifier (ORG-15)
+- code d'activation absent du contrat (mission E : connexion du personnel) (ORG-12)
 - filtres date, point de vente et vendeur absents ; export PDF ou CSV absent ; liste par événement, non par commerçant (MCH-02)
 - getDevice est refusée au rôle SUPERVISOR (x-roles) ; actions non servies : demande de levée du numéro (waiveSeqGap), import du journal (importDeviceJournal) (SUP-04)
 - graphique des ventes et carte « À traiter » absents (plus simples que la maquette) (ORG-03)
 - impasse : /sales sans eventId affiche « aucun événement » et MERCHANT_ADMIN n'a pas listEvents ; l'entrée de barre du commerçant mène à une page vide (MCH-02)
-- lecture dans l'onglet Caisse de BO-12 ; action non servie : fermer la session (closeCashSession non appelée) (SUP-09)
-- lecture seule dans l'onglet Versements de BO-12 ; actions non servies : valider, bloquer, débloquer, délais et confirmation (ORG-18)
-- lecture seule dans l'onglet Versements de BO-12 (par événement) ; pas d'écran du prestataire ; actions non servies : valider, confirmer le virement, noter un échec, exporter (OPE-09)
+- liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran (OPE-12)
 - listDevices est refusée au rôle SUPERVISOR (x-roles : OPERATOR_ADMIN, ORGANIZER_ADMIN) ; la liste du superviseur n'est pas servable (SUP-03)
-- moyens de paiement servis par BO-09 ; choix du mode de l'app non servi par une page (OPE-06)
-- onglets Relevé et Export de BO-12 ; pas de liste des relevés ni de génération PDF (ORG-19)
 - opération absente du contrat : appels des stands (prise en charge, clôture) (SUP-02)
 - opération absente du contrat : calendriers de jours ouvrés (PLT-08)
 - opération absente du contrat : fournisseur d'identité et compte SMS (PLT-09)
-- opération absente du contrat : grand livre de l'app (seule la réconciliation par événement existe) (OPE-12)
 - opération absente du contrat : journal d'audit (lecture, filtres, export CSV) (COM-06)
 - opération absente du contrat : personnel bloqué et déblocage (SUP-07)
-- opération absente du contrat : préférences du prestataire (compte d'envoi des e-mails) (OPE-11)
 - opération absente du contrat : versements de redevance à valider ou bloquer (PLT-07)
 - rappels d'étape et chiffres clés de l'en-tête absents ; le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
-- recherche, filtres par action et par événement, et colonne Montant absents (COM-04)
 - relevé par événement dans BO-12 ; pas d'écran commerçant ni de versements du commerçant (MCH-07)
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)
-- résolution par une boîte de dialogue de la liste (ORG-15), sans écran de détail ni talon à deux signatures (ORG-16)
 - servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur (SUP-06)
 - servi par le serveur d'identité (thème Keycloak, lot 10) (COM-01, COM-02)
-- talon à deux signatures absent (prévu par WP05 de cette mission, pas encore fait) (COM-05)
-- trois onglets absents (à valider, mes demandes, décidées) : la page n'a qu'un filtre d'état (COM-04)
-- versions de configuration servies par BO-06 ; réglages par événement du prestataire non servis (OPE-07)

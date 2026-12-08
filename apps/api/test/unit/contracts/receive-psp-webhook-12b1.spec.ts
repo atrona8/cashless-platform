@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { withoutMissionA } from './gateway-v2-strip';
+import { withoutMission14f } from './mission-14f-strip';
 
 const ROOT = join(__dirname, '../../../../..');
 const CONTRACT = join(ROOT, 'packages/contracts/openapi.yaml');
@@ -31,7 +32,9 @@ function canonical(value: Json | undefined): string {
 }
 
 // Mission A (ADR-307, ADR-308) : ses changements sont retirés avant la comparaison à `main`.
-const load = (): Obj => withoutMissionA(parse(readFileSync(CONTRACT, 'utf8')) as Obj);
+// Mission 14f : ses ajouts rétrocompatibles (C-001) sont retirés comme ceux de la mission A.
+const load = (): Obj =>
+  withoutMission14f(withoutMissionA(parse(readFileSync(CONTRACT, 'utf8')) as Obj));
 const operation = (spec: Obj): Obj => ((spec.paths as Obj)[PATH] as Obj).post as Obj;
 const contentOf = (spec: Obj): Obj => (operation(spec).requestBody as Obj).content as Obj;
 

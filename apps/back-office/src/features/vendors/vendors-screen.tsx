@@ -1,0 +1,275 @@
+'use client';
+// MCH-04/05 : vendeurs d'un commerçant, création, statut et PIN. Le commerçant est celui de la personne
+// (attribution `MERCHANT`) ; le prestataire choisit parmi les commerçants de son périmètre (`listMerchants`).
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { DataTable } from '@/components/data-table';
+import { ErrorBanner } from '@/components/error-banner';
+import { LoadMore } from '@/components/load-more';
+import { ObjectLabel } from '@/components/object-label';
+import { PageHeader } from '@/components/page-header';
+import { RequireOperation } from '@/components/require-operation';
+import { Badge } from '@/components/ui/badge';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { WriteDialog } from '@/components/write-dialog';
+import { ApiFailure, bffPost } from '@/lib/api/bff-client';
+import { useCursorList } from '@/lib/api/use-cursor-list';
+import type { components } from '@cashless/contracts';
+import { useCommonT, useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
+import { VENDOR_MESSAGES } from './messages';
+import { PinDialog } from './pin-dialog';
+
+type Vendor = components['schemas']['Vendor'];
+type MerchantRow = { merchant_id: string; legal_name: string };
+const SELECT =
+  'h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2';
+
+export function VendorsScreen() {
+  return (
+    <RequireOperation op="listVendors">
+      <Screen />
+    </RequireOperation>
+  );
+}
+
+function Screen() {
+  const t = useT(VENDOR_MESSAGES);
+  const { profile, operatorId } = useStaff();
+  const own = [
+    ...new Set(
+      profile.assignments
+        .filter((a) => a.scope_type === 'MERCHANT' && a.scope_id)
+        .map((a) => a.scope_id as string),
+    ),
+  ];
+  return (
+    <>
+      <PageHeader title={t('title')} />
+      {own.length > 0 ? (
+        <OwnMerchants ids={own} />
+      ) : operatorId !== '' ? (
+        <OperatorMerchants operatorId={operatorId} />
+      ) : (
+        <Banner tone="info">{t('noMerchant')}</Banner>
+      )}
+    </>
+  );
+}
+
+function OwnMerchants({ ids }: { ids: string[] }) {
+  const t = useT(VENDOR_MESSAGES);
+  const [picked, setPicked] = useState(ids[0] ?? '');
+  return (
+    <>
+      {ids.length > 1 ? (
+        <div className="mb-4">
+          <Label htmlFor="vendor-merchant">{t('merchant')}</Label>
+          <select
+            id="vendor-merchant"
+            className={SELECT}
+            value={picked}
+            onChange={(e) => setPicked(e.target.value)}
+          >
+            {ids.map((m) => (
+              <option key={m} value={m}>
+                {m.slice(0, 8)}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : (
+        <p className="mb-4 text-sm text-ink2">
+          {t('merchant')} : <ObjectLabel type="merchant" id={picked} />
+        </p>
+      )}
+      {picked ? <Vendors merchantId={picked} /> : null}
+    </>
+  );
+}
+
+function OperatorMerchants({ operatorId }: { operatorId: string }) {
+  const t = useT(VENDOR_MESSAGES);
+  const [picked, setPicked] = useState('');
+  const list = useCursorList<MerchantRow>(
+    'listMerchants',
+    { operator_id: operatorId },
+    { limit: 100 },
+  );
+  return (
+    <>
+      {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
+      <div className="mb-4">
+        <Label htmlFor="vendor-merchant">{t('merchant')}</Label>
+        <select
+          id="vendor-merchant"
+          className={SELECT}
+          value={picked}
+          onChange={(e) => setPicked(e.target.value)}
+        >
+          <option value="">{t('merchant.choose')}</option>
+          {list.items.map((m) => (
+            <option key={m.merchant_id} value={m.merchant_id}>
+              {m.legal_name}
+            </option>
+          ))}
+        </select>
+        <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+      </div>
+      {picked ? (
+        <Vendors merchantId={picked} />
+      ) : (
+        <p className="text-sm text-ink2">{t('merchant.pick')}</p>
+      )}
+    </>
+  );
+}
+
+type Dialog =
+  | { kind: 'create' }
+  | { kind: 'pin'; vendor: Vendor }
+  | { kind: 'status'; vendor: Vendor }
+  | null;
+
+function Vendors({ merchantId }: { merchantId: string }) {
+  const t = useT(VENDOR_MESSAGES);
+  const tc = useCommonT();
+  const qc = useQueryClient();
+  const { can } = useStaff();
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const list = useCursorList<Vendor>('listVendors', { merchant_id: merchantId });
+  const reload = (): void => void qc.invalidateQueries({ queryKey: ['listVendors'] });
+
+  const runStatus =
+    (vendor: Vendor) =>
+    async (idempotencyKey: string): Promise<unknown> => {
+      const status = vendor.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';
+      try {
+        return await bffPost(
+          'setVendorStatus',
+          { vendor_id: vendor.vendor_id },
+          { status },
+          { idempotencyKey },
+        );
+      } catch (err) {
+        // Le vendeur a changé entre-temps : on recharge la liste et on le dit.
+        if (err instanceof ApiFailure && err.status === 409) {
+          setNotice(t('status.stale'));
+          setDialog(null);
+          reload();
+        }
+        throw err;
+      }
+    };
+
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        {can('createVendor') ? (
+          <Button onClick={() => setDialog({ kind: 'create' })}>{t('create.open')}</Button>
+        ) : null}
+      </div>
+      {notice ? (
+        <Banner tone="success" className="mb-3">
+          {notice}
+        </Banner>
+      ) : null}
+      {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
+      {list.loading && list.items.length === 0 ? (
+        <p className="text-sm text-ink2">{tc('loading')}</p>
+      ) : !list.error ? (
+        <DataTable<Vendor>
+          emptyText={t('empty')}
+          rows={list.items}
+          rowKey={(v) => v.vendor_id}
+          columns={[
+            { key: 'name', header: t('col.name'), cell: (v) => v.display_name },
+            {
+              key: 'status',
+              header: t('col.status'),
+              cell: (v) => (
+                <>
+                  <Badge tone={v.status === 'ACTIVE' ? 'ok' : 'neutral'}>
+                    {t(`status.${v.status}`)}
+                  </Badge>
+                  {v.locked ? <p className="mt-1 text-xs text-orange">{t('locked')}</p> : null}
+                </>
+              ),
+            },
+            {
+              key: 'actions',
+              header: t('col.actions'),
+              cell: (v) => (
+                <div className="flex flex-wrap gap-2">
+                  {can('setVendorPin') ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setDialog({ kind: 'pin', vendor: v })}
+                    >
+                      {t('pin.open')}
+                    </Button>
+                  ) : null}
+                  {can('setVendorStatus') ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setDialog({ kind: 'status', vendor: v })}
+                    >
+                      {v.status === 'ACTIVE' ? t('status.disable') : t('status.enable')}
+                    </Button>
+                  ) : null}
+                </div>
+              ),
+            },
+          ]}
+        />
+      ) : null}
+      <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+      {dialog?.kind === 'create' ? (
+        <PinDialog
+          kind="create"
+          merchantId={merchantId}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            setNotice(t('create.done'));
+            setDialog(null);
+          }}
+        />
+      ) : null}
+      {dialog?.kind === 'pin' ? (
+        <PinDialog
+          kind="pin"
+          vendorId={dialog.vendor.vendor_id}
+          onClose={() => setDialog(null)}
+          onDone={() => {
+            // Message sans le PIN.
+            setNotice(t('pin.done'));
+            setDialog(null);
+          }}
+        />
+      ) : null}
+      {dialog?.kind === 'status' ? (
+        <WriteDialog<unknown>
+          title={dialog.vendor.status === 'ACTIVE' ? t('status.disable') : t('status.enable')}
+          summary={
+            <p>
+              {dialog.vendor.display_name} :{' '}
+              {dialog.vendor.status === 'ACTIVE'
+                ? t('status.disable.summary')
+                : t('status.enable.summary')}
+            </p>
+          }
+          run={runStatus(dialog.vendor)}
+          onDone={() => {
+            setNotice(null);
+            setDialog(null);
+            reload();
+          }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+    </>
+  );
+}

@@ -160,6 +160,10 @@ export type AuditAction =
   | 'ANOMALY_CLASSIFIED'
   | 'PHONE_MODEL_UPSERTED'
   | 'PHONE_MODEL_DELETED'
+  // Mission 14f (WP04) : compte d'envoi des e-mails (jamais la valeur du mot de passe)
+  | 'OPERATOR_EMAIL_SETTINGS_UPDATED'
+  // Mission 14f (WP05) : e-mail d'essai (résultat et code d'échec seulement)
+  | 'OPERATOR_TEST_EMAIL_SENT'
   | 'STAFF_CUSTOMER_SEARCH'
   | 'STAFF_CUSTOMER_SEARCH_RATE_LIMITED';
 

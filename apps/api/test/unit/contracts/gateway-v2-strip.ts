@@ -18,9 +18,32 @@ const CASH_SENTENCE =
   'Toujours faux. Recharge en espèces hors ligne retirée (SPEC 2.0, ADR-307).\n';
 const BULLET = /^- `GATEWAY_V2_ONLY` .*\n/m;
 
+const STEP1_PROBLEM_CODES = ['PIN_TOO_WEAK', 'VENDOR_NOT_ALLOWED'];
+const STEP1_APPROVAL_ACTIONS = ['APP_PSP_SELECTION', 'EVENT_SETTLE', 'EVENT_CLOSE', 'OFFLINE_LIMITS_CHANGE'];
+// Puces et lignes de description ajoutées par l'étape 1 du contrat 2.0 (ADR-277, ADR-305), avec leurs lignes de suite.
+const STEP1_BULLETS = /^ *- `(?:PIN_TOO_WEAK|VENDOR_NOT_ALLOWED)` .*\n(?: {2}.*\n)*/gm;
+
+/**
+ * Copie du contrat sans les ajouts de l'étape 1 du contrat 2.0 (deux codes d'erreur, quatre actions d'approbation) ;
+ * gardés par `contract-step1-2.0.spec.ts`.
+ */
+export function withoutContractStep1(spec: Obj): Obj {
+  const copy = structuredClone(spec);
+  const schemas = (copy.components as Obj).schemas as Obj;
+  const problem = schemas.ProblemCode as Obj;
+  problem.enum = (problem.enum as string[]).filter((v) => !STEP1_PROBLEM_CODES.includes(v));
+  problem.description = String(problem.description).replace(STEP1_BULLETS, '');
+  const action = schemas.ApprovalAction as Obj;
+  action.enum = (action.enum as string[]).filter((v) => !STEP1_APPROVAL_ACTIONS.includes(v));
+  const text = String(action.description);
+  const at = text.indexOf('Cible 2.0 (ADR-303, ADR-305');
+  action.description = at < 0 ? text : text.slice(0, at);
+  return copy;
+}
+
 /** Copie du contrat sans les changements de la mission A. */
 export function withoutMissionA(spec: Obj): Obj {
-  const copy = structuredClone(spec);
+  const copy = withoutContractStep1(spec);
   const paths = copy.paths as Obj;
   for (const [path, method] of EDGE_OPERATIONS) {
     const op = (paths[path] as Obj)[method] as Obj;

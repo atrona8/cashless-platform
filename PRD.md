@@ -714,11 +714,13 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
-- E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ;
+- E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier
+  à affichage unique, attendu par l'écran ORG-12 de la 14f ;
 - F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ;
 - G. Clôture par l'organisateur, `SETTLING` et `CLOSED` à deux, rappels et escalade ;
 - H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
-  à tout moment dans le grand livre de l'app, héritée de B) ;
+  à tout moment dans le grand livre de l'app, héritée de B) ; reprend de la 14f le réglage `customer_app_mode` (déjà au
+  catalogue, sans contrôle d'usage) et l'écran OPE-12 partiel, à compléter ;
 - I. App festivalier 2.0 (PIN de paiement, QR, envoi vers les bracelets du compte), recadrant 10b et 10c.
 - **Priorités du porteur (02/12/2026)** : le back-office web (mission 11) n'est plus délégué ; il est construit dans le
   dépôt (`apps/back-office`), premier lot pour le 04/12/2026 sur les routes déjà servies ; la mission E passe avant J et C.
@@ -771,6 +773,19 @@ ADR des patchs renumérotés 243 à 306. Puis :
   prestataire (OPE-01, indicateurs à définir), préférences du prestataire (OPE-11, compte d'envoi des e-mails) et grand
   livre de l'app (OPE-12, lecture). Droits nouveaux limités à `OPERATOR_ADMIN` (et `PLATFORM_ADMIN` en lecture si la
   spécification le justifie) ; tout écart qui élargit un droit est soumis au porteur avant le code.
+  **Dette consignée à la clôture de la 14f (07/12/2026, OP-N271 à OP-N285, ADR-321 à ADR-325)** : mot de passe SMTP scellé
+  par l'anneau `SMTP_KEYRING` sans KMS (OP-N271, **bloque la production**, levé par la mission d'hébergement) ; garde
+  anti-SSRF de l'e-mail d'essai incomplète (OP-N278) et service `mail.smtp` jamais essayé en réel (OP-N279, **bloque la
+  production**) ; limite d'essais en mémoire du processus (OP-N275) ; réauthentification récente exigée par l'API sur les
+  deux écritures du compte d'envoi seulement, les autres écritures du personnel restant gardées par le relais (OP-N277,
+  mission E) ; `customer_app_mode` sans contrôle d'usage, `NONE` seul en production (OP-N272, mission H) ; OPE-12 partiel
+  (OP-N273, mission H), ORG-12 sans code d'activation (OP-N274, mission E), alertes de retard de règlement (OP-N276,
+  mission G) ; vérification réelle d'`auth_time` faite de bout en bout le 07/12/2026 (OP-N285 levé) ; fichiers à relire par une personne (OP-N280) ; captures de relecture non produites (OP-N281) ; restes d'écrans, d'indicateurs de l'API et de contrat (OP-N282, OP-N283, OP-N284 ; dont `topups_today` sans les annulations et `by_event` limité à 500).
+  **Plan du 07/12/2026** : mot de passe SMTP scellé par un anneau de clés (`SMTP_KEYRING`) et non par le KMS, aucun droit
+  KMS au processus public (écart accepté par le porteur, levé avec l'hébergement, mission 13) ; essai SMTP gardé contre
+  la SSRF, TLS exigé, envoyé à la seule personne connectée ; grand livre de l'app réduit aux achats de l'app et aux
+  anomalies existants (liaisons et comptes de l'app : mission H) ; `customer_app_mode` ajouté au niveau du prestataire,
+  sans contrôle d'usage (mission H), `NONE` seul en production ; code d'activation d'un caissier : mission E.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

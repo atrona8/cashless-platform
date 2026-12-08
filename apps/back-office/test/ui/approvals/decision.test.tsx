@@ -192,6 +192,7 @@ describe('décision des demandes à deux personnes', () => {
       next_cursor: null,
     });
     renderWithShell(<ApprovalsScreen />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Mes demandes' }));
     expect(await screen.findByText('créée par vous')).toBeInTheDocument();
   });
 });

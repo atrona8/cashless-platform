@@ -722,6 +722,19 @@ classDiagram
   media_claim --> media : media_id
 ```
 
+## 4 undecies. Compte d'envoi des e-mails du prestataire (mission 14f, plan du 07/12/2026, prévu, non implémenté)
+
+> **Prévu, non implémenté.** Source : `kitty-specs/back-office-mise-en-place-argent-01M984P6/data-model.md` §1.
+
+- Table nouvelle `operator_email_settings` (migration `0111`) : `operator_id` (clé, RLS par prestataire), `from_address`, `display_name` (sans retour à la ligne), `smtp_host`, `smtp_port` (25, 465, 587 ou 2525), `smtp_username`, `password_sealed` (`enc:v1:…`, jamais rendu), `password_set_at`, `last_test_at`, `last_test_ok`, `last_test_failure_code`, `updated_at`, `updated_by`. Droits `SELECT`, `INSERT`, `UPDATE`, pas de `DELETE` (`post-roles.sql`).
+
+```mermaid
+classDiagram
+  class operator_email_settings { from_address; smtp_host; smtp_port; password_sealed; password_set_at; last_test_ok }
+  class operator { id }
+  operator_email_settings --> operator : operator_id
+```
+
 ## 5. Description des tables
 
 Toutes les tables du schéma (58 jusqu'à la mission 4, 63 avec la mission « Identité et enrôlement des terminaux », 75 avec la mission « Encaissement en ligne », 85 avec la mission « Recharges, caisses et PSP », 95 avec la mission « Hors ligne : snapshots et lots », 103 avec la mission « Passerelle locale de site », 108 avec les comptes festivaliers de `0080`, 109 avec la mission « Remboursements des festivaliers », 112 avec la mission « Versements, rapprochements et clôture » : `statement_import`, `closing_step`, `account_mapping`, 113 avec la mission « Durcissements serveur » : `device_app_attest_key`, 114 avec la mission « Serveur de l'app festivalier » : `otp_channel_attempt`),

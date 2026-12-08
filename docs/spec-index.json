@@ -2002,7 +2002,7 @@
   {
     "mission": "back-office-ecritures-01M90MS5",
     "titre_cas_usage": "Back-office web, second lot : écritures à deux personnes",
-    "statut": "implémentée, revue terminée (13 lots approuvés le 04/12/2026), acceptation et consolidation à venir (non mergée)",
+    "statut": "implémentée, revue terminée (13 lots approuvés le 04/12/2026), acceptée et consolidée sur feat/back-office-ecritures, mergée dans main par la PR #41 le 07/12/2026 (c25fb538e)",
     "user_stories": [
       {
         "titre": "Décider une demande à deux",
@@ -2090,7 +2090,7 @@
   {
     "mission": "back-office-maquettes-v2-01M95XY3",
     "titre_cas_usage": "Back-office, refonte visuelle selon les maquettes PC v2",
-    "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17), non fusionnée dans main",
+    "statut": "implémentée, revue terminée (11 lots approuvés), consolidée le 06/12/2026 sur feat/back-office-maquettes-v2 (809f44ca, mission n° 17) ; mergée dans main par la PR #42 le 07/12/2026 (7524e61d3)",
     "user_stories": [
       {
         "titre": "Retrouver la coque de son profil",
@@ -2185,7 +2185,7 @@
   {
     "mission": "back-office-prestataire-plateforme-01M96BW6",
     "titre_cas_usage": "Back-office, écrans du prestataire et de la plateforme",
-    "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18), non fusionnée dans main ; ADR-319",
+    "statut": "implémentée, revue terminée (7 lots approuvés), acceptée (a5ca2a4a) et consolidée le 06/12/2026 sur feat/back-office-prestataire (9b1b66e3, mission n° 18) ; ADR-319 ; mergée dans main par la PR #43 le 07/12/2026 (b9ac8ad71)",
     "user_stories": [
       {
         "titre": "Gérer les prestataires",
@@ -2274,7 +2274,7 @@
   {
     "mission": "back-office-cycle-evenement-01M96NC3",
     "titre_cas_usage": "Back-office, cycle de l'événement de l'organisateur",
-    "statut": "acceptée et consolidée sur feat/back-office-evenement le 07/12/2026 (squash 7996b3ed1) ; revue post-fusion faite (mission-review.md) ; suites de la revue (I-1, OP-N267, connexion) et captures sur feat ; PR vers main à venir, empilée sur #43 (non mergée)",
+    "statut": "acceptée et consolidée sur feat/back-office-evenement le 07/12/2026 (squash 7996b3ed1) ; revue post-fusion faite (mission-review.md) ; suites de la revue (I-1, OP-N267, connexion) et captures sur feat ; mergée dans main par la PR #44 le 07/12/2026 (9e79d2139)",
     "user_stories": [
       {
         "titre": "Créer un événement",
@@ -2357,5 +2357,103 @@
       "Aucune donnée personnelle de plus dans URL, journaux ou stockage (NFR-007)"
     ],
     "source": "kitty-specs/back-office-cycle-evenement-01M96NC3/spec.md"
+  },
+  {
+    "mission": "back-office-mise-en-place-argent-01M984P6",
+    "titre_cas_usage": "Back-office, mise en place, argent et écrans du prestataire",
+    "statut": "relue, 13 lots approuvés le 07/12/2026, acceptation et fusion à venir",
+    "user_stories": [
+      {
+        "titre": "Préparer un événement",
+        "detail": "L'organisateur crée les commerçants et leurs participations, les points de vente et le catalogue, les codes d'enrôlement des terminaux (affichage unique), le personnel et ses rôles, les lots de bracelets."
+      },
+      {
+        "titre": "Agir sur l'argent",
+        "detail": "L'organisateur et le prestataire demandent un lot de versements (demande à deux), confirment et exportent, lisent les relevés et exportent la comptabilité ; le superviseur ferme une session de caisse, l'écart étant celui de l'API."
+      },
+      {
+        "titre": "Gérer les vendeurs",
+        "detail": "Le commerçant crée ses vendeurs, change leur statut et fixe leur PIN, jamais relu, affiché après saisie, journalisé ni gardé dans le navigateur."
+      },
+      {
+        "titre": "Régler événements et app",
+        "detail": "Le prestataire règle les clés qui lui reviennent (synchronisation, terminaux, cartes de l'app) et le mode de l'app festivalier ; seules ses clés changées partent."
+      },
+      {
+        "titre": "Suivre son activité",
+        "detail": "Le prestataire ouvre son tableau de bord (événements en cours, achats d'UV du jour dont l'app, terminaux en ligne et hors ligne, versements à traiter, alertes), pour lui seul."
+      },
+      {
+        "titre": "Régler le compte d'envoi",
+        "detail": "Le prestataire règle adresse, nom affiché, serveur, port, identifiant et mot de passe (écriture seule, « enregistré le … »), puis envoie un e-mail d'essai au résultat lisible sans détail technique."
+      },
+      {
+        "titre": "Lire le grand livre de l'app",
+        "detail": "Le prestataire lit, sans action, l'argent des achats faits dans l'app : chez les PSP, en attente, à rembourser à la main, pour lui seul."
+      }
+    ],
+    "entites_cles": [
+      "Commerçant",
+      "Participation",
+      "Point de vente",
+      "Article",
+      "Code d'enrôlement",
+      "Membre du personnel",
+      "Lot de bracelets",
+      "Versement",
+      "Session de caisse",
+      "Vendeur",
+      "Indicateurs du prestataire",
+      "Compte d'envoi des e-mails",
+      "Grand livre de l'app"
+    ],
+    "resultat_mesurable": "Un organisateur de démonstration prépare un événement complet en moins de 15 minutes sans appel direct à l'API ; 22 écrans visés, 20 servis et 2 partiels (ORG-12, OPE-12) ; aucun secret dans un journal, une adresse, le stockage du navigateur ou une réponse relue ; 0 fuite entre prestataires ; tableau de bord et grand livre en moins d'une seconde (p95 de 23,8 ms mesuré sur le tableau de bord)",
+    "hypotheses": [
+      "Les écrans de la partie 1 s'appuient sur des opérations déjà au contrat",
+      "Le compte d'envoi des e-mails est propre à chaque prestataire ; sans réglage, l'envoi suit le comportement actuel",
+      "Les achats d'UV du jour s'entendent dans le fuseau de l'événement",
+      "Alertes du tableau de bord : achats de l'app à rembourser à la main, événements terminés encore en cours (retard de règlement à la mission G)",
+      "Le tableau de bord est approché : achats d'UV du jour sans annulations ni remboursements PSP, événements à valider sur tous les événements, 500 événements au plus sans signal (OP-N283)"
+    ],
+    "contraintes": [
+      "Contrat : partie 1 inchangée, partie 2 ajouts rétrocompatibles seulement avec décision du porteur",
+      "Droits nouveaux réservés à OPERATOR_ADMIN sur ses propres données",
+      "Aucun faux en production (faux client SMTP refusé au démarrage)",
+      "Aucun droit KMS ajouté au processus public : anneau de clés SMTP_KEYRING (écart de sécurité accepté, OP-N271 et ADR-322)",
+      "Relais en liste fermée (88 à 119 opérations), aucun attribut style, aucune origine externe",
+      "Fichiers SQL générés jamais modifiés à la main",
+      "Hors périmètre : onglets Versements, SMS et Jours fermés, remboursement manuel, liaisons de l'app (mission H)",
+      "Réauthentification récente exigée aussi par l'API sur le compte d'envoi (401 REAUTH_REQUIRED, ADR-321) ; autres écritures du personnel gardées au relais seul (OP-N277)",
+      "Service mail.smtp jamais essayé contre un vrai serveur, hors PRODUCTION_ENABLED_SERVICES (OP-N279, bloque la production) ; garde anti-SSRF incomplète (OP-N278)"
+    ],
+    "cas_limites": [
+      "Rôle sans droit : page absente de la barre, « accès refusé » par l'adresse, l'API reste seule juge",
+      "Refus 4xx puis saisie corrigée : nouvelle clé d'idempotence ; erreur serveur ou réseau : même clé",
+      "Essai d'e-mail vers un serveur injoignable ou interdit : échec lisible sans détail ni secret",
+      "Tableau de bord ou grand livre sans événement en cours : écran vide lisible",
+      "Double clic sur un lot ou un code d'enrôlement : un seul envoi",
+      "Prestataire sans compte d'envoi réglé : l'écran le dit et propose de le régler",
+      "Code d'enrôlement perdu après une erreur réseau : en créer un autre (jamais rejoué)",
+      "Jeton d'accès sans auth_time récent sur le compte d'envoi : 401 REAUTH_REQUIRED, la session du relais est gardée",
+      "Valeur inconnue de customer_app_mode en production : refusée (catalog.enum)"
+    ],
+    "fonctionnel": [
+      "Commerçants, participations, points de vente, catalogue, codes d'enrôlement, personnel et rôles, lots de bracelets",
+      "Détail et classement d'une anomalie, versements, relevés, export comptable, fermeture d'une session de caisse comptée",
+      "Vendeurs et PIN, onglets et talon des demandes",
+      "Réglages d'événement et mode de l'app par le prestataire",
+      "Tableau de bord, compte d'envoi des e-mails et e-mail d'essai, grand livre de l'app (5 opérations nouvelles de l'API, relais de 119 opérations)",
+      "Demande à deux : « en attente d'une seconde personne » et lien, jamais un succès",
+      "Navigation et carte des écrans"
+    ],
+    "non_fonctionnel": [
+      "Secrets à affichage unique : 0 occurrence dans journaux, adresse, stockage navigateur",
+      "Mot de passe du compte d'envoi : jamais rendu, scellé au repos, absent des journaux",
+      "Cloisonnement du prestataire : 100 % des appels pour un autre prestataire refusés",
+      "Écritures par réauthentification récente (relais, et API pour le compte d'envoi) et clé d'idempotence stable",
+      "Tableau de bord et grand livre p95 ≤ 1 s",
+      "Textes en français et en anglais"
+    ],
+    "source": "kitty-specs/back-office-mise-en-place-argent-01M984P6/spec.md"
   }
 ]

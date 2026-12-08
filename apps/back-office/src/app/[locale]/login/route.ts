@@ -12,6 +12,7 @@ import {
 } from '@/server/auth/oidc';
 import { clientIp } from '@/server/auth/client-ip';
 import { getPendingLoginStore, PENDING_TTL_MS } from '@/server/auth/pending-login';
+import { isLocale } from '@/lib/i18n/locales';
 import { htmlPage, idpUnavailablePage } from '@/server/auth/pages';
 import { logAuth } from '@/server/auth/log';
 import { safeReturnTo } from '@/server/auth/return-to';
@@ -22,7 +23,7 @@ export async function GET(
   context: { params: Promise<{ locale: string }> },
 ): Promise<NextResponse> {
   const { locale } = await context.params;
-  if (locale !== 'fr' && locale !== 'en') return new NextResponse('Not found', { status: 404 });
+  if (!isLocale(locale)) return new NextResponse('Not found', { status: 404 });
 
   const config = getBoConfig();
   const returnTo = safeReturnTo(request.nextUrl.searchParams.get('returnTo'), locale);

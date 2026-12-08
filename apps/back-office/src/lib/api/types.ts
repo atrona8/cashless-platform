@@ -1,9 +1,9 @@
 import type { components, operations } from '@cashless/contracts';
 
 /**
- * Les 87 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
+ * Les 119 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
  * second lot et
- * 22 de la mission 14d, 14 de la mission 14e). Copie navigateur de la
+ * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f). Copie navigateur de la
  * liste serveur `BFF_OPERATIONS` (WP04) : ce module ne doit pas importer le code serveur. Chaque nom est
  * vérifié par le compilateur contre `operations` du contrat.
  */
@@ -97,6 +97,37 @@ export type BffOperationId = Extract<
   | 'setDeviceOfflinePolicy'
   | 'getMerchant'
   | 'listUsers'
+  | 'listMerchants'
+  | 'createMerchant'
+  | 'listParticipations'
+  | 'createParticipation'
+  | 'listPointsOfSale'
+  | 'createPointOfSale'
+  | 'getCatalog'
+  | 'createCatalogCategory'
+  | 'createCatalogItem'
+  | 'createDeviceEnrollmentCode'
+  | 'listDeviceEnrollmentCodes'
+  | 'createUser'
+  | 'grantRole'
+  | 'revokeRole'
+  | 'listMediaBatches'
+  | 'createMediaBatch'
+  | 'setMediaBatchStatus'
+  | 'getMediaBatchInventory'
+  | 'requestPayoutBatch'
+  | 'confirmPayout'
+  | 'exportPayoutBatch'
+  | 'closeCashSession'
+  | 'listVendors'
+  | 'createVendor'
+  | 'setVendorStatus'
+  | 'setVendorPin'
+  | 'getOperatorDashboard'
+  | 'getOperatorAppLedger'
+  | 'getOperatorEmailSettings'
+  | 'setOperatorEmailSettings'
+  | 'sendOperatorTestEmail'
 >;
 
 type OkStatus = 200 | 201 | 202;

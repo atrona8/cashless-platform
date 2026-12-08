@@ -1,0 +1,21 @@
+{
+  "errors.generic": "Errore {code}",
+  "errors.VALIDATION_FAILED": "Alcune informazioni non sono valide. Controlla quanto inserito.",
+  "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "Questo tipo di anomalia non può essere classificato dal back-office.",
+  "errors.UNAUTHENTICATED": "La tua sessione non è più valida. Accedi di nuovo.",
+  "errors.FORBIDDEN": "Non hai il diritto di eseguire questa azione.",
+  "errors.NOT_FOUND": "Questo elemento non è stato trovato.",
+  "errors.RATE_LIMITED": "Troppe richieste, riprova tra {s} s.",
+  "errors.RATE_LIMITED_NO_DELAY": "Troppe richieste, riprova tra qualche istante.",
+  "errors.INTERNAL_ERROR": "Si è verificato un errore da parte nostra. Riprova tra poco.",
+  "errors.SERVICE_UNAVAILABLE": "Il servizio non è disponibile al momento. Riprova tra poco.",
+  "errors.IDEMPOTENCY_KEY_REQUIRED": "La richiesta è incompleta. Riprova.",
+  "errors.IDEMPOTENCY_KEY_REUSED": "Questa richiesta è già stata inviata con un contenuto diverso. Ricarica la pagina.",
+  "errors.IDEMPOTENCY_KEY_IN_PROGRESS": "Questa richiesta è già in elaborazione. Attendi un istante.",
+  "errors.CONFLICT_STATE": "Questo elemento ha già cambiato stato. Ricarica la pagina.",
+  "errors.PAYLOAD_TOO_LARGE": "La richiesta è troppo voluminosa.",
+  "errors.SESSION_EXPIRED": "La tua sessione è scaduta. Accedi di nuovo.",
+  "errors.NETWORK_ERROR": "Impossibile raggiungere il server. Controlla la connessione.",
+  "errors.UNKNOWN": "Si è verificato un errore imprevisto. Riprova.",
+  "errors.APPROVAL_INVALID": "Questa richiesta di approvazione non è più valida (già decisa, scaduta o rifiutata). Ricarica la pagina."
+}

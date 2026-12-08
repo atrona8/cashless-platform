@@ -4,7 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { Client } from 'pg';
 
-const LOCAL = '127.0.0.1:5433/cashless_test';
+// Base visée : `PGDATABASE`, la même variable que `resetDatabase()` (reset-db.sh). Une seule source : poser
+// `PGDATABASE=cashless_wpXX` suffit à viser la base du lot pour la recréation ET pour toutes les connexions.
+const DATABASE = process.env.PGDATABASE || 'cashless_test';
+const LOCAL = `127.0.0.1:5433/${DATABASE}`;
 export const OWNER_URL = process.env.DATABASE_URL_OWNER || `postgres://postgres@${LOCAL}`;
 export const APP_URL =
   process.env.DATABASE_URL_APP ||
@@ -64,6 +67,47 @@ export const CLAIMADMIN_URL = roleUrl(
   'cashless_claimadmin',
   'CASHLESS_CLAIMADMIN_PASSWORD',
 );
+
+/**
+ * Toutes les connexions de test visent la base que `resetDatabase()` recrée. Une `DATABASE_URL_*` posée à la main vers
+ * une autre base (ou oubliée pendant que les autres visent la base du lot) faisait tourner une partie des tests sur
+ * `cashless_test` en silence (fiches 5b, 6, 8, 11a, 11b, 14f) : refus au chargement, en nommant la variable.
+ */
+const TEST_URLS: Readonly<Record<string, string>> = {
+  DATABASE_URL_OWNER: OWNER_URL,
+  DATABASE_URL_APP: APP_URL,
+  DATABASE_URL_PLATFORM: PLATFORM_URL,
+  DATABASE_URL_TAGKEYS: TAGKEYS_URL,
+  DATABASE_URL_PERSO: PERSO_URL,
+  DATABASE_URL_TAGCHECK: TAGCHECK_URL,
+  DATABASE_URL_KEYADMIN: KEYADMIN_URL,
+  DATABASE_URL_MAINT: MAINT_URL,
+  DATABASE_URL_SNAPCONTENT: SNAPCONTENT_URL,
+  DATABASE_URL_SNAPSIGN: SNAPSIGN_URL,
+  DATABASE_URL_EDGE: EDGE_URL,
+  DATABASE_URL_EDGEADMIN: EDGEADMIN_URL,
+  DATABASE_URL_PIN: PIN_URL,
+  DATABASE_URL_CLAIMADMIN: CLAIMADMIN_URL,
+};
+
+/** Rend l'erreur à lever si une URL ne vise pas `database`, sinon `undefined`. Exportée pour son test. */
+export function mismatchedTestDatabase(
+  urls: Readonly<Record<string, string>>,
+  database: string,
+): string | undefined {
+  for (const [variable, url] of Object.entries(urls)) {
+    const target = decodeURIComponent(new URL(url).pathname.slice(1));
+    if (target !== database)
+      return (
+        `${variable} vise la base « ${target} » au lieu de « ${database} » (PGDATABASE) : ` +
+        `pose PGDATABASE=${target} ou retire ${variable} (test/support/db.ts la déduit de PGDATABASE)`
+      );
+  }
+  return undefined;
+}
+
+const MISMATCH = mismatchedTestDatabase(TEST_URLS, DATABASE);
+if (MISMATCH) throw new Error(MISMATCH);
 
 const REPO_ROOT = join(__dirname, '../../../..');
 

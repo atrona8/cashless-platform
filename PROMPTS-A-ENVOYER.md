@@ -1218,10 +1218,14 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission E — Personnel et droits (SPEC 2.0)
 
+> **Hérité de la 14f (plan du 07/12/2026)** : `createUser` ne rend aucun code d'activation ; l'écran ORG-12 « Nouveau caissier : code d'activation » reste « partiel » (création et rôle seulement). Le code d'activation à affichage unique (jamais journalisé, ni dans l'adresse, ni dans le stockage du navigateur) est à servir avec la connexion du personnel, puis l'écran à compléter.
+
 > Dépend de : Étape 0. **Prioritaire (décision du porteur du 02/12/2026)** : lancée avant J et C, en parallèle du back-office
 > (mission 11), dont elle stabilise les droits et la connexion du personnel.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
+
+> **Dette héritée de la 14f (07/12/2026, OP-N274, OP-N277, ADR-321)** : l'écran ORG-12 attend le **code d'activation** du personnel, absent du contrat (texte d'aide en attendant) ; et la réauthentification récente n'est exigée par l'API que sur `setOperatorEmailSettings` et `sendOperatorTestEmail` : les écritures du personnel (`createUser`, `grantRole`, `revokeRole`, `setVendorPin`, `createDeviceEnrollmentCode`…) restent gardées par le relais seul. E lève ce second point (`@RequireRecentAuth()` sur chacune, un test par opération) ou le porteur décide d'une mission de durcissement ; le test de borne de `consignation.spec.ts` (14f) est à mettre à jour.
 
 - [ ] /spec-kitty.specify Personnel et droits (SPEC 2.0 §3 ; ADR-291, Q1 et Q2) : commerçant rattaché à l'organisateur (`party.parent_id`) ; l'organisateur seul crée commerçants, superviseurs et caissiers, portée `EVENT` seule (réduction de droits) ; rôle `PERSONALIZER` ; connexion du personnel (`activateVendor`, `changeVendorPin`, `unlockVendor`, `createStaffSession`, `resendCashierAccess`, `unlockCashier`) ; `createApprovalToken` ; `WALLET_UNBLOCK` à deux `OPERATOR_ADMIN` ; action `OFFLINE_LIMITS_CHANGE` ; nouveaux réglages (`vendor_pin_mode`, `cashier_access_method`, `staff_session_*`, `vendor_idle_minutes`, `enrollment_*_failures_per_hour`).
 - [ ] /spec-kitty.plan Étape 0 ; peut aller en parallèle. Point de sécurité §7.4 à soumettre : `vendor_pin_mode` réglé par le commerçant seul, même en `LIVE` (exception aux deux personnes, ADR-291). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1249,6 +1253,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
+> **Reste hérité de la 14f (07/12/2026, OP-N282, OP-N283)** : ORG-18 sans Valider ni Bloquer ni onglets À valider / À payer / Payés (opérations absentes du contrat) ; `to_validate` du tableau de bord sur tous les événements ; `topups_today` sans déduction des remboursements du PSP.
+
 - [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.
 - [ ] /spec-kitty.plan C. Reprend en partie la mission 9b. Point de sécurité §7.4 à soumettre : versement à soi-même confirmé par le système, sans validation humaine (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
@@ -1265,6 +1271,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
+> **Reste hérité de la 14f (07/12/2026, OP-N276)** : les alertes de retard de règlement manquent au tableau de bord du prestataire (OPE-01) ; G les ajoute à `getOperatorDashboard` (ajout rétrocompatible au contrat).
+
 - [ ] /spec-kitty.specify Clôture par l'organisateur (SPEC 2.0 §12 ; ADR-305 R13, ADR-306) : `SETTLING` et `CLOSED` à deux (`EVENT_SETTLE`, `EVENT_CLOSE`) ; rappels 1 h, 6 h puis quotidiens, escalade au prestataire après 3, par e-mail et notification du back-office ; contrôle `liaison_drift` avant clôture ; clôture avec solde restant pour le seul compte légal.
 - [ ] /spec-kitty.plan F. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
@@ -1276,6 +1284,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
+
+> **Hérité de la 14f (plan du 07/12/2026, DM `01M985VN2K87QJVVQV7B0BMMCC` et `01M985VWF4Z94YNTKVV65W04TC`)** : la 14f livre `customer_app_mode` au catalogue des réglages (niveau `OPERATOR`, défaut `NONE`, plafond lu dans `jurisdiction_profile.rules.app_modes_allowed`, `NONE` seul en production) sans aucun contrôle d'usage, et un écran OPE-12 « partiel » lu sur `psp_topup` `CUSTOMER` et les anomalies `PSP_TOPUP_NOT_CREDITED`. Reste à H : contrôles d'usage (`APP_USE_NOT_ALLOWED`), `app_load_allowed` et `app_qr_allowed` par événement, défaut « le plus large permis par le pays » (SPEC 2.0 cible §17, au lieu de `NONE`), `app_modes_allowed` au profil du pays, liaisons et comptes `L-APP` dans `getOperatorAppLedger` (ajout rétrocompatible), « Noter le remboursement », arrêté mensuel.
 
 > Dépend de : C, D, F, G.
 
@@ -1293,6 +1303,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > `tests_refund_removal.sql` (section 2) et `integration/chargebacks/late-chargeback-refused.spec.ts`.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : la cible réserve `CL067` à `APP_WALLET_SCOPE` (ADR-302), déjà pris sur `main` par la 11b (0101, anomalie non classable) : choisir un numéro libre avant la migration et corriger la cible.
+
+> **Restes hérités de la 14f (07/12/2026, OP-N272, OP-N273, ADR-324, ADR-325)** : OPE-12 partiel (liaisons et remboursements, aucune action) ; `customer_app_mode` réglable sans aucun contrôle d'usage (`NONE` seul en production ; une valeur inconnue en production est refusée par `catalog.enum` et non par `APP_MODE_NOT_ALLOWED_IN_PRODUCTION`) ; indicateurs approchés du grand livre de l'app (`failure_reason` en texte libre du PSP, `by_event` limité à 500).
 
 - [ ] /spec-kitty.specify Grand livre de l'app et modes par pays (SPEC 2.0 §5, §6 ; ADR-302, ADR-303, ADR-305, ADR-306) : `ledger.kind = APP` par prestataire et devise ; `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT` (paires, `post_linked_pair`, `link_id`) ; liaison et invariant G10 ; `customer_app_mode` par pays (`NONE`, `MEDIA_TOPUP`, `MEDIA_TOPUP_QR`, `APP_WALLET`) ; configurations PSP et moyens de l'app du prestataire (`setAppPspSelection`, `customer_fee_mode`) ; arrêté mensuel avec redevance ; achat direct sur un bracelet.
 - [ ] /spec-kitty.plan C, D, F, G. **Aucun mode autre que `NONE` en production sans l'avis écrit du juriste** (OP-B3). Points de sécurité §7.4 à soumettre : arrêté mensuel confirmé par le système ; achat direct payé trop tard remboursé à la main hors système ; achat dans l'app au-delà du plafond crédité ; compte de l'app avec un solde jamais anonymisé (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1564,19 +1576,21 @@ vendeurs et le catalogue : la mission les ajoute.
 > `OPERATOR_ADMIN` seulement sauf décision contraire ; migrations éventuelles par la série numérotée. Avant la PR :
 > `check.mjs`, `check-baseline-decision.mjs`, tests `x-roles`, `gen:roles` et Jest du back-office.
 
-- [ ] /spec-kitty.specify Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
+- [x] /spec-kitty.specify (07/12/2026, `back-office-mise-en-place-argent-01M984P6`, branche `feat/back-office-mise-en-place`) Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
   SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
   (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
-- [ ] /spec-kitty.plan
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission <slug 14f>
-- [ ] /spec-kitty.review --mission <slug 14f>
-- [ ] /spec-kitty.accept --mission <slug 14f>
-- [ ] spec-kitty consolidate --mission <slug 14f>
+- [x] /spec-kitty.plan (07/12/2026, plan `92cf67184`, artefacts `0681d28a2` ; 6 DM au plan dont 4 après lecture du code : mot de passe SMTP par anneau de clés `SMTP_KEYRING` au lieu du KMS (écart accepté, DM `01M985VDHS3K4H731M0WV60XRA`), grand livre de l'app réduit à l'existant, `customer_app_mode` ajouté au niveau du prestataire (NONE seul en production), indicateurs approchés du tableau de bord ; relais 88 → 119)
+- [x] /spec-kitty.tasks (07/12/2026, `49d33653e`, 13 lots : contrat, mode de l'app, chaîne API WP03→WP05, relais, 6 lots d'écrans, consignation ; interfaces et fiche commune `docs/passation-bo14f/`)
+- [x] spec-kitty next --agent claude --mission <slug 14f> (07/12/2026, 13 lots implémentés ; garde de réauthentification côté API ajoutée en WP05 sur décision du porteur)
+- [x] /spec-kitty.review --mission <slug 14f> (07/12/2026, 13 lots approuvés par des relecteurs distincts ; addendum doc `13444b106`)
+- [x] /spec-kitty.accept --mission <slug 14f> (07/12/2026, `248cc2226`, matrice pass, 19 critères, 10 invariants)
+- [x] spec-kitty consolidate --mission <slug 14f> (07/12/2026, squash `09f843eb7` sur `feat/back-office-mise-en-place`, 3e essai ; PR vers main à venir)
 
 ---
 
 ## Mission 13 — Recette V1
+
+> **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :
 > (1) adresse du client du back-office dépendante du proxy : topologie du proxy fixée, `BO_TRUSTED_PROXY_HOPS` réglé et
@@ -1746,6 +1760,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > **OP-N45 (ADR-83 ; mission confirmée par le porteur le 15/10/2026, ADR-101)** — décrire et
 > vérifier l'aiguillage par chemin vers les trois processus (`x-process` du contrat) : `POST /media/auth-keys` et
 > `/media-personalizations` n'atteignent que leur processus.
+
+> **Dettes de sécurité héritées de la 14f (07/12/2026), à lever ou à accepter avant la production** : **OP-N271** (mot de passe SMTP scellé par `SMTP_KEYRING` sans KMS : rescellement sous KMS par la mission d'hébergement, **bloque la production**, ADR-322), **OP-N278** (garde anti-SSRF sans SIIT, `64:ff9b:1::/48`, `fec0::/10`, ADR-323), **OP-N279** (`mail.smtp` jamais essayé contre un vrai serveur, hors `PRODUCTION_ENABLED_SERVICES`, **bloque la production**), **OP-N275** (limite d'essais en mémoire du processus), **OP-N285** (levé le 07/12/2026 : essai de bout en bout `apps/back-office/e2e/demo/op-n285.spec.ts`, à rejouer en recette), **OP-N280** (relecture humaine des fichiers listés), **OP-N281** (captures de la 14f à produire et à relire), **OP-N284** (rouge pré-existant de la matrice `x-roles` : `registerPersonalizedMedia`, `associateClaimCode`). La recette contrôle que ces limites tiennent.
 
 - [ ] /spec-kitty.specify Recette de la V1 selon les critères d'acceptation (SPECIFICATION §15, §16). Test de charge à deux fois la cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand, 30 minutes) sans interblocage, sans écart dans `balance_drift`, latence serveur seul p95 ≤ 200 ms et p99 ≤ 500 ms. Test de coupure : 10 terminaux hors ligne pendant 30 minutes puis synchronisation, zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements. Tests minimaux de `sync_protocol.md` §13 de bout en bout. Test automatisé de cloisonnement entre prestataires sur toutes les routes de l'API. Vérification que les deux suites pgTAP, les 19 cas du moteur, le scénario de référence et les vecteurs du format B passent partout. Rapport de recette.
 - [ ] /spec-kitty.plan Environnement de charge proche de la production (PostgreSQL 17 RDS, région provisoire `eu-west-3`). Outils de charge au choix de la mission, justifiés. Le test d'intrusion externe (ADR-44) reste à mener par l'auditeur avant le pilote : hors de cette mission.

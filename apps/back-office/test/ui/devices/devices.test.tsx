@@ -73,7 +73,7 @@ describe('terminaux', () => {
     expect(screen.getByText('Recommandé').className).toMatch(/green/);
     expect(screen.getAllByText('Actif')).toHaveLength(4);
     expect(screen.getAllByText('Tecno Spark')).toHaveLength(3);
-    expect(screen.getAllByRole('link')[0]).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /SN-1/ })).toHaveAttribute(
       'href',
       '/fr/devices/00000000-0000-4000-8000-000000000001',
     );

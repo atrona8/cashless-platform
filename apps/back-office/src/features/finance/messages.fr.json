@@ -16,7 +16,7 @@
   "status.RECONCILING": "En rapprochement",
   "status.SETTLING": "En règlement",
   "status.CLOSED": "Clos",
-  "readonly": "Consultation seule, sauf l'import des relevés et leur rattachement (onglet Rapprochement).",
+  "readonly": "Consultation seule, sauf l'import des relevés, leur rattachement (onglet Rapprochement) et les versements.",
   "download.csv": "Télécharger (CSV)",
   "download.running": "Téléchargement en cours…",
   "download.done": "Fichier téléchargé : {name}",
@@ -173,5 +173,13 @@
   "cash.title": "Sessions de caisse",
   "export.title": "Export comptable du grand livre",
   "lines.state.toMatch": "À rapprocher",
-  "cash.detail.card": "Détail de la session"
+  "cash.detail.card": "Détail de la session",
+  "cash.close.button": "Fermer la session",
+  "cash.close.confirm": "Fermer cette session de caisse ? Le théorique et l'écart seront calculés par la plateforme.",
+  "cash.close.confirmButton": "Confirmer la fermeture",
+  "cash.close.sending": "Fermeture…",
+  "cash.close.cancel": "Annuler",
+  "cash.close.conflict": "Session non comptée ou déjà fermée.",
+  "cash.close.forbidden": "Le superviseur qui ferme ne doit pas avoir compté.",
+  "cash.close.done": "Session fermée."
 }

@@ -5860,3 +5860,156 @@ dans tout le back-office, dans l'apparence de la 14c (ADR-318).
 **Complément (connexion, même jour, signalé par le porteur).** Après la connexion, une page « La connexion a échoué. Recommencez. » s'affichait parfois alors que la session était ouverte : un second retour de Keycloak (deux onglets de connexion, rechargement de la page Keycloak) arrivait avec une connexion en cours déjà consommée (`no_pending_login`). `src/app/auth/callback/route.ts` mène désormais à la page visée (303) quand le navigateur a déjà une session valide, au lieu de la page d'échec : rien n'est échangé ni créé, la liaison du cookie de connexion au `state` est inchangée, l'échec reste journalisé (`…:already_signed_in`). Sans session valide, la page d'échec reste la règle. Le second passage d'une réauthentification rejouée reste refusé (aucun échange, session inchangée) mais mène lui aussi à l'accueil. Tests : `test/server/auth/flow.test.ts`, `test/server/auth/reauth-flow.test.ts`. À faire relire par une personne (fichier de sécurité). Relecture distincte : bon, pas d'affaiblissement. Limites consignées : la lecture de la session avance `lastSeenAt` (une navigation vers `/auth/callback` prolonge l'inactivité, comme toute page du back-office, dans la limite absolue de 12 h) ; un rejeu de réauthentification fait arriver la fenêtre sur `/fr` au lieu de la page de fin de réauthentification (sans effet de sécurité). Le libellé d'objet n'a plus de bouton « Copier » (demande du porteur) ; l'identifiant complet reste au survol.
 
 **Complément (noms des terminaux et des lots, même jour, demande du porteur).** `ObjectLabel` nomme un terminal par son nom de poste (`station_name`), sinon son numéro de série (`getDevice`, déjà au relais), et un lot de bracelets par sa référence de commande d'impression (`print_order_ref`, le contrat n'a pas de nom de lot), sinon l'identifiant abrégé. Le relais gagne une lecture, `getMediaBatch` (88 opérations, liste fermée mise à jour, droits de l'API inchangés : OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR, CASHIER) ; la lecture n'a lieu que si `can('getMediaBatch')`. La vue d'ensemble et le sélecteur de la politique hors ligne affichent aussi le nom de poste avant le numéro de série. `src/server/bff/operations.ts` reste à faire relire par une personne (OP-N264).
+
+## ADR-321 — Back-office 14f : ajouts au contrat, garde de réauthentification côté API
+
+Mission 14f `back-office-mise-en-place-argent-01M984P6` : cinq opérations nouvelles réservées à `OPERATOR_ADMIN`
+(`getOperatorDashboard`, `getOperatorAppLedger`, `getOperatorEmailSettings`, `setOperatorEmailSettings`,
+`sendOperatorTestEmail`), par ajouts rétrocompatibles (schémas, chemins, quatre codes `EMAIL_SETTINGS_NOT_SET`,
+`SMTP_PASSWORD_MISSING`, `RECIPIENT_MISSING`, `SMTP_HOST_NOT_ALLOWED`, puis `REAUTH_REQUIRED` sur les deux écritures),
+et réglage `customer_app_mode` (ADR-324).
+
+Décision du porteur : 07/12/2026 ADR-321
+
+- **Statut** : Acceptée, 7 décembre 2026. Les ajouts sont rétrocompatibles ; `contract-baseline.json` porte une entrée par
+  pointeur ajouté, `x-roles` les cinq opérations (`OPERATOR_ADMIN`), types générés et `operation-roles.ts` régénérés.
+- **Contexte.** Le tableau de bord, le grand livre de l'app et le compte d'envoi des e-mails n'avaient aucune opération.
+  La relecture de WP04 a montré que la réauthentification récente (`REAUTH_REQUIRED`) n'était exigée que par le relais du
+  back-office : un jeton `OPERATOR_ADMIN` volé, utilisé directement sur l'API, aurait changé l'hôte et le mot de passe SMTP
+  sans réauthentification.
+- **Décision (renforcement de la sécurité).** Sur `setOperatorEmailSettings` et `sendOperatorTestEmail`, l'API lit `auth_time`
+  du jeton d'accès (`RecentAuthGuard`, `@RequireRecentAuth()`, avant l'idempotence) : absent, non numérique, plus vieux que
+  300 s ou plus de 60 s dans le futur, `401 REAUTH_REQUIRED` ; l'absence n'est jamais une acceptation (mêmes bornes que
+  `apps/back-office/src/server/auth/reauth.ts`). Le relais garde la session sur un `401 REAUTH_REQUIRED` d'écriture.
+- **Écart accepté qui affaiblit la sécurité : les autres écritures du personnel** (`createUser`, `grantRole`,
+  `revokeRole`, `setVendorPin`, `createDeviceEnrollmentCode`…) restent gardées par le relais seul pour la réauthentification
+  récente, comme avant la mission. **Risque.** Un jeton volé utilisé directement sur l'API les exécute sans réauthentification
+  (les droits, l'isolation par prestataire et l'idempotence restent jugés par l'API). **Raison.** Étendre la garde à toutes
+  les écritures déborde la mission et demande de vérifier `auth_time` sur chaque parcours d'identité. **Mission qui le lève.**
+  Mission E (connexion du personnel) ou une mission de durcissement décidée par le porteur. **Condition de levée.**
+  `@RequireRecentAuth()` sur chaque écriture du personnel, avec un test par opération.
+  **Test de borne.** `consignation.spec.ts` (mission 14f) échoue si l'ensemble des contrôleurs qui portent
+  `@RequireRecentAuth()` change : la limite ne peut s'élargir ni se lever sans mettre ce document à jour.
+- **Vérification réelle d'`auth_time` : non faite par la mission** (OP-N285). Le relais juge la fraîcheur sur le jeton
+  d'identité, l'API sur le jeton d'accès ; le flux navigateur doit porter `auth_time` dans les deux (mappeur du scope `basic`
+  de Keycloak 26.8.2, qui expose la revendication `auth_time`). La preuve n'a pas pu être produite (voir OP-N285) ; elle reste
+  à faire avant d'activer le compte d'envoi en production : `presta.demo` enregistre le compte d'envoi après
+  réauthentification, sans boucle `REAUTH_REQUIRED`. **Mise à jour du 07/12/2026 : preuve faite après la fusion**, OP-N285
+  levé : essai de bout en bout fait le 07/12/2026 (accord du porteur, port 3100) : `apps/back-office/e2e/demo/op-n285.spec.ts`, Keycloak de démo réel, API et back-office de la branche sur une base de démo dédiée, aucune écriture en base ni recul d'horloge ; statuts du relais `[200, 401 REAUTH_REQUIRED, 200]` : enregistrement direct à la connexion, puis, après 5 min 10 s réelles, un seul refus, réauthentification `prompt=login&max_age=300`, mot de passe ressaisi (jamais conservé), un seul succès, sans boucle ; l'API a accepté le nouveau jeton d'accès (PUT 200).
+- **Fichiers à faire relire par une personne** : `apps/api/src/identity/recent-auth.guard.ts`,
+  `apps/api/src/identity/oidc-verifier.ts` (lecture d'`auth_time`), `apps/back-office/src/app/api/bff/[operation]/route.ts`,
+  `tools/contract-stability/contract-baseline.json` (liste complète : OP-N280).
+- **Report.** Mission E (personnel) pour la garde des autres écritures ; mission d'hébergement pour la preuve en production.
+- **Références.** OP-N277, OP-N285, ADR-317 (relais, authentification récente), ADR-322, ADR-323.
+
+## ADR-322 — Mot de passe SMTP du prestataire scellé par un anneau de clés, sans KMS (écart accepté)
+
+Décision du porteur, DM `01M985VDHS3K4H731M0WV60XRA` (7 décembre 2026), qui remplace le DM `01M9857TG0AJNH630H5JSAZ1RC`
+(clé de données KMS).
+
+- **Statut** : Acceptée, 7 décembre 2026. **Écart qui affaiblit la sécurité** (règle 1 de `CLAUDE.md`), soumis au porteur
+  avant d'être codé.
+- **Contexte.** Le compte d'envoi des e-mails (OPE-11) demande de garder un mot de passe SMTP que l'API doit relire pour
+  l'e-mail d'essai. Le processus public de l'API n'a aucun droit KMS, et lui en donner élargirait ses droits.
+- **Décision.** `apps/api/src/operator-settings/smtp-vault.ts`, calqué sur `iban-vault.ts` : AES-256-GCM, anneau
+  `SMTP_KEYRING` (`kid:base64(32 o)[,…]`) et `SMTP_ACTIVE_KID`, AAD `CASHLESS/SMTP/v1|<operator_id>` ; démarrage refusé en
+  production sans anneau valide ni avec une clé de test ; **aucun import de `kms/`**, aucun droit KMS ajouté. Le mot de
+  passe n'est ni rendu par l'API, ni journalisé, ni affiché par le back-office (seule la date d'enregistrement l'est).
+- **Risque.** Les clés de l'anneau vivent dans l'environnement du processus public : qui lit cet environnement (ou une
+  copie de la configuration) peut déchiffrer tous les mots de passe SMTP en base. Un KMS n'exposerait pas la clé au processus.
+  Le kid n'est pas dans l'AAD ; le mot de passe passe en chaîne JavaScript pour nodemailer (non effaçable de la mémoire).
+- **Raison.** Livrer l'écran sans élargir les droits du processus public, par un mécanisme déjà éprouvé pour les IBAN.
+- **Mission qui le lève.** Mission d'hébergement (KMS réel, décision du porteur sur la région : OP-N11). **Condition de
+  levée.** Mot de passe rescellé sous une clé de données KMS (`DataKeyPort`), `SMTP_KEYRING` retiré, test de borne retourné
+  (le coffre importe `kms/`, l'anneau est refusé). **Bloque la production : Oui** (OP-N271).
+- **Test de borne.** `smtp-vault.spec.ts` (aucun import de `kms/`, production sans anneau refusée) et le bloc 14f de
+  `consignation.spec.ts` (le coffre n'importe rien de `kms/`).
+- **Fichiers à faire relire par une personne (règle 4)** : `apps/api/src/operator-settings/smtp-vault.ts`,
+  `packages/ledger-sql/migrations/0111_operator_email_settings.sql`, `packages/ledger-sql/post-roles.sql` (§19), le parseur
+  `SMTP_KEYRING` de `apps/api/src/config/config.ts`, `apps/back-office/src/features/operator-preferences/email-settings-form.tsx`.
+- **Report.** `PROMPTS-A-ENVOYER.md` et `PRD.md` : mission d'hébergement et mission 13. `docs/SERVICES-EXTERNES.md` :
+  `SMTP_KEYRING`, `SMTP_ACTIVE_KID`.
+- **Références.** ADR-321, ADR-323, OP-N271, OP-N280.
+
+## ADR-323 — `nodemailer`, service externe `mail.smtp`, garde anti-SSRF et limite d'essais (écarts acceptés)
+
+- **Statut** : Acceptée, 7 décembre 2026. Deux **écarts qui affaiblissent la sécurité**, consignés ici (règle 3).
+- **Contexte.** L'e-mail d'essai (OPE-11) ouvre une connexion SMTP vers un hôte choisi par le prestataire.
+- **Décisions.** (1) Dépendance `nodemailer` à version exacte (10.6.4, types livrés par le paquet), dans `apps/api/package.json`
+  seulement (DM `01M98581WGBCSABW4DB0RB43B3`, chaîne d'approvisionnement : `docs/08-pile-logicielle.md`). (2) Service externe
+  `mail.smtp` dans `EXTERNAL_SERVICES`, passé à `assertNoFakeInProduction` : le faux est refusé en production, le réel
+  n'est pas dans `PRODUCTION_ENABLED_SERVICES` (liste vide), donc refusé aussi ; en développement, faux par défaut, réel si
+  `MAIL_SMTP_REAL=1`. (3) `smtp-host-guard.ts` : résolution DNS, refus si **une** adresse est privée, de bouclage, lien
+  local, CGNAT, multidiffusion, non spécifiée, ULA, IPv4 mappée vers une adresse refusée ; connexion à l'IP admise, nom
+  gardé pour SNI. (4) Limite de 5 essais par fenêtre de 10 minutes et par prestataire (`429 RATE_LIMITED`).
+- **Écart 1 : garde SSRF incomplète.** **Risque.** Ne sont pas refusés : IPv4 embarquée en SIIT (`::ffff:0:a.b.c.d`), le
+  préfixe `64:ff9b:1::/48` et `fec0::/10` (site-local obsolète). Un prestataire malveillant qui obtient une réponse DNS
+  vers l'une de ces formes pourrait faire ouvrir une connexion sortante vers un réseau interne via une passerelle de
+  traduction. Seul `OPERATOR_ADMIN` peut y arriver, et le texte du serveur n'est jamais renvoyé (seul `failure_code`).
+  **Raison.** Formes absentes de tout réseau d'hébergement courant ; la liste couvre les plages usuelles. **Mission qui le
+  lève.** Mission d'hébergement (avant la première activation de `mail.smtp` en production). **Condition de levée.**
+  Plages ajoutées à la constante de `smtp-host-guard.ts`, un cas de test par plage. **Test de borne.**
+  `smtp-host-guard.spec.ts` (liste cas par cas) ; `consignation.spec.ts` échoue si ces trois plages sont ajoutées sans
+  mettre ce document à jour. (OP-N278)
+- **Écart 2 : limite d'essais en mémoire du processus.** **Risque.** Avec plusieurs instances de l'API chacune compte pour
+  elle seule (limite multipliée par le nombre d'instances) et un redémarrage remet le compteur à zéro : le volume d'e-mails
+  d'essai vers le serveur d'un tiers n'est pas borné strictement. **Raison.** V1, une instance, pas de compteur en base.
+  **Mission qui le lève.** Mission d'hébergement (plusieurs instances). **Condition de levée.** Compteur partagé (base),
+  test sur deux instances. **Test de borne.** `test-email.spec.ts` et `consignation.spec.ts` (le limiteur reste en
+  mémoire : `test-email.limiter.ts` n'importe ni base ni dépôt). (OP-N275)
+- **`mail.smtp` jamais essayé contre un vrai serveur** (OP-N279) : aucun compte rendu sous `docs/essais/` ; il reste hors
+  `PRODUCTION_ENABLED_SERVICES` tant que le porteur n'a pas fait l'essai (`docs/SERVICES-EXTERNES.md` : `mail.smtp`,
+  `MAIL_SMTP_REAL`). **Bloque la production : Oui.**
+- **Fichiers à faire relire par une personne** : `apps/api/src/operator-settings/mail/smtp-host-guard.ts`,
+  `apps/api/src/operator-settings/mail/smtp-mail-sender.ts`, `apps/api/src/operator-settings/mail/test-email.limiter.ts`.
+- **Report.** Mission d'hébergement et mission 13 (`PROMPTS-A-ENVOYER.md`, `PRD.md`).
+- **Références.** ADR-321, ADR-322, OP-N275, OP-N278, OP-N279, OP-N280.
+
+## ADR-324 — `customer_app_mode` avancé de la mission H, `NONE` seul en production
+
+Décision du porteur, DM `01M985VWF4Z94YNTKVV65W04TC` (7 décembre 2026).
+
+- **Statut** : Acceptée, 7 décembre 2026. Aucun écart qui affaiblit la sécurité : en production, la valeur effective est
+  `NONE` et toute autre valeur est refusée à l'écriture.
+- **Contexte.** L'écran OPE-06 choisit le mode de l'app festivalier ; le réglage appartient à la mission H (grand livre
+  de l'app et modes par pays, OP-B3 pour le régime réglementaire).
+- **Décision.** Clé `customer_app_mode` au niveau du prestataire (`NONE`, `MEDIA_TOPUP`, `MEDIA_TOPUP_QR`, `APP_WALLET`,
+  défaut `NONE`), `allowedAppModes`, `effectiveAppMode` et `assertAppModeWritable` (`apps/api/src/configuration/
+  customer-app-mode.ts`) ; en production, `422 VALIDATION_FAILED` avec la règle `APP_MODE_NOT_ALLOWED_IN_PRODUCTION`
+  (le champ des violations s'appelle `rule`). L'écran envoie le contenu complet du niveau et affiche un bandeau « sans
+  effet : les contrôles arrivent avec la mission H ».
+- **Limite (OP-N272).** Aucun contrôle d'usage ne lit le mode ailleurs : choisir `APP_WALLET` hors production ne change
+  rien au comportement. Une valeur inconnue en production est refusée par `catalog.enum` et non par la règle dédiée.
+  **Mission qui le lève.** Mission H. **Condition de levée.** Contrôles d'usage du mode, test par mode. **Ne bloque pas la
+  production** tant que `NONE` est seul admis.
+- **Test de borne.** `customer-app-mode.spec.ts` (unitaire et intégration) : un mode autre que `NONE` est refusé en
+  production.
+- **Fichiers à faire relire par une personne** : `apps/api/src/configuration/customer-app-mode.ts`,
+  `apps/api/src/organization/tenant/config-versions.service.ts` (câblage du drapeau de production),
+  `apps/back-office/src/features/app-mode/app-mode-screen.tsx` (renvoi du contenu complet du niveau).
+- **Report.** Mission H (`PROMPTS-A-ENVOYER.md`, `PRD.md`).
+- **Références.** ADR-321, OP-N272, OP-B3.
+
+## ADR-325 — Indicateurs approchés du tableau de bord, grand livre de l'app partiel
+
+Décisions du porteur, DM `01M984QBD9NYPYJ7VZFWSHMKVZ`, `01M984QT7DRA6JYDFWG07BJFXF`, `01M985VN2K87QJVVQV7B0BMMCC`,
+`01M985W3Z1309G6ZHEKQEPB4WK` (7 décembre 2026).
+
+- **Statut** : Acceptée, 7 décembre 2026. Aucun écart qui affaiblit la sécurité : lectures seules, `OPERATOR_ADMIN`, par
+  `TenantAccess.read` (RLS) et `WHERE operator_id` explicite ; numéros de téléphone masqués (`phone-mask.ts`).
+- **Décision.** Le tableau de bord (OPE-01) calcule des indicateurs **approchés** : terminal en ligne = `ACTIVE` vu depuis
+  3 fois `heartbeat_seconds` ; alertes limitées aux achats de l'app à rembourser et aux événements terminés encore `LIVE`
+  (retard de règlement : mission G) ; le grand livre de l'app (OPE-12) se limite aux achats `psp_topup CUSTOMER`
+  existants (par moyen, par événement, à rembourser), sans liaisons ni remboursements (mission H).
+- **Limites connues (OP-N273, OP-N283).** `topups_today` sans déduction des annulations (`REVERSAL`) ni des
+  remboursements du PSP ; `to_validate` sur tous les événements ; `by_event` limité à 500 sans signal ; `ends_at` nul rendu
+  à `now` ; `failure_reason` du grand livre affiché tel que rendu (texte libre du PSP, à vérifier côté API) ; statut des
+  événements du tableau de bord affiché en code brut. Performance mesurée : p95 de 23,8 ms.
+- **Mission qui les lève.** Mission H (grand livre), mission G (alertes de retard : OP-N276), mission F (versements).
+  **Condition de levée.** Indicateurs définis par la comptabilité de la spécification, test par indicateur.
+- **Test de borne.** Tests d'intégration de `apps/api/test/integration/operator-console/` et isolation
+  (`operator-console-isolation.spec.ts` : prestataire B reçoit `404` sur les cinq opérations).
+- **Fichiers à faire relire par une personne** : `apps/api/src/operator-console/operator-console.sql.ts`,
+  `apps/api/src/operator-console/phone-mask.ts`.
+- **Report.** Missions H, G et F (`PROMPTS-A-ENVOYER.md`, `PRD.md`).
+- **Références.** ADR-321, OP-N273, OP-N276, OP-N283.

@@ -31,8 +31,8 @@ function pageFile(route: string): string {
 }
 
 describe('carte des écrans : identifiants', () => {
-  it('contient les 62 écrans des maquettes, une fois chacun, et aucun autre écran de maquette', () => {
-    expect(mockupIds).toHaveLength(62);
+  it('contient les 74 écrans des maquettes, une fois chacun, et aucun autre écran de maquette', () => {
+    expect(mockupIds).toHaveLength(74);
     const mapped = SCREEN_MAP.filter((e) => !e.hors_maquette).map((e) => e.id);
     expect([...mapped].sort()).toEqual([...mockupIds].sort());
     expect(new Set(mapped).size).toBe(mapped.length);
@@ -93,7 +93,7 @@ describe('carte des écrans : conformité au schéma', () => {
       expect(e.nav).toBeNull();
     }
     for (const id of ['COM-04', 'COM-05']) {
-      expect(SCREEN_MAP.find((x) => x.id === id)!.classement).toBe('partiel');
+      expect(SCREEN_MAP.find((x) => x.id === id)!.classement).toBe('servi'); // 14f
     }
   });
 });

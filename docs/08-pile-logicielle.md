@@ -25,6 +25,7 @@ Légende « Statut » : **en place** (déjà dans le dépôt) · **cible** (à i
 | Authentification | argon2 | 0.44.0 | cible (vendeurs, S2 ; mission 5b) | empreinte argon2id du code PIN des vendeurs, avec un secret hors base (`VENDOR_PIN_SECRET`, plus `VENDOR_PIN_IDEMPOTENCY_SECRET` pour le dérivé de l'empreinte d'idempotence, ADR-126). 0.44.0 et non 0.45 (décision du porteur du 22/10/2026) : la 0.45 ne livre plus de binaire macOS Intel (`darwin-x64`), inutilisable sur le poste du porteur avec `ignore-scripts=true` ; aucun correctif de sécurité en 0.45 (journal des versions) |
 | Limitation de débit | @nestjs/throttler | 6 | cible | compteurs en mémoire ; stockage partagé à décider avec le déploiement multi-instance |
 | Validation | zod | 3.25 | cible (facultatif) | les routes livrées valident explicitement ; à adopter route par route si utile |
+| E-mail sortant | nodemailer | 10.6.4 | installée (essai d'envoi du compte SMTP du prestataire, mission 14f, WP05 ; ADR-323, 14f) | version exacte (sans `^`), dans `apps/api/package.json` seulement, MIT-0, aucune dépendance transitive, aucun script `install`/`postinstall`, provenance SLSA (`dist.attestations`), `npm audit --omit=dev` sans avis, types livrés par le paquet (pas de `@types/nodemailer`). Jamais joint à un hôte privé : garde anti-SSRF (`smtp-host-guard.ts`), TLS exigé, aucun journal du paquet. Faux par défaut, réel avec `MAIL_SMTP_REAL=1`, refusé en production tant que `mail.smtp` n'a pas d'essai consigné |
 | HTTP sortant | axios | 1 (1.21.1) | installée (PSP, mission 12b-1, review du 27/11/2026, non fusionnée) | version exacte, `--ignore-scripts`, intégrité au lockfile (R-01 de la mission) |
 | Observabilité | pino / nestjs-pino | 9.14 / 4 | cible | remplace le journal JSON maison sans changer son contenu (`X-Request-Id`, une ligne par requête) |
 | Observabilité | @opentelemetry/sdk-node, auto-instrumentations-node | à fixer à l'introduction | cible | le document ne donnait pas de version exploitable pour la seconde |
@@ -125,3 +126,13 @@ Quatre dépendances nouvelles installées dans `apps/api/package.json` et `packa
 | AWS | @aws-sdk/client-s3 | 3.1172.0 | installée (mission 12b-1) | copie des scellements, Object Lock |
 
 Écartées : bibliothèques officielles Stripe et PayDunya (surface large pour quelques appels). Installation avec `--ignore-scripts` puis vérification du lockfile ; les paquets transitifs `@smithy/*` du SDK AWS sont relus à la revue.
+
+## 9. Compte d'envoi des e-mails (mission 14f, plan du 07/12/2026, prévu, non implémenté)
+
+Une dépendance nouvelle prévue, dans `apps/api/package.json` seulement (DM `01M98581WGBCSABW4DB0RB43B3`, DIRECTIVE_051) :
+
+| Domaine | Logiciel | Version | Statut | Remarque |
+|---|---|---|---|---|
+| Envoi SMTP de l'e-mail d'essai | nodemailer | version exacte épinglée au lot (pas de `^`) | prévue, non installée | licence MIT-0 ; contrôles à rendre au lot : aucune dépendance transitive, `npm audit --omit=dev`, provenance, aucun script d'installation, `npm ci` propre ; **ADR à écrire au lot** ; `logger` et `debug` coupés, TLS exigé |
+
+Écartés : client SMTP écrit à la main (risque plus grand), service d'envoi HTTP (nouveau prestataire). Le mot de passe SMTP est scellé par un anneau de clés applicatif (AES-256-GCM, `SMTP_KEYRING`), sans paquet nouveau (`node:crypto`).

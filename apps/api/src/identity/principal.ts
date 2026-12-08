@@ -31,6 +31,8 @@ export interface Principal {
   assignments: Assignment[];
   issuer: string;
   subject: string;
+  /** `auth_time` du jeton d'accès vérifié (secondes epoch) ; absent si le jeton n'en porte pas. */
+  authTime?: number;
 }
 
 export type PrincipalRequest = Request & { principal?: Principal };

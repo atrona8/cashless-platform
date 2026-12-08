@@ -167,7 +167,9 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // 15 descriptions réécrites de la référence + 56 retraits = 373.
   // mission J (ADR-313) : 5 chemins, 10 schémas, funds_model, 2 valeurs d'enum, 1 description, 3 retraits de
   // `issuer` et le nom retiré de `required` d'Event, plus les empreintes des schémas touchés = 393.
-  assert.match(out, /393 admise\(s\), 0 refusée/);
+  // mission 14f (ADR-321) : 4 chemins, 5 schémas du prestataire plus 4 codes ProblemCode et sa
+  // description = 402 (décompte mesuré).
+  assert.match(out, /402 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');
@@ -700,4 +702,44 @@ test('WP08 13 admitted_removals absent ou mal formé', () => {
   const bad = join(TMP, `pinned-bad-${counter}.json`);
   writeFileSync(bad, JSON.stringify({ ...PINNED, admitted_removals: { pointer: OP_PTR } }));
   assert.equal(runTool(['--candidate', candidate(dropOp), '--baseline-json', bad]).code, 1);
+});
+
+test('WP09 bis : autant de valeurs ajoutées (épinglées) que retirées, longueur égale, admis ; non épinglées, refusé', () => {
+  const ptr = '/components/schemas/ProblemCode/enum';
+  const [first, second] = fresh().components.schemas.ProblemCode.enum;
+  const A = 'VALEUR_AJOUTEE_UN';
+  const B = 'VALEUR_AJOUTEE_DEUX';
+  const len = fresh().components.schemas.ProblemCode.enum.length;
+  const pinned = (values) => ({
+    ...PINNED,
+    admitted_removals: [enumRemoval(first, ptr), enumRemoval(second, ptr)],
+    admitted_additions: [
+      ...PINNED.admitted_additions,
+      ...values.map((v, i) => ({
+        pointer: `${ptr}/${len - 2 + i}`,
+        kind: 'enum-value',
+        sha256: subtreeHash(v),
+      })),
+    ],
+  });
+  const run = (pin) => {
+    counter += 1;
+    const file = join(TMP, `pinned-eq-${counter}.json`);
+    writeFileSync(file, JSON.stringify(pin));
+    return runTool([
+      '--candidate',
+      candidate((d) => {
+        const e = d.components.schemas.ProblemCode.enum;
+        e.splice(0, 2);
+        e.push(A, B);
+      }),
+      '--baseline-json',
+      file,
+      '--adr-file',
+      ADR_FILE,
+    ]);
+  };
+  const ok = run(pinned([A, B]));
+  assert.equal(ok.code, 0, ok.out);
+  refusedAt(run(pinned([A, 'AUTRE'])), ptr);
 });

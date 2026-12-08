@@ -301,7 +301,7 @@ describe('essai : refus et erreurs d’usage', () => {
   });
 
   it('service inconnu ou hors périmètre : code 2 et message', async () => {
-    for (const service of ['inconnu', 'psp.orange-money', 'bank', 'otp.sms']) {
+    for (const service of ['inconnu', 'psp.orange-money', 'bank', 'otp.sms', 'mail.smtp']) {
       const r = await run([service], baseEnv());
       expect(r.code).toBe(EXIT.USAGE);
       expect(r.out).toBe('');
@@ -523,7 +523,7 @@ describe('essai : bac à sable et garde de production', () => {
       expect(source).not.toMatch(/from '@aws-sdk/);
     }
     const all = EXTERNAL_SERVICES.length;
-    expect(all).toBe(8);
+    expect(all).toBe(9); // 8 + `mail.smtp` (14f, WP05), dont l'essai n'est pas livré
   });
 });
 

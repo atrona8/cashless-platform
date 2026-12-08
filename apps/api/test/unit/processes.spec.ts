@@ -1,9 +1,11 @@
-import type { Type } from '@nestjs/common';
+import { Global, Module, type Type } from '@nestjs/common';
 // Les cinq processus (mission bracelets-nfc, research R-01) : chacun démarre avec son rôle de base et ses seuls droits
 // sur le service de clés ; aucun ne démarre en production avec un faux (NFR-010).
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { vendorPinSettings } from '../../src/config/config';
+import { APP_CONFIG, vendorPinSettings } from '../../src/config/config';
+import { PRODUCTION_ENABLED_SERVICES } from '../../src/external-services/production-enabled';
+import { MailModule } from '../../src/operator-settings/mail/mail.module';
 import { CUSTOMER_IDENTITY } from '../../src/customer-identity/customer-identity.port';
 import { NO_OPERATOR, TenantTx } from '../../src/db/tenant-tx';
 import { DEVICE_IDENTITY } from '../../src/device-identity/device-identity.port';
@@ -362,5 +364,52 @@ describe('aucun faux en production (démarrage réel)', () => {
       get: (token: unknown) => (token === KMS_PROVIDER ? new FakeKms() : { production: true }),
     };
     expect(() => assertProcessIsSafe(app as never)).toThrow(/service de clés/);
+  });
+});
+
+// Mission 14f, WP05 (règle 2 du porteur) : l'envoi des e-mails d'essai suit la règle « aucun faux en production » ;
+// le vrai n'est pas admis non plus tant que `mail.smtp` n'a pas d'essai consigné (liste vide).
+describe('envoi des e-mails d’essai (mail.smtp) en production', () => {
+  // `APP_CONFIG` est global dans l'application : un module global équivalent le fournit à `MailModule`.
+  const moduleFor = (production: boolean, mailSmtpReal: boolean) => {
+    @Global()
+    @Module({
+      providers: [{ provide: APP_CONFIG, useValue: { production, mailSmtpReal } }],
+      exports: [APP_CONFIG],
+    })
+    class ConfigStub {}
+    return Test.createTestingModule({ imports: [ConfigStub, MailModule] }).compile();
+  };
+
+  it('le faux est refusé en production, nommé', async () => {
+    const module = await moduleFor(true, false);
+    try {
+      expect(() => assertProcessIsSafe(module)).toThrow(FakeInProductionError);
+      expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des e-mails d’essai est un faux/);
+    } finally {
+      await module.close();
+    }
+  });
+
+  it('le réel est refusé en production tant que mail.smtp n’a pas d’essai consigné', async () => {
+    expect(PRODUCTION_ENABLED_SERVICES).not.toContain('mail.smtp');
+    const module = await moduleFor(true, true);
+    try {
+      expect(() => assertProcessIsSafe(module)).toThrow(UntriedInProductionError);
+      expect(() => assertProcessIsSafe(module)).toThrow(/mail\.smtp n'a pas été essayé/);
+    } finally {
+      await module.close();
+    }
+  });
+
+  it('hors production : le faux (défaut) et le réel (MAIL_SMTP_REAL=1) démarrent', async () => {
+    for (const real of [false, true]) {
+      const module = await moduleFor(false, real);
+      try {
+        expect(() => assertProcessIsSafe(module)).not.toThrow();
+      } finally {
+        await module.close();
+      }
+    }
   });
 });

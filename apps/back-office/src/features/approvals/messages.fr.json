@@ -83,5 +83,12 @@
   "stub.waiting": "En attente d'une seconde personne, jusqu'au {date}",
   "badge.toValidate": "À valider",
   "tabs.label": "Statut des demandes",
-  "detail.card": "Détail"
+  "detail.card": "Détail",
+  "view.toValidate": "À valider",
+  "view.mine": "Mes demandes",
+  "view.decided": "Décidées",
+  "filter.action": "Action",
+  "filter.event": "Événement (identifiant)",
+  "note.mine": "Le contrat ne filtre pas par demandeur : seules les demandes des pages chargées sont montrées, chargez la suite pour en voir d'autres.",
+  "note.event": "Le contrat ne filtre pas par événement : le filtre porte sur les pages chargées."
 }

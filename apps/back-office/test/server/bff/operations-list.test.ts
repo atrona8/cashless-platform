@@ -1,10 +1,11 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d + 15 de la 14e, ces dernières écrites en dur ci-dessous) ;
+// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f, ces dernières écrites en dur ci-dessous) ;
 // ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { BFF_OPERATIONS } from '@/server/bff/operations';
+import { BFF_OPERATIONS, type BffOperation } from '@/server/bff/operations';
 import { ADDED_14E } from './added-14e';
+import { ADDED_14F } from './added-14f';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -87,10 +88,46 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...rows.map((r) => r[1]!),
       ...ADDED_14D.map((a) => a[0]),
       ...ADDED_14E.map((a) => a[0]),
+      ...ADDED_14F.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(88);
-    expect(new Set(expected).size).toBe(88);
+    expect(expected).toHaveLength(119);
+    expect(new Set(expected).size).toBe(119);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
+  });
+
+  it('contrôle positif : une 120e opération fictive fait échouer l’égalité', () => {
+    const expected = [
+      ...FIRST_LOT,
+      ...rows.map((r) => r[1]!),
+      ...ADDED_14D.map((a) => a[0]),
+      ...ADDED_14E.map((a) => a[0]),
+      ...ADDED_14F.map((a) => a[0]),
+    ].sort();
+    const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
+    expect(withExtra).toHaveLength(120);
+    expect(withExtra).not.toEqual(expected);
+  });
+
+  it.each(ADDED_14F)(
+    '14f : %s est %s %s, écriture sous garde et idempotente',
+    (name, method, path) => {
+      const op = BFF_OPERATIONS[name] as BffOperation;
+      const isRead = method === 'GET';
+      expect(op.upstream ?? op.method).toBe(method);
+      expect(op.path).toBe(path);
+      expect(op.method).toBe(isRead ? 'GET' : 'POST');
+      expect([op.write === true, op.idempotent === true]).toEqual([!isRead, !isRead]);
+      expect(op.upstream !== undefined).toBe(method === 'PUT');
+    },
+  );
+
+  it('14f : exports CSV en flux borné, closeCashSession, revokeRole et sendOperatorTestEmail sans corps', () => {
+    expect(BFF_OPERATIONS.exportPayoutBatch.csv).toBe(true);
+    expect(BFF_OPERATIONS.exportAccounting.csv).toBe(true);
+    for (const n of ['closeCashSession', 'revokeRole', 'sendOperatorTestEmail'] as const) {
+      expect(BFF_OPERATIONS[n].body).toBe('none');
+    }
+    expect(BFF_OPERATIONS.setOperatorEmailSettings.body).toBe('json');
   });
 
   it.each(ADDED_14D)('14d : %s est %s %s, sous garde si POST', (name, method, path) => {

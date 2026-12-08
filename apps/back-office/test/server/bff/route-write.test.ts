@@ -354,3 +354,46 @@ describe('aucun jeton vers le navigateur (NFR-001)', () => {
     expect(logs.join(' ')).not.toContain('SECRET-DOC-42');
   });
 });
+
+// Mission 14f, WP05 : l'API refuse elle aussi (`401 REAUTH_REQUIRED`) quand `auth_time` du jeton d'accès est périmé
+// (`setOperatorEmailSettings`, `sendOperatorTestEmail`). Ce 401 n'est pas une session morte : la session reste et la
+// réponse est celle de la garde du relais. Le comportement est celui de toute écriture : `blacklistMedia` sert ici.
+describe('401 REAUTH_REQUIRED venu de l’API', () => {
+  const upstream401 = (code: string) =>
+    new Response(JSON.stringify({ code, status: 401 }), {
+      status: 401,
+      headers: { 'content-type': 'application/problem+json' },
+    });
+
+  it('écriture : relayé en REAUTH_REQUIRED, session conservée, cookie inchangé', async () => {
+    fetchMock.mockResolvedValue(upstream401('REAUTH_REQUIRED'));
+    const res = await post('blacklistMedia', { qs: QS }).send();
+    expect(await problem(res)).toMatchObject({ status: 401, code: 'REAUTH_REQUIRED' });
+    expect(res.headers.get('set-cookie')).toBeNull();
+    expect(await getSessionStore().get(sid)).toBeDefined();
+  });
+
+  it('tout autre 401 de l’API reste une session expirée (session supprimée)', async () => {
+    fetchMock.mockResolvedValue(upstream401('UNAUTHENTICATED'));
+    const res = await post('blacklistMedia', { qs: QS }).send();
+    expect(await problem(res)).toMatchObject({ status: 401, code: 'SESSION_EXPIRED' });
+    expect(await getSessionStore().get(sid)).toBeUndefined();
+  });
+
+  it('un 401 sans corps lisible reste une session expirée', async () => {
+    fetchMock.mockResolvedValue(new Response('pas du json', { status: 401 }));
+    const res = await post('blacklistMedia', { qs: QS }).send();
+    expect((await problem(res)).code).toBe('SESSION_EXPIRED');
+  });
+
+  it('une lecture : un 401 REAUTH_REQUIRED de l’API n’est pas traité comme une réauthentification', async () => {
+    fetchMock.mockResolvedValue(upstream401('REAUTH_REQUIRED'));
+    const get = await GET(
+      new NextRequest(`${ORIGIN}/api/bff/getStaffProfile`, {
+        headers: { cookie: `${SESSION_COOKIE}=${sid}` },
+      }),
+      ctx('getStaffProfile'),
+    );
+    expect((await problem(get)).code).toBe('SESSION_EXPIRED');
+  });
+});

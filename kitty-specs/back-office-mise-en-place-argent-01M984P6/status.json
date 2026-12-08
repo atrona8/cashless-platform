@@ -1,0 +1,242 @@
+{
+  "event_count": 91,
+  "last_event_id": "01M98RW4HCCEMQT26QXJVXQTFX",
+  "materialized_at": "2026-12-07T17:29:54.988536+00:00",
+  "mission_number": "",
+  "mission_slug": "back-office-mise-en-place-argent-01M984P6",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 13,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RV0HD7RM6V14YXS8AB3T2",
+      "last_transition_at": "2026-12-07T17:29:18.126217+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP01-contrat/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP01-contrat/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 74125,
+      "shell_pid_created_at": "1796647373.463975"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RV3PQ5R8HXP56MMTW4T7N",
+      "last_transition_at": "2026-12-07T17:29:21.367906+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP02-mode-app/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP02-mode-app/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 74125,
+      "shell_pid_created_at": "1796647373.463975"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RV6RGDESQ1PFKYX24G9GN",
+      "last_transition_at": "2026-12-07T17:29:24.496868+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP03-lectures-prestataire/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP03-lectures-prestataire/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 99466,
+      "shell_pid_created_at": "1796648941.73261"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVCVCHR2KPX51M8NQRHEN",
+      "last_transition_at": "2026-12-07T17:29:30.733142+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP04-compte-envoi/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP04-compte-envoi/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 40434,
+      "shell_pid_created_at": "1796651235.760805"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RW1JRZC512NEG538H7DBB",
+      "last_transition_at": "2026-12-07T17:29:51.960829+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP05-essai-smtp/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP05-essai-smtp/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 58483,
+      "shell_pid_created_at": "1796656637.050866"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RV9VDZN8Z8YKM5XHCW1ZK",
+      "last_transition_at": "2026-12-07T17:29:27.661530+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP06-relais/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP06-relais/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 99466,
+      "shell_pid_created_at": "1796648941.73261"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVFTRSK7W7RWPT08FZ093",
+      "last_transition_at": "2026-12-07T17:29:33.785390+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP07-commercants-points-de-vente/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP07-commercants-points-de-vente/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 7812,
+      "shell_pid_created_at": "1796649450.235537"
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVJRVNT1C9GTMCY0AAR7P",
+      "last_transition_at": "2026-12-07T17:29:36.795469+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP08-enrolement-personnel/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP08-enrolement-personnel/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 7812,
+      "shell_pid_created_at": "1796649450.235537"
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVNQPZ353MVJ2Y5BYN7KW",
+      "last_transition_at": "2026-12-07T17:29:39.831171+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP09-lots-vendeurs/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP09-lots-vendeurs/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 20119,
+      "shell_pid_created_at": "1796650064.220517"
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVRPS621EYM4J7C0HJ5F3",
+      "last_transition_at": "2026-12-07T17:29:42.873226+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP10-argent/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP10-argent/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 23262,
+      "shell_pid_created_at": "1796650148.319663"
+    },
+    "WP11": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVVN7CGS5PFG0KSFB02A9",
+      "last_transition_at": "2026-12-07T17:29:45.896258+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP11-demandes-reglages-prestataire/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP11-demandes-reglages-prestataire/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 32469,
+      "shell_pid_created_at": "1796650821.734444"
+    },
+    "WP12": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RVYMKZWA5PQHTTPWP038E",
+      "last_transition_at": "2026-12-07T17:29:48.947560+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP12-ecrans-prestataire/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP12-ecrans-prestataire/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 34034,
+      "shell_pid_created_at": "1796650934.737368"
+    },
+    "WP13": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M98RW4HCCEMQT26QXJVXQTFX",
+      "last_transition_at": "2026-12-07T17:29:54.988536+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-mise-en-place-argent-01M984P6-coord/kitty-specs/back-office-mise-en-place-argent-01M984P6/tasks/WP13-navigation-consignation/review-cycle-1.md",
+        "reference": "review-cycle://back-office-mise-en-place-argent-01M984P6/WP13-navigation-consignation/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 74917,
+      "shell_pid_created_at": "1796658449.432434"
+    }
+  }
+}

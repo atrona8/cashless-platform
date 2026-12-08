@@ -95,13 +95,13 @@ describe('buildNav : groupe événement et paramètres', () => {
 
   it('hors événement, le groupe garde seulement les écrans sans paramètre', () => {
     const items = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/events').filter((i) => i.group === 'event');
-    expect(items.map((i) => i.id).sort()).toEqual(['ORG-09', 'ORG-15']);
+    expect(items.map((i) => i.id).sort()).toEqual(['ORG-09', 'ORG-11', 'ORG-13', 'ORG-15']);
     expect(items.every((i) => i.state === 'active')).toBe(true);
     const inEvent = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`).filter(
       (i) => i.group === 'event',
     );
     expect(inEvent.length).toBeGreaterThan(items.length);
-    expect(byId(inEvent, 'ORG-06')?.state).toBe('soon');
+    expect(byId(inEvent, 'ORG-06')?.state).toBe('active');
   });
 
   it('eventIdFromPath : routes à [eventId] seulement', () => {
@@ -125,14 +125,14 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   const ids = Object.keys(TAB_SERVED);
 
   it('la liste est celle de la décision', () => {
-    expect(ids.sort()).toEqual(['MCH-07', 'OPE-09', 'ORG-18', 'ORG-19', 'SUP-09']);
+    expect(ids.sort()).toEqual(['MCH-07', 'ORG-18', 'ORG-19', 'SUP-09']);
   });
 
   it.each(Object.entries(TAB_SERVED))(
     '%s : la route existe et l’onglet est dans FINANCE_TABS',
     (id, s) => {
       const entry = SCREEN_MAP.find((e) => e.id === id)!;
-      expect(entry.classement).toBe('partiel');
+      expect(entry.classement).toBe(id === 'MCH-07' ? 'partiel' : 'servi'); // 14f : servis
       expect(entry.route).toBeNull(); // sinon la route appartiendrait à deux entrées
       expect(findByRoute('/finance/abc')?.route).toBe(s.route);
       expect(FINANCE_TABS.map((x) => x.key)).toContain(s.tab);
@@ -149,7 +149,6 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   it.each([
     ['ORG', 'ORGANIZER_ADMIN', 'ORG-18', 'payouts'],
     ['ORG', 'ORGANIZER_ADMIN', 'ORG-19', 'statement'],
-    ['OPE', 'OPERATOR_ADMIN', 'OPE-09', 'payouts'],
     ['SUP', 'SUPERVISOR', 'SUP-09', 'cash'],
     ['MCH', 'MERCHANT_ADMIN', 'MCH-07', 'statement'],
   ] as const)(
@@ -178,12 +177,126 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
     expect(byId(mch, 'MCH-07')?.state).toBe('active');
   });
 
-  it('les autres entrées sans route restent soon', () => {
+  it('les entrées sans route ni onglet restent soon', () => {
     const items = nav('OPE', ['OPERATOR_ADMIN'], `/fr/finance/${EV}`);
-    for (const id of ['OPE-06', 'OPE-07']) {
-      expect(byId(items, id)).toMatchObject({ state: 'soon', href: null });
+    expect(byId(items, 'OPE-06')).toMatchObject({ state: 'active', href: '/fr/app-mode' });
+    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-01')).toMatchObject({ state: 'soon' });
+  });
+});
+
+describe('écrans de mise en place et d’argent (mission 14f)', () => {
+  const ope = (path: string, search = '') => nav('OPE', ['OPERATOR_ADMIN'], path, search);
+  const org = (path: string) => nav('ORG', ['ORGANIZER_ADMIN'], path);
+
+  it('OPE-09 : page des versements du prestataire, courante sur sa route', () => {
+    expect(byId(ope('/fr'), 'OPE-09')).toMatchObject({ state: 'active', href: '/fr/payouts' });
+    expect(byId(ope('/fr/payouts'), 'OPE-09')?.state).toBe('current');
+  });
+
+  it('OPE-01, OPE-06, OPE-11 et OPE-12 : liens actifs du prestataire', () => {
+    const items = ope('/fr/organizers');
+    expect(byId(items, 'OPE-01')).toMatchObject({ state: 'active', href: '/fr/dashboard' });
+    expect(byId(items, 'OPE-06')).toMatchObject({ state: 'active', href: '/fr/app-mode' });
+    expect(byId(items, 'OPE-11')).toMatchObject({ state: 'active', href: '/fr/preferences' });
+    expect(byId(items, 'OPE-12')).toMatchObject({ state: 'active', href: '/fr/app-ledger' });
+    expect(byId(ope('/fr/preferences'), 'OPE-11')?.state).toBe('current');
+  });
+
+  it('OPE-07 : page des réglages de l’événement, grisée sans événement choisi', () => {
+    expect(byId(ope('/fr/organizers'), 'OPE-07')).toMatchObject({ state: 'soon', href: null });
+    const items = ope(`/fr/events/${EV}/settings`);
+    expect(byId(items, 'OPE-07')).toMatchObject({
+      state: 'current',
+      href: `/fr/events/${EV}/settings`,
+    });
+    expect(byId(ope(`/fr/events/${EV}`), 'OPE-07')?.state).toBe('active');
+  });
+
+  it('OPE-07 reste absente de la barre des autres profils', () => {
+    for (const p of ['PLT', 'ORG', 'SUP', 'MCH', 'STAFF'] as const) {
+      expect(byId(nav(p, ['ORGANIZER_ADMIN'], `/fr/events/${EV}`), 'OPE-07')).toBeUndefined();
     }
-    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`), 'ORG-06')?.state).toBe('soon');
+  });
+
+  it('organisateur : commerçants, personnel et lots sont des liens actifs de l’événement', () => {
+    const items = org(`/fr/events/${EV}`);
+    expect(byId(items, 'ORG-06')).toMatchObject({
+      state: 'active',
+      href: `/fr/events/${EV}/merchants`,
+    });
+    expect(byId(items, 'ORG-11')).toMatchObject({ state: 'active', href: '/fr/staff' });
+    expect(byId(items, 'ORG-13')).toMatchObject({ state: 'active', href: '/fr/media/batches' });
+  });
+
+  it.each([
+    [`/fr/events/${EV}/merchants/p1`, 'ORG-06'],
+    ['/fr/devices/enrollment-codes', 'ORG-09'],
+    ['/fr/media/batches/b1', 'ORG-13'],
+    ['/fr/anomalies/a1', 'ORG-15'],
+  ])('%s rend courante l’entrée %s de sa liste', (path, id) => {
+    expect(byId(org(path), id)?.state).toBe('current');
+  });
+
+  it('MCH-04 : vendeurs, lien actif du commerçant seul', () => {
+    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], '/fr'), 'MCH-04')).toMatchObject({
+      state: 'active',
+      href: '/fr/vendors',
+    });
+    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], '/fr'), 'MCH-04')).toBeUndefined();
+  });
+
+  it('COM-04 : visible de la plateforme, du prestataire, de l’organisateur et du superviseur', () => {
+    for (const [p, r] of [
+      ['PLT', 'PLATFORM_ADMIN'],
+      ['OPE', 'OPERATOR_ADMIN'],
+      ['ORG', 'ORGANIZER_ADMIN'],
+      ['SUP', 'SUPERVISOR'],
+    ] as const) {
+      expect(byId(nav(p, [r], '/fr'), 'COM-04')).toMatchObject({ href: '/fr/approvals' });
+    }
+    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], '/fr'), 'COM-04')).toBeUndefined();
+  });
+
+  it('une entrée de la mission est absente de la barre d’un profil qui n’en a pas le droit', () => {
+    for (const id of ['OPE-01', 'OPE-06', 'OPE-11', 'OPE-12', 'OPE-09']) {
+      for (const p of ['PLT', 'ORG', 'SUP', 'MCH', 'STAFF'] as const) {
+        expect(byId(nav(p, ['ORGANIZER_ADMIN'], '/fr'), id)).toBeUndefined();
+      }
+    }
+  });
+
+  it('classement : 20 servis, ORG-12 et OPE-12 partiels avec leurs manques nommés', () => {
+    const ids = [
+      'ORG-06',
+      'ORG-07',
+      'ORG-08',
+      'ORG-09',
+      'ORG-10',
+      'ORG-11',
+      'ORG-12',
+      'ORG-13',
+      'ORG-16',
+      'ORG-18',
+      'ORG-19',
+      'OPE-09',
+      'SUP-09',
+      'MCH-04',
+      'MCH-05',
+      'COM-04',
+      'COM-05',
+      'OPE-06',
+      'OPE-07',
+      'OPE-01',
+      'OPE-11',
+      'OPE-12',
+    ];
+    const entries = ids.map((id) => SCREEN_MAP.find((e) => e.id === id)!);
+    expect(entries.filter((e) => e.classement === 'servi')).toHaveLength(20);
+    const partiels = entries.filter((e) => e.classement === 'partiel').map((e) => e.id);
+    expect(partiels.sort()).toEqual(['OPE-12', 'ORG-12']);
+    for (const e of entries.filter((x) => x.classement === 'partiel')) {
+      expect(e.manques.length).toBeGreaterThan(0);
+    }
   });
 });
 

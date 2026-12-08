@@ -7,8 +7,10 @@
 // dont les ajouts sont déjà dans la cible. Base absente : le test ÉCHOUE (il ne passe jamais en silence).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { withoutMission14f } from './mission-14f-strip';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { withoutContractStep1 } from './gateway-v2-strip';
 
 const BASE_COMMIT = 'e5cd2052';
 const CONTRACT = 'packages/contracts/openapi.yaml';
@@ -363,7 +365,11 @@ export function additions(
   return [`${pointer} : valeur modifiée`];
 }
 
-const next = parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj;
+// Étape 1 du contrat 2.0 (ADR-277, ADR-305) et mission 14f (C-001) : leurs ajouts sont retirés ici, gardés par
+// `contract-step1-2.0.spec.ts` et `mission-14f-strip.ts` (la 14f d'abord : ses codes sont en fin de liste).
+const next = withoutContractStep1(
+  withoutMission14f(parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj),
+) as Obj;
 
 describe('contrat : retrait des remboursements de solde (mission B, ADR-307)', () => {
   const base = loadBase();
