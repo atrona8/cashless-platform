@@ -50,5 +50,15 @@
   "new.confirm": "Create the person",
   "new.created": "Person created: {name}. Now grant them a role.",
   "cancel": "Cancel",
-  "close": "Close"
+  "close": "Close",
+  "grant.pick.ORGANIZER": "Organizer",
+  "grant.pick.EVENT": "Event",
+  "grant.pick.MERCHANT": "Merchant",
+  "grant.pick.placeholder": "Choose from the list",
+  "grant.pick.loading": "Loading the list…",
+  "grant.pick.empty": "Nothing to choose for this scope.",
+  "grant.pick.capped": "Only the first {count} items are listed. If the one you need is missing, enter its identifier.",
+  "grant.pick.error": "The list could not be read; enter the scope identifier.",
+  "grant.pick.manual": "Enter the identifier by hand",
+  "grant.pick.fromList": "Choose from the list"
 }

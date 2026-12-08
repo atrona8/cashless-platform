@@ -10,12 +10,36 @@ import { bffGet, bffPost } from '@/lib/api/bff-client';
 import { StaffScreen } from '@/features/staff/staff-screen';
 import { DEMO_OPERATOR_ID as OP, renderWithShell } from '../support/render';
 
+jest.mock('@/lib/roles', () => {
+  const actual = jest.requireActual('@/lib/roles');
+  return {
+    ...actual,
+    canCall: (roles: ReadonlySet<string>, op: string) =>
+      !(globalThis as { __denyOps?: string[] }).__denyOps?.includes(op) &&
+      actual.canCall(roles, op),
+  };
+});
+
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
 const OPERATOR = { roles: ['OPERATOR_ADMIN'] } as const;
 const USER = '88888888-8888-4888-8888-888888888888';
 const ASSIGN = '99999999-9999-4999-8999-999999999999';
 const EVENT = '44444444-4444-4444-8444-444444444444';
+const ORG1 = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
+const ORG2 = 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb';
+const MERCH = 'cccccccc-3333-4333-8333-cccccccccccc';
+const page = (data: unknown[]) => ({ data, has_more: false, next_cursor: null });
+const lists = (op: string) => {
+  if (op === 'listOrganizers')
+    return page([
+      { organizer_id: ORG2, legal_name: 'Zèbre Productions' },
+      { organizer_id: ORG1, legal_name: 'Alpha Live' },
+    ]);
+  if (op === 'listEvents') return page([{ event_id: EVENT, name: 'Festival Dakar' }]);
+  if (op === 'listMerchants') return page([{ merchant_id: MERCH, legal_name: 'Chez Awa' }]);
+  return page([person]);
+};
 const person = {
   user_id: USER,
   operator_id: OP,
@@ -42,8 +66,9 @@ const person = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  (globalThis as { __denyOps?: string[] }).__denyOps = [];
   window.open = jest.fn();
-  get.mockResolvedValue({ data: [person], has_more: false, next_cursor: null });
+  get.mockImplementation((op: string) => Promise.resolve(lists(op)));
 });
 
 describe('personnel (ORG-11)', () => {
@@ -85,7 +110,7 @@ describe('personnel (ORG-11)', () => {
     await user.click(screen.getByRole('button', { name: /Attribuer un rôle : Awa/ }));
     await user.selectOptions(screen.getByLabelText('Rôle'), 'SUPERVISOR');
     await user.selectOptions(screen.getByLabelText('Portée'), 'EVENT');
-    await user.type(screen.getByLabelText('Identifiant de la portée'), EVENT);
+    await user.selectOptions(await screen.findByLabelText('Événement'), EVENT);
     await user.click(screen.getByRole('button', { name: 'Attribuer' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith(
@@ -110,6 +135,95 @@ describe('personnel (ORG-11)', () => {
       role: 'OPERATOR_ADMIN',
       scope_type: 'OPERATOR',
       scope_id: OP,
+    });
+  });
+
+  describe('portée choisie dans une liste', () => {
+    const open = async (
+      role: string,
+      scope: string,
+      roles: readonly string[] = ['OPERATOR_ADMIN'],
+    ) => {
+      const user = userEvent.setup();
+      const r = renderWithShell(<StaffScreen />, { roles } as never);
+      await screen.findByText('Awa Ndiaye');
+      await user.click(screen.getByRole('button', { name: /Attribuer un rôle : Awa/ }));
+      await user.selectOptions(screen.getByLabelText('Rôle'), role);
+      await user.selectOptions(screen.getByLabelText('Portée'), scope);
+      return { user, ...r };
+    };
+
+    it('organisateurs : noms triés avec id abrégé, UUID envoyé, sélection réinitialisée au changement de portée', async () => {
+      post.mockResolvedValue({ ...person.role_assignments[0], assignment_id: 'x' });
+      const { user, container } = await open('SUPERVISOR', 'ORGANIZER');
+      const select = await screen.findByLabelText('Organisateur');
+      const labels = within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent);
+      expect(labels).toEqual([
+        'Choisir dans la liste',
+        'Alpha Live · aaaaaaaa',
+        'Zèbre Productions · bbbbbbbb',
+      ]);
+      expect(get).toHaveBeenCalledWith(
+        'listOrganizers',
+        expect.objectContaining({ operator_id: OP }),
+      );
+      expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
+      await user.selectOptions(select, ORG2);
+      expect(screen.getByRole('button', { name: 'Attribuer' })).toBeEnabled();
+      await user.selectOptions(screen.getByLabelText('Portée'), 'EVENT');
+      expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
+      await user.selectOptions(screen.getByLabelText('Portée'), 'ORGANIZER');
+      expect((screen.getByLabelText('Organisateur') as HTMLSelectElement).value).toBe('');
+      await user.selectOptions(screen.getByLabelText('Organisateur'), ORG2);
+      await user.click(screen.getByRole('button', { name: 'Attribuer' }));
+      await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+      expect(post.mock.calls[0]![2]).toEqual({
+        role: 'SUPERVISOR',
+        scope_type: 'ORGANIZER',
+        scope_id: ORG2,
+      });
+      expect(container.ownerDocument.querySelector('[style]')).toBeNull();
+    });
+
+    it('événements et commerçants : liste par nom', async () => {
+      const { user } = await open('SUPERVISOR', 'EVENT');
+      expect(
+        await screen.findByRole('option', { name: 'Festival Dakar · 44444444' }),
+      ).toBeInTheDocument();
+      await user.selectOptions(screen.getByLabelText('Rôle'), 'MERCHANT_ADMIN');
+      expect(
+        await screen.findByRole('option', { name: 'Chez Awa · cccccccc' }),
+      ).toBeInTheDocument();
+      expect(get).toHaveBeenCalledWith(
+        'listMerchants',
+        expect.objectContaining({ operator_id: OP }),
+      );
+    });
+
+    it('sans droit de lire la liste : champ UUID en repli, aucune lecture de la liste', async () => {
+      post.mockResolvedValue({ ...person.role_assignments[0], assignment_id: 'x' });
+      (globalThis as { __denyOps?: string[] }).__denyOps = ['listMerchants'];
+      const { user } = await open('MERCHANT_ADMIN', 'MERCHANT');
+      const input = screen.getByLabelText('Identifiant de la portée');
+      expect(get).not.toHaveBeenCalledWith('listMerchants', expect.anything());
+      await user.type(input, 'pas-un-uuid');
+      await user.click(screen.getByRole('button', { name: 'Attribuer' }));
+      expect(await screen.findByText('Identifiant invalide.')).toBeInTheDocument();
+      expect(post).not.toHaveBeenCalled();
+    });
+
+    it('erreur de lecture : message affiché et champ UUID en repli', async () => {
+      const { ApiFailure } = jest.requireActual('@/lib/api/bff-client');
+      get.mockImplementation((op: string) =>
+        op === 'listOrganizers'
+          ? Promise.reject(new ApiFailure({ status: 503, code: 'UNAVAILABLE' }))
+          : Promise.resolve(lists(op)),
+      );
+      await open('SUPERVISOR', 'ORGANIZER');
+      expect(await screen.findByText(/n'a pas pu être lue/)).toBeInTheDocument();
+      expect(screen.getByLabelText('Identifiant de la portée')).toBeInTheDocument();
     });
   });
 

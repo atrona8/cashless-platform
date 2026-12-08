@@ -1,0 +1,12 @@
+{
+  "grant.pick.ORGANIZER": "Organizador",
+  "grant.pick.EVENT": "Evento",
+  "grant.pick.MERCHANT": "Comerciante",
+  "grant.pick.placeholder": "Elegir de la lista",
+  "grant.pick.loading": "Cargando la lista…",
+  "grant.pick.empty": "No hay nada que elegir para este ámbito.",
+  "grant.pick.capped": "Solo se muestran los {count} primeros elementos. Si falta el que busca, introduzca su identificador.",
+  "grant.pick.error": "No se pudo leer la lista; introduzca el identificador del ámbito.",
+  "grant.pick.manual": "Introducir el identificador a mano",
+  "grant.pick.fromList": "Elegir de la lista"
+}
