@@ -14,6 +14,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-appels-redevance
 merge_target_branch: feat/back-office-appels-redevance
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-appels-redevance. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-appels-redevance unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-appels-redevance-01M9ATR7
+base_commit: 3682af0800ea890a2c5c777b889aaf0ecba775ad
+created_at: '2026-12-08T14:13:02.417963+00:00'
 subtasks: [T013, T014, T015, T016, T017]
 phase: Phase 2 - API
 agent: claude
