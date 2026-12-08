@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet } from '@/lib/api/bff-client';
 import { EventsList } from '@/features/events/events-list';
@@ -65,7 +65,7 @@ describe('liste des événements', () => {
     mockGet.mockResolvedValue({ data: [EV], next_cursor: null, has_more: false });
     const { container } = renderWithShell(<EventsList />, { locale: 'en' });
     await screen.findByText('Festival Test');
-    expect(screen.getByText('Live', { selector: 'span' })).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText('Live')).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/\b(list|col|status|filter)\.[A-Za-z]+/);
   });
 });

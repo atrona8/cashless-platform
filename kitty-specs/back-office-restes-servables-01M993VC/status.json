@@ -1,0 +1,105 @@
+{
+  "event_count": 38,
+  "last_event_id": "01M99SY05AJ1N8JKSVM2W5G0ZE",
+  "materialized_at": "2026-12-08T03:07:39.050733+00:00",
+  "mission_number": "",
+  "mission_slug": "back-office-restes-servables-01M993VC",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 5,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M99SXMM15J9Q0YGW2R3326R5",
+      "last_transition_at": "2026-12-08T03:07:27.233546+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP01-aides-communes/review-cycle-1.md",
+        "reference": "review-cycle://back-office-restes-servables-01M993VC/WP01-aides-communes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 16981,
+      "shell_pid_created_at": "1796696262.36557"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M99SXQH0WYZW26PQ7P5WM1E6",
+      "last_transition_at": "2026-12-08T03:07:30.208833+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP02-ventes/review-cycle-1.md",
+        "reference": "review-cycle://back-office-restes-servables-01M993VC/WP02-ventes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 26771,
+      "shell_pid_created_at": "1796696816.486919"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M99SXTCRVDFM6AQ97J68TKWZ",
+      "last_transition_at": "2026-12-08T03:07:33.144404+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP03-evenement/review-cycle-1.md",
+        "reference": "review-cycle://back-office-restes-servables-01M993VC/WP03-evenement/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 26752,
+      "shell_pid_created_at": "1796696814.27409"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M99SXX9HXBYS470K9H0ABBCD",
+      "last_transition_at": "2026-12-08T03:07:36.113520+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP04-anomalies-demandes/review-cycle-1.md",
+        "reference": "review-cycle://back-office-restes-servables-01M993VC/WP04-anomalies-demandes/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 26781,
+      "shell_pid_created_at": "1796696819.169787"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M99SY05AJ1N8JKSVM2W5G0ZE",
+      "last_transition_at": "2026-12-08T03:07:39.050733+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP05:20261208",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 45057,
+      "shell_pid_created_at": "1796697486.299308"
+    }
+  }
+}

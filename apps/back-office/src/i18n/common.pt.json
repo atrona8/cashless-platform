@@ -80,5 +80,16 @@
   "dashboard.soon.other": "Chegam brevemente {count} ecrãs.",
   "language.es": "Español",
   "language.it": "Italiano",
-  "language.pt": "Português"
+  "language.pt": "Português",
+  "bounded.atLeast": "{count} ou mais",
+  "hourly.empty": "Nenhuma venda no período",
+  "hourly.capped": "Apenas as vendas mais recentes: limite de 500 vendas lidas",
+  "hourly.utc": "Horas em UTC: fuso horário do evento desconhecido",
+  "hourly.table": "Ver os números",
+  "hourly.col.hour": "Hora",
+  "hourly.col.count": "Vendas",
+  "hourly.col.amount": "Montante",
+  "hourly.summary": "{hours} horas, pico às {peak}, {count} vendas",
+  "csv.export": "Exportar em CSV",
+  "csv.capped": "Exportação limitada às {count} linhas carregadas"
 }

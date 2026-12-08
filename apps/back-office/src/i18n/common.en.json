@@ -80,5 +80,16 @@
   "dashboard.soon.other": "{count} screens are coming soon.",
   "language.es": "Español",
   "language.it": "Italiano",
-  "language.pt": "Português"
+  "language.pt": "Português",
+  "bounded.atLeast": "{count} or more",
+  "hourly.empty": "No sales in the period",
+  "hourly.capped": "Most recent sales only: capped at 500 sales read",
+  "hourly.utc": "Hours in UTC: event time zone unknown",
+  "hourly.table": "Show the figures",
+  "hourly.col.hour": "Hour",
+  "hourly.col.count": "Sales",
+  "hourly.col.amount": "Amount",
+  "hourly.summary": "{hours} hours, peak at {peak}, {count} sales",
+  "csv.export": "Export as CSV",
+  "csv.capped": "Export limited to the {count} loaded rows"
 }

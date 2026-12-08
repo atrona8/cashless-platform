@@ -1588,6 +1588,80 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14g — Back-office, restes servables sur l'existant (autonomie accordée par le porteur le 07/12/2026)
+
+> Dépend de : mission 14f (PR #46, qui contient la #45). Branche `feat/back-office-restes`. Source : carte des écrans
+> (`apps/back-office/src/lib/nav/screen-map.json`, `docs/maquettes-backoffice-v2/carte-ecrans.md`) et maquettes v2.1.
+> Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`). Le porteur a demandé le 07/12/2026 d'avancer seul
+> sur la complétude du back-office : ce lot ne prend que ce qui ne demande **aucune décision** de sa part.
+> **Périmètre**, uniquement des opérations déjà au contrat et des droits déjà accordés :
+> - MCH-02 ventes : filtres de l'API (`from`, `to`, `pos_id`, `vendor_id`, `status` de `listEventSales`) et export CSV
+>   des ventes chargées, pour les rôles qui atteignent déjà la liste (organisateur, prestataire, superviseur) ;
+> - MCH-03 détail d'une vente : lignes et vendeur tels que `getSale` les rend ;
+> - ORG-03 vue d'ensemble : graphique des ventes et carte « À traiter » à partir des lectures déjà appelées ;
+> - ORG-15 anomalies : chiffres clés de l'en-tête (ouvertes, résolues) par les filtres de `listAnomalies` ;
+> - ORG-01 mes événements : chiffres clés par statut et rappel de l'étape suivante (`getEventStatusConditions`) ;
+> - COM-05 détail d'une demande : blocs « conditions au moment de la demande » et « ce qui se passera » à partir de
+>   `getApprovalRequest`, si l'opération porte ces informations (sinon écart consigné, sans ajout au contrat).
+> **Hors périmètre** (décisions du porteur, listées à part) : écrans du commerçant sans `listEvents` (MCH-01, MCH-02 en
+> impasse, MCH-06 à MCH-08), superviseur (SUP-01 à SUP-08, droits `x-roles`), audit (COM-06), Mon compte (COM-07),
+> plateforme (PLT-01, PLT-07 à PLT-09), ajouts au contrat. **Sécurité** : aucune opération nouvelle au relais sauf
+> lecture déjà permise au rôle, avec test de borne ; l'export CSV ne sort que ce que l'écran affiche, sans identifiant
+> de festivalier ni donnée de paiement ; aucune écriture nouvelle.
+
+- [x] /spec-kitty.specify (07/12/2026, `back-office-restes-servables-01M993VC`, `9adb0cc4e` ; découverte réduite, aucune DM) Back-office, restes servables sur l'existant (MCH-02, MCH-03, ORG-03, ORG-15, ORG-01,
+  COM-05) : opérations et droits existants seulement, aucun ajout au contrat.
+- [x] /spec-kitty.plan (07/12/2026 ; aucune DM, aucun écart de sécurité ; relais, contrat et droits inchangés) Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
+  permise ; export CSV côté navigateur, sans donnée personnelle de festivalier.
+- [x] /spec-kitty.tasks (08/12/2026, `5ea8472a1` ; 5 lots : aides, ventes, événement, anomalies et demandes, carte ; fiche `docs/passation-bo14g/`)
+- [x] spec-kitty next --agent claude --mission back-office-restes-servables-01M993VC (08/12/2026 ; 5 lots, relecteurs distincts, 1 correctif d'intégration `deec85707`)
+- [x] /spec-kitty.review --mission back-office-restes-servables-01M993VC (08/12/2026 ; WP01 à WP05 approuvés, aucun bloquant)
+- [x] /spec-kitty.accept --mission back-office-restes-servables-01M993VC (08/12/2026, `300c5b1da` ; matrice 25/25, NFR-002 mesuré en vrai)
+- [x] spec-kitty consolidate --mission back-office-restes-servables-01M993VC (08/12/2026, squash `9af9cdd43`, n° 21, 1er essai)
+
+---
+
+## Mission 14h — Back-office, ajouts au contrat pour les écrans manquants (décision du porteur du 08/12/2026)
+
+> Dépend de : mission 14g (`feat/back-office-restes`). Décisions du porteur du 08/12/2026, en réponse à la liste des
+> écrans non servables : ajouts **rétrocompatibles** au contrat et un seul élargissement de droit, borné.
+> **Périmètre** :
+> - **Commerçant** (MCH-01, MCH-02 sans impasse, MCH-07) : une lecture dédiée des événements où le commerçant participe
+>   (type `listMerchantEvents`), et non l'ouverture de `listEvents` ; tableau de bord du commerçant à partir de ses
+>   ventes ; relevés par événement (`getPartyStatement`) depuis cette liste.
+> - **Superviseur** (SUP-01 à SUP-07) : `listDevices` et `getDevice` ouvertes en lecture au rôle `SUPERVISOR`, bornées
+>   à l'événement qu'il supervise (`x-roles` + test de borne qui échoue si la borne s'élargit) ; opérations nouvelles
+>   « appels des stands » (liste, prise en charge, clôture) et « personnel bloqué » (liste, déblocage par le chemin
+>   existant du PIN) ; poste de supervision.
+> - **Journal d'audit** (COM-06) : lecture paginée et filtrée de `audit_log` (migration 0004), export CSV, réservée aux
+>   administrateurs de la plateforme et du prestataire, bornée à leur périmètre.
+> - **Mon compte** (COM-07) : profil et sessions de la personne connectée ; mot de passe et double authentification par
+>   la console de compte Keycloak, aucun secret ne transite par l'API.
+> - **Plateforme**, liste validée par le porteur le 08/12/2026, toutes réservées à `PLATFORM_ADMIN` :
+>   PLT-07 `listPlatformRoyaltyPayouts` (à valider, à payer, payés, bloqués), `approvePlatformRoyaltyPayout` et
+>   `blockPlatformRoyaltyPayout` (motif obligatoire), réauthentification et audit sur les deux écritures, une seule
+>   personne ; PLT-08 table des jours fermés par pays et trois opérations (lister, ajouter, retirer ; fixe ou à date
+>   variable), **sans effet sur les dates de versement** (branchement consigné pour la mission F) ; PLT-09 en lecture
+>   seule : `getPlatformIdentitySettings` (lu dans la configuration, aucun secret) et `listOperatorSmsAccounts`
+>   (compte propre ou de la plateforme, sans identifiant ni mot de passe).
+> **Hors périmètre, à reposer au porteur** : MCH-06 (`setCatalogPolicy` refusée au `MERCHANT_ADMIN`), MCH-08
+> (`grantRole` par le commerçant), SUP-08 (demande d'annulation de vente). **Sécurité** : chaque opération nouvelle a
+> son `x-roles`, sa politique de tenant et son test de borne ; l'audit n'expose ni PIN, ni secret, ni donnée de
+> paiement ; relecture humaine des droits de la base (CLAUDE.md, règle 4).
+
+- [ ] /spec-kitty.specify Back-office, ajouts au contrat décidés le 08/12/2026 : lecture des événements du commerçant,
+  terminaux en lecture au superviseur (bornés), appels des stands, personnel bloqué, journal d'audit, Mon compte,
+  plateforme (liste soumise avant code).
+- [ ] /spec-kitty.plan Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
+  rétrocompatible (`tools/contract-stability`).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug-14h>
+- [ ] /spec-kitty.review --mission <slug-14h>
+- [ ] /spec-kitty.accept --mission <slug-14h>
+- [ ] spec-kitty consolidate --mission <slug-14h>
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.

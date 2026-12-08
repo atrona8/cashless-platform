@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-restes-servables-01M993VC",
+  "mission_id": "01M993VCR62BM56CG3XJ5JN6QS",
+  "mission_branch": "kitty/mission-back-office-restes-servables-01M993VC",
+  "target_branch": "feat/back-office-restes",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/back-office/src/components/hourly-bars.tsx",
+        "apps/back-office/src/i18n/common.*.json",
+        "apps/back-office/src/lib/api/bounded-count.ts",
+        "apps/back-office/src/lib/csv.ts",
+        "apps/back-office/src/lib/hourly.ts",
+        "apps/back-office/test/ui/shared/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/sales/**",
+        "apps/back-office/test/ui/sales/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/events/**",
+        "apps/back-office/test/ui/events/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/anomalies/**",
+        "apps/back-office/src/features/approvals/**",
+        "apps/back-office/test/ui/anomalies/**",
+        "apps/back-office/test/ui/approvals/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/lib/nav/screen-map.json",
+        "apps/back-office/test/ui/nav/screen-map.test.ts",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-c",
+        "lane-d"
+      ],
+      "parallel_group": 2
+    }
+  ],
+  "computed_at": "2026-12-08T02:14:30.160079+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "6c5b9827fc9de4e6f3b80c566b74c27217206db7"
+}

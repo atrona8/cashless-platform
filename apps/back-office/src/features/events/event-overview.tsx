@@ -4,6 +4,9 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { HourlyBars } from '@/components/hourly-bars';
+import { useBoundedCount, useBoundedItems, formatBounded } from '@/lib/api/bounded-count';
+import { hourlyBuckets } from '@/lib/hourly';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyFigures } from '@/components/ui/key-figures';
@@ -17,6 +20,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { eventsMessages } from './messages';
+import { nextStatus } from './next-step';
 
 type Ev = Ok<'getEvent'>;
 
@@ -53,12 +57,14 @@ export function ManageLinks({ eventId }: { eventId: string }) {
 }
 
 function CardShell({
+  id,
   title,
   children,
   error,
   onRetry,
   pending,
 }: {
+  id?: string;
   title: string;
   children?: ReactNode;
   error?: unknown;
@@ -67,7 +73,7 @@ function CardShell({
 }) {
   const tc = useCommonT();
   return (
-    <Card className="mb-6">
+    <Card id={id} className="mb-6">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
@@ -94,6 +100,8 @@ export function EventOverviewCards({ ev }: { ev: Ev }) {
   const { can } = useStaff();
   return (
     <>
+      {can('listEventSales') ? <SalesByHourCard ev={ev} /> : null}
+      {can('listAnomalies') || can('getEventStatusConditions') ? <TodoCard ev={ev} /> : null}
       {can('getEventStatusConditions') ? <ConditionsCard ev={ev} /> : null}
       {can('getEventRemainingBalances') ? <BalancesCard ev={ev} /> : null}
       {can('getEventOfflineRisk') ? <OfflineRiskCard ev={ev} /> : null}
@@ -113,6 +121,7 @@ function ConditionsCard({ ev }: { ev: Ev }) {
   const rows = Array.isArray(q.data) ? q.data : [];
   return (
     <CardShell
+      id="conditions"
       title={t('overview.conditions')}
       error={q.error}
       onRetry={() => void q.refetch()}
@@ -301,6 +310,102 @@ function DevicesCard({ ev }: { ev: Ev }) {
           </Link>
         </p>
       ) : null}
+    </CardShell>
+  );
+}
+
+function SalesByHourCard({ ev }: { ev: Ev }) {
+  const t = useT(eventsMessages);
+  const q = useBoundedItems<Ok<'listEventSales'>['data'][number]>('listEventSales', {
+    event_id: ev.event_id,
+    status: 'VALID',
+  });
+  const buckets = hourlyBuckets(q.data?.items ?? [], ev.timezone);
+  return (
+    <CardShell
+      title={t('overview.salesByHour')}
+      error={q.error}
+      onRetry={() => void q.refetch()}
+      pending={q.isPending}
+    >
+      <HourlyBars
+        buckets={buckets}
+        capped={q.data?.capped ?? false}
+        timeZoneKnown={!!ev.timezone}
+        title={t('overview.salesByHour')}
+      />
+    </CardShell>
+  );
+}
+
+interface TodoItem {
+  kind: 'anomalies' | 'condition';
+  label: string;
+  href: string;
+}
+
+function TodoCard({ ev }: { ev: Ev }) {
+  const t = useT(eventsMessages);
+  const tc = useCommonT();
+  const locale = useLocale();
+  const { can, operatorId } = useStaff();
+  const canAnomalies = can('listAnomalies');
+  const canConditions = can('getEventStatusConditions');
+  const next = nextStatus(ev.status);
+  const anomalies = useBoundedCount(
+    'listAnomalies',
+    { event_id: ev.event_id, status: 'OPEN' },
+    { enabled: canAnomalies },
+  );
+  // Même clé et mêmes paramètres que `ConditionsCard` : une seule lecture partagée par le cache.
+  const conditions = useCardRead<Ok<'getEventStatusConditions'>>(
+    'getEventStatusConditions',
+    'conditions',
+    { operator_id: operatorId, event_id: ev.event_id },
+  );
+  const items: TodoItem[] = [];
+  if (canAnomalies && anomalies.data && anomalies.data.count > 0) {
+    items.push({
+      kind: 'anomalies',
+      label: t('overview.todo.anomalies', { count: formatBounded(anomalies.data, tc) }),
+      href: `/${locale}/anomalies?eventId=${encodeURIComponent(ev.event_id)}`,
+    });
+  }
+  if (canConditions && next && Array.isArray(conditions.data)) {
+    for (const c of conditions.data) {
+      if (c.met === false) {
+        items.push({
+          kind: 'condition',
+          label: t('overview.todo.condition', { code: c.code, detail: c.detail ?? '' }),
+          href: `/${locale}/events/${encodeURIComponent(ev.event_id)}#conditions`,
+        });
+      }
+    }
+  }
+  const pending =
+    (canAnomalies && anomalies.isPending && !anomalies.error) ||
+    (canConditions && !!next && conditions.isPending && !conditions.error);
+  return (
+    <CardShell title={t('overview.todo')} pending={pending && items.length === 0}>
+      {anomalies.error ? (
+        <ErrorBanner error={anomalies.error} onRetry={() => void anomalies.refetch()} />
+      ) : null}
+      {conditions.error && next ? (
+        <ErrorBanner error={conditions.error} onRetry={() => void conditions.refetch()} />
+      ) : null}
+      {items.length === 0 && !anomalies.error && !(conditions.error && next) ? (
+        <p className="text-sm text-ink2">{t('overview.todo.none')}</p>
+      ) : (
+        <ul className="divide-y divide-line text-sm">
+          {items.map((i) => (
+            <li key={i.kind + i.label} className="py-2">
+              <Link className="underline" href={i.href}>
+                {i.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </CardShell>
   );
 }

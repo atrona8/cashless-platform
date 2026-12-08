@@ -16,6 +16,7 @@ import { useLocale, useT } from '@/lib/i18n';
 import { useEvent } from '@/features/events/use-event';
 import { salesMessages } from './messages';
 import { ShortId } from './short-id';
+import { useVendorName } from './use-sale-filters';
 import { ObjectLabel } from '@/components/object-label';
 
 type Line = Ok<'getSale'>['lines'][number];
@@ -36,6 +37,7 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
     queryFn: () => bffGet<Ok<'getSale'>>('getSale', { transaction_id: transactionId }),
   });
   const event = useEvent(q.data?.event_id);
+  const vendorName = useVendorName(q.data?.merchant_id, q.data?.vendor_id);
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const s = q.data;
   if (!s) return <Loading />;
@@ -76,7 +78,15 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
                   <ShortId id={s.device_id} />
                 ),
               },
-              { label: t('col.vendor'), value: <ShortId id={s.vendor_id} /> },
+              {
+                label: t('col.vendor'),
+                value:
+                  s.vendor_id && vendorName ? (
+                    <span title={s.vendor_id}>{`${vendorName} · ${s.vendor_id.slice(0, 8)}`}</span>
+                  ) : (
+                    <ShortId id={s.vendor_id} />
+                  ),
+              },
               { label: t('col.pos'), value: <ShortId id={s.pos_id} /> },
               {
                 label: t('col.merchant'),

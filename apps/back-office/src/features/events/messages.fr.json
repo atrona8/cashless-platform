@@ -121,5 +121,15 @@
   "overview.devices.none": "Aucun terminal pour cet événement.",
   "overview.devices.more": "D'autres terminaux existent : voir la liste complète.",
   "overview.devices.all": "Voir la liste complète",
-  "overview.cardError": "Cette carte n'a pas pu être chargée."
+  "overview.cardError": "Cette carte n'a pas pu être chargée.",
+  "overview.salesByHour": "Ventes par heure",
+  "overview.todo": "À traiter",
+  "overview.todo.none": "Rien à traiter.",
+  "overview.todo.anomalies": "{count} anomalies ouvertes",
+  "overview.todo.condition": "Condition non remplie : {code} {detail}",
+  "list.kpi.title": "Événements par statut",
+  "list.col.next": "Étape suivante",
+  "list.next.ready": "Prête",
+  "list.next.missing": "{count} conditions manquantes",
+  "list.next.unavailable": "Conditions indisponibles pour cet événement."
 }

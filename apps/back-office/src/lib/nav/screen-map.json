@@ -55,9 +55,7 @@
     "classement": "servi",
     "route": "/[locale]/approvals/[approvalRequestId]",
     "operations": ["getApprovalRequest", "approveApprovalRequest", "rejectApprovalRequest"],
-    "manques": [
-      "blocs « conditions au moment de la demande » et « ce qui se passera » absents"
-    ],
+    "manques": [],
     "nav": null
   },
   {
@@ -480,9 +478,9 @@
     "title_en": "My events",
     "classement": "partiel",
     "route": "/[locale]/events",
-    "operations": ["listEvents"],
+    "operations": ["listEvents", "getEventStatusConditions"],
     "manques": [
-      "rappels d'étape et chiffres clés de l'en-tête absents ; le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"
+      "le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"
     ],
     "nav": {
       "group": "main",
@@ -506,7 +504,7 @@
     "profile": "ORG",
     "title_fr": "Vue d’ensemble de l’événement",
     "title_en": "Event overview",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/events/[eventId]",
     "operations": [
       "getEvent",
@@ -519,9 +517,7 @@
       "getEventStatusConditions",
       "getEventOfflineRisk"
     ],
-    "manques": [
-      "graphique des ventes et carte « À traiter » absents (plus simples que la maquette)"
-    ],
+    "manques": [],
     "nav": {
       "group": "event",
       "order": 0,
@@ -692,9 +688,7 @@
     "classement": "partiel",
     "route": "/[locale]/anomalies",
     "operations": ["listAnomalies", "classifyAnomaly"],
-    "manques": [
-      "chiffres clés de l'en-tête absents (ouvertes, compte d'attente, résolues) ; colonnes terminal ou bracelet, montant et effet à vérifier"
-    ],
+    "manques": ["tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur)"],
     "nav": {
       "group": "event",
       "order": 5,
@@ -956,10 +950,9 @@
     "title_en": "Sales",
     "classement": "partiel",
     "route": "/[locale]/sales",
-    "operations": ["listEventSales"],
+    "operations": ["listEventSales", "listParticipations", "listPointsOfSale", "listVendors"],
     "manques": [
-      "filtres date, point de vente et vendeur absents ; export PDF ou CSV absent ; liste par événement, non par commerçant",
-      "impasse : /sales sans eventId affiche « aucun événement » et MERCHANT_ADMIN n'a pas listEvents ; l'entrée de barre du commerçant mène à une page vide"
+      "le commerçant n'atteint pas la liste sans événement : `listMerchantEvents`, mission 14h"
     ],
     "nav": {
       "group": "main",
@@ -972,10 +965,10 @@
     "profile": "MCH",
     "title_fr": "Détail d’une vente",
     "title_en": "Sale detail",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/sales/[transactionId]",
-    "operations": ["getSale"],
-    "manques": ["à comparer au PNG : lignes de la vente et vendeur non vérifiés"],
+    "operations": ["getSale", "listVendors"],
+    "manques": [],
     "nav": null
   },
   {

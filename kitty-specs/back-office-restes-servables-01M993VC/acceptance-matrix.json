@@ -1,0 +1,284 @@
+{
+  "mission_slug": "back-office-restes-servables-01M993VC",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Filtre des ventes par point de vente, transmis \u00e0 l'API",
+      "proof_type": "test",
+      "evidence": "WP02 approuv\u00e9. test/ui/sales/sales-filters.test.tsx : 'organisateur : le point de vente est envoy\u00e9 \u00e0 l\u2019API, pas de filtre vendeur'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": "Mutation 'pos_id forc\u00e9 \u00e0 undefined' d\u00e9tect\u00e9e par le relecteur."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Filtre par vendeur r\u00e9serv\u00e9 aux r\u00f4les qui listent les vendeurs",
+      "proof_type": "test",
+      "evidence": "sales-filters.test.tsx : 'prestataire : filtre vendeur pr\u00e9sent, vendor_id envoy\u00e9, r\u00e9initialisation' ; filtre absent pour l'organisateur (m\u00eame fichier). Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Export CSV des ventes charg\u00e9es, colonnes affich\u00e9es, plafond signal\u00e9",
+      "proof_type": "test",
+      "evidence": "sales-filters.test.tsx : 'en-t\u00eate exact et une ligne par vente charg\u00e9e, sans donn\u00e9e de festivalier' ; 'bouton d\u00e9sactiv\u00e9 sur liste vide ; mention quand il reste des lignes' ; test/ui/shared/csv.test.ts (RFC 4180, anti-injection). Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Graphique des ventes par heure (fuseau de l'\u00e9v\u00e9nement, plafond, alternative textuelle)",
+      "proof_type": "test",
+      "evidence": "WP03 approuv\u00e9. test/ui/events/event-overview-14g.test.tsx : 'graphique des ventes par heure sur 3 heures, lecture VALID' ; 'plafond : 10 pages pleines affichent la mention' ; test/ui/shared/hourly.test.tsx (fuseau, UTC, tableau de repli). Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Carte \u00ab \u00c0 traiter \u00bb : anomalies ouvertes et conditions non remplies, avec liens",
+      "proof_type": "test",
+      "evidence": "event-overview-14g.test.tsx : '\u00ab \u00c0 traiter \u00bb : anomalies et condition non remplie, avec leurs liens' ; 'une condition sans valeur (met null ou absent) n\u2019est pas \u00e0 traiter' ; 'rien \u00e0 traiter'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Chiffres cl\u00e9s des anomalies compt\u00e9s par l'API, minimum au-del\u00e0 du plafond",
+      "proof_type": "test",
+      "evidence": "WP04 approuv\u00e9. test/ui/anomalies/anomalies-kpi.test.tsx : '3 ouvertes et 2 r\u00e9solues : les chiffres et les param\u00e8tres envoy\u00e9s' ; 'le plafond affiche \u00ab 500 ou plus \u00bb' ; 'type et p\u00e9riode actifs dans la liste sont transmis aux deux comptages'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": "Tuile libell\u00e9e \u00ab Trait\u00e9es \u00bb (coh\u00e9rence avec RESOLVED)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Chiffres cl\u00e9s des \u00e9v\u00e9nements par statut, compt\u00e9s par l'API",
+      "proof_type": "test",
+      "evidence": "test/ui/events/events-list-14g.test.tsx : 'chiffres par statut = lectures filtr\u00e9es par status envoy\u00e9es au relais' ; '\u00ab 500 ou plus \u00bb au plafond'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "\u00c9tape suivante et conditions manquantes par \u00e9v\u00e9nement affich\u00e9",
+      "proof_type": "test",
+      "evidence": "events-list-14g.test.tsx : '\u00e9tape suivante : pr\u00eate, conditions manquantes, CLOSED sans lecture' ; next-step.test.ts : 'suit le cycle de vie, CLOSED est le dernier'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Nom du vendeur dans le d\u00e9tail d'une vente, si le r\u00f4le peut le lire",
+      "proof_type": "test",
+      "evidence": "sales-filters.test.tsx : 'prestataire : nom et identifiant abr\u00e9g\u00e9' ; 'organisateur : identifiant seul, aucun appel listVendors'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": "Nom lu par listVendors born\u00e9 (getVendor absent du relais)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Contexte d'une demande \u00e0 deux avant la d\u00e9cision ; texte g\u00e9n\u00e9rique si l'action est inconnue",
+      "proof_type": "test",
+      "evidence": "test/ui/approvals/context.test.tsx : 'les deux blocs pr\u00e9c\u00e8dent les boutons de d\u00e9cision (ordre du DOM)' ; 'action connue : son texte' ; 'action inconnue : texte g\u00e9n\u00e9rique' ; '29 actions, chacune avec un texte fr et en\u2026'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": "11 textes sur 29 relus contre openapi.yaml par le relecteur ; 7 textes prudents ; PAYOUT reformul\u00e9 (paiement hors syst\u00e8me)."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Carte des \u00e9crans \u00e0 jour et publi\u00e9e",
+      "proof_type": "test",
+      "evidence": "WP05 approuv\u00e9. screen-map.json : MCH-03, ORG-03, ORG-15, COM-05 servis ; MCH-02 partiel (14h) ; ORG-01 partiel (bouton r\u00e9serv\u00e9 \u00e0 l'organisateur, d\u00e9cision 14e). gen:screen-map puis git diff --exit-code : 0. test/ui/nav vert. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Au plus 500 \u00e9l\u00e9ments par comptage, graphique ou export ; plafond indiqu\u00e9",
+      "proof_type": "test",
+      "evidence": "test/ui/shared/bounded-count.test.tsx : 'lit exactement 10 pages quand il y en a plus, et signale le plafond' ; 'rejette si une page \u00e9choue (pas de chiffre partiel)'. Mutation MAX_PAGES=11 d\u00e9tect\u00e9e. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Contenu principal < 2 s au p95 en local",
+      "proof_type": "manual_qa",
+      "evidence": "Mesure r\u00e9elle le 08/12/2026 : back-office de la lane e (deec85707) compil\u00e9 (next build, next start -p 3100), API partag\u00e9e (http://localhost/v1) et Keycloak (8180), compte orga.demo, Chrome par Playwright ; 20 passages par \u00e9cran apr\u00e8s chauffe, jusqu'au repos du r\u00e9seau et \u00e9l\u00e9ment t\u00e9moin visible. p95 (ms) : ORG-03 1015, ORG-01 918, MCH-02 1055, ORG-15 912 (p50 833 \u00e0 979, max 1143). Script apps/back-office/e2e/demo/nfr-002-14g.spec.ts (ajout\u00e9 sur feat apr\u00e8s consolidation).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T03:04:04.652950+00:00",
+      "notes": "Seuil 2000 ms tenu avec marge ; mesure locale (un poste, donn\u00e9es de d\u00e9monstration)."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Export sans donn\u00e9e de festivalier ni de paiement",
+      "proof_type": "test",
+      "evidence": "sales-filters.test.tsx : en-t\u00eate exact des 8 colonnes ferm\u00e9es (date, montant, point de vente, commer\u00e7ant, vendeur, terminal, canal, statut). Mutation 'colonne ajout\u00e9e \u00e0 l\u2019export' d\u00e9tect\u00e9e. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Textes nouveaux en fr et en ; repli fr pour es, it, pt",
+      "proof_type": "test",
+      "evidence": "test/ui/i18n-translations.test.ts et i18n-keys.test.ts verts. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Graphique accessible (role=img, titre, tableau de repli)",
+      "proof_type": "test",
+      "evidence": "test/ui/shared/hourly.test.tsx : 'rend un graphique accessible avec tableau de repli, sans style'. Suite compl\u00e8te du back-office rejou\u00e9e le 08/12/2026 sur la lane e (deec85707) : 112 suites, 1804 tests verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-001",
+      "description": "Contrat inchang\u00e9",
+      "proof_type": "review",
+      "evidence": "git diff feat/back-office-restes --stat -- packages/contracts tools/contract-stability : vide ; check.mjs et x-roles/apply.mjs --check : code 0 (08/12/2026, lane e).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Droits inchang\u00e9s ; aucune op\u00e9ration refus\u00e9e au r\u00f4le appel\u00e9e",
+      "proof_type": "review",
+      "evidence": "Diff vide sur src/generated (operation-roles) ; chaque lecture conditionn\u00e9e par can(op) (tests : aucun appel listVendors pour l'organisateur ; sans listEventSales aucune lecture).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Aucune \u00e9criture nouvelle ; relais inchang\u00e9",
+      "proof_type": "review",
+      "evidence": "git diff feat/back-office-restes --stat -- apps/back-office/src/server apps/api : vide ; relais 119 op\u00e9rations (test/server/bff vert dans la suite compl\u00e8te).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Composants existants, aucun attribut style, aucune d\u00e9pendance",
+      "proof_type": "review",
+      "evidence": "Recherche style= dans les fichiers de la mission : aucune ; tests \u00ab sans style \u00bb ; package.json inchang\u00e9s.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Hors p\u00e9rim\u00e8tre respect\u00e9 (commer\u00e7ant, superviseur, audit, Mon compte, plateforme)",
+      "proof_type": "review",
+      "evidence": "Aucun de ces \u00e9crans touch\u00e9 ; manques renvoy\u00e9s \u00e0 la mission 14h (d\u00e9cisions du porteur du 08/12/2026).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "0 manque servable restant sur les six \u00e9crans",
+      "proof_type": "review",
+      "evidence": "Classement v\u00e9rifi\u00e9 contre le code par le relecteur de WP05 ; manques restants = d\u00e9cisions du porteur (14h, 14e).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "CSV d'un point de vente en 3 gestes",
+      "proof_type": "test",
+      "evidence": "sales-filters.test.tsx : choix du point de vente puis export (liste de l'\u00e9v\u00e9nement ouverte depuis \u00c9v\u00e9nements).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "Chiffres cl\u00e9s = nombre obtenu en filtrant la liste",
+      "proof_type": "test",
+      "evidence": "Comptages envoy\u00e9s avec les filtres de la liste (events-list-14g, anomalies-kpi : 'type et p\u00e9riode actifs\u2026').",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "0 op\u00e9ration ajout\u00e9e, 0 droit \u00e9largi",
+      "proof_type": "review",
+      "evidence": "Voir C-001 \u00e0 C-003.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T02:51:36.988941+00:00",
+      "notes": ""
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "INV-EXPORT-SANS-PII",
+      "description": "L'export CSV des ventes ne contient aucune donn\u00e9e de festivalier ni de paiement",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-lane-e/apps/back-office && npx jest test/ui/sales/sales-filters.test.tsx -t 'en-t\u00eate exact'",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style dans les fichiers de la 14g",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-lane-e/apps/back-office && ! grep -rn 'style=' src/features/sales src/features/events src/features/anomalies src/features/approvals src/components/hourly-bars.tsx src/lib/csv.ts src/lib/hourly.ts src/lib/api/bounded-count.ts",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-RELAIS-INCHANGE",
+      "description": "Relais, contrat et droits inchang\u00e9s",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-lane-e && test -z \"$(git diff feat/back-office-restes --stat -- packages/contracts tools/contract-stability apps/api apps/back-office/src/server apps/back-office/src/generated)\"",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    }
+  ]
+}

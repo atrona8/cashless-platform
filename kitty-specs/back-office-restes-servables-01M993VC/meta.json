@@ -1,0 +1,37 @@
+{
+  "accept_commit": "300c5b1dafba42c0510b65dd3340b8eb24a80818",
+  "acceptance_history": [
+    {
+      "accept_commit": "300c5b1dafba42c0510b65dd3340b8eb24a80818",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-08T03:04:41.027636+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "b1d30239f88510761bff1a4b1478a15540530a99"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-08T03:04:41.027636+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "b1d30239f88510761bff1a4b1478a15540530a99",
+  "baseline_merge_commit": "f26fa023623a5271eb8ab9da86f16f777e2fa93d",
+  "coordination_branch": "kitty/mission-back-office-restes-servables-01M993VC",
+  "created_at": "2026-12-07T20:41:45.069721+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, restes servables sur l'existant (14g)",
+  "merged_at": "2026-12-08T03:07:52.144522+00:00",
+  "merged_commit": "9af9cdd43bb9f08ab70b3127c8e3f8f396d29367",
+  "mid8": "01M993VC",
+  "mission_id": "01M993VCR62BM56CG3XJ5JN6QS",
+  "mission_number": 21,
+  "mission_slug": "back-office-restes-servables-01M993VC",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Le porteur a demandé le 07/12/2026 d'avancer seul sur la complétude du back-office. Cette mission prend les écrans partiels servables avec les opérations et droits existants : ventes (filtres, export), détail d'une vente, vue d'ensemble et anomalies de l'événement, mes événements, détail d'une demande à deux.",
+  "purpose_tldr": "Compléter les écrans partiels du back-office sans ajout au contrat ni droit nouveau.",
+  "slug": "back-office-restes-servables-01M993VC",
+  "status_phase": "1",
+  "target_branch": "feat/back-office-restes",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-08T02:18:01.967203+00:00"
+}

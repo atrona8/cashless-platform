@@ -1,0 +1,131 @@
+schema_version: 1
+mission_id: 01M993VCR62BM56CG3XJ5JN6QS
+mission_slug: back-office-restes-servables-01M993VC
+mission_number: 21
+friendly_name: Back-office, restes servables sur l'existant (14g)
+mission_type: software-dev
+target_branch: feat/back-office-restes
+created_at: '2026-12-08T03:07:57.837128+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-08T03:07:57.837128+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped:
+- id: h-001
+  category: implementation
+  summary: WP01 completed without rejection cycles
+  evidence_refs:
+  - e-010
+- id: h-002
+  category: implementation
+  summary: WP02 completed without rejection cycles
+  evidence_refs:
+  - e-010
+- id: h-003
+  category: implementation
+  summary: WP03 completed without rejection cycles
+  evidence_refs:
+  - e-010
+- id: h-004
+  category: implementation
+  summary: WP04 completed without rejection cycles
+  evidence_refs:
+  - e-010
+- id: h-005
+  category: implementation
+  summary: WP05 completed without rejection cycles
+  evidence_refs:
+  - e-010
+not_helpful:
+- id: n-002
+  category: doc
+  summary: analysis-report.md records 5 finding(s)
+  evidence_refs:
+  - e-012
+  details: The analysis-report.md artifact for this mission records 5 finding(s) in its structured frontmatter. Review
+    them to understand documented issues and decisions.
+- id: n-001
+  category: process
+  summary: WP05 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-011
+  details: WP WP05 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/tasks/WP01-aides-communes.md
+- id: e-006
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/tasks/WP02-ventes.md
+- id: e-007
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/tasks/WP03-evenement.md
+- id: e-008
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/tasks/WP04-anomalies-demandes.md
+- id: e-009
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/tasks/WP05-carte-ecrans.md
+- id: e-010
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/status.events.jsonl
+- id: e-011
+  kind: event_range
+  path: kitty-specs/back-office-restes-servables-01M993VC/status.events.jsonl
+  range: 01M99RW2YCRJB96DAMMJM1796K
+- id: e-012
+  kind: file
+  path: kitty-specs/back-office-restes-servables-01M993VC/analysis-report.md
+generator_version: '1.0'
+provenance_history: []

@@ -37,5 +37,11 @@
   "line.label": "Libellé",
   "line.quantity": "Quantité",
   "line.unit": "Prix unitaire",
-  "line.total": "Total"
+  "line.total": "Total",
+  "filter.pos": "Point de vente",
+  "filter.vendor": "Vendeur",
+  "filter.allPos": "Tous",
+  "filter.allVendors": "Tous",
+  "filter.posPartial": "Liste des points de vente partielle.",
+  "filter.vendorPartial": "Liste des vendeurs partielle."
 }
