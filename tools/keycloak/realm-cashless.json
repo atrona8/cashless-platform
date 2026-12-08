@@ -51,6 +51,7 @@
   "users": [
     {
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001",
+      "realmRoles": ["default-roles-cashless"],
       "username": "orga.demo",
       "email": "orga.demo@demo.local",
       "emailVerified": true,
@@ -67,6 +68,7 @@
     },
     {
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0002",
+      "realmRoles": ["default-roles-cashless"],
       "username": "presta.demo",
       "email": "presta.demo@demo.local",
       "emailVerified": true,
@@ -83,6 +85,7 @@
     },
     {
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0003",
+      "realmRoles": ["default-roles-cashless"],
       "username": "superviseur.demo",
       "email": "superviseur.demo@demo.local",
       "emailVerified": true,
@@ -99,6 +102,7 @@
     },
     {
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0004",
+      "realmRoles": ["default-roles-cashless"],
       "username": "sansrole.demo",
       "email": "sansrole.demo@demo.local",
       "emailVerified": true,
@@ -115,6 +119,7 @@
     },
     {
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005",
+      "realmRoles": ["default-roles-cashless"],
       "username": "plateforme.demo",
       "email": "plateforme.demo@demo.local",
       "emailVerified": true,
