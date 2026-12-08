@@ -1,6 +1,6 @@
 ---
 work_package_id: WP04
-title: 'API : journal d''audit et réglages d''identité'
+title: "API : journal d'audit et réglages d'identité"
 dependencies: [WP01]
 requirement_refs:
 - FR-007
@@ -12,28 +12,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-ajouts-contrat
 merge_target_branch: feat/back-office-ajouts-contrat
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ajouts-contrat. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ajouts-contrat unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ajouts-contrat-01M99TK8
+base_commit: 10e84a0d33b34d354ac15bc63d2b27431d905257
+created_at: '2026-12-08T10:18:18.345373+00:00'
 subtasks: [T015, T016, T017, T018, T019]
 phase: Phase 2 - API
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-08T09:41:31Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-execution_mode: code_change
+agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/audit/
-owned_files:
-- apps/api/src/audit/audit-read.*.ts
-- apps/api/src/audit/audit.module.ts
-- apps/api/src/organization/platform/identity-settings.*.ts
-- apps/api/src/organization/platform/platform.module.ts
-- apps/api/test/integration/audit/**
-- apps/api/test/integration/platform/identity-settings.spec.ts
-- apps/api/test/integration/end-to-end/x-roles-cases/audit.cases.ts
-- apps/api/test/integration/end-to-end/x-roles-cases/identity-settings.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit.cases.ts
 create_intent:
 - apps/api/src/audit/audit-read.controller.ts
 - apps/api/src/audit/audit-read.service.ts
@@ -45,6 +35,19 @@ create_intent:
 - apps/api/test/integration/end-to-end/x-roles-cases/audit.cases.ts
 - apps/api/test/integration/end-to-end/x-roles-cases/identity-settings.cases.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit.cases.ts
+execution_mode: code_change
+model: sonnet
+owned_files:
+- apps/api/src/audit/audit-read.*.ts
+- apps/api/src/audit/audit.module.ts
+- apps/api/src/organization/platform/identity-settings.*.ts
+- apps/api/src/organization/platform/platform.module.ts
+- apps/api/test/integration/audit/**
+- apps/api/test/integration/platform/identity-settings.spec.ts
+- apps/api/test/integration/end-to-end/x-roles-cases/audit.cases.ts
+- apps/api/test/integration/end-to-end/x-roles-cases/identity-settings.cases.ts
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit.cases.ts
+role: implementer
 tags: []
 ---
 
