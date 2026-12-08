@@ -165,7 +165,19 @@ export type AuditAction =
   // Mission 14f (WP05) : e-mail d'essai (résultat et code d'échec seulement)
   | 'OPERATOR_TEST_EMAIL_SENT'
   | 'STAFF_CUSTOMER_SEARCH'
-  | 'STAFF_CUSTOMER_SEARCH_RATE_LIMITED';
+  | 'STAFF_CUSTOMER_SEARCH_RATE_LIMITED'
+  // Mission 14i : appels des stands (la création est tracée par la ligne elle-même), redevance, jours fermés
+  | 'STAND_CALL_TAKEN'
+  | 'STAND_CALL_CLOSED'
+  | 'STAND_CALL_CANCELLED'
+  | 'ROYALTY_LINE_VALIDATED'
+  | 'ROYALTY_LINE_BLOCKED'
+  | 'ROYALTY_LINE_UNBLOCKED'
+  | 'ROYALTY_LINE_CONTESTED'
+  | 'ROYALTY_PAYMENT_CONFIRMED'
+  | 'ROYALTY_CONTEST_DELAY_SET'
+  | 'CLOSED_DAY_ADDED'
+  | 'CLOSED_DAY_REMOVED';
 
 /** Qui agit, avec quel rôle, d'où, pour quelle requête (voir `auditContext`). */
 export interface AuditContext {

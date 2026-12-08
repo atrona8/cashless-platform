@@ -271,6 +271,12 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N287 | Back-office 14h : le **compte SMS par prestataire n'existe pas** ; `getPlatformIdentitySettings` rend `per_operator_sms_account = false` et la chaîne de fournisseurs de SMS de la plateforme | Non | Non | Mission qui ajoutera un compte SMS par prestataire (décision du porteur) |
 | OP-N288 | Back-office 14h : écrans MCH-06, MCH-08 et SUP-08 **non faits**, à reposer au porteur (besoin ou contrat absent) | Non | Non | Décision du porteur |
 | OP-N289 | Back-office 14h : fichiers à faire relire par une personne (règle 4) : `tools/contract-stability/contract-baseline.json` ; API `devices/admin/device-admin.service.ts` (`deviceScope`, portée `EVENT` du superviseur), `vendors/blocked-vendors.service.ts` (vendeurs bloqués, vue `vendor_public`), `audit/audit-read.service.ts` (choix du rôle de base de l'audit) ; la liste sera complétée par les lots 2 à 4 | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
+| OP-N290 | Back-office 14i : **première écriture du `SUPERVISOR`** (`takeStandCall`, `closeStandCall`) sur les appels des stands de l'événement de son rattachement, refusée si l'événement est `CLOSED` ; le terminal lit le **nom** du superviseur qui a pris l'appel (ADR-328) | Non | Non | Aucune : écart accepté (test de borne : `stand-calls.cases.ts`, matrice `x-roles`) |
+| OP-N291 | Back-office 14i : **droit de la plateforme sur `royalty_contest_delay`** (`setRoyaltyContestDelay`, `PLATFORM_ADMIN`, 1 à 90 jours, réauthentification, audit) (ADR-328) | Non | Non | Aucune : écart accepté (test de borne : matrice `x-roles`, pgTAP du lot 2) |
+| OP-N292 | Back-office 14i : la **redevance n'écrit rien** au grand livre ; la créance `L-PLT-REDEV` / `PLT_TAX` reste ouverte et `royalty_line` suit un paiement hors système ; **risque de double paiement** ou d'états divergents avec le versement `payout` au bénéficiaire `PLATFORM` (ADR-328) | Non | Non | Mission F (rapprochement de la redevance avec le versement) |
+| OP-N293 | Back-office 14i : `contract.platform_fee_mode` n'est lu par **aucune étape de clôture** (`PLATFORM_FEE` écrit quel que soit le mode) ; une ligne de redevance naît aussi pour un prestataire `INVOICED` (ADR-328) | Non | Non | Mission qui tient la clôture (G) ou F |
+| OP-N294 | Back-office 14i : le **délai de contestation de 15 jours est provisoire** (valeur par défaut non confirmée, `confirm_by` : porteur du projet, comme la levée automatique d'ADR-297) ; la contestation suspend la validation (écart avec ADR-297) | Non | Non | Confirmation du porteur |
+| OP-N295 | Back-office 14i : fichiers à faire relire par une personne (règle 4) : `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json` ; migrations 0112 à 0114 et `packages/ledger-sql/post-roles.sql` (§ 20) ; API `stand-calls/` (périmètre du superviseur), `royalty/` (transitions, délai, rôle de base), `platform/closed-days/` ; la liste sera complétée par les lots 2 à 5 | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4605,3 +4611,24 @@ l'événement de son rattachement (ADR-326, test de borne en WP03). Aucun écart
   indépendante. Levé par : relecture avant la fusion.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14h, mission P) par l'orchestrateur.
+
+### OP-N290 à OP-N295 — Back-office 14i : appels des stands, redevance et jours fermés (8 décembre 2026)
+
+Mission 14i `back-office-appels-redevance-01M9ATR7` (WP01). Décrits par **ADR-328**. Écarts **acceptés par le porteur
+avant le code**, qui élargissent un droit ou reportent un contrôle : première écriture du `SUPERVISOR` et nom lu par le
+terminal (OP-N290), droit de la plateforme sur le délai de contestation (OP-N291), redevance sans écriture avec
+rapprochement reporté (OP-N292). Aucun autre droit élargi. Chaque écart porte son risque, sa mission, sa condition de
+levée et un test de borne.
+
+- **OP-N290** : risque, un jeton `SUPERVISOR` volé ou une erreur de portée prend ou clôt l'appel d'un autre stand
+  (aucune donnée financière) ; garde qui renforce : refus si l'événement est `CLOSED` ; aucune mission ne le lève.
+- **OP-N291** : risque, une erreur de la plateforme change la durée de contestation d'un prestataire (aucun montant) ;
+  réauthentification et audit ; aucune mission ne le lève.
+- **OP-N292** : risque, **double paiement** de la redevance (ligne `PAID` et versement `payout` au bénéficiaire
+  `PLATFORM`) ; bandeau de rappel sur PLT-07 ; levé par la mission F.
+- **OP-N293** : constat de la recherche (R-03), clôture hors périmètre de la 14i.
+- **OP-N294** : valeur à confirmer par le porteur.
+- **OP-N295** : relecture humaine, liste dans la ligne d'index ; l'agent qui a écrit le code ne vaut pas relecture
+  indépendante. Levé par : relecture avant la fusion.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission F) par WP01.

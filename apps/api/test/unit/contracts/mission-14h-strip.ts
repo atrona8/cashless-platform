@@ -2,8 +2,8 @@
 // (quatre lectures du back-office et `SUPERVISOR` en lecture seule sur `listDevices` et `getDevice`, décidés par le
 // porteur le 08/12/2026, ADR-326) pour retrouver le contrat d'avant. Ce n'est pas une suite de tests. Chaque ajout
 // retiré doit exister : s'il manque, l'aide lève une erreur. Les tests « aucun ajout » qui l'utilisent rendent donc
-// la liste exacte : un ajout de plus fait rougir ces tests, un ajout de moins fait rougir l'aide. La 14h est la plus
-// récente : un test figé l'applique avant `withoutMission14f`.
+// la liste exacte : un ajout de plus fait rougir ces tests, un ajout de moins fait rougir l'aide. La 14i est la plus
+// récente : un test figé applique `withoutMission14i`, puis celle-ci, puis `withoutMission14f`.
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
 

@@ -1214,6 +1214,101 @@
       "roles": ["PLATFORM_ADMIN"],
       "source": "apps/api/src/organization/platform/identity-settings.controller.ts:15",
       "note": "14h ; contrôle servi par WP04"
+    },
+    "createStandCall": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/stand-calls/device-stand-calls.controller.ts:1",
+      "note": "14i, WP03 ; DeviceAuth ; contrôle servi par WP03"
+    },
+    "getCurrentStandCall": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/stand-calls/device-stand-calls.controller.ts:1",
+      "note": "14i, WP03 ; DeviceAuth ; contrôle servi par WP03"
+    },
+    "cancelStandCall": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/stand-calls/device-stand-calls.controller.ts:1",
+      "note": "14i, WP03 ; DeviceAuth ; contrôle servi par WP03"
+    },
+    "listEventStandCalls": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
+      "source": "apps/api/src/stand-calls/stand-calls.controller.ts:1",
+      "note": "14i, WP03 ; lecture ; SUPERVISOR borné à son rattachement EVENT, hors périmètre 404 ; contrôle servi par WP03"
+    },
+    "getStandCall": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
+      "source": "apps/api/src/stand-calls/stand-calls.controller.ts:1",
+      "note": "14i, WP03 ; lecture ; SUPERVISOR borné à son rattachement EVENT, hors périmètre 404 ; contrôle servi par WP03"
+    },
+    "takeStandCall": {
+      "roles": ["SUPERVISOR"],
+      "source": "apps/api/src/stand-calls/stand-calls.controller.ts:1",
+      "note": "14i, ADR-328 : première écriture du SUPERVISOR (prendre un appel de son événement non CLOSED) ; contrôle servi par WP03"
+    },
+    "closeStandCall": {
+      "roles": ["SUPERVISOR"],
+      "source": "apps/api/src/stand-calls/stand-calls.controller.ts:1",
+      "note": "14i, ADR-328 : première écriture du SUPERVISOR (clore un appel de son événement non CLOSED) ; contrôle servi par WP03"
+    },
+    "listRoyaltyLines": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; prestataire : ses lignes ; contrôle servi par WP04"
+    },
+    "getRoyaltyLine": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; prestataire : ses lignes ; contrôle servi par WP04"
+    },
+    "validateRoyaltyLine": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; RequireRecentAuth ; contrôle servi par WP04"
+    },
+    "blockRoyaltyLine": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; RequireRecentAuth ; contrôle servi par WP04"
+    },
+    "unblockRoyaltyLine": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; RequireRecentAuth ; contrôle servi par WP04"
+    },
+    "confirmRoyaltyPayment": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; RequireRecentAuth ; contrôle servi par WP04"
+    },
+    "contestRoyaltyLine": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/royalty/royalty.controller.ts:1",
+      "note": "14i, WP04 ; RequireRecentAuth ; contrôle servi par WP04"
+    },
+    "getRoyaltyContestDelay": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/royalty/royalty-delay.controller.ts:1",
+      "note": "14i, WP04 ; contrôle servi par WP04"
+    },
+    "setRoyaltyContestDelay": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/royalty/royalty-delay.controller.ts:1",
+      "note": "14i, ADR-328 : droit de la plateforme sur royalty_contest_delay ; RequireRecentAuth ; contrôle servi par WP04"
+    },
+    "listClosedDays": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
+      "note": "14i, WP05 ; contrôle servi par WP05"
+    },
+    "addClosedDay": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
+      "note": "14i, WP05 ; contrôle servi par WP05"
+    },
+    "removeClosedDay": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
+      "note": "14i, WP05 ; contrôle servi par WP05"
     }
   }
 }

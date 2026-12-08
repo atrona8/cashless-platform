@@ -1,5 +1,5 @@
 {
-  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout. Mission J (conversion en UV sur un compte de la plateforme, 03/12/2026) : décision du porteur ADR-313 : cinq opérations (getDeskDebt, requestDeskDebtWriteoff, getOperatorPayoutJustification, getPlatformCashPosition, listIssuanceCoverage) et leurs schémas (DeskDebt, DeskDebtWriteoffRequest, OperatorPayoutJustification, PlatformCashPosition, IssuanceCoverage, FundsModel, et leurs sous-schémas OperatorPayoutJustificationLine, PlatformCashEvent, PlatformCashAccount, IssuanceCoverageItem), propriété funds_model (lecture) d'Event, valeurs DESK_DEBT_TO_OPERATOR (TransactionType), DESK_DEBT_WRITEOFF (ApprovalAction) et ISSUANCE_COVERAGE_GAP (Anomaly.kind), descriptions d'ApprovalAction, d'EventUpdate et de FundsHolder ; retrait de issuer (Event, EventCreate, EventUpdate) épinglé dans admitted_removals. Contrat 2.0, première étape, décision du porteur du 07/12/2026 (ADR-277, ADR-305) : codes PIN_TOO_WEAK et VENDOR_NOT_ALLOWED de ProblemCode ; actions APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE de ApprovalAction ; descriptions de ProblemCode et d'ApprovalAction. Mission 14f (back-office du prestataire) : cinq opérations (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail) et leurs schémas (OperatorDashboard, OperatorAppLedger, OperatorEmailSettings, OperatorEmailSettingsUpdate, OperatorTestEmailResult), codes EMAIL_SETTINGS_NOT_SET, SMTP_PASSWORD_MISSING, RECIPIENT_MISSING et SMTP_HOST_NOT_ALLOWED (ProblemCode) ; ajouts seulement, aucune opération ni aucun schéma existant modifié. Décision du porteur : 07/12/2026 ADR-321. Mission 14f, garde de réauthentification côté API (WP05) : valeur REAUTH_REQUIRED de ProblemCode et sa puce, phrase ajoutée à la description de setOperatorEmailSettings et de sendOperatorTestEmail. Décision du porteur : 07/12/2026 ADR-321. Mission 14h (back-office, lectures et droits) : quatre opérations (listMerchantEvents, listEventBlockedVendors, listAuditEvents, getPlatformIdentitySettings) et sept schémas (MerchantEvent, MerchantEventPage, BlockedVendor, BlockedVendorPage, AuditEvent, AuditEventPage, PlatformIdentitySettings) ; SUPERVISOR ajouté en lecture seule à x-roles de listDevices et de getDevice, avec leurs descriptions complétées ; ajouts seulement, aucun autre x-roles ni aucune autre opération existante modifié. Décision du porteur : 08/12/2026 ADR-326.",
+  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout. Mission J (conversion en UV sur un compte de la plateforme, 03/12/2026) : décision du porteur ADR-313 : cinq opérations (getDeskDebt, requestDeskDebtWriteoff, getOperatorPayoutJustification, getPlatformCashPosition, listIssuanceCoverage) et leurs schémas (DeskDebt, DeskDebtWriteoffRequest, OperatorPayoutJustification, PlatformCashPosition, IssuanceCoverage, FundsModel, et leurs sous-schémas OperatorPayoutJustificationLine, PlatformCashEvent, PlatformCashAccount, IssuanceCoverageItem), propriété funds_model (lecture) d'Event, valeurs DESK_DEBT_TO_OPERATOR (TransactionType), DESK_DEBT_WRITEOFF (ApprovalAction) et ISSUANCE_COVERAGE_GAP (Anomaly.kind), descriptions d'ApprovalAction, d'EventUpdate et de FundsHolder ; retrait de issuer (Event, EventCreate, EventUpdate) épinglé dans admitted_removals. Contrat 2.0, première étape, décision du porteur du 07/12/2026 (ADR-277, ADR-305) : codes PIN_TOO_WEAK et VENDOR_NOT_ALLOWED de ProblemCode ; actions APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE de ApprovalAction ; descriptions de ProblemCode et d'ApprovalAction. Mission 14f (back-office du prestataire) : cinq opérations (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail) et leurs schémas (OperatorDashboard, OperatorAppLedger, OperatorEmailSettings, OperatorEmailSettingsUpdate, OperatorTestEmailResult), codes EMAIL_SETTINGS_NOT_SET, SMTP_PASSWORD_MISSING, RECIPIENT_MISSING et SMTP_HOST_NOT_ALLOWED (ProblemCode) ; ajouts seulement, aucune opération ni aucun schéma existant modifié. Décision du porteur : 07/12/2026 ADR-321. Mission 14f, garde de réauthentification côté API (WP05) : valeur REAUTH_REQUIRED de ProblemCode et sa puce, phrase ajoutée à la description de setOperatorEmailSettings et de sendOperatorTestEmail. Décision du porteur : 07/12/2026 ADR-321. Mission 14h (back-office, lectures et droits) : quatre opérations (listMerchantEvents, listEventBlockedVendors, listAuditEvents, getPlatformIdentitySettings) et sept schémas (MerchantEvent, MerchantEventPage, BlockedVendor, BlockedVendorPage, AuditEvent, AuditEventPage, PlatformIdentitySettings) ; SUPERVISOR ajouté en lecture seule à x-roles de listDevices et de getDevice, avec leurs descriptions complétées ; ajouts seulement, aucun autre x-roles ni aucune autre opération existante modifié. Décision du porteur : 08/12/2026 ADR-326. Mission 14i (back-office, appels des stands, redevance, jours fermés) : dix-neuf opérations (createStandCall, getCurrentStandCall, cancelStandCall, listEventStandCalls, getStandCall, takeStandCall, closeStandCall, listRoyaltyLines, getRoyaltyLine, validateRoyaltyLine, blockRoyaltyLine, unblockRoyaltyLine, confirmRoyaltyPayment, contestRoyaltyLine, getRoyaltyContestDelay, setRoyaltyContestDelay, listClosedDays, addClosedDay, removeClosedDay) et vingt schémas (StandCall*, RoyaltyLine*, RoyaltyPaymentConfirm, RoyaltyContestDelay*, ClosedDay*) ; ajouts seulement, aucun x-roles ni aucune opération existante modifié. Décision du porteur : 08/12/2026 ADR-328.",
   "baseline": {
     "commit": "d2a7c538c81a2a790c1aec6902aaf09283bab58f",
     "path": "packages/contracts/openapi.yaml",
@@ -1024,6 +1024,191 @@
       "kind": "description",
       "before": "Statut, affectation, système, mode, téléphone personnel, version de l'app, niveau d'attestation, dernière\nprésence, fin de validité du certificat client et historique des statuts. Jamais de clé publique, de clé\nd'accord, d'empreinte de certificat ni de jeton. Rôles : `OPERATOR_ADMIN` ; `ORGANIZER_ADMIN` pour un terminal\nd'un événement de son organisateur. Terminal d'un autre prestataire ou hors du périmètre : `404` (réponse\nneutre).\n",
       "sha256": "13565ed02f5a7d69367df1849b77ef60d0112f88f0798db1d6670a5dc3a76aa7"
+    },
+    {
+      "pointer": "/paths/~1device~1stand-calls",
+      "kind": "path",
+      "sha256": "dee2fe1d1f62664d5061f54670c14916eadcafb8240ba24703379edd8b82dcae"
+    },
+    {
+      "pointer": "/paths/~1device~1stand-calls~1current",
+      "kind": "path",
+      "sha256": "6ed5a84d1866c42fe859d5f4423ea481fed76a7b062da5366107cf201c27bd0f"
+    },
+    {
+      "pointer": "/paths/~1device~1stand-calls~1current~1cancel",
+      "kind": "path",
+      "sha256": "61916049aad91d69df706eef52b8ae8a3ab26c84749402da278a5c91b605559c"
+    },
+    {
+      "pointer": "/paths/~1events~1{event_id}~1stand-calls",
+      "kind": "path",
+      "sha256": "fcf053f2070b284aaaebe5ad4f2184e72b4fd55c96422264e1058821549613d8"
+    },
+    {
+      "pointer": "/paths/~1stand-calls~1{call_id}",
+      "kind": "path",
+      "sha256": "e43e31520e9b81b401f35ba92fdf7ecf4cb801ebf8799acf2c213fd1378a53b2"
+    },
+    {
+      "pointer": "/paths/~1stand-calls~1{call_id}~1take",
+      "kind": "path",
+      "sha256": "0d98a176aefa17e7db6f7e36923aa7cf4a8642112c59aad590fe52c7bdf86eb4"
+    },
+    {
+      "pointer": "/paths/~1stand-calls~1{call_id}~1close",
+      "kind": "path",
+      "sha256": "33ff50450ff1a20151330a9d57ca3220cc9ed05fb23b20aaa50f8b167d11ae20"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines",
+      "kind": "path",
+      "sha256": "1109195973b362bd11c8dbb621050e7cde85796845ed7b5fb03953ed8fdfb34d"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines~1{line_id}",
+      "kind": "path",
+      "sha256": "d71aa951fa69565e225d49a3503404fb0e3df9bcdaea09276d3cad0a833b90ae"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines~1{line_id}~1validate",
+      "kind": "path",
+      "sha256": "5857ba3ba938fca6b98ea32e79012df55d47e21fc5eb662586d823a80aaf3925"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines~1{line_id}~1block",
+      "kind": "path",
+      "sha256": "f490fb2bcb5b880dc0c297dcbb2c5f6b3b571552b4038f5e5ca57b5166875aa4"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines~1{line_id}~1unblock",
+      "kind": "path",
+      "sha256": "39dff99fad17418af86269a0d91cbca2c54b1bd4c9be406fba026bba274cbbee"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines~1{line_id}~1confirm-payment",
+      "kind": "path",
+      "sha256": "fe3a2c6a289a56d9d5b0f31c32ce19dad84a1039c5768775b4d74c3f3d04be87"
+    },
+    {
+      "pointer": "/paths/~1royalty-lines~1{line_id}~1contest",
+      "kind": "path",
+      "sha256": "28a51171511b6482ae4747a6bfd3370b6eea060a90227e476b13afe057479f11"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1royalty-contest-delay",
+      "kind": "path",
+      "sha256": "d608419333af7e86e3b25fd6de29dc1a0353f0a35443dbe3f4c214aa1df39b53"
+    },
+    {
+      "pointer": "/paths/~1platform~1closed-days",
+      "kind": "path",
+      "sha256": "9007b1219517f712b7b3331d06729e5881de9cc29caea94fe49ded5a60325cbf"
+    },
+    {
+      "pointer": "/paths/~1platform~1closed-days~1{closed_day_id}",
+      "kind": "path",
+      "sha256": "81d6e055aac311d929aa06b7dd52c0d9469ff833868493f79c295a5b2e6430c1"
+    },
+    {
+      "pointer": "/components/schemas/StandCallReason",
+      "kind": "schema",
+      "sha256": "425b60a5740cf29204a48425ddf2126167d79a42200811ec6443905614969773"
+    },
+    {
+      "pointer": "/components/schemas/StandCallOutcome",
+      "kind": "schema",
+      "sha256": "76cb1d8cc3aea4ec952974045e4eb292fed6a27b471150aef5619fe0168e83af"
+    },
+    {
+      "pointer": "/components/schemas/StandCallStatus",
+      "kind": "schema",
+      "sha256": "1dfb1bb767b59aee3ee654e8dfef043431f3a44510578129017d8cb5cc4ce2c8"
+    },
+    {
+      "pointer": "/components/schemas/StandCallCreate",
+      "kind": "schema",
+      "sha256": "8676fd70c1794fd1c69ae6e459d55b97be90ee792ff0bc11fd66098395876ae8"
+    },
+    {
+      "pointer": "/components/schemas/StandCallClose",
+      "kind": "schema",
+      "sha256": "e0105a6639b49d3790cf6c7f2e62e97461c2e092370b927284425daba7dc4e30"
+    },
+    {
+      "pointer": "/components/schemas/StandCallDeviceView",
+      "kind": "schema",
+      "sha256": "7e6e74f43219cb034a1899a20e9732abee6b9d36f2f01a4c78820825bbe1472b"
+    },
+    {
+      "pointer": "/components/schemas/StandCall",
+      "kind": "schema",
+      "sha256": "63565d0c0df0517c2e1ef1e48be67311f852cdd42d2154d397e25f35e116b975"
+    },
+    {
+      "pointer": "/components/schemas/StandCallPage",
+      "kind": "schema",
+      "sha256": "a67244714be419ffe55ffd122711d56f6d7d2ee2b6e02ef9992d44abb797cb90"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyLineStatus",
+      "kind": "schema",
+      "sha256": "65bc927c57e7d96997b75816ee13f5b7c9b365f8311be0112acd2c3fc01c1982"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyLine",
+      "kind": "schema",
+      "sha256": "c53ee1ecb5bc06d1af71310a9436d48658c59f4b4a9b817ec0aabf5f1924a5eb"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyLinePage",
+      "kind": "schema",
+      "sha256": "84e7de1edfd128527f5e57d9768567d30f55194bc781384e969e838c1ce19af2"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyLineValidate",
+      "kind": "schema",
+      "sha256": "e873c24b6a220b1ebe100448351ad401827282b83fdf865794afba98d2bb6c3d"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyLineReason",
+      "kind": "schema",
+      "sha256": "36ef650bc8b183a7d1f09d7992b0f079b3dbde28530b413a0f5d4194826fdec8"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyPaymentConfirm",
+      "kind": "schema",
+      "sha256": "5bfc265487c775f08b677c02cebf8092898fe610f5ff2674c639f6914aba2f22"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyContestDelay",
+      "kind": "schema",
+      "sha256": "0142a53c84e60c85a04b0bc24713944c7758c5b4c24c14fc183b6192dd73fd22"
+    },
+    {
+      "pointer": "/components/schemas/RoyaltyContestDelaySet",
+      "kind": "schema",
+      "sha256": "83ed90fb3a0b94393d8a82b642be0c76dc4bf3a37a51a93ab941e06e76f4eca6"
+    },
+    {
+      "pointer": "/components/schemas/ClosedDayKind",
+      "kind": "schema",
+      "sha256": "cd542466d7a61f86bf0287e3e45dde87a2c71d3143ba590e4cce3f6e103a3a2d"
+    },
+    {
+      "pointer": "/components/schemas/ClosedDay",
+      "kind": "schema",
+      "sha256": "aa3cfd0a3fbe7deb05f2e7d649fe3c952576b37b37c4c69ae08d1cc1e9421565"
+    },
+    {
+      "pointer": "/components/schemas/ClosedDayCreate",
+      "kind": "schema",
+      "sha256": "1393f7ddc0196f631663bed00747109ad602d926d69301ac76ef01a9fa8338ff"
+    },
+    {
+      "pointer": "/components/schemas/ClosedDayList",
+      "kind": "schema",
+      "sha256": "15fb9484e31d93cb576bafd7d1f9723d643ca61009e5dfcb5f6b4f7483490055"
     },
     {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",

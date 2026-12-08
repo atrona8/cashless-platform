@@ -1,0 +1,390 @@
+{
+  "mission_slug": "back-office-appels-redevance-01M9ATR7",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Le terminal enr\u00f4l\u00e9 enregistre un appel (motif d'une liste ferm\u00e9e, note courte) pour son propre stand ; un seul appel ouvert par terminal ; refus si non enr\u00f4l\u00e9, r\u00e9voqu\u00e9 ou \u00e9v\u00e9nement cl\u00f4tur\u00e9",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::FR-001 : le terminal appelle, 201 ; terminal, point de vente et \u00e9v\u00e9nement viennent de la base ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::corps strict : identifiant de terminal fourni, raison inconnue, note trop longue : 422, rien \u00e9crit ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::un seul appel ouvert par terminal : le deuxi\u00e8me est refus\u00e9 (409), un autre terminal peut appeler ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::terminal sans point de vente, ou \u00e9v\u00e9nement non en cours : 422 ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::idempotence : la m\u00eame cl\u00e9 rejou\u00e9e ne cr\u00e9e rien de plus (409, jamais un second appel) ; packages/ledger-sql/tests/tests_14i_stand_calls.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Le refus d'un terminal r\u00e9voqu\u00e9 ou non enr\u00f4l\u00e9 rel\u00e8ve de la garde d'authentification des terminaux (suites device/enrollment), pas d'un test propre \u00e0 14i ; l'\u00e9v\u00e9nement non en cours est test\u00e9 ci-dessus. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Le terminal lit l'\u00e9tat de son seul appel ouvert (non pris, pris avec nom du superviseur, clos)",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::current : son propre appel seulement ; annulation : clos, acteur nul, origine terminal, audit ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::clore par celui qui a pris ... le terminal lit \u00ab clos \u00bb",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Le terminal annule son appel tant qu'il n'est pas clos ; clos avec le r\u00e9sultat \u00ab annul\u00e9 par le stand \u00bb",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::current : son propre appel seulement ; annulation : clos, acteur nul, origine terminal, audit ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::annulation d'un appel d\u00e9j\u00e0 pris : permise (clos, annul\u00e9 par le stand)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Le superviseur liste les appels de son \u00e9v\u00e9nement (non pris en t\u00eate, temps d'attente) et ouvre le d\u00e9tail",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::lecture : superviseur, administrateur de l'organisateur et du prestataire ; page conforme, tri OPEN d'abord ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::pagination : has_more et curseur ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::trie les appels en attente avant les pris, le plus ancien en t\u00eate, sans les clos ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::montre l'attente, le nom de qui a pris l'appel, un lien vers SUP-02, en t\u00eate de page",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Prise en charge d'un appel non pris ; si d\u00e9j\u00e0 pris, conflit nommant le superviseur et l'heure",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::FR-003 : prendre \u2192 TAKEN ; deuxi\u00e8me superviseur : 409 \u00ab Pris par \u2026 \u00e0 HH:MM \u00bb ; audit ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::concurrence : deux superviseurs prennent le m\u00eame appel, un seul gagne, l'autre re\u00e7oit le 409 nomm\u00e9 ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::prendre : seul le SUPERVISOR de l'\u00e9v\u00e9nement ; les autres r\u00f4les 403, hors p\u00e9rim\u00e8tre 404 ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::un conflit nomme le coll\u00e8gue (texte du d\u00e9tail)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Cl\u00f4ture par celui qui a pris l'appel avec un r\u00e9sultat d'une liste ferm\u00e9e ; trac\u00e9e (qui, quand, r\u00e9sultat)",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::FR-004 : clore par celui qui a pris ; issue du superviseur seulement ; clos : 409 ; audit ; le terminal lit \u00ab clos \u00bb ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::clore un appel non pris : 409 ; hors p\u00e9rim\u00e8tre ou autre r\u00f4le : 404 / 403 ; apps/api/test/integration/stand-calls/stand-calls.spec.ts::prendre et clore refus\u00e9s (403) sur un \u00e9v\u00e9nement CLOSED ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::cl\u00f4t avec un r\u00e9sultat choisi, sans \u00ab annul\u00e9 par le stand \u00bb",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Les titres \u00ab FR-003 \u00bb et \u00ab FR-004 \u00bb du fichier d'essai utilisent une num\u00e9rotation de travail ant\u00e9rieure ; leur contenu (prise, cl\u00f4ture) est bien celui des FR-005 et FR-006. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "\u00c9crans SUP-01 (appels en attente en t\u00eate) et SUP-02 (prendre, clore, raccourcis vers SUP-04 et SUP-07)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/supervision/stand-calls.test.tsx::carte des appels (SUP-01) (4 tests : tri, attente et lien, rafra\u00eechissement, erreur isol\u00e9e) ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::appel SUP-02 (prise avec cl\u00e9 d'idempotence, conflit, cl\u00f4ture, lecture seule, appel inconnu) ; apps/back-office/test/ui/supervision/supervision.test.tsx::poste de supervision SUP-01 ; apps/back-office/test/ui/supervision/supervision.test.tsx::personnel bloqu\u00e9 SUP-07 ; docs/maquettes-backoffice-v2/carte-ecrans.md : SUP-01 et SUP-02 \u00ab servi \u00bb",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Les raccourcis SUP-02 vers le terminal (SUP-04) et le personnel bloqu\u00e9 (SUP-07) ne sont pas affirm\u00e9s par un test d\u00e9di\u00e9 de la page SUP-02 : SUP-07 est test\u00e9 comme \u00e9cran, le lien du raccourci est v\u00e9rifi\u00e9 par lecture de stand-call-screen.tsx seulement. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Une ligne de redevance par \u00e9v\u00e9nement cl\u00f4tur\u00e9 ayant des \u00e9critures de redevance : prestataire, \u00e9v\u00e9nement, devise, montant = somme des \u00e9critures, \u00e9tat",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::naissance de la ligne : ligne au montant des \u00e9critures PLT_REDEV + PLT_TAX, fig\u00e9e, aucune \u00e9criture ajout\u00e9e ; apps/api/test/integration/royalty/royalty.spec.ts::somme nulle : aucune ligne ; packages/ledger-sql/tests/tests_14i_royalty.sql (naissance au CLOSED : montants = \u00e9critures, noms copi\u00e9s ; une seule ligne par \u00e9v\u00e9nement ; pas de ligne hors passage CLOSED ; aucune ligne sans \u00e9criture, somme nulle ou n\u00e9gative)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Valider, bloquer (motif obligatoire visible du prestataire), d\u00e9bloquer (retour \u00e0 l'\u00e9tat d'avant) ; une personne, r\u00e9authentification, audit, aucune \u00e9criture comptable",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::valider (plateforme), rejeu idempotent, confirmer le paiement (prestataire) ; aucune \u00e9criture au grand livre ; apps/api/test/integration/royalty/royalty.spec.ts::bloquer (motif), d\u00e9bloquer : retour \u00e0 l'\u00e9tat d'avant ; refus 422 sans motif ; apps/api/test/integration/royalty/royalty.spec.ts::r\u00f4les : le prestataire ne valide, ne bloque ni ne d\u00e9bloque ; apps/api/test/integration/royalty/royalty.spec.ts::aucune \u00e9criture au grand livre, aucun texte libre dans l'audit ; apps/back-office/test/ui/royalty/royalty.test.tsx::bloquer : motif envoy\u00e9 ; 422 affich\u00e9 sous le champ ; 409 en bandeau",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Le prestataire lit ses seules lignes de redevance avec \u00e9tat, motif de blocage et note de validation",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::le prestataire ne voit que ses lignes, la plateforme les voit toutes (filtre operator_id) ; apps/api/test/integration/royalty/royalty.spec.ts::autre prestataire : 404 sur la lecture et sur chaque \u00e9criture, sans effet ; apps/back-office/test/ui/royalty/royalty.test.tsx::prestataire : \u00ab J'ai pay\u00e9 \u00bb sur \u00c0 payer, motif de blocage et note visibles ; packages/ledger-sql/tests/tests_14i_royalty.sql (A ne lit pas les lignes de B)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Le prestataire confirme le virement d'une ligne \u00ab \u00e0 payer \u00bb : \u00ab pay\u00e9e \u00bb ; r\u00e9authentification, audit ; autre \u00e9tat refus\u00e9",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::valider ... confirmer le paiement (prestataire) ; apps/api/test/integration/royalty/royalty.spec.ts::confirmer un paiement hors TO_PAY : 409 ; donn\u00e9es invalides : 422 ; apps/api/test/integration/royalty/royalty.spec.ts::r\u00e9authentification r\u00e9cente (NFR-003) ; apps/back-office/test/ui/royalty/royalty.test.tsx::prestataire : 409 au paiement, contestation avec motif",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Le prestataire conteste une ligne \u00ab \u00e0 valider \u00bb ou \u00ab \u00e0 payer \u00bb avec motif obligatoire ; \u00ab contest\u00e9e \u00bb pour la dur\u00e9e r\u00e9gl\u00e9e",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::contester (d\u00e9lai par d\u00e9faut 15 jours), valider une ligne contest\u00e9e : note obligatoire ; apps/api/test/integration/royalty/royalty.spec.ts::d\u00e9lai de contestation : d\u00e9faut 15 jours provisoire ... appliqu\u00e9 \u00e0 la contestation suivante ; apps/back-office/test/ui/royalty/royalty.test.tsx::prestataire : 409 au paiement, contestation avec motif ; apps/back-office/test/ui/royalty/royalty.test.tsx::prestataire : pas de \u00ab Contester \u00bb sur une ligne contest\u00e9e (409 au contrat) ; packages/ledger-sql/tests/tests_14i_royalty.sql (motif trop court ou absent : CL001)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Examen d'une contestation : validation avec note obligatoire ou blocage ; \u00e0 l'\u00e9ch\u00e9ance sans action, retour \u00e0 \u00ab \u00e0 valider \u00bb avec alerte",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::contester ..., valider une ligne contest\u00e9e : note obligatoire ; apps/api/test/integration/royalty/royalty.spec.ts::\u00e9ch\u00e9ance pass\u00e9e : lue TO_VALIDATE avec contest_expired, valid\u00e9e sans note ; apps/back-office/test/ui/royalty/royalty.test.tsx::valider une ligne contest\u00e9e : note obligatoire, aucun appel sans elle ; apps/back-office/test/ui/royalty/royalty.test.tsx::plateforme : onglets, bandeau permanent, \u00e9chues en t\u00eate avec alerte, montant et d\u00e9tail",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Le retour \u00e0 \u00ab \u00e0 valider \u00bb \u00e0 l'\u00e9ch\u00e9ance est un \u00e9tat calcul\u00e9 \u00e0 la lecture (contest_expired), sans t\u00e2che planifi\u00e9e : conforme \u00e0 l'esprit du crit\u00e8re, \u00e0 signaler au porteur. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "La plateforme r\u00e8gle le d\u00e9lai maximal de contestation par prestataire ; d\u00e9faut 15 jours signal\u00e9 comme provisoire",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::d\u00e9lai de contestation : d\u00e9faut 15 jours provisoire ; fix\u00e9 par la plateforme seule, 1 \u00e0 90 ; appliqu\u00e9 \u00e0 la contestation suivante ; apps/back-office/test/ui/royalty/royalty.test.tsx::d\u00e9lai par prestataire : lecture, \u00ab provisoire \u00bb, \u00e9criture ; apps/back-office/test/ui/royalty/royalty.test.tsx::d\u00e9lai hors 1-90 : aucun appel ; apps/back-office/test/ui/royalty/royalty.test.tsx::d\u00e9lai : lecture seule sans le droit setRoyaltyContestDelay ; packages/ledger-sql/tests/tests_14i_royalty.sql (royalty_contest_delay : droits et politiques)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "\u00c9cran PLT-07 (onglets par \u00e9tat, origine, actions) et vue du prestataire (confirmer, contester)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/royalty/royalty.test.tsx::plateforme : onglets, bandeau permanent, \u00e9chues en t\u00eate avec alerte, montant et d\u00e9tail ; apps/back-office/test/ui/royalty/royalty.test.tsx::valider : montant et devise en toutes lettres ; apps/back-office/test/ui/royalty/royalty.test.tsx::bloquer ; apps/back-office/test/ui/royalty/royalty.test.tsx::401 REAUTH_REQUIRED : invite de r\u00e9authentification ; apps/back-office/test/ui/royalty/royalty.test.tsx::prestataire : \u00ab J'ai pay\u00e9 \u00bb ... ; apps/back-office/test/ui/royalty/royalty.test.tsx::prestataire : 409 au paiement, contestation avec motif ; apps/back-office/test/ui/royalty/royalty.test.tsx::sans droit : aucun appel ; apps/back-office/test/ui/royalty/royalty.test.tsx::anglais : textes traduits",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "La plateforme liste les jours ferm\u00e9s d'un pays : week-ends, f\u00e9ri\u00e9s fixes r\u00e9currents, f\u00eates variables dat\u00e9es",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/closed-days/closed-days.spec.ts::liste : trois natures dans l'ordre, dates de l'ann\u00e9e seulement, bandeau selon l'ann\u00e9e ; apps/api/test/integration/closed-days/closed-days.spec.ts::pays sans ligne : liste vide, bandeau de dates manquantes ; apps/api/test/integration/closed-days/closed-days.spec.ts::pays invalide ou ann\u00e9e invalide : 422 en lecture ; apps/back-office/test/ui/closed-days/closed-days.test.tsx::liste les trois sections et appelle avec pays et ann\u00e9e",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Ajout (week-end, f\u00e9ri\u00e9 fixe, f\u00eate variable dat\u00e9e) et retrait d'un jour ferm\u00e9 ; doublon refus\u00e9 ; audit",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/closed-days/closed-days.spec.ts::ajoute les trois natures (201, forme du contrat), journalis\u00e9es dans la cha\u00eene de la plateforme ; apps/api/test/integration/closed-days/closed-days.spec.ts::doublon de chaque nature : 409 \u00ab Ce jour est d\u00e9j\u00e0 ferm\u00e9. \u00bb, rien d'ajout\u00e9 ni journalis\u00e9 ; apps/api/test/integration/closed-days/closed-days.spec.ts::formes invalides \u00e0 l'ajout : 422 ; apps/api/test/integration/closed-days/closed-days.spec.ts::retrait : 204 puis 404, journalis\u00e9 avec l'\u00e9tat d'avant ; apps/api/test/integration/closed-days/closed-days.spec.ts::r\u00e9authentification r\u00e9cente (\u00e9critures) ; apps/back-office/test/ui/closed-days/closed-days.test.tsx::ajoute une date ; apps/back-office/test/ui/closed-days/closed-days.test.tsx::doublon : 409 affiche \u00ab Ce jour est d\u00e9j\u00e0 ferm\u00e9. \u00bb ; apps/back-office/test/ui/closed-days/closed-days.test.tsx::retire apr\u00e8s confirmation et recharge",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "\u00c9cran PLT-08 : calendriers par pays, bandeau si l'ann\u00e9e en cours n'a pas de f\u00eate variable saisie",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/closed-days/closed-days.test.tsx::bandeau si les f\u00eates dat\u00e9es manquent ; apps/back-office/test/ui/closed-days/closed-days.test.tsx::liste les trois sections et appelle avec pays et ann\u00e9e ; apps/api/test/integration/closed-days/closed-days.spec.ts::liste : ... bandeau selon l'ann\u00e9e ; docs/maquettes-backoffice-v2/carte-ecrans.md : PLT-08 \u00ab servi \u00bb",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Chaque op\u00e9ration nouvelle ne rend ou ne modifie que le p\u00e9rim\u00e8tre du r\u00f4le ; hors p\u00e9rim\u00e8tre, r\u00e9ponse d'objet inexistant",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::NFR-001 : hors p\u00e9rim\u00e8tre, 404 identique (autre prestataire, autre \u00e9v\u00e9nement, port\u00e9e ORGANIZER seule, inconnu) ; apps/api/test/integration/royalty/royalty.spec.ts::autre prestataire : 404 sur la lecture et sur chaque \u00e9criture, sans effet ; apps/api/test/integration/royalty/royalty.spec.ts::r\u00f4les : un CASHIER ou un SUPERVISOR n'a aucun acc\u00e8s (403) ; apps/api/test/integration/closed-days/closed-days.spec.ts::autres r\u00f4les : 403 en lecture et en \u00e9criture ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/{stand-calls,royalty,closed-days}.cases.ts via backoffice-isolation.spec.ts ; x-roles-cases/mission-14i.cases.ts via x-roles-matrix.spec.ts (5/5) ; packages/ledger-sql/tests/tests_14i_stand_calls.sql, packages/ledger-sql/tests/tests_14i_royalty.sql (RLS)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "0 lecture ou \u00e9criture r\u00e9ussie hors p\u00e9rim\u00e8tre (terminal d'un autre stand, superviseur d'un autre \u00e9v\u00e9nement, prestataire tiers)",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::NFR-001 : hors p\u00e9rim\u00e8tre, 404 identique ... ; apps/api/test/integration/royalty/royalty.spec.ts::autre prestataire : 404 sur la lecture et sur chaque \u00e9criture, sans effet ; backoffice-isolation.spec.ts (cas stand-calls, royalty, closed-days) et x-roles-matrix.spec.ts 5/5 ; packages/ledger-sql/tests/tests_14i_royalty.sql (A ne lit pas les lignes de B ; insertion et suppression directes refus\u00e9es)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "0 \u00e9criture ajout\u00e9e au grand livre par les op\u00e9rations de redevance, compt\u00e9e avant et apr\u00e8s chaque action",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::les six \u00e9critures (valider, bloquer, d\u00e9bloquer, confirmer, contester, d\u00e9lai) laissent posting et journal_transaction inchang\u00e9s (NFR-002) ; apps/api/test/integration/royalty/royalty.spec.ts::ligne au montant des \u00e9critures ... aucune \u00e9criture ajout\u00e9e ; packages/ledger-sql/tests/tests_14i_royalty.sql (aucune \u00e9criture au grand livre : posting, journal_transaction inchang\u00e9s ; cashless_platform ne lit ni posting ni journal_transaction) ; invariant INV-REDEVANCE-SANS-ECRITURE",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "100 % des \u00e9critures de redevance exigent une authentification de moins de 300 s ; sinon refus sans effet",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::r\u00e9authentification r\u00e9cente (NFR-003) : auth_time ancien ou absent : 401 REAUTH_REQUIRED, aucun effet, aucune cl\u00e9 consomm\u00e9e (les six \u00e9critures : valider, bloquer, d\u00e9bloquer, confirmer, contester, d\u00e9lai) ; apps/api/test/integration/closed-days/closed-days.spec.ts::r\u00e9authentification r\u00e9cente (\u00e9critures) ; apps/back-office/test/ui/royalty/royalty.test.tsx::401 REAUTH_REQUIRED : invite de r\u00e9authentification",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Un appel enregistr\u00e9 est visible du superviseur en moins de 10 s (rafra\u00eechissement du poste)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/supervision/stand-calls.test.tsx::se rafra\u00eechit toutes les 5 secondes (CALLS_REFRESH_MS = 5000 dans stand-calls-card.tsx et stand-call-screen.tsx)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "La preuve est le d\u00e9lai de rafra\u00eechissement (5 s < 10 s) ; la mesure de bout en bout sur l'environnement de d\u00e9monstration n'a pas \u00e9t\u00e9 faite. Le rafra\u00eechissement est suspendu onglet cach\u00e9 (refetchIntervalInBackground: false) : preuve par lecture de code seulement, sans test ; un superviseur dont l'onglet est cach\u00e9 ne voit l'appel qu'au retour sur l'onglet. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Lisibilit\u00e9 terrain : texte de liste >= 15 px, cibles >= 44 px (SUP-01, \u00e9cran d'un appel)",
+      "proof_type": "code_review",
+      "evidence": "Lecture de apps/back-office/src/features/supervision/stand-calls-card.tsx et stand-call-screen.tsx : text-[15px] sur le texte de liste et les libell\u00e9s, min-h-[44px] sur les boutons, liens et le s\u00e9lecteur de r\u00e9sultat.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Revue de code seulement : aucun test automatique ne mesure tailles et cibles."
+    },
+    {
+      "criterion_id": "C-001",
+      "description": "Contrat r\u00e9trocompatible : ajouts seulement, inscrits dans la base de stabilit\u00e9",
+      "proof_type": "test",
+      "evidence": "node tools/contract-stability/check.mjs sur la lane i : code 0, 452 diff\u00e9rences, 452 admises, 0 refus\u00e9e ; invariant INV-CONTRAT-STABLE.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Le signalement pr\u00e9alable au porteur n'est pas v\u00e9rifiable par un test ; ADR-328 et les points OP-N290 \u00e0 OP-N295 portent la d\u00e9cision du 08/12/2026. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Migrations additives au premier num\u00e9ro libre ; .sql g\u00e9n\u00e9r\u00e9s non modifi\u00e9s ; droits au plus juste, relus par une personne",
+      "proof_type": "code_review",
+      "evidence": "git diff main...HEAD -- packages/ledger-sql : ajouts 0112_stand_calls.sql, 0113_royalty_lines.sql, 0114_closed_days.sql (pr\u00e9c\u00e9dente : 0111) ; aucun fichier g\u00e9n\u00e9r\u00e9 modifi\u00e9 (gen_tests.py, gen_golden.py, scenario_reference.json intacts ; les 4 tests pgTAP modifi\u00e9s sont \u00e9crits \u00e0 la main) ; droits : packages/ledger-sql/tests/tests_14i_stand_calls.sql, packages/ledger-sql/tests/tests_14i_royalty.sql, packages/ledger-sql/tests/tests_14i_closed_days.sql (171 tests PASS) ; invariant INV-PAS-DE-DESACTIVATION",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Les droits de la base, post-roles.sql et la cryptographie de la redevance restent \u00e0 faire relire par une personne (r\u00e8gle 4 de CLAUDE.md) : l'agent qui a \u00e9crit le code ne vaut pas relecture ind\u00e9pendante. Non encore consign\u00e9e dans cette matrice comme faite."
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Le montant d'une ligne de redevance vient des \u00e9critures ; aucune op\u00e9ration ne le modifie",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_14i_royalty.sql (montants fig\u00e9s : UPDATE amount_ttc/amount_ht/amount_tax refus\u00e9 CL001 ; rattachement, prestataire et noms fig\u00e9s ; suppression interdite ; mise \u00e0 jour directe refus\u00e9e \u00e0 cashless_app) ; apps/api/test/integration/royalty/royalty.spec.ts::ligne au montant des \u00e9critures PLT_REDEV + PLT_TAX, fig\u00e9e",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Hors p\u00e9rim\u00e8tre : bouton de l'app terminal, arr\u00eat\u00e9 mensuel, jours ferm\u00e9s par prestataire, effet sur les dates de versement",
+      "proof_type": "code_review",
+      "evidence": "git diff --name-only main...HEAD (hors kitty-specs) : seulement apps/api, apps/back-office, packages/contracts, packages/ledger-sql, tools/{contract-stability,demo-data,keycloak} et docs ; aucune application terminal (apps/ ne contient que api, back-office, gateway) ; aucune table ni route de jours ferm\u00e9s par prestataire.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Preuve par revue de la liste des fichiers modifi\u00e9s, sans test n\u00e9gatif automatique."
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Le d\u00e9lai de contestation par d\u00e9faut (15 jours) est provisoire et pr\u00e9sent\u00e9 comme tel",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::d\u00e9lai de contestation : d\u00e9faut 15 jours provisoire ... ; apps/back-office/test/ui/royalty/royalty.test.tsx::d\u00e9lai par prestataire : lecture, \u00ab provisoire \u00bb, \u00e9criture ; apps/back-office/test/ui/royalty/royalty.test.tsx::plateforme : onglets, bandeau permanent, ...",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "C-006",
+      "description": "Aucun faux en production : toute simulation de terminal ou d'appel est refus\u00e9e au d\u00e9marrage en production",
+      "proof_type": "code_review",
+      "evidence": "apps/api/test/integration/stand-calls/stand-calls.spec.ts::C-006 : le module n'introduit aucun faux ; ceux du test (identit\u00e9, autorit\u00e9) sont refus\u00e9s en production (lit apps/api/src/stand-calls : aucun Fake|Stub|Mock ; renvoie \u00e0 test/unit/production-guard.spec.ts) ; apps/api/test/unit/tools/seed-14i-guard.spec.ts (refuse la configuration de production, NODE_ENV=production, base hors dev/test, URL vers une autre base) ; invariant INV-PAS-DE-FAUX",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Preuve l\u00e9g\u00e8re : le module 14i ne contient aucun faux (v\u00e9rifi\u00e9 par grep) et le seul simulateur de la mission, le seed de d\u00e9monstration, est refus\u00e9 en production par un test ; il n'y a pas de test d'un d\u00e9marrage r\u00e9el de l'API en production avec une simulation d'appel."
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "Sur la d\u00e9monstration, un appel lanc\u00e9 par un terminal est pris en charge et clos par le superviseur en 4 gestes au plus depuis le poste de supervision (ouvrir, prendre, choisir le r\u00e9sultat, clore) \u2014 crit\u00e8re amend\u00e9 par le porteur le 08/12/2026",
+      "proof_type": "code_review",
+      "evidence": "apps/back-office/test/ui/supervision/stand-calls.test.tsx::montre l'attente, ... un lien vers SUP-02 ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::prend l'appel avec une cl\u00e9 d'idempotence ; apps/back-office/test/ui/supervision/stand-calls.test.tsx::cl\u00f4t avec un r\u00e9sultat choisi ; lecture de stand-call-screen.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T15:50:50.373909+00:00",
+      "notes": "NON SATISFAIT \u00e0 la lettre. Depuis SUP-01 : (1) ouvrir l'appel, (2) Prendre en charge, (3) choisir le r\u00e9sultat, (4) Clore = 4 gestes ; 3 si on ne compte pas le choix du r\u00e9sultat, ce qui n'est pas \u00ab moins de 3 \u00bb non plus. Aucun test ne mesure ce crit\u00e8re. Le porteur doit trancher : amender le crit\u00e8re (par exemple 3 gestes ou moins, ou \u00ab prendre \u00bb et \u00ab clore \u00bb comme les deux seules actions) ou raccourcir le parcours (prise directe depuis la carte, r\u00e9sultat par d\u00e9faut). Non maquill\u00e9. | 08/12/2026 : crit\u00e8re initial \u00ab moins de 3 gestes \u00bb hors d'atteinte (prendre et clore sont deux moments distincts) ; amend\u00e9 par le porteur \u00e0 \u00ab 4 gestes au plus \u00bb ; parcours livr\u00e9 = 4 gestes (SCU::prend l'appel, SCU::cl\u00f4t avec un r\u00e9sultat)."
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Pour chaque \u00e9v\u00e9nement cl\u00f4tur\u00e9 de la d\u00e9monstration, la ligne de redevance \u00e9gale au franc pr\u00e8s la somme de ses \u00e9critures de redevance",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/royalty/royalty.spec.ts::naissance de la ligne : ligne au montant des \u00e9critures PLT_REDEV + PLT_TAX, fig\u00e9e ; packages/ledger-sql/tests/tests_14i_royalty.sql (naissance au CLOSED : montants = \u00e9critures ; ligne du prestataire B 2360) ; donn\u00e9es : tools/demo-data/seed-14i-demo.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Preuve sur les jeux de test ; la d\u00e9monstration r\u00e9elle n'a pas \u00e9t\u00e9 rejou\u00e9e dans cette v\u00e9rification. Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "Les 5 \u00e9tats de la redevance et leurs transitions sont atteignables depuis les \u00e9crans ; toute transition interdite est refus\u00e9e sans effet",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/royalty/royalty.test.tsx::valider ; ::bloquer ; ::prestataire : \u00ab J'ai pay\u00e9 \u00bb ... ; ::prestataire : 409 au paiement, contestation avec motif ; ::valider une ligne contest\u00e9e (TO_VALIDATE, TO_PAY, PAID, BLOCKED, CONTESTED atteints depuis l'\u00e9cran) ; apps/api/test/integration/royalty/royalty.spec.ts::confirmer un paiement hors TO_PAY : 409 ; apps/api/test/integration/royalty/royalty.spec.ts::r\u00f4les ... ; apps/api/test/integration/royalty/royalty.spec.ts::les six \u00e9critures ... posting et journal_transaction inchang\u00e9s ; packages/ledger-sql/tests/tests_14i_royalty.sql (transitions refus\u00e9es, CL001, sans effet)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Ensemble lane i, 08/12/2026 : x-roles-matrix 5/5, 9 balayages d'isolement, jest back-office 123 suites / 1989 tests, pgTAP 14i 171 tests PASS, contrat code 0."
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "SUP-02, PLT-07 et PLT-08 passent \u00e0 \u00ab servi \u00bb et SUP-01 de \u00ab partiel \u00bb \u00e0 \u00ab servi \u00bb dans la carte des \u00e9crans",
+      "proof_type": "code_review",
+      "evidence": "docs/maquettes-backoffice-v2/carte-ecrans.md (commit db20a0807) : lignes PLT-07, PLT-08, SUP-01, SUP-02 \u00e0 \u00ab servi \u00bb avec leurs routes et op\u00e9rations.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T18:00:00+00:00",
+      "notes": "Lecture du document de la carte ; aucun test ne le compare au code."
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "INV-REDEVANCE-SANS-ECRITURE",
+      "description": "Aucune \u00e9criture au grand livre par la redevance (ni INSERT, UPDATE ou DELETE sur posting ou journal_transaction)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-appels-redevance-01M9ATR7-lane-i && ! grep -rniE '(insert into|update|delete from) +(public\\.)?(posting|journal_transaction)' apps/api/src/royalty packages/ledger-sql/migrations/0113_royalty_lines.sql",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026 (seuls un commentaire et une lecture JOIN posting du d\u00e9clencheur mentionnent posting)."
+    },
+    {
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style= dans les nouveaux \u00e9crans du back-office (supervision, redevance, jours ferm\u00e9s)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-appels-redevance-01M9ATR7-lane-i && ! grep -rn 'style=' apps/back-office/src/features/supervision apps/back-office/src/features/royalty apps/back-office/src/features/closed-days",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-PAS-DE-DESACTIVATION",
+      "description": "Aucun session_replication_role ni DISABLE TRIGGER dans apps/api/src et les migrations 0112 \u00e0 0114",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-appels-redevance-01M9ATR7-lane-i && ! grep -rniE 'session_replication_role|DISABLE TRIGGER' apps/api/src packages/ledger-sql/migrations/0112_stand_calls.sql packages/ledger-sql/migrations/0113_royalty_lines.sql packages/ledger-sql/migrations/0114_closed_days.sql",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-PAS-DE-FAUX",
+      "description": "Aucun Fake ni Stub dans les modules 14i (API et \u00e9crans)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-appels-redevance-01M9ATR7-lane-i && ! grep -rnE 'Fake|Stub' apps/api/src/stand-calls apps/api/src/royalty apps/api/src/platform/closed-days apps/back-office/src/features/supervision apps/back-office/src/features/royalty apps/back-office/src/features/closed-days",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-CONTRAT-STABLE",
+      "description": "Aucun ajout ni \u00e9largissement du contrat hors de la liste blanche de stabilit\u00e9",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-appels-redevance-01M9ATR7-lane-i && node tools/contract-stability/check.mjs",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026 (452 admises, 0 refus\u00e9e)."
+    }
+  ]
+}

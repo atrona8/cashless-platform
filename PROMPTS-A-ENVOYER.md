@@ -1253,6 +1253,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
+> **Hérité de la 14i (08/12/2026, OP-N292, OP-N293, ADR-328)** : la redevance de la plateforme est suivie par `royalty_line` (sans écriture, paiement hors système) ; la créance `L-PLT-REDEV` / `PLT_TAX` reste ouverte au grand livre. **F rapproche** la ligne payée avec le versement `payout` au bénéficiaire `PLATFORM` et refuse un double paiement (test) ; `platform_fee_mode` n'est lu par aucune étape de clôture (une ligne naît aussi pour `INVOICED`) : à trancher avec G.
+
 > **Reste hérité de la 14f (07/12/2026, OP-N282, OP-N283)** : ORG-18 sans Valider ni Bloquer ni onglets À valider / À payer / Payés (opérations absentes du contrat) ; `to_validate` du tableau de bord sur tous les événements ; `topups_today` sans déduction des remboursements du PSP.
 
 - [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.

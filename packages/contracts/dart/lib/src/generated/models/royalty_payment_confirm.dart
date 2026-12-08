@@ -1,0 +1,21 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'package:json_annotation/json_annotation.dart';
+
+part 'royalty_payment_confirm.g.dart';
+
+@JsonSerializable()
+class RoyaltyPaymentConfirm {
+  const RoyaltyPaymentConfirm({required this.paidOn, required this.reference});
+
+  factory RoyaltyPaymentConfirm.fromJson(Map<String, Object?> json) =>
+      _$RoyaltyPaymentConfirmFromJson(json);
+
+  @JsonKey(name: 'paid_on')
+  final DateTime paidOn;
+  final String reference;
+
+  Map<String, Object?> toJson() => _$RoyaltyPaymentConfirmToJson(this);
+}

@@ -129,7 +129,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
               AND p.proname <> 'edge_ref_trigger'),
   'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
   'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
-  'device_seq_registry:close_offline_batch_retry event:event_jurisdiction_bounds '
+  'device_seq_registry:close_offline_batch_retry event:event_closed_royalty_line event:event_jurisdiction_bounds '
   'event:event_references_guard event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
   'external_statement_line:external_statement_line_update_guard fee_rule:fee_rule_guard '

@@ -6058,3 +6058,50 @@ Décision du porteur, DM `01M99W4RCQD91JYKEYFFJ2E096` (8 décembre 2026).
 - **Fichiers à faire relire par une personne** : `apps/api/src/audit/audit-read.service.ts` (choix du rôle de base).
 - **Report.** Mission P (`PROMPTS-A-ENVOYER.md`, `PRD.md`).
 - **Références.** ADR-326, OP-N286, OP-N289.
+
+## ADR-328 — Appels des stands, redevance et jours fermés : première écriture du superviseur, droit de la plateforme sur le délai, redevance sans écriture
+
+Décision du porteur, 8 décembre 2026 (mission 14i `back-office-appels-redevance-01M9ATR7`, WP01 ; DM `01M9AWA4NEG19K816FA7582SJ9`, `01M9AWABZTTYFEKC8KVDR5W1CE`, `01M9AY8MW90Y7ZWDY4995H2V4Y`).
+
+Décision du porteur : 08/12/2026 ADR-328
+
+- **Statut** : Acceptée, 8 décembre 2026. **Écarts qui élargissent un droit ou reportent un contrôle** (règle 1 de
+  `CLAUDE.md`), décidés par le porteur avant le code et nommés ici.
+- **Décision.** Dix-neuf opérations ajoutées au contrat (sept pour les appels des stands, neuf pour la redevance, trois pour
+  les jours fermés), aucun code de problème nouveau. Quatre écarts acceptés :
+  1. **Première écriture du `SUPERVISOR`** : `takeStandCall` et `closeStandCall` (prendre, clore un appel d'un stand de
+     l'événement de son rattachement `EVENT`), avec une garde qui **renforce** : refus `403` si l'événement est `CLOSED`
+     (la fin du rôle n'est aujourd'hui que `revoked_at`). Pas de réauthentification récente exigée (aucun argent, usage de
+     terrain répété).
+  2. **Nom du superviseur lu par le terminal** : `StandCallDeviceView.taken_by_name` (nom d'affichage seul, jamais un
+     identifiant de personne).
+  3. **Droit de la plateforme sur `royalty_contest_delay`** : `setRoyaltyContestDelay` (`PLATFORM_ADMIN` seul, 1 à 90 jours,
+     réauthentification, audit), table par prestataire écrite par un rôle de base de la plateforme.
+  4. **Redevance sans écriture comptable** : la ligne (`royalty_line`) suit le paiement hors système ; la créance
+     `L-PLT-REDEV` / `PLT_TAX` reste **ouverte** au grand livre ; son **rapprochement** avec le versement `payout` au
+     bénéficiaire `PLATFORM` est reporté à la mission F.
+  Choix voisins consignés : la ligne naît à la transition `CLOSED` de l'événement (déclencheur SQL, une par événement,
+  montant figé) ; contestation sans les modes `NONE` / `CONTEST` / `BLOCK` d'ADR-297 (**écart avec ADR-297** : la
+  contestation suspend la validation au lieu de laisser partir un versement) ; `contract.platform_fee_mode` n'est lu par
+  aucune étape de clôture, donc une ligne naît aussi pour un prestataire `INVOICED` (constat, non corrigé ici).
+- **Risque.** (1) Un jeton `SUPERVISOR` volé ou une erreur de portée permet de prendre ou clore l'appel d'un autre événement
+  (perturbation d'un poste de supervision, aucune donnée financière) ; (2) le nom d'un superviseur est visible d'un
+  terminal de son événement ; (3) une erreur de la plateforme sur le délai allonge ou raccourcit la contestation des
+  prestataires (aucun montant ne change) ; (4) **double paiement ou états divergents** entre `royalty_line` et `payout`
+  jusqu'à la mission F.
+- **Raison.** Décisions du porteur du 08/12/2026 : le poste de supervision doit agir sur les appels ; la plateforme règle le
+  délai ; le paiement de la redevance se fait hors système et ne doit pas relâcher les contraintes de `payout`
+  (`payout_tx_required`, `amount > 0`, deux personnes).
+- **Mission qui le lève.** (1) à (3) : aucune, écarts acceptés, suivis ; (4) mission F (rapprochement de la redevance avec
+  le versement). **Condition de levée.** (4) : rapprochement implémenté, un test qui refuse deux paiements de la même
+  redevance.
+- **Test de borne.** Contrat : tests figés `apps/api/test/unit/contracts/mission-14i-strip.ts` (un `x-roles` de plus ou un
+  droit élargi ailleurs fait rougir) et base de stabilité `contract-baseline.json` ; code : `stand-calls.cases.ts`
+  (superviseur d'un autre événement : `404`, événement `CLOSED` : `403`), matrice `x-roles` (`takeStandCall`,
+  `closeStandCall`, `setRoyaltyContestDelay`), isolement `royalty.cases.ts` ; bloc 14i de
+  `apps/api/test/integration/invariants-cloture/consignation.spec.ts` (à tenir par les lots suivants).
+- **Fichiers à faire relire par une personne** : `tools/contract-stability/contract-baseline.json`,
+  `tools/contract-stability/x-roles/roles.json` ; migrations 0112 à 0114 et `packages/ledger-sql/post-roles.sql` § 20
+  (WP02) ; `stand-calls/` (périmètre du superviseur) et `royalty/` (transitions, délai) de l'API (WP03, WP04).
+- **Report.** Mission F : `PROMPTS-A-ENVOYER.md` et `PRD.md` (rapprochement de la redevance, risque de double paiement).
+- **Références.** ADR-295, ADR-297, ADR-326, OP-N290 à OP-N295.

@@ -171,7 +171,8 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // description = 402 (décompte mesuré).
   // mission 14h (ADR-326) : 4 chemins, 7 schémas et les descriptions de listDevices et de getDevice = 415 (les deux
   // lignes x-roles de ces opérations existaient déjà dans la référence : empreintes seules).
-  assert.match(out, /415 admise\(s\), 0 refusée/);
+  // mission 14i (ADR-328) : 17 chemins et 20 schémas = 452 (aucune ligne x-roles existante modifiée).
+  assert.match(out, /452 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

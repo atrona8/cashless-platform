@@ -103,8 +103,9 @@ SELECT is((SELECT coalesce(string_agg(t || ':' || p, ','), '')
   'cashless_platform : aucun droit sur le grand livre, les événements et leurs objets');
 SELECT is((SELECT count(*)::int FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
             WHERE n.nspname = 'public' AND c.relkind IN ('r','p')
+              AND c.relname <> 'closed_day'   -- mission 14i (ADR-328) : seule suppression, bornée par tests_14i_closed_days.sql
               AND (has_table_privilege('cashless_platform', c.oid, 'DELETE') OR has_table_privilege('cashless_platform', c.oid, 'TRUNCATE'))), 0,
-  'cashless_platform : aucune suppression nulle part');
+  'cashless_platform : aucune suppression nulle part (hors closed_day, ADR-328)');
 -- Droits de table : exactement ceux-ci, rien d'autre.
 SELECT results_eq(
   $$SELECT c.relname::text COLLATE "default", p FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace,
@@ -117,13 +118,15 @@ SELECT results_eq(
            ('app_user','SELECT'),
            ('approval_request','INSERT'), ('approval_request','SELECT'),
            ('audit_log','INSERT'), ('audit_log','SELECT'),
+           ('closed_day','INSERT'), ('closed_day','SELECT'),   -- mission 14i, ADR-328 (suppression : hors de cette liste)
            ('config_version','INSERT'), ('config_version','SELECT'),
            ('contract','INSERT'), ('contract','SELECT'),
            ('currency_exponent','SELECT'),
            ('fee_rule','INSERT'), ('fee_rule','SELECT'),
            ('jurisdiction_profile','INSERT'), ('jurisdiction_profile','SELECT'),
            ('party','INSERT'), ('party','SELECT'),
-           ('role_assignment','SELECT')$$,
+           ('role_assignment','SELECT'),
+           ('royalty_contest_delay','INSERT'), ('royalty_contest_delay','SELECT'), ('royalty_line','SELECT')$$,   -- mission 14i, ADR-328
   'cashless_platform : droits de table exacts');
 -- Droits de colonne : exactement ceux-ci (hors api_idempotency, modifiable en entier).
 SELECT results_eq(
@@ -135,7 +138,9 @@ SELECT results_eq(
   $$VALUES ('approval_request','executed_tx_id'), ('approval_request','failure_code'), ('approval_request','failure_reason'),
            ('approval_request','result'), ('approval_request','status'),
            ('fee_rule','valid_to'),
-           ('party','country_code'), ('party','legal_name'), ('party','tax_id')$$,
+           ('party','country_code'), ('party','legal_name'), ('party','tax_id'),
+           ('royalty_contest_delay','days'), ('royalty_contest_delay','updated_at'),
+           ('royalty_contest_delay','updated_by')$$,   -- mission 14i, ADR-328
   'cashless_platform : colonnes modifiables exactes');
 SELECT results_eq(
   $$SELECT c.relname::text COLLATE "default" FROM pg_sequence s JOIN pg_class c ON c.oid = s.seqrelid
@@ -174,8 +179,8 @@ SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_app}' 
   'politiques restrictives du rôle applicatif : contrat, version de configuration, règle de frais (insertion, fermeture)');
 SELECT is((SELECT count(*)::int FROM pg_policies WHERE policyname LIKE 'app\_no\_%' AND roles <> '{cashless_app}'), 0,
   'politiques app_no_* : toutes réservées à cashless_app');
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_platform}'), 46,
-  'politiques du rôle de la plateforme : 7 tables en lecture et écriture (6 chacune), 2 en lecture seule (2 chacune)');
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_platform}'), 62,
+  'politiques du rôle de la plateforme : 8 tables en lecture et écriture (6 chacune), 3 en lecture seule (2 chacune), closed_day avec suppression (+2) (mission 14i, ADR-328)');
 
 -- 3. Rôle applicatif, session du prestataire A : aucune écriture de plateforme --------------------------------------
 SET LOCAL SESSION AUTHORIZATION cashless_app;

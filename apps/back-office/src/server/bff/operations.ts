@@ -1,14 +1,15 @@
-// Sécurité : liste fermée des 123 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 139 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
   /** Méthode acceptée du navigateur : le relais n'expose que GET et POST. */
   method: 'GET' | 'POST';
   /**
-   * Méthode envoyée à l'API quand le contrat veut PATCH ou PUT (14e, DM 01M96Q6DP6BM1B8CWQP53D31DD) ;
-   * le navigateur n'envoie toujours que POST, seul `api-client.ts` lit cette propriété.
+   * Méthode envoyée à l'API quand le contrat veut PATCH, PUT ou DELETE (14e, DM 01M96Q6DP6BM1B8CWQP53D31DD ;
+   * DELETE : 14i, `removeClosedDay`) ; le navigateur n'envoie toujours que POST, seul `api-client.ts` lit
+   * cette propriété.
    */
-  upstream?: 'PATCH' | 'PUT';
+  upstream?: 'PATCH' | 'PUT' | 'DELETE';
   /** Chemin du contrat sans /v1. */
   path: string;
   /** Noms du contrat ; valeur UUID sauf si listée dans `enumParams`. */
@@ -70,7 +71,7 @@ function post(
 
 /** Écriture dont le contrat veut PATCH ou PUT : reçue en POST, transmise en `upstream`. */
 function postAs(
-  upstream: 'PATCH' | 'PUT',
+  upstream: 'PATCH' | 'PUT' | 'DELETE',
   path: string,
   pathParams: readonly string[],
   body: 'json' | 'none' = 'json',
@@ -482,6 +483,29 @@ export const BFF_OPERATIONS = {
     ['from', 'to', 'actor_id', 'action', 'object_type', 'object_id', ...PAGE],
   ),
   getPlatformIdentitySettings: get('/platform/identity-settings', []),
+  // --- Mission 14i : seize opérations du personnel (interfaces-lots.md §4) ; les trois `DEVICE` n'y entrent pas ---
+  listEventStandCalls: get('/events/{event_id}/stand-calls', ['event_id'], ['status', ...PAGE]),
+  getStandCall: get('/stand-calls/{call_id}', ['call_id']),
+  takeStandCall: post('/stand-calls/{call_id}/take', ['call_id'], 'none'),
+  closeStandCall: post('/stand-calls/{call_id}/close', ['call_id']),
+  listRoyaltyLines: get('/royalty-lines', [], ['status', 'operator_id', ...PAGE]),
+  getRoyaltyLine: get('/royalty-lines/{line_id}', ['line_id']),
+  validateRoyaltyLine: post('/royalty-lines/{line_id}/validate', ['line_id']),
+  blockRoyaltyLine: post('/royalty-lines/{line_id}/block', ['line_id']),
+  unblockRoyaltyLine: post('/royalty-lines/{line_id}/unblock', ['line_id'], 'none'),
+  confirmRoyaltyPayment: post('/royalty-lines/{line_id}/confirm-payment', ['line_id']),
+  contestRoyaltyLine: post('/royalty-lines/{line_id}/contest', ['line_id']),
+  getRoyaltyContestDelay: get(`${OP}/royalty-contest-delay`, ['operator_id']),
+  setRoyaltyContestDelay: postAs('PUT', `${OP}/royalty-contest-delay`, ['operator_id']),
+  listClosedDays: get('/platform/closed-days', [], ['country_code', 'year']),
+  addClosedDay: post('/platform/closed-days', []),
+  // DELETE du contrat : reçue en POST sans corps, envoyée en DELETE (`upstream`).
+  removeClosedDay: postAs(
+    'DELETE',
+    '/platform/closed-days/{closed_day_id}',
+    ['closed_day_id'],
+    'none',
+  ),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;
