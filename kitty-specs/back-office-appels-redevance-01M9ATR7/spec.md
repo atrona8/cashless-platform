@@ -100,9 +100,9 @@ plateforme la valide malgré la contestation avec une note.
 
 1. **Given** une ligne « à payer », **When** le prestataire confirme son virement (après réauthentification),
    **Then** elle passe « payée », l'action est auditée ; une ligne non validée ou bloquée ne peut pas être confirmée.
-2. **Given** une ligne « à valider » ou « à payer » non payée, **When** le prestataire la conteste avec un motif dans
-   le délai, **Then** elle passe « contestée » et la plateforme voit le motif ; sans motif ou après le délai, la
-   contestation est refusée.
+2. **Given** une ligne « à valider » ou « à payer » non payée, **When** le prestataire la conteste avec un motif,
+   **Then** elle passe « contestée » et la plateforme voit le motif ; sans motif, ou sur une ligne payée ou
+   bloquée, la contestation est refusée.
 3. **Given** une ligne contestée, **When** la plateforme la valide malgré la contestation sans note, **Then** la
    demande est refusée ; avec une note, elle passe « à payer » et la note est visible du prestataire.
 4. **Given** une ligne contestée, **When** la plateforme la bloque, **Then** elle passe « bloquée » avec le motif.
@@ -142,8 +142,7 @@ un second ajout du même jour est refusé.
 - Superviseur qui clôt un appel pris par un autre superviseur : refusé avec le nom de celui qui l'a pris (seul celui
   qui l'a pris clôt ; hypothèse A-3).
 - Événement clôturé sans écriture de redevance : aucune ligne (pas de ligne à zéro).
-- Prestataire en redevance facturée hors grand livre (`INVOICED`) : aucune écriture de redevance, donc aucune ligne ;
-  le cas est consigné pour la plateforme (hypothèse A-2).
+- Prestataire en redevance facturée hors grand livre (`INVOICED`) : une ligne naît quand même (hypothèse A-2 amendée).
 - Deux actions concurrentes sur une même ligne (validation et contestation) : la seconde reçoit un conflit d'état.
 - Contestation d'une ligne déjà payée ou bloquée : refusée.
 - Jours fermés : date invalide, pays inconnu (hors ISO 3166), jour de week-end en double : refusés.
@@ -165,7 +164,7 @@ un second ajout du même jour est refusé.
 | FR-009 | Valider, bloquer, débloquer | En tant que plateforme, je valide une ligne (« à payer »), la bloque avec un motif obligatoire visible du prestataire, ou la débloque (retour à l'état d'avant) ; une seule personne, réauthentification, audit ; aucune écriture comptable. (US2) | High | Open | [build] | no |
 | FR-010 | Lecture du prestataire | En tant que prestataire, je lis mes seules lignes de redevance, avec l'état, le motif de blocage et la note de validation. (US2, US3) | High | Open | [build] | no |
 | FR-011 | Paiement confirmé | En tant que prestataire, je confirme le virement d'une ligne « à payer » : elle passe « payée » ; réauthentification, audit ; autre état : refusé. (US3) | High | Open | [build] | no |
-| FR-012 | Contestation | En tant que prestataire, je conteste une ligne « à valider » ou « à payer » non payée, avec un motif obligatoire, dans le délai de mon prestataire ; elle passe « contestée ». (US3) | Medium | Open | [build] | no |
+| FR-012 | Contestation | En tant que prestataire, je conteste une ligne « à valider » ou « à payer » non payée, avec un motif obligatoire ; elle passe « contestée » pour la durée maximale réglée pour mon prestataire. (US3) | Medium | Open | [build] | no |
 | FR-013 | Examen d'une contestation | En tant que plateforme, je valide une ligne contestée avec une note obligatoire (« à payer ») ou je la bloque ; à l'échéance du délai sans action, la ligne redevient « à valider » avec une alerte. (US3) | Medium | Open | [build] | no |
 | FR-014 | Délai de contestation | En tant que plateforme, je règle le délai maximal de contestation par prestataire ; défaut 15 jours, signalé comme provisoire. (US3) | Medium | Open | [build] | no |
 | FR-015 | Écran PLT-07 et vue prestataire | En tant que plateforme, j'ai l'écran de la redevance (onglets par état, origine, actions) ; en tant que prestataire, je vois mes lignes et j'agis (confirmer, contester). (US2, US3) | High | Open | [build] | no |
@@ -207,14 +206,16 @@ un second ajout du même jour est refusé.
 
 ## Assumptions
 
-- A-1 : les écritures de redevance sont celles du type `PLATFORM_FEE` de l'événement (mode `IN_POOL`), à confirmer au
-  plan contre le schéma.
-- A-2 : un prestataire en mode `INVOICED` n'a pas d'écriture de redevance ; aucune ligne n'est créée et le manque est
-  consigné (point ouvert) plutôt que calculé hors grand livre.
+- A-1 : les écritures de redevance sont celles de l'étape de clôture `PLATFORM_FEE` (comptes `PLT_REDEV` et `PLT_TAX`) ;
+  confirmé au plan (research R-02).
+- A-2 (amendée au plan, research R-03) : la clôture écrit `PLATFORM_FEE` quel que soit le mode ; une ligne naît donc
+  aussi pour un prestataire `INVOICED` ; l'écart est consigné (point ouvert), la 14i ne corrige pas la clôture.
 - A-3 : seul le superviseur qui a pris l'appel peut le clore ; aucune reprise d'un appel pris par un autre.
 - A-4 : listes fermées proposées, à valider au plan : motifs d'appel (annulation, bracelet refusé, terminal, espèces,
   autre) ; résultats de clôture (résolu, annulation demandée, renvoyé au prestataire, sans suite, annulé par le stand).
-- A-5 : le délai de contestation est réglé par la plateforme sur la fiche du prestataire.
+- A-5 (précisée au plan, DM `01M9AWABZTTYFEKC8KVDR5W1CE`) : le délai est la durée maximale d'une contestation ; la
+  plateforme le règle par prestataire dans un réglage dédié, la contestation est possible tant que la ligne n'est pas
+  payée.
 - A-6 : le terminal s'authentifie comme aujourd'hui pour ses autres opérations ; aucune nouvelle forme
   d'authentification.
 
