@@ -1621,44 +1621,60 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
-## Mission 14h — Back-office, ajouts au contrat pour les écrans manquants (décision du porteur du 08/12/2026)
+## Mission 14h — Back-office, lectures et droits pour les écrans manquants (décision du porteur du 08/12/2026)
 
-> Dépend de : mission 14g (`feat/back-office-restes`). Décisions du porteur du 08/12/2026, en réponse à la liste des
-> écrans non servables : ajouts **rétrocompatibles** au contrat et un seul élargissement de droit, borné.
-> **Périmètre** :
-> - **Commerçant** (MCH-01, MCH-02 sans impasse, MCH-07) : une lecture dédiée des événements où le commerçant participe
->   (type `listMerchantEvents`), et non l'ouverture de `listEvents` ; tableau de bord du commerçant à partir de ses
->   ventes ; relevés par événement (`getPartyStatement`) depuis cette liste.
-> - **Superviseur** (SUP-01 à SUP-07) : `listDevices` et `getDevice` ouvertes en lecture au rôle `SUPERVISOR`, bornées
->   à l'événement qu'il supervise (`x-roles` + test de borne qui échoue si la borne s'élargit) ; opérations nouvelles
->   « appels des stands » (liste, prise en charge, clôture) et « personnel bloqué » (liste, déblocage par le chemin
->   existant du PIN) ; poste de supervision.
-> - **Journal d'audit** (COM-06) : lecture paginée et filtrée de `audit_log` (migration 0004), export CSV, réservée aux
->   administrateurs de la plateforme et du prestataire, bornée à leur périmètre.
-> - **Mon compte** (COM-07) : profil et sessions de la personne connectée ; mot de passe et double authentification par
->   la console de compte Keycloak, aucun secret ne transite par l'API.
-> - **Plateforme**, liste validée par le porteur le 08/12/2026, toutes réservées à `PLATFORM_ADMIN` :
->   PLT-07 `listPlatformRoyaltyPayouts` (à valider, à payer, payés, bloqués), `approvePlatformRoyaltyPayout` et
->   `blockPlatformRoyaltyPayout` (motif obligatoire), réauthentification et audit sur les deux écritures, une seule
->   personne ; PLT-08 table des jours fermés par pays et trois opérations (lister, ajouter, retirer ; fixe ou à date
->   variable), **sans effet sur les dates de versement** (branchement consigné pour la mission F) ; PLT-09 en lecture
->   seule : `getPlatformIdentitySettings` (lu dans la configuration, aucun secret) et `listOperatorSmsAccounts`
->   (compte propre ou de la plateforme, sans identifiant ni mot de passe).
-> **Hors périmètre, à reposer au porteur** : MCH-06 (`setCatalogPolicy` refusée au `MERCHANT_ADMIN`), MCH-08
-> (`grantRole` par le commerçant), SUP-08 (demande d'annulation de vente). **Sécurité** : chaque opération nouvelle a
-> son `x-roles`, sa politique de tenant et son test de borne ; l'audit n'expose ni PIN, ni secret, ni donnée de
-> paiement ; relecture humaine des droits de la base (CLAUDE.md, règle 4).
+> Dépend de : mission 14g (PR #47, fusionnée). Branche `feat/back-office-ajouts-contrat`, PR vers `main`. Décisions
+> du porteur du 08/12/2026 ; découpage décidé au specify : les domaines neufs avec écritures partent en **14i**.
+> **Périmètre** (ajouts rétrocompatibles au contrat, un seul élargissement de droit) :
+> - **Commerçant** (MCH-01, MCH-02, MCH-07) : lecture dédiée des événements où il participe (type `listMerchantEvents`),
+>   tableau de bord tiré de ses ventes, ventes et relevés par événement.
+> - **Superviseur** (SUP-01 sans les appels, SUP-03, SUP-04, SUP-07) : `listDevices` et `getDevice` en lecture,
+>   bornées à l'événement de son rôle (`x-roles` + test de borne) ; vendeurs bloqués de son événement en **lecture
+>   seule** (le déblocage reste au commerçant ou au prestataire, DM du 08/12/2026).
+> - **Journal d'audit** (COM-06) : lecture paginée et filtrée, export CSV ; plateforme partout, prestataire sur son
+>   périmètre ; valeurs avant et après affichées.
+> - **Mon compte** (COM-07) : profil et rôles ; mot de passe, double authentification et sessions par la console de
+>   compte Keycloak (aucun ajout au contrat).
+> - **Plateforme** (PLT-09) : réglages d'identité en lecture, sans secret ; le compte SMS par prestataire n'existe pas
+>   en base (manque nommé).
+> **Hors périmètre** : mission 14i ; MCH-06, MCH-08, SUP-08 (à reposer au porteur). **Sécurité** : chaque lecture
+> nouvelle a sa politique de tenant et son test de borne ; aucun secret ; relecture humaine des droits de la base.
 
-- [ ] /spec-kitty.specify Back-office, ajouts au contrat décidés le 08/12/2026 : lecture des événements du commerçant,
-  terminaux en lecture au superviseur (bornés), appels des stands, personnel bloqué, journal d'audit, Mon compte,
-  plateforme (liste soumise avant code).
+- [x] /spec-kitty.specify (08/12/2026, `back-office-ajouts-contrat-01M99TK8` ; 4 DM résolues : découpage 14h/14i, appels par le terminal, superviseur en lecture seule sur les vendeurs bloqués, redevance en suivi sans effet comptable)
 - [ ] /spec-kitty.plan Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
   rétrocompatible (`tools/contract-stability`).
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission <slug-14h>
-- [ ] /spec-kitty.review --mission <slug-14h>
-- [ ] /spec-kitty.accept --mission <slug-14h>
-- [ ] spec-kitty consolidate --mission <slug-14h>
+- [ ] spec-kitty next --agent claude --mission back-office-ajouts-contrat-01M99TK8
+- [ ] /spec-kitty.review --mission back-office-ajouts-contrat-01M99TK8
+- [ ] /spec-kitty.accept --mission back-office-ajouts-contrat-01M99TK8
+- [ ] spec-kitty consolidate --mission back-office-ajouts-contrat-01M99TK8
+
+---
+
+## Mission 14i — Back-office, domaines neufs avec écritures : appels des stands, redevance, jours fermés (décision du porteur du 08/12/2026)
+
+> Dépend de : mission 14h. Découpée de la 14h au specify du 08/12/2026. Ajouts rétrocompatibles au contrat,
+> migrations additives, écritures avec réauthentification et audit.
+> **Périmètre** :
+> - **Appels des stands** (SUP-01, SUP-02) : une opération du **terminal** enregistre l'appel (motif court, stand,
+>   terminal) ; le superviseur de l'événement le voit, le prend en charge et le clôt au back-office. Le bouton de
+>   l'app terminal relève de la mission 12.
+> - **Redevance** (PLT-07) : **suivi sans effet comptable** — une ligne par prestataire, devise et période calculée
+>   depuis les écritures de redevance ; la plateforme la valide ou la bloque (motif obligatoire, réauthentification,
+>   audit, une seule personne) ; aucune écriture d'argent, le paiement reste hors système.
+> - **Jours fermés** (PLT-08) : table par pays et trois opérations `PLATFORM_ADMIN` (lister, ajouter, retirer ; fixe
+>   ou à date variable), **sans effet sur les dates de versement** (branchement consigné pour la mission F).
+> **Sécurité** : `x-roles` et politique de tenant par opération ; le terminal n'écrit que pour son propre stand ;
+> test de borne ; relecture humaine des droits de la base.
+
+- [ ] /spec-kitty.specify Back-office, appels des stands (terminal puis superviseur), suivi de la redevance (valider
+  ou bloquer, sans effet comptable), jours fermés par pays (sans effet sur les versements).
+- [ ] /spec-kitty.plan
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug-14i>
+- [ ] /spec-kitty.review --mission <slug-14i>
+- [ ] /spec-kitty.accept --mission <slug-14i>
+- [ ] spec-kitty consolidate --mission <slug-14i>
 
 ---
 
