@@ -78,7 +78,7 @@ Dans la lane (après fusion des dépendances), lancer et **joindre les codes de 
 - `git diff feat/back-office-restes --stat -- packages/contracts tools/contract-stability apps/api apps/back-office/src/server apps/back-office/src/generated`
   → **vide** (contrat, droits, API et relais inchangés) ;
 - `grep -rn 'style=' apps/back-office/src/features/{sales,events,anomalies,approvals} apps/back-office/src/components/hourly-bars.tsx` → rien ;
-- `npm run lint -w @cashless/back-office` ; `npm run typecheck -w @cashless/back-office` ;
+- `npx eslint apps/back-office` (racine de la lane) ; `npm run typecheck -w @cashless/back-office` ;
 - `cd apps/back-office && npx jest test/ui/nav test/ui/shared test/ui/sales test/ui/events test/ui/anomalies test/ui/approvals test/ui/i18n-keys.test.ts test/ui/i18n-translations.test.ts`.
 L'agent principal lance ensuite la suite complète du back-office.
 

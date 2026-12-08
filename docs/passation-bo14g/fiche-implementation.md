@@ -36,7 +36,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 - Aucune donnée de festivalier (identité, téléphone, portefeuille, bracelet) ni de paiement dans un export (NFR-003).
 - Tests : Jest + Testing Library dans `<A>/test/ui/**`, relais simulé comme les tests voisins. Lance seulement les
   tests de ton lot ; l'agent principal lance la suite complète.
-- Vérifie avant de rendre : `npm run lint -w @cashless/back-office` et `npm run typecheck -w @cashless/back-office` ;
+- Vérifie avant de rendre : `npx eslint <fichiers du lot>` depuis la racine de la lane (le back-office n'a pas de script lint) et `npm run typecheck -w @cashless/back-office` ;
   lis le **code de sortie**, jamais à travers `| tail`.
 - `align-lane.sh` (même préfixe `MISSION=… FEAT=…`) avant `move-task`, sans `--force`.
 
