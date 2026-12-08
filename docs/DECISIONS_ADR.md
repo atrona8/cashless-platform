@@ -6053,7 +6053,7 @@ Décision du porteur, DM `01M99W4RCQD91JYKEYFFJ2E096` (8 décembre 2026).
 - **Limite connue (OP-N286).** La plateforme ne lit pas les lignes d'audit des prestataires (lecture croisée).
 - **Mission qui la lève.** Mission P (lecture croisée de l'audit par la plateforme). **Condition de levée.** Politique de
   lecture croisée décidée par le porteur, un test d'isolement par prestataire.
-- **Test de borne.** `apps/api/test/integration/audit.spec.ts` et l'isolement `backoffice-isolation-cases/audit` (WP04) :
+- **Test de borne.** `apps/api/test/integration/audit/audit-read.spec.ts` et l'isolement `backoffice-isolation-cases/audit` (WP04) :
   le prestataire B ne lit pas les lignes du prestataire A ; la plateforme ne lit que `operator_id IS NULL`.
 - **Fichiers à faire relire par une personne** : `apps/api/src/audit/audit-read.service.ts` (choix du rôle de base).
 - **Report.** Mission P (`PROMPTS-A-ENVOYER.md`, `PRD.md`).

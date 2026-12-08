@@ -11,6 +11,7 @@ import { parse } from 'yaml';
 import { createApiConfigFixture, type ApiConfigFixture } from '../../scenario/api-config-fixture';
 import { createTestApp } from '../../support/app';
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
+import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import { MISSION_9B_OPERATIONS } from '../../support/mission-9b-operations';
 import { withOwner } from '../../support/db';
@@ -44,6 +45,10 @@ function missionRoutes(): Route[] {
       // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq opérations du
       // prestataire ne sont pas des opérations de cette mission. Le reste du contrôle est inchangé.
       .filter((method) => !OPERATOR_CONSOLE_OPERATIONS.includes(operations[method]!.operationId))
+      // Mission 14h : `listMerchantEvents`, `listAuditEvents`, `getPlatformIdentitySettings` (lectures nouvelles, refus de
+      // rôle 403 légitime) ont leurs cas dans `backoffice-isolation-cases/` et `x-roles-cases/`, balayés par
+      // `backoffice-isolation.spec.ts`. Le reste du contrôle est inchangé.
+      .filter((method) => !MISSION_14H_OPERATIONS.includes(operations[method]!.operationId))
       .map((method) => ({ method, path, operationId: operations[method]!.operationId })),
   );
 }

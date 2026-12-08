@@ -246,7 +246,7 @@ describe('modèle déclaré par le terminal et niveau NFC (WP09, T035, T036, T03
     expect(after.body.nfc_level).toBe('UNTESTED');
   });
 
-  it('portée et prestataire : autre prestataire 404, superviseur refusé', async () => {
+  it('portée et prestataire : autre prestataire 404, superviseur hors événement 404', async () => {
     const { terminal } = await enroll({ device_model: { manufacturer: BRAND, model: 'pixel 8' } });
     const other = await staff(operatorAdminB).get(`/devices/${terminal.deviceId}`);
     expect(other.status).toBe(404);
@@ -255,8 +255,11 @@ describe('modèle déclaré par le terminal et niveau NFC (WP09, T035, T036, T03
     expect(otherList.status).toBe(200);
     expect(JSON.stringify(otherList.body)).not.toContain(terminal.deviceId);
     expect(JSON.stringify(otherList.body)).not.toContain(BRAND);
-    // Droit de lecture des terminaux inchangé : un simple superviseur n'y accède pas.
-    expect((await staff(w.supervisorA).get(`/devices/${terminal.deviceId}`)).status).toBe(403);
+    // ADR-326 (mission 14h) : le superviseur lit les terminaux de l'événement de son rattachement ; hors de cette
+    // portée la réponse est neutre (404, pas 403), sans rien révéler du terminal.
+    const supervisor = await staff(w.supervisorA).get(`/devices/${terminal.deviceId}`);
+    expect(supervisor.status).toBe(404);
+    expect(JSON.stringify(supervisor.body)).not.toContain(BRAND);
     const organizer = await staff(w.organizerAdminA).get(`/devices/${terminal.deviceId}`);
     expect([200, 404]).toContain(organizer.status);
   });
