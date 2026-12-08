@@ -224,7 +224,8 @@ un second ajout du même jour est refusé.
 ### Measurable Outcomes
 
 - **SC-001**: Sur la démonstration, un appel lancé par un terminal est pris en charge et clos par le superviseur en
-  moins de 3 gestes depuis le poste de supervision. — [build] · no-op passable: no
+  4 gestes au plus depuis le poste de supervision (ouvrir l'appel, prendre en charge, choisir le résultat,
+  clore ; amendé par le porteur le 08/12/2026 à l'acceptation : prendre et clore sont deux moments distincts). — [build] · no-op passable: no
 - **SC-002**: Pour chaque événement clôturé de la démonstration, la ligne de redevance égale au franc près la somme
   de ses écritures de redevance. — [build] · no-op passable: no
 - **SC-003**: Les 5 états de la redevance et leurs transitions sont atteignables depuis les écrans, et toute
