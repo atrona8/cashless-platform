@@ -13,5 +13,7 @@
   "purpose_tldr": "Compléter les écrans partiels du back-office sans ajout au contrat ni droit nouveau.",
   "slug": "back-office-restes-servables-01M993VC",
   "target_branch": "feat/back-office-restes",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-08T02:18:01.967203+00:00"
 }

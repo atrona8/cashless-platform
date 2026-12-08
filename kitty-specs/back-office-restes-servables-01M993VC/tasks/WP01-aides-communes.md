@@ -9,21 +9,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-restes
 merge_target_branch: feat/back-office-restes
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-restes. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-restes unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-restes-servables-01M993VC
+base_commit: 73b256d489dc0091b5d96dd77fc4694d2a35d16a
+created_at: '2026-12-08T02:18:09.169423+00:00'
 subtasks: [T001, T002, T003, T004, T005]
 phase: Phase 1 - Fondations
 agent: claude
-model: sonnet
+history:
+- timestamp: '2026-12-08T02:09:29Z'
+  agent: claude
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
 authoritative_surface: apps/back-office/src/lib/
-owned_files:
-- apps/back-office/src/lib/api/bounded-count.ts
-- apps/back-office/src/lib/csv.ts
-- apps/back-office/src/lib/hourly.ts
-- apps/back-office/src/components/hourly-bars.tsx
-- apps/back-office/src/i18n/common.*.json
-- apps/back-office/test/ui/shared/**
 create_intent:
 - apps/back-office/src/lib/api/bounded-count.ts
 - apps/back-office/src/lib/csv.ts
@@ -32,10 +29,16 @@ create_intent:
 - apps/back-office/test/ui/shared/bounded-count.test.tsx
 - apps/back-office/test/ui/shared/csv.test.ts
 - apps/back-office/test/ui/shared/hourly.test.tsx
-history:
-- timestamp: '2026-12-08T02:09:29Z'
-  agent: claude
-  action: Prompt generated via /spec-kitty.tasks
+execution_mode: code_change
+model: sonnet
+owned_files:
+- apps/back-office/src/lib/api/bounded-count.ts
+- apps/back-office/src/lib/csv.ts
+- apps/back-office/src/lib/hourly.ts
+- apps/back-office/src/components/hourly-bars.tsx
+- apps/back-office/src/i18n/common.*.json
+- apps/back-office/test/ui/shared/**
+role: implementer
 tags: []
 tracker_refs: []
 ---
