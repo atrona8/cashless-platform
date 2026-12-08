@@ -1,4 +1,4 @@
-import { safeReturnTo } from '@/server/auth/return-to';
+import { safeReturnTo, withLoginLocale } from '@/server/auth/return-to';
 
 describe('safeReturnTo', () => {
   it.each([
@@ -34,4 +34,31 @@ describe('safeReturnTo', () => {
       expect(safeReturnTo(v, 'fr')).toBe(v);
     },
   );
+});
+
+describe('withLoginLocale (langue choisie sur la page de connexion)', () => {
+  it.each([
+    ['/fr/events', 'pt', '/pt/events'],
+    ['/fr', 'es', '/es'],
+    ['/en/platform/royalty?tab=due', 'IT', '/it/platform/royalty?tab=due'],
+    ['/fr/events', 'pt-BR', '/pt/events'],
+    ['/fr/events', 'pt_PT', '/pt/events'],
+  ])('%s + %s → %s', (path, claim, expected) => {
+    expect(withLoginLocale(path, claim)).toBe(expected);
+  });
+
+  it.each([undefined, null, 42, '', 'de', 'zz-evil', '../x', '/evil.com'])(
+    'claim absent ou hors liste (%p) : chemin inchangé',
+    (claim) => {
+      expect(withLoginLocale('/fr/events', claim)).toBe('/fr/events');
+    },
+  );
+
+  it('chemin sans préfixe de langue : inchangé', () => {
+    expect(withLoginLocale('/no-prefix', 'pt')).toBe('/no-prefix');
+  });
+
+  it('ne touche que le préfixe : un segment de langue plus loin reste', () => {
+    expect(withLoginLocale('/fr/fr/x', 'en')).toBe('/en/fr/x');
+  });
 });
