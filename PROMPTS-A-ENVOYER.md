@@ -1669,7 +1669,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Sécurité** : `x-roles` et politique de tenant par opération ; le terminal n'écrit que pour son propre stand ;
 > test de borne ; relecture humaine des droits de la base.
 
-- [ ] /spec-kitty.specify Back-office, appels des stands (terminal puis superviseur), suivi de la redevance (valider
+- [x] /spec-kitty.specify (08/12/2026, `back-office-appels-redevance-01M9ATR7`, `b9d34ae34` ; 5 DM : cycle complet de la redevance avec contestation, une ligne par événement clôturé, le terminal appelle/lit/annule, jours fermés par pays, contestation avant paiement à délai réglable) Back-office, appels des stands (terminal puis superviseur), suivi de la redevance (valider
   ou bloquer, sans effet comptable), jours fermés par pays (sans effet sur les versements).
 - [ ] /spec-kitty.plan
 - [ ] /spec-kitty.tasks
