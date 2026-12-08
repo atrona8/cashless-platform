@@ -1724,6 +1724,34 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14l — Back-office, cinq langues complètes et listes de choix (décision du porteur du 08/12/2026)
+
+> Dépend de : 14h (empilée sur `feat/back-office-ajouts-contrat`, comme la 14i ; fichiers différents). Front seul, aucun
+> ajout au contrat. Inventaire du 08/12/2026 :
+> - **Langues** : es, it, pt à 6 % (`npm run i18n:status`) ; 35 fonctionnalités, 1 911 clés par langue (23 sans
+>   fichier, 12 à fichiers vides `{}`) ; 78 libellés de menu fr/en seulement (`screen-map.json`) ; 3 énumérations
+>   affichées brutes ; ~22 chaînes serveur (pages d'authentification, titres du BFF) ; 88 codes `ProblemCode` sur 101
+>   sans message (`errors.*.json`) ; `fieldErrors[].message` de l'API en fr pour es/it/pt (traduire par code et pointeur).
+>   Dates et montants : déjà à la locale. Fin : `i18n:status --strict` en CI.
+> - **Listes** : composant `Select` partagé (`src/components/ui`), pays ISO 3166 (5 champs, `Intl.DisplayNames`),
+>   devise ISO 4217 (1), fuseau IANA (1), clé de réglage (1), identifiants tirés des lectures existantes (14 :
+>   `listEvents`, `listOrganizers`, `listMerchants`, `listJurisdictionProfiles`, `listOrganizerContracts`,
+>   `listMediaBatches`, `listParticipations` + `listPointsOfSale`, `listUsers`, `listAnomalies`, `listEventSales`) ;
+>   restent libres : révocation KYC sans liste, filtres d'audit `action`/`object_type`/`object_id`, `issuer`, `source`.
+> **Sécurité** : une liste ne montre que ce que la lecture rend au rôle (aucun droit nouveau) ; traductions sans HTML.
+
+- [ ] /spec-kitty.specify Back-office : cinq langues complètes (écrans, menu, énumérations, pages serveur, messages par
+  code d'erreur) et listes de choix à la place des champs texte (pays, devise, fuseau, clé de réglage, identifiants
+  tirés des lectures existantes), front seul.
+- [ ] /spec-kitty.plan
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug-14l>
+- [ ] /spec-kitty.review --mission <slug-14l>
+- [ ] /spec-kitty.accept --mission <slug-14l>
+- [ ] spec-kitty consolidate --mission <slug-14l>
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
