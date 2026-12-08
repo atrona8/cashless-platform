@@ -215,6 +215,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-08T13:42:36.681350Z",
+      "decision_id": "01M9AY8MW90Y7ZWDY4995H2V4Y",
+      "final_answer": "Oui : 19 ajouts valid\u00e9s par le porteur le 08/12/2026 (D\u00e9cision du porteur : 08/12/2026 ADR-328)",
+      "input_key": "contract_approval",
+      "mission_id": "01M9ATR72D5DCJDDYAC9PJ9JNY",
+      "mission_slug": "back-office-appels-redevance-01M9ATR7",
+      "opened_by": "cli",
+      "options": [
+        "Oui",
+        "Non",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Le porteur valide-t-il les 19 ajouts au contrat de contracts/api-additions.md avant le code ?",
+      "rationale": null,
+      "resolved_at": "2026-12-08T13:42:44.164702Z",
+      "resolved_by": null,
+      "slot_key": "plan.contract.approval",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9ATR72D5DCJDDYAC9PJ9JNY",
