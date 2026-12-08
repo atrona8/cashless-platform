@@ -4,7 +4,7 @@
 # Usage : merge-deps.sh <lettre de la lane> [lettres supplémentaires...]
 set -e
 R=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-M=back-office-mise-en-place-argent-01M984P6
+M=${MISSION:-back-office-mise-en-place-argent-01M984P6}  # 14g : MISSION=back-office-restes-servables-01M993VC FEAT=feat/back-office-restes
 L=$1; shift
 cd "$R/.worktrees/$M-lane-$L" || { echo "lane-$L absente : lancer d'abord action implement"; exit 1; }
 deps=$(python3 -c "import json,sys;d=json.load(open('$R/kitty-specs/$M/lanes.json'))
