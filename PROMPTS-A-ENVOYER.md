@@ -1741,6 +1741,10 @@ vendeurs et le catalogue : la mission les ajoute.
 >   `listMediaBatches`, `listParticipations` + `listPointsOfSale`, `listUsers`, `listAnomalies`, `listEventSales`) ;
 >   restent libres : révocation KYC sans liste, filtres d'audit `action`/`object_type`/`object_id`, `issuer`, `source`.
 > **Sécurité** : une liste ne montre que ce que la lecture rend au rôle (aucun droit nouveau) ; traductions sans HTML.
+> **Avancé le 08/12/2026 (demande du porteur, hors Spec Kitty)** : liste de choix de l'« Identifiant de la portée »
+> dans l'attribution de rôle (`features/staff/grant-role-dialog.tsx`) : organisateurs, événements ou commerçants par
+> leur nom selon la portée, tirés de `listOrganizers`, `listEvents`, `listMerchants` ; contrat inchangé. À retirer
+> de l'inventaire de la 14l une fois fusionné.
 
 - [ ] /spec-kitty.specify Back-office : cinq langues complètes (écrans, menu, énumérations, pages serveur, messages par
   code d'erreur) et listes de choix à la place des champs texte (pays, devise, fuseau, clé de réglage, identifiants

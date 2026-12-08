@@ -826,6 +826,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
+- **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14l) : la portée d'un
+  rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
+  lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,
