@@ -42,5 +42,6 @@
   "filter.vendor": "Vendeur",
   "filter.allPos": "Tous",
   "filter.allVendors": "Tous",
-  "filter.posPartial": "Liste des points de vente partielle."
+  "filter.posPartial": "Liste des points de vente partielle.",
+  "filter.vendorPartial": "Liste des vendeurs partielle."
 }

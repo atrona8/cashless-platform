@@ -170,7 +170,7 @@ interface CondState {
   rows?: ConditionRows;
 }
 
-/** Une lecture par ligne affichée (50 au plus), clé partagée avec la vue d'ensemble ; aucune pour CLOSED. */
+/** Une lecture par ligne affichée (50 au plus), avec `to` explicite (clé distincte de la vue d'ensemble) ; aucune pour CLOSED. */
 function useNextConditions(items: EventRow[]): Map<string, CondState> {
   const { operatorId, can } = useStaff();
   const allowed = can('getEventStatusConditions');

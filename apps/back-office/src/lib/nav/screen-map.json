@@ -685,10 +685,10 @@
     "profile": "ORG",
     "title_fr": "Anomalies",
     "title_en": "Anomalies",
-    "classement": "servi",
+    "classement": "partiel",
     "route": "/[locale]/anomalies",
     "operations": ["listAnomalies", "classifyAnomaly"],
-    "manques": [],
+    "manques": ["tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur)"],
     "nav": {
       "group": "event",
       "order": 5,

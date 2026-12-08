@@ -45,6 +45,8 @@ export interface SaleFilterData {
   vendorNames: ReadonlyMap<string, string>;
   /** Liste des points de vente incomplète (plus de 10 participations ou plafond de pages atteint). */
   posPartial: boolean;
+  /** Liste des vendeurs incomplète (plus de 10 commerçants ou plafond de pages atteint). */
+  vendorPartial: boolean;
 }
 
 export function useSaleFilterData(eventId: string): SaleFilterData {
@@ -78,7 +80,8 @@ export function useSaleFilterData(eventId: string): SaleFilterData {
     })),
   });
 
-  const merchantIds = [...new Set(all.map((p) => p.merchant_id))].slice(0, MAX_PARALLEL);
+  const allMerchantIds = [...new Set(all.map((p) => p.merchant_id))];
+  const merchantIds = allMerchantIds.slice(0, MAX_PARALLEL);
   const vendorResults = useQueries({
     queries: merchantIds.map((merchantId) => ({
       queryKey: ['bounded', 'listVendors', { merchant_id: merchantId }, 'items'],
@@ -107,6 +110,10 @@ export function useSaleFilterData(eventId: string): SaleFilterData {
       vendorNames: new Map(vendorOptions.map((o) => [o.id, o.name])),
       posPartial:
         all.length > MAX_PARALLEL || Boolean(participations.data?.capped) || posData.capped,
+      vendorPartial:
+        allMerchantIds.length > MAX_PARALLEL ||
+        Boolean(participations.data?.capped) ||
+        vendorData.capped,
     };
   }, [
     posEnabled,
@@ -116,6 +123,8 @@ export function useSaleFilterData(eventId: string): SaleFilterData {
     all.length,
     participations.data?.capped,
     posData.capped,
+    allMerchantIds.length,
+    vendorData.capped,
   ]);
 }
 

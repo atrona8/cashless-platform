@@ -208,6 +208,9 @@ function SalesTable({ eventId }: { eventId: string }) {
                 </option>
               ))}
             </select>
+            {filters.vendorPartial ? (
+              <p className="mt-1 text-xs text-ink3">{t('filter.vendorPartial')}</p>
+            ) : null}
           </div>
         ) : null}
         <div>

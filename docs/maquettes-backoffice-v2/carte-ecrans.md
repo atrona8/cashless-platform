@@ -13,10 +13,10 @@
 | COM Communs | 2 | 3 | 3 | 8 |
 | PLT Plateforme | 5 | 1 | 5 | 11 |
 | OPE Prestataire | 10 | 1 | 5 | 16 |
-| ORG Organisateur | 17 | 2 | 3 | 22 |
+| ORG Organisateur | 16 | 3 | 3 | 22 |
 | SUP Superviseur | 1 | 2 | 6 | 9 |
 | MCH Commerçant | 3 | 2 | 3 | 8 |
-| **Total maquettes** | 38 | 11 | 25 | 74 |
+| **Total maquettes** | 37 | 12 | 25 | 74 |
 
 Entrées hors maquette (pages servies sans écran équivalent) : 13.
 
@@ -88,7 +88,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `grantRole`, `revokeRole` | — |
 | ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createUser` | code d'activation absent du contrat (mission E : connexion du personnel) |
 | ORG-13 | Bracelets : lots et inventaire | servi | `/[locale]/media/batches` | `listMediaBatches`, `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory` | — |
-| ORG-15 | Anomalies | servi | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | — |
+| ORG-15 | Anomalies | partiel | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur) |
 | ORG-16 | Détail d’une anomalie et résolution | servi | `/[locale]/anomalies/[anomalyId]` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-17 | Clôture de l’événement | servi | `/[locale]/events/[eventId]/closing` | `listEventClosingSteps`, `getEventStatusConditions`, `previewEventClosingStep`, `executeEventClosingStep`, `transitionEventStatus` | — |
 | ORG-18 | Versements de l’organisateur | servi | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
@@ -174,3 +174,4 @@ Liste dédoublonnée des manques, avec les écrans concernés.
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)
 - servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur (SUP-06)
 - servi par le serveur d'identité (thème Keycloak, lot 10) (COM-01, COM-02)
+- tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur) (ORG-15)
