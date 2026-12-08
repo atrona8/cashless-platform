@@ -13,5 +13,7 @@
   "purpose_tldr": "Ouvrir au back-office les écrans du commerçant, du superviseur, du journal d'audit, de Mon compte et de la plateforme par des ajouts rétrocompatibles au contrat décidés par le porteur.",
   "slug": "back-office-ajouts-contrat-01M99TK8",
   "target_branch": "feat/back-office-ajouts-contrat",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-08T09:59:40.000209+00:00"
 }
