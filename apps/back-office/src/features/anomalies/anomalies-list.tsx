@@ -13,9 +13,10 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
 import { Uv } from '@/components/uv';
+import { formatBounded, useBoundedCount } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import Link from 'next/link';
-import { useLocale, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { useEvent } from '@/features/events/use-event';
 import { localToUtcIso } from '@/features/events/zoned';
@@ -65,6 +66,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
   return (
     <>
       <PageHeader title={t('list.title')} subtitle={event.data?.name} />
+      {eventId ? <KpiTiles eventId={eventId} kind={kind} period={period} /> : null}
       <form
         className="mb-4 flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -277,4 +279,37 @@ function StatusCell({ a, toTreat }: { a: Anomaly; toTreat: boolean }) {
   const t = useT(anomaliesMessages);
   if (a.status === 'OPEN' && toTreat) return <Badge tone="gold">{t('status.toTreat')}</Badge>;
   return <Badge tone={a.status === 'OPEN' ? 'warn' : 'ok'}>{t(`status.${a.status}`)}</Badge>;
+}
+
+/** Chiffres clés : mêmes filtres que la liste (type, période), un statut par tuile ; plafond de 500 (NFR-001). */
+function KpiTiles({
+  eventId,
+  kind,
+  period,
+}: {
+  eventId: string;
+  kind: Anomaly['kind'] | '';
+  period: { from?: string; to?: string };
+}) {
+  const t = useT(anomaliesMessages);
+  const tc = useCommonT();
+  const filters = { event_id: eventId, kind: kind || undefined, from: period.from, to: period.to };
+  const open = useBoundedCount('listAnomalies', { ...filters, status: 'OPEN' });
+  const resolved = useBoundedCount('listAnomalies', { ...filters, status: 'RESOLVED' });
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md" data-testid="anomalies-kpi">
+      {[
+        { id: 'open', label: t('kpi.open'), q: open },
+        { id: 'resolved', label: t('kpi.resolved'), q: resolved },
+      ].map(({ id, label, q }) => (
+        <div key={id} className="rounded-r2 border border-line bg-surface p-3">
+          <div className="text-xs text-ink3">{label}</div>
+          <div className="mt-1 text-xl font-semibold text-ink" data-testid={`kpi-${id}`}>
+            {q.data ? formatBounded(q.data, tc) : '—'}
+          </div>
+          {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
+        </div>
+      ))}
+    </div>
+  );
 }

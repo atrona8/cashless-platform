@@ -16,12 +16,15 @@ import { Loading } from '@/features/events/loading';
 import { Uv } from '@/components/uv';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
-import { useLocale, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { csvSeparatorFor, downloadCsv, toCsv, type CsvColumn } from '@/lib/csv';
+import { formatDateTime } from '@/lib/format';
 import { localToUtcIso } from '@/features/events/zoned';
 import { useEvent } from '@/features/events/use-event';
 import { salesMessages } from './messages';
 import { ShortId } from './short-id';
 import { ObjectLabel } from '@/components/object-label';
+import { useSaleFilterData } from './use-sale-filters';
 
 type SaleRow = Ok<'listEventSales'>['data'][number];
 type SaleStatus = SaleRow['status'];
@@ -50,6 +53,30 @@ function NoEvent() {
   );
 }
 
+const SELECT_CLASS =
+  'mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+
+/** « nom · 8 car. » quand le nom est connu, sinon l'identifiant abrégé. */
+function NamedId({ id, name }: { id: string | null | undefined; name?: string }) {
+  if (!id || !name) return <ShortId id={id} />;
+  return <span title={id}>{`${name} · ${id.slice(0, 8)}`}</span>;
+}
+
+function slug(text: string): string {
+  const s = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s || 'evenement';
+}
+
+function stamp(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
 function SalesTable({ eventId }: { eventId: string }) {
   const t = useT(salesMessages);
   const locale = useLocale();
@@ -58,18 +85,69 @@ function SalesTable({ eventId }: { eventId: string }) {
   const [status, setStatus] = useState<SaleStatus | ''>('');
   const [fromDraft, setFromDraft] = useState('');
   const [toDraft, setToDraft] = useState('');
+  const [posId, setPosId] = useState('');
+  const [vendorId, setVendorId] = useState('');
+  const filters = useSaleFilterData(eventId);
+  const tc = useCommonT();
   const [period, setPeriod] = useState<{ from?: string; to?: string }>({});
 
   const list = useCursorList<SaleRow>(
     'listEventSales',
-    { event_id: eventId, status: status || undefined, from: period.from, to: period.to },
+    {
+      event_id: eventId,
+      status: status || undefined,
+      pos_id: posId || undefined,
+      vendor_id: vendorId || undefined,
+      from: period.from,
+      to: period.to,
+    },
     { limit: 50 },
   );
   const firstLoad = list.loading && list.items.length === 0;
 
+  // Colonnes de l'export : liste fermée, identique aux colonnes affichées (NFR-003 : rien de plus).
+  const csvColumns: CsvColumn<SaleRow>[] = [
+    { header: t('col.date'), value: (s) => formatDateTime(s.occurred_at, timeZone, locale) },
+    { header: t('col.amount'), value: (s) => Number(s.amount) },
+    {
+      header: t('col.pos'),
+      value: (s) => (s.pos_id ? (filters.posNames.get(s.pos_id) ?? s.pos_id) : null),
+    },
+    { header: t('col.merchant'), value: (s) => s.merchant_id },
+    {
+      header: t('col.vendor'),
+      value: (s) => (s.vendor_id ? (filters.vendorNames.get(s.vendor_id) ?? s.vendor_id) : null),
+    },
+    { header: t('col.device'), value: (s) => s.device_id },
+    { header: t('col.channel'), value: (s) => t(`channel.${s.channel}`) },
+    { header: t('col.status'), value: (s) => t(`status.${s.status}`) },
+  ];
+  const exportCsv = (): void => {
+    const name = `ventes-${slug(event.data?.name ?? '')}-${stamp(new Date())}.csv`;
+    downloadCsv(name, toCsv(list.items, csvColumns, { separator: csvSeparatorFor(locale) }));
+  };
+
   return (
     <>
-      <PageHeader title={t('list.title')} subtitle={event.data ? event.data.name : undefined} />
+      <PageHeader
+        title={t('list.title')}
+        subtitle={event.data ? event.data.name : undefined}
+        actions={
+          <div className="flex flex-col items-end gap-1">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={list.loading || list.items.length === 0}
+              onClick={exportCsv}
+            >
+              {tc('csv.export')}
+            </Button>
+            {list.hasMore && list.items.length > 0 ? (
+              <p className="text-xs text-ink3">{tc('csv.capped', { count: list.items.length })}</p>
+            ) : null}
+          </div>
+        }
+      />
       <form
         className="mb-4 flex flex-wrap items-end gap-3 rounded-r2 border border-line bg-surface p-3"
         onSubmit={(e) => {
@@ -84,7 +162,7 @@ function SalesTable({ eventId }: { eventId: string }) {
           <Label htmlFor="sales-status">{t('filter.status')}</Label>
           <select
             id="sales-status"
-            className="mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className={SELECT_CLASS}
             value={status}
             onChange={(e) => setStatus(e.target.value as SaleStatus | '')}
           >
@@ -93,6 +171,45 @@ function SalesTable({ eventId }: { eventId: string }) {
             <option value="REVERSED">{t('status.REVERSED')}</option>
           </select>
         </div>
+        {filters.posEnabled ? (
+          <div>
+            <Label htmlFor="sales-pos">{t('filter.pos')}</Label>
+            <select
+              id="sales-pos"
+              className={SELECT_CLASS}
+              value={posId}
+              onChange={(e) => setPosId(e.target.value)}
+            >
+              <option value="">{t('filter.allPos')}</option>
+              {filters.posOptions.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+            {filters.posPartial ? (
+              <p className="mt-1 text-xs text-ink3">{t('filter.posPartial')}</p>
+            ) : null}
+          </div>
+        ) : null}
+        {filters.vendorEnabled ? (
+          <div>
+            <Label htmlFor="sales-vendor">{t('filter.vendor')}</Label>
+            <select
+              id="sales-vendor"
+              className={SELECT_CLASS}
+              value={vendorId}
+              onChange={(e) => setVendorId(e.target.value)}
+            >
+              <option value="">{t('filter.allVendors')}</option>
+              {filters.vendorOptions.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         <div>
           <Label htmlFor="sales-from">{t('filter.from')}</Label>
           <Input
@@ -114,7 +231,7 @@ function SalesTable({ eventId }: { eventId: string }) {
         <Button type="submit" variant="secondary">
           {t('filter.apply')}
         </Button>
-        {period.from || period.to ? (
+        {period.from || period.to || posId || vendorId ? (
           <Button
             type="button"
             variant="ghost"
@@ -122,6 +239,8 @@ function SalesTable({ eventId }: { eventId: string }) {
               setFromDraft('');
               setToDraft('');
               setPeriod({});
+              setPosId('');
+              setVendorId('');
             }}
           >
             {t('filter.reset')}
@@ -160,7 +279,16 @@ function SalesTable({ eventId }: { eventId: string }) {
                 </span>
               ),
             },
-            { key: 'pos', header: t('col.pos'), cell: (s) => <ShortId id={s.pos_id} /> },
+            {
+              key: 'pos',
+              header: t('col.pos'),
+              cell: (s) => (
+                <NamedId
+                  id={s.pos_id}
+                  name={s.pos_id ? filters.posNames.get(s.pos_id) : undefined}
+                />
+              ),
+            },
             {
               key: 'merchant',
               header: t('col.merchant'),
@@ -171,7 +299,16 @@ function SalesTable({ eventId }: { eventId: string }) {
                   <ShortId id={s.merchant_id} />
                 ),
             },
-            { key: 'vendor', header: t('col.vendor'), cell: (s) => <ShortId id={s.vendor_id} /> },
+            {
+              key: 'vendor',
+              header: t('col.vendor'),
+              cell: (s) => (
+                <NamedId
+                  id={s.vendor_id}
+                  name={s.vendor_id ? filters.vendorNames.get(s.vendor_id) : undefined}
+                />
+              ),
+            },
             {
               key: 'device',
               header: t('col.device'),

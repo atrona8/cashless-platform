@@ -37,5 +37,10 @@
   "line.label": "Label",
   "line.quantity": "Quantity",
   "line.unit": "Unit price",
-  "line.total": "Total"
+  "line.total": "Total",
+  "filter.pos": "Point of sale",
+  "filter.vendor": "Vendor",
+  "filter.allPos": "All",
+  "filter.allVendors": "All",
+  "filter.posPartial": "Point of sale list is partial."
 }

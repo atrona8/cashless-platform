@@ -68,5 +68,7 @@
   "detail.classification": "Classement",
   "detail.none": "—",
   "detail.pending": "Demande d'approbation créée : l'anomalie n'est pas encore classée.",
-  "detail.pending.link": "Voir la demande"
+  "detail.pending.link": "Voir la demande",
+  "kpi.open": "Ouvertes",
+  "kpi.resolved": "Traitées"
 }

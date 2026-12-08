@@ -238,7 +238,11 @@ describe('sélecteur d’événement', () => {
     );
     await screen.findByLabelText('Choisir un événement');
     await screen.findAllByText('Festival du Lac');
-    const calls = mockGet.mock.calls.filter(([op]) => op === 'listEvents');
+    // La liste ajoute (14g) une lecture de comptage par statut, toujours filtrée par `status` ; la lecture non
+    // filtrée reste unique, partagée par le sélecteur et l'écran des événements.
+    const calls = mockGet.mock.calls.filter(
+      ([op, params]) => op === 'listEvents' && (params as { status?: string }).status === undefined,
+    );
     expect(calls).toHaveLength(1);
     expect(calls[0]![1]).toMatchObject({ operator_id: DEMO_OPERATOR_ID });
   });

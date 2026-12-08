@@ -68,5 +68,7 @@
   "detail.classification": "Classification",
   "detail.none": "—",
   "detail.pending": "Approval request created: the anomaly is not classified yet.",
-  "detail.pending.link": "View the request"
+  "detail.pending.link": "View the request",
+  "kpi.open": "Open",
+  "kpi.resolved": "Handled"
 }

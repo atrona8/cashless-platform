@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/data-table';
@@ -14,10 +15,13 @@ import { Label } from '@/components/ui/label';
 import { Loading } from './loading';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
-import { useLocale, useT } from '@/lib/i18n';
+import { bffGet } from '@/lib/api/bff-client';
+import { boundedCount, formatBounded } from '@/lib/api/bounded-count';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { useIsOrganizer } from './event-overview';
 import { eventsMessages } from './messages';
+import { nextStatus } from './next-step';
 import { EVENT_STATUSES, eventStatusTone, type EventStatus } from './status';
 
 type EventRow = Ok<'getEvent'>;
@@ -55,6 +59,8 @@ function EventsTable({ operatorId }: { operatorId: string }) {
     status: status || undefined,
   });
 
+  const conditions = useNextConditions(list.items);
+
   return (
     <>
       <PageHeader
@@ -70,6 +76,7 @@ function EventsTable({ operatorId }: { operatorId: string }) {
           ) : undefined
         }
       />
+      <StatusKpis operatorId={operatorId} selected={status} onSelect={setStatus} />
       <div className="mb-4 flex items-end gap-3">
         <div>
           <Label htmlFor="events-status">{t('filter.status')}</Label>
@@ -135,6 +142,17 @@ function EventsTable({ operatorId }: { operatorId: string }) {
               header: t('col.organizer'),
               cell: (e) => <ObjectLabel type="organizer" id={e.organizer_id} />,
             },
+            ...(can('getEventStatusConditions')
+              ? [
+                  {
+                    key: 'next',
+                    header: t('list.col.next'),
+                    cell: (e: EventRow) => (
+                      <NextStepCell ev={e} state={conditions.get(e.event_id)} />
+                    ),
+                  },
+                ]
+              : []),
             { key: 'tz', header: t('col.timezone'), cell: (e) => e.timezone },
             { key: 'cur', header: t('col.currency'), cell: (e) => e.currency },
           ]}
@@ -142,5 +160,108 @@ function EventsTable({ operatorId }: { operatorId: string }) {
       ) : null}
       <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
     </>
+  );
+}
+
+type ConditionRows = Ok<'getEventStatusConditions'>;
+interface CondState {
+  loading: boolean;
+  error: boolean;
+  rows?: ConditionRows;
+}
+
+/** Une lecture par ligne affichée (50 au plus), clé partagée avec la vue d'ensemble ; aucune pour CLOSED. */
+function useNextConditions(items: EventRow[]): Map<string, CondState> {
+  const { operatorId, can } = useStaff();
+  const allowed = can('getEventStatusConditions');
+  const targets = items.map((e) => ({ e, to: nextStatus(e.status) }));
+  const results = useQueries({
+    queries: targets.map(({ e, to }) => ({
+      queryKey: ['event-overview', 'conditions', operatorId, { event_id: e.event_id, to }],
+      queryFn: () =>
+        bffGet<ConditionRows>('getEventStatusConditions', {
+          operator_id: operatorId,
+          event_id: e.event_id,
+          to: to ?? undefined,
+        }),
+      enabled: allowed && to !== null,
+      staleTime: 60_000,
+    })),
+  });
+  const out = new Map<string, CondState>();
+  targets.forEach(({ e }, i) => {
+    const r = results[i];
+    if (!r) return;
+    out.set(e.event_id, {
+      loading: r.isPending && r.fetchStatus !== 'idle',
+      error: r.isError,
+      rows: Array.isArray(r.data) ? r.data : undefined,
+    });
+  });
+  return out;
+}
+
+function NextStepCell({ ev, state }: { ev: EventRow; state: CondState | undefined }) {
+  const t = useT(eventsMessages);
+  const next = nextStatus(ev.status);
+  if (!next) return <>—</>;
+  if (!state || state.loading) return <>…</>;
+  if (state.error || !state.rows) return <span title={t('list.next.unavailable')}>—</span>;
+  const missing = state.rows.filter((c) => c.met === false).length;
+  return (
+    <span>
+      {t(`status.${next}`)}
+      {' · '}
+      {missing === 0 ? t('list.next.ready') : t('list.next.missing', { count: missing })}
+    </span>
+  );
+}
+
+const KPI_CLASS =
+  'rounded-r2 border border-line bg-surface px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
+
+/** Chiffres par statut : comptés par l'API avec le même filtre que la liste, jamais sur la page affichée. */
+function StatusKpis({
+  operatorId,
+  selected,
+  onSelect,
+}: {
+  operatorId: string;
+  selected: EventStatus | '';
+  onSelect: (s: EventStatus | '') => void;
+}) {
+  const t = useT(eventsMessages);
+  const tc = useCommonT();
+  const results = useQueries({
+    queries: EVENT_STATUSES.map((s) => ({
+      queryKey: ['bounded', 'listEvents', { operator_id: operatorId, status: s }, 'count'],
+      queryFn: () => boundedCount('listEvents', { operator_id: operatorId, status: s }),
+      staleTime: 30_000,
+    })),
+  });
+  return (
+    <section aria-label={t('list.kpi.title')} className="mb-4">
+      <h2 className="mb-2 text-sm font-medium text-ink2">{t('list.kpi.title')}</h2>
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-6">
+        {EVENT_STATUSES.map((s, i) => {
+          const r = results[i];
+          return (
+            <li key={s}>
+              <button
+                type="button"
+                className={`${KPI_CLASS} w-full ${selected === s ? 'border-ink' : ''}`}
+                aria-pressed={selected === s}
+                onClick={() => onSelect(selected === s ? '' : s)}
+              >
+                <span className="block text-[13px] text-ink2">{t(`status.${s}`)}</span>
+                <span className="mt-1 block font-figures text-2xl/8 font-semibold text-ink">
+                  {r?.data ? formatBounded(r.data, tc) : r?.isError ? '—' : '…'}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

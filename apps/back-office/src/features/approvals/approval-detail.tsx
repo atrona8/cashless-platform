@@ -15,6 +15,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { STATUS_TONES } from './approvals-screen';
 import { DecisionPanel } from './decision-panel';
+import { effectText } from './effects';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 import { ObjectLabel } from '@/components/object-label';
 
@@ -109,6 +110,40 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
           note: a.decision_note ?? undefined,
         }}
       />
+      <Card className="mb-4">
+        <CardHeader>
+          <CardTitle>{t('context.title')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <section aria-labelledby="ctx-conditions">
+            <h3 id="ctx-conditions" className="text-sm font-semibold">
+              {t('context.conditions')}
+            </h3>
+            <div className="mt-1 text-sm">
+              <KeyValueList
+                items={[
+                  { label: t('context.target'), value: a.target_id ?? none },
+                  {
+                    label: t('col.author'),
+                    value: <ObjectLabel type="user" id={a.requested_by} />,
+                  },
+                  { label: t('col.requestedAt'), value: when(a.requested_at) },
+                  { label: t('col.expiresAt'), value: when(a.expires_at) },
+                ]}
+              />
+              <div className="mt-2">
+                <KeyValues value={a.payload} />
+              </div>
+            </div>
+          </section>
+          <section aria-labelledby="ctx-effect" className="mt-4">
+            <h3 id="ctx-effect" className="text-sm font-semibold">
+              {t(a.status === 'PENDING' ? 'context.effect' : 'context.effectPast')}
+            </h3>
+            <p className="mt-1 text-sm text-ink2">{effectText(t, a.action)}</p>
+          </section>
+        </CardContent>
+      </Card>
       <DecisionPanel request={a} />
       <Card>
         <CardHeader>
@@ -145,10 +180,6 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
               { label: t('f.failureReason'), value: a.failure_reason ?? none },
             ]}
           />
-          <h3 className="mt-4 text-sm font-semibold">{t('f.payload')}</h3>
-          <div className="mt-1 text-sm">
-            <KeyValues value={a.payload} />
-          </div>
           {a.result ? (
             <>
               <h3 className="mt-4 text-sm font-semibold">{t('f.result')}</h3>

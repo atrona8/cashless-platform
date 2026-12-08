@@ -121,5 +121,15 @@
   "overview.devices.none": "No devices for this event.",
   "overview.devices.more": "More devices exist: see the full list.",
   "overview.devices.all": "See the full list",
-  "overview.cardError": "This card could not be loaded."
+  "overview.cardError": "This card could not be loaded.",
+  "overview.salesByHour": "Sales per hour",
+  "overview.todo": "To do",
+  "overview.todo.none": "Nothing to do.",
+  "overview.todo.anomalies": "{count} open anomalies",
+  "overview.todo.condition": "Condition not met: {code} {detail}",
+  "list.kpi.title": "Events by status",
+  "list.col.next": "Next step",
+  "list.next.ready": "Ready",
+  "list.next.missing": "{count} conditions missing",
+  "list.next.unavailable": "Conditions unavailable for this event."
 }
