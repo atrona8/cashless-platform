@@ -1621,6 +1621,42 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14h — Back-office, ajouts au contrat pour les écrans manquants (décision du porteur du 08/12/2026)
+
+> Dépend de : mission 14g (`feat/back-office-restes`). Décisions du porteur du 08/12/2026, en réponse à la liste des
+> écrans non servables : ajouts **rétrocompatibles** au contrat et un seul élargissement de droit, borné.
+> **Périmètre** :
+> - **Commerçant** (MCH-01, MCH-02 sans impasse, MCH-07) : une lecture dédiée des événements où le commerçant participe
+>   (type `listMerchantEvents`), et non l'ouverture de `listEvents` ; tableau de bord du commerçant à partir de ses
+>   ventes ; relevés par événement (`getPartyStatement`) depuis cette liste.
+> - **Superviseur** (SUP-01 à SUP-07) : `listDevices` et `getDevice` ouvertes en lecture au rôle `SUPERVISOR`, bornées
+>   à l'événement qu'il supervise (`x-roles` + test de borne qui échoue si la borne s'élargit) ; opérations nouvelles
+>   « appels des stands » (liste, prise en charge, clôture) et « personnel bloqué » (liste, déblocage par le chemin
+>   existant du PIN) ; poste de supervision.
+> - **Journal d'audit** (COM-06) : lecture paginée et filtrée de `audit_log` (migration 0004), export CSV, réservée aux
+>   administrateurs de la plateforme et du prestataire, bornée à leur périmètre.
+> - **Mon compte** (COM-07) : profil et sessions de la personne connectée ; mot de passe et double authentification par
+>   la console de compte Keycloak, aucun secret ne transite par l'API.
+> - **Plateforme** (PLT-07 versements de redevance à valider ou bloquer, PLT-08 calendriers de jours ouvrés, PLT-09
+>   fournisseur d'identité et compte SMS) : **la liste exacte des opérations est soumise au porteur avant d'être codée**.
+> **Hors périmètre, à reposer au porteur** : MCH-06 (`setCatalogPolicy` refusée au `MERCHANT_ADMIN`), MCH-08
+> (`grantRole` par le commerçant), SUP-08 (demande d'annulation de vente). **Sécurité** : chaque opération nouvelle a
+> son `x-roles`, sa politique de tenant et son test de borne ; l'audit n'expose ni PIN, ni secret, ni donnée de
+> paiement ; relecture humaine des droits de la base (CLAUDE.md, règle 4).
+
+- [ ] /spec-kitty.specify Back-office, ajouts au contrat décidés le 08/12/2026 : lecture des événements du commerçant,
+  terminaux en lecture au superviseur (bornés), appels des stands, personnel bloqué, journal d'audit, Mon compte,
+  plateforme (liste soumise avant code).
+- [ ] /spec-kitty.plan Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
+  rétrocompatible (`tools/contract-stability`).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug-14h>
+- [ ] /spec-kitty.review --mission <slug-14h>
+- [ ] /spec-kitty.accept --mission <slug-14h>
+- [ ] spec-kitty consolidate --mission <slug-14h>
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.

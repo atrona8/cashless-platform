@@ -793,6 +793,14 @@ ADR des patchs renumérotés 243 à 306. Puis :
   suivante (ORG-01), blocs de contexte du détail d'une demande à deux (COM-05). L'export ne contient que ce que l'écran
   affiche, sans donnée personnelle de festivalier. Les écrans qui exigent une décision (commerçant sans accès à ses
   événements, superviseur, audit, Mon compte, plateforme) restent hors de ce lot et sont soumis au porteur.
+- **Back-office, ajouts au contrat pour les écrans manquants (mission 14h, décision du porteur du 08/12/2026)** :
+  le commerçant lit les événements où il participe par une opération dédiée (tableau de bord, ventes, relevés) ; le
+  superviseur lit les terminaux de son événement (droit élargi en lecture seule, borné à l'événement), traite les
+  appels des stands et débloque le personnel bloqué ; journal d'audit consultable et exportable par les
+  administrateurs, dans leur périmètre ; page Mon compte (profil, sessions ; mot de passe et double authentification
+  par Keycloak) ; écrans plateforme de la redevance, des calendriers de jours ouvrés et de l'identité et des SMS, dont
+  la liste d'opérations est validée par le porteur avant d'être codée. Restent à trancher : catalogue autorisé par le
+  commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08).
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

@@ -50,6 +50,7 @@
 | 07/12/2026 | Mission 14f élargie aux écrans restants du prestataire (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API), décision du porteur | Paragraphe « Back-office, mise en place et argent (mission 14f) » | Oui (mission 14f, entrée élargie) |
 | 07/12/2026 | Mission 14g `back-office-restes-servables-01M993VC` (autonomie accordée par le porteur) : écrans partiels servables sur l'existant (MCH-02, MCH-03, ORG-01, ORG-03, ORG-15, COM-05) | Paragraphe « Back-office, restes servables sur l'existant (mission 14g) » | Oui (mission 14g) |
 | 07/12/2026 | Plan de la 14f : reports vers les missions H (contrôles d'usage de `customer_app_mode`, liaisons et comptes de l'app, défaut « le plus large permis »), E (code d'activation d'un caissier) et 13 (anneau `SMTP_KEYRING` à passer sous KMS avec l'hébergement, écart accepté DM `01M985VDHS3K4H731M0WV60XRA`) | Paragraphe « Back-office, mise en place et argent (mission 14f) », §8 H et E ; PROMPTS : 14f, H, E, 13 | Oui (mis à jour) |
+| 08/12/2026 | Mission 14h : ajouts au contrat pour les écrans manquants du back-office (décisions du porteur du 08/12/2026 : commerçant, superviseur, audit, Mon compte, plateforme) | Périmètre fonctionnel, back-office (paragraphe « mission 14h ») | Oui (« Mission 14h ») |
 
 ## Documents globaux
 
