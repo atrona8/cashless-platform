@@ -1646,10 +1646,10 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.plan (08/12/2026, `2ceb96499`, artefacts `08c4188d8` ; DM : plateforme limitée à ses lignes d'audit ; aucune migration) Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
   rétrocompatible (`tools/contract-stability`).
 - [x] /spec-kitty.tasks (08/12/2026, `3b37bc311` ; 9 lots, 38 sous-tâches, lanes a à i ; interfaces et fiche `9b1efd07e`)
-- [ ] spec-kitty next --agent claude --mission back-office-ajouts-contrat-01M99TK8
-- [ ] /spec-kitty.review --mission back-office-ajouts-contrat-01M99TK8
-- [ ] /spec-kitty.accept --mission back-office-ajouts-contrat-01M99TK8
-- [ ] spec-kitty consolidate --mission back-office-ajouts-contrat-01M99TK8
+- [x] spec-kitty next --agent claude --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026 : 9 lots implémentés, analyse `d7e32c639`)
+- [x] /spec-kitty.review --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026 : 9 lots approuvés par des relecteurs distincts ; addendum post-review `e1cf26b80`)
+- [x] /spec-kitty.accept --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026, `8e6e8fc4b`)
+- [x] spec-kitty consolidate --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026, squash `2074b5241` sur feat/back-office-ajouts-contrat ; PR vers main à ouvrir après la batterie complète)
 
 ---
 
