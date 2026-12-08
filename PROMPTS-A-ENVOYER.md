@@ -1637,8 +1637,13 @@ vendeurs et le catalogue : la mission les ajoute.
 >   administrateurs de la plateforme et du prestataire, bornée à leur périmètre.
 > - **Mon compte** (COM-07) : profil et sessions de la personne connectée ; mot de passe et double authentification par
 >   la console de compte Keycloak, aucun secret ne transite par l'API.
-> - **Plateforme** (PLT-07 versements de redevance à valider ou bloquer, PLT-08 calendriers de jours ouvrés, PLT-09
->   fournisseur d'identité et compte SMS) : **la liste exacte des opérations est soumise au porteur avant d'être codée**.
+> - **Plateforme**, liste validée par le porteur le 08/12/2026, toutes réservées à `PLATFORM_ADMIN` :
+>   PLT-07 `listPlatformRoyaltyPayouts` (à valider, à payer, payés, bloqués), `approvePlatformRoyaltyPayout` et
+>   `blockPlatformRoyaltyPayout` (motif obligatoire), réauthentification et audit sur les deux écritures, une seule
+>   personne ; PLT-08 table des jours fermés par pays et trois opérations (lister, ajouter, retirer ; fixe ou à date
+>   variable), **sans effet sur les dates de versement** (branchement consigné pour la mission F) ; PLT-09 en lecture
+>   seule : `getPlatformIdentitySettings` (lu dans la configuration, aucun secret) et `listOperatorSmsAccounts`
+>   (compte propre ou de la plateforme, sans identifiant ni mot de passe).
 > **Hors périmètre, à reposer au porteur** : MCH-06 (`setCatalogPolicy` refusée au `MERCHANT_ADMIN`), MCH-08
 > (`grantRole` par le commerçant), SUP-08 (demande d'annulation de vente). **Sécurité** : chaque opération nouvelle a
 > son `x-roles`, sa politique de tenant et son test de borne ; l'audit n'expose ni PIN, ni secret, ni donnée de

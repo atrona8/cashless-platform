@@ -799,7 +799,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   appels des stands et débloque le personnel bloqué ; journal d'audit consultable et exportable par les
   administrateurs, dans leur périmètre ; page Mon compte (profil, sessions ; mot de passe et double authentification
   par Keycloak) ; écrans plateforme de la redevance, des calendriers de jours ouvrés et de l'identité et des SMS, dont
-  la liste d'opérations est validée par le porteur avant d'être codée. Restent à trancher : catalogue autorisé par le
+  la liste d’opérations a été validée par le porteur le 08/12/2026 (redevance : liste, valider, bloquer ; jours fermés sans effet sur les versements avant la mission F ; identité et SMS en lecture seule). Restent à trancher : catalogue autorisé par le
   commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08).
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
