@@ -13,5 +13,7 @@
   "purpose_tldr": "Le superviseur traite les appels des stands, la plateforme suit la redevance et tient les jours fermés par pays.",
   "slug": "back-office-appels-redevance-01M9ATR7",
   "target_branch": "feat/back-office-appels-redevance",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-08T13:49:58.302685+00:00"
 }
