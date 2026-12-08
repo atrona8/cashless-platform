@@ -2459,7 +2459,7 @@
   {
     "mission": "back-office-restes-servables-01M993VC",
     "titre_cas_usage": "Back-office, restes servables sur l'existant (14g)",
-    "statut": "revue terminée le 08/12/2026 (WP01 à WP05 approuvés, suite back-office 1804 tests verts) ; acceptation, consolidation et PR à venir",
+    "statut": "acceptée (300c5b1da) et consolidée sur feat/back-office-restes le 08/12/2026 (squash 9af9cdd43, n° 21) ; NFR-002 mesuré (p95 912 à 1055 ms) ; revue post-fusion et PR vers main en cours",
     "user_stories": [
       {
         "titre": "Ventes filtrées et exportées",

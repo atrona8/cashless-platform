@@ -14,8 +14,8 @@
 - `getVendor` n'est pas au relais : le nom du vendeur (liste et détail) se lit par `listVendors` borné, pour les seuls
   rôles qui l'ont (prestataire, commerçant). Relais inchangé (119 opérations).
 - Tuile « Traitées » (et non « Résolues ») pour rester cohérente avec le libellé `RESOLVED` de l'écran.
-- Classement : MCH-03, ORG-03, ORG-15, COM-05 servis ; MCH-02 partiel (accès du commerçant à ses événements, mission
-  14h) ; ORG-01 partiel (bouton « Nouvel événement » réservé à l'organisateur, décision de la 14e).
+- Classement : MCH-03, ORG-03, COM-05 servis ; ORG-15 partiel (tuile « compte d'attente » sans donnée au contrat,
+  revue post-fusion) ; MCH-02 partiel (accès du commerçant à ses événements, mission 14h) ; ORG-01 partiel (bouton « Nouvel événement » réservé à l'organisateur, décision de la 14e).
 - Textes « ce qui se passera » : 29 actions ; 7 restent prudents faute de description précise au contrat ;
   `PAYOUT` reformulé (le paiement se fait hors système). Libellés de 5 actions récentes ajoutés.
 - Correctif d'intégration : le test de la coque ne compte plus que la lecture `listEvents` non filtrée (les tuiles par

@@ -1614,10 +1614,10 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.plan (07/12/2026 ; aucune DM, aucun écart de sécurité ; relais, contrat et droits inchangés) Même pile que la 14b à la 14f (`docs/08-pile-logicielle.md`) ; relais inchangé sauf lecture déjà
   permise ; export CSV côté navigateur, sans donnée personnelle de festivalier.
 - [x] /spec-kitty.tasks (08/12/2026, `5ea8472a1` ; 5 lots : aides, ventes, événement, anomalies et demandes, carte ; fiche `docs/passation-bo14g/`)
-- [ ] spec-kitty next --agent claude --mission back-office-restes-servables-01M993VC
-- [ ] /spec-kitty.review --mission back-office-restes-servables-01M993VC
-- [ ] /spec-kitty.accept --mission back-office-restes-servables-01M993VC
-- [ ] spec-kitty consolidate --mission back-office-restes-servables-01M993VC
+- [x] spec-kitty next --agent claude --mission back-office-restes-servables-01M993VC (08/12/2026 ; 5 lots, relecteurs distincts, 1 correctif d'intégration `deec85707`)
+- [x] /spec-kitty.review --mission back-office-restes-servables-01M993VC (08/12/2026 ; WP01 à WP05 approuvés, aucun bloquant)
+- [x] /spec-kitty.accept --mission back-office-restes-servables-01M993VC (08/12/2026, `300c5b1da` ; matrice 25/25, NFR-002 mesuré en vrai)
+- [x] spec-kitty consolidate --mission back-office-restes-servables-01M993VC (08/12/2026, squash `9af9cdd43`, n° 21, 1er essai)
 
 ---
 

@@ -184,8 +184,8 @@
       "spec_index_a_jour": true
     },
     "back-office-restes-servables-01M993VC": {
-      "statut": "revue terminée le 08/12/2026 (WP01 à WP05 approuvés, suite back-office 1804 tests verts) ; acceptation, consolidation et PR à venir",
-      "verifie_le": "2026-12-08T03:30:00Z",
+      "statut": "acceptée (300c5b1da) et consolidée sur feat/back-office-restes le 08/12/2026 (squash 9af9cdd43, n° 21) ; NFR-002 mesuré (p95 912 à 1055 ms) ; revue post-fusion et PR vers main en cours",
+      "verifie_le": "2026-12-08T04:30:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
