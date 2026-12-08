@@ -63,10 +63,10 @@
     "profile": "COM",
     "title_fr": "Journal d’audit",
     "title_en": "Audit log",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["opération absente du contrat : journal d'audit (lecture, filtres, export CSV)"],
+    "classement": "partiel",
+    "route": "/[locale]/audit",
+    "operations": ["listAuditEvents"],
+    "manques": ["lecture croisée de l'audit par la plateforme absente (mission P, OP-N286)"],
     "nav": {
       "group": "control",
       "order": 1,
@@ -78,12 +78,10 @@
     "profile": "COM",
     "title_fr": "Mon compte",
     "title_en": "My account",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/account",
     "operations": [],
-    "manques": [
-      "aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée"
-    ],
+    "manques": [],
     "nav": null
   },
   {
@@ -94,7 +92,9 @@
     "classement": "manquant",
     "route": null,
     "operations": [],
-    "manques": ["aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner"],
+    "manques": [
+      "aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner"
+    ],
     "nav": null
   },
   {
@@ -216,10 +216,10 @@
     "profile": "PLT",
     "title_fr": "Identité et SMS",
     "title_en": "Identity and SMS",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["opération absente du contrat : fournisseur d'identité et compte SMS"],
+    "classement": "partiel",
+    "route": "/[locale]/platform/identity",
+    "operations": ["getPlatformIdentitySettings"],
+    "manques": ["compte SMS par prestataire absent (OP-N287)"],
     "nav": {
       "group": "main",
       "order": 5,
@@ -234,7 +234,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["grantRole", "revokeRole"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"
+    ],
     "nav": null
   },
   {
@@ -245,7 +247,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["getDeskDebt", "requestDeskDebtWriteoff"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
+    ],
     "nav": null
   },
   {
@@ -424,7 +428,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["grantRole", "revokeRole"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"
+    ],
     "nav": null
   },
   {
@@ -435,7 +441,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["requestWalletUnblock"],
-    "manques": ["aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner"],
+    "manques": [
+      "aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner"
+    ],
     "nav": null
   },
   {
@@ -446,7 +454,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["revokeKycVerification"],
-    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "manques": [
+      "aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"
+    ],
     "nav": null
   },
   {
@@ -456,8 +466,15 @@
     "title_en": "App ledger reconciliation",
     "classement": "manquant",
     "route": null,
-    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "operations": [
+      "importAccountStatement",
+      "listStatementLines",
+      "matchStatementLine",
+      "getLedgerReconciliation"
+    ],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
+    ],
     "nav": null
   },
   {
@@ -468,7 +485,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["listFeeRules", "createFeeRule", "replaceFeeRule"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
+    ],
     "nav": null
   },
   {
@@ -479,9 +498,7 @@
     "classement": "partiel",
     "route": "/[locale]/events",
     "operations": ["listEvents", "getEventStatusConditions"],
-    "manques": [
-      "le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"
-    ],
+    "manques": ["le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"],
     "nav": {
       "group": "main",
       "order": 7,
@@ -688,7 +705,9 @@
     "classement": "partiel",
     "route": "/[locale]/anomalies",
     "operations": ["listAnomalies", "classifyAnomaly"],
-    "manques": ["tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur)"],
+    "manques": [
+      "tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur)"
+    ],
     "nav": {
       "group": "event",
       "order": 5,
@@ -770,7 +789,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["revokeKycVerification"],
-    "manques": ["aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"],
+    "manques": [
+      "aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"
+    ],
     "nav": null
   },
   {
@@ -780,8 +801,16 @@
     "title_en": "Statement reconciliation",
     "classement": "manquant",
     "route": null,
-    "operations": ["importAccountStatement", "listStatementLines", "matchStatementLine", "getLedgerReconciliation", "getEventRemainingBalances"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "operations": [
+      "importAccountStatement",
+      "listStatementLines",
+      "matchStatementLine",
+      "getLedgerReconciliation",
+      "getEventRemainingBalances"
+    ],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
+    ],
     "nav": null
   },
   {
@@ -792,7 +821,9 @@
     "classement": "manquant",
     "route": null,
     "operations": ["requestCashDeposit"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
+    ],
     "nav": null
   },
   {
@@ -800,10 +831,10 @@
     "profile": "SUP",
     "title_fr": "Poste de supervision",
     "title_en": "Supervision desk",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["aucune page ; opération absente du contrat : appels des stands"],
+    "classement": "partiel",
+    "route": "/[locale]/supervision",
+    "operations": ["listDevices", "listEventBlockedVendors"],
+    "manques": ["appels des stands : opération absente du contrat (mission 14i)"],
     "nav": {
       "group": "main",
       "order": 0,
@@ -830,12 +861,10 @@
     "profile": "SUP",
     "title_fr": "Terminaux de l’événement",
     "title_en": "Event terminals",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
-    "operations": [],
-    "manques": [
-      "listDevices est refusée au rôle SUPERVISOR (x-roles : OPERATOR_ADMIN, ORGANIZER_ADMIN) ; la liste du superviseur n'est pas servable"
-    ],
+    "operations": ["listDevices"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 2,
@@ -851,7 +880,7 @@
     "route": "/[locale]/devices/[deviceId]",
     "operations": ["getDevice", "suspendDevice", "revokeDevice", "reactivateDevice"],
     "manques": [
-      "getDevice est refusée au rôle SUPERVISOR (x-roles) ; actions non servies : demande de levée du numéro (waiveSeqGap), import du journal (importDeviceJournal)"
+      "demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis"
     ],
     "nav": null
   },
@@ -877,10 +906,10 @@
     "profile": "SUP",
     "title_fr": "Personnel bloqué",
     "title_en": "Blocked staff",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["opération absente du contrat : personnel bloqué et déblocage"],
+    "classement": "servi",
+    "route": "/[locale]/supervision/blocked-vendors",
+    "operations": ["listEventBlockedVendors"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 4,
@@ -924,8 +953,17 @@
     "title_en": "Customer wallet",
     "classement": "manquant",
     "route": null,
-    "operations": ["searchCustomerByPhone", "getWalletOverview", "getMediaAdmin", "blacklistMedia", "reportMediaLost", "recoverMedia"],
-    "manques": ["aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"],
+    "operations": [
+      "searchCustomerByPhone",
+      "getWalletOverview",
+      "getMediaAdmin",
+      "blacklistMedia",
+      "reportMediaLost",
+      "recoverMedia"
+    ],
+    "manques": [
+      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
+    ],
     "nav": null
   },
   {
@@ -933,32 +971,22 @@
     "profile": "MCH",
     "title_fr": "Tableau de bord du commerçant",
     "title_en": "Merchant dashboard",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["aucune page ; indicateurs du commerçant absents du contrat"],
-    "nav": {
-      "group": "main",
-      "order": 0,
-      "profiles": ["MCH"]
-    }
+    "classement": "servi",
+    "route": "/[locale]/merchant/events/[eventId]",
+    "operations": ["listEventSales", "listPointsOfSale"],
+    "manques": [],
+    "nav": null
   },
   {
     "id": "MCH-02",
     "profile": "MCH",
     "title_fr": "Ventes",
     "title_en": "Sales",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/sales",
     "operations": ["listEventSales", "listParticipations", "listPointsOfSale", "listVendors"],
-    "manques": [
-      "le commerçant n'atteint pas la liste sans événement : `listMerchantEvents`, mission 14h"
-    ],
-    "nav": {
-      "group": "main",
-      "order": 1,
-      "profiles": ["MCH"]
-    }
+    "manques": [],
+    "nav": null
   },
   {
     "id": "MCH-03",
@@ -1020,13 +1048,11 @@
     "title_fr": "Relevés et versements",
     "title_en": "Statements and payouts",
     "classement": "partiel",
-    "route": null,
+    "route": "/[locale]/merchant/events/[eventId]/statement",
     "operations": ["getPartyStatement"],
-    "manques": [
-      "relevé par événement dans BO-12 ; pas d'écran commerçant ni de versements du commerçant"
-    ],
+    "manques": ["versements du commerçant absents (hors périmètre de la mission 14h)"],
     "nav": {
-      "group": "main",
+      "group": "event",
       "order": 4,
       "profiles": ["MCH"]
     }
@@ -1257,5 +1283,21 @@
     "operations": ["getCashSession"],
     "manques": [],
     "nav": null
+  },
+  {
+    "id": "BO-14",
+    "profile": "MCH",
+    "hors_maquette": true,
+    "title_fr": "Mes événements",
+    "title_en": "My events",
+    "classement": "servi",
+    "route": "/[locale]/merchant",
+    "operations": ["listMerchantEvents"],
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 0,
+      "profiles": ["MCH"]
+    }
   }
 ]

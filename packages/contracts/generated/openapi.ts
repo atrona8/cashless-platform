@@ -243,8 +243,9 @@ export type paths = {
         /**
          * Lister les terminaux (back-office)
          * @description Terminaux du prestataire de la personne. Rôles : `OPERATOR_ADMIN` (tout le prestataire) ; `ORGANIZER_ADMIN`
-         *     (terminaux des événements de son organisateur). Aucune clé, aucune empreinte de certificat ni aucun jeton
-         *     n'est renvoyé. Pagination par curseur.
+         *     (terminaux des événements de son organisateur) ; `SUPERVISOR` (lecture seule : terminaux de l'événement de
+         *     son rattachement `EVENT` ; hors de cet événement : `404`). Aucune clé, aucune empreinte de certificat ni aucun
+         *     jeton n'est renvoyé. Pagination par curseur.
          */
         get: operations["listDevices"];
         put?: never;
@@ -267,8 +268,8 @@ export type paths = {
          * @description Statut, affectation, système, mode, téléphone personnel, version de l'app, niveau d'attestation, dernière
          *     présence, fin de validité du certificat client et historique des statuts. Jamais de clé publique, de clé
          *     d'accord, d'empreinte de certificat ni de jeton. Rôles : `OPERATOR_ADMIN` ; `ORGANIZER_ADMIN` pour un terminal
-         *     d'un événement de son organisateur. Terminal d'un autre prestataire ou hors du périmètre : `404` (réponse
-         *     neutre).
+         *     d'un événement de son organisateur ; `SUPERVISOR` (lecture seule) pour un terminal de l'événement de son
+         *     rattachement `EVENT`. Terminal d'un autre prestataire ou hors du périmètre : `404` (réponse neutre).
          */
         get: operations["getDevice"];
         put?: never;
@@ -1519,6 +1520,102 @@ export type paths = {
          *     Lecture seule. Réservé à `PLATFORM_ADMIN`.
          */
         get: operations["listIssuanceCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/merchants/{merchant_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les événements d'un commerçant (back-office)
+         * @description Événements auxquels le commerçant participe, du plus récent (début) au plus ancien ; les événements sans date
+         *     de début en dernier. Rôle : `MERCHANT_ADMIN` du commerçant. Commerçant hors du périmètre de la personne ou d'un
+         *     autre prestataire : `404` neutre. Filtre facultatif `status`. Aucune donnée financière ni du festivalier.
+         *     Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
+         */
+        get: operations["listMerchantEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/blocked-vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les vendeurs bloqués d'un événement (back-office)
+         * @description Vendeurs bloqués (`locked`, 5 PIN faux) des commerçants qui participent à l'événement, par nom puis par
+         *     identifiant. Rôles : `OPERATOR_ADMIN` du prestataire ; `SUPERVISOR` de l'événement de son rattachement
+         *     `EVENT`. Événement hors du périmètre ou d'un autre prestataire : `404` neutre. `locked_since` est l'heure de la
+         *     dernière ligne d'audit `VENDOR_LOCKED` du vendeur, `null` si elle est inconnue. Aucun PIN, aucune empreinte de
+         *     PIN ni aucun compteur d'échecs n'est renvoyé. Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
+         */
+        get: operations["listEventBlockedVendors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lire le journal d'audit (back-office)
+         * @description Lignes du journal d'audit, de la plus récente à la plus ancienne. Rôles : `OPERATOR_ADMIN` (les lignes de son
+         *     prestataire) ; `PLATFORM_ADMIN` (les lignes de la plateforme seulement, c'est-à-dire sans prestataire ; la
+         *     lecture croisée des lignes des prestataires par la plateforme est reportée à la mission P, ADR-327). Jamais
+         *     rendues : la chaîne d'intégrité (`chain_key`, `seq`, `prev_hash`, `row_hash`). Filtres : `from` (inclus) et `to`
+         *     (exclu), instants UTC ; `actor_id`, `action`, `object_type`, `object_id`. `before` et `after` sont rendus tels
+         *     qu'enregistrés (aucun secret n'y est écrit). Pagination par curseur ; curseur ou filtre invalide :
+         *     `422 VALIDATION_FAILED`.
+         */
+        get: operations["listAuditEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/identity-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Réglages d'identité et de SMS de la plateforme (lecture seule)
+         * @description Valeurs en vigueur de l'identité et des SMS de la plateforme : émetteur des jetons, nombre d'essais de PIN,
+         *     durée maximale et usage unique des jetons d'approbation, signataire des jetons de terminal, chaîne des
+         *     fournisseurs de SMS. Réservé à `PLATFORM_ADMIN`. Liste fermée : aucune clé, aucun mot de passe, aucun jeton ;
+         *     `per_operator_sms_account` vaut toujours `false` (le compte SMS par prestataire n'existe pas).
+         */
+        get: operations["getPlatformIdentitySettings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6220,6 +6317,113 @@ export type components = {
             data: components["schemas"]["Vendor"][];
             next_cursor?: string | null;
             has_more: boolean;
+        };
+        /** @description Événement auquel un commerçant participe (lecture, espace du commerçant). Aucune donnée financière. */
+        MerchantEvent: {
+            /** Format: uuid */
+            event_id: string;
+            /** Format: uuid */
+            participation_id: string;
+            name: string;
+            status: components["schemas"]["EventStatus"];
+            /** Format: date-time */
+            starts_at: string | null;
+            /** Format: date-time */
+            ends_at: string | null;
+            /** @description Fuseau IANA de l'événement. */
+            timezone: string | null;
+        };
+        MerchantEventPage: {
+            data: components["schemas"]["MerchantEvent"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        /**
+         * @description Vendeur bloqué d'un événement (lecture de la vue `vendor_public`). Ne contient jamais le PIN, son empreinte ni
+         *     le compteur d'échecs.
+         */
+        BlockedVendor: {
+            /** Format: uuid */
+            vendor_id: string;
+            display_name: string;
+            /** Format: uuid */
+            merchant_id: string;
+            /** @description Nom du commerçant du vendeur. */
+            merchant_name: string;
+            /**
+             * Format: date-time
+             * @description Heure de la dernière ligne d'audit `VENDOR_LOCKED` du vendeur ; `null` si elle est inconnue.
+             */
+            locked_since: string | null;
+        };
+        BlockedVendorPage: {
+            data: components["schemas"]["BlockedVendor"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        /**
+         * @description Ligne du journal d'audit. La chaîne d'intégrité (`chain_key`, `seq`, `prev_hash`, `row_hash`) n'est jamais
+         *     rendue.
+         */
+        AuditEvent: {
+            /** @description Identifiant de la ligne, en texte. */
+            audit_id: string;
+            /** Format: date-time */
+            occurred_at: string;
+            /**
+             * Format: uuid
+             * @description Auteur ; `null` pour une commande d'exploitation.
+             */
+            actor_id: string | null;
+            actor_role: string | null;
+            action: string;
+            object_type: string | null;
+            object_id: string | null;
+            /** @description État avant, tel qu'enregistré. */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /** @description État après, tel qu'enregistré. */
+            after: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: uuid */
+            approver_id: string | null;
+            origin: string | null;
+            /** Format: uuid */
+            request_id: string | null;
+        };
+        AuditEventPage: {
+            data: components["schemas"]["AuditEvent"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        /**
+         * @description Valeurs en vigueur de l'identité et des SMS de la plateforme. Liste fermée : jamais de clé, de mot de passe ni
+         *     de jeton.
+         */
+        PlatformIdentitySettings: {
+            /** Format: uri */
+            issuer: string;
+            /** @description Essais de PIN faux avant blocage du vendeur. */
+            vendor_pin_max_attempts: number;
+            /** @description Durée maximale (secondes) au-delà de laquelle l'API refuse un jeton d'approbation. */
+            approval_token_max_seconds: number;
+            /** @description Un jeton d'approbation ne sert qu'une fois (`jti` consommé). */
+            approval_token_single_use: boolean;
+            device_token_signer: {
+                /** @enum {string} */
+                provider: "KMS" | "FAKE";
+                /** @description Identifiant de la clé, jamais la clé. */
+                key_id: string;
+            };
+            /** @description Chaîne des fournisseurs de SMS de la plateforme (codes à usage unique), dans l'ordre d'essai. */
+            sms_providers: {
+                name: string;
+                fake: boolean;
+            }[];
+            /** @description Toujours `false` : le compte SMS par prestataire n'existe pas. */
+            per_operator_sms_account: boolean;
         };
         VendorCreate: {
             display_name: string;
@@ -14141,6 +14345,170 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listMerchantEvents: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Statut de l'événement. */
+                status?: components["schemas"]["EventStatus"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Commerçant du prestataire de la personne ; hors de son périmètre ou inconnu → `404`. */
+                merchant_id: components["parameters"]["VendorMerchantId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page d'événements du commerçant. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantEventPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    listEventBlockedVendors: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Événement du prestataire du chemin (sinon `404`). */
+                event_id: components["parameters"]["EventPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de vendeurs bloqués. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedVendorPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    listAuditEvents: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                /** @description Instant UTC de début, inclus. */
+                from?: string;
+                /** @description Instant UTC de fin, exclu. */
+                to?: string;
+                /** @description Auteur de l'action. */
+                actor_id?: string;
+                /** @description Code de l'action. */
+                action?: string;
+                /** @description Type de l'objet concerné. */
+                object_type?: string;
+                /** @description Identifiant de l'objet concerné. */
+                object_id?: string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de lignes d'audit. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getPlatformIdentitySettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Réglages en vigueur. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformIdentitySettings"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     requestWalletUnblock: {

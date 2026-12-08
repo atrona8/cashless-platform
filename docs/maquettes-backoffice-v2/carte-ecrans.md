@@ -10,15 +10,15 @@
 
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
-| COM Communs | 2 | 3 | 3 | 8 |
-| PLT Plateforme | 5 | 1 | 5 | 11 |
+| COM Communs | 3 | 4 | 1 | 8 |
+| PLT Plateforme | 5 | 2 | 4 | 11 |
 | OPE Prestataire | 10 | 1 | 5 | 16 |
 | ORG Organisateur | 16 | 3 | 3 | 22 |
-| SUP Superviseur | 1 | 2 | 6 | 9 |
-| MCH Commerçant | 3 | 2 | 3 | 8 |
-| **Total maquettes** | 37 | 12 | 25 | 74 |
+| SUP Superviseur | 3 | 3 | 3 | 9 |
+| MCH Commerçant | 5 | 1 | 2 | 8 |
+| **Total maquettes** | 42 | 14 | 18 | 74 |
 
-Entrées hors maquette (pages servies sans écran équivalent) : 13.
+Entrées hors maquette (pages servies sans écran équivalent) : 14.
 
 ## COM Communs
 
@@ -29,8 +29,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | COM-03 | Choisir un espace | partiel | — | — | rendu par le sélecteur d'espace de la coque, pas par une page dédiée |
 | COM-04 | Demandes d’approbation | servi | `/[locale]/approvals` | `listApprovalRequests` | — |
 | COM-05 | Détail d’une demande et décision | servi | `/[locale]/approvals/[approvalRequestId]` | `getApprovalRequest`, `approveApprovalRequest`, `rejectApprovalRequest` | — |
-| COM-06 | Journal d’audit | manquant | — | — | opération absente du contrat : journal d'audit (lecture, filtres, export CSV) |
-| COM-07 | Mon compte | manquant | — | — | aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée |
+| COM-06 | Journal d’audit | partiel | `/[locale]/audit` | `listAuditEvents` | lecture croisée de l'audit par la plateforme absente (mission P, OP-N286) |
+| COM-07 | Mon compte | servi | `/[locale]/account` | — | — |
 | COM-08 | Notifications | manquant | — | — | aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner |
 
 ## PLT Plateforme
@@ -45,7 +45,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | PLT-06 | Nouvelle version d’un profil de législation | servi | — | `createJurisdictionProfileVersion` | — |
 | PLT-07 | Redevance : versements à valider | manquant | — | — | opération absente du contrat : versements de redevance à valider ou bloquer |
 | PLT-08 | Calendriers des jours ouvrés | manquant | — | — | opération absente du contrat : calendriers de jours ouvrés |
-| PLT-09 | Identité et SMS | manquant | — | — | opération absente du contrat : fournisseur d'identité et compte SMS |
+| PLT-09 | Identité et SMS | partiel | `/[locale]/platform/identity` | `getPlatformIdentitySettings` | compte SMS par prestataire absent (OP-N287) |
 | PLT-10 | Administrateurs de la plateforme | manquant | — | `grantRole`, `revokeRole` | aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner |
 | PLT-11 | Dette du guichet | manquant | — | `getDeskDebt`, `requestDeskDebtWriteoff` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
 
@@ -101,12 +101,12 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| SUP-01 | Poste de supervision | manquant | — | — | aucune page ; opération absente du contrat : appels des stands |
+| SUP-01 | Poste de supervision | partiel | `/[locale]/supervision` | `listDevices`, `listEventBlockedVendors` | appels des stands : opération absente du contrat (mission 14i) |
 | SUP-02 | Appel d’un stand | manquant | — | — | opération absente du contrat : appels des stands (prise en charge, clôture) |
-| SUP-03 | Terminaux de l’événement | manquant | — | — | listDevices est refusée au rôle SUPERVISOR (x-roles : OPERATOR_ADMIN, ORGANIZER_ADMIN) ; la liste du superviseur n'est pas servable |
-| SUP-04 | Détail d’un terminal | partiel | `/[locale]/devices/[deviceId]` | `getDevice`, `suspendDevice`, `revokeDevice`, `reactivateDevice` | getDevice est refusée au rôle SUPERVISOR (x-roles) ; actions non servies : demande de levée du numéro (waiveSeqGap), import du journal (importDeviceJournal) |
+| SUP-03 | Terminaux de l’événement | servi | — | `listDevices` | — |
+| SUP-04 | Détail d’un terminal | partiel | `/[locale]/devices/[deviceId]` | `getDevice`, `suspendDevice`, `revokeDevice`, `reactivateDevice` | demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis |
 | SUP-06 | Bracelet : recherche et sortie de liste noire | partiel | — | `searchMedia`, `requestMediaReinstatement` | servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur |
-| SUP-07 | Personnel bloqué | manquant | — | — | opération absente du contrat : personnel bloqué et déblocage |
+| SUP-07 | Personnel bloqué | servi | `/[locale]/supervision/blocked-vendors` | `listEventBlockedVendors` | — |
 | SUP-08 | Ventes : demander une annulation | manquant | — | — | aucune opération de demande d'annulation de vente identifiée dans le contrat |
 | SUP-09 | Sessions de caisse | servi | — | `listCashSessions`, `getCashSession`, `closeCashSession` | — |
 | SUP-10 | Portefeuille d'un festivalier | manquant | — | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
@@ -115,13 +115,13 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| MCH-01 | Tableau de bord du commerçant | manquant | — | — | aucune page ; indicateurs du commerçant absents du contrat |
-| MCH-02 | Ventes | partiel | `/[locale]/sales` | `listEventSales`, `listParticipations`, `listPointsOfSale`, `listVendors` | le commerçant n'atteint pas la liste sans événement : `listMerchantEvents`, mission 14h |
+| MCH-01 | Tableau de bord du commerçant | servi | `/[locale]/merchant/events/[eventId]` | `listEventSales`, `listPointsOfSale` | — |
+| MCH-02 | Ventes | servi | `/[locale]/sales` | `listEventSales`, `listParticipations`, `listPointsOfSale`, `listVendors` | — |
 | MCH-03 | Détail d’une vente | servi | `/[locale]/sales/[transactionId]` | `getSale`, `listVendors` | — |
 | MCH-04 | Vendeurs | servi | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | — |
 | MCH-05 | Ajouter un vendeur | servi | — | `createVendor` | — |
 | MCH-06 | Catalogue (si autorisé) | manquant | — | `getCatalog`, `createCatalogItem` | aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN |
-| MCH-07 | Relevés et versements | partiel | — | `getPartyStatement` | relevé par événement dans BO-12 ; pas d'écran commerçant ni de versements du commerçant |
+| MCH-07 | Relevés et versements | partiel | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | versements du commerçant absents (hors périmètre de la mission 14h) |
 | MCH-08 | Administrateurs du commerçant | manquant | — | — | aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise |
 
 ## Hors maquette
@@ -141,37 +141,33 @@ Entrées hors maquette (pages servies sans écran équivalent) : 13.
 | BO-11 | Configuration PSP | `/[locale]/psp/config/[pspConfigId]` | `getPspConfiguration`, `requestPspConfigurationChange` | — |
 | BO-12 | Finances d'un événement | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
 | BO-13 | Session de caisse | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
+| BO-14 | Mes événements | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 
 Liste dédoublonnée des manques, avec les écrans concernés.
 
 - agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) (PLT-01)
+- appels des stands : opération absente du contrat (mission 14i) (SUP-01)
 - aucune opération de demande d'annulation de vente identifiée dans le contrat (SUP-08)
 - aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise (MCH-08)
-- aucune page ; indicateurs du commerçant absents du contrat (MCH-01)
-- aucune page ; opération absente du contrat : appels des stands (SUP-01)
 - aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner (COM-08)
 - aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner (OPE-14)
 - aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN (MCH-06)
-- aucune page Mon compte ; opération absente du contrat : sessions de la personne connectée (COM-07)
 - aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner (OPE-15, ORG-21)
 - aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner (PLT-10, OPE-13)
 - aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée (PLT-11, OPE-16, OPE-17, ORG-22, ORG-23, SUP-10)
 - code d'activation absent du contrat (mission E : connexion du personnel) (ORG-12)
-- getDevice est refusée au rôle SUPERVISOR (x-roles) ; actions non servies : demande de levée du numéro (waiveSeqGap), import du journal (importDeviceJournal) (SUP-04)
+- compte SMS par prestataire absent (OP-N287) (PLT-09)
+- demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis (SUP-04)
 - le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
-- le commerçant n'atteint pas la liste sans événement : `listMerchantEvents`, mission 14h (MCH-02)
+- lecture croisée de l'audit par la plateforme absente (mission P, OP-N286) (COM-06)
 - liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran (OPE-12)
-- listDevices est refusée au rôle SUPERVISOR (x-roles : OPERATOR_ADMIN, ORGANIZER_ADMIN) ; la liste du superviseur n'est pas servable (SUP-03)
 - opération absente du contrat : appels des stands (prise en charge, clôture) (SUP-02)
 - opération absente du contrat : calendriers de jours ouvrés (PLT-08)
-- opération absente du contrat : fournisseur d'identité et compte SMS (PLT-09)
-- opération absente du contrat : journal d'audit (lecture, filtres, export CSV) (COM-06)
-- opération absente du contrat : personnel bloqué et déblocage (SUP-07)
 - opération absente du contrat : versements de redevance à valider ou bloquer (PLT-07)
-- relevé par événement dans BO-12 ; pas d'écran commerçant ni de versements du commerçant (MCH-07)
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)
 - servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur (SUP-06)
 - servi par le serveur d'identité (thème Keycloak, lot 10) (COM-01, COM-02)
 - tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur) (ORG-15)
+- versements du commerçant absents (hors périmètre de la mission 14h) (MCH-07)

@@ -803,28 +803,28 @@
       "note": "READERS (l.18)"
     },
     "listDevices": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/devices/admin/device-admin.controller.ts:40",
-      "note": "DEVICE_ADMINS (l.20)"
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
+      "source": "apps/api/src/devices/admin/device-admin.controller.ts:42",
+      "note": "DEVICE_READERS (l.22) = DEVICE_ADMINS (l.20) + SUPERVISOR en lecture seule (14h, ADR-326) ; portée EVENT dans deviceScope (device-admin.service.ts:58), 404 hors de l'événement"
     },
     "getDevice": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/devices/admin/device-admin.controller.ts:50",
-      "note": "DEVICE_ADMINS (l.20)"
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
+      "source": "apps/api/src/devices/admin/device-admin.controller.ts:52",
+      "note": "DEVICE_READERS (l.22) = DEVICE_ADMINS (l.20) + SUPERVISOR en lecture seule (14h, ADR-326) ; portée EVENT dans deviceScope (device-admin.service.ts:58), 404 hors de l'événement"
     },
     "suspendDevice": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/devices/admin/device-admin.controller.ts:98",
+      "source": "apps/api/src/devices/admin/device-admin.controller.ts:100",
       "note": "DEVICE_ADMINS (l.20) via transition()"
     },
     "reactivateDevice": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/devices/admin/device-admin.controller.ts:98",
+      "source": "apps/api/src/devices/admin/device-admin.controller.ts:100",
       "note": "DEVICE_ADMINS (l.20) via transition()"
     },
     "revokeDevice": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/devices/admin/device-admin.controller.ts:98",
+      "source": "apps/api/src/devices/admin/device-admin.controller.ts:100",
       "note": "DEVICE_ADMINS (l.20) via transition()"
     },
     "listDeviceEnrollmentCodes": {
@@ -1194,6 +1194,26 @@
       "roles": ["OPERATOR_ADMIN"],
       "source": "packages/contracts/openapi.yaml:6980",
       "note": "14f, ADR-321"
+    },
+    "listMerchantEvents": {
+      "roles": ["MERCHANT_ADMIN"],
+      "source": "apps/api/src/events/merchant-events/merchant-events.controller.ts:41",
+      "note": "14h, WP02 : MERCHANT_ADMINS (l.15) ; commerçant du chemin recoupé avec les rattachements MERCHANT (merchant-events.service.ts:35), 404 hors portée"
+    },
+    "listEventBlockedVendors": {
+      "roles": ["OPERATOR_ADMIN", "SUPERVISOR"],
+      "source": "apps/api/src/vendors/blocked-vendors.controller.ts:27",
+      "note": "14h, WP03 : BLOCKED_VENDOR_READERS (l.11) ; SUPERVISOR limité à son rattachement EVENT et OPERATOR_ADMIN du prestataire (eventInBlockedVendorScope, blocked-vendors.service.ts:75), sinon 404"
+    },
+    "listAuditEvents": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/audit/audit-read.service.ts:37",
+      "note": "14h, ADR-327 ; contrôle servi par WP04"
+    },
+    "getPlatformIdentitySettings": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/organization/platform/identity-settings.controller.ts:15",
+      "note": "14h ; contrôle servi par WP04"
     }
   }
 }

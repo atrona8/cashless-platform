@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 119 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 123 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -473,6 +473,15 @@ export const BFF_OPERATIONS = {
   // Le corps de la requête porte le mot de passe SMTP : jamais journalisé.
   setOperatorEmailSettings: postAs('PUT', `${OP}/email-settings`, ['operator_id']),
   sendOperatorTestEmail: post(`${OP}/email-settings/test`, ['operator_id'], 'none'),
+  // --- Mission 14h : quatre lectures (interfaces-lots.md §4) ---
+  listMerchantEvents: get('/merchants/{merchant_id}/events', ['merchant_id'], ['status', ...PAGE]),
+  listEventBlockedVendors: get('/events/{event_id}/blocked-vendors', ['event_id'], [...PAGE]),
+  listAuditEvents: get(
+    '/audit-events',
+    [],
+    ['from', 'to', 'actor_id', 'action', 'object_type', 'object_id', ...PAGE],
+  ),
+  getPlatformIdentitySettings: get('/platform/identity-settings', []),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

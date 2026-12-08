@@ -6013,3 +6013,48 @@ Décisions du porteur, DM `01M984QBD9NYPYJ7VZFWSHMKVZ`, `01M984QT7DRA6JYDFWG07BJ
   `apps/api/src/operator-console/phone-mask.ts`.
 - **Report.** Missions H, G et F (`PROMPTS-A-ENVOYER.md`, `PRD.md`).
 - **Références.** ADR-321, OP-N273, OP-N276, OP-N283.
+
+## ADR-326 — `SUPERVISOR` en lecture seule sur `listDevices` et `getDevice`, bornée à son événement
+
+Décision du porteur, 8 décembre 2026 (mission 14h `back-office-ajouts-contrat-01M99TK8`, WP01).
+
+Décision du porteur : 08/12/2026 ADR-326
+
+- **Statut** : Acceptée, 8 décembre 2026. **Écart qui élargit un droit** (règle 1 de `CLAUDE.md`), décidé par le porteur
+  avant le code et nommé ici : un superviseur lit désormais les terminaux de l'événement de son rattachement `EVENT`.
+- **Décision.** `x-roles` de `listDevices` et de `getDevice` passe à `[OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]`
+  (lecture seulement). Aucun autre `x-roles` existant ne change ; `suspendDevice`, `reactivateDevice` et `revokeDevice`
+  gardent leurs rôles (jamais d'événement de superviseur en écriture). Quatre lectures nouvelles accompagnent ce lot :
+  `listMerchantEvents`, `listEventBlockedVendors`, `listAuditEvents`, `getPlatformIdentitySettings`.
+- **Risque.** Un superviseur voit série, statut, affectation, version de l'app et dernière présence des terminaux de son
+  événement ; une erreur de portée (événement d'un autre prestataire ou d'un autre événement) exposerait ces données.
+  Aucune clé, empreinte de certificat ni jeton n'est rendu (inchangé).
+- **Raison.** La supervision d'un événement (SUP-03, SUP-04) exige de voir ses terminaux.
+- **Mission qui le lève.** Aucune : écart accepté, suivi. **Condition de levée.** Sans objet ; à reconsidérer si le
+  porteur retire la supervision des terminaux.
+- **Test de borne.** Contrat : les tests figés (`apps/api/test/unit/contracts/mission-14h-strip.ts`) échouent si un autre
+  `x-roles` change ou si `SUPERVISOR` est ajouté ailleurs ; base de stabilité : `contract-baseline.json` épingle ces deux
+  `x-roles`. Code (WP03) : `deviceScope`, `devices/device-admin-supervisor.spec.ts` (autre événement : `404`) et le cas
+  `terminals.cases.ts` de la matrice `x-roles`.
+- **Fichiers à faire relire par une personne** : `tools/contract-stability/contract-baseline.json` ; `deviceScope` de
+  `apps/api/src/devices/admin/device-admin.service.ts` (WP03).
+- **Report.** Aucune mission héritière ; `PROMPTS-A-ENVOYER.md` et `PRD.md` : mission 14h.
+- **Références.** ADR-327, OP-N289.
+
+## ADR-327 — Journal d'audit de la plateforme limité aux lignes sans prestataire
+
+Décision du porteur, DM `01M99W4RCQD91JYKEYFFJ2E096` (8 décembre 2026).
+
+- **Statut** : Acceptée, 8 décembre 2026. Aucun écart qui affaiblit la sécurité : c'est une **limite** (moins de lecture,
+  pas plus).
+- **Décision.** `listAuditEvents` rend, pour `OPERATOR_ADMIN`, les lignes de son prestataire (RLS) et, pour
+  `PLATFORM_ADMIN`, les seules lignes de la plateforme (`operator_id IS NULL`, politique existante du rôle
+  `cashless_platform`). La chaîne d'intégrité (`chain_key`, `seq`, `prev_hash`, `row_hash`) n'est jamais lue.
+- **Limite connue (OP-N286).** La plateforme ne lit pas les lignes d'audit des prestataires (lecture croisée).
+- **Mission qui la lève.** Mission P (lecture croisée de l'audit par la plateforme). **Condition de levée.** Politique de
+  lecture croisée décidée par le porteur, un test d'isolement par prestataire.
+- **Test de borne.** `apps/api/test/integration/audit.spec.ts` et l'isolement `backoffice-isolation-cases/audit` (WP04) :
+  le prestataire B ne lit pas les lignes du prestataire A ; la plateforme ne lit que `operator_id IS NULL`.
+- **Fichiers à faire relire par une personne** : `apps/api/src/audit/audit-read.service.ts` (choix du rôle de base).
+- **Report.** Mission P (`PROMPTS-A-ENVOYER.md`, `PRD.md`).
+- **Références.** ADR-326, OP-N286, OP-N289.

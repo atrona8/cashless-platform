@@ -810,12 +810,13 @@ paths:
     get:
       tags: [Terminaux]
       operationId: listDevices
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
       summary: Lister les terminaux (back-office)
       description: |
         Terminaux du prestataire de la personne. Rôles : `OPERATOR_ADMIN` (tout le prestataire) ; `ORGANIZER_ADMIN`
-        (terminaux des événements de son organisateur). Aucune clé, aucune empreinte de certificat ni aucun jeton
-        n'est renvoyé. Pagination par curseur.
+        (terminaux des événements de son organisateur) ; `SUPERVISOR` (lecture seule : terminaux de l'événement de
+        son rattachement `EVENT` ; hors de cet événement : `404`). Aucune clé, aucune empreinte de certificat ni aucun
+        jeton n'est renvoyé. Pagination par curseur.
       parameters:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
@@ -868,14 +869,14 @@ paths:
     get:
       tags: [Terminaux]
       operationId: getDevice
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
       summary: Consulter un terminal (back-office)
       description: |
         Statut, affectation, système, mode, téléphone personnel, version de l'app, niveau d'attestation, dernière
         présence, fin de validité du certificat client et historique des statuts. Jamais de clé publique, de clé
         d'accord, d'empreinte de certificat ni de jeton. Rôles : `OPERATOR_ADMIN` ; `ORGANIZER_ADMIN` pour un terminal
-        d'un événement de son organisateur. Terminal d'un autre prestataire ou hors du périmètre : `404` (réponse
-        neutre).
+        d'un événement de son organisateur ; `SUPERVISOR` (lecture seule) pour un terminal de l'événement de son
+        rattachement `EVENT`. Terminal d'un autre prestataire ou hors du périmètre : `404` (réponse neutre).
       parameters:
         - $ref: '#/components/parameters/DeviceId'
         - $ref: '#/components/parameters/RequestId'
@@ -3853,6 +3854,202 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+
+  /merchants/{merchant_id}/events:
+    get:
+      tags: [Événements]
+      operationId: listMerchantEvents
+      x-roles: [MERCHANT_ADMIN]
+      x-process: public
+      summary: Lister les événements d'un commerçant (back-office)
+      description: |
+        Événements auxquels le commerçant participe, du plus récent (début) au plus ancien ; les événements sans date
+        de début en dernier. Rôle : `MERCHANT_ADMIN` du commerçant. Commerçant hors du périmètre de la personne ou d'un
+        autre prestataire : `404` neutre. Filtre facultatif `status`. Aucune donnée financière ni du festivalier.
+        Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/VendorMerchantId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: status
+          in: query
+          required: false
+          description: Statut de l'événement.
+          schema:
+            $ref: '#/components/schemas/EventStatus'
+      responses:
+        '200':
+          description: Page d'événements du commerçant.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantEventPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /events/{event_id}/blocked-vendors:
+    get:
+      tags: [Vendeurs]
+      operationId: listEventBlockedVendors
+      x-roles: [OPERATOR_ADMIN, SUPERVISOR]
+      x-process: public
+      summary: Lister les vendeurs bloqués d'un événement (back-office)
+      description: |
+        Vendeurs bloqués (`locked`, 5 PIN faux) des commerçants qui participent à l'événement, par nom puis par
+        identifiant. Rôles : `OPERATOR_ADMIN` du prestataire ; `SUPERVISOR` de l'événement de son rattachement
+        `EVENT`. Événement hors du périmètre ou d'un autre prestataire : `404` neutre. `locked_since` est l'heure de la
+        dernière ligne d'audit `VENDOR_LOCKED` du vendeur, `null` si elle est inconnue. Aucun PIN, aucune empreinte de
+        PIN ni aucun compteur d'échecs n'est renvoyé. Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de vendeurs bloqués.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockedVendorPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /audit-events:
+    get:
+      tags: [Plateforme]
+      operationId: listAuditEvents
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
+      x-process: public
+      summary: Lire le journal d'audit (back-office)
+      description: |
+        Lignes du journal d'audit, de la plus récente à la plus ancienne. Rôles : `OPERATOR_ADMIN` (les lignes de son
+        prestataire) ; `PLATFORM_ADMIN` (les lignes de la plateforme seulement, c'est-à-dire sans prestataire ; la
+        lecture croisée des lignes des prestataires par la plateforme est reportée à la mission P, ADR-327). Jamais
+        rendues : la chaîne d'intégrité (`chain_key`, `seq`, `prev_hash`, `row_hash`). Filtres : `from` (inclus) et `to`
+        (exclu), instants UTC ; `actor_id`, `action`, `object_type`, `object_id`. `before` et `after` sont rendus tels
+        qu'enregistrés (aucun secret n'y est écrit). Pagination par curseur ; curseur ou filtre invalide :
+        `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: from
+          in: query
+          required: false
+          description: Instant UTC de début, inclus.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Instant UTC de fin, exclu.
+          schema:
+            type: string
+            format: date-time
+        - name: actor_id
+          in: query
+          required: false
+          description: Auteur de l'action.
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: query
+          required: false
+          description: Code de l'action.
+          schema:
+            type: string
+            maxLength: 64
+        - name: object_type
+          in: query
+          required: false
+          description: Type de l'objet concerné.
+          schema:
+            type: string
+            maxLength: 64
+        - name: object_id
+          in: query
+          required: false
+          description: Identifiant de l'objet concerné.
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        '200':
+          description: Page de lignes d'audit.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /platform/identity-settings:
+    get:
+      tags: [Plateforme]
+      operationId: getPlatformIdentitySettings
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Réglages d'identité et de SMS de la plateforme (lecture seule)
+      description: |
+        Valeurs en vigueur de l'identité et des SMS de la plateforme : émetteur des jetons, nombre d'essais de PIN,
+        durée maximale et usage unique des jetons d'approbation, signataire des jetons de terminal, chaîne des
+        fournisseurs de SMS. Réservé à `PLATFORM_ADMIN`. Liste fermée : aucune clé, aucun mot de passe, aucun jeton ;
+        `per_operator_sms_account` vaut toujours `false` (le compte SMS par prestataire n'existe pas).
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Réglages en vigueur.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformIdentitySettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
   /wallets/{wallet_id}/unblock/approval-requests:
     post:
@@ -14875,6 +15072,175 @@ components:
           type: [string, 'null']
         has_more:
           type: boolean
+    MerchantEvent:
+      type: object
+      description: Événement auquel un commerçant participe (lecture, espace du commerçant). Aucune donnée financière.
+      required: [event_id, participation_id, name, status, starts_at, ends_at, timezone]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        participation_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/EventStatus'
+        starts_at:
+          type: [string, 'null']
+          format: date-time
+        ends_at:
+          type: [string, 'null']
+          format: date-time
+        timezone:
+          type: [string, 'null']
+          description: Fuseau IANA de l'événement.
+    MerchantEventPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MerchantEvent'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    BlockedVendor:
+      type: object
+      description: |
+        Vendeur bloqué d'un événement (lecture de la vue `vendor_public`). Ne contient jamais le PIN, son empreinte ni
+        le compteur d'échecs.
+      required: [vendor_id, display_name, merchant_id, merchant_name, locked_since]
+      properties:
+        vendor_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        merchant_id:
+          type: string
+          format: uuid
+        merchant_name:
+          type: string
+          description: Nom du commerçant du vendeur.
+        locked_since:
+          type: [string, 'null']
+          format: date-time
+          description: Heure de la dernière ligne d'audit `VENDOR_LOCKED` du vendeur ; `null` si elle est inconnue.
+    BlockedVendorPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockedVendor'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    AuditEvent:
+      type: object
+      description: |
+        Ligne du journal d'audit. La chaîne d'intégrité (`chain_key`, `seq`, `prev_hash`, `row_hash`) n'est jamais
+        rendue.
+      required: [audit_id, occurred_at, actor_id, actor_role, action, object_type, object_id, before, after, approver_id, origin, request_id]
+      properties:
+        audit_id:
+          type: string
+          description: Identifiant de la ligne, en texte.
+        occurred_at:
+          type: string
+          format: date-time
+        actor_id:
+          type: [string, 'null']
+          format: uuid
+          description: Auteur ; `null` pour une commande d'exploitation.
+        actor_role:
+          type: [string, 'null']
+        action:
+          type: string
+        object_type:
+          type: [string, 'null']
+        object_id:
+          type: [string, 'null']
+        before:
+          type: [object, 'null']
+          additionalProperties: true
+          description: État avant, tel qu'enregistré.
+        after:
+          type: [object, 'null']
+          additionalProperties: true
+          description: État après, tel qu'enregistré.
+        approver_id:
+          type: [string, 'null']
+          format: uuid
+        origin:
+          type: [string, 'null']
+        request_id:
+          type: [string, 'null']
+          format: uuid
+    AuditEventPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    PlatformIdentitySettings:
+      type: object
+      description: |
+        Valeurs en vigueur de l'identité et des SMS de la plateforme. Liste fermée : jamais de clé, de mot de passe ni
+        de jeton.
+      additionalProperties: false
+      required: [issuer, vendor_pin_max_attempts, approval_token_max_seconds, approval_token_single_use, device_token_signer, sms_providers, per_operator_sms_account]
+      properties:
+        issuer:
+          type: string
+          format: uri
+        vendor_pin_max_attempts:
+          type: integer
+          description: Essais de PIN faux avant blocage du vendeur.
+        approval_token_max_seconds:
+          type: integer
+          description: Durée maximale (secondes) au-delà de laquelle l'API refuse un jeton d'approbation.
+        approval_token_single_use:
+          type: boolean
+          description: Un jeton d'approbation ne sert qu'une fois (`jti` consommé).
+        device_token_signer:
+          type: object
+          additionalProperties: false
+          required: [provider, key_id]
+          properties:
+            provider:
+              type: string
+              enum: [KMS, FAKE]
+            key_id:
+              type: string
+              description: Identifiant de la clé, jamais la clé.
+        sms_providers:
+          type: array
+          description: Chaîne des fournisseurs de SMS de la plateforme (codes à usage unique), dans l'ordre d'essai.
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, fake]
+            properties:
+              name:
+                type: string
+              fake:
+                type: boolean
+        per_operator_sms_account:
+          type: boolean
+          description: "Toujours `false` : le compte SMS par prestataire n'existe pas."
     VendorCreate:
       type: object
       required: [display_name, pin]

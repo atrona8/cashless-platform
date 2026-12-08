@@ -2,8 +2,12 @@
 // contrat et redevances de plateforme, configuration de niveau plateforme, et leurs deux actions à deux personnes.
 // Seul module (avec db/, idempotency/ et approval/) à passer par la transaction de la plateforme.
 import { Module } from '@nestjs/common';
+import { AuditReadController } from '../../audit/audit-read.controller';
+import { AuditReadService } from '../../audit/audit-read.service';
 import { JurisdictionService } from '../../configuration/jurisdiction.service';
 import { PlatformConfigController } from '../../configuration/platform-config.controller';
+import { IdentitySettingsController } from './identity-settings.controller';
+import { IdentitySettingsService } from './identity-settings.service';
 import { JurisdictionController } from './jurisdiction.controller';
 import { OperatorsController } from './operators.controller';
 import { OperatorsService } from './operators.service';
@@ -14,12 +18,16 @@ import { PlatformApprovalActions } from './platform-approval-actions';
 
 @Module({
   controllers: [
+    AuditReadController,
+    IdentitySettingsController,
     JurisdictionController,
     OperatorsController,
     PlatformConfigController,
     PlatformLedgerController,
   ],
   providers: [
+    AuditReadService,
+    IdentitySettingsService,
     PlatformAccess,
     PlatformLedgerService,
     OperatorsService,

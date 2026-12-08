@@ -1,11 +1,12 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f, ces dernières écrites en dur ci-dessous) ;
+// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h, ces dernières écrites en dur ci-dessous) ;
 // ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BFF_OPERATIONS, type BffOperation } from '@/server/bff/operations';
 import { ADDED_14E } from './added-14e';
 import { ADDED_14F } from './added-14f';
+import { ADDED_14H } from './added-14h';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -82,29 +83,31 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
       ...ADDED_14D.map((a) => a[0]),
       ...ADDED_14E.map((a) => a[0]),
       ...ADDED_14F.map((a) => a[0]),
+      ...ADDED_14H.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(119);
-    expect(new Set(expected).size).toBe(119);
+    expect(expected).toHaveLength(123);
+    expect(new Set(expected).size).toBe(123);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 120e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 124e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
       ...ADDED_14D.map((a) => a[0]),
       ...ADDED_14E.map((a) => a[0]),
       ...ADDED_14F.map((a) => a[0]),
+      ...ADDED_14H.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(120);
+    expect(withExtra).toHaveLength(124);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -120,6 +123,13 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       expect(op.upstream !== undefined).toBe(method === 'PUT');
     },
   );
+
+  it.each(ADDED_14H)('14h : %s est une lecture %s %s', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    expect(op.method).toBe(method);
+    expect(op.path).toBe(path);
+    expect(op.write).toBeUndefined();
+  });
 
   it('14f : exports CSV en flux borné, closeCashSession, revokeRole et sendOperatorTestEmail sans corps', () => {
     expect(BFF_OPERATIONS.exportPayoutBatch.csv).toBe(true);

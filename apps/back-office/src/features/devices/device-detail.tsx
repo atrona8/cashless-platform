@@ -1,6 +1,9 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { DateTime } from '@/components/date-time';
+import { ApiFailure } from '@/lib/api/bff-client';
+import { Banner } from '@/components/ui/banner';
+import { useStaff } from '@/lib/staff/staff-context';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
@@ -29,11 +32,16 @@ function Detail({ deviceId }: { deviceId: string }) {
   const t = useT(DEVICES_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
+  const { can } = useStaff();
+  const supervisor = !can('suspendDevice');
   const q = useQuery({
     queryKey: ['getDevice', deviceId],
     queryFn: () => bffGet<Ok<'getDevice'>>('getDevice', { device_id: deviceId }),
   });
   if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
+  if (supervisor && q.error instanceof ApiFailure && q.error.status === 404) {
+    return <Banner tone="info">{t('detail.notInEvent')}</Banner>;
+  }
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const d = q.data;
   const none = t('none');
@@ -43,7 +51,10 @@ function Detail({ deviceId }: { deviceId: string }) {
     <>
       <PageHeader
         title={`${t('detail.title')} ${d.serial}`}
-        back={{ href: `/${locale}/devices`, label: t('detail.back') }}
+        back={{
+          href: `/${locale}/devices${supervisor && d.event_id ? `?eventId=${d.event_id}` : ''}`,
+          label: t('detail.back'),
+        }}
         actions={
           <Badge tone={TONES[d.status] ?? 'neutral'}>{enumLabel(t, 'status', d.status)}</Badge>
         }

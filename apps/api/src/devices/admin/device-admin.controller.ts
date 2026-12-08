@@ -18,6 +18,8 @@ import { deviceAdminDto, parseDeviceListFilter, parseStatusChange } from './devi
 import { DeviceAdminService, type DeviceTransition } from './device-admin.service';
 
 const DEVICE_ADMINS: readonly Role[] = ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'];
+/** Lectures seulement (ADR-326) : le superviseur lit les terminaux de son événement, n'écrit rien. */
+const DEVICE_READERS: readonly Role[] = [...DEVICE_ADMINS, 'SUPERVISOR'];
 
 const SUSPEND: DeviceTransition = { to: 'SUSPENDED', action: 'DEVICE_SUSPENDED' };
 const REACTIVATE: DeviceTransition = { to: 'ACTIVE', action: 'DEVICE_REACTIVATED' };
@@ -37,7 +39,7 @@ export class DeviceAdminController {
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
   ) {
-    const actor = this.access.actor(req, DEVICE_ADMINS);
+    const actor = this.access.actor(req, DEVICE_READERS);
     const filter = parseDeviceListFilter(query);
     const page = pageRequest(cursor, limit);
     return this.access.read(actor, async (client) =>
@@ -47,7 +49,7 @@ export class DeviceAdminController {
 
   @Get(':device_id')
   get(@Req() req: Request, @Param('device_id') deviceId: string) {
-    const actor = this.access.actor(req, DEVICE_ADMINS);
+    const actor = this.access.actor(req, DEVICE_READERS);
     const id = requireUuid(deviceId);
     return this.access.read(actor, (client) => this.devices.detail(client, actor, id));
   }

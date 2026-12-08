@@ -1,9 +1,9 @@
 import type { components, operations } from '@cashless/contracts';
 
 /**
- * Les 119 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
+ * Les 123 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
  * second lot et
- * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f). Copie navigateur de la
+ * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f, 4 de la mission 14h). Copie navigateur de la
  * liste serveur `BFF_OPERATIONS` (WP04) : ce module ne doit pas importer le code serveur. Chaque nom est
  * vérifié par le compilateur contre `operations` du contrat.
  */
@@ -16,12 +16,14 @@ export type BffOperationId = Extract<
   | 'listEventSales'
   | 'getSale'
   | 'listAnomalies'
+  | 'listAuditEvents'
   | 'classifyAnomaly'
   | 'searchMedia'
   | 'getWalletOverview'
   | 'searchCustomerByPhone'
   | 'listDevices'
   | 'getDevice'
+  | 'listEventBlockedVendors'
   | 'getMediaBatch'
   | 'listPhoneModels'
   | 'listApprovalRequests'
@@ -47,6 +49,7 @@ export type BffOperationId = Extract<
   | 'requestMediaReinstatement'
   | 'createKycVerification'
   | 'revokeKycVerification'
+  | 'getPlatformIdentitySettings'
   | 'listPlatformConfigVersions'
   | 'createPlatformConfigVersion'
   | 'listOperatorConfigVersions'
@@ -102,6 +105,7 @@ export type BffOperationId = Extract<
   | 'listParticipations'
   | 'createParticipation'
   | 'listPointsOfSale'
+  | 'listMerchantEvents'
   | 'createPointOfSale'
   | 'getCatalog'
   | 'createCatalogCategory'

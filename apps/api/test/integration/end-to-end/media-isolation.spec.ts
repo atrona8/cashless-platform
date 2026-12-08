@@ -20,6 +20,7 @@ import { parse } from 'yaml';
 import { ClaimHasher } from '../../../src/kms/claim-hash';
 import { newMerchantToken, nonceHash } from '../../../src/payment-requests/qr-token';
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
+import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import { MISSION_9B_OPERATIONS } from '../../support/mission-9b-operations';
 import { createKeyProcess, createTestApp, type KeyProcessApp } from '../../support/app';
@@ -72,6 +73,9 @@ function missionRoutes(): Route[] {
       .filter((method) => !MISSION_9B_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission 11b : balayage dédié (`backoffice-isolation.spec.ts`), liste figée.
       .filter((method) => !MISSION_11B_OPERATIONS.includes(operations[method]!.operationId!))
+      // Mission 14h : balayage dédié (`backoffice-isolation.spec.ts`), liste figée ; chaque opération écartée a son cas
+      // d'isolement dans `backoffice-isolation-cases/`.
+      .filter((method) => !MISSION_14H_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq opérations du
       // prestataire ne sont pas des opérations de cette mission. Le reste du contrôle est inchangé.
       .filter((method) => !OPERATOR_CONSOLE_OPERATIONS.includes(operations[method]!.operationId!))

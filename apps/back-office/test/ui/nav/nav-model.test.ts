@@ -42,8 +42,8 @@ describe('buildNav : états', () => {
 
   it('manquant : soon, sans lien', () => {
     const items = nav('SUP', ['SUPERVISOR'], '/fr');
-    expect(byId(items, 'SUP-01')).toMatchObject({ state: 'soon', href: null });
-    expect(byId(items, 'SUP-03')).toMatchObject({ state: 'soon', href: null });
+    expect(byId(items, 'SUP-02')).toMatchObject({ state: 'soon', href: null });
+    expect(byId(items, 'SUP-06')).toMatchObject({ state: 'soon', href: null });
     expect(byId(items, 'BO-01')).toMatchObject({ state: 'current', href: '/fr' });
   });
 
@@ -113,11 +113,29 @@ describe('buildNav : groupe événement et paramètres', () => {
     expect(eventIdFromPath('/fr')).toBeUndefined();
   });
 
-  it('MCH-02 (impasse /sales sans événement) est grisée', () => {
-    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], '/fr'), 'MCH-02')).toMatchObject({
-      state: 'soon',
-      href: null,
+  it('14h : le commerçant a « Mes événements » en tête ; relevé et tableau de bord passent par l’événement', () => {
+    const home = nav('MCH', ['MERCHANT_ADMIN'], '/fr/merchant');
+    expect(byId(home, 'BO-14')).toMatchObject({ state: 'current', href: '/fr/merchant' });
+    expect(byId(home, 'MCH-02')).toBeUndefined(); // atteint depuis le tableau de bord de l'événement
+    expect(byId(home, 'MCH-07')).toBeUndefined(); // groupe événement, absent sans événement choisi
+    const inEvent = nav('MCH', ['MERCHANT_ADMIN'], `/fr/merchant/events/${EV}`);
+    expect(byId(inEvent, 'MCH-07')).toMatchObject({
+      state: 'active',
+      href: `/fr/merchant/events/${EV}/statement`,
     });
+    expect(eventIdFromPath(`/fr/merchant/events/${EV}`)).toBe(EV);
+    expect(eventIdFromPath(`/fr/merchant/events/${EV}/statement`)).toBe(EV);
+  });
+
+  it('14h : SUP-01, SUP-03 et SUP-07 mènent à leur page', () => {
+    const items = nav('SUP', ['SUPERVISOR'], '/fr');
+    expect(byId(items, 'SUP-01')).toMatchObject({ state: 'active', href: '/fr/supervision' });
+    expect(byId(items, 'SUP-03')).toMatchObject({ state: 'active', href: '/fr/devices' });
+    expect(byId(items, 'SUP-07')).toMatchObject({
+      state: 'active',
+      href: '/fr/supervision/blocked-vendors',
+    });
+    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr/devices'), 'SUP-03')?.state).toBe('current');
   });
 });
 
@@ -125,14 +143,14 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   const ids = Object.keys(TAB_SERVED);
 
   it('la liste est celle de la décision', () => {
-    expect(ids.sort()).toEqual(['MCH-07', 'ORG-18', 'ORG-19', 'SUP-09']);
+    expect(ids.sort()).toEqual(['ORG-18', 'ORG-19', 'SUP-09']);
   });
 
   it.each(Object.entries(TAB_SERVED))(
     '%s : la route existe et l’onglet est dans FINANCE_TABS',
     (id, s) => {
       const entry = SCREEN_MAP.find((e) => e.id === id)!;
-      expect(entry.classement).toBe(id === 'MCH-07' ? 'partiel' : 'servi'); // 14f : servis
+      expect(entry.classement).toBe('servi'); // 14f : servis
       expect(entry.route).toBeNull(); // sinon la route appartiendrait à deux entrées
       expect(findByRoute('/finance/abc')?.route).toBe(s.route);
       expect(FINANCE_TABS.map((x) => x.key)).toContain(s.tab);
@@ -150,7 +168,6 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
     ['ORG', 'ORGANIZER_ADMIN', 'ORG-18', 'payouts'],
     ['ORG', 'ORGANIZER_ADMIN', 'ORG-19', 'statement'],
     ['SUP', 'SUPERVISOR', 'SUP-09', 'cash'],
-    ['MCH', 'MERCHANT_ADMIN', 'MCH-07', 'statement'],
   ] as const)(
     '%s / %s : %s mène à l’onglet %s quand un événement est choisi',
     (p, role, id, tab) => {
@@ -172,15 +189,12 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
     ).toBe(true);
     const denied = buildNav('ORG', canOf('SUPERVISOR'), `/fr/finance/${EV}`, 'fr', t);
     expect(byId(denied, 'ORG-18')).toMatchObject({ state: 'forbidden', href: null });
-    // MCH-07 : getPartyStatement permis à MERCHANT_ADMIN, mais pas listCashSessions
-    const mch = nav('MCH', ['MERCHANT_ADMIN'], `/fr/finance/${EV}`);
-    expect(byId(mch, 'MCH-07')?.state).toBe('active');
   });
 
   it('les entrées sans route ni onglet restent soon', () => {
     const items = nav('OPE', ['OPERATOR_ADMIN'], `/fr/finance/${EV}`);
     expect(byId(items, 'OPE-06')).toMatchObject({ state: 'active', href: '/fr/app-mode' });
-    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-01')).toMatchObject({ state: 'soon' });
+    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-02')).toMatchObject({ state: 'soon' });
   });
 });
 

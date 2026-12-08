@@ -16,6 +16,7 @@ import { createTestDevice, type TestDevice } from '../../support/fake-device';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
+import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import {
   loadCases,
   type BackofficeFixture,
@@ -88,7 +89,9 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
   };
   /** Détection de la mission : même règle pour toute opération du contrat, paramètres de chemin compris. */
   const servedAnywhere = isServed;
-  const servedOperations = () => MISSION_11B_OPERATIONS.filter(isServed);
+  // 11b (liste figée de 11) puis 14h (liste figée séparée : la garde d'effectif des 11 reste entière).
+  const swept = [...MISSION_11B_OPERATIONS, ...MISSION_14H_OPERATIONS];
+  const servedOperations = () => swept.filter(isServed);
 
   beforeAll(async () => {
     w = await createMediaWorld();
@@ -153,19 +156,20 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
       )
     )[0]!;
 
-  it('garde : 11 opérations, toutes déclarées dans le contrat, aucun cas orphelin', () => {
+  it('garde : 11 opérations (11b) et 6 (14h), toutes déclarées dans le contrat, aucun cas orphelin', () => {
     expect(MISSION_11B_OPERATIONS).toHaveLength(11);
     expect(new Set(MISSION_11B_OPERATIONS).size).toBe(11);
     expect(MISSION_11B_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(
-      Object.keys(registry.cases).filter((id) => !MISSION_11B_OPERATIONS.includes(id)),
-    ).toEqual([]);
+    expect(MISSION_14H_OPERATIONS).toHaveLength(6);
+    expect(new Set(swept).size).toBe(17);
+    expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);
     for (const [id, c] of Object.entries(registry.cases)) expect(c.operationId).toBe(id);
   });
 
   it('chaque opération servie a un cas ; les autres sont sautées et nommées', () => {
     const missing: string[] = [];
-    for (const id of MISSION_11B_OPERATIONS) {
+    for (const id of swept) {
       if (!isServed(id)) {
         console.info(`skipped: ${id} (route non servie)`);
         continue;
