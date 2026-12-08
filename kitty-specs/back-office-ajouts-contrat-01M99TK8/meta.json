@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-back-office-ajouts-contrat-01M99TK8",
+  "created_at": "2026-12-08T03:19:15.634428+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, ajouts au contrat pour les écrans manquants (14h)",
+  "mid8": "01M99TK8",
+  "mission_id": "01M99TK8AB03SSZYG2KZXFPQK5",
+  "mission_number": null,
+  "mission_slug": "back-office-ajouts-contrat-01M99TK8",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Après la 14g, les écrans restants du back-office n'ont pas d'opération au contrat ou pas de droit pour leur rôle. Le porteur a décidé le 08/12/2026 d'ajouter une lecture dédiée des événements du commerçant, d'ouvrir en lecture les terminaux au superviseur dans son événement, d'ajouter les appels des stands et le personnel bloqué, le journal d'audit, Mon compte et trois écrans de la plateforme (redevance, jours ouvrés, identité et SMS).",
+  "purpose_tldr": "Ouvrir au back-office les écrans du commerçant, du superviseur, du journal d'audit, de Mon compte et de la plateforme par des ajouts rétrocompatibles au contrat décidés par le porteur.",
+  "slug": "back-office-ajouts-contrat-01M99TK8",
+  "target_branch": "feat/back-office-ajouts-contrat",
+  "topology": "coord"
+}
