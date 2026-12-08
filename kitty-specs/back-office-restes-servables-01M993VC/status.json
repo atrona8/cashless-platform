@@ -2,10 +2,9 @@
   "event_count": 38,
   "last_event_id": "01M99SY05AJ1N8JKSVM2W5G0ZE",
   "materialized_at": "2026-12-08T03:07:39.050733+00:00",
-  "mission_number": "21",
+  "mission_number": "",
   "mission_slug": "back-office-restes-servables-01M993VC",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,165 +20,86 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M99SXMM15J9Q0YGW2R3326R5",
       "last_transition_at": "2026-12-08T03:07:27.233546+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "T001-T005 : boundedCount/boundedItems (10 pages max), CSV anti-injection, hourlyBuckets (VALID, fuseau, 168 h), HourlyBars; jest 189 verts, tsc 0, eslint 0",
-        "Relecteur sonnet distinct : 0 bloquant, 6 mutations detectees, jest 189/189, typecheck et eslint 0. Mineur : commentaire changement d heure a ajouter (WP03). Verdict enregistre par l orchestrateur apres issue-verdict #45 not-applicable."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP01-aides-communes/review-cycle-1.md",
         "reference": "review-cycle://back-office-restes-servables-01M993VC/WP01-aides-communes/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 20773,
-      "shell_pid_created_at": "1796696584.10722",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
-      }
+      "shell_pid": 16981,
+      "shell_pid_created_at": "1796696262.36557"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M99SXQH0WYZW26PQ7P5WM1E6",
       "last_transition_at": "2026-12-08T03:07:30.208833+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Filtres point de vente et vendeur (parametres API), export CSV des lignes chargees, vendeur nomme au detail; jest, tsc, eslint a 0",
-        "Relecture WP02 : filtres pos_id/vendor_id envoyes a l'API, droits respectes, export 8 colonnes sur list.items, vendeur nomme; jest 204 ok, typecheck 0, eslint 0, 4 mutations detectees"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP02-ventes/review-cycle-1.md",
         "reference": "review-cycle://back-office-restes-servables-01M993VC/WP02-ventes/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 38659,
-      "shell_pid_created_at": "1796697206.302988",
-      "subtasks": {
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done"
-      }
+      "shell_pid": 26771,
+      "shell_pid_created_at": "1796696816.486919"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M99SXTCRVDFM6AQ97J68TKWZ",
       "last_transition_at": "2026-12-08T03:07:33.144404+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "T011-T015 faits : graphique horaire (SalesByHourCard), carte A traiter, chiffres par statut (6 lectures bornees), colonne etape suivante (nextStatus), textes fr/en. Retouches hors carte : commentaire changement d'heure dans lib/hourly.ts ; events.test.tsx (selecteur Live ambigu avec les tuiles). Jest 0, typecheck 0, eslint 0. Cle de cache des conditions de la liste (avec to) non partagee avec la vue d'ensemble (sans to).",
-        "Revue WP03 : jest 236 verts, typecheck et eslint a 0, 3 mutations detectees (droit graphique, comptage page, lecture CLOSED); ecarts declares acceptables"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP03-evenement/review-cycle-1.md",
         "reference": "review-cycle://back-office-restes-servables-01M993VC/WP03-evenement/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 38370,
-      "shell_pid_created_at": "1796697186.243988",
-      "subtasks": {
-        "T011": "done",
-        "T012": "done",
-        "T013": "done",
-        "T014": "done",
-        "T015": "done"
-      }
+      "shell_pid": 26752,
+      "shell_pid_created_at": "1796696814.27409"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M99SXX9HXBYS470K9H0ABBCD",
       "last_transition_at": "2026-12-08T03:07:36.113520+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "T016-T019 : tuiles Ouvertes/Traitées (useBoundedCount, filtres de la liste), effects.ts exhaustif (29 actions, fr/en, repli générique), bloc Avant de décider avant DecisionPanel, tests. jest 231 verts, typecheck 0, eslint 0",
-        "Relecture independante : tuiles (status+kind/from/to, 500 ou plus, erreur par tuile), effects.ts exhaustif avec repli, carte avant DecisionPanel, 8+ phrases fideles au contrat ; jest 252 verts, eslint 0, typecheck 0 ; 4 mutations sur 5 detectees (filtre kind non teste, mineur)"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-restes-servables-01M993VC-coord/kitty-specs/back-office-restes-servables-01M993VC/tasks/WP04-anomalies-demandes/review-cycle-1.md",
         "reference": "review-cycle://back-office-restes-servables-01M993VC/WP04-anomalies-demandes/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 39315,
-      "shell_pid_created_at": "1796697253.494212",
-      "subtasks": {
-        "T016": "done",
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
-      }
+      "shell_pid": 26781,
+      "shell_pid_created_at": "1796696819.169787"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M99SY05AJ1N8JKSVM2W5G0ZE",
       "last_transition_at": "2026-12-08T03:07:39.050733+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Carte: MCH-03, ORG-03, ORG-15, COM-05 servis; MCH-02 partiel (listMerchantEvents, 14h); ORG-01 partiel (bouton Nouvel événement réservé à l'organisateur). Retouches hors carte: (a) test met null/absent hors A traiter; (b) test kind/from/to transmis aux deux comptages; (c) effect.PAYOUT fr/en reformulé (paiement hors système). Mutations vérifiées. diff contrat/relais/API vide, grep style= vide, eslint 0, typecheck 0, jest 26 suites 495 tests 0.",
-        "Revue WP05 : six ecrans verifies contre le code (MCH-03, ORG-03, ORG-15, COM-05 servis ; MCH-02 et ORG-01 partiels), carte regeneree sans diff, retouches a/b/c verifiees (mutations echouent), diff contrat/api/relais vide, eslint, typecheck, jest 495 tests a 0",
-        "Correctif d'integration de l'orchestrateur deec85707 (shell.test.tsx : seule la lecture listEvents non filtree doit etre unique) ; suite complete BO 1804/0 ; relecture courte demandee",
-        "Correctif deec85707 relu : le test de la coque ne compte plus que la lecture listEvents sans status (unique, partagée sélecteur/écran) ; mutation (paramètre factice côté sélecteur) fait échouer le test ; jest shell+events 17 suites OK"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP05:20261208",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 52529,
-      "shell_pid_created_at": "1796698167.749004",
-      "subtasks": {
-        "T020": "done",
-        "T021": "done",
-        "T022": "done"
-      }
+      "shell_pid": 45057,
+      "shell_pid_created_at": "1796697486.299308"
     }
   }
 }
