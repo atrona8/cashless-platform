@@ -799,7 +799,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   vendeurs bloqués sans pouvoir les débloquer ; journal d'audit consultable et exportable par les administrateurs, dans
   leur périmètre ; page Mon compte (profil et rôles ; mot de passe, double authentification et sessions par Keycloak) ;
   réglages d'identité de la plateforme en lecture, sans secret. Restent à trancher : catalogue autorisé par le
-  commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08).
+  commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08). Limites consignées (08/12/2026) : la plateforme ne lit que ses propres lignes d'audit, la lecture croisée des prestataires revient à la mission P (OP-N286, ADR-327) ; le compte SMS par prestataire n'existe pas (OP-N287) ; MCH-06, MCH-08 et SUP-08 sont à reposer au porteur (OP-N288).
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient

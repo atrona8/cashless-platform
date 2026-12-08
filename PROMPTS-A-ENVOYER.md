@@ -1386,6 +1386,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > `platform-reads.spec.ts`, et les trois cas
 > à ajouter à `x-roles-matrix.spec.ts`. Point de sécurité §7.4 à soumettre : toute extension de
 > droits de la plateforme.
+>
+> **Hérite aussi de la 14h (08/12/2026)** : **OP-N286** (ADR-327) — `listAuditEvents` ne rend à un `PLATFORM_ADMIN` que les lignes de la plateforme (`operator_id IS NULL`) ; la lecture croisée des journaux des prestataires se décide ici, avec le même contexte de prestataire explicite et journalisé (aucune politique de base élargie sans décision du porteur ; test de borne de la 14h à transformer).
 
 - [ ] /spec-kitty.specify Accès de la plateforme aux prestataires (ADR-313, ADR-315, OP-N237,
   OP-N244) : un `PLATFORM_ADMIN` agit sur les routes `/ledgers/{id}/…` et les décisions
