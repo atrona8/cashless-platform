@@ -2517,5 +2517,74 @@
       "Graphique accessible"
     ],
     "source": "kitty-specs/back-office-restes-servables-01M993VC/spec.md"
+  },
+  {
+    "mission": "back-office-ajouts-contrat-01M99TK8",
+    "titre_cas_usage": "Back-office : lectures et droits pour les écrans manquants",
+    "statut": "planifiée (plan finalisé le 08/12/2026)",
+    "user_stories": [
+      {
+        "titre": "Mes événements",
+        "detail": "L'administrateur d'un commerçant voit les événements où son commerçant participe, puis accède à son tableau de bord, ses ventes et ses relevés."
+      },
+      {
+        "titre": "Poste de supervision",
+        "detail": "Le superviseur d'un événement voit les terminaux de son événement (état, dernier contact), le détail d'un terminal et les vendeurs bloqués, en lecture seule."
+      },
+      {
+        "titre": "Journal d'audit",
+        "detail": "Un administrateur de la plateforme ou du prestataire consulte le journal d'audit de son périmètre, le filtre et l'exporte."
+      },
+      {
+        "titre": "Mon compte et identité",
+        "detail": "Toute personne connectée ouvre Mon compte ; l'administrateur de la plateforme lit les réglages d'identité, sans secret."
+      }
+    ],
+    "entites_cles": [
+      "Participation",
+      "Rattachement de rôle",
+      "Terminal",
+      "Vendeur",
+      "Ligne d'audit",
+      "Réglages d'identité"
+    ],
+    "resultat_mesurable": "Un commerçant atteint ses ventes en 2 gestes ; 10 écrans sans manque servable sans décision du porteur ; 100 % des cas d'isolement refusent la lecture hors périmètre ; un seul x-roles existant élargi.",
+    "hypotheses": [
+      "Le superviseur est rattaché à un événement ; sans rattachement, il ne lit rien",
+      "Les lignes d'audit ne contiennent ni PIN ni secret",
+      "La console de compte du serveur d'identité est accessible au personnel",
+      "Le tableau de bord du commerçant reste indicatif (lectures plafonnées)"
+    ],
+    "contraintes": [
+      "Contrat rétrocompatible, ajouts inscrits dans la base de stabilité",
+      "Seul SUPERVISOR gagne listDevices et getDevice, en lecture, borné à son événement",
+      "Aucune écriture nouvelle ; déblocage des vendeurs au commerçant ou au prestataire",
+      "Plateforme limitée à ses propres lignes d'audit",
+      "Appels des stands, redevance, jours fermés : mission 14i"
+    ],
+    "cas_limites": [
+      "Commerçant sans participation : liste vide explicite",
+      "Superviseur rattaché à plusieurs événements : il choisit l'événement",
+      "Rôle retiré pendant la session : lecture refusée",
+      "Journal volumineux : pagination par curseur, export plafonné",
+      "Ligne d'audit sans acteur affichée « exploitation »"
+    ],
+    "fonctionnel": [
+      "Lecture des événements du commerçant",
+      "Tableau de bord, ventes et relevés du commerçant",
+      "Terminaux et vendeurs bloqués en lecture pour le superviseur",
+      "Journal d'audit filtré, paginé et exporté en CSV",
+      "Mon compte",
+      "Réglages d'identité de la plateforme",
+      "Carte des écrans reclassée"
+    ],
+    "non_fonctionnel": [
+      "0 lecture réussie hors périmètre",
+      "Aucun secret dans les réponses",
+      "Lectures < 300 ms p95, écrans < 2 s p95",
+      "Textes fr et en, repli fr",
+      "Listes paginées par curseur, 50 par page, 200 au plus"
+    ],
+    "source": "kitty-specs/back-office-ajouts-contrat-01M99TK8/spec.md"
   }
 ]
