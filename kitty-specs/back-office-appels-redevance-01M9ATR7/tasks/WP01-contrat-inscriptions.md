@@ -1,6 +1,6 @@
 ---
 work_package_id: WP01
-title: Contrat, inscriptions, relais, modules vides, consignation
+title: Contrat, inscriptions, relais, audit, consignation
 dependencies: []
 requirement_refs:
 - FR-019
@@ -20,14 +20,8 @@ agent_profile: implementer-ivan
 authoritative_surface: packages/contracts/
 create_intent:
 - apps/back-office/test/server/bff/added-14i.ts
-- apps/api/src/stand-calls/stand-calls.module.ts
-- apps/api/src/royalty/royalty.module.ts
-- apps/api/src/platform/closed-days/closed-days.module.ts
 - apps/api/test/support/mission-14i-operations.ts
 - apps/api/test/unit/contracts/mission-14i-strip.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/stand-calls.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/royalty.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/closed-days.cases.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
@@ -40,25 +34,18 @@ owned_files:
 - apps/back-office/src/lib/api/types.ts
 - apps/back-office/test/server/bff/operations-*.test.ts
 - apps/back-office/test/server/bff/added-14i.ts
-- apps/api/src/app.module.ts
-- apps/api/src/stand-calls/stand-calls.module.ts
-- apps/api/src/royalty/royalty.module.ts
-- apps/api/src/platform/closed-days/closed-days.module.ts
 - apps/api/src/audit/audit.service.ts
 - apps/api/test/support/mission-14i-operations.ts
 - apps/api/test/unit/contracts/mission-14i-strip.ts
 - apps/api/test/unit/contracts/**
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/stand-calls.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/royalty.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/closed-days.cases.ts
 - docs/DECISIONS_ADR.md
 - docs/POINTS_OUVERTS.md
 - PRD.md
 role: implementer
 tags: []
 ---
-# Work Package Prompt: WP01 — Contrat, inscriptions, relais, modules vides, consignation
+# Work Package Prompt: WP01 — Contrat, inscriptions, relais, audit, consignation
 
 ## ⚡ Do This First: Load Agent Profile
 
@@ -82,7 +69,7 @@ Planification et fusion : `feat/back-office-appels-redevance`. Aucune dépendanc
 ## Objective
 
 Tout ce qui est partagé, en un seul lot : le contrat et ses inscriptions, les types, le relais du back-office, les
-modules API vides, les actions d'audit, les listes d'exclusion des balayages et la consignation (ADR-328, points
+les actions d’audit, les listes d'exclusion des balayages et la consignation (ADR-328, points
 ouverts, report). Les autres lots n'ont ensuite qu'à remplir leur dossier.
 
 ## Subtask T001 — Contrat
@@ -105,18 +92,18 @@ ouverts, report). Les autres lots n'ont ensuite qu'à remplir leur dossier.
 - 16 opérations du personnel dans `operations.ts` (`get`/`post`, `write: true`, `idempotent`, `body`) et
   `types.ts` (`BffOperationId`) ; compte 123 → 139 dans les en-têtes et les tests `operations-*.test.ts` ; liste `added-14i.ts` (motif `added-14h.ts`). Les 3 `DEVICE` exclues.
 
-## Subtask T004 — API : modules vides, audit
+## Subtask T004 — API : actions d'audit
 
-- Trois modules vides (classe `@Module({})`) enregistrés dans `app.module.ts` ; les lots WP03 à WP05 y ajoutent
-  contrôleurs et services. `AuditAction` : les 11 actions de `data-model.md`.
+- `AuditAction` (`src/audit/audit.service.ts`) : les 11 actions de `data-model.md`. Les modules API sont créés par
+  WP03 à WP05 (chacun le sien, enregistré dans `app.module.ts`).
 
 ## Subtask T005 — Balayages
 
 - `mission-14i-operations.ts` (19 opérations) et `mission-14i-strip.ts` (retrait pour les tests de contrat figés,
   motif 14h) ; brancher dans les balayages qui lisent `MISSION_14H_OPERATIONS` (liste dans la fiche de recherche :
   `backoffice-isolation.spec.ts`, `x-roles-matrix.spec.ts`, `operator-console-isolation*`, `media-`, `configuration-`,
-  `payment-isolation`). Trois fichiers de cas vides (`export const cases = []`) enregistrés dans `registry.ts`.
-  Le balayage doit passer : opérations nouvelles exclues tant que leur lot n'a pas rempli ses cas.
+  `payment-isolation`). Les fichiers de cas viennent de WP03 à WP05 (chacun ajoute sa ligne dans `registry.ts`) ; le balayage doit passer :
+  opérations nouvelles exclues par `MISSION_14I_OPERATIONS` tant que leurs cas n'existent pas.
 
 ## Subtask T006 — Consignation
 

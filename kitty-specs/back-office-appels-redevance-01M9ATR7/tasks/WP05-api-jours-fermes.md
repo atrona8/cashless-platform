@@ -18,6 +18,7 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/platform/closed-days/**
 create_intent:
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/closed-days.cases.ts
 - apps/api/test/integration/closed-days/closed-days.spec.ts
 - apps/api/src/platform/closed-days/iso3166.ts
 execution_mode: code_change
@@ -65,7 +66,13 @@ Les 3 opérations du calendrier des jours fermés, plateforme seule.
 
 ## Subtask T026 — Cas d'isolement
 
-- `closed-days.cases.ts`.
+- `closed-days.cases.ts`. Créer le fichier et ajouter sa ligne dans `registry.ts` (édition d’une ligne hors lot, à signaler).
+
+## Module
+
+- Créer `ClosedDaysModule` (`./platform/closed-days/closed-days.module.ts`) et l’enregistrer dans `apps/api/src/app.module.ts` : **une ligne d’import à sa place
+  alphabétique et une entrée dans `imports`**, rien d’autre (fichier partagé par WP03 à WP05 : édition hors lot à
+  signaler dans le rapport).
 
 ## Definition of Done
 

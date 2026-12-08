@@ -25,6 +25,7 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/royalty/**
 create_intent:
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/royalty.cases.ts
 - apps/api/test/integration/royalty/royalty.spec.ts
 execution_mode: code_change
 model: sonnet
@@ -81,7 +82,13 @@ Les 9 opérations de la redevance, sans aucune écriture au grand livre.
 
 ## Subtask T022 — Cas d'isolement
 
-- `royalty.cases.ts` : lectures et écritures hors périmètre.
+- `royalty.cases.ts` : lectures et écritures hors périmètre. Créer le fichier et ajouter sa ligne dans `registry.ts` (édition d’une ligne hors lot, à signaler).
+
+## Module
+
+- Créer `RoyaltyModule` (`./royalty/royalty.module.ts`) et l’enregistrer dans `apps/api/src/app.module.ts` : **une ligne d’import à sa place
+  alphabétique et une entrée dans `imports`**, rien d’autre (fichier partagé par WP03 à WP05 : édition hors lot à
+  signaler dans le rapport).
 
 ## Definition of Done
 

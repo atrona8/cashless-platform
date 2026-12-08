@@ -24,6 +24,7 @@ history:
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/stand-calls/**
 create_intent:
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/stand-calls.cases.ts
 - apps/api/test/integration/stand-calls/stand-calls.spec.ts
 execution_mode: code_change
 model: sonnet
@@ -80,7 +81,13 @@ Les 7 opérations des appels, bornées : le terminal à son propre appel, le sup
 
 ## Subtask T017 — Cas d'isolement
 
-- `stand-calls.cases.ts` : un cas par opération du personnel (lecture et écriture hors périmètre).
+- `stand-calls.cases.ts` : un cas par opération du personnel (lecture et écriture hors périmètre). Créer le fichier et ajouter sa ligne dans `registry.ts` (édition d’une ligne hors lot, à signaler).
+
+## Module
+
+- Créer `StandCallsModule` (`./stand-calls/stand-calls.module.ts`) et l’enregistrer dans `apps/api/src/app.module.ts` : **une ligne d’import à sa place
+  alphabétique et une entrée dans `imports`**, rien d’autre (fichier partagé par WP03 à WP05 : édition hors lot à
+  signaler dans le rapport).
 
 ## Definition of Done
 
