@@ -9,7 +9,7 @@
   "registrationAllowed": false,
   "defaultSignatureAlgorithm": "RS256",
   "internationalizationEnabled": true,
-  "supportedLocales": ["fr", "en"],
+  "supportedLocales": ["fr", "en", "es", "it", "pt"],
   "defaultLocale": "fr",
   "loginTheme": "cashless",
   "clients": [
