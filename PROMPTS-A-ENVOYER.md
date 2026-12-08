@@ -1649,7 +1649,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] spec-kitty next --agent claude --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026 : 9 lots implémentés, analyse `d7e32c639`)
 - [x] /spec-kitty.review --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026 : 9 lots approuvés par des relecteurs distincts ; addendum post-review `e1cf26b80`)
 - [x] /spec-kitty.accept --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026, `8e6e8fc4b`)
-- [x] spec-kitty consolidate --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026, squash `2074b5241` sur feat/back-office-ajouts-contrat ; PR vers main à ouvrir après la batterie complète)
+- [x] spec-kitty consolidate --mission back-office-ajouts-contrat-01M99TK8 (08/12/2026, squash `2074b5241` sur feat/back-office-ajouts-contrat ; PR #48 vers main ouverte le 08/12/2026, relecture humaine OP-N289 avant fusion)
 
 ---
 
