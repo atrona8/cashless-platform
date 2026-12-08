@@ -26,6 +26,7 @@
   "purpose_context": "Dernière série d'écrans du back-office qui exigent des données et des écritures nouvelles : un terminal de stand appelle le superviseur de l'événement, qui prend l'appel en charge puis le clôt ; la plateforme suit la redevance due par chaque prestataire et la valide ou la bloque sans effet comptable ; elle tient les jours fermés de chaque pays, sans effet sur les versements avant la mission F.",
   "purpose_tldr": "Le superviseur traite les appels des stands, la plateforme suit la redevance et tient les jours fermés par pays.",
   "slug": "back-office-appels-redevance-01M9ATR7",
+  "status_phase": "1",
   "target_branch": "feat/back-office-appels-redevance",
   "topology": "coord",
   "vcs": "git",
