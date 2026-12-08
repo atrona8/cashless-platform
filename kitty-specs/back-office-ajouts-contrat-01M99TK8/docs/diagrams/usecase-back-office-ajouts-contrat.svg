@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1238" viewBox="0 0 1960 1238">
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1302" viewBox="0 0 1960 1302">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <g transform="translate(20,50)">
 <rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
@@ -23,7 +23,7 @@
 <polyline points="448,908.0 1000,785.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,785.0 983.4493164358239,799.4939598991617 978.8613807964679,778.9041999566863" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office : lectures et droits pour les écrans manquants (14h)</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">4 lectures ajoutées au contrat, 2 x-roles élargis au superviseur (lecture, borné à son événement), aucune écriture, aucune migration</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé (08/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revue terminée (08/12/2026)</text>
 <text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
 <text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
 <text x="275.0" y="243.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Commerçant</text>
@@ -44,8 +44,10 @@
 <text x="1225.0" y="789.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Ouvrir Mon compte</text>
 <text x="1225.0" y="912.8666666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lire les réglages</text>
 <text x="1225.0" y="940.3666666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">d&#x27;identité</text>
-<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Écrans : MCH-01, MCH-02, MCH-07, SUP-01, SUP-03, SUP-04, SUP-07, COM-06, COM-07, PLT-09. Pas de liste générale des événements pour le commerçant (lecture dédiée).</text>
-<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plateforme : seulement ses propres lignes d&#x27;audit (lecture croisée des prestataires : mission P). Déblocage des vendeurs : commerçant ou prestataire.</text>
-<text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : appels des stands, redevance, jours fermés (mission 14i) ; MCH-06, MCH-08, SUP-08 ; compte SMS par prestataire.</text>
+<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté (9 lots approuvés le 08/12/2026). 4 opérations nouvelles ; relais de 119 à 123 opérations. Nouvel écran BO-14 « Mes événements ».</text>
+<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Servis : MCH-01, MCH-02, SUP-03, SUP-07, COM-07 ; partiels : MCH-07, SUP-01, SUP-04, COM-06, PLT-09. Plateforme : seulement ses propres lignes d&#x27;audit (lecture croisée : mission P).</text>
+<text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Déblocage des vendeurs : commerçant ou prestataire.</text>
+<text x="60" y="1127.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : appels des stands, redevance, jours fermés (mission 14i) ; MCH-06, MCH-08, SUP-08.</text>
+<text x="60" y="1159.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Compte SMS par prestataire : absent (per_operator_sms_account toujours false).</text>
 </g>
 </svg>

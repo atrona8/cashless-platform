@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé (08/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée (08/12/2026)','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé (08/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée (08/12/2026)','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -98,12 +98,12 @@ files.append(usecase('usecase-back-office-ajouts-contrat',"Back-office : lecture
  [A1,A2,A3,A4,A5],
  [(U1,'primary'),(U2,'data'),(U3,'accent'),(U4,'second'),(U5,'neutral'),(U6,'second')],
  [(A1,U1),(A2,U2),(A2,U3),(A3,U3),(A3,U4),(A4,U4),(A4,U6),(A5,U5)],
- note="Écrans : MCH-01, MCH-02, MCH-07, SUP-01, SUP-03, SUP-04, SUP-07, COM-06, COM-07, PLT-09. Pas de liste générale des événements pour le commerçant (lecture dédiée).\nPlateforme : seulement ses propres lignes d'audit (lecture croisée des prestataires : mission P). Déblocage des vendeurs : commerçant ou prestataire.\nHors périmètre : appels des stands, redevance, jours fermés (mission 14i) ; MCH-06, MCH-08, SUP-08 ; compte SMS par prestataire."))
+ note="Implémenté (9 lots approuvés le 08/12/2026). 4 opérations nouvelles ; relais de 119 à 123 opérations. Nouvel écran BO-14 « Mes événements ».\nServis : MCH-01, MCH-02, SUP-03, SUP-07, COM-07 ; partiels : MCH-07, SUP-01, SUP-04, COM-06, PLT-09. Plateforme : seulement ses propres lignes d'audit (lecture croisée : mission P).\nDéblocage des vendeurs : commerçant ou prestataire.\nHors périmètre : appels des stands, redevance, jours fermés (mission 14i) ; MCH-06, MCH-08, SUP-08.\nCompte SMS par prestataire : absent (per_operator_sms_account toujours false)."))
 files.append(sequence('sequence-superviseur-lectures-evenement',"Superviseur : terminaux et vendeurs bloqués de son événement","Lecture seule ; chaque lecture est bornée aux événements du rattachement ; hors périmètre, réponse d'objet inexistant",
  [P('n','Navigateur','data'),P('b','Relais du back-office','primary'),P('a','API centrale','neutral'),P('d','Base (rôle applicatif)','second')],
  [('n','b','listDevices ?event_id=…'),
   ('b','a','GET + jeton du superviseur'),
-  ('a','a','Périmètre : rattachements EVENT','self'),
+  ('a','a','Périmètre : rattachements EVENT seuls','self'),
   ('a','d','device où event_id est rattaché'),
   ('d','a','Terminaux de l\'événement','ret'),
   ('a','n','Liste en lecture, sans écriture','ret'),
@@ -112,5 +112,5 @@ files.append(sequence('sequence-superviseur-lectures-evenement',"Superviseur : t
   ('a','d','vendor_public (locked) + audit VENDOR_LOCKED'),
   ('d','a','Vendeurs, commerçants, heure ou inconnue','ret'),
   ('a','n','Autre événement : 404 comme inexistant','bad')],
- note="Aucun PIN, aucune empreinte, aucun compteur d'essais dans les réponses. Suspendre, révoquer, réactiver et débloquer restent refusés au superviseur.\n4 opérations nouvelles au relais (liste fermée 119 vers 123) ; audit et identité suivent la même forme (rôle de base choisi selon le rôle de la personne)."))
+ note="Implémenté (WP03, WP04). Aucun PIN, aucune empreinte, aucun compteur d'essais dans les réponses.\nSuperviseur de portée ORGANIZER : aucun terminal (plus strict que les ventes). Écritures sur terminal refusées.\nHeure du blocage : dernière ligne d'audit VENDOR_LOCKED, sinon « heure inconnue ». Relais de 119 à 123 opérations.\nAudit (plateforme : operator_id IS NULL) et identité suivent la même forme."))
 for f in files: print(r.render(f))
