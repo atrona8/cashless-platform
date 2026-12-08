@@ -1,6 +1,6 @@
 ---
 work_package_id: WP07
-title: 'Back-office : journal d''audit (COM-06)'
+title: "Back-office : journal d'audit (COM-06)"
 dependencies: [WP01]
 requirement_refs:
 - FR-007
@@ -10,22 +10,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-ajouts-contrat
 merge_target_branch: feat/back-office-ajouts-contrat
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ajouts-contrat. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ajouts-contrat unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ajouts-contrat-01M99TK8
+base_commit: 14d3690f53503a329cf6a7ff29cbca9f622e01ad
+created_at: '2026-12-08T10:35:16.285379+00:00'
 subtasks: [T029, T030, T031, T032]
 phase: Phase 3 - Back-office
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-08T09:41:31Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-execution_mode: code_change
+agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/audit/
-owned_files:
-- apps/back-office/src/features/audit/**
-- apps/back-office/src/app/[locale]/(staff)/audit/**
-- apps/back-office/test/ui/audit/**
 create_intent:
 - apps/back-office/src/features/audit/audit-screen.tsx
 - apps/back-office/src/features/audit/messages.fr.json
@@ -33,6 +29,13 @@ create_intent:
 - apps/back-office/src/features/audit/messages.ts
 - apps/back-office/src/app/[locale]/(staff)/audit/page.tsx
 - apps/back-office/test/ui/audit/audit.test.tsx
+execution_mode: code_change
+model: sonnet
+owned_files:
+- apps/back-office/src/features/audit/**
+- apps/back-office/src/app/[locale]/(staff)/audit/**
+- apps/back-office/test/ui/audit/**
+role: implementer
 tags: []
 ---
 
