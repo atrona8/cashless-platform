@@ -83,9 +83,9 @@ Erreurs SQL → `ProblemException` : réutiliser les SQLSTATE existants de confl
 
 ## 3. API (WP03 à WP05)
 
-Modules créés **vides et enregistrés dans `app.module.ts` par WP01** : `src/stand-calls/stand-calls.module.ts`,
-`src/royalty/royalty.module.ts`, `src/platform/closed-days/closed-days.module.ts`. Chaque lot ne touche que son
-dossier. `AuditAction` (`src/audit/audit.service.ts`) : les 11 actions de `data-model.md` ajoutées par WP01.
+Modules créés par leur lot et enregistrés dans `app.module.ts` (une ligne d'import alphabétique et une entrée dans
+`imports`) : `src/stand-calls/stand-calls.module.ts` (WP03), `src/royalty/royalty.module.ts` (WP04),
+`src/platform/closed-days/closed-days.module.ts` (WP05). `AuditAction` (`src/audit/audit.service.ts`) : les 11 actions de `data-model.md` ajoutées par WP01.
 
 - Terminal : `@DeviceAuth()`, `requestDevice(req)`, `@Idempotent({ scope: deviceScope, transient: true, keyUuid: true })`
   (motif `src/vendors/vendor-sessions.controller.ts`).
@@ -95,7 +95,7 @@ dossier. `AuditAction` (`src/audit/audit.service.ts`) : les 11 actions de `data-
 - Écritures de redevance et de jours fermés : `@RequireRecentAuth()` + `@Idempotent({ scope: 'bo:' })` (motif
   `src/operator-settings/email-settings.controller.ts`).
 - Listes d'exclusion des balayages : `apps/api/test/support/mission-14i-operations.ts` (WP01, motif
-  `mission-14h-operations.ts`) ; fichiers de cas d'isolement créés vides par WP01 et enregistrés dans `registry.ts` :
+  `mission-14h-operations.ts`) ; fichiers de cas d'isolement créés par leur lot, qui ajoute sa ligne dans `registry.ts` :
   `stand-calls.cases.ts` (WP03), `royalty.cases.ts` (WP04), `closed-days.cases.ts` (WP05).
 
 ## 4. Back-office (WP06 à WP08)

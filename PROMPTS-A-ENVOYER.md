@@ -1672,7 +1672,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (08/12/2026, `back-office-appels-redevance-01M9ATR7`, `b9d34ae34` ; 5 DM : cycle complet de la redevance avec contestation, une ligne par événement clôturé, le terminal appelle/lit/annule, jours fermés par pays, contestation avant paiement à délai réglable) Back-office, appels des stands (terminal puis superviseur), suivi de la redevance (valider
   ou bloquer, sans effet comptable), jours fermés par pays (sans effet sur les versements).
 - [x] /spec-kitty.plan (08/12/2026, `10e363074` ; 4 DM : ligne séparée de `payout` rapprochée en F, première écriture du superviseur avec son nom au terminal, délai = durée maximale de contestation en table dédiée, naissance au `CLOSED` ; 19 opérations, migrations 0112-0114, ADR-328)
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (08/12/2026, `d7ee537a3` ; 9 lots, 42 sous-tâches, lanes a à i ; contrat validé par le porteur, DM `01M9AY8MW90Y7ZWDY4995H2V4Y`)
 - [ ] spec-kitty next --agent claude --mission <slug-14i>
 - [ ] /spec-kitty.review --mission <slug-14i>
 - [ ] /spec-kitty.accept --mission <slug-14i>
