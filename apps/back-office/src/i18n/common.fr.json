@@ -91,5 +91,10 @@
   "hourly.col.amount": "Montant",
   "hourly.summary": "{hours} heures, pic à {peak}, {count} ventes",
   "csv.export": "Exporter en CSV",
-  "csv.capped": "Export limité aux {count} lignes chargées"
+  "csv.capped": "Export limité aux {count} lignes chargées",
+  "theme.title": "Apparence",
+  "theme.hint": "Choisissez l'apparence du back-office. « Système » suit le réglage de votre ordinateur.",
+  "theme.system": "Système",
+  "theme.light": "Clair",
+  "theme.dark": "Sombre"
 }

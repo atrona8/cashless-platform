@@ -800,6 +800,19 @@ ADR des patchs renumérotés 243 à 306. Puis :
   leur périmètre ; page Mon compte (profil et rôles ; mot de passe, double authentification et sessions par Keycloak) ;
   réglages d'identité de la plateforme en lecture, sans secret. Restent à trancher : catalogue autorisé par le
   commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08). Limites consignées (08/12/2026) : la plateforme ne lit que ses propres lignes d'audit, la lecture croisée des prestataires revient à la mission P (OP-N286, ADR-327) ; le compte SMS par prestataire n'existe pas (OP-N287) ; MCH-06, MCH-08 et SUP-08 sont à reposer au porteur (OP-N288).
+- **Back-office, thème clair ou sombre (mission 14j, demande du porteur du 08/12/2026)** : chaque personne choisit
+  l'apparence du back-office (système, clair ou sombre) ; par défaut, celle de l'ordinateur. Le réglage est dans Mon
+  compte (section « Apparence », que la maquette COM-07 ne prévoyait pas) et s'applique tout de suite, sans rechargement
+  ni flash au chargement. Préférence gardée dans le navigateur (cookie non sensible), sans ajout au contrat ni script
+  ajouté à la politique de sécurité (CSP) ; couleurs sombres de `tokens.json`, contraste vérifié dans les deux thèmes,
+  QR toujours sur fond blanc ; libellés dans les cinq langues.
+- **Back-office, écrans des opérations déjà servies (mission 14k, décision du porteur du 08/12/2026)** : pages des
+  écrans ajoutés aux maquettes v2.1 par l'audit de complétude du 07/12/2026 dont les opérations existent déjà au
+  contrat : administrateurs de la plateforme (PLT-10), dette du guichet (PLT-11), administrateurs et postes de
+  personnalisation (OPE-13), identifications des clients (OPE-15, ORG-21), rapprochement (OPE-16, ORG-22), règles de
+  frais (OPE-17), dépôts d'espèces en banque (ORG-23), portefeuille d'un festivalier (SUP-10), et actions du détail d'un
+  terminal (levée du numéro `waiveSeqGap`, import du journal `importDeviceJournal`, SUP-04). Front seul : aucun ajout au
+  contrat, aucun élargissement de droit ; tout écart de droit est soumis au porteur avant d'être codé.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient

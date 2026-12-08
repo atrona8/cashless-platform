@@ -40,7 +40,7 @@ function Entry({ item }: { item: NavItem }) {
         className={cn(
           ROW,
           'text-shelltext hover:bg-shellactive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-          current && 'bg-shellactive font-semibold text-white',
+          current && 'bg-shellactive font-semibold text-ondark',
         )}
       >
         {current ? (
@@ -73,11 +73,11 @@ export function SideNav() {
       <div className="flex h-14 items-center gap-2.5 border-b border-shellline px-5">
         <span
           aria-hidden="true"
-          className="grid size-[22px] place-items-center rounded-[5px] bg-gold font-figures text-sm font-bold text-ink"
+          className="grid size-[22px] place-items-center rounded-[5px] bg-gold font-figures text-sm font-bold text-ongold"
         >
           X
         </span>
-        <span className="font-figures text-lg font-semibold text-white">Xaamga</span>
+        <span className="font-figures text-lg font-semibold text-ondark">Xaamga</span>
         <small className="ml-auto text-xs text-shellmuted">{t('shell.brand')}</small>
       </div>
       <SpaceSwitcher />
@@ -109,12 +109,12 @@ export function SideNav() {
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="grid size-[30px] shrink-0 place-items-center rounded-full bg-shellline text-xs font-semibold text-white"
+            className="grid size-[30px] shrink-0 place-items-center rounded-full bg-shellline text-xs font-semibold text-ondark"
           >
             {initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-white">{profile.display_name}</p>
+            <p className="truncate text-[13px] font-semibold text-ondark">{profile.display_name}</p>
             {space ? (
               <p className="truncate text-xs text-shellmuted">{t(`roles.${space.role}`)}</p>
             ) : null}

@@ -1680,6 +1680,50 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14j — Back-office, thème clair ou sombre (demande du porteur du 08/12/2026)
+
+> Dépend de : mission 14h (même branche `feat/back-office-ajouts-contrat`, ajoutée à la PR #48). Lot léger hors des
+> rituels Spec Kitty (missions de correction accélérées, 02/12/2026), front seul.
+> **Périmètre** : préférence `système | clair | sombre` (défaut : système) dans Mon compte, section « Apparence »
+> (absente de la maquette COM-07, dessinée ici) ; `data-theme` posé par le serveur depuis un cookie, thème système par
+> `prefers-color-scheme` en CSS pur (aucun script, CSP inchangée) ; jetons sombres de `tokens.json` ; aucune couleur
+> codée en dur ne doit rester claire en sombre ; QR sur fond blanc ; libellés fr, en, es, it, pt.
+> **Sécurité** : cookie non sensible (`SameSite=Lax`, `Path=/`, valeur dans une liste fermée, toute autre valeur
+> ignorée) ; aucun ajout au contrat ; CSP inchangée (test existant).
+
+- [ ] Implémentation (sous-agent) : jetons sombres, lecture du cookie dans le gabarit racine, section Apparence, i18n
+- [ ] Relecture par un agent distinct, contraste des deux thèmes, captures clair et sombre
+- [ ] Ajout à la PR #48 (un seul push avec le correctif de la CI)
+
+---
+
+## Mission 14k — Back-office, écrans des opérations déjà servies (décision du porteur du 08/12/2026)
+
+> Dépend de : fusion de la PR #48 (14h et 14j). Inventaire du 08/12/2026 (`docs/maquettes-backoffice-v2/carte-ecrans.md`) :
+> dix écrans des maquettes v2.1 sans page ni mission alors que leurs opérations existent. Même forme que la 14g.
+> **Périmètre** : PLT-10 (`grantRole`, `revokeRole` à la portée plateforme), PLT-11 (`getDeskDebt`,
+> `requestDeskDebtWriteoff`), OPE-13, OPE-15 et ORG-21 (identifications des clients), OPE-16 et ORG-22
+> (rapprochement), OPE-17 (règles de frais), ORG-23 (dépôts d'espèces en banque), SUP-10 (portefeuille d'un
+> festivalier) ; SUP-04 : `waiveSeqGap` et `importDeviceJournal` au détail d'un terminal. Maquettes HTML et PNG
+> dans `docs/maquettes-backoffice-v2/` (pas de SVG pour les écrans v2.1).
+> **Hors périmètre** : OPE-14 (`requestWalletUnblock` réservée à `ORGANIZER_ADMIN` au contrat, contre la SPEC 2.0 §3.4 :
+> à trancher par le porteur) ; COM-08 notifications (aucune opération) ; MCH-06, MCH-08, SUP-08 (OP-N288).
+> **Sécurité** : aucun ajout au contrat ni élargissement de `x-roles` ; écritures avec réauthentification et
+> approbation à deux là où le contrat les exige ; aucune donnée personnelle de festivalier au-delà de ce que l'opération
+> rend.
+
+- [ ] /spec-kitty.specify Back-office, pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11, OPE-13,
+  OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10) et actions du détail d'un terminal (SUP-04), sans ajout au
+  contrat.
+- [ ] /spec-kitty.plan
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug-14k>
+- [ ] /spec-kitty.review --mission <slug-14k>
+- [ ] /spec-kitty.accept --mission <slug-14k>
+- [ ] spec-kitty consolidate --mission <slug-14k>
+
+---
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.

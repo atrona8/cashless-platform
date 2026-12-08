@@ -21,7 +21,7 @@ export function stepStates(status: string): StepState[] {
 }
 
 const ITEM: Record<StepState, string> = {
-  current: 'border-ink bg-ink text-white',
+  current: 'border-ink bg-ink text-onink',
   done: 'border-line bg-surface text-ink2',
   todo: 'border-line bg-surface text-ink3',
 };

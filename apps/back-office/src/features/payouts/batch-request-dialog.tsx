@@ -81,7 +81,7 @@ export function BatchRequestDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="batch-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-scrim p-4"
     >
       <form
         className="w-full max-w-2xl rounded-r2 bg-surface p-6"

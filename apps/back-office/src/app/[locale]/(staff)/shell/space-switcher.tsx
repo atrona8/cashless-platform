@@ -32,7 +32,7 @@ export function SpaceSwitcher() {
   const head = (
     <>
       <span className="block text-xs text-shellmuted">{t('shell.space.label')}</span>
-      <span className="flex items-center justify-between text-[13.5px] font-semibold text-white">
+      <span className="flex items-center justify-between text-[13.5px] font-semibold text-ondark">
         {label(space)}
         {spaces.length > 1 ? <Icon name="chevron-down" size={14} /> : null}
       </span>
@@ -100,7 +100,7 @@ export function SpaceSwitcher() {
                   pick(s);
                 }
               }}
-              className="cursor-pointer px-3 py-2 text-[13.5px] text-shelltext hover:bg-shellactive aria-selected:font-semibold aria-selected:text-white focus-visible:outline-2 focus-visible:outline-white"
+              className="cursor-pointer px-3 py-2 text-[13.5px] text-shelltext hover:bg-shellactive aria-selected:font-semibold aria-selected:text-ondark focus-visible:outline-2 focus-visible:outline-white"
             >
               {label(s)}
             </li>

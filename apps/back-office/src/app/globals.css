@@ -24,10 +24,77 @@
   --color-shellline: #26262b;
   --color-shellmuted: #8e8e96;
   --color-shellactive: #232328;
+  --color-onink: #ffffff;
+  --color-ondark: #ffffff;
+  --color-ongold: #121214;
+  --color-scrim: rgb(18 18 20 / 0.4);
   --radius-r: 6px;
   --radius-r2: 8px;
   --font-sans: var(--font-public-sans), system-ui, sans-serif;
   --font-figures: var(--font-outfit), system-ui, sans-serif;
+}
+
+/* Thème : défaut clair (`:root`). `data-theme` est posé par le serveur depuis le cookie `bo_theme` seulement pour
+   un choix explicite ; en « système », le thème sombre vient de prefers-color-scheme (CSS pur, aucun script).
+   Jetons sombres : docs/maquettes-backoffice-v2/tokens.json, clé `theme.sombre`. */
+:root {
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  --color-ink: #e9e7e4;
+  --color-ink2: #c4c1bd;
+  --color-ink3: #9a9895;
+  --color-line: #2b2b2b;
+  --color-line2: #3a3a3a;
+  --color-canvas: #0f0f0f;
+  --color-surface: #1c1c1c;
+  --color-sunk: #0a0a0a;
+  --color-gold: #f2b705;
+  --color-goldbg: #2a2410;
+  --color-goldink: #f5b53c;
+  --color-green: #5ec97e;
+  --color-greenbg: #15271b;
+  --color-red: #f26b6b;
+  --color-redbg: #2d1717;
+  --color-orange: #f0a05a;
+  --color-orangebg: #2b1d10;
+  --color-shell: #141414;
+  --color-shelltext: #c4c1bd;
+  --color-shellline: #242424;
+  --color-shellmuted: #9a9895;
+  --color-shellactive: #202020;
+  --color-onink: #0f0f0f;
+  --color-scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    --color-ink: #e9e7e4;
+    --color-ink2: #c4c1bd;
+    --color-ink3: #9a9895;
+    --color-line: #2b2b2b;
+    --color-line2: #3a3a3a;
+    --color-canvas: #0f0f0f;
+    --color-surface: #1c1c1c;
+    --color-sunk: #0a0a0a;
+    --color-gold: #f2b705;
+    --color-goldbg: #2a2410;
+    --color-goldink: #f5b53c;
+    --color-green: #5ec97e;
+    --color-greenbg: #15271b;
+    --color-red: #f26b6b;
+    --color-redbg: #2d1717;
+    --color-orange: #f0a05a;
+    --color-orangebg: #2b1d10;
+    --color-shell: #141414;
+    --color-shelltext: #c4c1bd;
+    --color-shellline: #242424;
+    --color-shellmuted: #9a9895;
+    --color-shellactive: #202020;
+    --color-onink: #0f0f0f;
+    --color-scrim: rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
 }
 
 body {

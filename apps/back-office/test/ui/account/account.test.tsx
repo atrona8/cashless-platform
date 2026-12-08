@@ -48,7 +48,7 @@ describe('Mon compte', () => {
     expect(bffGet).not.toHaveBeenCalled();
     expect(bffPost).not.toHaveBeenCalled();
     expect(r.container.querySelector('[style]')).toBeNull();
-    expect(r.container.querySelector('input')).toBeNull();
+    expect(r.container.querySelectorAll('input:not([type=radio])')).toHaveLength(0);
   });
 
   it('prestataire : rôles et périmètres avec identifiant court', () => {

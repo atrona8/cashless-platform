@@ -204,12 +204,12 @@ function AuditList() {
         ) : null}
       </form>
       {actorInvalid ? (
-        <p role="alert" className="mb-3 text-sm text-danger">
+        <p role="alert" className="mb-3 text-sm text-red">
           {t('filter.actorInvalid')}
         </p>
       ) : null}
       {rejected ? (
-        <p role="alert" className="mb-3 text-sm text-danger">
+        <p role="alert" className="mb-3 text-sm text-red">
           {t('filter.rejected')}
         </p>
       ) : null}

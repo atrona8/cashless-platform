@@ -6,14 +6,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { enumLabel } from '@/features/staff/messages';
+import type { ThemePreference } from '@/lib/theme';
 import { ACCOUNT_MESSAGES } from './messages';
+import { ThemeSetting } from './theme-setting';
 
 /** `<émetteur>/account` : console de compte de Keycloak (ancres de la version non vérifiées : un seul lien). */
 export function accountConsoleUrl(issuer: string): string {
   return `${issuer.replace(/\/+$/, '')}/account`;
 }
 
-export function AccountScreen({ issuer }: { issuer: string }) {
+export function AccountScreen({
+  issuer,
+  theme = 'system',
+}: {
+  issuer: string;
+  theme?: ThemePreference;
+}) {
   const t = useT(ACCOUNT_MESSAGES);
   const { profile } = useStaff();
   return (
@@ -62,6 +70,7 @@ export function AccountScreen({ issuer }: { issuer: string }) {
             )}
           </CardContent>
         </Card>
+        <ThemeSetting initial={theme} />
         <Card>
           <CardHeader>
             <CardTitle>{t('security.title')}</CardTitle>
@@ -69,7 +78,7 @@ export function AccountScreen({ issuer }: { issuer: string }) {
           <CardContent className="flex flex-col gap-3 text-sm">
             <p className="text-ink2">{t('security.hint')}</p>
             <a
-              className="font-medium text-primary underline"
+              className="font-medium text-ink underline"
               href={accountConsoleUrl(issuer)}
               target="_blank"
               rel="noopener noreferrer"

@@ -91,5 +91,10 @@
   "hourly.col.amount": "Importe",
   "hourly.summary": "{hours} horas, pico a las {peak}, {count} ventas",
   "csv.export": "Exportar a CSV",
-  "csv.capped": "Exportación limitada a las {count} filas cargadas"
+  "csv.capped": "Exportación limitada a las {count} filas cargadas",
+  "theme.title": "Apariencia",
+  "theme.hint": "Elija la apariencia del back-office. «Sistema» sigue el ajuste de su ordenador.",
+  "theme.system": "Sistema",
+  "theme.light": "Claro",
+  "theme.dark": "Oscuro"
 }
