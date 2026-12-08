@@ -10,25 +10,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-ajouts-contrat
 merge_target_branch: feat/back-office-ajouts-contrat
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ajouts-contrat. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ajouts-contrat unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ajouts-contrat-01M99TK8
+base_commit: ca6660e6e9a183757b3a00a70f86833574e72323
+created_at: '2026-12-08T10:37:55.664483+00:00'
 subtasks: [T033, T034, T035]
 phase: Phase 3 - Back-office
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-08T09:41:31Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-execution_mode: code_change
+agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/account/
-owned_files:
-- apps/back-office/src/features/account/**
-- apps/back-office/src/features/platform-identity/**
-- apps/back-office/src/app/[locale]/(staff)/account/**
-- apps/back-office/src/app/[locale]/(staff)/platform/identity/**
-- apps/back-office/test/ui/account/**
-- apps/back-office/test/ui/platform-identity/**
 create_intent:
 - apps/back-office/src/features/account/account-screen.tsx
 - apps/back-office/src/features/account/messages.fr.json
@@ -42,6 +35,16 @@ create_intent:
 - apps/back-office/src/app/[locale]/(staff)/platform/identity/page.tsx
 - apps/back-office/test/ui/account/account.test.tsx
 - apps/back-office/test/ui/platform-identity/identity.test.tsx
+execution_mode: code_change
+model: sonnet
+owned_files:
+- apps/back-office/src/features/account/**
+- apps/back-office/src/features/platform-identity/**
+- apps/back-office/src/app/[locale]/(staff)/account/**
+- apps/back-office/src/app/[locale]/(staff)/platform/identity/**
+- apps/back-office/test/ui/account/**
+- apps/back-office/test/ui/platform-identity/**
+role: implementer
 tags: []
 ---
 
