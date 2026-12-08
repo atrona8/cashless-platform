@@ -1641,7 +1641,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > nouvelle a sa politique de tenant et son test de borne ; aucun secret ; relecture humaine des droits de la base.
 
 - [x] /spec-kitty.specify (08/12/2026, `back-office-ajouts-contrat-01M99TK8` ; 4 DM résolues : découpage 14h/14i, appels par le terminal, superviseur en lecture seule sur les vendeurs bloqués, redevance en suivi sans effet comptable)
-- [ ] /spec-kitty.plan Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
+- [x] /spec-kitty.plan (08/12/2026, `2ceb96499`, artefacts `08c4188d8` ; DM : plateforme limitée à ses lignes d'audit ; aucune migration) Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
   rétrocompatible (`tools/contract-stability`).
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission back-office-ajouts-contrat-01M99TK8
