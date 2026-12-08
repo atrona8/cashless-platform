@@ -1643,7 +1643,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (08/12/2026, `back-office-ajouts-contrat-01M99TK8` ; 4 DM résolues : découpage 14h/14i, appels par le terminal, superviseur en lecture seule sur les vendeurs bloqués, redevance en suivi sans effet comptable)
 - [x] /spec-kitty.plan (08/12/2026, `2ceb96499`, artefacts `08c4188d8` ; DM : plateforme limitée à ses lignes d'audit ; aucune migration) Même pile que la 14b à la 14g ; migrations additives, `x-roles` et tests de borne ; contrat
   rétrocompatible (`tools/contract-stability`).
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (08/12/2026, `3b37bc311` ; 9 lots, 38 sous-tâches, lanes a à i ; interfaces et fiche `9b1efd07e`)
 - [ ] spec-kitty next --agent claude --mission back-office-ajouts-contrat-01M99TK8
 - [ ] /spec-kitty.review --mission back-office-ajouts-contrat-01M99TK8
 - [ ] /spec-kitty.accept --mission back-office-ajouts-contrat-01M99TK8
