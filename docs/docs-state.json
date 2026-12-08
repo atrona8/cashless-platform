@@ -198,10 +198,10 @@
       "spec_index_a_jour": true
     },
     "back-office-appels-redevance-01M9ATR7": {
-      "statut": "plan finalisé le 08/12/2026, non mergée",
-      "verifie_le": "2026-12-08T13:30:00Z",
+      "statut": "relue, 9 lots approuvés le 08/12/2026, acceptation et fusion à venir",
+      "verifie_le": "2026-12-08T16:00:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   }

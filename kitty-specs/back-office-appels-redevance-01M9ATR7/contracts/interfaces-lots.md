@@ -15,12 +15,12 @@ Communs : `RequestId`, `AcceptLanguage` comme les voisins ; pagination `Cursor`,
 |---|---|---|---|---|---|
 | `createStandCall` | `POST /device/stand-calls` | `[DEVICE]` | `StandCallCreate` | 201 `StandCallDeviceView` | 409 ouvert existant ; 422 sans point de vente / événement non `LIVE` |
 | `getCurrentStandCall` | `GET /device/stand-calls/current` | `[DEVICE]` | — | `StandCallDeviceView` | 404 aucun (ouvert, ou clos < 10 min) |
-| `cancelStandCall` | `POST /device/stand-calls/current/cancel` | `[DEVICE]` | — | `StandCallDeviceView` | 404 aucun ouvert |
+| `cancelStandCall` | `POST /device/stand-calls/current/cancel` | `[DEVICE]` | — | `StandCallDeviceView` | 404 aucun appel non clos (ouvert ou pris en charge : l'annulation vaut pour les deux) |
 | `listEventStandCalls` | `GET /events/{event_id}/stand-calls` | `[SUPERVISOR, ORGANIZER_ADMIN, OPERATOR_ADMIN]` | `status` (`StandCallStatus`, facultatif, répétable non) | `StandCallPage` | 404 hors rattachement |
 | `getStandCall` | `GET /stand-calls/{call_id}` | idem | — | `StandCall` | 404 |
 | `takeStandCall` | `POST /stand-calls/{call_id}/take` | `[SUPERVISOR]` | — | `StandCall` | 409 déjà pris (detail nomme qui et quand) ; 403 événement `CLOSED` ; 404 |
 | `closeStandCall` | `POST /stand-calls/{call_id}/close` | `[SUPERVISOR]` | `StandCallClose` | `StandCall` | 409 non pris / pris par un autre ; 404 |
-| `listRoyaltyLines` | `GET /royalty-lines` | `[PLATFORM_ADMIN, OPERATOR_ADMIN]` | `status` (`RoyaltyLineStatus`), `operator_id` (plateforme seulement) | `RoyaltyLinePage` | 422 |
+| `listRoyaltyLines` | `GET /royalty-lines` | `[PLATFORM_ADMIN, OPERATOR_ADMIN]` | `status` (`RoyaltyLineStatus`), `operator_id` (plateforme seulement : envoyé par un `OPERATOR_ADMIN`, il est refusé en 422, le contrat prime, SPEC §0.3) | `RoyaltyLinePage` | 422 |
 | `getRoyaltyLine` | `GET /royalty-lines/{line_id}` | idem | — | `RoyaltyLine` | 404 |
 | `validateRoyaltyLine` | `POST /royalty-lines/{line_id}/validate` | `[PLATFORM_ADMIN]` | `RoyaltyLineValidate` `{note?}` | `RoyaltyLine` | 409 état ; 422 note manquante si contestée ; 401 `REAUTH_REQUIRED` |
 | `blockRoyaltyLine` | `POST /royalty-lines/{line_id}/block` | `[PLATFORM_ADMIN]` | `RoyaltyLineReason` `{reason}` | `RoyaltyLine` | 409 payée/bloquée ; 422 ; 401 |
@@ -92,8 +92,7 @@ Modules créés par leur lot et enregistrés dans `app.module.ts` (une ligne d'i
 - Personnel : `access.actor(req, ROLES)` ; superviseur borné par `scopesHeld(principal, 'SUPERVISOR', 'EVENT')`
   (motif `src/devices/admin/device-admin.service.ts`) ; plateforme par `PlatformAccess` (motif
   `src/organization/platform/platform-ledger.service.ts`).
-- Écritures de redevance et de jours fermés : `@RequireRecentAuth()` + `@Idempotent({ scope: 'bo:' })` (motif
-  `src/operator-settings/email-settings.controller.ts`).
+- Écritures de redevance et de jours fermés : `@RequireRecentAuth()` + idempotence. **Réalisé** : portée `plt:` avec `platform: true` pour les écritures de la plateforme (redevance et jours fermés), `bo:` seulement pour `confirmRoyaltyPayment` et `contestRoyaltyLine` du prestataire (le prompt disait `bo:` partout ; `bo:` fait refuser une écriture de plateforme). Motif `src/operator-settings/email-settings.controller.ts`.
 - Listes d'exclusion des balayages : `apps/api/test/support/mission-14i-operations.ts` (WP01, motif
   `mission-14h-operations.ts`) ; fichiers de cas d'isolement créés par leur lot, qui ajoute sa ligne dans `registry.ts` :
   `stand-calls.cases.ts` (WP03), `royalty.cases.ts` (WP04), `closed-days.cases.ts` (WP05).
@@ -105,4 +104,4 @@ Relais (WP01) : 16 opérations du personnel ajoutées à `src/server/bff/operati
 `src/features/royalty/` (WP07), `src/features/closed-days/` (WP08), textes **dans les cinq langues** dès l'écriture
 (`messages.{fr,en,es,it,pt}.json`). Pages : `src/app/[locale]/(staff)/supervision/calls/[callId]/page.tsx` (WP06),
 `platform/royalty/page.tsx` et `royalty/page.tsx` (vue prestataire, WP07), `platform/closed-days/page.tsx` (WP08).
-Carte des écrans et menu : WP09 seulement.
+Carte des écrans et menu : WP09 seulement. **Réalisé** : entrée de carte BO-15 (vue de la redevance du prestataire, `/royalty`) ajoutée ; SUP-02 sans entrée de menu.

@@ -55,7 +55,7 @@ chez le superviseur, la prise en charge est lue par le terminal 1, la clôture l
    **Then** il reçoit un conflit qui nomme le premier et l'heure de prise en charge.
 5. **Given** un appel pris en charge, **When** le superviseur le clôt avec un résultat de la liste, **Then** l'appel
    est clos, tracé (qui, quand, résultat) et le terminal lit « clos ».
-6. **Given** un appel ouvert, **When** le terminal l'annule, **Then** il est clos avec le résultat « annulé par le
+6. **Given** un appel ouvert ou pris en charge, **When** le terminal l'annule, **Then** il est clos avec le résultat « annulé par le
    stand » ; un appel déjà clos ne peut plus être annulé.
 7. **Given** un superviseur de l'événement B, **When** il lit ou prend un appel de A, **Then** la réponse est celle
    d'un objet inexistant.

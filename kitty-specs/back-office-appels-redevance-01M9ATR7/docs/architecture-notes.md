@@ -1,6 +1,6 @@
 # Notes d'architecture : mission back-office-appels-redevance-01M9ATR7
 
-> État : **plan finalisé le 08/12/2026, non mergée**. ADR-328 et les points ouverts (rapprochement en mission F, `INVOICED`, délai provisoire) sont à créer par l'implémentation, cités sans être copiés.
+> État : **implémentée, revue terminée le 08/12/2026, acceptée non encore, non mergée**. ADR-328 et OP-N290 à OP-N295 (rapprochement en mission F, `INVOICED`, délai provisoire, relecture humaine) sont écrits dans la lane i et arrivent par la consolidation, cités sans être copiés.
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission
 - Aucun conteneur nouveau. Trois modules de l'API : `stand-calls/` (terminal et superviseur), `royalty/`, `platform/closed-days/`.
@@ -25,12 +25,23 @@
 Renforcements prévus : écritures refusées sur événement `CLOSED` ; terminal sans point de vente refusé.
 Contradictions signalées au plan : spec A-2 (fausse dans le code), spec A-5 (cascade de configuration), écart avec ADR-297 (la contestation suspend la validation), ADR-295 remplacé par un bandeau.
 
+## Réalisé : écarts entre le plan et l'implémentation
+| Écart | Plan | Implémentation | Effet sur la sécurité |
+|---|---|---|---|
+| `listRoyaltyLines` et `operator_id` | `interfaces-lots.md` : « ignoré » pour un `OPERATOR_ADMIN` | refusé en 422 (contrat `openapi.yaml`) ; `interfaces-lots.md` corrigé, le contrat prime (SPEC §0.3) | renforce |
+| Spec, US1 scénario 6 | « ouvert » | l'annulation par le stand vaut aussi pour un appel pris en charge (data-model, FR-003, contrat) ; libellé de `spec.md` corrigé | neutre |
+| Idempotence | `bo:` pour toutes les écritures de redevance et de jours fermés | `plt:` + `platform: true` pour la plateforme ; `bo:` pour `confirmRoyaltyPayment` et `contestRoyaltyLine` | neutre (`bo:` aurait fait refuser une écriture de plateforme) |
+| Carte des écrans | SUP-01, SUP-02, PLT-07, PLT-08 | + entrée **BO-15** (vue du prestataire, `/royalty`) ; SUP-02 sans entrée de menu | neutre |
+| Données de démonstration | non prévues | `tools/demo-data/seed-14i-demo.ts`, garde `seed-14i-guard.ts` (refus en production, base du lot) | renforce (règle 2) |
+
+Constats mineurs de la revue, consignés et non corrigés : erreur de lecture de `listJurisdictionProfiles` non affichée sur PLT-08 ; pagination par décalage (et non par clé) des appels ; test C-006 léger ; dialogue de paiement maison (focus, touche Échap) ; minimum de 10 caractères jugé par l'API seule. WP07 rejeté une fois (« Contester » proposé sur une ligne `CONTESTED`, délai sans garde de droit), corrigé puis approuvé. Matrice `x-roles` et 9 balayages d'isolement verts sur la lane i. **Aucun écart de sécurité nouveau** hors ADR-328 (les trois écarts acceptés au plan).
+
 ## Sécurité et relecture humaine (règle 4)
-À faire relire par une personne (l'agent qui écrit le code ne vaut pas relecture indépendante) : migrations `0112` à `0114`, `post-roles.sql` section 20 et politiques de `cashless_platform`, fonctions `SECURITY DEFINER`, déclencheur sur `event`, `tools/contract-stability/contract-baseline.json`, `tools/contract-stability/x-roles/roles.json`.
+À faire relire par une personne (l'agent qui écrit le code ne vaut pas relecture indépendante) : migrations `0112` à `0114`, `packages/ledger-sql/post-roles.sql` section 20 et politiques de `cashless_platform`, fonctions `SECURITY DEFINER`, déclencheur sur `event`, `apps/api/src/stand-calls/stand-calls.service.ts`, `apps/api/src/royalty/royalty.service.ts` et `royalty.controller.ts`, `apps/api/src/platform/closed-days/closed-days.controller.ts`, `tools/demo-data/seed-14i-demo.ts`, `tools/contract-stability/contract-baseline.json`, `tools/contract-stability/x-roles/roles.json`.
 
 ## Lien avec la synthèse globale
 Contribue à : `docs/04-architecture-diagram.md`, table « Décisions notables » (ligne de la mission 14i).
 
 ## Nécessaire pour cette mission ? Oui : trace les trois écarts de sécurité acceptés et les choix de modèle.
-## Complet ? Oui pour le plan (08/12/2026) ; vue C4 non redessinée ; à recaler après la revue. Proposition de l'Agent, en attente de confirmation du porteur.
+## Complet ? Oui, recalé sur l'implémentation (08/12/2026, après la revue) ; vue C4 non redessinée (aucun conteneur nouveau). Proposition de l'Agent, en attente de confirmation du porteur.
 ## Validé par : agent (proposition), à confirmer par le porteur

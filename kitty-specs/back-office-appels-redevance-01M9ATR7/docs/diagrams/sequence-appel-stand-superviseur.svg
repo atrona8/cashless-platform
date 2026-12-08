@@ -36,7 +36,7 @@
 <rect x="292.9333333333333" y="1089.72" width="300.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Appel d&#x27;un stand : du terminal au superviseur</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le terminal n&#x27;appelle que pour son stand, un seul appel ouvert ; le superviseur prend puis clôt, borné à son événement non clôturé</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé (08/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revue terminée (08/12/2026)</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal du stand</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">API centrale</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Base (fonctions SQL)</text>
@@ -65,8 +65,8 @@
 <text x="34.0" y="1053.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">11</text>
 <text x="443.3333333333333" y="1107.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Clos ; hors événement : 404</text>
 <text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">12</text>
-<text x="60" y="1217.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan finalisé le 08/12/2026, rien n&#x27;est codé. Écart de sécurité accepté par le porteur : première écriture du superviseur, nom lu par le terminal.</text>
-<text x="60" y="1249.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Seul le superviseur qui a pris l&#x27;appel le clôt ; écritures refusées si l&#x27;événement est CLOSED. Le terminal annule tant que l&#x27;appel n&#x27;est pas clos.</text>
-<text x="60" y="1281.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Le terminal ne passe jamais d&#x27;identifiant d&#x27;appel : il est cherché par le terminal du contexte.</text>
+<text x="60" y="1217.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté (WP03, WP06). Écart de sécurité accepté (OP-N290, ADR-328) : première écriture du superviseur, nom lu par le terminal.</text>
+<text x="60" y="1249.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Seul le superviseur qui a pris l&#x27;appel le clôt ; écritures refusées si l&#x27;événement est CLOSED. Le terminal annule tant que l&#x27;appel n&#x27;est pas clos (ouvert ou pris).</text>
+<text x="60" y="1281.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Le terminal ne passe jamais d&#x27;identifiant d&#x27;appel : il est cherché par le terminal du contexte ; un appel clos reste lisible 10 minutes.</text>
 </g>
 </svg>

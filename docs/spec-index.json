@@ -2596,7 +2596,7 @@
   {
     "mission": "back-office-appels-redevance-01M9ATR7",
     "titre_cas_usage": "Back-office : appels des stands, redevance, jours fermés",
-    "statut": "plan finalisé le 08/12/2026, non mergée",
+    "statut": "relue, 9 lots approuvés le 08/12/2026, acceptation et fusion à venir",
     "user_stories": [
       {
         "titre": "Appel au superviseur",
@@ -2621,13 +2621,14 @@
       "Délai de contestation",
       "Jour fermé"
     ],
-    "resultat_mesurable": "19 opérations ajoutées au contrat, 4 tables, relais de 123 à 139 opérations ; un appel pris et clos en moins de 3 gestes ; ligne de redevance égale à la somme des écritures de redevance de l'événement ; 0 écriture d'argent ajoutée ; SUP-01 servi, SUP-02, PLT-07 et PLT-08 servis",
+    "resultat_mesurable": "19 opérations ajoutées au contrat, 4 tables (migrations 0112 à 0114), relais du back-office de 123 à 139 opérations ; ligne de redevance égale à la somme des écritures de redevance de l'événement ; 0 écriture d'argent ajoutée ; SUP-01, SUP-02, PLT-07, PLT-08 et BO-15 (vue du prestataire) servis ; matrice x-roles et 9 balayages d'isolement verts",
     "hypotheses": [
       "Les écritures de redevance sont celles de l'étape PLATFORM_FEE (PLT_REDEV, PLT_TAX)",
       "Une ligne naît aussi pour un prestataire INVOICED (A-2 amendée)",
       "Seul le superviseur qui a pris l'appel le clôt",
       "Motifs d'appel et résultats de clôture : listes fermées proposées",
-      "Délai de contestation de 15 jours par défaut, provisoire"
+      "Délai de contestation de 15 jours par défaut, provisoire",
+      "Idempotence : écritures de la plateforme en portée plt:, confirmation et contestation du prestataire en bo:"
     ],
     "contraintes": [
       "Contrat rétrocompatible, ajouts soumis au porteur avant le code",
@@ -2635,7 +2636,8 @@
       "Montant d'une ligne figé, aucune écriture au grand livre",
       "Réauthentification de 300 s pour les écritures de redevance",
       "Aucun faux en production",
-      "Écarts de sécurité acceptés le 08/12/2026 : première écriture du SUPERVISOR, nom lu par le terminal, droit de la plateforme sur royalty_contest_delay, second chemin de paiement sans écriture ; ADR-328 et points ouverts à créer"
+      "Écarts de sécurité acceptés le 08/12/2026 : première écriture du SUPERVISOR, nom lu par le terminal, droit de la plateforme sur royalty_contest_delay, second chemin de paiement sans écriture ; ADR-328 et OP-N290 à OP-N295 écrits dans la lane i (arrivent par la consolidation)",
+      "Aucun écart de sécurité nouveau à la revue ; fichiers à faire relire par une personne listés (migrations 0112 à 0114, post-roles.sql § 20, stand-calls.service.ts, royalty.service.ts et royalty.controller.ts, closed-days.controller.ts, seed-14i-demo.ts)"
     ],
     "cas_limites": [
       "Terminal non enrôlé, révoqué ou d'un autre événement : refusé",
@@ -2644,14 +2646,17 @@
       "Événement clôturé sans écriture de redevance : aucune ligne",
       "Deux actions concurrentes sur une ligne : conflit d'état",
       "Contestation d'une ligne payée ou bloquée : refusée",
-      "Jour fermé en double, pays hors ISO 3166 : refusés"
+      "Jour fermé en double, pays hors ISO 3166 : refusés",
+      "operator_id envoyé par un OPERATOR_ADMIN à listRoyaltyLines : 422",
+      "Annulation par le stand d'un appel ouvert ou pris en charge ; appel clos lisible 10 minutes par le terminal",
+      "Contester une ligne déjà contestée : refusé (WP07 corrigé après un rejet)"
     ],
     "fonctionnel": [
       "Appels du terminal : créer, lire l'état, annuler",
       "Appels du superviseur : lister, détailler, prendre, clore",
       "Lignes de redevance : valider, bloquer, débloquer, confirmer le paiement, contester, régler le délai",
       "Jours fermés : lister, ajouter, retirer",
-      "Écrans SUP-01, SUP-02, PLT-07 (et vue du prestataire), PLT-08"
+      "Écrans servis : SUP-01, SUP-02, PLT-07, PLT-08 et BO-15 (vue de la redevance du prestataire, /royalty) ; données de démonstration seed-14i-demo.ts gardées contre la production"
     ],
     "non_fonctionnel": [
       "Isolement : 0 lecture ou écriture hors périmètre, hors périmètre rendu comme inexistant",

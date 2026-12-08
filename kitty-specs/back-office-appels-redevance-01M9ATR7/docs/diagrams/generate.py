@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé (08/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée (08/12/2026)','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé (08/12/2026)','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revue terminée (08/12/2026)','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -98,7 +98,7 @@ files.append(usecase('usecase-back-office-appels-redevance',"Back-office : appel
  [A1,A2,A3,A4],
  [(U1,'primary'),(U2,'accent'),(U3,'data'),(U4,'second'),(U5,'neutral')],
  [(A1,U1),(A2,U2),(A3,U3),(A3,U5),(A4,U4)],
- note="Plan finalisé le 08/12/2026, non mergée. Écrans visés : SUP-01 (complété), SUP-02, PLT-07, vue redevance du prestataire, PLT-08.\nRedevance : une ligne par événement clôturé, montant figé tiré des écritures, cycle à valider, à payer, payée, avec blocage et contestation.\nAucune écriture comptable : la créance reste ouverte, rapprochement avec les versements en mission F.\nHors périmètre : bouton de l'app terminal (mission 12), arrêté mensuel (mission H), effet des jours fermés sur les versements (mission F)."))
+ note="Implémenté (9 lots approuvés le 08/12/2026), non mergée. 19 opérations nouvelles ; relais de 123 à 139. Servis : SUP-01, SUP-02, PLT-07, PLT-08 et BO-15 (redevance, vue du prestataire).\nRedevance : une ligne par événement clôturé, montant figé tiré des écritures ; cycle à valider, à payer, payée, avec blocage et contestation.\nAucune écriture comptable : la créance reste ouverte, rapprochement avec les versements en mission F (OP-N292).\nHors périmètre : bouton de l'app terminal (mission 12), arrêté mensuel (mission H), effet des jours fermés sur les versements (mission F)."))
 files.append(sequence('sequence-appel-stand-superviseur',"Appel d'un stand : du terminal au superviseur","Le terminal n'appelle que pour son stand, un seul appel ouvert ; le superviseur prend puis clôt, borné à son événement non clôturé",
  [P('t','Terminal du stand','data'),P('a','API centrale','neutral'),P('d','Base (fonctions SQL)','second'),P('s','Superviseur','primary')],
  [('t','a','createStandCall (motif, texte)'),
@@ -113,5 +113,5 @@ files.append(sequence('sequence-appel-stand-superviseur',"Appel d'un stand : du 
   ('a','t','Pris en charge, nom du superviseur','ret'),
   ('s','a','closeStandCall (résultat de la liste)'),
   ('a','t','Clos ; hors événement : 404','ret')],
- note="Plan finalisé le 08/12/2026, rien n'est codé. Écart de sécurité accepté par le porteur : première écriture du superviseur, nom lu par le terminal.\nSeul le superviseur qui a pris l'appel le clôt ; écritures refusées si l'événement est CLOSED. Le terminal annule tant que l'appel n'est pas clos.\nLe terminal ne passe jamais d'identifiant d'appel : il est cherché par le terminal du contexte."))
+ note="Implémenté (WP03, WP06). Écart de sécurité accepté (OP-N290, ADR-328) : première écriture du superviseur, nom lu par le terminal.\nSeul le superviseur qui a pris l'appel le clôt ; écritures refusées si l'événement est CLOSED. Le terminal annule tant que l'appel n'est pas clos (ouvert ou pris).\nLe terminal ne passe jamais d'identifiant d'appel : il est cherché par le terminal du contexte ; un appel clos reste lisible 10 minutes."))
 for f in files: print(r.render(f))

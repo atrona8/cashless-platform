@@ -18,7 +18,7 @@
 <polyline points="448,887.5 1000,744.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,744.0 983.9679905707591,759.0656786657864 978.6605368739828,738.64955015972" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office : appels des stands, redevance, jours fermés (14i)</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">19 opérations ajoutées au contrat, 4 tables nouvelles, aucune écriture d&#x27;argent ; première écriture du superviseur (écart accepté le 08/12/2026)</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé (08/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revue terminée (08/12/2026)</text>
 <text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
 <text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
 <text x="275.0" y="263.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal d&#x27;un stand</text>
@@ -36,9 +36,9 @@
 <text x="1225.0" y="762.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">ou contester</text>
 <text x="1225.0" y="899.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Tenir les jours fermés</text>
 <text x="1225.0" y="926.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">par pays</text>
-<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan finalisé le 08/12/2026, non mergée. Écrans visés : SUP-01 (complété), SUP-02, PLT-07, vue redevance du prestataire, PLT-08.</text>
-<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Redevance : une ligne par événement clôturé, montant figé tiré des écritures, cycle à valider, à payer, payée, avec blocage et contestation.</text>
-<text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Aucune écriture comptable : la créance reste ouverte, rapprochement avec les versements en mission F.</text>
+<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté (9 lots approuvés le 08/12/2026), non mergée. 19 opérations nouvelles ; relais de 123 à 139. Servis : SUP-01, SUP-02, PLT-07, PLT-08 et BO-15 (redevance, vue du prestataire).</text>
+<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Redevance : une ligne par événement clôturé, montant figé tiré des écritures ; cycle à valider, à payer, payée, avec blocage et contestation.</text>
+<text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Aucune écriture comptable : la créance reste ouverte, rapprochement avec les versements en mission F (OP-N292).</text>
 <text x="60" y="1127.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : bouton de l&#x27;app terminal (mission 12), arrêté mensuel (mission H), effet des jours fermés sur les versements (mission F).</text>
 </g>
 </svg>
