@@ -11,25 +11,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-ajouts-contrat
 merge_target_branch: feat/back-office-ajouts-contrat
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ajouts-contrat. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ajouts-contrat unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ajouts-contrat-01M99TK8
+base_commit: a8bd521fecc7183ca080fe929da2f6bd302fac3c
+created_at: '2026-12-08T10:16:48.763229+00:00'
 subtasks: [T006, T007, T008, T009]
 phase: Phase 2 - API
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-08T09:41:31Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-execution_mode: code_change
+agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/events/merchant-events/
-owned_files:
-- apps/api/src/events/merchant-events/**
-- apps/api/src/events/events.module.ts
-- apps/api/test/integration/events/merchant-events.spec.ts
-- apps/api/test/integration/events/merchant-bounds.spec.ts
-- apps/api/test/integration/end-to-end/x-roles-cases/merchant-events.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/merchant-events.cases.ts
 create_intent:
 - apps/api/src/events/merchant-events/merchant-events.controller.ts
 - apps/api/src/events/merchant-events/merchant-events.service.ts
@@ -37,6 +30,16 @@ create_intent:
 - apps/api/test/integration/events/merchant-bounds.spec.ts
 - apps/api/test/integration/end-to-end/x-roles-cases/merchant-events.cases.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/merchant-events.cases.ts
+execution_mode: code_change
+model: sonnet
+owned_files:
+- apps/api/src/events/merchant-events/**
+- apps/api/src/events/events.module.ts
+- apps/api/test/integration/events/merchant-events.spec.ts
+- apps/api/test/integration/events/merchant-bounds.spec.ts
+- apps/api/test/integration/end-to-end/x-roles-cases/merchant-events.cases.ts
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/merchant-events.cases.ts
+role: implementer
 tags: []
 ---
 
