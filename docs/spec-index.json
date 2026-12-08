@@ -2361,7 +2361,7 @@
   {
     "mission": "back-office-mise-en-place-argent-01M984P6",
     "titre_cas_usage": "Back-office, mise en place, argent et écrans du prestataire",
-    "statut": "acceptée et consolidée sur feat/back-office-mise-en-place, revue post-fusion « conforme avec réserves », OP-N285 levé, PR #46 ouverte (07/12/2026), fusion dans main à venir",
+    "statut": "dans main (PR #46, qui contient la #45, fusionnée le 08/12/2026, 9663c5aa8) ; relecture humaine OP-N280 à faire",
     "user_stories": [
       {
         "titre": "Préparer un événement",
@@ -2459,7 +2459,7 @@
   {
     "mission": "back-office-restes-servables-01M993VC",
     "titre_cas_usage": "Back-office, restes servables sur l'existant (14g)",
-    "statut": "plan finalisé le 07/12/2026",
+    "statut": "revue terminée le 08/12/2026 (WP01 à WP05 approuvés, suite back-office 1804 tests verts) ; acceptation, consolidation et PR à venir",
     "user_stories": [
       {
         "titre": "Ventes filtrées et exportées",
