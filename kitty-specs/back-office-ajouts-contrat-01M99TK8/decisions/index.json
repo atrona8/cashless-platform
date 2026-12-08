@@ -98,6 +98,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-08T03:46:17.623931Z",
+      "decision_id": "01M99W4RCQD91JYKEYFFJ2E096",
+      "final_answer": "Plateforme : ses lignes seulement (operator_id IS NULL), prestataire : les siennes ; aucun droit de la base \u00e9largi ; lecture crois\u00e9e attendue de la mission P, manque consign\u00e9",
+      "input_key": "platform_audit_scope",
+      "mission_id": "01M99TK8AB03SSZYG2KZXFPQK5",
+      "mission_slug": "back-office-ajouts-contrat-01M99TK8",
+      "opened_by": "cli",
+      "options": [
+        "Lignes de la plateforme seulement",
+        "Toutes les lignes",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Journal d audit : la plateforme lit-elle les lignes des prestataires (\u00e9largissement d un droit de la base) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-08T04:30:22.657931Z",
+      "resolved_by": null,
+      "slot_key": "plan.security.platform-audit-scope",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M99TK8AB03SSZYG2KZXFPQK5",
