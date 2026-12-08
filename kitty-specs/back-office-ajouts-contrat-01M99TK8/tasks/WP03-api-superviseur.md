@@ -14,18 +14,28 @@ requirement_refs:
 planning_base_branch: feat/back-office-ajouts-contrat
 merge_target_branch: feat/back-office-ajouts-contrat
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ajouts-contrat. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ajouts-contrat unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ajouts-contrat-01M99TK8
+base_commit: 5ddca04e0ac86d6528577e81633fc9a79d605639
+created_at: '2026-12-08T10:17:33.803540+00:00'
 subtasks: [T010, T011, T012, T013, T014]
 phase: Phase 2 - API
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-08T09:41:31Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-execution_mode: code_change
+agent_profile: implementer-ivan
 authoritative_surface: apps/api/src/devices/admin/
+create_intent:
+- apps/api/src/vendors/blocked-vendors.controller.ts
+- apps/api/src/vendors/blocked-vendors.service.ts
+- apps/api/test/integration/devices/device-admin-supervisor.spec.ts
+- apps/api/test/integration/vendors/blocked-vendors.spec.ts
+- apps/api/test/integration/end-to-end/x-roles-cases/blocked-vendors.cases.ts
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/devices-supervisor.cases.ts
+- apps/api/test/integration/end-to-end/backoffice-isolation-cases/blocked-vendors.cases.ts
+execution_mode: code_change
+model: sonnet
 owned_files:
 - apps/api/src/devices/admin/device-admin.service.ts
 - apps/api/src/devices/admin/device-admin.controller.ts
@@ -37,14 +47,7 @@ owned_files:
 - apps/api/test/integration/end-to-end/x-roles-cases/blocked-vendors.cases.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/devices-supervisor.cases.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/blocked-vendors.cases.ts
-create_intent:
-- apps/api/src/vendors/blocked-vendors.controller.ts
-- apps/api/src/vendors/blocked-vendors.service.ts
-- apps/api/test/integration/devices/device-admin-supervisor.spec.ts
-- apps/api/test/integration/vendors/blocked-vendors.spec.ts
-- apps/api/test/integration/end-to-end/x-roles-cases/blocked-vendors.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/devices-supervisor.cases.ts
-- apps/api/test/integration/end-to-end/backoffice-isolation-cases/blocked-vendors.cases.ts
+role: implementer
 tags: []
 ---
 
