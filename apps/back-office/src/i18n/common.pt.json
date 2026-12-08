@@ -52,6 +52,7 @@
   "write.reauth.required": "Para confirmar esta ação, confirme a sua identidade (menos de 5 minutos).",
   "write.reauth.button": "Autenticar novamente",
   "write.sessionClosed": "A sua sessão foi encerrada. Inicie sessão novamente para continuar.",
+  "shell.account": "A minha conta",
   "shell.brand": "Back-office",
   "shell.group.event": "Evento",
   "shell.group.control": "Controlo",

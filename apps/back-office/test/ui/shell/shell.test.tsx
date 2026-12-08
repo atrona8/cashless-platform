@@ -128,7 +128,10 @@ describe('coque par profil (FR-002)', () => {
   it('aucun rôle : la coque s’affiche sans espace ni plantage', () => {
     const { container } = renderWithShell(<Shell>contenu</Shell>, { roles: [] });
     expect(screen.getByText('contenu')).toBeInTheDocument();
-    expect(within(sidebar(container)).queryAllByRole('link')).toHaveLength(0);
+    // Seul lien : Mon compte (COM-07), ouvert à toute personne connectée, même sans rôle.
+    const links = within(sidebar(container)).queryAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', '/fr/account');
     expect(screen.queryByText('Espace')).not.toBeInTheDocument();
   });
 
@@ -261,6 +264,11 @@ describe('coquille', () => {
     renderWithShell(<Shell>contenu</Shell>);
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/events?a=1');
     expect(screen.queryByRole('link', { name: 'Français' })).not.toBeInTheDocument();
+  });
+
+  it('Mon compte : l’avatar de la barre latérale mène à /[locale]/account (COM-07)', () => {
+    renderWithShell(<Shell>contenu</Shell>, { locale: 'en' });
+    expect(screen.getByRole('link', { name: /My account/ })).toHaveAttribute('href', '/en/account');
   });
 
   it('déconnexion : formulaire POST /auth/logout avec la langue', () => {

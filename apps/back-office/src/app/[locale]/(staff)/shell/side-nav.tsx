@@ -106,20 +106,29 @@ export function SideNav() {
         })}
       </nav>
       <div className="space-y-3 border-t border-shellline px-5 py-3">
-        <div className="flex items-center gap-2.5">
+        {/* COM-07 : Mon compte s'ouvre depuis l'avatar de la barre latérale (maquette). */}
+        <Link
+          href={`/${locale}/account`}
+          title={t('shell.account')}
+          className="-mx-2 flex items-center gap-2.5 rounded-r px-2 py-1.5 hover:bg-shellactive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
           <span
             aria-hidden="true"
             className="grid size-[30px] shrink-0 place-items-center rounded-full bg-shellline text-xs font-semibold text-ondark"
           >
             {initials}
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-ondark">{profile.display_name}</p>
-            {space ? (
-              <p className="truncate text-xs text-shellmuted">{t(`roles.${space.role}`)}</p>
-            ) : null}
-          </div>
-        </div>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-ondark">
+              {profile.display_name}
+            </span>
+            <span className="block truncate text-xs text-shellmuted">
+              {space ? t(`roles.${space.role}`) : t('shell.account')}
+            </span>
+          </span>
+          <span className="sr-only">{`: ${t('shell.account')}`}</span>
+          <Icon name="chevron-right" size={16} className="shrink-0 text-shellmuted" />
+        </Link>
         <form method="post" action="/auth/logout">
           <input type="hidden" name="locale" value={locale} />
           <Button type="submit" variant="secondary" size="sm">
