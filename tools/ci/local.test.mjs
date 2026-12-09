@@ -1,7 +1,14 @@
 // Adaptations de la CI locale (tools/ci/local.mjs) : chacune vient d'une erreur réelle du 09/12/2026.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { basesCreees, dossierPsql, environnement, propreAuRunner, versPoste } from './local.mjs';
+import {
+  basesCreees,
+  dossierPsql,
+  environnement,
+  estMesureDeCapacite,
+  propreAuRunner,
+  versPoste,
+} from './local.mjs';
 
 test('les adresses du service visent le conteneur de la CI locale, jamais la base de développement (5433)', () => {
   const v = versPoste('postgres://u:p@localhost:5432/cashless_test');
@@ -44,4 +51,15 @@ test('une étape rejouée repart de bases neuves : les bases qu’elle crée son
     'cashless_gateway_ci',
   ]);
   assert.deepEqual(basesCreees('npm run lint'), []);
+});
+
+test('seule la mesure de capacité des instantanés est signalée comme dépendante de la machine', () => {
+  assert.equal(
+    estMesureDeCapacite({
+      name: 'Latence des lots et des snapshots hors ligne, NFR-003 à NFR-005',
+    }),
+    true,
+  );
+  assert.equal(estMesureDeCapacite({ name: 'Latence du paiement, NFR-001' }), false);
+  assert.equal(estMesureDeCapacite({ name: 'Lint et vérification des types' }), false);
 });

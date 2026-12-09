@@ -100,6 +100,15 @@ export function basesCreees(run) {
   );
 }
 
+/**
+ * Mesures de capacité dont le seuil dépend de la machine (NFR-004 : instantané de 50 000 bracelets en 30 s, délai de
+ * production des rôles de la base). Sur un poste plus lent que le runner (Mac Intel, base dans une VM de 3 Go, constat
+ * du 09/12/2026), l'échec est signalé comme tel : il compte toujours comme un échec, jamais comme un succès.
+ */
+export const MESURES_DE_CAPACITE = [/Latence des lots et des snapshots hors ligne/];
+export const estMesureDeCapacite = (etape) =>
+  MESURES_DE_CAPACITE.some((m) => m.test(etape.name ?? ''));
+
 /** Étape propre au runner GitHub : elle nomme le conteneur du service. */
 export const propreAuRunner = (etape) => /\$\{\{\s*job\.services/.test(etape.run ?? '');
 
@@ -366,7 +375,10 @@ function principal() {
     const ok = r.status === 0;
     console.log(`${ok ? 'ok' : 'ÉCHEC'} (${duree} s)`);
     resume.push(
-      `${i} ${ok ? 'ok    ' : 'ÉCHEC '} ${String(duree).padStart(5)} s  ${etape.name}${ok ? '' : `  → ${log}`}`,
+      `${i} ${ok ? 'ok    ' : 'ÉCHEC '} ${String(duree).padStart(5)} s  ${etape.name}${ok ? '' : `  → ${log}`}` +
+        (!ok && estMesureDeCapacite(etape)
+          ? '\n         (mesure de capacité de la machine : comparer avec la même étape sur GitHub avant de conclure)'
+          : ''),
     );
     if (!ok) echec = true;
   }
