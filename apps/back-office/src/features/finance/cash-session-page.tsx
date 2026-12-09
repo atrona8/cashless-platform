@@ -19,6 +19,8 @@ import { messageForFailure } from '@/lib/errors';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
+import { ReasonNote } from '@/features/coherence/reason-note';
 import { financeMessages } from './messages';
 import { useFinanceEvent } from './use-finance-event';
 
@@ -46,7 +48,8 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
       bffGet<Ok<'getCashSession'>>('getCashSession', { cash_session_id: cashSessionId }),
   });
   const tc = useCommonT();
-  const { can } = useStaff();
+  const { can, profile } = useStaff();
+  const tg = useT(COHERENCE_MESSAGES);
   const [closed, setClosed] = useState<Ok<'closeCashSession'> | null>(null);
   const [confirming, setConfirming] = useState(false);
   // Fermeture sans aucune saisie : le comptage a déjà été fait ; l'API rend théorique et écart.
@@ -163,7 +166,23 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
               </div>
             </Banner>
           ) : (
-            <Button onClick={() => setConfirming(true)}>{t('cash.close.button')}</Button>
+            <div>
+              {/* L'API refuse la clôture à qui a fait un comptage de la session (403) : la raison est affichée. */}
+              <Button
+                disabled={s.last_count.counted_by === profile.user_id}
+                aria-describedby={
+                  s.last_count.counted_by === profile.user_id ? 'cash-close-reason' : undefined
+                }
+                onClick={() => setConfirming(true)}
+              >
+                {t('cash.close.button')}
+              </Button>
+              {s.last_count.counted_by === profile.user_id ? (
+                <ReasonNote id="cash-close-reason" className="mt-1">
+                  {tg('cash.close.counter')}
+                </ReasonNote>
+              ) : null}
+            </div>
           )}
           {close.state.needsReauth ? (
             <ReauthPrompt onReauthenticate={close.reauthenticate} />
