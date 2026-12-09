@@ -462,6 +462,12 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
     remise. (ADR-228, `docs/procedure-rotation-codes-rattachement.md`)
 15. Envoi du code du festivalier : WhatsApp, puis SMS principal après 10 s ou sans WhatsApp, puis SMS de repli après
     20 s ; un seul code par défi, gardé en mémoire 35 s au plus. (§8.5, ADR-229)
+16. Déblocage d'un portefeuille contesté (mission 14m, 09/12/2026) : un `OPERATOR_ADMIN` demande (`WALLET_UNBLOCK`), un
+    autre `OPERATOR_ADMIN` approuve ; aucun autre rôle, jamais la même personne. (§3.4 SPEC 2.0, ADR-77, ADR-304)
+17. Annulation hors délai (mission 14m) : le stand demande sur le terminal, le superviseur valide ou refuse au
+    back-office ; la validation écrit un `REVERSAL` lié à la vente (G4, inverse exact). (§2 SUPERVISOR)
+18. Notifications (mission 14m) : rappel de clôture ou escalade, cloche du back-office (lu ou non lu par personne),
+    e-mail et SMS avec le minimum de données personnelles.
 
 ## 7. Glossaire métier
 
@@ -866,6 +872,33 @@ ADR des patchs renumérotés 243 à 306. Puis :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
+- **Back-office, écrans manquants et partiels restants (mission 14m, décisions du porteur du 09/12/2026, à démarrer après la fusion de la 14k)** :
+  (1) **Notifications (COM-08)** : rappels de clôture et escalades seulement (maquette v2.1) ; cloche, liste, lu ou non lu
+  par personne, **plus e-mail et SMS** ; e-mail par les réglages d'e-mail existants du prestataire, SMS selon le compte SMS
+  par prestataire (point 7) ; deux opérations à ajouter au contrat (lecture des notifications de la personne, marquage
+  lu) ; au specify : quelles escalades, destinataires, préférences par personne, données personnelles envoyées (minimum) ;
+  (2) **Portefeuilles de l'app bloqués (OPE-14)** : déblocage par `OPERATOR_ADMIN`, **à deux personnes** (demande puis
+  approbation par une personne distincte) ; `ORGANIZER_ADMIN` **perd** ce droit. La contradiction entre le contrat
+  (`ORGANIZER_ADMIN`, qui prime selon SPEC §0.3) et la SPEC 2.0 §3.4 (`OPERATOR_ADMIN`) est tranchée par le porteur en
+  faveur de la SPEC 2.0 ; **écart de sécurité accepté au cadrage** (règle 1 : droit nouveau sur un portefeuille contesté,
+  ADR-77) : ADR, point ouvert si une limite subsiste, test de non-élargissement (seul `OPERATOR_ADMIN`, seconde personne
+  obligatoire), contrat ou SPEC corrigé pour lever la contradiction ;
+  (3) **Annulation hors délai (SUP-08)** : le stand demande l'annulation sur le terminal après le délai ; le superviseur
+  voit la file des demandes et valide ou refuse depuis le back-office ; validation = écriture `REVERSAL` liée à la vente
+  (G4, inverse exact) ; opérations à ajouter (demande côté terminal, liste et décision côté back-office) ; au specify :
+  délai, qui demande, effet hors ligne, refus ;
+  (4) **Catalogue du commerçant (MCH-06)** : opérations existantes, aucun droit nouveau ; lecture ; ajout et modification
+  si l'organisateur a activé `merchant_manages`, sinon lecture seule (« catalogue géré par l'organisateur ») ;
+  (5) **Administrateurs du commerçant (MCH-08)** : liste seule, l'organisateur gère, aucun droit d'écriture nouveau ; une
+  lecture limitée à son commerce peut être ajoutée (si oui : écart de lecture consigné) ;
+  (6) **Versements du commerçant (MCH-07)** : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire (montant,
+  statut, date), jamais ceux des autres ; **élargissement de lecture accepté au cadrage** : ADR et test d'isolement ;
+  (7) **Partiels** : compte SMS par prestataire (PLT-09, OP-N287, requis par le point 1) ; agrégats de la vue plateforme
+  (PLT-01 : contrôles en cours, redevance, lecture agrégée à ajouter) ; tuile du solde du compte d'attente des anomalies
+  (ORG-15, lecture à ajouter). Restent rattachés ailleurs : OPE-12 (mission H), COM-06 lecture croisée de l'audit
+  (mission P), ORG-12 code d'activation (mission E). Contraintes communes : contrat élargi par ajouts rétrocompatibles
+  (`contract-baseline.json` avec décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des
+  champs, accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code (règle du porteur du 13/10/2026).
 - **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14k-14l, dans `main` le 09/12/2026) : la portée d'un
   rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
   lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
