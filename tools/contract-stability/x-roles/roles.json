@@ -1322,12 +1322,12 @@
     },
     "listKycVerifications": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/kyc/kyc-verifications.controller.ts:1",
+      "source": "apps/api/src/kyc/kyc-list.controller.ts:1",
       "note": "14k, WP02 ; contrôle servi par WP04"
     },
     "listCashDeposits": {
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/approvals/cash-deposits.controller.ts:1",
+      "source": "apps/api/src/cash-sessions/cash-deposit-list.controller.ts:1",
       "note": "14k, WP02 ; contrôle servi par WP04"
     }
   }

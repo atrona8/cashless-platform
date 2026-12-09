@@ -85,6 +85,7 @@ termes à l'identique ; un terme absent se propose ici avant d'être employé.
 | 63 | en attente | pending | pendiente | in attesa | pendente |
 | 64 | actif / inactif | active / inactive | activo / inactivo | attivo / inattivo | ativo / inativo |
 | 65 | motif | reason | motivo | motivo | motivo |
+| 66 | passerelle locale | local gateway | pasarela local | gateway locale | gateway local (jamais « acesso local ») |
 
 ## Points de vigilance
 

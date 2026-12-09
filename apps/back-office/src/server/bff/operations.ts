@@ -508,7 +508,7 @@ export const BFF_OPERATIONS = {
     ['closed_day_id'],
     'none',
   ),
-  // --- Mission 14k : quatre opérations ajoutées au contrat (ADR-330) et treize relayées pour les écrans nouveaux ---
+  // --- Mission 14k : quatre opérations ajoutées au contrat (ADR-330) et douze relayées pour les écrans nouveaux ---
   listPlatformAdmins: get('/platform/admins', [], [...PAGE]),
   // Sans corps : le retrait se désigne par le chemin (réauthentification exigée par l'API, `write`).
   revokePlatformAdmin: post('/platform/admins/{assignment_id}/revoke', ['assignment_id'], 'none'),

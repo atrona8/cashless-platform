@@ -372,6 +372,13 @@ describe('GET /auth/reauth/done', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('aucun attribut style ni balise style (la CSP ne les admet pas sans nonce)', async () => {
+    const html = await reauthDone(
+      req('/auth/reauth/done', { headers: { 'x-nonce': NONCE } }),
+    ).text();
+    expect(html).not.toMatch(/style=|<style/i);
+  });
+
   it("nonce de forme douteuse : aucun script (pas d'injection)", async () => {
     const res = reauthDone(req('/auth/reauth/done', { headers: { 'x-nonce': '"><script>x' } }));
     expect(await res.text()).not.toContain('<script');

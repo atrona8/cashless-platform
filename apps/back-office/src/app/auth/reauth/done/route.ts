@@ -3,6 +3,7 @@
 // Le nonce CSP vient de l'en-tête de requête `x-nonce` posé par `src/middleware.ts` (WP03) ; sans nonce
 // valable, le script n'est émis que hors production (test unitaire, développement sans middleware). En
 // production sans nonce la page ne contient AUCUN script (la CSP le bloquerait de toute façon).
+// Aucun attribut `style` : la CSP (`style-src 'self' 'nonce-…'`) le refuserait ; pas de mise en forme.
 // À faire relire par une personne.
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVER_STRINGS, serverLocale } from '@/i18n/server-strings';
@@ -24,7 +25,7 @@ export function GET(request: NextRequest): NextResponse {
   const locale = serverLocale(null, request.headers.get('accept-language'));
   const body =
     `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>Cashless</title></head>` +
-    `<body style="font-family:sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem">` +
+    `<body>` +
     `<p>${SERVER_STRINGS[locale].reauthDone}</p>${script}</body></html>`;
   return new NextResponse(body, {
     status: 200,

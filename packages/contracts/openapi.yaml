@@ -3166,8 +3166,8 @@ paths:
         de son prestataire. `ORGANIZER_ADMIN` : `event_id` obligatoire (`422 VALIDATION_FAILED` sinon), identifications
         des portefeuilles de cet événement ; événement d'un autre organisateur : `404`. Le numéro de la pièce n'est
         jamais rendu en entier : `id_last4` seulement (les 4 derniers caractères). Aucun superviseur, caissier ni
-        administrateur de la plateforme (`403`). Pagination par curseur (`limit` au plus 50) ; curseur ou filtre
-        invalide : `422 VALIDATION_FAILED` (ADR-330).
+        administrateur de la plateforme (`403`). Pagination par curseur (`limit` de 1 à 50, `400 VALIDATION_FAILED`
+        hors de cette plage) ; curseur ou filtre invalide : `422 VALIDATION_FAILED` (ADR-330).
       security:
         - humanBearer: []
       parameters:
@@ -3683,7 +3683,8 @@ paths:
         Demandes `CASH_DEPOSIT` du grand livre, de la plus récente à la plus ancienne, avec leur état et, si elles ont
         été exécutées, l'écriture produite. Rôles `OPERATOR_ADMIN` (grand livre de son prestataire) ou
         `ORGANIZER_ADMIN` (grand livre d'un événement de son organisateur). Grand livre hors portée : `404`. Filtre
-        facultatif `status`. Pagination par curseur ; curseur ou filtre invalide : `422 VALIDATION_FAILED` (ADR-330).
+        facultatif `status`. Pagination par curseur (`limit` de 1 à 200, `400 VALIDATION_FAILED` hors de cette plage) ;
+        curseur ou filtre invalide : `422 VALIDATION_FAILED` (ADR-330).
       security:
         - humanBearer: []
       parameters:
