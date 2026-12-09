@@ -18,6 +18,8 @@ test('chaque étape reçoit le port, l’hôte et le nom du conteneur (journal l
   assert.equal(env.PGPORT, '55433');
   assert.equal(env.PGHOST, '127.0.0.1');
   assert.equal(env.M8_PG_CONTAINER, 'cashless-ci-local');
+  // Jest borné (proche du runner à 2 cœurs) : sans limite, 19 échecs de charge le 09/12/2026.
+  assert.equal(env.JEST_MAX_WORKERS, '2');
   assert.match(env.DATABASE_URL_APP, /:55433\//);
   assert.match(env.GATEWAY_DATABASE_URL, /:55433\//);
 });
