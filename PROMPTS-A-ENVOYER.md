@@ -1799,9 +1799,30 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.accept --mission back-office-finition-01M9DCFY
 - [ ] spec-kitty consolidate --mission back-office-finition-01M9DCFY
 
+> **Reports de la 14k à la consolidation (règle 3, 09/12/2026)** : ADR-330 et OP-N297 (lectures élargies, tests de
+> borne : isolement et `x-roles`, base de stabilité du contrat) ; OP-N298 (relecture native es, it, pt : mission 13) ;
+> OP-N299 (relecture humaine) ; ADR-331 et OP-N300 (plafond du relais à 256 Kio pour `importDeviceJournal`, test
+> `apps/back-office/test/server/bff/route-write.test.ts` : mission 13) ; OP-N301 (devise du plafond de remboursement en
+> espèces au niveau prestataire : aucune source au contrat). Limite fonctionnelle de WP09 : numéro manquant saisi à la
+> main par le superviseur (gardée par le porteur). `limit` hors plage : `400` gardé, description du contrat alignée
+> (09/12/2026). **WP20** (cohérence écrans et règles de l'API, hors runtime, décision du porteur du 09/12/2026) : audit
+> fait, corrections après consolidation, relecture distincte ; voir `docs/passation-bo14k/wp20-coherence-droits.md`.
+> **Fichiers à faire relire par une personne (règle 4)** : WP03 migration `0115_backoffice_finition.sql`,
+> `post-roles.sql` § 21, `platform-admins.service.ts` ; WP04 `kyc-list.service.ts`, `cash-deposit-list.service.ts` et
+> leurs contrôleurs ; WP05 `create-admin-dialog.tsx`, `revoke-admin-dialog.tsx` ; WP06 `grantRole`
+> (`operator-admins-screen.tsx`) ; WP07 `features/identity-checks/*`, `features/cash-deposits/amount.ts` ; WP09 plafond
+> 256 Kio ; WP13 `app/api/bff/[operation]/route.ts`, `app/auth/reauth/done/route.ts` ; WP15 `kyc-form.tsx`,
+> `email-settings-form.tsx`.
+
 ---
 
 ## Mission 13 — Recette V1
+
+> **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions
+> es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule
+> `importDeviceJournal`, déni de service possible sur le relais : lever par un import par flux ou un dépôt direct, ou
+> accepter à la recette ; test de borne `apps/back-office/test/server/bff/route-write.test.ts`) ; OP-N301 (devise du
+> plafond de remboursement en espèces au niveau prestataire).
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
 
