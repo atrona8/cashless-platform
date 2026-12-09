@@ -52,6 +52,7 @@
   "write.reauth.required": "Para confirmar esta acción, confirme su identidad (menos de 5 minutos).",
   "write.reauth.button": "Volver a autenticarse",
   "write.sessionClosed": "Su sesión está cerrada. Vuelva a iniciar sesión para continuar.",
+  "shell.account": "Mi cuenta",
   "shell.brand": "Back-office",
   "shell.group.event": "Evento",
   "shell.group.control": "Control",
@@ -91,5 +92,10 @@
   "hourly.col.amount": "Importe",
   "hourly.summary": "{hours} horas, pico a las {peak}, {count} ventas",
   "csv.export": "Exportar a CSV",
-  "csv.capped": "Exportación limitada a las {count} filas cargadas"
+  "csv.capped": "Exportación limitada a las {count} filas cargadas",
+  "theme.title": "Apariencia",
+  "theme.hint": "Elija la apariencia del back-office. «Sistema» sigue el ajuste de su ordenador.",
+  "theme.system": "Sistema",
+  "theme.light": "Claro",
+  "theme.dark": "Oscuro"
 }

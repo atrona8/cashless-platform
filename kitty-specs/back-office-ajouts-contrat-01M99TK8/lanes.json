@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-ajouts-contrat-01M99TK8",
+  "mission_id": "01M99TK8AB03SSZYG2KZXFPQK5",
+  "mission_branch": "kitty/mission-back-office-ajouts-contrat-01M99TK8",
+  "target_branch": "feat/back-office-ajouts-contrat",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/api/test/unit/contracts/**",
+        "apps/back-office/src/app/api/bff/[operation]/route.ts",
+        "apps/back-office/src/generated/operation-roles.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/test/server/bff/**",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "packages/contracts/dart/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/src/events/events.module.ts",
+        "apps/api/src/events/merchant-events/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/merchant-events.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/merchant-events.cases.ts",
+        "apps/api/test/integration/events/merchant-bounds.spec.ts",
+        "apps/api/test/integration/events/merchant-events.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/devices/admin/device-admin.controller.ts",
+        "apps/api/src/devices/admin/device-admin.service.ts",
+        "apps/api/src/vendors/blocked-vendors.*.ts",
+        "apps/api/src/vendors/vendors.module.ts",
+        "apps/api/test/integration/devices/device-admin-supervisor.spec.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/blocked-vendors.cases.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/devices-supervisor.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/blocked-vendors.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/terminals.cases.ts",
+        "apps/api/test/integration/vendors/blocked-vendors.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/audit/audit-read.*.ts",
+        "apps/api/src/audit/audit.module.ts",
+        "apps/api/src/organization/platform/identity-settings.*.ts",
+        "apps/api/src/organization/platform/platform.module.ts",
+        "apps/api/test/integration/audit/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/audit.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/identity-settings.cases.ts",
+        "apps/api/test/integration/platform/identity-settings.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/merchant/**",
+        "apps/back-office/src/app/[locale]/(staff)/shell/event-switcher.tsx",
+        "apps/back-office/src/features/merchant-space/**",
+        "apps/back-office/test/ui/merchant-space/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/devices/[deviceId]/**",
+        "apps/back-office/src/app/[locale]/(staff)/devices/page.tsx",
+        "apps/back-office/src/app/[locale]/(staff)/supervision/**",
+        "apps/back-office/src/features/devices/**",
+        "apps/back-office/src/features/supervision/**",
+        "apps/back-office/test/ui/devices/**",
+        "apps/back-office/test/ui/supervision/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/audit/**",
+        "apps/back-office/src/features/audit/**",
+        "apps/back-office/test/ui/audit/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/account/**",
+        "apps/back-office/src/app/[locale]/(staff)/platform/identity/**",
+        "apps/back-office/src/features/account/**",
+        "apps/back-office/src/features/platform-identity/**",
+        "apps/back-office/test/ui/account/**",
+        "apps/back-office/test/ui/platform-identity/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/end-to-end/isolation-sweep.spec.ts",
+        "apps/api/test/integration/end-to-end/media-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts",
+        "apps/api/test/support/mission-11b-operations.ts",
+        "apps/back-office/src/lib/nav/screen-map.json",
+        "apps/back-office/test/ui/nav/**",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f",
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 2
+    }
+  ],
+  "computed_at": "2026-12-08T09:51:37.918236+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "bc20cb995b6b8e5c8b1f2c9c51987b2a3b5804a6"
+}

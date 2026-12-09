@@ -4,6 +4,8 @@
 import { Module } from '@nestjs/common';
 import { TenantModule } from '../organization/tenant/tenant.module';
 import { SessionLock } from '../db/session-lock';
+import { BlockedVendorsController } from './blocked-vendors.controller';
+import { BlockedVendorsService } from './blocked-vendors.service';
 import { VendorPinClient } from './vendor-pin.client';
 import { VendorSessionGuard } from './vendor-session-guard';
 import { VendorSessionsController } from './vendor-sessions.controller';
@@ -13,11 +15,12 @@ import { VendorsService } from './vendors.service';
 
 @Module({
   imports: [TenantModule],
-  controllers: [VendorsController, VendorSessionsController],
+  controllers: [VendorsController, VendorSessionsController, BlockedVendorsController],
   providers: [
     SessionLock,
     VendorPinClient,
     VendorsService,
+    BlockedVendorsService,
     VendorSessionsService,
     VendorSessionGuard,
   ],

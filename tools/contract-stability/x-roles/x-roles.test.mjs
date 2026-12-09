@@ -193,8 +193,8 @@ test("check.mjs refuse un x-roles dont le contenu diffère de l'empreinte éping
   const c = copies();
   const text = readFileSync(c.openapi, 'utf8');
   const mutated = text.replace(
-    /(operationId: listDevices\n\s+x-roles: )\[OPERATOR_ADMIN, ORGANIZER_ADMIN\]/,
-    '$1[OPERATOR_ADMIN, ORGANIZER_ADMIN, CASHIER]',
+    /(operationId: listDevices\n\s+x-roles: )\[OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR\]/,
+    '$1[OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR, CASHIER]',
   );
   assert.notEqual(mutated, text);
   writeFileSync(c.openapi, mutated);

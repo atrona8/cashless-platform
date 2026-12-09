@@ -192,7 +192,7 @@ export function GrantRoleDialog({
       role="dialog"
       aria-modal="true"
       aria-label={t('grant.title', { name: userName })}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
     >
       <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-r2 bg-surface p-6">
         <GrantRoleForm

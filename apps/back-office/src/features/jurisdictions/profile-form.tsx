@@ -178,7 +178,7 @@ export function ProfileForm({
       role="dialog"
       aria-modal="true"
       aria-labelledby="jur-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-scrim p-4"
     >
       <form
         noValidate

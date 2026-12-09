@@ -1,0 +1,37 @@
+{
+  "accept_commit": "8e6e8fc4ba84f9a6a6d2344598b14607265db3c7",
+  "acceptance_history": [
+    {
+      "accept_commit": "8e6e8fc4ba84f9a6a6d2344598b14607265db3c7",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-08T11:10:11.302875+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "e1cf26b809ff6bfb2956604cf8c0488d94de8961"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-08T11:10:11.302875+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "e1cf26b809ff6bfb2956604cf8c0488d94de8961",
+  "baseline_merge_commit": "3d91734fd1efaae92af09d2455be6d2f8af1e940",
+  "coordination_branch": "kitty/mission-back-office-ajouts-contrat-01M99TK8",
+  "created_at": "2026-12-08T03:19:15.634428+00:00",
+  "flattened": false,
+  "friendly_name": "Back-office, ajouts au contrat pour les écrans manquants (14h)",
+  "merged_at": "2026-12-08T11:24:26.321140+00:00",
+  "merged_commit": "2074b52412f929fb41191c7b48fb7b048f0ded3c",
+  "mid8": "01M99TK8",
+  "mission_id": "01M99TK8AB03SSZYG2KZXFPQK5",
+  "mission_number": 22,
+  "mission_slug": "back-office-ajouts-contrat-01M99TK8",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Après la 14g, les écrans restants du back-office n'ont pas d'opération au contrat ou pas de droit pour leur rôle. Le porteur a décidé le 08/12/2026 d'ajouter une lecture dédiée des événements du commerçant, d'ouvrir en lecture les terminaux au superviseur dans son événement, d'ajouter les appels des stands et le personnel bloqué, le journal d'audit, Mon compte et trois écrans de la plateforme (redevance, jours ouvrés, identité et SMS).",
+  "purpose_tldr": "Ouvrir au back-office les écrans du commerçant, du superviseur, du journal d'audit, de Mon compte et de la plateforme par des ajouts rétrocompatibles au contrat décidés par le porteur.",
+  "slug": "back-office-ajouts-contrat-01M99TK8",
+  "status_phase": "1",
+  "target_branch": "feat/back-office-ajouts-contrat",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-08T09:59:40.000209+00:00"
+}

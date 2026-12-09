@@ -400,12 +400,18 @@ describe('Back-office des terminaux (WP16)', () => {
       expect(bodies.size).toBe(1);
     });
 
-    it('rôles : SUPERVISOR, CASHIER, PLATFORM_ADMIN refusés (403) ; sans jeton : 401', async () => {
-      for (const person of [w.supervisorA, w.cashierA, w.platformAdmin]) {
+    it('rôles : CASHIER, PLATFORM_ADMIN refusés (403) ; SUPERVISOR de portée ORGANIZER : lecture sans rien voir, écriture 403 (ADR-326) ; sans jeton : 401', async () => {
+      for (const person of [w.cashierA, w.platformAdmin]) {
         expect((await asPerson(person).get('/devices')).status).toBe(403);
         expect((await asPerson(person).get(`/devices/${t1.deviceId}`)).status).toBe(403);
         expect((await change(person, t1.deviceId, 'suspend')).status).toBe(403);
       }
+      // 14h : le SUPERVISOR lit seulement l'événement de son rattachement EVENT (voir device-admin-supervisor.spec.ts) ;
+      // un rattachement de portée ORGANIZER ne lui donne aucun terminal.
+      const list = await asPerson(w.supervisorA).get('/devices');
+      expect([list.status, list.body.data]).toEqual([200, []]);
+      expect((await asPerson(w.supervisorA).get(`/devices/${t1.deviceId}`)).status).toBe(404);
+      expect((await change(w.supervisorA, t1.deviceId, 'suspend')).status).toBe(403);
       expect((await request(app.getHttpServer()).get('/v1/devices')).status).toBe(401);
       expect(await statusOf(t1.deviceId)).toBe('ACTIVE');
     });

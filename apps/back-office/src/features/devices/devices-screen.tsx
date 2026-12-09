@@ -17,9 +17,15 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { SUPERVISION_MESSAGES } from '@/features/supervision/messages';
 import { DEVICES_MESSAGES, enumLabel } from './messages';
 import { NfcBadge } from './nfc-badge';
 import { ObjectLabel } from '@/components/object-label';
+import { Banner } from '@/components/ui/banner';
+import {
+  pickSupervisorEvent,
+  useSupervisorEvents,
+} from '@/features/supervision/use-supervisor-event';
 
 type Device = components['schemas']['DeviceAdmin'];
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'REVOKED'] as const;
@@ -34,10 +40,32 @@ export function DevicesScreen() {
 }
 
 function DevicesList() {
+  const requested = useSearchParams()?.get('eventId') ?? undefined;
+  const { can } = useStaff();
+  const { events, current } = useSupervisorEvents();
+  // Superviseur (aucun droit d'écriture sur les terminaux) : l'événement est celui de son espace `SUP` ;
+  // un `eventId` d'adresse hors de ses espaces est ignoré. Les autres profils gardent l'adresse telle quelle.
+  const supervisor = !can('suspendDevice');
+  const eventId = supervisor ? pickSupervisorEvent(events, current, requested) : requested;
+  if (supervisor && eventId === undefined) return <NoSupervisorEvent />;
+  return <DevicesBody eventId={eventId} supervisor={supervisor} />;
+}
+
+function NoSupervisorEvent() {
+  const t = useT(SUPERVISION_MESSAGES);
+  return <Banner tone="info">{t('noEvent')}</Banner>;
+}
+
+function DevicesBody({
+  eventId,
+  supervisor,
+}: {
+  eventId: string | undefined;
+  supervisor: boolean;
+}) {
   const t = useT(DEVICES_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
-  const eventId = useSearchParams()?.get('eventId') ?? undefined;
   const te = useT(ENROLLMENT_MESSAGES);
   const { can } = useStaff();
   const [enrolling, setEnrolling] = useState(false);
@@ -50,7 +78,7 @@ function DevicesList() {
   return (
     <>
       <PageHeader
-        title={t('title')}
+        title={supervisor ? t('title.event') : t('title')}
         subtitle={eventId ? t('filter.event', { id: eventId.slice(0, 8) }) : undefined}
         actions={
           <div className="flex gap-2">

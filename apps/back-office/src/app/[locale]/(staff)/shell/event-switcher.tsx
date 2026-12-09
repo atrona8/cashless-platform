@@ -1,9 +1,10 @@
 'use client';
 import { useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
 import { useEvent } from '@/features/events/use-event';
+import { EventStatusBadge } from '@/features/merchant-space/event-status';
+import { useMerchantEvents, useMerchantId } from '@/features/merchant-space/use-merchant-space';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT } from '@/lib/i18n';
@@ -13,23 +14,7 @@ import { useShell } from './shell-context';
 
 type EventRow = Ok<'getEvent'>;
 
-const STATUS_TONE: Record<string, BadgeTone> = {
-  DRAFT: 'neutral',
-  LIVE: 'ok',
-  CLOSING: 'warn',
-  RECONCILING: 'info',
-  SETTLING: 'info',
-  CLOSED: 'neutral',
-};
-
 const WRAP = 'flex items-center gap-2 rounded-r border border-line px-2.5 py-1 text-[13px]';
-
-function Status({ status }: { status: string }) {
-  const t = useCommonT();
-  const key = `event.status.${status}`;
-  const label = t(key);
-  return <Badge tone={STATUS_TONE[status] ?? 'neutral'}>{label === key ? status : label}</Badge>;
-}
 
 /** Nom de l'événement courant pour la barre latérale et le fil d'Ariane. */
 function useShareName(name: string | undefined) {
@@ -49,12 +34,16 @@ export function EventSwitcher() {
   const pathname = usePathname() ?? '';
   const eventId = eventIdFromPath(pathname);
   const { can, operatorId } = useStaff();
+  const merchantId = useMerchantId();
   if (!eventId) return null;
-  return can('listEvents') && operatorId !== '' ? (
-    <WithList eventId={eventId} operatorId={operatorId} />
-  ) : (
-    <CurrentOnly eventId={eventId} />
-  );
+  if (can('listEvents') && operatorId !== '') {
+    return <WithList eventId={eventId} operatorId={operatorId} />;
+  }
+  // Commerçant : `getEvent` lui est refusé ; sa liste vient de `listMerchantEvents` (même clé que son écran).
+  if (can('listMerchantEvents') && merchantId) {
+    return <WithMerchantList eventId={eventId} merchantId={merchantId} />;
+  }
+  return <CurrentOnly eventId={eventId} />;
 }
 
 function CurrentOnly({ eventId }: { eventId: string }) {
@@ -65,21 +54,36 @@ function CurrentOnly({ eventId }: { eventId: string }) {
     <div className={WRAP}>
       <Icon name="calendar" size={16} className="text-ink2" />
       <span>{event?.name ?? t('shell.event.label')}</span>
-      {event ? <Status status={event.status} /> : null}
+      {event ? <EventStatusBadge status={event.status} /> : null}
     </div>
   );
 }
 
 function WithList({ eventId, operatorId }: { eventId: string; operatorId: string }) {
-  const t = useCommonT();
-  const router = useRouter();
-  const pathname = usePathname() ?? '';
-  const search = useSearchParams()?.toString() ?? '';
   const list = useCursorList<EventRow>('listEvents', {
     operator_id: operatorId,
     status: undefined,
   });
-  const current = list.items.find((e) => e.event_id === eventId);
+  return <Switcher eventId={eventId} items={list.items} />;
+}
+
+function WithMerchantList({ eventId, merchantId }: { eventId: string; merchantId: string }) {
+  const list = useMerchantEvents(merchantId);
+  return <Switcher eventId={eventId} items={list.items} />;
+}
+
+function Switcher({
+  eventId,
+  items,
+}: {
+  eventId: string;
+  items: ReadonlyArray<{ event_id: string; name: string; status: string }>;
+}) {
+  const t = useCommonT();
+  const router = useRouter();
+  const pathname = usePathname() ?? '';
+  const search = useSearchParams()?.toString() ?? '';
+  const current = items.find((e) => e.event_id === eventId);
   useShareName(current?.name);
 
   const change = (next: string) => {
@@ -104,13 +108,13 @@ function WithList({ eventId, operatorId }: { eventId: string; operatorId: string
         className="max-w-56 truncate bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         {current ? null : <option value={eventId}>{t('shell.event.label')}</option>}
-        {list.items.map((e) => (
+        {items.map((e) => (
           <option key={e.event_id} value={e.event_id}>
             {e.name}
           </option>
         ))}
       </select>
-      {current ? <Status status={current.status} /> : null}
+      {current ? <EventStatusBadge status={current.status} /> : null}
     </div>
   );
 }

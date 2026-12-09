@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { withoutMission14f } from './mission-14f-strip';
+import { withoutMission14h } from './mission-14h-strip';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { withoutContractStep1 } from './gateway-v2-strip';
@@ -38,7 +39,7 @@ const base = loadBase();
 // Étape 1 du contrat 2.0 (ADR-277, ADR-305) et mission 14f (C-001) : leurs ajouts sont retirés ici, gardés par
 // `contract-step1-2.0.spec.ts` et `mission-14f-strip.ts` (la 14f d'abord : ses codes sont en fin de liste).
 const next = withoutContractStep1(
-  withoutMission14f(parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj),
+  withoutMission14f(withoutMission14h(parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj)),
 ) as Obj;
 
 const ADDED_OPERATIONS = [

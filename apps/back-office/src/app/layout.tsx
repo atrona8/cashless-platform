@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { THEME_COOKIE, parseThemePreference, themeAttribute } from '@/lib/theme';
 import './globals.css';
 
 const publicSans = localFont({
@@ -37,8 +38,11 @@ export const metadata: Metadata = {
 // style en ligne n'est ajouté ici ; tout futur <Script>/<style> en ligne doit recevoir `nonce`.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   (await headers()).get('x-nonce');
+  // Thème : `data-theme` seulement pour un choix explicite ; en « système », le CSS suit
+  // prefers-color-scheme.
+  const theme = themeAttribute(parseThemePreference((await cookies()).get(THEME_COOKIE)?.value));
   return (
-    <html lang="fr" className={`${publicSans.variable} ${outfit.variable}`}>
+    <html lang="fr" data-theme={theme} className={`${publicSans.variable} ${outfit.variable}`}>
       <body>{children}</body>
     </html>
   );

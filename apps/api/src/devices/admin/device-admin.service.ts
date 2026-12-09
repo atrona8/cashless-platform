@@ -3,7 +3,8 @@
 // transaction cloisonnée du prestataire (RLS) ET avec le prestataire nommé dans chaque requête.
 //
 // Portée : `OPERATOR_ADMIN` voit tout le prestataire ; `ORGANIZER_ADMIN` les seuls terminaux
-// affectés à un événement de ses organisateurs (un terminal sans événement lui est invisible).
+// affectés à un événement de ses organisateurs (un terminal sans événement lui est invisible) ;
+// `SUPERVISOR` (ADR-326) LIT seulement les terminaux des événements de son rattachement `EVENT`.
 // Hors portée ou autre prestataire : 404, réponse neutre.
 //
 // Transitions : `set_device_status` (SECURITY DEFINER, migration 0022) est la seule écriture du
@@ -37,26 +38,50 @@ export interface DeviceTransition {
 }
 
 /**
- * Organisateurs de la portée ; `null` : tout le prestataire. Défense en profondeur (relecture de
- * WP16) : seule une attribution OPERATOR_ADMIN de portée OPERATOR sur CE prestataire donne tout le
- * prestataire (la base l'impose déjà : role_assignment_guard) ; toute autre forme retombe sur les
- * organisateurs administrés.
+ * Portée des terminaux : `organizers` = organisateurs administrés (`null` : tout le prestataire) ;
+ * `events` = événements d'un rattachement `SUPERVISOR`/`EVENT`, en LECTURE SEULE (ADR-326).
  */
-export function deviceScope(actor: Pick<TenantActor, 'principal' | 'operatorId'>): string[] | null {
+export interface DeviceScope {
+  organizers: string[] | null;
+  events: string[];
+}
+
+/**
+ * Défense en profondeur (relecture de WP16) : seule une attribution OPERATOR_ADMIN de portée OPERATOR
+ * sur CE prestataire donne tout le prestataire (la base l'impose déjà : role_assignment_guard) ;
+ * toute autre forme retombe sur les organisateurs administrés.
+ *
+ * Le superviseur n'ajoute QUE des événements (rattachement `EVENT`), et seulement en `read` : en
+ * `write` (transitions de statut), `events` est toujours vide. Un superviseur seul a donc
+ * `organizers = []` (jamais `null`).
+ */
+export function deviceScope(
+  actor: Pick<TenantActor, 'principal' | 'operatorId'>,
+  mode: 'read' | 'write',
+): DeviceScope {
   if (
     actor.principal.assignments.some(
       (a) =>
         a.role === 'OPERATOR_ADMIN' && a.scopeType === 'OPERATOR' && a.scopeId === actor.operatorId,
     )
   )
-    return null;
-  return scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER');
+    return { organizers: null, events: [] };
+  return {
+    organizers: scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER'),
+    events: mode === 'read' ? scopesHeld(actor.principal, 'SUPERVISOR', 'EVENT') : [],
+  };
 }
 
-/** Portée sur `d` : prestataire en $1, organisateurs en `$n` (NULL : tout le prestataire). */
-const scopeClause = (n: number) =>
-  `($${n}::uuid[] IS NULL OR d.event_id IN (
-     SELECT e.id FROM event e WHERE e.operator_id = $1 AND e.organizer_id = ANY($${n}::uuid[])))`;
+/**
+ * Portée sur `d` : prestataire en $1, organisateurs en `$o` (NULL : tout le prestataire), événements
+ * de superviseur en `$e` (retenus seulement s'ils sont du prestataire).
+ */
+const scopeClause = (o: number, e: number) =>
+  `($${o}::uuid[] IS NULL
+    OR d.event_id IN (
+      SELECT ev.id FROM event ev WHERE ev.operator_id = $1 AND ev.organizer_id = ANY($${o}::uuid[]))
+    OR d.event_id IN (
+      SELECT ev.id FROM event ev WHERE ev.operator_id = $1 AND ev.id = ANY($${e}::uuid[])))`;
 
 @Injectable()
 export class DeviceAdminService {
@@ -69,20 +94,22 @@ export class DeviceAdminService {
     filter: DeviceListFilter,
     page: PageRequest,
   ): Promise<DeviceAdminRow[]> {
+    const scope = deviceScope(actor, 'read');
     const { rows } = await client.query<DeviceAdminRow>(
       `SELECT ${DEVICE_ADMIN_COLUMNS}
          FROM device d
          ${NFC_LEVEL_JOIN}
-        WHERE d.operator_id = $1 AND ${scopeClause(2)}
-          AND ($3::uuid IS NULL OR d.event_id = $3)
-          AND ($4::uuid IS NULL OR d.pos_id = $4)
-          AND ($5::text IS NULL OR d.status = $5)
-          AND ($6::text IS NULL OR d.app_mode = $6)
+        WHERE d.operator_id = $1 AND ${scopeClause(2, 3)}
+          AND ($4::uuid IS NULL OR d.event_id = $4)
+          AND ($5::uuid IS NULL OR d.pos_id = $5)
+          AND ($6::text IS NULL OR d.status = $6)
+          AND ($7::text IS NULL OR d.app_mode = $7)
         ORDER BY d.serial, d.id
-        OFFSET $7 LIMIT $8`,
+        OFFSET $8 LIMIT $9`,
       [
         actor.operatorId,
-        deviceScope(actor),
+        scope.organizers,
+        scope.events,
         filter.eventId ?? null,
         filter.posId ?? null,
         filter.status ?? null,
@@ -96,12 +123,26 @@ export class DeviceAdminService {
 
   /** Terminal de la portée et historique de ses statuts (plus récent d'abord) ; 404 sinon. */
   async detail(client: TxClient, actor: TenantActor, deviceId: string): Promise<DeviceAdminDetail> {
+    return this.findInScope(client, actor, deviceId, 'read');
+  }
+
+  /**
+   * Terminal dans la portée `mode` de la personne (404 neutre sinon), avec l'historique de ses
+   * statuts. Les transitions demandent `write` : jamais la portée de lecture du superviseur.
+   */
+  private async findInScope(
+    client: TxClient,
+    actor: TenantActor,
+    deviceId: string,
+    mode: 'read' | 'write',
+  ): Promise<DeviceAdminDetail> {
+    const scope = deviceScope(actor, mode);
     const { rows } = await client.query<DeviceAdminRow>(
       `SELECT ${DEVICE_ADMIN_COLUMNS}
          FROM device d
          ${NFC_LEVEL_JOIN}
-        WHERE d.operator_id = $1 AND ${scopeClause(2)} AND d.id = $3`,
-      [actor.operatorId, deviceScope(actor), deviceId],
+        WHERE d.operator_id = $1 AND ${scopeClause(2, 3)} AND d.id = $4`,
+      [actor.operatorId, scope.organizers, scope.events, deviceId],
     );
     const row = rows[0];
     if (!row) throw new ProblemException('NOT_FOUND');
@@ -128,7 +169,7 @@ export class DeviceAdminService {
     transition: DeviceTransition,
     reason: string,
   ): Promise<DeviceAdminDetail> {
-    await this.detail(client, actor, deviceId);
+    await this.findInScope(client, actor, deviceId, 'write');
     await client.query('SELECT set_device_status($1, $2, $3, $4)', [
       deviceId,
       transition.to,
@@ -151,6 +192,6 @@ export class DeviceAdminService {
       before: { status: written.from_status },
       after: { status: written.to_status, reason },
     });
-    return this.detail(client, actor, deviceId);
+    return this.findInScope(client, actor, deviceId, 'write');
   }
 }

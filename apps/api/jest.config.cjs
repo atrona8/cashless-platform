@@ -8,6 +8,9 @@ module.exports = {
   testMatch: ['**/*.spec.ts'],
   // Mission adaptateurs-fournisseurs-choisis (WP01) : aucun appel réseau externe en test (127.0.0.1, ::1, localhost seuls).
   setupFiles: ['<rootDir>/test/support/no-external-network.ts'],
+  // CI (PR #48, 08/12/2026) : les 5 395 tests passaient mais Jest ne s'arrêtait pas (poignée ouverte) et la tâche
+  // était annulée à 60 min. En CI seulement, Jest s'arrête à la fin de la passe ; en local, la poignée reste visible.
+  forceExit: process.env.CI === 'true',
   // `canonicalize` (JCS, RFC 8785), `jose` (JWT, OIDC) et `cbor2` (objet App Attest, avec sa
   // dépendance `@cto.af/wtf8`) ne sont publiés qu'en module ES : SWC les convertit en CommonJS.
   // `SKIP_LATENCY=1` : les mesures de temps (latence NFR-003 et NFR-006, indistinction des codes NFR-007) sont écartées

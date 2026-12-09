@@ -46,13 +46,13 @@ describe('menus selon les rôles (x-roles)', () => {
     expect(link('Événements')).toHaveAttribute('href', '/fr/events');
   });
 
-  it('SUPERVISOR : ni anomalies, ni terminaux, ni modèles en lien', () => {
+  it('SUPERVISOR : terminaux de l’événement en lien (14h), ni anomalies ni modèles', () => {
     renderWithShell(<Shell>contenu</Shell>, { roles: ['SUPERVISOR'] });
     expect(link('Événements')).toBeInTheDocument();
     expect(link('Recherche')).toBeInTheDocument();
     expect(link('Demandes')).toBeInTheDocument();
     expect(link('Anomalies')).not.toBeInTheDocument();
-    expect(link(/Terminaux/)).not.toBeInTheDocument();
+    expect(link(/Terminaux/)).toHaveAttribute('href', '/fr/devices');
     expect(link('Modèles de téléphone')).not.toBeInTheDocument();
   });
 
@@ -72,15 +72,15 @@ describe('coque par profil (FR-002)', () => {
     const side = sidebar(container);
     expect(side).toHaveClass('bg-shell', 'text-shelltext');
     expect(within(side).getByText('Contrôle')).toBeInTheDocument();
-    // « Poste de supervision » n'existe pas encore : entrée grisée, pas un lien
-    const soon = within(side).getByText('Poste de supervision').closest('[aria-disabled]')!;
+    // « Appel d’un stand » n'existe pas encore (mission 14i) : entrée grisée, pas un lien
+    const soon = within(side).getByText('Appel d’un stand').closest('[aria-disabled]')!;
     expect(soon.tagName).toBe('SPAN');
     expect(soon).toHaveAttribute('aria-disabled', 'true');
     expect(soon).toHaveAttribute('title', 'Bientôt disponible');
     expect(soon).not.toHaveAttribute('href');
     expect(soon).not.toHaveAttribute('tabindex');
     expect(soon.querySelector('.sr-only')).toHaveTextContent('Bientôt disponible');
-    expect(within(side).queryByRole('link', { name: /Poste de supervision/ })).toBeNull();
+    expect(within(side).queryByRole('link', { name: /Appel d’un stand/ })).toBeNull();
   });
 
   it('le profil change la barre : organisateur et plateforme ne montrent pas les mêmes entrées', () => {
@@ -92,11 +92,10 @@ describe('coque par profil (FR-002)', () => {
     expect(within(sidebar(plt.container)).queryByText('Anomalies')).toBeNull();
   });
 
-  it('commerçant : « Ventes » est grisée (impasse sans événement), jamais un lien', () => {
+  it('commerçant : « Mes événements » en lien ; « Ventes » s’atteint depuis l’événement (14h)', () => {
     const { container } = renderWithShell(<Shell>x</Shell>, { roles: ['MERCHANT_ADMIN'] });
-    const row = within(sidebar(container)).getByText('Ventes').closest('[aria-disabled]')!;
-    expect(row).toHaveAttribute('aria-disabled', 'true');
-    expect(link('Ventes')).toBeNull();
+    expect(link('Mes événements')).toHaveAttribute('href', '/fr/merchant');
+    expect(within(sidebar(container)).queryByText('Ventes')).toBeNull();
   });
 
   it('accessibilité : un seul aria-current="page" dans la barre ; aucun style en ligne', () => {
@@ -129,7 +128,10 @@ describe('coque par profil (FR-002)', () => {
   it('aucun rôle : la coque s’affiche sans espace ni plantage', () => {
     const { container } = renderWithShell(<Shell>contenu</Shell>, { roles: [] });
     expect(screen.getByText('contenu')).toBeInTheDocument();
-    expect(within(sidebar(container)).queryAllByRole('link')).toHaveLength(0);
+    // Seul lien : Mon compte (COM-07), ouvert à toute personne connectée, même sans rôle.
+    const links = within(sidebar(container)).queryAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', '/fr/account');
     expect(screen.queryByText('Espace')).not.toBeInTheDocument();
   });
 
@@ -252,7 +254,7 @@ describe('sélecteur d’événement', () => {
     mockGet.mockResolvedValue({ event_id: EV1, name: 'Nuits de Gorée', status: 'LIVE' });
     renderWithShell(<Shell>x</Shell>, { roles: ['MERCHANT_ADMIN'] });
     expect(screen.queryByLabelText('Choisir un événement')).toBeNull();
-    expect(screen.getByText('Événement')).toBeInTheDocument();
+    expect(screen.getAllByText('Événement').length).toBeGreaterThan(0);
     expect(mockGet.mock.calls.filter(([op]) => op === 'listEvents')).toHaveLength(0);
   });
 });
@@ -262,6 +264,11 @@ describe('coquille', () => {
     renderWithShell(<Shell>contenu</Shell>);
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/events?a=1');
     expect(screen.queryByRole('link', { name: 'Français' })).not.toBeInTheDocument();
+  });
+
+  it('Mon compte : l’avatar de la barre latérale mène à /[locale]/account (COM-07)', () => {
+    renderWithShell(<Shell>contenu</Shell>, { locale: 'en' });
+    expect(screen.getByRole('link', { name: /My account/ })).toHaveAttribute('href', '/en/account');
   });
 
   it('déconnexion : formulaire POST /auth/logout avec la langue', () => {

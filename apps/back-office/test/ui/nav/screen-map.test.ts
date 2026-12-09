@@ -156,9 +156,20 @@ describe("carte des écrans : non-régression de l'ancienne barre (FR-004)", () 
         expect([...entry!.nav!.profiles].sort()).toEqual([...NAV_PROFILES].sort());
         return;
       }
-      const expected = NAV_PROFILES.filter((p) =>
-        rolesOf(o.op).some((r) => ROLES_OF[p]!.includes(r)),
+      // 14h : `listDevices` est permise au superviseur, mais la page de ORG-09 porte aussi des
+      // opérations qu'il n'a pas ; son entrée de barre est SUP-03 (même page, `SHARED_ROUTE`).
+      const SERVED_BY_OTHER_ENTRY: Record<string, string[]> = { devices: ['SUP'] };
+      const expected = NAV_PROFILES.filter(
+        (p) =>
+          rolesOf(o.op).some((r) => ROLES_OF[p]!.includes(r)) &&
+          !(SERVED_BY_OTHER_ENTRY[o.key] ?? []).includes(p),
       );
+      for (const p of SERVED_BY_OTHER_ENTRY[o.key] ?? []) {
+        const other = SCREEN_MAP.find(
+          (e) => e.nav?.profiles.includes(p as never) && e.id === 'SUP-03',
+        );
+        expect(other?.operations).toContain(o.op);
+      }
       expect([...entry!.nav!.profiles].sort()).toEqual([...expected].sort());
     },
   );

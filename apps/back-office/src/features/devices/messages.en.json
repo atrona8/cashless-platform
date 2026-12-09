@@ -67,5 +67,7 @@
   "reason.hint": "Between {min} and {max} characters, kept in the history and audit trail.",
   "reason.tooShort": "The reason must be at least 10 characters long.",
   "conflict": "The terminal's status has changed: the record is reloading, check the actual status.",
-  "detail.back": "Back to terminals"
+  "detail.back": "Back to terminals",
+  "title.event": "Event terminals",
+  "detail.notInEvent": "Terminal not found in your event."
 }

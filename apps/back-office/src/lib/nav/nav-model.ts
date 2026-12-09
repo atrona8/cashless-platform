@@ -68,6 +68,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'BO-05': 'smartphone',
   'BO-06': 'settings',
   'BO-09': 'credit-card',
+  'BO-14': 'store',
 };
 
 /**
@@ -95,7 +96,6 @@ export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTa
   'ORG-18': { route: '/[locale]/finance/[eventId]', tab: 'payouts' },
   'ORG-19': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
   'SUP-09': { route: '/[locale]/finance/[eventId]', tab: 'cash' },
-  'MCH-07': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
 };
 
 /**
@@ -105,13 +105,9 @@ export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTa
  */
 export const SHARED_ROUTE: Readonly<Record<string, string>> = {
   'OPE-07': '/[locale]/events/[eventId]/settings',
+  // 14h : SUP-03 est la liste des terminaux (route de ORG-09), bornée à l'événement de l'espace du superviseur.
+  'SUP-03': '/[locale]/devices',
 };
-
-/**
- * Entrées dont la page actuelle est une impasse : la barre les grise tant que l'écran n'est pas servi.
- * MCH-02 : `/sales` sans `eventId` n'affiche rien et le rôle MERCHANT_ADMIN n'a pas `listEvents`.
- */
-const DEAD_END: ReadonlySet<string> = new Set(['MCH-02']);
 
 const stripLocale = (pathname: string): string => pathname.replace(LOCALE_PREFIX, '');
 
@@ -211,7 +207,6 @@ export function buildNav(
     const group = e.nav!.group;
     const served = TAB_SERVED[e.id];
     const soon = (): NavItem => ({ ...base, group, href: null, state: 'soon' });
-    if (DEAD_END.has(e.id)) return soon();
 
     const shared = SHARED_ROUTE[e.id];
     const route = served?.route ?? shared ?? e.route;

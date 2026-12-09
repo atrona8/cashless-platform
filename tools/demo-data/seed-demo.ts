@@ -16,6 +16,7 @@ import { generateClaimCode, uuidToBytes } from '@cashless/tag-format';
 import type { Client } from 'pg';
 import { loadConfig } from '../../apps/api/src/config/config';
 import { ClaimHasher } from '../../apps/api/src/kms/claim-hash';
+import { completeJurisdictionProfile } from '../../apps/api/src/configuration/provisional-defaults';
 import { withOwner } from '../../apps/api/test/support/db';
 import { FakeIdp } from '../../apps/api/test/support/fake-idp';
 import {
@@ -168,10 +169,25 @@ async function eventWorld(
     [input.organizerId, input.operatorId, `Organisateur Démo ${input.suffix}`],
   );
   const profile = demoId(`jurisdiction:${input.suffix}`);
+  // Profil rempli avec les défauts provisoires du Sénégal (§17.2), marqués comme tels dans `rules.provisional` :
+  // jamais présentés comme validés, mais les écrans de législation ont des valeurs à montrer.
+  const sn = completeJurisdictionProfile({ country_code: 'SN', valid_from: '2026-01-01' });
   await db.query(
-    `INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
-     VALUES ($1, 'SN', (1000000 + floor(random() * 1000000000))::int, '2026-01-01', 'ORGANIZER')`,
-    [profile],
+    `INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination,
+       max_wallet_balance, kyc_threshold, unidentified_max_balance, unidentified_monthly_limit,
+       identified_monthly_limit, rules)
+     VALUES ($1, 'SN', (1000000 + floor(random() * 1000000000))::int, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [
+      profile,
+      sn.valid_from,
+      sn.breakage_destination,
+      sn.max_wallet_balance,
+      sn.kyc_threshold,
+      sn.unidentified_max_balance,
+      sn.unidentified_monthly_limit,
+      sn.identified_monthly_limit,
+      sn.rules,
+    ],
   );
   await db.query(
     `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder)

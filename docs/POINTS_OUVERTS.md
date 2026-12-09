@@ -267,6 +267,10 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N283 | Back-office 14f, restes de l'API : `topups_today` sans déduction des annulations (`REVERSAL`) ni des remboursements du PSP ; `to_validate` sur tous les événements ; `by_event` limité à 500 sans signal ; `ends_at` nul rendu à `now` ; `failure_reason` du grand livre = texte libre du PSP rendu tel quel ; mot de passe commençant par `enc:v1:` → 500 au lieu de 422 ; kid hors AAD ; `from_address` et `smtp_username` en clair dans l'audit ; pgTAP non lancé (`pg_prove` absent) ; mot de passe en chaîne JS pour nodemailer (non effaçable) (ADR-322, ADR-325) | Non | Non | Missions F et H ; mission d'hébergement (KMS) |
 | OP-N284 | Back-office 14f, restes du contrat et des tests : rouge **pré-existant** de la matrice `x-roles` (`registerPersonalizedMedia`, `associateClaimCode` en 500), hors 14f ; noms Dart génériques des schémas en ligne (cosmétique) ; `media-isolation`, `payment-isolation` et `configuration-isolation` excluent les cinq opérations du prestataire (`OPERATOR_CONSOLE_OPERATIONS`) | Non | Non | Mission de correction des routes de personnalisation |
 | OP-N285 | Back-office 14f : **levé le 07/12/2026 : `auth_time` vérifié en vrai, et enregistrement de bout en bout par le back-office fait**. Le relais juge la fraîcheur sur le jeton d'identité, l'API sur le jeton d'accès ; un jeton du flux direct (mot de passe) n'a `auth_time` ni dans l'un ni dans l'autre. Fait : `bash tools/keycloak/verifier-auth-time.sh presta.demo` (flux code + PKCE du client `cashless-back-office`, sans navigateur ni port 3100) : `auth_time` présent et identique dans les jetons d'identité et d'accès, rafraîchi par `prompt=login` (`1aa135cbf`). Puis essai de bout en bout fait le 07/12/2026 (accord du porteur, port 3100) : `apps/back-office/e2e/demo/op-n285.spec.ts`, Keycloak de démo réel, API et back-office de la branche sur une base de démo dédiée, aucune écriture en base ni recul d'horloge ; statuts du relais `[200, 401 REAUTH_REQUIRED, 200]` : enregistrement direct à la connexion, puis, après 5 min 10 s réelles, un seul refus, réauthentification `prompt=login&max_age=300`, mot de passe ressaisi (jamais conservé), un seul succès, sans boucle ; l'API a accepté le nouveau jeton d'accès (PUT 200). Limite connue : à l'essai, le relais refuse avant l'API (fraîcheur de session) ; la garde de l'API sur un jeton d'accès périmé reste prouvée par `recent-auth.spec.ts` | Non | Non (levé le 07/12/2026) | Fait |
+| OP-N286 | Back-office 14h : le journal d'audit de la plateforme (`listAuditEvents`, `PLATFORM_ADMIN`) ne lit que les lignes sans prestataire (`operator_id IS NULL`) ; **pas de lecture croisée** des lignes des prestataires (ADR-327) | Non | Non | Mission P (lecture croisée de l'audit par la plateforme) |
+| OP-N287 | Back-office 14h : le **compte SMS par prestataire n'existe pas** ; `getPlatformIdentitySettings` rend `per_operator_sms_account = false` et la chaîne de fournisseurs de SMS de la plateforme | Non | Non | Mission qui ajoutera un compte SMS par prestataire (décision du porteur) |
+| OP-N288 | Back-office 14h : écrans MCH-06, MCH-08 et SUP-08 **non faits**, à reposer au porteur (besoin ou contrat absent) | Non | Non | Décision du porteur |
+| OP-N289 | Back-office 14h : fichiers à faire relire par une personne (règle 4) : `tools/contract-stability/contract-baseline.json` ; API `devices/admin/device-admin.service.ts` (`deviceScope`, portée `EVENT` du superviseur), `vendors/blocked-vendors.service.ts` (vendeurs bloqués, vue `vendor_public`), `audit/audit-read.service.ts` (choix du rôle de base de l'audit) ; la liste sera complétée par les lots 2 à 4 | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4585,3 +4589,19 @@ ADR-321). Un **renforcement** : la réauthentification récente exigée par l'AP
   été ni contournée ni simulée.
 
 Report fait par WP13 dans `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions d'hébergement, E, F, G, H et 13).
+
+
+### OP-N286 à OP-N289 — Back-office 14h : lectures et droits (8 décembre 2026)
+
+Mission 14h `back-office-ajouts-contrat-01M99TK8` (WP01). Décrits par **ADR-326** et **ADR-327**. Un seul droit
+**élargi**, décidé par le porteur avant le code : `SUPERVISOR` en lecture sur `listDevices` et `getDevice`, borné à
+l'événement de son rattachement (ADR-326, test de borne en WP03). Aucun écart qui affaiblit la sécurité autrement.
+
+- **OP-N286** : risque, aucun (moins de lecture) ; la plateforme ne voit pas l'audit des prestataires ; levé par la
+  mission P.
+- **OP-N287** : le compte SMS par prestataire n'existe pas ; l'écran PLT-09 le dit (`per_operator_sms_account = false`).
+- **OP-N288** : MCH-06, MCH-08 et SUP-08 à reposer au porteur.
+- **OP-N289** : relecture humaine, liste dans la ligne d'index ; l'agent qui a écrit le code ne vaut pas relecture
+  indépendante. Levé par : relecture avant la fusion.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14h, mission P) par l'orchestrateur.

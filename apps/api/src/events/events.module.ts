@@ -6,6 +6,8 @@ import { TenantModule } from '../organization/tenant/tenant.module';
 import { EventApprovalActions } from './event-approval-actions';
 import { EventsController } from './events.controller';
 import { EventsService } from './events.service';
+import { MerchantEventsController } from './merchant-events/merchant-events.controller';
+import { MerchantEventsService } from './merchant-events/merchant-events.service';
 import { ParticipationsModule } from './participations/participations.module';
 import { GoLiveAction } from './status/go-live-action';
 import { StatusController } from './status/status.controller';
@@ -13,8 +15,14 @@ import { StatusService } from './status/status.service';
 
 @Module({
   imports: [TenantModule, ParticipationsModule],
-  controllers: [EventsController, StatusController],
-  providers: [EventsService, EventApprovalActions, StatusService, GoLiveAction],
+  controllers: [EventsController, StatusController, MerchantEventsController],
+  providers: [
+    EventsService,
+    MerchantEventsService,
+    EventApprovalActions,
+    StatusService,
+    GoLiveAction,
+  ],
   exports: [EventsService],
 })
 export class EventsModule {}

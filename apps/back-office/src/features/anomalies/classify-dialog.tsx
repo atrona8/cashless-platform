@@ -80,7 +80,7 @@ export function ClassifyDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="classify-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
     >
       <form
         className="w-full max-w-md rounded-r2 bg-surface p-6"

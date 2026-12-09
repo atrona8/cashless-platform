@@ -79,7 +79,10 @@ describe('réauthentification récente côté API (REAUTH_REQUIRED)', () => {
     ['auth_time non numérique (objet)', () => ({ s: nowS() })],
     ['auth_time trop vieux (301 s)', () => nowS() - 301],
     ['auth_time très vieux (1 jour)', () => nowS() - 86_400],
-    ['auth_time dans le futur (+61 s)', () => nowS() + 61],
+    // +120 s et non +61 s : le jeton est signé avant la requête ; sur une CI lente, la seconde qui passe le ramenait
+    // dans la tolérance de 60 s (200 au lieu de 401). La borne exacte (60 / 61 s) est testée à horloge fixe dans
+    // test/unit/identity/recent-auth.guard.spec.ts.
+    ['auth_time dans le futur (+120 s)', () => nowS() + 120],
     ['auth_time dans le futur (+1 jour)', () => nowS() + 86_400],
   ];
 

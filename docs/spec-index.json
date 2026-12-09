@@ -2517,5 +2517,80 @@
       "Graphique accessible"
     ],
     "source": "kitty-specs/back-office-restes-servables-01M993VC/spec.md"
+  },
+  {
+    "mission": "back-office-ajouts-contrat-01M99TK8",
+    "titre_cas_usage": "Back-office : lectures et droits pour les écrans manquants",
+    "statut": "relue, 9 lots approuvés le 08/12/2026, acceptation et fusion à venir",
+    "user_stories": [
+      {
+        "titre": "Mes événements",
+        "detail": "L'administrateur d'un commerçant voit les événements où son commerçant participe, puis accède à son tableau de bord, ses ventes et ses relevés."
+      },
+      {
+        "titre": "Poste de supervision",
+        "detail": "Le superviseur d'un événement voit les terminaux de son événement (état, dernier contact), le détail d'un terminal et les vendeurs bloqués, en lecture seule."
+      },
+      {
+        "titre": "Journal d'audit",
+        "detail": "Un administrateur de la plateforme ou du prestataire consulte le journal d'audit de son périmètre, le filtre et l'exporte."
+      },
+      {
+        "titre": "Mon compte et identité",
+        "detail": "Toute personne connectée ouvre Mon compte ; l'administrateur de la plateforme lit les réglages d'identité, sans secret."
+      }
+    ],
+    "entites_cles": [
+      "Participation",
+      "Rattachement de rôle",
+      "Terminal",
+      "Vendeur",
+      "Ligne d'audit",
+      "Réglages d'identité"
+    ],
+    "resultat_mesurable": "Un commerçant atteint ses ventes en 2 gestes ; 10 écrans visés, 5 servis (MCH-01, MCH-02, SUP-03, SUP-07, COM-07) et 5 partiels (MCH-07, SUP-01, SUP-04, COM-06, PLT-09) ; 100 % des cas d'isolement refusent la lecture hors périmètre ; un seul x-roles existant élargi (deux opérations) ; temps d'écran < 2 s non mesuré (C1)",
+    "hypotheses": [
+      "Le superviseur est rattaché à un événement ; sans rattachement, il ne lit rien",
+      "Les lignes d'audit ne contiennent ni PIN ni secret",
+      "La console de compte du serveur d'identité est accessible au personnel",
+      "Le tableau de bord du commerçant reste indicatif (lectures plafonnées)",
+      "Un superviseur de portée ORGANIZER n'obtient aucun terminal (plus strict que les ventes)"
+    ],
+    "contraintes": [
+      "Contrat rétrocompatible, ajouts inscrits dans la base de stabilité",
+      "Seul SUPERVISOR gagne listDevices et getDevice, en lecture, borné à son événement",
+      "Aucune écriture nouvelle ; déblocage des vendeurs au commerçant ou au prestataire",
+      "Plateforme limitée à ses propres lignes d'audit",
+      "Appels des stands, redevance, jours fermés : mission 14i",
+      "Relais du back-office de 119 à 123 opérations ; test de borne MISSION_14H_OPERATIONS (6 opérations)",
+      "Élargissement de droit consigné ADR-326 ; audit de la plateforme limité à operator_id IS NULL, ADR-327 ; OP-N286 à N289 (dans la lane i)"
+    ],
+    "cas_limites": [
+      "Commerçant sans participation : liste vide explicite",
+      "Superviseur rattaché à plusieurs événements : il choisit l'événement",
+      "Rôle retiré pendant la session : lecture refusée",
+      "Journal volumineux : pagination par curseur, export plafonné",
+      "Ligne d'audit sans acteur affichée « exploitation »",
+      "Curseur de pagination forgé : 422",
+      "Blocage sans ligne d'audit VENDOR_LOCKED : « heure inconnue »",
+      "sms_providers vide en production"
+    ],
+    "fonctionnel": [
+      "Lecture des événements du commerçant",
+      "Tableau de bord, ventes et relevés du commerçant",
+      "Terminaux et vendeurs bloqués en lecture pour le superviseur",
+      "Journal d'audit filtré, paginé et exporté en CSV (7 colonnes, sans avant/après ; filtres dans l'état de l'écran)",
+      "Mon compte (un seul lien vers la console du serveur d'identité)",
+      "Réglages d'identité de la plateforme (approval_token_max_seconds, per_operator_sms_account)",
+      "Carte des écrans reclassée : nouvel écran BO-14 « Mes événements », SUP-03 par route partagée, MCH-07 page propre"
+    ],
+    "non_fonctionnel": [
+      "0 lecture réussie hors périmètre",
+      "Aucun secret dans les réponses",
+      "Lectures < 300 ms p95, écrans < 2 s p95",
+      "Textes fr et en, repli fr",
+      "Listes paginées par curseur, 50 par page, 200 au plus"
+    ],
+    "source": "kitty-specs/back-office-ajouts-contrat-01M99TK8/spec.md"
   }
 ]

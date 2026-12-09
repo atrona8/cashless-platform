@@ -1,0 +1,284 @@
+{
+  "mission_slug": "back-office-ajouts-contrat-01M99TK8",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Le commer\u00e7ant liste les \u00e9v\u00e9nements o\u00f9 il participe, rien d'autre",
+      "proof_type": "test",
+      "evidence": "WP02 approuv\u00e9. apps/api/test/integration/events/merchant-events.spec.ts (2 sur 3 \u00e9v\u00e9nements, vide, pages, 404 autre commer\u00e7ant/prestataire identiques \u00e0 l'inexistant). WP09 (lane i, a \u00e0 h r\u00e9unies) : back-office jest complet 118 suites, 1874 tests verts ; API test/unit 2566 tests verts ; lint et typecheck racine \u00e0 0 ; x-roles-matrix et 4 balayages d'isolement verts sur cashless_wp09.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Ventes et relev\u00e9 du commer\u00e7ant born\u00e9s \u00e0 ses \u00e9v\u00e9nements",
+      "proof_type": "test",
+      "evidence": "WP02 approuv\u00e9. merchant-bounds.spec.ts : listEventSales filtre merchant_id=M2 \u2192 [] pour M1, \u00e9v\u00e9nement sans participation \u2192 404 ; getPartyStatement M2 \u2192 404. WP05 : liens Mes \u00e9v\u00e9nements \u2192 /sales et relev\u00e9.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Tableau de bord du commer\u00e7ant plafonn\u00e9",
+      "proof_type": "test",
+      "evidence": "WP05 approuv\u00e9. test/ui/merchant-space/merchant-space.test.tsx : chiffres, REVERSED \u00e0 part, mention plafond et \u00ab indicatif \u00bb, 404.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Terminaux en lecture pour le superviseur, born\u00e9s \u00e0 son \u00e9v\u00e9nement",
+      "proof_type": "test",
+      "evidence": "WP03 approuv\u00e9. device-admin-supervisor.spec.ts (8 tests) : terminaux de B, autre prestataire, sans \u00e9v\u00e9nement \u2192 404 ; \u00e9critures 403 sans changement ; test/unit/device-scope.spec.ts (bornes). WP06 : aucune action rendue.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "Superviseur de port\u00e9e ORGANIZER : aucun terminal (plus strict)."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Vendeurs bloqu\u00e9s de l'\u00e9v\u00e9nement, sans d\u00e9blocage",
+      "proof_type": "test",
+      "evidence": "WP03 approuv\u00e9. blocked-vendors.spec.ts (9 tests) : non participant absent, superviseur de B \u2192 404, aucune cl\u00e9 secr\u00e8te, locked_since null. WP06 : SUP-07 sans bouton, consigne.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Poste de supervision",
+      "proof_type": "test",
+      "evidence": "WP06 approuv\u00e9. test/ui/supervision/supervision.test.tsx : trois cartes ind\u00e9pendantes, erreur isol\u00e9e.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "Appels des stands : mission 14i."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Journal d'audit en lecture, par p\u00e9rim\u00e8tre, filtres par l'API",
+      "proof_type": "test",
+      "evidence": "WP04 approuv\u00e9. test/integration/audit/audit-read.spec.ts : A/B/plateforme dans les deux sens, filtres SQL, 422, colonnes de cha\u00eene absentes. WP07 : filtres transmis au relais (test).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "Plateforme limit\u00e9e \u00e0 ses lignes (ADR-327, OP-N286)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Export CSV du journal, plafonn\u00e9",
+      "proof_type": "test",
+      "evidence": "WP07 approuv\u00e9. test/ui/audit/audit.test.tsx : lignes charg\u00e9es seulement, =1+1 pr\u00e9fix\u00e9, mention du plafond.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "CSV sans avant/apr\u00e8s (\u00e9cart consign\u00e9)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Mon compte",
+      "proof_type": "test",
+      "evidence": "WP08 approuv\u00e9. test/ui/account/account.test.tsx : nom, r\u00f4les, p\u00e9rim\u00e8tres, lien <issuer>/account, aucun appel au relais.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "Un seul lien vers la console de compte."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "R\u00e9glages d'identit\u00e9 de la plateforme sans secret",
+      "proof_type": "test",
+      "evidence": "WP04 approuv\u00e9. identity-settings.spec.ts : cl\u00e9s exactes, aucun secret, 403 hors plateforme. WP08 : \u00e9cran lecture seule (test).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Carte des \u00e9crans reclass\u00e9e",
+      "proof_type": "test",
+      "evidence": "WP09 approuv\u00e9. screen-map.json : 5 servis, 5 partiels avec manque nomm\u00e9 ; gen:screen-map stable ; test/ui/nav et shell verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "Nouvel \u00e9cran BO-14 Mes \u00e9v\u00e9nements."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Isolement",
+      "proof_type": "test",
+      "evidence": "WP09 : backoffice-isolation.spec.ts (11b + 14h, orphelins refus\u00e9s), isolation-sweep, media-isolation, operator-console-isolation verts ; tests de 404 neutre de WP02 \u00e0 WP04.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Aucun secret",
+      "proof_type": "test",
+      "evidence": "WP03 (aucune cl\u00e9 pin/hash/failed_attempts/locked_at), WP04 (aucune colonne de cha\u00eene, r\u00e9glages sans secret), WP08 (seul l'\u00e9metteur atteint le navigateur).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Temps de r\u00e9ponse",
+      "proof_type": "test",
+      "evidence": "Lectures API : p95 < 300 ms mesur\u00e9 sur 20 appels (merchant-events.spec.ts, audit-read.spec.ts).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": "Volet \u00e9crans < 2 s non mesur\u00e9 (constat C1 de l'analyse) : consign\u00e9, \u00e0 mesurer en d\u00e9monstration."
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Langues",
+      "proof_type": "test",
+      "evidence": "test/ui/i18n-translations.test.ts et i18n-keys.test.ts verts sur chaque lot (WP05 \u00e0 WP08) et dans la suite compl\u00e8te (WP09).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Pagination",
+      "proof_type": "test",
+      "evidence": "Curseurs et limites 50/200 test\u00e9s : merchant-events (d\u00e9calage, curseur opaque), blocked-vendors et audit (cl\u00e9), 422 sur curseur forg\u00e9.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-001",
+      "description": "Contrat r\u00e9trocompatible",
+      "proof_type": "test",
+      "evidence": "WP01 approuv\u00e9. check.mjs (415 admises, 0 refus\u00e9e), check-baseline-decision.mjs (08/12/2026 ADR-326), aide mission-14h-strip.ts et 5 tests fig\u00e9s verts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Un seul x-roles \u00e9largi",
+      "proof_type": "test",
+      "evidence": "Diff openapi.yaml : seules les lignes x-roles de listDevices et getDevice changent (+SUPERVISOR) ; check.mjs 0 ; device-scope.spec.ts.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Aucune \u00e9criture nouvelle",
+      "proof_type": "review",
+      "evidence": "Les 4 op\u00e9rations nouvelles sont des GET ; relais sans entr\u00e9e write ; POST des terminaux gardent DEVICE_ADMINS (WP03).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Relecture humaine list\u00e9e",
+      "proof_type": "review",
+      "evidence": "OP-N289 et architecture-notes.md listent les fichiers \u00e0 faire relire ; aucun droit de base modifi\u00e9.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Hors p\u00e9rim\u00e8tre respect\u00e9",
+      "proof_type": "review",
+      "evidence": "Appels des stands, redevance, jours ferm\u00e9s absents (14i) ; MCH-06, MCH-08, SUP-08 en OP-N288 ; compte SMS en OP-N287.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "Commer\u00e7ant \u00e0 ses ventes en 2 gestes",
+      "proof_type": "test",
+      "evidence": "WP05 : Mes \u00e9v\u00e9nements \u2192 Ventes (lien direct par ligne), test merchant-space.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "10 \u00e9crans sans manque servable",
+      "proof_type": "review",
+      "evidence": "WP09 : chaque partiel nomme un manque hors mission.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "100 % des cas d'isolement refus\u00e9s",
+      "proof_type": "test",
+      "evidence": "WP09 : balayages verts, aucune op\u00e9ration saut\u00e9e.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "Un seul x-roles existant \u00e9largi",
+      "proof_type": "test",
+      "evidence": "Voir C-002.",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-08T11:09:46.566492+00:00",
+      "notes": ""
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "INV-AUCUNE-MIGRATION",
+      "description": "Aucune migration ni droit de base modifi\u00e9",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ajouts-contrat-01M99TK8-lane-i && test -z \"$(git diff --stat feat/back-office-ajouts-contrat -- packages/ledger-sql)\"",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style dans les \u00e9crans de la 14h",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ajouts-contrat-01M99TK8-lane-i/apps/back-office && ! grep -rn 'style=' src/features/merchant-space src/features/supervision src/features/audit src/features/account src/features/platform-identity",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026."
+    },
+    {
+      "invariant_id": "INV-CONTRAT-STABLE",
+      "description": "Aucun ajout ni \u00e9largissement du contrat hors de ceux d\u00e9cid\u00e9s (ADR-326)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ajouts-contrat-01M99TK8-lane-i && node tools/contract-stability/check.mjs",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 08/12/2026 (415 admises, 0 refus\u00e9e)."
+    }
+  ]
+}

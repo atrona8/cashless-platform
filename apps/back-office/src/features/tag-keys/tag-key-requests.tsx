@@ -196,7 +196,7 @@ export function CreateKeyDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
     >
       <form
         className="w-full max-w-[520px] rounded-r2 bg-surface p-6"

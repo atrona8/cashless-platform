@@ -52,6 +52,7 @@
   "write.reauth.required": "To confirm this action, please confirm your identity (within the last 5 minutes).",
   "write.reauth.button": "Re-authenticate",
   "write.sessionClosed": "Your session is closed. Please sign in again to continue.",
+  "shell.account": "My account",
   "shell.brand": "Back-office",
   "shell.group.event": "Event",
   "shell.group.control": "Control",
@@ -91,5 +92,10 @@
   "hourly.col.amount": "Amount",
   "hourly.summary": "{hours} hours, peak at {peak}, {count} sales",
   "csv.export": "Export as CSV",
-  "csv.capped": "Export limited to the {count} loaded rows"
+  "csv.capped": "Export limited to the {count} loaded rows",
+  "theme.title": "Appearance",
+  "theme.hint": "Choose how the back-office looks. \"System\" follows your computer's setting.",
+  "theme.system": "System",
+  "theme.light": "Light",
+  "theme.dark": "Dark"
 }

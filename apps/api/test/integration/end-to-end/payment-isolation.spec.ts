@@ -12,6 +12,7 @@
 //
 // Écritures directes en base : amorçage seulement (prestataire B, commerçants, personnes, festivaliers).
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
+import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
@@ -51,6 +52,9 @@ function missionOperations(): string[] {
       // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq opérations du
       // prestataire ne sont pas des opérations de cette mission. Le reste du contrôle est inchangé.
       if (OPERATOR_CONSOLE_OPERATIONS.includes(operation.operationId)) continue;
+      // Mission 14h : lectures ajoutées ou élargies (`listEventBlockedVendors`, etc.), liste figée ; chacune a son cas
+      // dans `backoffice-isolation-cases/` (ex. `blocked-vendors.cases.ts`), balayé par `backoffice-isolation.spec.ts`.
+      if (MISSION_14H_OPERATIONS.includes(operation.operationId)) continue;
       if (
         EXTRA_OPERATIONS.includes(operation.operationId) ||
         (operation.tags ?? []).some((tag) => MISSION_TAGS.includes(tag))
