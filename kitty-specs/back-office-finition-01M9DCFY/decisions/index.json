@@ -95,6 +95,54 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-09T12:43:06.525274Z",
+      "decision_id": "01M9DD8DCXEVPTDNM68BQWG8GN",
+      "final_answer": "Lectures ajout\u00e9es au contrat (admins plateforme + retrait, identifications d une port\u00e9e, d\u00e9p\u00f4ts d un grand livre) ; droits exacts soumis au porteur avant code",
+      "input_key": "contract_gaps",
+      "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+      "mission_slug": "back-office-finition-01M9DCFY",
+      "opened_by": "cli",
+      "options": [
+        "Front seul r\u00e9duit + points ouverts",
+        "Lectures ajout\u00e9es au contrat",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "\u00c9crans sans lecture au contrat (PLT-10 liste des admins plateforme, OPE-15/ORG-21 liste des identifications, ORG-23 liste des d\u00e9p\u00f4ts) : front seul r\u00e9duit ou lectures ajout\u00e9es au contrat",
+      "rationale": null,
+      "resolved_at": "2026-12-09T12:51:10.112268Z",
+      "resolved_by": null,
+      "slot_key": "plan.scope.contract-gaps",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-09T12:51:30.278585Z",
+      "decision_id": "01M9DDQSB634H728VW9ED8KWXX",
+      "final_answer": "Ajouter @axe-core/playwright en d\u00e9pendance de dev, contr\u00f4les de cha\u00eene d approvisionnement au lot",
+      "input_key": "a11y_check",
+      "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+      "mission_slug": "back-office-finition-01M9DCFY",
+      "opened_by": "cli",
+      "options": [
+        "Ajouter @axe-core/playwright",
+        "Tests clavier sans d\u00e9pendance",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Contr\u00f4le d accessibilit\u00e9 NFR-003 : ajouter @axe-core/playwright (d\u00e9pendance de dev) ou tests clavier sans d\u00e9pendance",
+      "rationale": null,
+      "resolved_at": "2026-12-09T12:52:25.162737Z",
+      "resolved_by": null,
+      "slot_key": "plan.quality.accessibility-check",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
