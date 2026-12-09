@@ -3,7 +3,8 @@
 **Mission Branch**: `feat/back-office-finition`
 **Created**: 2026-12-09
 **Status**: Draft
-**Input**: User description: "Back-office, finition (mission 14k, qui absorbe la 14l) : pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11, OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10), actions du détail d'un terminal (SUP-04) et choix de la configuration PSP de l'événement ; distinguer les configurations PSP d'un même moyen ; cinq langues complètes ; journal d'audit : détail en panneau lisible et filtres en listes ; formulaire des configurations guidé par le catalogue des réglages ; tout champ à valeur connue en liste de choix (inventaire complet), front seul."
+**Input**: User description: "Back-office, finition (mission 14k, qui absorbe la 14l) : pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11, OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10), actions du détail d'un terminal (SUP-04) et choix de la configuration PSP de l'événement ; distinguer les configurations PSP d'un même moyen ; cinq langues complètes ; journal d'audit : détail en panneau lisible et filtres en listes ; formulaire des configurations guidé par le catalogue des réglages ; tout champ à valeur connue en liste de choix (inventaire complet), front seul." — *amendé au plan le
+09/12/2026 : quatre lectures ajoutées au contrat (voir « Intention confirmée » et C-001).*
 
 Sources : `PROMPTS-A-ENVOYER.md` (« Mission 14k — Back-office, finition »), `PRD.md` (puce « Back-office, finition »),
 `docs/maquettes-backoffice-v2/carte-ecrans.md` (inventaire des écrans), décisions du porteur des 08 et 09/12/2026.
