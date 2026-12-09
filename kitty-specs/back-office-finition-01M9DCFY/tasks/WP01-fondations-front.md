@@ -9,17 +9,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-finition
 merge_target_branch: feat/back-office-finition
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-finition. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-finition unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-finition-01M9DCFY
+base_commit: 49b935027036f1c815b769dd7f2b211bba7b053c
+created_at: '2026-12-09T14:21:24.674851+00:00'
 subtasks: [T001, T002, T003, T004, T005]
-phase: 'Phase 1 - Fondations'
+phase: Phase 1 - Fondations
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-09T15:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-authoritative_surface: 'apps/back-office/src/components/ui/'
+agent_profile: implementer-ivan
+authoritative_surface: apps/back-office/src/components/ui/
 create_intent:
 - apps/back-office/src/components/ui/combobox.tsx
 - apps/back-office/src/components/ui/side-panel.tsx
@@ -27,17 +28,19 @@ create_intent:
 - apps/back-office/src/components/ui/use-options.ts
 - docs/i18n/glossaire.md
 execution_mode: code_change
+model: sonnet
 owned_files:
 - apps/back-office/src/components/ui/combobox.tsx
 - apps/back-office/src/components/ui/side-panel.tsx
 - apps/back-office/src/components/ui/date-field.tsx
 - apps/back-office/src/components/ui/use-options.ts
-- 'apps/back-office/test/ui/components/**'
+- apps/back-office/test/ui/components/**
 - apps/back-office/scripts/i18n-lib.cjs
 - apps/back-office/scripts/i18n-status.mjs
 - apps/back-office/scripts/i18n-dette.json
 - apps/back-office/test/ui/i18n-translations.test.ts
 - docs/i18n/glossaire.md
+role: implementer
 tags: []
 ---
 # Work Package Prompt: WP01 — Fondations du front : composants de saisie et dette par langue
