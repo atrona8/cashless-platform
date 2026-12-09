@@ -23,6 +23,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
+import { canManageAssignment } from '@/features/staff/role-scope';
 import { OPERATOR_ADMINS_MESSAGES, enumLabel } from './messages';
 
 type User = components['schemas']['StaffUser'];
@@ -51,7 +52,7 @@ function OperatorAdmins() {
   const t = useT(OPERATOR_ADMINS_MESSAGES);
   const tc = useCommonT();
   const qc = useQueryClient();
-  const { can, operatorId } = useStaff();
+  const { can, operatorId, roles, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
   const [filter, setFilter] = useState<string>(ALL);
   const [granting, setGranting] = useState(false);
@@ -85,7 +86,8 @@ function OperatorAdmins() {
         title={t('title')}
         subtitle={t('subtitle')}
         actions={
-          can('grantRole') ? (
+          // Rôles de niveau prestataire : attribués par un administrateur du prestataire ou de la plateforme (API).
+          can('grantRole') && (roles.has('OPERATOR_ADMIN') || roles.has('PLATFORM_ADMIN')) ? (
             <Button
               onClick={() => {
                 setDone(false);
@@ -138,7 +140,9 @@ function OperatorAdmins() {
               key: 'actions',
               header: t('col.actions'),
               cell: (r) =>
-                can('revokeRole') ? (
+                can('revokeRole') &&
+                r.user.user_id !== profile.user_id &&
+                canManageAssignment(roles, r.assignment.role, r.assignment.scope_type) ? (
                   <Button
                     size="sm"
                     variant="ghost"
