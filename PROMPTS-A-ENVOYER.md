@@ -1735,6 +1735,11 @@ vendeurs et le catalogue : la mission les ajoute.
 >   affichées brutes ; ~22 chaînes serveur (pages d'authentification, titres du BFF) ; 88 codes `ProblemCode` sur 101
 >   sans message (`errors.*.json`) ; `fieldErrors[].message` de l'API en fr pour es/it/pt (traduire par code et pointeur).
 >   Dates et montants : déjà à la locale. Fin : `i18n:status --strict` en CI.
+>   **Cliquet posé le 09/12/2026** : la dette (1 888 clés par langue) est figée dans
+>   `apps/back-office/scripts/i18n-dette.json` ; toute clé nouvelle non traduite fait échouer le jest du back-office.
+>   La 14l traduit, solde (`npm run i18n:status -w @cashless/back-office -- --solder`), supprime le fichier vide et
+>   passe es, it, pt dans `REQUIRED` (`scripts/i18n-lib.cjs`). Hors cliquet : libellés du menu (`screen-map.json`),
+>   énumérations, pages serveur, messages d'erreur de l'API.
 > - **Listes** : composant `Select` partagé (`src/components/ui`), pays ISO 3166 (5 champs, `Intl.DisplayNames`),
 >   devise ISO 4217 (1), fuseau IANA (1), clé de réglage (1), identifiants tirés des lectures existantes (14 :
 >   `listEvents`, `listOrganizers`, `listMerchants`, `listJurisdictionProfiles`, `listOrganizerContracts`,
