@@ -13,5 +13,7 @@
   "purpose_tldr": "Terminer le back-office : écrans manquants, cinq langues complètes et formulaires guidés par des listes de choix.",
   "slug": "back-office-finition-01M9DCFY",
   "target_branch": "feat/back-office-finition",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-09T14:21:12.189776+00:00"
 }
