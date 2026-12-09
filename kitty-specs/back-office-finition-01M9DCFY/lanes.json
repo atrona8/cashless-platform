@@ -1,0 +1,718 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-finition-01M9DCFY",
+  "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+  "mission_branch": "kitty/mission-back-office-finition-01M9DCFY",
+  "target_branch": "feat/back-office-finition",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/back-office/scripts/i18n-dette.json",
+        "apps/back-office/scripts/i18n-lib.cjs",
+        "apps/back-office/scripts/i18n-status.mjs",
+        "apps/back-office/src/components/ui/combobox.tsx",
+        "apps/back-office/src/components/ui/date-field.tsx",
+        "apps/back-office/src/components/ui/side-panel.tsx",
+        "apps/back-office/src/components/ui/use-options.ts",
+        "apps/back-office/test/ui/components/**",
+        "apps/back-office/test/ui/i18n-translations.test.ts",
+        "docs/i18n/glossaire.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts",
+        "apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts",
+        "apps/api/test/integration/invariants-cloture/consignation.spec.ts",
+        "apps/api/test/unit/contracts/mission-14*-strip.ts",
+        "apps/api/test/unit/contracts/mission-14k-strip.ts",
+        "apps/back-office/src/generated/operation-roles.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/test/server/bff/**",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "packages/contracts/dart/**",
+        "packages/contracts/openapi.yaml",
+        "packages/contracts/src/generated/**",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/identity/users/platform-admins.*",
+        "apps/api/src/identity/users/users.module.ts",
+        "apps/api/test/integration/identity/platform-admins*.spec.ts",
+        "packages/ledger-sql/migrations/0115_*.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_14k_rights.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/fee-rules/**",
+        "apps/back-office/src/app/[locale]/(staff)/operator/admins/**",
+        "apps/back-office/src/features/fee-rules/**",
+        "apps/back-office/src/features/operator-admins/**",
+        "apps/back-office/test/ui/fee-rules/**",
+        "apps/back-office/test/ui/field-inventory/wp06.json",
+        "apps/back-office/test/ui/operator-admins/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/reconciliation/**",
+        "apps/back-office/src/features/reconciliation/**",
+        "apps/back-office/test/ui/field-inventory/wp08.json",
+        "apps/back-office/test/ui/reconciliation/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/customers/**",
+        "apps/back-office/src/features/customer-wallet/**",
+        "apps/back-office/src/features/devices/*.ts",
+        "apps/back-office/src/features/devices/*.tsx",
+        "apps/back-office/src/features/devices/messages.en.json",
+        "apps/back-office/src/features/devices/messages.fr.json",
+        "apps/back-office/test/ui/customer-wallet/**",
+        "apps/back-office/test/ui/devices/**",
+        "apps/back-office/test/ui/field-inventory/wp09.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/psp/**",
+        "apps/back-office/src/features/psp-selection/**",
+        "apps/back-office/src/features/psp/*.ts",
+        "apps/back-office/src/features/psp/*.tsx",
+        "apps/back-office/src/features/psp/messages.en.json",
+        "apps/back-office/src/features/psp/messages.fr.json",
+        "apps/back-office/test/ui/field-inventory/wp10.json",
+        "apps/back-office/test/ui/psp-selection/**",
+        "apps/back-office/test/ui/psp/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-k",
+      "wp_ids": [
+        "WP11"
+      ],
+      "write_scope": [
+        "apps/back-office/scripts/gen-audit-codes.mjs",
+        "apps/back-office/src/features/audit/**/*.ts",
+        "apps/back-office/src/features/audit/**/*.tsx",
+        "apps/back-office/src/features/audit/messages.en.json",
+        "apps/back-office/src/features/audit/messages.fr.json",
+        "apps/back-office/src/generated/audit-codes.ts",
+        "apps/back-office/test/server/audit-codes/**",
+        "apps/back-office/test/ui/audit/**",
+        "apps/back-office/test/ui/field-inventory/wp11.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-l",
+      "wp_ids": [
+        "WP12"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/config/**/*.ts",
+        "apps/back-office/src/features/config/**/*.tsx",
+        "apps/back-office/src/features/config/messages.en.json",
+        "apps/back-office/src/features/config/messages.fr.json",
+        "apps/back-office/test/server/config/settings-catalog.test.ts",
+        "apps/back-office/test/ui/config/**",
+        "apps/back-office/test/ui/field-inventory/wp12.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-n",
+      "wp_ids": [
+        "WP14"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/account/**/*.ts",
+        "apps/back-office/src/features/account/**/*.tsx",
+        "apps/back-office/src/features/account/messages.en.json",
+        "apps/back-office/src/features/account/messages.fr.json",
+        "apps/back-office/src/features/anomalies/**/*.ts",
+        "apps/back-office/src/features/anomalies/**/*.tsx",
+        "apps/back-office/src/features/anomalies/messages.en.json",
+        "apps/back-office/src/features/anomalies/messages.fr.json",
+        "apps/back-office/src/features/app-ledger/**/*.ts",
+        "apps/back-office/src/features/app-ledger/**/*.tsx",
+        "apps/back-office/src/features/app-ledger/messages.en.json",
+        "apps/back-office/src/features/app-ledger/messages.fr.json",
+        "apps/back-office/src/features/app-mode/**/*.ts",
+        "apps/back-office/src/features/app-mode/**/*.tsx",
+        "apps/back-office/src/features/app-mode/messages.en.json",
+        "apps/back-office/src/features/app-mode/messages.fr.json",
+        "apps/back-office/src/features/approvals/**/*.ts",
+        "apps/back-office/src/features/approvals/**/*.tsx",
+        "apps/back-office/src/features/approvals/messages.en.json",
+        "apps/back-office/src/features/approvals/messages.fr.json",
+        "apps/back-office/src/features/closed-days/**/*.ts",
+        "apps/back-office/src/features/closed-days/**/*.tsx",
+        "apps/back-office/src/features/closed-days/messages.en.json",
+        "apps/back-office/src/features/closed-days/messages.es.json",
+        "apps/back-office/src/features/closed-days/messages.fr.json",
+        "apps/back-office/src/features/closed-days/messages.it.json",
+        "apps/back-office/src/features/closed-days/messages.pt.json",
+        "apps/back-office/src/features/closing/**/*.ts",
+        "apps/back-office/src/features/closing/**/*.tsx",
+        "apps/back-office/src/features/closing/messages.en.json",
+        "apps/back-office/src/features/closing/messages.fr.json",
+        "apps/back-office/src/features/contracts/**/*.ts",
+        "apps/back-office/src/features/contracts/**/*.tsx",
+        "apps/back-office/src/features/contracts/messages.en.json",
+        "apps/back-office/src/features/contracts/messages.fr.json",
+        "apps/back-office/src/features/enrollment/**/*.ts",
+        "apps/back-office/src/features/enrollment/**/*.tsx",
+        "apps/back-office/src/features/enrollment/messages.en.json",
+        "apps/back-office/src/features/enrollment/messages.fr.json",
+        "apps/back-office/src/features/event-settings/**/*.ts",
+        "apps/back-office/src/features/event-settings/**/*.tsx",
+        "apps/back-office/src/features/event-settings/messages.en.json",
+        "apps/back-office/src/features/event-settings/messages.fr.json",
+        "apps/back-office/src/features/events/**/*.ts",
+        "apps/back-office/src/features/events/**/*.tsx",
+        "apps/back-office/src/features/events/messages.en.json",
+        "apps/back-office/src/features/events/messages.fr.json",
+        "apps/back-office/src/features/finance/**/*.ts",
+        "apps/back-office/src/features/finance/**/*.tsx",
+        "apps/back-office/src/features/finance/messages.en.json",
+        "apps/back-office/src/features/finance/messages.fr.json",
+        "apps/back-office/src/features/jurisdictions/**/*.ts",
+        "apps/back-office/src/features/jurisdictions/**/*.tsx",
+        "apps/back-office/src/features/jurisdictions/messages.en.json",
+        "apps/back-office/src/features/jurisdictions/messages.fr.json",
+        "apps/back-office/test/ui/account/**",
+        "apps/back-office/test/ui/anomalies/**",
+        "apps/back-office/test/ui/app-ledger/**",
+        "apps/back-office/test/ui/app-mode/**",
+        "apps/back-office/test/ui/approvals/**",
+        "apps/back-office/test/ui/closed-days/**",
+        "apps/back-office/test/ui/closing/**",
+        "apps/back-office/test/ui/contracts/**",
+        "apps/back-office/test/ui/enrollment/**",
+        "apps/back-office/test/ui/event-settings/**",
+        "apps/back-office/test/ui/events/**",
+        "apps/back-office/test/ui/field-inventory/field-inventory.test.ts",
+        "apps/back-office/test/ui/field-inventory/wp14.json",
+        "apps/back-office/test/ui/finance/**",
+        "apps/back-office/test/ui/jurisdictions/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/cash-sessions/cash-deposit-list.*",
+        "apps/api/src/cash-sessions/cash-sessions.module.ts",
+        "apps/api/src/kyc/kyc-list.*",
+        "apps/api/src/kyc/kyc.module.ts",
+        "apps/api/test/integration/cash-sessions/cash-deposit-list.spec.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/cash-deposits.cases.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/kyc-list.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/mission-14k.cases.ts",
+        "apps/api/test/integration/kyc/kyc-list.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/platform/admins/**",
+        "apps/back-office/src/app/[locale]/(staff)/platform/desk-debt/**",
+        "apps/back-office/src/features/desk-debt/**",
+        "apps/back-office/src/features/superadmins/**",
+        "apps/back-office/test/ui/desk-debt/**",
+        "apps/back-office/test/ui/field-inventory/wp05.json",
+        "apps/back-office/test/ui/superadmins/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-o",
+      "wp_ids": [
+        "WP15"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/kyc/**/*.ts",
+        "apps/back-office/src/features/kyc/**/*.tsx",
+        "apps/back-office/src/features/kyc/messages.en.json",
+        "apps/back-office/src/features/kyc/messages.fr.json",
+        "apps/back-office/src/features/media-batches/**/*.ts",
+        "apps/back-office/src/features/media-batches/**/*.tsx",
+        "apps/back-office/src/features/media-batches/messages.en.json",
+        "apps/back-office/src/features/media-batches/messages.fr.json",
+        "apps/back-office/src/features/media/**/*.ts",
+        "apps/back-office/src/features/media/**/*.tsx",
+        "apps/back-office/src/features/media/messages.en.json",
+        "apps/back-office/src/features/media/messages.fr.json",
+        "apps/back-office/src/features/merchant-space/**/*.ts",
+        "apps/back-office/src/features/merchant-space/**/*.tsx",
+        "apps/back-office/src/features/merchant-space/messages.en.json",
+        "apps/back-office/src/features/merchant-space/messages.fr.json",
+        "apps/back-office/src/features/merchants/**/*.ts",
+        "apps/back-office/src/features/merchants/**/*.tsx",
+        "apps/back-office/src/features/merchants/messages.en.json",
+        "apps/back-office/src/features/merchants/messages.fr.json",
+        "apps/back-office/src/features/offline-policy/**/*.ts",
+        "apps/back-office/src/features/offline-policy/**/*.tsx",
+        "apps/back-office/src/features/offline-policy/messages.en.json",
+        "apps/back-office/src/features/offline-policy/messages.fr.json",
+        "apps/back-office/src/features/operator-dashboard/**/*.ts",
+        "apps/back-office/src/features/operator-dashboard/**/*.tsx",
+        "apps/back-office/src/features/operator-dashboard/messages.en.json",
+        "apps/back-office/src/features/operator-dashboard/messages.fr.json",
+        "apps/back-office/src/features/operator-preferences/**/*.ts",
+        "apps/back-office/src/features/operator-preferences/**/*.tsx",
+        "apps/back-office/src/features/operator-preferences/messages.en.json",
+        "apps/back-office/src/features/operator-preferences/messages.fr.json",
+        "apps/back-office/src/features/operators/**/*.ts",
+        "apps/back-office/src/features/operators/**/*.tsx",
+        "apps/back-office/src/features/operators/messages.en.json",
+        "apps/back-office/src/features/operators/messages.fr.json",
+        "apps/back-office/src/features/organizers/**/*.ts",
+        "apps/back-office/src/features/organizers/**/*.tsx",
+        "apps/back-office/src/features/organizers/messages.en.json",
+        "apps/back-office/src/features/organizers/messages.fr.json",
+        "apps/back-office/src/features/payouts/**/*.ts",
+        "apps/back-office/src/features/payouts/**/*.tsx",
+        "apps/back-office/src/features/payouts/messages.en.json",
+        "apps/back-office/src/features/payouts/messages.fr.json",
+        "apps/back-office/src/features/platform-identity/**/*.ts",
+        "apps/back-office/src/features/platform-identity/**/*.tsx",
+        "apps/back-office/src/features/platform-identity/messages.en.json",
+        "apps/back-office/src/features/platform-identity/messages.fr.json",
+        "apps/back-office/src/features/platform/**/*.ts",
+        "apps/back-office/src/features/platform/**/*.tsx",
+        "apps/back-office/src/features/platform/messages.en.json",
+        "apps/back-office/src/features/platform/messages.fr.json",
+        "apps/back-office/src/features/royalty/**/*.ts",
+        "apps/back-office/src/features/royalty/**/*.tsx",
+        "apps/back-office/src/features/royalty/messages.en.json",
+        "apps/back-office/src/features/royalty/messages.es.json",
+        "apps/back-office/src/features/royalty/messages.fr.json",
+        "apps/back-office/src/features/royalty/messages.it.json",
+        "apps/back-office/src/features/royalty/messages.pt.json",
+        "apps/back-office/src/features/sales/**/*.ts",
+        "apps/back-office/src/features/sales/**/*.tsx",
+        "apps/back-office/src/features/sales/messages.en.json",
+        "apps/back-office/src/features/sales/messages.fr.json",
+        "apps/back-office/src/features/search/**/*.ts",
+        "apps/back-office/src/features/search/**/*.tsx",
+        "apps/back-office/src/features/search/messages.en.json",
+        "apps/back-office/src/features/search/messages.fr.json",
+        "apps/back-office/src/features/staff/**/*.ts",
+        "apps/back-office/src/features/staff/**/*.tsx",
+        "apps/back-office/src/features/staff/messages.en.json",
+        "apps/back-office/src/features/staff/messages.es.json",
+        "apps/back-office/src/features/staff/messages.fr.json",
+        "apps/back-office/src/features/staff/messages.it.json",
+        "apps/back-office/src/features/staff/messages.pt.json",
+        "apps/back-office/src/features/supervision/**/*.ts",
+        "apps/back-office/src/features/supervision/**/*.tsx",
+        "apps/back-office/src/features/supervision/messages.en.json",
+        "apps/back-office/src/features/supervision/messages.es.json",
+        "apps/back-office/src/features/supervision/messages.fr.json",
+        "apps/back-office/src/features/supervision/messages.it.json",
+        "apps/back-office/src/features/supervision/messages.pt.json",
+        "apps/back-office/src/features/tag-keys/**/*.ts",
+        "apps/back-office/src/features/tag-keys/**/*.tsx",
+        "apps/back-office/src/features/tag-keys/messages.en.json",
+        "apps/back-office/src/features/tag-keys/messages.fr.json",
+        "apps/back-office/src/features/vendors/**/*.ts",
+        "apps/back-office/src/features/vendors/**/*.tsx",
+        "apps/back-office/src/features/vendors/messages.en.json",
+        "apps/back-office/src/features/vendors/messages.fr.json",
+        "apps/back-office/test/ui/field-inventory/wp15.json",
+        "apps/back-office/test/ui/kyc/**",
+        "apps/back-office/test/ui/media-batches/**",
+        "apps/back-office/test/ui/media/**",
+        "apps/back-office/test/ui/merchant-space/**",
+        "apps/back-office/test/ui/merchants/**",
+        "apps/back-office/test/ui/offline-policy/**",
+        "apps/back-office/test/ui/operator-dashboard/**",
+        "apps/back-office/test/ui/operator-preferences/**",
+        "apps/back-office/test/ui/operators/**",
+        "apps/back-office/test/ui/organizers/**",
+        "apps/back-office/test/ui/payouts/**",
+        "apps/back-office/test/ui/platform-identity/**",
+        "apps/back-office/test/ui/platform/**",
+        "apps/back-office/test/ui/royalty/**",
+        "apps/back-office/test/ui/sales/**",
+        "apps/back-office/test/ui/search/**",
+        "apps/back-office/test/ui/staff/**",
+        "apps/back-office/test/ui/supervision/**",
+        "apps/back-office/test/ui/tag-keys/**",
+        "apps/back-office/test/ui/vendors/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard"
+      ],
+      "depends_on_lanes": [
+        "lane-n"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/cash-deposits/**",
+        "apps/back-office/src/app/[locale]/(staff)/kyc/**",
+        "apps/back-office/src/features/cash-deposits/**",
+        "apps/back-office/src/features/identity-checks/**",
+        "apps/back-office/test/ui/cash-deposits/**",
+        "apps/back-office/test/ui/field-inventory/wp07.json",
+        "apps/back-office/test/ui/identity-checks/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-d"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-m",
+      "wp_ids": [
+        "WP13"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/api/bff/[operation]/route.ts",
+        "apps/back-office/src/app/auth/reauth/done/route.ts",
+        "apps/back-office/src/app/layout.tsx",
+        "apps/back-office/src/i18n/**",
+        "apps/back-office/src/lib/errors.ts",
+        "apps/back-office/src/lib/nav/**",
+        "apps/back-office/test/server/i18n/**",
+        "apps/back-office/test/ui/errors/**",
+        "apps/back-office/test/ui/nav/**",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-e",
+        "lane-f",
+        "lane-g",
+        "lane-h",
+        "lane-i",
+        "lane-j",
+        "lane-k",
+        "lane-l"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-p",
+      "wp_ids": [
+        "WP16"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/account/messages.es.json",
+        "apps/back-office/src/features/anomalies/messages.es.json",
+        "apps/back-office/src/features/app-ledger/messages.es.json",
+        "apps/back-office/src/features/app-mode/messages.es.json",
+        "apps/back-office/src/features/approvals/messages.es.json",
+        "apps/back-office/src/features/audit/messages.es.json",
+        "apps/back-office/src/features/closing/messages.es.json",
+        "apps/back-office/src/features/config/messages.es.json",
+        "apps/back-office/src/features/contracts/messages.es.json",
+        "apps/back-office/src/features/devices/messages.es.json",
+        "apps/back-office/src/features/enrollment/messages.es.json",
+        "apps/back-office/src/features/event-settings/messages.es.json",
+        "apps/back-office/src/features/events/messages.es.json",
+        "apps/back-office/src/features/finance/messages.es.json",
+        "apps/back-office/src/features/jurisdictions/messages.es.json",
+        "apps/back-office/src/features/kyc/messages.es.json",
+        "apps/back-office/src/features/media-batches/messages.es.json",
+        "apps/back-office/src/features/media/messages.es.json",
+        "apps/back-office/src/features/merchant-space/messages.es.json",
+        "apps/back-office/src/features/merchants/messages.es.json",
+        "apps/back-office/src/features/offline-policy/messages.es.json",
+        "apps/back-office/src/features/operator-dashboard/messages.es.json",
+        "apps/back-office/src/features/operator-preferences/messages.es.json",
+        "apps/back-office/src/features/operators/messages.es.json",
+        "apps/back-office/src/features/organizers/messages.es.json",
+        "apps/back-office/src/features/payouts/messages.es.json",
+        "apps/back-office/src/features/platform-identity/messages.es.json",
+        "apps/back-office/src/features/platform/messages.es.json",
+        "apps/back-office/src/features/psp/messages.es.json",
+        "apps/back-office/src/features/sales/messages.es.json",
+        "apps/back-office/src/features/search/messages.es.json",
+        "apps/back-office/src/features/tag-keys/messages.es.json",
+        "apps/back-office/src/features/vendors/messages.es.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard"
+      ],
+      "depends_on_lanes": [
+        "lane-m",
+        "lane-n",
+        "lane-o"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-q",
+      "wp_ids": [
+        "WP17"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/account/messages.it.json",
+        "apps/back-office/src/features/anomalies/messages.it.json",
+        "apps/back-office/src/features/app-ledger/messages.it.json",
+        "apps/back-office/src/features/app-mode/messages.it.json",
+        "apps/back-office/src/features/approvals/messages.it.json",
+        "apps/back-office/src/features/audit/messages.it.json",
+        "apps/back-office/src/features/closing/messages.it.json",
+        "apps/back-office/src/features/config/messages.it.json",
+        "apps/back-office/src/features/contracts/messages.it.json",
+        "apps/back-office/src/features/devices/messages.it.json",
+        "apps/back-office/src/features/enrollment/messages.it.json",
+        "apps/back-office/src/features/event-settings/messages.it.json",
+        "apps/back-office/src/features/events/messages.it.json",
+        "apps/back-office/src/features/finance/messages.it.json",
+        "apps/back-office/src/features/jurisdictions/messages.it.json",
+        "apps/back-office/src/features/kyc/messages.it.json",
+        "apps/back-office/src/features/media-batches/messages.it.json",
+        "apps/back-office/src/features/media/messages.it.json",
+        "apps/back-office/src/features/merchant-space/messages.it.json",
+        "apps/back-office/src/features/merchants/messages.it.json",
+        "apps/back-office/src/features/offline-policy/messages.it.json",
+        "apps/back-office/src/features/operator-dashboard/messages.it.json",
+        "apps/back-office/src/features/operator-preferences/messages.it.json",
+        "apps/back-office/src/features/operators/messages.it.json",
+        "apps/back-office/src/features/organizers/messages.it.json",
+        "apps/back-office/src/features/payouts/messages.it.json",
+        "apps/back-office/src/features/platform-identity/messages.it.json",
+        "apps/back-office/src/features/platform/messages.it.json",
+        "apps/back-office/src/features/psp/messages.it.json",
+        "apps/back-office/src/features/sales/messages.it.json",
+        "apps/back-office/src/features/search/messages.it.json",
+        "apps/back-office/src/features/tag-keys/messages.it.json",
+        "apps/back-office/src/features/vendors/messages.it.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard"
+      ],
+      "depends_on_lanes": [
+        "lane-m",
+        "lane-n",
+        "lane-o"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-r",
+      "wp_ids": [
+        "WP18"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/account/messages.pt.json",
+        "apps/back-office/src/features/anomalies/messages.pt.json",
+        "apps/back-office/src/features/app-ledger/messages.pt.json",
+        "apps/back-office/src/features/app-mode/messages.pt.json",
+        "apps/back-office/src/features/approvals/messages.pt.json",
+        "apps/back-office/src/features/audit/messages.pt.json",
+        "apps/back-office/src/features/closing/messages.pt.json",
+        "apps/back-office/src/features/config/messages.pt.json",
+        "apps/back-office/src/features/contracts/messages.pt.json",
+        "apps/back-office/src/features/devices/messages.pt.json",
+        "apps/back-office/src/features/enrollment/messages.pt.json",
+        "apps/back-office/src/features/event-settings/messages.pt.json",
+        "apps/back-office/src/features/events/messages.pt.json",
+        "apps/back-office/src/features/finance/messages.pt.json",
+        "apps/back-office/src/features/jurisdictions/messages.pt.json",
+        "apps/back-office/src/features/kyc/messages.pt.json",
+        "apps/back-office/src/features/media-batches/messages.pt.json",
+        "apps/back-office/src/features/media/messages.pt.json",
+        "apps/back-office/src/features/merchant-space/messages.pt.json",
+        "apps/back-office/src/features/merchants/messages.pt.json",
+        "apps/back-office/src/features/offline-policy/messages.pt.json",
+        "apps/back-office/src/features/operator-dashboard/messages.pt.json",
+        "apps/back-office/src/features/operator-preferences/messages.pt.json",
+        "apps/back-office/src/features/operators/messages.pt.json",
+        "apps/back-office/src/features/organizers/messages.pt.json",
+        "apps/back-office/src/features/payouts/messages.pt.json",
+        "apps/back-office/src/features/platform-identity/messages.pt.json",
+        "apps/back-office/src/features/platform/messages.pt.json",
+        "apps/back-office/src/features/psp/messages.pt.json",
+        "apps/back-office/src/features/sales/messages.pt.json",
+        "apps/back-office/src/features/search/messages.pt.json",
+        "apps/back-office/src/features/tag-keys/messages.pt.json",
+        "apps/back-office/src/features/vendors/messages.pt.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard"
+      ],
+      "depends_on_lanes": [
+        "lane-m",
+        "lane-n",
+        "lane-o"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-s",
+      "wp_ids": [
+        "WP19"
+      ],
+      "write_scope": [
+        "apps/back-office/e2e/a11y/**",
+        "apps/back-office/e2e/demo/nfr-002-14k.spec.ts",
+        "apps/back-office/package.json",
+        "apps/back-office/test/ui/field-inventory/coverage.test.ts",
+        "apps/back-office/test/ui/i18n-complete.test.ts",
+        "docs/08-pile-logicielle.md",
+        "package-lock.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-p",
+        "lane-q",
+        "lane-r"
+      ],
+      "parallel_group": 6
+    }
+  ],
+  "computed_at": "2026-12-09T14:18:30.900563+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "f6546b95b331aa333bc3e281d7344faa4109f735"
+}
