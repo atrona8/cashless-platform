@@ -96,7 +96,7 @@
   "action.MEDIA_BATCH_UPDATED": "Lotto di supporti modificato",
   "action.MEDIA_BLACKLISTED": "Supporto inserito in lista nera",
   "action.MEDIA_CLAIMED": "Supporto collegato",
-  "action.MEDIA_CLAIM_BLOCKED": "Collegamento del supporto bloccato",
+  "action.MEDIA_CLAIM_BLOCKED": "Rivendicazione del supporto bloccata",
   "action.MEDIA_CLAIM_CONFIRMED": "Collegamento del supporto confermato",
   "action.MEDIA_CLAIM_PENDING": "Collegamento del supporto in attesa",
   "action.MEDIA_DEPOSIT_REFUNDED": "Cauzione del supporto rimborsata",

@@ -27,7 +27,7 @@
   "revoke.title": "Remover um administrador",
   "revoke.summary": "{name} deixará de poder administrar a plataforma.",
   "revoke.confirm": "Remover o administrador",
-  "revoke.forbidden": "Recusado: não pode remover este administrador (você mesmo ou o último administrador).",
+  "revoke.forbidden": "Recusado: não pode remover este administrador (si próprio ou o último administrador).",
   "revoke.already": "Este administrador já foi removido.",
   "revoke.unknown": "Este administrador já não existe.",
   "revoke.done": "Administrador removido: {name}."

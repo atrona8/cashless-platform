@@ -184,7 +184,7 @@
   "action.WALLET_UNBLOCKED": "Carteira desbloqueada",
   "action.WALLET_UNBLOCK_REQUESTED": "Desbloqueio de carteira pedido",
   "objectType.CUSTOMER_SEARCH": "Pesquisa de cliente",
-  "objectType.EDGE_GATEWAY": "Acesso local",
+  "objectType.EDGE_GATEWAY": "Gateway local",
   "objectType.EDGE_HANDOVER": "Transferência local",
   "objectType.EDGE_PLATFORM_SETTING": "Definição do modo local",
   "objectType.MEDIA_BATCH": "Lote de suportes",
@@ -250,12 +250,12 @@
   "detail.changed": "alterado",
   "detail.noValues": "Nenhum valor anterior nem posterior.",
   "detail.close": "Fechar",
-  "action.EDGE_CERT_ROTATED": "Certificado do acesso local renovado",
-  "action.EDGE_GATEWAY_ISOLATED": "Acesso local isolado",
-  "action.EDGE_GATEWAY_LINK_RESTORED": "Ligação do acesso local restabelecida",
-  "action.EDGE_GATEWAY_REGISTERED": "Acesso local registado",
-  "action.EDGE_GATEWAY_REVOKED": "Acesso local revogado",
-  "action.EDGE_GATEWAY_ROLE_CHANGED": "Função do acesso local alterada",
+  "action.EDGE_CERT_ROTATED": "Certificado do gateway local renovado",
+  "action.EDGE_GATEWAY_ISOLATED": "Gateway local isolado",
+  "action.EDGE_GATEWAY_LINK_RESTORED": "Ligação do gateway local restabelecida",
+  "action.EDGE_GATEWAY_REGISTERED": "Gateway local registado",
+  "action.EDGE_GATEWAY_REVOKED": "Gateway local revogado",
+  "action.EDGE_GATEWAY_ROLE_CHANGED": "Função do gateway local alterada",
   "action.EDGE_REPLAY_CEILING": "Limite de repetição atingido",
-  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chave de instantâneo do acesso local registada"
+  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chave de instantâneo do gateway local registada"
 }
