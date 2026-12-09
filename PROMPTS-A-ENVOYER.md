@@ -1716,6 +1716,11 @@ vendeurs et le catalogue : la mission les ajoute.
 > Money, carte) : configuration choisie ou « par défaut », liste limitée aux configurations `ACTIVE` du même
 > organisateur dont le titulaire est le détenteur des fonds de l'événement ; explication du parcours (création et
 > activation à deux par le prestataire, une seule par défaut, jamais de modification en place).
+> **Distinguer les configurations PSP** (demande du porteur du 09/12/2026) : la liste montre aujourd'hui deux « Wave »
+> actives identiques (moyen, fournisseur, statut, version, date). Afficher, sans ajout au contrat, ce qui les distingue
+> déjà : titulaire des fonds par son nom (`holder_party_id`), nom de la référence du secret (dernier segment de
+> `psp/<uuid>/<nom>`, rendu au seul `OPERATOR_ADMIN`), auteur et approbateur par leur nom, date de création, fin de
+> validité, identifiant court ; un libellé libre saisi à la création serait un ajout au contrat (décision du porteur).
 > **Hors périmètre** : OPE-14 (`requestWalletUnblock` réservée à `ORGANIZER_ADMIN` au contrat, contre la SPEC 2.0
 > §3.4 : à trancher par le porteur) ; COM-08 notifications (aucune opération) ; MCH-06, MCH-08, SUP-08 (OP-N288).
 >

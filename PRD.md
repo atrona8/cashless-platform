@@ -815,7 +815,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
   frais (OPE-17), dépôts d'espèces en banque (ORG-23), portefeuille d'un festivalier (SUP-10), et actions du détail d'un
   terminal (levée du numéro `waiveSeqGap`, import du journal `importDeviceJournal`, SUP-04), et choix, par
   l'organisateur, de la configuration de paiement (Wave, Orange Money, carte) utilisée par chaque événement, au lieu
-  de la seule configuration par défaut ;
+  de la seule configuration par défaut ; deux configurations du même moyen se distinguent dans les listes (titulaire,
+  nom de la référence, auteur, dates) ;
   (B) tout le back-office s'affiche en espagnol, italien et portugais comme en français et en anglais (textes des
   écrans, libellés du menu, valeurs d'énumération, pages de connexion et messages d'erreur, y compris un message propre
   à chaque code d'erreur du contrat au lieu de « Erreur CODE ») ; depuis le 09/12/2026, aucun texte nouveau n'échappe
