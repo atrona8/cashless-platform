@@ -1,6 +1,6 @@
 ---
 work_package_id: WP04
-title: 'API : identifications des clients et dépôts d''espèces'
+title: "API : identifications des clients et dépôts d'espèces"
 dependencies: [WP02, WP03]
 requirement_refs:
 - FR-004
@@ -9,17 +9,18 @@ requirement_refs:
 planning_base_branch: feat/back-office-finition
 merge_target_branch: feat/back-office-finition
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-finition. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-finition unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-finition-01M9DCFY
+base_commit: 847c44d4a85895e5448c6faa87152bc452af29e1
+created_at: '2026-12-09T15:13:04.750824+00:00'
 subtasks: [T017, T018, T019, T020, T021]
-phase: 'Phase 2 - API'
+phase: Phase 2 - API
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-09T15:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-authoritative_surface: 'apps/api/src/kyc/'
+agent_profile: implementer-ivan
+authoritative_surface: apps/api/src/kyc/
 create_intent:
 - apps/api/test/integration/kyc/kyc-list.spec.ts
 - apps/api/test/integration/cash-sessions/cash-deposit-list.spec.ts
@@ -27,16 +28,18 @@ create_intent:
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/cash-deposits.cases.ts
 - apps/api/test/integration/end-to-end/x-roles-cases/mission-14k.cases.ts
 execution_mode: code_change
+model: sonnet
 owned_files:
-- 'apps/api/src/kyc/kyc-list.*'
+- apps/api/src/kyc/kyc-list.*
 - apps/api/src/kyc/kyc.module.ts
-- 'apps/api/src/cash-sessions/cash-deposit-list.*'
+- apps/api/src/cash-sessions/cash-deposit-list.*
 - apps/api/src/cash-sessions/cash-sessions.module.ts
 - apps/api/test/integration/kyc/kyc-list.spec.ts
 - apps/api/test/integration/cash-sessions/cash-deposit-list.spec.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/kyc-list.cases.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/cash-deposits.cases.ts
 - apps/api/test/integration/end-to-end/x-roles-cases/mission-14k.cases.ts
+role: implementer
 tags: []
 ---
 # Work Package Prompt: WP04 — API : identifications des clients et dépôts d'espèces
