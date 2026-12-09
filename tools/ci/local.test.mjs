@@ -1,7 +1,7 @@
 // Adaptations de la CI locale (tools/ci/local.mjs) : chacune vient d'une erreur réelle du 09/12/2026.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dossierPsql, environnement, propreAuRunner, versPoste } from './local.mjs';
+import { basesCreees, dossierPsql, environnement, propreAuRunner, versPoste } from './local.mjs';
 
 test('les adresses du service visent le conteneur de la CI locale, jamais la base de développement (5433)', () => {
   const v = versPoste('postgres://u:p@localhost:5432/cashless_test');
@@ -33,4 +33,15 @@ test('psql est trouvé, ou désigné par CI_LOCAL_PG_BIN', () => {
   const trouve = dossierPsql();
   assert.ok(trouve, 'aucun psql sur ce poste');
   assert.equal(dossierPsql({ CI_LOCAL_PG_BIN: trouve, PATH: '' }), trouve);
+});
+
+test('une étape rejouée repart de bases neuves : les bases qu’elle crée sont repérées', () => {
+  assert.deepEqual(
+    basesCreees('npm run reset-db\ncreatedb cashless_bo_test\nSKIP_LATENCY=1 npm test'),
+    ['cashless_bo_test'],
+  );
+  assert.deepEqual(basesCreees('createdb -O edge_app cashless_gateway_ci'), [
+    'cashless_gateway_ci',
+  ]);
+  assert.deepEqual(basesCreees('npm run lint'), []);
 });

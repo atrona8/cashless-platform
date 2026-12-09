@@ -93,6 +93,13 @@ export function environnement(workflow, etape, base = process.env) {
   return env;
 }
 
+/** Bases que crée une étape (`createdb [-O rôle] nom`) : effacées avant de la (re)jouer, comme sur un serveur neuf. */
+export function basesCreees(run) {
+  return [...String(run).matchAll(/\bcreatedb\s+(?:-O\s+\S+\s+)?([A-Za-z_][\w]*)/g)].map(
+    (m) => m[1],
+  );
+}
+
 /** Étape propre au runner GitHub : elle nomme le conteneur du service. */
 export const propreAuRunner = (etape) => /\$\{\{\s*job\.services/.test(etape.run ?? '');
 
@@ -325,6 +332,18 @@ function principal() {
       resume.push(`${i} sautée   ${etape.name}`);
       continue;
     }
+    // Rejouer une tranche sur le même conteneur : les bases que l'étape crée sont d'abord effacées.
+    for (const base of basesCreees(etape.run))
+      spawnSync('docker', [
+        'exec',
+        CONTENEUR,
+        'dropdb',
+        '-U',
+        'postgres',
+        '--if-exists',
+        '--force',
+        base,
+      ]);
     const env = environnement(workflow, etape);
     const ajouts = readFileSync(githubPath, 'utf8').split('\n').filter(Boolean);
     // psql et createdb du poste, après les relais du conteneur.
