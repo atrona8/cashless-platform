@@ -1742,6 +1742,18 @@ vendeurs et le catalogue : la mission les ajoute.
 >   l'API et la base, tenue par un test, ou une lecture ajoutée au contrat, soumise au porteur avant tout code),
 >   objet (recherche par nom selon le type choisi), dates par sélecteur de date.
 >
+> **E. Formulaire des configurations (versions plateforme, prestataire, organisateur), demande du porteur du
+> 09/12/2026** : aujourd'hui clé, type et valeur saisis à la main (`features/config/settings-table.tsx`) alors que l'API
+> n'accepte que les clés de son catalogue (`apps/api/src/configuration/settings-catalog.ts` : `spend_order`,
+> `psp_fee_bearer`, `cash_refund_single_max_cap`, `customer_app_mode`, `wallet_scope`) et refuse toute autre
+> (`catalog.unknown_key`). Formulaire guidé : la clé se choisit dans la liste des clés admises AU NIVEAU affiché, avec
+> son libellé et une phrase d'aide dans les cinq langues ; le type n'est plus demandé (il vient du catalogue) ; la
+> valeur se saisit selon le type (liste pour une énumération, cases pour un ensemble, montant dans la devise avec ses
+> décimales, nombre avec ses bornes, interrupteur pour un booléen) ; le défaut, la valeur héritée du niveau supérieur et
+> le plafond (`cappedBy`) sont affichés ; une valeur interdite en production (`customer_app_mode` ≠ `NONE`) est signalée.
+> Source du catalogue côté back-office : décision du porteur au specify entre une copie tenue par un test qui la compare
+> au catalogue de l'API, ou une lecture ajoutée au contrat (soumise au porteur avant tout code).
+>
 > **D. Tous les autres champs** (demande du porteur du 09/12/2026) : inventaire complet, écran par écran, des champs
 > texte dont la valeur appartient à un ensemble connu (énumération du contrat, référentiel ISO, identifiant tiré d'une
 > lecture existante, filtre) ; chacun devient une liste de choix, ou est justifié dans l'inventaire s'il reste libre.
@@ -1757,7 +1769,8 @@ vendeurs et le catalogue : la mission les ajoute.
   OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10) et actions du détail d'un terminal (SUP-04) ; cinq
   langues complètes (écrans, menu, énumérations, pages serveur, messages par code d'erreur ; dette
   `i18n-dette.json` vidée, es, it, pt obligatoires) ; journal d'audit : détail en panneau lisible et filtres en
-  listes ; tout champ à valeur connue en liste de choix (inventaire complet), front seul.
+  listes ; formulaire des configurations guidé par le catalogue des réglages ; tout champ à valeur connue en
+  liste de choix (inventaire complet), front seul.
 - [ ] /spec-kitty.plan
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission <slug-14k>

@@ -821,6 +821,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (C) journal d'audit : le détail d'une ligne s'ouvre dans un panneau lisible (avant et après comparés champ par champ,
   champs modifiés mis en évidence) au lieu d'être déplié dans la cellule du tableau ; ses filtres (acteur, action, type
   et objet, dates) se choisissent dans des listes ;
+  (E) le formulaire des configurations (plateforme, prestataire, organisateur) est guidé : on choisit un réglage dans
+  la liste de ceux qui existent à ce niveau, avec son explication ; sa valeur se saisit selon sa nature (liste, montant
+  dans la devise, nombre borné, oui/non), avec le défaut, la valeur héritée et le plafond affichés, au lieu de taper une
+  clé, un type et une valeur que l'API refuse si la clé n'est pas au catalogue ;
   (D) partout, un champ dont la valeur appartient à un ensemble connu se choisit dans une liste au lieu d'être tapé :
   pays, devise, fuseau horaire, clé de réglage, valeurs d'énumération, et les identifiants (événement, organisateur,
   commerçant, lot, point de vente, profil, contrat, personne…) tirés des lectures existantes ; inventaire complet,
