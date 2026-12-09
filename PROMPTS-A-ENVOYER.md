@@ -1710,6 +1710,12 @@ vendeurs et le catalogue : la mission les ajoute.
 > OPE-15 et ORG-21 (identifications des clients), OPE-16 et ORG-22 (rapprochement), OPE-17 (règles de frais), ORG-23
 > (dépôts d'espèces en banque), SUP-10 (portefeuille d'un festivalier) ; SUP-04 : `waiveSeqGap` et
 > `importDeviceJournal` au détail d'un terminal. Maquettes HTML et PNG dans `docs/maquettes-backoffice-v2/`.
+> Ajout du porteur du 09/12/2026 : **choix de la configuration PSP de l'événement** (`getEventPspSelections`,
+> `setEventPspSelection`, `ORGANIZER_ADMIN` ; deux personnes pendant `LIVE`, ADR-74) : opérations servies sans aucun
+> écran, si bien que seule la configuration par défaut de l'organisateur sert aujourd'hui. Par moyen (Wave, Orange
+> Money, carte) : configuration choisie ou « par défaut », liste limitée aux configurations `ACTIVE` du même
+> organisateur dont le titulaire est le détenteur des fonds de l'événement ; explication du parcours (création et
+> activation à deux par le prestataire, une seule par défaut, jamais de modification en place).
 > **Hors périmètre** : OPE-14 (`requestWalletUnblock` réservée à `ORGANIZER_ADMIN` au contrat, contre la SPEC 2.0
 > §3.4 : à trancher par le porteur) ; COM-08 notifications (aucune opération) ; MCH-06, MCH-08, SUP-08 (OP-N288).
 >
@@ -1766,7 +1772,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > traductions sans HTML.
 
 - [ ] /spec-kitty.specify Back-office, finition : pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11,
-  OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10) et actions du détail d'un terminal (SUP-04) ; cinq
+  OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10), actions du détail d'un terminal (SUP-04) et
+  choix de la configuration PSP de l'événement ; cinq
   langues complètes (écrans, menu, énumérations, pages serveur, messages par code d'erreur ; dette
   `i18n-dette.json` vidée, es, it, pt obligatoires) ; journal d'audit : détail en panneau lisible et filtres en
   listes ; formulaire des configurations guidé par le catalogue des réglages ; tout champ à valeur connue en
