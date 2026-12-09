@@ -2,10 +2,9 @@
   "event_count": 158,
   "last_event_id": "01M9E7YF4Z368KVRDS75VNR1MR",
   "materialized_at": "2026-12-09T20:29:32.191975+00:00",
-  "mission_number": "24",
+  "mission_number": "",
   "mission_slug": "back-office-finition-01M9DCFY",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,614 +20,322 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7WSEQNPJKMA17DHD45S0X",
       "last_transition_at": "2026-12-09T20:28:37.207429+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Pret pour relecture",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP01-fondations-front/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP01-fondations-front/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 43722,
-      "shell_pid_created_at": "1796826478.949547",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
-      }
+      "shell_pid": 35928,
+      "shell_pid_created_at": "1796826052.771086"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7WWFKAJDEGM0B8FVEX7RK",
       "last_transition_at": "2026-12-09T20:28:40.307915+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Pret pour relecture",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP02-contrat-relais/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP02-contrat-relais/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 63815,
-      "shell_pid_created_at": "1796827254.02259",
-      "subtasks": {
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done",
-        "T011": "done"
-      }
+      "shell_pid": 35914,
+      "shell_pid_created_at": "1796826051.600025"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7WZEW3PNP7ZCN56837E2H",
       "last_transition_at": "2026-12-09T20:28:43.356479+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Review passed (relecteur distinct : pgTAP, jest, mutation du verrou, eslint, typecheck)"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP03-api-admins-plateforme/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP03-api-admins-plateforme/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 42615,
-      "shell_pid_created_at": "1796828852.967163",
-      "subtasks": {
-        "T012": "done",
-        "T013": "done",
-        "T014": "done",
-        "T015": "done",
-        "T016": "done"
-      }
+      "shell_pid": 75903,
+      "shell_pid_created_at": "1796827630.630159"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XQ7KWAY72ECJSKJ43R8B",
       "last_transition_at": "2026-12-09T20:29:07.699615+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP04-api-identifications-depots/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP04-api-identifications-depots/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 91103,
-      "shell_pid_created_at": "1796829774.432552",
-      "subtasks": {
-        "T017": "done",
-        "T018": "done",
-        "T019": "done",
-        "T020": "done",
-        "T021": "done"
-      }
+      "shell_pid": 63478,
+      "shell_pid_created_at": "1796829204.987986"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XT7PK0B02BB4AM2H3KP2",
       "last_transition_at": "2026-12-09T20:29:10.775033+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP05-ecrans-plateforme/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP05-ecrans-plateforme/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 88320,
-      "shell_pid_created_at": "1796829695.219906",
-      "subtasks": {
-        "T022": "done",
-        "T023": "done",
-        "T024": "done",
-        "T025": "done"
-      }
+      "shell_pid": 63309,
+      "shell_pid_created_at": "1796829203.186099"
     },
     "WP06": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7X2ECVTA0KHJKSMP974Y8",
       "last_transition_at": "2026-12-09T20:28:46.412932+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Correctif vérifié par l'orchestrateur (format d'inventaire et tests ciblés, 23/23)"
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP06-ecrans-prestataire/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T026": "done",
-        "T027": "done",
-        "T028": "done",
-        "T029": "done",
-        "T030": "done"
-      }
+      "shell_pid": 84828,
+      "shell_pid_created_at": "1796827697.272992"
     },
     "WP07": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7Y077HD86MESH8N3Y4SQC",
       "last_transition_at": "2026-12-09T20:29:16.904051+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP07-ecrans-identifications-depots/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP07-ecrans-identifications-depots/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 13175,
-      "shell_pid_created_at": "1796830965.793841",
-      "subtasks": {
-        "T031": "done",
-        "T032": "done",
-        "T033": "done",
-        "T034": "done"
-      }
+      "shell_pid": 98217,
+      "shell_pid_created_at": "1796830017.48313"
     },
     "WP08": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7X5DG87E28WJM4PA1S9EE",
       "last_transition_at": "2026-12-09T20:28:49.457071+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP08-ecrans-rapprochement/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP08-ecrans-rapprochement/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 42106,
-      "shell_pid_created_at": "1796828829.47056",
-      "subtasks": {
-        "T035": "done",
-        "T036": "done",
-        "T037": "done",
-        "T038": "done"
-      }
+      "shell_pid": 3875,
+      "shell_pid_created_at": "1796828037.573857"
     },
     "WP09": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7X8BH1WR5TXM3NH04PE1Q",
       "last_transition_at": "2026-12-09T20:28:52.465642+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP09 implémenté, tests verts",
-        "correction constat 1",
-        "Correctif vérifié par l'orchestrateur (format d'inventaire et tests ciblés, 19/19)"
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP09-ecrans-superviseur/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T039": "done",
-        "T040": "done",
-        "T041": "done",
-        "T042": "done"
-      }
+      "shell_pid": 3935,
+      "shell_pid_created_at": "1796828038.927231"
     },
     "WP10": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XBANJJM43Q850HTX37XX",
       "last_transition_at": "2026-12-09T20:28:55.509696+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Prêt pour relecture",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP10-psp/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP10-psp/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 13018,
-      "shell_pid_created_at": "1796828406.73836",
-      "subtasks": {
-        "T043": "done",
-        "T044": "done",
-        "T045": "done",
-        "T046": "done"
-      }
+      "shell_pid": 84687,
+      "shell_pid_created_at": "1796827693.493765"
     },
     "WP11": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XEB91M7664TAEXGTJVKR",
       "last_transition_at": "2026-12-09T20:28:58.601183+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Pret pour relecture",
-        "Cycle 1 corrige",
-        "Review passed (cycle 2)"
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP11-audit/review-cycle-2.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP11-audit/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 93831,
-      "shell_pid_created_at": "1796827844.572474",
-      "subtasks": {
-        "T047": "done",
-        "T048": "done",
-        "T049": "done",
-        "T050": "done",
-        "T051": "done"
-      }
+      "shell_pid": 50360,
+      "shell_pid_created_at": "1796826698.667113"
     },
     "WP12": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XH9YHFNS21RKGPGPFQ1F",
       "last_transition_at": "2026-12-09T20:29:01.630688+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ready for review",
-        "Corrections de la revue 1",
-        "Review passed cycle 2 (devise en unites mineures, valeur heritee inconnue)"
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP12-configurations/review-cycle-2.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP12-configurations/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 86624,
-      "shell_pid_created_at": "1796827712.621558",
-      "subtasks": {
-        "T052": "done",
-        "T053": "done",
-        "T054": "done",
-        "T055": "done"
-      }
+      "shell_pid": 70814,
+      "shell_pid_created_at": "1796827496.488555"
     },
     "WP13": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7Y35KW32HQPYFD1XQZ433",
       "last_transition_at": "2026-12-09T20:29:19.924092+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Pret pour revue",
-        "Revue WP13 passee : typecheck, jest, eslint a 0"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP13-menu-serveur-erreurs/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP13-menu-serveur-erreurs/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 5595,
-      "shell_pid_created_at": "1796842964.101801",
-      "subtasks": {
-        "T056": "done",
-        "T057": "done",
-        "T058": "done",
-        "T059": "done",
-        "T060": "done"
-      }
+      "shell_pid": 1735,
+      "shell_pid_created_at": "1796842769.164003"
     },
     "WP14": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XM94VPKF5Z5KSARCBR9W",
       "last_transition_at": "2026-12-09T20:29:04.677045+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Pret pour relecture",
-        "Review passed"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP14-inventaire-a/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP14-inventaire-a/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 90510,
-      "shell_pid_created_at": "1796827783.719916",
-      "subtasks": {
-        "T061": "done",
-        "T062": "done",
-        "T063": "done",
-        "T064": "done",
-        "T065": "done"
-      }
+      "shell_pid": 46439,
+      "shell_pid_created_at": "1796826644.44703"
     },
     "WP15": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7XX72Y909M4Y0CCEBFJ4H",
       "last_transition_at": "2026-12-09T20:29:13.827018+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Correctif vérifié par l'orchestrateur (tests ciblés après fusion de la lane n, 226/226)"
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP15-inventaire-b/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T066": "done",
-        "T067": "done",
-        "T068": "done",
-        "T069": "done"
-      }
+      "shell_pid": 3466,
+      "shell_pid_created_at": "1796828020.217615"
     },
     "WP16": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7Y64GMJDXFSM6ZDPF1J86",
       "last_transition_at": "2026-12-09T20:29:22.960636+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP16 approuve : 33 es.json, 2186 cles verifiees (cles, variables, vides, recopies), usted homogene, glossaire respecte, i18n:status et jest OK"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP16-traductions-es/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP16-traductions-es/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 25977,
-      "shell_pid_created_at": "1796843666.408445",
-      "subtasks": {
-        "T070": "done",
-        "T071": "done",
-        "T072": "done"
-      }
+      "shell_pid": 10919,
+      "shell_pid_created_at": "1796843166.190563"
     },
     "WP17": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7Y941YG6RDEBMQAAHKF5N",
       "last_transition_at": "2026-12-09T20:29:26.017264+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Review passed: 33 fichiers it, 2186 cles, variables/cles identiques, i18n:status et jest i18n verts. Mineurs consignes (registre Lei sur boutons, quelques termes)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP17-traductions-it/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP17-traductions-it/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 26045,
-      "shell_pid_created_at": "1796843679.082726",
-      "subtasks": {
-        "T073": "done",
-        "T074": "done",
-        "T075": "done"
-      }
+      "shell_pid": 10926,
+      "shell_pid_created_at": "1796843167.235037"
     },
     "WP18": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7YC6HGR8FE4FA7VJNSSRM",
       "last_transition_at": "2026-12-09T20:29:29.169287+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Review OK: 33 pt.json, 2238 cles, cles/variables identiques, i18n:status 0 et jest 204 verts. Mineurs: approvals stub.you Voce, EDGE_GATEWAY acesso local"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP18-traductions-pt/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP18-traductions-pt/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 26218,
-      "shell_pid_created_at": "1796843688.10556",
-      "subtasks": {
-        "T076": "done",
-        "T077": "done",
-        "T078": "done"
-      }
+      "shell_pid": 10904,
+      "shell_pid_created_at": "1796843165.242026"
     },
     "WP19": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01M9E7YF4Z368KVRDS75VNR1MR",
       "last_transition_at": "2026-12-09T20:29:32.191975+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Revue WP19 : approuve. typecheck 0, jest cible 250 tests verts, axe 0 violation sur 15 ecrans, NFR-002 p95 308 ms et 389 ms. Mineurs : audit panneau ouvert verifie avec le prestataire seulement, couverture par decompte (entrees distinctes par ecran et champ) non nominative."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-finition-01M9DCFY-coord/kitty-specs/back-office-finition-01M9DCFY/tasks/WP19-cloture/review-cycle-1.md",
         "reference": "review-cycle://back-office-finition-01M9DCFY/WP19-cloture/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 39972,
-      "shell_pid_created_at": "1796845297.316795",
-      "subtasks": {
-        "T079": "done",
-        "T080": "done",
-        "T081": "done",
-        "T082": "done",
-        "T083": "done"
-      }
+      "shell_pid": 31944,
+      "shell_pid_created_at": "1796843862.304046"
     }
   }
 }
