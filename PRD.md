@@ -832,8 +832,11 @@ ADR des patchs renumérotés 243 à 306. Puis :
   pays, devise, fuseau horaire, clé de réglage, valeurs d'énumération, et les identifiants (événement, organisateur,
   commerçant, lot, point de vente, profil, contrat, personne…) tirés des lectures existantes ; inventaire complet,
   écran par écran, chaque champ resté libre justifié.
-  Front seul : aucun ajout au contrat ni élargissement de droit sans décision du porteur (la liste des actions d'audit
-  peut en demander une) ; une liste ne montre que ce que la lecture rend au rôle.
+  Contrat élargi de quatre lectures décidées par le porteur le 09/12/2026, pour les écrans qui n'en avaient pas :
+  liste et retrait des administrateurs de la plateforme (retrait après réauthentification, jamais soi-même ni le
+  dernier), liste des identifications des clients (prestataire, ou événement de l'organisateur ; 4 derniers caractères
+  de la pièce seulement), liste des dépôts d'espèces d'un grand livre ; aucun autre droit élargi ; une liste ne montre
+  que ce que la lecture rend au rôle.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient

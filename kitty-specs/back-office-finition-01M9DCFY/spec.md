@@ -13,7 +13,10 @@ Sources : `PROMPTS-A-ENVOYER.md` (« Mission 14k — Back-office, finition »), 
 Les personnes du back-office (administrateurs de la plateforme, du prestataire et de l'organisateur, superviseur,
 commerçant), chacune avec les droits que le contrat lui donne déjà, trouvent un écran pour chaque opération que l'API
 sert, utilisent tout le back-office dans cinq langues, et ne saisissent plus à la main une valeur que le système
-connaît. Rien n'est ajouté au contrat ni aux droits.
+connaît. **Amendé au plan (décision du porteur du 09/12/2026, DM `01M9DD8DCXEVPTDNM68BQWG8GN`)** : quatre lectures
+sont ajoutées au contrat pour les écrans qui n'en avaient pas (administrateurs de la plateforme et leur retrait,
+identifications des clients, dépôts d'espèces), avec les droits confirmés par le porteur (`plan.md`) ; aucun autre
+droit n'est élargi.
 
 Décisions du specify (Decision Moments) :
 
@@ -27,9 +30,9 @@ Décisions du specify (Decision Moments) :
 ```mermaid
 flowchart LR
   P[Personne du back-office] -->|rôle et portée| E[Écran]
-  E -->|lecture du contrat| L[Listes de choix bornées au rôle]
+  E -->|lecture du contrat, dont 4 lectures ajoutées au plan| L[Listes de choix bornées au rôle]
   E -->|écriture du contrat| W{Réauthentification / deux personnes\nsi le contrat l'exige}
-  W --> API[(API inchangée)]
+  W --> API[(API : 4 opérations ajoutées au plan)]
   E --> T[Textes fr, en, es, it, pt]
 ```
 
@@ -206,13 +209,13 @@ champ est justifié comme libre ; le contrôle automatique refuse un champ libre
 
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | Administrateurs de la plateforme (PLT-10) | En tant qu'administrateur de la plateforme, je liste les personnes qui ont le rôle plateforme, l'attribue à une personne choisie dans une liste et le retire, par les opérations du contrat, avec réauthentification si le contrat l'exige. (US1) | High | Open | [build] | no |
+| FR-001 | Administrateurs de la plateforme (PLT-10) | En tant qu'administrateur de la plateforme, je liste les personnes qui ont le rôle plateforme (lecture ajoutée au plan), en crée une, et retire le rôle après réauthentification, jamais à moi-même ni au dernier administrateur. (US1) | High | Open | [build] | no |
 | FR-002 | Dette du guichet (PLT-11) | En tant qu'administrateur de la plateforme, je consulte la dette d'un guichet et demande son abandon par l'opération du contrat (approbation à deux si le contrat l'exige). (US1) | High | Open | [build] | no |
 | FR-003 | Administrateurs et postes de personnalisation (OPE-13) | En tant qu'administrateur du prestataire, je liste, attribue et retire les rôles d'administrateur du prestataire et de personnalisation, personne choisie dans une liste. (US1) | High | Open | [build] | no |
-| FR-004 | Identifications des clients (OPE-15, ORG-21) | En tant qu'administrateur du prestataire ou de l'organisateur, je consulte les identifications des clients de ma portée et en révoque une par l'opération du contrat, avec motif. (US1) | High | Open | [build] | no |
+| FR-004 | Identifications des clients (OPE-15, ORG-21) | En tant qu'administrateur du prestataire (son prestataire) ou de l'organisateur (un événement de son organisateur), je liste les identifications des clients (lecture ajoutée au plan, 4 derniers caractères de la pièce seulement) et en révoque une, à deux personnes, avec motif. (US1) | High | Open | [build] | no |
 | FR-005 | Rapprochement (OPE-16, ORG-22) | En tant qu'administrateur du prestataire ou de l'organisateur, j'importe un relevé, liste ses lignes, rapproche une ligne d'une écriture et consulte l'état du rapprochement et les soldes restants de l'événement. (US1) | High | Open | [build] | no |
 | FR-006 | Règles de frais (OPE-17) | En tant qu'administrateur du prestataire, je liste, crée et remplace les règles de frais ; une règle ne se modifie jamais en place. (US1) | High | Open | [build] | no |
-| FR-007 | Dépôts d'espèces en banque (ORG-23) | En tant qu'administrateur de l'organisateur, je demande un dépôt d'espèces en banque ; la demande part en approbation selon le contrat. (US1) | High | Open | [build] | no |
+| FR-007 | Dépôts d'espèces en banque (ORG-23) | En tant qu'administrateur de l'organisateur, je demande un dépôt d'espèces en banque (approbation à deux) et je suis la liste des dépôts du grand livre (lecture ajoutée au plan). (US1) | High | Open | [build] | no |
 | FR-008 | Portefeuille d'un festivalier (SUP-10) | En tant que superviseur, je cherche un festivalier par téléphone, vois son portefeuille et ses bracelets, et déclare un bracelet perdu, le bloque ou le récupère, dans ma portée seulement. (US1) | High | Open | [build] | no |
 | FR-009 | Actions du détail d'un terminal (SUP-04) | Au détail d'un terminal, je demande la levée d'un numéro manquant et importe le journal de l'appareil par les opérations du contrat. (US1) | High | Open | [build] | no |
 | FR-010 | Choix de la configuration de paiement de l'événement | En tant qu'administrateur de l'organisateur, je lis et choisis, par moyen, la configuration de paiement d'un événement ; deux personnes pendant l'exploitation ; seules les configurations admissibles sont proposées. (US2) | High | Open | [build] | no |
@@ -243,7 +246,7 @@ champ est justifié comme libre ; le contrôle automatique refuse un champ libre
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Contrat inchangé | Aucun ajout ni retrait au contrat de l'API ni élargissement des rôles autorisés ; un besoin qui l'exigerait est soumis au porteur avant d'être codé. | Sécurité | High | Open |
+| C-001 | Contrat borné | Seuls les quatre ajouts décidés au plan (`listPlatformAdmins`, `revokePlatformAdmin`, `listKycVerifications`, `listCashDeposits`), avec les droits confirmés par le porteur ; aucun retrait, aucun autre élargissement des rôles ; tout autre besoin de contrat est soumis au porteur avant d'être codé. | Sécurité | High | Open |
 | C-002 | Droits de l'API | Une liste ne montre que ce que la lecture rend au rôle ; l'écran ne contourne jamais un refus de l'API ; réauthentification et approbation à deux là où le contrat les exige. | Sécurité | High | Open |
 | C-003 | Configurations de paiement immuables | Aucun écran ne modifie une configuration de paiement en place ; le nom de la référence du secret n'est montré qu'à l'administrateur du prestataire, jamais un secret. | Sécurité | High | Open |
 | C-004 | Traductions sans balisage | Aucune traduction ne contient de HTML ; le texte d'audit est affiché tel quel. | Sécurité | High | Open |
