@@ -8,7 +8,8 @@ import { buildDeviceBatch, makeBench, readySnapshot, submit, type Bench } from '
 import type { Loose } from '../support/loose';
 
 const CANARY = Buffer.from('k"Z\'9q', 'utf8'); // 6 octets : PWD (4) + PACK (2), avec « " » et « ' »
-const PG_CONTAINER = 'cashless-platform-pg17';
+// Même réglage que test/support/canary.ts : la CI locale (tools/ci/local.mjs) a son propre conteneur.
+const PG_CONTAINER = process.env.M8_PG_CONTAINER ?? 'cashless-platform-pg17';
 
 /** Toutes les représentations utiles (les trois alignements de base64 pour un canari inclus dans un tampon). */
 export function representations(canary: Buffer): Array<[string, string]> {
