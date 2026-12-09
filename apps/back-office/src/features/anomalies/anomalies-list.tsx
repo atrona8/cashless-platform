@@ -1,4 +1,5 @@
 'use client';
+import { Inject, MARK } from '@/features/coherence/inject';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
@@ -226,7 +227,10 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
                   <div className="text-xs">
                     <div>{t('classified.reason', { reason: a.classification.reason })}</div>
                     <div className="text-ink3">
-                      {t('classified.by', { id: a.classification.classified_by.slice(0, 8) })}{' '}
+                      <Inject
+                        text={t('classified.by', { id: MARK })}
+                        node={<ObjectLabel type="user" id={a.classification.classified_by} />}
+                      />{' '}
                       <DateTime iso={a.classification.classified_at} timeZone={timeZone} />
                     </div>
                   </div>

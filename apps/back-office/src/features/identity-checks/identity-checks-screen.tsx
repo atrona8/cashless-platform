@@ -22,6 +22,7 @@ import { ApiFailure } from '@/lib/api/bff-client';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { revokeKyc, type KycRevocationRequest } from '@/features/kyc/use-kyc-write';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { EventPicker } from './event-picker';
 import { IDENTITY_CHECKS_MESSAGES } from './messages';
 import { useKycList, type KycRow } from './use-kyc-list';
@@ -100,11 +101,14 @@ function Screen() {
 
 function Checks({ params }: { params: { event_id?: string; status?: string } }) {
   const t = useT(IDENTITY_CHECKS_MESSAGES);
+  const tg = useT(COHERENCE_MESSAGES);
   const locale = useLocale();
   const { can } = useStaff();
   const list = useKycList(params);
   const [revoking, setRevoking] = useState<KycRow | null>(null);
   const [request, setRequest] = useState<KycRevocationRequest | null>(null);
+  // Une seule demande ouverte par identification (409 sinon) : celles lancées ici sont marquées en cours.
+  const [requested, setRequested] = useState<ReadonlySet<string>>(new Set());
   const canRevoke = can('revokeKycVerification');
 
   async function runRevoke(id: string, key: string, reason: string) {
@@ -183,14 +187,18 @@ function Checks({ params }: { params: { event_id?: string; status?: string } }) 
                     header: t('col.actions'),
                     cell: (r: KycRow) =>
                       r.status === 'VERIFIED' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setRevoking(r)}
-                        >
-                          {t('revoke.action')}
-                        </Button>
+                        requested.has(r.kyc_verification_id) ? (
+                          <span className="text-xs text-ink3">{tg('kyc.revocationOpen')}</span>
+                        ) : (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setRevoking(r)}
+                          >
+                            {t('revoke.action')}
+                          </Button>
+                        )
                       ) : null,
                   },
                 ]
@@ -215,6 +223,7 @@ function Checks({ params }: { params: { event_id?: string; status?: string } }) 
           run={(key, reason) => runRevoke(revoking.kyc_verification_id, key, reason)}
           onDone={(r) => {
             setRequest(r);
+            setRequested((set) => new Set(set).add(revoking.kyc_verification_id));
             setRevoking(null);
           }}
           onClose={() => setRevoking(null)}

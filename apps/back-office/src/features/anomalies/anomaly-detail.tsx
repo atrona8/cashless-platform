@@ -1,4 +1,5 @@
 'use client';
+import { Inject, MARK } from '@/features/coherence/inject';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -124,7 +125,10 @@ function Detail({ anomalyId, eventId }: { anomalyId: string; eventId?: string })
                   <>
                     {t('classified.reason', { reason: a.classification.reason })}
                     <br />
-                    {t('classified.by', { id: a.classification.classified_by.slice(0, 8) })}{' '}
+                    <Inject
+                      text={t('classified.by', { id: MARK })}
+                      node={<ObjectLabel type="user" id={a.classification.classified_by} />}
+                    />{' '}
                     <DateTime iso={a.classification.classified_at} />
                   </>
                 ) : (

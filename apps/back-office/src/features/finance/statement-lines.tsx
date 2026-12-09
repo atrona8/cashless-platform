@@ -71,7 +71,10 @@ function StatementLinesList({
             label={t('lines.filter.account')}
             options={[
               { value: '', label: t('lines.filter.allAccounts') },
-              ...accounts.map((a) => ({ value: a.account_id, label: a.account_id })),
+              ...accounts.map((a) => ({
+                value: a.account_id,
+                label: `${a.account_id.slice(0, 8)} (${a.currency})`,
+              })),
             ]}
             value={accountId}
             onChange={(v) => setAccountId(v ?? '')}
@@ -122,9 +125,9 @@ function StatementLinesList({
                 header: t('lines.target'),
                 cell: (l) =>
                   l.matched_transaction_id
-                    ? t('lines.target.transaction', { id: l.matched_transaction_id })
+                    ? t('lines.target.transaction', { id: l.matched_transaction_id.slice(0, 8) })
                     : l.matched_anomaly_id
-                      ? t('lines.target.anomaly', { id: l.matched_anomaly_id })
+                      ? t('lines.target.anomaly', { id: l.matched_anomaly_id.slice(0, 8) })
                       : none,
               },
               {

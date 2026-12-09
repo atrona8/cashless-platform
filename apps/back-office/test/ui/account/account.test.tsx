@@ -10,6 +10,9 @@ import type { StaffProfile } from '@/lib/api/types';
 import { renderWithShell } from '../support/render';
 
 const ISSUER = 'https://id.example.test/realms/cashless';
+/** Texte coupé par le nom d'un objet (`ObjectLabel`) : le span qui porte le texte entier. */
+const spanWith = (text: string) => (_: string, el: Element | null) =>
+  el?.tagName === 'SPAN' && el.textContent === text;
 const OP = '11111111-1111-4111-8111-111111111111';
 const EV = '33333333-3333-4333-8333-333333333333';
 const MC = '44444444-4444-4444-8444-444444444444';
@@ -55,16 +58,16 @@ describe('Mon compte', () => {
     renderWithShell(<AccountScreen issuer={ISSUER} />, { profile: prestataire });
     expect(screen.getByText('Moussa Prestataire')).toBeInTheDocument();
     expect(screen.getByText('Administrateur prestataire')).toBeInTheDocument();
-    expect(screen.getByText('prestataire 11111111')).toBeInTheDocument();
+    expect(screen.getByText(spanWith('prestataire 11111111'))).toBeInTheDocument();
     expect(screen.getByText('Administrateur commerçant')).toBeInTheDocument();
-    expect(screen.getByText('commerçant 44444444')).toBeInTheDocument();
+    expect(screen.getByText(spanWith('commerçant 44444444'))).toBeInTheDocument();
   });
 
   it('superviseur, en anglais', () => {
     renderWithShell(<AccountScreen issuer={ISSUER} />, { profile: superviseur, locale: 'en' });
     expect(screen.getByText('My account')).toBeInTheDocument();
     expect(screen.getByText('Supervisor')).toBeInTheDocument();
-    expect(screen.getByText('event 33333333')).toBeInTheDocument();
+    expect(screen.getByText(spanWith('event 33333333'))).toBeInTheDocument();
   });
 
   it('le lien de la console est construit depuis l émetteur donné, en nouvel onglet', () => {

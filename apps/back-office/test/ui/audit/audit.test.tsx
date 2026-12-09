@@ -253,3 +253,12 @@ describe('journal d’audit', () => {
     });
   });
 });
+
+describe('journal d’audit : acteur nommé (WP20)', () => {
+  it('la colonne acteur de la liste montre le nom, plus seulement 8 caractères', async () => {
+    serve();
+    renderWithShell(<AuditScreen />, { roles: ['OPERATOR_ADMIN'] });
+    await screen.findByTitle('DEVICE_SUSPENDED');
+    expect(await screen.findAllByText(/Awa Diop · aaaaaaaa/)).not.toHaveLength(0);
+  });
+});

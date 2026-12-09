@@ -15,7 +15,7 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
-import { ShortId } from '@/features/sales/short-id';
+import { ObjectLabel } from '@/components/object-label';
 import { AUDIT_ACTIONS, AUDIT_OBJECT_TYPES } from '@/generated/audit-codes';
 import { ApiFailure } from '@/lib/api/bff-client';
 import { useBoundedItems } from '@/lib/api/bounded-count';
@@ -405,7 +405,11 @@ function AuditList() {
               key: 'actor',
               header: t('col.actor'),
               cell: (r) =>
-                r.actor_id ? <ShortId id={r.actor_id} /> : <span>{t('actor.operations')}</span>,
+                r.actor_id ? (
+                  <ObjectLabel type="user" id={r.actor_id} />
+                ) : (
+                  <span>{t('actor.operations')}</span>
+                ),
             },
             { key: 'role', header: t('col.role'), cell: (r) => roleLabel(r.actor_role) },
             {

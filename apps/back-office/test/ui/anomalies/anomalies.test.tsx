@@ -71,7 +71,8 @@ describe('liste des anomalies', () => {
     await screen.findByText('Trou de séquence', { selector: 'td' });
     expect(screen.getAllByRole('button', { name: 'Classer traitée' })).toHaveLength(1);
     expect(screen.getByText('Motif : Erreur de comptage')).toBeInTheDocument();
-    expect(screen.getByText(/Par ffffffff/)).toBeInTheDocument();
+    expect(screen.getByText('ffffffff')).toBeInTheDocument();
+    expect(screen.getByText(/^Par\s*$/)).toBeInTheDocument();
     expect(screen.getAllByText(/2\s500\sUV/).length).toBeGreaterThan(0);
   });
 

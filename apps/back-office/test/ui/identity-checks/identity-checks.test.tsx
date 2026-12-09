@@ -135,6 +135,20 @@ describe('prestataire', () => {
     expect(document.body.textContent).not.toContain('Pièce signalée volée');
   });
 
+  it('après une demande de révocation, la ligne n’offre plus de seconde demande (une seule ouverte, 409 sinon)', async () => {
+    renderWithShell(<IdentityChecksScreen />, OPERATOR);
+    await screen.findByText('•••• 7890');
+    await userEvent.click(screen.getByRole('button', { name: 'Révoquer' }));
+    await userEvent.type(screen.getByLabelText(/Motif/), 'Pièce signalée volée');
+    post.mockResolvedValue({ approval_request_id: APPROVAL, status: 'PENDING' });
+    await userEvent.click(screen.getByRole('button', { name: 'Demander la révocation' }));
+    await screen.findByText('Demande créée');
+    expect(screen.queryByRole('button', { name: 'Révoquer' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Révocation demandée, en attente d'une seconde personne/),
+    ).toBeVisible();
+  });
+
   it("409 déjà révoquée : le refus de l'API est affiché", async () => {
     renderWithShell(<IdentityChecksScreen />, OPERATOR);
     await screen.findByText('•••• 7890');

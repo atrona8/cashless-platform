@@ -170,7 +170,7 @@ function ImportDialog({
             label={t('import.account')}
             options={accounts.map((a) => ({
               value: a.account_id,
-              label: `${a.account_id} (${a.currency})`,
+              label: `${a.account_id.slice(0, 8)} (${a.currency})`,
             }))}
             value={accountId || null}
             onChange={(v) => setAccountId(v ?? '')}

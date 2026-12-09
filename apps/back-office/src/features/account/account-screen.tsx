@@ -1,6 +1,9 @@
 'use client';
 // Mon compte (COM-07) : profil déjà chargé par la coque, aucune lecture nouvelle. Les changements de mot de passe,
 // de double authentification et de sessions se font sur le serveur d'identité : on y renvoie, rien n'est saisi ici.
+import { Inject, MARK } from '@/features/coherence/inject';
+import { ObjectLabel } from '@/components/object-label';
+import type { ObjectType } from '@/lib/names/types';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useT } from '@/lib/i18n';
@@ -38,7 +41,11 @@ export function AccountScreen({
               <dd>{profile.display_name}</dd>
               <dt className="text-ink2">{t('profile.operator')}</dt>
               <dd title={profile.operator_id ?? undefined}>
-                {profile.operator_id ? profile.operator_id.slice(0, 8) : t('profile.platform')}
+                {profile.operator_id ? (
+                  <ObjectLabel type="operator" id={profile.operator_id} />
+                ) : (
+                  t('profile.platform')
+                )}
               </dd>
             </dl>
           </CardContent>
@@ -59,9 +66,14 @@ export function AccountScreen({
                       <span className="font-medium">{enumLabel(t, 'role', a.role)}</span>
                       {' · '}
                       <span title={a.scope_id ?? undefined}>
-                        {a.scope_id
-                          ? t('roles.scope.one', { scope, id: a.scope_id.slice(0, 8) })
-                          : t('roles.scope.all', { scope })}
+                        {a.scope_id ? (
+                          <Inject
+                            text={t('roles.scope.one', { scope, id: MARK })}
+                            node={<ScopeName type={a.scope_type} id={a.scope_id} />}
+                          />
+                        ) : (
+                          t('roles.scope.all', { scope })
+                        )}
                       </span>
                     </li>
                   );
@@ -90,4 +102,17 @@ export function AccountScreen({
       </div>
     </>
   );
+}
+
+const SCOPE_TYPES: Record<string, ObjectType> = {
+  OPERATOR: 'operator',
+  ORGANIZER: 'organizer',
+  EVENT: 'event',
+  MERCHANT: 'merchant',
+};
+
+/** Objet de la portée d'un rôle : son nom si le type est lisible, sinon 8 caractères. */
+function ScopeName({ type, id }: { type: string; id: string }) {
+  const known = SCOPE_TYPES[type];
+  return known ? <ObjectLabel type={known} id={id} /> : <span title={id}>{id.slice(0, 8)}</span>;
 }
