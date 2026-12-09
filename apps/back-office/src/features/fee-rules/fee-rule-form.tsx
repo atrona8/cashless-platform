@@ -19,6 +19,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
 import { FEE_RULES_MESSAGES, enumLabel } from './messages';
 import { FEE_BASES, FEE_PURPOSES, FEE_SCOPES, FEE_TRIGGERS, SCOPES_BY_ROLE } from './purposes';
+import { ObjectLabel } from '@/components/object-label';
 import { ScopePicker } from './scope-picker';
 
 export type FeeRule = components['schemas']['FeeRule'];
@@ -205,7 +206,14 @@ export function FeeRuleForm({
         )}
         {replacing ? (
           <p className="text-sm text-ink2">
-            {t('field.object')} : <span className="font-mono">{rule.scope_id.slice(0, 8)}</span>
+            {t('field.object')} :{' '}
+            {rule.scope_type === 'EVENT' ? (
+              <ObjectLabel type="event" id={rule.scope_id} />
+            ) : (
+              <span className="font-mono" title={rule.scope_id}>
+                {rule.scope_id.slice(0, 8)}
+              </span>
+            )}
           </p>
         ) : scopeType ? (
           withErr(

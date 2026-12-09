@@ -40,3 +40,14 @@ export const SCOPES_BY_ROLE: Record<string, readonly (typeof FEE_SCOPES)[number]
   OPERATOR_ADMIN: ['OPERATOR_CONTRACT', 'PSP_CONFIGURATION'],
   ORGANIZER_ADMIN: ['EVENT', 'PARTICIPATION'],
 };
+
+/**
+ * Remplacer une règle : « même rôle que pour la créer » (contrat `createFeeRule`, `replaceFeeRule`). Une règle de
+ * redevance de la plateforme (`PLATFORM_CONTRACT`) se remplace par `PLATFORM_ADMIN`. L'API juge (403).
+ */
+export function canReplaceScope(roles: ReadonlySet<string>, scopeType: string): boolean {
+  if (scopeType === 'PLATFORM_CONTRACT') return roles.has('PLATFORM_ADMIN');
+  return [...roles].some((r) =>
+    (SCOPES_BY_ROLE[r] as readonly string[] | undefined)?.includes(scopeType),
+  );
+}

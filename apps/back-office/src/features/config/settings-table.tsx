@@ -6,7 +6,9 @@ import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ConfigViolation } from '@/lib/api/bff-client';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { useT, type TFunction } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
 import { CONFIG_MESSAGES } from './messages';
 import { newRowFor, type Row, type RowError } from './rows';
 import {
@@ -14,6 +16,7 @@ import {
   entriesForLevel,
   notAllowedInProduction,
   PRODUCTION_VALUES,
+  regulatingRole,
   type CatalogEntry,
   type ConfigLevelName,
 } from './settings-catalog';
@@ -65,11 +68,12 @@ export function SettingsTable({
   inheritedUnknown: boolean;
 }) {
   const t = useT(CONFIG_MESSAGES);
+  const { roles } = useStaff();
   const patch = (id: number, p: Partial<Row>) =>
     onChange(rows.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const present = new Set(rows.map((r) => r.key));
   const addable: ComboboxOption[] = entriesForLevel(level)
-    .filter((e) => !present.has(e.key))
+    .filter((e) => !present.has(e.key) && roles.has(regulatingRole(e, level)))
     .map((e) => ({
       value: e.key,
       label: t(`setting.${e.key}.label`),
@@ -84,6 +88,7 @@ export function SettingsTable({
           <SettingRow
             key={r.id}
             row={r}
+            level={level}
             readOnly={readOnly}
             error={errors.get(r.id)}
             violations={r.removed ? [] : violations.filter((v) => v.field === r.key)}
@@ -116,6 +121,7 @@ export function SettingsTable({
 
 function SettingRow({
   row: r,
+  level,
   readOnly,
   error,
   violations,
@@ -125,6 +131,7 @@ function SettingRow({
   onDiscard,
 }: {
   row: Row;
+  level: ConfigLevelName;
   readOnly: boolean;
   error: RowError | undefined;
   violations: ConfigViolation[];
@@ -135,8 +142,13 @@ function SettingRow({
 }) {
   const t = useT(CONFIG_MESSAGES);
   const show = useDisplay(t);
+  const tg = useT(COHERENCE_MESSAGES);
+  const { roles } = useStaff();
   const entry = catalogEntry(r.key);
-  const lock = readOnly || r.removed;
+  // Clé réglée par un rôle que la personne ne tient pas : l'API répondrait 403 (« qui règle quoi »).
+  const setter = entry ? regulatingRole(entry, level) : undefined;
+  const notYours = setter !== undefined && !roles.has(setter);
+  const lock = readOnly || r.removed || notYours;
   const invalid = error !== undefined || violations.length > 0;
   const id = `setting-${r.id}`;
   const inh = inherited.get(r.key);
@@ -163,6 +175,9 @@ function SettingRow({
             />
           </div>
           <p className="mt-1 text-xs text-ink2">{t(`setting.${r.key}.help`)}</p>
+          {notYours && !readOnly ? (
+            <p className="mt-1 text-xs text-ink3">{tg(`config.setBy.${setter}`)}</p>
+          ) : null}
           {entry.type.kind === 'amount' ? (
             <p className="mt-1 text-xs text-ink2">{t('amount.help')}</p>
           ) : null}
@@ -239,7 +254,7 @@ function SettingRow({
           })}
         </p>
       ))}
-      {readOnly ? null : (
+      {readOnly || notYours ? null : (
         <div className="mt-2">
           {r.removed ? (
             <Button size="sm" variant="secondary" onClick={() => onPatch({ removed: false })}>
