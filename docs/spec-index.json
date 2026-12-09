@@ -2665,5 +2665,86 @@
       "Lectures sous 300 ms p95 en local"
     ],
     "source": "kitty-specs/back-office-appels-redevance-01M9ATR7/spec.md"
+  },
+  {
+    "mission": "back-office-finition-01M9DCFY",
+    "titre_cas_usage": "Back-office, finition : écrans manquants, choix de configuration, cinq langues",
+    "statut": "plan finalisé le 09/12/2026, non mergée",
+    "user_stories": [
+      {
+        "titre": "Écrans des opérations servies",
+        "detail": "Une personne du back-office ouvre l'écran prévu par les maquettes v2.1 pour une opération que l'API sert : administrateurs de la plateforme (PLT-10), dette du guichet (PLT-11), personnalisation (OPE-13), identifications des clients (OPE-15, ORG-21), rapprochement (OPE-16, ORG-22), règles de frais (OPE-17), dépôts d'espèces (ORG-23), portefeuille d'un festivalier (SUP-10), actions du détail d'un terminal (SUP-04)."
+      },
+      {
+        "titre": "Choisir les configurations de paiement",
+        "detail": "L'administrateur de l'organisateur choisit, par événement et par moyen, la configuration de paiement ; deux configurations d'un même moyen se distinguent sans ambiguïté dans toutes les listes."
+      },
+      {
+        "titre": "Cinq langues complètes",
+        "detail": "Une personne en espagnol, italien ou portugais voit tout le back-office dans sa langue, avec un message propre à chaque code d'erreur du contrat."
+      },
+      {
+        "titre": "Audit lisible et filtrable",
+        "detail": "Le détail d'une ligne d'audit s'ouvre dans un panneau (avant et après champ par champ) et les filtres se choisissent dans des listes."
+      },
+      {
+        "titre": "Formulaire de configuration guidé",
+        "detail": "L'administrateur choisit un réglage dans la liste de son niveau, avec libellé et aide traduits, saisit sa valeur selon sa nature, voit défaut, valeur héritée et plafond."
+      },
+      {
+        "titre": "Listes de choix partout",
+        "detail": "Tout champ dont la valeur est connue (énumération, pays, devise, fuseau, identifiant d'objet lisible par le rôle) se choisit dans une liste ; jamais de repli sur une saisie libre."
+      }
+    ],
+    "entites_cles": [
+      "Écran",
+      "Liste de choix",
+      "Catalogue des réglages",
+      "Configuration de paiement",
+      "Choix de l'événement",
+      "Ligne d'audit",
+      "Dette de traduction"
+    ],
+    "resultat_mesurable": "10 écrans manquants et 2 actions de terminal servis ; 0 clé dans la dette de traduction en 5 langues ; 4 opérations ajoutées au contrat ; 100 % des champs de saisie dans l'inventaire (liste ou champ libre justifié) ; liste de choix ouverte en moins de 1 s au p95 ; 0 violation critique d'accessibilité sur les écrans nouveaux ; 0 donnée d'un autre périmètre dans une liste",
+    "hypotheses": [
+      "Les maquettes existent pour PLT-11, OPE-16, OPE-17, ORG-22, ORG-23 et SUP-10 ; PLT-10, OPE-13, OPE-15 et ORG-21 suivent les écrans voisins du même rôle",
+      "Les comptes de démonstration couvrent chaque rôle ; semis de développement gardé contre la production",
+      "Les règles de réauthentification et d'approbation à deux sont celles du contrat",
+      "La valeur interdite en production d'un réglage se lit dans le catalogue copié",
+      "Traductions es, it, pt par agents avec glossaire commun, relecture native en point ouvert"
+    ],
+    "contraintes": [
+      "Contrat borné : seulement listPlatformAdmins, revokePlatformAdmin, listKycVerifications et listCashDeposits, droits confirmés par le porteur le 09/12/2026 ; aucun retrait ni autre élargissement",
+      "Une liste ne montre que ce que la lecture rend au rôle ; l'écran ne contourne jamais un refus de l'API",
+      "Configurations de paiement immuables ; nom de la référence du secret réservé à l'administrateur du prestataire",
+      "Aucune traduction avec HTML ; texte d'audit affiché tel quel",
+      "Aucun faux en production, preuve par un test",
+      "Écart de sécurité soumis et accepté au plan (lectures nouvelles d'identifications et de dépôts) : OP, ADR et test de borne à écrire par le lot du contrat",
+      "Dépendance de développement @axe-core/playwright"
+    ],
+    "cas_limites": [
+      "Lecture alimentant une liste en échec : erreur affichée, envoi bloqué, pas de saisie libre",
+      "Liste très longue : recherche dans la liste, résultats bornés au rôle",
+      "Code d'erreur du contrat sans message propre : le contrôle échoue",
+      "Ligne d'audit dont l'action n'existe plus : visible, code brut avec « code inconnu »",
+      "Choix de configuration de paiement devenu invalide : signalé, nouveau choix proposé",
+      "Dernier administrateur de la plateforme : refus de l'API affiché",
+      "Écriture exigeant une réauthentification : parcours existant puis reprise"
+    ],
+    "fonctionnel": [
+      "Écrans PLT-10, PLT-11, OPE-13, OPE-15 et ORG-21, OPE-16 et ORG-22, OPE-17, ORG-23, SUP-10 et actions de SUP-04",
+      "Choix de la configuration de paiement de l'événement et distinction des configurations",
+      "Cinq langues complètes, un message par code d'erreur",
+      "Détail d'audit en panneau, filtres en listes générées du code",
+      "Formulaire des configurations guidé, copie du catalogue contrôlée",
+      "Inventaire des champs, listes de choix partout"
+    ],
+    "non_fonctionnel": [
+      "Couverture des traductions de 100 %",
+      "Listes de choix en moins de 1 s au p95",
+      "Clavier, libellés lisibles et 0 violation critique d'accessibilité",
+      "Isolement par prestataire, organisateur et événement vérifié par les balayages"
+    ],
+    "source": "kitty-specs/back-office-finition-01M9DCFY/spec.md"
   }
 ]

@@ -203,6 +203,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "back-office-finition-01M9DCFY": {
+      "statut": "plan finalisé le 09/12/2026, non mergée",
+      "verifie_le": "2026-12-09T14:30:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   }
 }
