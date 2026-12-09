@@ -36,6 +36,7 @@ interface Job {
   steps?: Step[];
 }
 interface Workflow {
+  env?: Record<string, unknown>;
   jobs?: Record<string, Job>;
 }
 
@@ -52,6 +53,9 @@ const WEAKENING: Array<[RegExp, string]> = [
 ];
 
 const SHA = /^[^@\s]+@[0-9a-f]{40}(\s|$)/;
+/** Seules conditions admises sur les jobs `ledger` et `leger` (ADR-329). */
+const LEDGER_IF = "needs.changes.outputs.complet == 'true'";
+const LEGER_IF = "needs.changes.outputs.complet != 'true'";
 
 /** Violations des règles de la CI (liste vide = conforme). */
 export function violations(doc: Workflow): string[] {
@@ -114,18 +118,47 @@ export function violations(doc: Workflow): string[] {
   }
 
   // Le contexte `job` n'existe pas dans l'`env` d'un job : GitHub rejette alors tout le fichier.
+  for (const [k, v] of Object.entries(doc.env ?? {}))
+    if (/\$\{\{[^}]*\bjob\./.test(String(v)))
+      out.push(`workflow : contexte \`job\` dans l'env du workflow (${k})`);
   for (const [jobName, job] of Object.entries(jobs))
     for (const [k, v] of Object.entries(job.env ?? {}))
       if (/\$\{\{[^}]*\bjob\./.test(String(v)))
         out.push(`${jobName} : contexte \`job\` dans l'env du job (${k})`);
-  // Le job `ledger` s'exécute toujours.
-  if (ledger && ledger.if !== undefined) out.push('ledger : `if:` sur le job');
+  // Le job `ledger` s'exécute toujours, sauf classement « léger » (ADR-329, décision du porteur du 09/12/2026) : sa
+  // seule condition admise est la sortie du job `changes` (tools/ci/classer.mjs, liste blanche figée par
+  // tools/ci/classer.test.mjs, push sur main toujours complet), et le job `leger` prend exactement le cas contraire.
+  if (ledger && ledger.if !== undefined && ledger.if !== LEDGER_IF)
+    out.push('ledger : `if:` sur le job autre que le classement des changements');
+  if (ledger && ledger.if !== undefined) {
+    const changes = jobs['changes'];
+    const needs = ([] as string[]).concat((ledger as { needs?: string | string[] }).needs ?? []);
+    if (!needs.includes('changes')) out.push('ledger : conditionné sans dépendre du job changes');
+    if (!changes) out.push('job changes absent alors que ledger est conditionné');
+    else {
+      const run = steps(changes)
+        .map((s) => s.run ?? '')
+        .join('\n');
+      if (!/^node tools\/ci\/classer\.mjs\s*$/m.test(run))
+        out.push('changes : ne lance pas « node tools/ci/classer.mjs »');
+      if (changes.if !== undefined) out.push('changes : `if:` sur le job');
+    }
+    const leger = jobs['leger'];
+    if (leger && leger.if !== LEGER_IF)
+      out.push('leger : condition autre que le contraire de ledger');
+    if (
+      leger &&
+      !steps(leger).some((s) => (s.run ?? '').includes('node --test tools/ci/classer.test.mjs'))
+    )
+      out.push('leger : ne vérifie pas les limites du classement (classer.test.mjs)');
+  }
   // Réglages locaux de charge : jamais dans la CI, sauf un débit offert d'au moins 100.
   {
     const all = JSON.stringify(doc);
     if (/M8_LOAD_WORKERS/.test(all)) out.push('M8_LOAD_WORKERS présent dans le workflow');
     if (/M8_OFFERED_RATE/.test(all)) {
-      const vals: unknown[] = [];
+      // Réglages communs au niveau du workflow (ADR-329) compris.
+      const vals: unknown[] = [doc.env?.['M8_OFFERED_RATE']];
       for (const job of Object.values(jobs)) {
         vals.push(job.env?.['M8_OFFERED_RATE']);
         for (const s of steps(job)) vals.push(s.env?.['M8_OFFERED_RATE']);
@@ -295,7 +328,47 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
         (d) => {
           d.jobs!['ledger']!.if = "github.ref == 'refs/heads/none'";
         },
-        /ledger : `if:` sur le job/,
+        /ledger : `if:` sur le job autre que le classement/,
+      ],
+      [
+        'classement retiré du job changes',
+        (d) => {
+          d.jobs!['changes']!.steps = d.jobs!['changes']!.steps!.filter(
+            (s) => !(s.run ?? '').includes('classer.mjs'),
+          );
+        },
+        /changes : ne lance pas/,
+      ],
+      [
+        'classement tolérant (|| true) dans le job changes',
+        (d) => {
+          const st = d.jobs!['changes']!.steps!.find((s) => (s.run ?? '').includes('classer.mjs'))!;
+          st.run = 'node tools/ci/classer.mjs || echo complet=false >> "$GITHUB_OUTPUT"';
+        },
+        /changes : ne lance pas/,
+      ],
+      [
+        'job leger lancé aussi quand le classement dit complet',
+        (d) => {
+          d.jobs!['leger']!.if = 'always()';
+        },
+        /leger : condition autre/,
+      ],
+      [
+        'ledger conditionné sans needs changes',
+        (d) => {
+          delete (d.jobs!['ledger'] as { needs?: unknown }).needs;
+        },
+        /sans dépendre du job changes/,
+      ],
+      [
+        'limites du classement non vérifiées par le job leger',
+        (d) => {
+          d.jobs!['leger']!.steps = d.jobs!['leger']!.steps!.filter(
+            (s) => !(s.run ?? '').includes('classer.test.mjs'),
+          );
+        },
+        /classer\.test\.mjs/,
       ],
       [
         '; exit 0 sur gateway-integration',
@@ -320,14 +393,14 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
       [
         'M8_LOAD_WORKERS posé dans le job ledger',
         (d) => {
-          d.jobs!['ledger']!.env!['M8_LOAD_WORKERS'] = '1';
+          (d.jobs!['ledger']!.env ??= {})['M8_LOAD_WORKERS'] = '1';
         },
         /M8_LOAD_WORKERS/,
       ],
       [
         'M8_OFFERED_RATE à 50 dans le job ledger',
         (d) => {
-          d.jobs!['ledger']!.env!['M8_OFFERED_RATE'] = '50';
+          (d.jobs!['ledger']!.env ??= {})['M8_OFFERED_RATE'] = '50';
         },
         /M8_OFFERED_RATE=50/,
       ],
@@ -357,9 +430,16 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
         /preuves e2e de la passerelle/,
       ],
       [
+        'M8_OFFERED_RATE à 50 au niveau du workflow',
+        (d) => {
+          (d.env ??= {})['M8_OFFERED_RATE'] = '50';
+        },
+        /M8_OFFERED_RATE=50/,
+      ],
+      [
         'réglage M8_E2E_LONG réapparu',
         (d) => {
-          d.jobs!['ledger']!.env!['M8_E2E_LONG'] = '1';
+          (d.jobs!['ledger']!.env ??= {})['M8_E2E_LONG'] = '1';
         },
         /réglages du job gateway-e2e/,
       ],

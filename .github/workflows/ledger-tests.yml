@@ -26,8 +26,155 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Réglages communs aux jobs `ledger` et `leger` (remontés du job `ledger` le 09/12/2026, ADR-329).
+env:
+  # Lus par psql/createdb/pg_prove, par tools/dev-db/env.sh (valeurs gardées) et par les tests.
+  PGHOST: localhost
+  PGPORT: '5432'
+  PGUSER: postgres
+  PGPASSWORD: postgres
+  PGDATABASE: cashless_test
+  CASHLESS_APP_PASSWORD: cashless_app_ci
+  CASHLESS_PLATFORM_PASSWORD: cashless_platform_ci
+  DATABASE_URL_OWNER: postgres://postgres:postgres@localhost:5432/cashless_test
+  DATABASE_URL_APP: postgres://cashless_app:cashless_app_ci@localhost:5432/cashless_test
+  DATABASE_URL_PLATFORM: postgres://cashless_platform:cashless_platform_ci@localhost:5432/cashless_test
+  # Rôles des processus des clés de bracelet (post-roles.sql) : mots de passe posés par les migrations.
+  CASHLESS_TAGKEYS_PASSWORD: cashless_tagkeys_ci
+  CASHLESS_PERSO_PASSWORD: cashless_perso_ci
+  CASHLESS_TAGCHECK_PASSWORD: cashless_tagcheck_ci
+  CASHLESS_KEYADMIN_PASSWORD: cashless_keyadmin_ci
+  CASHLESS_SNAPCONTENT_PASSWORD: cashless_snapcontent_ci
+  CASHLESS_SNAPSIGN_PASSWORD: cashless_snapsign_ci
+  CASHLESS_MAINT_PASSWORD: cashless_maint_ci
+  DATABASE_URL_TAGKEYS: postgres://cashless_tagkeys:cashless_tagkeys_ci@localhost:5432/cashless_test
+  DATABASE_URL_PERSO: postgres://cashless_perso:cashless_perso_ci@localhost:5432/cashless_test
+  DATABASE_URL_TAGCHECK: postgres://cashless_tagcheck:cashless_tagcheck_ci@localhost:5432/cashless_test
+  DATABASE_URL_KEYADMIN: postgres://cashless_keyadmin:cashless_keyadmin_ci@localhost:5432/cashless_test
+  # Mission hors-ligne-snapshots-lots (WP21) : processus snapshot-content, snapshot-signer et
+  # maintenance. Sans ces trois adresses, config.ts retombe sur 127.0.0.1:5433 (cluster local)
+  # et les suites de processus ne se connectent pas.
+  DATABASE_URL_SNAPCONTENT: postgres://cashless_snapcontent:cashless_snapcontent_ci@localhost:5432/cashless_test
+  DATABASE_URL_SNAPSIGN: postgres://cashless_snapsign:cashless_snapsign_ci@localhost:5432/cashless_test
+  DATABASE_URL_MAINT: postgres://cashless_maint:cashless_maint_ci@localhost:5432/cashless_test
+  # Mission passerelle-locale (WP09, WP10, WP15) : rôles cashless_edge (processus /edge/*) et
+  # cashless_edgeadmin (outil d'inscription). Sans ces adresses, test/support/db.ts retombe sur
+  # 127.0.0.1:5433 (CI du 12/11 : 177 tests du central et 6 de tools/edge-admin en ECONNREFUSED).
+  CASHLESS_EDGE_PASSWORD: cashless_edge_ci
+  CASHLESS_EDGEADMIN_PASSWORD: cashless_edgeadmin_ci
+  DATABASE_URL_EDGE: postgres://cashless_edge:cashless_edge_ci@localhost:5432/cashless_test
+  DATABASE_URL_EDGEADMIN: postgres://cashless_edgeadmin:cashless_edgeadmin_ci@localhost:5432/cashless_test
+  # Mission 11a (WP03) : processus vendor-pin, rôle cashless_pin.
+  CASHLESS_PIN_PASSWORD: cashless_pin_ci
+  DATABASE_URL_PIN: postgres://cashless_pin:cashless_pin_ci@localhost:5432/cashless_test
+  # Mission 10a (WP04) : commande d'exploitation reissue-claim-codes, rôle cashless_claimadmin (sans le mot de
+  # passe, connexion refusée en 28P01 : piège de la PR #20).
+  CASHLESS_CLAIMADMIN_PASSWORD: cashless_claimadmin_ci
+  DATABASE_URL_CLAIMADMIN: postgres://cashless_claimadmin:cashless_claimadmin_ci@localhost:5432/cashless_test
+  # Clé d'empreinte des codes de rattachement : valeur de test (32 octets en hexadécimal), sans valeur ailleurs.
+  CLAIM_CODE_HMAC_KEY: 636173686c6573732d63692d636c61696d2d636f64652d686d61632d74657374
+  # Répartiteurs de confiance devant l'API (OP-N53) : aucun en CI, l'adresse est celle de la connexion. Obligatoire
+  # en production (refus de démarrer sans valeur) ; les tests qui simulent un répartiteur le règlent eux-mêmes.
+  TRUST_PROXY_HOPS: '0'
+  # Mode d'exécution (RISK-3) : obligatoire, sinon tout processus refuse de démarrer. `test` en
+  # CI : faux permis.
+  NODE_ENV: test
+  # Mission identite-enrolement-terminaux : VALEURS DE TEST seulement (publiques, celles de
+  # tools/dev-db/env.sh et des défauts hors production de config.ts), refusées en production
+  # même posées. Secrets HMAC (research R-13) : 32 octets au moins, distincts entre eux et de
+  # CLAIM_CODE_HMAC_KEY.
+  IDEMPOTENCY_HMAC_KEY: 636173686c6573732d6964656d706f74656e63792d686d61632d6b65792d64652d746573742d756e697175656d656e742d3030
+  ENROLLMENT_CODE_HMAC_KEY: 636173686c6573732d656e726f6c6c6d656e742d636f64652d686d61632d6b65792d64652d746573742d756e697175656d656e74
+  # Jetons d'appareil (R-07), certificat client (R-09), tolérance d'horloge (requêtes signées).
+  DEVICE_TOKEN_ISSUER: https://api.cashless.test
+  DEVICE_TOKEN_TTL_SECONDS: '900'
+  DEVICE_REFRESH_TOKEN_TTL_DAYS: '30'
+  DEVICE_CERT_VALIDITY_DAYS: '365'
+  CLOCK_TOLERANCE_SECONDS: '120'
+  # Requêtes signées : autorités des serveurs HTTPS de test (port tiré à chaque test ; joker
+  # refusé en production).
+  DEVICE_REQUEST_AUTHORITIES: 'localhost:*,127.0.0.1:*'
+  # Attestation (R-05, R-06) : application de test (valeurs de TEST_DEVICE_SETTINGS) ;
+  # racines de test générées par les suites (test/support/attestation), aucune dans le dépôt.
+  ANDROID_APP_PACKAGE: org.cashless.terminal
+  ANDROID_APP_SIGNING_DIGESTS: 7d51f416c76adade6809a73c4308b8fec0b742b2a6d3011edab8dda18d17ffb6
+  IOS_TEAM_ID: TESTTEAM01
+  IOS_BUNDLE_ID: org.cashless.terminal
+  IOS_APP_ATTEST_ENVIRONMENT: development
+
 jobs:
+  # Classement des changements (décision du porteur du 09/12/2026, ADR-329, OP-N296) : CI complète sauf si tous les
+  # fichiers modifiés sont dans la liste blanche de tools/ci/classer.mjs ; un push sur main est toujours complet.
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      complet: ${{ steps.classer.outputs.complet }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Classement des changements
+        id: classer
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node tools/ci/classer.mjs
+
+  # Job court : changements limités au back-office, à la doc et aux outils de démo. Lint, types, Jest du back-office
+  # et toutes les suites qui lisent la doc ou le back-office (choisies par classer.mjs, jamais à la main).
+  leger:
+    needs: changes
+    if: needs.changes.outputs.complet != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Dépendances (sans scripts d'installation)
+        run: |
+          test "$(npm config get ignore-scripts)" = "true"
+          npm ci --ignore-scripts
+      - name: Classement de la CI (limites figées)
+        run: node --test tools/ci/classer.test.mjs
+      - name: Lint et vérification des types
+        run: |
+          npm run lint
+          npm run typecheck
+      - name: Base par les migrations
+        run: |
+          createdb cashless_test
+          npm run migrate -w @cashless/ledger-sql
+      - name: Jest du back-office
+        env:
+          BO_SESSION_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/cashless_bo_test
+        run: |
+          createdb cashless_bo_test
+          npm test -w @cashless/back-office
+      - name: Suites qui lisent la doc ou le back-office (API et outils)
+        run: |
+          set -euo pipefail
+          node tools/ci/classer.mjs --lecteurs-doc api > "$RUNNER_TEMP/api-suites.txt"
+          node tools/ci/classer.mjs --lecteurs-doc tools > "$RUNNER_TEMP/tools-tests.txt"
+          test -s "$RUNNER_TEMP/api-suites.txt"
+          (cd apps/api && SKIP_LATENCY=1 npx jest --runInBand $(cat "$RUNNER_TEMP/api-suites.txt"))
+          node --test $(cat "$RUNNER_TEMP/tools-tests.txt")
+
   ledger:
+    needs: changes
+    # Seule condition admise (test ci-workflow.spec.ts) : la sortie du classement ; un push sur main est complet.
+    if: needs.changes.outputs.complet == 'true'
     runs-on: ubuntu-24.04
     # 60 min : la batterie dure de 43 à 45 min depuis la mission 12b-1 (run annulé à 45 min le 27/11/2026).
     timeout-minutes: 60
@@ -35,83 +182,9 @@ jobs:
       postgres:
         image: postgres:17
         env: { POSTGRES_PASSWORD: postgres }
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
-    env:
-      # Lus par psql/createdb/pg_prove, par tools/dev-db/env.sh (valeurs gardées) et par les tests.
-      PGHOST: localhost
-      PGPORT: "5432"
-      PGUSER: postgres
-      PGPASSWORD: postgres
-      PGDATABASE: cashless_test
-      CASHLESS_APP_PASSWORD: cashless_app_ci
-      CASHLESS_PLATFORM_PASSWORD: cashless_platform_ci
-      DATABASE_URL_OWNER: postgres://postgres:postgres@localhost:5432/cashless_test
-      DATABASE_URL_APP: postgres://cashless_app:cashless_app_ci@localhost:5432/cashless_test
-      DATABASE_URL_PLATFORM: postgres://cashless_platform:cashless_platform_ci@localhost:5432/cashless_test
-      # Rôles des processus des clés de bracelet (post-roles.sql) : mots de passe posés par les migrations.
-      CASHLESS_TAGKEYS_PASSWORD: cashless_tagkeys_ci
-      CASHLESS_PERSO_PASSWORD: cashless_perso_ci
-      CASHLESS_TAGCHECK_PASSWORD: cashless_tagcheck_ci
-      CASHLESS_KEYADMIN_PASSWORD: cashless_keyadmin_ci
-      CASHLESS_SNAPCONTENT_PASSWORD: cashless_snapcontent_ci
-      CASHLESS_SNAPSIGN_PASSWORD: cashless_snapsign_ci
-      CASHLESS_MAINT_PASSWORD: cashless_maint_ci
-      DATABASE_URL_TAGKEYS: postgres://cashless_tagkeys:cashless_tagkeys_ci@localhost:5432/cashless_test
-      DATABASE_URL_PERSO: postgres://cashless_perso:cashless_perso_ci@localhost:5432/cashless_test
-      DATABASE_URL_TAGCHECK: postgres://cashless_tagcheck:cashless_tagcheck_ci@localhost:5432/cashless_test
-      DATABASE_URL_KEYADMIN: postgres://cashless_keyadmin:cashless_keyadmin_ci@localhost:5432/cashless_test
-      # Mission hors-ligne-snapshots-lots (WP21) : processus snapshot-content, snapshot-signer et
-      # maintenance. Sans ces trois adresses, config.ts retombe sur 127.0.0.1:5433 (cluster local)
-      # et les suites de processus ne se connectent pas.
-      DATABASE_URL_SNAPCONTENT: postgres://cashless_snapcontent:cashless_snapcontent_ci@localhost:5432/cashless_test
-      DATABASE_URL_SNAPSIGN: postgres://cashless_snapsign:cashless_snapsign_ci@localhost:5432/cashless_test
-      DATABASE_URL_MAINT: postgres://cashless_maint:cashless_maint_ci@localhost:5432/cashless_test
-      # Mission passerelle-locale (WP09, WP10, WP15) : rôles cashless_edge (processus /edge/*) et
-      # cashless_edgeadmin (outil d'inscription). Sans ces adresses, test/support/db.ts retombe sur
-      # 127.0.0.1:5433 (CI du 12/11 : 177 tests du central et 6 de tools/edge-admin en ECONNREFUSED).
-      CASHLESS_EDGE_PASSWORD: cashless_edge_ci
-      CASHLESS_EDGEADMIN_PASSWORD: cashless_edgeadmin_ci
-      DATABASE_URL_EDGE: postgres://cashless_edge:cashless_edge_ci@localhost:5432/cashless_test
-      DATABASE_URL_EDGEADMIN: postgres://cashless_edgeadmin:cashless_edgeadmin_ci@localhost:5432/cashless_test
-      # Mission 11a (WP03) : processus vendor-pin, rôle cashless_pin.
-      CASHLESS_PIN_PASSWORD: cashless_pin_ci
-      DATABASE_URL_PIN: postgres://cashless_pin:cashless_pin_ci@localhost:5432/cashless_test
-      # Mission 10a (WP04) : commande d'exploitation reissue-claim-codes, rôle cashless_claimadmin (sans le mot de
-      # passe, connexion refusée en 28P01 : piège de la PR #20).
-      CASHLESS_CLAIMADMIN_PASSWORD: cashless_claimadmin_ci
-      DATABASE_URL_CLAIMADMIN: postgres://cashless_claimadmin:cashless_claimadmin_ci@localhost:5432/cashless_test
-      # Clé d'empreinte des codes de rattachement : valeur de test (32 octets en hexadécimal), sans valeur ailleurs.
-      CLAIM_CODE_HMAC_KEY: 636173686c6573732d63692d636c61696d2d636f64652d686d61632d74657374
-      # Répartiteurs de confiance devant l'API (OP-N53) : aucun en CI, l'adresse est celle de la connexion. Obligatoire
-      # en production (refus de démarrer sans valeur) ; les tests qui simulent un répartiteur le règlent eux-mêmes.
-      TRUST_PROXY_HOPS: "0"
-      # Mode d'exécution (RISK-3) : obligatoire, sinon tout processus refuse de démarrer. `test` en
-      # CI : faux permis.
-      NODE_ENV: test
-      # Mission identite-enrolement-terminaux : VALEURS DE TEST seulement (publiques, celles de
-      # tools/dev-db/env.sh et des défauts hors production de config.ts), refusées en production
-      # même posées. Secrets HMAC (research R-13) : 32 octets au moins, distincts entre eux et de
-      # CLAIM_CODE_HMAC_KEY.
-      IDEMPOTENCY_HMAC_KEY: 636173686c6573732d6964656d706f74656e63792d686d61632d6b65792d64652d746573742d756e697175656d656e742d3030
-      ENROLLMENT_CODE_HMAC_KEY: 636173686c6573732d656e726f6c6c6d656e742d636f64652d686d61632d6b65792d64652d746573742d756e697175656d656e74
-      # Jetons d'appareil (R-07), certificat client (R-09), tolérance d'horloge (requêtes signées).
-      DEVICE_TOKEN_ISSUER: https://api.cashless.test
-      DEVICE_TOKEN_TTL_SECONDS: "900"
-      DEVICE_REFRESH_TOKEN_TTL_DAYS: "30"
-      DEVICE_CERT_VALIDITY_DAYS: "365"
-      CLOCK_TOLERANCE_SECONDS: "120"
-      # Requêtes signées : autorités des serveurs HTTPS de test (port tiré à chaque test ; joker
-      # refusé en production).
-      DEVICE_REQUEST_AUTHORITIES: "localhost:*,127.0.0.1:*"
-      # Attestation (R-05, R-06) : application de test (valeurs de TEST_DEVICE_SETTINGS) ;
-      # racines de test générées par les suites (test/support/attestation), aucune dans le dépôt.
-      ANDROID_APP_PACKAGE: org.cashless.terminal
-      ANDROID_APP_SIGNING_DIGESTS: 7d51f416c76adade6809a73c4308b8fec0b742b2a6d3011edab8dda18d17ffb6
-      IOS_TEAM_ID: TESTTEAM01
-      IOS_BUNDLE_ID: org.cashless.terminal
-      IOS_APP_ATTEST_ENVIRONMENT: development
     steps:
       # Historique complet : le test SC-007 (media-port-swap.spec.ts) compare les contrôleurs de la
       # mission 4 à la branche principale (`git merge-base HEAD origin/main`).
@@ -124,11 +197,11 @@ jobs:
           cache: npm
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.11"
+          python-version: '3.11'
       # SDK Dart épinglé : bibliothèque de format des bracelets et types Dart du contrat.
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
         with:
-          sdk: "3.8.3"
+          sdk: '3.8.3'
 
       - name: Module Python cryptography (script de vecteurs du kit, version épinglée)
         run: |
@@ -225,7 +298,7 @@ jobs:
       - name: Suites pgTAP (référence, scénario, S21, suites du dépôt dont celles des terminaux)
         # Délai du test « statistiques absentes » (mission 7) : 15 s en CI, 5 s en local (porteur, 20/11/2026).
         env:
-          PGOPTIONS: "-c cashless.no_stats_timeout=15s"
+          PGOPTIONS: '-c cashless.no_stats_timeout=15s'
         run: npm run test:pgtap -w @cashless/ledger-sql
 
       # Intégration en HTTPS réel (terminal de test, identité réelle) comprise : certificats générés
