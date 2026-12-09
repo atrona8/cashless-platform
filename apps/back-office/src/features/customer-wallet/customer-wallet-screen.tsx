@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ErrorBanner } from '@/components/error-banner';
+import { ObjectLabel } from '@/components/object-label';
+import { Badge } from '@/components/ui/badge';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Banner } from '@/components/ui/banner';
@@ -14,7 +16,7 @@ import { Uv } from '@/components/uv';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
-import { CUSTOMER_WALLET_MESSAGES } from './messages';
+import { CUSTOMER_WALLET_MESSAGES, enumLabel } from './messages';
 import { WalletPanel } from './wallet-panel';
 
 const E164 = /^\+[1-9][0-9]{7,14}$/;
@@ -134,7 +136,13 @@ function Screen() {
                       key={w.wallet_id}
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5"
                     >
-                      <span>{w.wallet_id.slice(0, 8)}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <ObjectLabel type="event" id={w.event_id} />
+                        <Badge>{enumLabel(t, 'walletStatus', w.status)}</Badge>
+                        <span className="text-xs text-ink3" title={w.wallet_id}>
+                          {w.wallet_id.slice(0, 8)}
+                        </span>
+                      </span>
                       <Uv minor={w.paid_balance} />
                       <Button
                         type="button"
