@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non mergée','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non mergée','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non mergée','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non mergée','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -102,7 +102,7 @@ files.append(usecase('usecase-back-office-finition',"Back-office, finition : éc
  [A1,A2,A3,A4],
  [(U1,'primary'),(U2,'data'),(U3,'second'),(U4,'accent'),(U5,'data'),(U6,'second'),(U7,'primary'),(U8,'neutral'),(U9,'decision')],
  [(A1,U1),(A1,U2),(A1,U9),(A2,U3),(A2,U4),(A2,U5),(A2,U9),(A3,U4),(A3,U5),(A3,U6),(A3,U7),(A3,U9),(A4,U8)],
- note="Plan finalisé le 09/12/2026, non mergée. Écrans : PLT-10, PLT-11, OPE-13, OPE-15 et ORG-21, OPE-16 et ORG-22, OPE-17, ORG-23, SUP-10, SUP-04 (levée d'un numéro, import du journal).\nQuatre lectures ou retraits ajoutés au contrat : listPlatformAdmins, revokePlatformAdmin (réauthentification), listKycVerifications, listCashDeposits.\nTransverse : cinq langues complètes, journal d'audit en panneau avec filtres en listes, listes de choix pour toute valeur connue.\nHors périmètre : OPE-14, COM-08, MCH-06, MCH-08, SUP-08 et le libellé libre des configurations de paiement.",H=900))
+ note="Implémenté, 19 lots approuvés le 09/12/2026, non mergée. Écrans : PLT-10, PLT-11, OPE-13, OPE-15 et ORG-21, OPE-16 et ORG-22, OPE-17, ORG-23, SUP-10, SUP-04 (levée d'un numéro, import du journal).\nQuatre lectures ou retraits ajoutés au contrat : listPlatformAdmins, revokePlatformAdmin (réauthentification), listKycVerifications, listCashDeposits.\nTransverse : cinq langues complètes, journal d'audit en panneau avec filtres en listes, listes de choix pour toute valeur connue.\nHors périmètre : OPE-14, COM-08, MCH-06, MCH-08, SUP-08 et le libellé libre des configurations de paiement.",H=900))
 files.append(sequence('sequence-retrait-admin-plateforme',"Retirer un administrateur de la plateforme (PLT-10)","Nouvelle lecture et nouveau retrait au contrat : réauthentification récente, refus de soi-même et du dernier administrateur",
  [P('n','Navigateur\n(admin plateforme)','data'),P('r','Relais du back-office','neutral'),P('a','API centrale','neutral'),P('d','Base','second')],
  [('n','r','Ouvrir « Administrateurs »'),
@@ -116,5 +116,5 @@ files.append(sequence('sequence-retrait-admin-plateforme',"Retirer un administra
   ('a','n','Soi-même ou dernier : 403','bad'),
   ('a','d','Retrait et ligne d\'audit, même transaction'),
   ('a','n','200 : attribution retirée','ret')],
- note="Plan, non implémenté (IC-02). Écart accepté par le porteur le 09/12/2026 : retrait mieux gardé que revokeRole (réauthentification), lecture réservée à PLATFORM_ADMIN.\nDeux retraits simultanés ne peuvent pas laisser zéro administrateur : vérification et écriture dans une même transaction avec verrou.\nAction d'audit PLATFORM_ADMIN_REVOKED, objet role_assignment ; l'écran affiche le refus de l'API sans le contourner."))
+ note="Implémenté (WP03, migration 0115, ADR-330), approuvé le 09/12/2026, non mergé.\nRetrait mieux gardé (écart qui renforce)  que revokeRole (réauthentification) ; lecture et retrait réservés à PLATFORM_ADMIN.\nDeux retraits simultanés ne peuvent pas laisser zéro administrateur : vérification et écriture dans une même transaction avec verrou.\nAction d'audit PLATFORM_ADMIN_REVOKED, objet role_assignment ; l'écran affiche le refus de l'API sans le contourner."))
 for f in files: print(r.render(f))

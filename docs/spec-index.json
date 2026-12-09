@@ -2669,7 +2669,7 @@
   {
     "mission": "back-office-finition-01M9DCFY",
     "titre_cas_usage": "Back-office, finition : écrans manquants, choix de configuration, cinq langues",
-    "statut": "plan finalisé le 09/12/2026, non mergée",
+    "statut": "implémentée, relue (19 lots approuvés le 09/12/2026), acceptation et consolidation en cours, non mergée",
     "user_stories": [
       {
         "titre": "Écrans des opérations servies",
@@ -2705,13 +2705,15 @@
       "Ligne d'audit",
       "Dette de traduction"
     ],
-    "resultat_mesurable": "10 écrans manquants et 2 actions de terminal servis ; 0 clé dans la dette de traduction en 5 langues ; 4 opérations ajoutées au contrat ; 100 % des champs de saisie dans l'inventaire (liste ou champ libre justifié) ; liste de choix ouverte en moins de 1 s au p95 ; 0 violation critique d'accessibilité sur les écrans nouveaux ; 0 donnée d'un autre périmètre dans une liste",
+    "resultat_mesurable": "10 écrans manquants et 2 actions de terminal servis ; 0 clé dans la dette de traduction en 5 langues ; 4 opérations ajoutées au contrat ; 100 % des champs de saisie dans l'inventaire (liste ou champ libre justifié) ; liste de choix ouverte en moins de 1 s au p95 ; 0 violation critique d'accessibilité sur les écrans nouveaux ; 0 donnée d'un autre périmètre dans une liste ; mesuré à la revue : 0 violation critique ou grave sur 15 écrans (axe), liste de choix p95 308 ms (personnes) et 389 ms (événements)",
     "hypotheses": [
       "Les maquettes existent pour PLT-11, OPE-16, OPE-17, ORG-22, ORG-23 et SUP-10 ; PLT-10, OPE-13, OPE-15 et ORG-21 suivent les écrans voisins du même rôle",
       "Les comptes de démonstration couvrent chaque rôle ; semis de développement gardé contre la production",
       "Les règles de réauthentification et d'approbation à deux sont celles du contrat",
       "La valeur interdite en production d'un réglage se lit dans le catalogue copié",
-      "Traductions es, it, pt par agents avec glossaire commun, relecture native en point ouvert"
+      "Traductions es, it, pt par agents avec glossaire commun, relecture native en point ouvert",
+      "Numéro manquant saisi à la main par le superviseur (aucune lecture ouverte), limite fonctionnelle gardée par le porteur",
+      "Devise du plafond de remboursement en espèces sans source au contrat (point ouvert à écrire à la consolidation)"
     ],
     "contraintes": [
       "Contrat borné : seulement listPlatformAdmins, revokePlatformAdmin, listKycVerifications et listCashDeposits, droits confirmés par le porteur le 09/12/2026 ; aucun retrait ni autre élargissement",
@@ -2719,8 +2721,9 @@
       "Configurations de paiement immuables ; nom de la référence du secret réservé à l'administrateur du prestataire",
       "Aucune traduction avec HTML ; texte d'audit affiché tel quel",
       "Aucun faux en production, preuve par un test",
-      "Écart de sécurité soumis et accepté au plan (lectures nouvelles d'identifications et de dépôts) : OP, ADR et test de borne à écrire par le lot du contrat",
-      "Dépendance de développement @axe-core/playwright"
+      "Écart de sécurité soumis et accepté au plan (lectures nouvelles d'identifications et de dépôts) : OP-N297, ADR-330 et tests de borne écrits par le lot du contrat",
+      "Dépendance de développement @axe-core/playwright",
+      "Plafond du corps du relais relevé à 256 Kio pour la seule opération importDeviceJournal (écart de sécurité accepté par le porteur le 09/12/2026 ; ADR et point ouvert à écrire à la consolidation)"
     ],
     "cas_limites": [
       "Lecture alimentant une liste en échec : erreur affichée, envoi bloqué, pas de saisie libre",
@@ -2729,7 +2732,9 @@
       "Ligne d'audit dont l'action n'existe plus : visible, code brut avec « code inconnu »",
       "Choix de configuration de paiement devenu invalide : signalé, nouveau choix proposé",
       "Dernier administrateur de la plateforme : refus de l'API affiché",
-      "Écriture exigeant une réauthentification : parcours existant puis reprise"
+      "Écriture exigeant une réauthentification : parcours existant puis reprise",
+      "Journal de terminal de plus de 256 Kio : refusé par le relais avec un message dédié",
+      "Bénéficiaire d'un versement absent des droits nets : bouton désactivé avec la raison (WP20, à venir)"
     ],
     "fonctionnel": [
       "Écrans PLT-10, PLT-11, OPE-13, OPE-15 et ORG-21, OPE-16 et ORG-22, OPE-17, ORG-23, SUP-10 et actions de SUP-04",
