@@ -11,6 +11,9 @@ import { ApprovalsScreen } from '@/features/approvals/approvals-screen';
 import { navigationSpies } from '../support/navigation';
 import { renderWithShell } from '../support/render';
 
+// Les demandes de ces tests (levée de trou de séquence, versement, dépôt) se décident par ces rôles (SPEC §3.2).
+const ROLES = ['SUPERVISOR', 'ORGANIZER_ADMIN'] as const;
+
 const get = bffGet as jest.Mock;
 const ID = '66666666-6666-4666-8666-666666666666';
 const inHours = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
@@ -40,7 +43,7 @@ beforeEach(() => {
 describe('demandes à deux personnes', () => {
   it('liste les demandes en attente par défaut, avec l échéance', async () => {
     get.mockResolvedValue({ data: [request], has_more: false, next_cursor: null });
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     expect(
       await screen.findByRole('link', { name: 'Renonciation à un trou de séquence' }),
     ).toBeInTheDocument();
@@ -59,17 +62,19 @@ describe('demandes à deux personnes', () => {
       has_more: false,
       next_cursor: null,
     });
-    const { unmount } = renderWithShell(<ApprovalsScreen />);
+    const { unmount } = renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     expect(await screen.findByText('NEW_THING')).toBeInTheDocument();
     unmount();
     get.mockResolvedValue({ data: [], has_more: false, next_cursor: null });
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     expect(await screen.findByText('Aucune demande pour ce filtre.')).toBeInTheDocument();
   });
 
   it('la fiche montre le contenu en texte et propose approuver et refuser à une autre personne', async () => {
     get.mockResolvedValue(request);
-    const { container } = renderWithShell(<ApprovalDetail approvalRequestId={ID} />);
+    const { container } = renderWithShell(<ApprovalDetail approvalRequestId={ID} />, {
+      roles: ROLES,
+    });
     expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
     expect(get).toHaveBeenCalledWith('getApprovalRequest', { approval_request_id: ID });
@@ -81,7 +86,7 @@ describe('demandes à deux personnes', () => {
 describe('libellé des objets', () => {
   it('auteur de la demande : identifiant abrégé, identifiant complet en title', async () => {
     get.mockResolvedValue({ data: [request], has_more: false, next_cursor: null });
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     const label = (await screen.findAllByTitle(request.requested_by))[0];
     expect(label).toHaveTextContent('77777777');
     expect(label?.textContent).not.toBe(request.requested_by);

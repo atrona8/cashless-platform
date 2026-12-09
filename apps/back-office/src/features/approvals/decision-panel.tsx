@@ -5,7 +5,9 @@ import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { holdsActionRole, rolesForAction } from './action-roles';
 import { canDecide } from './can-decide';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { enumLabel, APPROVALS_MESSAGES } from './messages';
 import {
   NOTE_MAX,
@@ -42,6 +44,7 @@ function StateBanner({ request, expired }: { request: ApprovalRequest; expired: 
 
 export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   const t = useT(APPROVALS_MESSAGES);
+  const tg = useT(COHERENCE_MESSAGES);
   const staff = useStaff();
   const { approve, reject, settle } = useDecision(request.approval_request_id);
   const [mode, setMode] = useState<Mode>(null);
@@ -52,7 +55,9 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   const mine = request.requested_by === staff.profile.user_id;
   const canApprove = staff.can('approveApprovalRequest');
   const canReject = staff.can('rejectApprovalRequest');
-  const offerChoice = canDecide(request, staff.profile.user_id, staff.can, Date.now());
+  const offerChoice = canDecide(request, staff.profile.user_id, staff.can, Date.now(), staff.roles);
+  const roleOk = holdsActionRole(staff.roles, request.action);
+  const needed = rolesForAction(request.action) ?? [];
 
   const done = (outcome: DecisionOutcome): void => {
     setMode(null);
@@ -61,7 +66,7 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   };
   const vars = {
     action: enumLabel(t, 'action', request.action),
-    target: request.target_id ?? t('none'),
+    target: request.target_id ? request.target_id.slice(0, 8) : t('none'),
   };
 
   return (
@@ -69,6 +74,13 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
       {stale ? <Banner tone="warn">{t('decision.stale')}</Banner> : null}
       <StateBanner request={request} expired={expired} />
       {decidable && mine ? <Banner tone="info">{t('decision.author')}</Banner> : null}
+      {decidable && !mine && !roleOk && (canApprove || canReject) ? (
+        <Banner tone="info">
+          {tg('approval.wrongRole', {
+            roles: needed.map((r) => tg(`role.${r}`)).join(` ${tg('or')} `),
+          })}
+        </Banner>
+      ) : null}
       {offerChoice ? (
         <div className="flex gap-2">
           {canApprove ? (
