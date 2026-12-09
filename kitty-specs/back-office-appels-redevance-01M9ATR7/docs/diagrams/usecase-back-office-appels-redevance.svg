@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1270" viewBox="0 0 1960 1270">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(20,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<ellipse cx="275.0" cy="272.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="477.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="682.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="887.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="210.0" width="430" height="84" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<rect x="1010" y="374.0" width="430" height="84" rx="12" ry="12" fill="#FF8A00" stroke="#CC6E00" stroke-width="2"/>
+<rect x="1010" y="538.0" width="430" height="84" rx="12" ry="12" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="702.0" width="430" height="84" rx="12" ry="12" fill="#06B6D4" stroke="#0E7490" stroke-width="2"/>
+<rect x="1010" y="866.0" width="430" height="84" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="448,272.5 1000,252.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,252.0 981.0979186533418,263.2566123129616 980.315049214105,242.17642058326547" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,477.5 1000,416.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,416.0 981.979793598701,428.6203074944544 979.6440183532213,407.655300413076" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,682.5 1000,580.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,580.0 982.9432739464196,593.894894613962 979.0920609280768,573.1547035298136" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,682.5 1000,908.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,908.0 978.1382708518641,910.4626811920236 986.1157825630775,890.934581570783" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,887.5 1000,744.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,744.0 983.9679905707591,759.0656786657864 978.6605368739828,738.64955015972" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office : appels des stands, redevance, jours fermés (14i)</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">19 opérations ajoutées au contrat, 4 tables nouvelles, aucune écriture d&#x27;argent ; première écriture du superviseur (écart accepté le 08/12/2026)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revue terminée (08/12/2026)</text>
+<text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
+<text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
+<text x="275.0" y="263.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal d&#x27;un stand</text>
+<text x="275.0" y="291.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">(vendeur)</text>
+<text x="275.0" y="482.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Superviseur</text>
+<text x="275.0" y="687.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin de la plateforme</text>
+<text x="275.0" y="892.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin du prestataire</text>
+<text x="1225.0" y="243.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">Appeler le superviseur</text>
+<text x="1225.0" y="270.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">et lire l&#x27;état</text>
+<text x="1225.0" y="407.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Prendre en charge</text>
+<text x="1225.0" y="434.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">et clore un appel</text>
+<text x="1225.0" y="571.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Valider, bloquer ou</text>
+<text x="1225.0" y="598.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">débloquer la redevance</text>
+<text x="1225.0" y="735.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Confirmer le paiement</text>
+<text x="1225.0" y="762.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">ou contester</text>
+<text x="1225.0" y="899.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Tenir les jours fermés</text>
+<text x="1225.0" y="926.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">par pays</text>
+<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté (9 lots approuvés le 08/12/2026), non mergée. 19 opérations nouvelles ; relais de 123 à 139. Servis : SUP-01, SUP-02, PLT-07, PLT-08 et BO-15 (redevance, vue du prestataire).</text>
+<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Redevance : une ligne par événement clôturé, montant figé tiré des écritures ; cycle à valider, à payer, payée, avec blocage et contestation.</text>
+<text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Aucune écriture comptable : la créance reste ouverte, rapprochement avec les versements en mission F (OP-N292).</text>
+<text x="60" y="1127.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : bouton de l&#x27;app terminal (mission 12), arrêté mensuel (mission H), effet des jours fermés sur les versements (mission F).</text>
+</g>
+</svg>

@@ -69,6 +69,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'BO-06': 'settings',
   'BO-09': 'credit-card',
   'BO-14': 'store',
+  'BO-15': 'banknote',
 };
 
 /**

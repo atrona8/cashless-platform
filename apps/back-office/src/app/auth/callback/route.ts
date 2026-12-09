@@ -11,6 +11,7 @@ import { getPendingLoginStore } from '@/server/auth/pending-login';
 import { REAUTH_DONE_PATH, isRecentAuth } from '@/server/auth/reauth';
 import { htmlPage, idpUnavailablePage } from '@/server/auth/pages';
 import { logAuth } from '@/server/auth/log';
+import { withLoginLocale } from '@/server/auth/return-to';
 import {
   LOGIN_COOKIE,
   SESSION_COOKIE,
@@ -171,7 +172,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   });
   logAuth('login_success', { sub: subject });
 
-  const response = NextResponse.redirect(new URL(pending.returnTo, config.publicUrl), 302);
+  // Langue choisie sur la page de connexion (claim `locale` de l'id_token vérifié) : liste fermée, chemin validé.
+  const landing = withLoginLocale(pending.returnTo, tokens.claims()?.locale);
+  const response = NextResponse.redirect(new URL(landing, config.publicUrl), 302);
   response.cookies.set(LOGIN_COOKIE, '', clearedCookieOptions());
   response.cookies.set(SESSION_COOKIE, session.id, sessionCookieOptions());
   response.headers.set('cache-control', 'no-store');

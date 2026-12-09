@@ -4051,6 +4051,897 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /device/stand-calls:
+    post:
+      tags: [Terminaux]
+      operationId: createStandCall
+      x-roles: [DEVICE]
+      x-process: public
+      summary: Appeler le superviseur depuis un stand (terminal)
+      description: |
+        Le terminal d'un point de vente signale un besoin au superviseur de l'événement : motif (`reason`) et note libre
+        facultative de 140 caractères au plus. Un seul appel ouvert par terminal : un second `POST` reçoit `409 CONFLICT_STATE`.
+        Terminal sans point de vente, ou événement qui n'est pas `LIVE` : `422 VALIDATION_FAILED`. `Idempotency-Key` : UUID
+        (portée `device:<device_id>:`), réponse non conservée. Le terminal ne passe jamais d'identifiant d'appel.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandCallCreate'
+      responses:
+        '201':
+          description: Appel créé.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCallDeviceView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /device/stand-calls/current:
+    get:
+      tags: [Terminaux]
+      operationId: getCurrentStandCall
+      x-roles: [DEVICE]
+      x-process: public
+      summary: Appel en cours du terminal
+      description: |
+        Appel ouvert du terminal, ou appel clos depuis moins de 10 minutes (pour que le terminal affiche le résultat).
+        Aucun des deux : `404 NOT_FOUND`. Le nom du superviseur (`taken_by_name`) est rendu une fois l'appel pris ; aucun autre
+        identifiant de personne ne sort vers le terminal.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Appel en cours.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCallDeviceView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+  /device/stand-calls/current/cancel:
+    post:
+      tags: [Terminaux]
+      operationId: cancelStandCall
+      x-roles: [DEVICE]
+      x-process: public
+      summary: Annuler l'appel en cours du terminal
+      description: |
+        Le terminal annule son appel ouvert (`outcome` = `CANCELLED_BY_STAND`). Aucun appel ouvert : `404 NOT_FOUND`.
+        Un appel déjà pris reste annulable par le stand tant qu'il n'est pas clos. `Idempotency-Key` : UUID (portée
+        `device:<device_id>:`), réponse non conservée.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Appel annulé.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCallDeviceView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+
+  /events/{event_id}/stand-calls:
+    get:
+      tags: [Événements]
+      operationId: listEventStandCalls
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
+      x-process: public
+      summary: Lister les appels des stands d'un événement (back-office)
+      description: |
+        Appels des stands de l'événement : les ouverts d'abord (le plus ancien en tête), puis les pris, puis les clos les plus
+        récents. Rôles : `SUPERVISOR` de l'événement de son rattachement `EVENT` ; `ORGANIZER_ADMIN` de l'organisateur ;
+        `OPERATOR_ADMIN` du prestataire. Événement hors du périmètre : `404` neutre. Filtre facultatif `status`. Pagination
+        par curseur ; curseur ou filtre invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: status
+          in: query
+          required: false
+          description: Ne rendre que les appels de cet état.
+          schema:
+            $ref: '#/components/schemas/StandCallStatus'
+      responses:
+        '200':
+          description: Page d'appels.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCallPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /stand-calls/{call_id}:
+    get:
+      tags: [Événements]
+      operationId: getStandCall
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
+      x-process: public
+      summary: Consulter un appel de stand (back-office)
+      description: |
+        Un appel de stand. Mêmes rôles et même périmètre que `listEventStandCalls` ; appel hors du périmètre ou inconnu :
+        `404` neutre.
+      parameters:
+        - name: call_id
+          in: path
+          required: true
+          description: Appel d'un stand de l'événement du rattachement de la personne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Appel.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCall'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+  /stand-calls/{call_id}/take:
+    post:
+      tags: [Événements]
+      operationId: takeStandCall
+      x-roles: [SUPERVISOR]
+      x-process: public
+      summary: Prendre un appel de stand (superviseur)
+      description: |
+        Première écriture du `SUPERVISOR` (ADR-328) : prend l'appel ouvert d'un stand de l'événement de son rattachement
+        `EVENT`. Appel déjà pris : `409 CONFLICT_STATE`, le détail nomme qui l'a pris et à quelle heure. Événement `CLOSED` :
+        `403 FORBIDDEN`. Appel hors du périmètre : `404` neutre. Journalisé (`STAND_CALL_TAKEN`). Aucune réauthentification
+        récente n'est exigée (action de terrain).
+      parameters:
+        - name: call_id
+          in: path
+          required: true
+          description: Appel d'un stand de l'événement du rattachement de la personne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Appel pris.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCall'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+
+  /stand-calls/{call_id}/close:
+    post:
+      tags: [Événements]
+      operationId: closeStandCall
+      x-roles: [SUPERVISOR]
+      x-process: public
+      summary: Clore un appel de stand (superviseur)
+      description: |
+        Clôt un appel pris par la personne connectée, avec le résultat (`outcome`, jamais `CANCELLED_BY_STAND`, réservé au
+        terminal). Appel non pris ou pris par une autre personne : `409 CONFLICT_STATE`. Événement `CLOSED` : `403 FORBIDDEN`.
+        Appel hors du périmètre : `404` neutre. Journalisé (`STAND_CALL_CLOSED`).
+      parameters:
+        - name: call_id
+          in: path
+          required: true
+          description: Appel d'un stand de l'événement du rattachement de la personne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandCallClose'
+      responses:
+        '200':
+          description: Appel clos.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandCall'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /royalty-lines:
+    get:
+      tags: [Plateforme]
+      operationId: listRoyaltyLines
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
+      x-process: public
+      summary: Lister les lignes de redevance (back-office)
+      description: |
+        Lignes de redevance de la plateforme, de la plus récente à la plus ancienne. Rôles : `OPERATOR_ADMIN` (ses lignes ;
+        `operator_id` est refusé) ; `PLATFORM_ADMIN` (toutes, filtre `operator_id` facultatif). Filtre facultatif `status`.
+        Aucune écriture comptable n'est faite par la redevance : la créance reste ouverte et son rapprochement avec un
+        versement est reporté (ADR-328). Pagination par curseur ; curseur ou filtre invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: status
+          in: query
+          required: false
+          description: Ne rendre que les lignes de cet état.
+          schema:
+            $ref: '#/components/schemas/RoyaltyLineStatus'
+        - name: operator_id
+          in: query
+          required: false
+          description: Prestataire visé (plateforme seulement).
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Page de lignes de redevance.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLinePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /royalty-lines/{line_id}:
+    get:
+      tags: [Plateforme]
+      operationId: getRoyaltyLine
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
+      x-process: public
+      summary: Consulter une ligne de redevance (back-office)
+      description: |
+        Une ligne de redevance. Ligne d'un autre prestataire pour un `OPERATOR_ADMIN` : `404` neutre.
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          description: Ligne de redevance du prestataire de la personne ; pour `PLATFORM_ADMIN`, toute ligne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Ligne de redevance.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
+  /royalty-lines/{line_id}/validate:
+    post:
+      tags: [Plateforme]
+      operationId: validateRoyaltyLine
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Valider une ligne de redevance
+      description: |
+        Passe une ligne `TO_VALIDATE` (ou `CONTESTED`) à `TO_PAY`. Pour une ligne contestée, `note` est obligatoire
+        (`422 VALIDATION_FAILED` sinon). État qui ne permet pas la validation : `409 CONFLICT_STATE`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
+        (`ROYALTY_LINE_VALIDATED`).
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          description: Ligne de redevance du prestataire de la personne ; pour `PLATFORM_ADMIN`, toute ligne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoyaltyLineValidate'
+      responses:
+        '200':
+          description: Ligne mise à jour.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /royalty-lines/{line_id}/block:
+    post:
+      tags: [Plateforme]
+      operationId: blockRoyaltyLine
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Bloquer une ligne de redevance
+      description: |
+        Bloque une ligne, avec un motif (`reason`, 10 à 500 caractères). Ligne payée ou déjà bloquée : `409 CONFLICT_STATE`.
+        Motif manquant ou trop court : `422 VALIDATION_FAILED`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`ROYALTY_LINE_BLOCKED`).
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          description: Ligne de redevance du prestataire de la personne ; pour `PLATFORM_ADMIN`, toute ligne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoyaltyLineReason'
+      responses:
+        '200':
+          description: Ligne mise à jour.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /royalty-lines/{line_id}/unblock:
+    post:
+      tags: [Plateforme]
+      operationId: unblockRoyaltyLine
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Débloquer une ligne de redevance
+      description: |
+        Rend à une ligne bloquée l'état qu'elle avait avant le blocage. Ligne non bloquée : `409 CONFLICT_STATE`.
+        Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`ROYALTY_LINE_UNBLOCKED`).
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          description: Ligne de redevance du prestataire de la personne ; pour `PLATFORM_ADMIN`, toute ligne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Ligne mise à jour.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+
+  /royalty-lines/{line_id}/confirm-payment:
+    post:
+      tags: [Plateforme]
+      operationId: confirmRoyaltyPayment
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Confirmer le paiement d'une redevance
+      description: |
+        Le prestataire déclare avoir payé la ligne (`paid_on`, `reference`) : la ligne passe de `TO_PAY` à `PAID`. Ligne qui
+        n'est pas à payer : `409 CONFLICT_STATE`. Aucune écriture dans le grand livre (ADR-328). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
+        (`ROYALTY_PAYMENT_CONFIRMED`).
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          description: Ligne de redevance du prestataire de la personne ; pour `PLATFORM_ADMIN`, toute ligne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoyaltyPaymentConfirm'
+      responses:
+        '200':
+          description: Ligne mise à jour.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /royalty-lines/{line_id}/contest:
+    post:
+      tags: [Plateforme]
+      operationId: contestRoyaltyLine
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Contester une ligne de redevance
+      description: |
+        Le prestataire conteste une ligne `TO_VALIDATE` ou `TO_PAY` avant l'échéance du délai de contestation
+        (`contest_deadline`). Ligne payée, bloquée ou déjà contestée : `409 CONFLICT_STATE`. Motif manquant ou trop court :
+        `422 VALIDATION_FAILED`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`ROYALTY_LINE_CONTESTED`).
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          description: Ligne de redevance du prestataire de la personne ; pour `PLATFORM_ADMIN`, toute ligne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoyaltyLineReason'
+      responses:
+        '200':
+          description: Ligne mise à jour.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyLine'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /operators/{operator_id}/royalty-contest-delay:
+    get:
+      tags: [Plateforme]
+      operationId: getRoyaltyContestDelay
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
+      x-process: public
+      summary: Consulter le délai de contestation de la redevance d'un prestataire
+      description: |
+        Délai de contestation (en jours) des lignes de redevance du prestataire. `provisional` vaut `true` tant que la valeur
+        est la valeur par défaut non confirmée ; `confirm_by` est alors la date limite de confirmation. Autre prestataire pour un
+        `OPERATOR_ADMIN` : `404` neutre.
+      parameters:
+        - name: operator_id
+          in: path
+          required: true
+          description: Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Délai en vigueur.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyContestDelay'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Plateforme]
+      operationId: setRoyaltyContestDelay
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Fixer le délai de contestation de la redevance d'un prestataire
+      description: |
+        Fixe le délai de contestation, de 1 à 90 jours (`422 VALIDATION_FAILED` hors bornes). Droit de la plateforme sur
+        une table par prestataire (ADR-328). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`ROYALTY_CONTEST_DELAY_SET`).
+      parameters:
+        - name: operator_id
+          in: path
+          required: true
+          description: Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoyaltyContestDelaySet'
+      responses:
+        '200':
+          description: Délai enregistré.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoyaltyContestDelay'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /platform/closed-days:
+    get:
+      tags: [Plateforme]
+      operationId: listClosedDays
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lister les jours fermés d'un pays (plateforme)
+      description: |
+        Jours où les paiements bancaires ne sont pas traités, pour un pays (`country_code`, ISO 3166-1 alpha-2, obligatoire)
+        et une année (`year`, année courante par défaut) : les jours de semaine (`WEEKLY`), les jours fixes de chaque année
+        (`FIXED`) et les dates de l'année (`DATED`). `missing_dated_for_year` vaut `true` quand aucune date de l'année n'est
+        saisie pour le pays. Pays inconnu ou année invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: country_code
+          in: query
+          required: true
+          description: Pays (ISO 3166-1 alpha-2, majuscules).
+          schema:
+            type: string
+            pattern: '^[A-Z]{2}$'
+        - name: year
+          in: query
+          required: false
+          description: Année des dates ; l'année courante par défaut.
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+      responses:
+        '200':
+          description: Jours fermés du pays.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosedDayList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+    post:
+      tags: [Plateforme]
+      operationId: addClosedDay
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Ajouter un jour fermé (plateforme)
+      description: |
+        Ajoute un jour de semaine, un jour fixe ou une date, selon `kind` (un seul des trois champs `weekday`,
+        `month_day`, `on_date`). Jour déjà fermé : `409 CONFLICT_STATE` (« Ce jour est déjà fermé. »). Forme invalide :
+        `422 VALIDATION_FAILED`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`CLOSED_DAY_ADDED`).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClosedDayCreate'
+      responses:
+        '201':
+          description: Jour fermé ajouté.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosedDay'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+
+  /platform/closed-days/{closed_day_id}:
+    delete:
+      tags: [Plateforme]
+      operationId: removeClosedDay
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Retirer un jour fermé (plateforme)
+      description: |
+        Retire un jour fermé. Identifiant inconnu : `404 NOT_FOUND`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`CLOSED_DAY_REMOVED`).
+      parameters:
+        - name: closed_day_id
+          in: path
+          required: true
+          description: Jour fermé à retirer.
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '204':
+          description: Jour fermé retiré.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+
   /wallets/{wallet_id}/unblock/approval-requests:
     post:
       tags: [Approbations]
@@ -15071,6 +15962,315 @@ components:
         next_cursor:
           type: [string, 'null']
         has_more:
+          type: boolean
+    StandCallReason:
+      type: string
+      enum: [CANCELLATION, WRISTBAND_REFUSED, TERMINAL, CASH, OTHER]
+      description: Motif de l'appel du stand.
+    StandCallOutcome:
+      type: string
+      enum: [RESOLVED, CANCELLATION_REQUESTED, REFERRED_TO_OPERATOR, NO_ACTION, CANCELLED_BY_STAND]
+      description: Résultat d'un appel clos. `CANCELLED_BY_STAND` est posé par le terminal seulement.
+    StandCallStatus:
+      type: string
+      enum: [OPEN, TAKEN, CLOSED]
+    StandCallCreate:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          $ref: '#/components/schemas/StandCallReason'
+        note:
+          type: string
+          maxLength: 140
+          description: Note libre facultative.
+    StandCallClose:
+      type: object
+      additionalProperties: false
+      required: [outcome]
+      properties:
+        outcome:
+          type: string
+          enum: [RESOLVED, CANCELLATION_REQUESTED, REFERRED_TO_OPERATOR, NO_ACTION]
+          description: Résultat de l'appel (jamais `CANCELLED_BY_STAND`, réservé au terminal).
+    StandCallDeviceView:
+      type: object
+      description: Appel tel que le terminal le voit. Aucun identifiant de personne.
+      required: [call_id, status, reason, created_at, taken_at, taken_by_name, closed_at, outcome]
+      properties:
+        call_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/StandCallStatus'
+        reason:
+          $ref: '#/components/schemas/StandCallReason'
+        created_at:
+          type: string
+          format: date-time
+        taken_at:
+          type: [string, 'null']
+          format: date-time
+        taken_by_name:
+          type: [string, 'null']
+          description: Nom du superviseur qui a pris l'appel (ADR-328).
+        closed_at:
+          type: [string, 'null']
+          format: date-time
+        outcome:
+          oneOf:
+            - $ref: '#/components/schemas/StandCallOutcome'
+            - type: 'null'
+    StandCall:
+      type: object
+      description: Appel d'un stand (back-office).
+      required: [call_id, event_id, device_id, device_serial, pos_id, pos_name, reason, note, status, created_at, taken_by, taken_by_name, taken_at, closed_by, closed_at, outcome]
+      properties:
+        call_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        device_id:
+          type: string
+          format: uuid
+        device_serial:
+          type: string
+        pos_id:
+          type: string
+          format: uuid
+        pos_name:
+          type: string
+        reason:
+          $ref: '#/components/schemas/StandCallReason'
+        note:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/StandCallStatus'
+        created_at:
+          type: string
+          format: date-time
+        taken_by:
+          type: [string, 'null']
+          format: uuid
+        taken_by_name:
+          type: [string, 'null']
+        taken_at:
+          type: [string, 'null']
+          format: date-time
+        closed_by:
+          type: [string, 'null']
+          format: uuid
+        closed_at:
+          type: [string, 'null']
+          format: date-time
+        outcome:
+          oneOf:
+            - $ref: '#/components/schemas/StandCallOutcome'
+            - type: 'null'
+    StandCallPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StandCall'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    RoyaltyLineStatus:
+      type: string
+      enum: [TO_VALIDATE, TO_PAY, PAID, BLOCKED, CONTESTED]
+    RoyaltyLine:
+      type: object
+      description: |
+        Ligne de redevance d'un événement clos. Montants en unités mineures de `currency`. `contest_expired` vaut
+        `true` quand `contest_deadline` est passée. Aucune écriture comptable (ADR-328).
+      required: [line_id, operator_id, operator_name, event_id, event_name, currency, amount_ttc, amount_ht, amount_tax, status, contest_expired, block_reason, contest_reason, contested_at, contest_deadline, validation_note, paid_on, payment_reference, created_at, updated_at]
+      properties:
+        line_id:
+          type: string
+          format: uuid
+        operator_id:
+          type: string
+          format: uuid
+        operator_name:
+          type: string
+        event_id:
+          type: string
+          format: uuid
+        event_name:
+          type: string
+        currency:
+          $ref: '#/components/schemas/Currency'
+        amount_ttc:
+          $ref: '#/components/schemas/Amount'
+        amount_ht:
+          $ref: '#/components/schemas/Amount'
+        amount_tax:
+          $ref: '#/components/schemas/Amount'
+        status:
+          $ref: '#/components/schemas/RoyaltyLineStatus'
+        contest_expired:
+          type: boolean
+        block_reason:
+          type: [string, 'null']
+        contest_reason:
+          type: [string, 'null']
+        contested_at:
+          type: [string, 'null']
+          format: date-time
+        contest_deadline:
+          type: [string, 'null']
+          format: date-time
+        validation_note:
+          type: [string, 'null']
+        paid_on:
+          type: [string, 'null']
+          format: date
+        payment_reference:
+          type: [string, 'null']
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RoyaltyLinePage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoyaltyLine'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    RoyaltyLineValidate:
+      type: object
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          minLength: 10
+          maxLength: 500
+          description: Obligatoire pour valider une ligne contestée.
+    RoyaltyLineReason:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 500
+    RoyaltyPaymentConfirm:
+      type: object
+      additionalProperties: false
+      required: [paid_on, reference]
+      properties:
+        paid_on:
+          type: string
+          format: date
+        reference:
+          type: string
+          minLength: 1
+          maxLength: 64
+    RoyaltyContestDelay:
+      type: object
+      required: [operator_id, days, provisional, confirm_by]
+      properties:
+        operator_id:
+          type: string
+          format: uuid
+        days:
+          type: integer
+          minimum: 1
+          maximum: 90
+        provisional:
+          type: boolean
+        confirm_by:
+          type: [string, 'null']
+          description: Date limite de confirmation de la valeur provisoire (`null` si elle est confirmée).
+    RoyaltyContestDelaySet:
+      type: object
+      additionalProperties: false
+      required: [days]
+      properties:
+        days:
+          type: integer
+          minimum: 1
+          maximum: 90
+    ClosedDayKind:
+      type: string
+      enum: [WEEKLY, FIXED, DATED]
+    ClosedDay:
+      type: object
+      required: [closed_day_id, country_code, kind, weekday, month_day, on_date, label, created_at]
+      properties:
+        closed_day_id:
+          type: string
+          format: uuid
+        country_code:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        kind:
+          $ref: '#/components/schemas/ClosedDayKind'
+        weekday:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 7
+        month_day:
+          type: [string, 'null']
+          pattern: '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+        on_date:
+          type: [string, 'null']
+          format: date
+        label:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    ClosedDayCreate:
+      type: object
+      additionalProperties: false
+      description: Un seul des champs `weekday`, `month_day`, `on_date`, selon `kind`.
+      required: [country_code, kind, label]
+      properties:
+        country_code:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        kind:
+          $ref: '#/components/schemas/ClosedDayKind'
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        month_day:
+          type: string
+          pattern: '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+        on_date:
+          type: string
+          format: date
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+    ClosedDayList:
+      type: object
+      required: [data, missing_dated_for_year]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClosedDay'
+        missing_dated_for_year:
           type: boolean
     MerchantEvent:
       type: object

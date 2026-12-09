@@ -205,8 +205,8 @@ describe('consignation de la mission 12b-1', () => {
     // La mission 14b ajoute OP-N246 (ADR-317), la mission 14c OP-N247 à OP-N255 (ADR-318).
     // Mission 14d : OP-N256 à OP-N261 (ADR-319), OP-N262 (revue post-fusion).
     // Mission 14e : OP-N263 à OP-N270 (ADR-320). Mission 14f : OP-N271 à OP-N285 (ADR-321 à ADR-325).
-    // Mission 14h : OP-N286 à OP-N289 (ADR-326, ADR-327).
-    expect(rows.filter((r) => Number(r.slice(4)) > 289)).toEqual([]);
+    // Mission 14h : OP-N286 à OP-N289 (ADR-326, ADR-327). Mission 14i : OP-N290 à OP-N295 (ADR-328).
+    expect(rows.filter((r) => Number(r.slice(4)) > 295)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -673,7 +673,9 @@ describe('consignation de la mission 14f', () => {
     expect(src).not.toMatch(/DataKeyPort|DecryptPort|KmsClient/);
   });
 
-  it('OP-N277 : seuls les deux contrôleurs du compte d’envoi exigent l’authentification récente', () => {
+  // La mission 14i ajoute la réauthentification aux écritures de la redevance et des jours fermés (NFR-003 de la
+  // 14i, renforcement) : la liste s'allonge, les autres écritures du personnel restent sans (OP-N277).
+  it('OP-N277 : seuls les contrôleurs listés exigent l’authentification récente', () => {
     const using = walk(join(ROOT, 'apps/api/src'))
       .filter((f) => f.endsWith('.controller.ts'))
       .filter((f) => /@RequireRecentAuth\(/.test(readFileSync(f, 'utf8')))
@@ -682,6 +684,8 @@ describe('consignation de la mission 14f', () => {
     expect(using).toEqual([
       'apps/api/src/operator-settings/email-settings.controller.ts',
       'apps/api/src/operator-settings/mail/test-email.controller.ts',
+      'apps/api/src/platform/closed-days/closed-days.controller.ts',
+      'apps/api/src/royalty/royalty.controller.ts',
     ]);
   });
 

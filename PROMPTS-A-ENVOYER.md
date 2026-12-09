@@ -1253,6 +1253,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
+> **Hérité de la 14i (08/12/2026, OP-N292, OP-N293, ADR-328)** : la redevance de la plateforme est suivie par `royalty_line` (sans écriture, paiement hors système) ; la créance `L-PLT-REDEV` / `PLT_TAX` reste ouverte au grand livre. **F rapproche** la ligne payée avec le versement `payout` au bénéficiaire `PLATFORM` et refuse un double paiement (test) ; `platform_fee_mode` n'est lu par aucune étape de clôture (une ligne naît aussi pour `INVOICED`) : à trancher avec G.
+
 > **Reste hérité de la 14f (07/12/2026, OP-N282, OP-N283)** : ORG-18 sans Valider ni Bloquer ni onglets À valider / À payer / Payés (opérations absentes du contrat) ; `to_validate` du tableau de bord sur tous les événements ; `topups_today` sans déduction des remboursements du PSP.
 
 - [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.
@@ -1669,10 +1671,10 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Sécurité** : `x-roles` et politique de tenant par opération ; le terminal n'écrit que pour son propre stand ;
 > test de borne ; relecture humaine des droits de la base.
 
-- [ ] /spec-kitty.specify Back-office, appels des stands (terminal puis superviseur), suivi de la redevance (valider
+- [x] /spec-kitty.specify (08/12/2026, `back-office-appels-redevance-01M9ATR7`, `b9d34ae34` ; 5 DM : cycle complet de la redevance avec contestation, une ligne par événement clôturé, le terminal appelle/lit/annule, jours fermés par pays, contestation avant paiement à délai réglable) Back-office, appels des stands (terminal puis superviseur), suivi de la redevance (valider
   ou bloquer, sans effet comptable), jours fermés par pays (sans effet sur les versements).
-- [ ] /spec-kitty.plan
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.plan (08/12/2026, `10e363074` ; 4 DM : ligne séparée de `payout` rapprochée en F, première écriture du superviseur avec son nom au terminal, délai = durée maximale de contestation en table dédiée, naissance au `CLOSED` ; 19 opérations, migrations 0112-0114, ADR-328)
+- [x] /spec-kitty.tasks (08/12/2026, `d7ee537a3` ; 9 lots, 42 sous-tâches, lanes a à i ; contrat validé par le porteur, DM `01M9AY8MW90Y7ZWDY4995H2V4Y`)
 - [ ] spec-kitty next --agent claude --mission <slug-14i>
 - [ ] /spec-kitty.review --mission <slug-14i>
 - [ ] /spec-kitty.accept --mission <slug-14i>
@@ -1721,6 +1723,38 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.review --mission <slug-14k>
 - [ ] /spec-kitty.accept --mission <slug-14k>
 - [ ] spec-kitty consolidate --mission <slug-14k>
+
+---
+
+## Mission 14l — Back-office, cinq langues complètes et listes de choix (décision du porteur du 08/12/2026)
+
+> Dépend de : 14h (empilée sur `feat/back-office-ajouts-contrat`, comme la 14i ; fichiers différents). Front seul, aucun
+> ajout au contrat. Inventaire du 08/12/2026 :
+> - **Langues** : es, it, pt à 6 % (`npm run i18n:status`) ; 35 fonctionnalités, 1 911 clés par langue (23 sans
+>   fichier, 12 à fichiers vides `{}`) ; 78 libellés de menu fr/en seulement (`screen-map.json`) ; 3 énumérations
+>   affichées brutes ; ~22 chaînes serveur (pages d'authentification, titres du BFF) ; 88 codes `ProblemCode` sur 101
+>   sans message (`errors.*.json`) ; `fieldErrors[].message` de l'API en fr pour es/it/pt (traduire par code et pointeur).
+>   Dates et montants : déjà à la locale. Fin : `i18n:status --strict` en CI.
+> - **Listes** : composant `Select` partagé (`src/components/ui`), pays ISO 3166 (5 champs, `Intl.DisplayNames`),
+>   devise ISO 4217 (1), fuseau IANA (1), clé de réglage (1), identifiants tirés des lectures existantes (14 :
+>   `listEvents`, `listOrganizers`, `listMerchants`, `listJurisdictionProfiles`, `listOrganizerContracts`,
+>   `listMediaBatches`, `listParticipations` + `listPointsOfSale`, `listUsers`, `listAnomalies`, `listEventSales`) ;
+>   restent libres : révocation KYC sans liste, filtres d'audit `action`/`object_type`/`object_id`, `issuer`, `source`.
+> **Sécurité** : une liste ne montre que ce que la lecture rend au rôle (aucun droit nouveau) ; traductions sans HTML.
+> **Avancé le 08/12/2026 (demande du porteur, hors Spec Kitty)** : liste de choix de l'« Identifiant de la portée »
+> dans l'attribution de rôle (`features/staff/grant-role-dialog.tsx`) : organisateurs, événements ou commerçants par
+> leur nom selon la portée, tirés de `listOrganizers`, `listEvents`, `listMerchants` ; contrat inchangé. À retirer
+> de l'inventaire de la 14l une fois fusionné.
+
+- [ ] /spec-kitty.specify Back-office : cinq langues complètes (écrans, menu, énumérations, pages serveur, messages par
+  code d'erreur) et listes de choix à la place des champs texte (pays, devise, fuseau, clé de réglage, identifiants
+  tirés des lectures existantes), front seul.
+- [ ] /spec-kitty.plan
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission <slug-14l>
+- [ ] /spec-kitty.review --mission <slug-14l>
+- [ ] /spec-kitty.accept --mission <slug-14l>
+- [ ] spec-kitty consolidate --mission <slug-14l>
 
 ---
 

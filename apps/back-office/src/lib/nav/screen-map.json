@@ -186,10 +186,17 @@
     "profile": "PLT",
     "title_fr": "Redevance : versements à valider",
     "title_en": "Royalty: payouts to validate",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["opération absente du contrat : versements de redevance à valider ou bloquer"],
+    "classement": "servi",
+    "route": "/[locale]/platform/royalty",
+    "operations": [
+      "listRoyaltyLines",
+      "validateRoyaltyLine",
+      "blockRoyaltyLine",
+      "unblockRoyaltyLine",
+      "getRoyaltyContestDelay",
+      "setRoyaltyContestDelay"
+    ],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 3,
@@ -201,10 +208,10 @@
     "profile": "PLT",
     "title_fr": "Calendriers des jours ouvrés",
     "title_en": "Business-day calendars",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["opération absente du contrat : calendriers de jours ouvrés"],
+    "classement": "servi",
+    "route": "/[locale]/platform/closed-days",
+    "operations": ["listClosedDays", "addClosedDay", "removeClosedDay"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 4,
@@ -831,10 +838,10 @@
     "profile": "SUP",
     "title_fr": "Poste de supervision",
     "title_en": "Supervision desk",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/supervision",
-    "operations": ["listDevices", "listEventBlockedVendors"],
-    "manques": ["appels des stands : opération absente du contrat (mission 14i)"],
+    "operations": ["listDevices", "listEventBlockedVendors", "listEventStandCalls"],
+    "manques": [],
     "nav": {
       "group": "main",
       "order": 0,
@@ -846,15 +853,11 @@
     "profile": "SUP",
     "title_fr": "Appel d’un stand",
     "title_en": "Stand calls",
-    "classement": "manquant",
-    "route": null,
-    "operations": [],
-    "manques": ["opération absente du contrat : appels des stands (prise en charge, clôture)"],
-    "nav": {
-      "group": "main",
-      "order": 1,
-      "profiles": ["SUP"]
-    }
+    "classement": "servi",
+    "route": "/[locale]/supervision/calls/[callId]",
+    "operations": ["getStandCall", "takeStandCall", "closeStandCall"],
+    "manques": [],
+    "nav": null
   },
   {
     "id": "SUP-03",
@@ -1298,6 +1301,27 @@
       "group": "main",
       "order": 0,
       "profiles": ["MCH"]
+    }
+  },
+  {
+    "id": "BO-15",
+    "profile": "OPE",
+    "hors_maquette": true,
+    "title_fr": "Redevance de la plateforme (vue du prestataire)",
+    "title_en": "Platform royalty (operator view)",
+    "classement": "servi",
+    "route": "/[locale]/royalty",
+    "operations": [
+      "listRoyaltyLines",
+      "getRoyaltyContestDelay",
+      "confirmRoyaltyPayment",
+      "contestRoyaltyLine"
+    ],
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 26,
+      "profiles": ["OPE"]
     }
   }
 ]

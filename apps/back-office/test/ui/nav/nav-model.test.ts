@@ -42,7 +42,6 @@ describe('buildNav : états', () => {
 
   it('manquant : soon, sans lien', () => {
     const items = nav('SUP', ['SUPERVISOR'], '/fr');
-    expect(byId(items, 'SUP-02')).toMatchObject({ state: 'soon', href: null });
     expect(byId(items, 'SUP-06')).toMatchObject({ state: 'soon', href: null });
     expect(byId(items, 'BO-01')).toMatchObject({ state: 'current', href: '/fr' });
   });
@@ -194,7 +193,7 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   it('les entrées sans route ni onglet restent soon', () => {
     const items = nav('OPE', ['OPERATOR_ADMIN'], `/fr/finance/${EV}`);
     expect(byId(items, 'OPE-06')).toMatchObject({ state: 'active', href: '/fr/app-mode' });
-    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-02')).toMatchObject({ state: 'soon' });
+    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-06')).toMatchObject({ state: 'soon' });
   });
 });
 

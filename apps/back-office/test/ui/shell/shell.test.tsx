@@ -72,8 +72,10 @@ describe('coque par profil (FR-002)', () => {
     const side = sidebar(container);
     expect(side).toHaveClass('bg-shell', 'text-shelltext');
     expect(within(side).getByText('Contrôle')).toBeInTheDocument();
-    // « Appel d’un stand » n'existe pas encore (mission 14i) : entrée grisée, pas un lien
-    const soon = within(side).getByText('Appel d’un stand').closest('[aria-disabled]')!;
+    // SUP-06 n'a pas d'écran dédié : entrée grisée, pas un lien (SUP-02 est servi par la 14i)
+    const soon = within(side)
+      .getByText('Bracelet : recherche et sortie de liste noire')
+      .closest('[aria-disabled]')!;
     expect(soon.tagName).toBe('SPAN');
     expect(soon).toHaveAttribute('aria-disabled', 'true');
     expect(soon).toHaveAttribute('title', 'Bientôt disponible');

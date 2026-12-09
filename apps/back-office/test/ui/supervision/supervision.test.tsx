@@ -31,7 +31,9 @@ describe('poste de supervision SUP-01', () => {
     get.mockImplementation(async (op: string) =>
       op === 'listDevices'
         ? page([device(1, 'ACTIVE'), device(2, 'ACTIVE'), device(3, 'SUSPENDED')])
-        : page([{ vendor_id: 'v1' }]),
+        : op === 'listEventStandCalls'
+          ? page([])
+          : page([{ vendor_id: 'v1' }]),
     );
     const { container } = renderWithShell(<SupervisionScreen />, { profile: sup() });
     expect(await screen.findByText('Actifs : 2')).toBeInTheDocument();
@@ -43,7 +45,7 @@ describe('poste de supervision SUP-01', () => {
     ).toBe(`/fr/devices?eventId=${EVENT}`);
     for (const [op, params] of get.mock.calls) {
       expect(params.event_id).toBe(EVENT);
-      expect(['listDevices', 'listEventBlockedVendors']).toContain(op);
+      expect(['listDevices', 'listEventBlockedVendors', 'listEventStandCalls']).toContain(op);
     }
     expect(screen.queryByRole('button')).toBeNull();
     expect(container.querySelector('[style]')).toBeNull();

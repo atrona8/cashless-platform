@@ -112,6 +112,12 @@ GRANT UPDATE ON api_idempotency TO cashless_platform;
 -- Seule séquence utile : l'identifiant d'audit_log (les autres identifiants écrits par ce rôle sont des uuid).
 GRANT USAGE, SELECT ON SEQUENCE audit_log_id_seq TO cashless_platform;
 GRANT EXECUTE ON FUNCTION decide_approval_request(uuid, uuid, boolean, text), platform_session() TO cashless_platform;
+-- Mission 14i (§ 20, ADR-328) : ajouts NOMMÉS, rien d'autre (aucune lecture d'event, ledger, posting).
+GRANT SELECT ON royalty_line TO cashless_platform;
+GRANT SELECT, INSERT ON royalty_contest_delay TO cashless_platform;
+GRANT UPDATE (days, updated_by, updated_at) ON royalty_contest_delay TO cashless_platform;
+GRANT SELECT, INSERT, DELETE ON closed_day TO cashless_platform;
+GRANT EXECUTE ON FUNCTION royalty_line_transition(uuid, text, uuid, text, date, text) TO cashless_platform;
 
 -- Politiques nominatives du rôle de la plateforme. Pour chaque table, une politique permissive ouvre sa portée et
 -- une politique restrictive la borne : les politiques tenant_* existantes valent pour tous les rôles, et sans la
@@ -131,7 +137,12 @@ BEGIN
     ('api_idempotency',  $q$operator_id IS NULL$q$,                              $q$operator_id IS NULL$q$),
     -- personnes de la plateforme et leurs attributions : contrôle du valideur
     ('app_user',         $q$operator_id IS NULL$q$,                              NULL),
-    ('role_assignment',  $q$operator_id IS NULL$q$,                              NULL)
+    ('role_assignment',  $q$operator_id IS NULL$q$,                              NULL),
+    -- mission 14i (§ 20, ADR-328) : lignes de redevance (lecture seule ; transition par fonction), délai de
+    -- contestation par prestataire (écrit par la plateforme), jours fermés (sans tenant)
+    ('royalty_line',          'true',                                            NULL),
+    ('royalty_contest_delay', 'true',                                            'true'),
+    ('closed_day',            'true',                                            'true')
   ) AS v(tbl, can_read, can_write)
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS platform_read ON %I', t.tbl);
@@ -1330,3 +1341,24 @@ GRANT EXECUTE ON FUNCTION check_issuance_coverage(uuid), desk_debt_writeoff_open
 -- -----------------------------------------------------------------------------------------------
 REVOKE ALL ON operator_email_settings FROM cashless_app;
 GRANT SELECT, INSERT, UPDATE ON operator_email_settings TO cashless_app;
+
+-- -----------------------------------------------------------------------------------------------
+-- 20. Mission 14i, lot WP02 (migrations 0112 à 0114 ; interfaces-lots §2 ; ADR-328).
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base) : l'agent qui l'a écrite ne la relit pas.
+-- Décision du porteur du 08/12/2026 (ADR-328), seuls écarts acceptés : première écriture du SUPERVISOR (prendre, clore
+-- un appel de son événement non CLOSED, par fonctions), nom du superviseur lu par le terminal (API), droit de la
+-- plateforme sur royalty_contest_delay, redevance sans écriture au grand livre. Aucun autre droit élargi.
+-- cashless_app : SELECT seulement sur stand_call, royalty_line, royalty_contest_delay (la RLS borne chaque ligne au
+-- prestataire de la session) ; écriture par les seules fonctions SECURITY DEFINER ; closed_day : aucun droit.
+-- cashless_platform : voir les ajouts nommés du § 2.2 (royalty_line en lecture, royalty_contest_delay en lecture et
+-- écriture, closed_day en lecture, insertion, suppression ; royalty_line_transition) et le bloc de politiques.
+-- Politique de suppression de closed_day (absente du bloc générique) ci-dessous.
+-- -----------------------------------------------------------------------------------------------
+REVOKE ALL ON stand_call, royalty_line, royalty_contest_delay, closed_day FROM cashless_app;
+GRANT SELECT ON stand_call, royalty_line, royalty_contest_delay TO cashless_app;
+GRANT EXECUTE ON FUNCTION stand_call_create(uuid, text, text), stand_call_cancel(uuid), stand_call_take(uuid, uuid),
+  stand_call_close(uuid, uuid, text), royalty_line_transition(uuid, text, uuid, text, date, text) TO cashless_app;
+DROP POLICY IF EXISTS platform_delete ON closed_day;
+DROP POLICY IF EXISTS platform_delete_bound ON closed_day;
+CREATE POLICY platform_delete ON closed_day FOR DELETE TO cashless_platform USING (true);
+CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO cashless_platform USING (true);

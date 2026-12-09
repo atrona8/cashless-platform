@@ -716,7 +716,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier
   à affichage unique, attendu par l'écran ORG-12 de la 14f ;
-- F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ;
+- F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ; **rapprochement de la redevance de la
+  plateforme** (lignes `royalty_line` de la 14i, payées hors système, avec le versement `payout` au bénéficiaire
+  `PLATFORM` : risque de double paiement, OP-N292, ADR-328) ;
 - G. Clôture par l'organisateur, `SETTLING` et `CLOSED` à deux, rappels et escalade ;
 - H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
   à tout moment dans le grand livre de l'app, héritée de B) ; reprend de la 14f le réglage `customer_app_mode` (déjà au
@@ -813,10 +815,20 @@ ADR des patchs renumérotés 243 à 306. Puis :
   frais (OPE-17), dépôts d'espèces en banque (ORG-23), portefeuille d'un festivalier (SUP-10), et actions du détail d'un
   terminal (levée du numéro `waiveSeqGap`, import du journal `importDeviceJournal`, SUP-04). Front seul : aucun ajout au
   contrat, aucun élargissement de droit ; tout écart de droit est soumis au porteur avant d'être codé.
+- **Back-office, cinq langues complètes et listes de choix (mission 14l, décision du porteur du 08/12/2026)** : tout
+  le back-office s'affiche en espagnol, italien et portugais comme en français et en anglais (textes des écrans, libellés
+  du menu, valeurs d'énumération, pages de connexion et messages d'erreur, y compris un message propre à chaque code
+  d'erreur du contrat au lieu de « Erreur CODE ») ; les champs dont la valeur appartient à un ensemble connu se
+  choisissent dans une liste au lieu d'être tapés : pays, devise, fuseau horaire, clé de réglage, et les identifiants
+  (événement, organisateur, commerçant, lot, point de vente, profil, contrat, personne…) tirés des lectures existantes.
+  Front seul, sans ajout au contrat.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
+- **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14l) : la portée d'un
+  rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
+  lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,

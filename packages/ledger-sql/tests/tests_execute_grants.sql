@@ -215,7 +215,10 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- 0103 : mission A, WP01 (lecture de l'interrupteur de la passerelle, ADR-308)
   'gateway_v2_enabled(uuid)',
   -- 0108 : mission J, WP03 (post-roles.sql §18) : couverture de l'émission et date d'ouverture du passage en créance
-  'check_issuance_coverage(uuid)', 'desk_debt_writeoff_open_at(uuid)'
+  'check_issuance_coverage(uuid)', 'desk_debt_writeoff_open_at(uuid)',
+  -- 0112 et 0113 : mission 14i, WP02 (post-roles.sql §20, ADR-328) : appels des stands et transition de la redevance
+  'stand_call_create(uuid,text,text)', 'stand_call_cancel(uuid)', 'stand_call_take(uuid,uuid)',
+  'stand_call_close(uuid,uuid,text)', 'royalty_line_transition(uuid,text,uuid,text,date,text)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -307,7 +310,9 @@ SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   'decide_approval_request(uuid,uuid,boolean,text)', 'platform_session()',
   -- mission 11b, WP01 (0101, post-roles.sql §15) : écriture des modèles de téléphone, rôle de plateforme seul
   'upsert_phone_model(text,text,text,date,uuid)', 'delete_phone_model(text,text,uuid)',
-  'normalize_phone_model(text)'
+  'normalize_phone_model(text)',
+  -- mission 14i, WP02 (post-roles.sql §2.2 et §20, ADR-328) : transition des lignes de redevance par la plateforme
+  'royalty_line_transition(uuid,text,uuid,text,date,text)'
 ]::text[]::regprocedure[]),
   'cashless_platform : liste exacte des fonctions exécutables');
 SELECT is(pg_temp.fns('cashless_tagkeys'), pg_temp.sigs(ARRAY[

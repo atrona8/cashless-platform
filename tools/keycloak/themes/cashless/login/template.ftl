@@ -10,7 +10,7 @@
        issus des messages cashlessBrandName et cashlessBrandTagline) puis <div class="cl-pane"> ;
     3. avant </body>, fermeture de </div> (cl-pane) et </div> (cl-split).
     4. (correctif du 2026-12-06, conformite COM-01) panneau de marque complet (marque Xaamga, encadres, pied) ;
-       dans l'en-tete de la page, la liste deroulante des langues est remplacee par une bascule FR | EN (liens vers
+       dans l'en-tete de la page, la liste deroulante des langues est remplacee par une bascule FR | EN | ES | IT | PT (liens vers
        locale.supported, memes URL que le parent) ; sous le formulaire, sur la seule page "login", le texte
        d'invitation (message cashlessInvitationHint).
   Aucune autre ligne n'est changee : messages (message.summary), <#nested "form">, <#nested "info">,
@@ -194,7 +194,12 @@
         <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
         <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
         <div class="${properties.kcLoginMainHeaderUtilities!} cl-lang" role="group" aria-label="${msg("languages")}">
-          <#list locale.supported?sort_by("languageTag")?reverse as l>
+          <#-- Ordre fixe du back-office (fr, en, es, it, pt) ; une langue du royaume hors de cette liste vient ensuite. -->
+          <#assign clOrder = ["fr", "en", "es", "it", "pt"]>
+          <#assign clLangs = []>
+          <#list clOrder as tag><#list locale.supported as l><#if l.languageTag == tag><#assign clLangs = clLangs + [l]></#if></#list></#list>
+          <#list locale.supported as l><#if !clOrder?seq_contains(l.languageTag)><#assign clLangs = clLangs + [l]></#if></#list>
+          <#list clLangs as l>
             <a href="${l.url}" lang="${l.languageTag}" title="${l.label}"
                class="cl-lang-item<#if l.languageTag == locale.currentLanguageTag> cl-lang-current</#if>"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?keep_before("-")?upper_case}</a>
           </#list>

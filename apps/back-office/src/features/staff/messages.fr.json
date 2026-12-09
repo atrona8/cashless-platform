@@ -50,5 +50,15 @@
   "new.confirm": "Créer la personne",
   "new.created": "Personne créée : {name}. Attribuez-lui maintenant un rôle.",
   "cancel": "Annuler",
-  "close": "Fermer"
+  "close": "Fermer",
+  "grant.pick.ORGANIZER": "Organisateur",
+  "grant.pick.EVENT": "Événement",
+  "grant.pick.MERCHANT": "Commerçant",
+  "grant.pick.placeholder": "Choisir dans la liste",
+  "grant.pick.loading": "Chargement de la liste…",
+  "grant.pick.empty": "Aucun élément à choisir pour cette portée.",
+  "grant.pick.capped": "Seuls les {count} premiers éléments sont listés. Si celui que vous cherchez manque, saisissez son identifiant.",
+  "grant.pick.error": "La liste n'a pas pu être lue ; saisissez l'identifiant de la portée.",
+  "grant.pick.manual": "Saisir l'identifiant à la main",
+  "grant.pick.fromList": "Choisir dans la liste"
 }

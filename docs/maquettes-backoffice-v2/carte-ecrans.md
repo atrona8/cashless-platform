@@ -11,14 +11,14 @@
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
 | COM Communs | 3 | 4 | 1 | 8 |
-| PLT Plateforme | 5 | 2 | 4 | 11 |
+| PLT Plateforme | 7 | 2 | 2 | 11 |
 | OPE Prestataire | 10 | 1 | 5 | 16 |
 | ORG Organisateur | 16 | 3 | 3 | 22 |
-| SUP Superviseur | 3 | 3 | 3 | 9 |
+| SUP Superviseur | 5 | 2 | 2 | 9 |
 | MCH Commerçant | 5 | 1 | 2 | 8 |
-| **Total maquettes** | 42 | 14 | 18 | 74 |
+| **Total maquettes** | 46 | 13 | 15 | 74 |
 
-Entrées hors maquette (pages servies sans écran équivalent) : 14.
+Entrées hors maquette (pages servies sans écran équivalent) : 15.
 
 ## COM Communs
 
@@ -43,8 +43,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 14.
 | PLT-04 | Nouvelle version du contrat plateforme–prestataire | servi | — | `createPlatformContractVersion` | — |
 | PLT-05 | Profils de législation | servi | `/[locale]/jurisdictions` | `listJurisdictionProfiles`, `getJurisdictionProfile`, `createJurisdictionProfile` | — |
 | PLT-06 | Nouvelle version d’un profil de législation | servi | — | `createJurisdictionProfileVersion` | — |
-| PLT-07 | Redevance : versements à valider | manquant | — | — | opération absente du contrat : versements de redevance à valider ou bloquer |
-| PLT-08 | Calendriers des jours ouvrés | manquant | — | — | opération absente du contrat : calendriers de jours ouvrés |
+| PLT-07 | Redevance : versements à valider | servi | `/[locale]/platform/royalty` | `listRoyaltyLines`, `validateRoyaltyLine`, `blockRoyaltyLine`, `unblockRoyaltyLine`, `getRoyaltyContestDelay`, `setRoyaltyContestDelay` | — |
+| PLT-08 | Calendriers des jours ouvrés | servi | `/[locale]/platform/closed-days` | `listClosedDays`, `addClosedDay`, `removeClosedDay` | — |
 | PLT-09 | Identité et SMS | partiel | `/[locale]/platform/identity` | `getPlatformIdentitySettings` | compte SMS par prestataire absent (OP-N287) |
 | PLT-10 | Administrateurs de la plateforme | manquant | — | `grantRole`, `revokeRole` | aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner |
 | PLT-11 | Dette du guichet | manquant | — | `getDeskDebt`, `requestDeskDebtWriteoff` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
@@ -101,8 +101,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 14.
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| SUP-01 | Poste de supervision | partiel | `/[locale]/supervision` | `listDevices`, `listEventBlockedVendors` | appels des stands : opération absente du contrat (mission 14i) |
-| SUP-02 | Appel d’un stand | manquant | — | — | opération absente du contrat : appels des stands (prise en charge, clôture) |
+| SUP-01 | Poste de supervision | servi | `/[locale]/supervision` | `listDevices`, `listEventBlockedVendors`, `listEventStandCalls` | — |
+| SUP-02 | Appel d’un stand | servi | `/[locale]/supervision/calls/[callId]` | `getStandCall`, `takeStandCall`, `closeStandCall` | — |
 | SUP-03 | Terminaux de l’événement | servi | — | `listDevices` | — |
 | SUP-04 | Détail d’un terminal | partiel | `/[locale]/devices/[deviceId]` | `getDevice`, `suspendDevice`, `revokeDevice`, `reactivateDevice` | demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis |
 | SUP-06 | Bracelet : recherche et sortie de liste noire | partiel | — | `searchMedia`, `requestMediaReinstatement` | servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur |
@@ -142,13 +142,13 @@ Entrées hors maquette (pages servies sans écran équivalent) : 14.
 | BO-12 | Finances d'un événement | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
 | BO-13 | Session de caisse | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
 | BO-14 | Mes événements | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
+| BO-15 | Redevance de la plateforme (vue du prestataire) | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | main 26 (OPE) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 
 Liste dédoublonnée des manques, avec les écrans concernés.
 
 - agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) (PLT-01)
-- appels des stands : opération absente du contrat (mission 14i) (SUP-01)
 - aucune opération de demande d'annulation de vente identifiée dans le contrat (SUP-08)
 - aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise (MCH-08)
 - aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner (COM-08)
@@ -163,9 +163,6 @@ Liste dédoublonnée des manques, avec les écrans concernés.
 - le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
 - lecture croisée de l'audit par la plateforme absente (mission P, OP-N286) (COM-06)
 - liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran (OPE-12)
-- opération absente du contrat : appels des stands (prise en charge, clôture) (SUP-02)
-- opération absente du contrat : calendriers de jours ouvrés (PLT-08)
-- opération absente du contrat : versements de redevance à valider ou bloquer (PLT-07)
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)
 - servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur (SUP-06)
 - servi par le serveur d'identité (thème Keycloak, lot 10) (COM-01, COM-02)

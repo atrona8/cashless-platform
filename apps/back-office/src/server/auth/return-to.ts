@@ -1,7 +1,7 @@
 // Sécurité : `returnTo` n'accepte qu'un chemin relatif du site (pas de redirection ouverte, pas de boucle).
 // À faire relire par une personne.
 
-import type { Locale } from '@/lib/i18n/locales';
+import { LOCALE_PREFIX, isLocale, type Locale } from '@/lib/i18n/locales';
 
 const MAX_LENGTH = 512;
 // eslint-disable-next-line no-control-regex -- on refuse justement les caractères de contrôle
@@ -36,4 +36,16 @@ export function safeReturnTo(value: string | null, locale: Locale): string {
     return fallback;
   }
   return value;
+}
+
+/**
+ * Langue choisie sur la page de connexion (claim `locale` de l'id_token vérifié) appliquée au chemin de retour déjà
+ * validé par `safeReturnTo`. Seule une langue de la liste fermée remplace le préfixe ; tout le reste du chemin est
+ * gardé tel quel. Claim absent, inconnu ou chemin sans préfixe de langue : chemin inchangé.
+ */
+export function withLoginLocale(returnTo: string, claim: unknown): string {
+  if (typeof claim !== 'string') return returnTo;
+  const tag = claim.toLowerCase().split(/[-_]/)[0] ?? '';
+  if (!isLocale(tag) || !LOCALE_PREFIX.test(returnTo)) return returnTo;
+  return returnTo.replace(LOCALE_PREFIX, `/${tag}`);
 }

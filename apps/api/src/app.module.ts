@@ -33,6 +33,7 @@ import { OfflinePolicyModule } from './offline/policy/offline-policy.module';
 import { PspConfigurationsModule } from './psp-configurations/psp-configurations.module';
 import { PspModule } from './psp/psp.module';
 import { ReversalsModule } from './reversals/reversals.module';
+import { RoyaltyModule } from './royalty/royalty.module';
 import { KycModule } from './kyc/kyc.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
 import { UsersModule } from './identity/users/users.module';
@@ -41,6 +42,7 @@ import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
 import { PayoutsModule } from './payouts/payouts.module';
+import { StandCallsModule } from './stand-calls/stand-calls.module';
 import { StatementsModule } from './statements/statements.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { VendorPinModule } from './vendor-pin/vendor-pin.module';
@@ -48,6 +50,7 @@ import { VendorsModule } from './vendors/vendors.module';
 import { MeModule } from './customer-app/me.module';
 import { RequestIdMiddleware } from './http/request-id.middleware';
 import { PlatformModule } from './organization/platform/platform.module';
+import { ClosedDaysModule } from './platform/closed-days/closed-days.module';
 import { TenantModule } from './organization/tenant/tenant.module';
 import { WorkerRegistry } from './processes/worker';
 
@@ -65,6 +68,7 @@ import { WorkerRegistry } from './processes/worker';
     // Mission configuration-parties-evenements : cœur de la configuration, puis routes dans l'ordre des dépendances.
     ConfigurationCoreModule,
     PlatformModule,
+    ClosedDaysModule,
     TenantModule,
     EventsModule,
     // Moteur d'écritures branché sur la configuration réelle (SqlConfigResolver).
@@ -99,6 +103,8 @@ import { WorkerRegistry } from './processes/worker';
     WebhooksModule,
     ChargebacksModule,
     PayoutsModule,
+    // Mission 14i (lot WP04) : redevance de la plateforme.
+    RoyaltyModule,
     // Mission 7 (lot WP18) : réception des lots hors ligne.
     OfflineBatchesModule,
     // Mission 7 (lot WP20) : levée de trou de séquence et import du journal d'un terminal révoqué.
@@ -109,6 +115,7 @@ import { WorkerRegistry } from './processes/worker';
     // Mission 9b (lot WP07) : étapes de clôture et soldes restants.
     ClosingModule,
     // Mission 9b (lot WP13) : relevés des parties, relevé du festivalier, export comptable.
+    StandCallsModule,
     StatementsModule,
     // Mission 11b (lot WP07) : liste et classement des anomalies du back-office.
     AnomaliesModule,

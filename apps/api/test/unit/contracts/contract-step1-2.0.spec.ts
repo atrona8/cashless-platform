@@ -6,13 +6,16 @@ import { parse } from 'yaml';
 import { withoutContractStep1 } from './gateway-v2-strip';
 import { withoutMission14f } from './mission-14f-strip';
 import { withoutMission14h } from './mission-14h-strip';
+import { withoutMission14i } from './mission-14i-strip';
 
 type Obj = { [key: string]: unknown };
 const ROOT = join(__dirname, '../../../../..');
 // Mission 14f (fusionnée après) : ses codes suivent ceux de l'étape 1 ; ils sont retirés d'abord.
 const spec = withoutMission14f(
   withoutMission14h(
-    parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')) as never,
+    withoutMission14i(
+      parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')) as never,
+    ),
   ),
 ) as Obj;
 const schemas = (doc: Obj): Obj => (doc.components as Obj).schemas as Obj;

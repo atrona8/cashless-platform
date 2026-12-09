@@ -335,6 +335,23 @@ describe('retour de Keycloak', () => {
     expect(m.authorizationCodeGrant).not.toHaveBeenCalled();
   });
 
+  it('langue choisie sur la page de connexion (claim locale) : le retour suit cette langue', async () => {
+    m.authorizationCodeGrant.mockResolvedValueOnce(
+      tokenResponse({ claims: () => ({ sub: 'user-sub-1', locale: 'pt' }) }) as never,
+    );
+    const { res } = await loginThenCallback('/fr/events');
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/pt/events`);
+  });
+
+  it('claim locale hors liste : le retour garde la langue de départ', async () => {
+    m.authorizationCodeGrant.mockResolvedValueOnce(
+      tokenResponse({ claims: () => ({ sub: 'user-sub-1', locale: 'de' }) }) as never,
+    );
+    const { res } = await loginThenCallback('/fr/events');
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/fr/events`);
+  });
+
   it('returnTo hostile : redirection vers /fr', async () => {
     for (const hostile of ['//evil.com', 'https://evil.com/x', '/\\evil.com']) {
       const { res } = await loginThenCallback(hostile);

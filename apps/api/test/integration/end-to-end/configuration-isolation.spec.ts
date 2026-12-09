@@ -12,6 +12,7 @@ import { createApiConfigFixture, type ApiConfigFixture } from '../../scenario/ap
 import { createTestApp } from '../../support/app';
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
+import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import { MISSION_9B_OPERATIONS } from '../../support/mission-9b-operations';
 import { withOwner } from '../../support/db';
@@ -49,6 +50,9 @@ function missionRoutes(): Route[] {
       // rôle 403 légitime) ont leurs cas dans `backoffice-isolation-cases/` et `x-roles-cases/`, balayés par
       // `backoffice-isolation.spec.ts`. Le reste du contrôle est inchangé.
       .filter((method) => !MISSION_14H_OPERATIONS.includes(operations[method]!.operationId))
+      // Mission 14i : dix-neuf opérations ajoutées (appels des stands, redevance, jours fermés), liste figée ; leurs
+      // cas d'isolement sont dans `backoffice-isolation-cases/` (personnel) et les balayages du terminal (`DEVICE`).
+      .filter((method) => !MISSION_14I_OPERATIONS.includes(operations[method]!.operationId))
       .map((method) => ({ method, path, operationId: operations[method]!.operationId })),
   );
 }

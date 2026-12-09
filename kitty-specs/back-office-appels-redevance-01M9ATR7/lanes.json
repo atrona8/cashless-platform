@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-appels-redevance-01M9ATR7",
+  "mission_id": "01M9ATR72D5DCJDDYAC9PJ9JNY",
+  "mission_branch": "kitty/mission-back-office-appels-redevance-01M9ATR7",
+  "target_branch": "feat/back-office-appels-redevance",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "apps/api/src/audit/audit.service.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts",
+        "apps/api/test/support/mission-14i-operations.ts",
+        "apps/api/test/unit/contracts/**",
+        "apps/api/test/unit/contracts/mission-14i-strip.ts",
+        "apps/back-office/src/generated/operation-roles.ts",
+        "apps/back-office/src/lib/api/types.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/test/server/bff/added-14i.ts",
+        "apps/back-office/test/server/bff/operations-*.test.ts",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0112_stand_calls.sql",
+        "packages/ledger-sql/migrations/0113_royalty_lines.sql",
+        "packages/ledger-sql/migrations/0114_closed_days.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_14i_*.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/stand-calls/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/stand-calls.cases.ts",
+        "apps/api/test/integration/stand-calls/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/royalty/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/royalty.cases.ts",
+        "apps/api/test/integration/royalty/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/platform/closed-days/**",
+        "apps/api/test/integration/closed-days/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/closed-days.cases.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/supervision/calls/**",
+        "apps/back-office/src/features/supervision/**",
+        "apps/back-office/test/ui/supervision/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/platform/royalty/**",
+        "apps/back-office/src/app/[locale]/(staff)/royalty/**",
+        "apps/back-office/src/features/royalty/**",
+        "apps/back-office/test/ui/royalty/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/platform/closed-days/**",
+        "apps/back-office/src/features/closed-days/**",
+        "apps/back-office/test/ui/closed-days/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/end-to-end/x-roles-cases/14i-cases.ts",
+        "apps/back-office/src/lib/nav/screen-map.json",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md",
+        "tools/demo-data/seed-14i-demo.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f",
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 2
+    }
+  ],
+  "computed_at": "2026-12-08T13:48:28.821586+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "24e7738fde8df9eb4939bbee253cb471e1af20aa"
+}

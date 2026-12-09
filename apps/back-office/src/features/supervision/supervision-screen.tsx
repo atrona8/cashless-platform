@@ -11,6 +11,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
 import { SUPERVISION_MESSAGES } from './messages';
+import { StandCallsCard } from './stand-calls-card';
 import { useSupervisorEvents } from './use-supervisor-event';
 
 type Device = components['schemas']['DeviceAdmin'];
@@ -42,23 +43,26 @@ function Cards({ eventId }: { eventId: string }) {
   const locale = useLocale();
   const { can } = useStaff();
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      {can('listDevices') ? <DevicesCard eventId={eventId} /> : null}
-      <BlockedCard eventId={eventId} />
-      {can('searchMedia') ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('card.wristbands')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-3 text-sm text-ink2">{t('card.wristbands.text')}</p>
-            <Link className={LINK} href={`/${locale}/search`}>
-              {t('card.wristbands.link')}
-            </Link>
-          </CardContent>
-        </Card>
-      ) : null}
-    </div>
+    <>
+      {can('listEventStandCalls') ? <StandCallsCard eventId={eventId} /> : null}
+      <div className="grid gap-4 lg:grid-cols-3">
+        {can('listDevices') ? <DevicesCard eventId={eventId} /> : null}
+        <BlockedCard eventId={eventId} />
+        {can('searchMedia') ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('card.wristbands')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-3 text-sm text-ink2">{t('card.wristbands.text')}</p>
+              <Link className={LINK} href={`/${locale}/search`}>
+                {t('card.wristbands.link')}
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
+      </div>
+    </>
   );
 }
 

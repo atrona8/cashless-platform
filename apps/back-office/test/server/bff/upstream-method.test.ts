@@ -23,6 +23,9 @@ const UPSTREAM_14E = {
   setEventOfflinePolicy: 'PUT',
   setDeviceOfflinePolicy: 'PUT',
   setOperatorEmailSettings: 'PUT',
+  // 14i : un PUT et le seul DELETE du relais (reçu en POST sans corps).
+  setRoyaltyContestDelay: 'PUT',
+  removeClosedDay: 'DELETE',
 } as const;
 
 const mockToken = getAccessToken as jest.Mock;
@@ -90,11 +93,14 @@ describe('méthode envoyée à l’API (upstream)', () => {
     async (name, method) => {
       const op = BFF_OPERATIONS[name as keyof typeof UPSTREAM_14E] as BffOperation;
       expect(op.method).toBe('POST');
-      const res = await route.POST(request(name, idsQs(op)), ctx(name));
+      const res = await route.POST(
+        request(name, idsQs(op), 'POST', op.body === 'none' ? null : '{}'),
+        ctx(name),
+      );
       expect(res.status).toBe(200);
       const [url, init] = fetchMock.mock.calls[0];
       expect(init.method).toBe(method);
-      expect(init.body).toBe('{}');
+      expect(init.body).toBe(op.body === 'none' ? undefined : '{}');
       expect(init.headers['Idempotency-Key']).toBe(KEY);
       expect(url).toContain(API);
     },
@@ -117,7 +123,7 @@ describe('méthode envoyée à l’API (upstream)', () => {
     }
   });
 
-  it('seules quatre entrées portent upstream', () => {
+  it('seules les entrées de la liste portent upstream', () => {
     const names = Object.entries(BFF_OPERATIONS)
       .filter(([, o]) => 'upstream' in o)
       .map(([n]) => n)
@@ -142,7 +148,7 @@ describe('le navigateur ne peut pas envoyer PATCH ni PUT', () => {
     expect(Object.keys(route).sort()).toEqual(['GET', 'POST', 'dynamic']);
   });
 
-  it.each(['PATCH', 'PUT'])('un %s vers le relais n’a pas de gestionnaire', (method) => {
+  it.each(['PATCH', 'PUT', 'DELETE'])('un %s vers le relais n’a pas de gestionnaire', (method) => {
     expect((route as Record<string, unknown>)[method]).toBeUndefined();
   });
 
