@@ -13,7 +13,8 @@
 //
 // Réglages (option, sinon variable d'environnement, sinon défaut) : --port / CI_LOCAL_PORT (55433),
 // --conteneur / CI_LOCAL_CONTENEUR (cashless-ci-local), --image / CI_LOCAL_IMAGE (image du service `postgres` du
-// workflow), --max-connexions / CI_LOCAL_MAX_CONNEXIONS (300), CI_LOCAL_PG_BIN (dossier de psql et createdb, sinon
+// workflow), --max-connexions / CI_LOCAL_MAX_CONNEXIONS (300), --jest-workers / CI_LOCAL_JEST_WORKERS (2),
+// CI_LOCAL_PG_BIN (dossier de psql et createdb, sinon
 // cherché dans le PATH et les emplacements usuels de macOS et de Linux). La vérification tourne d'elle-même avant
 // une tranche qui commence à l'étape 1.
 //
@@ -68,6 +69,12 @@ const IMAGE = reglage(
 );
 const PG_MAJEURE = (IMAGE.match(/:(\d+)/) ?? [])[1] ?? '17';
 const MAX_CONNEXIONS = String(reglage('--max-connexions', 'CI_LOCAL_MAX_CONNEXIONS', '300'));
+/**
+ * Processus Jest (JEST_MAX_WORKERS, lu par jest.preset.cjs). Le runner de GitHub a 2 cœurs (Jest y prend 1 processus) ;
+ * sans limite, un poste à 8 cœurs en lance 7 et des suites cèdent à la charge (délais de 5 s, comptages sur la base
+ * partagée). 2 approche le runner tout en tenant la tranche du Jest complet sous 45 min.
+ */
+const JEST_WORKERS = String(reglage('--jest-workers', 'CI_LOCAL_JEST_WORKERS', '2'));
 
 /** Adresse du workflow → poste. */
 export function versPoste(valeur) {
@@ -82,8 +89,25 @@ export function environnement(workflow, etape, base = process.env) {
   env.PGHOST = '127.0.0.1';
   env.PGPORT = PORT;
   env.M8_PG_CONTAINER = CONTENEUR;
+  env.JEST_MAX_WORKERS = JEST_WORKERS;
   return env;
 }
+
+/** Bases que crée une étape (`createdb [-O rôle] nom`) : effacées avant de la (re)jouer, comme sur un serveur neuf. */
+export function basesCreees(run) {
+  return [...String(run).matchAll(/\bcreatedb\s+(?:-O\s+\S+\s+)?([A-Za-z_][\w]*)/g)].map(
+    (m) => m[1],
+  );
+}
+
+/**
+ * Mesures de capacité dont le seuil dépend de la machine (NFR-004 : instantané de 50 000 bracelets en 30 s, délai de
+ * production des rôles de la base). Sur un poste plus lent que le runner (Mac Intel, base dans une VM de 3 Go, constat
+ * du 09/12/2026), l'échec est signalé comme tel : il compte toujours comme un échec, jamais comme un succès.
+ */
+export const MESURES_DE_CAPACITE = [/Latence des lots et des snapshots hors ligne/];
+export const estMesureDeCapacite = (etape) =>
+  MESURES_DE_CAPACITE.some((m) => m.test(etape.name ?? ''));
 
 /** Étape propre au runner GitHub : elle nomme le conteneur du service. */
 export const propreAuRunner = (etape) => /\$\{\{\s*job\.services/.test(etape.run ?? '');
@@ -317,6 +341,18 @@ function principal() {
       resume.push(`${i} sautée   ${etape.name}`);
       continue;
     }
+    // Rejouer une tranche sur le même conteneur : les bases que l'étape crée sont d'abord effacées.
+    for (const base of basesCreees(etape.run))
+      spawnSync('docker', [
+        'exec',
+        CONTENEUR,
+        'dropdb',
+        '-U',
+        'postgres',
+        '--if-exists',
+        '--force',
+        base,
+      ]);
     const env = environnement(workflow, etape);
     const ajouts = readFileSync(githubPath, 'utf8').split('\n').filter(Boolean);
     // psql et createdb du poste, après les relais du conteneur.
@@ -339,7 +375,10 @@ function principal() {
     const ok = r.status === 0;
     console.log(`${ok ? 'ok' : 'ÉCHEC'} (${duree} s)`);
     resume.push(
-      `${i} ${ok ? 'ok    ' : 'ÉCHEC '} ${String(duree).padStart(5)} s  ${etape.name}${ok ? '' : `  → ${log}`}`,
+      `${i} ${ok ? 'ok    ' : 'ÉCHEC '} ${String(duree).padStart(5)} s  ${etape.name}${ok ? '' : `  → ${log}`}` +
+        (!ok && estMesureDeCapacite(etape)
+          ? '\n         (mesure de capacité de la machine : comparer avec la même étape sur GitHub avant de conclure)'
+          : ''),
     );
     if (!ok) echec = true;
   }

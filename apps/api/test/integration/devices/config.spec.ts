@@ -35,6 +35,10 @@ type DeviceConfig = components['schemas']['DeviceConfig'];
 
 const LATENCY_CALLS = 200;
 const P95_MS = 200;
+// Délai du test cohérent avec le seuil mesuré : 200 appels à p95 ≤ 200 ms tiennent dans LATENCY_CALLS × P95_MS. Le
+// délai par défaut de Jest (5 s, soit 25 ms par appel) coupait le test avant la mesure sur un poste plus lent
+// (09/12/2026) ; le contrôle du p95 reste celui de NFR-009.
+const LATENCY_TIMEOUT_MS = LATENCY_CALLS * P95_MS + 10_000;
 /** `SKIP_LATENCY=1` (passe parallèle) : mesure écartée, lancée seule ensuite (jest.config.cjs). */
 const latency = process.env.SKIP_LATENCY ? it.skip : it;
 
@@ -391,5 +395,6 @@ describe('configuration servie aux terminaux (T079, T080, T082)', () => {
       }
       expect(p95(durations)).toBeLessThanOrEqual(P95_MS);
     },
+    LATENCY_TIMEOUT_MS,
   );
 });
