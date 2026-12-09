@@ -1,0 +1,102 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-09T12:30:13.966540Z",
+      "decision_id": "01M9DCGTYE9Q9TDCJ2BMRZ2HCW",
+      "final_answer": "Liste g\u00e9n\u00e9r\u00e9e depuis le code, tenue par un test",
+      "input_key": "audit_filter_source",
+      "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+      "mission_slug": "back-office-finition-01M9DCFY",
+      "opened_by": "cli",
+      "options": [
+        "Liste g\u00e9n\u00e9r\u00e9e depuis le code, tenue par un test",
+        "Lecture ajout\u00e9e au contrat",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Source des listes d'actions et de types d'objet des filtres du journal d'audit (le contrat ne les \u00e9num\u00e8re pas)",
+      "rationale": null,
+      "resolved_at": "2026-12-09T12:31:39.350888Z",
+      "resolved_by": null,
+      "slot_key": "specify.audit.filter-source",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-09T12:31:48.941045Z",
+      "decision_id": "01M9DCKQPCKVD6DZSPY6C6MPPN",
+      "final_answer": "Copie tenue par un test contre le catalogue de l API",
+      "input_key": "settings_catalog_source",
+      "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+      "mission_slug": "back-office-finition-01M9DCFY",
+      "opened_by": "cli",
+      "options": [
+        "Copie tenue par un test contre le catalogue de l API",
+        "Lecture ajout\u00e9e au contrat",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Source du catalogue des r\u00e9glages pour le formulaire des configurations",
+      "rationale": null,
+      "resolved_at": "2026-12-09T12:32:53.683270Z",
+      "resolved_by": null,
+      "slot_key": "specify.config.catalog-source",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-09T12:33:01.772821Z",
+      "decision_id": "01M9DCNYTCPK34ACM6ZEES8X3W",
+      "final_answer": "Agents, relus par un agent distinct avec glossaire commun ; relecture native consign\u00e9e en point ouvert avant production",
+      "input_key": "translation_review",
+      "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+      "mission_slug": "back-office-finition-01M9DCFY",
+      "opened_by": "cli",
+      "options": [
+        "Agents, relus par un agent distinct, relecture humaine apr\u00e8s fusion",
+        "Agents, relecture humaine avant fusion",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Qui traduit es, it, pt et quelle relecture avant fusion",
+      "rationale": null,
+      "resolved_at": "2026-12-09T12:34:32.856009Z",
+      "resolved_by": null,
+      "slot_key": "specify.i18n.translation-quality",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-09T12:34:41.628114Z",
+      "decision_id": "01M9DCS0AWNFKHK8QQWYP9VEQV",
+      "final_answer": "Champs existants seulement (titulaire, nom de r\u00e9f\u00e9rence, auteur, approbateur, dates, identifiant court)",
+      "input_key": "psp_config_label",
+      "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+      "mission_slug": "back-office-finition-01M9DCFY",
+      "opened_by": "cli",
+      "options": [
+        "Champs existants seulement",
+        "Libell\u00e9 libre ajout\u00e9 au contrat",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Distinguer deux configurations PSP d un m\u00eame moyen : champs existants seulement ou libell\u00e9 ajout\u00e9 au contrat",
+      "rationale": null,
+      "resolved_at": "2026-12-09T12:35:42.508375Z",
+      "resolved_by": null,
+      "slot_key": "specify.psp.label",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
+  "version": 1
+}
