@@ -121,7 +121,7 @@ function ApprovalsList() {
   const now = Date.now();
   const rows = list.items.filter((a) => {
     if (!onEvent(a, eventId.trim())) return false;
-    if (view === 'toValidate') return canDecide(a, myId, staff.can, now);
+    if (view === 'toValidate') return canDecide(a, myId, staff.can, now, staff.roles);
     if (view === 'mine') return a.requested_by === myId;
     return a.status !== 'PENDING';
   });
@@ -222,7 +222,7 @@ function ApprovalsList() {
               key: 'status',
               header: t('col.status'),
               cell: (a) =>
-                canDecide(a, myId, staff.can, now) ? (
+                canDecide(a, myId, staff.can, now, staff.roles) ? (
                   <Badge tone="gold">{t('badge.toValidate')}</Badge>
                 ) : (
                   <Badge tone={STATUS_TONES[a.status] ?? 'neutral'}>

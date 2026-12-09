@@ -11,6 +11,9 @@ import { ApprovalsScreen } from '@/features/approvals/approvals-screen';
 import { navigationSpies } from '../support/navigation';
 import { makeProfile, renderWithShell } from '../support/render';
 
+// Les demandes de ces tests (levée de trou de séquence, versement, dépôt) se décident par ces rôles (SPEC §3.2).
+const ROLES = ['SUPERVISOR', 'ORGANIZER_ADMIN'] as const;
+
 /** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
 async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
   await userEvent.click(screen.getByRole('combobox', { name }));
@@ -73,7 +76,7 @@ const link = (name: string) => screen.queryByRole('link', { name });
 
 describe('onglets de la liste des demandes', () => {
   it('« À valider » : demandes en attente décidables par la personne, statut PENDING demandé', async () => {
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     expect(
       await screen.findByRole('link', { name: 'Renonciation à un trou de séquence' }),
     ).toBeVisible();
@@ -86,7 +89,7 @@ describe('onglets de la liste des demandes', () => {
   });
 
   it('« Mes demandes » : seulement celles de la personne, avec la limite du contrat dite à l écran', async () => {
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     await screen.findByRole('link', { name: 'Renonciation à un trou de séquence' });
     await tab('Mes demandes');
     expect(await screen.findByRole('link', { name: 'Versement' })).toBeVisible();
@@ -99,7 +102,7 @@ describe('onglets de la liste des demandes', () => {
   });
 
   it('« Décidées » : les demandes qui ne sont plus en attente', async () => {
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     await screen.findByRole('link', { name: 'Renonciation à un trou de séquence' });
     await tab('Décidées');
     expect(await screen.findByRole('link', { name: "Dépôt d'espèces" })).toBeVisible();
@@ -108,7 +111,7 @@ describe('onglets de la liste des demandes', () => {
   });
 
   it('filtre action envoyé à l API ; filtre événement sur les pages chargées', async () => {
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     await screen.findByRole('link', { name: 'Renonciation à un trou de séquence' });
     await tab('Décidées');
     expect(await screen.findByRole('link', { name: "Dépôt d'espèces" })).toBeVisible();

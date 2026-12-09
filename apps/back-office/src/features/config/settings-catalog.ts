@@ -125,3 +125,17 @@ export function notAllowedInProduction(key: string, value: unknown): boolean {
   const allowed = PRODUCTION_VALUES[key];
   return allowed !== undefined && !allowed.includes(String(value));
 }
+
+/**
+ * Rôle qui règle la clé à ce niveau (`regulatingRole` de l'API) : la plateforme et le prestataire règlent leur propre
+ * niveau ; en dessous, le rôle désigné par le catalogue. Une clé réglée par un rôle que la personne ne tient pas
+ * répond 403 (« qui règle quoi »).
+ */
+export function regulatingRole(
+  entry: CatalogEntry,
+  level: ConfigLevelName,
+): 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' {
+  if (level === 'platform') return 'PLATFORM_ADMIN';
+  if (level === 'operator') return 'OPERATOR_ADMIN';
+  return entry.setBy;
+}

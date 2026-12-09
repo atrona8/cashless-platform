@@ -339,8 +339,9 @@ describe('configuration', () => {
 
   it("403 au niveau organisateur : message dédié, rien n'est écrit", async () => {
     serve({ organizer: { spend_order: 'PAID_FIRST' } });
+    // Les deux rôles : la clé est modifiable à l'écran ; le 403 vient d'un organisateur dont on n'a pas le rôle.
     renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
-      roles: ['OPERATOR_ADMIN'],
+      roles: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
     });
     await screen.findByText(/Version en vigueur : 3/);
     await choose('Ordre de dépense', 'Promotionnel');
@@ -352,6 +353,21 @@ describe('configuration', () => {
     ).toBeInTheDocument();
     expect(post.mock.calls[0][0]).toBe('createOrganizerConfigVersion');
     expect(post.mock.calls[0][1]).toEqual({ operator_id: DEMO_OPERATOR_ID, organizer_id: ORG });
+  });
+
+  it("niveau organisateur : une clé réglée par l'organisateur est en lecture seule pour le prestataire, avec la raison", async () => {
+    serve({ organizer: { spend_order: 'PAID_FIRST' } });
+    renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
+      roles: ['OPERATOR_ADMIN'],
+    });
+    await screen.findByText(/Version en vigueur : 3/);
+    expect(field('Ordre de dépense')).toBeDisabled();
+    expect(
+      screen.getByText(
+        "Réglage réservé à l'administrateur de l'organisateur : lecture seule pour vous.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Retirer' })).toBeNull();
   });
 
   it("niveau organisateur : liste des organisateurs, sélection reflétée dans l'URL", async () => {

@@ -20,7 +20,8 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { FeeRuleForm, type FeeRule, type FormResult } from './fee-rule-form';
 import { FEE_RULES_MESSAGES, enumLabel } from './messages';
-import { FEE_SCOPES } from './purposes';
+import { FEE_SCOPES, canReplaceScope } from './purposes';
+import { ObjectLabel } from '@/components/object-label';
 import { ScopePicker } from './scope-picker';
 
 const ALL = 'ALL';
@@ -37,7 +38,7 @@ function FeeRules() {
   const t = useT(FEE_RULES_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
-  const { can, operatorId } = useStaff();
+  const { can, operatorId, roles } = useStaff();
   const [scopeType, setScopeType] = useState<string>(ALL);
   const [scopeId, setScopeId] = useState<string | null>(null);
   const params: Record<string, string | undefined> = { operator_id: operatorId || undefined };
@@ -135,7 +136,16 @@ function FeeRules() {
             {
               key: 'scope',
               header: t('col.scope'),
-              cell: (r) => `${enumLabel(t, 'scope', r.scope_type)} · ${r.scope_id.slice(0, 8)}`,
+              cell: (r) => (
+                <>
+                  {enumLabel(t, 'scope', r.scope_type)} ·{' '}
+                  {r.scope_type === 'EVENT' ? (
+                    <ObjectLabel type="event" id={r.scope_id} />
+                  ) : (
+                    <span title={r.scope_id}>{r.scope_id.slice(0, 8)}</span>
+                  )}
+                </>
+              ),
             },
             { key: 'payer', header: t('col.payer'), cell: (r) => r.payer_purpose },
             {
@@ -164,7 +174,7 @@ function FeeRules() {
               key: 'actions',
               header: t('col.actions'),
               cell: (r) =>
-                !r.valid_to && can('replaceFeeRule') ? (
+                !r.valid_to && can('replaceFeeRule') && canReplaceScope(roles, r.scope_type) ? (
                   <Button
                     size="sm"
                     variant="secondary"

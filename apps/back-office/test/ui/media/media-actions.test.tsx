@@ -38,6 +38,7 @@ describe('actions sur un bracelet', () => {
   it('perte : corps { reason } seul, puis récupération sans aucun corps', async () => {
     post.mockResolvedValue(detail('SUSPENDED'));
     await open('Déclarer perdu', { roles: ['CASHIER'] });
+    get.mockResolvedValue(detail('SUSPENDED'));
     confirm();
     expect(await screen.findByText('Ce champ est obligatoire.')).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
@@ -52,7 +53,8 @@ describe('actions sur un bracelet', () => {
     ]);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Marquer récupéré' }));
+    // La fiche relue montre le bracelet suspendu : seule alors la récupération est possible (statut de départ).
+    fireEvent.click(await screen.findByRole('button', { name: 'Marquer récupéré' }));
     expect(dialog().querySelector('textarea')).toBeNull();
     expect(dialog().textContent).toMatch(/REACTIVATE/);
     confirm();
@@ -78,13 +80,26 @@ describe('actions sur un bracelet', () => {
     expect(detailReads()).toBe(1); // aucun rechargement : rien n'a changé
   });
 
-  it('SUPERVISOR voit les quatre actions, CASHIER ni liste noire ni réintégration', async () => {
-    const r = renderWithShell(<MediaDetail mediaId={ID} />, { roles: ['SUPERVISOR'] });
-    await screen.findByRole('button', { name: 'Mettre en liste noire' });
-    for (const n of ['Déclarer perdu', 'Marquer récupéré', 'Demander la réintégration']) {
-      expect(screen.getByRole('button', { name: n })).toBeInTheDocument();
-    }
-    r.unmount();
+  it('actions offertes selon le statut du bracelet (passages que la base autorise) et le rôle', async () => {
+    const offered = async (status: string) => {
+      get.mockResolvedValue(detail(status));
+      const r = renderWithShell(<MediaDetail mediaId={ID} />, { roles: ['SUPERVISOR'] });
+      await screen.findByRole('heading', { name: 'Historique des statuts' });
+      const names = [
+        'Déclarer perdu',
+        'Mettre en liste noire',
+        'Marquer récupéré',
+        'Demander la réintégration',
+      ].filter((n) => screen.queryByRole('button', { name: n }) !== null);
+      r.unmount();
+      get.mockClear();
+      return names;
+    };
+    expect(await offered('ACTIVE')).toEqual(['Déclarer perdu', 'Mettre en liste noire']);
+    expect(await offered('SUSPENDED')).toEqual(['Mettre en liste noire', 'Marquer récupéré']);
+    expect(await offered('BLACKLISTED')).toEqual(['Demander la réintégration']);
+    expect(await offered('RETIRED')).toEqual([]);
+    get.mockResolvedValue(detail('ACTIVE'));
     renderWithShell(<MediaDetail mediaId={ID} />, { roles: ['CASHIER'] });
     await screen.findByRole('button', { name: 'Déclarer perdu' });
     expect(screen.queryByRole('button', { name: 'Mettre en liste noire' })).toBeNull();

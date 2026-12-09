@@ -4,6 +4,7 @@ import { Banner } from '@/components/ui/banner';
 import { Money } from '@/components/money';
 import { useLocale, useT } from '@/lib/i18n';
 import { payoutsMessages } from './messages';
+import { PayeeLabel } from './payee-label';
 
 export interface PendingBatch {
   approvalId: string;
@@ -30,7 +31,14 @@ export function batchFromRequest(r: {
 }
 
 /** `202` : demande créée, rien n'est payé. Bandeau or avec lien vers la demande. */
-export function PendingBatchBanner({ batch }: { batch: PendingBatch }) {
+export function PendingBatchBanner({
+  batch,
+  kinds,
+}: {
+  batch: PendingBatch;
+  /** Type du bénéficiaire par identifiant (droits de l'onglet) ; absent : 8 caractères. */
+  kinds?: ReadonlyMap<string, string>;
+}) {
   const t = useT(payoutsMessages);
   const locale = useLocale();
   return (
@@ -45,7 +53,8 @@ export function PendingBatchBanner({ batch }: { batch: PendingBatch }) {
         <ul className="mt-1 list-disc pl-5 text-sm">
           {batch.lines.map((l, i) => (
             <li key={`${l.beneficiary}:${i}`}>
-              {l.beneficiary.slice(0, 8)} : <Money minor={l.amount} currency={l.currency} />
+              <PayeeLabel kind={kinds?.get(l.beneficiary)} id={l.beneficiary} /> :{' '}
+              <Money minor={l.amount} currency={l.currency} />
             </li>
           ))}
         </ul>

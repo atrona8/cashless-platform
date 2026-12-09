@@ -45,8 +45,12 @@ const job = {
   created_at: '2026-12-02T09:00:00Z',
   finished_at: null,
 };
-const detail = (status: string) => ({
-  ...key(2, status),
+// Clé dédiée par défaut : seule une clé dédiée se retire (409 sinon), les tests de retrait en ont besoin.
+const detail = (
+  status: string,
+  extra: object = { scope: 'DEDICATED', dedicated_event_id: EVENT },
+) => ({
+  ...key(2, status, extra),
   data_key_versions: [{ version: 1, status: 'ACTIVE', created_at: '2026-12-01T09:00:00Z' }],
   jobs: [job],
 });
@@ -200,8 +204,8 @@ describe('liste', () => {
 });
 
 describe('détail', () => {
-  async function open(status: string, raw = '2') {
-    get.mockResolvedValue(detail(status));
+  async function open(status: string, raw = '2', extra?: object) {
+    get.mockResolvedValue(extra ? detail(status, extra) : detail(status));
     const r = renderWithShell(<TagKeyDetail keyIndex={raw} />, OPERATOR);
     await screen.findByRole('heading', { name: /Clé de bracelet/ });
     return r;
@@ -300,6 +304,28 @@ describe('détail', () => {
     expect(post.mock.calls[1]![2]).toBeUndefined();
     expect(post.mock.calls[0]![3].idempotencyKey).toBe(post.mock.calls[1]![3].idempotencyKey);
     expect(await screen.findByText(/Demande créée/)).toBeInTheDocument();
+  });
+
+  it('clé partagée : retrait désactivé avec la raison, la rotation reste possible', async () => {
+    await open('ACTIVE', '2', { scope: 'SHARED', dedicated_event_id: null });
+    expect(btn('Retirer')).toBeDisabled();
+    expect(
+      screen.getByText('Clé partagée : seule une clé dédiée à un événement peut être retirée.'),
+    ).toBeVisible();
+    expect(btn('Rotation')).toBeEnabled();
+  });
+
+  it('rotation déjà en cours : bouton de rotation désactivé avec la raison', async () => {
+    get.mockResolvedValue({
+      ...detail('ACTIVE'),
+      jobs: [{ ...job, kind: 'ROTATE_DEK', status: 'RUNNING', awaiting: null }],
+    });
+    renderWithShell(<TagKeyDetail keyIndex="2" />, OPERATOR);
+    await screen.findByRole('heading', { name: /Clé de bracelet/ });
+    expect(btn('Rotation')).toBeDisabled();
+    expect(
+      screen.getByText('Une rotation est déjà en cours pour cette clé : attendre sa fin.'),
+    ).toBeVisible();
   });
 
   it('409 : fiche relue, avis de conflit', async () => {

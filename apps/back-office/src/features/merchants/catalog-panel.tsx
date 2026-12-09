@@ -14,6 +14,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { FieldsDialog, type Field } from './fields-dialog';
 import { MERCHANT_MESSAGES } from './messages';
 
@@ -26,7 +27,8 @@ export function CatalogPanel({ eventId, pos }: { eventId: string; pos: PointOfSa
   const tc = useCommonT();
   const locale = useLocale();
   const qc = useQueryClient();
-  const { can } = useStaff();
+  const { can, roles } = useStaff();
+  const tg = useT(COHERENCE_MESSAGES);
   const currency = useEvent(eventId).data?.currency;
   const [dialog, setDialog] = useState<null | 'category' | { categoryId: string }>(null);
   const q = useQuery({
@@ -37,6 +39,10 @@ export function CatalogPanel({ eventId, pos }: { eventId: string; pos: PointOfSa
     locale === 'en' ? x.label_en : x.label_fr;
   const reload = (): void => void qc.invalidateQueries({ queryKey: ['getCatalog', pos.pos_id] });
   const close = (): void => setDialog(null);
+  // Un `MERCHANT_ADMIN` seul gère le catalogue seulement si l'organisateur l'a délégué (`merchant_manages`), sinon 403.
+  const staffManages = roles.has('OPERATOR_ADMIN') || roles.has('ORGANIZER_ADMIN');
+  const delegated = !q.data || q.data.merchant_manages === true;
+  const manages = staffManages || delegated;
   const labels = (): Field[] => [
     { name: 'label_fr', label: t('cat.labelFr'), kind: 'text', required: true, maxLength: 120 },
     { name: 'label_en', label: t('cat.labelEn'), kind: 'text', required: true, maxLength: 120 },
@@ -54,12 +60,15 @@ export function CatalogPanel({ eventId, pos }: { eventId: string; pos: PointOfSa
             </p>
           ) : null}
         </div>
-        {can('createCatalogCategory') ? (
+        {can('createCatalogCategory') && manages ? (
           <Button type="button" onClick={() => setDialog('category')}>
             {t('cat.addCategory')}
           </Button>
         ) : null}
       </div>
+      {!manages && (can('createCatalogCategory') || can('createCatalogItem')) ? (
+        <p className="mb-3 text-sm text-ink2">{tg('catalog.notDelegated')}</p>
+      ) : null}
       {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
       {q.data && q.data.categories.length === 0 ? (
@@ -72,7 +81,7 @@ export function CatalogPanel({ eventId, pos }: { eventId: string; pos: PointOfSa
             <CardHeader>
               <div className="flex items-center justify-between gap-3">
                 <CardTitle>{label(c)}</CardTitle>
-                {can('createCatalogItem') ? (
+                {can('createCatalogItem') && manages ? (
                   <Button
                     type="button"
                     size="sm"

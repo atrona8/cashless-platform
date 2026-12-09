@@ -14,10 +14,6 @@ const post = bffPost as jest.Mock;
 const WALLET = '33333333-3333-4333-8333-333333333333';
 const MEDIA = '44444444-4444-4444-8444-444444444444';
 const PHONE = '+221771234512';
-const found = {
-  masked_phone: '+221 •• •• 45 12',
-  wallets: [{ wallet_id: WALLET, paid_balance: 1500 }],
-};
 const overview = (status = 'ACTIVE') => ({
   wallet_id: WALLET,
   status: 'ACTIVE',
@@ -28,6 +24,11 @@ const overview = (status = 'ACTIVE') => ({
   customer_ref: null,
   media: [{ media_id: MEDIA, printed_number: 'B-0042', status }],
 });
+
+const found = {
+  masked_phone: '+221 •• •• 45 12',
+  wallets: [overview()],
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -104,18 +105,45 @@ describe('SUP-10 portefeuille d’un festivalier', () => {
     );
   });
 
-  it('le superviseur a les trois actions : perdu, liste noire, récupéré', async () => {
+  it('actions du superviseur selon le statut du bracelet : actif, suspendu', async () => {
     post.mockResolvedValue(found);
     await search();
     await screen.findByText('B-0042');
     const names = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(names).toEqual(
-      expect.arrayContaining(['Déclarer perdu', 'Mettre en liste noire', 'Marquer récupéré']),
+    expect(names).toEqual(expect.arrayContaining(['Déclarer perdu', 'Mettre en liste noire']));
+    expect(names).not.toContain('Marquer récupéré');
+  });
+
+  it('bracelet suspendu : liste noire et récupéré, pas perdu', async () => {
+    get.mockImplementation(async (op: string) =>
+      op === 'getWalletOverview' ? overview('SUSPENDED') : {},
     );
+    post.mockResolvedValue(found);
+    await search();
+    await screen.findByText('B-0042');
+    const names = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(names).toEqual(expect.arrayContaining(['Mettre en liste noire', 'Marquer récupéré']));
+    expect(names).not.toContain('Déclarer perdu');
+  });
+
+  it('bracelet retiré : aucune action, avec la raison', async () => {
+    get.mockImplementation(async (op: string) =>
+      op === 'getWalletOverview' ? overview('RETIRED') : {},
+    );
+    post.mockResolvedValue(found);
+    await search();
+    await screen.findByText('B-0042');
+    expect(
+      screen.getByText("Aucune action possible pour l'état actuel de ce bracelet."),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Déclarer perdu' })).toBeNull();
   });
 
   it('409 sur une action : message de l’API, portefeuille relu', async () => {
     post.mockResolvedValueOnce(found);
+    get.mockImplementation(async (op: string) =>
+      op === 'getWalletOverview' ? overview('SUSPENDED') : {},
+    );
     const user = await search();
     await screen.findByText('B-0042');
     await user.click(screen.getByRole('button', { name: 'Marquer récupéré' }));

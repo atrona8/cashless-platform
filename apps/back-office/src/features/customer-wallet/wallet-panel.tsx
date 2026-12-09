@@ -15,6 +15,8 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { OperationId } from '@/generated/operation-roles';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
+import { mediaActionApplies } from '@/features/media/action-statuses';
 import { MEDIA_MESSAGES } from '@/features/media/messages';
 import { useMediaAction, type MediaActionOp } from '@/features/media/use-media-action';
 import { CUSTOMER_WALLET_MESSAGES, enumLabel } from './messages';
@@ -80,7 +82,7 @@ export function WalletPanel({ walletId }: { walletId: string }) {
                   <span>{m.printed_number ?? m.media_id}</span>
                   <Badge>{enumLabel(t, 'mediaStatus', m.status)}</Badge>
                 </span>
-                <BraceletActions mediaId={m.media_id} walletId={walletId} />
+                <BraceletActions mediaId={m.media_id} walletId={walletId} status={m.status} />
               </li>
             ))}
           </ul>
@@ -90,16 +92,32 @@ export function WalletPanel({ walletId }: { walletId: string }) {
   );
 }
 
-function BraceletActions({ mediaId, walletId }: { mediaId: string; walletId: string }) {
+function BraceletActions({
+  mediaId,
+  walletId,
+  status,
+}: {
+  mediaId: string;
+  walletId: string;
+  status: string;
+}) {
   const t = useT(CUSTOMER_WALLET_MESSAGES);
   const tm = useT(MEDIA_MESSAGES);
+  const tg = useT(COHERENCE_MESSAGES);
   const { can } = useStaff();
   const qc = useQueryClient();
   const { run } = useMediaAction(mediaId);
   const [open, setOpen] = useState<Op | null>(null);
   const reload = () => void qc.invalidateQueries({ queryKey: ['getWalletOverview', walletId] });
-  const allowed = ACTIONS.filter((a) => can(a.op as OperationId));
-  if (allowed.length === 0) return <span className="text-xs text-ink3">{t('noActions')}</span>;
+  const allowed = ACTIONS.filter(
+    (a) => can(a.op as OperationId) && mediaActionApplies(a.op, status),
+  );
+  if (allowed.length === 0)
+    return (
+      <span className="text-xs text-ink3">
+        {ACTIONS.some((a) => can(a.op as OperationId)) ? tg('media.noneForStatus') : t('noActions')}
+      </span>
+    );
   const current = ACTIONS.find((a) => a.op === open);
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label={t('actions')}>

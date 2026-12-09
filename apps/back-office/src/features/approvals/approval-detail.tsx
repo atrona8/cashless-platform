@@ -18,6 +18,7 @@ import { DecisionPanel } from './decision-panel';
 import { effectText } from './effects';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 import { ObjectLabel } from '@/components/object-label';
+import type { ObjectType } from '@/lib/names/types';
 
 export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: string }) {
   return (
@@ -25,6 +26,30 @@ export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: strin
       <Detail approvalRequestId={approvalRequestId} />
     </RequireOperation>
   );
+}
+
+/** Identifiants connus d'une charge ou d'une cible : rendus par leur nom (lecture permise), sinon en bref. */
+const PAYLOAD_TYPES: Record<string, ObjectType> = {
+  event_id: 'event',
+  organizer_id: 'organizer',
+  operator_id: 'operator',
+  merchant_id: 'merchant',
+  device_id: 'device',
+};
+const TARGET_TYPES: Record<string, ObjectType> = {
+  EVENT_GO_LIVE: 'event',
+  EVENT_SETTINGS_CHANGE: 'event',
+  EVENT_OPERATOR_SETTINGS_CHANGE: 'event',
+  EVENT_PSP_SELECTION: 'event',
+  FEE_RULE_CHANGE: 'event',
+  PARTICIPATION_CHANGE: 'event',
+  WAIVE_SEQ_GAP: 'device',
+};
+
+/** Objet visé : son nom quand l'action le désigne par un type lisible, sinon 8 caractères (identifiant au survol). */
+function TargetLabel({ action, id }: { action: string; id: string }) {
+  const type = TARGET_TYPES[action];
+  return type ? <ObjectLabel type={type} id={id} /> : <span title={id}>{id.slice(0, 8)}</span>;
 }
 
 /** Contenu libre de l'API : rendu en texte (JSON), jamais interprété comme du HTML. */
@@ -36,9 +61,13 @@ function KeyValues({ value }: { value: Record<string, unknown> | null | undefine
       {entries.map(([k, v]) => (
         <li key={k} className="flex flex-wrap gap-2">
           <span className="font-semibold">{k}</span>
-          <code className="break-all rounded-r bg-sunk px-1 text-xs">
-            {typeof v === 'string' ? v : JSON.stringify(v, null, 1)}
-          </code>
+          {typeof v === 'string' && PAYLOAD_TYPES[k] ? (
+            <ObjectLabel type={PAYLOAD_TYPES[k]} id={v} />
+          ) : (
+            <code className="break-all rounded-r bg-sunk px-1 text-xs">
+              {typeof v === 'string' ? v : JSON.stringify(v, null, 1)}
+            </code>
+          )}
         </li>
       ))}
     </ul>
@@ -73,7 +102,7 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
   const when = (iso: string | null | undefined) => (iso ? <DateTime iso={iso} /> : none);
   const expired = new Date(a.expires_at).getTime() <= Date.now();
   const state = secondState(a.status, expired);
-  const who = (id: string) => (id === myId ? t('stub.you') : id.slice(0, 8));
+  const who = (id: string) => (id === myId ? t('stub.you') : <ObjectLabel type="user" id={id} />);
   const stateLabel =
     state === 'waiting'
       ? t('stub.waiting', { date: formatDateTime(a.expires_at, undefined, locale) })
@@ -84,7 +113,7 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
     <>
       <PageHeader
         title={enumLabel(t, 'action', a.action)}
-        subtitle={a.target_id ?? none}
+        subtitle={a.target_id ? <TargetLabel action={a.action} id={a.target_id} /> : none}
         back={{ href: `/${locale}/approvals`, label: t('back') }}
         actions={
           <Badge tone={STATUS_TONES[a.status] ?? 'neutral'}>
@@ -122,7 +151,10 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
             <div className="mt-1 text-sm">
               <KeyValueList
                 items={[
-                  { label: t('context.target'), value: a.target_id ?? none },
+                  {
+                    label: t('context.target'),
+                    value: a.target_id ? <TargetLabel action={a.action} id={a.target_id} /> : none,
+                  },
                   {
                     label: t('col.author'),
                     value: <ObjectLabel type="user" id={a.requested_by} />,
@@ -165,7 +197,10 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
                 ),
               },
               { label: t('col.action'), value: enumLabel(t, 'action', a.action) },
-              { label: t('f.target'), value: a.target_id ?? none },
+              {
+                label: t('f.target'),
+                value: a.target_id ? <TargetLabel action={a.action} id={a.target_id} /> : none,
+              },
               { label: t('col.author'), value: <ObjectLabel type="user" id={a.requested_by} /> },
               { label: t('col.requestedAt'), value: when(a.requested_at) },
               { label: t('col.expiresAt'), value: when(a.expires_at) },

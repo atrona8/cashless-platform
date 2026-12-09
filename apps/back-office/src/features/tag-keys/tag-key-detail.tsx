@@ -16,6 +16,8 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
+import { ReasonNote } from '@/features/coherence/reason-note';
 import { TagKeyJobsTable } from './tag-key-jobs';
 import { KeyActionDialog, RequestOutcome, type RequestResult } from './tag-key-requests';
 import { KEY_TONES } from './tag-keys-list';
@@ -55,6 +57,7 @@ type Action = 'rotate' | 'retire';
 
 function Detail({ operatorId, keyIndex }: { operatorId: string; keyIndex: number }) {
   const t = useT(TAG_KEYS_MESSAGES);
+  const tg = useT(COHERENCE_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
   const { can } = useStaff();
@@ -78,6 +81,16 @@ function Detail({ operatorId, keyIndex }: { operatorId: string; keyIndex: number
   const shown = allowed.filter((a) =>
     can(a === 'rotate' ? 'requestDekRotation' : 'requestTagKeyRetirement'),
   );
+  // Refus certains de l'API (409) : clé partagée (seule une clé dédiée se retire), rotation déjà en cours.
+  const rotationOpen = d.jobs.some(
+    (j) => (j.kind === 'ROTATE_DEK' || j.kind === 'REENCRYPT') && j.status !== 'DONE',
+  );
+  const blocked = (a: Action): string | null =>
+    a === 'retire' && d.scope !== 'DEDICATED'
+      ? tg('tagKey.retire.shared')
+      : a === 'rotate' && rotationOpen
+        ? tg('tagKey.rotate.running')
+        : null;
   return (
     <>
       <PageHeader
@@ -88,22 +101,28 @@ function Detail({ operatorId, keyIndex }: { operatorId: string; keyIndex: number
       {shown.length > 0 ? (
         <div className="mb-4 flex flex-wrap gap-2">
           {shown.map((a) => (
-            <Button
-              key={a}
-              type="button"
-              variant={a === 'retire' ? 'destructive' : 'default'}
-              onClick={() => {
-                setOutcome(null);
-                setAction(a);
-              }}
-            >
-              {t(`action.${a}`)}
-            </Button>
+            <div key={a}>
+              <Button
+                type="button"
+                variant={a === 'retire' ? 'destructive' : 'default'}
+                disabled={blocked(a) !== null}
+                aria-describedby={blocked(a) ? `tag-key-reason-${a}` : undefined}
+                onClick={() => {
+                  setOutcome(null);
+                  setAction(a);
+                }}
+              >
+                {t(`action.${a}`)}
+              </Button>
+              {blocked(a) ? (
+                <ReasonNote id={`tag-key-reason-${a}`}>{blocked(a) ?? ''}</ReasonNote>
+              ) : null}
+            </div>
           ))}
         </div>
       ) : null}
       {/* `key` : une clé d'idempotence par action ; fermé si l'état relu ne permet plus l'action. */}
-      {action && shown.includes(action) ? (
+      {action && shown.includes(action) && blocked(action) === null ? (
         <KeyActionDialog
           key={action}
           operatorId={operatorId}

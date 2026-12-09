@@ -18,11 +18,14 @@ import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
 import { GrantRoleDialog } from './grant-role-dialog';
+import { canManageAssignment } from './role-scope';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
 
 type User = components['schemas']['StaffUser'];
 type Assignment = components['schemas']['RoleAssignment'];
+/** Attributions en cours : une attribution retirée (`revoked_at`) n'a plus d'action possible (409). */
+const active = (u: User): Assignment[] => u.role_assignments.filter((a) => !a.revoked_at);
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
 
 export function StaffScreen() {
@@ -37,7 +40,7 @@ function StaffList() {
   const t = useT(STAFF_MESSAGES);
   const tc = useCommonT();
   const qc = useQueryClient();
-  const { can, operatorId } = useStaff();
+  const { can, operatorId, roles, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
   const [creating, setCreating] = useState(false);
   const [granting, setGranting] = useState<User | null>(null);
@@ -79,14 +82,16 @@ function StaffList() {
               key: 'roles',
               header: t('col.roles'),
               cell: (u) =>
-                u.role_assignments.length === 0 ? (
+                active(u).length === 0 ? (
                   t('noRole')
                 ) : (
                   <ul className="space-y-1">
-                    {u.role_assignments.map((a) => (
+                    {active(u).map((a) => (
                       <li key={a.assignment_id} className="flex items-center gap-2">
                         <span>{roleText(a)}</span>
-                        {can('revokeRole') ? (
+                        {can('revokeRole') &&
+                        u.user_id !== profile.user_id &&
+                        canManageAssignment(roles, a.role, a.scope_type) ? (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -105,7 +110,7 @@ function StaffList() {
               key: 'actions',
               header: t('col.actions'),
               cell: (u) =>
-                can('grantRole') && u.status === 'ACTIVE' ? (
+                can('grantRole') && u.status === 'ACTIVE' && u.user_id !== profile.user_id ? (
                   <Button
                     size="sm"
                     variant="secondary"

@@ -50,7 +50,7 @@ export function ReconciliationTab({ event }: { event: FinanceEvent }) {
       {q.data?.data.map((a) => (
         <Card key={a.account_id}>
           <CardHeader className="flex-row items-center justify-between">
-            <CardTitle>{t('reconciliation.account', { id: a.account_id })}</CardTitle>
+            <CardTitle>{t('reconciliation.account', { id: a.account_id.slice(0, 8) })}</CardTitle>
             <Badge tone={a.reconciled ? 'ok' : 'danger'}>
               {a.reconciled ? t('reconciliation.ok') : t('reconciliation.ko')}
             </Badge>

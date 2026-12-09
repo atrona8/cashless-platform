@@ -21,6 +21,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { SUPERVISION_MESSAGES } from './messages';
 import { CALLS_REFRESH_MS, type StandCall } from './stand-calls-card';
 
@@ -133,6 +134,8 @@ function Details({ call }: { call: StandCall }) {
 function Actions({ call, onChanged }: { call: StandCall; onChanged: (fresh?: StandCall) => void }) {
   const t = useT(SUPERVISION_MESSAGES);
   const tc = useCommonT();
+  const tg = useT(COHERENCE_MESSAGES);
+  const { profile } = useStaff();
   const [outcome, setOutcome] = useState<CloseOutcome | ''>('');
   const take = useWrite(
     (idempotencyKey) =>
@@ -169,6 +172,14 @@ function Actions({ call, onChanged }: { call: StandCall; onChanged: (fresh?: Sta
           {take.state.pending ? t('call.taking') : t('call.take')}
         </Button>
       </div>
+    );
+  }
+  if (call.status === 'TAKEN' && call.taken_by && call.taken_by !== profile.user_id) {
+    // L'API ne laisse clore l'appel qu'à la personne qui l'a pris (409) : pas de formulaire pour une autre.
+    return (
+      <p className="text-sm text-ink2" role="status">
+        {tg('call.takenByOther', { name: call.taken_by_name ?? call.taken_by.slice(0, 8) })}
+      </p>
     );
   }
   if (call.status === 'TAKEN') {

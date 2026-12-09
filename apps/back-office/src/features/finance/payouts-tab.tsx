@@ -1,18 +1,21 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { components } from '@cashless/contracts';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
-import { ObjectLabel } from '@/components/object-label';
 import { Money } from '@/components/money';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { Button } from '@/components/ui/button';
 import { BatchRequestDialog } from '@/features/payouts/batch-request-dialog';
 import { ConfirmPayoutDialog } from '@/features/payouts/confirm-payout-dialog';
 import { payoutsMessages } from '@/features/payouts/messages';
+import { PartyLabel, PayeeLabel } from '@/features/payouts/payee-label';
+import { kindsByParty, payoutGate, type PayoutGate } from '@/features/payouts/payout-roles';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
+import { ReasonNote } from '@/features/coherence/reason-note';
 import { PendingBatchBanner, type PendingBatch } from '@/features/payouts/pending-banner';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -37,10 +40,11 @@ const STATUS_TONE: Record<Payout['status'], BadgeTone> = {
 export function PayoutsTab({ event }: { event: FinanceEvent }) {
   const t = useT(financeMessages);
   const tp = useT(payoutsMessages);
-  const { can } = useStaff();
+  const tg = useT(COHERENCE_MESSAGES);
+  const { can, roles, profile } = useStaff();
   const [requesting, setRequesting] = useState(false);
   const [pendingBatch, setPendingBatch] = useState<PendingBatch | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<Payout | null>(null);
   const [doneNotice, setDoneNotice] = useState(false);
   const [status, setStatus] = useState('');
   const ent = useCursorList<Entitlement>('listPayoutEntitlements', { ledger_id: event.ledger_id });
@@ -48,21 +52,47 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
     ledger_id: event.ledger_id,
     status: status || undefined,
   });
+  const kinds = useMemo(() => kindsByParty(ent.items), [ent.items]);
+  // Rôle exigé selon le bénéficiaire (ADR-204) : seuls les droits dont la personne tient le rôle se demandent en lot.
+  const requestable = ent.items.filter((e) => payoutGate(roles, [e.party_kind]).ok);
+  const gateReason = (g: PayoutGate) => (g.ok ? null : tg(`payout.gate.${g.reason}`));
+  const lotGate = (p: Payout) =>
+    payoutGate(
+      roles,
+      pay.items
+        .filter((x) => x.approval_request_id === p.approval_request_id)
+        .map((x) => kinds.get(x.beneficiary_party_id)),
+    );
   const money = (minor: number, currency: string) => <Money minor={minor} currency={currency} />;
 
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        {pendingBatch ? <PendingBatchBanner batch={pendingBatch} /> : null}
+        {pendingBatch ? <PendingBatchBanner batch={pendingBatch} kinds={kinds} /> : null}
         {doneNotice ? (
           <p role="status" className="text-sm text-ink2">
             {tp('confirm.done')}
           </p>
         ) : null}
         {can('requestPayoutBatch') ? (
-          <Button onClick={() => setRequesting(true)} disabled={ent.items.length === 0}>
-            {tp('request.button')}
-          </Button>
+          <div>
+            <Button
+              onClick={() => setRequesting(true)}
+              disabled={requestable.length === 0}
+              aria-describedby={
+                ent.items.length > 0 && requestable.length === 0
+                  ? 'payout-request-reason'
+                  : undefined
+              }
+            >
+              {tp('request.button')}
+            </Button>
+            {ent.items.length > 0 && requestable.length === 0 ? (
+              <ReasonNote id="payout-request-reason" className="mt-1">
+                {tg('payout.request.none')}
+              </ReasonNote>
+            ) : null}
+          </div>
         ) : null}
         {ent.error ? <ErrorBanner error={ent.error} onRetry={ent.reload} /> : null}
         {ent.error ? null : (
@@ -137,7 +167,12 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                 {
                   key: 'who',
                   header: t('payouts.beneficiary'),
-                  cell: (p) => p.beneficiary_party_id,
+                  cell: (p) => (
+                    <PayeeLabel
+                      kind={kinds.get(p.beneficiary_party_id)}
+                      id={p.beneficiary_party_id}
+                    />
+                  ),
                 },
                 {
                   key: 'amount',
@@ -175,26 +210,25 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                         cell: (p: Payout) => (
                           <div className="flex flex-wrap items-start gap-2">
                             {can('confirmPayout') && p.status === 'INITIATED' ? (
-                              <Button
-                                size="sm"
-                                variant="secondary"
+                              <ConfirmAction
+                                payout={p}
+                                gate={payoutGate(roles, [kinds.get(p.beneficiary_party_id)])}
+                                label={tp('confirm.button')}
+                                reason={gateReason}
                                 onClick={() => {
                                   setDoneNotice(false);
-                                  setConfirming(p.payout_id);
+                                  setConfirming(p);
                                 }}
-                              >
-                                {tp('confirm.button')}
-                              </Button>
+                              />
                             ) : null}
                             {can('exportPayoutBatch') ? (
-                              <CsvDownloadButton
-                                op="exportPayoutBatch"
-                                params={{
-                                  ledger_id: event.ledger_id,
-                                  approval_request_id: p.approval_request_id,
-                                }}
+                              <ExportAction
+                                gate={lotGate(p)}
+                                payoutId={p.payout_id}
+                                reason={gateReason}
+                                ledgerId={event.ledger_id}
+                                approvalRequestId={p.approval_request_id}
                                 label={tp('export.button')}
-                                fallbackName="lot-versements.csv"
                               />
                             ) : null}
                           </div>
@@ -215,7 +249,7 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
         <BatchRequestDialog
           ledgerId={event.ledger_id}
           currency={event.currency}
-          entitlements={ent.items}
+          entitlements={requestable}
           onClose={() => setRequesting(false)}
           onPending={(b) => {
             setRequesting(false);
@@ -225,7 +259,10 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
       ) : null}
       {confirming ? (
         <ConfirmPayoutDialog
-          payoutId={confirming}
+          payoutId={confirming.payout_id}
+          failureAllowed={
+            ![confirming.initiated_by, confirming.approved_by].includes(profile.user_id)
+          }
           onClose={() => setConfirming(null)}
           onDone={() => {
             setConfirming(null);
@@ -239,9 +276,72 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
   );
 }
 
-function PartyLabel({ kind, id }: { kind: string; id: string }) {
-  if (kind === 'ORGANIZER') return <ObjectLabel type="organizer" id={id} />;
-  if (kind === 'OPERATOR') return <ObjectLabel type="operator" id={id} />;
-  if (kind === 'MERCHANT') return <ObjectLabel type="merchant" id={id} />;
-  return <>{id}</>;
+function ConfirmAction({
+  payout,
+  gate,
+  label,
+  reason,
+  onClick,
+}: {
+  payout: Payout;
+  gate: PayoutGate;
+  label: string;
+  reason: (g: PayoutGate) => string | null;
+  onClick: () => void;
+}) {
+  const id = `confirm-reason-${payout.payout_id}`;
+  return (
+    <div>
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={!gate.ok}
+        aria-describedby={gate.ok ? undefined : id}
+        onClick={onClick}
+      >
+        {label}
+      </Button>
+      {gate.ok ? null : <ReasonNote id={id}>{reason(gate) ?? ''}</ReasonNote>}
+    </div>
+  );
+}
+
+function ExportAction({
+  gate,
+  reason,
+  payoutId,
+  ledgerId,
+  approvalRequestId,
+  label,
+}: {
+  payoutId: string;
+  gate: PayoutGate;
+  reason: (g: PayoutGate) => string | null;
+  ledgerId: string;
+  approvalRequestId: string;
+  label: string;
+}) {
+  if (!gate.ok) {
+    return (
+      <div>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled
+          aria-describedby={`export-reason-${payoutId}`}
+        >
+          {label}
+        </Button>
+        <ReasonNote id={`export-reason-${payoutId}`}>{reason(gate) ?? ''}</ReasonNote>
+      </div>
+    );
+  }
+  return (
+    <CsvDownloadButton
+      op="exportPayoutBatch"
+      params={{ ledger_id: ledgerId, approval_request_id: approvalRequestId }}
+      label={label}
+      fallbackName="lot-versements.csv"
+    />
+  );
 }

@@ -33,3 +33,18 @@ export function grantableFor(
   if (roles.has('ORGANIZER_ADMIN')) add(ORGANIZER_ADMIN_GRANTS);
   return out;
 }
+
+/**
+ * Peut-on retirer cette attribution ? L'API applique au retrait la règle de l'attribution (`revokeRole` : « même droit
+ * que pour attribuer ce rôle sur cette portée », `canGrant` de l'API) ; `PERSONALIZER` (portée prestataire) ne
+ * s'attribue que par `OPERATOR_ADMIN`. Un rôle non attribuable (plateforme, vendeur, festivalier) ne se retire pas
+ * ici : l'API répond 403. La portée exacte (événement, commerçant participant) reste jugée par l'API.
+ */
+export function canManageAssignment(
+  roles: ReadonlySet<string>,
+  role: string,
+  scopeType: string,
+): boolean {
+  if (grantableFor(roles)[role]?.includes(scopeType as GrantableScope)) return true;
+  return role === 'PERSONALIZER' && scopeType === 'OPERATOR' && roles.has('OPERATOR_ADMIN');
+}

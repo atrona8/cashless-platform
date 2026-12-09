@@ -12,6 +12,9 @@ import { ApprovalDetail } from '@/features/approvals/approval-detail';
 import { ApprovalsScreen } from '@/features/approvals/approvals-screen';
 import { makeProfile, renderWithShell } from '../support/render';
 
+// Les demandes de ces tests (levée de trou de séquence, versement, dépôt) se décident par ces rôles (SPEC §3.2).
+const ROLES = ['SUPERVISOR', 'ORGANIZER_ADMIN'] as const;
+
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
 const ID = '66666666-6666-4666-8666-666666666666';
@@ -43,7 +46,7 @@ const actionButtons = () => screen.queryAllByRole('button');
 const isNameRead = (call: unknown[]) => call[0] !== 'getApprovalRequest';
 const show = (over = {}, opts: Parameters<typeof renderWithShell>[1] = {}) => {
   get.mockResolvedValue({ ...request, ...over });
-  return renderWithShell(<ApprovalDetail approvalRequestId={ID} />, opts);
+  return renderWithShell(<ApprovalDetail approvalRequestId={ID} />, { roles: ROLES, ...opts });
 };
 
 beforeEach(() => {
@@ -191,7 +194,7 @@ describe('décision des demandes à deux personnes', () => {
       has_more: false,
       next_cursor: null,
     });
-    renderWithShell(<ApprovalsScreen />);
+    renderWithShell(<ApprovalsScreen />, { roles: ROLES });
     await userEvent.click(screen.getByRole('tab', { name: 'Mes demandes' }));
     expect(await screen.findByText('créée par vous')).toBeInTheDocument();
   });

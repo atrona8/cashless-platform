@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { DateTime } from '@/components/date-time';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
@@ -5,7 +6,7 @@ import { cn } from '@/lib/cn';
 
 export interface StubSide {
   title: string;
-  who: string;
+  who: ReactNode;
   at?: string;
   isYou?: boolean;
 }
