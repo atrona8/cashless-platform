@@ -1699,37 +1699,32 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
-## Mission 14k — Back-office, écrans des opérations déjà servies (décision du porteur du 08/12/2026)
+## Mission 14k — Back-office, finition : écrans des opérations déjà servies, cinq langues, listes de choix (14k et 14l fusionnées par le porteur le 09/12/2026)
 
-> Dépend de : fusion de la PR #48 (14h et 14j). Inventaire du 08/12/2026 (`docs/maquettes-backoffice-v2/carte-ecrans.md`) :
-> dix écrans des maquettes v2.1 sans page ni mission alors que leurs opérations existent. Même forme que la 14g.
-> **Périmètre** : PLT-10 (`grantRole`, `revokeRole` à la portée plateforme), PLT-11 (`getDeskDebt`,
-> `requestDeskDebtWriteoff`), OPE-13, OPE-15 et ORG-21 (identifications des clients), OPE-16 et ORG-22
-> (rapprochement), OPE-17 (règles de frais), ORG-23 (dépôts d'espèces en banque), SUP-10 (portefeuille d'un
-> festivalier) ; SUP-04 : `waiveSeqGap` et `importDeviceJournal` au détail d'un terminal. Maquettes HTML et PNG
-> dans `docs/maquettes-backoffice-v2/` (pas de SVG pour les écrans v2.1).
-> **Hors périmètre** : OPE-14 (`requestWalletUnblock` réservée à `ORGANIZER_ADMIN` au contrat, contre la SPEC 2.0 §3.4 :
-> à trancher par le porteur) ; COM-08 notifications (aucune opération) ; MCH-06, MCH-08, SUP-08 (OP-N288).
-> **Sécurité** : aucun ajout au contrat ni élargissement de `x-roles` ; écritures avec réauthentification et
-> approbation à deux là où le contrat les exige ; aucune donnée personnelle de festivalier au-delà de ce que l'opération
-> rend.
-
-- [ ] /spec-kitty.specify Back-office, pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11, OPE-13,
-  OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10) et actions du détail d'un terminal (SUP-04), sans ajout au
-  contrat.
-- [ ] /spec-kitty.plan
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission <slug-14k>
-- [ ] /spec-kitty.review --mission <slug-14k>
-- [ ] /spec-kitty.accept --mission <slug-14k>
-- [ ] spec-kitty consolidate --mission <slug-14k>
-
----
-
-## Mission 14l — Back-office, cinq langues complètes et listes de choix (décision du porteur du 08/12/2026)
-
-> Dépend de : 14h (empilée sur `feat/back-office-ajouts-contrat`, comme la 14i ; fichiers différents). Front seul, aucun
-> ajout au contrat. Inventaire du 08/12/2026 :
+> Dépend de : 14h et 14i dans `main` (PR #48, #49, 09/12/2026) ; PR #50 (cliquet des traductions). Front seul, sans ajout
+> au contrat sauf décision du porteur au specify (voir C, filtres du journal d'audit). Ancienne mission 14l absorbée :
+> une seule mission, une seule branche, une seule PR.
+>
+> **A. Écrans des opérations déjà servies** (ex-14k, inventaire du 08/12/2026, `docs/maquettes-backoffice-v2/carte-ecrans.md`) :
+> PLT-10 (`grantRole`, `revokeRole` à la portée plateforme), PLT-11 (`getDeskDebt`, `requestDeskDebtWriteoff`), OPE-13,
+> OPE-15 et ORG-21 (identifications des clients), OPE-16 et ORG-22 (rapprochement), OPE-17 (règles de frais), ORG-23
+> (dépôts d'espèces en banque), SUP-10 (portefeuille d'un festivalier) ; SUP-04 : `waiveSeqGap` et
+> `importDeviceJournal` au détail d'un terminal. Maquettes HTML et PNG dans `docs/maquettes-backoffice-v2/`.
+> Ajout du porteur du 09/12/2026 : **choix de la configuration PSP de l'événement** (`getEventPspSelections`,
+> `setEventPspSelection`, `ORGANIZER_ADMIN` ; deux personnes pendant `LIVE`, ADR-74) : opérations servies sans aucun
+> écran, si bien que seule la configuration par défaut de l'organisateur sert aujourd'hui. Par moyen (Wave, Orange
+> Money, carte) : configuration choisie ou « par défaut », liste limitée aux configurations `ACTIVE` du même
+> organisateur dont le titulaire est le détenteur des fonds de l'événement ; explication du parcours (création et
+> activation à deux par le prestataire, une seule par défaut, jamais de modification en place).
+> **Distinguer les configurations PSP** (demande du porteur du 09/12/2026) : la liste montre aujourd'hui deux « Wave »
+> actives identiques (moyen, fournisseur, statut, version, date). Afficher, sans ajout au contrat, ce qui les distingue
+> déjà : titulaire des fonds par son nom (`holder_party_id`), nom de la référence du secret (dernier segment de
+> `psp/<uuid>/<nom>`, rendu au seul `OPERATOR_ADMIN`), auteur et approbateur par leur nom, date de création, fin de
+> validité, identifiant court ; un libellé libre saisi à la création serait un ajout au contrat (décision du porteur).
+> **Hors périmètre** : OPE-14 (`requestWalletUnblock` réservée à `ORGANIZER_ADMIN` au contrat, contre la SPEC 2.0
+> §3.4 : à trancher par le porteur) ; COM-08 notifications (aucune opération) ; MCH-06, MCH-08, SUP-08 (OP-N288).
+>
+> **B. Cinq langues complètes et listes de choix** (ex-14l, inventaire du 08/12/2026) :
 > - **Langues** : es, it, pt à 6 % (`npm run i18n:status`) ; 35 fonctionnalités, 1 911 clés par langue (23 sans
 >   fichier, 12 à fichiers vides `{}`) ; 78 libellés de menu fr/en seulement (`screen-map.json`) ; 3 énumérations
 >   affichées brutes ; ~22 chaînes serveur (pages d'authentification, titres du BFF) ; 88 codes `ProblemCode` sur 101
@@ -1737,29 +1732,63 @@ vendeurs et le catalogue : la mission les ajoute.
 >   Dates et montants : déjà à la locale. Fin : `i18n:status --strict` en CI.
 >   **Cliquet posé le 09/12/2026** : la dette (1 888 clés par langue) est figée dans
 >   `apps/back-office/scripts/i18n-dette.json` ; toute clé nouvelle non traduite fait échouer le jest du back-office.
->   La 14l traduit, solde (`npm run i18n:status -w @cashless/back-office -- --solder`), supprime le fichier vide et
+>   La 14k traduit, solde (`npm run i18n:status -w @cashless/back-office -- --solder`), supprime le fichier vide et
 >   passe es, it, pt dans `REQUIRED` (`scripts/i18n-lib.cjs`). Hors cliquet : libellés du menu (`screen-map.json`),
 >   énumérations, pages serveur, messages d'erreur de l'API.
 > - **Listes** : composant `Select` partagé (`src/components/ui`), pays ISO 3166 (5 champs, `Intl.DisplayNames`),
 >   devise ISO 4217 (1), fuseau IANA (1), clé de réglage (1), identifiants tirés des lectures existantes (14 :
 >   `listEvents`, `listOrganizers`, `listMerchants`, `listJurisdictionProfiles`, `listOrganizerContracts`,
 >   `listMediaBatches`, `listParticipations` + `listPointsOfSale`, `listUsers`, `listAnomalies`, `listEventSales`) ;
->   restent libres : révocation KYC sans liste, filtres d'audit `action`/`object_type`/`object_id`, `issuer`, `source`.
-> **Sécurité** : une liste ne montre que ce que la lecture rend au rôle (aucun droit nouveau) ; traductions sans HTML.
-> **Avancé le 08/12/2026 (demande du porteur, hors Spec Kitty)** : liste de choix de l'« Identifiant de la portée »
-> dans l'attribution de rôle (`features/staff/grant-role-dialog.tsx`) : organisateurs, événements ou commerçants par
-> leur nom selon la portée, tirés de `listOrganizers`, `listEvents`, `listMerchants` ; contrat inchangé. À retirer
-> de l'inventaire de la 14l une fois fusionné.
+>   restaient libres au 08/12 : révocation KYC sans liste, `issuer`, `source` (à justifier dans l'inventaire D) ;
+>   filtres d'audit : voir C (demande du porteur du 09/12/2026).
+>
+> **C. Journal d'audit (COM-06), demandes du porteur du 09/12/2026** :
+> - **Détail d'une ligne** : aujourd'hui une balise `<details>` dépliée DANS la cellule du tableau
+>   (`features/audit/audit-screen.tsx`, `Detail`), avant et après en JSON brut dans une colonne étroite : peu visible.
+>   L'afficher autrement : bouton « Voir » qui ouvre un panneau latéral (ou une boîte de dialogue), comparaison champ
+>   par champ de l'avant et de l'après avec les champs modifiés mis en évidence, approbateur, demande et identifiant
+>   de la ligne lisibles ; texte échappé par React (jamais de HTML), rien de caché.
+> - **Filtres en listes de choix** : acteur (personnes tirées de `listUsers`), action et type d'objet (le contrat ne
+>   les énumère pas : décision du porteur au specify entre une liste générée depuis les codes réellement écrits par
+>   l'API et la base, tenue par un test, ou une lecture ajoutée au contrat, soumise au porteur avant tout code),
+>   objet (recherche par nom selon le type choisi), dates par sélecteur de date.
+>
+> **E. Formulaire des configurations (versions plateforme, prestataire, organisateur), demande du porteur du
+> 09/12/2026** : aujourd'hui clé, type et valeur saisis à la main (`features/config/settings-table.tsx`) alors que l'API
+> n'accepte que les clés de son catalogue (`apps/api/src/configuration/settings-catalog.ts` : `spend_order`,
+> `psp_fee_bearer`, `cash_refund_single_max_cap`, `customer_app_mode`, `wallet_scope`) et refuse toute autre
+> (`catalog.unknown_key`). Formulaire guidé : la clé se choisit dans la liste des clés admises AU NIVEAU affiché, avec
+> son libellé et une phrase d'aide dans les cinq langues ; le type n'est plus demandé (il vient du catalogue) ; la
+> valeur se saisit selon le type (liste pour une énumération, cases pour un ensemble, montant dans la devise avec ses
+> décimales, nombre avec ses bornes, interrupteur pour un booléen) ; le défaut, la valeur héritée du niveau supérieur et
+> le plafond (`cappedBy`) sont affichés ; une valeur interdite en production (`customer_app_mode` ≠ `NONE`) est signalée.
+> Source du catalogue côté back-office : décision du porteur au specify entre une copie tenue par un test qui la compare
+> au catalogue de l'API, ou une lecture ajoutée au contrat (soumise au porteur avant tout code).
+>
+> **D. Tous les autres champs** (demande du porteur du 09/12/2026) : inventaire complet, écran par écran, des champs
+> texte dont la valeur appartient à un ensemble connu (énumération du contrat, référentiel ISO, identifiant tiré d'une
+> lecture existante, filtre) ; chacun devient une liste de choix, ou est justifié dans l'inventaire s'il reste libre.
+> Inventaire tenu dans la mission et relu par un agent distinct ; un test empêche de réintroduire un champ texte libre
+> sur un paramètre `enum` du contrat.
+>
+> **Sécurité** : aucun ajout au contrat ni élargissement de `x-roles` sans décision du porteur ; une liste ne montre
+> que ce que la lecture rend au rôle (aucun droit nouveau) ; écritures avec réauthentification et approbation à deux
+> là où le contrat les exige ; aucune donnée personnelle de festivalier au-delà de ce que l'opération rend ;
+> traductions sans HTML.
 
-- [ ] /spec-kitty.specify Back-office : cinq langues complètes (écrans, menu, énumérations, pages serveur, messages par
-  code d'erreur) et listes de choix à la place des champs texte (pays, devise, fuseau, clé de réglage, identifiants
-  tirés des lectures existantes), front seul.
+- [ ] /spec-kitty.specify Back-office, finition : pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11,
+  OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10), actions du détail d'un terminal (SUP-04) et
+  choix de la configuration PSP de l'événement ; cinq
+  langues complètes (écrans, menu, énumérations, pages serveur, messages par code d'erreur ; dette
+  `i18n-dette.json` vidée, es, it, pt obligatoires) ; journal d'audit : détail en panneau lisible et filtres en
+  listes ; formulaire des configurations guidé par le catalogue des réglages ; tout champ à valeur connue en
+  liste de choix (inventaire complet), front seul.
 - [ ] /spec-kitty.plan
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission <slug-14l>
-- [ ] /spec-kitty.review --mission <slug-14l>
-- [ ] /spec-kitty.accept --mission <slug-14l>
-- [ ] spec-kitty consolidate --mission <slug-14l>
+- [ ] spec-kitty next --agent claude --mission <slug-14k>
+- [ ] /spec-kitty.review --mission <slug-14k>
+- [ ] /spec-kitty.accept --mission <slug-14k>
+- [ ] spec-kitty consolidate --mission <slug-14k>
 
 ---
 

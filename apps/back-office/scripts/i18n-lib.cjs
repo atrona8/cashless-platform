@@ -62,7 +62,7 @@ function analyse() {
  * Dette de traduction (cliquet, 09/12/2026) : clés connues comme non traduites en es, it, pt, par lot. Une clé
  * manquante hors de cette liste fait échouer le test (une page nouvelle arrive dans les cinq langues) ; une clé de la
  * liste déjà traduite (ou retirée du français) aussi (la liste ne fait que baisser : `npm run i18n:status -- --solder`).
- * Mission 14l : vider ce fichier, puis passer es, it, pt dans REQUIRED.
+ * Mission 14k (finition, ex-14l) : vider ce fichier, puis passer es, it, pt dans REQUIRED.
  */
 const DEBT_FILE = path.resolve(__dirname, 'i18n-dette.json');
 const PARTIAL = LANGS.filter((l) => !REQUIRED.has(l));

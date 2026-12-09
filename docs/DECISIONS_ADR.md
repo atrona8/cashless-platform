@@ -6107,3 +6107,27 @@ Décision du porteur : 08/12/2026 ADR-328
   (WP02) ; `stand-calls/` (périmètre du superviseur) et `royalty/` (transitions, délai) de l'API (WP03, WP04).
 - **Report.** Mission F : `PROMPTS-A-ENVOYER.md` et `PRD.md` (rapprochement de la redevance, risque de double paiement).
 - **Références.** ADR-295, ADR-297, ADR-326, OP-N290 à OP-N295.
+
+## ADR-329 — CI : job court quand seuls le back-office, la doc ou les outils de démo changent
+
+Décision du porteur, 9 décembre 2026 (question « Garde CI », option « Liste blanche + main complet »).
+
+- **Statut** : Acceptée, 9 décembre 2026. **Écart qui affaiblit un contrôle** (règle 1) : le job complet `ledger` ne
+  tourne plus sur chaque PR ; soumis au porteur avant d'être codé.
+- **Décision.** Un job `changes` classe les fichiers modifiés (`tools/ci/classer.mjs`). Job court `leger` (lint, types,
+  migrations, Jest du back-office, et toutes les suites de l'API et des outils qui lisent la doc ou le back-office,
+  choisies automatiquement) si TOUS les fichiers sont sous `apps/back-office/`, `docs/`, `kitty-specs/`,
+  `tools/demo-back-office/`, ou sont des `.md` de la racine. Sinon, et pour tout push sur `main`, tout diff vide ou
+  illisible : CI complète. Raison : une PR de back-office ou de doc attendait ~50 min de CI sur 2 cœurs (dépôt privé,
+  minutes limitées) pour des suites qu'elle ne peut pas toucher.
+- **Risque (OP-N296).** Une PR classée « légère » qui casserait quand même une suite de l'API ou de la base sans la lire
+  (dépendance indirecte non vue) ne serait détectée qu'au push sur `main`, après la fusion.
+- **Mission qui le lève.** Aucune : écart accepté, revu si un échec de `main` lui est imputé. **Condition de levée.**
+  Un échec de la CI de `main` causé par une PR passée en job court : revenir à la CI complète ou réduire la liste.
+- **Test de borne.** `tools/ci/classer.test.mjs` (liste blanche exacte, push sur `main` toujours complet, chemin en
+  `..` refusé, suites qui lisent la doc choisies) ; `apps/gateway/test/startup/ci-workflow.spec.ts` (seule condition
+  admise sur `ledger`, `leger` au contraire exact, classement non tolérant, limites vérifiées par le job court ; mutations
+  détectées).
+- **Fichiers à faire relire par une personne** : `.github/workflows/ledger-tests.yml`, `tools/ci/classer.mjs`.
+- **Report.** Aucune mission n'en hérite (outillage) ; tableau des règles de `CLAUDE.md` inchangé.
+- **Références.** OP-N296.

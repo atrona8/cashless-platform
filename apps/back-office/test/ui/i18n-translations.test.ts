@@ -39,7 +39,7 @@ describe('fichiers de traduction', () => {
   });
 });
 
-// Cliquet (09/12/2026) : es, it, pt restent partiels tant que la mission 14l n'a pas vidé `scripts/i18n-dette.json`,
+// Cliquet (09/12/2026) : es, it, pt restent partiels tant que la mission 14k (finition, ex-14l) n'a pas vidé `scripts/i18n-dette.json`,
 // mais aucun texte nouveau n'y échappe et la dette ne fait que baisser.
 describe('dette de traduction (es, it, pt)', () => {
   it('aucune clé non traduite hors de la dette : un texte nouveau arrive dans les cinq langues', () => {

@@ -808,25 +808,37 @@ ADR des patchs renumérotés 243 à 306. Puis :
   ni flash au chargement. Préférence gardée dans le navigateur (cookie non sensible), sans ajout au contrat ni script
   ajouté à la politique de sécurité (CSP) ; couleurs sombres de `tokens.json`, contraste vérifié dans les deux thèmes,
   QR toujours sur fond blanc ; libellés dans les cinq langues.
-- **Back-office, écrans des opérations déjà servies (mission 14k, décision du porteur du 08/12/2026)** : pages des
-  écrans ajoutés aux maquettes v2.1 par l'audit de complétude du 07/12/2026 dont les opérations existent déjà au
-  contrat : administrateurs de la plateforme (PLT-10), dette du guichet (PLT-11), administrateurs et postes de
+- **Back-office, finition (mission 14k, qui absorbe la 14l ; décisions du porteur des 08 et 09/12/2026)** :
+  (A) pages des écrans ajoutés aux maquettes v2.1 par l'audit de complétude du 07/12/2026 dont les opérations existent
+  déjà au contrat : administrateurs de la plateforme (PLT-10), dette du guichet (PLT-11), administrateurs et postes de
   personnalisation (OPE-13), identifications des clients (OPE-15, ORG-21), rapprochement (OPE-16, ORG-22), règles de
   frais (OPE-17), dépôts d'espèces en banque (ORG-23), portefeuille d'un festivalier (SUP-10), et actions du détail d'un
-  terminal (levée du numéro `waiveSeqGap`, import du journal `importDeviceJournal`, SUP-04). Front seul : aucun ajout au
-  contrat, aucun élargissement de droit ; tout écart de droit est soumis au porteur avant d'être codé.
-- **Back-office, cinq langues complètes et listes de choix (mission 14l, décision du porteur du 08/12/2026)** : tout
-  le back-office s'affiche en espagnol, italien et portugais comme en français et en anglais (textes des écrans, libellés
-  du menu, valeurs d'énumération, pages de connexion et messages d'erreur, y compris un message propre à chaque code
-  d'erreur du contrat au lieu de « Erreur CODE ») ; les champs dont la valeur appartient à un ensemble connu se
-  choisissent dans une liste au lieu d'être tapés : pays, devise, fuseau horaire, clé de réglage, et les identifiants
-  (événement, organisateur, commerçant, lot, point de vente, profil, contrat, personne…) tirés des lectures existantes.
-  Front seul, sans ajout au contrat.
+  terminal (levée du numéro `waiveSeqGap`, import du journal `importDeviceJournal`, SUP-04), et choix, par
+  l'organisateur, de la configuration de paiement (Wave, Orange Money, carte) utilisée par chaque événement, au lieu
+  de la seule configuration par défaut ; deux configurations du même moyen se distinguent dans les listes (titulaire,
+  nom de la référence, auteur, dates) ;
+  (B) tout le back-office s'affiche en espagnol, italien et portugais comme en français et en anglais (textes des
+  écrans, libellés du menu, valeurs d'énumération, pages de connexion et messages d'erreur, y compris un message propre
+  à chaque code d'erreur du contrat au lieu de « Erreur CODE ») ; depuis le 09/12/2026, aucun texte nouveau n'échappe
+  aux cinq langues (dette figée, qui ne fait que baisser) ;
+  (C) journal d'audit : le détail d'une ligne s'ouvre dans un panneau lisible (avant et après comparés champ par champ,
+  champs modifiés mis en évidence) au lieu d'être déplié dans la cellule du tableau ; ses filtres (acteur, action, type
+  et objet, dates) se choisissent dans des listes ;
+  (E) le formulaire des configurations (plateforme, prestataire, organisateur) est guidé : on choisit un réglage dans
+  la liste de ceux qui existent à ce niveau, avec son explication ; sa valeur se saisit selon sa nature (liste, montant
+  dans la devise, nombre borné, oui/non), avec le défaut, la valeur héritée et le plafond affichés, au lieu de taper une
+  clé, un type et une valeur que l'API refuse si la clé n'est pas au catalogue ;
+  (D) partout, un champ dont la valeur appartient à un ensemble connu se choisit dans une liste au lieu d'être tapé :
+  pays, devise, fuseau horaire, clé de réglage, valeurs d'énumération, et les identifiants (événement, organisateur,
+  commerçant, lot, point de vente, profil, contrat, personne…) tirés des lectures existantes ; inventaire complet,
+  écran par écran, chaque champ resté libre justifié.
+  Front seul : aucun ajout au contrat ni élargissement de droit sans décision du porteur (la liste des actions d'audit
+  peut en demander une) ; une liste ne montre que ce que la lecture rend au rôle.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
-- **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14l) : la portée d'un
+- **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14k-14l, dans `main` le 09/12/2026) : la portée d'un
   rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
   lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
