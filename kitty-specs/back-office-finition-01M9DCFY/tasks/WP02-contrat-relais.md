@@ -1,6 +1,6 @@
 ---
 work_package_id: WP02
-title: 'Contrat élargi, relais BFF et consignation'
+title: Contrat élargi, relais BFF et consignation
 dependencies: []
 requirement_refs:
 - C-001
@@ -10,36 +10,39 @@ requirement_refs:
 planning_base_branch: feat/back-office-finition
 merge_target_branch: feat/back-office-finition
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-finition. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-finition unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-finition-01M9DCFY
+base_commit: 19b1501d0db4cbc3b6fc3d9fe25067e4b9e37dd8
+created_at: '2026-12-09T14:21:20.536879+00:00'
 subtasks: [T006, T007, T008, T009, T010, T011]
-phase: 'Phase 1 - Fondations'
+phase: Phase 1 - Fondations
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
 history:
 - timestamp: '2026-12-09T15:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
-authoritative_surface: 'packages/contracts/'
+agent_profile: implementer-ivan
+authoritative_surface: packages/contracts/
 create_intent:
 - apps/api/test/unit/contracts/mission-14k-strip.ts
 execution_mode: code_change
+model: sonnet
 owned_files:
 - packages/contracts/openapi.yaml
-- 'packages/contracts/src/generated/**'
-- 'packages/contracts/dart/**'
+- packages/contracts/src/generated/**
+- packages/contracts/dart/**
 - tools/contract-stability/contract-baseline.json
 - tools/contract-stability/x-roles/roles.json
 - apps/back-office/src/generated/operation-roles.ts
 - apps/back-office/src/server/bff/operations.ts
-- 'apps/back-office/test/server/bff/**'
+- apps/back-office/test/server/bff/**
 - apps/api/test/unit/contracts/mission-14k-strip.ts
-- 'apps/api/test/unit/contracts/mission-14*-strip.ts'
+- apps/api/test/unit/contracts/mission-14*-strip.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts
 - apps/api/test/integration/end-to-end/operator-console-isolation-cases/registry.ts
 - apps/api/test/integration/invariants-cloture/consignation.spec.ts
 - docs/POINTS_OUVERTS.md
 - docs/DECISIONS_ADR.md
+role: implementer
 tags: []
 ---
 # Work Package Prompt: WP02 — Contrat élargi, relais BFF et consignation
