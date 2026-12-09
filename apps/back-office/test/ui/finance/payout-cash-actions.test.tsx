@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { screen, waitFor } from '@testing-library/react';
+import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { CashSessionPage } from '@/features/finance/cash-session-page';
@@ -77,7 +77,8 @@ describe('versements : actions', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Demander un lot' }));
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText('Moyen'), 'CASH');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Moyen' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'CASH' }));
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer pour approbation' }));
     await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(1));
     const [op, params, body] = mockPost.mock.calls[0]!;
@@ -121,7 +122,10 @@ describe('versements : actions', () => {
     expect(await screen.findByText('Résultat enregistré.')).toBeInTheDocument();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Confirmer le virement' }));
-    await userEvent.selectOptions(screen.getByLabelText('Résultat'), 'FAILED');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Résultat' }));
+    await userEvent.click(
+      await within(screen.getByRole('listbox')).findByRole('option', { name: 'Échoué' }),
+    );
     await userEvent.type(screen.getByLabelText(/Motif d'échec/), 'Numéro invalide');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(2));

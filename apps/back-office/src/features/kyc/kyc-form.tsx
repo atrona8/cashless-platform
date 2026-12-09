@@ -5,12 +5,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { countryOptions } from '@/features/jurisdictions/reference-options';
 import { createKyc, type KycCreated } from './use-kyc-write';
 import { KYC_MESSAGES } from './messages';
 
@@ -54,6 +57,7 @@ export function KycForm({
 }) {
   const t = useT(KYC_MESSAGES);
   const tc = useCommonT();
+  const locale = useLocale();
   const [idType, setIdType] = useState<IdType | ''>('');
   const [idCountry, setIdCountry] = useState('');
   const [idLast4, setIdLast4] = useState('');
@@ -155,32 +159,26 @@ export function KycForm({
         <p className="mb-4 text-sm text-ink2">{t('identify.help')}</p>
         <div className="space-y-3">
           <div>
-            <Label htmlFor="kyc-type">{t('field.idType')}</Label>
-            <select
+            <Combobox
               id="kyc-type"
-              value={idType}
+              label={t('field.idType')}
+              options={ID_TYPES.map((x) => ({ value: x, label: t(`idType.${x}`) }))}
+              value={idType || null}
+              onChange={(v) => setIdType((v ?? '') as IdType | '')}
               disabled={pending}
-              onChange={(e) => setIdType(e.target.value as IdType | '')}
-              className="flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-            >
-              <option value="" />
-              {ID_TYPES.map((x) => (
-                <option key={x} value={x}>
-                  {t(`idType.${x}`)}
-                </option>
-              ))}
-            </select>
+              emptyText={t('combo.empty')}
+            />
             {err('idType')}
           </div>
           <div>
-            <Label htmlFor="kyc-country">{t('field.idCountry')}</Label>
-            <Input
+            <Combobox
               id="kyc-country"
-              value={idCountry}
-              maxLength={2}
-              autoComplete="off"
+              label={t('field.idCountry')}
+              options={countryOptions(locale)}
+              value={idCountry || null}
+              onChange={(v) => setIdCountry(v ?? '')}
               disabled={pending}
-              onChange={(e) => setIdCountry(e.target.value.toUpperCase().slice(0, 2))}
+              emptyText={t('combo.empty')}
             />
             {err('idCountry')}
           </div>
@@ -198,14 +196,11 @@ export function KycForm({
             {err('idLast4')}
           </div>
           <div>
-            <Label htmlFor="kyc-expires">{t('field.idExpiresOn')}</Label>
-            <Input
+            <DateField
               id="kyc-expires"
-              value={idExpiresOn}
-              placeholder="2030-12-31"
-              autoComplete="off"
-              disabled={pending}
-              onChange={(e) => setIdExpiresOn(e.target.value.trim())}
+              label={t('field.idExpiresOn')}
+              value={idExpiresOn || null}
+              onChange={(v) => setIdExpiresOn(v ?? '')}
             />
             {err('idExpiresOn')}
             {expired ? (

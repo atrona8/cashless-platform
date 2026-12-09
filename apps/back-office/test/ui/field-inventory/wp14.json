@@ -1,0 +1,668 @@
+[
+  {
+    "screen": "account.theme",
+    "file": "src/features/account/theme-setting.tsx",
+    "field": "theme",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:THEME_PREFERENCES",
+    "justification": null
+  },
+  {
+    "screen": "anomalies.list",
+    "file": "src/features/anomalies/anomalies-list.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listAnomalies",
+    "justification": null
+  },
+  {
+    "screen": "anomalies.list",
+    "file": "src/features/anomalies/anomalies-list.tsx",
+    "field": "kind",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listAnomalies",
+    "justification": null
+  },
+  {
+    "screen": "anomalies.list",
+    "file": "src/features/anomalies/anomalies-list.tsx",
+    "field": "from",
+    "nature": "date",
+    "control": "date",
+    "source": "listAnomalies",
+    "justification": null
+  },
+  {
+    "screen": "anomalies.list",
+    "file": "src/features/anomalies/anomalies-list.tsx",
+    "field": "to",
+    "nature": "date",
+    "control": "date",
+    "source": "listAnomalies",
+    "justification": null
+  },
+  {
+    "screen": "anomalies.classify",
+    "file": "src/features/anomalies/classify-dialog.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "classifyAnomaly",
+    "justification": "Motif rédigé par la personne : texte libre borné (REASON_MAX), sans valeur connue à proposer."
+  },
+  {
+    "screen": "app-mode",
+    "file": "src/features/app-mode/app-mode-screen.tsx",
+    "field": "customer-app-mode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createOperatorConfigVersion",
+    "justification": null
+  },
+  {
+    "screen": "approvals",
+    "file": "src/features/approvals/approvals-screen.tsx",
+    "field": "action",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listApprovalRequests",
+    "justification": null
+  },
+  {
+    "screen": "approvals",
+    "file": "src/features/approvals/approvals-screen.tsx",
+    "field": "event_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listApprovalRequests",
+    "justification": null
+  },
+  {
+    "screen": "closed-days",
+    "file": "src/features/closed-days/closed-days-screen.tsx",
+    "field": "country",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listJurisdictionProfiles",
+    "justification": null
+  },
+  {
+    "screen": "closed-days",
+    "file": "src/features/closed-days/closed-days-screen.tsx",
+    "field": "year",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "listClosedDays",
+    "justification": null
+  },
+  {
+    "screen": "closed-days.add",
+    "file": "src/features/closed-days/add-dialog.tsx",
+    "field": "kind",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "addClosedDay",
+    "justification": null
+  },
+  {
+    "screen": "closed-days.add",
+    "file": "src/features/closed-days/add-dialog.tsx",
+    "field": "weekday",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "addClosedDay",
+    "justification": null
+  },
+  {
+    "screen": "closed-days.add",
+    "file": "src/features/closed-days/add-dialog.tsx",
+    "field": "monthDay",
+    "nature": "date",
+    "control": "libre",
+    "source": "addClosedDay",
+    "justification": "Mois et jour sans année (MM-JJ) : aucun champ natif ; format validé avant envoi (isMonthDay) et refusé par l'API sinon."
+  },
+  {
+    "screen": "closed-days.add",
+    "file": "src/features/closed-days/add-dialog.tsx",
+    "field": "onDate",
+    "nature": "date",
+    "control": "date",
+    "source": "addClosedDay",
+    "justification": null
+  },
+  {
+    "screen": "closed-days.add",
+    "file": "src/features/closed-days/add-dialog.tsx",
+    "field": "label",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "addClosedDay",
+    "justification": "Libellé du jour fermé saisi par la personne (1 à 80 caractères) : texte libre."
+  },
+  {
+    "screen": "closing.step",
+    "file": "src/features/closing/step-panel.tsx",
+    "field": "closing-confirm",
+    "nature": "énumération",
+    "control": "libre",
+    "source": null,
+    "justification": "Case de confirmation oui/non de l'étape irréversible : aucune valeur n'est envoyée, il n'y a pas de liste à proposer."
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "validFrom",
+    "nature": "date",
+    "control": "date",
+    "source": "createOrganizerContract",
+    "justification": null
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "feeMode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createPlatformContract",
+    "justification": null
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "offlineLoss",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createOrganizerContract",
+    "justification": null
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "cashDiff",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createOrganizerContract",
+    "justification": null
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "breakage",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "createOrganizerContract",
+    "justification": null
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "feeBasis",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createOrganizerContract",
+    "justification": null
+  },
+  {
+    "screen": "contracts.form",
+    "file": "src/features/contracts/contract-form.tsx",
+    "field": "chargeback",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createOrganizerContract",
+    "justification": null
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "eventId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "posId",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "createDeviceEnrollmentCode",
+    "justification": "Identifiant du point de vente saisi : l'écran ne lit aucune liste des points de vente ; il est contrôlé (UUID) avant envoi et par l'API."
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "station",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createDeviceEnrollmentCode",
+    "justification": "Nom de poste libre (100 caractères au plus), sans liste de valeurs connues."
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "personalPhone",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createDeviceEnrollmentCode",
+    "justification": null
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "mode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createDeviceEnrollmentCode",
+    "justification": null
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "kind",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createDeviceEnrollmentCode",
+    "justification": null
+  },
+  {
+    "screen": "enrollment.dialog",
+    "file": "src/features/enrollment/enrollment-dialog.tsx",
+    "field": "hours",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "createDeviceEnrollmentCode",
+    "justification": null
+  },
+  {
+    "screen": "event-settings.field",
+    "file": "src/features/event-settings/field-view.tsx",
+    "field": "options",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "updateEvent",
+    "justification": null
+  },
+  {
+    "screen": "event-settings.field",
+    "file": "src/features/event-settings/field-view.tsx",
+    "field": "modes",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "updateEvent",
+    "justification": null
+  },
+  {
+    "screen": "event-settings.field",
+    "file": "src/features/event-settings/field-view.tsx",
+    "field": "datetime",
+    "nature": "date",
+    "control": "date",
+    "source": "updateEvent",
+    "justification": null
+  },
+  {
+    "screen": "event-settings.field",
+    "file": "src/features/event-settings/field-view.tsx",
+    "field": "int",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "updateEvent",
+    "justification": null
+  },
+  {
+    "screen": "event-settings.field",
+    "file": "src/features/event-settings/field-view.tsx",
+    "field": "text",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "updateEvent",
+    "justification": "Valeur texte d'un réglage sans énumération dans le catalogue de l'écran (clé de type texte) : saisie libre contrôlée par l'API."
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "name",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createEvent",
+    "justification": "Nom de l'événement : texte libre (200 caractères au plus)."
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "currency",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "timezone",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "jurisdiction_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listJurisdictionProfiles",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "funds_holder",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "funds_holder_party_id",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "createEvent",
+    "justification": "Identifiant du tiers qui détient les fonds : aucune lecture des tiers n'existe dans le contrat pour ce rôle ; contrôlé par l'API."
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "starts_at",
+    "nature": "date",
+    "control": "date",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "ends_at",
+    "nature": "date",
+    "control": "date",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "contract_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizerContracts",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "identity_mode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "activation_modes",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "lost_media_policy",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "cash_refund_single_max",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.wizard",
+    "file": "src/features/events/event-wizard.tsx",
+    "field": "reversal_window_minutes",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "createEvent",
+    "justification": null
+  },
+  {
+    "screen": "events.list",
+    "file": "src/features/events/events-list.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "finance.payouts",
+    "file": "src/features/finance/payouts-tab.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listPayouts",
+    "justification": null
+  },
+  {
+    "screen": "finance.cash",
+    "file": "src/features/finance/cash-tab.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listCashSessions",
+    "justification": null
+  },
+  {
+    "screen": "finance.match",
+    "file": "src/features/finance/match-dialog.tsx",
+    "field": "match-target",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "matchStatementLine",
+    "justification": null
+  },
+  {
+    "screen": "finance.match",
+    "file": "src/features/finance/match-dialog.tsx",
+    "field": "match-id",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "matchStatementLine",
+    "justification": "Identifiant (UUID) d'une transaction ou d'une anomalie : aucune lecture ne liste les transactions ; les anomalies proposables sont dans la liste ci-dessous, la saisie reste possible si la lecture est refusée."
+  },
+  {
+    "screen": "finance.match",
+    "file": "src/features/finance/match-dialog.tsx",
+    "field": "match-proposals",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listAnomalies",
+    "justification": null
+  },
+  {
+    "screen": "finance.match",
+    "file": "src/features/finance/match-dialog.tsx",
+    "field": "understood",
+    "nature": "énumération",
+    "control": "libre",
+    "source": null,
+    "justification": "Case de confirmation oui/non de l'écriture irréversible : aucune valeur n'est envoyée."
+  },
+  {
+    "screen": "finance.lines",
+    "file": "src/features/finance/statement-lines.tsx",
+    "field": "matched",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listStatementLines",
+    "justification": null
+  },
+  {
+    "screen": "finance.lines",
+    "file": "src/features/finance/statement-lines.tsx",
+    "field": "account",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listStatementLines",
+    "justification": null
+  },
+  {
+    "screen": "finance.statement",
+    "file": "src/features/finance/statement-tab.tsx",
+    "field": "party",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "getPartyStatement",
+    "justification": null
+  },
+  {
+    "screen": "finance.export",
+    "file": "src/features/finance/export-tab.tsx",
+    "field": "entity",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "exportAccounting",
+    "justification": null
+  },
+  {
+    "screen": "finance.export",
+    "file": "src/features/finance/export-tab.tsx",
+    "field": "from",
+    "nature": "date",
+    "control": "date",
+    "source": "exportAccounting",
+    "justification": null
+  },
+  {
+    "screen": "finance.export",
+    "file": "src/features/finance/export-tab.tsx",
+    "field": "to",
+    "nature": "date",
+    "control": "date",
+    "source": "exportAccounting",
+    "justification": null
+  },
+  {
+    "screen": "finance.import",
+    "file": "src/features/finance/statement-import.tsx",
+    "field": "account",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "importAccountStatement",
+    "justification": null
+  },
+  {
+    "screen": "finance.import",
+    "file": "src/features/finance/statement-import.tsx",
+    "field": "source",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "importAccountStatement",
+    "justification": "Référence de la source du relevé (banque, fichier) : texte libre borné (SOURCE_MAX), sans liste connue."
+  },
+  {
+    "screen": "finance.import",
+    "file": "src/features/finance/statement-import.tsx",
+    "field": "date",
+    "nature": "date",
+    "control": "date",
+    "source": "importAccountStatement",
+    "justification": null
+  },
+  {
+    "screen": "finance.import",
+    "file": "src/features/finance/statement-import.tsx",
+    "field": "balance",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "importAccountStatement",
+    "justification": null
+  },
+  {
+    "screen": "finance.import",
+    "file": "src/features/finance/statement-import.tsx",
+    "field": "file",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "importAccountStatement",
+    "justification": "Fichier CSV du relevé choisi sur le poste : sélecteur de fichier natif, le contenu est validé ligne à ligne."
+  },
+  {
+    "screen": "jurisdictions.list",
+    "file": "src/features/jurisdictions/profile-list.tsx",
+    "field": "country",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listJurisdictionProfiles",
+    "justification": null
+  },
+  {
+    "screen": "jurisdictions.form",
+    "file": "src/features/jurisdictions/profile-form.tsx",
+    "field": "country",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "createJurisdictionProfile",
+    "justification": null
+  },
+  {
+    "screen": "jurisdictions.form",
+    "file": "src/features/jurisdictions/profile-form.tsx",
+    "field": "validFrom",
+    "nature": "date",
+    "control": "date",
+    "source": "createJurisdictionProfile",
+    "justification": null
+  },
+  {
+    "screen": "jurisdictions.form",
+    "file": "src/features/jurisdictions/profile-form.tsx",
+    "field": "breakage",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createJurisdictionProfile",
+    "justification": null
+  },
+  {
+    "screen": "jurisdictions.form",
+    "file": "src/features/jurisdictions/profile-form.tsx",
+    "field": "limits",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createJurisdictionProfile",
+    "justification": null
+  },
+  {
+    "screen": "devices.list",
+    "file": "src/features/devices/devices-screen.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:STATUSES",
+    "justification": null
+  }
+]

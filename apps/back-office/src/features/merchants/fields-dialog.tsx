@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure } from '@/lib/api/bff-client';
@@ -186,33 +187,31 @@ export function FieldsDialog<R>({
           const msg = fe(`/${f.name}`);
           return (
             <div key={f.name} className="mb-1">
-              <Label htmlFor={fid}>{f.label}</Label>
               {f.kind === 'select' ? (
-                <select
+                <Combobox
                   id={fid}
-                  className={selectClass()}
-                  value={values[f.name]}
+                  label={f.label}
+                  options={f.options ?? []}
+                  value={values[f.name] || null}
+                  onChange={(v) => set(v ?? '')}
                   disabled={pending}
-                  aria-invalid={Boolean(msg)}
-                  onChange={(e) => set(e.target.value)}
-                >
-                  <option value="">{t('select.choose')}</option>
-                  {f.options?.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <Input
-                  id={fid}
-                  value={values[f.name]}
-                  disabled={pending}
-                  autoFocus={i === 0}
-                  inputMode={f.kind === 'int' ? 'numeric' : undefined}
-                  aria-invalid={Boolean(msg)}
-                  onChange={(e) => set(e.target.value)}
+                  error={null}
+                  emptyText={t('combo.empty')}
+                  required={f.required}
                 />
+              ) : (
+                <>
+                  <Label htmlFor={fid}>{f.label}</Label>
+                  <Input
+                    id={fid}
+                    value={values[f.name]}
+                    disabled={pending}
+                    autoFocus={i === 0}
+                    inputMode={f.kind === 'int' ? 'numeric' : undefined}
+                    aria-invalid={Boolean(msg)}
+                    onChange={(e) => set(e.target.value)}
+                  />
+                </>
               )}
               {f.hint ? <p className="mt-1 text-xs text-ink3">{f.hint}</p> : null}
               <div role={msg ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">

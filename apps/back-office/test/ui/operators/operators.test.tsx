@@ -57,6 +57,16 @@ beforeEach(() => {
   });
 });
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  const box = screen.getByRole('combobox', { name });
+  await userEvent.click(box);
+  // La liste n'affiche que les 100 premiers résultats : on filtre en tapant le nom.
+  if (!box.hasAttribute('readonly'))
+    await userEvent.type(box, option instanceof RegExp ? option.source : option);
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 describe('liste des prestataires', () => {
   it('lignes avec lien vers la fiche, aucun attribut style', async () => {
     get.mockResolvedValue({ data: [operator()], has_more: false });
@@ -83,19 +93,18 @@ describe('création', () => {
     return user;
   }
 
-  it('pays libre refusé avant l envoi, sous le champ', async () => {
+  it('pays absent refusé avant l envoi, sous le champ', async () => {
     const user = await openForm();
     await user.type(screen.getByLabelText('Raison sociale'), 'Acme');
-    await user.type(screen.getByLabelText('Pays (code à deux lettres)'), 'S');
     await user.click(screen.getByRole('button', { name: 'Créer le prestataire' }));
-    expect(await screen.findByText(/deux lettres majuscules\./)).toBeVisible();
+    expect(await screen.findByText(/Choisissez un pays/)).toBeVisible();
     expect(post).not.toHaveBeenCalled();
   });
 
-  it('pays passé en majuscules, corps exact, clé stable, 201 : fiche ouverte', async () => {
+  it('pays choisi dans la liste, corps exact, clé stable, 201 : fiche ouverte', async () => {
     const user = await openForm();
     await user.type(screen.getByLabelText('Raison sociale'), '  Acme  ');
-    await user.type(screen.getByLabelText('Pays (code à deux lettres)'), 'sn');
+    await pick('Pays', /Sénégal/);
     post.mockRejectedValueOnce(new ApiFailure({ status: 0, code: 'NETWORK_ERROR' }));
     const send = screen.getByRole('button', { name: 'Créer le prestataire' });
     await user.click(send);
@@ -117,7 +126,7 @@ describe('création', () => {
   it('réauthentification puis reprise avec la même clé', async () => {
     const user = await openForm();
     await user.type(screen.getByLabelText('Raison sociale'), 'Acme');
-    await user.type(screen.getByLabelText('Pays (code à deux lettres)'), 'SN');
+    await pick('Pays', /Sénégal/);
     post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
     await user.click(screen.getByRole('button', { name: 'Créer le prestataire' }));
     expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
@@ -131,7 +140,7 @@ describe('création', () => {
   it('refus de champ par l API : affiché sous le champ concerné', async () => {
     const user = await openForm();
     await user.type(screen.getByLabelText('Raison sociale'), 'Acme');
-    await user.type(screen.getByLabelText('Pays (code à deux lettres)'), 'SN');
+    await pick('Pays', /Sénégal/);
     post.mockRejectedValue(
       new ApiFailure({
         status: 400,

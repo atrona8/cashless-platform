@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -22,8 +23,6 @@ import { grantableFor, type GrantableScope } from './role-scope';
 type Granted = Ok<'grantRole'>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOCAL = 'LOCAL';
-const SELECT =
-  'h-9 w-full rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2';
 
 /** Lecture qui donne les choix de chaque portée, avec le champ qui porte l'identifiant et celui qui porte le nom. */
 const PICKERS: Record<string, { op: BffOperationId; idKey: string; nameKey: string }> = {
@@ -154,41 +153,31 @@ export function GrantRoleForm({
   return (
     <form onSubmit={onSubmit} autoComplete="off">
       <h2 className="mb-3 text-lg font-semibold">{heading}</h2>
-      <Label htmlFor={`${id}-role`}>{t('grant.role')}</Label>
-      <select
+      <Combobox
         id={`${id}-role`}
-        className={SELECT}
-        value={role}
-        disabled={pending}
-        onChange={(e) => {
-          setRole(e.target.value);
+        label={t('grant.role')}
+        options={roleNames.map((r) => ({ value: r, label: enumLabel(t, 'role', r) }))}
+        value={role || null}
+        onChange={(v) => {
+          setRole(v ?? '');
           setPicked({ scope: '', id: '' });
         }}
-      >
-        {roleNames.map((r) => (
-          <option key={r} value={r}>
-            {enumLabel(t, 'role', r)}
-          </option>
-        ))}
-      </select>
+        disabled={pending}
+        emptyText={t('combo.empty')}
+      />
       <div className="mt-4">
-        <Label htmlFor={`${id}-scope`}>{t('grant.scope')}</Label>
-        <select
+        <Combobox
           id={`${id}-scope`}
-          className={SELECT}
-          value={scopeValue}
-          disabled={pending}
-          onChange={(e) => {
-            setScope(e.target.value);
+          label={t('grant.scope')}
+          options={scopes.map((sc) => ({ value: sc, label: enumLabel(t, 'scope', sc) }))}
+          value={scopeValue || null}
+          onChange={(v) => {
+            setScope(v ?? '');
             setPicked({ scope: '', id: '' });
           }}
-        >
-          {scopes.map((s) => (
-            <option key={s} value={s}>
-              {enumLabel(t, 'scope', s)}
-            </option>
-          ))}
-        </select>
+          disabled={pending}
+          emptyText={t('combo.empty')}
+        />
       </div>
       {scopeValue === 'OPERATOR' ? (
         <p className="mt-2 text-xs text-ink3">{t('grant.operatorScope')}</p>
@@ -196,27 +185,21 @@ export function GrantRoleForm({
         <div className="mt-4">
           {picker && !manual ? (
             <>
-              <Label htmlFor={`${id}-pick`}>{enumLabel(t, 'grant.pick', scopeValue)}</Label>
               {list.isPending ? (
                 <p className="text-xs text-ink3">{t('grant.pick.loading')}</p>
               ) : choices.length === 0 ? (
                 <p className="text-xs text-ink3">{t('grant.pick.empty')}</p>
               ) : (
-                <select
+                <Combobox
                   id={`${id}-pick`}
-                  className={SELECT}
-                  value={scopeId}
+                  label={enumLabel(t, 'grant.pick', scopeValue)}
+                  placeholder={t('grant.pick.placeholder')}
+                  options={choices.map((c) => ({ value: c.id, label: c.label }))}
+                  value={scopeId || null}
+                  onChange={(v) => setScopeId(v ?? '')}
                   disabled={pending}
-                  aria-invalid={Boolean(fieldText)}
-                  onChange={(e) => setScopeId(e.target.value)}
-                >
-                  <option value="">{t('grant.pick.placeholder')}</option>
-                  {choices.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  emptyText={t('grant.pick.empty')}
+                />
               )}
               {list.data?.capped ? (
                 <Banner tone="warn" className="mt-2">

@@ -10,6 +10,12 @@ import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { AnomaliesList } from '@/features/anomalies/anomalies-list';
 import { renderWithShell } from '../support/render';
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 const mockGet = bffGet as jest.Mock;
 const mockPost = bffPost as jest.Mock;
 beforeEach(() => {
@@ -99,7 +105,7 @@ describe('liste des anomalies', () => {
     );
     renderWithShell(<AnomaliesList eventId={base.event_id} />);
     await screen.findByText('Aucune anomalie pour ces critères.');
-    await userEvent.selectOptions(screen.getByLabelText('Type'), 'CASH_DIFF');
+    await pick('Type', /Écart de caisse/);
     await userEvent.selectOptions(screen.getByLabelText('Statut'), 'OPEN');
     await waitFor(() =>
       expect(mockGet).toHaveBeenLastCalledWith(

@@ -37,7 +37,8 @@ describe('recherche de bracelet', () => {
   it('envoie un seul critère à la fois et propose le lien du portefeuille', async () => {
     get.mockResolvedValue({ data: [media] });
     renderWithShell(<SearchScreen />);
-    await userEvent.selectOptions(screen.getByLabelText('Critère'), 'printed_code');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Critère' }));
+    await userEvent.click(await screen.findByRole('option', { name: /imprimé/i }));
     await userEvent.type(screen.getByLabelText('Valeur recherchée'), 'B-0042');
     await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
     expect(await screen.findByText('B-0042', { selector: 'dd' })).toBeInTheDocument();
@@ -173,7 +174,8 @@ describe('libellé des objets', () => {
   it('événement du bracelet : identifiant abrégé, identifiant complet en title', async () => {
     get.mockResolvedValue({ data: [media] });
     renderWithShell(<SearchScreen />);
-    await userEvent.selectOptions(screen.getByLabelText('Critère'), 'printed_code');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Critère' }));
+    await userEvent.click(await screen.findByRole('option', { name: /imprimé/i }));
     await userEvent.type(screen.getByLabelText('Valeur recherchée'), 'B-0042');
     await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
     expect((await screen.findAllByTitle(media.event_id))[0]).toHaveTextContent('55555555');

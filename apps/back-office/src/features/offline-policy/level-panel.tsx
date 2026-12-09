@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { KeyValueList } from '@/components/ui/key-value';
 import { Label } from '@/components/ui/label';
@@ -355,7 +356,6 @@ function EditorForm({
       </div>
     );
   };
-  const selectClass = 'h-9 w-full rounded-r border border-line2 bg-surface px-2 text-sm';
 
   return (
     <Card>
@@ -365,18 +365,19 @@ function EditorForm({
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} autoComplete="off" className="grid gap-2">
-          <Label htmlFor={`${uid}-enabled`}>{t('field.offline_enabled')}</Label>
-          <select
+          <Combobox
             id={`${uid}-enabled`}
-            className={selectClass}
+            label={t('field.offline_enabled')}
+            options={[
+              { value: '', label: t('option.inherit') },
+              { value: 'true', label: t('option.yes') },
+              { value: 'false', label: t('option.no') },
+            ]}
             value={form.enabled}
+            onChange={(v) => set({ enabled: (v ?? '') as Form['enabled'] })}
             disabled={pending}
-            onChange={(e) => set({ enabled: e.target.value as Form['enabled'] })}
-          >
-            <option value="">{t('option.inherit')}</option>
-            <option value="true">{t('option.yes')}</option>
-            <option value="false">{t('option.no')}</option>
-          </select>
+            emptyText={t('combo.empty')}
+          />
           {NUMBERS.map((k) => (
             <div key={k}>
               <Label htmlFor={`${uid}-${k}`}>{t(`field.${k}`)}</Label>

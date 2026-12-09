@@ -10,6 +10,7 @@ import { DateTime } from '@/components/date-time';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -238,6 +239,16 @@ function EnrollmentForm({
     e.preventDefault();
     if (!pending && !lost) void submit();
   };
+  const eventOptions = [
+    ...(form.eventId && !events.items.some((ev) => ev.event_id === form.eventId)
+      ? [{ value: form.eventId, label: form.eventId.slice(0, 8) }]
+      : []),
+    ...events.items.map((ev) => ({
+      value: ev.event_id,
+      label: ev.name,
+      hint: ev.event_id.slice(0, 8),
+    })),
+  ];
   const set = (patch: Partial<typeof form>): void => setForm((f) => ({ ...f, ...patch }));
 
   return (
@@ -246,25 +257,17 @@ function EnrollmentForm({
         {t('dialog.title')}
       </h2>
       <p className="mb-4 text-sm text-ink2">{t('dialog.help')}</p>
-      <Label htmlFor={`${id}-event`}>{t('dialog.event')}</Label>
-      <select
+      <Combobox
         id={`${id}-event`}
-        className={SELECT}
-        value={form.eventId}
+        label={t('dialog.event')}
+        options={eventOptions}
+        value={form.eventId || null}
+        onChange={(v) => set({ eventId: v ?? '' })}
+        placeholder={t('dialog.event.choose')}
+        emptyText={t('combo.empty')}
+        loading={events.loading && events.items.length === 0}
         disabled={pending || lost}
-        aria-invalid={Boolean(fe('/event_id'))}
-        onChange={(e) => set({ eventId: e.target.value })}
-      >
-        <option value="">{t('dialog.event.choose')}</option>
-        {form.eventId && !events.items.some((ev) => ev.event_id === form.eventId) ? (
-          <option value={form.eventId}>{form.eventId.slice(0, 8)}</option>
-        ) : null}
-        {events.items.map((ev) => (
-          <option key={ev.event_id} value={ev.event_id}>
-            {ev.name}
-          </option>
-        ))}
-      </select>
+      />
       {err(fe('/event_id'))}
       <Label htmlFor={`${id}-pos`}>{t('dialog.pos')}</Label>
       <Input

@@ -60,5 +60,7 @@
   "retire.title": "Demander le retrait de la clé",
   "retire.summary": "Demande de retrait de la clé {index}. Une seconde personne doit l'approuver.",
   "retire.warning": "Le retrait est définitif : une clé retirée ne peut pas être rétablie, et les bracelets personnalisés avec cette clé ne pourront plus être lus ni recodés.",
-  "retire.confirm": "Demander le retrait"
+  "retire.confirm": "Demander le retrait",
+  "combo.empty": "Aucun choix disponible.",
+  "combo.error": "La liste de choix n'a pas pu être chargée."
 }

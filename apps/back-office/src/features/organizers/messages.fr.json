@@ -10,7 +10,7 @@
   "create.open": "Nouvel organisateur",
   "create.title": "Nouvel organisateur",
   "create.legalName": "Raison sociale",
-  "create.country": "Pays (code à 2 lettres, facultatif)",
+  "create.country": "Pays (facultatif)",
   "create.taxId": "Identifiant fiscal (facultatif)",
   "create.confirm": "Créer l'organisateur",
   "create.legalName.invalid": "La raison sociale est requise (200 caractères au plus).",
@@ -22,5 +22,6 @@
   "f.country": "Pays",
   "f.taxId": "Identifiant fiscal",
   "f.createdAt": "Créé le",
-  "f.id": "Identifiant"
+  "f.id": "Identifiant",
+  "combo.empty": "Aucun choix disponible."
 }

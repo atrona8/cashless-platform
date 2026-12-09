@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyValueList } from '@/components/ui/key-value';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
 import { Money } from '@/components/money';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -104,20 +104,18 @@ function DeviceSection({
       ) : null}
       {devices.length > 0 ? (
         <div className="max-w-md">
-          <Label htmlFor="offline-device">{t('device.select')}</Label>
-          <select
+          <Combobox
             id="offline-device"
-            className="h-9 w-full rounded-r border border-line2 bg-surface px-2 text-sm"
-            value={deviceId}
-            onChange={(e) => setDeviceId(e.target.value)}
-          >
-            <option value="">{t('device.choose')}</option>
-            {devices.map((d) => (
-              <option key={d.device_id} value={d.device_id}>
-                {d.station_name || d.serial} · {d.device_id.slice(0, 8)}
-              </option>
-            ))}
-          </select>
+            label={t('device.select')}
+            placeholder={t('device.choose')}
+            options={devices.map((d) => ({
+              value: d.device_id,
+              label: `${d.station_name || d.serial} · ${d.device_id.slice(0, 8)}`,
+            }))}
+            value={deviceId || null}
+            onChange={(v) => setDeviceId(v ?? '')}
+            emptyText={t('device.none')}
+          />
         </div>
       ) : null}
       <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />

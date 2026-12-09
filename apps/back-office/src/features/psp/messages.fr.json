@@ -69,5 +69,14 @@
   "change.created": "Demande créée. Le statut de la configuration ne change qu'après l'approbation d'une autre personne.",
   "change.created.link": "Voir la demande",
   "change.conflict": "Cette configuration a changé entre-temps : la fiche a été rechargée, vérifiez son statut.",
-  "change.validation": "La demande est invalide. Vérifiez la référence de conformité."
+  "change.validation": "La demande est invalide. Vérifiez la référence de conformité.",
+  "col.holder": "Titulaire",
+  "col.shortId": "Identifiant",
+  "replace.title": "Changer cette configuration",
+  "replace.intro": "Une configuration n'est jamais modifiée en place. Pour la remplacer :",
+  "replace.step1": "Créez une nouvelle configuration (brouillon) pour le même moyen.",
+  "replace.step2": "Demandez son activation : une autre personne doit l'approuver.",
+  "replace.step3": "Demandez ensuite la suspension de l'ancienne : une autre personne doit aussi l'approuver.",
+  "replace.noInPlace": "La référence du secret n'est pas reprise : saisissez celle de la nouvelle configuration.",
+  "replace.open": "Créer la nouvelle configuration (pré-remplie)"
 }

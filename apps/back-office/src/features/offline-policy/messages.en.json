@@ -44,5 +44,6 @@
   "save": "Save",
   "saved": "Policy saved. Values re-read above.",
   "request.created": "Request created, waiting for a second person",
-  "request.open": "Open the request"
+  "request.open": "Open the request",
+  "combo.empty": "No choice available."
 }

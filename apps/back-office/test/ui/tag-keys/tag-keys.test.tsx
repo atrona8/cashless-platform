@@ -82,6 +82,9 @@ function mockList() {
         has_more: false,
       };
     }
+    if (op === 'listEvents') {
+      return { data: [{ event_id: EVENT, name: 'Festival Dakar' }], has_more: false };
+    }
     return { data: [job], has_more: false };
   });
 }
@@ -182,11 +185,13 @@ describe('liste', () => {
     renderWithShell(<TagKeysList />, OPERATOR);
     await screen.findByRole('link', { name: '2' });
     await user.click(btn('Demander une clé'));
-    await user.selectOptions(screen.getByLabelText('Portée'), 'DEDICATED');
+    await user.click(screen.getByRole('combobox', { name: 'Portée' }));
+    await user.click(await screen.findByRole('option', { name: /dédiée/i }));
     await user.click(btn('Envoyer la demande'));
     expect(await screen.findByText(/identifiant \(UUID\)/)).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
-    await user.type(screen.getByLabelText("Identifiant de l'événement dédié"), EVENT);
+    await user.click(screen.getByRole('combobox', { name: "Identifiant de l'événement dédié" }));
+    await user.click(await screen.findByRole('option', { name: /Festival Dakar/ }));
     post.mockResolvedValueOnce({ approval_request_id: APPROVAL });
     await user.click(btn('Envoyer la demande'));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));

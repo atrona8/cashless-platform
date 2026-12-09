@@ -312,7 +312,9 @@ SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   'upsert_phone_model(text,text,text,date,uuid)', 'delete_phone_model(text,text,uuid)',
   'normalize_phone_model(text)',
   -- mission 14i, WP02 (post-roles.sql §2.2 et §20, ADR-328) : transition des lignes de redevance par la plateforme
-  'royalty_line_transition(uuid,text,uuid,text,date,text)'
+  'royalty_line_transition(uuid,text,uuid,text,date,text)',
+  -- mission 14k, WP03 (post-roles.sql § 21, ADR-330) : retrait d'un administrateur de la plateforme
+  'revoke_platform_admin(uuid,uuid,text,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_platform : liste exacte des fonctions exécutables');
 SELECT is(pg_temp.fns('cashless_tagkeys'), pg_temp.sigs(ARRAY[

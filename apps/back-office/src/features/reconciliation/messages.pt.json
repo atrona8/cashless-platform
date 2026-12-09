@@ -1,0 +1,10 @@
+{
+  "title": "Reconciliação",
+  "event": "Evento",
+  "event.pick": "Escolha um evento para reconciliar o seu livro-razão.",
+  "event.empty": "Nenhum evento.",
+  "event.loading": "A carregar o evento…",
+  "tabs.label": "Secções da reconciliação",
+  "tab.reconciliation": "Extrato e reconciliação",
+  "tab.balances": "Saldos restantes"
+}

@@ -74,5 +74,7 @@
   "cat.price": "Unit price (minor units)",
   "cat.price.hint": "Strictly positive whole number, in minor units of the currency.",
   "cat.vatRate": "Tax (basis points)",
-  "cat.vatRate.hint": "From 0 to 10000; 1800 is 18 %."
+  "cat.vatRate.hint": "From 0 to 10000; 1800 is 18 %.",
+  "combo.empty": "No choice available.",
+  "combo.error": "The list of choices could not be loaded."
 }

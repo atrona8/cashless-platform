@@ -1,0 +1,74 @@
+[
+  {
+    "screen": "PSP-SELECT",
+    "file": "src/features/psp-selection/psp-selection.tsx",
+    "field": "psp_config_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listPspConfigurations",
+    "justification": null
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "method",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createPspConfiguration",
+    "justification": null
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "provider",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createPspConfiguration",
+    "justification": null
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "holder_party_id",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "createPspConfiguration",
+    "justification": "Aucune lecture du contrat ne liste les parties détentrices de fonds ; l'API refuse un titulaire inconnu (422)."
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "secret_ref",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createPspConfiguration",
+    "justification": "Référence du coffre au format psp/<uuid>/<nom>, inconnue du back-office ; motif contrôlé, jamais un secret."
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "valid_from",
+    "nature": "date",
+    "control": "date",
+    "source": "createPspConfiguration",
+    "justification": null
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "valid_until",
+    "nature": "date",
+    "control": "date",
+    "source": "createPspConfiguration",
+    "justification": null
+  },
+  {
+    "screen": "PSP-CHANGE",
+    "file": "src/features/psp/change-request-dialog.tsx",
+    "field": "compliance_ref",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestPspConfigurationChange",
+    "justification": "Référence de dossier de conformité propre à la personne (ex. KYB-2026-0142), sans liste."
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "screen": "OPE-13",
+    "file": "src/features/operator-admins/operator-admins-screen.tsx",
+    "field": "filter",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:OPERATOR_LEVEL_ROLES",
+    "justification": null
+  },
+  {
+    "screen": "OPE-13",
+    "file": "src/features/operator-admins/operator-admins-screen.tsx",
+    "field": "userId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listUsers",
+    "justification": null
+  },
+  {
+    "screen": "OPE-13",
+    "file": "src/features/operator-admins/operator-admins-screen.tsx",
+    "field": "role",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:OPERATOR_LEVEL_ROLES",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rules-screen.tsx",
+    "field": "scope_type",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listFeeRules",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/scope-picker.tsx",
+    "field": "organizer_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizers",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/scope-picker.tsx",
+    "field": "contract_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizerContracts",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/scope-picker.tsx",
+    "field": "event_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/scope-picker.tsx",
+    "field": "participation_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listParticipations",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/scope-picker.tsx",
+    "field": "psp_config_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listPspConfigurations",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "scope_type",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createFeeRule",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "payer_purpose",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "local:FEE_PURPOSES",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "beneficiary_purpose",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "local:FEE_PURPOSES",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "basis",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:FEE_BASES",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "trigger",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:FEE_TRIGGERS",
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "rate_bps",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "fixed_amount",
+    "nature": "montant",
+    "control": "nombre",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "min_amount",
+    "nature": "montant",
+    "control": "nombre",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "max_amount",
+    "nature": "montant",
+    "control": "nombre",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "tax_code",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Aucune lecture du contrat ne liste les codes de taxe du profil de législation ; l'API valide le code (422)."
+  },
+  {
+    "screen": "OPE-17",
+    "file": "src/features/fee-rules/fee-rule-form.tsx",
+    "field": "valid_from",
+    "nature": "date",
+    "control": "date",
+    "source": null,
+    "justification": null
+  }
+]

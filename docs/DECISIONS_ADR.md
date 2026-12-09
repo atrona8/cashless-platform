@@ -6131,3 +6131,38 @@ Décision du porteur, 9 décembre 2026 (question « Garde CI », option « Liste
 - **Fichiers à faire relire par une personne** : `.github/workflows/ledger-tests.yml`, `tools/ci/classer.mjs`.
 - **Report.** Aucune mission n'en hérite (outillage) ; tableau des règles de `CLAUDE.md` inchangé.
 - **Références.** OP-N296.
+
+## ADR-330 — Back-office, finition (14k) : lecture des identifications et des dépôts par l'administrateur du prestataire et de l'organisateur, liste et retrait des administrateurs de la plateforme
+
+Décision du porteur, 9 décembre 2026 (mission 14k `back-office-finition-01M9DCFY`, WP02 ; DM `01M9DD8DCXEVPTDNM68BQWG8GN`).
+
+Décision du porteur : 09/12/2026 ADR-330
+
+- **Statut** : Acceptée, 9 décembre 2026. **Écart qui élargit un droit** (règle 1 de `CLAUDE.md`), décidé par le porteur
+  avant le code et nommé ici ; un point qui renforce (retrait de la plateforme).
+- **Décision.** Quatre opérations ajoutées au contrat, cinq schémas (`PlatformAdmin`, `PlatformAdminPage`,
+  `KycVerificationPage`, `CashDeposit`, `CashDepositPage`), aucun code de problème nouveau :
+  1. `listKycVerifications` (`GET /kyc-verifications`) : `OPERATOR_ADMIN` (son prestataire) et `ORGANIZER_ADMIN`
+     (`event_id` obligatoire, événement de son organisateur seulement) lisent les identifications ; **4 derniers
+     caractères de la pièce seulement** (`id_last4`), aucun champ ajouté à `KycVerification` ; ni superviseur, ni caissier,
+     ni plateforme.
+  2. `listCashDeposits` (`GET /ledgers/{ledger_id}/cash-deposits`) : `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` lisent les
+     dépôts en banque (demandes `CASH_DEPOSIT`) du grand livre de leur portée.
+  3. `listPlatformAdmins` (`GET /platform/admins`), `revokePlatformAdmin` (`POST /platform/admins/{assignment_id}/revoke`) :
+     `PLATFORM_ADMIN` seul ; retrait avec réauthentification récente, refusé sur soi-même et sur le dernier administrateur
+     (**renforce** : aucune lecture ni écriture élargie à un autre rôle), audit `PLATFORM_ADMIN_REVOKED`.
+  Le relais du back-office ouvre en plus douze opérations déjà au contrat (écritures sous la même garde de
+  réauthentification que les autres, droits jugés par l'API seule).
+- **Risque (OP-N297).** (1) Un jeton `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` volé, ou une erreur de portée, expose les
+  identifications (type, pays, 4 derniers caractères, date d'expiration) de festivaliers d'un autre prestataire ou d'un
+  autre organisateur ; (2) idem pour les montants et références bancaires des dépôts d'un autre grand livre.
+- **Raison.** Écrans OPE-15, ORG-21 (identifications), ORG-23 (dépôts) et PLT-10 (administrateurs) de la mission 14k.
+- **Mission qui le lève.** Aucune : écart accepté, suivi. **Condition de levée.** Écran supprimé ou lecture retirée du
+  contrat par décision du porteur.
+- **Test de borne.** Contrat : base de stabilité `tools/contract-stability/contract-baseline.json` (ajouts épinglés un par
+  un, ligne `Décision du porteur`), matrice `x-roles` (`roles.json`), tests figés `apps/api/test/unit/contracts/mission-14k-strip.ts` ;
+  code (WP03, WP04) : balayages d'isolement `backoffice-isolation-cases/*.cases.ts` (autre prestataire, autre
+  organisateur : `404` ; superviseur, caissier : `403`), `x-roles` des quatre opérations, pgTAP des droits.
+- **Fichiers à faire relire par une personne** : voir OP-N299.
+- **Report.** `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14k).
+- **Références.** OP-N297, OP-N298, OP-N299.

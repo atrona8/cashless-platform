@@ -1,0 +1,65 @@
+[
+  {
+    "screen": "CFG",
+    "file": "src/features/config/settings-table.tsx",
+    "field": "add-setting",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:SETTINGS_CATALOG",
+    "justification": null
+  },
+  {
+    "screen": "CFG",
+    "file": "src/features/config/settings-table.tsx",
+    "field": "enum",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:SETTINGS_CATALOG",
+    "justification": null
+  },
+  {
+    "screen": "CFG",
+    "file": "src/features/config/settings-table.tsx",
+    "field": "enumSet",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:SETTINGS_CATALOG",
+    "justification": null
+  },
+  {
+    "screen": "CFG",
+    "file": "src/features/config/settings-table.tsx",
+    "field": "boolean",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:SETTINGS_CATALOG",
+    "justification": null
+  },
+  {
+    "screen": "CFG",
+    "file": "src/features/config/settings-table.tsx",
+    "field": "int",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "local:SETTINGS_CATALOG",
+    "justification": null
+  },
+  {
+    "screen": "CFG",
+    "file": "src/features/config/settings-table.tsx",
+    "field": "amount",
+    "nature": "montant",
+    "control": "libre",
+    "source": "local:SETTINGS_CATALOG",
+    "justification": "Montant en unités mineures de la devise de chaque événement : aucune devise au contrat à ce niveau, donc pas de liste ni de plafond à proposer (point ouvert)."
+  },
+  {
+    "screen": "CFG",
+    "file": "src/features/config/config-level.tsx",
+    "field": "organizer",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizers",
+    "justification": null
+  }
+]

@@ -6,12 +6,10 @@ import 'package:json_annotation/json_annotation.dart';
 
 @JsonEnum()
 enum Status4 {
-  @JsonValue('INITIATED')
-  initiated('INITIATED'),
-  @JsonValue('CONFIRMED')
-  confirmed('CONFIRMED'),
-  @JsonValue('FAILED')
-  failed('FAILED');
+  @JsonValue('ACTIVE')
+  active('ACTIVE'),
+  @JsonValue('SUSPENDED')
+  suspended('SUSPENDED');
 
   const Status4(this.json);
 

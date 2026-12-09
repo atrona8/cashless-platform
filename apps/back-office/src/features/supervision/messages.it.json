@@ -66,5 +66,6 @@
   "call.close.conflict": "Questa chiamata non è in carico a lei: non può essere chiusa.",
   "call.readonly": "Sola lettura: solo un supervisore può prendere in carico o chiudere una chiamata.",
   "call.link.terminal": "Vedi il terminale",
-  "call.link.blocked": "Vedi il personale bloccato"
+  "call.link.blocked": "Vedi il personale bloccato",
+  "combo.empty": "Nessuna scelta disponibile."
 }

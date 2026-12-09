@@ -1,8 +1,7 @@
 {
   "title": "Giorni di chiusura",
   "subtitle": "Calendario dei giorni in cui non viene calcolato alcun pagamento, per paese.",
-  "filter.country": "Paesi configurati",
-  "filter.other": "Altro paese (codice di 2 lettere)",
+  "filter.country": "Paese",
   "filter.year": "Anno",
   "filter.invalid": "Codice paese non valido: due lettere maiuscole.",
   "filter.pick": "Scegli un paese",
@@ -44,5 +43,6 @@
   "wd.6": "Sabato",
   "wd.7": "Domenica",
   "col.day": "Giorno",
-  "col.label": "Etichetta"
+  "col.label": "Etichetta",
+  "combo.empty": "Nessuna scelta disponibile."
 }

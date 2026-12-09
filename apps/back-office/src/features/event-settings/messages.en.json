@@ -65,5 +65,6 @@
   "invalid.date": "Invalid date.",
   "invalid.modes": "Choose at least one activation mode.",
   "violation": "Value refused ({rule}), limit: {limit}.",
-  "help.operator": "Editable fields are the operator's settings. The others, set by the organizer, are read-only."
+  "help.operator": "Editable fields are the operator's settings. The others, set by the organizer, are read-only.",
+  "combo.empty": "No choice available."
 }

@@ -60,5 +60,6 @@
   "grant.pick.capped": "Only the first {count} items are listed. If the one you need is missing, enter its identifier.",
   "grant.pick.error": "The list could not be read; enter the scope identifier.",
   "grant.pick.manual": "Enter the identifier by hand",
-  "grant.pick.fromList": "Choose from the list"
+  "grant.pick.fromList": "Choose from the list",
+  "combo.empty": "No choice available."
 }

@@ -116,6 +116,12 @@ describe('liste ORG-06', () => {
   });
 });
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 describe('ajout ORG-07', () => {
   it('commerçant créé puis participation : corps exacts, reprise sans recréer le commerçant', async () => {
     const user = userEvent.setup();
@@ -131,7 +137,7 @@ describe('ajout ORG-07', () => {
     expect(post.mock.calls[0]![2]).toEqual({ legal_name: 'Chez Moussa' });
 
     // Participation refusée : le commerçant reste retenu.
-    await user.selectOptions(screen.getByLabelText('Type de lien'), 'INTERNAL');
+    await pick('Type de lien', /^Interne/);
     await user.type(screen.getByLabelText(/Droit de place \(unités/), '2500');
     post.mockRejectedValueOnce(
       new ApiFailure({
@@ -157,10 +163,10 @@ describe('ajout ORG-07', () => {
     const user = userEvent.setup();
     renderWithShell(<MerchantsScreen eventId={EV} />, ORGANIZER);
     await user.click(await screen.findByRole('button', { name: 'Ajouter un commerçant' }));
-    await user.selectOptions(screen.getByLabelText('Commerçant existant'), MCH2);
+    await pick('Commerçant existant', /Chez Awa/);
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    await user.selectOptions(screen.getByLabelText('Type de lien'), 'EXTERNAL');
-    await user.selectOptions(screen.getByLabelText('Mode du droit de place'), 'PREPAID');
+    await pick('Type de lien', /^Externe/);
+    await pick('Mode du droit de place', /Payé d'avance/);
     await user.type(screen.getByLabelText(/Référence du paiement/), 'WAVE-1');
     post.mockResolvedValueOnce(participation);
     await user.click(screen.getByRole('button', { name: "Ajouter à l'événement" }));
@@ -178,9 +184,9 @@ describe('ajout ORG-07', () => {
     const user = userEvent.setup();
     renderWithShell(<MerchantsScreen eventId={EV} />, ORGANIZER);
     await user.click(await screen.findByRole('button', { name: 'Ajouter un commerçant' }));
-    await user.selectOptions(screen.getByLabelText('Commerçant existant'), MCH2);
+    await pick('Commerçant existant', /Chez Awa/);
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    await user.selectOptions(screen.getByLabelText('Type de lien'), 'INTERNAL');
+    await pick('Type de lien', /^Interne/);
     const reads = get.mock.calls.filter((c) => c[0] === 'listParticipations').length;
     post.mockResolvedValueOnce({ approval_request_id: 'ar-9' });
     await user.click(screen.getByRole('button', { name: "Ajouter à l'événement" }));

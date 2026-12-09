@@ -1,7 +1,7 @@
 'use client';
 // Assistant de création d'un événement (ORG-02). Saisies gardées en état local seulement : aucun brouillon dans
 // le stockage du navigateur. Écriture par `useWrite` (clé d'idempotence gardée pour tous les essais).
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { OrganizerOnly } from '@/components/organizer-only';
 import { PageHeader } from '@/components/page-header';
@@ -9,6 +9,8 @@ import { ReauthPrompt } from '@/components/reauth-prompt';
 import { RequireOperation } from '@/components/require-operation';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -19,6 +21,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { currencyOptions, timezoneOptions } from '@/features/jurisdictions/reference-options';
 import { eventsMessages } from './messages';
 import { localToUtcIso } from './zoned';
 
@@ -333,6 +336,18 @@ function WizardForm({
       {errorOf(k) ?? ''}
     </div>
   );
+  const currencyChoices = useMemo(() => currencyOptions(locale), [locale]);
+  const zoneChoices = useMemo(() => timezoneOptions(), []);
+  const jurisdictionChoices = jurisdictions.items.map((j) => ({
+    value: j.profile_id,
+    label: `${j.country_code} · v${j.version}`,
+    hint: j.profile_id.slice(0, 8),
+  }));
+  const contractChoices = contracts.items.map((c) => ({
+    value: c.contract_id,
+    label: `${c.kind} · v${c.version}`,
+    hint: c.contract_id.slice(0, 8),
+  }));
   const listFailed = jurisdictions.error || (can('listOrganizerContracts') && contracts.error);
 
   return (
@@ -369,42 +384,43 @@ function WizardForm({
             {err('name')}
           </div>
           <div>
-            <Label htmlFor="ev-currency">{t('field.currency')}</Label>
-            <Input
+            <Combobox
               id="ev-currency"
-              value={form.currency}
-              maxLength={3}
+              label={t('field.currency')}
+              options={currencyChoices}
+              value={form.currency || null}
+              onChange={(v) => set('currency', v ?? '')}
+              placeholder={t('wizard.choose')}
+              emptyText={t('combo.empty')}
               disabled={pending}
-              onChange={(e) => set('currency', e.target.value.toUpperCase().slice(0, 3))}
             />
             {err('currency')}
           </div>
           <div>
-            <Label htmlFor="ev-timezone">{t('field.timezone')}</Label>
-            <Input
+            <Combobox
               id="ev-timezone"
-              value={form.timezone}
+              label={t('field.timezone')}
+              options={zoneChoices}
+              value={form.timezone || null}
+              onChange={(v) => set('timezone', v ?? '')}
+              placeholder={t('wizard.choose')}
+              emptyText={t('combo.empty')}
               disabled={pending}
-              onChange={(e) => set('timezone', e.target.value)}
             />
             {err('timezone')}
           </div>
           <div>
-            <Label htmlFor="ev-jurisdiction">{t('field.jurisdiction_id')}</Label>
-            <select
+            <Combobox
               id="ev-jurisdiction"
-              className={SELECT}
-              value={form.jurisdiction_id}
+              label={t('field.jurisdiction_id')}
+              options={jurisdictionChoices}
+              value={form.jurisdiction_id || null}
+              onChange={(v) => set('jurisdiction_id', v ?? '')}
+              placeholder={t('wizard.choose')}
+              emptyText={t('combo.empty')}
+              loading={jurisdictions.loading && jurisdictions.items.length === 0}
               disabled={pending}
-              onChange={(e) => set('jurisdiction_id', e.target.value)}
-            >
-              <option value="">{t('wizard.choose')}</option>
-              {jurisdictions.items.map((j) => (
-                <option key={j.profile_id} value={j.profile_id}>
-                  {`${j.country_code} · v${j.version} · ${j.profile_id.slice(0, 8)}`}
-                </option>
-              ))}
-            </select>
+            />
             {err('jurisdiction_id')}
           </div>
           <div>
@@ -442,43 +458,37 @@ function WizardForm({
         <div className={shownStep === 1 ? 'space-y-4' : 'hidden'}>
           <p className="text-sm text-ink2">{t('wizard.optional')}</p>
           <div>
-            <Label htmlFor="ev-starts">{t('field.starts_at')}</Label>
-            <Input
+            <DateField
               id="ev-starts"
-              type="datetime-local"
-              value={form.starts_at}
-              disabled={pending}
-              onChange={(e) => set('starts_at', e.target.value)}
+              kind="datetime"
+              label={t('field.starts_at')}
+              value={form.starts_at || null}
+              onChange={(v) => set('starts_at', v ?? '')}
+              error={errorOf('starts_at') ?? null}
             />
-            {err('starts_at')}
           </div>
           <div>
-            <Label htmlFor="ev-ends">{t('field.ends_at')}</Label>
-            <Input
+            <DateField
               id="ev-ends"
-              type="datetime-local"
-              value={form.ends_at}
-              disabled={pending}
-              onChange={(e) => set('ends_at', e.target.value)}
+              kind="datetime"
+              label={t('field.ends_at')}
+              value={form.ends_at || null}
+              onChange={(v) => set('ends_at', v ?? '')}
+              error={errorOf('ends_at') ?? null}
             />
-            {err('ends_at')}
           </div>
           <div>
-            <Label htmlFor="ev-contract">{t('field.contract_id')}</Label>
-            <select
+            <Combobox
               id="ev-contract"
-              className={SELECT}
-              value={form.contract_id}
+              label={t('field.contract_id')}
+              options={contractChoices}
+              value={form.contract_id || null}
+              onChange={(v) => set('contract_id', v ?? '')}
+              placeholder={t('wizard.choose')}
+              emptyText={t('combo.empty')}
+              loading={contracts.loading && contracts.items.length === 0}
               disabled={pending}
-              onChange={(e) => set('contract_id', e.target.value)}
-            >
-              <option value="">{t('wizard.choose')}</option>
-              {contracts.items.map((c) => (
-                <option key={c.contract_id} value={c.contract_id}>
-                  {`${c.kind} · v${c.version} · ${c.contract_id.slice(0, 8)}`}
-                </option>
-              ))}
-            </select>
+            />
             {err('contract_id')}
           </div>
           <div>

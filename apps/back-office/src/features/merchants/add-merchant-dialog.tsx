@@ -6,19 +6,24 @@ import { useQueryClient } from '@tanstack/react-query';
 import { LoadMore } from '@/components/load-more';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
+import { useOptionsFrom } from '@/components/ui/use-options';
+import { countryOptions } from '@/features/jurisdictions/reference-options';
 import { bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { Ok } from '@/lib/api/types';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
-import { FieldsDialog, Overlay, selectClass, type Field } from './fields-dialog';
+import { FieldsDialog, Overlay, type Field } from './fields-dialog';
 import { MERCHANT_MESSAGES } from './messages';
 
 type Merchant = components['schemas']['Merchant'];
 type Created = Ok<'createParticipation'> | { approval_request_id: string };
-const COUNTRY = /^[A-Z]{2}$/;
+const merchantOption = (m: Merchant) => ({
+  value: m.merchant_id,
+  label: `${m.legal_name} · ${m.merchant_id.slice(0, 8)}`,
+});
 
 export type AddOutcome = { kind: 'created' } | { kind: 'pending'; approvalRequestId: string };
 
@@ -39,6 +44,7 @@ export function AddMerchantDialog({
   onClose: () => void;
 }) {
   const t = useT(MERCHANT_MESSAGES);
+  const locale = useLocale();
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>({ kind: 'choose' });
 
@@ -64,9 +70,8 @@ export function AddMerchantDialog({
       {
         name: 'country_code',
         label: t('merchant.country'),
-        kind: 'text',
-        pattern: COUNTRY,
-        patternMessage: 'v.country',
+        kind: 'select',
+        options: countryOptions(locale),
       },
       { name: 'tax_id', label: t('merchant.taxId'), kind: 'text', maxLength: 64 },
     ];
@@ -171,24 +176,21 @@ function ChooseStep({
     { operator_id: canList ? operatorId : undefined },
     { limit: 100 },
   );
+  const merchantOptions = useOptionsFrom(list.items, merchantOption);
   return (
     <Overlay title={t('choose.title')} busy={false} onClose={onClose}>
       {canList ? (
         <div className="mb-4">
-          <Label htmlFor="merchant-existing">{t('choose.existing')}</Label>
-          <select
+          <Combobox
             id="merchant-existing"
-            className={selectClass()}
-            value={picked}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            <option value="">{t('select.choose')}</option>
-            {list.items.map((m) => (
-              <option key={m.merchant_id} value={m.merchant_id}>
-                {m.legal_name}
-              </option>
-            ))}
-          </select>
+            label={t('choose.existing')}
+            options={merchantOptions}
+            value={picked || null}
+            onChange={(v) => setPicked(v ?? '')}
+            loading={list.loading}
+            error={list.error ? t('combo.error') : null}
+            emptyText={t('combo.empty')}
+          />
           <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
         </div>
       ) : null}

@@ -94,7 +94,15 @@ describe('buildNav : groupe événement et paramètres', () => {
 
   it('hors événement, le groupe garde seulement les écrans sans paramètre', () => {
     const items = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/events').filter((i) => i.group === 'event');
-    expect(items.map((i) => i.id).sort()).toEqual(['ORG-09', 'ORG-11', 'ORG-13', 'ORG-15']);
+    expect(items.map((i) => i.id).sort()).toEqual([
+      'ORG-09',
+      'ORG-11',
+      'ORG-13',
+      'ORG-15',
+      'ORG-21',
+      'ORG-22',
+      'ORG-23',
+    ]);
     expect(items.every((i) => i.state === 'active')).toBe(true);
     const inEvent = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`).filter(
       (i) => i.group === 'event',

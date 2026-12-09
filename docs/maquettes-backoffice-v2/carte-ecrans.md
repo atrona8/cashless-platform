@@ -11,14 +11,14 @@
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
 | COM Communs | 3 | 4 | 1 | 8 |
-| PLT Plateforme | 7 | 2 | 2 | 11 |
-| OPE Prestataire | 10 | 1 | 5 | 16 |
-| ORG Organisateur | 16 | 3 | 3 | 22 |
-| SUP Superviseur | 5 | 2 | 2 | 9 |
+| PLT Plateforme | 9 | 2 | 0 | 11 |
+| OPE Prestataire | 14 | 1 | 1 | 16 |
+| ORG Organisateur | 19 | 3 | 0 | 22 |
+| SUP Superviseur | 7 | 1 | 1 | 9 |
 | MCH Commerçant | 5 | 1 | 2 | 8 |
-| **Total maquettes** | 46 | 13 | 15 | 74 |
+| **Total maquettes** | 57 | 12 | 5 | 74 |
 
-Entrées hors maquette (pages servies sans écran équivalent) : 15.
+Entrées hors maquette (pages servies sans écran équivalent) : 16.
 
 ## COM Communs
 
@@ -46,8 +46,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 15.
 | PLT-07 | Redevance : versements à valider | servi | `/[locale]/platform/royalty` | `listRoyaltyLines`, `validateRoyaltyLine`, `blockRoyaltyLine`, `unblockRoyaltyLine`, `getRoyaltyContestDelay`, `setRoyaltyContestDelay` | — |
 | PLT-08 | Calendriers des jours ouvrés | servi | `/[locale]/platform/closed-days` | `listClosedDays`, `addClosedDay`, `removeClosedDay` | — |
 | PLT-09 | Identité et SMS | partiel | `/[locale]/platform/identity` | `getPlatformIdentitySettings` | compte SMS par prestataire absent (OP-N287) |
-| PLT-10 | Administrateurs de la plateforme | manquant | — | `grantRole`, `revokeRole` | aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner |
-| PLT-11 | Dette du guichet | manquant | — | `getDeskDebt`, `requestDeskDebtWriteoff` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
+| PLT-10 | Administrateurs de la plateforme | servi | `/[locale]/platform/admins` | `listPlatformAdmins`, `createPlatformAdmin`, `revokePlatformAdmin` | — |
+| PLT-11 | Dette du guichet | servi | `/[locale]/platform/desk-debt` | `getDeskDebt`, `requestDeskDebtWriteoff` | — |
 
 ## OPE Prestataire
 
@@ -64,11 +64,11 @@ Entrées hors maquette (pages servies sans écran équivalent) : 15.
 | OPE-09 | Versements du prestataire | servi | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | — |
 | OPE-12 | Grand livre de l’app | partiel | `/[locale]/app-ledger` | `getOperatorAppLedger` | liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran |
 | OPE-11 | Préférences du prestataire | servi | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
-| OPE-13 | Administrateurs et postes de personnalisation | manquant | — | `grantRole`, `revokeRole` | aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner |
+| OPE-13 | Administrateurs et postes de personnalisation | servi | `/[locale]/operator/admins` | `listUsers`, `grantRole`, `revokeRole` | — |
 | OPE-14 | Portefeuilles de l'app bloqués | manquant | — | `requestWalletUnblock` | aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner |
-| OPE-15 | Identifications des clients | manquant | — | `revokeKycVerification` | aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner |
-| OPE-16 | Rapprochement du grand livre de l'app | manquant | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
-| OPE-17 | Règles de frais | manquant | — | `listFeeRules`, `createFeeRule`, `replaceFeeRule` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
+| OPE-15 | Identifications des clients | servi | `/[locale]/kyc` | `listKycVerifications`, `revokeKycVerification` | — |
+| OPE-16 | Rapprochement du grand livre de l'app | servi | `/[locale]/reconciliation` | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation` | — |
+| OPE-17 | Règles de frais | servi | `/[locale]/fee-rules` | `listFeeRules`, `createFeeRule`, `replaceFeeRule` | — |
 
 ## ORG Organisateur
 
@@ -93,9 +93,9 @@ Entrées hors maquette (pages servies sans écran équivalent) : 15.
 | ORG-17 | Clôture de l’événement | servi | `/[locale]/events/[eventId]/closing` | `listEventClosingSteps`, `getEventStatusConditions`, `previewEventClosingStep`, `executeEventClosingStep`, `transitionEventStatus` | — |
 | ORG-18 | Versements de l’organisateur | servi | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
 | ORG-19 | Relevés et exports | servi | — | `getPartyStatement`, `exportAccounting` | — |
-| ORG-21 | Identifications des clients de l'événement | manquant | — | `revokeKycVerification` | aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner |
-| ORG-22 | Rapprochement des relevés | manquant | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
-| ORG-23 | Dépôts d'espèces en banque | manquant | — | `requestCashDeposit` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
+| ORG-21 | Identifications des clients de l'événement | servi | — | `listKycVerifications`, `revokeKycVerification` | — |
+| ORG-22 | Rapprochement des relevés | servi | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances` | — |
+| ORG-23 | Dépôts d'espèces en banque | servi | `/[locale]/cash-deposits` | `listCashDeposits`, `requestCashDeposit` | — |
 
 ## SUP Superviseur
 
@@ -104,12 +104,12 @@ Entrées hors maquette (pages servies sans écran équivalent) : 15.
 | SUP-01 | Poste de supervision | servi | `/[locale]/supervision` | `listDevices`, `listEventBlockedVendors`, `listEventStandCalls` | — |
 | SUP-02 | Appel d’un stand | servi | `/[locale]/supervision/calls/[callId]` | `getStandCall`, `takeStandCall`, `closeStandCall` | — |
 | SUP-03 | Terminaux de l’événement | servi | — | `listDevices` | — |
-| SUP-04 | Détail d’un terminal | partiel | `/[locale]/devices/[deviceId]` | `getDevice`, `suspendDevice`, `revokeDevice`, `reactivateDevice` | demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis |
+| SUP-04 | Détail d’un terminal | servi | `/[locale]/devices/[deviceId]` | `getDevice`, `suspendDevice`, `revokeDevice`, `reactivateDevice` | — |
 | SUP-06 | Bracelet : recherche et sortie de liste noire | partiel | — | `searchMedia`, `requestMediaReinstatement` | servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur |
 | SUP-07 | Personnel bloqué | servi | `/[locale]/supervision/blocked-vendors` | `listEventBlockedVendors` | — |
 | SUP-08 | Ventes : demander une annulation | manquant | — | — | aucune opération de demande d'annulation de vente identifiée dans le contrat |
 | SUP-09 | Sessions de caisse | servi | — | `listCashSessions`, `getCashSession`, `closeCashSession` | — |
-| SUP-10 | Portefeuille d'un festivalier | manquant | — | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée |
+| SUP-10 | Portefeuille d'un festivalier | servi | `/[locale]/customers` | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | — |
 
 ## MCH Commerçant
 
@@ -143,6 +143,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 15.
 | BO-13 | Session de caisse | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
 | BO-14 | Mes événements | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
 | BO-15 | Redevance de la plateforme (vue du prestataire) | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | main 26 (OPE) |
+| BO-16 | Choix des moyens de paiement de l’événement | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | event 14 (ORG) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 
@@ -154,12 +155,8 @@ Liste dédoublonnée des manques, avec les écrans concernés.
 - aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner (COM-08)
 - aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner (OPE-14)
 - aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN (MCH-06)
-- aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner (OPE-15, ORG-21)
-- aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner (PLT-10, OPE-13)
-- aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée (PLT-11, OPE-16, OPE-17, ORG-22, ORG-23, SUP-10)
 - code d'activation absent du contrat (mission E : connexion du personnel) (ORG-12)
 - compte SMS par prestataire absent (OP-N287) (PLT-09)
-- demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis (SUP-04)
 - le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
 - lecture croisée de l'audit par la plateforme absente (mission P, OP-N286) (COM-06)
 - liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran (OPE-12)

@@ -71,18 +71,18 @@ describe('filtres de la liste des ventes', () => {
   it('organisateur : le point de vente est envoyé à l’API, pas de filtre vendeur', async () => {
     route(page([sale(1)]));
     renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
-    const select = await screen.findByLabelText('Point de vente');
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Point de vente' }));
     await screen.findByRole('option', { name: 'Bar nord' });
     const names = screen.getAllByRole('option').map((o) => o.textContent);
     expect(names.indexOf('Bar nord')).toBeLessThan(names.indexOf('Zèbre'));
-    await userEvent.selectOptions(select, POS_A);
+    await userEvent.click(screen.getByRole('option', { name: 'Bar nord' }));
     await waitFor(() =>
       expect(mockGet).toHaveBeenLastCalledWith(
         'listEventSales',
         expect.objectContaining({ pos_id: POS_A, cursor: undefined }),
       ),
     );
-    expect(screen.queryByLabelText('Vendeur')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Vendeur' })).toBeNull();
     expect(calls('listVendors')).toHaveLength(0);
     // La colonne affiche le nom connu.
     expect(
@@ -95,9 +95,8 @@ describe('filtres de la liste des ventes', () => {
   it('prestataire : filtre vendeur présent, vendor_id envoyé, réinitialisation', async () => {
     route(page([sale(1)]));
     renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
-    const select = await screen.findByLabelText('Vendeur');
-    await screen.findByRole('option', { name: 'Awa' });
-    await userEvent.selectOptions(select, VENDOR_ID);
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Vendeur' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Awa' }));
     await waitFor(() =>
       expect(mockGet).toHaveBeenLastCalledWith(
         'listEventSales',
@@ -135,6 +134,7 @@ describe('export CSV', () => {
   it('en-tête exact et une ligne par vente chargée, sans donnée de festivalier', async () => {
     route(page([sale(1), sale(2, { status: 'REVERSED', pos_id: POS_B })]));
     renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Vendeur' }));
     await screen.findByRole('option', { name: 'Awa' });
     const before = calls('listEventSales').length;
     await userEvent.click(await screen.findByRole('button', { name: 'Exporter en CSV' }));

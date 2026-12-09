@@ -60,26 +60,37 @@ function analyse() {
 
 /**
  * Dette de traduction (cliquet, 09/12/2026) : clés connues comme non traduites en es, it, pt, par lot. Une clé
- * manquante hors de cette liste fait échouer le test (une page nouvelle arrive dans les cinq langues) ; une clé de la
- * liste déjà traduite (ou retirée du français) aussi (la liste ne fait que baisser : `npm run i18n:status -- --solder`).
- * Mission 14k (finition, ex-14l) : vider ce fichier, puis passer es, it, pt dans REQUIRED.
+ * manquante hors de cette liste fait échouer le test (une page nouvelle arrive dans les cinq langues), sauf pour un lot
+ * noté `"*"` dans une langue (lot traduit à 0 % : toute clé, ancienne ou nouvelle, peut y manquer). Une entrée déjà
+ * traduite (liste ou `"*"`) n'échoue pas le test : `npm run i18n:status` la signale (`-- --solder` la retire), car
+ * les lots de traduction de fin de mission ne possèdent pas ce fichier.
+ * Mission 14k (finition) : vider ce fichier, puis passer es, it, pt dans REQUIRED.
  */
 const DEBT_FILE = path.resolve(__dirname, 'i18n-dette.json');
 const PARTIAL = LANGS.filter((l) => !REQUIRED.has(l));
+const ALL = '*';
 
 function readDebt() {
   return fs.existsSync(DEBT_FILE) ? JSON.parse(fs.readFileSync(DEBT_FILE, 'utf8')) : {};
 }
 
-/** Clés manquantes hors dette (`nouvelles`) et entrées de dette déjà soldées (`soldees`), « lot (langue) : clé ». */
+/**
+ * Clés manquantes hors dette (`nouvelles`, font échouer le test) et entrées de dette déjà soldées (`soldees`,
+ * signalées seulement), « lot (langue) : clé » ; pour `"*"` : « lot (langue) : * ».
+ */
 function checkDebt(bundles = analyse(), debt = readDebt()) {
   const nouvelles = [];
   const soldees = [];
   const seen = new Set();
   for (const b of bundles) {
     for (const lang of PARTIAL) {
-      const known = new Set((debt[b.name] && debt[b.name][lang]) || []);
+      const entry = (debt[b.name] && debt[b.name][lang]) || [];
       const missing = new Set(b.langs[lang].missing);
+      if (entry === ALL) {
+        if (missing.size === 0) soldees.push(`${b.name} (${lang}) : ${ALL}`);
+        continue;
+      }
+      const known = new Set(entry);
       for (const k of missing) if (!known.has(k)) nouvelles.push(`${b.name} (${lang}) : ${k}`);
       for (const k of known) if (!missing.has(k)) soldees.push(`${b.name} (${lang}) : ${k}`);
     }
@@ -88,19 +99,23 @@ function checkDebt(bundles = analyse(), debt = readDebt()) {
   for (const name of Object.keys(debt))
     if (!seen.has(name))
       for (const lang of Object.keys(debt[name]))
-        for (const k of debt[name][lang]) soldees.push(`${name} (${lang}) : ${k}`);
+        if (debt[name][lang] === ALL) soldees.push(`${name} (${lang}) : ${ALL}`);
+        else for (const k of debt[name][lang]) soldees.push(`${name} (${lang}) : ${k}`);
   return { nouvelles, soldees };
 }
 
-/** Réécrit la dette en ne gardant que ses clés encore manquantes : n'ajoute jamais rien. */
+/** Réécrit la dette en ne gardant que ce qui manque encore : ne fait que retirer, n'ajoute jamais rien. */
 function settleDebt(bundles = analyse(), debt = readDebt()) {
   const out = {};
   for (const b of bundles) {
     for (const lang of PARTIAL) {
+      const entry = (debt[b.name] && debt[b.name][lang]) || [];
       const missing = new Set(b.langs[lang].missing);
-      const keep = ((debt[b.name] && debt[b.name][lang]) || [])
-        .filter((k) => missing.has(k))
-        .sort();
+      if (entry === ALL) {
+        if (missing.size) (out[b.name] = out[b.name] || {})[lang] = ALL;
+        continue;
+      }
+      const keep = entry.filter((k) => missing.has(k)).sort();
       if (keep.length) (out[b.name] = out[b.name] || {})[lang] = keep;
     }
   }
@@ -108,9 +123,20 @@ function settleDebt(bundles = analyse(), debt = readDebt()) {
   return out;
 }
 
-function debtSize(debt = readDebt()) {
+/** Nombre de clés tolérées par langue (pour `"*"` : les clés manquantes du lot). */
+function debtSize(debt = readDebt(), bundles = analyse()) {
+  const missingOf = (name, lang) => {
+    const b = bundles.find((x) => x.name === name);
+    return b ? b.langs[lang].missing.length : 0;
+  };
   return Object.fromEntries(
-    PARTIAL.map((l) => [l, Object.values(debt).reduce((n, d) => n + (d[l] || []).length, 0)]),
+    PARTIAL.map((l) => [
+      l,
+      Object.entries(debt).reduce(
+        (n, [name, d]) => n + (d[l] === ALL ? missingOf(name, l) : (d[l] || []).length),
+        0,
+      ),
+    ]),
   );
 }
 

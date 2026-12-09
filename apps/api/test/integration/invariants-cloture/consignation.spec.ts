@@ -206,8 +206,8 @@ describe('consignation de la mission 12b-1', () => {
     // Mission 14d : OP-N256 à OP-N261 (ADR-319), OP-N262 (revue post-fusion).
     // Mission 14e : OP-N263 à OP-N270 (ADR-320). Mission 14f : OP-N271 à OP-N285 (ADR-321 à ADR-325).
     // Mission 14h : OP-N286 à OP-N289 (ADR-326, ADR-327). Mission 14i : OP-N290 à OP-N295 (ADR-328).
-    // CI, job court (09/12/2026) : OP-N296 (ADR-329).
-    expect(rows.filter((r) => Number(r.slice(4)) > 296)).toEqual([]);
+    // CI, job court (09/12/2026) : OP-N296 (ADR-329). Mission 14k : OP-N297 à OP-N299 (ADR-330).
+    expect(rows.filter((r) => Number(r.slice(4)) > 299)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {

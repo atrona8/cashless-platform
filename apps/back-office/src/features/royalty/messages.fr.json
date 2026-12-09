@@ -68,5 +68,6 @@
   "delay.confirmed": "confirmé",
   "delay.confirmBy": "À confirmer avant le {date}",
   "delay.saved": "Délai enregistré.",
-  "delay.invalid": "Entrez un nombre entier de 1 à 90."
+  "delay.invalid": "Entrez un nombre entier de 1 à 90.",
+  "combo.empty": "Aucun choix disponible."
 }

@@ -113,7 +113,7 @@ describe('export comptable', () => {
   test('OPERATOR_ADMIN : prestataire proposé, entity = operator_id', async () => {
     fetchMock.mockResolvedValue(csv({}));
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
-    const select = await screen.findByLabelText('Entité');
+    const select = await screen.findByRole('combobox', { name: 'Entité' });
     expect(select).toHaveDisplayValue('Prestataire');
     await userEvent.click(screen.getByRole('button', { name: "Télécharger l'export" }));
     const url = new URL(fetchMock.mock.calls[0]![0] as string, 'http://x');

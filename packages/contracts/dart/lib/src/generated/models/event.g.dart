@@ -12,7 +12,7 @@ Event _$EventFromJson(Map<String, dynamic> json) => Event(
   currency: json['currency'] as String,
   minorUnits: (json['minor_units'] as num).toInt(),
   timezone: json['timezone'] as String,
-  status: $enumDecode(_$Status5EnumMap, json['status']),
+  status: $enumDecode(_$Status6EnumMap, json['status']),
   activationModes: (json['activation_modes'] as List<dynamic>)
       .map((e) => $enumDecode(_$ActivationModesEnumMap, e))
       .toList(),
@@ -28,13 +28,13 @@ Map<String, dynamic> _$EventToJson(Event instance) => <String, dynamic>{
   'activation_modes': instance.activationModes,
 };
 
-const _$Status5EnumMap = {
-  Status5.draft: 'DRAFT',
-  Status5.live: 'LIVE',
-  Status5.closing: 'CLOSING',
-  Status5.reconciling: 'RECONCILING',
-  Status5.settling: 'SETTLING',
-  Status5.closed: 'CLOSED',
+const _$Status6EnumMap = {
+  Status6.draft: 'DRAFT',
+  Status6.live: 'LIVE',
+  Status6.closing: 'CLOSING',
+  Status6.reconciling: 'RECONCILING',
+  Status6.settling: 'SETTLING',
+  Status6.closed: 'CLOSED',
 };
 
 const _$ActivationModesEnumMap = {

@@ -131,5 +131,6 @@
   "list.col.next": "Next step",
   "list.next.ready": "Ready",
   "list.next.missing": "{count} conditions missing",
-  "list.next.unavailable": "Conditions unavailable for this event."
+  "list.next.unavailable": "Conditions unavailable for this event.",
+  "combo.empty": "No choice available."
 }

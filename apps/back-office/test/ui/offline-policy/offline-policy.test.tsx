@@ -205,13 +205,18 @@ describe('écriture de l’événement', () => {
   });
 });
 
+/** Choisit le terminal dans la liste de choix : ouvre la liste puis clique l'option. */
+async function pickDevice(): Promise<void> {
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Terminal' }));
+  await userEvent.click(await screen.findByRole('option', { name: new RegExp(DEV.slice(0, 8)) }));
+}
+
 describe('terminal', () => {
   it('ne propose que les terminaux de l’événement ; hérite quand rien n’est posé', async () => {
-    const user = userEvent.setup();
     render();
-    const select = await screen.findByLabelText('Terminal');
+    await screen.findByRole('combobox', { name: 'Terminal' });
     expect(screen.queryByText(/SN-OTHER/)).not.toBeInTheDocument();
-    await user.selectOptions(select, DEV);
+    await pickDevice();
     expect(await screen.findByText("Hérite de l'événement")).toBeInTheDocument();
     expect(screen.getByText('Politique effective du terminal')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('getDeviceOfflinePolicy', { device_id: DEV });
@@ -222,7 +227,7 @@ describe('terminal', () => {
     jest.spyOn(window, 'open').mockReturnValue(null);
     deviceView = level({ max_per_sale: 2000 }, 2, { level: 'DEVICE', scope_id: DEV });
     render();
-    await user.selectOptions(await screen.findByLabelText('Terminal'), DEV);
+    await pickDevice();
     expect(await screen.findByText("Surcharge l'événement")).toBeInTheDocument();
     const buttons = await screen.findAllByRole('button', { name: 'Enregistrer' });
     post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
@@ -325,7 +330,7 @@ describe('corps du PUT', () => {
   it('terminal : corps exact, sans version pour un niveau jamais posé', async () => {
     const user = userEvent.setup();
     render();
-    await user.selectOptions(await screen.findByLabelText('Terminal'), DEV);
+    await pickDevice();
     await screen.findByText("Hérite de l'événement");
     const fields = await screen.findAllByLabelText(/Plafond total par terminal/);
     await user.type(fields[fields.length - 1]!, '40000');

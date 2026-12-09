@@ -6,18 +6,12 @@ import 'package:json_annotation/json_annotation.dart';
 
 @JsonEnum()
 enum Status5 {
-  @JsonValue('DRAFT')
-  draft('DRAFT'),
-  @JsonValue('LIVE')
-  live('LIVE'),
-  @JsonValue('CLOSING')
-  closing('CLOSING'),
-  @JsonValue('RECONCILING')
-  reconciling('RECONCILING'),
-  @JsonValue('SETTLING')
-  settling('SETTLING'),
-  @JsonValue('CLOSED')
-  closed('CLOSED');
+  @JsonValue('INITIATED')
+  initiated('INITIATED'),
+  @JsonValue('CONFIRMED')
+  confirmed('CONFIRMED'),
+  @JsonValue('FAILED')
+  failed('FAILED');
 
   const Status5(this.json);
 

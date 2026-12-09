@@ -1,4 +1,5 @@
 'use client';
+import { Combobox } from '@/components/ui/combobox';
 import { useState } from 'react';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@cashless/contracts';
@@ -131,20 +132,19 @@ export function MatchDialog({
           </div>
           {target === 'anomaly' && proposals.length > 0 ? (
             <div>
-              <Label htmlFor="match-proposals">{t('match.proposals')}</Label>
-              <select
+              <Combobox
                 id="match-proposals"
-                className="h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-                value=""
-                onChange={(e) => setId(e.target.value)}
-              >
-                <option value="">—</option>
-                {proposals.map((a) => (
-                  <option key={a.anomaly_id} value={a.anomaly_id}>
-                    {`${a.kind} · ${a.anomaly_id}`}
-                  </option>
-                ))}
-              </select>
+                label={t('match.proposals')}
+                options={proposals.map((a) => ({
+                  value: a.anomaly_id,
+                  label: a.kind,
+                  hint: a.anomaly_id,
+                }))}
+                value={proposals.some((a) => a.anomaly_id === id) ? id : null}
+                onChange={(v) => setId(v ?? '')}
+                placeholder="—"
+                emptyText={t('combo.empty')}
+              />
             </div>
           ) : null}
           <label className="flex items-start gap-2 text-sm">

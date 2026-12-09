@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
@@ -55,17 +56,18 @@ export function ConfirmPayoutDialog({
         <h2 id="confirm-payout-title" className="text-[17px] font-semibold text-ink">
           {t('confirm.title')}
         </h2>
-        <label className="block space-y-1 text-sm font-medium text-ink">
-          <span>{t('confirm.outcome')}</span>
-          <select
-            className="block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-            value={outcome}
-            onChange={(e) => setOutcome(e.target.value as Outcome)}
-          >
-            <option value="CONFIRMED">{t('confirm.outcome.CONFIRMED')}</option>
-            <option value="FAILED">{t('confirm.outcome.FAILED')}</option>
-          </select>
-        </label>
+        <Combobox
+          id="confirm-payout-outcome"
+          label={t('confirm.outcome')}
+          options={[
+            { value: 'CONFIRMED', label: t('confirm.outcome.CONFIRMED') },
+            { value: 'FAILED', label: t('confirm.outcome.FAILED') },
+          ]}
+          value={outcome}
+          onChange={(v) => setOutcome((v ?? 'CONFIRMED') as Outcome)}
+          disabled={pending}
+          emptyText={t('combo.empty')}
+        />
         <label className="block space-y-1 text-sm font-medium text-ink">
           <span>{outcome === 'CONFIRMED' ? t('confirm.reference') : t('confirm.failure')}</span>
           <Input

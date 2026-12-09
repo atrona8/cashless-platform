@@ -13,6 +13,7 @@ import { Banner } from '@/components/ui/banner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Combobox } from '@/components/ui/combobox';
 import { KeyValueList } from '@/components/ui/key-value';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
@@ -180,23 +181,18 @@ function Actions({ call, onChanged }: { call: StandCall; onChanged: (fresh?: Sta
           if (outcome) void close.submit();
         }}
       >
-        <label htmlFor={id} className="block text-[15px] font-semibold text-ink">
-          {t('call.close.label')}
-        </label>
-        <select
-          id={id}
-          className="block min-h-[44px] w-full max-w-sm rounded-r border border-line2 bg-surface px-3 text-[15px] text-ink"
-          value={outcome}
-          disabled={close.state.pending}
-          onChange={(e) => setOutcome(e.target.value as CloseOutcome | '')}
-        >
-          <option value="">{t('call.close.choose')}</option>
-          {OUTCOMES.map((o) => (
-            <option key={o} value={o}>
-              {t(`call.outcome.${o}`)}
-            </option>
-          ))}
-        </select>
+        <div className="max-w-sm">
+          <Combobox
+            id={id}
+            label={t('call.close.label')}
+            placeholder={t('call.close.choose')}
+            options={OUTCOMES.map((o) => ({ value: o, label: t(`call.outcome.${o}`) }))}
+            value={outcome || null}
+            onChange={(v) => setOutcome((v ?? '') as CloseOutcome | '')}
+            disabled={close.state.pending}
+            emptyText={t('combo.empty')}
+          />
+        </div>
         {close.state.failure && !close.state.needsReauth ? (
           <Banner tone="danger">{failureText(close.state.failure, 'call.close.conflict')}</Banner>
         ) : null}

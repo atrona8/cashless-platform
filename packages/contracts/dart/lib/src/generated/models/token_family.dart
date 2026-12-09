@@ -4,7 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'status6.dart';
+import 'status7.dart';
 import 'hex32.dart';
 
 part 'token_family.g.dart';
@@ -21,7 +21,7 @@ class TokenFamily {
       _$TokenFamilyFromJson(json);
 
   final String fid;
-  final Status6 status;
+  final Status7 status;
   @JsonKey(name: 'refresh_token_sha256_current')
   final Hex32 refreshTokenSha256Current;
 

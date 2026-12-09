@@ -130,5 +130,6 @@
   "effect.APP_PSP_SELECTION": "The payment method of the operator's app is recorded as described by the frozen parameters.",
   "effect.EVENT_SETTLE": "The event moves to the settlement status (SETTLING).",
   "effect.EVENT_CLOSE": "The event moves to the closed status (CLOSED).",
-  "effect.OFFLINE_LIMITS_CHANGE": "The offline limits or rules are changed as described by the frozen parameters."
+  "effect.OFFLINE_LIMITS_CHANGE": "The offline limits or rules are changed as described by the frozen parameters.",
+  "combo.empty": "No choice available."
 }

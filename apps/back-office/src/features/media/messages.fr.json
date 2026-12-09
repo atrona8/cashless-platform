@@ -70,5 +70,7 @@
   "reason.label": "Motif (obligatoire, 500 caractères au plus)",
   "reinstate.created": "Demande créée : le bracelet ne change pas tant qu'une autre personne n'a pas approuvé.",
   "reinstate.link": "Ouvrir la demande",
-  "detail.back": "Retour aux bracelets"
+  "detail.back": "Retour aux bracelets",
+  "combo.empty": "Aucun choix disponible.",
+  "combo.error": "La liste de choix n'a pas pu être chargée."
 }

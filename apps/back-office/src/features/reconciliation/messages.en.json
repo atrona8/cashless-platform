@@ -1,0 +1,10 @@
+{
+  "title": "Reconciliation",
+  "event": "Event",
+  "event.pick": "Choose an event to reconcile its ledger.",
+  "event.empty": "No events.",
+  "event.loading": "Loading the event…",
+  "tabs.label": "Reconciliation sections",
+  "tab.reconciliation": "Statement and reconciliation",
+  "tab.balances": "Remaining balances"
+}

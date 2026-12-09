@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { parseIsoDate } from '@/features/kyc/kyc-form';
@@ -194,17 +195,13 @@ export function AddDialog({
             </div>
           ) : null}
           {values.kind === 'DATED' ? (
-            <div>
-              <Label htmlFor="cd-date">{t('field.onDate')}</Label>
-              <Input
-                id="cd-date"
-                value={values.onDate}
-                placeholder="2027-03-31"
-                disabled={pending}
-                onChange={(e) => set({ onDate: e.target.value.trim() })}
-              />
-              {err('onDate')}
-            </div>
+            <DateField
+              id="cd-date"
+              label={t('field.onDate')}
+              value={values.onDate || null}
+              onChange={(v) => set({ onDate: v ?? '' })}
+              error={fieldError('onDate') ?? null}
+            />
           ) : null}
           <div>
             <Label htmlFor="cd-label">{t('field.label')}</Label>

@@ -70,5 +70,7 @@
   "reason.label": "Reason (required, 500 characters at most)",
   "reinstate.created": "Request created: the wristband does not change until another person approves.",
   "reinstate.link": "Open the request",
-  "detail.back": "Back to wristbands"
+  "detail.back": "Back to wristbands",
+  "combo.empty": "No choice available.",
+  "combo.error": "The list of choices could not be loaded."
 }

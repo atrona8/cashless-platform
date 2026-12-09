@@ -53,7 +53,9 @@ beforeEach(() => {
 
 async function openCountry(user: ReturnType<typeof userEvent.setup>) {
   renderWithShell(<ClosedDaysScreen />, PLATFORM);
-  await user.type(screen.getByLabelText('Autre pays (code à 2 lettres)'), 'sn');
+  await user.click(screen.getByRole('combobox', { name: 'Pays' }));
+  await user.keyboard('Sénégal'); // la liste n'affiche que les 100 premiers résultats
+  await user.click(await screen.findByRole('option', { name: /Sénégal/ }));
   await screen.findByText('Noël');
 }
 

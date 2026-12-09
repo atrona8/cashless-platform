@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet } from '@/lib/api/bff-client';
 import { SalesList } from '@/features/sales/sales-list';
@@ -61,7 +61,9 @@ describe('liste des ventes', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Charger la suite' }));
     expect(await screen.findByText('Fin de la liste.')).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(3);
-    expect(screen.getByText('Annulée', { selector: 'span' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('table')).getByText('Annulée', { selector: 'span' }),
+    ).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith(
       'listEventSales',
       expect.objectContaining({ event_id: EVENT_ID, cursor: 'CUR/opaque==', limit: 50 }),
@@ -80,7 +82,8 @@ describe('liste des ventes', () => {
     await screen.findAllByText(/1\s500\sUV/);
     await userEvent.click(screen.getByRole('button', { name: 'Charger la suite' }));
     await screen.findByText('Fin de la liste.');
-    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'REVERSED');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Statut' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Annulée' }));
     await waitFor(() =>
       expect(mockGet).toHaveBeenLastCalledWith(
         'listEventSales',

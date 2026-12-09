@@ -5,6 +5,7 @@
 // production sans nonce la page ne contient AUCUN script (la CSP le bloquerait de toute façon).
 // À faire relire par une personne.
 import { NextRequest, NextResponse } from 'next/server';
+import { SERVER_STRINGS, serverLocale } from '@/i18n/server-strings';
 import { getBoConfig } from '@/server/config';
 import { REAUTH_DONE_MESSAGE_TYPE } from '@/server/auth/reauth';
 
@@ -20,11 +21,11 @@ export function GET(request: NextRequest): NextResponse {
       `window.opener?.postMessage({ type: '${REAUTH_DONE_MESSAGE_TYPE}' }, location.origin); ` +
       `window.close();</script>`
     : '';
+  const locale = serverLocale(null, request.headers.get('accept-language'));
   const body =
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Cashless</title></head>` +
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>Cashless</title></head>` +
     `<body style="font-family:sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem">` +
-    `<p>Authentification confirmée. Vous pouvez fermer cette fenêtre.</p>` +
-    `<p lang="en">Sign-in confirmed. You can close this window.</p>${script}</body></html>`;
+    `<p>${SERVER_STRINGS[locale].reauthDone}</p>${script}</body></html>`;
   return new NextResponse(body, {
     status: 200,
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },

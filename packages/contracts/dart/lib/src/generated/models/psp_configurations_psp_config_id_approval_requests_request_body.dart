@@ -4,7 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'status3.dart';
+import 'status4.dart';
 
 part 'psp_configurations_psp_config_id_approval_requests_request_body.g.dart';
 
@@ -19,7 +19,7 @@ class PspConfigurationsPspConfigIdApprovalRequestsRequestBody {
     Map<String, Object?> json,
   ) => _$PspConfigurationsPspConfigIdApprovalRequestsRequestBodyFromJson(json);
 
-  final Status3 status;
+  final Status4 status;
 
   /// Référence de conformité ; obligatoire pour `ACTIVE`.
   @JsonKey(name: 'compliance_ref')

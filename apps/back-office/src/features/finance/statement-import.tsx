@@ -1,4 +1,6 @@
 'use client';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { useState, type ChangeEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { WriteDialog } from '@/components/write-dialog';
@@ -36,8 +38,6 @@ function readText(file: File): Promise<string> {
     reader.readAsText(file);
   });
 }
-
-const FIELD = 'block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm';
 
 /** Bouton « Importer un relevé » (masqué sans droit : confort, l'API juge) et son dialogue. */
 export function StatementImport({
@@ -165,21 +165,18 @@ function ImportDialog({
       summary={
         <div className="space-y-3">
           <p className="text-xs text-ink3">{t('import.help', { header: CSV_HEADER })}</p>
-          <div>
-            <Label htmlFor="import-account">{t('import.account')}</Label>
-            <select
-              id="import-account"
-              className={FIELD}
-              value={accountId}
-              onChange={(e) => setAccountId(e.target.value)}
-            >
-              {accounts.map((a) => (
-                <option key={a.account_id} value={a.account_id}>
-                  {`${a.account_id} (${a.currency})`}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Combobox
+            id="import-account"
+            label={t('import.account')}
+            options={accounts.map((a) => ({
+              value: a.account_id,
+              label: `${a.account_id} (${a.currency})`,
+            }))}
+            value={accountId || null}
+            onChange={(v) => setAccountId(v ?? '')}
+            required
+            emptyText={t('combo.empty')}
+          />
           <div>
             <Label htmlFor="import-source">{t('import.source')}</Label>
             <Input
@@ -189,15 +186,12 @@ function ImportDialog({
               onChange={(e) => setSource(e.target.value)}
             />
           </div>
-          <div>
-            <Label htmlFor="import-date">{t('import.date')}</Label>
-            <Input
-              id="import-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </div>
+          <DateField
+            id="import-date"
+            label={t('import.date')}
+            value={date || null}
+            onChange={(v) => setDate(v ?? '')}
+          />
           <div>
             <Label htmlFor="import-balance">
               {t('import.balance', { currency: account?.currency ?? event.currency })}

@@ -36,5 +36,6 @@
   "test.error.EMAIL_SETTINGS_NOT_SET": "Save a sending account first.",
   "test.error.SMTP_PASSWORD_MISSING": "No password saved: enter it and save before the test.",
   "test.error.RECIPIENT_MISSING": "Your account has no e-mail address to receive the test.",
-  "test.error.SMTP_HOST_NOT_ALLOWED": "This sending server is not allowed (private or reserved address)."
+  "test.error.SMTP_HOST_NOT_ALLOWED": "This sending server is not allowed (private or reserved address).",
+  "combo.empty": "No choice available."
 }

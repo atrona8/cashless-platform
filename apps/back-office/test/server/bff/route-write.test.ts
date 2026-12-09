@@ -148,7 +148,8 @@ describe('garde de réauthentification récente', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`${API}${op.path.replace(/\{(\w+)\}/g, (_, n: string) => val(n))}`);
     expect(init.method).toBe(op.upstream ?? 'POST');
-    expect(init.headers['Idempotency-Key']).toBe(KEY);
+    // `createPlatformAdmin` : pas de clé au contrat, aucune n'est transmise (14k).
+    expect(init.headers['Idempotency-Key']).toBe(op.idempotent ? KEY : undefined);
   });
 
   it('une lecture n’est pas soumise à la garde (GET et recherche par téléphone)', async () => {
@@ -395,5 +396,34 @@ describe('401 REAUTH_REQUIRED venu de l’API', () => {
       ctx('getStaffProfile'),
     );
     expect((await problem(get)).code).toBe('SESSION_EXPIRED');
+  });
+});
+
+describe('plafonds de corps par opération (décision du porteur, 09/12/2026)', () => {
+  const MAX_JOURNAL_BYTES = 256 * 1024;
+  const pad = (n: number) => JSON.stringify({ note: 'x'.repeat(n - 11) });
+
+  it('seule importDeviceJournal a un plafond propre, à 256 Kio exactement', () => {
+    const own = Object.entries(BFF_OPERATIONS)
+      .filter(([, op]) => (op as BffOperation).maxBodyBytes !== undefined)
+      .map(([name, op]) => [name, (op as BffOperation).maxBodyBytes]);
+    expect(own).toEqual([['importDeviceJournal', MAX_JOURNAL_BYTES]]);
+  });
+
+  it('importDeviceJournal : 256 Kio accepté, 256 Kio + 1 refusé sans appel', async () => {
+    const qs = `?device_id=${ID}`;
+    expect(
+      (await post('importDeviceJournal', { qs, body: pad(MAX_JOURNAL_BYTES) }).send()).status,
+    ).toBe(200);
+    fetchMock.mockClear();
+    const res = await post('importDeviceJournal', { qs, body: pad(MAX_JOURNAL_BYTES + 1) }).send();
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('une autre opération JSON refuse 16 Kio + 1 (le plafond relevé ne s’étend pas)', async () => {
+    const res = await post('blacklistMedia', { qs: QS, body: pad(MAX_BODY_BYTES + 1) }).send();
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

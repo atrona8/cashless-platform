@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { KeyValueList } from '@/components/ui/key-value';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { bffGet } from '@/lib/api/bff-client';
@@ -46,17 +47,18 @@ export function MediaSearch() {
       <Card>
         <CardContent className="pt-6">
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="media-criterion">{t('media.criterion')}</Label>
-              <select
+            <div className="w-56">
+              <Combobox
                 id="media-criterion"
+                label={t('media.criterion')}
+                options={[
+                  { value: 'nfc_uid', label: t('media.nfc_uid') },
+                  { value: 'printed_code', label: t('media.printed_code') },
+                ]}
                 value={criterion}
-                onChange={(e) => setCriterion(e.target.value as Criterion)}
-                className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm"
-              >
-                <option value="nfc_uid">{t('media.nfc_uid')}</option>
-                <option value="printed_code">{t('media.printed_code')}</option>
-              </select>
+                onChange={(v) => setCriterion((v ?? 'nfc_uid') as Criterion)}
+                emptyText={t('combo.empty')}
+              />
             </div>
             <div className="min-w-64 flex-1 space-y-1">
               <Label htmlFor="media-value">{t('media.value')}</Label>

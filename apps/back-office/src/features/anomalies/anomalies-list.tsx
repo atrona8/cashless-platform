@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
-import { Input } from '@/components/ui/input';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { Label } from '@/components/ui/label';
 import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
@@ -63,6 +64,11 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
     return key ? t(key) : k;
   };
 
+  const kindOptions = [
+    { value: '', label: t('filter.all') },
+    ...ANOMALY_KINDS.map((k) => ({ value: k, label: kindLabel(k) })),
+  ];
+
   return (
     <>
       <PageHeader title={t('list.title')} subtitle={event.data?.name} />
@@ -90,40 +96,30 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
             <option value="RESOLVED">{t('status.RESOLVED')}</option>
           </select>
         </div>
-        <div>
-          <Label htmlFor="an-kind">{t('filter.kind')}</Label>
-          <select
+        <div className="w-64">
+          <Combobox
             id="an-kind"
-            className="mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+            label={t('filter.kind')}
+            options={kindOptions}
             value={kind}
-            onChange={(e) => setKind(e.target.value as Anomaly['kind'] | '')}
-          >
-            <option value="">{t('filter.all')}</option>
-            {ANOMALY_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {kindLabel(k)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <Label htmlFor="an-from">{t('filter.from')}</Label>
-          <Input
-            id="an-from"
-            type="datetime-local"
-            value={fromDraft}
-            onChange={(e) => setFromDraft(e.target.value)}
+            onChange={(v) => setKind((v ?? '') as Anomaly['kind'] | '')}
+            emptyText={t('combo.empty')}
           />
         </div>
-        <div>
-          <Label htmlFor="an-to">{t('filter.to')}</Label>
-          <Input
-            id="an-to"
-            type="datetime-local"
-            value={toDraft}
-            onChange={(e) => setToDraft(e.target.value)}
-          />
-        </div>
+        <DateField
+          id="an-from"
+          kind="datetime"
+          label={t('filter.from')}
+          value={fromDraft || null}
+          onChange={(v) => setFromDraft(v ?? '')}
+        />
+        <DateField
+          id="an-to"
+          kind="datetime"
+          label={t('filter.to')}
+          value={toDraft || null}
+          onChange={(v) => setToDraft(v ?? '')}
+        />
         <Button type="submit" variant="secondary">
           {t('filter.apply')}
         </Button>

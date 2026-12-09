@@ -12,6 +12,15 @@ import { EventsList } from '@/features/events/events-list';
 import { navigationSpies } from '../support/navigation';
 import { renderWithShell, DEMO_OPERATOR_ID, makeProfile } from '../support/render';
 
+/**
+ * Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. Les listes de devises
+ * et de fuseaux comptent des centaines d'options : on les trouve par leur texte, bien plus vite que par rôle.
+ */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByText(option));
+}
+
 const mockGet = bffGet as jest.Mock;
 const mockPost = bffPost as jest.Mock;
 const ORGANIZER_ID = '33333333-3333-4333-8333-333333333333';
@@ -48,10 +57,9 @@ beforeEach(() => {
 
 async function fillRequired() {
   await userEvent.type(screen.getByLabelText('Nom'), 'Festival X');
-  await userEvent.type(screen.getByLabelText(/^Devise/), 'xof');
-  await userEvent.type(screen.getByLabelText(/^Fuseau horaire/), 'Africa/Dakar');
-  await screen.findByRole('option', { name: /SN · v1/ });
-  await userEvent.selectOptions(screen.getByLabelText('Profil de législation'), JUR);
+  await pick(/^Devise/, /XOF/);
+  await pick(/^Fuseau horaire/, 'Africa/Dakar');
+  await pick('Profil de législation', /SN · v1/);
   await userEvent.selectOptions(screen.getByLabelText('Détenteur des fonds'), 'ORGANIZER');
 }
 

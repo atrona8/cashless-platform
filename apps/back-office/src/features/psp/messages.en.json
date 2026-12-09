@@ -69,5 +69,14 @@
   "change.created": "Request created. The configuration status only changes once another person approves it.",
   "change.created.link": "View the request",
   "change.conflict": "This configuration changed in the meantime: it was reloaded, check its status.",
-  "change.validation": "The request is invalid. Check the compliance reference."
+  "change.validation": "The request is invalid. Check the compliance reference.",
+  "col.holder": "Holder",
+  "col.shortId": "Identifier",
+  "replace.title": "Change this configuration",
+  "replace.intro": "A configuration is never edited in place. To replace it:",
+  "replace.step1": "Create a new configuration (draft) for the same payment method.",
+  "replace.step2": "Request its activation: another person must approve it.",
+  "replace.step3": "Then request the suspension of the old one: another person must approve it too.",
+  "replace.noInPlace": "The secret reference is not copied: enter the one of the new configuration.",
+  "replace.open": "Create the new configuration (pre-filled)"
 }

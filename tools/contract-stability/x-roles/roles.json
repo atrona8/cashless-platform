@@ -1309,6 +1309,26 @@
       "roles": ["PLATFORM_ADMIN"],
       "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
       "note": "14i, WP05 ; contrôle servi par WP05"
+    },
+    "listPlatformAdmins": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/identity/users/platform-admins.controller.ts:1",
+      "note": "14k, WP02 ; contrôle servi par WP03"
+    },
+    "revokePlatformAdmin": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/identity/users/platform-admins.controller.ts:1",
+      "note": "14k, WP02 ; contrôle servi par WP03"
+    },
+    "listKycVerifications": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/kyc/kyc-verifications.controller.ts:1",
+      "note": "14k, WP02 ; contrôle servi par WP04"
+    },
+    "listCashDeposits": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/approvals/cash-deposits.controller.ts:1",
+      "note": "14k, WP02 ; contrôle servi par WP04"
     }
   }
 }

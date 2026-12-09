@@ -15,6 +15,16 @@ import { buildBody } from '@/features/jurisdictions/profile-form';
 import { renderWithShell } from '../support/render';
 import { navigationSpies } from '../support/navigation';
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  const box = screen.getByRole('combobox', { name });
+  await userEvent.click(box);
+  // La liste n'affiche que les 100 premiers résultats : on filtre en tapant le nom.
+  if (!box.hasAttribute('readonly'))
+    await userEvent.type(box, option instanceof RegExp ? option.source : option);
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
 const PID = '00000000-0000-4000-8000-000000000001';
@@ -66,14 +76,13 @@ describe('liste', () => {
       data: [profile(), profile({ profile_id: NEW_PID, country_code: 'CI' })],
       has_more: false,
     });
-    const user = userEvent.setup();
     const r = renderWithShell(<ProfileList />, PLATFORM);
     expect(await screen.findByRole('link', { name: 'SN' })).toHaveAttribute(
       'href',
       `/fr/jurisdictions/${PID}`,
     );
     expect(screen.getByRole('button', { name: 'Nouveau pays' })).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Filtrer par pays (2 lettres)'), 'sn');
+    await pick('Filtrer par pays', /Sénégal/);
     await waitFor(() =>
       expect(get).toHaveBeenLastCalledWith(
         'listJurisdictionProfiles',
@@ -235,11 +244,10 @@ describe('nouveau pays', () => {
       screen.getByText(/Règles détaillées à compléter hors du back-office/),
     ).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Date d'effet/), '2027-01-01');
-    await user.type(screen.getByLabelText('Pays'), 'S');
     await user.click(screen.getByRole('button', { name: 'Créer le profil' }));
     expect(screen.getAllByText(/2 lettres majuscules/).length).toBeGreaterThan(0);
     expect(post).not.toHaveBeenCalled();
-    await user.type(screen.getByLabelText('Pays'), 'n');
+    await pick('Pays', /Sénégal/);
     await user.type(screen.getByLabelText(/Plafond mensuel d'un client identifié/), '750000');
     post.mockResolvedValue(profile({ profile_id: NEW_PID, version: 1, rules: {} }));
     await user.click(screen.getByRole('button', { name: 'Créer le profil' }));

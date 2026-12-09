@@ -1,5 +1,5 @@
 // État des traductions : `npm run i18n:status` (liste) ; `-- --strict` échoue s'il manque une clé en es, it ou pt ;
-// `-- --solder` retire de la dette (`i18n-dette.json`) les clés traduites depuis (n'y ajoute jamais rien).
+// `-- --solder` (entrées soldées signalées sans échec) retire de la dette (`i18n-dette.json`) les clés traduites depuis (n'y ajoute jamais rien).
 import { createRequire } from 'node:module';
 const { analyse, LANGS, REQUIRED, checkDebt, settleDebt, debtSize } = createRequire(
   import.meta.url,
@@ -43,10 +43,10 @@ if (nouvelles.length) {
   bad++;
 }
 if (soldees.length) {
-  console.error(
-    `${soldees.length} entrée(s) de dette déjà traduite(s) : npm run i18n:status -- --solder`,
+  // Signalé sans échec : les lots de traduction de fin de mission ne possèdent pas le fichier de dette.
+  console.warn(
+    `${soldees.length} entrée(s) de dette soldée(s) : soldée : npm run i18n:status -- --solder`,
   );
-  bad++;
 }
 if (bad) {
   console.error(`${bad} problème(s) de traduction`);

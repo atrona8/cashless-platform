@@ -238,26 +238,30 @@
     "profile": "PLT",
     "title_fr": "Administrateurs de la plateforme",
     "title_en": "Platform administrators",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["grantRole", "revokeRole"],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"
-    ],
-    "nav": null
+    "classement": "servi",
+    "route": "/[locale]/platform/admins",
+    "operations": ["listPlatformAdmins", "createPlatformAdmin", "revokePlatformAdmin"],
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 6,
+      "profiles": ["PLT"]
+    }
   },
   {
     "id": "PLT-11",
     "profile": "PLT",
     "title_fr": "Dette du guichet",
     "title_en": "Desk debt",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/platform/desk-debt",
     "operations": ["getDeskDebt", "requestDeskDebtWriteoff"],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
-    ],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 7,
+      "profiles": ["PLT"]
+    }
   },
   {
     "id": "OPE-01",
@@ -432,13 +436,15 @@
     "profile": "OPE",
     "title_fr": "Administrateurs et postes de personnalisation",
     "title_en": "Administrators and personalization desks",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["grantRole", "revokeRole"],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté en v2.1, maquette à dessiner"
-    ],
-    "nav": null
+    "classement": "servi",
+    "route": "/[locale]/operator/admins",
+    "operations": ["listUsers", "grantRole", "revokeRole"],
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 7,
+      "profiles": ["OPE"]
+    }
   },
   {
     "id": "OPE-14",
@@ -458,44 +464,50 @@
     "profile": "OPE",
     "title_fr": "Identifications des clients",
     "title_en": "Customer identifications",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["revokeKycVerification"],
-    "manques": [
-      "aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"
-    ],
-    "nav": null
+    "classement": "servi",
+    "route": "/[locale]/kyc",
+    "operations": ["listKycVerifications", "revokeKycVerification"],
+    "manques": [],
+    "nav": {
+      "group": "control",
+      "order": 0,
+      "profiles": ["OPE"]
+    }
   },
   {
     "id": "OPE-16",
     "profile": "OPE",
     "title_fr": "Rapprochement du grand livre de l'app",
     "title_en": "App ledger reconciliation",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/reconciliation",
     "operations": [
       "importAccountStatement",
       "listStatementLines",
       "matchStatementLine",
       "getLedgerReconciliation"
     ],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
-    ],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 8,
+      "profiles": ["OPE"]
+    }
   },
   {
     "id": "OPE-17",
     "profile": "OPE",
     "title_fr": "Règles de frais",
     "title_en": "Fee rules",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/fee-rules",
     "operations": ["listFeeRules", "createFeeRule", "replaceFeeRule"],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
-    ],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 9,
+      "profiles": ["OPE"]
+    }
   },
   {
     "id": "ORG-01",
@@ -793,20 +805,22 @@
     "profile": "ORG",
     "title_fr": "Identifications des clients de l'événement",
     "title_en": "Event customer identifications",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
-    "operations": ["revokeKycVerification"],
-    "manques": [
-      "aucune page, alors que l'opération existe ; écran ajouté en v2.1, maquette à dessiner"
-    ],
-    "nav": null
+    "operations": ["listKycVerifications", "revokeKycVerification"],
+    "manques": [],
+    "nav": {
+      "group": "event",
+      "order": 11,
+      "profiles": ["ORG"]
+    }
   },
   {
     "id": "ORG-22",
     "profile": "ORG",
     "title_fr": "Rapprochement des relevés",
     "title_en": "Statement reconciliation",
-    "classement": "manquant",
+    "classement": "servi",
     "route": null,
     "operations": [
       "importAccountStatement",
@@ -815,23 +829,27 @@
       "getLedgerReconciliation",
       "getEventRemainingBalances"
     ],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
-    ],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "event",
+      "order": 12,
+      "profiles": ["ORG"]
+    }
   },
   {
     "id": "ORG-23",
     "profile": "ORG",
     "title_fr": "Dépôts d'espèces en banque",
     "title_en": "Cash deposits to bank",
-    "classement": "manquant",
-    "route": null,
-    "operations": ["requestCashDeposit"],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
-    ],
-    "nav": null
+    "classement": "servi",
+    "route": "/[locale]/cash-deposits",
+    "operations": ["listCashDeposits", "requestCashDeposit"],
+    "manques": [],
+    "nav": {
+      "group": "event",
+      "order": 13,
+      "profiles": ["ORG"]
+    }
   },
   {
     "id": "SUP-01",
@@ -879,12 +897,10 @@
     "profile": "SUP",
     "title_fr": "Détail d’un terminal",
     "title_en": "Terminal detail",
-    "classement": "partiel",
+    "classement": "servi",
     "route": "/[locale]/devices/[deviceId]",
     "operations": ["getDevice", "suspendDevice", "revokeDevice", "reactivateDevice"],
-    "manques": [
-      "demande de levée du numéro (waiveSeqGap) et import du journal (importDeviceJournal) non servis"
-    ],
+    "manques": [],
     "nav": null
   },
   {
@@ -954,8 +970,8 @@
     "profile": "SUP",
     "title_fr": "Portefeuille d'un festivalier",
     "title_en": "Customer wallet",
-    "classement": "manquant",
-    "route": null,
+    "classement": "servi",
+    "route": "/[locale]/customers",
     "operations": [
       "searchCustomerByPhone",
       "getWalletOverview",
@@ -964,10 +980,12 @@
       "reportMediaLost",
       "recoverMedia"
     ],
-    "manques": [
-      "aucune page, alors que les opérations existent ; écran ajouté par l'audit de complétude du 7 décembre 2026, maquette dessinée"
-    ],
-    "nav": null
+    "manques": [],
+    "nav": {
+      "group": "main",
+      "order": 7,
+      "profiles": ["SUP"]
+    }
   },
   {
     "id": "MCH-01",
@@ -1322,6 +1340,22 @@
       "group": "main",
       "order": 26,
       "profiles": ["OPE"]
+    }
+  },
+  {
+    "id": "BO-16",
+    "profile": "ORG",
+    "hors_maquette": true,
+    "title_fr": "Choix des moyens de paiement de l’événement",
+    "title_en": "Event payment method selection",
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/psp",
+    "operations": ["getEventPspSelections", "setEventPspSelection"],
+    "manques": [],
+    "nav": {
+      "group": "event",
+      "order": 14,
+      "profiles": ["ORG"]
     }
   }
 ]

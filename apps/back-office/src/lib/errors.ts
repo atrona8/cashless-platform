@@ -23,3 +23,17 @@ export function messageForFailure(f: ApiFailure, t: TFunction): string {
   }
   return tryKey(`errors.${f.code}`) ?? t('errors.generic', { code: f.code });
 }
+
+/**
+ * Message d'une erreur de champ : `errors.<CODE>.field.<pointeur sans barre initiale>` quand il existe, sinon le
+ * message de l'API (déjà lisible, jamais remplacé par un texte générique).
+ */
+export function messageForFieldError(
+  f: ApiFailure,
+  fieldError: { pointer: string; message: string },
+  t: TFunction,
+): string {
+  const key = `errors.${f.code}.field.${fieldError.pointer.replace(/^\//, '').replace(/\//g, '.')}`;
+  const r = t(key);
+  return r !== key ? r : fieldError.message;
+}

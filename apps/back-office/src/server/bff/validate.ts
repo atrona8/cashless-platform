@@ -3,6 +3,8 @@
 import type { BffOperation } from './operations';
 
 export const MAX_BODY_BYTES = 16 * 1024;
+/** Plafond du corps JSON de la seule opération `importDeviceJournal` (décision du porteur, 09/12/2026). */
+export const MAX_JOURNAL_IMPORT_BYTES = 256 * 1024;
 export const MAX_CSV_BYTES = 1024 * 1024;
 export const MAX_IDEMPOTENCY_KEY = 255;
 
@@ -92,8 +94,11 @@ async function readBounded(
   return { ok: true, value: Buffer.concat(chunks) };
 }
 
-export async function readJsonBody(request: Request): Promise<Validated<unknown>> {
-  const read = await readBounded(request, MAX_BODY_BYTES);
+export async function readJsonBody(
+  request: Request,
+  max: number = MAX_BODY_BYTES,
+): Promise<Validated<unknown>> {
+  const read = await readBounded(request, max);
   if (!read.ok) return { ok: false, detail: 'empty' in read ? 'Corps JSON invalide' : read.detail };
   let text: string;
   try {

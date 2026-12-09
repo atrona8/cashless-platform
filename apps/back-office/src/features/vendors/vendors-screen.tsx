@@ -12,7 +12,8 @@ import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import { WriteDialog } from '@/components/write-dialog';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
@@ -24,8 +25,10 @@ import { PinDialog } from './pin-dialog';
 
 type Vendor = components['schemas']['Vendor'];
 type MerchantRow = { merchant_id: string; legal_name: string };
-const SELECT =
-  'h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2';
+const merchantOption = (m: MerchantRow) => ({
+  value: m.merchant_id,
+  label: `${m.legal_name} · ${m.merchant_id.slice(0, 8)}`,
+});
 
 export function VendorsScreen() {
   return (
@@ -66,19 +69,14 @@ function OwnMerchants({ ids }: { ids: string[] }) {
     <>
       {ids.length > 1 ? (
         <div className="mb-4">
-          <Label htmlFor="vendor-merchant">{t('merchant')}</Label>
-          <select
+          <Combobox
             id="vendor-merchant"
-            className={SELECT}
-            value={picked}
-            onChange={(e) => setPicked(e.target.value)}
-          >
-            {ids.map((m) => (
-              <option key={m} value={m}>
-                {m.slice(0, 8)}
-              </option>
-            ))}
-          </select>
+            label={t('merchant')}
+            options={ids.map((m) => ({ value: m, label: m.slice(0, 8) }))}
+            value={picked || null}
+            onChange={(v) => setPicked(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
         </div>
       ) : (
         <p className="mb-4 text-sm text-ink2">
@@ -98,24 +96,21 @@ function OperatorMerchants({ operatorId }: { operatorId: string }) {
     { operator_id: operatorId },
     { limit: 100 },
   );
+  const merchantOptions = useOptionsFrom(list.items, merchantOption);
   return (
     <>
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       <div className="mb-4">
-        <Label htmlFor="vendor-merchant">{t('merchant')}</Label>
-        <select
+        <Combobox
           id="vendor-merchant"
-          className={SELECT}
-          value={picked}
-          onChange={(e) => setPicked(e.target.value)}
-        >
-          <option value="">{t('merchant.choose')}</option>
-          {list.items.map((m) => (
-            <option key={m.merchant_id} value={m.merchant_id}>
-              {m.legal_name}
-            </option>
-          ))}
-        </select>
+          label={t('merchant')}
+          placeholder={t('merchant.choose')}
+          options={merchantOptions}
+          value={picked || null}
+          onChange={(v) => setPicked(v ?? '')}
+          loading={list.loading}
+          emptyText={t('combo.empty')}
+        />
         <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
       </div>
       {picked ? (

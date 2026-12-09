@@ -1,0 +1,695 @@
+[
+  {
+    "screen": "kyc.identify",
+    "file": "src/features/kyc/kyc-form.tsx",
+    "field": "idType",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createKycVerification",
+    "justification": null
+  },
+  {
+    "screen": "kyc.identify",
+    "file": "src/features/kyc/kyc-form.tsx",
+    "field": "idCountry",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "local:ISO_COUNTRIES",
+    "justification": null
+  },
+  {
+    "screen": "kyc.identify",
+    "file": "src/features/kyc/kyc-form.tsx",
+    "field": "idLast4",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createKycVerification",
+    "justification": "Quatre derniers caractères de la pièce, saisis par la personne : valeur propre à chaque pièce, sans liste possible (donnée personnelle)."
+  },
+  {
+    "screen": "kyc.identify",
+    "file": "src/features/kyc/kyc-form.tsx",
+    "field": "idExpiresOn",
+    "nature": "date",
+    "control": "date",
+    "source": "createKycVerification",
+    "justification": null
+  },
+  {
+    "screen": "kyc.revoke",
+    "file": "src/features/kyc/kyc-panel.tsx",
+    "field": "typedId",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "revokeKycVerification",
+    "justification": "Identifiant d'identification collé par la personne : aucune lecture ne liste les identifications d'un portefeuille, la valeur de la session est proposée quand elle existe."
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "organizerId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizers",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "kind",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "quantity",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "keyIndex",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "keyMode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "reuse",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "eventId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "printRef",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createMediaBatch",
+    "justification": "Référence de la commande d'impression : texte du prestataire d'impression, sans valeur connue à proposer."
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "preload",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "deposit",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.create",
+    "file": "src/features/media-batches/batch-create-dialog.tsx",
+    "field": "depositMode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createMediaBatch",
+    "justification": null
+  },
+  {
+    "screen": "media-batches.list",
+    "file": "src/features/media-batches/batches-screen.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listMediaBatches",
+    "justification": null
+  },
+  {
+    "screen": "media.list",
+    "file": "src/features/media/media-list.tsx",
+    "field": "batch",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listMediaBatches",
+    "justification": null
+  },
+  {
+    "screen": "media.list",
+    "file": "src/features/media/media-list.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listMedia",
+    "justification": null
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "merchant-existing",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listMerchants",
+    "justification": null
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "country_code",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "createMerchant",
+    "justification": null
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "link_type",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createParticipation",
+    "justification": null
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "pitch_fee_mode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createParticipation",
+    "justification": null
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "pitch_fee",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createParticipation",
+    "justification": null
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "pitch_fee_reference",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createParticipation",
+    "justification": "Référence du paiement du droit de place : texte du paiement externe (virement, Wave), sans valeur connue."
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "legal_name",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createMerchant",
+    "justification": "Raison sociale saisie par la personne : nom propre, sans liste possible."
+  },
+  {
+    "screen": "merchants.add",
+    "file": "src/features/merchants/add-merchant-dialog.tsx",
+    "field": "tax_id",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createMerchant",
+    "justification": "Numéro fiscal du commerçant : valeur propre à chaque entreprise, sans liste possible."
+  },
+  {
+    "screen": "offline-policy.device",
+    "file": "src/features/offline-policy/offline-policy.tsx",
+    "field": "offline-device",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listDevices",
+    "justification": null
+  },
+  {
+    "screen": "offline-policy.level",
+    "file": "src/features/offline-policy/level-panel.tsx",
+    "field": "enabled",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:OFFLINE_TRI_STATE",
+    "justification": null
+  },
+  {
+    "screen": "offline-policy.level",
+    "file": "src/features/offline-policy/level-panel.tsx",
+    "field": "NUMBERS",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "operator-preferences.email",
+    "file": "src/features/operator-preferences/email-settings-form.tsx",
+    "field": "port",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:SMTP_PORTS",
+    "justification": null
+  },
+  {
+    "screen": "operator-preferences.email",
+    "file": "src/features/operator-preferences/email-settings-form.tsx",
+    "field": "host",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Nom du serveur d'envoi du prestataire : valeur propre à chaque fournisseur de messagerie, sans liste possible."
+  },
+  {
+    "screen": "operator-preferences.email",
+    "file": "src/features/operator-preferences/email-settings-form.tsx",
+    "field": "username",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Identifiant du compte d'envoi : valeur propre au prestataire, sans liste possible."
+  },
+  {
+    "screen": "operator-preferences.email",
+    "file": "src/features/operator-preferences/email-settings-form.tsx",
+    "field": "password",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Secret saisi par la personne, en écriture seule : jamais une valeur connue ni relue."
+  },
+  {
+    "screen": "operators.create",
+    "file": "src/features/operators/create-operator-dialog.tsx",
+    "field": "country",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "createOperator",
+    "justification": null
+  },
+  {
+    "screen": "operators.create",
+    "file": "src/features/operators/create-operator-dialog.tsx",
+    "field": "legalName",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createOperator",
+    "justification": "Raison sociale saisie par la personne : nom propre, sans liste possible."
+  },
+  {
+    "screen": "organizers.create",
+    "file": "src/features/organizers/create-organizer-dialog.tsx",
+    "field": "country",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "createOrganizer",
+    "justification": null
+  },
+  {
+    "screen": "organizers.create",
+    "file": "src/features/organizers/create-organizer-dialog.tsx",
+    "field": "legalName",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createOrganizer",
+    "justification": "Raison sociale saisie par la personne : nom propre, sans liste possible."
+  },
+  {
+    "screen": "payouts.confirm",
+    "file": "src/features/payouts/confirm-payout-dialog.tsx",
+    "field": "outcome",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "confirmPayout",
+    "justification": null
+  },
+  {
+    "screen": "payouts.confirm",
+    "file": "src/features/payouts/confirm-payout-dialog.tsx",
+    "field": "external_reference",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "confirmPayout",
+    "justification": "Référence externe du virement saisie par la personne : valeur de la banque, sans liste possible."
+  },
+  {
+    "screen": "payouts.batch",
+    "file": "src/features/payouts/batch-request-dialog.tsx",
+    "field": "party",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "requestPayoutBatch",
+    "justification": null
+  },
+  {
+    "screen": "payouts.batch",
+    "file": "src/features/payouts/batch-request-dialog.tsx",
+    "field": "amount",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "requestPayoutBatch",
+    "justification": null
+  },
+  {
+    "screen": "payouts.batch",
+    "file": "src/features/payouts/batch-request-dialog.tsx",
+    "field": "method",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "requestPayoutBatch",
+    "justification": null
+  },
+  {
+    "screen": "payouts.batch",
+    "file": "src/features/payouts/batch-request-dialog.tsx",
+    "field": "dest",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestPayoutBatch",
+    "justification": "IBAN ou numéro de mobile du bénéficiaire : coordonnée saisie par la personne, sans liste possible."
+  },
+  {
+    "screen": "payouts.operator",
+    "file": "src/features/payouts/operator-payouts.tsx",
+    "field": "operator-payouts-event",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "royalty.delay",
+    "file": "src/features/royalty/royalty-delay.tsx",
+    "field": "royalty-delay-operator",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOperators",
+    "justification": null
+  },
+  {
+    "screen": "royalty.delay",
+    "file": "src/features/royalty/royalty-delay.tsx",
+    "field": "royalty-delay-days",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "setRoyaltyContestDelay",
+    "justification": null
+  },
+  {
+    "screen": "royalty.pay",
+    "file": "src/features/royalty/royalty-dialogs.tsx",
+    "field": "royalty-paid-on",
+    "nature": "date",
+    "control": "date",
+    "source": "confirmRoyaltyPayment",
+    "justification": null
+  },
+  {
+    "screen": "royalty.pay",
+    "file": "src/features/royalty/royalty-dialogs.tsx",
+    "field": "royalty-reference",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "confirmRoyaltyPayment",
+    "justification": "Référence du paiement saisie par la personne : valeur de la banque, sans liste possible."
+  },
+  {
+    "screen": "sales.list",
+    "file": "src/features/sales/sales-list.tsx",
+    "field": "sales-status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listEventSales",
+    "justification": null
+  },
+  {
+    "screen": "sales.list",
+    "file": "src/features/sales/sales-list.tsx",
+    "field": "sales-pos",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEventSales",
+    "justification": null
+  },
+  {
+    "screen": "sales.list",
+    "file": "src/features/sales/sales-list.tsx",
+    "field": "sales-vendor",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEventSales",
+    "justification": null
+  },
+  {
+    "screen": "sales.list",
+    "file": "src/features/sales/sales-list.tsx",
+    "field": "sales-from",
+    "nature": "date",
+    "control": "date",
+    "source": "listEventSales",
+    "justification": null
+  },
+  {
+    "screen": "sales.list",
+    "file": "src/features/sales/sales-list.tsx",
+    "field": "sales-to",
+    "nature": "date",
+    "control": "date",
+    "source": "listEventSales",
+    "justification": null
+  },
+  {
+    "screen": "search.media",
+    "file": "src/features/search/media-search.tsx",
+    "field": "media-criterion",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:MEDIA_CRITERIA",
+    "justification": null
+  },
+  {
+    "screen": "search.media",
+    "file": "src/features/search/media-search.tsx",
+    "field": "media-value",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "searchMedia",
+    "justification": "Code lu sur le bracelet (UID ou code imprimé) : valeur propre à chaque bracelet, sans liste possible."
+  },
+  {
+    "screen": "search.wallet",
+    "file": "src/features/search/wallet-search.tsx",
+    "field": "wallet-id",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "getWalletOverview",
+    "justification": "Identifiant de portefeuille collé par la personne : aucune liste n'existe pour un portefeuille (donnée personnelle)."
+  },
+  {
+    "screen": "search.customer",
+    "file": "src/features/search/customer-search.tsx",
+    "field": "customer-phone",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "searchCustomerByPhone",
+    "justification": "Numéro de téléphone du festivalier : donnée personnelle saisie, jamais listée."
+  },
+  {
+    "screen": "staff.grant",
+    "file": "src/features/staff/grant-role-dialog.tsx",
+    "field": "role",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "grantRole",
+    "justification": null
+  },
+  {
+    "screen": "staff.grant",
+    "file": "src/features/staff/grant-role-dialog.tsx",
+    "field": "scope",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "grantRole",
+    "justification": null
+  },
+  {
+    "screen": "staff.grant",
+    "file": "src/features/staff/grant-role-dialog.tsx",
+    "field": "scopeId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizers",
+    "justification": null
+  },
+  {
+    "screen": "staff.new",
+    "file": "src/features/staff/new-member-dialog.tsx",
+    "field": "displayName",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createUser",
+    "justification": "Nom d'affichage de la personne : nom propre, sans liste possible."
+  },
+  {
+    "screen": "supervision.call",
+    "file": "src/features/supervision/stand-call-screen.tsx",
+    "field": "outcome",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "closeStandCall",
+    "justification": null
+  },
+  {
+    "screen": "tag-keys.create",
+    "file": "src/features/tag-keys/tag-key-requests.tsx",
+    "field": "scope",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "requestTagKey",
+    "justification": null
+  },
+  {
+    "screen": "tag-keys.create",
+    "file": "src/features/tag-keys/tag-key-requests.tsx",
+    "field": "eventId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "vendors.list",
+    "file": "src/features/vendors/vendors-screen.tsx",
+    "field": "vendor-merchant",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listMerchants",
+    "justification": null
+  },
+  {
+    "screen": "vendors.create",
+    "file": "src/features/vendors/pin-dialog.tsx",
+    "field": "name",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "createVendor",
+    "justification": "Nom d'affichage du vendeur : nom propre, sans liste possible."
+  },
+  {
+    "screen": "vendors.pin",
+    "file": "src/features/vendors/pin-dialog.tsx",
+    "field": "pin",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "setVendorPin",
+    "justification": "Code secret du vendeur, en écriture seule : jamais une valeur connue ni relue."
+  },
+  {
+    "screen": "operator-preferences.email",
+    "file": "src/features/operator-preferences/email-settings-form.tsx",
+    "field": "from",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Adresse d'expédition du prestataire : valeur propre à chaque prestataire, sans liste possible."
+  },
+  {
+    "screen": "operator-preferences.email",
+    "file": "src/features/operator-preferences/email-settings-form.tsx",
+    "field": "name",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Nom d'expéditeur affiché : nom propre au prestataire, sans liste possible."
+  },
+  {
+    "screen": "operators.create",
+    "file": "src/features/operators/create-operator-dialog.tsx",
+    "field": "taxId",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "createOperator",
+    "justification": "Numéro fiscal d'un prestataire nouveau : aucune liste n'existe, la valeur est propre à l'entreprise."
+  },
+  {
+    "screen": "organizers.create",
+    "file": "src/features/organizers/create-organizer-dialog.tsx",
+    "field": "taxId",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": "createOrganizer",
+    "justification": "Numéro fiscal d'un organisateur nouveau : aucune liste n'existe, la valeur est propre à l'entreprise."
+  },
+  {
+    "screen": "staff.grant",
+    "file": "src/features/staff/grant-role-dialog.tsx",
+    "field": "pick",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOrganizers",
+    "justification": null
+  },
+  {
+    "screen": "vendors.own",
+    "file": "src/features/vendors/vendors-screen.tsx",
+    "field": "vendor-merchant",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "local:ids",
+    "justification": null
+  },
+  {
+    "screen": "identity-checks.picker",
+    "file": "src/features/identity-checks/event-picker.tsx",
+    "field": "eventId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "merchants.fields",
+    "file": "src/features/merchants/fields-dialog.tsx",
+    "field": "options",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:Field.options",
+    "justification": null
+  },
+  {
+    "screen": "merchants.fields",
+    "file": "src/features/merchants/fields-dialog.tsx",
+    "field": "name",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Champ texte ou entier d'un dialogue piloté par le schéma : nom propre au commerçant, sans liste possible."
+  }
+]

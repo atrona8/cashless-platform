@@ -1213,7 +1213,16 @@ export type paths = {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Lister les identifications (back-office)
+         * @description Identifications de festivaliers, de la plus récente à la plus ancienne (`verified_at`). `OPERATOR_ADMIN` : celles
+         *     de son prestataire. `ORGANIZER_ADMIN` : `event_id` obligatoire (`422 VALIDATION_FAILED` sinon), identifications
+         *     des portefeuilles de cet événement ; événement d'un autre organisateur : `404`. Le numéro de la pièce n'est
+         *     jamais rendu en entier : `id_last4` seulement (les 4 derniers caractères). Aucun superviseur, caissier ni
+         *     administrateur de la plateforme (`403`). Pagination par curseur (`limit` au plus 50) ; curseur ou filtre
+         *     invalide : `422 VALIDATION_FAILED` (ADR-330).
+         */
+        get: operations["listKycVerifications"];
         put?: never;
         /**
          * Identifier un festivalier au guichet (KYC)
@@ -1378,6 +1387,29 @@ export type paths = {
          *     de l'événement. Événement d'un autre prestataire : `404`.
          */
         put: operations["setEventPspSelection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/cash-deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les dépôts en banque des espèces d'un grand livre
+         * @description Demandes `CASH_DEPOSIT` du grand livre, de la plus récente à la plus ancienne, avec leur état et, si elles ont
+         *     été exécutées, l'écriture produite. Rôles `OPERATOR_ADMIN` (grand livre de son prestataire) ou
+         *     `ORGANIZER_ADMIN` (grand livre d'un événement de son organisateur). Grand livre hors portée : `404`. Filtre
+         *     facultatif `status`. Pagination par curseur ; curseur ou filtre invalide : `422 VALIDATION_FAILED` (ADR-330).
+         */
+        get: operations["listCashDeposits"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3470,6 +3502,53 @@ export type paths = {
          *     puisque (émetteur, sujet) est unique (`409 CONFLICT_STATE`).
          */
         post: operations["createPlatformAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les administrateurs de la plateforme
+         * @description Attributions `PLATFORM_ADMIN` actives (portée plateforme, non retirées), de la plus récente à la plus ancienne.
+         *     Réservé à `PLATFORM_ADMIN`. Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`. Lecture
+         *     seule, rien n'est journalisé (ADR-330).
+         */
+        get: operations["listPlatformAdmins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/admins/{assignment_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retirer un administrateur de la plateforme
+         * @description Retire l'attribution `PLATFORM_ADMIN` désignée (`revoked_at`, `revoked_by` posés). Réservé à `PLATFORM_ADMIN`.
+         *     Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant
+         *     tout effet. Refus sur soi-même (`403`) et sur le dernier administrateur de la plateforme (`403`) : la
+         *     vérification et l'écriture se font dans une même transaction avec verrou. Attribution inconnue ou qui n'est pas
+         *     `PLATFORM_ADMIN` : `404`. Déjà retirée : `409 CONFLICT_STATE`. Journalisé (`PLATFORM_ADMIN_REVOKED`, objet
+         *     `role_assignment`).
+         */
+        post: operations["revokePlatformAdmin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6698,6 +6777,60 @@ export type components = {
         };
         VendorPage: {
             data: components["schemas"]["Vendor"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        /** @description Attribution `PLATFORM_ADMIN` active (ou retirée, en réponse de `revokePlatformAdmin`). */
+        PlatformAdmin: {
+            /** Format: uuid */
+            assignment_id: string;
+            /** Format: uuid */
+            user_id: string;
+            display_name: string;
+            email?: string | null;
+            granted_at: components["schemas"]["Timestamp"];
+            /** Format: uuid */
+            granted_by?: string | null;
+            /**
+             * Format: date-time
+             * @description Posé seulement dans la réponse de `revokePlatformAdmin`.
+             */
+            revoked_at?: string | null;
+        };
+        PlatformAdminPage: {
+            data: components["schemas"]["PlatformAdmin"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        KycVerificationPage: {
+            data: components["schemas"]["KycVerification"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        /** @description Demande de dépôt en banque des espèces (`CASH_DEPOSIT`) d'un grand livre. */
+        CashDeposit: {
+            /** Format: uuid */
+            approval_request_id: string;
+            status: components["schemas"]["ApprovalRequestStatus"];
+            amount: components["schemas"]["Amount"];
+            currency: components["schemas"]["Currency"];
+            bank_reference: string;
+            /** Format: uuid */
+            requested_by: string;
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: uuid */
+            decided_by?: string | null;
+            /** Format: date-time */
+            decided_at?: string | null;
+            /**
+             * Format: uuid
+             * @description Écriture produite à l'exécution, si la demande a été exécutée.
+             */
+            transaction_id?: string | null;
+        };
+        CashDepositPage: {
+            data: components["schemas"]["CashDeposit"][];
             next_cursor?: string | null;
             has_more: boolean;
         };
@@ -14200,6 +14333,48 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    listKycVerifications: {
+        parameters: {
+            query?: {
+                /** @description Événement visé ; obligatoire pour `ORGANIZER_ADMIN`. */
+                event_id?: string;
+                /** @description Ne rendre que les identifications de cet état. */
+                status?: "VERIFIED" | "REVOKED";
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: number;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page d'identifications. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycVerificationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     createKycVerification: {
         parameters: {
             query?: never;
@@ -14651,6 +14826,48 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    listCashDeposits: {
+        parameters: {
+            query?: {
+                /** @description Ne rendre que les dépôts de cet état. */
+                status?: components["schemas"]["ApprovalRequestStatus"];
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de dépôts. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashDepositPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
         };
     };
@@ -19769,6 +19986,93 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listPlatformAdmins: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page d'administrateurs de la plateforme. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformAdminPage"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    revokePlatformAdmin: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Attribution `PLATFORM_ADMIN` à retirer (`assignment_id` de `PlatformAdmin`). */
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Administrateur retiré. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformAdmin"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
         };
     };

@@ -42,5 +42,6 @@
   "revoke.confirm": "Demander la révocation",
   "revoke.created": "Demande créée",
   "revoke.createdText": "La révocation n'est pas effective : elle attend l'approbation d'une autre personne.",
-  "revoke.link": "Ouvrir la demande"
+  "revoke.link": "Ouvrir la demande",
+  "combo.empty": "Aucun choix disponible."
 }

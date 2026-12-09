@@ -9,6 +9,7 @@ import { withoutMissionA } from './gateway-v2-strip';
 import { withoutMission14f } from './mission-14f-strip';
 import { withoutMission14h } from './mission-14h-strip';
 import { withoutMission14i } from './mission-14i-strip';
+import { withoutMission14k } from './mission-14k-strip';
 
 const ROOT = join(__dirname, '../../../../..');
 const CONTRACT = join(ROOT, 'packages/contracts/openapi.yaml');
@@ -58,7 +59,9 @@ const sha256 = (text: string): string => createHash('sha256').update(text).diges
 const load = (): Obj =>
   withoutMission14f(
     withoutMission14h(
-      withoutMissionA(withoutMission14i(parse(readFileSync(CONTRACT, 'utf8')) as Obj)),
+      withoutMissionA(
+        withoutMission14i(withoutMission14k(parse(readFileSync(CONTRACT, 'utf8')) as Obj)),
+      ),
     ),
   );
 const operation = (spec: Obj, path: string): Obj => ((spec.paths as Obj)[path] as Obj).post as Obj;

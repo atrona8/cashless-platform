@@ -29,6 +29,8 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'PLT-07': 'banknote',
   'PLT-08': 'calendar',
   'PLT-09': 'settings',
+  'PLT-10': 'users',
+  'PLT-11': 'banknote',
   'OPE-01': 'layout-dashboard',
   'OPE-02': 'building',
   'OPE-06': 'credit-card',
@@ -37,6 +39,10 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'OPE-09': 'banknote',
   'OPE-11': 'settings',
   'OPE-12': 'scroll-text',
+  'OPE-13': 'users',
+  'OPE-15': 'shield-check',
+  'OPE-16': 'scroll-text',
+  'OPE-17': 'settings',
   'ORG-01': 'calendar',
   'ORG-03': 'layout-dashboard',
   'ORG-04': 'settings',
@@ -49,6 +55,9 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'ORG-17': 'flag',
   'ORG-18': 'banknote',
   'ORG-19': 'file-text',
+  'ORG-21': 'shield-check',
+  'ORG-22': 'scroll-text',
+  'ORG-23': 'banknote',
   'SUP-01': 'layout-dashboard',
   'SUP-02': 'bell',
   'SUP-03': 'monitor-smartphone',
@@ -56,6 +65,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'SUP-07': 'lock',
   'SUP-08': 'credit-card',
   'SUP-09': 'banknote',
+  'SUP-10': 'search',
   'MCH-01': 'layout-dashboard',
   'MCH-02': 'banknote',
   'MCH-04': 'users',
@@ -70,6 +80,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'BO-09': 'credit-card',
   'BO-14': 'store',
   'BO-15': 'banknote',
+  'BO-16': 'credit-card',
 };
 
 /**
@@ -108,6 +119,9 @@ export const SHARED_ROUTE: Readonly<Record<string, string>> = {
   'OPE-07': '/[locale]/events/[eventId]/settings',
   // 14h : SUP-03 est la liste des terminaux (route de ORG-09), bornée à l'événement de l'espace du superviseur.
   'SUP-03': '/[locale]/devices',
+  // 14k : ORG-21 et ORG-22 sont les pages de OPE-15 et OPE-16, bornées à l'événement par `?event=`.
+  'ORG-21': '/[locale]/kyc',
+  'ORG-22': '/[locale]/reconciliation',
 };
 
 const stripLocale = (pathname: string): string => pathname.replace(LOCALE_PREFIX, '');
@@ -172,10 +186,8 @@ function resolveRoute(route: string, locale: Locale, eventId: string | undefined
   return `/${[locale, ...out].join('/')}`;
 }
 
-function label(entry: ScreenMapEntry, locale: Locale, t: TFunction): string {
-  const key = NAV_LABEL_KEYS[entry.id];
-  if (key) return t(key);
-  return locale === 'en' ? entry.title_en : entry.title_fr;
+function label(entry: ScreenMapEntry, t: TFunction): string {
+  return t(NAV_LABEL_KEYS[entry.id] ?? `nav.${entry.id}`);
 }
 
 /**
@@ -204,7 +216,7 @@ export function buildNav(
   const curId = sharedId ?? currentId(entries, path);
 
   const items = entries.map((e): NavItem => {
-    const base = { id: e.id, label: label(e, locale, t), icon: NAV_ICONS[e.id] ?? 'file-text' };
+    const base = { id: e.id, label: label(e, t), icon: NAV_ICONS[e.id] ?? 'file-text' };
     const group = e.nav!.group;
     const served = TAB_SERVED[e.id];
     const soon = (): NavItem => ({ ...base, group, href: null, state: 'soon' });

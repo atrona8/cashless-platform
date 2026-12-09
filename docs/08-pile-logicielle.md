@@ -137,12 +137,12 @@ Une dépendance nouvelle prévue, dans `apps/api/package.json` seulement (DM `01
 
 Écartés : client SMTP écrit à la main (risque plus grand), service d'envoi HTTP (nouveau prestataire). Le mot de passe SMTP est scellé par un anneau de clés applicatif (AES-256-GCM, `SMTP_KEYRING`), sans paquet nouveau (`node:crypto`).
 
-## 10. Contrôle d'accessibilité du back-office (mission 14k, plan du 09/12/2026, prévu, non installé)
+## 10. Contrôle d'accessibilité du back-office (mission 14k, WP19, installé le 09/12/2026)
 
-Une dépendance de développement nouvelle prévue, dans `apps/back-office/package.json` seulement (DM `01M9DDQSB634H728VW9ED8KWXX`, DIRECTIVE_051) :
+Une dépendance de développement nouvelle, installée dans `apps/back-office/package.json` seulement (DM `01M9DDQSB634H728VW9ED8KWXX`, DIRECTIVE_051) :
 
 | Domaine | Logiciel | Version | Statut | Remarque |
 |---|---|---|---|---|
-| Contrôle automatique d'accessibilité des écrans nouveaux (NFR-003) | `@axe-core/playwright` | version exacte épinglée au lot (pas de `^`) | prévue, non installée | licence MPL-2.0 à vérifier au lot ; contrôles à rendre : `npm audit`, provenance, aucun script d'installation, `npm ci` propre ; dépendance de développement, absente de l'image de production ; **entrée définitive à écrire par le lot de clôture (IC-09)** |
+| Contrôle automatique d'accessibilité des écrans nouveaux (NFR-003) | `@axe-core/playwright` (tire `axe-core` 4.14.1, même licence) | 4.14.1 (exacte, sans `^`) | en place (développement seulement) | licence MPL-2.0 (paquet et `axe-core`) ; installé par `npm install --ignore-scripts` ; aucun script d'installation (ni `install` ni `postinstall`) ; provenance SLSA publiée par le registre ; `npm audit` avant et après : 24 vulnérabilités modérées, 0 haute, 0 critique (inchangé, aucune ajoutée) ; `npm ci` propre ; pair `playwright-core` déjà présent ; absente de l'image de production (dépendance de développement du back-office, utilisée par `e2e/a11y/` seulement) |
 
 Écarté : tests clavier seuls (couverture moindre). Aucun paquet d'interface n'est ajouté : liste cherchable, panneau latéral et sélecteur de date sont écrits dans le projet.

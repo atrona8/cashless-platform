@@ -1,0 +1,11 @@
+{
+  "title": "Tesorería de la plataforma",
+  "subtitle": "Dinero en poder de la plataforma, tal como lo devuelve la API.",
+  "total": "Total en poder",
+  "total.hint": "Moneda: {currency}",
+  "events.title": "Por evento",
+  "events.empty": "Ningún evento tiene saldo.",
+  "col.event": "Evento",
+  "col.operator": "Prestador",
+  "col.accounts": "Cuentas"
+}

@@ -84,5 +84,8 @@
   "move.SUSPENDED": "Suspendre",
   "move.summary": "Le lot passera de « {from} » à « {to} ».",
   "move.suspendWarning": "Un lot suspendu ne paie plus : indiquez le motif (stock volé ou compromis).",
-  "move.reason": "Motif"
+  "move.reason": "Motif",
+  "combo.empty": "Aucun choix disponible.",
+  "combo.error": "La liste de choix n'a pas pu être chargée.",
+  "create.event.none": "Aucun événement réservé"
 }

@@ -7,6 +7,7 @@ import { BFF_OPERATIONS, type BffOperation } from '@/server/bff/operations';
 import { ADDED_14E } from './added-14e';
 import { ADDED_14F } from './added-14f';
 import { ADDED_14I } from './added-14i';
+import { ADDED_14K } from './added-14k';
 
 type Param = { name: string; in: string; $ref?: string };
 type Oper = { operationId: string; parameters?: Param[]; requestBody?: unknown };
@@ -77,11 +78,12 @@ describe('14e : correspondance des 15 ajouts au contrat', () => {
       .filter(([, o]) => 'upstream' in o)
       .map(([n]) => n)
       .sort();
-    // 14e : trois ; 14f : `setOperatorEmailSettings` (PUT) ; 14i : `setRoyaltyContestDelay` (PUT), `removeClosedDay` (DELETE)
+    // 14e : trois ; 14f : `setOperatorEmailSettings` (PUT) ; 14i : `setRoyaltyContestDelay` (PUT), `removeClosedDay` (DELETE) ; 14k : `setEventPspSelection` (PUT)
     expect(withUpstream).toEqual([
       'removeClosedDay',
       'setDeviceOfflinePolicy',
       'setEventOfflinePolicy',
+      'setEventPspSelection',
       'setOperatorEmailSettings',
       'setRoyaltyContestDelay',
       'updateEvent',
@@ -131,6 +133,29 @@ describe('14i : correspondance des 16 ajouts au contrat', () => {
       found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name)),
     );
     expect(op.write === true).toBe(op.idempotent === true);
+    if (op.method === 'POST') expect(op.body === 'none').toBe(!found!.hasBody);
+  });
+});
+
+describe('14k : correspondance des 16 ajouts au contrat', () => {
+  it('la liste en dur compte 16 noms distincts', () => {
+    expect(new Set(ADDED_14K.map((a) => a[0])).size).toBe(16);
+  });
+
+  it.each(ADDED_14K)('%s (%s %s) correspond à openapi.yaml', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    const found = find(name);
+    expect(found).toBeDefined();
+    expect([found!.method, found!.path]).toEqual([method, path]);
+    expect([op.upstream ?? op.method, op.path]).toEqual([method, path]);
+    const pathNames = found!.params.filter((p) => p.in === 'path').map((p) => p.name);
+    expect([...op.pathParams].sort()).toEqual([...pathNames].sort());
+    const queryNames = found!.params.filter((p) => p.in === 'query').map((p) => p.name);
+    expect([...op.query].sort()).toEqual([...queryNames].sort());
+    expect(op.idempotent === true).toBe(
+      found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name)),
+    );
+    expect(op.write === true).toBe(op.method === 'POST');
     if (op.method === 'POST') expect(op.body === 'none').toBe(!found!.hasBody);
   });
 });

@@ -1,4 +1,5 @@
 'use client';
+import { Combobox } from '@/components/ui/combobox';
 import { useState } from 'react';
 import { ObjectLabel } from '@/components/object-label';
 import { Banner } from '@/components/ui/banner';
@@ -64,21 +65,19 @@ function StatementLinesList({
             <option value="all">{t('lines.filter.all')}</option>
           </select>
         </label>
-        <label className="space-y-1 text-sm font-medium text-ink">
-          <span>{t('lines.filter.account')}</span>
-          <select
-            className={SELECT}
+        <div className="w-72">
+          <Combobox
+            id="lines-account"
+            label={t('lines.filter.account')}
+            options={[
+              { value: '', label: t('lines.filter.allAccounts') },
+              ...accounts.map((a) => ({ value: a.account_id, label: a.account_id })),
+            ]}
             value={accountId}
-            onChange={(e) => setAccountId(e.target.value)}
-          >
-            <option value="">{t('lines.filter.allAccounts')}</option>
-            {accounts.map((a) => (
-              <option key={a.account_id} value={a.account_id}>
-                {a.account_id}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(v) => setAccountId(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
+        </div>
       </div>
       {done ? (
         <Banner tone="info">

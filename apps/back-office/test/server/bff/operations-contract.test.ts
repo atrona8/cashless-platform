@@ -38,11 +38,13 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 139 opérations ; tout POST est sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(139);
+  it('compte exactement 155 opérations ; tout POST est sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(155);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
-      expect([name, op.write, op.idempotent]).toEqual([name, true, true]);
+      // `createPlatformAdmin` : pas d'`Idempotency-Key` au contrat (14k), écriture sous garde quand même.
+      const idempotent = name !== 'createPlatformAdmin';
+      expect([name, op.write, op.idempotent === true]).toEqual([name, true, idempotent]);
     }
     expect(BFF_OPERATIONS.searchCustomerByPhone).not.toHaveProperty('write');
   });

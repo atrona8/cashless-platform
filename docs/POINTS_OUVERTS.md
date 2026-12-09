@@ -278,6 +278,9 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N294 | Back-office 14i : le **délai de contestation de 15 jours est provisoire** (valeur par défaut non confirmée, `confirm_by` : porteur du projet, comme la levée automatique d'ADR-297) ; la contestation suspend la validation (écart avec ADR-297) | Non | Non | Confirmation du porteur |
 | OP-N295 | Back-office 14i : fichiers à faire relire par une personne (règle 4) : `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json` ; migrations 0112 à 0114 et `packages/ledger-sql/post-roles.sql` (§ 20) ; API `stand-calls/` (périmètre du superviseur), `royalty/` (transitions, délai, rôle de base), `platform/closed-days/` ; la liste sera complétée par les lots 2 à 5 | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N296 | CI : job court (`leger`) au lieu de la CI complète quand tous les fichiers modifiés sont sous `apps/back-office/`, `docs/`, `kitty-specs/`, `tools/demo-back-office/` ou des `.md` de la racine (ADR-329) ; une dépendance indirecte d'une suite de l'API ou de la base vers ces fichiers ne serait vue qu'au push sur `main` | Non | Non | Aucune mission : revu au premier échec de `main` imputé à une PR passée en job court (`tools/ci/classer.test.mjs` fige la liste) |
+| OP-N297 | Back-office 14k : **lectures élargies** : `listKycVerifications` (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN` d'un événement de son organisateur ; 4 derniers caractères de la pièce seulement) et `listCashDeposits` (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN`) ; `listPlatformAdmins` et `revokePlatformAdmin` (`PLATFORM_ADMIN`, retrait avec réauthentification, refus sur soi et sur le dernier) (ADR-330) | Non | Non | Aucune : écart accepté (tests de borne : isolement et `x-roles` des lots WP03 et WP04, base de stabilité du contrat) |
+| OP-N298 | Back-office 14k : les traductions **es, it, pt** sont produites sans relecture native ; une relecture par une personne de langue maternelle est exigée **avant la production** (C-007) | Non | Non | Décision du porteur (relecture native avant la production) |
+| OP-N299 | Back-office 14k : fichiers à faire relire par une personne (règle 4) : migration `0115_*` et `packages/ledger-sql/post-roles.sql` (§ 14k) ; API `identity/users/platform-admins.*`, services de liste des identifications et des dépôts ; `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json` ; `apps/back-office/src/server/bff/operations.ts` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4633,3 +4636,18 @@ levée et un test de borne.
   indépendante. Levé par : relecture avant la fusion.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission F) par WP01.
+
+### OP-N297 à OP-N299 — Back-office 14k : finition (9 décembre 2026)
+
+Mission 14k `back-office-finition-01M9DCFY` (WP02). Décrits par **ADR-330**. Un seul groupe d'écarts **accepté par le
+porteur avant le code**, qui élargit un droit : la lecture des identifications et des dépôts par l'administrateur du
+prestataire et de l'organisateur (OP-N297). Le retrait des administrateurs de la plateforme renforce. Aucun autre droit
+élargi.
+
+- **OP-N297** : risque, un jeton volé ou une erreur de portée expose des identifications (4 derniers caractères de la
+  pièce) ou des dépôts d'un autre prestataire ou organisateur ; aucune mission ne le lève.
+- **OP-N298** : relecture native des traductions es, it, pt avant la production.
+- **OP-N299** : relecture humaine, liste dans la ligne d'index ; l'agent qui a écrit le code ne vaut pas relecture
+  indépendante. Levé par : relecture avant la fusion.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14k).

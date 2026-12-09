@@ -4,7 +4,8 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { StandCallScreen } from '@/features/supervision/stand-call-screen';
 import { CALLS_REFRESH_MS, sortActiveCalls } from '@/features/supervision/stand-calls-card';
@@ -151,13 +152,16 @@ describe('appel SUP-02', () => {
     );
     post.mockResolvedValue(call({ status: 'CLOSED', outcome: 'RESOLVED' }));
     renderWithShell(<StandCallScreen callId={CALL} />, { profile: sup });
-    const select = await screen.findByLabelText("Résultat de l'appel");
-    const labels = Array.from(select.querySelectorAll('option')).map((o) => o.textContent);
+    const select = await screen.findByRole('combobox', { name: "Résultat de l'appel" });
+    await userEvent.click(select);
+    const labels = within(await screen.findByRole('listbox'))
+      .getAllByRole('option')
+      .map((o) => o.textContent);
     expect(labels).not.toContain('Annulé par le stand');
-    expect(labels).toHaveLength(5);
+    expect(labels).toHaveLength(4);
     const button = screen.getByRole('button', { name: "Clore l'appel" });
     expect(button).toBeDisabled();
-    fireEvent.change(select, { target: { value: 'RESOLVED' } });
+    await userEvent.click(screen.getByRole('option', { name: 'Résolu' }));
     fireEvent.click(button);
     await waitFor(() => expect(post).toHaveBeenCalled());
     expect(post.mock.calls[0].slice(0, 3)).toEqual([

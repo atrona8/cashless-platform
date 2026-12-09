@@ -5,9 +5,16 @@ jest.mock('@/lib/api/bff-client', () => {
 });
 
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { bffGet } from '@/lib/api/bff-client';
 import { AnomaliesList } from '@/features/anomalies/anomalies-list';
 import { renderWithShell } from '../support/render';
+
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
 
 const mockGet = bffGet as jest.Mock;
 const EVENT = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
@@ -86,7 +93,7 @@ describe('chiffres clés des anomalies', () => {
     serve({ OPEN: 3, RESOLVED: 2 });
     renderWithShell(<AnomaliesList eventId={EVENT} />, { roles: ['ORGANIZER_ADMIN'] });
     await waitFor(() => expect(screen.getByTestId('kpi-open')).toHaveTextContent('3'));
-    fireEvent.change(screen.getByLabelText('Type'), { target: { value: 'CASH_DIFF' } });
+    await pick('Type', /Écart de caisse/);
     fireEvent.change(screen.getByLabelText('Du'), { target: { value: '2026-12-01T08:00' } });
     fireEvent.change(screen.getByLabelText('Au'), { target: { value: '2026-12-02T20:00' } });
     mockGet.mockClear();

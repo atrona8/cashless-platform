@@ -109,6 +109,39 @@ describe('liste', () => {
   });
 });
 
+describe('distinction et remplacement', () => {
+  it('liste : titulaire, auteur, création, fin de validité et identifiant court', async () => {
+    get.mockResolvedValue({ data: [cfg('ACTIVE')], has_more: false });
+    renderWithShell(<PspList organizerId={ORG} />, OPERATOR);
+    for (const h of ['Titulaire', 'Créée par', 'Créée le', "Valide jusqu'au", 'Identifiant'])
+      await screen.findByRole('columnheader', { name: h });
+    expect(screen.getByTitle(CFG)).toHaveTextContent('00000000');
+  });
+
+  it('fiche : encart de remplacement, lien pré-rempli sans la référence du secret', async () => {
+    const r = await openDetail('ACTIVE');
+    expect(screen.getByText('Changer cette configuration')).toBeInTheDocument();
+    const href = screen.getByRole('link', { name: /Créer la nouvelle configuration/ }).getAttribute('href')!;
+    expect(href).toContain(`/fr/psp/${ORG}?`);
+    expect(href).toContain('method=WAVE');
+    expect(href).toContain(`holder=${HOLDER}`);
+    expect(href).not.toContain('secret');
+    r.unmount();
+  });
+
+  it('création pré-remplie par la fiche : méthode, fournisseur, titulaire ; secret vide', async () => {
+    const nav = jest.requireActual('../support/navigation').navigationSpies;
+    nav.search = `method=CARD&provider=STRIPE&holder=${HOLDER}`;
+    get.mockResolvedValue({ data: [], has_more: false });
+    renderWithShell(<PspList organizerId={ORG} />, OPERATOR);
+    expect(await screen.findByLabelText('Moyen de paiement')).toHaveValue('CARD');
+    expect(screen.getByLabelText('Fournisseur')).toHaveValue('STRIPE');
+    expect(screen.getByLabelText(/Titulaire des fonds/)).toHaveValue(HOLDER);
+    expect(screen.getByLabelText('Référence du secret')).toHaveValue('');
+    nav.search = '';
+  });
+});
+
 describe('fiche', () => {
   it('libellé user : créé par abrégé, identifiant complet en title', async () => {
     const op = await openDetail('ACTIVE');
@@ -118,7 +151,8 @@ describe('fiche', () => {
 
   it('secret_ref affiché pour OPERATOR_ADMIN, absent sans message pour ORGANIZER_ADMIN', async () => {
     const op = await openDetail('ACTIVE');
-    expect(screen.getByText(SECRET)).toBeInTheDocument();
+    expect(screen.getByText('wave-key')).toBeInTheDocument();
+    expect(screen.queryByText(SECRET)).not.toBeInTheDocument(); // chemin complet jamais affiché
     op.unmount();
     get.mockResolvedValue(cfg('ACTIVE', { secret_ref: null }));
     renderWithShell(<PspDetail pspConfigId={CFG} />, ORGANIZER);
@@ -450,7 +484,7 @@ describe('création d’un brouillon', () => {
 describe('apparence (CSP)', () => {
   it('fiche et liste : aucun attribut style, secret_ref toujours affiché tel quel', async () => {
     const detail = await openDetail('ACTIVE');
-    expect(screen.getByText(SECRET)).toBeInTheDocument();
+    expect(screen.getByText('wave-key')).toBeInTheDocument();
     expect(detail.container.querySelector('[style]')).toBeNull();
     detail.unmount();
     get.mockResolvedValue({ data: [cfg('ACTIVE')], has_more: false, next_cursor: null });

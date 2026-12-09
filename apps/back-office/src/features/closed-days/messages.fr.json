@@ -1,8 +1,7 @@
 {
   "title": "Jours fermés",
   "subtitle": "Calendrier des jours où aucun versement n'est calculé, par pays.",
-  "filter.country": "Pays déjà configurés",
-  "filter.other": "Autre pays (code à 2 lettres)",
+  "filter.country": "Pays",
   "filter.year": "Année",
   "filter.invalid": "Code pays invalide : deux lettres majuscules.",
   "filter.pick": "Choisir un pays",
@@ -44,5 +43,6 @@
   "wd.6": "Samedi",
   "wd.7": "Dimanche",
   "col.day": "Jour",
-  "col.label": "Libellé"
+  "col.label": "Libellé",
+  "combo.empty": "Aucun choix disponible."
 }

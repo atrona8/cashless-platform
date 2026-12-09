@@ -17,7 +17,7 @@ export interface DeviceActionMessages {
 }
 
 /** Échec porté sous le champ motif (pointeur `/reason`), sans appel au relais. */
-function reasonFailure(status: number, code: string, message: string): ApiFailure {
+export function reasonFailure(status: number, code: string, message: string): ApiFailure {
   return new ApiFailure({ status, code, fieldErrors: [{ pointer: '/reason', message }] });
 }
 

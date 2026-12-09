@@ -66,5 +66,6 @@
   "call.close.conflict": "Cet appel n'est pas pris en charge par vous : il ne peut pas être clos.",
   "call.readonly": "Lecture seule : seul un superviseur peut prendre en charge ou clore un appel.",
   "call.link.terminal": "Voir le terminal",
-  "call.link.blocked": "Voir le personnel bloqué"
+  "call.link.blocked": "Voir le personnel bloqué",
+  "combo.empty": "Aucun choix disponible."
 }

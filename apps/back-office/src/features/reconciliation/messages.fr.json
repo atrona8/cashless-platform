@@ -1,0 +1,10 @@
+{
+  "title": "Rapprochement",
+  "event": "Événement",
+  "event.pick": "Choisissez un événement pour rapprocher son grand livre.",
+  "event.empty": "Aucun événement.",
+  "event.loading": "Chargement de l'événement…",
+  "tabs.label": "Sections du rapprochement",
+  "tab.reconciliation": "Relevé et rapprochement",
+  "tab.balances": "Soldes restants"
+}

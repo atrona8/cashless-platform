@@ -9,8 +9,7 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import { Combobox } from '@/components/ui/combobox';
 import { Tabs } from '@/components/ui/tabs';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
@@ -102,6 +101,23 @@ function ApprovalsList() {
     status: view === 'toValidate' ? 'PENDING' : undefined,
     action: action || undefined,
   });
+  const all = { value: '', label: t('filter.all') };
+  const actionOptions = [
+    all,
+    ...APPROVAL_ACTIONS.map((x) => ({ value: x, label: enumLabel(t, 'action', x) })),
+  ];
+  // Le contrat ne filtre pas par événement : les choix sont les événements des demandes déjà chargées.
+  const eventIds = Array.from(
+    new Set(
+      list.items.flatMap((a) => {
+        const inPayload = (a.payload as Record<string, unknown> | undefined)?.event_id;
+        return [a.target_id, typeof inPayload === 'string' ? inPayload : null].filter(
+          (x): x is string => Boolean(x),
+        );
+      }),
+    ),
+  );
+  const eventOptions = [all, ...eventIds.map((id) => ({ value: id, label: id.slice(0, 8) }))];
   const now = Date.now();
   const rows = list.items.filter((a) => {
     if (!onEvent(a, eventId.trim())) return false;
@@ -121,30 +137,24 @@ function ApprovalsList() {
         />
       </div>
       <div className="mb-4 flex flex-wrap items-end gap-4">
-        <div>
-          <Label htmlFor="ap-action">{t('filter.action')}</Label>
-          <select
+        <div className="w-64">
+          <Combobox
             id="ap-action"
+            label={t('filter.action')}
+            options={actionOptions}
             value={action}
-            onChange={(e) => setAction(e.target.value)}
-            className="mt-1 flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-          >
-            <option value="">{t('filter.all')}</option>
-            {APPROVAL_ACTIONS.map((x) => (
-              <option key={x} value={x}>
-                {enumLabel(t, 'action', x)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setAction(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
         </div>
-        <div>
-          <Label htmlFor="ap-event">{t('filter.event')}</Label>
-          <Input
+        <div className="w-64">
+          <Combobox
             id="ap-event"
-            className="mt-1"
+            label={t('filter.event')}
+            options={eventOptions}
             value={eventId}
-            autoComplete="off"
-            onChange={(e) => setEventId(e.target.value)}
+            onChange={(v) => setEventId(v ?? '')}
+            emptyText={t('combo.empty')}
           />
         </div>
       </div>

@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { bffGet } from '@/lib/api/bff-client';
 import { MediaDetail } from '@/features/media/media-detail';
 import { MediaList } from '@/features/media/media-list';
@@ -25,9 +25,13 @@ beforeEach(() => {
 describe('liste des bracelets', () => {
   it('appelle listMedia avec operator_id, batch_id et status', async () => {
     navigationSpies.search = `batch_id=${BATCH}&status=SUSPENDED`;
-    get.mockResolvedValue({ data: [media('SUSPENDED')], has_more: false, next_cursor: null });
+    const page = (data: unknown[]) => ({ data, has_more: false, next_cursor: null });
+    get.mockImplementation(async (op: string) => {
+      if (op === 'listMediaBatches') return page([{ batch_id: BATCH, print_order_ref: 'CMD-77' }]);
+      return op === 'listMedia' ? page([media('SUSPENDED')]) : media('SUSPENDED');
+    });
     renderWithShell(<MediaList />, { roles: ['SUPERVISOR'] });
-    expect(await screen.findByText('Suspendu', { selector: 'span' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'bbbbbbbb' })).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith(
       'listMedia',
       expect.objectContaining({
@@ -40,20 +44,6 @@ describe('liste des bracelets', () => {
       'href',
       `/fr/media/${ID}`,
     );
-  });
-
-  it('un batch_id mal formé n envoie aucun appel de filtre', async () => {
-    get.mockResolvedValue({ data: [], has_more: false, next_cursor: null });
-    renderWithShell(<MediaList />, { roles: ['SUPERVISOR'] });
-    await screen.findByText('Aucun bracelet pour ce filtre.');
-    get.mockClear();
-    fireEvent.change(screen.getByLabelText('Lot (identifiant)'), {
-      target: { value: 'pas-un-uuid' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Filtrer' }));
-    expect(await screen.findByText("L'identifiant du lot est mal formé.")).toBeInTheDocument();
-    expect(get).not.toHaveBeenCalled();
-    expect(navigationSpies.replace).not.toHaveBeenCalled();
   });
 
   it('la plateforme sans prestataire : message, aucun appel', () => {

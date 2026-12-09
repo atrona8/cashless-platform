@@ -84,5 +84,8 @@
   "move.SUSPENDED": "Suspend",
   "move.summary": "The batch will go from “{from}” to “{to}”.",
   "move.suspendWarning": "A suspended batch no longer pays: give the reason (stolen or compromised stock).",
-  "move.reason": "Reason"
+  "move.reason": "Reason",
+  "combo.empty": "No choice available.",
+  "combo.error": "The list of choices could not be loaded.",
+  "create.event.none": "No reserved event"
 }

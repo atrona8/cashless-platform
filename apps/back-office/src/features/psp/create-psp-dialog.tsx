@@ -29,7 +29,7 @@ const PROVIDERS: Record<Method, readonly string[]> = {
 };
 
 type Created = Ok<'createPspConfiguration'>;
-interface Form {
+export interface Form {
   method: Method;
   provider: string;
   holder: string;
@@ -50,6 +50,24 @@ const EMPTY: Form = {
 
 const LOCAL = 'LOCAL';
 
+/**
+ * Pré-remplissage du remplacement (`?method=&provider=&holder=`) : méthode, fournisseur et titulaire seulement,
+ * chacun contrôlé ; jamais la référence du secret. `null` si rien d'exploitable.
+ */
+export function parsePrefill(params: { get(name: string): string | null } | null): Partial<Form> | null {
+  if (!params) return null;
+  const method = params.get('method');
+  if (!METHODS.includes(method as Method)) return null;
+  const m = method as Method;
+  const provider = params.get('provider');
+  const holder = params.get('holder');
+  return {
+    method: m,
+    provider: provider && PROVIDERS[m].includes(provider) ? provider : PROVIDERS[m][0]!,
+    holder: holder && UUID.test(holder) ? holder : '',
+  };
+}
+
 const toIso = (local: string): string | null => {
   const d = new Date(local);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
@@ -67,10 +85,12 @@ function fieldFailure(pointer: string, message: string): ApiFailure {
 
 export function CreatePspDialog({
   organizerId,
+  initial,
   onDone,
   onClose,
 }: {
   organizerId: string;
+  initial?: Partial<Form>;
   onDone: (created: Created) => void;
   onClose: () => void;
 }) {
@@ -78,7 +98,7 @@ export function CreatePspDialog({
   const tc = useCommonT();
   const id = useId();
   const qc = useQueryClient();
-  const [form, setForm] = useState<Form>(EMPTY);
+  const [form, setForm] = useState<Form>({ ...EMPTY, ...initial });
   const formRef = useRef(form);
   formRef.current = form;
   const msgRef = useRef({ holder: '', secret: '', dates: '' });

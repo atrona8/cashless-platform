@@ -74,5 +74,7 @@
   "cat.price": "Prix unitaire (unités mineures)",
   "cat.price.hint": "Entier strictement positif, en unités mineures de la devise.",
   "cat.vatRate": "Taxe (points de base)",
-  "cat.vatRate.hint": "De 0 à 10000 ; 1800 correspond à 18 %."
+  "cat.vatRate.hint": "De 0 à 10000 ; 1800 correspond à 18 %.",
+  "combo.empty": "Aucun choix disponible.",
+  "combo.error": "La liste de choix n'a pas pu être chargée."
 }

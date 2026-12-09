@@ -1,0 +1,10 @@
+{
+  "title": "Riconciliazione",
+  "event": "Evento",
+  "event.pick": "Scegliete un evento per riconciliarne il libro mastro.",
+  "event.empty": "Nessun evento.",
+  "event.loading": "Caricamento dell'evento…",
+  "tabs.label": "Sezioni della riconciliazione",
+  "tab.reconciliation": "Estratto e riconciliazione",
+  "tab.balances": "Saldi residui"
+}

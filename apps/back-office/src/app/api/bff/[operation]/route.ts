@@ -17,6 +17,7 @@ import {
 import { checkWrite } from '@/server/bff/write-guard';
 import { logBff } from '@/server/bff/log';
 import { ApiUnavailableError, callApi } from '@/server/api-client';
+import { SERVER_STRINGS, serverLocale, type RelayStatus } from '@/i18n/server-strings';
 import { localeFromAcceptLanguage, toApiLocale } from '@/lib/i18n/locales';
 
 export const dynamic = 'force-dynamic';
@@ -31,13 +32,6 @@ const RELAYED_HEADERS = [
 
 type Ctx = { params: Promise<{ operation: string }> };
 
-const TITLES: Record<number, string> = {
-  400: 'Requête invalide',
-  401: 'Session expirée',
-  403: 'Interdit',
-  404: 'Introuvable',
-  502: 'Service indisponible',
-};
 const CODES: Record<number, string> = {
   400: 'VALIDATION_FAILED',
   401: 'SESSION_EXPIRED',
@@ -49,16 +43,18 @@ const CODES: Record<number, string> = {
 function problem(
   status: number,
   requestId: string,
+  request: NextRequest,
   extra?: HeadersInit,
-  override?: { code: string; title: string },
+  override?: { code: 'REAUTH_REQUIRED' },
 ): Response {
+  const strings = SERVER_STRINGS[serverLocale(null, request.headers.get('accept-language'))];
   const headers = new Headers(extra);
   headers.set('content-type', 'application/problem+json');
   headers.set('cache-control', 'no-store');
   return new Response(
     JSON.stringify({
       type: 'about:blank',
-      title: override?.title ?? TITLES[status],
+      title: override ? strings.reauthRequiredTitle : strings.relayTitles[status as RelayStatus],
       status,
       code: override?.code ?? CODES[status],
       request_id: requestId,
@@ -87,37 +83,32 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
   try {
     // 1. liste fermée : ni session ni API pour une opération inconnue ou une mauvaise méthode
     const op: BffOperation | undefined = findOperation(operation);
-    if (!op || op.method !== method) return finish(problem(404, requestId));
+    if (!op || op.method !== method) return finish(problem(404, requestId, request));
 
     // 2. écritures : même origine et en-tête personnalisé (pas de repli sur Referer)
     if (method === 'POST') {
       const origin = request.headers.get('origin');
       const expected = new URL(getBoConfig().publicUrl).origin;
       if (origin !== expected || request.headers.get('x-requested-with') !== 'bo') {
-        return finish(problem(403, requestId));
+        return finish(problem(403, requestId, request));
       }
     }
 
     // 3. paramètres de chemin (avant la session : rien n'est lu du corps, rien n'est envoyé)
     const search = request.nextUrl.searchParams;
     const path = validatePathValues(op, search);
-    if (!path.ok) return finish(problem(400, requestId));
+    if (!path.ok) return finish(problem(400, requestId, request));
 
     // 4. session ; pour une écriture, l'authentification doit être récente AVANT la clé, le corps et l'appel
     const sid = request.cookies.get(SESSION_COOKIE)?.value;
     const access = await getAccessToken(sid);
-    if (!access.ok) return finish(expired(requestId));
+    if (!access.ok) return finish(expired(requestId, request));
     const session = await getSessionStore().get(access.sessionId);
     sub = session?.subject;
     if (op.write) {
-      if (!session) return finish(expired(requestId));
+      if (!session) return finish(expired(requestId, request));
       if (!checkWrite(session, Date.now()).ok) {
-        return finish(
-          problem(401, requestId, undefined, {
-            code: 'REAUTH_REQUIRED',
-            title: 'Authentification récente requise',
-          }),
-        );
+        return finish(problem(401, requestId, request, undefined, { code: 'REAUTH_REQUIRED' }));
       }
     }
 
@@ -125,13 +116,16 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     let idempotencyKey: string | undefined;
     if (op.idempotent) {
       const key = validateIdempotencyKey(request.headers.get('idempotency-key'));
-      if (!key.ok) return finish(problem(400, requestId));
+      if (!key.ok) return finish(problem(400, requestId, request));
       idempotencyKey = key.value;
     }
     let body: unknown;
     if (method === 'POST' && op.body !== 'none') {
-      const parsed = op.body === 'csv' ? await readCsvBody(request) : await readJsonBody(request);
-      if (!parsed.ok) return finish(problem(400, requestId));
+      const parsed =
+        op.body === 'csv'
+          ? await readCsvBody(request)
+          : await readJsonBody(request, op.maxBodyBytes);
+      if (!parsed.ok) return finish(problem(400, requestId, request));
       body = parsed.value;
     }
 
@@ -149,7 +143,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
         requestId,
       });
     } catch (err) {
-      if (err instanceof ApiUnavailableError) return finish(problem(502, requestId));
+      if (err instanceof ApiUnavailableError) return finish(problem(502, requestId, request));
       throw err;
     }
 
@@ -157,21 +151,16 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
       // `REAUTH_REQUIRED` de l'API (garde de `auth_time` côté API, 14f WP05) : ce n'est pas une session morte. La
       // session reste, la réponse est celle de la garde du relais, et `useWrite` rouvre la réauthentification.
       if (op.write && (await isUpstreamReauth(upstream))) {
-        return finish(
-          problem(401, requestId, undefined, {
-            code: 'REAUTH_REQUIRED',
-            title: 'Authentification récente requise',
-          }),
-        );
+        return finish(problem(401, requestId, request, undefined, { code: 'REAUTH_REQUIRED' }));
       }
       void upstream.body?.cancel();
       await getSessionStore().delete(access.sessionId);
-      return finish(expired(requestId));
+      return finish(expired(requestId, request));
     }
     // une redirection de l'API n'est jamais suivie ni relayée
     if (upstream.status >= 300 && upstream.status < 400) {
       void upstream.body?.cancel();
-      return finish(problem(502, requestId));
+      return finish(problem(502, requestId, request));
     }
 
     const headers = new Headers();
@@ -182,7 +171,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     headers.set('cache-control', 'no-store');
     return finish(new Response(upstream.body, { status: upstream.status, headers }));
   } catch {
-    return finish(problem(502, requestId));
+    return finish(problem(502, requestId, request));
   }
 }
 
@@ -196,8 +185,8 @@ async function isUpstreamReauth(upstream: Response): Promise<boolean> {
   }
 }
 
-function expired(requestId: string): Response {
-  const res = problem(401, requestId);
+function expired(requestId: string, request: NextRequest): Response {
+  const res = problem(401, requestId, request);
   const o = clearedCookieOptions();
   res.headers.append(
     'set-cookie',

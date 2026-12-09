@@ -1,4 +1,5 @@
 'use client';
+import { Combobox } from '@/components/ui/combobox';
 import { useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
@@ -81,20 +82,17 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="space-y-1 text-sm font-medium text-ink">
-          <span>{t('statement.party')}</span>
-          <select
-            className="block h-9 rounded-r border border-line2 bg-surface px-3 text-sm"
+        <div className="w-72">
+          <Combobox
+            id="statement-party"
+            label={t('statement.party')}
+            options={parties.map((p) => ({ value: p.id, label: partyLabel(p) }))}
             value={party.id}
-            onChange={(e) => setChoice(e.target.value)}
-          >
-            {parties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {partyLabel(p)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(v) => (v ? setChoice(v) : undefined)}
+            required
+            emptyText={t('combo.empty')}
+          />
+        </div>
         <CsvDownloadButton
           op="getPartyStatement"
           params={{ ...params, format: 'csv' }}

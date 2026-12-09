@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { CsvDownloadButton } from './csv-download';
@@ -38,28 +39,29 @@ export function ExportTab({ event }: { event: FinanceEvent }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-4">
-          <label className="space-y-1 text-sm font-medium text-ink">
-            <span>{t('export.entity')}</span>
-            <select
-              className="block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-              value={entity}
-              onChange={(e) => setEntity(e.target.value)}
-            >
-              {entities.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {t(`export.entity.${e.kind}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-1 text-sm font-medium text-ink">
-            <span>{t('export.from')}</span>
-            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          </label>
-          <label className="space-y-1 text-sm font-medium text-ink">
-            <span>{t('export.to')}</span>
-            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-          </label>
+          <Combobox
+            id="export-entity"
+            label={t('export.entity')}
+            options={entities.map((e) => ({ value: e.id, label: t(`export.entity.${e.kind}`) }))}
+            value={entity || null}
+            onChange={(v) => setEntity(v ?? '')}
+            required
+            emptyText={t('combo.empty')}
+          />
+          <DateField
+            id="export-from"
+            label={t('export.from')}
+            value={from || null}
+            onChange={(v) => setFrom(v ?? '')}
+            required
+          />
+          <DateField
+            id="export-to"
+            label={t('export.to')}
+            value={to || null}
+            onChange={(v) => setTo(v ?? '')}
+            required
+          />
         </div>
         <CsvDownloadButton
           op="exportAccounting"

@@ -5,7 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'currency.dart';
-import 'status5.dart';
+import 'status6.dart';
 import 'activation_modes.dart';
 
 part 'event.g.dart';
@@ -31,7 +31,7 @@ class Event {
   @JsonKey(name: 'minor_units')
   final int minorUnits;
   final String timezone;
-  final Status5 status;
+  final Status6 status;
   @JsonKey(name: 'activation_modes')
   final List<ActivationModes> activationModes;
 

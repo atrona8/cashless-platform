@@ -1,5 +1,5 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i, ces dernières écrites en dur ci-dessous) ;
+// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k, ces dernières écrites en dur ci-dessous) ;
 // ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -8,6 +8,7 @@ import { ADDED_14E } from './added-14e';
 import { ADDED_14F } from './added-14f';
 import { ADDED_14H } from './added-14h';
 import { ADDED_14I } from './added-14i';
+import { ADDED_14K } from './added-14k';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -84,7 +85,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -93,13 +94,14 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14F.map((a) => a[0]),
       ...ADDED_14H.map((a) => a[0]),
       ...ADDED_14I.map((a) => a[0]),
+      ...ADDED_14K.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(139);
-    expect(new Set(expected).size).toBe(139);
+    expect(expected).toHaveLength(155);
+    expect(new Set(expected).size).toBe(155);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 140e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 156e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -108,9 +110,10 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14F.map((a) => a[0]),
       ...ADDED_14H.map((a) => a[0]),
       ...ADDED_14I.map((a) => a[0]),
+      ...ADDED_14K.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(140);
+    expect(withExtra).toHaveLength(156);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -146,6 +149,28 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       expect(op.upstream !== undefined).toBe(method === 'PUT' || method === 'DELETE');
     },
   );
+
+  it.each(ADDED_14K)('14k : %s est %s %s, écriture sous garde', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    const isRead = method === 'GET';
+    expect(op.upstream ?? op.method).toBe(method);
+    expect(op.path).toBe(path);
+    expect(op.method).toBe(isRead ? 'GET' : 'POST');
+    expect(op.write === true).toBe(!isRead);
+    // Seule `createPlatformAdmin` n'a pas de clé d'idempotence au contrat.
+    expect(op.idempotent === true).toBe(!isRead && name !== 'createPlatformAdmin');
+    expect(op.upstream !== undefined).toBe(method === 'PUT');
+  });
+
+  it('14k : le journal importé et les corps des écritures sont relayés en JSON, le retrait sans corps', () => {
+    expect(BFF_OPERATIONS.importDeviceJournal.body).toBe('json');
+    expect(BFF_OPERATIONS.revokePlatformAdmin.body).toBe('none');
+    expect(BFF_OPERATIONS.setEventPspSelection.enumParams.method).toEqual([
+      'WAVE',
+      'ORANGE_MONEY',
+      'CARD',
+    ]);
+  });
 
   it('14i : les trois opérations du terminal (DEVICE) n’entrent pas au relais', () => {
     for (const n of ['createStandCall', 'getCurrentStandCall', 'cancelStandCall']) {
@@ -208,6 +233,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       'getTagKey',
       'requestDekRotation',
       'requestTagKeyRetirement',
+      'waiveSeqGap', // 14k : `seq` entier du contrat (1 à 2^53 - 1)
     ]);
   });
 

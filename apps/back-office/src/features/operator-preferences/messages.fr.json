@@ -36,5 +36,6 @@
   "test.error.EMAIL_SETTINGS_NOT_SET": "Enregistrez d'abord un compte d'envoi.",
   "test.error.SMTP_PASSWORD_MISSING": "Aucun mot de passe enregistré : saisissez-le et enregistrez avant l'essai.",
   "test.error.RECIPIENT_MISSING": "Votre compte n'a pas d'adresse e-mail pour recevoir l'essai.",
-  "test.error.SMTP_HOST_NOT_ALLOWED": "Ce serveur d'envoi n'est pas autorisé (adresse privée ou réservée)."
+  "test.error.SMTP_HOST_NOT_ALLOWED": "Ce serveur d'envoi n'est pas autorisé (adresse privée ou réservée).",
+  "combo.empty": "Aucun choix disponible."
 }

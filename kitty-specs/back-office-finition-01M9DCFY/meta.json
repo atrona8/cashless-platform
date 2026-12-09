@@ -5,7 +5,7 @@
   "friendly_name": "Back-office, finition (14k)",
   "mid8": "01M9DCFY",
   "mission_id": "01M9DCFYATT527KAXM38JQV7CX",
-  "mission_number": null,
+  "mission_number": 24,
   "mission_slug": "back-office-finition-01M9DCFY",
   "mission_type": "software-dev",
   "pr_bound": true,

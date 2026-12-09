@@ -1,8 +1,7 @@
 {
   "title": "Dias fechados",
   "subtitle": "Calendário dos dias em que nenhum pagamento é calculado, por país.",
-  "filter.country": "Países configurados",
-  "filter.other": "Outro país (código de 2 letras)",
+  "filter.country": "País",
   "filter.year": "Ano",
   "filter.invalid": "Código de país inválido: duas letras maiúsculas.",
   "filter.pick": "Escolher um país",
@@ -44,5 +43,6 @@
   "wd.6": "Sábado",
   "wd.7": "Domingo",
   "col.day": "Dia",
-  "col.label": "Rótulo"
+  "col.label": "Rótulo",
+  "combo.empty": "Nenhuma opção disponível."
 }

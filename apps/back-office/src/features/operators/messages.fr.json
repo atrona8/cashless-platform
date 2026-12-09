@@ -10,11 +10,11 @@
   "create.title": "Créer un prestataire",
   "create.confirm": "Créer le prestataire",
   "create.legalName": "Raison sociale",
-  "create.country": "Pays (code à deux lettres)",
+  "create.country": "Pays",
   "create.country.help": "Code ISO à deux lettres majuscules, par exemple SN.",
   "create.taxId": "Identifiant fiscal (facultatif)",
   "create.legalName.invalid": "La raison sociale est obligatoire (200 caractères au plus).",
-  "create.country.invalid": "Le pays doit s'écrire en deux lettres majuscules.",
+  "create.country.invalid": "Choisissez un pays.",
   "create.taxId.invalid": "L'identifiant fiscal compte 64 caractères au plus.",
   "detail.title": "Prestataire",
   "detail.back": "Retour aux prestataires",
@@ -25,5 +25,6 @@
   "f.taxId": "Identifiant fiscal",
   "f.created": "Créé le",
   "organizers.title": "Organisateurs",
-  "organizers.empty": "Aucun organisateur."
+  "organizers.empty": "Aucun organisateur.",
+  "combo.empty": "Aucun choix disponible."
 }
