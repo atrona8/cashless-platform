@@ -837,6 +837,31 @@ ADR des patchs renumérotés 243 à 306. Puis :
   dernier), liste des identifications des clients (prestataire, ou événement de l'organisateur ; 4 derniers caractères
   de la pièce seulement), liste des dépôts d'espèces d'un grand livre ; aucun autre droit élargi ; une liste ne montre
   que ce que la lecture rend au rôle.
+  **Reports de la 14k (règle 3, consolidation du 09/12/2026)** :
+  - Écarts acceptés : lectures élargies (ADR-330, OP-N297) ; plafond du relais à 256 Kio pour la seule opération
+    `importDeviceJournal` (SUP-04 ; ADR-331, OP-N300 ; test de borne `apps/back-office/test/server/bff/route-write.test.ts` ;
+    levé par un import par flux ou un dépôt direct, mission de recette ou du relais à proposer).
+  - Points ouverts : OP-N298 (relecture native des traductions es, it, pt avant la production, mission de recette) ;
+    OP-N299 (relecture humaine) ; OP-N301 (devise du plafond de remboursement en espèces au niveau prestataire : aucune
+    source au contrat, montant en unités mineures de la devise de chaque événement ; à lever par un champ de devise au
+    contrat ou une règle explicite).
+  - Limite fonctionnelle (WP09, gardée par le porteur le 09/12/2026) : le numéro manquant d'un terminal (`waiveSeqGap`)
+    est saisi à la main par le superviseur, aucune lecture ouverte ne le donne ; aucun droit élargi.
+  - Décision du 09/12/2026 : `limit` hors plage sur `listKycVerifications` et `listCashDeposits` reste refusé en `400`
+    par l'API ; la description du contrat (`openapi.yaml`) est alignée, sans changer le code.
+  - **WP20, cohérence des écrans et des règles de l'API** (ajouté hors runtime par décision du porteur du 09/12/2026) :
+    audit de tous les écrans (action proposée que l'API refusera à coup sûr, identifiant brut à la place d'un nom,
+    refus mal expliqué) fait ; corrections en cours après la consolidation, avec relecture distincte. Décisions :
+    table « action → rôles » des approbations comparée par un test au tableau de la SPEC §3.2 ; versement dont le
+    bénéficiaire n'est pas dans les droits nets : bouton désactivé avec la raison, l'API reste juge ; aucun changement
+    de contrat, aucun droit élargi. Détail : `docs/passation-bo14k/wp20-coherence-droits.md`.
+  - **Fichiers à faire relire par une personne (règle 4)** : WP03 `packages/ledger-sql/migrations/0115_backoffice_finition.sql`
+    (`revoke_platform_admin`, SECURITY DEFINER), `packages/ledger-sql/post-roles.sql` § 21,
+    `apps/api/src/identity/users/platform-admins.service.ts` ; WP04 `kyc-list.service.ts`, `cash-deposit-list.service.ts`
+    et leurs contrôleurs ; WP05 `create-admin-dialog.tsx`, `revoke-admin-dialog.tsx` ; WP06 portée de `grantRole`
+    (`features/operator-admins/operator-admins-screen.tsx`) ; WP07 `features/identity-checks/*` et
+    `features/cash-deposits/amount.ts` ; WP09 plafond du relais à 256 Kio ; WP13 `app/api/bff/[operation]/route.ts`,
+    `app/auth/reauth/done/route.ts` (relais et réauthentification) ; WP15 `kyc-form.tsx`, `email-settings-form.tsx`.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient

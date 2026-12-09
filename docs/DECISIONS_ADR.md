@@ -6166,3 +6166,29 @@ Décision du porteur : 09/12/2026 ADR-330
 - **Fichiers à faire relire par une personne** : voir OP-N299.
 - **Report.** `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14k).
 - **Références.** OP-N297, OP-N298, OP-N299.
+
+## ADR-331 — Back-office, finition (14k) : plafond du relais relevé à 256 Kio pour la seule opération `importDeviceJournal` (SUP-04)
+
+Décision du porteur, 9 décembre 2026 (mission 14k `back-office-finition-01M9DCFY`, WP09, écran SUP-04).
+
+- **Statut** : Acceptée, 9 décembre 2026. **Écart qui affaiblit un contrôle** (règle 1 de `CLAUDE.md`) : le plafond de
+  corps JSON du relais du back-office est de 16 Kio pour toutes les opérations ; il est relevé à 256 Kio pour la seule
+  `importDeviceJournal`. Décidé par le porteur avant le code, consigné ici.
+- **Décision.** Le relais (`apps/back-office/src/server/bff/`) accepte, pour `importDeviceJournal`, un corps JSON de
+  256 Kio au plus (`maxBodyBytes` de l'opération, `MAX_JOURNAL_IMPORT_BYTES` de `validate.ts`) ; le corps est relayé tel
+  quel, jamais modifié. Toutes les autres opérations gardent 16 Kio.
+- **Risque (OP-N300).** Déni de service sur le relais du back-office : un jeton volé, ou une erreur, peut envoyer des
+  corps seize fois plus gros sur cette opération, lus en mémoire avant relais. Borné par le plafond propre, par la
+  réauthentification des écritures et par le droit de la seule opération.
+- **Raison.** Le journal exporté d'un terminal révoqué, à importer au détail du terminal (SUP-04), dépasse 16 Kio.
+- **Mission qui le lève.** À proposer : la mission de recette (13) ou la mission qui reprend le relais. **Condition de
+  levée.** Import par flux (corps non lu en entier en mémoire) ou dépôt direct du journal vers l'API, sans passer par le
+  relais ; le plafond propre est alors retiré.
+- **Test de borne.** `apps/back-office/test/server/bff/route-write.test.ts` (bloc « plafonds de corps par opération ») :
+  seule `importDeviceJournal` porte un plafond propre, à 256 Kio exactement ; 256 Kio accepté, 256 Kio + 1 refusé sans
+  appel à l'API ; une autre opération JSON refuse 16 Kio + 1. Un élargissement du plafond ou à une autre opération fait
+  échouer le test.
+- **Fichiers à faire relire par une personne** : `apps/back-office/src/server/bff/operations.ts` et `validate.ts` (plafond
+  propre).
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission 13, recette) et `PRD.md` (mission 14k).
+- **Références.** OP-N300.
