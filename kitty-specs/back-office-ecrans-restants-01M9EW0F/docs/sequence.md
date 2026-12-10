@@ -30,4 +30,4 @@ Voir `docs/05-sequence-diagrams.md`, flux : « Annulation hors délai demandée 
 
 ## Nécessaire pour cette mission ? Oui (proposition de l'Agent) : SUP-08 et COM-08 introduisent des interactions nouvelles entre composants (terminal, file, validation réauthentifiée, processus d'envoi).
 ## Complet ? Oui pour le plan (proposition de l'Agent), à recaler après la revue : deux diagrammes `/illustre` générés et relus en image ; les autres flux en texte.
-## Validé par : agent (proposition), à confirmer par le porteur
+## Validé par : porteur, le 10/12/2026 (nécessaire : oui, sans 03 ni 08 ; complet : oui pour le plan)
