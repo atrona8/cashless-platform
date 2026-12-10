@@ -523,7 +523,7 @@ describe('essai : bac à sable et garde de production', () => {
       expect(source).not.toMatch(/from '@aws-sdk/);
     }
     const all = EXTERNAL_SERVICES.length;
-    expect(all).toBe(9); // 8 + `mail.smtp` (14f, WP05), dont l'essai n'est pas livré
+    expect(all).toBe(10); // 8 + `mail.smtp` (14f, WP05) + `sms.operator` (14m, WP07), dont les essais ne sont pas livrés
   });
 });
 

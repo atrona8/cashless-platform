@@ -58,6 +58,13 @@ export const EDGEADMIN_URL = roleUrl(
   'CASHLESS_EDGEADMIN_PASSWORD',
 );
 
+/** Processus notifier (mission 14m, WP07 ; post-roles.sql § 22) : EXECUTE de deux fonctions, aucun droit de table. */
+export const NOTIFIER_URL = roleUrl(
+  'DATABASE_URL_NOTIFIER',
+  'cashless_notifier',
+  'CASHLESS_NOTIFIER_PASSWORD',
+);
+
 /** Processus vendor-pin (mission 11a, WP03, post-roles.sql § 13). */
 export const PIN_URL = roleUrl('DATABASE_URL_PIN', 'cashless_pin', 'CASHLESS_PIN_PASSWORD');
 
@@ -82,6 +89,7 @@ const TEST_URLS: Readonly<Record<string, string>> = {
   DATABASE_URL_TAGCHECK: TAGCHECK_URL,
   DATABASE_URL_KEYADMIN: KEYADMIN_URL,
   DATABASE_URL_MAINT: MAINT_URL,
+  DATABASE_URL_NOTIFIER: NOTIFIER_URL,
   DATABASE_URL_SNAPCONTENT: SNAPCONTENT_URL,
   DATABASE_URL_SNAPSIGN: SNAPSIGN_URL,
   DATABASE_URL_EDGE: EDGE_URL,
