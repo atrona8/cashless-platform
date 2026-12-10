@@ -1,0 +1,23 @@
+{
+  "title": "My payouts",
+  "subtitle": "The payouts your merchant is the beneficiary of. No bank details are shown.",
+  "noMerchant": "No merchant is attached to your account: there is nothing to show on this screen.",
+  "empty": "No payout for your merchant yet.",
+  "emptyFiltered": "No loaded payout has this status. Load more or change the filter.",
+  "filter.status": "Status",
+  "filter.all": "All statuses",
+  "status.INITIATED": "Initiated",
+  "status.CONFIRMED": "Confirmed",
+  "status.FAILED": "Failed",
+  "method.BANK_TRANSFER": "Bank transfer",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Cash",
+  "col.event": "Event",
+  "col.amount": "Amount",
+  "col.status": "Status",
+  "col.method": "Method",
+  "col.date": "Initiated on",
+  "col.confirmed": "Confirmed on",
+  "notConfirmed": "Not confirmed yet"
+}

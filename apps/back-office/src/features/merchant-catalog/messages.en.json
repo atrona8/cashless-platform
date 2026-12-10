@@ -1,0 +1,12 @@
+{
+  "title": "Catalogue of my points of sale",
+  "subtitle": "The categories and items of each point of sale of your merchant.",
+  "noMerchant": "No merchant is attached to your account: there is nothing to show on this screen.",
+  "noEvents": "Your merchant does not take part in any event yet.",
+  "noPos": "No point of sale for this event.",
+  "noOperator": "Points of sale cannot be listed with your account.",
+  "event": "Event",
+  "pos": "Point of sale",
+  "readOnly": "Catalogue managed by the organizer: you can view it but not change it.",
+  "managed": "The organizer has delegated the management of this catalogue to you."
+}
