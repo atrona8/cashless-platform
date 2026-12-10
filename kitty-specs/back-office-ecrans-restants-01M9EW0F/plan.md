@@ -16,7 +16,7 @@ Finir le back-office, ce qui exige une partie serveur pour la première fois dep
 - émission du code d'activation du caissier (ORG-12, l'activation reste à la mission E) ;
 - restes de la revue de la 14k.
 
-Le contrat gagne environ 21 opérations, en ajouts rétrocompatibles (décision du porteur du 10/12/2026). Un seul droit
+Le contrat gagne 19 opérations, en ajouts rétrocompatibles (décision du porteur du 10/12/2026). Un seul droit
 change : `requestWalletUnblock` passe de `ORGANIZER_ADMIN` à `OPERATOR_ADMIN`.
 
 ## Décisions du plan (porteur, 10/12/2026)
@@ -29,7 +29,7 @@ change : `requestWalletUnblock` passe de `ORGANIZER_ADMIN` à `OPERATOR_ADMIN`.
 | `01M9EXAJR2G0AJ43R5EP0WTKC4` | SMS | Fournisseur factice refusé en production ; adaptateur réel quand le porteur aura choisi un fournisseur (point ouvert) |
 | `01M9EXAT1K2B0NP4XG9ETFQ31Z` | COM-06 | Lecture et trace dans la transaction cloisonnée du prestataire, aucun droit de base nouveau ; le prestataire voit le libellé « Plateforme », pas le nom |
 | `01M9EXB194X3HKFZEBQSK6RPWV` | PLT-01 | Une lecture cloisonnée par prestataire, agrégée par l'API (plafond 200, drapeau `truncated`), aucun droit de base nouveau |
-| (question du plan) | Contrat | ~21 opérations ajoutées, retrait de `ORGANIZER_ADMIN` sur `requestWalletUnblock` avec réauthentification (renforcement) : acceptés |
+| (question du plan) | Contrat | 19 opérations ajoutées, retrait de `ORGANIZER_ADMIN` sur `requestWalletUnblock` avec réauthentification (renforcement) : acceptés |
 
 Les décisions du specify (8 DM) restent valables : voir spec, « Intention confirmée ».
 
@@ -59,7 +59,7 @@ Les décisions du specify (8 DM) restent valables : voir spec, « Intention conf
 **Project Type**: web (monorepo : `apps/back-office`, `apps/api`, `packages/contracts`, `packages/ledger-sql`)
 **Performance Goals**: NFR-002 (rappel dans la cloche ≤ 5 min après échéance ; boucle de travailleur de 5 s), NFR-005 (listes < 1 s au p95)
 **Constraints**: ajouts rétrocompatibles seulement, sauf `requestWalletUnblock` ; aucun faux en production (faux SMS, faux courrier, horloge des rappels) ; horloge de la base pour les rappels ; codes et secrets jamais journalisés
-**Scale/Scope**: ~21 opérations, 1 nouveau processus, 2 travailleurs, ~6 tables, ~12 écrans ou tuiles, 5 langues
+**Scale/Scope**: 19 opérations (+1 modifiée), 1 nouveau processus, 2 travailleurs, ~6 tables, ~12 écrans ou tuiles, 5 langues
 
 ## Charter Check
 
@@ -106,14 +106,14 @@ docs/{DECISIONS_ADR.md,POINTS_OUVERTS.md}, PRD.md, PROMPTS-A-ENVOYER.md
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
 | Nouveau processus `notifier` | Envoi hors tenant avec le secret SMTP/SMS | Processus public : élargirait les droits du rôle applicatif sur toute la base (porteur) |
-| Ajouts au contrat (~21) | Écrans sans opération | Écrans réduits écartés par le porteur (« back-office complet ») |
+| Ajouts au contrat (19) | Écrans sans opération | Écrans réduits écartés par le porteur (« back-office complet ») |
 | `assert_reversible` à 7 paramètres | Toutes les règles d'annulation restent en base | Contrôle dans l'API seule : affaiblirait la garde en base |
 
 ## Implementation Concern Map
 
 ### IC-01 — Contrat et gardes de stabilité
 
-- **Purpose**: les ~21 opérations et le changement de `x-roles` au contrat ; base de stabilité avec la décision du
+- **Purpose**: les 19 opérations et le changement de `x-roles` au contrat ; base de stabilité avec la décision du
   porteur ; `roles.json` ; types générés (TS, Dart) ; `mission-14m-strip.ts` et listes figées d'isolement.
 - **Relevant requirements**: C-001, C-002, NFR-004
 - **Affected surfaces**: `packages/contracts/**`, `tools/contract-stability/**`, `apps/api/test/unit/contracts/**`, `apps/api/test/support/mission-14m-operations.ts`, balayages `end-to-end/*-isolation.spec.ts`

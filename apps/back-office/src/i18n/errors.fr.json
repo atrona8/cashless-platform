@@ -105,5 +105,7 @@
   "errors.SMTP_PASSWORD_MISSING": "Le mot de passe du serveur de courriel est absent.",
   "errors.RECIPIENT_MISSING": "Aucun destinataire n'est renseigné.",
   "errors.SMTP_HOST_NOT_ALLOWED": "Ce serveur de courriel n'est pas autorisé.",
-  "errors.REAUTH_REQUIRED": "Une authentification récente est requise. Reconnectez-vous puis recommencez."
+  "errors.REAUTH_REQUIRED": "Une authentification récente est requise. Reconnectez-vous puis recommencez.",
+  "errors.SMS_SECRET_MISSING": "Aucun secret n'est enregistré pour le compte SMS : enregistrez-le d'abord.",
+  "errors.SMS_ACCOUNT_NOT_TESTED": "Le compte SMS n'a pas été testé avec succès : envoyez d'abord un SMS d'essai."
 }

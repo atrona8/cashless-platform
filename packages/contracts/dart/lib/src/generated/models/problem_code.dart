@@ -152,6 +152,10 @@ import 'package:json_annotation/json_annotation.dart';
 /// - `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès.
 ///   absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer.
 ///   (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).
+/// - `SMS_SECRET_MISSING` (409) : aucun secret SMS enregistré pour le prestataire ; l'essai ou l'activation du.
+///   compte SMS est refusé (14m).
+/// - `SMS_ACCOUNT_NOT_TESTED` (409) : le compte SMS n'a pas de dernier essai réussi sur sa version courante ;.
+///   l'activation est refusée (14m).
 ///
 @JsonEnum()
 enum ProblemCode {
@@ -356,7 +360,11 @@ enum ProblemCode {
   @JsonValue('SMTP_HOST_NOT_ALLOWED')
   smtpHostNotAllowed('SMTP_HOST_NOT_ALLOWED'),
   @JsonValue('REAUTH_REQUIRED')
-  reauthRequired('REAUTH_REQUIRED');
+  reauthRequired('REAUTH_REQUIRED'),
+  @JsonValue('SMS_SECRET_MISSING')
+  smsSecretMissing('SMS_SECRET_MISSING'),
+  @JsonValue('SMS_ACCOUNT_NOT_TESTED')
+  smsAccountNotTested('SMS_ACCOUNT_NOT_TESTED');
 
   const ProblemCode(this.json);
 

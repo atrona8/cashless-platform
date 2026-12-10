@@ -20,6 +20,12 @@ import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14K_OPERATIONS } from '../../support/mission-14k-operations';
 import {
+  MISSION_14M_CONTRACT_OPERATIONS,
+  MISSION_14M_DEVICE_OPERATIONS,
+  MISSION_14M_PLATFORM_OPERATIONS,
+  MISSION_14M_STAFF_OPERATIONS,
+} from '../../support/mission-14m-operations';
+import {
   MISSION_14I_OPERATIONS,
   MISSION_14I_STAFF_OPERATIONS,
 } from '../../support/mission-14i-operations';
@@ -103,6 +109,9 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_14H_OPERATIONS,
     ...MISSION_14I_STAFF_OPERATIONS,
     ...MISSION_14K_OPERATIONS,
+    // 14m : les 15 opérations du personnel balayées ; les 2 du terminal (balayages du terminal, WP03) et les 2 de la
+    // plateforme (preuves dédiées WP08, WP09, matrice `x-roles`) n'y entrent pas.
+    ...MISSION_14M_STAFF_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -171,7 +180,7 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
       )
     )[0]!;
 
-  it('garde : 11 opérations (11b), 6 (14h), 19 (14i, dont 16 du personnel) et 2 (14k), toutes déclarées dans le contrat, aucun cas orphelin', () => {
+  it('garde : 11 opérations (11b), 6 (14h), 19 (14i, dont 16 du personnel) 2 (14k) et 15 (14m, sur 19 ajoutées), toutes déclarées dans le contrat, aucun cas orphelin', () => {
     expect(MISSION_11B_OPERATIONS).toHaveLength(11);
     expect(new Set(MISSION_11B_OPERATIONS).size).toBe(11);
     expect(MISSION_11B_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
@@ -179,7 +188,13 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_14I_OPERATIONS).toHaveLength(19);
     expect(MISSION_14K_OPERATIONS).toHaveLength(2);
     expect(MISSION_14K_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(35);
+    expect(MISSION_14M_STAFF_OPERATIONS).toHaveLength(15);
+    expect(MISSION_14M_DEVICE_OPERATIONS).toHaveLength(2);
+    expect(MISSION_14M_PLATFORM_OPERATIONS).toHaveLength(2);
+    expect(MISSION_14M_CONTRACT_OPERATIONS).toHaveLength(19);
+    expect(new Set(MISSION_14M_CONTRACT_OPERATIONS).size).toBe(19);
+    expect(MISSION_14M_CONTRACT_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(50);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);

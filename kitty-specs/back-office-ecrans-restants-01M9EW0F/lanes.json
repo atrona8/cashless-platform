@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "mission_slug": "back-office-ecrans-restants-01M9EW0F",
+  "mission_id": "01M9EW0FB2T4P4ARTGB190QGYW",
+  "mission_branch": "kitty/mission-back-office-ecrans-restants-01M9EW0F",
+  "target_branch": "feat/back-office-ecrans-restants",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/api/src/audit/audit.service.ts",
+        "apps/api/src/http/language.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/configuration-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/media-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/payment-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/topup-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/x-roles-matrix.spec.ts",
+        "apps/api/test/integration/invariants-cloture/consignation.spec.ts",
+        "apps/api/test/support/mission-14m-operations.ts",
+        "apps/api/test/unit/contracts/**",
+        "apps/back-office/src/generated/**",
+        "apps/back-office/src/lib/api/types.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/test/server/bff/operations*.test.ts",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "packages/contracts/dart/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0116_*.sql",
+        "packages/ledger-sql/migrations/0117_*.sql",
+        "packages/ledger-sql/migrations/0118_*.sql",
+        "packages/ledger-sql/migrations/0119_*.sql",
+        "packages/ledger-sql/migrations/0120_*.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/roles.sql",
+        "packages/ledger-sql/tests/tests_10a_rights.sql",
+        "packages/ledger-sql/tests/tests_14k_rights.sql",
+        "packages/ledger-sql/tests/tests_14m_*.sql",
+        "packages/ledger-sql/tests/tests_9b_rights.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_payments.sql",
+        "packages/ledger-sql/tests/tests_psp_topups.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/src/sale-reversal-requests/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/sale-reversals-14m.cases.ts",
+        "apps/api/test/integration/end-to-end/device-auth-cases/sale-reversals-14m.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/sale-reversals-14m.cases.ts",
+        "apps/api/test/integration/sale-reversal-requests/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/chargebacks/**",
+        "apps/api/test/integration/approval/**",
+        "apps/api/test/integration/chargebacks/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/blocked-wallets-14m.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/approvals.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/blocked-wallets-14m.cases.ts",
+        "apps/api/test/unit/approval/action-registry.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/notifications/**",
+        "apps/api/src/processes/maintenance.module.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/notifications-14m.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/notifications-14m.cases.ts",
+        "apps/api/test/integration/notifications/**",
+        "apps/api/test/unit/notifications/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/operator-settings/sms/**",
+        "apps/api/test/integration/end-to-end/x-roles-cases/sms-account-14m.cases.ts",
+        "apps/api/test/integration/operator-settings/sms/**",
+        "apps/api/test/unit/operator-settings/sms/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/src/anomalies/suspense-balance.*",
+        "apps/api/src/merchants/**",
+        "apps/api/src/organization/platform/platform-overview.*",
+        "apps/api/test/integration/anomalies/suspense-balance.spec.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/lectures-14m.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/lectures-14m.cases.ts",
+        "apps/api/test/integration/merchants-14m/**",
+        "apps/api/test/integration/platform-overview/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/src/audit/operator-audit-read.*",
+        "apps/api/src/identity/cashier-access/**",
+        "apps/api/test/integration/audit/operator-audit-read.spec.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit-code-14m.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/audit-code-14m.cases.ts",
+        "apps/api/test/integration/identity/cashier-access.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/sale-reversal-requests/**",
+        "apps/back-office/src/app/[locale]/(staff)/operator/blocked-wallets/**",
+        "apps/back-office/src/features/blocked-wallets/**",
+        "apps/back-office/src/features/sale-reversal-requests/**",
+        "apps/back-office/test/ui/blocked-wallets/**",
+        "apps/back-office/test/ui/field-inventory/wp10-14m.json",
+        "apps/back-office/test/ui/sale-reversal-requests/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-k",
+      "wp_ids": [
+        "WP11"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/notifications/**",
+        "apps/back-office/src/features/notifications/**",
+        "apps/back-office/src/features/sms-account/**",
+        "apps/back-office/test/ui/field-inventory/wp11-14m.json",
+        "apps/back-office/test/ui/notifications/**",
+        "apps/back-office/test/ui/sms-account/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-l",
+      "wp_ids": [
+        "WP12"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/merchant/admins/**",
+        "apps/back-office/src/app/[locale]/(staff)/merchant/catalog/**",
+        "apps/back-office/src/app/[locale]/(staff)/merchant/payouts/**",
+        "apps/back-office/src/features/merchant-admins/**",
+        "apps/back-office/src/features/merchant-catalog/**",
+        "apps/back-office/src/features/merchant-payouts/**",
+        "apps/back-office/test/ui/field-inventory/wp12-14m.json",
+        "apps/back-office/test/ui/merchant-admins/**",
+        "apps/back-office/test/ui/merchant-catalog/**",
+        "apps/back-office/test/ui/merchant-payouts/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-m",
+      "wp_ids": [
+        "WP13"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/anomalies/anomalies-list.tsx",
+        "apps/back-office/src/features/audit/audit-screen.tsx",
+        "apps/back-office/src/features/cashier-access/**",
+        "apps/back-office/src/features/operator-audit/**",
+        "apps/back-office/src/features/platform-overview/**",
+        "apps/back-office/src/features/platform/cash-position.tsx",
+        "apps/back-office/src/features/staff/staff-screen.tsx",
+        "apps/back-office/src/features/suspense-balance/**",
+        "apps/back-office/test/ui/cashier-access/**",
+        "apps/back-office/test/ui/field-inventory/wp13-14m.json",
+        "apps/back-office/test/ui/operator-audit/**",
+        "apps/back-office/test/ui/platform-overview/**",
+        "apps/back-office/test/ui/suspense-balance/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-n",
+      "wp_ids": [
+        "WP14"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/anomalies/classify-dialog.tsx",
+        "apps/back-office/src/features/approvals/action-roles.ts",
+        "apps/back-office/src/features/closed-days/add-dialog.tsx",
+        "apps/back-office/src/features/contracts/contract-form.tsx",
+        "apps/back-office/src/features/enrollment/enrollment-dialog.tsx",
+        "apps/back-office/src/features/finance/payouts-tab.tsx",
+        "apps/back-office/src/features/jurisdictions/profile-form.tsx",
+        "apps/back-office/src/features/kyc/kyc-form.tsx",
+        "apps/back-office/src/features/media-batches/batch-create-dialog.tsx",
+        "apps/back-office/src/features/merchants/fields-dialog.tsx",
+        "apps/back-office/src/features/operators/create-operator-dialog.tsx",
+        "apps/back-office/src/features/organizers/create-organizer-dialog.tsx",
+        "apps/back-office/src/features/payouts/batch-request-dialog.tsx",
+        "apps/back-office/src/features/payouts/confirm-payout-dialog.tsx",
+        "apps/back-office/src/features/payouts/payout-roles.ts",
+        "apps/back-office/src/features/psp-selection/psp-selection.tsx",
+        "apps/back-office/src/features/staff/grant-role-dialog.tsx",
+        "apps/back-office/src/features/staff/new-member-dialog.tsx",
+        "apps/back-office/src/features/vendors/pin-dialog.tsx",
+        "apps/back-office/test/ui/approvals/action-roles-drift.test.ts",
+        "apps/back-office/test/ui/components/dialog-focus-guard.test.ts",
+        "apps/back-office/test/ui/field-inventory/coverage.test.ts",
+        "apps/back-office/test/ui/field-inventory/field-inventory.test.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/package.json",
+        "apps/api/src/external-services/services.ts",
+        "apps/api/src/main.notifier.ts",
+        "apps/api/src/notifier/**",
+        "apps/api/src/operator-settings/mail/fake-mail-sender.ts",
+        "apps/api/src/operator-settings/mail/mail-sender.port.ts",
+        "apps/api/src/operator-settings/mail/smtp-mail-sender.ts",
+        "apps/api/src/processes/bootstrap.ts",
+        "apps/api/src/processes/notifier.module.ts",
+        "apps/api/test/integration/notifier/**",
+        "apps/api/test/unit/notifier/**",
+        "apps/api/test/unit/processes.spec.ts",
+        "apps/api/test/unit/production-guard.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-e",
+        "lane-f"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-p",
+      "wp_ids": [
+        "WP16"
+      ],
+      "write_scope": [
+        "apps/api/test/unit/tools/seed-14m-guard.spec.ts",
+        "apps/back-office/e2e/a11y/ecrans-14m.spec.ts",
+        "apps/back-office/e2e/demo/nfr-005-14m.spec.ts",
+        "apps/back-office/src/lib/nav/**",
+        "apps/back-office/test/ui/i18n-complete.test.ts",
+        "apps/back-office/test/ui/nav/**",
+        "docs/maquettes-backoffice-v2/carte-ecrans.md",
+        "tools/demo-data/seed-14m*.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-j",
+        "lane-k",
+        "lane-l",
+        "lane-m",
+        "lane-n"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-o",
+      "wp_ids": [
+        "WP15"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "apps/api/test/integration/invariants-cloture/consignation-14m.spec.ts",
+        "docs/passation-bo14m/suivi-consignation.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f",
+        "lane-g",
+        "lane-h",
+        "lane-i"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP17"
+      ],
+      "write_scope": [
+        "docs/passation-bo14m/recette-14m.md"
+      ],
+      "predicted_surfaces": [
+        "planning"
+      ],
+      "depends_on_lanes": [
+        "lane-o",
+        "lane-p"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-12-10T03:13:22.327461+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [
+    "WP17"
+  ],
+  "planning_commit_sha": "8e8772caa06d95ef3556ab70c30834c29da6033b"
+}
