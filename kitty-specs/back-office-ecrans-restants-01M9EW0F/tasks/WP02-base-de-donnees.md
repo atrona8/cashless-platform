@@ -16,6 +16,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecrans-restants. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecrans-restants unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecrans-restants-01M9EW0F
+base_commit: a4a0a7a6c8fb822c27200180d2ed25dc8ff9edb3
+created_at: '2026-12-10T03:32:58.104462+00:00'
 subtasks: [T008, T009, T010, T011, T012, T013, T014, T015]
 phase: Phase 1 - Fondations
 agent: claude

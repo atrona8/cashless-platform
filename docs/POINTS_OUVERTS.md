@@ -284,6 +284,16 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N300 | Back-office 14k : **plafond du relais relevé à 256 Kio pour la seule opération `importDeviceJournal`** (SUP-04, 16 Kio ailleurs) ; risque de déni de service sur le relais du back-office (ADR-331) | Non | Non | Mission de recette (13) ou mission du relais (à proposer) : import par flux ou dépôt direct |
 | OP-N301 | Back-office 14k : **devise du plafond de remboursement en espèces au niveau prestataire** (WP12) : aucune source de devise au contrat à ce niveau ; le montant est saisi en unités mineures de la devise de chaque événement | Non | Non | Un champ de devise au contrat ou une règle explicite (décision du porteur) |
 | OP-N302 | Back-office 14k (WP20) : **règles de l'API recopiées dans l'écran sans garde de dérive** (15 lignes « API » de `approvals/action-roles.ts`), droits à versement lus sur une page, `lotGate` sous filtre de statut, historique des attributions retirées non affiché ; l'API reste juge, aucun droit élargi | Non | Non | Test de dérive contre `apps/api` (source unique des règles, avec la source unique de la 14f) ; pagination complète |
+| OP-N303 | Back-office 14m : **annulation hors délai décidée par un seul `SUPERVISOR` réauthentifié**, sans plafond ni seconde validation (SUP-08, ADR-333) | Non | Non | Aucune : écart accepté (tests de borne : intégration `sale-reversal-requests`, pgTAP) |
+| OP-N304 | Back-office 14m : **déblocage d'un portefeuille réservé à deux `OPERATOR_ADMIN`**, `ORGANIZER_ADMIN` perd le droit (renforce) ; tests et écrans figés à adapter (OPE-14, ADR-334) | Non | Non | Sans objet (renforcement ; tests de borne : API, base, dérive WP14) |
+| OP-N305 | Back-office 14m : **anneau de clés SMTP/SMS copié dans le processus `notifier`** : secret plus exposé (COM-08, ADR-335) | Non | Non | Mission à proposer : secrets d'envoi sous KMS (comme ADR-322) |
+| OP-N306 | Back-office 14m : **secret SMS scellé par l'anneau SMTP**, sans KMS ; même dette qu'ADR-322 (PLT-09, ADR-336) | Non | Non | Mission à proposer : KMS pour les secrets d'envoi |
+| OP-N307 | Back-office 14m : **compte SMS réglé par la plateforme** et non par le prestataire (écart à la SPEC 2.0, modifie ADR-288) (PLT-09, ADR-336) | Non | Non | Décision du porteur (retour au prestataire) ; test de borne : seul `PLATFORM_ADMIN` écrit |
+| OP-N308 | Back-office 14m : **SMS comme canal des rappels** (absent de la SPEC 2.0, modifie ADR-306) ; contenu minimal sans donnée de festivalier ; fournisseur réel à choisir (COM-08, ADR-335) | Non | Non | Choix du fournisseur par le porteur ; adaptateur réel (faux refusé en production) |
+| OP-N309 | Back-office 14m : **lecture de l'audit d'un prestataire par la plateforme** (COM-06, ADR-337) ; la trace est imposée par le code, pas par la base | Non | Non | Aucune : écart accepté (tests : sans motif 422, sans réauthentification 401, jamais sans trace) |
+| OP-N310 | Back-office 14m : **lectures élargies** : versements et administrateurs du commerçant, solde du compte d'attente, file SUP-08 lue par l'organisateur et le prestataire, agrégats de la plateforme (ADR-338) | Non | Non | Aucune : écart accepté (tests de borne : isolement par opération) |
+| OP-N311 | Back-office 14m : **code d'activation du caissier** (secret d'authentification nouveau, empreinte HMAC à clé dédiée) ; activation, PIN et session à la mission E (ORG-12, ADR-339) | Non | Non | Mission E (activation) ; test : code absent des journaux, de l'audit et des réponses rejouées |
+| OP-N312 | Back-office 14m : **livraison « au moins une fois »** des e-mails et SMS (doublon possible après un plantage entre envoi et marquage) ; limite sans affaiblissement de sécurité (COM-08, ADR-335) | Non | Non | Mission à proposer : envoi idempotent côté fournisseur |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4686,3 +4696,19 @@ permise, sans alarme :
 
 Levée : test de dérive lisant les règles de `apps/api` (à rattacher à la source unique prévue après la 14f), pagination
 complète des droits. Report : `PRD.md` (mission 14k) et `PROMPTS-A-ENVOYER.md` (mission 14m).
+
+### OP-N303 à OP-N312 — Back-office 14m : écrans restants (10 décembre 2026)
+
+Mission 14m `back-office-ecrans-restants-01M9EW0F` (WP01). Décrits par **ADR-332 à ADR-339**, tous **acceptés par le porteur
+avant le code** (plan du 10/12/2026). Le tableau d'index ci-dessus donne le risque et la levée de chacun ; un test de
+borne est prévu pour chaque écart (chemins dans l'ADR correspondant) ; les lots d'API les écrivent.
+
+- **OP-N303** SUP-08 (ADR-333) ; **OP-N304** OPE-14, renforce (ADR-334) ; **OP-N305** et **OP-N308** COM-08, `notifier` et SMS
+  (ADR-335) ; **OP-N306** et **OP-N307** PLT-09 (ADR-336) ; **OP-N309** COM-06 (ADR-337) ; **OP-N310** lectures (ADR-338) ;
+  **OP-N311** ORG-12 (ADR-339) ; **OP-N312** livraison au moins une fois (ADR-335).
+- **Fichiers à faire relire par une personne** (l'agent qui a écrit le code ne vaut pas relecture indépendante) : migrations
+  `0116` à `0120`, `post-roles.sql` § 22, `roles.sql`, `assert_reversible`, `unblock_wallet` ; `notifier/` et `sms-vault.ts` ;
+  `identity/cashier-access/*` ; `audit/operator-audit-read.*` ; `organization/platform/platform-overview.*` ;
+  `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json`. Levé par : relecture avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m).

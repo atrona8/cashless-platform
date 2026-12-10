@@ -177,7 +177,17 @@ export type AuditAction =
   | 'ROYALTY_PAYMENT_CONFIRMED'
   | 'ROYALTY_CONTEST_DELAY_SET'
   | 'CLOSED_DAY_ADDED'
-  | 'CLOSED_DAY_REMOVED';
+  | 'CLOSED_DAY_REMOVED'
+  // Mission 14m (back-office, écrans restants)
+  | 'SALE_REVERSAL_REQUESTED'
+  | 'SALE_REVERSAL_VALIDATED'
+  | 'SALE_REVERSAL_REFUSED'
+  | 'OPERATOR_SMS_ACCOUNT_UPDATED'
+  | 'OPERATOR_SMS_ACCOUNT_ACTIVATED'
+  | 'OPERATOR_SMS_ACCOUNT_DEACTIVATED'
+  | 'OPERATOR_SMS_TEST_SENT'
+  | 'AUDIT_READ_BY_PLATFORM'
+  | 'CASHIER_ACCESS_CODE_ISSUED';
 
 /** Qui agit, avec quel rôle, d'où, pour quelle requête (voir `auditContext`). */
 export interface AuditContext {
