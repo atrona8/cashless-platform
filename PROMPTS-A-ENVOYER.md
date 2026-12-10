@@ -1919,12 +1919,12 @@ vendeurs et le catalogue : la mission les ajoute.
   d'attente des anomalies. Contraintes : contrat élargi par ajouts rétrocompatibles (`contract-baseline.json` avec
   décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des champs, accessibilité axe,
   tout autre écart de sécurité soumis au porteur avant code.
-- [ ] /spec-kitty.plan
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [x] /spec-kitty.plan (10/12/2026)
+- [x] /spec-kitty.tasks (10/12/2026, 17 lots)
+- [x] spec-kitty next --agent claude --mission back-office-ecrans-restants-01M9EW0F (17 lots implémentés, lanes a à p et planning)
+- [x] /spec-kitty.review --mission back-office-ecrans-restants-01M9EW0F (17 lots approuvés)
+- [x] /spec-kitty.accept --mission back-office-ecrans-restants-01M9EW0F (10/12/2026, `d52147088`, sans --force ni attestation ; matrice 22 critères dont FR-017 reporté à la mission E)
+- [x] spec-kitty consolidate --mission back-office-ecrans-restants-01M9EW0F (10/12/2026, 1 essai, squash `edfeeff8e` sur feat ; code de feat identique à la tête testée `051b8a7fd`, retouches de WP17 reprises en `d2a5fbd5e`). PR à ouvrir avec accord du porteur.
 
 ---
 
