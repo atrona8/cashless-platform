@@ -944,7 +944,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (4) **logos des moyens de paiement** : Wave, Orange Money (logo **Max it**), carte (CB, Mastercard, Visa), **UV**
   (logo « UV XAAMGA ») ; (5) **UV visibles** comme moyen et comme conversion partout où l'argent apparaît (recharges,
   relevés, grand livre de la plateforme) ; (6) **mode des PSP choisi par PSP hors production** (Stripe en mode test
-  `sk_test_`, PayDunya en bac à sable, Wave et Orange Money simulés), clés de test dans le coffre (Secrets Manager sur
+  `sk_test_`, Wave et Orange Money simulés ; **PayDunya écarté de cette version**, décision du porteur du 10/12/2026, adaptateur gardé), clés de test dans le coffre (Secrets Manager sur
   AWS, fichier privé hors dépôt en local) ; production inchangée (tout réel, refusé sans essai consigné). Aucun paiement
   réel en démo.
 - **W. WhatsApp réel par l'API Cloud de Meta (décision du porteur du 10/12/2026, après la 14m)** : (1) adaptateur réel
