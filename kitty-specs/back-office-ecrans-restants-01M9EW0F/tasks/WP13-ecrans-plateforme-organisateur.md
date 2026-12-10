@@ -1,7 +1,7 @@
 ---
 work_package_id: WP13
-title: "Vues de la plateforme et de l'organisateur (PLT-01, ORG-15, COM-06, ORG-12)"
-dependencies: ["WP01"]
+title: Vues de la plateforme et de l'organisateur (PLT-01, ORG-15, COM-06, ORG-12)
+dependencies: [WP01]
 requirement_refs:
 - FR-013
 - FR-014
@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecrans-restants. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecrans-restants unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecrans-restants-01M9EW0F
+base_commit: 58ebc9b8f863830c2b18b5253af80f0f81233309
+created_at: '2026-12-10T04:50:17.414315+00:00'
 subtasks: [T054, T055, T056, T057]
 phase: Phase 3 - Écrans
 agent: claude
@@ -25,19 +28,19 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- 'apps/back-office/src/features/platform-overview/**'
-- 'apps/back-office/src/features/suspense-balance/**'
-- 'apps/back-office/src/features/operator-audit/**'
-- 'apps/back-office/src/features/cashier-access/**'
-- 'apps/back-office/src/features/platform/cash-position.tsx'
-- 'apps/back-office/src/features/anomalies/anomalies-list.tsx'
-- 'apps/back-office/src/features/audit/audit-screen.tsx'
-- 'apps/back-office/src/features/staff/staff-screen.tsx'
-- 'apps/back-office/test/ui/platform-overview/**'
-- 'apps/back-office/test/ui/suspense-balance/**'
-- 'apps/back-office/test/ui/operator-audit/**'
-- 'apps/back-office/test/ui/cashier-access/**'
-- 'apps/back-office/test/ui/field-inventory/wp13-14m.json'
+- apps/back-office/src/features/platform-overview/**
+- apps/back-office/src/features/suspense-balance/**
+- apps/back-office/src/features/operator-audit/**
+- apps/back-office/src/features/cashier-access/**
+- apps/back-office/src/features/platform/cash-position.tsx
+- apps/back-office/src/features/anomalies/anomalies-list.tsx
+- apps/back-office/src/features/audit/audit-screen.tsx
+- apps/back-office/src/features/staff/staff-screen.tsx
+- apps/back-office/test/ui/platform-overview/**
+- apps/back-office/test/ui/suspense-balance/**
+- apps/back-office/test/ui/operator-audit/**
+- apps/back-office/test/ui/cashier-access/**
+- apps/back-office/test/ui/field-inventory/wp13-14m.json
 role: implementer
 tags: []
 ---
