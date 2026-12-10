@@ -1,7 +1,7 @@
 ---
 work_package_id: WP11
-title: "Notifications (COM-08) et compte SMS (PLT-09), écrans"
-dependencies: ["WP01"]
+title: Notifications (COM-08) et compte SMS (PLT-09), écrans
+dependencies: [WP01]
 requirement_refs:
 - FR-007
 - FR-012
@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecrans-restants. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecrans-restants unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecrans-restants-01M9EW0F
+base_commit: 859b5ad56aa65eccb6134fa4900b9d464ddf8b83
+created_at: '2026-12-10T04:40:32.303754+00:00'
 subtasks: [T047, T048, T049, T050]
 phase: Phase 3 - Écrans
 agent: claude
@@ -23,12 +26,12 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- 'apps/back-office/src/features/notifications/**'
-- 'apps/back-office/src/features/sms-account/**'
-- 'apps/back-office/src/app/[locale]/(staff)/notifications/**'
-- 'apps/back-office/test/ui/notifications/**'
-- 'apps/back-office/test/ui/sms-account/**'
-- 'apps/back-office/test/ui/field-inventory/wp11-14m.json'
+- apps/back-office/src/features/notifications/**
+- apps/back-office/src/features/sms-account/**
+- apps/back-office/src/app/[locale]/(staff)/notifications/**
+- apps/back-office/test/ui/notifications/**
+- apps/back-office/test/ui/sms-account/**
+- apps/back-office/test/ui/field-inventory/wp11-14m.json
 role: implementer
 tags: []
 ---
