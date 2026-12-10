@@ -51,7 +51,9 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Hors du dépôt : lint, Prettier et Jest ne doivent jamais voir le venv ni les journaux.
 const LOCAL = join(homedir(), '.cache', 'cashless-ci-local');
 const { parse } = createRequire(import.meta.url)(join(RACINE, 'node_modules/yaml'));
-const WORKFLOW = parse(readFileSync(join(RACINE, '.github/workflows/ledger-tests.yml'), 'utf8'));
+export const WORKFLOW = parse(
+  readFileSync(join(RACINE, '.github/workflows/ledger-tests.yml'), 'utf8'),
+);
 
 const arg = (nom) => {
   const i = process.argv.indexOf(nom);
@@ -108,6 +110,32 @@ export function basesCreees(run) {
 export const MESURES_DE_CAPACITE = [/Latence des lots et des snapshots hors ligne/];
 export const estMesureDeCapacite = (etape) =>
   MESURES_DE_CAPACITE.some((m) => m.test(etape.name ?? ''));
+
+/**
+ * Suites Jest en échec d'un journal d'étape, par paquet (`> @cashless/<nom>@… test` précède les lignes `FAIL`).
+ * Sert à les rejouer seules, en série, par le lanceur : le 10/12/2026, 5 suites rouges à 2 processus (comptages sur
+ * la base partagée, droits des rôles modifiés en parallèle) étaient vertes seules, et leur relance à la main a visé
+ * la base de développement (5433, `apps/api/test/support/db.ts`) au lieu de celle de la CI locale.
+ */
+export function suitesEnEchec(journal) {
+  const vues = new Set();
+  const suites = [];
+  let paquet = null;
+  for (const ligne of String(journal).split('\n')) {
+    const entete = ligne.match(/^> (@[\w-]+\/[\w-]+)@\S+ test\b/);
+    if (entete) paquet = entete[1];
+    const echec = ligne.match(/^FAIL (\S+)/);
+    if (echec && paquet && !vues.has(`${paquet} ${echec[1]}`)) {
+      vues.add(`${paquet} ${echec[1]}`);
+      suites.push({ paquet, fichier: echec[1] });
+    }
+  }
+  return suites;
+}
+
+/** Étape de Jest en parallèle (« npm test » de tout le dépôt) : seule étape dont les échecs se rejouent seuls. */
+export const jestEnParallele = (etape) =>
+  /(^|\n)\s*SKIP_LATENCY=1 npm test\s*$/m.test(etape.run ?? '');
 
 /** Étape propre au runner GitHub : elle nomme le conteneur du service. */
 export const propreAuRunner = (etape) => /\$\{\{\s*job\.services/.test(etape.run ?? '');
@@ -371,11 +399,35 @@ function principal() {
       stdio: ['ignore', fd, fd],
     });
     closeSync(fd);
+    let ok = r.status === 0;
+    console.log(`${ok ? 'ok' : 'ÉCHEC'} (${Math.round((Date.now() - debut) / 1000)} s)`);
+    // Le runner lance Jest en 1 processus, le poste en JEST_MAX_WORKERS : chaque suite en échec est rejouée seule,
+    // en série, sur une base recréée, avec le même environnement. Verte seule : effet du parallélisme du poste.
+    let rejeu = '';
+    const suites = !ok && jestEnParallele(etape) ? suitesEnEchec(readFileSync(log, 'utf8')) : [];
+    if (suites.length) {
+      const rouges = [];
+      for (const { paquet, fichier } of suites) {
+        process.stdout.write(`   rejeu seul : ${paquet} ${fichier} … `);
+        const fdr = openSync(log, 'a');
+        const opts = { cwd: RACINE, env, stdio: ['ignore', fdr, fdr] };
+        const reset = spawnSync('npm', ['run', 'reset-db', '-w', '@cashless/ledger-sql'], opts);
+        const seul = spawnSync('npm', ['test', '-w', paquet, '--', '--runInBand', fichier], opts);
+        closeSync(fdr);
+        const vert = reset.status === 0 && seul.status === 0;
+        console.log(vert ? 'ok' : 'ÉCHEC');
+        if (!vert) rouges.push(`${paquet} ${fichier}`);
+      }
+      ok = rouges.length === 0;
+      rejeu = ok
+        ? `\n         ${suites.length} suite(s) rouges à ${JEST_WORKERS} processus, vertes seules (effet du parallélisme du poste) :` +
+          suites.map((s) => `\n           ${s.paquet} ${s.fichier}`).join('')
+        : `\n         rouges même seules :${rouges.map((s) => `\n           ${s}`).join('')}`;
+    }
     const duree = Math.round((Date.now() - debut) / 1000);
-    const ok = r.status === 0;
-    console.log(`${ok ? 'ok' : 'ÉCHEC'} (${duree} s)`);
     resume.push(
       `${i} ${ok ? 'ok    ' : 'ÉCHEC '} ${String(duree).padStart(5)} s  ${etape.name}${ok ? '' : `  → ${log}`}` +
+        rejeu +
         (!ok && estMesureDeCapacite(etape)
           ? '\n         (mesure de capacité de la machine : comparer avec la même étape sur GitHub avant de conclure)'
           : ''),

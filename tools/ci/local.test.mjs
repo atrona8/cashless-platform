@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   basesCreees,
+  jestEnParallele,
+  suitesEnEchec,
+  WORKFLOW,
   dossierPsql,
   environnement,
   estMesureDeCapacite,
@@ -62,4 +65,34 @@ test('seule la mesure de capacité des instantanés est signalée comme dépenda
   );
   assert.equal(estMesureDeCapacite({ name: 'Latence du paiement, NFR-001' }), false);
   assert.equal(estMesureDeCapacite({ name: 'Lint et vérification des types' }), false);
+});
+
+// Erreur du 10/12/2026 : 5 suites rouges à 2 processus, vertes seules ; relancées à la main, elles visaient la base de
+// développement. Le lanceur les rejoue lui-même, par paquet.
+test('les suites en échec sont lues par paquet, sans doublon (le résumé de Jest les répète)', () => {
+  const journal = [
+    '> @cashless/ledger-sql@0.0.0 reset-db',
+    '> @cashless/api@0.0.0 test',
+    'FAIL test/integration/royalty/royalty.spec.ts (5.708 s)',
+    'PASS test/integration/x.spec.ts',
+    'FAIL test/integration/transverse/migrate-claimadmin-password.spec.ts (9.933 s)',
+    'FAIL test/integration/royalty/royalty.spec.ts (5.708 s)',
+    '> @cashless/gateway@0.0.0 test',
+    'FAIL test/sales/payments.spec.ts (16.354 s)',
+    '> @cashless/back-office@0.0.0 test',
+  ].join('\n');
+  assert.deepEqual(suitesEnEchec(journal), [
+    { paquet: '@cashless/api', fichier: 'test/integration/royalty/royalty.spec.ts' },
+    {
+      paquet: '@cashless/api',
+      fichier: 'test/integration/transverse/migrate-claimadmin-password.spec.ts',
+    },
+    { paquet: '@cashless/gateway', fichier: 'test/sales/payments.spec.ts' },
+  ]);
+});
+
+test('seule l’étape du Jest parallèle du workflow rejoue ses échecs', () => {
+  const etapes = WORKFLOW.jobs.ledger.steps.filter((e) => e.run);
+  const rejouees = etapes.filter(jestEnParallele).map((e) => e.name);
+  assert.deepEqual(rejouees, ['Tests Jest sur base recréée (unitaires, intégration, scénario)']);
 });
