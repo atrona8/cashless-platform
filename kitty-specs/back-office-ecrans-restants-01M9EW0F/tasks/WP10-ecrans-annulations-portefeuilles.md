@@ -1,7 +1,7 @@
 ---
 work_package_id: WP10
-title: "Écrans SUP-08 et OPE-14"
-dependencies: ["WP01"]
+title: Écrans SUP-08 et OPE-14
+dependencies: [WP01]
 requirement_refs:
 - FR-002
 - FR-004
@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecrans-restants. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecrans-restants unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecrans-restants-01M9EW0F
+base_commit: b4036c7d77862177ecd6628dfc198bc48735c181
+created_at: '2026-12-10T04:40:38.923368+00:00'
 subtasks: [T044, T045, T046]
 phase: Phase 3 - Écrans
 agent: claude
@@ -25,13 +28,13 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- 'apps/back-office/src/features/sale-reversal-requests/**'
-- 'apps/back-office/src/features/blocked-wallets/**'
-- 'apps/back-office/src/app/[locale]/(staff)/events/[eventId]/sale-reversal-requests/**'
-- 'apps/back-office/src/app/[locale]/(staff)/operator/blocked-wallets/**'
-- 'apps/back-office/test/ui/sale-reversal-requests/**'
-- 'apps/back-office/test/ui/blocked-wallets/**'
-- 'apps/back-office/test/ui/field-inventory/wp10-14m.json'
+- apps/back-office/src/features/sale-reversal-requests/**
+- apps/back-office/src/features/blocked-wallets/**
+- apps/back-office/src/app/[locale]/(staff)/events/[eventId]/sale-reversal-requests/**
+- apps/back-office/src/app/[locale]/(staff)/operator/blocked-wallets/**
+- apps/back-office/test/ui/sale-reversal-requests/**
+- apps/back-office/test/ui/blocked-wallets/**
+- apps/back-office/test/ui/field-inventory/wp10-14m.json
 role: implementer
 tags: []
 ---
