@@ -5,6 +5,8 @@ import { APP_FILTER } from '@nestjs/core';
 import { AnomaliesModule } from './anomalies/anomalies.module';
 import { ApprovalModule } from './approval/approval.module';
 import { AuditModule } from './audit/audit.module';
+import { OperatorAuditReadModule } from './audit/operator-audit-read.module';
+import { CashierAccessModule } from './identity/cashier-access/cashier-access.module';
 import { ConfigResolverModule } from './configuration/config-resolver.module';
 import { ConfigurationCoreModule } from './configuration/configuration-core.module';
 import { CustomerAuthModule } from './customer-auth/customer-auth.module';
@@ -122,6 +124,9 @@ import { WorkerRegistry } from './processes/worker';
     // Mission 14f (lot WP03) : tableau de bord et grand livre de l'app du prestataire.
     OperatorConsoleModule,
     OperatorSettingsModule,
+    // Mission 14m (lot WP09) : audit d'un prestataire par la plateforme (COM-06), code du caissier (ORG-12).
+    OperatorAuditReadModule,
+    CashierAccessModule,
     // Simulation du paiement PSP : développement seulement, absente en production (OP-N121).
     ...devPspSimulationImports(),
   ],
