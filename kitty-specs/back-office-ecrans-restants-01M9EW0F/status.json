@@ -29,6 +29,9 @@
       "last_event_id": "01M9F3Z1E3SJ68FQGWDPBCK8GN",
       "last_transition_at": "2026-12-10T04:39:11.043620+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Relecture : stabilité, typecheck, jest back-office 2456, API 2811, matrice 0 ; correction du saut x-roles"
+      ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-coord/kitty-specs/back-office-ecrans-restants-01M9EW0F/tasks/WP01-contrat-relais/review-cycle-1.md",
