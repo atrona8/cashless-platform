@@ -10,6 +10,7 @@ import { ADDED_14H } from './added-14h';
 import { ADDED_14I } from './added-14i';
 import { ADDED_14K } from './added-14k';
 import { ADDED_14M } from './added-14m';
+import { ADDED_UV } from './added-uv';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -86,7 +87,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -97,13 +98,14 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14I.map((a) => a[0]),
       ...ADDED_14K.map((a) => a[0]),
       ...ADDED_14M.map((a) => a[0]),
+      ...ADDED_UV.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(173);
-    expect(new Set(expected).size).toBe(173);
+    expect(expected).toHaveLength(174);
+    expect(new Set(expected).size).toBe(174);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 174e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 175e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -114,9 +116,10 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14I.map((a) => a[0]),
       ...ADDED_14K.map((a) => a[0]),
       ...ADDED_14M.map((a) => a[0]),
+      ...ADDED_UV.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(174);
+    expect(withExtra).toHaveLength(175);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -289,5 +292,13 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       'statement_date',
       'closing_balance',
     ]);
+  });
+});
+
+describe('mission J : couverture des UV au relais', () => {
+  it.each(ADDED_UV)('%s est %s %s, lecture sans garde', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    expect([op.method, op.path, [...op.query]]).toEqual([method, path, []]);
+    expect(op.write).toBeUndefined();
   });
 });

@@ -1,0 +1,16 @@
+{
+  "title": "Cobertura das UV",
+  "subtitle": "UV convertidas, emitidas e devidas às carteiras, por livro razão da plataforma. Só de leitura.",
+  "note": "Cada UV emitida está coberta pelo dinheiro convertido (1 UV = 1 FCFA). Uma diferença diferente de zero é uma anomalia.",
+  "empty": "Ainda não há conversão em UV.",
+  "col.event": "Evento",
+  "col.ledger": "Livro razão",
+  "col.currency": "Moeda",
+  "col.converted": "UV convertidas",
+  "col.issued": "UV emitidas",
+  "col.walletsPaid": "UV devidas às carteiras",
+  "col.gap": "Diferença",
+  "gap.none": "Sem diferença",
+  "gap.alert": "Diferença a examinar",
+  "summary.alert": "{count} livro(s) razão apresentam uma diferença de cobertura das UV."
+}

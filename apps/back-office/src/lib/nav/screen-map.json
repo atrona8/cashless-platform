@@ -110,7 +110,7 @@
     "title_en": "Platform overview",
     "classement": "servi",
     "route": "/[locale]/platform",
-    "operations": ["getPlatformCashPosition"],
+    "operations": ["getPlatformCashPosition", "listIssuanceCoverage"],
     "manques": [],
     "nav": {
       "group": "main",
