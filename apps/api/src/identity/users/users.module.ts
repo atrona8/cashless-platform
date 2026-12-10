@@ -1,8 +1,16 @@
-// Gestion des personnes du personnel et de leurs rôles (mission identite-roles, WP06).
+// Gestion des personnes du personnel et de leurs rôles (mission identite-roles, WP06) ; liste et retrait des
+// administrateurs de la plateforme (mission 14k, WP03). `PlatformModule` fournit `PlatformAccess`.
 import { Module } from '@nestjs/common';
+import { PlatformModule } from '../../organization/platform/platform.module';
+import { PlatformAdminsListController } from './platform-admins.list.controller';
 import { PlatformAdminsController } from './platform-admins.controller';
+import { PlatformAdminsService } from './platform-admins.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
-@Module({ controllers: [UsersController, PlatformAdminsController], providers: [UsersService] })
+@Module({
+  imports: [PlatformModule],
+  controllers: [UsersController, PlatformAdminsController, PlatformAdminsListController],
+  providers: [UsersService, PlatformAdminsService],
+})
 export class UsersModule {}

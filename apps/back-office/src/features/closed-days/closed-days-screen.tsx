@@ -10,18 +10,18 @@ import { RequireOperation } from '@/components/require-operation';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { WriteDialog } from '@/components/write-dialog';
 import { bffGet } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { countryOptions } from '@/features/jurisdictions/reference-options';
 import { AddDialog } from './add-dialog';
 import { removeClosedDay, type ClosedDay, type ClosedDayList } from './closed-days-write';
 import { CLOSED_DAYS_MESSAGES } from './messages';
-
-const COUNTRY = /^[A-Z]{2}$/;
 
 export function ClosedDaysScreen() {
   return (
@@ -36,17 +36,21 @@ function Body() {
   const { can } = useStaff();
   const thisYear = new Date().getUTCFullYear();
   const [picked, setPicked] = useState('');
-  const [typed, setTyped] = useState('');
   const [year, setYear] = useState(String(thisYear));
   const [adding, setAdding] = useState(false);
-  const country = COUNTRY.test(typed) ? typed : picked;
+  const country = picked;
   const yearOk = /^\d{4}$/.test(year);
   const profiles = useCursorList<{ country_code: string }>(
     'listJurisdictionProfiles',
     {},
     { limit: 200 },
   );
-  const countries = Array.from(new Set(profiles.items.map((p) => p.country_code))).sort();
+  const locale = useLocale();
+  // Pays ayant un profil en tête (hint), puis toute la liste ISO : un pays sans profil reste choisissable.
+  const withProfile = new Set(profiles.items.map((p) => p.country_code));
+  const countryChoices = countryOptions(locale).map((o) =>
+    withProfile.has(o.value) ? { ...o, hint: `${o.value} ✓` } : o,
+  );
   return (
     <>
       <PageHeader
@@ -61,36 +65,16 @@ function Body() {
         }
       />
       <div className="mb-4 flex flex-wrap items-start gap-4">
-        <div>
-          <Label htmlFor="cd-pick">{t('filter.country')}</Label>
-          <select
+        <div className="w-64">
+          <Combobox
             id="cd-pick"
-            value={picked}
-            onChange={(e) => {
-              setPicked(e.target.value);
-              setTyped('');
-            }}
-            className="flex h-9 w-48 rounded-r border border-line2 bg-surface px-3 text-sm"
-          >
-            <option value="">{t('filter.pick')}</option>
-            {countries.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="max-w-xs">
-          <Label htmlFor="cd-other">{t('filter.other')}</Label>
-          <Input
-            id="cd-other"
-            value={typed}
-            maxLength={2}
-            onChange={(e) => setTyped(e.target.value.toUpperCase().slice(0, 2))}
+            label={t('filter.country')}
+            options={countryChoices}
+            value={picked || null}
+            onChange={(v) => setPicked(v ?? '')}
+            placeholder={t('filter.pick')}
+            emptyText={t('combo.empty')}
           />
-          {typed !== '' && !COUNTRY.test(typed) ? (
-            <div className="mt-1 text-xs text-ink3">{t('filter.invalid')}</div>
-          ) : null}
         </div>
         <div className="max-w-[8rem]">
           <Label htmlFor="cd-year">{t('filter.year')}</Label>

@@ -3,26 +3,32 @@ import { useState } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { payoutsMessages } from './messages';
 
 type Outcome = 'CONFIRMED' | 'FAILED';
 
 export function ConfirmPayoutDialog({
   payoutId,
+  failureAllowed = true,
   onClose,
   onDone,
 }: {
   payoutId: string;
+  /** Faux si la personne a préparé ou validé le lot : l'API refuse alors l'échec (`CONFIRMED` reste permis). */
+  failureAllowed?: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
   const t = useT(payoutsMessages);
   const tc = useCommonT();
+  const tg = useT(COHERENCE_MESSAGES);
   const [outcome, setOutcome] = useState<Outcome>('CONFIRMED');
   const [text, setText] = useState('');
   const value = text.trim();
@@ -55,17 +61,21 @@ export function ConfirmPayoutDialog({
         <h2 id="confirm-payout-title" className="text-[17px] font-semibold text-ink">
           {t('confirm.title')}
         </h2>
-        <label className="block space-y-1 text-sm font-medium text-ink">
-          <span>{t('confirm.outcome')}</span>
-          <select
-            className="block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-            value={outcome}
-            onChange={(e) => setOutcome(e.target.value as Outcome)}
-          >
-            <option value="CONFIRMED">{t('confirm.outcome.CONFIRMED')}</option>
-            <option value="FAILED">{t('confirm.outcome.FAILED')}</option>
-          </select>
-        </label>
+        <Combobox
+          id="confirm-payout-outcome"
+          label={t('confirm.outcome')}
+          options={[
+            { value: 'CONFIRMED', label: t('confirm.outcome.CONFIRMED') },
+            ...(failureAllowed ? [{ value: 'FAILED', label: t('confirm.outcome.FAILED') }] : []),
+          ]}
+          value={outcome}
+          onChange={(v) => setOutcome((v ?? 'CONFIRMED') as Outcome)}
+          disabled={pending}
+          emptyText={t('combo.empty')}
+        />
+        {failureAllowed ? null : (
+          <p className="text-xs text-ink3">{tg('payout.failureNotByPreparer')}</p>
+        )}
         <label className="block space-y-1 text-sm font-medium text-ink">
           <span>{outcome === 'CONFIRMED' ? t('confirm.reference') : t('confirm.failure')}</span>
           <Input
@@ -78,7 +88,11 @@ export function ConfirmPayoutDialog({
         {needsReauth ? <ReauthPrompt onReauthenticate={reauthenticate} /> : null}
         {failure && !needsReauth ? (
           <Banner tone={conflict ? 'warn' : 'danger'}>
-            {conflict ? t('confirm.conflict') : messageForFailure(failure, tc)}
+            {conflict
+              ? t('confirm.conflict')
+              : failure.status === 403
+                ? tg('payout.forbidden')
+                : messageForFailure(failure, tc)}
           </Banner>
         ) : null}
         <div className="flex justify-end gap-2">

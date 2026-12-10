@@ -1,5 +1,7 @@
 'use client';
 // Un champ de réglage : saisie si la clé est à l'organisateur et modifiable, sinon valeur en lecture seule.
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useT } from '@/lib/i18n';
@@ -89,6 +91,25 @@ export function FieldView({
     );
   }
 
+  if (def.kind === 'select' && (def.options ?? []).length > 8) {
+    const current = value === null || value === undefined || value === '' ? null : String(value);
+    return (
+      <div>
+        <Combobox
+          id={id}
+          label={label}
+          options={(def.options ?? []).map((o) => ({ value: o, label: t(`opt.${o}`) }))}
+          value={current}
+          onChange={(v) => onChange(v ?? '')}
+          placeholder={t('empty')}
+          emptyText={t('combo.empty')}
+          disabled={disabled}
+        />
+        {err}
+      </div>
+    );
+  }
+
   if (def.kind === 'select') {
     return (
       <div>
@@ -114,32 +135,37 @@ export function FieldView({
     );
   }
 
-  const isDate = def.kind === 'datetime';
-  const text = isDate
-    ? typeof value === 'string'
-      ? value.slice(0, 16)
-      : ''
-    : value === null || value === undefined
-      ? ''
-      : String(value);
+  if (def.kind === 'datetime') {
+    return (
+      <div>
+        <DateField
+          id={id}
+          kind="datetime"
+          label={`${label} ${t('utc')}`}
+          value={typeof value === 'string' && value !== '' ? value.slice(0, 16) : null}
+          onChange={(v) => onChange(v === null ? null : `${v}:00Z`)}
+          disabled={disabled}
+          error={error ?? null}
+        />
+      </div>
+    );
+  }
+
+  const text = value === null || value === undefined ? '' : String(value);
   return (
     <div>
-      <Label htmlFor={id}>
-        {label}
-        {isDate ? ` ${t('utc')}` : ''}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
         className="mt-1"
-        type={isDate ? 'datetime-local' : 'text'}
+        type="text"
         inputMode={def.kind === 'int' ? 'numeric' : undefined}
         value={text}
         disabled={disabled}
         autoComplete="off"
         onChange={(e) => {
           const v = e.target.value;
-          if (isDate) onChange(v === '' ? null : `${v}:00Z`);
-          else if (def.kind === 'int') onChange(/^\d+$/.test(v) ? Number(v) : v);
+          if (def.kind === 'int') onChange(/^\d+$/.test(v) ? Number(v) : v);
           else onChange(v === '' && def.nullable ? null : v);
         }}
       />

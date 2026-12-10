@@ -10,7 +10,7 @@ PspConfigurationsPspConfigIdApprovalRequestsRequestBody
 _$PspConfigurationsPspConfigIdApprovalRequestsRequestBodyFromJson(
   Map<String, dynamic> json,
 ) => PspConfigurationsPspConfigIdApprovalRequestsRequestBody(
-  status: $enumDecode(_$Status3EnumMap, json['status']),
+  status: $enumDecode(_$Status4EnumMap, json['status']),
   complianceRef: json['compliance_ref'] as String?,
 );
 
@@ -22,7 +22,7 @@ _$PspConfigurationsPspConfigIdApprovalRequestsRequestBodyToJson(
   'compliance_ref': instance.complianceRef,
 };
 
-const _$Status3EnumMap = {
-  Status3.active: 'ACTIVE',
-  Status3.suspended: 'SUSPENDED',
+const _$Status4EnumMap = {
+  Status4.active: 'ACTIVE',
+  Status4.suspended: 'SUSPENDED',
 };

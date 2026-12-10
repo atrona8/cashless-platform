@@ -48,5 +48,6 @@
   "lost.text": "Le code a peut-être été créé et perdu : créez-en un autre. Les codes en cours sont consultables dans la liste.",
   "lost.again": "Créer un autre code",
   "pending.text": "La demande attend une approbation.",
-  "pending.link": "Voir la demande"
+  "pending.link": "Voir la demande",
+  "combo.empty": "Aucun choix disponible."
 }

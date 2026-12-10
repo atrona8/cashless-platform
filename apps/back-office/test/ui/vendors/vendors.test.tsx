@@ -96,8 +96,8 @@ describe('vendeurs (MCH-04)', () => {
       await screen.findByText('Choisissez un commerçant pour voir ses vendeurs.'),
     ).toBeVisible();
     expect(get.mock.calls.some((c) => c[0] === 'listVendors')).toBe(false);
-    await screen.findByRole('option', { name: 'Chez Awa' });
-    await user.selectOptions(screen.getByLabelText('Commerçant'), MERCHANT);
+    await user.click(await screen.findByRole('combobox', { name: 'Commerçant' }));
+    await user.click(await screen.findByRole('option', { name: /Chez Awa/ }));
     expect(await screen.findByText('Awa')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith(
       'listVendors',

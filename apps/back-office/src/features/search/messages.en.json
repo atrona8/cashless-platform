@@ -52,5 +52,6 @@
   "mediaStatus.DESTROYED": "Destroyed",
   "walletStatus.ACTIVE": "Active",
   "walletStatus.BLOCKED": "Blocked",
-  "walletStatus.CLOSED": "Closed"
+  "walletStatus.CLOSED": "Closed",
+  "combo.empty": "No choice available."
 }

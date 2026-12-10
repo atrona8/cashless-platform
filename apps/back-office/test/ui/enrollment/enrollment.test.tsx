@@ -12,6 +12,12 @@ import { EnrollmentDialog } from '@/features/enrollment/enrollment-dialog';
 import { navigationSpies } from '../support/navigation';
 import { renderWithShell } from '../support/render';
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
 const EVENT = '44444444-4444-4444-8444-444444444444';
@@ -39,8 +45,7 @@ beforeEach(() => {
 
 async function openAndFill(user: ReturnType<typeof userEvent.setup>, phone: 'yes' | 'no' | null) {
   const utils = renderWithShell(<EnrollmentDialog onClose={jest.fn()} />, OPERATOR);
-  await screen.findByRole('option', { name: 'Festival Dakar' });
-  await user.selectOptions(screen.getByLabelText('Événement'), EVENT);
+  await pick('Événement', /Festival Dakar/);
   if (phone === 'yes') await user.click(screen.getByLabelText('Oui'));
   if (phone === 'no') await user.click(screen.getByLabelText('Non'));
   return utils;
@@ -58,8 +63,7 @@ describe('code d’enrôlement (secret à affichage unique)', () => {
       <EnrollmentDialog onClose={onClose} />,
       OPERATOR,
     );
-    await screen.findByRole('option', { name: 'Festival Dakar' });
-    await user.selectOptions(screen.getByLabelText('Événement'), EVENT);
+    await pick('Événement', /Festival Dakar/);
     await user.click(screen.getByLabelText('Non'));
     await user.click(screen.getByRole('button', { name: 'Créer le code' }));
     expect(await screen.findByText(CODE)).toBeInTheDocument();

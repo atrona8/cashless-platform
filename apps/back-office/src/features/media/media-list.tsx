@@ -10,8 +10,8 @@ import { RequireOperation } from '@/components/require-operation';
 import { Banner } from '@/components/ui/banner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import { Uv } from '@/components/uv';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
@@ -22,6 +22,14 @@ import { MEDIA_STATUSES, statusTone } from './status';
 import { ObjectLabel } from '@/components/object-label';
 
 type Media = components['schemas']['MediaAdmin'];
+interface BatchRow {
+  batch_id: string;
+  print_order_ref?: string | null;
+}
+const batchOption = (b: BatchRow) => ({
+  value: b.batch_id,
+  label: `${b.print_order_ref ? `${b.print_order_ref} · ` : ''}${b.batch_id.slice(0, 8)}`,
+});
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function MediaList() {
@@ -43,19 +51,12 @@ function Filters() {
   const status = (MEDIA_STATUSES as readonly string[]).includes(statusParam) ? statusParam : '';
   const [typed, setTyped] = useState(batch);
   const [pick, setPick] = useState(status);
-  const [invalid, setInvalid] = useState(false);
   const validBatch = UUID.test(batch) ? batch : '';
 
   function apply(e: FormEvent): void {
     e.preventDefault();
-    const v = typed.trim();
-    if (v !== '' && !UUID.test(v)) {
-      setInvalid(true); // aucun appel avant un identifiant bien formé
-      return;
-    }
-    setInvalid(false);
     const qs = new URLSearchParams();
-    if (v) qs.set('batch_id', v);
+    if (typed) qs.set('batch_id', typed);
     if (pick) qs.set('status', pick);
     const s = qs.toString();
     router.replace(`${pathname}${s ? `?${s}` : ''}`);
@@ -65,44 +66,62 @@ function Filters() {
     <>
       <PageHeader title={t('title')} />
       <form className="mb-4 flex flex-wrap items-end gap-3" onSubmit={apply}>
-        <div>
-          <Label htmlFor="media-batch">{t('filter.batch')}</Label>
-          <Input
-            id="media-batch"
-            value={typed}
-            aria-invalid={invalid}
-            onChange={(e) => setTyped(e.target.value)}
-          />
-        </div>
-        <div>
-          <Label htmlFor="media-status">{t('filter.status')}</Label>
-          <select
+        {operatorId === '' ? null : (
+          <BatchFilter operatorId={operatorId} value={typed} onChange={setTyped} />
+        )}
+        <div className="w-64">
+          <Combobox
             id="media-status"
+            label={t('filter.status')}
+            options={[
+              { value: '', label: t('filter.all') },
+              ...MEDIA_STATUSES.map((s) => ({ value: s, label: enumLabel(t, 'status', s) })),
+            ]}
             value={pick}
-            onChange={(e) => setPick(e.target.value)}
-            className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
-          >
-            <option value="">{t('filter.all')}</option>
-            {MEDIA_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {enumLabel(t, 'status', s)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setPick(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
         </div>
         <Button type="submit">{t('filter.apply')}</Button>
       </form>
-      {invalid ? (
-        <p role="alert" className="mb-3 text-xs text-red">
-          {t('filter.batchInvalid')}
-        </p>
-      ) : null}
       {operatorId === '' ? (
         <Banner tone="info">{t('noOperator')}</Banner>
       ) : (
         <Rows operatorId={operatorId} batchId={validBatch} status={status} />
       )}
     </>
+  );
+}
+
+function BatchFilter({
+  operatorId,
+  value,
+  onChange,
+}: {
+  operatorId: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const t = useT(MEDIA_MESSAGES);
+  const batches = useCursorList<BatchRow>(
+    'listMediaBatches',
+    { operator_id: operatorId },
+    { limit: 100 },
+  );
+  const options = useOptionsFrom(batches.items, batchOption);
+  return (
+    <div className="w-64">
+      <Combobox
+        id="media-batch"
+        label={t('filter.batch')}
+        options={[{ value: '', label: t('filter.all') }, ...options]}
+        value={value}
+        onChange={(v) => onChange(v ?? '')}
+        loading={batches.loading}
+        error={batches.error ? t('combo.error') : null}
+        emptyText={t('combo.empty')}
+      />
+    </div>
   );
 }
 

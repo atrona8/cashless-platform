@@ -17,7 +17,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { diffSettings, isEmptyDiff } from './diff';
 import { DiffPreview } from './diff-preview';
-import { LEVELS, levelParams, type Level } from './levels';
+import { LEVEL_ORDER, LEVELS, levelParams, type Level } from './levels';
 import { CONFIG_MESSAGES } from './messages';
 import {
   bodySize,
@@ -27,7 +27,7 @@ import {
   rowsFromSettings,
   validateRows,
 } from './rows';
-import { SettingsTable } from './settings-table';
+import { SettingsTable, type Inherited } from './settings-table';
 import { classifyFailure, publishVersion, type ConfigVersion } from './use-publish';
 
 type Notice = { kind: 'published'; version: number } | { kind: 'conflict' } | { kind: 'forbidden' };
@@ -114,6 +114,34 @@ function Loader({ level, params }: { level: Level; params: Record<string, string
   return <Editor level={level} params={params} queryKey={queryKey} base={q.data.data[0]} />;
 }
 
+/**
+ * Versions en vigueur des niveaux supérieurs (lectures déjà faites par l'écran quand le rôle les permet) : sert à
+ * afficher la valeur héritée. Un refus ou une erreur de lecture ne bloque rien : la valeur héritée est omise.
+ */
+function useInherited(level: Level, operatorId: string): { map: Inherited; failed: boolean } {
+  const staff = useStaff();
+  const above = LEVEL_ORDER.slice(0, LEVEL_ORDER.indexOf(level));
+  const reads = above.map((lvl) =>
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- `level` est fixe pour un écran (clé du Loader)
+    useQuery({
+      queryKey: ['configVersions', lvl, lvl === 'platform' ? '' : operatorId, ''],
+      queryFn: () =>
+        bffGet<CursorPage<ConfigVersion>>(LEVELS[lvl].read, levelParams(lvl, operatorId)),
+      enabled: staff.can(LEVELS[lvl].read) && (lvl === 'platform' || operatorId !== ''),
+      retry: false,
+    }),
+  );
+  const failed = reads.some((r) => r.isError);
+  const out = new Map<string, { value: unknown; level: Level }>();
+  // Du plus général au plus proche : le plus proche l'emporte.
+  above.forEach((lvl, i) => {
+    for (const [k, v] of Object.entries(reads[i]?.data?.data[0]?.settings ?? {})) {
+      out.set(k, { value: v, level: lvl });
+    }
+  });
+  return { map: out, failed };
+}
+
 function Editor({
   level,
   params,
@@ -130,6 +158,7 @@ function Editor({
   const staff = useStaff();
   const canWrite = staff.can(LEVELS[level].write);
   const baseSettings = base?.settings ?? {};
+  const { map: inherited, failed: inheritedUnknown } = useInherited(level, staff.operatorId);
   const [rows, setRows] = useState(() => rowsFromSettings(baseSettings));
   const [dialog, setDialog] = useState<number | null>(null);
   const [violations, setViolations] = useState<ConfigViolation[]>([]);
@@ -249,6 +278,9 @@ function Editor({
       ) : null}
       <div ref={tableRef}>
         <SettingsTable
+          level={level}
+          inherited={inherited}
+          inheritedUnknown={inheritedUnknown}
           rows={rows}
           onChange={setRows}
           readOnly={!canWrite}

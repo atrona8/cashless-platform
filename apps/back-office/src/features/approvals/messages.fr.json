@@ -130,5 +130,6 @@
   "effect.APP_PSP_SELECTION": "Le moyen de paiement de l'application du prestataire est enregistré tel que décrit par les paramètres figés.",
   "effect.EVENT_SETTLE": "L'événement passe au statut de règlement (SETTLING).",
   "effect.EVENT_CLOSE": "L'événement passe au statut clos (CLOSED).",
-  "effect.OFFLINE_LIMITS_CHANGE": "Les plafonds ou règles de fonctionnement hors ligne sont modifiés comme décrit par les paramètres figés."
+  "effect.OFFLINE_LIMITS_CHANGE": "Les plafonds ou règles de fonctionnement hors ligne sont modifiés comme décrit par les paramètres figés.",
+  "combo.empty": "Aucun choix disponible."
 }

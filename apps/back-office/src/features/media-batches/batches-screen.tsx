@@ -13,7 +13,7 @@ import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -54,20 +54,19 @@ function Screen() {
         </Banner>
       ) : null}
       <div className="mb-4">
-        <Label htmlFor="batch-status">{t('filter.status')}</Label>
-        <select
-          id="batch-status"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
-        >
-          <option value="">{t('filter.all')}</option>
-          {BATCH_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {enumLabel(t, 'status', s)}
-            </option>
-          ))}
-        </select>
+        <div className="w-64">
+          <Combobox
+            id="batch-status"
+            label={t('filter.status')}
+            options={[
+              { value: '', label: t('filter.all') },
+              ...BATCH_STATUSES.map((s) => ({ value: s, label: enumLabel(t, 'status', s) })),
+            ]}
+            value={status}
+            onChange={(v) => setStatus(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
+        </div>
       </div>
       {operatorId === '' ? (
         <Banner tone="info">{t('noOperator')}</Banner>

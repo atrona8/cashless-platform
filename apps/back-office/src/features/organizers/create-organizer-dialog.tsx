@@ -6,13 +6,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
+import { countryOptions } from '@/features/jurisdictions/reference-options';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import type { Ok } from '@/lib/api/types';
 import { messageForFailure } from '@/lib/errors';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { ORGANIZER_MESSAGES } from './messages';
 
 type Created = Ok<'createOrganizer'>;
@@ -40,6 +42,7 @@ export function CreateOrganizerDialog({
 }) {
   const t = useT(ORGANIZER_MESSAGES);
   const tc = useCommonT();
+  const locale = useLocale();
   const id = useId();
   const qc = useQueryClient();
   const [form, setForm] = useState({ legalName: '', country: '', taxId: '' });
@@ -132,14 +135,14 @@ export function CreateOrganizerDialog({
           onChange={(e) => setForm((f) => ({ ...f, legalName: e.target.value }))}
         />
         {err(fe('/legal_name'))}
-        <Label htmlFor={`${id}-country`}>{t('create.country')}</Label>
-        <Input
+        <Combobox
           id={`${id}-country`}
-          value={form.country}
+          label={t('create.country')}
+          options={countryOptions(locale)}
+          value={form.country || null}
+          onChange={(v) => setForm((f) => ({ ...f, country: v ?? '' }))}
           disabled={pending}
-          maxLength={2}
-          aria-invalid={Boolean(fe('/country_code'))}
-          onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
+          emptyText={t('combo.empty')}
         />
         {err(fe('/country_code'))}
         <Label htmlFor={`${id}-tax`}>{t('create.taxId')}</Label>

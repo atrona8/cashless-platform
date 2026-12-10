@@ -66,5 +66,6 @@
   "call.close.conflict": "This call is not taken by you: it cannot be closed.",
   "call.readonly": "Read only: only a supervisor can take or close a call.",
   "call.link.terminal": "View the terminal",
-  "call.link.blocked": "View blocked staff"
+  "call.link.blocked": "View blocked staff",
+  "combo.empty": "No choice available."
 }

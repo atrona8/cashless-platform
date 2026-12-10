@@ -1,0 +1,65 @@
+[
+  {
+    "screen": "OPE-15/ORG-21",
+    "file": "src/features/identity-checks/identity-checks-screen.tsx",
+    "field": "event_id",
+    "nature": "identifiant",
+    "control": "recherche",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "OPE-15/ORG-21",
+    "file": "src/features/identity-checks/identity-checks-screen.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listKycVerifications",
+    "justification": null
+  },
+  {
+    "screen": "OPE-15/ORG-21",
+    "file": "src/features/identity-checks/identity-checks-screen.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Motif de révocation écrit par la personne : texte propre à chaque cas"
+  },
+  {
+    "screen": "ORG-23",
+    "file": "src/features/cash-deposits/cash-deposits-screen.tsx",
+    "field": "ledger_id",
+    "nature": "identifiant",
+    "control": "recherche",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "ORG-23",
+    "file": "src/features/cash-deposits/cash-deposits-screen.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listCashDeposits",
+    "justification": null
+  },
+  {
+    "screen": "ORG-23",
+    "file": "src/features/cash-deposits/deposit-panel.tsx",
+    "field": "amount",
+    "nature": "montant",
+    "control": "libre",
+    "source": "requestCashDeposit",
+    "justification": "Montant saisi par la personne, converti en unités mineures de la devise du grand livre"
+  },
+  {
+    "screen": "ORG-23",
+    "file": "src/features/cash-deposits/deposit-panel.tsx",
+    "field": "bank_reference",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Référence du bordereau de la banque, propre à chaque dépôt"
+  }
+]

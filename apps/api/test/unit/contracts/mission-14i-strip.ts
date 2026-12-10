@@ -2,8 +2,8 @@
 // (dix-neuf opérations des appels des stands, de la redevance et des jours fermés, décidées par le porteur le
 // 08/12/2026, ADR-328) pour retrouver le contrat d'avant. Ce n'est pas une suite de tests. Chaque ajout retiré doit
 // exister : s'il manque, l'aide lève une erreur. Les tests « aucun ajout » qui l'utilisent rendent donc la liste
-// exacte : un ajout de plus fait rougir ces tests, un ajout de moins fait rougir l'aide. La 14i est la plus récente :
-// un test figé l'applique avant `withoutMission14h`. Aucun `x-roles` existant n'est modifié par la 14i.
+// exacte : un ajout de plus fait rougir ces tests, un ajout de moins fait rougir l'aide. La 14k est la plus récente ; la 14i vient ensuite :
+// un test figé l'applique après `withoutMission14k`, avant `withoutMission14h`. Aucun `x-roles` existant n'est modifié par la 14i.
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
 

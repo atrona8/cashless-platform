@@ -10,7 +10,7 @@
   "create.open": "New organizer",
   "create.title": "New organizer",
   "create.legalName": "Legal name",
-  "create.country": "Country (2-letter code, optional)",
+  "create.country": "Country (optional)",
   "create.taxId": "Tax ID (optional)",
   "create.confirm": "Create organizer",
   "create.legalName.invalid": "The legal name is required (200 characters at most).",
@@ -22,5 +22,6 @@
   "f.country": "Country",
   "f.taxId": "Tax ID",
   "f.createdAt": "Created on",
-  "f.id": "Identifier"
+  "f.id": "Identifier",
+  "combo.empty": "No choice available."
 }

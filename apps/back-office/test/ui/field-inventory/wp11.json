@@ -1,0 +1,83 @@
+[
+  {
+    "screen": "COM-06",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "from",
+    "nature": "date",
+    "control": "date",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "COM-06",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "to",
+    "nature": "date",
+    "control": "date",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "COM-06 (prestataire)",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "actor",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listUsers",
+    "justification": null
+  },
+  {
+    "screen": "COM-06 (plateforme)",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "actor",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": null,
+    "justification": "La plateforme n'a pas de prestataire : aucune lecture des personnes n'est permise ; identifiant exact (UUID) validé avant l'envoi."
+  },
+  {
+    "screen": "COM-06",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "action",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:AUDIT_ACTIONS",
+    "justification": null
+  },
+  {
+    "screen": "COM-06",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "object_type",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:AUDIT_OBJECT_TYPES",
+    "justification": null
+  },
+  {
+    "screen": "COM-06 (objet événement)",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "objectId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "COM-06 (objet personne)",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "objectId",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listUsers",
+    "justification": null
+  },
+  {
+    "screen": "COM-06 (autres objets)",
+    "file": "src/features/audit/audit-screen.tsx",
+    "field": "objectId",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": null,
+    "justification": "Aucune lecture de nom pour ces types d'objet (partie, terminal, lot, jeton…) : identifiant exact copié de la ligne du journal, comparé tel quel par le serveur."
+  }
+]

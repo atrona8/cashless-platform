@@ -31,5 +31,6 @@
   "status.enable": "Réactiver",
   "status.disable.summary": "Le vendeur ne pourra plus ouvrir de session et ses sessions ouvertes seront fermées.",
   "status.enable.summary": "Le vendeur pourra de nouveau ouvrir une session. S'il est bloqué, seul un nouveau PIN le débloque.",
-  "status.stale": "L'état du vendeur a changé : la liste a été rechargée."
+  "status.stale": "L'état du vendeur a changé : la liste a été rechargée.",
+  "combo.empty": "Aucun choix disponible."
 }

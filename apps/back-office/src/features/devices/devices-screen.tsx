@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { Inject, MARK } from '@/features/coherence/inject';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DataTable } from '@/components/data-table';
@@ -79,7 +80,14 @@ function DevicesBody({
     <>
       <PageHeader
         title={supervisor ? t('title.event') : t('title')}
-        subtitle={eventId ? t('filter.event', { id: eventId.slice(0, 8) }) : undefined}
+        subtitle={
+          eventId ? (
+            <Inject
+              text={t('filter.event', { id: MARK })}
+              node={<ObjectLabel type="event" id={eventId} />}
+            />
+          ) : undefined
+        }
         actions={
           <div className="flex gap-2">
             {can('listDeviceEnrollmentCodes') ? (

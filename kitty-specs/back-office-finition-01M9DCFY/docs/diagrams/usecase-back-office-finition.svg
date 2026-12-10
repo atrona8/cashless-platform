@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1350" viewBox="0 0 1960 1350">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(20,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<ellipse cx="275.0" cy="282.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="507.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="732.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="957.5" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="178.0" width="430" height="84" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<rect x="1010" y="278.0" width="430" height="84" rx="12" ry="12" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="378.0" width="430" height="84" rx="12" ry="12" fill="#06B6D4" stroke="#0E7490" stroke-width="2"/>
+<rect x="1010" y="478.0" width="430" height="84" rx="12" ry="12" fill="#FF8A00" stroke="#CC6E00" stroke-width="2"/>
+<rect x="1010" y="578.0" width="430" height="84" rx="12" ry="12" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="678.0" width="430" height="84" rx="12" ry="12" fill="#06B6D4" stroke="#0E7490" stroke-width="2"/>
+<rect x="1010" y="778.0" width="430" height="84" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<rect x="1010" y="878.0" width="430" height="84" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<rect x="1010" y="978.0" width="430" height="84" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<polyline points="448,282.5 1000,220.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,220.0 982.002400460772,232.65252586741397 979.6291220669035,211.6917310927677" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,282.5 1000,320.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,320.0 980.0226968106874,329.214518830752 981.4524667867437,308.16830478320395" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,282.5 1000,1020.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,1020.0 979.9869374763024,1010.8634071764925 996.8750739319486,998.2230663988428" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,507.5 1000,420.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,420.0 982.58255844595,433.4399676231474 979.279973374387,412.60537380025926" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,507.5 1000,520.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,520.0 980.4593489035475,530.107569179912 980.9369149625874,509.0182520127088" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,507.5 1000,620.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,620.0 978.975776503726,626.4793538550324 983.1883752965631,605.8095357781787" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,507.5 1000,1020.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,1020.0 978.6747508871508,1014.5931755831242 993.0276045978669,999.1341019278749" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,732.5 1000,520.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,520.0 985.7714411324986,536.7793954764182 978.1929023986855,517.0930266243487" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,732.5 1000,620.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,620.0 983.1883752965631,634.1904642218213 978.975776503726,613.5206461449676" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,732.5 1000,720.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,720.0 980.9369149625874,730.9817479872912 980.4593489035475,709.892430820088" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,732.5 1000,820.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,820.0 979.279973374387,827.3946261997407 982.58255844595,806.5600323768525" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,732.5 1000,1020.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,1020.0 978.0043231823659,1020.4361207793606 987.748702114598,1001.7269132294747" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,957.5 1000,920.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,920.0 981.4524667867437,931.8316952167961 980.0226968106874,910.785481169248" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office, finition : écrans manquants, choix, langues (14k)</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">4 opérations ajoutées au contrat (écart au front seul, décision du porteur du 09/12/2026) ; cinq langues complètes ; listes de choix partout</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, approuvé, non mergée</text>
+<text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
+<text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
+<text x="275.0" y="287.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin de la plateforme</text>
+<text x="275.0" y="512.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin du prestataire</text>
+<text x="275.0" y="737.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin de l&#x27;organisateur</text>
+<text x="275.0" y="962.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Superviseur</text>
+<text x="1225.0" y="211.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">Gérer les administrateurs</text>
+<text x="1225.0" y="238.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">de la plateforme</text>
+<text x="1225.0" y="311.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Abandonner une dette</text>
+<text x="1225.0" y="338.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">du guichet</text>
+<text x="1225.0" y="411.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Gérer personnel et</text>
+<text x="1225.0" y="438.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">règles de frais</text>
+<text x="1225.0" y="511.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lister et révoquer</text>
+<text x="1225.0" y="538.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">les identifications</text>
+<text x="1225.0" y="624.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Rapprocher les relevés</text>
+<text x="1225.0" y="711.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Demander un dépôt</text>
+<text x="1225.0" y="738.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">d&#x27;espèces</text>
+<text x="1225.0" y="811.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">Choisir la configuration</text>
+<text x="1225.0" y="838.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">de paiement</text>
+<text x="1225.0" y="911.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Voir portefeuille,</text>
+<text x="1225.0" y="938.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">actions du terminal</text>
+<text x="1225.0" y="1011.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lire l&#x27;audit, régler</text>
+<text x="1225.0" y="1038.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">la configuration</text>
+<text x="60" y="1111.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Implémenté, 19 lots approuvés le 09/12/2026, non mergée. Écrans : PLT-10, PLT-11, OPE-13, OPE-15 et ORG-21, OPE-16 et ORG-22, OPE-17, ORG-23, SUP-10, SUP-04 (levée d&#x27;un numéro, import du journal).</text>
+<text x="60" y="1143.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Quatre lectures ou retraits ajoutés au contrat : listPlatformAdmins, revokePlatformAdmin (réauthentification), listKycVerifications, listCashDeposits.</text>
+<text x="60" y="1175.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Transverse : cinq langues complètes, journal d&#x27;audit en panneau avec filtres en listes, listes de choix pour toute valeur connue.</text>
+<text x="60" y="1207.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors périmètre : OPE-14, COM-08, MCH-06, MCH-08, SUP-08 et le libellé libre des configurations de paiement.</text>
+</g>
+</svg>

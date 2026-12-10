@@ -42,5 +42,6 @@
   "revoke.confirm": "Request revocation",
   "revoke.created": "Request created",
   "revoke.createdText": "The revocation is not in effect: it awaits approval by another person.",
-  "revoke.link": "Open the request"
+  "revoke.link": "Open the request",
+  "combo.empty": "No choice available."
 }

@@ -26,6 +26,8 @@ const UPSTREAM_14E = {
   // 14i : un PUT et le seul DELETE du relais (reçu en POST sans corps).
   setRoyaltyContestDelay: 'PUT',
   removeClosedDay: 'DELETE',
+  // 14k : le choix du moyen de paiement d'un événement (PUT du contrat).
+  setEventPspSelection: 'PUT',
 } as const;
 
 const mockToken = getAccessToken as jest.Mock;
@@ -85,7 +87,9 @@ function request(op: string, qs: string, method = 'POST', body: string | null = 
   });
 }
 const idsQs = (op: BffOperation, step = 'BREAKAGE') =>
-  op.pathParams.map((p) => `${p}=${p === 'step' ? step : ID}`).join('&');
+  op.pathParams
+    .map((p) => `${p}=${p === 'step' ? step : (op.enumParams?.[p]?.[0] ?? ID)}`)
+    .join('&');
 
 describe('méthode envoyée à l’API (upstream)', () => {
   it.each(Object.entries(UPSTREAM_14E))(

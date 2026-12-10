@@ -1,8 +1,11 @@
 'use client';
 // COM-06 : journal d'audit. Les filtres partent à l'API ; l'écran ne juge d'aucun droit (l'API borne).
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import { DataTable } from '@/components/data-table';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
@@ -12,17 +15,19 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
-import { ShortId } from '@/features/sales/short-id';
+import { ObjectLabel } from '@/components/object-label';
+import { AUDIT_ACTIONS, AUDIT_OBJECT_TYPES } from '@/generated/audit-codes';
 import { ApiFailure } from '@/lib/api/bff-client';
-import type { Ok } from '@/lib/api/types';
+import { useBoundedItems } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { csvSeparatorFor, downloadCsv, toCsv, type CsvColumn } from '@/lib/csv';
 import { formatDateTime } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { AuditDetail } from './audit-detail';
+import { codeLabel } from './audit-labels';
+import type { AuditRow } from './audit-row';
 import { auditMessages } from './messages';
-
-type AuditRow = Ok<'listAuditEvents'>['data'][number];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KNOWN_ROLES = new Set([
@@ -52,8 +57,164 @@ function dayStartIso(day: string, plusDays = 0): string | undefined {
   return new Date(y, mo - 1, d + plusDays).toISOString();
 }
 
-function pretty(value: unknown): string {
-  return JSON.stringify(value, null, 2);
+/** Listes de choix de l'objet filtré, selon le type d'objet (les autres types : identifiant, justifié). */
+const OBJECT_SOURCES: Readonly<
+  Record<string, { op: 'listEvents' | 'listUsers'; idKey: string; nameKey: string }>
+> = {
+  event: { op: 'listEvents', idKey: 'event_id', nameKey: 'name' },
+  app_user: { op: 'listUsers', idKey: 'user_id', nameKey: 'display_name' },
+};
+
+const identity = (o: ComboboxOption): ComboboxOption => o;
+
+interface Choice {
+  id: string;
+  name: string;
+}
+const toChoiceOption = (c: Choice): ComboboxOption => ({
+  value: c.id,
+  label: c.name ? `${c.name} · ${c.id.slice(0, 8)}` : c.id.slice(0, 8),
+  hint: c.id.slice(0, 8),
+});
+
+/** Lecture bornée d'un objet du prestataire, mise en liste de choix (aucune lecture sans droit ni prestataire). */
+function useChoices(
+  op: 'listEvents' | 'listUsers',
+  idKey: string,
+  nameKey: string,
+  enabled: boolean,
+): { options: ComboboxOption[]; loading: boolean; failed: boolean } {
+  const { operatorId } = useStaff();
+  const query = useBoundedItems<Record<string, unknown>>(
+    op,
+    { operator_id: operatorId },
+    { enabled },
+  );
+  const choices = useMemo<Choice[]>(
+    () =>
+      (query.data?.items ?? []).flatMap((item) => {
+        const id = item[idKey];
+        const name = item[nameKey];
+        return typeof id === 'string' && id
+          ? [{ id, name: typeof name === 'string' ? name : '' }]
+          : [];
+      }),
+    [query.data, idKey, nameKey],
+  );
+  const options = useOptionsFrom(choices, toChoiceOption);
+  return { options, loading: enabled && query.isLoading, failed: enabled && query.isError };
+}
+
+function ChoiceFilter({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  loading = false,
+  error = null,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange(v: string): void;
+  options: readonly ComboboxOption[];
+  loading?: boolean;
+  error?: string | null;
+}) {
+  const t = useT(auditMessages);
+  const all = useMemo<ComboboxOption[]>(
+    () => [{ value: '', label: t('filter.all') }, ...options],
+    [options, t],
+  );
+  return (
+    <div className="w-64">
+      <Combobox
+        id={id}
+        label={label}
+        options={all}
+        value={value}
+        onChange={(v) => onChange(v ?? '')}
+        loading={loading}
+        error={error}
+        emptyText={t('filter.noChoice')}
+        searchable
+      />
+    </div>
+  );
+}
+
+function ActorFilter({ value, onChange }: { value: string; onChange(v: string): void }) {
+  const t = useT(auditMessages);
+  const { operatorId, can } = useStaff();
+  // Plateforme (aucun prestataire) ou sans droit de lire les personnes : identifiant saisi, validé (UUID).
+  const listed = operatorId !== '' && can('listUsers');
+  const users = useChoices('listUsers', 'user_id', 'display_name', listed);
+  if (!listed) {
+    return (
+      <div>
+        <Label htmlFor="audit-actor">{t('filter.actor')}</Label>
+        <Input id="audit-actor" value={value} onChange={(e) => onChange(e.target.value)} />
+      </div>
+    );
+  }
+  return (
+    <ChoiceFilter
+      id="audit-actor"
+      label={t('filter.actorPick')}
+      value={value}
+      onChange={onChange}
+      options={users.options}
+      loading={users.loading}
+      error={users.failed ? t('filter.listError') : null}
+    />
+  );
+}
+
+function ObjectFilter({
+  objectType,
+  value,
+  onChange,
+}: {
+  objectType: string;
+  value: string;
+  onChange(v: string): void;
+}) {
+  const t = useT(auditMessages);
+  const { operatorId, can } = useStaff();
+  const source = OBJECT_SOURCES[objectType];
+  const listed = Boolean(source) && operatorId !== '' && can(source!.op);
+  const choices = useChoices(
+    source?.op ?? 'listEvents',
+    source?.idKey ?? '',
+    source?.nameKey ?? '',
+    listed,
+  );
+  if (!listed) {
+    // Type sans lecture de nom (partie, terminal, lot…) : identifiant exact, saisi tel quel.
+    return (
+      <div>
+        <Label htmlFor="audit-object-id">{t('filter.objectId')}</Label>
+        <Input
+          id="audit-object-id"
+          maxLength={128}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
+    );
+  }
+  return (
+    <ChoiceFilter
+      id="audit-object-id"
+      label={t('filter.objectPick')}
+      value={value}
+      onChange={onChange}
+      options={choices.options}
+      loading={choices.loading}
+      error={choices.failed ? t('filter.listError') : null}
+    />
+  );
 }
 
 export function AuditScreen() {
@@ -64,23 +225,39 @@ export function AuditScreen() {
   );
 }
 
+const EMPTY_DRAFT = { from: '', to: '', actor: '', action: '', objectType: '', objectId: '' };
+
 function AuditList() {
   const t = useT(auditMessages);
   const tc = useCommonT();
   const locale = useLocale();
   const { roles } = useStaff();
-  const [draft, setDraft] = useState({
-    from: '',
-    to: '',
-    actor: '',
-    action: '',
-    objectType: '',
-    objectId: '',
-  });
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [filters, setFilters] = useState<Filters>({});
   const [actorInvalid, setActorInvalid] = useState(false);
-  const set = (k: keyof typeof draft) => (e: { target: { value: string } }) =>
-    setDraft((d) => ({ ...d, [k]: e.target.value }));
+  const [detail, setDetail] = useState<AuditRow | null>(null);
+  const set = (k: keyof typeof draft) => (v: string) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const actionChoices = useMemo<ComboboxOption[]>(
+    () =>
+      AUDIT_ACTIONS.map((a) => ({
+        value: a.code,
+        label: codeLabel(t, 'action', a.code),
+        hint: a.code,
+      })),
+    [t],
+  );
+  const typeChoices = useMemo<ComboboxOption[]>(
+    () =>
+      AUDIT_OBJECT_TYPES.map((o) => ({
+        value: o.code,
+        label: codeLabel(t, 'objectType', o.code),
+        hint: o.code,
+      })),
+    [t],
+  );
+  const sortedActions = useOptionsFrom(actionChoices, identity);
+  const sortedTypes = useOptionsFrom(typeChoices, identity);
 
   const list = useCursorList<AuditRow>('listAuditEvents', { ...filters }, { limit: 50 });
   const firstLoad = list.loading && list.items.length === 0;
@@ -94,8 +271,8 @@ function AuditList() {
     { header: t('col.date'), value: (r) => formatDateTime(r.occurred_at, undefined, locale) },
     { header: t('col.actor'), value: (r) => r.actor_id ?? t('actor.operations') },
     { header: t('col.role'), value: (r) => roleLabel(r.actor_role) },
-    { header: t('col.action'), value: (r) => r.action },
-    { header: t('col.objectType'), value: (r) => r.object_type },
+    { header: t('col.action'), value: (r) => codeLabel(t, 'action', r.action) },
+    { header: t('col.objectType'), value: (r) => codeLabel(t, 'objectType', r.object_type) },
     { header: t('col.objectId'), value: (r) => r.object_id },
     { header: t('col.origin'), value: (r) => r.origin },
   ];
@@ -146,46 +323,44 @@ function AuditList() {
             from: dayStartIso(draft.from),
             to: dayStartIso(draft.to, 1),
             actor_id: actor || undefined,
-            action: draft.action.trim() || undefined,
-            object_type: draft.objectType.trim() || undefined,
+            action: draft.action || undefined,
+            object_type: draft.objectType || undefined,
             object_id: draft.objectId.trim() || undefined,
           });
         }}
       >
-        <div>
-          <Label htmlFor="audit-from">{t('filter.from')}</Label>
-          <Input id="audit-from" type="date" value={draft.from} onChange={set('from')} />
-        </div>
-        <div>
-          <Label htmlFor="audit-to">{t('filter.to')}</Label>
-          <Input id="audit-to" type="date" value={draft.to} onChange={set('to')} />
-        </div>
-        <div>
-          <Label htmlFor="audit-actor">{t('filter.actor')}</Label>
-          <Input id="audit-actor" value={draft.actor} onChange={set('actor')} />
-        </div>
-        <div>
-          <Label htmlFor="audit-action">{t('filter.action')}</Label>
-          <Input id="audit-action" maxLength={64} value={draft.action} onChange={set('action')} />
-        </div>
-        <div>
-          <Label htmlFor="audit-object-type">{t('filter.objectType')}</Label>
-          <Input
-            id="audit-object-type"
-            maxLength={64}
-            value={draft.objectType}
-            onChange={set('objectType')}
-          />
-        </div>
-        <div>
-          <Label htmlFor="audit-object-id">{t('filter.objectId')}</Label>
-          <Input
-            id="audit-object-id"
-            maxLength={128}
-            value={draft.objectId}
-            onChange={set('objectId')}
-          />
-        </div>
+        <DateField
+          id="audit-from"
+          label={t('filter.from')}
+          value={draft.from || null}
+          onChange={(v) => set('from')(v ?? '')}
+        />
+        <DateField
+          id="audit-to"
+          label={t('filter.to')}
+          value={draft.to || null}
+          onChange={(v) => set('to')(v ?? '')}
+        />
+        <ActorFilter value={draft.actor} onChange={set('actor')} />
+        <ChoiceFilter
+          id="audit-action"
+          label={t('filter.action')}
+          value={draft.action}
+          onChange={set('action')}
+          options={sortedActions}
+        />
+        <ChoiceFilter
+          id="audit-object-type"
+          label={t('filter.objectType')}
+          value={draft.objectType}
+          onChange={(v) => setDraft((d) => ({ ...d, objectType: v, objectId: '' }))}
+          options={sortedTypes}
+        />
+        <ObjectFilter
+          objectType={draft.objectType}
+          value={draft.objectId}
+          onChange={set('objectId')}
+        />
         <Button type="submit" variant="secondary">
           {t('filter.apply')}
         </Button>
@@ -194,7 +369,7 @@ function AuditList() {
             type="button"
             variant="ghost"
             onClick={() => {
-              setDraft({ from: '', to: '', actor: '', action: '', objectType: '', objectId: '' });
+              setDraft(EMPTY_DRAFT);
               setFilters({});
               setActorInvalid(false);
             }}
@@ -230,14 +405,38 @@ function AuditList() {
               key: 'actor',
               header: t('col.actor'),
               cell: (r) =>
-                r.actor_id ? <ShortId id={r.actor_id} /> : <span>{t('actor.operations')}</span>,
+                r.actor_id ? (
+                  <ObjectLabel type="user" id={r.actor_id} />
+                ) : (
+                  <span>{t('actor.operations')}</span>
+                ),
             },
             { key: 'role', header: t('col.role'), cell: (r) => roleLabel(r.actor_role) },
-            { key: 'action', header: t('col.action'), cell: (r) => r.action },
-            { key: 'objectType', header: t('col.objectType'), cell: (r) => r.object_type ?? '' },
+            {
+              key: 'action',
+              header: t('col.action'),
+              cell: (r) => <span title={r.action}>{codeLabel(t, 'action', r.action)}</span>,
+            },
+            {
+              key: 'objectType',
+              header: t('col.objectType'),
+              cell: (r) => (
+                <span title={r.object_type ?? undefined}>
+                  {codeLabel(t, 'objectType', r.object_type)}
+                </span>
+              ),
+            },
             { key: 'objectId', header: t('col.objectId'), cell: (r) => r.object_id ?? '' },
             { key: 'origin', header: t('col.origin'), cell: (r) => r.origin ?? '' },
-            { key: 'detail', header: t('col.detail'), cell: (r) => <Detail row={r} /> },
+            {
+              key: 'detail',
+              header: t('col.detail'),
+              cell: (r) => (
+                <Button type="button" variant="ghost" size="sm" onClick={() => setDetail(r)}>
+                  {t('detail.show')}
+                </Button>
+              ),
+            },
           ]}
         />
       ) : null}
@@ -245,46 +444,7 @@ function AuditList() {
       {!list.hasMore && !list.error && !firstLoad && list.items.length > 0 ? (
         <p className="mt-4 text-center text-sm text-ink3">{t('end')}</p>
       ) : null}
+      <AuditDetail row={detail} onClose={() => setDetail(null)} />
     </>
-  );
-}
-
-/** Avant et après rendus comme texte (échappé par React), rien de caché ni de réinterprété. */
-function Detail({ row }: { row: AuditRow }) {
-  const t = useT(auditMessages);
-  return (
-    <details>
-      <summary className="cursor-pointer text-sm underline">{t('detail.show')}</summary>
-      <dl className="mt-2 space-y-2 text-xs">
-        <div>
-          <dt className="font-semibold">{t('detail.before')}</dt>
-          <dd>
-            <pre className="overflow-x-auto whitespace-pre-wrap font-mono">
-              {row.before == null ? t('detail.none') : pretty(row.before)}
-            </pre>
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold">{t('detail.after')}</dt>
-          <dd>
-            <pre className="overflow-x-auto whitespace-pre-wrap font-mono">
-              {row.after == null ? t('detail.none') : pretty(row.after)}
-            </pre>
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold">{t('detail.approver')}</dt>
-          <dd className="font-mono">{row.approver_id ?? t('detail.none')}</dd>
-        </div>
-        <div>
-          <dt className="font-semibold">{t('detail.requestId')}</dt>
-          <dd className="font-mono">{row.request_id ?? t('detail.none')}</dd>
-        </div>
-        <div>
-          <dt className="font-semibold">{t('detail.auditId')}</dt>
-          <dd className="font-mono">{row.audit_id}</dd>
-        </div>
-      </dl>
-    </details>
   );
 }

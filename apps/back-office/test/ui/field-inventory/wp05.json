@@ -1,0 +1,10 @@
+[
+  { "screen": "PLT-10", "file": "src/features/superadmins/create-admin-dialog.tsx", "field": "display_name", "nature": "texte-libre", "control": "libre", "source": "createPlatformAdmin", "justification": "Nom d'une personne nouvelle, aucune liste possible." },
+  { "screen": "PLT-10", "file": "src/features/superadmins/create-admin-dialog.tsx", "field": "issuer", "nature": "identifiant", "control": "libre", "source": "createPlatformAdmin", "justification": "Émetteur d'identité de la personne, fourni par le serveur d'identité (aucune lecture ne le liste)." },
+  { "screen": "PLT-10", "file": "src/features/superadmins/create-admin-dialog.tsx", "field": "subject", "nature": "identifiant", "control": "libre", "source": "createPlatformAdmin", "justification": "Identifiant de connexion d'une personne nouvelle, fourni par le serveur d'identité." },
+  { "screen": "PLT-10", "file": "src/features/superadmins/create-admin-dialog.tsx", "field": "email", "nature": "texte-libre", "control": "libre", "source": "createPlatformAdmin", "justification": "Adresse d'une personne nouvelle, aucune liste possible." },
+  { "screen": "PLT-10", "file": "src/features/superadmins/create-admin-dialog.tsx", "field": "phone", "nature": "texte-libre", "control": "libre", "source": "createPlatformAdmin", "justification": "Téléphone d'une personne nouvelle, aucune liste possible." },
+  { "screen": "PLT-11", "file": "src/features/desk-debt/desk-debt-screen.tsx", "field": "operator_id", "nature": "identifiant", "control": "liste", "source": "listOperators", "justification": null },
+  { "screen": "PLT-11", "file": "src/features/desk-debt/desk-debt-screen.tsx", "field": "event_id", "nature": "identifiant", "control": "liste", "source": "listEvents", "justification": null },
+  { "screen": "PLT-11", "file": "src/features/desk-debt/desk-debt-screen.tsx", "field": "reason", "nature": "texte-libre", "control": "libre", "source": "requestDeskDebtWriteoff", "justification": "Motif rédigé par la personne, consigné dans la demande d'approbation." }
+]

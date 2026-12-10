@@ -1,0 +1,257 @@
+schema_version: 1
+mission_id: 01M9DCFYATT527KAXM38JQV7CX
+mission_slug: back-office-finition-01M9DCFY
+mission_number: 24
+friendly_name: Back-office, finition (14k)
+mission_type: software-dev
+target_branch: feat/back-office-finition
+created_at: '2026-12-09T20:30:08.192455+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-09T20:30:08.192455+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped:
+- id: h-001
+  category: implementation
+  summary: WP01 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-002
+  category: implementation
+  summary: WP02 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-003
+  category: implementation
+  summary: WP03 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-004
+  category: implementation
+  summary: WP04 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-005
+  category: implementation
+  summary: WP05 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-006
+  category: implementation
+  summary: WP07 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-007
+  category: implementation
+  summary: WP08 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-008
+  category: implementation
+  summary: WP10 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-009
+  category: implementation
+  summary: WP13 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-010
+  category: implementation
+  summary: WP14 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-011
+  category: implementation
+  summary: WP16 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-012
+  category: implementation
+  summary: WP17 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-013
+  category: implementation
+  summary: WP18 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-014
+  category: implementation
+  summary: WP19 completed without rejection cycles
+  evidence_refs:
+  - e-024
+not_helpful:
+- id: n-006
+  category: doc
+  summary: analysis-report.md records 7 finding(s)
+  evidence_refs:
+  - e-030
+  details: The analysis-report.md artifact for this mission records 7 finding(s) in its structured frontmatter. Review
+    them to understand documented issues and decisions.
+- id: n-001
+  category: review_loop
+  summary: WP06 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-025
+  details: WP WP06 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-002
+  category: review_loop
+  summary: WP09 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-026
+  details: WP WP09 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-003
+  category: review_loop
+  summary: WP11 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-027
+  details: WP WP11 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-004
+  category: review_loop
+  summary: WP12 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-028
+  details: WP WP12 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-005
+  category: review_loop
+  summary: WP15 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-029
+  details: WP WP15 was sent back to an earlier lane with documented review feedback 1 time(s).
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP01-fondations-front.md
+- id: e-006
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP02-contrat-relais.md
+- id: e-007
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP03-api-admins-plateforme.md
+- id: e-008
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP04-api-identifications-depots.md
+- id: e-009
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP05-ecrans-plateforme.md
+- id: e-010
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP06-ecrans-prestataire.md
+- id: e-011
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP07-ecrans-identifications-depots.md
+- id: e-012
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP08-ecrans-rapprochement.md
+- id: e-013
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP09-ecrans-superviseur.md
+- id: e-014
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP10-psp.md
+- id: e-015
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP11-audit.md
+- id: e-016
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP12-configurations.md
+- id: e-017
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP13-menu-serveur-erreurs.md
+- id: e-018
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP14-inventaire-a.md
+- id: e-019
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP15-inventaire-b.md
+- id: e-020
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP16-traductions-es.md
+- id: e-021
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP17-traductions-it.md
+- id: e-022
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP18-traductions-pt.md
+- id: e-023
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/tasks/WP19-cloture.md
+- id: e-024
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/status.events.jsonl
+- id: e-025
+  kind: event_range
+  path: kitty-specs/back-office-finition-01M9DCFY/status.events.jsonl
+  range: 01M9DNM6TXN2MN0WAY41AW4148
+- id: e-026
+  kind: event_range
+  path: kitty-specs/back-office-finition-01M9DCFY/status.events.jsonl
+  range: 01M9DNVJNFV0TD3X3ZPCF89S55
+- id: e-027
+  kind: event_range
+  path: kitty-specs/back-office-finition-01M9DCFY/status.events.jsonl
+  range: 01M9DMCE56DNGQD4QEMN425F0S
+- id: e-028
+  kind: event_range
+  path: kitty-specs/back-office-finition-01M9DCFY/status.events.jsonl
+  range: 01M9DM6DKBNZ6VRKB44XC4B48T
+- id: e-029
+  kind: event_range
+  path: kitty-specs/back-office-finition-01M9DCFY/status.events.jsonl
+  range: 01M9DPHWNQ2NEQBA0ADNWS3EXR
+- id: e-030
+  kind: file
+  path: kitty-specs/back-office-finition-01M9DCFY/analysis-report.md
+generator_version: '1.0'
+provenance_history: []

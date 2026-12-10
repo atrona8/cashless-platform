@@ -31,5 +31,6 @@
   "status.enable": "Re-enable",
   "status.disable.summary": "The vendor will no longer be able to open a session and their open sessions will be closed.",
   "status.enable.summary": "The vendor will be able to open a session again. If locked, only a new PIN unlocks them.",
-  "status.stale": "The vendor state has changed: the list was reloaded."
+  "status.stale": "The vendor state has changed: the list was reloaded.",
+  "combo.empty": "No choice available."
 }

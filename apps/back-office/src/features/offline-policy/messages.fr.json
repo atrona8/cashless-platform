@@ -44,5 +44,6 @@
   "save": "Enregistrer",
   "saved": "Politique enregistrée. Valeurs relues ci-dessus.",
   "request.created": "Demande créée, en attente d'une seconde personne",
-  "request.open": "Ouvrir la demande"
+  "request.open": "Ouvrir la demande",
+  "combo.empty": "Aucun choix disponible."
 }

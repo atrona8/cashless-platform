@@ -10,12 +10,12 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { JURISDICTION_MESSAGES, enumLabel } from './messages';
+import { countryOptions } from './reference-options';
 import { ProfileForm } from './profile-form';
 import type { Profile } from './profile-write';
 import { useQueryClient } from '@tanstack/react-query';
@@ -54,17 +54,15 @@ function List() {
           ) : undefined
         }
       />
-      <div className="mb-4 max-w-xs">
-        <Label htmlFor="jur-filter">{t('list.filter')}</Label>
-        <Input
+      <div className="mb-4 w-64">
+        <Combobox
           id="jur-filter"
+          label={t('list.filter')}
+          options={[{ value: '', label: t('list.filter.all') }, ...countryOptions(locale)]}
           value={filter}
-          maxLength={2}
-          onChange={(e) => setFilter(e.target.value.toUpperCase().slice(0, 2))}
+          onChange={(v) => setFilter(v ?? '')}
+          emptyText={t('combo.empty')}
         />
-        {filter !== '' && !country ? (
-          <div className="mt-1 text-xs text-ink3">{t('list.filter.invalid')}</div>
-        ) : null}
       </div>
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (

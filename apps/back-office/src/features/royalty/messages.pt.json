@@ -68,5 +68,6 @@
   "delay.confirmed": "confirmado",
   "delay.confirmBy": "A confirmar antes de {date}",
   "delay.saved": "Prazo guardado.",
-  "delay.invalid": "Introduza um número inteiro de 1 a 90."
+  "delay.invalid": "Introduza um número inteiro de 1 a 90.",
+  "combo.empty": "Nenhuma opção disponível."
 }

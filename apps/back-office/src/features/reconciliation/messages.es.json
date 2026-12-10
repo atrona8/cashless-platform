@@ -1,0 +1,10 @@
+{
+  "title": "Conciliación",
+  "event": "Evento",
+  "event.pick": "Elija un evento para conciliar su libro mayor.",
+  "event.empty": "Ningún evento.",
+  "event.loading": "Cargando el evento…",
+  "tabs.label": "Secciones de la conciliación",
+  "tab.reconciliation": "Extracto y conciliación",
+  "tab.balances": "Saldos restantes"
+}

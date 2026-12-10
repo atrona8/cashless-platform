@@ -66,5 +66,6 @@
   "call.close.conflict": "Esta llamada no la atiende usted: no se puede cerrar.",
   "call.readonly": "Solo lectura: solo un supervisor puede atender o cerrar una llamada.",
   "call.link.terminal": "Ver el terminal",
-  "call.link.blocked": "Ver el personal bloqueado"
+  "call.link.blocked": "Ver el personal bloqueado",
+  "combo.empty": "No hay ninguna opción disponible."
 }

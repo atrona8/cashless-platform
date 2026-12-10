@@ -5,6 +5,7 @@ import { ReauthPrompt } from '@/components/reauth-prompt';
 import { WriteDialog } from '@/components/write-dialog';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { bffPost } from '@/lib/api/bff-client';
@@ -142,16 +143,12 @@ export function RoyaltyPaymentDialog({
         <p className="text-sm text-ink2">
           {t('pay.summary', { ...words, event: line.event_name })}
         </p>
-        <div className="space-y-1">
-          <Label htmlFor="royalty-paid-on">{t('pay.date')}</Label>
-          <Input
-            id="royalty-paid-on"
-            type="date"
-            value={paidOn}
-            disabled={pending}
-            onChange={(e) => setPaidOn(e.target.value)}
-          />
-        </div>
+        <DateField
+          id="royalty-paid-on"
+          label={t('pay.date')}
+          value={paidOn || null}
+          onChange={(v) => setPaidOn(v ?? '')}
+        />
         <div className="space-y-1">
           <Label htmlFor="royalty-reference">{t('pay.reference')}</Label>
           <Input

@@ -56,6 +56,16 @@ beforeEach(() => {
 });
 afterAll(() => consoleSpies.forEach((s) => s.mockRestore()));
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  const box = screen.getByRole('combobox', { name });
+  await userEvent.click(box);
+  // La liste n'affiche que les 100 premiers résultats : on filtre en tapant le nom.
+  if (!box.hasAttribute('readonly'))
+    await userEvent.type(box, option instanceof RegExp ? option.source : option);
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 async function openForm() {
   const r = renderWithShell(<SearchScreen />);
   await userEvent.click(await screen.findByRole('button', { name: 'Identifier' }));
@@ -63,8 +73,8 @@ async function openForm() {
 }
 
 async function fill(over: { country?: string; last4?: string; date?: string } = {}) {
-  await userEvent.selectOptions(screen.getByLabelText('Type de pièce'), 'PASSPORT');
-  await userEvent.type(screen.getByLabelText(/Pays de délivrance/), over.country ?? 'sn');
+  await pick('Type de pièce', 'Passeport');
+  await pick(/Pays de délivrance/, over.country ?? /Sénégal/);
   const last4 = over.last4 ?? 'ab12';
   if (last4) await userEvent.type(screen.getByLabelText(/4 derniers caractères/), last4);
   await userEvent.type(screen.getByLabelText(/Date d'expiration/), over.date ?? '2099-12-31');
@@ -86,7 +96,7 @@ describe('identification', () => {
     post.mockResolvedValue(created);
     const { queryClient } = await openForm();
     await fill();
-    expect(screen.getByLabelText(/Pays de délivrance/)).toHaveValue('SN');
+    expect(screen.getByRole('combobox', { name: /Pays de délivrance/ })).toHaveValue('Sénégal');
     await userEvent.click(screen.getByRole('button', { name: SEND }));
     expect(await screen.findByText('Identification enregistrée')).toBeInTheDocument();
     expect(post).toHaveBeenCalledTimes(1);
@@ -114,7 +124,7 @@ describe('identification', () => {
     // Formulaire rouvert : champs vides.
     await userEvent.click(screen.getByRole('button', { name: 'Identifier' }));
     expect(screen.getByLabelText(/4 derniers caractères/)).toHaveValue('');
-    expect(screen.getByLabelText(/Pays de délivrance/)).toHaveValue('');
+    expect(screen.getByRole('combobox', { name: /Pays de délivrance/ })).toHaveValue('');
   });
 
   it('limite id_last4 à 4 caractères majuscules et bloque les champs vides', async () => {
@@ -135,10 +145,9 @@ describe('identification', () => {
     expect(screen.getByText(/1 à 4 caractères/)).toBeInTheDocument();
   });
 
-  it('normalise « sen » à 2 lettres et refuse une date impossible', async () => {
+  it('refuse une date impossible', async () => {
     await openForm();
-    await fill({ country: 'sen', date: '2099-02-31' });
-    expect(screen.getByLabelText(/Pays de délivrance/)).toHaveValue('SE');
+    await fill({ date: '2099-02-31' });
     await userEvent.click(screen.getByRole('button', { name: SEND }));
     expect(post).not.toHaveBeenCalled();
     expect(screen.getByText(/Date invalide/)).toBeInTheDocument();
@@ -222,8 +231,8 @@ describe('identification', () => {
     post.mockRejectedValueOnce(new ApiFailure({ status: 422, code: 'ACCOUNT_REQUIRED' }));
     renderWithShell(<SearchScreen />, { locale: 'en' });
     await userEvent.click(await screen.findByRole('button', { name: 'Identify' }));
-    await userEvent.selectOptions(screen.getByLabelText('Document type'), 'PASSPORT');
-    await userEvent.type(screen.getByLabelText(/Issuing country/), 'SN');
+    await pick('Document type', 'Passport');
+    await pick(/Issuing country/, /Senegal/);
     await userEvent.type(screen.getByLabelText(/Last 4 characters/), LAST4);
     await userEvent.type(screen.getByLabelText(/Expiry date/), '2099-12-31');
     await userEvent.click(screen.getByRole('button', { name: 'Save identification' }));

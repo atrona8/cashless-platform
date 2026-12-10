@@ -18,6 +18,7 @@ import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
+import { MISSION_14K_OPERATIONS } from '../../support/mission-14k-operations';
 import {
   MISSION_14I_OPERATIONS,
   MISSION_14I_STAFF_OPERATIONS,
@@ -101,6 +102,7 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_11B_OPERATIONS,
     ...MISSION_14H_OPERATIONS,
     ...MISSION_14I_STAFF_OPERATIONS,
+    ...MISSION_14K_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -169,13 +171,15 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
       )
     )[0]!;
 
-  it('garde : 11 opérations (11b), 6 (14h) et 19 (14i, dont 16 du personnel), toutes déclarées dans le contrat, aucun cas orphelin', () => {
+  it('garde : 11 opérations (11b), 6 (14h), 19 (14i, dont 16 du personnel) et 2 (14k), toutes déclarées dans le contrat, aucun cas orphelin', () => {
     expect(MISSION_11B_OPERATIONS).toHaveLength(11);
     expect(new Set(MISSION_11B_OPERATIONS).size).toBe(11);
     expect(MISSION_11B_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS).toHaveLength(6);
     expect(MISSION_14I_OPERATIONS).toHaveLength(19);
-    expect(new Set(swept).size).toBe(33);
+    expect(MISSION_14K_OPERATIONS).toHaveLength(2);
+    expect(MISSION_14K_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(35);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);

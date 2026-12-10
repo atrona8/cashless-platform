@@ -43,5 +43,6 @@
   "filter.allPos": "All",
   "filter.allVendors": "All",
   "filter.posPartial": "Point of sale list is partial.",
-  "filter.vendorPartial": "Vendor list is partial."
+  "filter.vendorPartial": "Vendor list is partial.",
+  "combo.empty": "No choice available."
 }

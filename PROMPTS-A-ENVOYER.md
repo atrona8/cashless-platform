@@ -1701,9 +1701,18 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 14k — Back-office, finition : écrans des opérations déjà servies, cinq langues, listes de choix (14k et 14l fusionnées par le porteur le 09/12/2026)
 
-> Dépend de : 14h et 14i dans `main` (PR #48, #49, 09/12/2026) ; PR #50 (cliquet des traductions). Front seul, sans ajout
-> au contrat sauf décision du porteur au specify (voir C, filtres du journal d'audit). Ancienne mission 14l absorbée :
-> une seule mission, une seule branche, une seule PR.
+> Dépend de : 14h et 14i dans `main` (PR #48, #49, 09/12/2026) ; PR #50 (cliquet des traductions). Ancienne
+> mission 14l absorbée : une seule mission, une seule branche, une seule PR. Mission `back-office-finition-01M9DCFY`,
+> branche `feat/back-office-finition` (specify `f2832d3e8`, 09/12/2026).
+> **Contrat élargi au plan (décision du porteur du 09/12/2026, DM `01M9DD8DCXEVPTDNM68BQWG8GN`)** : quatre opérations
+> ajoutées pour les écrans sans lecture : `listPlatformAdmins` et `revokePlatformAdmin` (`PLATFORM_ADMIN` ; retrait
+> avec réauthentification, refus sur soi et sur le dernier administrateur), `listKycVerifications` (`OPERATOR_ADMIN` de
+> son prestataire, `ORGANIZER_ADMIN` d'un événement de son organisateur ; champs du schéma existant, 4 derniers
+> caractères de la pièce seulement), `listCashDeposits` (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, grand livre de leur
+> portée). Élargissement de lecture accepté (règle 1) : OP + ADR + tests de borne par le lot du contrat. Décisions du
+> specify : listes d'audit générées du code, copie du catalogue des réglages tenue par un test, traductions relues par
+> un agent (relecture native en point ouvert), configurations PSP distinguées par les champs existants ;
+> `@axe-core/playwright` en dépendance de développement (DM `01M9DDQSB634H728VW9ED8KWXX`).
 >
 > **A. Écrans des opérations déjà servies** (ex-14k, inventaire du 08/12/2026, `docs/maquettes-backoffice-v2/carte-ecrans.md`) :
 > PLT-10 (`grantRole`, `revokeRole` à la portée plateforme), PLT-11 (`getDeskDebt`, `requestDeskDebtWriteoff`), OPE-13,
@@ -1771,28 +1780,129 @@ vendeurs et le catalogue : la mission les ajoute.
 > Inventaire tenu dans la mission et relu par un agent distinct ; un test empêche de réintroduire un champ texte libre
 > sur un paramètre `enum` du contrat.
 >
-> **Sécurité** : aucun ajout au contrat ni élargissement de `x-roles` sans décision du porteur ; une liste ne montre
+> **Sécurité** : aucun ajout au contrat ni élargissement de `x-roles` au-delà des quatre lectures décidées au plan ; une liste ne montre
 > que ce que la lecture rend au rôle (aucun droit nouveau) ; écritures avec réauthentification et approbation à deux
 > là où le contrat les exige ; aucune donnée personnelle de festivalier au-delà de ce que l'opération rend ;
 > traductions sans HTML.
 
-- [ ] /spec-kitty.specify Back-office, finition : pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11,
+- [x] /spec-kitty.specify Back-office, finition : pages des écrans v2.1 dont les opérations existent (PLT-10, PLT-11,
   OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10), actions du détail d'un terminal (SUP-04) et
   choix de la configuration PSP de l'événement ; cinq
   langues complètes (écrans, menu, énumérations, pages serveur, messages par code d'erreur ; dette
   `i18n-dette.json` vidée, es, it, pt obligatoires) ; journal d'audit : détail en panneau lisible et filtres en
   listes ; formulaire des configurations guidé par le catalogue des réglages ; tout champ à valeur connue en
-  liste de choix (inventaire complet), front seul.
+  liste de choix (inventaire complet), front seul. (fait le 09/12/2026, `f2832d3e8`)
+- [x] /spec-kitty.plan (09/12/2026 : contrat élargi de quatre lectures, voir ci-dessus)
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission back-office-finition-01M9DCFY
+- [ ] /spec-kitty.review --mission back-office-finition-01M9DCFY
+- [ ] /spec-kitty.accept --mission back-office-finition-01M9DCFY
+- [ ] spec-kitty consolidate --mission back-office-finition-01M9DCFY
+
+> **Reports de la 14k à la consolidation (règle 3, 09/12/2026)** : ADR-330 et OP-N297 (lectures élargies, tests de
+> borne : isolement et `x-roles`, base de stabilité du contrat) ; OP-N298 (relecture native es, it, pt : mission 13) ;
+> OP-N299 (relecture humaine) ; ADR-331 et OP-N300 (plafond du relais à 256 Kio pour `importDeviceJournal`, test
+> `apps/back-office/test/server/bff/route-write.test.ts` : mission 13) ; OP-N301 (devise du plafond de remboursement en
+> espèces au niveau prestataire : aucune source au contrat). Limite fonctionnelle de WP09 : numéro manquant saisi à la
+> main par le superviseur (gardée par le porteur). `limit` hors plage : `400` gardé, description du contrat alignée
+> (09/12/2026). **WP20** (cohérence écrans et règles de l'API, hors runtime, décision du porteur du 09/12/2026) : audit
+> fait, corrections après consolidation, relecture distincte ; voir `docs/passation-bo14k/wp20-coherence-droits.md`.
+> **Fichiers à faire relire par une personne (règle 4)** : WP03 migration `0115_backoffice_finition.sql`,
+> `post-roles.sql` § 21, `platform-admins.service.ts` ; WP04 `kyc-list.service.ts`, `cash-deposit-list.service.ts` et
+> leurs contrôleurs ; WP05 `create-admin-dialog.tsx`, `revoke-admin-dialog.tsx` ; WP06 `grantRole`
+> (`operator-admins-screen.tsx`) ; WP07 `features/identity-checks/*`, `features/cash-deposits/amount.ts` ; WP09 plafond
+> 256 Kio ; WP13 `app/api/bff/[operation]/route.ts`, `app/auth/reauth/done/route.ts` ; WP15 `kyc-form.tsx`,
+> `email-settings-form.tsx`.
+
+---
+
+## Mission 14m — Back-office, écrans manquants et partiels restants (décisions du porteur du 09/12/2026)
+
+> Dépend de : 14k dans `main` (à démarrer après sa fusion). Slug à reporter au specify. Reprend les écrans laissés « à
+> reposer au porteur » (OP-N288) et les partiels de la carte des écrans. Restent rattachés ailleurs : OPE-12 (mission
+> H), COM-06 lecture croisée de l'audit (mission P), ORG-12 code d'activation (mission E).
+>
+> **Règles du porteur (CLAUDE.md, 13/10/2026), à rappeler à chaque lot** : (1) tout écart qui affaiblit la sécurité est
+> soumis au porteur AVANT d'être codé ; (2) aucun faux en production ; (3) tout écart accepté a une entrée dans
+> `docs/POINTS_OUVERTS.md`, un ADR dans `docs/DECISIONS_ADR.md`, un test qui échoue si la limite s'élargit, et un report
+> ici et dans `PRD.md` ; (4) la revue post-fusion liste les écarts ouverts et signale les fichiers à faire relire par
+> une personne (droits de la base, `x-roles`, cryptographie).
+>
+> **Écarts acceptés au cadrage (règle 1)** : (a) OPE-14, nouveau droit de `OPERATOR_ADMIN` sur un portefeuille contesté
+> (déblocage à deux, `ORGANIZER_ADMIN` le perd) : ADR, OP si limite, test de non-élargissement (seul `OPERATOR_ADMIN`,
+> seconde personne obligatoire), SPEC ou contrat corrigé ; (b) MCH-07, lecture élargie à `MERCHANT_ADMIN` des seuls
+> versements dont il est bénéficiaire : ADR et test d'isolement ; (c) MCH-08, si une lecture limitée à son commerce est
+> ajoutée : écart de lecture consigné. Tout autre écart : au porteur avant code.
+>
+> **Hérité de la 14k (revue post-fusion du 10/12/2026)** : OP-N302, règles de l'API recopiées par l'écran (WP20) sans
+> test de dérive (`approvals/action-roles.ts`, droits à versement sur une page) ; tout nouvel écran qui masque une
+> action selon une règle de l'API la prend dans la même source et ajoute le test de dérive. Dialogues modaux :
+> `useModalFocus` (`components/ui/use-modal-focus.ts`) ou `WriteDialog`, jamais un dialogue sans piège de focus.
+>
+> **1. COM-08 Notifications** : rappels de clôture et escalades seulement (maquette v2.1). Canal : back-office (cloche,
+> liste, lu ou non lu par personne), plus e-mail et SMS. Opérations à ajouter au contrat (lecture des notifications de
+> la personne, marquage lu). E-mail par les réglages d'e-mail du prestataire existants ; SMS selon le compte SMS par
+> prestataire (PLT-09, OP-N287). Au specify : quelles escalades, destinataires, préférences par personne, données
+> personnelles envoyées (minimum).
+> **2. OPE-14 Portefeuilles de l'app bloqués** : déblocage par `OPERATOR_ADMIN`, à deux personnes (demande puis
+> approbation distincte) ; `ORGANIZER_ADMIN` perd ce droit. Contradiction contrat (`ORGANIZER_ADMIN`, qui prime selon
+> SPEC §0.3) / SPEC 2.0 §3.4 (`OPERATOR_ADMIN`) tranchée par le porteur.
+> **3. SUP-08 Annulation hors délai** : le stand demande l'annulation sur le terminal après le délai ; le superviseur voit
+> la file et valide ou refuse au back-office ; validation = écriture `REVERSAL` liée à la vente (G4, inverse exact).
+> Opérations à ajouter (demande côté terminal, liste et décision côté back-office) ; au specify : délai, qui demande,
+> effet hors ligne, refus.
+> **4. MCH-06 Catalogue du commerçant** : opérations existantes, aucun droit nouveau ; lecture ; ajout et modification
+> si l'organisateur a activé `merchant_manages`, sinon lecture seule (« catalogue géré par l'organisateur »).
+> **5. MCH-08 Administrateurs du commerçant** : liste seule, l'organisateur gère ; aucun droit d'écriture nouveau ;
+> lecture limitée à son commerce possible (écart de lecture à consigner).
+> **6. MCH-07 Versements du commerçant** : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire (montant,
+> statut, date), jamais ceux des autres.
+> **7. Partiels** : PLT-09 compte SMS par prestataire (OP-N287, requis aussi par COM-08) ; PLT-01 agrégats de la vue
+> plateforme (contrôles en cours, redevance : lecture agrégée à ajouter) ; ORG-15 tuile du solde du compte d'attente
+> des anomalies (lecture à ajouter).
+>
+> **Contraintes communes** : contrat élargi (ajouts rétrocompatibles, `contract-baseline.json` avec décision du
+> porteur, `x-roles`), cinq langues sans dette (cliquet `i18n-dette.json`), listes de choix, inventaire des champs,
+> accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code.
+
+- [ ] /spec-kitty.specify Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
+  clôture et escalades seulement, cloche du back-office (liste, lu ou non lu par personne) plus e-mail et SMS, deux
+  opérations au contrat (lecture des notifications de la personne, marquage lu), e-mail par les réglages d'e-mail du
+  prestataire, SMS par le compte SMS par prestataire (PLT-09, OP-N287) ; à préciser : quelles escalades, destinataires,
+  préférences par personne, données personnelles envoyées (minimum) ; (2) OPE-14 portefeuilles de l'app bloqués :
+  déblocage par `OPERATOR_ADMIN` à deux personnes (demande puis approbation distincte), `ORGANIZER_ADMIN` perd ce droit,
+  contradiction contrat / SPEC 2.0 §3.4 tranchée par le porteur, écart de sécurité accepté : ADR, point ouvert si une
+  limite subsiste, test de non-élargissement, correction de la SPEC ou du contrat ; (3) SUP-08 annulation hors délai :
+  le stand demande sur le terminal après le délai, le superviseur voit la file et valide ou refuse au back-office,
+  validation = `REVERSAL` lié à la vente (G4, inverse exact), opérations à ajouter ; à préciser : délai, qui demande,
+  effet hors ligne, refus ; (4) MCH-06 catalogue du commerçant : opérations existantes, lecture, ajout et modification
+  si `merchant_manages`, sinon lecture seule « catalogue géré par l'organisateur » ; (5) MCH-08 administrateurs du
+  commerçant : liste seule, aucun droit d'écriture nouveau, lecture limitée à son commerce éventuelle (écart de lecture
+  à consigner) ; (6) MCH-07 versements du commerçant : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire
+  (montant, statut, date), jamais ceux des autres, ADR et test d'isolement ; (7) partiels : PLT-09 compte SMS par
+  prestataire, PLT-01 agrégats de la vue plateforme (contrôles en cours, redevance), ORG-15 tuile du solde du compte
+  d'attente des anomalies. Contraintes : contrat élargi par ajouts rétrocompatibles (`contract-baseline.json` avec
+  décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des champs, accessibilité axe,
+  tout autre écart de sécurité soumis au porteur avant code.
 - [ ] /spec-kitty.plan
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission <slug-14k>
-- [ ] /spec-kitty.review --mission <slug-14k>
-- [ ] /spec-kitty.accept --mission <slug-14k>
-- [ ] spec-kitty consolidate --mission <slug-14k>
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
 
 ---
 
 ## Mission 13 — Recette V1
+
+> **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions
+> es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule
+> `importDeviceJournal`, déni de service possible sur le relais : lever par un import par flux ou un dépôt direct, ou
+> accepter à la recette ; test de borne `apps/back-office/test/server/bff/route-write.test.ts`) ; OP-N301 (devise du
+> plafond de remboursement en espèces au niveau prestataire). Essais humains SC-003 (une personne qui n'a jamais vu
+> l'écran publie une configuration d'organisateur valide du premier coup) et SC-004 (retrouver en moins de 30 s ce qui a
+> changé dans une ligne d'audit), reportés à la recette par le porteur le 10/12/2026 : à mener sur la démonstration
+> et consigner dans `docs/essais/`.
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
 

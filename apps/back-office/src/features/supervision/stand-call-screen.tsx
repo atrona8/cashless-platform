@@ -13,6 +13,7 @@ import { Banner } from '@/components/ui/banner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Combobox } from '@/components/ui/combobox';
 import { KeyValueList } from '@/components/ui/key-value';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
@@ -20,6 +21,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { SUPERVISION_MESSAGES } from './messages';
 import { CALLS_REFRESH_MS, type StandCall } from './stand-calls-card';
 
@@ -132,6 +134,8 @@ function Details({ call }: { call: StandCall }) {
 function Actions({ call, onChanged }: { call: StandCall; onChanged: (fresh?: StandCall) => void }) {
   const t = useT(SUPERVISION_MESSAGES);
   const tc = useCommonT();
+  const tg = useT(COHERENCE_MESSAGES);
+  const { profile } = useStaff();
   const [outcome, setOutcome] = useState<CloseOutcome | ''>('');
   const take = useWrite(
     (idempotencyKey) =>
@@ -170,6 +174,14 @@ function Actions({ call, onChanged }: { call: StandCall; onChanged: (fresh?: Sta
       </div>
     );
   }
+  if (call.status === 'TAKEN' && call.taken_by && call.taken_by !== profile.user_id) {
+    // L'API ne laisse clore l'appel qu'à la personne qui l'a pris (409) : pas de formulaire pour une autre.
+    return (
+      <p className="text-sm text-ink2" role="status">
+        {tg('call.takenByOther', { name: call.taken_by_name ?? call.taken_by.slice(0, 8) })}
+      </p>
+    );
+  }
   if (call.status === 'TAKEN') {
     const id = `outcome-${call.call_id}`;
     return (
@@ -180,23 +192,18 @@ function Actions({ call, onChanged }: { call: StandCall; onChanged: (fresh?: Sta
           if (outcome) void close.submit();
         }}
       >
-        <label htmlFor={id} className="block text-[15px] font-semibold text-ink">
-          {t('call.close.label')}
-        </label>
-        <select
-          id={id}
-          className="block min-h-[44px] w-full max-w-sm rounded-r border border-line2 bg-surface px-3 text-[15px] text-ink"
-          value={outcome}
-          disabled={close.state.pending}
-          onChange={(e) => setOutcome(e.target.value as CloseOutcome | '')}
-        >
-          <option value="">{t('call.close.choose')}</option>
-          {OUTCOMES.map((o) => (
-            <option key={o} value={o}>
-              {t(`call.outcome.${o}`)}
-            </option>
-          ))}
-        </select>
+        <div className="max-w-sm">
+          <Combobox
+            id={id}
+            label={t('call.close.label')}
+            placeholder={t('call.close.choose')}
+            options={OUTCOMES.map((o) => ({ value: o, label: t(`call.outcome.${o}`) }))}
+            value={outcome || null}
+            onChange={(v) => setOutcome((v ?? '') as CloseOutcome | '')}
+            disabled={close.state.pending}
+            emptyText={t('combo.empty')}
+          />
+        </div>
         {close.state.failure && !close.state.needsReauth ? (
           <Banner tone="danger">{failureText(close.state.failure, 'call.close.conflict')}</Banner>
         ) : null}

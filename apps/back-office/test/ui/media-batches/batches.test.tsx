@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { BatchCreateDialog } from '@/features/media-batches/batch-create-dialog';
@@ -51,6 +51,12 @@ const inventory = {
   missing: 380,
 };
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 function serve(status: string): void {
   get.mockImplementation(async (op: string) => {
     if (op === 'listMediaBatches') {
@@ -58,6 +64,20 @@ function serve(status: string): void {
     }
     if (op === 'getMediaBatch') return batch(status);
     if (op === 'getMediaBatchInventory') return inventory;
+    if (op === 'listOrganizers') {
+      return {
+        data: [{ organizer_id: ORGANIZER, legal_name: 'Festival Sahel' }],
+        has_more: false,
+        next_cursor: null,
+      };
+    }
+    if (op === 'listEvents') {
+      return {
+        data: [{ event_id: EVENT, name: 'Nuit du Sahel' }],
+        has_more: false,
+        next_cursor: null,
+      };
+    }
     return { data: [], has_more: false };
   });
 }
@@ -74,7 +94,9 @@ describe('lots (ORG-13)', () => {
   it('liste les lots ; création réservée au rôle qui la détient', async () => {
     renderWithShell(<BatchesScreen />, { roles: ['OPERATOR_ADMIN'] });
     expect(await screen.findByText('500')).toBeInTheDocument();
-    expect(screen.getAllByText('Commandé').length).toBeGreaterThan(1);
+    // Liste fermée : l'état n'apparaît que dans le tableau ; le filtre d'état est une liste de choix.
+    expect(within(screen.getByRole('table')).getByText('Commandé')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Statut' })).toHaveValue('Tous');
     expect(screen.queryByRole('button', { name: 'Créer un lot' })).toBeNull();
     expect(get).toHaveBeenCalledWith(
       'listMediaBatches',
@@ -93,13 +115,13 @@ describe('lots (ORG-13)', () => {
     const user = userEvent.setup();
     renderWithShell(<BatchesScreen />, { roles: ['ORGANIZER_ADMIN'] });
     await user.click(await screen.findByRole('button', { name: 'Créer un lot' }));
-    await user.type(screen.getByLabelText('Organisateur'), ORGANIZER);
+    await pick('Organisateur', /Festival Sahel/);
     await user.type(screen.getByLabelText('Quantité'), '500');
     await user.clear(screen.getByLabelText('Indice de clé'));
     await user.type(screen.getByLabelText('Indice de clé'), '3');
     await user.clear(screen.getByLabelText('Caution par bracelet'));
     await user.type(screen.getByLabelText('Caution par bracelet'), '200');
-    await user.selectOptions(screen.getByLabelText('Mode de la caution'), 'SEPARATE');
+    await pick('Mode de la caution', 'Séparée');
     await user.click(screen.getByRole('button', { name: 'Créer le lot' }));
     expect(await screen.findByText('Lot créé.')).toBeInTheDocument();
     expect(post).toHaveBeenCalledTimes(1);
@@ -128,7 +150,7 @@ describe('lots (ORG-13)', () => {
     renderWithShell(<BatchCreateDialog onClose={jest.fn()} onCreated={jest.fn()} />, {
       roles: ['ORGANIZER_ADMIN'],
     });
-    await user.type(screen.getByLabelText('Organisateur'), ORGANIZER);
+    await pick('Organisateur', /Festival Sahel/);
     await user.click(screen.getByRole('button', { name: 'Créer le lot' }));
     expect(await screen.findByText('Entrez un entier entre 1 et 1 000 000.')).toBeVisible();
     await user.type(screen.getByLabelText('Quantité'), '10');
@@ -137,7 +159,7 @@ describe('lots (ORG-13)', () => {
     await user.click(screen.getByRole('button', { name: 'Créer le lot' }));
     expect(await screen.findByText('Choisissez le mode de la caution.')).toBeVisible();
     expect(post).not.toHaveBeenCalled();
-    await user.selectOptions(screen.getByLabelText('Mode de la caution'), 'FROM_BALANCE');
+    await pick('Mode de la caution', /Prélevée/);
     post.mockRejectedValueOnce(
       new ApiFailure({
         status: 422,
@@ -157,9 +179,9 @@ describe('lots (ORG-13)', () => {
     renderWithShell(<BatchCreateDialog onClose={jest.fn()} onCreated={jest.fn()} />, {
       roles: ['ORGANIZER_ADMIN'],
     });
-    await user.type(screen.getByLabelText('Organisateur'), ORGANIZER);
+    await pick('Organisateur', /Festival Sahel/);
     await user.type(screen.getByLabelText('Quantité'), '10');
-    await user.type(screen.getByLabelText(/Événement réservé/), EVENT);
+    await pick(/Événement réservé/, /Nuit du Sahel/);
     await user.dblClick(screen.getByRole('button', { name: 'Créer le lot' }));
     expect(post).toHaveBeenCalledTimes(1);
     await act(async () => release(batch('ORDERED')));

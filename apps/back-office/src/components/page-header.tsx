@@ -9,7 +9,7 @@ export function PageHeader({
   back,
 }: {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   actions?: ReactNode;
   /** Lien de retour affiché au-dessus du titre. */
   back?: { href: string; label: string };

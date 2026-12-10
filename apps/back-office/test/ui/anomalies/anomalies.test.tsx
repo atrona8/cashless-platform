@@ -10,6 +10,12 @@ import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { AnomaliesList } from '@/features/anomalies/anomalies-list';
 import { renderWithShell } from '../support/render';
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 const mockGet = bffGet as jest.Mock;
 const mockPost = bffPost as jest.Mock;
 beforeEach(() => {
@@ -65,7 +71,8 @@ describe('liste des anomalies', () => {
     await screen.findByText('Trou de séquence', { selector: 'td' });
     expect(screen.getAllByRole('button', { name: 'Classer traitée' })).toHaveLength(1);
     expect(screen.getByText('Motif : Erreur de comptage')).toBeInTheDocument();
-    expect(screen.getByText(/Par ffffffff/)).toBeInTheDocument();
+    expect(screen.getByText('ffffffff')).toBeInTheDocument();
+    expect(screen.getByText(/^Par\s*$/)).toBeInTheDocument();
     expect(screen.getAllByText(/2\s500\sUV/).length).toBeGreaterThan(0);
   });
 
@@ -99,7 +106,7 @@ describe('liste des anomalies', () => {
     );
     renderWithShell(<AnomaliesList eventId={base.event_id} />);
     await screen.findByText('Aucune anomalie pour ces critères.');
-    await userEvent.selectOptions(screen.getByLabelText('Type'), 'CASH_DIFF');
+    await pick('Type', /Écart de caisse/);
     await userEvent.selectOptions(screen.getByLabelText('Statut'), 'OPEN');
     await waitFor(() =>
       expect(mockGet).toHaveBeenLastCalledWith(

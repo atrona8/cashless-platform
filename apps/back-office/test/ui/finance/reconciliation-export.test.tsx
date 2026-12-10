@@ -62,6 +62,29 @@ describe('rapprochement', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
+  test('le compte est désigné par 8 caractères, jamais par l’identifiant entier', async () => {
+    navigationSpies.search = 'tab=reconciliation';
+    routeGet(mockGet, {
+      getLedgerReconciliation: {
+        data: [
+          {
+            account_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+            currency: 'XOF',
+            lines_total: 1,
+            lines_unmatched: 0,
+            statement_date: null,
+            statement_balance: null,
+            ledger_balance: 0,
+            reconciled: true,
+          },
+        ],
+      },
+    });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['SUPERVISOR'] });
+    expect(await screen.findByText(/Compte bbbbbbbb\b/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+  });
+
   test('état vide', async () => {
     navigationSpies.search = 'tab=reconciliation';
     routeGet(mockGet, { getLedgerReconciliation: { data: [] } });
@@ -113,7 +136,7 @@ describe('export comptable', () => {
   test('OPERATOR_ADMIN : prestataire proposé, entity = operator_id', async () => {
     fetchMock.mockResolvedValue(csv({}));
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
-    const select = await screen.findByLabelText('Entité');
+    const select = await screen.findByRole('combobox', { name: 'Entité' });
     expect(select).toHaveDisplayValue('Prestataire');
     await userEvent.click(screen.getByRole('button', { name: "Télécharger l'export" }));
     const url = new URL(fetchMock.mock.calls[0]![0] as string, 'http://x');

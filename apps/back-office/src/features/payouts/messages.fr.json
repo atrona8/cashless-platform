@@ -35,5 +35,6 @@
   "operator.title": "Versements du prestataire",
   "operator.event": "Événement",
   "operator.empty": "Aucun événement.",
-  "operator.pick": "Choisissez un événement pour voir ses droits et ses versements."
+  "operator.pick": "Choisissez un événement pour voir ses droits et ses versements.",
+  "combo.empty": "Aucun choix disponible."
 }

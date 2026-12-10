@@ -136,3 +136,13 @@ Une dépendance nouvelle prévue, dans `apps/api/package.json` seulement (DM `01
 | Envoi SMTP de l'e-mail d'essai | nodemailer | version exacte épinglée au lot (pas de `^`) | prévue, non installée | licence MIT-0 ; contrôles à rendre au lot : aucune dépendance transitive, `npm audit --omit=dev`, provenance, aucun script d'installation, `npm ci` propre ; **ADR à écrire au lot** ; `logger` et `debug` coupés, TLS exigé |
 
 Écartés : client SMTP écrit à la main (risque plus grand), service d'envoi HTTP (nouveau prestataire). Le mot de passe SMTP est scellé par un anneau de clés applicatif (AES-256-GCM, `SMTP_KEYRING`), sans paquet nouveau (`node:crypto`).
+
+## 10. Contrôle d'accessibilité du back-office (mission 14k, WP19, installé le 09/12/2026)
+
+Une dépendance de développement nouvelle, installée dans `apps/back-office/package.json` seulement (DM `01M9DDQSB634H728VW9ED8KWXX`, DIRECTIVE_051) :
+
+| Domaine | Logiciel | Version | Statut | Remarque |
+|---|---|---|---|---|
+| Contrôle automatique d'accessibilité des écrans nouveaux (NFR-003) | `@axe-core/playwright` (tire `axe-core` 4.14.1, même licence) | 4.14.1 (exacte, sans `^`) | en place (développement seulement) | licence MPL-2.0 (paquet et `axe-core`) ; installé par `npm install --ignore-scripts` ; aucun script d'installation (ni `install` ni `postinstall`) ; provenance SLSA publiée par le registre ; `npm audit` avant et après : 24 vulnérabilités modérées, 0 haute, 0 critique (inchangé, aucune ajoutée) ; `npm ci` propre ; pair `playwright-core` déjà présent ; absente de l'image de production (dépendance de développement du back-office, utilisée par `e2e/a11y/` seulement) |
+
+Écarté : tests clavier seuls (couverture moindre). Aucun paquet d'interface n'est ajouté : liste cherchable, panneau latéral et sélecteur de date sont écrits dans le projet.

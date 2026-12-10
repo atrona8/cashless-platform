@@ -1362,3 +1362,12 @@ DROP POLICY IF EXISTS platform_delete ON closed_day;
 DROP POLICY IF EXISTS platform_delete_bound ON closed_day;
 CREATE POLICY platform_delete ON closed_day FOR DELETE TO cashless_platform USING (true);
 CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO cashless_platform USING (true);
+
+-- -----------------------------------------------------------------------------------------------
+-- 21. Mission 14k, lot WP03 (migration 0115 ; ADR-330 ; interfaces-lots § 1).
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base) : l'agent qui l'a écrite ne la relit pas.
+-- revoke_platform_admin : EXECUTE au seul rôle de la plateforme (transaction de plateforme, PLATFORM_ADMIN), rien à
+-- PUBLIC ni au rôle applicatif. Aucun autre droit : la liste des administrateurs se lit par les politiques
+-- nominatives existantes (app_user et role_assignment, operator_id IS NULL), sans écriture directe.
+-- -----------------------------------------------------------------------------------------------
+GRANT EXECUTE ON FUNCTION revoke_platform_admin(uuid, uuid, text, uuid) TO cashless_platform;

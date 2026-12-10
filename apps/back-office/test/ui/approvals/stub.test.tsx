@@ -13,6 +13,9 @@ import { canDecide } from '@/features/approvals/can-decide';
 import { TwoSignatureStub } from '@/components/ui/two-signature-stub';
 import { makeProfile, renderWithShell } from '../support/render';
 
+// Les demandes de ces tests (levée de trou de séquence, versement, dépôt) se décident par ces rôles (SPEC §3.2).
+const ROLES = ['SUPERVISOR', 'ORGANIZER_ADMIN'] as const;
+
 const get = bffGet as jest.Mock;
 const ID = '66666666-6666-4666-8666-666666666666';
 const ME = makeProfile().user_id;
@@ -37,7 +40,7 @@ const request = {
 };
 const show = (over = {}) => {
   get.mockResolvedValue({ ...request, ...over });
-  return renderWithShell(<ApprovalDetail approvalRequestId={ID} />);
+  return renderWithShell(<ApprovalDetail approvalRequestId={ID} />, { roles: ROLES });
 };
 const stub = async () => screen.findByRole('group', { name: 'Signatures de la demande' });
 
@@ -108,7 +111,7 @@ describe('talon à deux signatures sur la fiche', () => {
 
   it('en anglais, les titres et l état attendu sont traduits', async () => {
     get.mockResolvedValue(request);
-    renderWithShell(<ApprovalDetail approvalRequestId={ID} />, { locale: 'en' });
+    renderWithShell(<ApprovalDetail approvalRequestId={ID} />, { locale: 'en', roles: ROLES });
     const g = await screen.findByRole('group', { name: 'Request signatures' });
     expect(within(g).getByRole('heading', { name: 'Second person' })).toBeInTheDocument();
   });
@@ -131,7 +134,7 @@ describe('TwoSignatureStub isolé', () => {
 describe('« À valider » dans la liste', () => {
   const list = (items: unknown[]) => {
     get.mockResolvedValue({ data: items, has_more: false, next_cursor: null });
-    return renderWithShell(<ApprovalsScreen />);
+    return renderWithShell(<ApprovalsScreen />, { roles: ROLES });
   };
 
   it('affiché pour une autre personne avec le droit, pas pour l auteur', async () => {

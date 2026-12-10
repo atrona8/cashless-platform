@@ -6,10 +6,13 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
+import { useCursorList } from '@/lib/api/use-cursor-list';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
@@ -35,8 +38,23 @@ const FIELDS = [
   '/deposit_amount',
   '/deposit_mode',
 ];
-const SELECT =
-  'h-9 w-full rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2';
+
+interface OrganizerRow {
+  organizer_id: string;
+  legal_name: string;
+}
+interface EventRow {
+  event_id: string;
+  name: string;
+}
+const organizerOption = (o: OrganizerRow) => ({
+  value: o.organizer_id,
+  label: `${o.legal_name} · ${o.organizer_id.slice(0, 8)}`,
+});
+const eventOption = (e: EventRow) => ({
+  value: e.event_id,
+  label: `${e.name} · ${e.event_id.slice(0, 8)}`,
+});
 
 function fieldFailure(pointer: string, message: string): ApiFailure {
   return new ApiFailure({
@@ -87,6 +105,24 @@ export function BatchCreateDialog({
     deposit: '0',
     depositMode: '',
   });
+  // Choix lus : organisateurs du prestataire (si la personne n'en a pas un seul) et événements de l'organisateur.
+  const organizerList = useCursorList<OrganizerRow>(
+    'listOrganizers',
+    { operator_id: operatorId },
+    { limit: 100 },
+  );
+  const eventList = useCursorList<EventRow>(
+    'listEvents',
+    { operator_id: operatorId, organizer_id: form.organizerId || undefined },
+    { limit: 100 },
+  );
+  const organizerOptions = useOptionsFrom(
+    organizers.length > 1
+      ? organizerList.items.filter((o) => organizers.includes(o.organizer_id))
+      : organizerList.items,
+    organizerOption,
+  );
+  const eventOptions = useOptionsFrom(eventList.items, eventOption);
   const formRef = useRef(form);
   formRef.current = form;
   const msgRef = useRef<Record<string, string>>({});
@@ -185,25 +221,20 @@ export function BatchCreateDialog({
     pointer: string,
   ) => (
     <div className="mt-3">
-      <Label htmlFor={`${id}-${key}`}>{label}</Label>
-      <select
+      <Combobox
         id={`${id}-${key}`}
-        className={SELECT}
+        label={label}
+        options={values.map((v) => ({ value: v, label: enumLabel(t, prefix, v) }))}
         value={form[key]}
+        onChange={(v) => set({ [key]: v ?? '' })}
         disabled={pending}
-        onChange={(e) => set({ [key]: e.target.value })}
-      >
-        {values.map((v) => (
-          <option key={v} value={v}>
-            {enumLabel(t, prefix, v)}
-          </option>
-        ))}
-      </select>
+        emptyText={t('combo.empty')}
+      />
       {err(pointer)}
     </div>
   );
   const input = (
-    key: 'quantity' | 'keyIndex' | 'eventId' | 'printRef' | 'preload' | 'deposit',
+    key: 'quantity' | 'keyIndex' | 'printRef' | 'preload' | 'deposit',
     label: string,
     pointer: string,
     extra?: { numeric?: boolean; maxLength?: number },
@@ -235,29 +266,28 @@ export function BatchCreateDialog({
           <h2 id={`${id}-title`} className="mb-3 text-lg font-semibold">
             {t('create.title')}
           </h2>
-          <Label htmlFor={`${id}-organizer`}>{t('create.organizer')}</Label>
-          {organizers.length > 1 ? (
-            <select
-              id={`${id}-organizer`}
-              className={SELECT}
-              value={form.organizerId}
-              disabled={pending}
-              onChange={(e) => set({ organizerId: e.target.value })}
-            >
-              {organizers.map((o) => (
-                <option key={o} value={o}>
-                  {o.slice(0, 8)}
-                </option>
-              ))}
-            </select>
+          {organizers.length === 1 ? (
+            <>
+              <Label htmlFor={`${id}-organizer`}>{t('create.organizer')}</Label>
+              <Input
+                id={`${id}-organizer`}
+                value={form.organizerId}
+                readOnly
+                disabled={pending}
+                aria-invalid={Boolean(fe('/organizer_id'))}
+              />
+            </>
           ) : (
-            <Input
+            <Combobox
               id={`${id}-organizer`}
-              value={form.organizerId}
-              readOnly={organizers.length === 1}
+              label={t('create.organizer')}
+              options={organizerOptions}
+              value={form.organizerId || null}
+              onChange={(v) => set({ organizerId: v ?? '', eventId: '' })}
+              loading={organizerList.loading}
+              error={organizerList.error ? t('combo.error') : null}
               disabled={pending}
-              aria-invalid={Boolean(fe('/organizer_id'))}
-              onChange={(e) => set({ organizerId: e.target.value })}
+              emptyText={t('combo.empty')}
             />
           )}
           {err('/organizer_id')}
@@ -266,26 +296,37 @@ export function BatchCreateDialog({
           {input('keyIndex', t('create.keyIndex'), '/key_index', { numeric: true })}
           {select('keyMode', t('create.keyMode'), KEY_MODES, 'keyMode', '/key_mode')}
           {select('reuse', t('create.reuse'), REUSE, 'reuse', '/reuse_policy')}
-          {input('eventId', t('create.event'), '/event_id')}
+          <div className="mt-3">
+            <Combobox
+              id={`${id}-eventId`}
+              label={t('create.event')}
+              options={[{ value: '', label: t('create.event.none') }, ...eventOptions]}
+              value={form.eventId}
+              onChange={(v) => set({ eventId: v ?? '' })}
+              loading={eventList.loading}
+              error={eventList.error ? t('combo.error') : null}
+              disabled={pending}
+              emptyText={t('combo.empty')}
+            />
+            {err('/event_id')}
+          </div>
           {input('printRef', t('create.printRef'), '/print_order_ref', { maxLength: 200 })}
           {input('preload', t('create.preload'), '/preload_promo_amount', { numeric: true })}
           {input('deposit', t('create.deposit'), '/deposit_amount', { numeric: true })}
           <div className="mt-3">
-            <Label htmlFor={`${id}-depositMode`}>{t('create.depositMode')}</Label>
-            <select
+            <Combobox
               id={`${id}-depositMode`}
-              className={SELECT}
-              value={hasDeposit ? form.depositMode : ''}
+              label={t('create.depositMode')}
+              options={DEPOSIT_MODES.map((v) => ({
+                value: v,
+                label: enumLabel(t, 'depositMode', v),
+              }))}
+              value={hasDeposit ? form.depositMode || null : null}
+              onChange={(v) => set({ depositMode: v ?? '' })}
+              placeholder={t('create.depositMode.choose')}
               disabled={pending || !hasDeposit}
-              onChange={(e) => set({ depositMode: e.target.value })}
-            >
-              <option value="">{t('create.depositMode.choose')}</option>
-              {DEPOSIT_MODES.map((v) => (
-                <option key={v} value={v}>
-                  {enumLabel(t, 'depositMode', v)}
-                </option>
-              ))}
-            </select>
+              emptyText={t('combo.empty')}
+            />
             {err('/deposit_mode')}
           </div>
           {needsReauth ? (

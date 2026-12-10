@@ -60,5 +60,7 @@
   "retire.title": "Request the key's retirement",
   "retire.summary": "Request to retire key {index}. A second person must approve it.",
   "retire.warning": "Retirement is final: a retired key cannot be restored, and wristbands personalised with this key can no longer be read or re-encoded.",
-  "retire.confirm": "Request the retirement"
+  "retire.confirm": "Request the retirement",
+  "combo.empty": "No choice available.",
+  "combo.error": "The list of choices could not be loaded."
 }

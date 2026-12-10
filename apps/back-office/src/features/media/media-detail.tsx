@@ -14,10 +14,11 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { canCall } from '@/lib/roles';
 import { useStaff } from '@/lib/staff/staff-context';
+import { ObjectLabel } from '@/components/object-label';
+import { Inject, MARK } from '@/features/coherence/inject';
 import { MediaActions } from './media-actions';
 import { MEDIA_MESSAGES, enumLabel } from './messages';
 import { statusTone } from './status';
-import { ObjectLabel } from '@/components/object-label';
 
 export function MediaDetail({ mediaId }: { mediaId: string }) {
   return (
@@ -120,17 +121,31 @@ function Detail({ mediaId }: { mediaId: string }) {
                   {h.from_status ? enumLabel(t, 'status', h.from_status) : none} →{' '}
                   {enumLabel(t, 'status', h.to_status)} · {when(h.at)}
                   {h.reason ? ` · ${h.reason}` : ''}
-                  {h.actor_id ? ` · ${t('h.by', { actor: h.actor_id.slice(0, 8) })}` : ''}
-                  {h.approved_by
-                    ? ` · ${t('h.approvedBy', { actor: h.approved_by.slice(0, 8) })}`
-                    : ''}
+                  {h.actor_id ? (
+                    <>
+                      {' · '}
+                      <Inject
+                        text={t('h.by', { actor: MARK })}
+                        node={<ObjectLabel type="user" id={h.actor_id} />}
+                      />
+                    </>
+                  ) : null}
+                  {h.approved_by ? (
+                    <>
+                      {' · '}
+                      <Inject
+                        text={t('h.approvedBy', { actor: MARK })}
+                        node={<ObjectLabel type="user" id={h.approved_by} />}
+                      />
+                    </>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
         </CardContent>
       </Card>
-      <MediaActions mediaId={mediaId} />
+      <MediaActions mediaId={mediaId} status={m.status} />
     </>
   );
 }

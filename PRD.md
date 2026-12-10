@@ -462,6 +462,12 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
     remise. (ADR-228, `docs/procedure-rotation-codes-rattachement.md`)
 15. Envoi du code du festivalier : WhatsApp, puis SMS principal après 10 s ou sans WhatsApp, puis SMS de repli après
     20 s ; un seul code par défi, gardé en mémoire 35 s au plus. (§8.5, ADR-229)
+16. Déblocage d'un portefeuille contesté (mission 14m, 09/12/2026) : un `OPERATOR_ADMIN` demande (`WALLET_UNBLOCK`), un
+    autre `OPERATOR_ADMIN` approuve ; aucun autre rôle, jamais la même personne. (§3.4 SPEC 2.0, ADR-77, ADR-304)
+17. Annulation hors délai (mission 14m) : le stand demande sur le terminal, le superviseur valide ou refuse au
+    back-office ; la validation écrit un `REVERSAL` lié à la vente (G4, inverse exact). (§2 SUPERVISOR)
+18. Notifications (mission 14m) : rappel de clôture ou escalade, cloche du back-office (lu ou non lu par personne),
+    e-mail et SMS avec le minimum de données personnelles.
 
 ## 7. Glossaire métier
 
@@ -832,12 +838,69 @@ ADR des patchs renumérotés 243 à 306. Puis :
   pays, devise, fuseau horaire, clé de réglage, valeurs d'énumération, et les identifiants (événement, organisateur,
   commerçant, lot, point de vente, profil, contrat, personne…) tirés des lectures existantes ; inventaire complet,
   écran par écran, chaque champ resté libre justifié.
-  Front seul : aucun ajout au contrat ni élargissement de droit sans décision du porteur (la liste des actions d'audit
-  peut en demander une) ; une liste ne montre que ce que la lecture rend au rôle.
+  Contrat élargi de quatre lectures décidées par le porteur le 09/12/2026, pour les écrans qui n'en avaient pas :
+  liste et retrait des administrateurs de la plateforme (retrait après réauthentification, jamais soi-même ni le
+  dernier), liste des identifications des clients (prestataire, ou événement de l'organisateur ; 4 derniers caractères
+  de la pièce seulement), liste des dépôts d'espèces d'un grand livre ; aucun autre droit élargi ; une liste ne montre
+  que ce que la lecture rend au rôle.
+  **Reports de la 14k (règle 3, consolidation du 09/12/2026)** :
+  - Écarts acceptés : lectures élargies (ADR-330, OP-N297) ; plafond du relais à 256 Kio pour la seule opération
+    `importDeviceJournal` (SUP-04 ; ADR-331, OP-N300 ; test de borne `apps/back-office/test/server/bff/route-write.test.ts` ;
+    levé par un import par flux ou un dépôt direct, mission de recette ou du relais à proposer).
+  - Points ouverts : OP-N298 (relecture native des traductions es, it, pt avant la production, mission de recette) ;
+    OP-N299 (relecture humaine) ; OP-N301 (devise du plafond de remboursement en espèces au niveau prestataire : aucune
+    source au contrat, montant en unités mineures de la devise de chaque événement ; à lever par un champ de devise au
+    contrat ou une règle explicite).
+  - Limite fonctionnelle (WP09, gardée par le porteur le 09/12/2026) : le numéro manquant d'un terminal (`waiveSeqGap`)
+    est saisi à la main par le superviseur, aucune lecture ouverte ne le donne ; aucun droit élargi.
+  - Décision du 09/12/2026 : `limit` hors plage sur `listKycVerifications` et `listCashDeposits` reste refusé en `400`
+    par l'API ; la description du contrat (`openapi.yaml`) est alignée, sans changer le code.
+  - **WP20, cohérence des écrans et des règles de l'API** (ajouté hors runtime par décision du porteur du 09/12/2026) :
+    audit de tous les écrans (action proposée que l'API refusera à coup sûr, identifiant brut à la place d'un nom,
+    refus mal expliqué) fait ; corrections fusionnées le 09/12/2026 (`a147cde53`) après relecture distincte. Décisions :
+    table « action → rôles » des approbations comparée par un test au tableau de la SPEC §3.2 ; versement dont le
+    bénéficiaire n'est pas dans les droits nets : bouton désactivé avec la raison, l'API reste juge ; aucun changement
+    de contrat, aucun droit élargi. Détail : `docs/passation-bo14k/wp20-coherence-droits.md`.
+    Limites restantes : OP-N302 (règles de l'API recopiées sans test de dérive, droits à versement sur une page).
+  - **Fichiers à faire relire par une personne (règle 4)** : WP03 `packages/ledger-sql/migrations/0115_backoffice_finition.sql`
+    (`revoke_platform_admin`, SECURITY DEFINER), `packages/ledger-sql/post-roles.sql` § 21,
+    `apps/api/src/identity/users/platform-admins.service.ts` ; WP04 `kyc-list.service.ts`, `cash-deposit-list.service.ts`
+    et leurs contrôleurs ; WP05 `create-admin-dialog.tsx`, `revoke-admin-dialog.tsx` ; WP06 portée de `grantRole`
+    (`features/operator-admins/operator-admins-screen.tsx`) ; WP07 `features/identity-checks/*` et
+    `features/cash-deposits/amount.ts` ; WP09 plafond du relais à 256 Kio ; WP13 `app/api/bff/[operation]/route.ts`,
+    `app/auth/reauth/done/route.ts` (relais et réauthentification) ; WP15 `kyc-form.tsx`, `email-settings-form.tsx` ; WP20 `approvals/action-roles.ts`,
+    `payouts/payout-roles.ts`, `staff/role-scope.ts`, `media/action-statuses.ts`, `config/settings-catalog.ts`.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
+- **Back-office, écrans manquants et partiels restants (mission 14m, décisions du porteur du 09/12/2026, à démarrer après la fusion de la 14k)** :
+  (1) **Notifications (COM-08)** : rappels de clôture et escalades seulement (maquette v2.1) ; cloche, liste, lu ou non lu
+  par personne, **plus e-mail et SMS** ; e-mail par les réglages d'e-mail existants du prestataire, SMS selon le compte SMS
+  par prestataire (point 7) ; deux opérations à ajouter au contrat (lecture des notifications de la personne, marquage
+  lu) ; au specify : quelles escalades, destinataires, préférences par personne, données personnelles envoyées (minimum) ;
+  (2) **Portefeuilles de l'app bloqués (OPE-14)** : déblocage par `OPERATOR_ADMIN`, **à deux personnes** (demande puis
+  approbation par une personne distincte) ; `ORGANIZER_ADMIN` **perd** ce droit. La contradiction entre le contrat
+  (`ORGANIZER_ADMIN`, qui prime selon SPEC §0.3) et la SPEC 2.0 §3.4 (`OPERATOR_ADMIN`) est tranchée par le porteur en
+  faveur de la SPEC 2.0 ; **écart de sécurité accepté au cadrage** (règle 1 : droit nouveau sur un portefeuille contesté,
+  ADR-77) : ADR, point ouvert si une limite subsiste, test de non-élargissement (seul `OPERATOR_ADMIN`, seconde personne
+  obligatoire), contrat ou SPEC corrigé pour lever la contradiction ;
+  (3) **Annulation hors délai (SUP-08)** : le stand demande l'annulation sur le terminal après le délai ; le superviseur
+  voit la file des demandes et valide ou refuse depuis le back-office ; validation = écriture `REVERSAL` liée à la vente
+  (G4, inverse exact) ; opérations à ajouter (demande côté terminal, liste et décision côté back-office) ; au specify :
+  délai, qui demande, effet hors ligne, refus ;
+  (4) **Catalogue du commerçant (MCH-06)** : opérations existantes, aucun droit nouveau ; lecture ; ajout et modification
+  si l'organisateur a activé `merchant_manages`, sinon lecture seule (« catalogue géré par l'organisateur ») ;
+  (5) **Administrateurs du commerçant (MCH-08)** : liste seule, l'organisateur gère, aucun droit d'écriture nouveau ; une
+  lecture limitée à son commerce peut être ajoutée (si oui : écart de lecture consigné) ;
+  (6) **Versements du commerçant (MCH-07)** : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire (montant,
+  statut, date), jamais ceux des autres ; **élargissement de lecture accepté au cadrage** : ADR et test d'isolement ;
+  (7) **Partiels** : compte SMS par prestataire (PLT-09, OP-N287, requis par le point 1) ; agrégats de la vue plateforme
+  (PLT-01 : contrôles en cours, redevance, lecture agrégée à ajouter) ; tuile du solde du compte d'attente des anomalies
+  (ORG-15, lecture à ajouter). Restent rattachés ailleurs : OPE-12 (mission H), COM-06 lecture croisée de l'audit
+  (mission P), ORG-12 code d'activation (mission E). Contraintes communes : contrat élargi par ajouts rétrocompatibles
+  (`contract-baseline.json` avec décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des
+  champs, accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code (règle du porteur du 13/10/2026).
 - **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14k-14l, dans `main` le 09/12/2026) : la portée d'un
   rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
   lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.

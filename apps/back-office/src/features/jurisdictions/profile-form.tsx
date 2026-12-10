@@ -4,14 +4,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { parseIsoDate } from '@/features/kyc/kyc-form';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { JURISDICTION_MESSAGES, enumLabel } from './messages';
+import { countryOptions } from './reference-options';
 import {
   LIMIT_FIELDS,
   createProfile,
@@ -103,6 +106,7 @@ export function ProfileForm({
 }) {
   const t = useT(JURISDICTION_MESSAGES);
   const tc = useCommonT();
+  const locale = useLocale();
   const [values, setValues] = useState<FormValues>(() =>
     initial(mode === 'version' ? current : undefined),
   );
@@ -195,25 +199,25 @@ export function ProfileForm({
         <div className="space-y-3">
           {mode === 'create' ? (
             <div>
-              <Label htmlFor="jur-country">{t('field.country')}</Label>
-              <Input
+              <Combobox
                 id="jur-country"
-                value={values.country}
-                maxLength={2}
+                label={t('field.country')}
+                options={countryOptions(locale)}
+                value={values.country || null}
+                onChange={(v) => set({ country: v ?? '' })}
+                required
                 disabled={pending}
-                onChange={(e) => set({ country: e.target.value.toUpperCase().slice(0, 2) })}
+                emptyText={t('combo.empty')}
               />
               {err('country')}
             </div>
           ) : null}
           <div>
-            <Label htmlFor="jur-from">{t('field.validFrom')}</Label>
-            <Input
+            <DateField
               id="jur-from"
-              value={values.validFrom}
-              placeholder="2027-01-01"
-              disabled={pending}
-              onChange={(e) => set({ validFrom: e.target.value.trim() })}
+              label={t('field.validFrom')}
+              value={values.validFrom || null}
+              onChange={(v) => set({ validFrom: v ?? '' })}
             />
             {err('validFrom')}
           </div>

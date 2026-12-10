@@ -9,9 +9,10 @@ import { ReauthPrompt } from '@/components/reauth-prompt';
 import { WriteDialog } from '@/components/write-dialog';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
+import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useWrite } from '@/lib/api/use-write';
 import type { Ok } from '@/lib/api/types';
 import { messageForFailure } from '@/lib/errors';
@@ -19,6 +20,15 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { TAG_KEYS_MESSAGES, enumLabel } from './messages';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+interface EventRow {
+  event_id: string;
+  name: string;
+}
+const eventOption = (e: EventRow) => ({
+  value: e.event_id,
+  label: `${e.name} · ${e.event_id.slice(0, 8)}`,
+});
+const SCOPES = ['SHARED', 'DEDICATED'] as const;
 const EVENT_POINTER = '/dedicated_event_id';
 
 export type RequestResult = { kind: 'created'; approvalRequestId: string } | { kind: 'conflict' };
@@ -132,6 +142,8 @@ export function CreateKeyDialog({
   const qc = useQueryClient();
   const [scope, setScope] = useState<'SHARED' | 'DEDICATED'>('SHARED');
   const [eventId, setEventId] = useState('');
+  const events = useCursorList<EventRow>('listEvents', { operator_id: operatorId }, { limit: 100 });
+  const eventOptions = useOptionsFrom(events.items, eventOption);
   const formRef = useRef({ scope, eventId });
   formRef.current = { scope, eventId };
   const invalidMsg = t('create.event.invalid');
@@ -175,7 +187,7 @@ export function CreateKeyDialog({
   const { pending, failure, needsReauth } = state;
 
   useEffect(() => {
-    root.current?.querySelector<HTMLElement>('select')?.focus();
+    root.current?.querySelector<HTMLElement>('input')?.focus();
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape' && !pending) onClose();
     };
@@ -207,31 +219,30 @@ export function CreateKeyDialog({
           {t('create.title')}
         </h2>
         <p className="mb-4 text-sm text-ink2">{t('create.summary')}</p>
-        <Label htmlFor={`${id}-scope`}>{t('create.scope')}</Label>
-        <select
+        <Combobox
           id={`${id}-scope`}
-          className="h-9 w-full rounded-r border border-line2 bg-surface px-2 text-sm"
+          label={t('create.scope')}
+          options={SCOPES.map((sc) => ({ value: sc, label: enumLabel(t, 'scope', sc) }))}
           value={scope}
+          onChange={(v) => setScope(v === 'DEDICATED' ? 'DEDICATED' : 'SHARED')}
           disabled={pending}
-          onChange={(e) => setScope(e.target.value === 'DEDICATED' ? 'DEDICATED' : 'SHARED')}
-        >
-          {(['SHARED', 'DEDICATED'] as const).map((s) => (
-            <option key={s} value={s}>
-              {enumLabel(t, 'scope', s)}
-            </option>
-          ))}
-        </select>
+          emptyText={t('combo.empty')}
+        />
         {scope === 'DEDICATED' ? (
           <>
-            <Label htmlFor={`${id}-event`}>{t('create.event')}</Label>
-            <Input
-              id={`${id}-event`}
-              value={eventId}
-              disabled={pending}
-              spellCheck={false}
-              aria-invalid={Boolean(eventError)}
-              onChange={(e) => setEventId(e.target.value)}
-            />
+            <div className="mt-3">
+              <Combobox
+                id={`${id}-event`}
+                label={t('create.event')}
+                options={eventOptions}
+                value={eventId || null}
+                onChange={(v) => setEventId(v ?? '')}
+                loading={events.loading}
+                error={events.error ? t('combo.error') : null}
+                disabled={pending}
+                emptyText={t('combo.empty')}
+              />
+            </div>
             <div role={eventError ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">
               {eventError ?? ''}
             </div>

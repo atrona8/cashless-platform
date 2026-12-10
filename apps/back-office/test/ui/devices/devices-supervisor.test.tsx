@@ -90,13 +90,13 @@ describe('terminaux du superviseur (SUP-03)', () => {
 });
 
 describe('détail du terminal du superviseur (SUP-04)', () => {
-  it('aucune action, même sur un terminal actif', async () => {
+  it('aucune action de statut ; seule la levée d’un numéro manquant est proposée', async () => {
     get.mockResolvedValue(dev('ACTIVE'));
     renderWithShell(<DeviceDetail deviceId="00000000-0000-4000-8000-000000000001" />, {
       profile: sup,
     });
     await screen.findByRole('heading', { name: /SN-1/ });
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Lever le numéro']);
   });
 
   it("404 : terminal introuvable dans l'événement", async () => {

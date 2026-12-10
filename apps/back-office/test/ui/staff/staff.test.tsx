@@ -71,6 +71,22 @@ beforeEach(() => {
   get.mockImplementation((op: string) => Promise.resolve(lists(op)));
 });
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(await screen.findByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+const ROLE_LABEL: Record<string, string> = {
+  SUPERVISOR: 'Superviseur',
+  OPERATOR_ADMIN: 'Administrateur prestataire',
+  MERCHANT_ADMIN: 'Administrateur commerçant',
+};
+const SCOPE_LABEL: Record<string, string> = {
+  EVENT: 'événement',
+  ORGANIZER: 'organisateur',
+  MERCHANT: 'commerçant',
+};
+
 describe('personnel (ORG-11)', () => {
   it('liste le nom, l’état et les rôles avec portée, sans e-mail ni téléphone', async () => {
     const { container } = renderWithShell(<StaffScreen />, OPERATOR);
@@ -108,9 +124,9 @@ describe('personnel (ORG-11)', () => {
     renderWithShell(<StaffScreen />, OPERATOR);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: /Attribuer un rôle : Awa/ }));
-    await user.selectOptions(screen.getByLabelText('Rôle'), 'SUPERVISOR');
-    await user.selectOptions(screen.getByLabelText('Portée'), 'EVENT');
-    await user.selectOptions(await screen.findByLabelText('Événement'), EVENT);
+    await pick('Rôle', ROLE_LABEL.SUPERVISOR!);
+    await pick('Portée', SCOPE_LABEL.EVENT!);
+    await pick('Événement', /Festival Dakar/);
     await user.click(screen.getByRole('button', { name: 'Attribuer' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith(
@@ -128,7 +144,7 @@ describe('personnel (ORG-11)', () => {
     renderWithShell(<StaffScreen />, OPERATOR);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: /Attribuer un rôle : Awa/ }));
-    await user.selectOptions(screen.getByLabelText('Rôle'), 'OPERATOR_ADMIN');
+    await pick('Rôle', ROLE_LABEL.OPERATOR_ADMIN!);
     await user.click(screen.getByRole('button', { name: 'Attribuer' }));
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(post.mock.calls[0]![2]).toEqual({
@@ -148,35 +164,32 @@ describe('personnel (ORG-11)', () => {
       const r = renderWithShell(<StaffScreen />, { roles } as never);
       await screen.findByText('Awa Ndiaye');
       await user.click(screen.getByRole('button', { name: /Attribuer un rôle : Awa/ }));
-      await user.selectOptions(screen.getByLabelText('Rôle'), role);
-      await user.selectOptions(screen.getByLabelText('Portée'), scope);
+      await pick('Rôle', ROLE_LABEL[role]!);
+      await pick('Portée', SCOPE_LABEL[scope]!);
       return { user, ...r };
     };
 
     it('organisateurs : noms triés avec id abrégé, UUID envoyé, sélection réinitialisée au changement de portée', async () => {
       post.mockResolvedValue({ ...person.role_assignments[0], assignment_id: 'x' });
       const { user, container } = await open('SUPERVISOR', 'ORGANIZER');
-      const select = await screen.findByLabelText('Organisateur');
-      const labels = within(select)
+      const select = await screen.findByRole('combobox', { name: 'Organisateur' });
+      await user.click(select);
+      const labels = within(await screen.findByRole('listbox'))
         .getAllByRole('option')
         .map((o) => o.textContent);
-      expect(labels).toEqual([
-        'Choisir dans la liste',
-        'Alpha Live · aaaaaaaa',
-        'Zèbre Productions · bbbbbbbb',
-      ]);
+      expect(labels).toEqual(['Alpha Live · aaaaaaaa', 'Zèbre Productions · bbbbbbbb']);
       expect(get).toHaveBeenCalledWith(
         'listOrganizers',
         expect.objectContaining({ operator_id: OP }),
       );
       expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
-      await user.selectOptions(select, ORG2);
+      await user.click(screen.getByRole('option', { name: /Zèbre/ }));
       expect(screen.getByRole('button', { name: 'Attribuer' })).toBeEnabled();
-      await user.selectOptions(screen.getByLabelText('Portée'), 'EVENT');
+      await pick('Portée', SCOPE_LABEL.EVENT!);
       expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
-      await user.selectOptions(screen.getByLabelText('Portée'), 'ORGANIZER');
-      expect((screen.getByLabelText('Organisateur') as HTMLSelectElement).value).toBe('');
-      await user.selectOptions(screen.getByLabelText('Organisateur'), ORG2);
+      await pick('Portée', SCOPE_LABEL.ORGANIZER!);
+      expect(screen.getByRole('combobox', { name: 'Organisateur' })).toHaveValue('');
+      await pick('Organisateur', /Zèbre/);
       await user.click(screen.getByRole('button', { name: 'Attribuer' }));
       await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
       expect(post.mock.calls[0]![2]).toEqual({
@@ -189,10 +202,12 @@ describe('personnel (ORG-11)', () => {
 
     it('événements et commerçants : liste par nom', async () => {
       const { user } = await open('SUPERVISOR', 'EVENT');
+      await user.click(await screen.findByRole('combobox', { name: 'Événement' }));
       expect(
         await screen.findByRole('option', { name: 'Festival Dakar · 44444444' }),
       ).toBeInTheDocument();
-      await user.selectOptions(screen.getByLabelText('Rôle'), 'MERCHANT_ADMIN');
+      await pick('Rôle', ROLE_LABEL.MERCHANT_ADMIN!);
+      await user.click(await screen.findByRole('combobox', { name: 'Commerçant' }));
       expect(
         await screen.findByRole('option', { name: 'Chez Awa · cccccccc' }),
       ).toBeInTheDocument();
@@ -260,7 +275,7 @@ describe('nouveau membre (ORG-12)', () => {
       },
       { idempotencyKey: expect.any(String) },
     ]);
-    await user.selectOptions(screen.getByLabelText('Rôle'), 'OPERATOR_ADMIN');
+    await pick('Rôle', ROLE_LABEL.OPERATOR_ADMIN!);
     await user.click(screen.getByRole('button', { name: 'Attribuer' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     expect(post.mock.calls[1]![0]).toBe('grantRole');

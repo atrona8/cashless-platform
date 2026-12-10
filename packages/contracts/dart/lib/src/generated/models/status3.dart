@@ -6,6 +6,8 @@ import 'package:json_annotation/json_annotation.dart';
 
 @JsonEnum()
 enum Status3 {
+  @JsonValue('DRAFT')
+  draft('DRAFT'),
   @JsonValue('ACTIVE')
   active('ACTIVE'),
   @JsonValue('SUSPENDED')

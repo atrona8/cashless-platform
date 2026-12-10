@@ -48,6 +48,16 @@ beforeEach(() => {
   window.open = jest.fn();
 });
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  const box = screen.getByRole('combobox', { name });
+  await userEvent.click(box);
+  // La liste n'affiche que les 100 premiers résultats : on filtre en tapant le nom.
+  if (!box.hasAttribute('readonly'))
+    await userEvent.type(box, option instanceof RegExp ? option.source : option);
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 describe('liste', () => {
   it('lit les organisateurs du prestataire et lie vers la fiche', async () => {
     get.mockResolvedValue(page([org()]));
@@ -85,7 +95,7 @@ describe('création', () => {
     expect(post).not.toHaveBeenCalled();
     expect(await screen.findByText(/La raison sociale est requise/)).toBeVisible();
     await user.type(screen.getByLabelText('Raison sociale'), '  Festival SA ');
-    await user.type(screen.getByLabelText(/Pays/), 'SN');
+    await pick(/Pays/, /Sénégal/);
     post.mockRejectedValueOnce(
       new ApiFailure({
         status: 422,
@@ -113,7 +123,7 @@ describe('création', () => {
     renderWithShell(<OrganizersList />, OPERATOR);
     await user.click(await screen.findByRole('button', { name: 'Nouvel organisateur' }));
     await user.type(screen.getByLabelText('Raison sociale'), 'Festival SA');
-    await user.type(screen.getByLabelText(/Pays/), 'SN');
+    await pick(/Pays/, /Sénégal/);
     post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
     await user.click(screen.getByRole('button', { name: "Créer l'organisateur" }));
     expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
@@ -122,18 +132,6 @@ describe('création', () => {
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
     await waitFor(() => expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/organizers/${ORG}`));
-  });
-
-  it('pays mal formé : refus local, aucun appel', async () => {
-    const user = userEvent.setup();
-    get.mockResolvedValue(page([]));
-    renderWithShell(<OrganizersList />, OPERATOR);
-    await user.click(await screen.findByRole('button', { name: 'Nouvel organisateur' }));
-    await user.type(screen.getByLabelText('Raison sociale'), 'X');
-    await user.type(screen.getByLabelText(/Pays/), 'sn');
-    await user.click(screen.getByRole('button', { name: "Créer l'organisateur" }));
-    expect(await screen.findByText(/Deux lettres majuscules/)).toBeVisible();
-    expect(post).not.toHaveBeenCalled();
   });
 });
 

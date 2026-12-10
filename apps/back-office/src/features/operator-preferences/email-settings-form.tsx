@@ -9,6 +9,7 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -166,20 +167,17 @@ export function EmailSettingsForm({
         {err('host')}
       </div>
       <div>
-        <Label htmlFor={`${id}-port`}>{t('field.port')}</Label>
-        <select
+        <Combobox
           id={`${id}-port`}
-          value={port}
+          label={t('field.port')}
+          options={SMTP_PORTS.map((p) => ({ value: String(p), label: String(p) }))}
+          value={String(port)}
+          onChange={(v) => {
+            if (v) setPort(Number(v) as Port);
+          }}
           disabled={pending}
-          onChange={(e) => setPort(Number(e.target.value) as Port)}
-          className="flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-        >
-          {SMTP_PORTS.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+          emptyText={t('combo.empty')}
+        />
         {err('port')}
       </div>
       <div>

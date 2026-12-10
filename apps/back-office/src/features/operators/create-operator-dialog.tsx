@@ -8,7 +8,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
+import { countryOptions } from '@/features/jurisdictions/reference-options';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
@@ -127,20 +129,16 @@ export function CreateOperatorDialog({ onClose }: { onClose: () => void }) {
           onChange={(e) => setLegalName(e.target.value)}
         />
         {err(fe('/legal_name'))}
-        <Label htmlFor={`${id}-country`}>{t('create.country')}</Label>
-        <Input
+        <Combobox
           id={`${id}-country`}
-          value={country}
+          label={t('create.country')}
+          options={countryOptions(locale)}
+          value={country || null}
+          onChange={(v) => setCountry(v ?? '')}
           disabled={pending}
-          maxLength={2}
-          spellCheck={false}
-          aria-describedby={`${id}-country-help`}
-          aria-invalid={Boolean(fe('/country_code'))}
-          onChange={(e) => setCountry(e.target.value.toUpperCase())}
+          emptyText={t('combo.empty')}
+          required
         />
-        <p id={`${id}-country-help`} className="mt-1 text-xs text-ink3">
-          {t('create.country.help')}
-        </p>
         {err(fe('/country_code'))}
         <Label htmlFor={`${id}-tax`}>{t('create.taxId')}</Label>
         <Input

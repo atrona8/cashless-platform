@@ -1,8 +1,7 @@
 {
   "title": "Closed days",
   "subtitle": "Calendar of days on which no payout is calculated, by country.",
-  "filter.country": "Configured countries",
-  "filter.other": "Other country (2-letter code)",
+  "filter.country": "Country",
   "filter.year": "Year",
   "filter.invalid": "Invalid country code: two capital letters.",
   "filter.pick": "Choose a country",
@@ -44,5 +43,6 @@
   "wd.6": "Saturday",
   "wd.7": "Sunday",
   "col.day": "Day",
-  "col.label": "Label"
+  "col.label": "Label",
+  "combo.empty": "No choice available."
 }

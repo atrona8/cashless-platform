@@ -18,7 +18,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { ChangeRequestDialog, type ChangeKind, type ChangeResult } from './change-request-dialog';
 import { PSP_MESSAGES, enumLabel } from './messages';
-import { PSP_TONES } from './psp-list';
+import { HolderLabel, PSP_TONES } from './psp-list';
 
 /** Boutons selon le statut lu (confort d'affichage : l'API juge). */
 const CHANGES: Record<string, ChangeKind> = {
@@ -26,6 +26,18 @@ const CHANGES: Record<string, ChangeKind> = {
   SUSPENDED: 'reactivate',
   ACTIVE: 'suspend',
 };
+
+/** Nom de la référence : dernier segment de `psp/<uuid>/<nom>` (le chemin complet n'est pas affiché). */
+export function secretName(ref: string): string {
+  return ref.slice(ref.lastIndexOf('/') + 1);
+}
+
+const replaceQuery = (d: { method: string; provider: string; holder_party_id: string }): string =>
+  new URLSearchParams({
+    method: d.method,
+    provider: d.provider,
+    holder: d.holder_party_id,
+  }).toString();
 
 export function PspDetail({ pspConfigId }: { pspConfigId: string }) {
   return (
@@ -101,6 +113,26 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
           onClose={() => setChange(null)}
         />
       ) : null}
+      <Card className="mb-4">
+        <CardContent className="pt-6">
+          <h2 className="mb-2 text-base font-semibold">{t('replace.title')}</h2>
+          <p className="text-sm text-ink2">{t('replace.intro')}</p>
+          <ol className="mt-2 list-decimal pl-5 text-sm text-ink2">
+            <li>{t('replace.step1')}</li>
+            <li>{t('replace.step2')}</li>
+            <li>{t('replace.step3')}</li>
+          </ol>
+          <p className="mt-2 text-xs text-ink3">{t('replace.noInPlace')}</p>
+          {can('createPspConfiguration') ? (
+            <Link
+              className="mt-3 inline-block text-sm underline"
+              href={`/${locale}/psp/${d.organizer_id}?${replaceQuery(d)}`}
+            >
+              {t('replace.open')}
+            </Link>
+          ) : null}
+        </CardContent>
+      </Card>
       <Card>
         <CardContent className="pt-6">
           <KeyValueList
@@ -114,7 +146,10 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
                 ),
               },
               { label: t('col.default'), value: d.is_default ? t('yes') : t('no') },
-              { label: t('f.holder'), value: d.holder_party_id },
+              {
+                label: t('f.holder'),
+                value: <HolderLabel organizerId={d.organizer_id} holderId={d.holder_party_id} />,
+              },
               // Référence rendue par l'API au seul OPERATOR_ADMIN : affichée telle quelle si présente,
               // sinon rien (aucune déduction, aucun message).
               ...(d.secret_ref
@@ -123,7 +158,7 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
                       label: t('f.secretRef'),
                       value: (
                         <>
-                          <code>{d.secret_ref}</code>
+                          <code>{secretName(d.secret_ref)}</code>
                           <span className="block text-[12.5px] text-ink3">
                             {t('f.secretRef.hint')}
                           </span>

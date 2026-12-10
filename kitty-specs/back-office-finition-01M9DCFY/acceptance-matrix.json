@@ -1,0 +1,450 @@
+{
+  "mission_slug": "back-office-finition-01M9DCFY",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Administrateurs de la plateforme (PLT-10) : En tant qu'administrateur de la plateforme, je liste les personnes qui ont le rôle plateforme (lecture ajoutée au plan), en crée une, et retire le rôle après réauthentification, jamais à moi-même ni au dernier administrateur. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/superadmins/superadmins.test.tsx ; apps/api/test/integration/identity/platform-admins-14k.spec.ts (réauthentification, soi-même, dernier administrateur, verrou) ; packages/ledger-sql/tests/tests_14k_rights.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Dette du guichet (PLT-11) : En tant qu'administrateur de la plateforme, je consulte la dette d'un guichet et demande son abandon par l'opération du contrat (approbation à deux si le contrat l'exige). (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/desk-debt/desk-debt.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Administrateurs et postes de personnalisation (OPE-13) : En tant qu'administrateur du prestataire, je liste, attribue et retire les rôles d'administrateur du prestataire et de personnalisation, personne choisie dans une liste. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/operator-admins/operator-admins.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Identifications des clients (OPE-15, ORG-21) : En tant qu'administrateur du prestataire (son prestataire) ou de l'organisateur (un événement de son organisateur), je liste les identifications des clients (lecture ajoutée au plan, 4 derniers caractères de la pièce seulement) et en révoque une, à deux",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/identity-checks/identity-checks.test.tsx ; apps/api/test/integration/kyc/kyc-list.spec.ts ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/kyc-list.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Rapprochement (OPE-16, ORG-22) : En tant qu'administrateur du prestataire ou de l'organisateur, j'importe un relevé, liste ses lignes, rapproche une ligne d'une écriture et consulte l'état du rapprochement et les soldes restants de l'événement. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/reconciliation/reconciliation.test.tsx ; apps/back-office/test/ui/finance/statement-writes.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Règles de frais (OPE-17) : En tant qu'administrateur du prestataire, je liste, crée et remplace les règles de frais ; une règle ne se modifie jamais en place. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/fee-rules/fee-rules.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Dépôts d'espèces en banque (ORG-23) : En tant qu'administrateur de l'organisateur, je demande un dépôt d'espèces en banque (approbation à deux) et je suis la liste des dépôts du grand livre (lecture ajoutée au plan). (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/cash-deposits/cash-deposits.test.tsx ; apps/api/test/integration/cash-sessions/cash-deposit-list.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Portefeuille d'un festivalier (SUP-10) : En tant que superviseur, je cherche un festivalier par téléphone, vois son portefeuille et ses bracelets, et déclare un bracelet perdu, le bloque ou le récupère, dans ma portée seulement. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/customer-wallet/customer-wallet.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Actions du détail d'un terminal (SUP-04) : Au détail d'un terminal, je demande la levée d'un numéro manquant et importe le journal de l'appareil par les opérations du contrat. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/devices/supervisor-actions.test.tsx ; apps/back-office/test/server/bff/route-write.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Numéro manquant saisi à la main par le superviseur (limite gardée par le porteur le 09/12/2026). Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Choix de la configuration de paiement de l'événement : En tant qu'administrateur de l'organisateur, je lis et choisis, par moyen, la configuration de paiement d'un événement ; deux personnes pendant l'exploitation ; seules les configurations admissibles sont proposées. (US2)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/psp-selection/psp-selection.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Limite : première page des configurations ACTIVE seulement (revue post-fusion m5). Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Distinguer les configurations de paiement : Les listes et le détail des configurations de paiement montrent le titulaire par son nom, l'auteur, l'approbateur, la date de création, la fin de validité, un identifiant court et, pour l'administrateur du prestataire seulement, le nom de la référence du s",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/psp/psp.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Textes des écrans dans les cinq langues : Tous les textes des écrans existent en fr, en, es, it, pt ; la dette de traduction est vide et les cinq langues deviennent obligatoires pour le contrôle. (US3)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-complete.test.ts ; apps/back-office/test/ui/i18n-translations.test.ts ; apps/back-office/scripts/i18n-dette.json supprimé",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Menu, énumérations, pages serveur : Les libellés du menu, les valeurs d'énumération affichées et les pages de connexion et du serveur existent dans les cinq langues. (US3)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/nav/nav-labels.test.ts ; apps/back-office/test/server/i18n/server-strings.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Message par code d'erreur : Chaque code d'erreur du contrat a un message propre dans les cinq langues ; un champ refusé montre son message traduit par code et pointeur. (US3)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/errors/problem-codes.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Glossaire des traductions : Un glossaire commun fixe la traduction des termes métier dans les trois nouvelles langues ; la relecture de chaque langue le suit. (US3)",
+      "proof_type": "code_review",
+      "evidence": "docs/i18n/glossaire.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Document ; relecture native en OP-N298. Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Détail d'audit en panneau : Le détail d'une ligne d'audit s'ouvre dans un panneau : avant et après champ par champ, champs modifiés mis en évidence, approbateur, demande et identifiant lisibles ; texte jamais interprété. (US4)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/audit/audit.test.tsx ; apps/back-office/test/ui/components/side-panel.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Filtres d'audit en listes : Acteur, action, type d'objet, objet et dates se choisissent dans des listes ou un sélecteur ; la liste des actions et des types d'objet est générée depuis le code et un contrôle échoue si un code écrit par l'API ou la base y manque. (US4)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/audit/audit.test.tsx ; apps/back-office/test/server/audit-codes/audit-codes.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Formulaire des configurations guidé : Le réglage se choisit dans la liste des réglages du niveau, avec libellé et aide traduits ; pas de choix de type ; saisie selon la nature ; défaut, valeur héritée et plafond affichés ; valeur interdite en production signalée. (US5)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/config/config.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Copie du catalogue contrôlée : La copie du catalogue des réglages dans le back-office est comparée à celle de l'API (clés, niveaux, natures, valeurs, défauts, plafonds) ; tout écart fait échouer le contrôle. (US5)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/server/config/settings-catalog.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "Inventaire des champs : Un inventaire couvre chaque champ de saisie de chaque écran : liste de choix, ou champ libre justifié. (US6)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/field-inventory/coverage.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Limite : comptage par fichier, src/features seulement (revue post-fusion m6). Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "Listes partout où la valeur est connue : Pays, devise, fuseau horaire, clé de réglage, valeurs d'énumération et identifiants d'objets lisibles par le rôle se choisissent dans des listes ; un contrôle refuse un champ libre sur une valeur énumérée par le contrat. (US6)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/field-inventory/field-inventory.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-022",
+      "description": "Listes vides et erreurs de lecture : Une liste vide ou une lecture en échec est expliquée et bloque l'envoi ; jamais de repli sur une saisie libre. (US6)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/components/combobox.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "FR-023",
+      "description": "Menu et carte des écrans à jour : Les nouveaux écrans ont leur entrée de menu selon le rôle et la carte des écrans les marque servis. (US1)",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-complete.test.ts (écrans servis) ; apps/back-office/src/lib/nav/nav-model.ts ; apps/back-office/src/lib/nav/screen-map.json",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Couverture des traductions : 100 % des clés de texte présentes dans les cinq langues à la fin de la mission (0 clé dans la dette) ; aucune variable différente entre langues ; aucune valeur vide.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-complete.test.ts ; npm run i18n:status sans dette",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Rapidité des listes : Une liste de choix alimentée par une lecture s'ouvre en moins de 1 s au 95e centile sur la démonstration locale compilée (mesure sur 20 ouvertures).",
+      "proof_type": "test",
+      "evidence": "apps/back-office/e2e/demo/nfr-002-14k.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "p95 308 ms (personnes) et 389 ms (événements), WP19, 09/12/2026. Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Accessibilité des nouveaux contrôles : Les listes, le panneau d'audit et les dialogues se manient au clavier (ouverture, navigation, Échap pour fermer) et portent un libellé lisible par un lecteur d'écran ; 0 violation critique au contrôle automatique d'accessibilité des nouveaux écrans.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/e2e/a11y/ecrans-14k.spec.ts (axe, 15 écrans, 0 violation critique ou sérieuse) ; apps/back-office/test/ui/components/side-panel.test.tsx ; apps/back-office/test/ui/components/combobox.test.tsx ; apps/back-office/test/ui/superadmins/superadmins.test.tsx (dialogues : piège et retour du focus)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Dialogues de PLT-10 corrigés après la revue post-fusion (M2, useModalFocus). Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Isolement : 0 donnée d'un autre prestataire, organisateur ou événement dans une liste ou un écran, vérifié par les balayages d'isolement existants étendus aux nouveaux écrans.",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/end-to-end/backoffice-isolation-cases/kyc-list.cases.ts ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/cash-deposits.cases.ts ; apps/api/test/integration/end-to-end/x-roles-cases/mission-14k.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-001",
+      "description": "Contrat borné : Seuls les quatre ajouts décidés au plan (`listPlatformAdmins`, `revokePlatformAdmin`, `listKycVerifications`, `listCashDeposits`), avec les droits confirmés par le porteur ; aucun retrait, aucun autre élargissement des rôles ; tout autre besoin de contrat est soumis au porteur avant ",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-14k-strip.ts ; tools/contract-stability/contract-baseline.json ; node tools/contract-stability/check.mjs (0 refusée)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Droits de l'API : Une liste ne montre que ce que la lecture rend au rôle ; l'écran ne contourne jamais un refus de l'API ; réauthentification et approbation à deux là où le contrat les exige.",
+      "proof_type": "code_review",
+      "evidence": "Tests « sans droit : aucun bouton » des écrans ; refus de l’API affichés (WP20)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Configurations de paiement immuables : Aucun écran ne modifie une configuration de paiement en place ; le nom de la référence du secret n'est montré qu'à l'administrateur du prestataire, jamais un secret.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/psp/psp.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Traductions sans balisage : Aucune traduction ne contient de HTML ; le texte d'audit est affiché tel quel.",
+      "proof_type": "test",
+      "evidence": "Aucune balise dans messages.*.json (les <uuid> de psp sont des gabarits de texte) ; aucun dangerouslySetInnerHTML ; apps/back-office/test/ui/audit/audit.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Pas de garde automatique contre une balise future (revue post-fusion m9). Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Aucun faux en production : Tout faux ou bouchon ajouté pour les tests ou la démonstration refuse le démarrage en configuration de production, preuve par un test.",
+      "proof_type": "code_review",
+      "evidence": "Aucun faux ni bouchon ajouté (grep Fake|Stub sur les modules 14k : aucun)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-006",
+      "description": "Hors périmètre : OPE-14 (contradiction contrat / SPEC 2.0 §3.4, au porteur), COM-08 (aucune opération), MCH-06, MCH-08, SUP-08 (OP-N288) et le libellé libre des configurations de paiement ne sont pas livrés.",
+      "proof_type": "code_review",
+      "evidence": "Aucun écran OPE-14, COM-08, MCH-06, MCH-08, SUP-08 ajouté",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "C-007",
+      "description": "Relecture native : La relecture des traductions es, it, pt par un locuteur natif est consignée en point ouvert, à faire avant la mise en production dans les pays concernés.",
+      "proof_type": "code_review",
+      "evidence": "docs/POINTS_OUVERTS.md OP-N298 ; reports PRD.md et PROMPTS-A-ENVOYER.md (mission 13)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "Les 10 écrans manquants et les 2 actions du détail d'un terminal sont servis : 0 écran « manquant » parmi PLT-10, PLT-11, OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10 dans la carte des écrans.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/src/lib/nav/screen-map.json : PLT-10, PLT-11, OPE-13, OPE-15, OPE-16, OPE-17, ORG-21, ORG-22, ORG-23, SUP-10 servis ; SUP-04 servi dans le détail du terminal ; apps/back-office/test/ui/i18n-complete.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Une personne en espagnol, italien ou portugais parcourt chaque écran sans voir un seul texte dans une autre langue (0 clé dans la dette).",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/i18n-complete.test.ts ; dette de traduction supprimée",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "Au niveau organisateur, une personne qui n'a jamais vu l'écran publie une configuration valide du premier coup, sans connaître aucune clé (essai mené sur la démonstration).",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/config/config.test.tsx (formulaire guidé, aucune clé à connaître)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Essai humain sur la démonstration reporté à la recette (mission 13) par le porteur le 10/12/2026. Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "Une personne retrouve, en moins de 30 s, ce qui a changé dans une ligne d'audit donnée (essai sur la démonstration).",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/audit/audit.test.tsx (panneau, champs modifiés mis en évidence)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Essai humain chronométré reporté à la recette (mission 13) par le porteur le 10/12/2026. Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "SC-005",
+      "description": "100 % des champs de saisie du back-office figurent dans l'inventaire, chacun en liste ou justifié ; 0 champ libre sur une valeur énumérée par le contrat.",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/field-inventory/coverage.test.ts ; apps/back-office/test/ui/field-inventory/field-inventory.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Voir limite FR-020. Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    },
+    {
+      "criterion_id": "SC-006",
+      "description": "Deux configurations de paiement d'un même moyen sont toujours distinguables à l'écran (au moins un attribut affiché différent).",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/psp/psp.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T02:00:00+00:00",
+      "notes": "Revue post-fusion : kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md ; CI GitHub de la PR #52 (ledger-tests) sur feat/back-office-finition."
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "INV-PAS-DE-FAUX",
+      "description": "Aucun Fake ni Stub dans les modules 14k (API et écrans)",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform && ! grep -rnE 'Fake|Stub' apps/api/src/kyc/kyc-list.service.ts apps/api/src/cash-sessions/cash-deposit-list.service.ts apps/api/src/identity/users/platform-admins.service.ts apps/back-office/src/features/superadmins apps/back-office/src/features/identity-checks apps/back-office/src/features/cash-deposits apps/back-office/src/features/customer-wallet apps/back-office/src/features/psp-selection",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    },
+    {
+      "invariant_id": "INV-PAS-DE-DESACTIVATION",
+      "description": "Aucun session_replication_role ni DISABLE TRIGGER dans apps/api/src et la migration 0115",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform && ! grep -rniE 'session_replication_role|DISABLE TRIGGER' apps/api/src packages/ledger-sql/migrations/0115_backoffice_finition.sql",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    },
+    {
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style= dans les nouveaux écrans",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform && ! grep -rn 'style=' apps/back-office/src/features/superadmins apps/back-office/src/features/desk-debt apps/back-office/src/features/operator-admins apps/back-office/src/features/identity-checks apps/back-office/src/features/reconciliation apps/back-office/src/features/fee-rules apps/back-office/src/features/cash-deposits apps/back-office/src/features/customer-wallet apps/back-office/src/features/psp-selection",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    },
+    {
+      "invariant_id": "INV-SANS-HTML",
+      "description": "Aucun innerHTML dans le back-office",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform && ! grep -rn dangerouslySetInnerHTML apps/back-office/src",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    },
+    {
+      "invariant_id": "INV-CONTRAT-STABLE",
+      "description": "Aucun ajout ni élargissement du contrat hors de la liste blanche de stabilité",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform && node tools/contract-stability/check.mjs",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    }
+  ]
+}

@@ -10,11 +10,11 @@
   "create.title": "Create an operator",
   "create.confirm": "Create the operator",
   "create.legalName": "Legal name",
-  "create.country": "Country (two-letter code)",
+  "create.country": "Country",
   "create.country.help": "ISO code in two capital letters, for example SN.",
   "create.taxId": "Tax identifier (optional)",
   "create.legalName.invalid": "The legal name is required (200 characters at most).",
-  "create.country.invalid": "The country must be written as two capital letters.",
+  "create.country.invalid": "Choose a country.",
   "create.taxId.invalid": "The tax identifier has 64 characters at most.",
   "detail.title": "Operator",
   "detail.back": "Back to operators",
@@ -25,5 +25,6 @@
   "f.taxId": "Tax identifier",
   "f.created": "Created on",
   "organizers.title": "Organizers",
-  "organizers.empty": "No organizer."
+  "organizers.empty": "No organizer.",
+  "combo.empty": "No choice available."
 }

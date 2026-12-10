@@ -20,6 +20,7 @@ import { ownerRows } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
 import { ChargebackWorld } from '../chargebacks/chargeback-fixtures';
 import { closeBacklog } from '../webhooks/webhook-fixtures';
+import { MISSION_14K_CONTRACT_OPERATIONS } from '../../support/mission-14k-operations';
 
 jest.setTimeout(400_000);
 
@@ -36,7 +37,12 @@ function missionOperations(): string[] {
   for (const [path, operations] of Object.entries(contract.paths))
     if (MISSION_PATH.test(path))
       for (const operation of Object.values(operations))
-        if (typeof operation === 'object' && operation?.operationId)
+        if (
+          typeof operation === 'object' &&
+          operation?.operationId &&
+          // Mission 14k : `listCashDeposits` partage le chemin des dépôts ; son cas est dans `backoffice-isolation-cases/`.
+          !MISSION_14K_CONTRACT_OPERATIONS.includes(operation.operationId)
+        )
           ids.push(operation.operationId);
   return ids.sort();
 }

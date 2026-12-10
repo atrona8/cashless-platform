@@ -15,6 +15,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { DEVICES_MESSAGES, enumLabel } from './messages';
 import { DeviceActions } from './device-actions';
+import { SupervisorActions } from './supervisor-actions';
 import { NfcBadge } from './nfc-badge';
 import { ObjectLabel } from '@/components/object-label';
 
@@ -60,6 +61,7 @@ function Detail({ deviceId }: { deviceId: string }) {
         }
       />
       <DeviceActions deviceId={deviceId} status={d.status} />
+      <SupervisorActions deviceId={deviceId} status={d.status} />
       <Card className="mt-4">
         <CardContent className="pt-6">
           <KeyValueList

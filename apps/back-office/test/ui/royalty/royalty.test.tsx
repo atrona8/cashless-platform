@@ -173,8 +173,8 @@ test('délai par prestataire : lecture, « provisoire », écriture', async () =
     confirm_by: null,
   });
   renderWithShell(<PlatformRoyaltyScreen />, { roles: ['PLATFORM_ADMIN'] });
-  await screen.findByRole('option', { name: 'Prestataire A' });
-  await userEvent.selectOptions(screen.getByLabelText('Prestataire'), OP_ID);
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Prestataire' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Prestataire A' }));
   expect(await screen.findByText(/Délai actuel : 15 jours/)).toBeInTheDocument();
   expect(screen.getByText('provisoire')).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText(/Délai \(jours/), '30');
@@ -195,8 +195,8 @@ test('délai hors 1-90 : aucun appel', async () => {
     getRoyaltyContestDelay: { operator_id: OP_ID, days: 15, provisional: false, confirm_by: null },
   });
   renderWithShell(<PlatformRoyaltyScreen />, { roles: ['PLATFORM_ADMIN'] });
-  await screen.findByRole('option', { name: 'Prestataire A' });
-  await userEvent.selectOptions(screen.getByLabelText('Prestataire'), OP_ID);
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Prestataire' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Prestataire A' }));
   await userEvent.type(await screen.findByLabelText(/Délai \(jours/), '95');
   expect(screen.getByRole('button', { name: 'Enregistrer le délai' })).toBeDisabled();
   expect(mockPost).not.toHaveBeenCalled();
@@ -290,8 +290,8 @@ test('délai : lecture seule sans le droit setRoyaltyContestDelay', async () => 
     getRoyaltyContestDelay: { operator_id: OP_ID, days: 15, provisional: false, confirm_by: null },
   });
   renderWithShell(<ContestDelayCard />, { roles: ['OPERATOR_ADMIN'] });
-  await screen.findByRole('option', { name: 'Prestataire A' });
-  await userEvent.selectOptions(screen.getByLabelText('Prestataire'), OP_ID);
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Prestataire' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Prestataire A' }));
   expect(await screen.findByText(/Délai actuel : 15 jours/)).toBeInTheDocument();
   expect(screen.queryByLabelText(/Délai \(jours/)).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Enregistrer le délai' })).not.toBeInTheDocument();

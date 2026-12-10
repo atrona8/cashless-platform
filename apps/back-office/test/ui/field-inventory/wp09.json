@@ -1,0 +1,65 @@
+[
+  {
+    "screen": "SUP-10",
+    "file": "src/features/customer-wallet/customer-wallet-screen.tsx",
+    "field": "phone",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": null,
+    "justification": "Recherche par numéro de téléphone exact (E.164), donnée personnelle : aucune liste ne peut exister, le numéro n'est ni conservé ni mis en cache."
+  },
+  {
+    "screen": "SUP-10",
+    "file": "src/features/customer-wallet/customer-wallet-screen.tsx",
+    "field": "wallet",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "searchCustomerByPhone",
+    "justification": null
+  },
+  {
+    "screen": "SUP-10",
+    "file": "src/features/customer-wallet/wallet-panel.tsx",
+    "field": "media",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "getWalletOverview",
+    "justification": null
+  },
+  {
+    "screen": "SUP-10",
+    "file": "src/features/customer-wallet/wallet-panel.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Motif rédigé par la personne (500 caractères au plus), conservé à l'audit."
+  },
+  {
+    "screen": "SUP-04",
+    "file": "src/features/devices/supervisor-actions.tsx",
+    "field": "seq",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "SUP-04",
+    "file": "src/features/devices/supervisor-actions.tsx",
+    "field": "import-file",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Fichier d'export choisi par la personne, lu et envoyé tel quel, jamais modifié."
+  },
+  {
+    "screen": "SUP-04",
+    "file": "src/features/devices/supervisor-actions.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Motif rédigé par la personne (10 à 500 caractères), conservé à l'audit."
+  }
+]

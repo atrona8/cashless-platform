@@ -2,7 +2,7 @@
   "list.title": "Profils de législation",
   "list.subtitle": "Règles par pays : une version ne change jamais, une nouvelle version la remplace.",
   "list.empty": "Aucun profil de législation.",
-  "list.filter": "Filtrer par pays (2 lettres)",
+  "list.filter": "Filtrer par pays",
   "list.filter.invalid": "Code pays à 2 lettres majuscules.",
   "col.country": "Pays",
   "col.version": "Version",
@@ -49,5 +49,7 @@
   "invalid.validFrom": "Date d'effet obligatoire, au format AAAA-MM-JJ.",
   "invalid.amount": "Entier positif en unités mineures, sans séparateur.",
   "error.forbidden": "Vous n'avez pas le droit d'effectuer cette action.",
-  "error.conflict": "Cette version n'est plus la dernière ou le pays a déjà un profil. Les données ont été rechargées."
+  "error.conflict": "Cette version n'est plus la dernière ou le pays a déjà un profil. Les données ont été rechargées.",
+  "combo.empty": "Aucun choix disponible.",
+  "list.filter.all": "Tous les pays"
 }

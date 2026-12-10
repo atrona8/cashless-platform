@@ -8,7 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import { Label } from '@/components/ui/label';
 import { bffGet, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
@@ -22,11 +24,14 @@ import { royaltyMessages } from './messages';
 type Operator = components['schemas']['Operator'];
 type Delay = components['schemas']['RoyaltyContestDelay'];
 
+const operatorOption = (o: Operator) => ({ value: o.operator_id, label: o.legal_name });
+
 /** Délai de contestation d'un prestataire (valeur provisoire tant qu'elle n'est pas confirmée). */
 export function ContestDelayCard() {
   const t = useT(royaltyMessages);
   const operators = useCursorList<Operator>('listOperators', {});
   const [operatorId, setOperatorId] = useState('');
+  const operatorOptions = useOptionsFrom(operators.items, operatorOption);
   return (
     <Card className="mt-8">
       <CardHeader>
@@ -37,20 +42,16 @@ export function ContestDelayCard() {
           <ErrorBanner error={operators.error} onRetry={operators.reload} />
         ) : null}
         <div className="max-w-sm space-y-1">
-          <Label htmlFor="royalty-delay-operator">{t('delay.operator')}</Label>
-          <select
+          <Combobox
             id="royalty-delay-operator"
-            className="block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
-            value={operatorId}
-            onChange={(e) => setOperatorId(e.target.value)}
-          >
-            <option value="">{t('delay.pick')}</option>
-            {operators.items.map((o) => (
-              <option key={o.operator_id} value={o.operator_id}>
-                {o.legal_name}
-              </option>
-            ))}
-          </select>
+            label={t('delay.operator')}
+            placeholder={t('delay.pick')}
+            options={operatorOptions}
+            value={operatorId || null}
+            onChange={(v) => setOperatorId(v ?? '')}
+            loading={operators.loading}
+            emptyText={t('combo.empty')}
+          />
         </div>
         {operatorId ? <DelayForm key={operatorId} operatorId={operatorId} /> : null}
       </div>

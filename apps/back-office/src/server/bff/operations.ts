@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 139 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 155 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -23,6 +23,8 @@ export interface BffOperation {
   write?: true;
   /** Corps de la requête (POST) : `json` par défaut (≤ 16 Kio), `csv` (≤ 1 Mio), `none` (aucun). */
   body?: 'json' | 'csv' | 'none';
+  /** Plafond du corps JSON propre à l'opération (octets) ; absent : 16 Kio. Seule `importDeviceJournal` en a un. */
+  maxBodyBytes?: number;
   /** Paramètres de chemin entiers stricts (chiffres seuls, sans signe ni zéro de tête), bornes incluses. */
   intParams?: Record<string, { min: number; max: number }>;
   /** Peut rendre text/csv. */
@@ -506,6 +508,50 @@ export const BFF_OPERATIONS = {
     ['closed_day_id'],
     'none',
   ),
+  // --- Mission 14k : quatre opérations ajoutées au contrat (ADR-330) et douze relayées pour les écrans nouveaux ---
+  listPlatformAdmins: get('/platform/admins', [], [...PAGE]),
+  // Sans corps : le retrait se désigne par le chemin (réauthentification exigée par l'API, `write`).
+  revokePlatformAdmin: post('/platform/admins/{assignment_id}/revoke', ['assignment_id'], 'none'),
+  // Le contrat ne définit pas d'`Idempotency-Key` ici : écriture sous garde de réauthentification, sans clé.
+  createPlatformAdmin: {
+    method: 'POST',
+    path: '/platform-admins',
+    pathParams: [],
+    query: [],
+    write: true,
+    body: 'json',
+  },
+  listKycVerifications: get('/kyc-verifications', [], ['event_id', 'status', ...PAGE]),
+  listCashDeposits: get('/ledgers/{ledger_id}/cash-deposits', ['ledger_id'], ['status', ...PAGE]),
+  requestCashDeposit: post('/ledgers/{ledger_id}/cash-deposits/approval-requests', ['ledger_id']),
+  getDeskDebt: get('/ledgers/{ledger_id}/desk-debt', ['ledger_id']),
+  requestDeskDebtWriteoff: post('/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests', [
+    'ledger_id',
+  ]),
+  listFeeRules: get(`${OP}/fee-rules`, ['operator_id'], ['scope_type', 'scope_id', ...PAGE]),
+  createFeeRule: post(`${OP}/fee-rules`, ['operator_id']),
+  replaceFeeRule: post(`${OP}/fee-rules/{fee_rule_id}/replacements`, [
+    'operator_id',
+    'fee_rule_id',
+  ]),
+  waiveSeqGap: post('/devices/{device_id}/seq-gaps/{seq}/waive', ['device_id', 'seq'], 'json', [], {
+    seq: { min: 1, max: 9007199254740991 },
+  }),
+  // Le corps est le journal exporté du terminal, relayé tel quel (jamais modifié) ; plafond JSON propre à cette opération : 256 Kio (les autres : 16 Kio).
+  importDeviceJournal: {
+    ...post('/devices/{device_id}/journal-imports', ['device_id']),
+    maxBodyBytes: 256 * 1024,
+  },
+  getDeviceJournalImport: get('/devices/{device_id}/journal-imports/{import_id}', [
+    'device_id',
+    'import_id',
+  ]),
+  getEventPspSelections: get('/events/{event_id}/psp-selections', ['event_id']),
+  // PUT du contrat : reçue en POST, envoyée en PUT (`upstream`) ; `method` est une énumération du contrat.
+  setEventPspSelection: {
+    ...postAs('PUT', '/events/{event_id}/psp-selections/{method}', ['event_id', 'method']),
+    enumParams: { method: ['WAVE', 'ORANGE_MONEY', 'CARD'] },
+  },
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

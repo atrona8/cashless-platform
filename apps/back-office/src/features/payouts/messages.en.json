@@ -35,5 +35,6 @@
   "operator.title": "Operator payouts",
   "operator.event": "Event",
   "operator.empty": "No event.",
-  "operator.pick": "Pick an event to see its entitlements and payouts."
+  "operator.pick": "Pick an event to see its entitlements and payouts.",
+  "combo.empty": "No choice available."
 }

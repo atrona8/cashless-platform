@@ -68,5 +68,6 @@
   "delay.confirmed": "confirmed",
   "delay.confirmBy": "To be confirmed before {date}",
   "delay.saved": "Period saved.",
-  "delay.invalid": "Enter a whole number from 1 to 90."
+  "delay.invalid": "Enter a whole number from 1 to 90.",
+  "combo.empty": "No choice available."
 }

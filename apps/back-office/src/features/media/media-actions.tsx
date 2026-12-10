@@ -7,6 +7,7 @@ import { WriteDialog } from '@/components/write-dialog';
 import { useLocale, useT } from '@/lib/i18n';
 import { canCall } from '@/lib/roles';
 import { useStaff } from '@/lib/staff/staff-context';
+import { mediaActionApplies } from './action-statuses';
 import { MEDIA_MESSAGES } from './messages';
 import { useMediaAction, type MediaActionOp } from './use-media-action';
 
@@ -24,17 +25,17 @@ const SUMMARY: Record<MediaActionOp, string> = {
 };
 
 /**
- * Quatre actions, masquées selon `x-roles` (confort : l'API juge). Le statut de départ n'est pas masqué : le
- * contrat ne le dit pas, l'API répond `409` et la fiche se recharge.
+ * Quatre actions, masquées selon `x-roles` et selon le statut du bracelet (`action-statuses.ts`, d'après les passages
+ * que la base autorise ; confort : l'API juge, `409` et la fiche se recharge).
  */
-export function MediaActions({ mediaId }: { mediaId: string }) {
+export function MediaActions({ mediaId, status }: { mediaId: string; status?: string }) {
   const t = useT(MEDIA_MESSAGES);
   const locale = useLocale();
   const { roles } = useStaff();
   const { run, refresh } = useMediaAction(mediaId);
   const [open, setOpen] = useState<MediaActionOp | null>(null);
   const [requestId, setRequestId] = useState<string | null>(null);
-  const allowed = ACTIONS.filter((a) => canCall(roles, a.op));
+  const allowed = ACTIONS.filter((a) => canCall(roles, a.op) && mediaActionApplies(a.op, status));
   if (allowed.length === 0) return null;
   const current = ACTIONS.find((a) => a.op === open);
 

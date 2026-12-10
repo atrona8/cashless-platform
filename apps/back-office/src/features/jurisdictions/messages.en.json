@@ -2,7 +2,7 @@
   "list.title": "Jurisdiction profiles",
   "list.subtitle": "Rules per country: a version never changes, a new version replaces it.",
   "list.empty": "No jurisdiction profile.",
-  "list.filter": "Filter by country (2 letters)",
+  "list.filter": "Filter by country",
   "list.filter.invalid": "Country code: 2 uppercase letters.",
   "col.country": "Country",
   "col.version": "Version",
@@ -49,5 +49,7 @@
   "invalid.validFrom": "Effective date is required, format YYYY-MM-DD.",
   "invalid.amount": "Positive integer in minor units, no separator.",
   "error.forbidden": "You are not allowed to perform this action.",
-  "error.conflict": "This version is no longer the latest or the country already has a profile. Data was reloaded."
+  "error.conflict": "This version is no longer the latest or the country already has a profile. Data was reloaded.",
+  "combo.empty": "No choice available.",
+  "list.filter.all": "All countries"
 }

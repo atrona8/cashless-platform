@@ -68,7 +68,7 @@ describe('compte d envoi (OPE-11)', () => {
       operator_id: DEMO_OPERATOR_ID,
     });
     expect(screen.getByLabelText("Serveur d'envoi")).toHaveValue('smtp.exemple.sn');
-    expect(screen.getByLabelText('Port')).toHaveValue('587');
+    expect(screen.getByRole('combobox', { name: 'Port' })).toHaveValue('587');
     const field = password();
     expect(field).toHaveValue('');
     expect(field).toHaveAttribute('type', 'password');

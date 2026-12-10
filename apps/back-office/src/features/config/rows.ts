@@ -1,77 +1,104 @@
-// Modèle de saisie de la table des réglages (R-08) : le contrat n'expose pas de catalogue, aucune clé connue
-// n'est codée en dur. Une ligne porte un type et un texte ; la valeur est calculée à la publication.
+// Modèle de saisie des réglages d'un niveau, guidé par le catalogue (R-05). Une ligne porte une clé et une valeur
+// typée selon la nature de la clé ; une clé hors catalogue (données anciennes) est gardée telle quelle, non modifiable.
 import { deepEqual, type Settings } from './diff';
+import { catalogEntry, type CatalogEntry } from './settings-catalog';
 
-export type ValueType = 'number' | 'string' | 'boolean' | 'json';
-export type RowError = 'keyEmpty' | 'keyDuplicate' | 'valueInvalid';
+export type RowError = 'valueInvalid' | 'outOfRange';
 
 export interface Row {
   id: number;
   key: string;
-  type: ValueType;
-  text: string;
+  /**
+   * Valeur en cours de saisie : chaîne pour un entier ou un montant (texte du champ ; montant en unités mineures),
+   * valeur du contrat pour une énumération, un ensemble ou un booléen ; valeur brute pour une clé inconnue.
+   */
+  value: unknown;
   removed: boolean;
-  /** Ligne ajoutée dans cette session : seule sa clé est modifiable. */
+  /** Ligne ajoutée dans cette session. */
   isNew: boolean;
 }
-
-/** Taille maximale du corps relayé (16 Kio, `interfaces.md` §4) : vérifiée avant l'envoi par confort. */
-export const MAX_BODY_BYTES = 16 * 1024;
 
 let seq = 0;
 export const nextRowId = (): number => ++seq;
 
+/** Valeur de saisie d'une valeur du contrat. */
+function toInput(entry: CatalogEntry | undefined, value: unknown): unknown {
+  if (!entry) return value;
+  switch (entry.type.kind) {
+    case 'int':
+      return typeof value === 'number' ? String(value) : '';
+    case 'amount':
+      // Aucune devise connue à ces niveaux : unités mineures, telles que le contrat les porte.
+      return typeof value === 'number' ? String(value) : '';
+    default:
+      return value;
+  }
+}
+
 export function rowFromValue(key: string, value: unknown, isNew = false): Row {
-  const base = { id: nextRowId(), key, removed: false, isNew };
-  if (typeof value === 'number') return { ...base, type: 'number', text: String(value) };
-  if (typeof value === 'string') return { ...base, type: 'string', text: value };
-  if (typeof value === 'boolean') return { ...base, type: 'boolean', text: String(value) };
-  return { ...base, type: 'json', text: JSON.stringify(value) ?? 'null' };
+  return { id: nextRowId(), key, value: toInput(catalogEntry(key), value), removed: false, isNew };
 }
 
 export function rowsFromSettings(settings: Settings): Row[] {
   return Object.entries(settings).map(([k, v]) => rowFromValue(k, v));
 }
 
-export function newRow(): Row {
-  return { id: nextRowId(), key: '', type: 'string', text: '', removed: false, isNew: true };
+/** Nouvelle ligne : le défaut du catalogue, sinon une valeur de départ de la nature. */
+export function newRowFor(entry: CatalogEntry): Row {
+  const t = entry.type;
+  const start: unknown =
+    entry.default !== undefined
+      ? entry.default
+      : t.kind === 'enum'
+        ? t.values[0]
+        : t.kind === 'enumSet'
+          ? []
+          : t.kind === 'boolean'
+            ? false
+            : t.kind === 'int'
+              ? t.min
+              : '';
+  return { ...rowFromValue(entry.key, start, true) };
 }
 
 export function parseValue(
-  row: Pick<Row, 'type' | 'text'>,
-): { ok: true; value: unknown } | { ok: false } {
-  switch (row.type) {
-    case 'string':
-      return { ok: true, value: row.text };
-    case 'number': {
-      const n = row.text.trim() === '' ? Number.NaN : Number(row.text);
-      return Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
-    }
+  row: Pick<Row, 'key' | 'value'>,
+): { ok: true; value: unknown } | { ok: false; error: RowError } {
+  const entry = catalogEntry(row.key);
+  if (!entry) return { ok: true, value: row.value };
+  const bad = { ok: false, error: 'valueInvalid' } as const;
+  const v = row.value;
+  const t = entry.type;
+  switch (t.kind) {
+    case 'enum':
+      return typeof v === 'string' && t.values.includes(v) ? { ok: true, value: v } : bad;
+    case 'enumSet':
+      return Array.isArray(v) && v.every((x) => typeof x === 'string' && t.values.includes(x))
+        ? { ok: true, value: t.values.filter((x) => v.includes(x)) }
+        : bad;
     case 'boolean':
-      return row.text === 'true' || row.text === 'false'
-        ? { ok: true, value: row.text === 'true' }
-        : { ok: false };
-    case 'json':
-      try {
-        return { ok: true, value: JSON.parse(row.text) as unknown };
-      } catch {
-        return { ok: false };
-      }
+      return typeof v === 'boolean' ? { ok: true, value: v } : bad;
+    case 'int': {
+      if (typeof v !== 'string' || !/^\d+$/.test(v.trim())) return bad;
+      const n = Number(v.trim());
+      return n >= t.min && n <= t.max ? { ok: true, value: n } : { ok: false, error: 'outOfRange' };
+    }
+    case 'amount': {
+      // Entier ≥ 0 en unités mineures (chaîne de chiffres, jamais un flottant), entier sûr.
+      const n = typeof v === 'string' && /^\d+$/.test(v.trim()) ? Number(v.trim()) : Number.NaN;
+      return Number.isSafeInteger(n) ? { ok: true, value: n } : bad;
+    }
   }
+  return bad;
 }
 
-/** Erreurs de saisie des lignes non retirées : clé vide, clé en double, valeur illisible. */
+/** Erreurs de saisie des lignes non retirées et connues du catalogue. */
 export function validateRows(rows: Row[]): Map<number, RowError> {
   const errors = new Map<number, RowError>();
-  const seen = new Map<string, number>();
   for (const r of rows) {
-    if (r.removed) continue;
-    if (r.key.trim() === '') errors.set(r.id, 'keyEmpty');
-    else if (seen.has(r.key)) {
-      errors.set(r.id, 'keyDuplicate');
-      errors.set(seen.get(r.key)!, 'keyDuplicate');
-    } else seen.set(r.key, r.id);
-    if (!errors.has(r.id) && !parseValue(r).ok) errors.set(r.id, 'valueInvalid');
+    if (r.removed || !catalogEntry(r.key)) continue;
+    const p = parseValue(r);
+    if (!p.ok) errors.set(r.id, p.error);
   }
   return errors;
 }
@@ -84,6 +111,9 @@ export function buildSettings(rows: Row[]): Settings | null {
     rows.filter((r) => !r.removed).map((r) => [r.key, (parseValue(r) as { value: unknown }).value]),
   );
 }
+
+/** Taille maximale du corps relayé (16 Kio, `interfaces.md` §4) : vérifiée avant l'envoi par confort. */
+export const MAX_BODY_BYTES = 16 * 1024;
 
 /** Taille UTF-8 du corps `{ settings }` (sans `TextEncoder`, absent de certains environnements de test). */
 export function bodySize(settings: Settings): number {

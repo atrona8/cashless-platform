@@ -6131,3 +6131,67 @@ Décision du porteur, 9 décembre 2026 (question « Garde CI », option « Liste
 - **Fichiers à faire relire par une personne** : `.github/workflows/ledger-tests.yml`, `tools/ci/classer.mjs`.
 - **Report.** Aucune mission n'en hérite (outillage) ; tableau des règles de `CLAUDE.md` inchangé.
 - **Références.** OP-N296.
+
+## ADR-330 — Back-office, finition (14k) : lecture des identifications et des dépôts par l'administrateur du prestataire et de l'organisateur, liste et retrait des administrateurs de la plateforme
+
+Décision du porteur, 9 décembre 2026 (mission 14k `back-office-finition-01M9DCFY`, WP02 ; DM `01M9DD8DCXEVPTDNM68BQWG8GN`).
+
+Décision du porteur : 09/12/2026 ADR-330
+
+- **Statut** : Acceptée, 9 décembre 2026. **Écart qui élargit un droit** (règle 1 de `CLAUDE.md`), décidé par le porteur
+  avant le code et nommé ici ; un point qui renforce (retrait de la plateforme).
+- **Décision.** Quatre opérations ajoutées au contrat, cinq schémas (`PlatformAdmin`, `PlatformAdminPage`,
+  `KycVerificationPage`, `CashDeposit`, `CashDepositPage`), aucun code de problème nouveau :
+  1. `listKycVerifications` (`GET /kyc-verifications`) : `OPERATOR_ADMIN` (son prestataire) et `ORGANIZER_ADMIN`
+     (`event_id` obligatoire, événement de son organisateur seulement) lisent les identifications ; **4 derniers
+     caractères de la pièce seulement** (`id_last4`), aucun champ ajouté à `KycVerification` ; ni superviseur, ni caissier,
+     ni plateforme.
+     Renforcement du 10/12/2026 (revue post-fusion, décision du porteur) : le motif de révocation (`revoked_reason`,
+     texte libre de l'agent) n'est rendu qu'à `OPERATOR_ADMIN` ; `null` pour `ORGANIZER_ADMIN` (test
+     `apps/api/test/integration/kyc/kyc-list.spec.ts`, cas `ORGANIZER_ADMIN`).
+  2. `listCashDeposits` (`GET /ledgers/{ledger_id}/cash-deposits`) : `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` lisent les
+     dépôts en banque (demandes `CASH_DEPOSIT`) du grand livre de leur portée.
+  3. `listPlatformAdmins` (`GET /platform/admins`), `revokePlatformAdmin` (`POST /platform/admins/{assignment_id}/revoke`) :
+     `PLATFORM_ADMIN` seul ; retrait avec réauthentification récente, refusé sur soi-même et sur le dernier administrateur
+     (**renforce** : aucune lecture ni écriture élargie à un autre rôle), audit `PLATFORM_ADMIN_REVOKED`.
+  Le relais du back-office ouvre en plus douze opérations déjà au contrat (écritures sous la même garde de
+  réauthentification que les autres, droits jugés par l'API seule).
+- **Risque (OP-N297).** (1) Un jeton `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` volé, ou une erreur de portée, expose les
+  identifications (type, pays, 4 derniers caractères, date d'expiration) de festivaliers d'un autre prestataire ou d'un
+  autre organisateur ; (2) idem pour les montants et références bancaires des dépôts d'un autre grand livre.
+- **Raison.** Écrans OPE-15, ORG-21 (identifications), ORG-23 (dépôts) et PLT-10 (administrateurs) de la mission 14k.
+- **Mission qui le lève.** Aucune : écart accepté, suivi. **Condition de levée.** Écran supprimé ou lecture retirée du
+  contrat par décision du porteur.
+- **Test de borne.** Contrat : base de stabilité `tools/contract-stability/contract-baseline.json` (ajouts épinglés un par
+  un, ligne `Décision du porteur`), matrice `x-roles` (`roles.json`), tests figés `apps/api/test/unit/contracts/mission-14k-strip.ts` ;
+  code (WP03, WP04) : balayages d'isolement `backoffice-isolation-cases/*.cases.ts` (autre prestataire, autre
+  organisateur : `404` ; superviseur, caissier : `403`), `x-roles` des quatre opérations, pgTAP des droits.
+- **Fichiers à faire relire par une personne** : voir OP-N299.
+- **Report.** `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14k).
+- **Références.** OP-N297, OP-N298, OP-N299.
+
+## ADR-331 — Back-office, finition (14k) : plafond du relais relevé à 256 Kio pour la seule opération `importDeviceJournal` (SUP-04)
+
+Décision du porteur, 9 décembre 2026 (mission 14k `back-office-finition-01M9DCFY`, WP09, écran SUP-04).
+
+- **Statut** : Acceptée, 9 décembre 2026. **Écart qui affaiblit un contrôle** (règle 1 de `CLAUDE.md`) : le plafond de
+  corps JSON du relais du back-office est de 16 Kio pour toutes les opérations ; il est relevé à 256 Kio pour la seule
+  `importDeviceJournal`. Décidé par le porteur avant le code, consigné ici.
+- **Décision.** Le relais (`apps/back-office/src/server/bff/`) accepte, pour `importDeviceJournal`, un corps JSON de
+  256 Kio au plus (`maxBodyBytes` de l'opération, `MAX_JOURNAL_IMPORT_BYTES` de `validate.ts`) ; le corps est relayé tel
+  quel, jamais modifié. Toutes les autres opérations gardent 16 Kio.
+- **Risque (OP-N300).** Déni de service sur le relais du back-office : un jeton volé, ou une erreur, peut envoyer des
+  corps seize fois plus gros sur cette opération, lus en mémoire avant relais. Borné par le plafond propre, par la
+  réauthentification des écritures et par le droit de la seule opération.
+- **Raison.** Le journal exporté d'un terminal révoqué, à importer au détail du terminal (SUP-04), dépasse 16 Kio.
+- **Mission qui le lève.** À proposer : la mission de recette (13) ou la mission qui reprend le relais. **Condition de
+  levée.** Import par flux (corps non lu en entier en mémoire) ou dépôt direct du journal vers l'API, sans passer par le
+  relais ; le plafond propre est alors retiré.
+- **Test de borne.** `apps/back-office/test/server/bff/route-write.test.ts` (bloc « plafonds de corps par opération ») :
+  seule `importDeviceJournal` porte un plafond propre, à 256 Kio exactement ; 256 Kio accepté, 256 Kio + 1 refusé sans
+  appel à l'API ; une autre opération JSON refuse 16 Kio + 1. Un élargissement du plafond ou à une autre opération fait
+  échouer le test.
+- **Fichiers à faire relire par une personne** : `apps/back-office/src/server/bff/operations.ts` et `validate.ts` (plafond
+  propre).
+- **Report.** `PROMPTS-A-ENVOYER.md` (mission 13, recette) et `PRD.md` (mission 14k).
+- **Références.** OP-N300.

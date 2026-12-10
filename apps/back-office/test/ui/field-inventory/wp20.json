@@ -1,0 +1,11 @@
+[
+  {
+    "screen": "payouts.batch (WP20)",
+    "file": "src/features/payouts/batch-request-dialog.tsx",
+    "field": "party",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listPayoutEntitlements",
+    "justification": null
+  }
+]

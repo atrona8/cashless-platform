@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Combobox } from '@/components/ui/combobox';
+import { DateField } from '@/components/ui/date-field';
 import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
@@ -52,9 +52,6 @@ function NoEvent() {
     </>
   );
 }
-
-const SELECT_CLASS =
-  'mt-1 h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 
 /** « nom · 8 car. » quand le nom est connu, sinon l'identifiant abrégé. */
 function NamedId({ id, name }: { id: string | null | undefined; name?: string }) {
@@ -158,79 +155,70 @@ function SalesTable({ eventId }: { eventId: string }) {
           });
         }}
       >
-        <div>
-          <Label htmlFor="sales-status">{t('filter.status')}</Label>
-          <select
+        <div className="w-52">
+          <Combobox
             id="sales-status"
-            className={SELECT_CLASS}
+            label={t('filter.status')}
+            options={[
+              { value: '', label: t('filter.all') },
+              { value: 'VALID', label: t('status.VALID') },
+              { value: 'REVERSED', label: t('status.REVERSED') },
+            ]}
             value={status}
-            onChange={(e) => setStatus(e.target.value as SaleStatus | '')}
-          >
-            <option value="">{t('filter.all')}</option>
-            <option value="VALID">{t('status.VALID')}</option>
-            <option value="REVERSED">{t('status.REVERSED')}</option>
-          </select>
+            onChange={(v) => setStatus((v ?? '') as SaleStatus | '')}
+            emptyText={t('combo.empty')}
+          />
         </div>
         {filters.posEnabled ? (
-          <div>
-            <Label htmlFor="sales-pos">{t('filter.pos')}</Label>
-            <select
+          <div className="w-64">
+            <Combobox
               id="sales-pos"
-              className={SELECT_CLASS}
+              label={t('filter.pos')}
+              options={[
+                { value: '', label: t('filter.allPos') },
+                ...filters.posOptions.map((o) => ({ value: o.id, label: o.name })),
+              ]}
               value={posId}
-              onChange={(e) => setPosId(e.target.value)}
-            >
-              <option value="">{t('filter.allPos')}</option>
-              {filters.posOptions.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setPosId(v ?? '')}
+              emptyText={t('combo.empty')}
+            />
             {filters.posPartial ? (
               <p className="mt-1 text-xs text-ink3">{t('filter.posPartial')}</p>
             ) : null}
           </div>
         ) : null}
         {filters.vendorEnabled ? (
-          <div>
-            <Label htmlFor="sales-vendor">{t('filter.vendor')}</Label>
-            <select
+          <div className="w-64">
+            <Combobox
               id="sales-vendor"
-              className={SELECT_CLASS}
+              label={t('filter.vendor')}
+              options={[
+                { value: '', label: t('filter.allVendors') },
+                ...filters.vendorOptions.map((o) => ({ value: o.id, label: o.name })),
+              ]}
               value={vendorId}
-              onChange={(e) => setVendorId(e.target.value)}
-            >
-              <option value="">{t('filter.allVendors')}</option>
-              {filters.vendorOptions.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setVendorId(v ?? '')}
+              emptyText={t('combo.empty')}
+            />
             {filters.vendorPartial ? (
               <p className="mt-1 text-xs text-ink3">{t('filter.vendorPartial')}</p>
             ) : null}
           </div>
         ) : null}
-        <div>
-          <Label htmlFor="sales-from">{t('filter.from')}</Label>
-          <Input
-            id="sales-from"
-            type="datetime-local"
-            value={fromDraft}
-            onChange={(e) => setFromDraft(e.target.value)}
-          />
-        </div>
-        <div>
-          <Label htmlFor="sales-to">{t('filter.to')}</Label>
-          <Input
-            id="sales-to"
-            type="datetime-local"
-            value={toDraft}
-            onChange={(e) => setToDraft(e.target.value)}
-          />
-        </div>
+        <DateField
+          id="sales-from"
+          kind="datetime"
+          label={t('filter.from')}
+          value={fromDraft || null}
+          onChange={(v) => setFromDraft(v ?? '')}
+        />
+        <DateField
+          id="sales-to"
+          kind="datetime"
+          label={t('filter.to')}
+          value={toDraft || null}
+          onChange={(v) => setToDraft(v ?? '')}
+        />
         <Button type="submit" variant="secondary">
           {t('filter.apply')}
         </Button>

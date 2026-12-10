@@ -6,6 +6,8 @@ import { LifecycleModule } from '../media/lifecycle/lifecycle.module';
 import { TenantModule } from '../organization/tenant/tenant.module';
 import { CashDepositController } from './cash-deposit.controller';
 import { CashDepositActions } from './cash-deposit-action';
+import { CashDepositListController } from './cash-deposit-list.controller';
+import { CashDepositListService } from './cash-deposit-list.service';
 import { CashSessionReadService } from './cash-session-read.service';
 import { DeskDebtController } from './desk-debt.controller';
 import { DeskDebtWriteoffActions } from './desk-debt-writeoff-action';
@@ -20,12 +22,14 @@ import { EventCashSessionsController } from './event-cash-sessions.controller';
     CashSessionsController,
     EventCashSessionsController,
     CashDepositController,
+    CashDepositListController,
     DeskDebtController,
   ],
   providers: [
     CashSessionsService,
     CashSessionReadService,
     CashDepositActions,
+    CashDepositListService,
     DeskDebtService,
     DeskDebtWriteoffActions,
   ],

@@ -19,6 +19,12 @@ import { navigationSpies } from '../support/navigation';
 import { renderWithShell } from '../support/render';
 import { EVENT_ID, LEDGER_ID, page, routeGet } from './support';
 
+/** Choisit une option d'une liste de choix (Combobox) : ouvre la liste puis clique l'option. */
+async function pick(name: string | RegExp, option: string | RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('combobox', { name }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
 const mockGet = bffGet as jest.Mock;
 const mockPost = bffPost as jest.Mock;
 
@@ -322,10 +328,8 @@ describe('rattachement', () => {
     mockPost.mockResolvedValue({ ...LINE, matched: true, matched_anomaly_id: ANOMALY });
     await openMatch();
     await userEvent.click(screen.getByLabelText('Anomalie ouverte'));
-    await userEvent.selectOptions(
-      await screen.findByLabelText('Anomalies ouvertes proposées'),
-      ANOMALY,
-    );
+    await screen.findByRole('combobox', { name: 'Anomalies ouvertes proposées' });
+    await pick('Anomalies ouvertes proposées', new RegExp(ANOMALY));
     expect(screen.getByLabelText("Identifiant de l'anomalie")).toHaveValue(ANOMALY);
     await confirmCheck();
     await userEvent.click(confirmBtn());

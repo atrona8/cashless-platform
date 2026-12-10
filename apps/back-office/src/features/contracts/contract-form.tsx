@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -250,16 +251,14 @@ export function ContractForm({
           {t(isVersion ? 'form.version.title' : 'form.create.title')}
         </h2>
         {isVersion ? <p className="mb-3 text-xs text-ink3">{t('form.version.hint')}</p> : null}
-        <Label htmlFor={`${id}-from`}>{t('form.validFrom')}</Label>
-        <Input
+        <DateField
           id={`${id}-from`}
-          type="datetime-local"
-          value={form.validFrom}
-          disabled={pending}
-          aria-invalid={Boolean(fe('/valid_from'))}
-          onChange={(e) => set({ validFrom: e.target.value })}
+          kind="datetime"
+          label={t('form.validFrom')}
+          value={form.validFrom || null}
+          onChange={(v) => set({ validFrom: v ?? '' })}
+          error={fe('/valid_from') ?? null}
         />
-        {err(fe('/valid_from'))}
         {kind === 'platform' ? (
           select(
             'fee',

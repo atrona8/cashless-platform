@@ -4,6 +4,7 @@ import type { components } from '@cashless/contracts';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
@@ -74,7 +75,6 @@ export function BatchRequestDialog({
   const { pending, failure, needsReauth } = state;
   const set = (i: number, patch: Partial<Draft>) =>
     setDrafts((ds) => ds.map((d, j) => (j === i ? { ...d, ...patch } : d)));
-  const cls = 'block h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm';
 
   return (
     <div
@@ -99,23 +99,21 @@ export function BatchRequestDialog({
           <fieldset key={i} className="mb-3 space-y-2 rounded-r border border-line p-3">
             <legend className="px-1 text-xs text-ink2">{t('request.line', { n: i + 1 })}</legend>
             <div className="grid grid-cols-3 gap-3">
-              <label className="space-y-1 text-sm font-medium text-ink">
-                <span>{t('request.beneficiary')}</span>
-                <select
-                  className={cls}
-                  value={d.party}
-                  onChange={(e) => {
-                    const ent = entitlements.find((x) => x.party_id === e.target.value);
-                    set(i, { party: e.target.value, amount: String(ent?.available ?? '') });
-                  }}
-                >
-                  {entitlements.map((en) => (
-                    <option key={en.party_id} value={en.party_id}>
-                      {en.party_kind} {en.party_id.slice(0, 8)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Combobox
+                id={`batch-party-${i}`}
+                label={t('request.beneficiary')}
+                options={entitlements.map((en) => ({
+                  value: en.party_id,
+                  label: `${en.party_kind} ${en.party_id.slice(0, 8)}`,
+                }))}
+                value={d.party}
+                onChange={(v) => {
+                  const ent = entitlements.find((x) => x.party_id === v);
+                  set(i, { party: v ?? '', amount: String(ent?.available ?? '') });
+                }}
+                disabled={pending}
+                emptyText={t('combo.empty')}
+              />
               <label className="space-y-1 text-sm font-medium text-ink">
                 <span>{t('request.amount')}</span>
                 <Input
@@ -125,20 +123,15 @@ export function BatchRequestDialog({
                   onChange={(e) => set(i, { amount: e.target.value })}
                 />
               </label>
-              <label className="space-y-1 text-sm font-medium text-ink">
-                <span>{t('request.method')}</span>
-                <select
-                  className={cls}
-                  value={d.method}
-                  onChange={(e) => set(i, { method: e.target.value as Line['method'], dest: '' })}
-                >
-                  {METHODS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Combobox
+                id={`batch-method-${i}`}
+                label={t('request.method')}
+                options={METHODS.map((m) => ({ value: m, label: m }))}
+                value={d.method}
+                onChange={(v) => set(i, { method: (v ?? 'WAVE') as Line['method'], dest: '' })}
+                disabled={pending}
+                emptyText={t('combo.empty')}
+              />
             </div>
             {d.method !== 'CASH' ? (
               <label className="block space-y-1 text-sm font-medium text-ink">
