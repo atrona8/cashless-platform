@@ -1,6 +1,8 @@
 // Intégration : `getPlatformOverview` (mission 14m, WP08 ; FR-014, NFR-004, PLT-01). Les agrégats rendus sont comparés
 // à la base de test (somme de tous les prestataires, lue en propriétaire) et à l'écart exact des lignes semées ;
 // PLATFORM_ADMIN seul ; aucune donnée nominative ; lecture seule (aucune écriture au journal d'audit).
+// La base partagée de la batterie complète dépasse le plafond de 200 prestataires : la comparaison exacte relève le
+// plafond du service (champ `cap`), le passage à `truncated` est vérifié à part avec un plafond bas.
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -9,6 +11,10 @@ import { contractViolations } from '../../support/contract-schema';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
+import {
+  OVERVIEW_OPERATOR_CAP,
+  PlatformOverviewService,
+} from '../../../src/organization/platform/platform-overview.service';
 
 type Overview = {
   pending_approvals: { count: number; by_action: { action: string; count: number }[] };
@@ -24,6 +30,7 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
   let w: MediaWorld;
   let app: INestApplication;
   let before: Overview;
+  let service: PlatformOverviewService;
 
   const read = (person: TestPerson) =>
     request(app.getHttpServer())
@@ -40,6 +47,8 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
   beforeAll(async () => {
     w = await createMediaWorld();
     app = await createTestApp({ identity: w.idp });
+    service = app.get(PlatformOverviewService);
+    service.cap = Number.MAX_SAFE_INTEGER;
     before = (await read(w.platformAdmin)).body as Overview;
     await withOwner(async (db) => {
       const insertEvent = async (operatorId: string, status: string, currency = 'XOF') => {
@@ -94,7 +103,7 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
       await royalty('TO_PAY', 2500);
       await royalty('PAID', 400);
     });
-  });
+  }, 120_000);
 
   afterAll(async () => {
     await app.close();
@@ -165,6 +174,25 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
     const text = JSON.stringify(res.body);
     for (const secret of [w.ops.a, w.ops.b, w.operatorAdminA.userId, 'Prestataire A', 'Redevance'])
       expect(text).not.toContain(secret);
+  }, 120_000);
+
+  it('passe à truncated au-delà du plafond, total de la base toujours exact', async () => {
+    expect(OVERVIEW_OPERATOR_CAP).toBe(200);
+    service.cap = 1;
+    try {
+      const res = await read(w.platformAdmin);
+      expect(res.status).toBe(200);
+      expect(contractViolations('PlatformOverview', res.body)).toEqual([]);
+      const capped = res.body as Overview;
+      const [db] = await ownerRows<{ operators: string }>(
+        `SELECT count(*)::text AS operators FROM party WHERE kind = 'OPERATOR'`,
+      );
+      expect(capped.operators_total).toBe(Number(db!.operators));
+      expect(capped.operators_total).toBeGreaterThan(1);
+      expect(capped.truncated).toBe(true);
+    } finally {
+      service.cap = Number.MAX_SAFE_INTEGER;
+    }
   });
 
   it('refuse tout autre rôle (403) et l’absence de jeton (401)', async () => {

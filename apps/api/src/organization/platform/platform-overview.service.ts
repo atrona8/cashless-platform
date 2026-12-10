@@ -32,6 +32,9 @@ const sorted = (table: Map<string, number>) =>
 
 @Injectable()
 export class PlatformOverviewService {
+  /** Plafond appliqué (200) ; champ modifiable par les tests d'intégration seulement, sur une base partagée. */
+  cap = OVERVIEW_OPERATOR_CAP;
+
   constructor(
     private readonly access: PlatformAccess,
     private readonly operators: OperatorsService,
@@ -49,7 +52,7 @@ export class PlatformOverviewService {
   async overview(req: Request) {
     const read = this.access.platform(req);
     const { ids, total, platformApprovals, royalty } = await read(async (client) => {
-      const list = await this.operators.list(client, 0, OVERVIEW_OPERATOR_CAP + 1);
+      const list = await this.operators.list(client, 0, this.cap + 1);
       const { rows: totalRows } = await client.query<{ total: string }>(
         `SELECT count(*)::text AS total FROM party WHERE kind = 'OPERATOR'`,
       );
@@ -64,7 +67,7 @@ export class PlatformOverviewService {
            FROM royalty_line GROUP BY status, currency ORDER BY status, currency`,
       );
       return {
-        ids: list.slice(0, OVERVIEW_OPERATOR_CAP).map((party) => party.id),
+        ids: list.slice(0, this.cap).map((party) => party.id),
         total: safe(totalRows[0]?.total ?? '0'),
         platformApprovals: await this.pendingApprovals(client),
         royalty: royaltyRows,
@@ -108,7 +111,7 @@ export class PlatformOverviewService {
         amount_ttc: safe(row.amount_ttc),
       })),
       operators_total: total,
-      truncated: total > OVERVIEW_OPERATOR_CAP,
+      truncated: total > this.cap,
       computed_at: new Date().toISOString(),
     };
   }
