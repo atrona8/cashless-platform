@@ -169,6 +169,9 @@
       "last_event_id": "01M9FP195DAMSPXHPM2SSQVT0K",
       "last_transition_at": "2026-12-10T09:54:58.861966+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Implementation terminee"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 2908,
