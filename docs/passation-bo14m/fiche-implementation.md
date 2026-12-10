@@ -79,6 +79,13 @@ Le test de consignation attend exactement ces contrôleurs (sur-ensemble ; WP15 
 `apps/api/src/identity/cashier-access/cashier-access.controller.ts` (WP09).
 Un autre chemin fait échouer `consignation.spec.ts`.
 
+## Codes SQL nouveaux (fixés par WP02, à mapper dans `sqlstate-map.ts`)
+
+CL075 : délai d'annulation non dépassé (passer par l'annulation ordinaire) · CL076 : demande déjà décidée ou
+modification d'une demande décidée · CL077 : limite d'essais SMS (5 en 10 min) tenue en base. CL071 à CL074 sont pris
+(0115). Les décisions concurrentes (`FOR UPDATE SKIP LOCKED`) ne sont prouvées en pgTAP que sur une session : WP03, WP05
+et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `locale = 'fr'` (pas de préférence en base).
+
 ## Rapport (fin de lot)
 
 Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de sortie), écarts au prompt ou à
