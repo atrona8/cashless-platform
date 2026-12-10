@@ -57,7 +57,7 @@ export function tableRows<T>(
  * Excel écrite en texte n'étant jamais une formule.
  */
 export function parseCsv(text: string): (string | number)[][] {
-  const src = text.replace(/^﻿/, '');
+  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const firstLine = src.split(/\r?\n/, 1)[0] ?? '';
   const sep =
     (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';

@@ -7,16 +7,20 @@ export type XlsxCell = string | number | null | undefined;
 /** Créé à l'usage : un module importé sans exporter ne dépend pas de `TextEncoder`. */
 const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
 
+/** Caractère admis en XML 1.0 : tabulation, retours à la ligne, ou code ≥ 0x20. */
+const allowed = (ch: string): boolean => {
+  const c = ch.charCodeAt(0);
+  return c === 0x09 || c === 0x0a || c === 0x0d || c >= 0x20;
+};
+
 function xml(text: string): string {
-  return (
-    text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      // Caractères de contrôle interdits en XML 1.0 (hors tabulation et retours à la ligne).
-      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
-  );
+  return [...text]
+    .filter(allowed)
+    .join('')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function column(n: number): string {
