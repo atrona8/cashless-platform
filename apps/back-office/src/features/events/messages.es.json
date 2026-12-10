@@ -29,10 +29,9 @@
   "links.devices": "Terminales",
   "config.title": "Configuración en vigor",
   "config.empty": "Ninguna configuración que mostrar.",
-  "config.level": "Nivel: {level}",
-  "config.default": "Valor por defecto del catálogo",
+  "config.level": "Definido por: {level}",
+  "config.default": "Valor por defecto",
   "config.provisional": "Provisional",
-  "config.version": "versión {version}",
   "config.key.cash_refund_single_max": "Reembolso máximo en efectivo (por operación)",
   "config.key.reversal_window_minutes": "Ventana de anulación (minutos)",
   "config.key.tap_replay_window_seconds": "Ventana de repetición de un pase (segundos)",
@@ -164,5 +163,13 @@
   "condition.CASH_DESKS_COUNTED": "Cajas contadas",
   "condition.CASH_DESKS_COUNTED.action": "Cuente el efectivo de cada caja.",
   "condition.DEVICES_REPORTED": "Terminales declarados",
-  "condition.DEVICES_REPORTED.action": "Haga que cada terminal declare su estado."
+  "condition.DEVICES_REPORTED.action": "Haga que cada terminal declare su estado.",
+  "config.yes": "Sí",
+  "config.no": "No",
+  "config.none": "Ninguno",
+  "config.levelName.PLATFORM": "la plataforma",
+  "config.levelName.OPERATOR": "el proveedor",
+  "config.levelName.ORGANIZER": "el organizador",
+  "config.levelName.EVENT": "el evento",
+  "config.levelName.PARTICIPATION": "la participación del comerciante"
 }

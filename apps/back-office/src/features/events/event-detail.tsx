@@ -14,6 +14,10 @@ import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Loading } from './loading';
+import type { ReactNode } from 'react';
+import { Money } from '@/components/money';
+import { CONFIG_MESSAGES } from '@/features/config/messages';
+import { catalogEntry } from '@/features/config/settings-catalog';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -139,20 +143,26 @@ function EventDetailBody({ eventId }: { eventId: string }) {
         </nav>
       ) : null}
       <EventOverviewCards ev={ev} />
-      {can('getResolvedEventConfig') ? <ResolvedConfig eventId={eventId} /> : null}
+      {can('getResolvedEventConfig') ? (
+        <ResolvedConfig eventId={eventId} currency={ev.currency} />
+      ) : null}
     </>
   );
 }
 
-function show(value: unknown): string {
-  if (value === null || value === undefined) return '—';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  return JSON.stringify(value);
+/** Clé brute (`reversal_window_minutes`) en texte lisible quand aucun libellé n'existe encore. */
+function humanize(key: string): string {
+  const text = key.replace(/_/g, ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function ResolvedConfig({ eventId }: { eventId: string }) {
+/**
+ * « Configuration en vigueur » pour un lecteur non technique (demande du porteur du 10/12/2026) : nom et aide du
+ * catalogue de la configuration, valeurs par leur libellé (oui/non, montants avec devise), niveau qui l'a réglée.
+ */
+function ResolvedConfig({ eventId, currency }: { eventId: string; currency: string }) {
   const t = useT(eventsMessages);
+  const tcfg = useT(CONFIG_MESSAGES);
   const tc = useCommonT();
   const { operatorId } = useStaff();
   const q = useQuery({
@@ -163,10 +173,29 @@ function ResolvedConfig({ eventId }: { eventId: string }) {
         event_id: eventId,
       }),
   });
-  /** Libellé traduit pour les clés connues, sinon la clé brute. */
+  const known = (messages: Record<string, string>, key: string) => key in messages;
   const label = (key: string): string => {
-    const k = `config.key.${key}`;
-    return k in eventsMessages.fr ? t(k) : key;
+    if (known(CONFIG_MESSAGES.fr, `setting.${key}.label`)) return tcfg(`setting.${key}.label`);
+    if (known(eventsMessages.fr, `config.key.${key}`)) return t(`config.key.${key}`);
+    return humanize(key);
+  };
+  const help = (key: string): string | null =>
+    known(CONFIG_MESSAGES.fr, `setting.${key}.help`) ? tcfg(`setting.${key}.help`) : null;
+  const one = (key: string, v: unknown): string => {
+    if (typeof v === 'boolean') return v ? t('config.yes') : t('config.no');
+    if (typeof v === 'string' && known(CONFIG_MESSAGES.fr, `enum.${key}.${v}`))
+      return tcfg(`enum.${key}.${v}`);
+    if (typeof v === 'string' && /^[A-Z][A-Z_]+$/.test(v)) return humanize(v);
+    if (typeof v === 'string' || typeof v === 'number') return String(v);
+    return JSON.stringify(v);
+  };
+  const value = (key: string, v: unknown): ReactNode => {
+    if (v === null || v === undefined) return '—';
+    if (catalogEntry(key)?.type.kind === 'amount' && typeof v === 'number')
+      return <Money minor={v} currency={currency} />;
+    if (Array.isArray(v))
+      return v.length === 0 ? t('config.none') : v.map((x) => one(key, x)).join(', ');
+    return one(key, v);
   };
   const entries = q.data ? Object.entries(q.data) : [];
 
@@ -183,15 +212,21 @@ function ResolvedConfig({ eventId }: { eventId: string }) {
           <dl className="divide-y divide-line text-sm">
             {entries.map(([key, v]) => (
               <div key={key} className="grid gap-1 py-2 sm:grid-cols-3">
-                <dt className="text-ink2">{label(key)}</dt>
-                <dd className="font-medium break-all text-ink">{show(v.value)}</dd>
+                <dt className="text-ink2" title={key}>
+                  <span className="block">{label(key)}</span>
+                  {help(key) ? <span className="block text-xs text-ink3">{help(key)}</span> : null}
+                </dt>
+                <dd className="font-medium break-words text-ink">{value(key, v.value)}</dd>
                 <dd className="flex flex-wrap items-center gap-2 text-xs text-ink3">
                   <span>
-                    {v.level ? t('config.level', { level: v.level }) : t('config.default')}
+                    {v.level
+                      ? t('config.level', {
+                          level: known(eventsMessages.fr, `config.levelName.${v.level}`)
+                            ? t(`config.levelName.${v.level}`)
+                            : humanize(v.level),
+                        })
+                      : t('config.default')}
                   </span>
-                  {v.version !== null ? (
-                    <span>{t('config.version', { version: v.version })}</span>
-                  ) : null}
                   {v.provisional ? <Badge tone="warn">{t('config.provisional')}</Badge> : null}
                 </dd>
               </div>

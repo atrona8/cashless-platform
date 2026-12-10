@@ -29,10 +29,9 @@
   "links.devices": "Devices",
   "config.title": "Settings in force",
   "config.empty": "No settings to show.",
-  "config.level": "Level: {level}",
-  "config.default": "Catalogue default value",
+  "config.level": "Set by: {level}",
+  "config.default": "Default value",
   "config.provisional": "Provisional",
-  "config.version": "version {version}",
   "config.key.cash_refund_single_max": "Maximum cash refund (per operation)",
   "config.key.reversal_window_minutes": "Reversal window (minutes)",
   "config.key.tap_replay_window_seconds": "Tap replay window (seconds)",
@@ -164,5 +163,13 @@
   "condition.CASH_DESKS_COUNTED": "Cash desks counted",
   "condition.CASH_DESKS_COUNTED.action": "Count the cash in each desk.",
   "condition.DEVICES_REPORTED": "Terminals reported",
-  "condition.DEVICES_REPORTED.action": "Have each terminal report its status."
+  "condition.DEVICES_REPORTED.action": "Have each terminal report its status.",
+  "config.yes": "Yes",
+  "config.no": "No",
+  "config.none": "None",
+  "config.levelName.PLATFORM": "the platform",
+  "config.levelName.OPERATOR": "the service provider",
+  "config.levelName.ORGANIZER": "the organizer",
+  "config.levelName.EVENT": "the event",
+  "config.levelName.PARTICIPATION": "the merchant's participation"
 }
