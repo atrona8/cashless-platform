@@ -1818,7 +1818,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 14m — Back-office, écrans manquants et partiels restants (décisions du porteur du 09/12/2026)
 
-> Dépend de : 14k dans `main` (à démarrer après sa fusion). Slug à reporter au specify. Reprend les écrans laissés « à
+> Dépend de : 14k (acceptée le 10/12/2026 ; branche partie de la 14k, main fusionné après la PR #52). Slug à reporter au specify. Reprend les écrans laissés « à
 > reposer au porteur » (OP-N288) et les partiels de la carte des écrans. Restent rattachés ailleurs : OPE-12 (mission
 > H), COM-06 lecture croisée de l'audit (mission P), ORG-12 code d'activation (mission E).
 >
@@ -1860,12 +1860,18 @@ vendeurs et le catalogue : la mission les ajoute.
 > **7. Partiels** : PLT-09 compte SMS par prestataire (OP-N287, requis aussi par COM-08) ; PLT-01 agrégats de la vue
 > plateforme (contrôles en cours, redevance : lecture agrégée à ajouter) ; ORG-15 tuile du solde du compte d'attente
 > des anomalies (lecture à ajouter).
+> **8. Back-office complet (décision du porteur du 10/12/2026)** : aussi COM-06 (lecture croisée de l'audit, part écran
+> de P), OPE-12 (liaisons et remboursements de l'app, part écran de H), ORG-12 (code d'activation du caissier, part
+> écran de E), avec la seule partie serveur nécessaire à ces écrans ; le reste de E, H, P reste dans ces missions.
+> Écarts de sécurité possibles (accès de la plateforme, connexion du personnel) : au porteur au specify.
+> **9. Restes de la 14k** : OP-N302 (test de dérive, pagination des droits à versement), pagination des configurations
+> de paiement actives, inventaire des champs étendu, piège de focus imposé à tous les dialogues.
 >
 > **Contraintes communes** : contrat élargi (ajouts rétrocompatibles, `contract-baseline.json` avec décision du
-> porteur, `x-roles`), cinq langues sans dette (cliquet `i18n-dette.json`), listes de choix, inventaire des champs,
+> porteur, `x-roles`), cinq langues sans dette (aucun fichier de dette depuis la 14k), listes de choix, inventaire des champs,
 > accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code.
 
-- [ ] /spec-kitty.specify Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
+- [x] /spec-kitty.specify (10/12/2026, `back-office-ecrans-restants-01M9EW0F`, branche `feat/back-office-ecrans-restants`, points 8 et 9 ajoutés) Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
   clôture et escalades seulement, cloche du back-office (liste, lu ou non lu par personne) plus e-mail et SMS, deux
   opérations au contrat (lecture des notifications de la personne, marquage lu), e-mail par les réglages d'e-mail du
   prestataire, SMS par le compte SMS par prestataire (PLT-09, OP-N287) ; à préciser : quelles escalades, destinataires,
