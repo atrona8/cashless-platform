@@ -3,6 +3,7 @@
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { AnomaliesModule } from './anomalies/anomalies.module';
+import { MerchantsModule } from './merchants/merchants.module';
 import { ApprovalModule } from './approval/approval.module';
 import { AuditModule } from './audit/audit.module';
 import { ConfigResolverModule } from './configuration/config-resolver.module';
@@ -125,6 +126,7 @@ import { WorkerRegistry } from './processes/worker';
     StatementsModule,
     // Mission 11b (lot WP07) : liste et classement des anomalies du back-office.
     AnomaliesModule,
+    MerchantsModule,
     // Mission 14f (lot WP03) : tableau de bord et grand livre de l'app du prestataire.
     OperatorConsoleModule,
     OperatorSettingsModule,
