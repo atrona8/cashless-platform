@@ -35,7 +35,7 @@ const request = {
 };
 const show = (over: Record<string, unknown> = {}) => {
   get.mockResolvedValue({ ...request, ...over });
-  return renderWithShell(<ApprovalDetail approvalRequestId={ID} />, { roles: ['ORGANIZER_ADMIN'] });
+  return renderWithShell(<ApprovalDetail approvalRequestId={ID} />, { roles: ['OPERATOR_ADMIN'] });
 };
 
 beforeEach(() => jest.clearAllMocks());

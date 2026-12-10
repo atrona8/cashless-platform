@@ -34,7 +34,8 @@ const OPENINGS: Opening[] = [
     ready: firstRow,
   },
   {
-    staff: 'superviseur.demo',
+    // Les rappels de clôture vont aux administrateurs de l'organisateur (seed-14m-demo) : pas au superviseur.
+    staff: 'orga.demo',
     name: 'notifications (COM-08)',
     path: '/fr/notifications',
     ready: (page) => page.locator('main li').first(),

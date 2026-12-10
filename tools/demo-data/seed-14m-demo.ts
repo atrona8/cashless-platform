@@ -7,10 +7,10 @@
 // Écrit (idempotent : identifiants fixes ou `ON CONFLICT DO NOTHING`, relancer ne duplique rien) :
 //   1. SUP-08 : trois demandes d'annulation sur des ventes de l'événement A (deux en attente, un refus décidé) ;
 //   2. OPE-14 : un portefeuille de l'app bloqué par une contestation (recharge, contestation, portefeuille BLOCKED) ;
-//   3. COM-08 : un événement « Démo 14m — clôture en retard » encore LIVE dont la fin est dépassée de trois heures ;
+//   3. COM-08 : un événement « Soirée de clôture Sons du Fleuve » encore LIVE dont la fin est dépassée de trois heures ;
 //      la fonction de la base `ops_issue_closing_reminders` pose le rappel et les notifications des organisateurs ;
 //   4. PLT-09 : un compte SMS FACTICE (fournisseur FAKE_A, expéditeur TERANGA, inactif, sans secret) pour le prestataire A ;
-//   5. MCH-07 : trois versements du commerçant « Bar Démo » (en cours, confirmé, échoué).
+//   5. MCH-07 : trois versements du commerçant « Le Comptoir du Baobab » (en cours, confirmé, échoué).
 //
 // DÉROGATION CONSIGNÉE (démo seulement, comme `seed-14i-demo.ts`) : amorçage par le rôle propriétaire. La contestation
 // et le portefeuille bloqué sont posés avec les déclencheurs suspendus (`session_replication_role = replica`, comme
@@ -31,7 +31,7 @@ const EVENT_A = demoId('event:A');
 const MERCHANT = demoId('merchant:Bar Démo');
 /** Événement LIVE à fin dépassée (fixe : relancer ne crée rien de plus). */
 export const EVENT_LATE = demoId('event:14M-LATE-CLOSING');
-export const EVENT_LATE_NAME = 'Démo 14m — clôture en retard';
+export const EVENT_LATE_NAME = 'Soirée de clôture Sons du Fleuve';
 const SUPERVISOR_SUBJECT = '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0003';
 const OPERATOR_SUBJECT = '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0002';
 
@@ -243,7 +243,7 @@ async function payouts(db: Client, initiator: string | undefined, approver: stri
       amount: 40_000,
       status: 'FAILED',
       ref: null,
-      fail: 'Numéro non joignable (démo)',
+      fail: 'Numéro non joignable',
       days: 5,
     },
   ];

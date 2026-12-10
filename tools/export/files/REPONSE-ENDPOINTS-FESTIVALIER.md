@@ -83,7 +83,7 @@ Exemples réels pris sur l'API partagée le 13/11 :
 ```json
 { "data": [ {
     "wallet_id": "44f1a187-a49c-4152-8f5d-8f4991cdb6c8", "status": "ACTIVE", "kyc_level": "NONE", "currency": "XOF",
-    "event": { "event_id": "16f8cb90-4cfd-4052-89e6-e3f155d0b29d", "name": "Festival Démo A", "status": "LIVE" },
+    "event": { "event_id": "16f8cb90-4cfd-4052-89e6-e3f155d0b29d", "name": "Festival Sons du Fleuve 2026", "status": "LIVE" },
     "balance": { "spendable": 25000, "paid": 25000, "promo": 0 },
     "balance_as_of": "2026-11-13T12:25:45.040Z",
     "media": [ { "media_id": "8c8f93a2-3a1b-4d26-85c9-efce5477964e", "status": "ACTIVE",
@@ -117,7 +117,7 @@ En-tête **`Idempotency-Key: <UUID>`** obligatoire, le même en cas de nouvel es
 - Vérifié le 13/11 sur l'API partagée : `201`. Le PSP est simulé jusqu'à la mission 12b, et `checkout_url` pointe vers
   une page de paiement factice.
 - Un `409 PSP_NOT_CONFIGURED` signifie que l'événement du portefeuille n'a pas de configuration pour ce prestataire
-  de paiement. Les portefeuilles de « Festival Démo A » en ont une. Vérifiez le `wallet_id` et le `provider` envoyés.
+  de paiement. Les portefeuilles de « Festival Sons du Fleuve 2026 » en ont une. Vérifiez le `wallet_id` et le `provider` envoyés.
 
 ### `GET /topups/psp/{topup_id}`
 

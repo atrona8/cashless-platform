@@ -34,6 +34,10 @@ jest.setTimeout(300_000);
 
 const SRC = join(__dirname, '../../../src');
 const GUARD_SPEC = join(__dirname, '../../unit/production-guard.spec.ts');
+// Preuves de refus du processus notifier (SMS du prestataire, horloge des rappels : mission 14m, WP07).
+const NOTIFIER_GUARD_SPEC = join(__dirname, '../../unit/notifier/notifier-production.spec.ts');
+const guardText = (): string =>
+  readFileSync(GUARD_SPEC, 'utf8') + readFileSync(NOTIFIER_GUARD_SPEC, 'utf8');
 /** Faux dont la preuve de refus est faite par JETON de port dans production-guard.spec.ts (cas `isFake` générique). */
 const COVERED_BY_TOKEN: Record<string, string> = {
   FakeDeviceCa: 'DEVICE_CA',
@@ -93,7 +97,7 @@ describe('SC-008, C-007 : gardes de production de la mission 6', () => {
         'FakeTokenSigner',
       ]),
     );
-    expect(uncovered(classes, readFileSync(GUARD_SPEC, 'utf8'))).toEqual([]);
+    expect(uncovered(classes, guardText())).toEqual([]);
   });
 
   it('(a) un faux ajouté sans preuve de refus est vu', () => {
@@ -105,7 +109,7 @@ describe('SC-008, C-007 : gardes de production de la mission 6', () => {
     ];
     const classes = fakeClasses(added);
     expect(classes).toEqual(['FakeNouveauPsp']);
-    expect(uncovered(classes, readFileSync(GUARD_SPEC, 'utf8'))).toEqual(['FakeNouveauPsp']);
+    expect(uncovered(classes, guardText())).toEqual(['FakeNouveauPsp']);
   });
 
   describe('(b) démarrage en production par processes/bootstrap.ts', () => {

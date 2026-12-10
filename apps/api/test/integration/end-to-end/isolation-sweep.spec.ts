@@ -12,6 +12,7 @@ import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { DemoApprovalModule } from '../../support/demo-approval-action';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
+import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
 import { createOperators, type Operators } from '../transverse/fixtures';
 
 const CONTRACT = join(__dirname, '../../../../../packages/contracts/openapi.yaml');
@@ -36,6 +37,10 @@ function missionRoutes(): Route[] {
     .flatMap(([path, operations]) =>
       (['get', 'post'] as const)
         .filter((method) => operations[method])
+        // 14m : les opérations ajoutées par la mission ont leur preuve dédiée (balayages et matrice `x-roles` de la 14m).
+        .filter(
+          (method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId!),
+        )
         .map((method) => ({ method, path, operationId: operations[method]!.operationId! })),
     );
 }
