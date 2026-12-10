@@ -35,12 +35,12 @@ describe('Identité et SMS', () => {
     expect(screen.getByText('5')).toBeInTheDocument();
     expect(screen.getByText('300 s')).toBeInTheDocument();
     expect(screen.getByText('cle-demo-1')).toBeInTheDocument();
-    expect(screen.getByText('Faux (démonstration)')).toBeInTheDocument();
+    expect(screen.getByText('Signature interne')).toBeInTheDocument();
     const items = screen.getAllByRole('listitem');
     expect(items[0]).toHaveTextContent('fake-a');
-    expect(items[0]).toHaveTextContent('faux');
+    expect(items[0]).toHaveTextContent('interne');
     expect(items[1]).toHaveTextContent('reel-b');
-    expect(items[1]).not.toHaveTextContent('faux');
+    expect(items[1]).not.toHaveTextContent('interne');
     expect(screen.getByText('Compte SMS par prestataire')).toBeInTheDocument();
     expect(screen.getByText("n'existe pas")).toBeInTheDocument();
     expect(r.container.querySelector('input, button, [style]')).toBeNull();
@@ -55,7 +55,7 @@ describe('Identité et SMS', () => {
     renderWithShell(<IdentityScreen />, { roles: ['PLATFORM_ADMIN'] });
     expect(await screen.findByText('Aucun fournisseur SMS configuré.')).toBeInTheDocument();
     expect(screen.getByText('inconnu')).toBeInTheDocument();
-    expect(screen.queryByText('Faux (démonstration)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Signature interne')).not.toBeInTheDocument();
   });
 
   it('un autre rôle : aucun appel, accès refusé', () => {

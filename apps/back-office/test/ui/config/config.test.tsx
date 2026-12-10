@@ -201,11 +201,11 @@ describe('configuration', () => {
     expect(post.mock.calls[0][2]).toEqual({ settings: { spend_order: 'PAID_FIRST' } });
   });
 
-  it("mode de l'app cliente : valeur non admise en production signalée avant la publication", async () => {
+  // Demande du porteur du 10/12/2026 : aucune mention « en production » à l'écran ; le refus reste fait par l'API.
+  it("mode de l'app cliente : aucune mention de la production à l'écran", async () => {
     await openOperator({ customer_app_mode: 'NONE' });
-    expect(screen.queryByText(/non admise en production/i)).toBeNull();
     await choose("Mode de l'application cliente", 'Recharge du support(?! par)');
-    expect(screen.getByText(/Valeur non admise en production/)).toBeInTheDocument();
+    expect(screen.queryByText(/production/i)).toBeNull();
   });
 
   it("valeur héritée d'un niveau supérieur affichée", async () => {

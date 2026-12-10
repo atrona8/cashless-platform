@@ -1,6 +1,5 @@
 'use client';
 import { Badge } from '@/components/ui/badge';
-import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
@@ -14,8 +13,6 @@ import { newRowFor, type Row, type RowError } from './rows';
 import {
   catalogEntry,
   entriesForLevel,
-  notAllowedInProduction,
-  PRODUCTION_VALUES,
   regulatingRole,
   type CatalogEntry,
   type ConfigLevelName,
@@ -154,7 +151,6 @@ function SettingRow({
   const inh = inherited.get(r.key);
   const cap = entry?.cappedBy ? inherited.get(entry.cappedBy) : undefined;
   const capEntry = entry?.cappedBy ? catalogEntry(entry.cappedBy) : undefined;
-  const prodWarn = !r.removed && entry && notAllowedInProduction(r.key, r.value);
 
   return (
     <li
@@ -235,15 +231,6 @@ function SettingRow({
           {t(`error.${error}`)}
         </p>
       ) : null}
-      {prodWarn ? (
-        <Banner tone="warn" className="mt-2">
-          {t('prod.warning', {
-            allowed: (PRODUCTION_VALUES[r.key] ?? [])
-              .map((v) => t(`enum.${r.key}.${v}`))
-              .join(', '),
-          })}
-        </Banner>
-      ) : null}
       {violations.map((v, i) => (
         <p key={i} role="alert" className="mt-1 text-xs text-red">
           {t('violation', {
@@ -305,7 +292,6 @@ function Control({
           options={type.values.map((v) => ({
             value: v,
             label: t(`enum.${entry.key}.${v}`),
-            hint: notAllowedInProduction(entry.key, v) ? t('prod.hint') : undefined,
           }))}
           value={typeof row.value === 'string' ? row.value : null}
           emptyText={t('add.none')}

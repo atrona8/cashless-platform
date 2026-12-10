@@ -104,8 +104,6 @@
   "ref.cap.none": "Capped by \"{key}\" (no value set)",
   "unknown.badge": "Unknown setting",
   "unknown.help": "This key is not in the catalogue (old data): it cannot be edited, only removed.",
-  "prod.warning": "Value not allowed in production. Allowed value: {allowed}.",
-  "prod.hint": "Not allowed in production",
   "error.outOfRange": "Value outside the allowed range.",
   "amount.unit": "amount in minor units of each event's currency",
   "amount.help": "Whole number in minor units, no decimal point. Example: 100000 = 100,000 XOF (0 decimals) or 1,000.00 EUR (2 decimals).",

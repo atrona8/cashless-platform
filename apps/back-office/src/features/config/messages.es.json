@@ -104,8 +104,6 @@
   "ref.cap.none": "Limitado por «{key}» (ningún valor fijado)",
   "unknown.badge": "Ajuste desconocido",
   "unknown.help": "Esta clave no figura en el catálogo (dato antiguo): no puede modificarse, solo eliminarse.",
-  "prod.warning": "Valor no admitido en producción. Valor admitido: {allowed}.",
-  "prod.hint": "No admitido en producción",
   "error.outOfRange": "Valor fuera de los límites admitidos.",
   "amount.unit": "importe en unidades menores de la moneda de cada evento",
   "amount.help": "Entero en unidades menores, sin decimales introducidos. Ejemplo: 100000 = 100 000 XOF (0 decimales) o 1000,00 EUR (2 decimales).",

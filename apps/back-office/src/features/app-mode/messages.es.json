@@ -10,7 +10,7 @@
   "mode.MEDIA_TOPUP_QR": "Compra en pulsera y QR",
   "mode.MEDIA_TOPUP_QR.hint": "Además, paga en los puestos por QR con el saldo de una pulsera.",
   "mode.APP_WALLET": "Monedero de la app",
-  "mode.APP_WALLET.hint": "El saldo lo lleva la app. Sujeto al dictamen del jurista; rechazado en producción.",
+  "mode.APP_WALLET.hint": "El saldo lo lleva la app.",
   "current": "Modo registrado: {mode} (versión {version}).",
   "current.none": "Ninguna versión registrada: el modo por defecto es «Ningún uso».",
   "save": "Guardar el modo",
@@ -20,7 +20,7 @@
   "conflict": "Mientras tanto se publicó otro cambio. Se han recargado los valores: elija de nuevo.",
   "forbidden": "Su rol no permite publicar la configuración del prestador.",
   "readonly": "Su rol puede consultar este ajuste, pero no modificarlo.",
-  "error.production": "Este modo no está autorizado en producción.",
+  "error.production": "Este modo no está permitido.",
   "error.violation": "Valor rechazado ({rule}).",
   "psp.title": "Medios de pago de las compras en la app",
   "psp.link": "Gestionar los medios de pago"
