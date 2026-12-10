@@ -3,13 +3,14 @@
 // change jamais l'objet lui-même : la réponse 202 renvoie vers la demande, rien n'est mis à jour en local. Aucune
 // valeur de clé n'est saisie ni affichée ; rien n'est journalisé. À faire relire par une personne.
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { WriteDialog } from '@/components/write-dialog';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 import { useOptionsFrom } from '@/components/ui/use-options';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
@@ -186,14 +187,7 @@ export function CreateKeyDialog({
   );
   const { pending, failure, needsReauth } = state;
 
-  useEffect(() => {
-    root.current?.querySelector<HTMLElement>('input')?.focus();
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  useModalFocus(root, onClose, !pending);
 
   const eventError = failure?.fieldErrors.find((e) => e.pointer === EVENT_POINTER)?.message;
   const showBanner = failure !== null && !needsReauth && !eventError;

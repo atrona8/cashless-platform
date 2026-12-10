@@ -22,6 +22,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { ENROLLMENT_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Created = Ok<'createDeviceEnrollmentCode'>;
 type EventRow = { event_id: string; name: string };
@@ -64,6 +65,9 @@ export function EnrollmentDialog({
   const [created, setCreated] = useState<{ code: string; expiresAt: string } | null>(null);
   const [approvalId, setApprovalId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !busy);
 
   const acknowledge = (): void => {
     setCreated(null);
@@ -81,6 +85,7 @@ export function EnrollmentDialog({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
@@ -135,6 +140,7 @@ export function EnrollmentDialog({
             onCreated={onCreated}
             onRestart={() => setAttempt((n) => n + 1)}
             onClose={onClose}
+            onBusy={setBusy}
           />
         )}
       </div>
@@ -148,12 +154,14 @@ function EnrollmentForm({
   onCreated,
   onRestart,
   onClose,
+  onBusy,
 }: {
   titleId: string;
   initialEventId?: string;
   onCreated: (created: Created) => void;
   onRestart: () => void;
   onClose: () => void;
+  onBusy: (busy: boolean) => void;
 }) {
   const t = useT(ENROLLMENT_MESSAGES);
   const tc = useCommonT();
@@ -211,13 +219,7 @@ function EnrollmentForm({
   // Ni refus définitif ni réauthentification : la demande a pu aboutir sans que le code nous revienne.
   const lost = failure !== null && !needsReauth && !isDefinitiveRefusal(failure);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  useEffect(() => onBusy(pending), [onBusy, pending]);
 
   const fe = (pointer: string): string | undefined => {
     const e = failure?.fieldErrors.find((x) => x.pointer === pointer);
