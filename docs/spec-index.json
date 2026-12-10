@@ -2751,5 +2751,95 @@
       "Isolement par prestataire, organisateur et événement vérifié par les balayages"
     ],
     "source": "kitty-specs/back-office-finition-01M9DCFY/spec.md"
+  },
+  {
+    "mission": "back-office-ecrans-restants-01M9EW0F",
+    "titre_cas_usage": "Back-office, écrans restants : annulation hors délai, rappels de clôture, déblocage, commerçant, audit croisé",
+    "statut": "plan finalisé le 10/12/2026, non implémentée",
+    "user_stories": [
+      {
+        "titre": "Annulation hors délai du stand",
+        "detail": "Le vendeur d'un stand demande, depuis le terminal en ligne, l'annulation d'une vente hors délai ; le superviseur voit la file et la valide (écriture d'annulation liée) ou la refuse avec un motif que le terminal affiche (SUP-08)."
+      },
+      {
+        "titre": "Portefeuilles de l'app bloqués",
+        "detail": "L'administrateur du prestataire voit les portefeuilles de l'app bloqués après une contestation, avec cause et date, et demande leur déblocage ; un second administrateur du prestataire l'approuve ; l'administrateur de l'organisateur n'a plus ce droit (OPE-14)."
+      },
+      {
+        "titre": "Rappels de clôture et escalades",
+        "detail": "Quand un événement dépasse sa fin prévue, les administrateurs de l'organisateur reçoivent un rappel (1 h, puis 6 h, puis chaque jour) par la cloche, l'e-mail et le SMS ; après 3 rappels sans action, les administrateurs du prestataire reçoivent une escalade (COM-08)."
+      },
+      {
+        "titre": "Écrans du commerçant",
+        "detail": "L'administrateur d'un commerçant consulte le catalogue de ses points de vente (modifiable si délégué), la liste de ses administrateurs et les versements dont son commerce est bénéficiaire, sans IBAN (MCH-06 à MCH-08)."
+      },
+      {
+        "titre": "Vues plateforme et organisateur",
+        "detail": "L'administrateur de la plateforme règle le compte SMS d'un prestataire (PLT-09), voit les contrôles en cours et la redevance (PLT-01) et lit l'audit d'un prestataire avec motif, trace visible du prestataire (COM-06) ; l'organisateur voit le solde du compte d'attente (ORG-15)."
+      },
+      {
+        "titre": "Code d'activation du caissier",
+        "detail": "L'organisateur réauthentifié émet le code d'activation d'un caissier : 8 chiffres, affichés une fois, 72 h ; un nouveau code annule l'ancien ; l'activation et le PIN restent à la mission E (ORG-12, émission seule)."
+      },
+      {
+        "titre": "Restes de la revue de la 14k",
+        "detail": "Test de dérive des règles de l'API recopiées par les écrans, pagination complète des droits à versement et des configurations de paiement, inventaire des champs étendu, piège de focus imposé à tous les dialogues."
+      }
+    ],
+    "entites_cles": [
+      "Demande d'annulation",
+      "Portefeuille bloqué",
+      "Rappel de clôture",
+      "Notification",
+      "Compte SMS du prestataire",
+      "Lecture croisée de l'audit",
+      "Code d'activation"
+    ],
+    "resultat_mesurable": "0 écran manquant (OPE-12 et ORG-12 restent partiels) ; annulation hors délai décidée par le superviseur en moins de 1 min ; premier rappel dans l'heure et escalade au 3e rappel dans 100 % des essais sur horloge avancée, rappel dans la cloche au plus 5 min après son échéance ; 0 donnée d'un autre commerçant, prestataire ou événement dans les nouvelles lectures ; code d'activation obtenu en moins de 30 s, introuvable dans les journaux, l'audit et les réponses rejouées ; chaque lecture croisée de l'audit visible du prestataire dans 100 % des essais ; nouvelles listes sous 1 s au p95 ; 100 % des textes nouveaux en cinq langues ; 0 violation critique ou sérieuse d'accessibilité",
+    "hypotheses": [
+      "Les maquettes v2.1 de COM-08, OPE-14, ORG-12 et COM-06 servent de base ; SUP-08 et MCH-06 à MCH-08 suivent les écrans voisins",
+      "La fin prévue d'un événement et l'étape attendue de la clôture se lisent dans les données existantes",
+      "Le délai d'annulation est le réglage existant `reversal_window_minutes`",
+      "Le serveur d'identité ne permet ni compte sans e-mail ni PIN : l'activation est reportée à la mission E",
+      "La décision du superviseur seul, réauthentifié, est un écart consigné",
+      "Les comptes et données de démonstration manquants sont ajoutés par un semis gardé contre la production"
+    ],
+    "contraintes": [
+      "Contrat élargi par ajouts rétrocompatibles seulement (19 opérations), sauf le retrait du droit `ORGANIZER_ADMIN` sur `requestWalletUnblock`",
+      "Toute annulation passe par l'écriture liée existante, aucune écriture manuelle au grand livre",
+      "Aucun faux en production (SMS, courrier, horloge des rappels), preuve par un test",
+      "Secret SMS scellé comme le mot de passe SMTP ; code d'activation gardé en empreinte seule",
+      "Chaque écart de sécurité accepté a un ADR, un point ouvert, un test de borne et un report dans PRD.md et PROMPTS-A-ENVOYER.md",
+      "Hors périmètre : OPE-12 (mission H), activation, PIN, envois du code et session du personnel (mission E)"
+    ],
+    "cas_limites": [
+      "Vente annulée sur place pendant l'attente d'une demande",
+      "Deux superviseurs valident la même demande en même temps",
+      "Événement passé en clôture avec des demandes en attente",
+      "Événement sans administrateur d'organisateur actif : escalade immédiate",
+      "Compte SMS ou d'envoi en panne : rappels gardés dans la cloche",
+      "Portefeuille débloqué entre la demande et l'approbation",
+      "Commerçant sans versement ni administrateur",
+      "Lecture d'audit croisée sur un prestataire inconnu",
+      "Code d'activation demandé pour une personne qui n'est pas caissier de l'organisateur"
+    ],
+    "fonctionnel": [
+      "Demande, file et décision d'annulation hors délai (FR-001 à FR-003)",
+      "Liste des portefeuilles bloqués et déblocage à deux (FR-004, FR-005)",
+      "Rappels, escalades, cloche, e-mail et SMS (FR-006 à FR-008)",
+      "Catalogue, administrateurs et versements du commerçant (FR-009 à FR-011)",
+      "Compte SMS, agrégats de la plateforme, solde du compte d'attente, audit croisé (FR-012 à FR-015)",
+      "Code d'activation du caissier, émission seule (FR-016 ; FR-017 reportée à la mission E)",
+      "Test de dérive, pagination complète, inventaire des champs, piège de focus, carte des écrans (FR-018 à FR-022)"
+    ],
+    "non_fonctionnel": [
+      "Cinq langues complètes (NFR-001)",
+      "Rappel dans la cloche au plus 5 min après l'échéance (NFR-002)",
+      "Accessibilité : 0 violation critique ou sérieuse, dialogues au clavier (NFR-003)",
+      "Isolement : un cas par opération ajoutée (NFR-004)",
+      "Listes sous 1 s au p95 (NFR-005)",
+      "Code d'activation absent des journaux, de l'audit et des réponses rejouées (NFR-006)"
+    ],
+    "source": "kitty-specs/back-office-ecrans-restants-01M9EW0F/spec.md"
   }
 ]
