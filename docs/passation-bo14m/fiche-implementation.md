@@ -125,6 +125,10 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
 - WP13 : le motif de `operator-audit-reader.tsx` est borné à 500 caractères, mais le relais refuse plus de 1 500
   caractères encodés en pourcentage : borner aussi la longueur encodée (message clair au lieu d'un 400 générique).
   `test/ui/audit/audit.test.tsx` a échoué une fois sous charge (vert seul) : à surveiller.
+- WP14 : `enrollment-dialog.tsx`, Échap ne ferme pas l'écran du code ni « en attente » parce que `busy` reste à `true`
+  au démontage du formulaire (par accident) : rendre ce blocage explicite (prop ou état « code affiché ») et le tester,
+  sans permettre de fermer l'écran du code sans accusé. `new-member-dialog` : `busy` peut rester vrai après démontage de
+  `CreateForm` (corrigé par `GrantRoleForm`). `coverage.test.ts` filtre par sous-chaîne (`src.includes(e.field)`).
 
 ## Rapport (fin de lot)
 
