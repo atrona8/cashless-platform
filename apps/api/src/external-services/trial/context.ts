@@ -10,6 +10,8 @@ export interface TrialOptions {
   credentialsFile?: string;
   provider?: PspProviderName;
   retentionDays?: number;
+  /** WhatsApp : destinataire de l'UN code d'essai (E.164) ; sans lui, aucun message n'est envoyé. */
+  sendTo?: string;
 }
 
 export interface TrialContext {

@@ -2133,6 +2133,40 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vérification de l'abonnement au webhook WhatsApp (Meta)
+         * @description Appelé par Meta quand l'abonnement est déclaré (mission W). `hub.mode` vaut `subscribe` et `hub.verify_token`
+         *     égale `WHATSAPP_VERIFY_TOKEN` (comparaison à temps constant) : la réponse est `hub.challenge` en texte brut
+         *     (`200`). Jeton ou mode faux : `403 FORBIDDEN`. Défi hors de `[A-Za-z0-9_-]{1,128}` : `400 VALIDATION_FAILED`.
+         *     Jeton de vérification non configuré : `404 NOT_FOUND` neutre. Aucune identité de personne.
+         */
+        get: operations["verifyWhatsAppWebhook"];
+        put?: never;
+        /**
+         * Statuts de messages WhatsApp (Meta)
+         * @description Notifications de statut (`sent`, `delivered`, `read`, `failed`) de l'API Cloud de Meta (mission W). Ordre des
+         *     contrôles : taille du corps ≤ 64 Kio (`413 PAYLOAD_TOO_LARGE`) → secret de l'app configuré (`404 NOT_FOUND`
+         *     neutre sinon) → signature `X-Hub-Signature-256: sha256=<hex>` = HMAC-SHA256 du corps BRUT avec le secret de
+         *     l'app, comparaison à temps constant, absente ou fausse : `401 WEBHOOK_SIGNATURE_INVALID` AVANT toute lecture du
+         *     corps → JSON invalide `400 VALIDATION_FAILED` → conservation du corps brut puis traitement. Idempotence : un
+         *     corps déjà reçu (même empreinte ; Meta réessaie pendant 7 jours) renvoie `200` avec `duplicate: true` et n'est
+         *     pas rejoué. `delivered` et `read` alimentent la chaîne d'envoi du code (bascule SMS évitée) ; `failed` est
+         *     consigné par son code d'erreur seul. Aucune écriture au grand livre.
+         */
+        post: operations["receiveWhatsAppWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/devices/{device_id}/journal-imports/{import_id}": {
         parameters: {
             query?: never;
@@ -17022,6 +17056,118 @@ export interface operations {
         };
         responses: {
             /** @description Événement reçu (traité ou doublon). */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "received": true,
+                     *       "duplicate": false
+                     *     }
+                     */
+                    "application/json": {
+                        received: boolean;
+                        duplicate: boolean;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["PayloadTooLarge"];
+        };
+    };
+    verifyWhatsAppWebhook: {
+        parameters: {
+            query: {
+                /** @description Vaut `subscribe`. */
+                "hub.mode": string;
+                "hub.verify_token": string;
+                "hub.challenge": string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Défi renvoyé tel quel. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /** @example 1158201444 */
+                    "text/plain": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    receiveWhatsAppWebhook: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `sha256=` suivi de l'HMAC-SHA256 hexadécimal du corps brut. */
+                "X-Hub-Signature-256": string;
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "object": "whatsapp_business_account",
+                 *       "entry": [
+                 *         {
+                 *           "id": "208765432109876",
+                 *           "changes": [
+                 *             {
+                 *               "field": "messages",
+                 *               "value": {
+                 *                 "statuses": [
+                 *                   {
+                 *                     "id": "wamid.HBgLMjIxNzcxMjM0NTY3FQIA",
+                 *                     "status": "delivered",
+                 *                     "timestamp": "1765360000"
+                 *                   }
+                 *                 ]
+                 *               }
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Notification reçue (traitée ou doublon). */
             200: {
                 headers: {
                     "X-Request-Id": components["headers"]["X-Request-Id"];

@@ -5220,6 +5220,125 @@ paths:
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
 
+  # ---------------------------------------------------------------- Webhook WhatsApp (Meta)
+  /webhooks/whatsapp:
+    get:
+      tags: [Webhooks PSP]
+      operationId: verifyWhatsAppWebhook
+      x-roles: [GATEWAY]
+      summary: Vérification de l'abonnement au webhook WhatsApp (Meta)
+      description: |
+        Appelé par Meta quand l'abonnement est déclaré (mission W). `hub.mode` vaut `subscribe` et `hub.verify_token`
+        égale `WHATSAPP_VERIFY_TOKEN` (comparaison à temps constant) : la réponse est `hub.challenge` en texte brut
+        (`200`). Jeton ou mode faux : `403 FORBIDDEN`. Défi hors de `[A-Za-z0-9_-]{1,128}` : `400 VALIDATION_FAILED`.
+        Jeton de vérification non configuré : `404 NOT_FOUND` neutre. Aucune identité de personne.
+      security: []
+      parameters:
+        - name: hub.mode
+          in: query
+          required: true
+          description: Vaut `subscribe`.
+          schema:
+            type: string
+        - name: hub.verify_token
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: hub.challenge
+          in: query
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Défi renvoyé tel quel.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: '1158201444'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Webhooks PSP]
+      operationId: receiveWhatsAppWebhook
+      x-roles: [GATEWAY]
+      summary: Statuts de messages WhatsApp (Meta)
+      description: |
+        Notifications de statut (`sent`, `delivered`, `read`, `failed`) de l'API Cloud de Meta (mission W). Ordre des
+        contrôles : taille du corps ≤ 64 Kio (`413 PAYLOAD_TOO_LARGE`) → secret de l'app configuré (`404 NOT_FOUND`
+        neutre sinon) → signature `X-Hub-Signature-256: sha256=<hex>` = HMAC-SHA256 du corps BRUT avec le secret de
+        l'app, comparaison à temps constant, absente ou fausse : `401 WEBHOOK_SIGNATURE_INVALID` AVANT toute lecture du
+        corps → JSON invalide `400 VALIDATION_FAILED` → conservation du corps brut puis traitement. Idempotence : un
+        corps déjà reçu (même empreinte ; Meta réessaie pendant 7 jours) renvoie `200` avec `duplicate: true` et n'est
+        pas rejoué. `delivered` et `read` alimentent la chaîne d'envoi du code (bascule SMS évitée) ; `failed` est
+        consigné par son code d'erreur seul. Aucune écriture au grand livre.
+      security: []
+      parameters:
+        - name: X-Hub-Signature-256
+          in: header
+          required: true
+          description: '`sha256=` suivi de l''HMAC-SHA256 hexadécimal du corps brut.'
+          schema:
+            type: string
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+            example:
+              object: whatsapp_business_account
+              entry:
+                - id: '208765432109876'
+                  changes:
+                    - field: messages
+                      value:
+                        statuses:
+                          - id: wamid.HBgLMjIxNzcxMjM0NTY3FQIA
+                            status: delivered
+                            timestamp: '1765360000'
+      responses:
+        '200':
+          description: Notification reçue (traitée ou doublon).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received, duplicate]
+                properties:
+                  received:
+                    type: boolean
+                  duplicate:
+                    type: boolean
+              example:
+                received: true
+                duplicate: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+
   /devices/{device_id}/journal-imports/{import_id}:
     get:
       tags: [Hors ligne]

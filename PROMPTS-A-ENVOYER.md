@@ -1949,13 +1949,22 @@ vendeurs et le catalogue : la mission les ajoute.
 > système (`whatsapp_business_messaging`, `whatsapp_business_management`). **Non vérifié, à confirmer au plan** : nombre
 > de destinataires du numéro de test, durée du jeton temporaire, « handshake » requis avant un OTP, débit par numéro.
 
-- [ ] /spec-kitty.specify WhatsApp réel par l'API Cloud de Meta (SPECIFICATION §8.5, ADR-66, ADR-229 ; COM-08 de la 14m, ADR-335, ADR-340, OP-N313 ; 12b-1 pour la garde de production). (1) Adaptateur `OtpProvider` WhatsApp réel (modèle d'authentification, bascule SMS sur 131026 ou absence d'accusé à 10 s) ; (2) WhatsApp comme canal des notifications COM-08 par le `notifier`, compte unique de la plateforme, modèle « utility », préférence et numéro du destinataire (au specify : quels numéros du personnel, consentement, données minimales) ; (3) webhook public signé des statuts (ajout rétrocompatible au contrat, signalé au porteur le 10/12/2026 et accepté), corps brut stocké, idempotent ; (4) secrets par variables d'environnement, rien journalisé ; (5) refus en production jusqu'à l'essai réel consigné, commande d'essai. Écarts de sécurité éventuels soumis au porteur avant code.
-- [ ] /spec-kitty.plan Version Graph API épinglée, client HTTP existant (aucune dépendance nouvelle sans `docs/08-pile-logicielle.md`), vecteurs de signature et réponses tirés de la documentation Meta, serveur local simulé en test, aucun appel réseau en test ; variables `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID` (noms à fixer) dans `docs/SERVICES-EXTERNES.md` ; noms et langues des modèles (fr d'abord) ; ce qui lève (ou non) OP-N313.
+- [x] /spec-kitty.specify WhatsApp réel par l'API Cloud de Meta (SPECIFICATION §8.5, ADR-66, ADR-229 ; COM-08 de la 14m, ADR-335, ADR-340, OP-N313 ; 12b-1 pour la garde de production). (1) Adaptateur `OtpProvider` WhatsApp réel (modèle d'authentification, bascule SMS sur 131026 ou absence d'accusé à 10 s) ; (2) WhatsApp comme canal des notifications COM-08 par le `notifier`, compte unique de la plateforme, modèle « utility », préférence et numéro du destinataire (au specify : quels numéros du personnel, consentement, données minimales) ; (3) webhook public signé des statuts (ajout rétrocompatible au contrat, signalé au porteur le 10/12/2026 et accepté), corps brut stocké, idempotent ; (4) secrets par variables d'environnement, rien journalisé ; (5) refus en production jusqu'à l'essai réel consigné, commande d'essai. Écarts de sécurité éventuels soumis au porteur avant code.
+- [x] /spec-kitty.plan Version Graph API épinglée, client HTTP existant (aucune dépendance nouvelle sans `docs/08-pile-logicielle.md`), vecteurs de signature et réponses tirés de la documentation Meta, serveur local simulé en test, aucun appel réseau en test ; variables `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID` (noms à fixer) dans `docs/SERVICES-EXTERNES.md` ; noms et langues des modèles (fr d'abord) ; ce qui lève (ou non) OP-N313.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty merge --mission [slug réel]
+
+> **Réalisée en mission accélérée (un lot, sans rituel Spec Kitty), 10/12/2026**, branche `feat/whatsapp-meta` : adaptateur
+> `OtpProvider` WhatsApp (modèle d'authentification, 131026 = bascule SMS), webhook public signé (GET de vérification, POST
+> `X-Hub-Signature-256`, corps brut conservé 30 jours, doublons ignorés), canal `WHATSAPP` des notifications COM-08 (migration
+> `0122`), variables `WHATSAPP_*`, commande d'essai `whatsapp`, garde de production, ADR-341 à ADR-343, OP-N316 à OP-N320.
+> **À reporter aux missions héritières** : mission d'hébergement (coffre pour le jeton, OP-N317 ; purge, OP-N319), mission SMS
+> (OP-N313/OP-N320 : le SMS reste factice), essai réel puis ajout de `whatsapp` à `PRODUCTION_ENABLED_SERVICES` par une PR
+> relue (OP-N318), accusés partagés entre processus (OP-N316). Reste à faire par le porteur : faire approuver les deux
+> modèles chez Meta (texte au § 2.13 de `docs/SERVICES-EXTERNES.md`).
 
 ---
 

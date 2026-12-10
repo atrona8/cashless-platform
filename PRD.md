@@ -952,6 +952,11 @@ ADR des patchs renumérotés 243 à 306. Puis :
   réseau en test (serveur local simulant les réponses documentées). Limites connues : numéro de test du compte
   développeur (destinataires à déclarer chez Meta), modèles à faire approuver par Meta, jeton temporaire à remplacer par
   un jeton d'utilisateur système. Documentation : `developers.facebook.com/documentation/business-messaging/whatsapp/`.
+  **État (mission W réalisée sur `feat/whatsapp-meta`)** : adaptateur réel `whatsapp/` derrière `OtpProvider`, canal
+  `WHATSAPP` du `notifier` (migration 0122, ADR-343), webhook public signé `/webhooks/whatsapp` (ajout rétrocompatible au
+  contrat, ADR-341), variables `WHATSAPP_*`, commande d'essai `whatsapp` (sans envoi par défaut), garde de production
+  (`whatsapp` hors `PRODUCTION_ENABLED_SERVICES`). Limites OP-N316 à OP-N320 (ADR-342) : accusés en mémoire du processus,
+  jeton d'environnement, numéro de test, livraison « au moins une fois », **OP-N313 non levé** (SMS toujours factice).
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.

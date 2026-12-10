@@ -192,7 +192,7 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
 - **À transmettre à l'équipe** : seulement l'existence des accès de test ; les identifiants eux-mêmes sont posés
   directement dans Secrets Manager par le porteur.
 
-### 2.11 à 2.13 Codes à usage unique (SMS principal, SMS de repli, WhatsApp)
+### 2.11 à 2.13 Codes à usage unique (SMS principal, SMS de repli, WhatsApp) ; WhatsApp réel : mission W (`whatsapp`)
 
 - **À faire (porteur, action 10, ADR-66)** : demander les devis d'un **SMS principal local** couvrant Orange, Free et
   Expresso, d'un **SMS de repli international** et d'un **fournisseur WhatsApp agréé Meta** ; lancer la validation du
@@ -202,6 +202,53 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
   (20 s par défaut), code gardé 35 s au plus (ADR-225) ; limites `429 OTP_RATE_LIMITED`, `CUSTOMER_OTP_IP_HOURLY_MAX`.
   Routes `/customer-auth/*` **livrées** par la mission 10a (dans `main` le 23/11/2026) avec de faux fournisseurs
   (`customer-auth/otp-providers.ts`), refusés en production ; fournisseurs réels en mission 12b.
+
+#### 2.13 WhatsApp : API Cloud de Meta (mission W, décision du porteur du 10/12/2026)
+
+**WhatsApp est choisi** (compte développeur Meta du porteur), **un compte unique pour toute la plateforme**, pour deux usages :
+les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentification**) et les notifications COM-08 (canal
+`WHATSAPP` du `notifier`, modèle « utility »). Les SMS (principal, repli, SMS du prestataire PLT-09) restent **factices** :
+**OP-N313 n'est pas levé** (OP-N320).
+
+| Variable | Rôle | Particularité |
+|---|---|---|
+| `WHATSAPP` | `fake` ou `real` | absent : `fake` hors production, `real` en production ; `fake` posé en production : démarrage refusé |
+| `WHATSAPP_ACCESS_TOKEN` | jeton d'utilisateur système (`whatsapp_business_messaging`, `whatsapp_business_management`) | secret ; jamais journalisé ni renvoyé (OP-N317) |
+| `WHATSAPP_PHONE_NUMBER_ID` | identifiant du numéro d'envoi | numérique |
+| `WHATSAPP_WABA_ID`, `WHATSAPP_APP_ID` | compte WhatsApp Business ; app Meta | facultatifs : essai seulement (modèles ; `debug_token`) |
+| `WHATSAPP_API_VERSION` | version de la Graph API | défaut épinglé `v20.0` (forme `vNN.N`) ; la documentation lue le 10/12/2026 cite `v27.0` : à confirmer à l'essai |
+| `WHATSAPP_API_BASE` | adresse de base | défaut `https://graph.facebook.com` ; https seulement, `http://127.0.0.1` ou `localhost` hors production (essais) |
+| `WHATSAPP_APP_SECRET` | secret de l'app : signe les webhooks | secret ; sans lui le webhook répond `404` |
+| `WHATSAPP_VERIFY_TOKEN` | jeton de vérification de l'abonnement (GET) | secret |
+| `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_OTP_TEMPLATE_LANG` | modèle du code | langue `fr` par défaut ; **nom exigé** pour le réel (démarrage refusé sinon) |
+| `WHATSAPP_NOTIFY_TEMPLATE_NAME`, `WHATSAPP_NOTIFY_TEMPLATE_LANG` | modèle des notifications | sans nom : livraisons `SKIPPED` (`NOT_CONFIGURED`) |
+| `WHATSAPP_HTTP_TIMEOUT_MS` | délai d'un appel sortant | 1 000 à 15 000, défaut 5 000 |
+
+- **Envoi** : `POST <base>/<version>/<PHONE_NUMBER_ID>/messages`, `Authorization: Bearer`. Code : modèle d'authentification
+  (composant `body` avec le code, composant `button` `sub_type: url` d'`index: "0"` avec le même code ; 15 caractères au plus).
+  Un seul nouvel essai (réseau coupé, 429, 5xx), jamais après un délai dépassé (le message a pu partir). Réponse `131026`
+  (pas de WhatsApp) : bascule immédiate au SMS principal ; autre refus : `accepted: false` ; `deliveryRef` = `messages[0].id`.
+  Aucun numéro ni code ni texte de Meta dans les journaux, seulement le code d'erreur.
+- **Webhook à déclarer chez Meta** : `https://<hôte public de l'API>/v1/webhooks/whatsapp`, jeton de vérification =
+  `WHATSAPP_VERIFY_TOKEN`, champ abonné `messages`. Le POST doit porter `X-Hub-Signature-256` (secret de l'app) : sinon `401`
+  sans lecture du corps. `delivered` et `read` arrêtent la bascule SMS du code ; `failed` est consigné par son code d'erreur.
+  **Plusieurs processus** : la chaîne garde son état en mémoire (ADR-229) ; un accusé reçu par un autre processus n'arrête pas
+  la minuterie : la bascule SMS à 10 s se fait quand même (OP-N316). Les corps reçus sont conservés 30 jours (OP-N319).
+- **Modèles à faire approuver par Meta** (le texte exact dépend de la catégorie ; le code est ≤ 15 caractères) :
+  1. `cashless_code` (catégorie **Authentication**, langue `fr`) : corps imposé par Meta (« *<code> est votre code de
+     vérification.* »), bouton « Copier le code » ; validité 10 minutes par défaut.
+  2. `cashless_rappel` (catégorie **Utility**, langue `fr`), variables **nommées** `kind_label`, `event_name`, `step_label` :
+     « *Cashless : {{kind_label}}. L'événement « {{event_name}} » attend {{step_label}}. Ouvrez le back-office pour poursuivre.* »
+     Aucune autre donnée (ni prénom, ni festivalier). Les noms ci-dessus sont les défauts proposés, à poser dans les variables.
+- **Essai** : `npm run essai -w @cashless/api -- whatsapp` : **sans envoi** (état du numéro, validité du jeton par
+  `debug_token`, existence et approbation des modèles si `WHATSAPP_WABA_ID` est posé). `--send-to +221…` envoie **un** code
+  (avertissement « message facturé » ; destinataire à déclarer chez Meta tant que le numéro est un numéro de test, OP-N318).
+  Compte rendu JSON sans secret, jeton, numéro ni identifiant.
+- **Levée de la garde de production** : réglages posés, essai réussi (`docs/essais/whatsapp.json`), puis `whatsapp` ajouté à
+  `PRODUCTION_ENABLED_SERVICES` par une PR relue par une personne (§ 5). Tant que ce n'est pas fait, le réel et le faux sont
+  refusés en production (règle 2).
+- **Écart de sécurité** : aucun codé ; limites OP-N316 à OP-N320 (ADR-342).
+
 
 ### 2.14 Serveur d'identité OIDC
 

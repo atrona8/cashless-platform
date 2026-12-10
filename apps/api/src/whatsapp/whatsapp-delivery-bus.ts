@@ -22,3 +22,9 @@ export class WhatsAppDeliveryBus {
     }
   }
 }
+
+/**
+ * Pont unique du processus (le webhook et la chaîne du code le partagent). Valeur de module et non fournisseur Nest :
+ * la fabrique du fournisseur de codes ne dépend ainsi d'aucun autre module et refuse le démarrage à sa place habituelle.
+ */
+export const whatsappDeliveryBus = new WhatsAppDeliveryBus();

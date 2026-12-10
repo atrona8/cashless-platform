@@ -3,14 +3,12 @@
 // PlatformTx. La route du webhook est dans `WhatsAppWebhookModule` (API publique seulement).
 import { Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config/config';
-import { FakeInProductionError } from '../kms/production-guard';
 import { WhatsAppCloudClient } from './whatsapp-client';
-import { WhatsAppDeliveryBus } from './whatsapp-delivery-bus';
+import { WhatsAppDeliveryBus, whatsappDeliveryBus } from './whatsapp-delivery-bus';
 import {
   FakeWhatsAppNotificationSender,
   RealWhatsAppNotificationSender,
   WHATSAPP_NOTIFIER,
-  WHATSAPP_NOTIFIER_FAKE_LABEL,
   type WhatsAppNotificationSender,
 } from './whatsapp-notification-sender';
 
@@ -23,19 +21,23 @@ export function whatsappMode(
   return config.externalModes?.whatsapp ?? (config.production ? 'real' : 'fake');
 }
 
+/**
+ * Réel (`WHATSAPP=real`) ou faux. Le faux n'est PAS refusé ici : `assertProcessIsSafe` le refuse en production sous son
+ * libellé (règle 2), comme les autres faux du processus ; le réel y est refusé par la même garde tant que `whatsapp`
+ * n'est pas dans `PRODUCTION_ENABLED_SERVICES`.
+ */
 export function createWhatsAppNotifier(
   config: Pick<AppConfig, 'production' | 'externalModes' | 'whatsapp'>,
   client: WhatsAppCloudClient,
 ): WhatsAppNotificationSender {
-  if (whatsappMode(config) === 'real')
-    return new RealWhatsAppNotificationSender(client, config.whatsapp);
-  if (config.production) throw new FakeInProductionError([WHATSAPP_NOTIFIER_FAKE_LABEL]);
-  return new FakeWhatsAppNotificationSender();
+  return whatsappMode(config) === 'real'
+    ? new RealWhatsAppNotificationSender(client, config.whatsapp)
+    : new FakeWhatsAppNotificationSender();
 }
 
 @Module({
   providers: [
-    WhatsAppDeliveryBus,
+    { provide: WhatsAppDeliveryBus, useValue: whatsappDeliveryBus },
     {
       provide: WHATSAPP_CLIENT,
       inject: [APP_CONFIG],

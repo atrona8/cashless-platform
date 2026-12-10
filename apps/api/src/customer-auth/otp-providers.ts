@@ -6,8 +6,8 @@
 import { randomUUID } from 'node:crypto';
 import type { AppConfig } from '../config/config';
 import { FakeInProductionError } from '../kms/production-guard';
-import type { WhatsAppCloudClient } from '../whatsapp/whatsapp-client';
-import type { WhatsAppDeliveryBus } from '../whatsapp/whatsapp-delivery-bus';
+import { WhatsAppCloudClient } from '../whatsapp/whatsapp-client';
+import { whatsappDeliveryBus, type WhatsAppDeliveryBus } from '../whatsapp/whatsapp-delivery-bus';
 import { RealWhatsAppOtpProvider } from '../whatsapp/whatsapp-otp-provider';
 
 export const OTP_WHATSAPP_PROVIDER = Symbol('OTP_WHATSAPP_PROVIDER');
@@ -94,11 +94,15 @@ type ProductionFlag = Pick<AppConfig, 'production'>;
 export function createWhatsAppProvider(
   config: ProductionFlag & Partial<Pick<AppConfig, 'externalModes' | 'whatsapp'>>,
   client?: WhatsAppCloudClient,
-  bus?: WhatsAppDeliveryBus,
+  bus: WhatsAppDeliveryBus = whatsappDeliveryBus,
 ): OtpProvider {
   const mode = config.externalModes?.whatsapp ?? (config.production ? 'real' : 'fake');
-  if (mode === 'real' && config.whatsapp !== undefined && client !== undefined && bus !== undefined)
-    return new RealWhatsAppOtpProvider(client, config.whatsapp, bus);
+  if (mode === 'real' && config.whatsapp !== undefined)
+    return new RealWhatsAppOtpProvider(
+      client ?? new WhatsAppCloudClient(config.whatsapp),
+      config.whatsapp,
+      bus,
+    );
   if (config.production) throw new FakeInProductionError([WHATSAPP_FAKE_LABEL]);
   return new FakeWhatsAppProvider();
 }

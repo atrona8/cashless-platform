@@ -150,7 +150,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'psp_events_to_retry(integer)', 'purge_psp_event_bodies(integer)',
   'read_psp_event_body(uuid,uuid)', 'complete_psp_topup(uuid,uuid,bigint,text)',
   'complete_card_topup(uuid,uuid,bigint,text,text,text)',
-  'fail_psp_topup(uuid,text,boolean,text,text,text)', 'record_webhook_rejection(uuid,text)',
+  'fail_psp_topup(uuid,text,boolean,text,text,text)', 'record_webhook_rejection(uuid,text)', 'record_whatsapp_webhook(bytea)',
   'card_topups_today(uuid,text,timestamptz)', 'wallet_card_count(uuid,text)',
   -- contestations (0038)
   'record_chargeback(uuid,text,bigint,boolean)', 'attach_chargeback_tx(uuid,uuid)',

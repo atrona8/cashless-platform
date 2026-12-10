@@ -297,6 +297,11 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N313 | Back-office 14m : **aucun adaptateur SMS réel** : en production, tout processus qui charge `SmsModule` (le `notifier` **et l'API publique**) refuse de démarrer tant qu'aucun adaptateur réel n'a d'essai consigné ; `sms.operator` hors `PRODUCTION_ENABLED_SERVICES` (règle 2 ; COM-08, PLT-09, ADR-340) | Non | **Oui** | Choix du fournisseur par le porteur, adaptateur réel essayé (compte rendu sous `docs/essais/`), puis ajout de `sms.operator` à `PRODUCTION_ENABLED_SERVICES` par une PR relue par une personne ; test : `apps/api/test/unit/notifier/notifier-production.spec.ts` |
 | OP-N314 | Back-office 14m : **coffre SMS** (PLT-09, ADR-336, ADR-340) : (a) renforcement de WP02 **non applicable** : `cashless_platform` relit `secret_sealed` (l'essai ouvre le secret pour l'envoyer), le SELECT n'est pas restreint par colonnes ; parade : secret seulement scellé (`enc:v1:`), jamais rendu ; (b) l'essai SMS s'envoie **sous le verrou de ligne** du compte (verrou long avec un fournisseur lent) ; (c) `SmsVaultError` à l'ouverture remonte en 500 générique | Non | Non tant que le fournisseur réel n'existe pas | Avec l'adaptateur réel (OP-N313) : fonction `SECURITY DEFINER` d'ouverture ou d'envoi (restreint le SELECT), envoi hors verrou, code d'erreur dédié ; tests de borne : `consignation-14m.spec.ts` (bloc OP-N314), `sms-vault.spec.ts` |
 | OP-N315 | Back-office 14m : **limites fonctionnelles du `notifier`** (COM-08, ADR-340) : le lien des messages mène à l'écran des notifications (`delivery_job` sans `event_id`, pas à l'écran de clôture) ; langue `fr` seule (aucune préférence en base) ; aucune sécurité affaiblie | Non | Non | Mission à proposer : `event_id` sur la livraison et préférence de langue par personne ; test de borne : `apps/api/test/unit/notifier/messages.spec.ts` et `consignation-14m.spec.ts` |
+| OP-N316 | Mission W : **état de la chaîne du code en mémoire du processus** (ADR-229) : un accusé `delivered` ou `read` reçu par un AUTRE processus de l'API que celui qui a envoyé le code n'arrête pas la minuterie ; la bascule vers le SMS principal part à 10 s malgré un message remis (un code de plus, jamais un code perdu) ; aucune sécurité affaiblie (ADR-342) | Non | Non | Mission à proposer : accusés partagés (base ou bus) ; test de borne : `apps/api/test/integration/invariants-cloture/consignation-w.spec.ts` |
+| OP-N317 | Mission W : **jeton d'accès WhatsApp de longue durée en variable d'environnement** (`WHATSAPP_ACCESS_TOKEN`, jeton d'utilisateur système), sans coffre ni rotation automatique ; secret plus exposé que dans un coffre (comme `SMTP_KEYRING`, ADR-322) ; jamais journalisé ni rendu (ADR-342) | Non | Non | Mission d'hébergement (coffre de secrets) ; tests : `whatsapp-production.spec.ts`, `whatsapp-adapter.spec.ts` |
+| OP-N318 | Mission W : **numéro de test du compte développeur Meta** : destinataires à déclarer chez Meta, modèles à faire approuver, débit limité ; aucun message de production tant que `whatsapp` n'est pas dans `PRODUCTION_ENABLED_SERVICES` (aucun essai réel consigné) (ADR-342) | Non | **Oui** (WhatsApp réel) | Essai réel `npm run essai -w @cashless/api -- whatsapp` consigné sous `docs/essais/whatsapp.json`, puis ajout de `whatsapp` à la liste par une PR relue par une personne ; test : `production-enabled.spec.ts`, `whatsapp-production.spec.ts` |
+| OP-N319 | Mission W : **livraison « au moins une fois » des notifications WhatsApp** et **corps bruts des statuts conservés 30 jours** (`whatsapp_webhook_receipt`, numéros de destinataires dans le corps, purge bornée à chaque réception) (ADR-343) | Non | Non | Mission à proposer : envoi idempotent ; purge planifiée ; test de borne : `webhook.spec.ts` (rétention), `consignation-w.spec.ts` |
+| OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du prestataire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4740,3 +4745,25 @@ des limites constatées au code, consignées ici avec leur borne (règle 3) ; au
   HMAC). Levé par : relecture avant la fusion de la PR.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m ; missions héritières : E, hébergement, recette).
+
+### OP-N316 à OP-N320 — Mission W : WhatsApp réel par l'API Cloud de Meta (10 décembre 2026)
+
+Décrits par **ADR-341** (décision), **ADR-342** (limites) et **ADR-343** (migration 0122). **Écart de sécurité** : aucun
+affaiblissement n'est codé ; limites constatées avec leur borne.
+
+- **OP-N316.** Accusés de réception en mémoire du processus (voir le tableau d'index).
+- **OP-N317.** Jeton de longue durée en variable d'environnement.
+- **OP-N318.** Numéro de test, modèles à approuver ; `whatsapp` hors `PRODUCTION_ENABLED_SERVICES` : **bloque l'envoi réel en
+  production** (le réel est refusé au démarrage).
+- **OP-N319.** Livraison « au moins une fois », corps des statuts conservés 30 jours.
+- **OP-N320.** OP-N313 reste ouvert : le SMS est toujours factice.
+- **Variables nouvelles** (reportées dans `docs/SERVICES-EXTERNES.md` § 2.13) : `WHATSAPP`, `WHATSAPP_ACCESS_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID`, `WHATSAPP_APP_ID`, `WHATSAPP_API_VERSION`, `WHATSAPP_API_BASE`,
+  `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_OTP_TEMPLATE_LANG`,
+  `WHATSAPP_NOTIFY_TEMPLATE_NAME`, `WHATSAPP_NOTIFY_TEMPLATE_LANG`, `WHATSAPP_HTTP_TIMEOUT_MS`.
+- **Fichiers à faire relire par une personne** : `packages/ledger-sql/migrations/0122_whatsapp_channel.sql` et la section 23 de
+  `post-roles.sql` (fonctions `SECURITY DEFINER`, droits), `apps/api/src/whatsapp/whatsapp-signature.ts` et
+  `whatsapp-webhook.service.ts` (cryptographie, route publique), `whatsapp-client.ts` (secret, journaux). Levé par : relecture
+  avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission W ; missions héritières : hébergement, mission SMS).

@@ -14,6 +14,8 @@ export const EXTERNAL_SERVICES = [
   'mail.smtp',
   // Mission 14m (WP07) : envoi des SMS du prestataire (aucun adaptateur réel dans le dépôt : hors liste de production).
   'sms.operator',
+  // Mission W : WhatsApp (API Cloud de Meta) : codes du festivalier et notifications ; compte unique de la plateforme.
+  'whatsapp',
 ] as const;
 export type ExternalService = (typeof EXTERNAL_SERVICES)[number];
 

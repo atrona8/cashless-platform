@@ -18,17 +18,14 @@ import {
   type OtpProvider,
 } from './otp-providers';
 import { OTP_SENDER } from './otp-sender';
-import { WhatsAppDeliveryBus } from '../whatsapp/whatsapp-delivery-bus';
-import { WHATSAPP_CLIENT, WhatsAppModule } from '../whatsapp/whatsapp.module';
 
 @Module({
-  imports: [WhatsAppModule],
   controllers: [CustomerAuthController],
   providers: [
     {
       provide: OTP_WHATSAPP_PROVIDER,
-      inject: [APP_CONFIG, WHATSAPP_CLIENT, WhatsAppDeliveryBus],
-      useFactory: createWhatsAppProvider,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => createWhatsAppProvider(config),
     },
     {
       provide: OTP_SMS_PRIMARY_PROVIDER,

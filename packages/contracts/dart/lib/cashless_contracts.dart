@@ -449,6 +449,7 @@ export 'src/generated/models/post_media_media_id_reassignment_response.dart';
 export 'src/generated/models/post_media_media_id_replace_response.dart';
 export 'src/generated/models/post_public_balance_lookups_response.dart';
 export 'src/generated/models/post_webhooks_provider_psp_config_id_response.dart';
+export 'src/generated/models/post_webhooks_whatsapp_response.dart';
 export 'src/generated/models/problem.dart';
 export 'src/generated/models/problem_code.dart';
 export 'src/generated/models/provider.dart';
