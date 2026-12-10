@@ -22,6 +22,7 @@ import {
 } from '../../../src/notifications/reminder-clock.port';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { WorkerRegistry } from '../../../src/processes/worker';
+import { FakeSmsSender } from '../../../src/operator-settings/sms/fake-sms-sender';
 import { SMS_SENDER, type SmsSender } from '../../../src/operator-settings/sms/sms-sender.port';
 
 const stubFor = (production: boolean, mailSmtpReal = false) => {
@@ -111,6 +112,19 @@ describe('processus notifier : aucun faux en production', () => {
       }
     } finally {
       delete process.env.REMINDER_CLOCK_FAKE_AT;
+    }
+  });
+
+  it('le faux d’envoi des SMS du prestataire (FakeSmsSender) est refusé en production, nommé', async () => {
+    const module = await Test.createTestingModule({
+      imports: [stubFor(true)],
+      providers: [{ provide: SMS_SENDER, useValue: new FakeSmsSender() }],
+    }).compile();
+    try {
+      expect(() => assertProcessIsSafe(module)).toThrow(FakeInProductionError);
+      expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des SMS du prestataire/);
+    } finally {
+      await module.close();
     }
   });
 

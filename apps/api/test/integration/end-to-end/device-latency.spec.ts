@@ -27,6 +27,7 @@ import { Test } from '@nestjs/testing';
 import { FakeAttestation } from '../../../src/attestation/fake-attestation';
 import { FakeMailSender } from '../../../src/operator-settings/mail/fake-mail-sender';
 import { MAIL_SENDER } from '../../../src/operator-settings/mail/mail-sender.port';
+import { SMS_SENDER } from '../../../src/operator-settings/sms/sms-sender.port';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../../../src/config/config';
 import {
   FakeSmsFallbackProvider,
@@ -323,6 +324,12 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     },
     // Envoi des e-mails d'essai (mission 14f) : sans `MAIL_SMTP_REAL`, le module pose le faux ; « réel » neutre ici.
     [MAIL_SENDER]: { send: () => Promise.reject(new Error('non appelé')) },
+    // Envoi des SMS du prestataire (mission 14m) : « réel » neutre, listé comme essayé pour CE fichier (OP-N313).
+    [SMS_SENDER]: {
+      isFake: false,
+      service: 'sms.operator',
+      send: () => Promise.reject(new Error('non appelé')),
+    },
   };
   const NEUTRAL = [
     DEVICE_CA,
@@ -333,24 +340,30 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     OTP_SMS_FALLBACK_PROVIDER,
     DEV_NOTIFICATION_FABRICATOR,
     MAIL_SENDER,
+    SMS_SENDER,
   ];
   const saved = process.env.DEVICE_IDENTITY_FAKE;
+  // Mission 14m (WP09) : le graphe public exige en production la clé de l'empreinte des codes des caissiers.
+  const cashierKeySaved = process.env.CASHIER_CODE_HMAC_KEY;
   // Gabarits RÉELS du faisceau et du JWKS (`DEVICE_KEYS` vaut `real` en production) : sans eux, le refus viendrait d'un
   // réglage illisible, non du faux que chaque cas pose.
   let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
   let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
   beforeAll(async () => {
+    process.env.CASHIER_CODE_HMAC_KEY = 'c3'.repeat(32);
     authorities = await makeAuthorityBundle(1);
     tokenKeys = await makeTokenJwks(1);
   });
   beforeEach(() => {
     delete process.env.DEVICE_IDENTITY_FAKE;
-    mockEnabled.splice(0, mockEnabled.length, 'device-ca', 'device-token-signer');
+    mockEnabled.splice(0, mockEnabled.length, 'device-ca', 'device-token-signer', 'sms.operator');
   });
   afterEach(() => mockEnabled.splice(0, mockEnabled.length));
   afterAll(() => {
     authorities.dispose();
     tokenKeys.dispose();
+    if (cashierKeySaved === undefined) delete process.env.CASHIER_CODE_HMAC_KEY;
+    else process.env.CASHIER_CODE_HMAC_KEY = cashierKeySaved;
     if (saved === undefined) delete process.env.DEVICE_IDENTITY_FAKE;
     else process.env.DEVICE_IDENTITY_FAKE = saved;
   });
@@ -449,7 +462,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     async (_n, token, service, provider) => {
       const app = await compile({ token, provider });
       try {
-        mockEnabled.splice(0, mockEnabled.length);
+        mockEnabled.splice(0, mockEnabled.length, 'sms.operator');
         let error: unknown;
         try {
           assertProcessIsSafe(app);

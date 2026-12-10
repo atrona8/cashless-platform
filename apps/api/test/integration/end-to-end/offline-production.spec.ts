@@ -35,6 +35,10 @@ jest.setTimeout(300_000);
 
 const SRC = join(__dirname, '../../../src');
 const GUARD_SPEC = join(__dirname, '../../unit/production-guard.spec.ts');
+// Preuves de refus du processus notifier (SMS du prestataire, horloge des rappels : mission 14m, WP07).
+const NOTIFIER_GUARD_SPEC = join(__dirname, '../../unit/notifier/notifier-production.spec.ts');
+const guardText = (): string =>
+  readFileSync(GUARD_SPEC, 'utf8') + readFileSync(NOTIFIER_GUARD_SPEC, 'utf8');
 /** Faux dont la preuve de refus est faite par JETON de port dans production-guard.spec.ts. */
 const COVERED_BY_TOKEN: Record<string, string> = {
   FakeDeviceCa: 'DEVICE_CA',
@@ -99,7 +103,7 @@ describe('SC-008, NFR-010, OP-N89 : aucun faux en production (mission 7)', () =>
         'RefusingEntryEncryptor',
       ]),
     );
-    expect(uncovered(classes, readFileSync(GUARD_SPEC, 'utf8'))).toEqual([]);
+    expect(uncovered(classes, guardText())).toEqual([]);
   });
 
   it('(a) contrôle du contrôle : un faux ajouté sans preuve de refus est vu', () => {
@@ -119,10 +123,10 @@ describe('SC-008, NFR-010, OP-N89 : aucun faux en production (mission 7)', () =>
     // La classe qui précède n'est pas accusée, la bonne est trouvée.
     const classes = fakeClasses(added);
     expect(classes).toEqual(['FakeNouveauSigneur']);
-    expect(uncovered(classes, readFileSync(GUARD_SPEC, 'utf8'))).toEqual(['FakeNouveauSigneur']);
+    expect(uncovered(classes, guardText())).toEqual(['FakeNouveauSigneur']);
     // Ajouté aux sources réelles, il fait échouer la vérification complète.
     const all = fakeClasses([...readSources(), ...added]);
-    expect(uncovered(all, readFileSync(GUARD_SPEC, 'utf8'))).toEqual(['FakeNouveauSigneur']);
+    expect(uncovered(all, guardText())).toEqual(['FakeNouveauSigneur']);
   });
 
   it('(a) contrôle du contrôle : un balayage vidé ne passe pas pour une preuve', () => {
