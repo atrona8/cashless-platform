@@ -474,7 +474,8 @@
       "last_transition_at": "2026-12-10T10:22:23.231390+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Pret pour relecture"
+        "Pret pour relecture",
+        "Relu : conforme, tests verts"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
