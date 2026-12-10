@@ -129,7 +129,11 @@ export function createPspSecretStore(
   if (config.production && (mode === 'fake' || config.pspSecretFileDir))
     throw new FakeInProductionError(['le coffre des secrets PSP']);
   if (config.pspSecretFileDir)
-    return new FilePspSecretStore(config.pspSecretFileDir, new FakePspSecretStore());
+    return new FilePspSecretStore(
+      config.pspSecretFileDir,
+      new FakePspSecretStore(),
+      (provider) => (config.pspProviderModes?.[provider] ?? modeOf(config, 'psp')) === 'fake',
+    );
   if (mode === 'fake') return new FakePspSecretStore();
   if (config.production && !enabled.includes('psp.secrets')) return new UnavailablePspSecretStore();
   const aws = config.aws ?? { region: 'eu-west-3', endpoint: null };

@@ -4,8 +4,8 @@
 // Une référence sans fichier retombe sur le faux coffre (références `demo-*` des fournisseurs simulés).
 // `isFake = true` : la garde de production refuse ce coffre (aucun faux en production) ; `loadConfig` et
 // `createPspSecretStore` le refusent déjà avant. Aucune valeur lue n'est journalisée ni reprise dans une erreur.
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { lstat, readFile, realpath } from 'node:fs/promises';
+import { join, sep } from 'node:path';
 import {
   PspSecretError,
   type PspSecretBinding,
@@ -21,6 +21,9 @@ export class FilePspSecretStore implements PspSecretStore {
     private readonly directory: string,
     /** Faux coffre de repli, fourni par `psp.providers.ts` (borne OP-N81). */
     private readonly fallback: PspSecretStore,
+    /** Le repli sur le faux coffre ne vaut que si l'adaptateur de ce fournisseur est simulé (jamais pour un réel). */
+    private readonly fallbackAllowed: (provider: PspSecretBinding['provider']) => boolean = () =>
+      false,
   ) {}
 
   async get(binding: PspSecretBinding): Promise<PspSecrets> {
@@ -30,9 +33,19 @@ export class FilePspSecretStore implements PspSecretStore {
     const file = join(this.directory, holder!, `${name.join('/')}.json`);
     let text: string;
     try {
+      // Aucun lien symbolique (dossier du détenteur ou fichier) ; le chemin réel reste sous le dossier du coffre.
+      for (const path of [join(this.directory, holder!), file])
+        if ((await lstat(path)).isSymbolicLink()) throw new PspSecretError('REF_INVALID');
+      const root = await realpath(this.directory);
+      if (!(await realpath(file)).startsWith(root + sep)) throw new PspSecretError('REF_INVALID');
       text = await readFile(file, 'utf8');
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return this.fallback.get(binding);
+      if (error instanceof PspSecretError) throw error;
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        // Référence absente : repli seulement pour un fournisseur simulé ; en réel, refus visible (référence mal tapée).
+        if (this.fallbackAllowed(binding.provider)) return this.fallback.get(binding);
+        throw new PspSecretError('NOT_FOUND');
+      }
       throw new PspSecretError('UNAVAILABLE');
     }
     const { credentials, current } = parsePspSecretDocument(text, binding);

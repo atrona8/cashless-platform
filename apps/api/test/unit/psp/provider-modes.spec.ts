@@ -1,6 +1,6 @@
 // Mission 14n : mode des PSP par fournisseur et coffre « fichier », HORS PRODUCTION seulement (règle 2 : aucun faux en
 // production). Les valeurs lues dans les fichiers ne sont jamais reprises dans une erreur.
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadConfig } from '../../../src/config/config';
@@ -145,6 +145,36 @@ describe('coffre « fichier » des secrets PSP', () => {
   it('une référence sans fichier retombe sur le faux coffre (références demo-*)', async () => {
     const secrets = await store().get(bind(`psp/${HOLDER}/demo-wave`, HOLDER, 'WAVE'));
     expect(secrets.credentials.provider).toBe('FAKE');
+  });
+
+  it('référence absente : repli faux seulement si le fournisseur est simulé, refus en réel', async () => {
+    const env = { ...LOCAL, PSP_SECRET_STORE: 'file', PSP_SECRET_FILE_DIR: dir };
+    const real = createPspSecretStore(loadConfig({ ...env, PSP_ADAPTER_MODES: 'STRIPE:real' }));
+    const error = await real.get(bind(`psp/${HOLDER}/stripe-mal-tape`)).catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: 'NOT_FOUND' });
+    expect(String((error as Error).message)).not.toContain(dir);
+    const fake = createPspSecretStore(loadConfig({ ...env, PSP_ADAPTER_MODES: 'STRIPE:fake' }));
+    await expect(fake.get(bind(`psp/${HOLDER}/demo-card`))).resolves.toBeDefined();
+  });
+
+  it('refuse les liens symboliques (fichier et dossier du détenteur)', async () => {
+    const outside = mkdtempSync(join(tmpdir(), 'psp-outside-14n-'));
+    writeFileSync(
+      join(outside, 'x.json'),
+      JSON.stringify({ provider: 'STRIPE', credentials: { secret_key: KEY }, notification: 'w' }),
+    );
+    symlinkSync(join(outside, 'x.json'), join(dir, HOLDER, 'lien.json'));
+    symlinkSync(outside, join(dir, OTHER));
+    try {
+      await expect(store().get(bind(`psp/${HOLDER}/lien`))).rejects.toMatchObject({
+        code: 'REF_INVALID',
+      });
+      await expect(store().get(bind(`psp/${OTHER}/x`, OTHER))).rejects.toMatchObject({
+        code: 'REF_INVALID',
+      });
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
   });
 
   it('un autre détenteur, une sortie du dossier et un fournisseur différent sont refusés', async () => {
