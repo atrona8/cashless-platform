@@ -106,6 +106,8 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
   fonction `SECURITY DEFINER` d'ouverture ou d'envoi. **WP15** le consigne (point ouvert, rattaché à ADR-336).
 - Le faux `FakeSmsSender` doit être refusé en production : test à écrire par **WP07** (garde de production).
 - CL077 mappé sur `RATE_LIMITED` (429) ; fenêtre de 10 min recomposée en SQL (perte des microsecondes par `Date`).
+- Relecture WP06 (approuvé) : l'essai envoie dans la transaction qui tient le verrou de ligne (verrou long avec un
+  fournisseur réel lent) ; `SmsVaultError` à l'ouverture remonte en 500 générique. À reprendre avec l'adaptateur réel.
 
 ## Oubli de WP01 corrigé hors lot
 
