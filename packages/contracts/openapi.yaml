@@ -8439,6 +8439,59 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
 
+  /operators/{operator_id}/staff-accounts:
+    post:
+      tags: [Personnes]
+      operationId: createStaffAccount
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      summary: Créer le compte de connexion d'une personne du personnel et l'enregistrer
+      description: |
+        Crée le compte de la personne sur le serveur d'identité (identifiant : l'e-mail, à défaut le téléphone) avec un
+        mot de passe provisoire à changer à la première connexion, puis l'enregistre dans le prestataire du chemin, sans
+        rôle (comme `createUser`) ; les rôles sont donnés ensuite par `grantRole`. Décision du porteur du 10/12/2026.
+        Le mot de passe provisoire n'est rendu qu'une fois : écriture idempotente **non rejouable** (un renvoi de la
+        même clé reçoit `409`, jamais la réponse d'origine) ; il n'est ni conservé ni journalisé. Un compte qui existe
+        déjà sur le serveur d'identité avec cet identifiant : `409 CONFLICT_STATE`, sans aucune modification de ce
+        compte. Serveur d'identité injoignable : `503 SERVICE_UNAVAILABLE`, rien n'est créé. Journalisé (`USER_CREATED`).
+        Rôles : comme `createUser`.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffAccountCreate'
+      responses:
+        '201':
+          description: Compte créé et personne enregistrée ; mot de passe provisoire rendu une seule fois.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Location:
+              description: '`/v1/operators/{operator_id}/users/{user_id}`'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAccountCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /operators/{operator_id}/users/{user_id}:
     get:
       tags: [Personnes]
@@ -20784,6 +20837,37 @@ components:
         subject: 6f1c2b8e-3d4a-4f5b-8c9d-0e1f2a3b4c5d
         display_name: Awa Ndiaye
         email: awa.ndiaye@festival.test
+    StaffAccountCreate:
+      type: object
+      required: [display_name]
+      description: |
+        Personne à créer : `email` ou `phone` (E.164) obligatoire ; l'identifiant de connexion est l'e-mail, à défaut
+        le téléphone. Tout champ inconnu est ignoré.
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        phone:
+          type: string
+          pattern: '^\+[1-9][0-9]{6,14}$'
+    StaffAccountCreated:
+      type: object
+      required: [user, login, temporary_password]
+      properties:
+        user:
+          $ref: '#/components/schemas/StaffUser'
+        login:
+          type: string
+          description: Identifiant de connexion (e-mail en minuscules, ou téléphone).
+        temporary_password:
+          type: string
+          minLength: 12
+          description: Mot de passe provisoire, à changer à la première connexion ; rendu une seule fois.
     StaffUser:
       type: object
       required: [user_id, operator_id, issuer, subject, display_name, status, created_at, disabled_at, role_assignments]
