@@ -4,7 +4,14 @@
 // nodemailer ; le texte d'erreur du serveur n'est ni rendu ni journalisé (seul un code) ; mot de passe mis à zéro.
 // À faire relire par une personne.
 import { createTransport } from 'nodemailer';
-import type { FailureCode, MailSender, TestMailInput, TestMailOutcome } from './mail-sender.port';
+import type {
+  FailureCode,
+  MailMessageInput,
+  MailResult,
+  MailSender,
+  TestMailInput,
+  TestMailOutcome,
+} from './mail-sender.port';
 
 export const SMTP_TIMEOUT_MS = 10_000;
 
@@ -32,13 +39,35 @@ export type TransportFactory = typeof createTransport;
 /** En-tête « nom d'affichage » : jamais de retour à la ligne ni de guillemet (injection d'en-tête). */
 const safeDisplayName = (name: string): string => name.replace(/[\r\n"\\]/g, ' ').trim();
 
+/** Sujet : aucun retour à la ligne (injection d'en-tête), espaces repliés. */
+export const safeSubject = (subject: string): string =>
+  subject.replace(/[\r\n\u2028\u2029]+/g, ' ').trim();
+
 export class SmtpMailSender implements MailSender {
   readonly isFake = false;
   readonly service = 'mail.smtp' as const;
 
   constructor(private readonly factory: TransportFactory = createTransport) {}
 
-  async send(input: TestMailInput): Promise<TestMailOutcome> {
+  send(input: TestMailInput): Promise<TestMailOutcome> {
+    return this.deliver(
+      input,
+      'Cashless : e-mail d’essai / test e-mail',
+      'Cet e-mail confirme que le compte d’envoi du prestataire fonctionne.\n\n' +
+        'This e-mail confirms that the operator sending account works.',
+    );
+  }
+
+  /** Message libre (notifications, COM-08) : même transport TLS, mêmes délais, même garde (adresse déjà contrôlée). */
+  sendMessage(input: MailMessageInput): Promise<MailResult> {
+    return this.deliver(input, safeSubject(input.subject), input.text);
+  }
+
+  private async deliver(
+    input: TestMailInput,
+    subject: string,
+    text: string,
+  ): Promise<TestMailOutcome> {
     const transporter = this.factory({
       host: input.ip,
       port: input.port,
@@ -56,10 +85,8 @@ export class SmtpMailSender implements MailSender {
       await transporter.sendMail({
         from: { name: safeDisplayName(input.displayName), address: input.from },
         to: input.to,
-        subject: 'Cashless : e-mail d’essai / test e-mail',
-        text:
-          'Cet e-mail confirme que le compte d’envoi du prestataire fonctionne.\n\n' +
-          'This e-mail confirms that the operator sending account works.',
+        subject,
+        text,
       });
       return { ok: true };
     } catch (error) {

@@ -149,6 +149,11 @@ export async function migrate(
       throw new Error(
         'CASHLESS_CLAIMADMIN_PASSWORD manquant : rôle de la commande d’exploitation sans mot de passe en production',
       );
+    // Processus notifier (mission 14m, WP07 ; renforcement) : jamais de rôle LOGIN sans mot de passe en production.
+    if (report.postRoles && env.NODE_ENV === 'production' && !env.CASHLESS_NOTIFIER_PASSWORD)
+      throw new Error(
+        'CASHLESS_NOTIFIER_PASSWORD manquant : rôle du processus notifier sans mot de passe en production',
+      );
     const passwords: [role: string, password: string | undefined][] = [
       ['cashless_app', process.env.CASHLESS_APP_PASSWORD],
       ['cashless_platform', report.postRoles ? process.env.CASHLESS_PLATFORM_PASSWORD : undefined],
@@ -164,6 +169,8 @@ export async function migrate(
       ],
       ['cashless_snapsign', report.postRoles ? process.env.CASHLESS_SNAPSIGN_PASSWORD : undefined],
       ['cashless_maint', report.postRoles ? process.env.CASHLESS_MAINT_PASSWORD : undefined],
+      // Processus notifier (mission 14m, WP07), créé par roles.sql. Absent en production : refus ci-dessus.
+      ['cashless_notifier', report.postRoles ? env.CASHLESS_NOTIFIER_PASSWORD : undefined],
       // Passerelle locale (WP09, créés par post-roles.sql) : processus `edge` et outil d'administration.
       ['cashless_edge', report.postRoles ? env.CASHLESS_EDGE_PASSWORD : undefined],
       ['cashless_edgeadmin', report.postRoles ? env.CASHLESS_EDGEADMIN_PASSWORD : undefined],
