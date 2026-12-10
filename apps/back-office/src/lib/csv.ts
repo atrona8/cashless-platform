@@ -42,3 +42,59 @@ export function downloadCsv(filename: string, content: string): void {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+/** Lignes d'un classeur (en-tête compris) à partir des mêmes colonnes que le CSV : export Excel. */
+export function tableRows<T>(
+  rows: readonly T[],
+  columns: readonly CsvColumn<T>[],
+): (string | number | null | undefined)[][] {
+  return [columns.map((c) => c.header), ...rows.map((row) => columns.map((c) => c.value(row)))];
+}
+
+/**
+ * Lecture d'un CSV (RFC 4180, séparateur `;` ou `,` deviné sur l'en-tête, BOM ignoré) pour le convertir en Excel.
+ * Les nombres simples redeviennent des nombres ; la neutralisation des formules (`'=…`) est retirée, une cellule
+ * Excel écrite en texte n'étant jamais une formule.
+ */
+export function parseCsv(text: string): (string | number)[][] {
+  const src = text.replace(/^﻿/, '');
+  const firstLine = src.split(/\r?\n/, 1)[0] ?? '';
+  const sep =
+    (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]!;
+    if (quoted) {
+      if (ch === '"' && src[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === sep) {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.map((r) =>
+    r.map((v) => {
+      if (/^'[=+\-@\t\r]/.test(v)) return v.slice(1);
+      // Nombre simple, sans zéro de tête (un numéro de téléphone ou un code reste du texte).
+      if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v)) return Number(v);
+      return v;
+    }),
+  );
+}

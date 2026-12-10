@@ -183,5 +183,6 @@
   "cash.close.forbidden": "El supervisor que cierra no debe haber realizado el recuento.",
   "cash.close.done": "Sesión cerrada.",
   "combo.empty": "Ninguna opción disponible.",
-  "statement.type.TOPUP.uv": "Recarga en UV (conversión)"
+  "statement.type.TOPUP.uv": "Recarga en UV (conversión)",
+  "download.xlsx": "Descargar en Excel"
 }

@@ -54,7 +54,7 @@
   "write.reauth.button": "Re-authenticate",
   "write.sessionClosed": "Your session is closed. Please sign in again to continue.",
   "shell.account": "My account",
-  "shell.brand": "Back-office",
+  "shell.brand": "Cashless back-office",
   "shell.group.event": "Event",
   "shell.group.control": "Control",
   "shell.group.staff": "Staff",
@@ -159,5 +159,6 @@
   "payment.UV": "UV",
   "uv.rate": "1 UV = 1 FCFA",
   "nav.backToEvent": "Back to the event",
-  "hourly.hourLabel": "{hour}:00"
+  "hourly.hourLabel": "{hour}:00",
+  "xlsx.export": "Export to Excel"
 }

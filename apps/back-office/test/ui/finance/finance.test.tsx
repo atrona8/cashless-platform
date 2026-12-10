@@ -281,6 +281,8 @@ describe('versements et rapprochement', () => {
       'Demander un lot',
       'Confirmer le virement',
       'Exporter le lot',
+      // Même export du lot, au format Excel (porteur, 10/12/2026 : CSV et Excel au moins) : aucune action de plus.
+      'Télécharger en Excel',
     ]);
     expect(calls('listPayouts')[0]![1]).toMatchObject({ ledger_id: expect.any(String) });
   });

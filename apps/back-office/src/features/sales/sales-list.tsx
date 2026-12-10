@@ -18,7 +18,8 @@ import { Uv } from '@/components/uv';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
-import { csvSeparatorFor, downloadCsv, toCsv, type CsvColumn } from '@/lib/csv';
+import { csvSeparatorFor, downloadCsv, tableRows, toCsv, type CsvColumn } from '@/lib/csv';
+import { XLSX_TYPE, downloadBytes, toXlsx } from '@/lib/xlsx';
 import { formatDateTime } from '@/lib/format';
 import { localToUtcIso } from '@/features/events/zoned';
 import { useEvent } from '@/features/events/use-event';
@@ -125,6 +126,10 @@ function SalesTable({ eventId }: { eventId: string }) {
     const name = `ventes-${slug(event.data?.name ?? '')}-${stamp(new Date())}.csv`;
     downloadCsv(name, toCsv(list.items, csvColumns, { separator: csvSeparatorFor(locale) }));
   };
+  const exportXlsx = (): void => {
+    const name = `ventes-${slug(event.data?.name ?? '')}-${stamp(new Date())}.xlsx`;
+    downloadBytes(name, toXlsx(tableRows(list.items, csvColumns), t('list.title')), XLSX_TYPE);
+  };
 
   return (
     <>
@@ -141,6 +146,14 @@ function SalesTable({ eventId }: { eventId: string }) {
               onClick={exportCsv}
             >
               {tc('csv.export')}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={list.loading || list.items.length === 0}
+              onClick={exportXlsx}
+            >
+              {tc('xlsx.export')}
             </Button>
             {list.hasMore && list.items.length > 0 ? (
               <p className="text-xs text-ink3">{tc('csv.capped', { count: list.items.length })}</p>
