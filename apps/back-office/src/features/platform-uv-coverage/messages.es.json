@@ -1,0 +1,16 @@
+{
+  "title": "Cobertura de las UV",
+  "subtitle": "UV convertidas, emitidas y adeudadas a los monederos, por libro mayor de la plataforma. Solo lectura.",
+  "note": "Cada UV emitida está cubierta por el dinero convertido (1 UV = 1 FCFA). Una diferencia distinta de cero es una anomalía.",
+  "empty": "Todavía no hay conversión en UV.",
+  "col.event": "Evento",
+  "col.ledger": "Libro mayor",
+  "col.currency": "Moneda",
+  "col.converted": "UV convertidas",
+  "col.issued": "UV emitidas",
+  "col.walletsPaid": "UV adeudadas a los monederos",
+  "col.gap": "Diferencia",
+  "gap.none": "Sin diferencia",
+  "gap.alert": "Diferencia por examinar",
+  "summary.alert": "{count} libro(s) mayor(es) presentan una diferencia de cobertura de las UV."
+}

@@ -67,6 +67,7 @@ export type BffOperationId = Extract<
   | 'listStatementLines'
   | 'matchStatementLine'
   | 'getPlatformCashPosition'
+  | 'listIssuanceCoverage'
   | 'listOperators'
   | 'createOperator'
   | 'getOperator'

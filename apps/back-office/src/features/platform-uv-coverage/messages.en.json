@@ -1,0 +1,16 @@
+{
+  "title": "UV coverage",
+  "subtitle": "UV converted, issued and owed to wallets, per platform ledger. Read only.",
+  "note": "Every issued UV is covered by the money converted (1 UV = 1 FCFA). A non-zero gap is an anomaly.",
+  "empty": "No conversion into UV yet.",
+  "col.event": "Event",
+  "col.ledger": "Ledger",
+  "col.currency": "Currency",
+  "col.converted": "UV converted",
+  "col.issued": "UV issued",
+  "col.walletsPaid": "UV owed to wallets",
+  "col.gap": "Gap",
+  "gap.none": "No gap",
+  "gap.alert": "Gap to investigate",
+  "summary.alert": "{count} ledger(s) show a UV coverage gap."
+}

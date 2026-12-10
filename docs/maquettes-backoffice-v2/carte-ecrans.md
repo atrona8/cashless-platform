@@ -37,7 +37,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| PLT-01 | Vue d’ensemble de la plateforme | servi | `/[locale]/platform` | `getPlatformCashPosition` | — |
+| PLT-01 | Vue d’ensemble de la plateforme | servi | `/[locale]/platform` | `getPlatformCashPosition`, `listIssuanceCoverage` | — |
 | PLT-02 | Prestataires | servi | `/[locale]/operators` | `listOperators`, `createOperator` | — |
 | PLT-03 | Fiche d’un prestataire | servi | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts` | — |
 | PLT-04 | Nouvelle version du contrat plateforme–prestataire | servi | — | `createPlatformContractVersion` | — |

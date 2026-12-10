@@ -333,6 +333,8 @@ export const BFF_OPERATIONS = {
   matchStatementLine: post('/statement-lines/{statement_line_id}/match', ['statement_line_id']),
   // --- Mission 14d : 22 opérations de contracts/bff-operations.md (listOrganizers existe déjà) ---
   getPlatformCashPosition: get('/platform/cash-position', []),
+  // Mission J (ADR-313) : couverture de l'émission d'UV, lecture seule, PLATFORM_ADMIN.
+  listIssuanceCoverage: get('/platform/issuance-coverage', []),
   listOperators: get('/operators', [], [...PAGE]),
   createOperator: post('/operators', []),
   getOperator: get(OP, ['operator_id']),
