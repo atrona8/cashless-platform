@@ -112,6 +112,9 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
   `identity.test.tsx`) ; le champ expéditeur fait `trim()` à chaque frappe.
 - WP10 : aucun test ne prouve la suspension de la file SUP-08 quand l'onglet est caché.
 - WP12 : aucune assertion sur les paramètres de `getPartyStatement` (`party_kind`, `party_id`, `limit=1`).
+- WP13 : le motif de `operator-audit-reader.tsx` est borné à 500 caractères, mais le relais refuse plus de 1 500
+  caractères encodés en pourcentage : borner aussi la longueur encodée (message clair au lieu d'un 400 générique).
+  `test/ui/audit/audit.test.tsx` a échoué une fois sous charge (vert seul) : à surveiller.
 
 ## Rapport (fin de lot)
 
