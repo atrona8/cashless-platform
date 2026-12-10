@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-10T01:26:05.908241+00:00",
+      "accepted_by": "claude (orchestrateur)",
+      "accepted_from_commit": "a1965d7f6f689ff01245d3c2b2b53f4fa9a68945"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-10T01:26:05.908241+00:00",
+  "accepted_by": "claude (orchestrateur)",
+  "accepted_from_commit": "a1965d7f6f689ff01245d3c2b2b53f4fa9a68945",
   "baseline_merge_commit": "3a557c94e17a15cd2570c82d5ae2b55937753f5f",
   "coordination_branch": "kitty/mission-back-office-finition-01M9DCFY",
   "created_at": "2026-12-09T12:29:44.789351+00:00",
