@@ -1,6 +1,8 @@
 {
+  "accept_commit": "d521470884949ee7962ae65daa3b9bef85c4cda2",
   "acceptance_history": [
     {
+      "accept_commit": "d521470884949ee7962ae65daa3b9bef85c4cda2",
       "acceptance_mode": "local",
       "accepted_at": "2026-12-10T12:36:52.823876+00:00",
       "accepted_by": "claude-opus",
