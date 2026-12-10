@@ -69,6 +69,16 @@ ADR-332 (contrat) · ADR-333 (SUP-08) · ADR-334 (OPE-14) · ADR-335 (COM-08, `n
 (PLT-09) · ADR-337 (COM-06) · ADR-338 (lectures du commerçant, de l'organisateur, file SUP-08) · ADR-339 (ORG-12) ·
 OP-N303 à OP-N312 (attribués par WP01 ; liste ajoutée ici par WP01).
 
+## OP-N277 : chemins des nouvelles réauthentifications (fixés par WP01)
+
+Le test de consignation attend exactement ces contrôleurs (sur-ensemble ; WP15 vérifie la liste finale) :
+`apps/api/src/sale-reversal-requests/sale-reversal-requests.controller.ts` (WP03) ·
+`apps/api/src/chargebacks/chargebacks.controller.ts` (WP04, existant) ·
+`apps/api/src/operator-settings/sms/sms-account.controller.ts` (WP06) ·
+`apps/api/src/audit/operator-audit-read.controller.ts` (WP09) ·
+`apps/api/src/identity/cashier-access/cashier-access.controller.ts` (WP09).
+Un autre chemin fait échouer `consignation.spec.ts`.
+
 ## Rapport (fin de lot)
 
 Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de sortie), écarts au prompt ou à
