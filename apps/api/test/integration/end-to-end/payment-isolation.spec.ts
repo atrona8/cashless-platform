@@ -14,6 +14,7 @@
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
+import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
@@ -59,6 +60,8 @@ function missionOperations(): string[] {
       // Mission 14i : opérations ajoutées (appels des stands, redevance, jours fermés), liste figée ; chacune a son cas
       // d'isolement (`backoffice-isolation-cases/` ou balayages du terminal).
       if (MISSION_14I_OPERATIONS.includes(operation.operationId)) continue;
+      // Mission 14m : dix-neuf opérations ajoutées (ADR-332), liste figée ; preuves dédiées (cas `*-14m`, matrice `x-roles`).
+      if (MISSION_14M_CONTRACT_OPERATIONS.includes(operation.operationId)) continue;
       if (
         EXTRA_OPERATIONS.includes(operation.operationId) ||
         (operation.tags ?? []).some((tag) => MISSION_TAGS.includes(tag))
