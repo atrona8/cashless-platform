@@ -14,10 +14,11 @@ import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { newIdempotencyKey } from '@/lib/api/use-write';
+import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT, type TFunction } from '@/lib/i18n';
 import { NOTIFICATIONS_MESSAGES } from './messages';
 
@@ -107,15 +108,16 @@ export function titleOf(n: Notification, t: TFunction): string {
 
 function Item({ n, onChanged }: { n: Notification; onChanged: () => void }) {
   const t = useT(NOTIFICATIONS_MESSAGES);
+  const tc = useCommonT();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const escalation = n.kind === 'CLOSING_ESCALATION';
   const markRead = async (): Promise<void> => {
     if (pending) return;
     setPending(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await bffPost<Notification>(
         'markStaffNotificationRead',
@@ -125,8 +127,9 @@ function Item({ n, onChanged }: { n: Notification; onChanged: () => void }) {
       );
       void queryClient.invalidateQueries({ queryKey: ['getStaffNotificationUnreadCount'] });
       onChanged();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      // Message de l'API (droits, limite, panne) ; le texte de l'écran seulement pour une erreur inattendue.
+      setFailed(error instanceof ApiFailure ? messageForFailure(error, tc) : t('markRead.error'));
     } finally {
       setPending(false);
     }
@@ -155,9 +158,9 @@ function Item({ n, onChanged }: { n: Notification; onChanged: () => void }) {
             {t('open')}
           </Link>
         </p>
-        {failed ? (
+        {failed !== null ? (
           <Banner tone="danger" role="alert" className="mt-2">
-            {t('markRead.error')}
+            {failed}
           </Banner>
         ) : null}
       </div>

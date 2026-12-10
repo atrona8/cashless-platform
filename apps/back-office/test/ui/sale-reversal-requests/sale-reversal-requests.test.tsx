@@ -6,6 +6,7 @@ jest.mock('@/lib/api/bff-client', () => {
 
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { focusManager } from '@tanstack/react-query';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import {
   REQUESTS_REFRESH_MS,
@@ -81,6 +82,31 @@ describe('SUP-08 : file des demandes', () => {
       });
       expect(get.mock.calls.length).toBeGreaterThan(before);
     } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('onglet caché : la file ne se relit plus ; elle reprend quand l’onglet revient', async () => {
+    jest.useFakeTimers();
+    try {
+      serve([]);
+      renderWithShell(<SaleReversalRequestsScreen eventId={EVENT} />, { profile: sup });
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(100);
+      });
+      focusManager.setFocused(false); // onglet caché (refetchIntervalInBackground: false)
+      const hiddenFrom = get.mock.calls.length;
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(REQUESTS_REFRESH_MS * 4 + 100);
+      });
+      expect(get.mock.calls.length).toBe(hiddenFrom);
+      focusManager.setFocused(true);
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(REQUESTS_REFRESH_MS + 100);
+      });
+      expect(get.mock.calls.length).toBeGreaterThan(hiddenFrom);
+    } finally {
+      focusManager.setFocused(undefined);
       jest.useRealTimers();
     }
   });

@@ -51,6 +51,13 @@ describe('poste de supervision SUP-01', () => {
     expect(container.querySelector('[style]')).toBeNull();
   });
 
+  it("14m : une carte mène aux demandes d'annulation de l'événement de l'espace", async () => {
+    get.mockImplementation(async () => page([]));
+    renderWithShell(<SupervisionScreen />, { profile: sup() });
+    const link = await screen.findByRole('link', { name: /voir les demandes d.annulation/i });
+    expect(link.getAttribute('href')).toBe(`/fr/events/${EVENT}/sale-reversal-requests`);
+  });
+
   it("une carte en erreur n'empêche pas les autres", async () => {
     get.mockImplementation(async (op: string) => {
       if (op === 'listDevices') throw new ApiFailure({ status: 503, code: 'UNAVAILABLE' });

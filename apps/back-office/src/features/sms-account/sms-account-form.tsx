@@ -68,7 +68,7 @@ export function SmsAccountForm({
           fieldErrors: [{ pointer: '/secret', message: '' }],
         });
       }
-      const body: Record<string, unknown> = { provider: v.provider, sender_id: v.sender };
+      const body: Record<string, unknown> = { provider: v.provider, sender_id: v.sender.trim() };
       if (secretValue !== '') body.secret = secretValue;
       try {
         const result = await bffPost<SmsAccount>(
@@ -142,7 +142,7 @@ export function SmsAccountForm({
           value={sender}
           maxLength={16}
           disabled={sending}
-          onChange={(e) => setSender(e.target.value.trim())}
+          onChange={(e) => setSender(e.target.value)}
         />
         {err('sender')}
         <p className="mt-1 text-xs text-ink3">{t('sender.help')}</p>
@@ -175,7 +175,7 @@ export function SmsAccountForm({
       {needsReauth ? <ReauthPrompt onReauthenticate={reauthenticate} /> : null}
       {banner ? <Banner tone="danger">{banner}</Banner> : null}
       <div className="flex justify-end">
-        <Button type="submit" disabled={sending || provider === null || sender === ''}>
+        <Button type="submit" disabled={sending || provider === null || sender.trim() === ''}>
           {sending ? tc('write.sending') : t('save')}
         </Button>
       </div>

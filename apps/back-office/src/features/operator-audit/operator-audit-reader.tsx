@@ -36,6 +36,8 @@ const toOption = (o: OperatorChoice): ComboboxOption => ({
 
 export const REASON_MIN = 10;
 export const REASON_MAX = 500;
+/** Borne du relais sur l'en-tête encodé (`validateAuditReason`) : plus long, il répond un 400 générique. */
+export const REASON_ENCODED_MAX = 1500;
 const PAGE = 50;
 
 /** Motif en en-tête : UTF-8 encodé en pourcentage (l'API le décode ; le relais n'accepte que des caractères sûrs). */
@@ -126,6 +128,15 @@ function Reader() {
                   status: 422,
                   code: 'VALIDATION_FAILED',
                   fieldErrors: [{ pointer: '/reason', message: t('reason.tooShort') }],
+                }),
+              );
+            }
+            if (encodeURIComponent(reason).length > REASON_ENCODED_MAX) {
+              return Promise.reject(
+                new ApiFailure({
+                  status: 422,
+                  code: 'VALIDATION_FAILED',
+                  fieldErrors: [{ pointer: '/reason', message: t('reason.tooLongEncoded') }],
                 }),
               );
             }

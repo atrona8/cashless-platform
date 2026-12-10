@@ -132,6 +132,25 @@ describe('compte SMS (PLT-09)', () => {
     expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
   });
 
+  it('expéditeur : la saisie reste telle quelle, les espaces de bord sont retirés à l’envoi', async () => {
+    post.mockImplementation(async () => (current = account()));
+    const user = userEvent.setup();
+    renderWithShell(<SmsAccountSection />, PLATFORM);
+    await openOperator(user);
+    const sender = screen.getByLabelText('Expéditeur');
+    await user.clear(sender);
+    await user.type(sender, 'XA AM');
+    expect(sender).toHaveValue('XA AM'); // plus de trim à chaque frappe
+    await user.type(sender, ' ');
+    expect(sender).toHaveValue('XA AM ');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0]![2]).toMatchObject({ sender_id: 'XA AM' });
+    await user.clear(sender);
+    await user.type(sender, '   ');
+    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
+  });
+
   it('secret vide : non envoyé ; rempli : envoyé une fois, vidé, aucune trace', async () => {
     post.mockImplementation(
       async () => (current = account({ updated_at: '2026-12-10T08:00:00Z' })),

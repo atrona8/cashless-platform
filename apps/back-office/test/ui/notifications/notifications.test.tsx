@@ -147,8 +147,19 @@ describe('page Notifications (COM-08)', () => {
     const user = userEvent.setup();
     renderWithShell(<NotificationsScreen />, { roles: ['ORGANIZER_ADMIN'] });
     await user.click(await screen.findByRole('button', { name: 'Marquer comme lu' }));
-    expect(await screen.findByText(/n'a pas pu être marquée comme lue/)).toBeVisible();
+    // Le message vient de l'API (messageForFailure), pas d'un texte fixe de l'écran.
+    expect(await screen.findByText('Cet élément est introuvable.')).toBeVisible();
+    expect(screen.queryByText(/n'a pas pu être marquée comme lue/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Marquer comme lu' })).toBeEnabled();
+  });
+
+  it('échec inattendu du marquage : texte de repli de l’écran', async () => {
+    get.mockResolvedValue(page([note()]));
+    post.mockRejectedValue(new Error('boom'));
+    const user = userEvent.setup();
+    renderWithShell(<NotificationsScreen />, { roles: ['ORGANIZER_ADMIN'] });
+    await user.click(await screen.findByRole('button', { name: 'Marquer comme lu' }));
+    expect(await screen.findByText(/n'a pas pu être marquée comme lue/)).toBeVisible();
   });
 
   it('erreur de lecture : bandeau avec reprise', async () => {

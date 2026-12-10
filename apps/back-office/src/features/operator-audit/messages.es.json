@@ -11,6 +11,7 @@
   "dialog.confirm": "Leer",
   "reason.label": "Motivo de la lectura (10 a 500 caracteres)",
   "reason.tooShort": "El motivo debe tener de 10 a 500 caracteres.",
+  "reason.tooLongEncoded": "El motivo es demasiado largo una vez codificado (los acentos y símbolos cuentan como varios caracteres): acórtelo.",
   "reading": "Registro de {name}",
   "close": "Cerrar la lectura",
   "empty": "Ninguna línea en este registro.",

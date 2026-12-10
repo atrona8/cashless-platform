@@ -158,6 +158,44 @@ describe('code d’enrôlement (secret à affichage unique)', () => {
     expect(post.mock.calls[1]![3].idempotencyKey).not.toBe(post.mock.calls[0]![3].idempotencyKey);
   });
 
+  it('Échap : ferme le formulaire, mais jamais l’écran du code (seul l’accusé le ferme)', async () => {
+    post.mockResolvedValue(created);
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderWithShell(<EnrollmentDialog onClose={onClose} />, OPERATOR);
+    await user.keyboard('{Escape}'); // formulaire : Échap ferme
+    expect(onClose).toHaveBeenCalledTimes(1);
+    onClose.mockClear();
+    await pick('Événement', /Festival Dakar/);
+    await user.click(screen.getByLabelText('Non'));
+    await user.click(screen.getByRole('button', { name: 'Créer le code' }));
+    expect(await screen.findByText(CODE)).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(CODE)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: "J'ai noté le code" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(CODE)).toBeNull();
+  });
+
+  it('Échap : bloqué pendant l’envoi, permis sur l’écran « en attente d’approbation »', async () => {
+    let release!: (v: unknown) => void;
+    post.mockReturnValue(new Promise((r) => (release = r)));
+    const user = userEvent.setup();
+    const onClose = jest.fn();
+    renderWithShell(<EnrollmentDialog onClose={onClose} />, OPERATOR);
+    await pick('Événement', /Festival Dakar/);
+    await user.click(screen.getByLabelText('Non'));
+    await user.click(screen.getByRole('button', { name: 'Créer le code' }));
+    await user.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => release({ approval_request_id: '66666666-6666-4666-8666-666666666666' }));
+    expect(await screen.findByText(/attend une approbation/)).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('double clic : un seul envoi', async () => {
     let release!: (v: unknown) => void;
     post.mockReturnValue(new Promise((r) => (release = r)));

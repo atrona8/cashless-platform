@@ -67,7 +67,10 @@ export function EnrollmentDialog({
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  useModalFocus(root, onClose, !busy);
+  // Échap ferme, sauf pendant l'envoi (`busy`) et sur l'écran du code : le code n'est rendu qu'une fois, on ne le
+  // quitte que par l'accusé (`acknowledge`). Ce blocage est posé ici, il ne dépend pas de l'état du formulaire.
+  const codeShown = created !== null;
+  useModalFocus(root, onClose, !busy && !codeShown);
 
   const acknowledge = (): void => {
     setCreated(null);
@@ -220,6 +223,8 @@ function EnrollmentForm({
   const lost = failure !== null && !needsReauth && !isDefinitiveRefusal(failure);
 
   useEffect(() => onBusy(pending), [onBusy, pending]);
+  // Le formulaire démonté (code ou demande affichés) ne laisse jamais `busy` à vrai derrière lui.
+  useEffect(() => () => onBusy(false), [onBusy]);
 
   const fe = (pointer: string): string | undefined => {
     const e = failure?.fieldErrors.find((x) => x.pointer === pointer);

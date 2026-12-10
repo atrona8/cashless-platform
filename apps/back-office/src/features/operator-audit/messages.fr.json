@@ -11,6 +11,7 @@
   "dialog.confirm": "Lire",
   "reason.label": "Motif de la lecture (10 à 500 caractères)",
   "reason.tooShort": "Le motif doit compter de 10 à 500 caractères.",
+  "reason.tooLongEncoded": "Le motif est trop long une fois encodé (les accents et symboles comptent pour plusieurs caractères) : raccourcissez-le.",
   "reading": "Journal de {name}",
   "close": "Fermer la lecture",
   "empty": "Aucune ligne dans ce journal.",

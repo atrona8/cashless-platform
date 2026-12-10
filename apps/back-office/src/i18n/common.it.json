@@ -145,7 +145,7 @@
   "nav.SUP-10": "Portafoglio di un partecipante",
   "nav.MCH-04": "Venditori",
   "nav.MCH-06": "Catalogo (se autorizzato)",
-  "nav.MCH-07": "Estratti e pagamenti",
+  "nav.MCH-07": "Pagamenti",
   "nav.MCH-08": "Amministratori dell’esercente",
   "nav.BO-01": "Home (cruscotto attuale)",
   "nav.BO-02": "Ricerca per telefono o braccialetto",
@@ -155,5 +155,8 @@
   "nav.BO-09": "Metodi di pagamento (PSP)",
   "nav.BO-14": "I miei eventi",
   "nav.BO-15": "Canone della piattaforma (vista dell’operatore)",
-  "nav.BO-16": "Metodi di pagamento dell’evento"
+  "nav.BO-16": "Metodi di pagamento dell’evento",
+  "nav.BO-17": "Estratto dell’evento",
+  "nav.OPE-14": "Portafogli dell’app bloccati",
+  "nav.COM-08": "Notifiche"
 }

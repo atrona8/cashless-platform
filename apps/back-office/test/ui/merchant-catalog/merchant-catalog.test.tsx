@@ -7,7 +7,7 @@ jest.mock('@/lib/api/bff-client', () => {
 import { screen, within } from '@testing-library/react';
 import { bffGet } from '@/lib/api/bff-client';
 import { navigationSpies } from '../support/navigation';
-import { makeProfile, renderWithShell } from '../support/render';
+import { DEMO_OPERATOR_ID, makeProfile, renderWithShell } from '../support/render';
 
 const get = bffGet as jest.Mock;
 const MERCHANT = '66666666-6666-4666-8666-666666666666';
@@ -101,6 +101,14 @@ describe('Catalogue du commerçant (MCH-06)', () => {
       expect.objectContaining({ participation_id: PART1 }),
     );
     expect(get).toHaveBeenCalledWith('getCatalog', { pos_id: POS1 });
+    // Devise de l'événement : relevé du commerçant, une seule ligne demandée.
+    expect(get).toHaveBeenCalledWith('getPartyStatement', {
+      operator_id: DEMO_OPERATOR_ID,
+      event_id: EV1,
+      party_kind: 'MERCHANT',
+      party_id: MERCHANT,
+      limit: 1,
+    });
     const sel = screen.getByLabelText('Point de vente');
     expect(sel.tagName).toBe('SELECT');
     expect(within(sel).getByText('Stand A')).toBeInTheDocument();

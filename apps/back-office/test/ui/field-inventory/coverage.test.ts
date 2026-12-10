@@ -31,16 +31,21 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+const escapeRe = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasWord = (src: string, field: string): boolean =>
+  new RegExp(`(?<![\\w-])${escapeRe(field)}(?![\\w-])`).test(src);
+
 /** Fichiers dont le nombre de champs dépasse celui des entrées de l'inventaire : « fichier : N champs, M entrées ». */
 export function uncovered(sources: Record<string, string>, entries: Entry[]): string[] {
   const out: string[] = [];
   for (const [file, src] of Object.entries(sources)) {
     const fields = (src.match(CONTROL) ?? []).length;
     if (fields === 0) continue;
-    // Seules comptent les entrées dont le champ figure encore dans le fichier.
+    // Seules comptent les entrées dont le champ figure encore dans le fichier, comme mot entier (et non comme
+    // simple sous-chaîne d'un autre identifiant : `name` ne doit pas être « retrouvé » dans `display_name`).
     const known = new Set(
       entries
-        .filter((e) => e.file === file && src.includes(e.field))
+        .filter((e) => e.file === file && hasWord(src, e.field))
         .map((e) => `${e.screen ?? ''}|${e.field}`),
     ).size;
     if (known < fields) out.push(`${file} : ${fields} champ(s), ${known} entrée(s) d'inventaire`);
@@ -72,6 +77,12 @@ describe('couverture de l’inventaire des champs', () => {
     const src = { 'src/features/x/a.tsx': '<Input id="a" />\n<Combobox id="b" />' };
     expect(uncovered(src, [])).toHaveLength(1);
     expect(uncovered(src, [{ file: 'src/features/x/a.tsx', field: 'a' }])).toHaveLength(1);
+    // un champ n'est pas couvert par une entrée dont le nom n'est qu'une sous-chaîne d'un autre identifiant
+    expect(
+      uncovered({ 'src/features/x/b.tsx': '<Input id="display_name" />' }, [
+        { file: 'src/features/x/b.tsx', field: 'name' },
+      ]),
+    ).toHaveLength(1);
     expect(
       uncovered(src, [
         { file: 'src/features/x/a.tsx', field: 'a' },

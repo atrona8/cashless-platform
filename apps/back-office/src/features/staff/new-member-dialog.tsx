@@ -130,6 +130,8 @@ function CreateForm({
   const { pending, failure, needsReauth } = state;
 
   useEffect(() => onBusy(pending), [onBusy, pending]);
+  // Formulaire démonté (membre créé) : `busy` ne reste pas à vrai, Échap redevient possible sur la suite.
+  useEffect(() => () => onBusy(false), [onBusy]);
 
   const fe = (pointer: string): string | undefined => {
     const e = failure?.fieldErrors.find((x) => x.pointer === pointer);

@@ -31,6 +31,17 @@ const MISSION_SCREENS = [
   'ORG-22',
   'ORG-23',
   'SUP-10',
+  // 14m (WP16)
+  'SUP-08',
+  'OPE-14',
+  'COM-08',
+  'PLT-01',
+  'PLT-09',
+  'COM-06',
+  'ORG-15',
+  'MCH-06',
+  'MCH-07',
+  'MCH-08',
 ];
 
 describe('langues strictes (fr, en, es, it, pt)', () => {

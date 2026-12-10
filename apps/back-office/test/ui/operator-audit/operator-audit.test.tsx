@@ -77,6 +77,30 @@ describe('COM-06 : lecture du journal d un prestataire par la plateforme', () =>
     expect(opts).toEqual({ headers: { 'X-Audit-Reason': encodeURIComponent(REASON) } });
   });
 
+  it('motif trop long une fois encodé : message clair, aucun appel ; à la borne : appel', async () => {
+    serve();
+    renderWithShell(<AuditScreen extra={<OperatorAuditReader />} />, {
+      roles: ['PLATFORM_ADMIN'],
+      operatorId: null,
+    });
+    await openDialog();
+    const field = screen.getByLabelText(/Motif de la lecture/);
+    // « é » vaut %C3%A9 : 6 caractères encodés ; 251 dépassent les 1 500 du relais bien que sous les 500 saisis.
+    await userEvent.click(field);
+    await userEvent.paste('é'.repeat(251));
+    await userEvent.click(screen.getByRole('button', { name: 'Lire' }));
+    expect(await screen.findByText(/trop long une fois encodé/)).toBeVisible();
+    expect(crossCalls()).toHaveLength(0);
+
+    await userEvent.clear(field);
+    await userEvent.click(field);
+    await userEvent.paste('é'.repeat(250));
+    await userEvent.click(screen.getByRole('button', { name: 'Lire' }));
+    expect(await screen.findByText('Journal de Festivals Sahel')).toBeInTheDocument();
+    expect(crossCalls()).toHaveLength(1);
+    expect(crossCalls()[0]![2].headers['X-Audit-Reason']).toHaveLength(1500);
+  });
+
   it('page suivante : le même motif repart en en-tête avec le curseur', async () => {
     serve(page([row(1)], true));
     renderWithShell(<AuditScreen extra={<OperatorAuditReader />} />, {

@@ -61,6 +61,19 @@ function Cards({ eventId }: { eventId: string }) {
             </CardContent>
           </Card>
         ) : null}
+        {can('listEventSaleReversalRequests') ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('card.reversals')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-3 text-sm text-ink2">{t('card.reversals.text')}</p>
+              <Link className={LINK} href={`/${locale}/events/${eventId}/sale-reversal-requests`}>
+                {t('card.reversals.link')}
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
       </div>
     </>
   );

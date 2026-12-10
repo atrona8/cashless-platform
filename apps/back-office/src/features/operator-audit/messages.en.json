@@ -11,6 +11,7 @@
   "dialog.confirm": "Read",
   "reason.label": "Reason for reading (10 to 500 characters)",
   "reason.tooShort": "The reason must be 10 to 500 characters long.",
+  "reason.tooLongEncoded": "The reason is too long once encoded (accents and symbols count as several characters): please shorten it.",
   "reading": "Log of {name}",
   "close": "Close the reading",
   "empty": "No line in this log.",
