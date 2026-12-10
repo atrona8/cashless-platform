@@ -1,7 +1,7 @@
 {
-  "event_count": 95,
-  "last_event_id": "01M9FS92NBCWSRT7DNWF5J5Y4E",
-  "materialized_at": "2026-12-10T10:51:40.076187+00:00",
+  "event_count": 96,
+  "last_event_id": "01M9FSANB6VMWW02J0EC0AG0FW",
+  "materialized_at": "2026-12-10T10:52:31.974670+00:00",
   "mission_number": "",
   "mission_slug": "back-office-ecrans-restants-01M9EW0F",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 1
   },
   "work_packages": {
@@ -468,17 +468,17 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01M9FS92NBCWSRT7DNWF5J5Y4E",
-      "last_transition_at": "2026-12-10T10:51:40.076187+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9FSANB6VMWW02J0EC0AG0FW",
+      "last_transition_at": "2026-12-10T10:52:31.974670+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Consignation prete"
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 77110,
-      "shell_pid_created_at": "1796899440.56436",
+      "role": "reviewer",
+      "shell_pid": 82055,
+      "shell_pid_created_at": "1796899941.761219",
       "subtasks": {
         "T065": "done",
         "T066": "done",
