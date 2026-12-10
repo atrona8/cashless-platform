@@ -1,6 +1,6 @@
 'use client';
 // COM-06 : journal d'audit. Les filtres partent à l'API ; l'écran ne juge d'aucun droit (l'API borne).
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
@@ -28,6 +28,10 @@ import { AuditDetail } from './audit-detail';
 import { codeLabel } from './audit-labels';
 import type { AuditRow } from './audit-row';
 import { auditMessages } from './messages';
+import { OPERATOR_AUDIT_MESSAGES } from '@/features/operator-audit/messages';
+
+/** Lecture croisée de la plateforme : le prestataire voit « Plateforme », jamais le nom de la personne (COM-06). */
+const PLATFORM_READ = 'AUDIT_READ_BY_PLATFORM';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KNOWN_ROLES = new Set([
@@ -217,19 +221,21 @@ function ObjectFilter({
   );
 }
 
-export function AuditScreen() {
+/** `extra` : bloc posé sous l'en-tête (la page y met la lecture croisée de la plateforme, COM-06). */
+export function AuditScreen({ extra }: { extra?: ReactNode }) {
   return (
     <RequireOperation op="listAuditEvents">
-      <AuditList />
+      <AuditList extra={extra} />
     </RequireOperation>
   );
 }
 
 const EMPTY_DRAFT = { from: '', to: '', actor: '', action: '', objectType: '', objectId: '' };
 
-function AuditList() {
+function AuditList({ extra }: { extra?: ReactNode }) {
   const t = useT(auditMessages);
   const tc = useCommonT();
+  const to = useT(OPERATOR_AUDIT_MESSAGES);
   const locale = useLocale();
   const { roles } = useStaff();
   const [draft, setDraft] = useState(EMPTY_DRAFT);
@@ -264,14 +270,21 @@ function AuditList() {
   const rejected = list.error instanceof ApiFailure && list.error.status === 422;
   const active = Object.values(filters).some((v) => v !== undefined);
 
+  const actorText = (r: AuditRow): string =>
+    r.action === PLATFORM_READ ? to('platform') : (r.actor_id ?? t('actor.operations'));
+  const actionText = (code: string): string =>
+    code === PLATFORM_READ ? to(`action.${code}`) : codeLabel(t, 'action', code);
   const roleLabel = (role: string | null | undefined): string =>
     role ? (KNOWN_ROLES.has(role) ? tc(`roles.${role}`) : role) : '';
 
   const csvColumns: CsvColumn<AuditRow>[] = [
     { header: t('col.date'), value: (r) => formatDateTime(r.occurred_at, undefined, locale) },
-    { header: t('col.actor'), value: (r) => r.actor_id ?? t('actor.operations') },
-    { header: t('col.role'), value: (r) => roleLabel(r.actor_role) },
-    { header: t('col.action'), value: (r) => codeLabel(t, 'action', r.action) },
+    { header: t('col.actor'), value: actorText },
+    {
+      header: t('col.role'),
+      value: (r) => (r.action === PLATFORM_READ ? '' : roleLabel(r.actor_role)),
+    },
+    { header: t('col.action'), value: (r) => actionText(r.action) },
     { header: t('col.objectType'), value: (r) => codeLabel(t, 'objectType', r.object_type) },
     { header: t('col.objectId'), value: (r) => r.object_id },
     { header: t('col.origin'), value: (r) => r.origin },
@@ -309,6 +322,7 @@ function AuditList() {
           {t('platformNote')}
         </Banner>
       ) : null}
+      {extra}
       <form
         className="mb-4 flex flex-wrap items-end gap-3 rounded-r2 border border-line bg-surface p-3"
         onSubmit={(e) => {
@@ -405,17 +419,23 @@ function AuditList() {
               key: 'actor',
               header: t('col.actor'),
               cell: (r) =>
-                r.actor_id ? (
+                r.action === PLATFORM_READ ? (
+                  <span>{to('platform')}</span>
+                ) : r.actor_id ? (
                   <ObjectLabel type="user" id={r.actor_id} />
                 ) : (
                   <span>{t('actor.operations')}</span>
                 ),
             },
-            { key: 'role', header: t('col.role'), cell: (r) => roleLabel(r.actor_role) },
+            {
+              key: 'role',
+              header: t('col.role'),
+              cell: (r) => (r.action === PLATFORM_READ ? '' : roleLabel(r.actor_role)),
+            },
             {
               key: 'action',
               header: t('col.action'),
-              cell: (r) => <span title={r.action}>{codeLabel(t, 'action', r.action)}</span>,
+              cell: (r) => <span title={r.action}>{actionText(r.action)}</span>,
             },
             {
               key: 'objectType',
@@ -432,7 +452,16 @@ function AuditList() {
               key: 'detail',
               header: t('col.detail'),
               cell: (r) => (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setDetail(r)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    setDetail(
+                      r.action === PLATFORM_READ ? { ...r, actor_id: null, actor_role: null } : r,
+                    )
+                  }
+                >
                   {t('detail.show')}
                 </Button>
               ),

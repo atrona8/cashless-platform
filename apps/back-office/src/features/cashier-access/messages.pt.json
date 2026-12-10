@@ -1,0 +1,17 @@
+{
+  "open": "Código de ativação",
+  "title": "Código de ativação do caixa",
+  "summary": "É emitido um novo código para {name}. É mostrado uma só vez: não é guardado em lado nenhum e não poderá ser lido de novo.",
+  "confirm": "Emitir o código",
+  "result.title": "Código a entregar a {name}",
+  "result.code": "Código de ativação (8 dígitos)",
+  "result.expires": "Expira em {date}",
+  "result.once": "Este código nunca mais será mostrado. Entregue-o antes de fechar esta janela.",
+  "copy": "Copiar",
+  "copied": "Código copiado.",
+  "copyFailed": "A cópia falhou: copie o código à mão.",
+  "print": "Imprimir",
+  "print.title": "Código de ativação de {name}",
+  "done": "Entreguei o código",
+  "terminal.soon": "Ativação no terminal: em breve."
+}

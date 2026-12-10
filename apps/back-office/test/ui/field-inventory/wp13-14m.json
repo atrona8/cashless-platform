@@ -1,0 +1,11 @@
+[
+  {
+    "screen": "COM-06",
+    "file": "src/features/operator-audit/operator-audit-reader.tsx",
+    "field": "operator-audit-operator",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listOperators",
+    "justification": null
+  }
+]

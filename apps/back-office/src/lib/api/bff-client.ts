@@ -128,8 +128,15 @@ function headers(extra?: Record<string, string>): Record<string, string> {
   return { 'Accept-Language': currentLocale(), ...extra };
 }
 
-export function bffGet<T>(op: BffOperationId, params?: Params): Promise<T> {
-  return run<T>(bffHttp.get<T>(`/${op}`, { params: clean(params), headers: headers() }));
+/** `opts.headers` : en-têtes propres à l'opération (ex. `X-Audit-Reason`, relayé par le serveur pour elle seule). */
+export function bffGet<T>(
+  op: BffOperationId,
+  params?: Params,
+  opts?: { headers?: Record<string, string> },
+): Promise<T> {
+  return run<T>(
+    bffHttp.get<T>(`/${op}`, { params: clean(params), headers: headers(opts?.headers) }),
+  );
 }
 
 export function bffPost<T>(
