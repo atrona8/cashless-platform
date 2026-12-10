@@ -7,7 +7,8 @@ import { requestCustomer } from '../customer-identity/customer-identity.port';
 import { TenantTx } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
 import type { PspSecretStore } from '../psp/psp-secret-store.port';
-import { DEV_NOTIFICATION_FABRICATOR, PSP_SECRET_STORE } from '../psp/psp.tokens';
+import { DEV_NOTIFICATION_FABRICATOR, PSP_ADAPTERS, PSP_SECRET_STORE } from '../psp/psp.tokens';
+import type { PspAdapterRegistry } from '../psp/psp-adapter-registry';
 import type { DevNotificationFabricator } from '../psp/psp.providers';
 import { conflict } from '../organization/platform/platform.dto';
 import { PROVIDER_PATH_SEGMENT, type PspProviderName } from '../psp/psp.types';
@@ -27,7 +28,16 @@ export class PspSimulationService {
     private readonly intake: WebhookIntake,
     @Inject(PSP_SECRET_STORE) private readonly secrets: PspSecretStore,
     @Inject(DEV_NOTIFICATION_FABRICATOR) private readonly fabricate: DevNotificationFabricator,
+    @Inject(PSP_ADAPTERS) private readonly adapters: PspAdapterRegistry,
   ) {}
+
+  private isSimulated(provider: PspProviderName): boolean {
+    try {
+      return this.adapters.forProvider(provider).isFake === true;
+    } catch {
+      return false;
+    }
+  }
 
   async simulate(req: Request, topupId: string, outcome: SimulatedOutcome): Promise<PspTopupView> {
     const customer = requestCustomer(req);
@@ -44,6 +54,10 @@ export class PspSimulationService {
       return { row, config: config.rows[0]! };
     });
     const row = found.row;
+    // Démo avec un PSP RÉEL (PSP_ADAPTER_MODES, mission 14n ; décision du porteur du 10/12/2026) : seule une
+    // recharge confiée à un adaptateur SIMULÉ se simule. Sinon une recharge réelle serait déclarée payée sans
+    // argent reçu, par toute personne qui a l'adresse de la démo. 404 identique à une recharge inconnue.
+    if (!this.isSimulated(row.provider as PspProviderName)) throw new ProblemException('NOT_FOUND');
     if (row.status !== 'PENDING') {
       // Déjà dans l'état demandé : état courant (idempotence). Autre état final : 409.
       if (row.status === outcome) return topupView(row);
