@@ -5,7 +5,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { NOTIFIER_POOL } from '../db/notifier-db.module';
 
-export type DeliveryChannel = 'EMAIL' | 'SMS';
+export type DeliveryChannel = 'EMAIL' | 'SMS' | 'WHATSAPP';
 
 export interface SmtpSettingsJson {
   from_address: string;
@@ -43,6 +43,7 @@ export type FinishStatus = 'SENT' | 'FAILED' | 'SKIPPED';
 export type DeliveryFailureCode =
   | 'SMTP_ERROR'
   | 'SMS_ERROR'
+  | 'WHATSAPP_ERROR'
   | 'TIMEOUT'
   | 'REJECTED'
   | 'NOT_CONFIGURED'

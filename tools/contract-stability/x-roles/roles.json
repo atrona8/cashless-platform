@@ -1037,6 +1037,16 @@
       "source": "apps/api/src/statements/my-wallet-statement.controller.ts:16",
       "note": "CustomerAuth"
     },
+    "verifyWhatsAppWebhook": {
+      "roles": ["GATEWAY"],
+      "source": "apps/api/src/whatsapp/whatsapp-webhook.controller.ts:15",
+      "note": "@Public ; authentification = jeton de vérification hub.verify_token (temps constant), WhatsAppWebhookService.verify"
+    },
+    "receiveWhatsAppWebhook": {
+      "roles": ["GATEWAY"],
+      "source": "apps/api/src/whatsapp/whatsapp-webhook.controller.ts:24",
+      "note": "@Public ; authentification = signature HMAC-SHA256 X-Hub-Signature-256 du corps brut, vérifiée avant toute lecture"
+    },
     "receivePspWebhook": {
       "roles": ["GATEWAY"],
       "source": "apps/api/src/webhooks/webhooks.controller.ts:14",

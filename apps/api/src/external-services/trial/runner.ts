@@ -6,6 +6,7 @@ import { runKmsTrial, runSealCopyTrial } from './aws-trial';
 import { runDeviceKeysTrial } from './device-keys-trial';
 import type { TrialContext, TrialOptions } from './context';
 import { isPspService, runPspTrial, runSecretsTrial } from './psp-trial';
+import { runWhatsAppTrial } from './whatsapp-trial';
 import type { Recorder, TrialReport } from './report';
 import type { ExternalService } from '../services';
 
@@ -77,6 +78,7 @@ export async function runTrial(
   else if (service === 'kms') rec = await runKmsTrial(ctx);
   else if (service === 'device-ca' || service === 'device-token-signer')
     rec = await runDeviceKeysTrial(ctx, service);
+  else if (service === 'whatsapp') rec = await runWhatsAppTrial(ctx);
   else rec = await runSealCopyTrial(ctx);
   const name = reportServiceName(service, sandboxUsed);
   return {

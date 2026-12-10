@@ -1421,3 +1421,13 @@ CREATE POLICY platform_insert ON operator_sms_account FOR INSERT TO cashless_pla
 CREATE POLICY platform_insert_bound ON operator_sms_account AS RESTRICTIVE FOR INSERT TO cashless_platform WITH CHECK (true);
 CREATE POLICY platform_update ON operator_sms_account FOR UPDATE TO cashless_platform USING (true) WITH CHECK (true);
 CREATE POLICY platform_update_bound ON operator_sms_account AS RESTRICTIVE FOR UPDATE TO cashless_platform USING (true) WITH CHECK (true);
+
+-- -----------------------------------------------------------------------------------------------
+-- 23. Mission W, migration 0122 (canal WhatsApp, registre des statuts de Meta ; ADR-341 à ADR-343). Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base).
+-- cashless_app : EXECUTE record_whatsapp_webhook SEULEMENT (conserve le corps brut d'une notification déjà authentifiée
+-- par l'API) ; AUCUN droit sur la table whatsapp_webhook_receipt (RLS forcée, sans politique). cashless_notifier : rien de
+-- nouveau (ses droits restent ops_claim_deliveries et ops_finish_delivery).
+-- -----------------------------------------------------------------------------------------------
+REVOKE ALL ON whatsapp_webhook_receipt FROM cashless_app;
+GRANT EXECUTE ON FUNCTION record_whatsapp_webhook(bytea) TO cashless_app;

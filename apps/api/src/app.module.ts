@@ -50,6 +50,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { StandCallsModule } from './stand-calls/stand-calls.module';
 import { StatementsModule } from './statements/statements.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { WhatsAppWebhookModule } from './whatsapp/whatsapp-webhook.module';
 import { VendorPinModule } from './vendor-pin/vendor-pin.module';
 import { VendorsModule } from './vendors/vendors.module';
 import { MeModule } from './customer-app/me.module';
@@ -106,6 +107,7 @@ import { WorkerRegistry } from './processes/worker';
     CashTopupModule,
     PspTopupsModule,
     WebhooksModule,
+    WhatsAppWebhookModule,
     ChargebacksModule,
     PayoutsModule,
     // Mission 14i (lot WP04) : redevance de la plateforme.

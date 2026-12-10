@@ -47,7 +47,7 @@ describe('processus notifier : aucun faux en production', () => {
     try {
       expect(() => assertProcessIsSafe(module)).toThrow(FakeInProductionError);
       expect(() => assertProcessIsSafe(module)).toThrow(
-        /l’envoi des SMS du prestataire est un faux/,
+        /l’envoi des SMS du prestataire/,
       );
     } finally {
       await module.close();

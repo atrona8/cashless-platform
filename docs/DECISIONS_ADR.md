@@ -6390,3 +6390,55 @@ de la mission (OP-N313 bloque la production).
 - **Fichiers à faire relire** : `operator-settings/sms/sms-account.repository.ts`, `sms-account.service.ts`, `sms-vault.ts`,
   `migrations/0121_reminders_fixes.sql`, `packages/ledger-sql/src/migrate.ts`. **Report.** `PROMPTS-A-ENVOYER.md`,
   `PRD.md`. **Références.** OP-N313, OP-N314, OP-N315.
+
+## ADR-341 — Mission W : WhatsApp par l'API Cloud de Meta (codes du festivalier et notifications) et webhook public signé
+
+Décision du porteur : 10/12/2026 ADR-341.
+
+- **Statut** : Acceptée. Ajout rétrocompatible au contrat : `/webhooks/whatsapp` (`verifyWhatsAppWebhook`,
+  `receiveWhatsAppWebhook`, `x-roles` GATEWAY, `security: []` : l'authentification est le jeton de vérification ou la signature).
+- **Décision.** Compte WhatsApp **unique de la plateforme** (variables d'environnement), pour les codes du festivalier (modèle
+  d'authentification, place WhatsApp de la chaîne ADR-66 / ADR-229) et pour les notifications COM-08 (canal `WHATSAPP` du
+  `notifier`, modèle « utility » à variables nommées). Webhook des statuts : GET de vérification, POST signé
+  `X-Hub-Signature-256` (HMAC-SHA256 du corps brut, temps constant, refus avant toute lecture du corps), corps brut conservé,
+  doublons ignorés, 64 Kio. Le SMS par prestataire (PLT-09) reste inchangé et factice.
+- **Sécurité.** Aucun faux en production (règle 2) ; adaptateur réel refusé tant que `whatsapp` n'est pas dans
+  `PRODUCTION_ENABLED_SERVICES` ; secrets jamais journalisés ni rendus ; aucun numéro ni code dans un journal.
+- **Tests.** `apps/api/test/integration/whatsapp/webhook.spec.ts` (dont la sensibilité : signature non vérifiée = test rouge),
+  `apps/api/test/unit/whatsapp/whatsapp-adapter.spec.ts`, `whatsapp-production.spec.ts`, `whatsapp-trial.spec.ts`.
+- **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`. **Références.** OP-N316 à OP-N320.
+
+## ADR-342 — Mission W : limites de WhatsApp (accusés en mémoire, jeton d'environnement, numéro de test, SMS toujours factice)
+
+- **Statut** : Acceptée comme limites constatées (aucun droit élargi ; **secret plus exposé** : jeton d'accès en variable
+  d'environnement, comme l'anneau SMTP, ADR-322).
+- **Décision.** (a) La chaîne du code garde son état en mémoire (ADR-229) : un accusé reçu par un autre processus n'arrête pas
+  la minuterie, la bascule SMS à 10 s se fait quand même ; (b) `WHATSAPP_ACCESS_TOKEN` en variable d'environnement, jeton
+  d'utilisateur système à longue durée ; (c) numéro de test du compte développeur : destinataires déclarés chez Meta, modèles
+  à faire approuver ; (d) OP-N313 reste ouvert : aucun SMS réel.
+- **Risque.** (a) un SMS superflu ; (b) fuite du jeton avec l'environnement du processus ; (c) pas de message de production ;
+  (d) mise en production impossible tant que le SMS factice est refusé par la garde.
+- **Raison.** Chaîne ADR-229 à ne pas modifier ; pas de coffre de secrets avant la mission d'hébergement ; compte
+  développeur fourni par le porteur.
+- **Mission qui le lève.** Mission d'hébergement (coffre) pour (b) ; mission à proposer (accusés partagés) pour (a) ; essai réel
+  consigné puis PR relue pour (c) ; choix d'un fournisseur SMS pour (d). **Condition de levée.** `whatsapp` listé dans
+  `PRODUCTION_ENABLED_SERVICES` avec `docs/essais/whatsapp.json`.
+- **Test de borne.** `apps/api/test/integration/invariants-cloture/consignation-w.spec.ts`,
+  `apps/api/test/unit/whatsapp/whatsapp-production.spec.ts`, `apps/api/test/unit/external-services/production-enabled.spec.ts`.
+- **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`. **Références.** OP-N316, OP-N317, OP-N318, OP-N320.
+
+## ADR-343 — Mission W : migration 0122 (canal WhatsApp, registre des statuts)
+
+- **Statut** : Acceptée. Aucun droit élargi : `cashless_notifier` n'obtient rien de nouveau (mêmes deux fonctions) ;
+  `cashless_app` obtient `EXECUTE record_whatsapp_webhook(bytea)` seulement, sans droit sur la table (RLS forcée, sans politique).
+- **Décision.** Canal `WHATSAPP` et code d'échec `WHATSAPP_ERROR` admis ; `ops_notify_recipients` crée trois livraisons ;
+  `ops_claim_deliveries` rend le numéro de la personne pour ce canal ; `whatsapp_webhook_receipt` conserve le corps brut 30 jours
+  (purge de 100 lignes au plus par réception).
+- **Risque.** Le corps des statuts contient des numéros de destinataires : rétention courte. Livraison « au moins une fois »
+  (OP-N319).
+- **Mission qui le lève.** Mission à proposer (purge planifiée, envoi idempotent). **Condition de levée.** Tâche de purge ;
+  idempotence côté fournisseur.
+- **Test de borne.** `apps/api/test/integration/whatsapp/webhook.spec.ts` (droits et rétention),
+  `apps/api/test/integration/notifier/dispatch.spec.ts`, `packages/ledger-sql/tests/tests_w_whatsapp.sql`.
+- **Fichiers à faire relire.** `migrations/0122_whatsapp_channel.sql`, `post-roles.sql` § 23. **Références.** OP-N319.
+

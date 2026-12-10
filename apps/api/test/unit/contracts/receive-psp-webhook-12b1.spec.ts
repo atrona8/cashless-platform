@@ -10,6 +10,7 @@ import { withoutMission14h } from './mission-14h-strip';
 import { withoutMission14i } from './mission-14i-strip';
 import { withoutMission14k } from './mission-14k-strip';
 import { withoutMission14m } from './mission-14m-strip';
+import { withoutMissionW } from './mission-w-strip';
 
 const ROOT = join(__dirname, '../../../../..');
 const CONTRACT = join(ROOT, 'packages/contracts/openapi.yaml');
@@ -42,7 +43,11 @@ const load = (): Obj =>
     withoutMission14h(
       withoutMissionA(
         withoutMission14i(
-          withoutMission14k(withoutMission14m(parse(readFileSync(CONTRACT, 'utf8')) as Obj)),
+          withoutMission14k(
+            withoutMission14m(
+              withoutMissionW(parse(readFileSync(CONTRACT, 'utf8')) as Obj as never) as never,
+            ),
+          ),
         ),
       ),
     ),

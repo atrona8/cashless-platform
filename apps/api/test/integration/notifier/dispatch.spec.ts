@@ -20,6 +20,7 @@ import { SmtpVault } from '../../../src/operator-settings/smtp-vault';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { NotifierProcessModule } from '../../../src/processes/notifier.module';
 import { WorkerRegistry } from '../../../src/processes/worker';
+import { FakeWhatsAppNotificationSender } from '../../../src/whatsapp/whatsapp-notification-sender';
 import { connect, NOTIFIER_URL, withOwner } from '../../support/db';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
 
@@ -103,8 +104,8 @@ describe('processus notifier (COM-08)', () => {
 
   /** Une notification et ses deux livraisons (e-mail et SMS), à l'échéance. Rend les identifiants par canal. */
   async function seedNotification(
-    over: { user?: string; eventName?: string } = {},
-  ): Promise<{ EMAIL: string; SMS: string }> {
+    over: { user?: string; eventName?: string; whatsapp?: boolean } = {},
+  ): Promise<{ EMAIL: string; SMS: string; WHATSAPP: string }> {
     counter += 1;
     return withOwner(async (db) => {
       if (over.eventName)
@@ -116,8 +117,11 @@ describe('processus notifier (COM-08)', () => {
          VALUES ($1, $2, 'CLOSING_REMINDER', $3, 'CLOSING', $4) RETURNING id`,
         [w.ops.a, over.user ?? w.operatorAdminA.userId, w.ids.eventA, counter],
       );
-      const ids = { EMAIL: '', SMS: '' };
-      for (const channel of ['EMAIL', 'SMS'] as const) {
+      const ids = { EMAIL: '', SMS: '', WHATSAPP: '' };
+      const channels = over.whatsapp
+        ? (['EMAIL', 'SMS', 'WHATSAPP'] as const)
+        : (['EMAIL', 'SMS'] as const);
+      for (const channel of channels) {
         const {
           rows: [d],
         } = await db.query<{ id: string }>(
@@ -147,10 +151,16 @@ describe('processus notifier (COM-08)', () => {
     );
 
   function makeWorker(
-    over: { mail?: FakeMailSender; sms?: FakeSmsSender; resolver?: HostResolver } = {},
+    over: {
+      mail?: FakeMailSender;
+      sms?: FakeSmsSender;
+      whatsapp?: FakeWhatsAppNotificationSender;
+      resolver?: HostResolver;
+    } = {},
   ) {
     const mail = over.mail ?? new FakeMailSender();
     const sms = over.sms ?? new FakeSmsSender();
+    const whatsapp = over.whatsapp ?? new FakeWhatsAppNotificationSender();
     const worker = new NotificationDispatchWorker(
       { get: () => new WorkerRegistry() } as unknown as ModuleRef,
       new DeliveriesRepository(pool),
@@ -158,10 +168,11 @@ describe('processus notifier (COM-08)', () => {
       smsVault,
       mail,
       sms,
+      whatsapp,
       over.resolver ?? PUBLIC_RESOLVER,
       config,
     );
-    return { worker, mail, sms };
+    return { worker, mail, sms, whatsapp };
   }
 
   it('envoie l’e-mail et le SMS : textes fr, nom de l’événement, SMS ≤ 160, aucune donnée de festivalier', async () => {
@@ -480,6 +491,69 @@ describe('processus notifier (COM-08)', () => {
     // Seul un code fermé est inscrit en base.
     expect(await delivery(ids.EMAIL)).toMatchObject({ failure_code: 'UNKNOWN', status: 'PENDING' });
     expect(await delivery(ids.SMS)).toMatchObject({ failure_code: 'UNKNOWN', status: 'PENDING' });
+  });
+
+  describe('canal WhatsApp (mission W)', () => {
+    it('envoie le modèle avec les seules variables kind_label, event_name, step_label ; SENT', async () => {
+      const ids = await seedNotification({ eventName: 'Festival du Lac', whatsapp: true });
+      const { worker, whatsapp } = makeWorker();
+      // E-mail et SMS sans compte : SKIPPED à la prise (non rendus) ; seule la livraison WhatsApp est rendue.
+      expect(await worker.runOnce()).toBe(1);
+      expect(await delivery(ids.WHATSAPP)).toMatchObject({
+        status: 'SENT',
+        attempts: 1,
+        failure_code: null,
+      });
+      expect(whatsapp.received).toEqual([
+        { to: PHONE, kindLabel: 'Rappel', eventName: 'Festival du Lac', stepLabel: 'la clôture' },
+      ]);
+    });
+
+    it('WhatsApp non configuré : SKIPPED NOT_CONFIGURED ; sans numéro : SKIPPED NO_RECIPIENT', async () => {
+      const ids = await seedNotification({ whatsapp: true });
+      const off = new FakeWhatsAppNotificationSender();
+      off.behavior = 'UNCONFIGURED';
+      await makeWorker({ whatsapp: off }).worker.runOnce();
+      expect(await delivery(ids.WHATSAPP)).toMatchObject({
+        status: 'SKIPPED',
+        failure_code: 'NOT_CONFIGURED',
+      });
+      expect(off.received).toHaveLength(0);
+      await withOwner((db) =>
+        db.query('UPDATE app_user SET phone = NULL WHERE id = $1', [w.operatorAdminA.userId]),
+      );
+      const ids2 = await seedNotification({ whatsapp: true });
+      await makeWorker().worker.runOnce();
+      expect(await delivery(ids2.WHATSAPP)).toMatchObject({
+        status: 'SKIPPED',
+        failure_code: 'NO_RECIPIENT',
+      });
+    });
+
+    it('échec WhatsApp : WHATSAPP_ERROR, reprise plus tard, jamais plus de 5 essais ; les autres canaux partent', async () => {
+      await seedEmailAccount();
+      await seedSmsAccount();
+      const ids = await seedNotification({ whatsapp: true });
+      const bad = new FakeWhatsAppNotificationSender();
+      bad.behavior = 'FAIL';
+      const { worker, sms } = makeWorker({ whatsapp: bad });
+      await worker.runOnce();
+      expect(await delivery(ids.SMS)).toMatchObject({ status: 'SENT' });
+      expect(sms.sent).toHaveLength(1);
+      expect(await delivery(ids.WHATSAPP)).toMatchObject({
+        status: 'PENDING',
+        attempts: 1,
+        failure_code: 'WHATSAPP_ERROR',
+      });
+      for (let i = 2; i <= 5; i += 1) {
+        await makeDue(ids.WHATSAPP);
+        await worker.runOnce();
+      }
+      expect(await delivery(ids.WHATSAPP)).toMatchObject({ status: 'FAILED', attempts: 5 });
+      await makeDue(ids.WHATSAPP);
+      await worker.runOnce();
+      expect(bad.received).toHaveLength(5);
+    });
   });
 
   it('le processus complet (NotifierProcessModule) démarre hors production et envoie sous le rôle notifier', async () => {

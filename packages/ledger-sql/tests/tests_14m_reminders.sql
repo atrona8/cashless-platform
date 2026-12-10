@@ -76,7 +76,7 @@ SELECT is(pg_temp.rem('14be01', 'CLOSING'), 'LIVE_OVERDUE|1|false|-', 'rappel 1 
 SELECT is((SELECT string_agg(recipient_user_id::text, ',' ORDER BY recipient_user_id) FROM staff_notification WHERE event_id = pg_temp.id('14be01')),
   pg_temp.id('14f001') || ',' || pg_temp.id('14f002'), 'destinataires : ni retiré (f03), ni désactivé (f04), ni superviseur, ni autre prestataire');
 SELECT is((SELECT count(*)::int FROM notification_delivery d JOIN staff_notification n ON n.id = d.notification_id
-            WHERE n.event_id = pg_temp.id('14be01') AND d.status = 'PENDING' AND d.attempts = 0), 4, 'deux livraisons PENDING (EMAIL, SMS) par notification');
+            WHERE n.event_id = pg_temp.id('14be01') AND d.status = 'PENDING' AND d.attempts = 0), 6, 'trois livraisons PENDING (EMAIL, SMS, WHATSAPP) par notification (migration 0122)');
 SELECT is(pg_temp.run('2026-06-01 13:00:00+00'), 0, 'passage rejoué à la même seconde : aucune notification de plus (idempotence)');
 SELECT is(pg_temp.run('2026-06-01 18:59:59+00'), 0, 'une seconde avant +6 h : aucun rappel');
 SELECT is(pg_temp.run('2026-06-01 19:00:00+00'), 2, 'à +6 h pile : rappel 2');
@@ -121,9 +121,11 @@ SELECT ok((SELECT prosrc LIKE '%FOR UPDATE SKIP LOCKED%' FROM pg_proc WHERE pron
   'ops_issue_closing_reminders : FOR UPDATE SKIP LOCKED sur la ligne de rappel');
 SELECT is(pg_temp.code($$SELECT * FROM ops_claim_deliveries('', 10)$$), 'CL001', 'prise : travailleur vide : CL001');
 SELECT is(pg_temp.code($$SELECT * FROM ops_claim_deliveries('w1', 101)$$), 'CL001', 'prise : plus de 100 : CL001');
-SELECT is((SELECT count(*)::int FROM ops_claim_deliveries('w1', 100)), 0,
+-- WhatsApp (0122) : compte unique de la plateforme, configuré dans l'environnement du processus : la livraison avec numéro est
+-- rendue au processus, qui la passe en SKIPPED s'il n'est pas configuré ; seules celles sans numéro sont déjà SKIPPED ici.
+SELECT is((SELECT count(*)::int FROM ops_claim_deliveries('w1', 100) c WHERE c.channel <> 'WHATSAPP'), 0,
   'sans réglages d''e-mail ni compte SMS : rien à envoyer, tout est passé en SKIPPED');
-SELECT is((SELECT count(*)::int FROM notification_delivery WHERE status = 'PENDING'), 0, 'plus aucune livraison PENDING pour A');
+SELECT is((SELECT count(*)::int FROM notification_delivery WHERE status = 'PENDING' AND channel <> 'WHATSAPP'), 0, 'plus aucune livraison PENDING (e-mail, SMS) pour A');
 SELECT is((SELECT string_agg(DISTINCT d.failure_code, ',' ORDER BY d.failure_code) FROM notification_delivery d
             WHERE d.status = 'SKIPPED'), 'NO_RECIPIENT,NOT_CONFIGURED', 'SKIPPED : NOT_CONFIGURED (canal) ou NO_RECIPIENT (adresse absente)');
 SELECT is((SELECT count(*)::int FROM notification_delivery d JOIN staff_notification n ON n.id = d.notification_id
@@ -142,7 +144,10 @@ UPDATE app_user SET phone = '+221700000011' WHERE id = pg_temp.id('14f011');
 SELECT ok(pg_temp.run('2026-07-05 13:00:00+00') >= 1, 'passage : B est rappelé (A aussi : e03, étape SETTLING prête)');
 SELECT is(pg_temp.cnt('14be04'), 1, 'B : un rappel à son ORGANIZER_ADMIN (f11)');
 CREATE TEMP TABLE jobs AS SELECT * FROM ops_claim_deliveries('w2', 10);
-SELECT is((SELECT count(*)::int FROM jobs), 2, 'deux livraisons rendues (e-mail et SMS)');
+SELECT is((SELECT count(*)::int FROM jobs WHERE channel <> 'WHATSAPP'), 2, 'deux livraisons rendues (e-mail et SMS)');
+SELECT is((SELECT count(*)::int FROM jobs WHERE channel = 'WHATSAPP' AND recipient_phone IS NOT NULL AND recipient_email IS NULL
+            AND smtp_settings IS NULL AND sms_account IS NULL), (SELECT count(*)::int FROM jobs WHERE channel = 'WHATSAPP'),
+  'WhatsApp : seul le numéro est rendu, aucune configuration ni secret');
 SELECT is((SELECT recipient_email || '|' || (smtp_settings ->> 'smtp_host') || '|' || (smtp_settings ->> 'password_sealed') FROM jobs WHERE channel = 'EMAIL'),
   'f11@exemple.test|smtp.b.test|enc:v1:k1:mot-de-passe-scelle', 'e-mail : adresse, serveur, mot de passe SCELLÉ');
 SELECT is((SELECT recipient_phone || '|' || (sms_account ->> 'sender_id') || '|' || (sms_account ->> 'secret_sealed') FROM jobs WHERE channel = 'SMS'),
@@ -156,7 +161,7 @@ SELECT is((SELECT event_name || '|' || expected_step || '|' || kind || '|' || re
   'Festival B|CLOSING|CLOSING_REMINDER|1|fr', 'contexte rendu : événement, étape, nature, numéro, langue');
 SELECT is((SELECT count(*)::int FROM ops_claim_deliveries('w3', 10)), 0, 'bail de 2 minutes : une livraison prise n''est pas reprise');
 SELECT is((SELECT count(*)::int FROM notification_delivery WHERE operator_id = pg_temp.id('14ba02') AND attempts = 1 AND claimed_by = 'w2'
-             AND claimed_until > clock_timestamp()), 2, 'tentative comptée, bail posé, preneur noté');
+             AND claimed_until > clock_timestamp() AND channel <> 'WHATSAPP'), 2, 'tentative comptée, bail posé, preneur noté');
 SELECT is(pg_temp.code($$SELECT ops_finish_delivery((SELECT delivery_id FROM jobs WHERE channel = 'EMAIL'), 'FAILED', 'PAS_UN_CODE')$$), 'CL001',
   'code d''échec hors liste : CL001');
 SELECT is(pg_temp.code($$SELECT ops_finish_delivery((SELECT delivery_id FROM jobs WHERE channel = 'EMAIL'), 'FAILED', NULL)$$), 'CL001',

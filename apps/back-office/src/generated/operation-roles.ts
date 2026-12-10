@@ -256,6 +256,7 @@ export const OPERATION_ROLES = {
   reactivateDevice: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   reassignPoolMedia: ['SUPERVISOR', 'CASHIER', 'DEVICE'],
   receivePspWebhook: ['GATEWAY'],
+  receiveWhatsAppWebhook: ['GATEWAY'],
   recoverMedia: ['SUPERVISOR', 'CASHIER'],
   refreshCustomerToken: ['PUBLIC'],
   refreshDeviceToken: ['DEVICE'],
@@ -324,6 +325,7 @@ export const OPERATION_ROLES = {
   upsertPhoneModel: ['PLATFORM_ADMIN'],
   validateRoyaltyLine: ['PLATFORM_ADMIN'],
   validateSaleReversalRequest: ['SUPERVISOR'],
+  verifyWhatsAppWebhook: ['GATEWAY'],
   waiveSeqGap: ['SUPERVISOR'],
 } as const satisfies Record<string, readonly string[]>;
 

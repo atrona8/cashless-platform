@@ -1,6 +1,7 @@
 // Commande d'essai par service (mission 12b-1, WP11 ; FR-014, interfaces.md §8) :
 //   npm run essai -w @cashless/api -- <service> [--sandbox] [--return-url U] [--secret-ref R | --credentials F]
 //                                      [--provider P] [--retention-days N] [--notification-url U]
+//   npm run essai -w @cashless/api -- whatsapp [--send-to +221…]   (sans --send-to : aucun message n'est envoyé)
 // Exécute le parcours minimal du service contre le VRAI service (identifiants posés par le porteur) et écrit sur la
 // sortie standard un compte rendu JSON sans secret, à commiter sous `docs/essais/<service>.json`.
 // Codes : 0 tout `ok` ; 1 une étape en échec ou sortie refusée ; 2 arguments ou réglages invalides ; 3 production.
@@ -28,6 +29,7 @@ const VALUE_FLAGS = {
   '--credentials': 'credentialsFile',
   '--provider': 'provider',
   '--retention-days': 'retentionDays',
+  '--send-to': 'sendTo',
 } as const;
 
 /** Les messages nomment un argument, jamais sa valeur (une référence de secret n'est pas écrite). */
@@ -63,6 +65,12 @@ export function parseArgs(argv: readonly string[]): Parsed | { error: string } {
   if (found.notificationUrl !== undefined) options.notificationUrl = found.notificationUrl;
   if (found.secretRef !== undefined) options.secretRef = found.secretRef;
   if (found.credentialsFile !== undefined) options.credentialsFile = found.credentialsFile;
+  if (found.sendTo !== undefined) {
+    if (service !== 'whatsapp') return { error: '--send-to : réservé à l’essai whatsapp' };
+    if (!/^\+[1-9][0-9]{6,14}$/.test(found.sendTo))
+      return { error: '--send-to : numéro E.164 avec « + » attendu' };
+    options.sendTo = found.sendTo;
+  }
   if (found.provider !== undefined) {
     if (!(PSP_PROVIDERS as readonly string[]).includes(found.provider))
       return { error: '--provider : fournisseur inconnu' };

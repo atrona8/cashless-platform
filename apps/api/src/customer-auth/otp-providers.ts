@@ -1,9 +1,14 @@
 // Fournisseurs d'envoi du code (WhatsApp, SMS principal, SMS de repli) : port `OtpProvider`, trois FAUX réglables et
-// leurs fabriques. Le vrai fournisseur arrive avec la mission 12b ; chaque faux refuse le démarrage en production
-// (règle du porteur du 13/10/2026, CLAUDE.md règle 2) sous son propre libellé, lu par la garde de `bootstrap.ts`.
+// leurs fabriques. Mission W : la place WhatsApp a un adaptateur RÉEL (API Cloud de Meta, `whatsapp/`), choisi par
+// `WHATSAPP=real` ; les deux SMS restent factices. Chaque faux refuse le démarrage en production (règle du porteur du
+// 13/10/2026, CLAUDE.md règle 2) sous son propre libellé, lu par la garde de `bootstrap.ts` ; le réel y est refusé
+// tant que `whatsapp` n'est pas dans `PRODUCTION_ENABLED_SERVICES`.
 import { randomUUID } from 'node:crypto';
 import type { AppConfig } from '../config/config';
 import { FakeInProductionError } from '../kms/production-guard';
+import { WhatsAppCloudClient } from '../whatsapp/whatsapp-client';
+import { whatsappDeliveryBus, type WhatsAppDeliveryBus } from '../whatsapp/whatsapp-delivery-bus';
+import { RealWhatsAppOtpProvider } from '../whatsapp/whatsapp-otp-provider';
 
 export const OTP_WHATSAPP_PROVIDER = Symbol('OTP_WHATSAPP_PROVIDER');
 export const OTP_SMS_PRIMARY_PROVIDER = Symbol('OTP_SMS_PRIMARY_PROVIDER');
@@ -86,7 +91,18 @@ export class FakeSmsFallbackProvider extends FakeProvider {
 
 type ProductionFlag = Pick<AppConfig, 'production'>;
 
-export function createWhatsAppProvider(config: ProductionFlag): OtpProvider {
+export function createWhatsAppProvider(
+  config: ProductionFlag & Partial<Pick<AppConfig, 'externalModes' | 'whatsapp'>>,
+  client?: WhatsAppCloudClient,
+  bus: WhatsAppDeliveryBus = whatsappDeliveryBus,
+): OtpProvider {
+  const mode = config.externalModes?.whatsapp ?? (config.production ? 'real' : 'fake');
+  if (mode === 'real' && config.whatsapp !== undefined)
+    return new RealWhatsAppOtpProvider(
+      client ?? new WhatsAppCloudClient(config.whatsapp),
+      config.whatsapp,
+      bus,
+    );
   if (config.production) throw new FakeInProductionError([WHATSAPP_FAKE_LABEL]);
   return new FakeWhatsAppProvider();
 }

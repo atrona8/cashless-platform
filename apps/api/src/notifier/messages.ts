@@ -96,3 +96,24 @@ export function buildMessage(job: MessageSource, base: string | null): BuiltMess
   const sms = `${head}${truncate(event, Math.max(1, budget(extra)))}${tail}${extra}`;
   return { subject, text: lines.join('\n\n'), sms: truncate(sms, SMS_MAX_LENGTH) };
 }
+
+export interface WhatsAppParts {
+  kindLabel: string;
+  eventName: string;
+  stepLabel: string;
+}
+
+/**
+ * Variables du modèle WhatsApp (mission W) : nature du message, nom de l'événement, étape attendue ; la langue est celle de
+ * la personne (fr, sinon en). Rien d'autre : ni prénom, ni lien, ni donnée de festivalier.
+ */
+export function whatsappParts(job: MessageSource): WhatsAppParts {
+  const locale = localeOf(job.locale);
+  const escalation = job.kind === 'CLOSING_ESCALATION';
+  const fr = locale === 'fr';
+  return {
+    kindLabel: fr ? (escalation ? 'Escalade' : 'Rappel') : escalation ? 'Escalation' : 'Reminder',
+    eventName: clean(job.event_name),
+    stepLabel: STEP[locale][job.expected_step] ?? job.expected_step,
+  };
+}

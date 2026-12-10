@@ -9,6 +9,7 @@ import { withoutMission14h } from './mission-14h-strip';
 import { withoutMission14i } from './mission-14i-strip';
 import { withoutMission14k } from './mission-14k-strip';
 import { withoutMission14m } from './mission-14m-strip';
+import { withoutMissionW } from './mission-w-strip';
 
 type Obj = { [key: string]: unknown };
 const ROOT = join(__dirname, '../../../../..');
@@ -18,7 +19,11 @@ const spec = withoutMission14f(
     withoutMission14i(
       withoutMission14k(
         withoutMission14m(
-          parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')) as never,
+          withoutMissionW(
+            parse(
+              readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8'),
+            ) as never as never,
+          ) as never,
         ),
       ),
     ),
