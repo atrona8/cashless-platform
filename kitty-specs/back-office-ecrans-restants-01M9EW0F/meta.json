@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-10T12:36:52.823876+00:00",
+      "accepted_by": "claude-opus",
+      "accepted_from_commit": "e62b11f518f9c8e3238a621a5cf5be694bedcf10"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-10T12:36:52.823876+00:00",
+  "accepted_by": "claude-opus",
+  "accepted_from_commit": "e62b11f518f9c8e3238a621a5cf5be694bedcf10",
   "coordination_branch": "kitty/mission-back-office-ecrans-restants-01M9EW0F",
   "created_at": "2026-12-10T02:20:09.562968+00:00",
   "flattened": false,
