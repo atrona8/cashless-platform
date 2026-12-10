@@ -1,20 +1,20 @@
 {
-  "event_count": 53,
-  "last_event_id": "01M9F4V7DAKHYG3WGXR1308080",
-  "materialized_at": "2026-12-10T04:54:34.667236+00:00",
+  "event_count": 54,
+  "last_event_id": "01M9F4WDX3QC8AMCY54NY187WA",
+  "materialized_at": "2026-12-10T04:55:14.083535+00:00",
   "mission_number": "",
   "mission_slug": "back-office-ecrans-restants-01M9EW0F",
   "mission_type": "",
   "schema_version": 2,
   "summary": {
-    "approved": 4,
+    "approved": 5,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 4,
-    "in_review": 2,
+    "in_review": 1,
     "planned": 7
   },
   "work_packages": {
@@ -117,7 +117,13 @@
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 62381,
-      "shell_pid_created_at": "1796877893.892735"
+      "shell_pid_created_at": "1796877893.892735",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done"
+      }
     },
     "WP05": {
       "actor": "finalize-tasks",
@@ -210,14 +216,20 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01M9F4REJTZSHD7MQTT3BKA3VY",
-      "last_transition_at": "2026-12-10T04:53:03.706253+00:00",
+      "lane": "approved",
+      "last_event_id": "01M9F4WDX3QC8AMCY54NY187WA",
+      "last_transition_at": "2026-12-10T04:55:14.083535+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review"
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-coord/kitty-specs/back-office-ecrans-restants-01M9EW0F/tasks/WP11-ecrans-notifications-sms/review-cycle-1.md",
+        "reference": "review-cycle://back-office-ecrans-restants-01M9EW0F/WP11-ecrans-notifications-sms/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 85964,
       "shell_pid_created_at": "1796878366.608279",
