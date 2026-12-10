@@ -1910,6 +1910,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > la recharge minimale par carte ; clé de test `sk_test_` à fournir par le porteur. Wave et Orange Money n'ont pas de
 > bac à sable utilisable : simulés en démo. Fichiers du porteur : logo `xaamga-ticket_logo_1-200.png`, logos dans
 > `images (1).zip` (hors dépôt ; copies optimisées dans `apps/back-office/public/`). Branche après la fusion de la 14m.
+> **PayDunya écarté de cette version** (décision du porteur du 10/12/2026) : adaptateur gardé, non configuré en démo.
 
 - [ ] Lot unique accéléré (règle des missions de correction accélérées) : (1) textes de chantier retirés en cinq langues, entrées non servies masquées du menu, tests ; (2) logo et logos de paiement (`public/`, texte alternatif, aucun attribut `style`), thème Keycloak ; (3) UV comme moyen et conversion dans les écrans d'argent ; (4) `PSP_ADAPTERS` par PSP hors production (`fake` ou `real` par fournisseur), production inchangée, test de non-élargissement en production ; (5) montant de l'essai Stripe au-dessus du minimum ; (6) `tools/demo-back-office/demarrer.sh` charge aussi `seed-14m-demo.ts`. Relecture distincte, PR groupée avec la 14m si encore ouverte.
 
