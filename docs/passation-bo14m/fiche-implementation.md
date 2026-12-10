@@ -99,6 +99,12 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
 - Le pgTAP sur le cluster partagé voit 15 rôles `cashless_*` (rôle `cashless_bo_app` des tests du back-office) : 3
   échecs d'inventaire attendus hors CI (`tests_14k_rights` 5, `tests_9b_rights` 3, `tests_refund_drops` 44).
 
+## Oubli de WP01 corrigé hors lot
+
+`requestWalletUnblock` (opération existante, passée à `OPERATOR_ADMIN`) manquait au relais BFF : ajoutée par WP10
+(lane-j) à `operations.ts` et `BffOperationId`, décomptes du relais à 173. WP16 met à jour l'entrée OPE-14 de
+`screen-map.json` (l'ancienne note « réservée à ORGANIZER_ADMIN » est obsolète).
+
 ## Rapport (fin de lot)
 
 Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de sortie), écarts au prompt ou à
