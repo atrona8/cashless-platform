@@ -52,6 +52,33 @@ async function openAndFill(user: ReturnType<typeof userEvent.setup>, phone: 'yes
 }
 
 describe('code d’enrôlement (secret à affichage unique)', () => {
+  // Demande du porteur du 10/12/2026 : le point de vente se choisit dans une liste, plus par son identifiant.
+  it('le point de vente se choisit parmi ceux de l’événement et son identifiant part dans la demande', async () => {
+    const POS = '66666666-6666-4666-8666-666666666666';
+    get.mockImplementation(async (op: string) => {
+      if (op === 'listEvents')
+        return { data: [{ event_id: EVENT, name: 'Festival Dakar' }], has_more: false };
+      if (op === 'listParticipations')
+        return {
+          data: [{ participation_id: '77777777-7777-4777-8777-777777777777', merchant_id: 'm1' }],
+          has_more: false,
+        };
+      if (op === 'listPointsOfSale')
+        return { data: [{ pos_id: POS, name: 'Bar principal' }], has_more: false };
+      return { data: [], has_more: false };
+    });
+    post.mockResolvedValue(created);
+    const user = userEvent.setup();
+    renderWithShell(<EnrollmentDialog onClose={jest.fn()} />, OPERATOR);
+    expect(screen.getByRole('combobox', { name: /Point de vente/ })).toBeDisabled();
+    await pick('Événement', /Festival Dakar/);
+    await pick(/Point de vente/, /Bar principal/);
+    await user.click(screen.getByLabelText('Non'));
+    await user.click(screen.getByRole('button', { name: 'Créer le code' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0]![2]).toMatchObject({ event_id: EVENT, pos_id: POS });
+  });
+
   it('affiche le code une fois, l’efface à la fermeture, et ne le laisse nulle part', async () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) =>
       jest.spyOn(console, m).mockImplementation(() => undefined),
