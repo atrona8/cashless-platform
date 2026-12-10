@@ -105,5 +105,7 @@
   "errors.SMTP_PASSWORD_MISSING": "Manca la password del server di posta.",
   "errors.RECIPIENT_MISSING": "Nessun destinatario è indicato.",
   "errors.SMTP_HOST_NOT_ALLOWED": "Questo server di posta non è consentito.",
-  "errors.REAUTH_REQUIRED": "È richiesta un'autenticazione recente. Acceda di nuovo e riprovi."
+  "errors.REAUTH_REQUIRED": "È richiesta un'autenticazione recente. Acceda di nuovo e riprovi.",
+  "errors.SMS_SECRET_MISSING": "Nessun segreto salvato per l'account SMS: lo salvi prima.",
+  "errors.SMS_ACCOUNT_NOT_TESTED": "L'account SMS non è stato testato con successo: invii prima un SMS di prova."
 }
