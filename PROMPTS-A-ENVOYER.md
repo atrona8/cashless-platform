@@ -1966,37 +1966,6 @@ vendeurs et le catalogue : la mission les ajoute.
 > système (`whatsapp_business_messaging`, `whatsapp_business_management`). **Non vérifié, à confirmer au plan** : nombre
 > de destinataires du numéro de test, durée du jeton temporaire, « handshake » requis avant un OTP, débit par numéro.
 
-- [ ] /spec-kitty.specify WhatsApp réel par l'API Cloud de Meta (SPECIFICATION §8.5, ADR-66, ADR-229 ; COM-08 de la 14m, ADR-335, ADR-340, OP-N313 ; 12b-1 pour la garde de production). (1) Adaptateur `OtpProvider` WhatsApp réel (modèle d'authentification, bascule SMS sur 131026 ou absence d'accusé à 10 s) ; (2) WhatsApp comme canal des notifications COM-08 par le `notifier`, compte unique de la plateforme, modèle « utility », préférence et numéro du destinataire (au specify : quels numéros du personnel, consentement, données minimales) ; (3) webhook public signé des statuts (ajout rétrocompatible au contrat, signalé au porteur le 10/12/2026 et accepté), corps brut stocké, idempotent ; (4) secrets par variables d'environnement, rien journalisé ; (5) refus en production jusqu'à l'essai réel consigné, commande d'essai. Écarts de sécurité éventuels soumis au porteur avant code.
-- [ ] /spec-kitty.plan Version Graph API épinglée, client HTTP existant (aucune dépendance nouvelle sans `docs/08-pile-logicielle.md`), vecteurs de signature et réponses tirés de la documentation Meta, serveur local simulé en test, aucun appel réseau en test ; variables `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID` (noms à fixer) dans `docs/SERVICES-EXTERNES.md` ; noms et langues des modèles (fr d'abord) ; ce qui lève (ou non) OP-N313.
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty merge --mission [slug réel]
-
----
-
-## Mission W — WhatsApp réel par l'API Cloud de Meta : codes du festivalier et notifications (décision du porteur du 10/12/2026)
-
-> **Décidée par le porteur le 10/12/2026** : « on va utiliser WhatsApp car on a un compte Meta développeur, c'est plus
-> rapide ; fais les changements ou ajoute un module, en vérifiant les documentations ». Choix du même jour : **codes et
-> notifications** (adaptateur réel pour le code du festivalier, et WhatsApp comme canal des notifications COM-08 avec un
-> compte unique de la plateforme ; SMS en repli, toujours factice) ; **webhook signé** des accusés, ajout rétrocompatible
-> au contrat. Démarre après la fusion de la 14m (le processus `notifier` et COM-08 en viennent), branche
-> `feat/whatsapp-meta` depuis `feat/back-office-ecrans-restants` fusionnée.
->
-> **Documentation lue le 10/12/2026** (`developers.facebook.com/documentation/business-messaging/whatsapp/`) : envoi
-> `POST https://graph.facebook.com/v27.0/<PHONE_NUMBER_ID>/messages` (`Authorization: Bearer`, version à confirmer au
-> plan) ; hors fenêtre de service de 24 h, seuls les modèles approuvés partent ; modèle d'authentification (corps
-> imposé, bouton `copy_code`, code ≤ 15 caractères envoyé deux fois : corps et bouton, pas d'URL ni d'emoji, TTL 10 min
-> par défaut) ; modèle « utility » (variables nommées, approbation PENDING puis APPROVED) ; webhook : vérification
-> `hub.mode`/`hub.challenge`/`hub.verify_token`, signature `X-Hub-Signature-256: sha256=<HMAC-SHA256(corps, secret de
-> l'app)>`, réessais sur 7 jours (doublons), TLS valide ; statuts `sent`, `delivered`, `read`, `failed` (+ `errors`) ;
-> erreurs utiles 131026 (pas de WhatsApp), 131047 (fenêtre expirée), 132001 (modèle absent), 131056/130429 (débit),
-> 190 (jeton expiré) ; numéros en E.164 avec `+` ; Sénégal = région « Rest of Africa ». Jeton permanent : utilisateur
-> système (`whatsapp_business_messaging`, `whatsapp_business_management`). **Non vérifié, à confirmer au plan** : nombre
-> de destinataires du numéro de test, durée du jeton temporaire, « handshake » requis avant un OTP, débit par numéro.
-
 - [x] /spec-kitty.specify WhatsApp réel par l'API Cloud de Meta (SPECIFICATION §8.5, ADR-66, ADR-229 ; COM-08 de la 14m, ADR-335, ADR-340, OP-N313 ; 12b-1 pour la garde de production). (1) Adaptateur `OtpProvider` WhatsApp réel (modèle d'authentification, bascule SMS sur 131026 ou absence d'accusé à 10 s) ; (2) WhatsApp comme canal des notifications COM-08 par le `notifier`, compte unique de la plateforme, modèle « utility », préférence et numéro du destinataire (au specify : quels numéros du personnel, consentement, données minimales) ; (3) webhook public signé des statuts (ajout rétrocompatible au contrat, signalé au porteur le 10/12/2026 et accepté), corps brut stocké, idempotent ; (4) secrets par variables d'environnement, rien journalisé ; (5) refus en production jusqu'à l'essai réel consigné, commande d'essai. Écarts de sécurité éventuels soumis au porteur avant code.
 - [x] /spec-kitty.plan Version Graph API épinglée, client HTTP existant (aucune dépendance nouvelle sans `docs/08-pile-logicielle.md`), vecteurs de signature et réponses tirés de la documentation Meta, serveur local simulé en test, aucun appel réseau en test ; variables `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID` (noms à fixer) dans `docs/SERVICES-EXTERNES.md` ; noms et langues des modèles (fr d'abord) ; ce qui lève (ou non) OP-N313.
 - [ ] /spec-kitty.tasks
