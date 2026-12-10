@@ -155,5 +155,7 @@
   "nav.BO-16": "Event payment method selection",
   "nav.BO-17": "Event statement",
   "nav.OPE-14": "Blocked app wallets",
-  "nav.COM-08": "Notifications"
+  "nav.COM-08": "Notifications",
+  "payment.UV": "UV",
+  "uv.rate": "1 UV = 1 FCFA"
 }

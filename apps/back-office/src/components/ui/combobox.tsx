@@ -81,7 +81,8 @@ export function Combobox({
   const hiddenCount = shown.length - rendered.length;
 
   const firstEnabled = (from: number, step: 1 | -1): number => {
-    for (let i = from; i >= 0 && i < rendered.length; i += step) if (!rendered[i]?.disabled) return i;
+    for (let i = from; i >= 0 && i < rendered.length; i += step)
+      if (!rendered[i]?.disabled) return i;
     return -1;
   };
 

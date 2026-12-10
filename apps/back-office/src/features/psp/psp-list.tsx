@@ -8,6 +8,7 @@ import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
@@ -89,19 +90,26 @@ function List({ organizerId }: { organizerId: string }) {
                   className="text-ink underline"
                   href={`/${locale}/psp/config/${p.psp_config_id}`}
                 >
-                  {enumLabel(t, 'method', p.method)}
+                  <PaymentMethodBadge kind={p.method} label={enumLabel(t, 'method', p.method)} />
                 </Link>
               ),
             },
             {
               key: 'provider',
               header: t('col.provider'),
-              cell: (p) => enumLabel(t, 'provider', p.provider),
+              cell: (p) => (
+                <PaymentMethodBadge
+                  kind={p.provider}
+                  label={enumLabel(t, 'provider', p.provider)}
+                />
+              ),
             },
             {
               key: 'holder',
               header: t('col.holder'),
-              cell: (p) => <HolderLabel organizerId={p.organizer_id} holderId={p.holder_party_id} />,
+              cell: (p) => (
+                <HolderLabel organizerId={p.organizer_id} holderId={p.holder_party_id} />
+              ),
             },
             {
               key: 'status',

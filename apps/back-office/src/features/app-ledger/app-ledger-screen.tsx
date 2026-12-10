@@ -2,6 +2,7 @@
 // OPE-12 : grand livre partiel de l'application cliente, en lecture seule. Aucun bouton d'action,
 // aucun total n'est calculé ici ; le numéro est affiché tel que l'API le masque.
 import { useQuery } from '@tanstack/react-query';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { DataTable } from '@/components/data-table';
 import { ErrorBanner } from '@/components/error-banner';
 import { Money } from '@/components/money';
@@ -125,7 +126,11 @@ function Loaded({ l }: { l: Ledger }) {
                 header: t('col.event'),
                 cell: (r) => <ObjectLabel type="event" id={r.event_id} />,
               },
-              { key: 'method', header: t('col.method'), cell: (r) => t(`method.${r.method}`) },
+              {
+                key: 'method',
+                header: t('col.method'),
+                cell: (r) => <PaymentMethodBadge kind={r.method} label={t(`method.${r.method}`)} />,
+              },
               {
                 key: 'amount',
                 header: t('col.amount'),

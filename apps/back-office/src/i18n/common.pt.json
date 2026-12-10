@@ -155,5 +155,7 @@
   "nav.BO-16": "Meios de pagamento do evento",
   "nav.BO-17": "Extrato do evento",
   "nav.OPE-14": "Carteiras da app bloqueadas",
-  "nav.COM-08": "Notificações"
+  "nav.COM-08": "Notificações",
+  "payment.UV": "UV",
+  "uv.rate": "1 UV = 1 FCFA"
 }

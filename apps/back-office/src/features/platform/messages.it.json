@@ -7,5 +7,6 @@
   "events.empty": "Nessun evento ha un saldo.",
   "col.event": "Evento",
   "col.operator": "Operatore",
-  "col.accounts": "Conti"
+  "col.accounts": "Conti",
+  "uv.note": "Ogni acquisto di UV passa dalla conversione: il denaro ricevuto è convertito in UV, 1 UV = 1 FCFA. I saldi qui sotto sono il denaro detenuto, prima e dopo la conversione."
 }

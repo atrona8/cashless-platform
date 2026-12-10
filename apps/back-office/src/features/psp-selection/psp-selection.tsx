@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { ErrorBanner } from '@/components/error-banner';
 import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
@@ -132,7 +133,9 @@ function Rows({
         return (
           <Card key={method}>
             <CardContent className="pt-6">
-              <h2 className="mb-1 text-base font-semibold">{enumLabel(t, 'method', method)}</h2>
+              <h2 className="mb-1 text-base font-semibold">
+                <PaymentMethodBadge kind={method} label={enumLabel(t, 'method', method)} />
+              </h2>
               <Row
                 key={`${method}-${rounds[method] ?? 0}`}
                 eventId={eventId}
