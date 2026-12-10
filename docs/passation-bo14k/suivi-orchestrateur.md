@@ -139,3 +139,9 @@ Fichier de l'orchestrateur (sur `feat/back-office-finition` seulement, jamais da
      comme dans `tests_9b_rights.sql`.
 - Les relecteurs des lots ont validé pgTAP sur la base partagée : le défaut 2 y était invisible, le défaut 1 aurait dû
   être vu (suite `tests_definer_search_path.sql` non relancée par WP03).
+- CI du 10/12 (run 48448395830) : 6 tests Jest de garde ignoraient les ajouts de la 14k (jamais exécutés avant : la CI
+  s'arrêtait à pgTAP) : `media-isolation` et `topup-isolation` (motif de chemin qui attrape les 4 opérations ;
+  `MISSION_14K_CONTRACT_OPERATIONS`), `consignation.spec.ts` (OP-N300 à N302 ; contrôleur de PLT-10 dans la liste
+  OP-N277). Instabilités hors 14k : `tests_offline_snapshot_source_no_stats.sql` (délai de 15 s dépassé une fois),
+  `apps/gateway/test/queue/drain.spec.ts` (« deadlock detected » dans le test des deux instances, run 48448385864 ;
+  vert sur l'exécution jumelle) : à surveiller, possible interblocage réel de `DrainService.markSent`.

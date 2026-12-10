@@ -206,8 +206,9 @@ describe('consignation de la mission 12b-1', () => {
     // Mission 14d : OP-N256 à OP-N261 (ADR-319), OP-N262 (revue post-fusion).
     // Mission 14e : OP-N263 à OP-N270 (ADR-320). Mission 14f : OP-N271 à OP-N285 (ADR-321 à ADR-325).
     // Mission 14h : OP-N286 à OP-N289 (ADR-326, ADR-327). Mission 14i : OP-N290 à OP-N295 (ADR-328).
-    // CI, job court (09/12/2026) : OP-N296 (ADR-329). Mission 14k : OP-N297 à OP-N299 (ADR-330).
-    expect(rows.filter((r) => Number(r.slice(4)) > 299)).toEqual([]);
+    // CI, job court (09/12/2026) : OP-N296 (ADR-329). Mission 14k : OP-N297 à OP-N299 (ADR-330), OP-N300 (ADR-331),
+    // OP-N301 (limite sans ADR), OP-N302 (revue post-fusion).
+    expect(rows.filter((r) => Number(r.slice(4)) > 302)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -675,7 +676,8 @@ describe('consignation de la mission 14f', () => {
   });
 
   // La mission 14i ajoute la réauthentification aux écritures de la redevance et des jours fermés (NFR-003 de la
-  // 14i, renforcement) : la liste s'allonge, les autres écritures du personnel restent sans (OP-N277).
+  // 14i, renforcement) : la liste s'allonge, les autres écritures du personnel restent sans (OP-N277). La 14k l'ajoute
+  // au retrait d'un administrateur de la plateforme (`revokePlatformAdmin`, ADR-330).
   it('OP-N277 : seuls les contrôleurs listés exigent l’authentification récente', () => {
     const using = walk(join(ROOT, 'apps/api/src'))
       .filter((f) => f.endsWith('.controller.ts'))
@@ -683,6 +685,7 @@ describe('consignation de la mission 14f', () => {
       .map((f) => relative(ROOT, f))
       .sort();
     expect(using).toEqual([
+      'apps/api/src/identity/users/platform-admins.list.controller.ts',
       'apps/api/src/operator-settings/email-settings.controller.ts',
       'apps/api/src/operator-settings/mail/test-email.controller.ts',
       'apps/api/src/platform/closed-days/closed-days.controller.ts',

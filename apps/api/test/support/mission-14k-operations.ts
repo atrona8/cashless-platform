@@ -7,3 +7,18 @@ export const MISSION_14K_OPERATIONS: readonly string[] = [
   'listKycVerifications',
   'listCashDeposits',
 ];
+
+/** Les deux opérations de la plateforme ajoutées par la 14k (preuve : `platform-admins-14k.spec.ts`, `x-roles`). */
+export const MISSION_14K_PLATFORM_OPERATIONS: readonly string[] = [
+  'listPlatformAdmins',
+  'revokePlatformAdmin',
+];
+
+/**
+ * Les quatre opérations ajoutées au contrat par la 14k, écartées des balayages des missions antérieures dont le motif
+ * de chemin les attrape (`media-isolation`, `topup-isolation`) : chacune a sa preuve dédiée ci-dessus.
+ */
+export const MISSION_14K_CONTRACT_OPERATIONS: readonly string[] = [
+  ...MISSION_14K_OPERATIONS,
+  ...MISSION_14K_PLATFORM_OPERATIONS,
+];
