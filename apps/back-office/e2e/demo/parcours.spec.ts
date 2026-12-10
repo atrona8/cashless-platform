@@ -101,8 +101,8 @@ test('1. organisatrice (FR) : événements, ventes, anomalies, finances', async 
     menuLink(page, 'fr', 'nav.events').click(),
   );
   await shot(page, '02-evenements');
-  await page.getByRole('link', { name: /Festival Démo A/ }).click();
-  await expect(page.getByRole('heading', { name: /Festival Démo A/ })).toBeVisible();
+  await page.getByRole('link', { name: /Festival Sons du Fleuve 2026/ }).click();
+  await expect(page.getByRole('heading', { name: /Festival Sons du Fleuve 2026/ })).toBeVisible();
   await expect(page.getByText('Africa/Dakar').first()).toBeVisible();
   // Dates dans le fuseau de l'événement : au format local, jamais « Invalid Date ».
   await expect(page.getByText(/Invalid|NaN/)).toHaveCount(0);

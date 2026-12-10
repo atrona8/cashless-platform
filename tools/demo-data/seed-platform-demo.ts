@@ -1,4 +1,4 @@
-// Données de DÉMONSTRATION de la mission J (conversion en UV, ADR-313) : un événement « Démo B — plateforme » du
+// Données de DÉMONSTRATION de la mission J (conversion en UV, ADR-313) : un événement « Foire gourmande de Ngor » du
 // prestataire A, en modèle `PLATFORM` (la plateforme émet les UV et détient l'argent ; le détenteur du guichet porte
 // une dette). Développement seulement : refusé en production (NODE_ENV, configuration de production, base hors de la
 // liste de `seed-guard.ts`). À lancer APRÈS `seed-demo.ts` (et `seed-staff.ts`), comme `seed-backoffice-demo.ts` :
@@ -56,7 +56,7 @@ const ORG_B = demoId('organizer:B');
 const EVENT_A = demoId('event:A');
 /** Événement de la démo plateforme (fixe : relancer ne crée rien de plus). */
 export const EVENT_P = demoId('event:PLATFORM');
-export const EVENT_P_NAME = 'Démo B — plateforme';
+export const EVENT_P_NAME = 'Foire gourmande de Ngor';
 /** Référence du faux coffre `demo-wave` (secrets dérivés d'un secret public de test, jamais en production). */
 const WAVE_NAME = 'demo-wave';
 
@@ -75,11 +75,23 @@ async function q<T extends Record<string, unknown>>(sql: string, params: unknown
 
 type Db = Parameters<Parameters<typeof withOwner>[0]>[0];
 
+/** Festivaliers des achats Wave (noms fictifs, liste fixe : relancer donne les mêmes). */
+const WAVE_CUSTOMER_NAMES = [
+  'Fatoumata Sow',
+  'Ousmane Ndiaye',
+  'Mariama Thiam',
+  'Abdoulaye Sy',
+  'Aïssatou Gaye',
+  'Cheikh Tidiane Seck',
+  'Coumba Ndoye',
+  'Modou Lô',
+] as const;
+
 /** Commerçants de la démo : nom, vendeur, articles (libellé, prix). */
 const STANDS = [
   {
     key: 'grill',
-    name: 'Grillades Démo B',
+    name: 'Dibiterie Keur Serigne',
     vendor: 'Awa Grill',
     items: [
       ['Plat grillé', 'Grilled plate', 3500],
@@ -88,7 +100,7 @@ const STANDS = [
   },
   {
     key: 'bar',
-    name: 'Bar Démo B',
+    name: 'Bar de la Plage',
     vendor: 'Moussa Bar',
     items: [
       ['Bissap', 'Bissap', 1500],
@@ -422,7 +434,7 @@ async function main(): Promise<void> {
           await db.query(
             `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
              VALUES ($1, 'CUSTOMER', $2, $3, 'SN')`,
-            [customerId, OP, `Festivalier Wave ${i + 1} (démo B)`],
+            [customerId, OP, WAVE_CUSTOMER_NAMES[i] ?? `Festivalier ${i + 1}`],
           );
           await db.query('UPDATE wallet SET customer_id = $2 WHERE id = $1', [
             m.walletId,

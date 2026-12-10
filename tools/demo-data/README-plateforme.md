@@ -1,6 +1,6 @@
-# Démo du modèle « plateforme » (mission J, conversion en UV, ADR-313)
+# Démonstration du modèle « plateforme » (mission J, conversion en UV, ADR-313)
 
-Événement **« Démo B — plateforme »** du prestataire A, en modèle `PLATFORM` : la plateforme émet les UV et détient
+Événement **« Foire gourmande de Ngor »** du prestataire A, en modèle `PLATFORM` : la plateforme émet les UV et détient
 l'argent (`A-BANQUE`, `A-PSP-WAVE`) ; le détenteur du guichet porte une **dette** (solde de `A-CAISSE-*` et `A-TRANSIT`).
 L'événement A (`LEGACY`) n'est pas touché (le script le vérifie : même nombre de transactions avant et après).
 

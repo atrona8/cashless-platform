@@ -53,11 +53,11 @@
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001",
       "realmRoles": ["default-roles-cashless"],
       "username": "orga.demo",
-      "email": "orga.demo@demo.local",
+      "email": "aminata.diallo@baobab-productions.example",
       "emailVerified": true,
       "enabled": true,
-      "firstName": "Organisatrice",
-      "lastName": "Démo",
+      "firstName": "Aminata",
+      "lastName": "Diallo",
       "credentials": [
         {
           "type": "password",
@@ -70,11 +70,11 @@
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0002",
       "realmRoles": ["default-roles-cashless"],
       "username": "presta.demo",
-      "email": "presta.demo@demo.local",
+      "email": "cheikh.mbaye@teranga-cashless.example",
       "emailVerified": true,
       "enabled": true,
-      "firstName": "Prestataire",
-      "lastName": "Démo",
+      "firstName": "Cheikh",
+      "lastName": "Mbaye",
       "credentials": [
         {
           "type": "password",
@@ -87,11 +87,11 @@
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0003",
       "realmRoles": ["default-roles-cashless"],
       "username": "superviseur.demo",
-      "email": "superviseur.demo@demo.local",
+      "email": "mamadou.gueye@teranga-cashless.example",
       "emailVerified": true,
       "enabled": true,
-      "firstName": "Superviseur",
-      "lastName": "Démo",
+      "firstName": "Mamadou",
+      "lastName": "Guèye",
       "credentials": [
         {
           "type": "password",
@@ -104,11 +104,11 @@
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0004",
       "realmRoles": ["default-roles-cashless"],
       "username": "sansrole.demo",
-      "email": "sansrole.demo@demo.local",
+      "email": "rokhaya.faye@teranga-cashless.example",
       "emailVerified": true,
       "enabled": true,
-      "firstName": "Sans rôle",
-      "lastName": "Démo",
+      "firstName": "Rokhaya",
+      "lastName": "Faye",
       "credentials": [
         {
           "type": "password",
@@ -121,11 +121,11 @@
       "id": "5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005",
       "realmRoles": ["default-roles-cashless"],
       "username": "plateforme.demo",
-      "email": "plateforme.demo@demo.local",
+      "email": "seydou.camara@cashless-platform.example",
       "emailVerified": true,
       "enabled": true,
-      "firstName": "Plateforme",
-      "lastName": "Démo",
+      "firstName": "Seydou",
+      "lastName": "Camara",
       "credentials": [
         {
           "type": "password",

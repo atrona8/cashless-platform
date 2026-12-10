@@ -5,7 +5,7 @@
 //   node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-14i-demo.ts
 //
 // Écrit (idempotent : identifiants fixes, relancer ne duplique rien) :
-//   1. un événement « Démo 14i — redevance » du prestataire A, mené au statut CLOSED avec une étape PLATFORM_FEE
+//   1. un événement « Sons du Fleuve 2025 » du prestataire A, mené au statut CLOSED avec une étape PLATFORM_FEE
 //      (écritures PLT_REDEV et PLT_TAX) : le déclencheur de la base fait naître la ligne de redevance (À VALIDER) ;
 //   2. deux appels de stand sur l'événement A (en cours) : un OUVERT, un PRIS par `superviseur.demo` ;
 //   3. le calendrier du Sénégal : samedi et dimanche (hebdomadaires), 4 avril (annuel), Tabaski de l'année suivante.
@@ -26,7 +26,7 @@ const ORG = demoId('organizer:A');
 const EVENT_A = demoId('event:A');
 /** Événement mené au CLOSED de la démo (fixe : relancer ne crée rien de plus). */
 export const EVENT_ROYALTY = demoId('event:14I-ROYALTY');
-export const EVENT_ROYALTY_NAME = 'Démo 14i — redevance';
+export const EVENT_ROYALTY_NAME = 'Sons du Fleuve 2025';
 export const REDEV = 250_000;
 export const TAX = 45_000;
 const SUPERVISOR_SUBJECT = '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0003';
