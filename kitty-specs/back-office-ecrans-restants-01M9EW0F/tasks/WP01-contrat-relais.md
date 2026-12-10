@@ -1,6 +1,6 @@
 ---
 work_package_id: WP01
-title: "Contrat, relais et registres partagés"
+title: Contrat, relais et registres partagés
 dependencies: []
 requirement_refs:
 - C-001
@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecrans-restants. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecrans-restants unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecrans-restants-01M9EW0F
+base_commit: 87790f13ddeea515d75b24a1a5008d8cfd84166d
+created_at: '2026-12-10T03:32:09.952562+00:00'
 subtasks: [T001, T002, T003, T004, T005, T006, T007]
 phase: Phase 1 - Fondations
 agent: claude
@@ -24,28 +27,28 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- 'packages/contracts/openapi.yaml'
-- 'packages/contracts/generated/**'
-- 'packages/contracts/dart/**'
-- 'tools/contract-stability/contract-baseline.json'
-- 'tools/contract-stability/x-roles/roles.json'
-- 'apps/back-office/src/generated/**'
-- 'apps/back-office/src/server/bff/operations.ts'
-- 'apps/back-office/src/lib/api/types.ts'
-- 'apps/back-office/test/server/bff/operations*.test.ts'
-- 'apps/api/test/unit/contracts/**'
-- 'apps/api/test/support/mission-14m-operations.ts'
-- 'apps/api/test/integration/end-to-end/media-isolation.spec.ts'
-- 'apps/api/test/integration/end-to-end/topup-isolation.spec.ts'
-- 'apps/api/test/integration/end-to-end/payment-isolation.spec.ts'
-- 'apps/api/test/integration/end-to-end/configuration-isolation.spec.ts'
-- 'apps/api/test/integration/end-to-end/backoffice-isolation.spec.ts'
-- 'apps/api/test/integration/end-to-end/x-roles-matrix.spec.ts'
-- 'apps/api/src/http/language.ts'
-- 'apps/api/src/audit/audit.service.ts'
-- 'apps/api/test/integration/invariants-cloture/consignation.spec.ts'
-- 'docs/DECISIONS_ADR.md'
-- 'docs/POINTS_OUVERTS.md'
+- packages/contracts/openapi.yaml
+- packages/contracts/generated/**
+- packages/contracts/dart/**
+- tools/contract-stability/contract-baseline.json
+- tools/contract-stability/x-roles/roles.json
+- apps/back-office/src/generated/**
+- apps/back-office/src/server/bff/operations.ts
+- apps/back-office/src/lib/api/types.ts
+- apps/back-office/test/server/bff/operations*.test.ts
+- apps/api/test/unit/contracts/**
+- apps/api/test/support/mission-14m-operations.ts
+- apps/api/test/integration/end-to-end/media-isolation.spec.ts
+- apps/api/test/integration/end-to-end/topup-isolation.spec.ts
+- apps/api/test/integration/end-to-end/payment-isolation.spec.ts
+- apps/api/test/integration/end-to-end/configuration-isolation.spec.ts
+- apps/api/test/integration/end-to-end/backoffice-isolation.spec.ts
+- apps/api/test/integration/end-to-end/x-roles-matrix.spec.ts
+- apps/api/src/http/language.ts
+- apps/api/src/audit/audit.service.ts
+- apps/api/test/integration/invariants-cloture/consignation.spec.ts
+- docs/DECISIONS_ADR.md
+- docs/POINTS_OUVERTS.md
 role: implementer
 tags: []
 ---
