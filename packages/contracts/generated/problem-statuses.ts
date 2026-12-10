@@ -105,4 +105,6 @@ export const PROBLEM_STATUSES: Readonly<Record<components['schemas']['ProblemCod
   RECIPIENT_MISSING: [409],
   SMTP_HOST_NOT_ALLOWED: [422],
   REAUTH_REQUIRED: [401],
+  SMS_SECRET_MISSING: [409],
+  SMS_ACCOUNT_NOT_TESTED: [409],
 };
