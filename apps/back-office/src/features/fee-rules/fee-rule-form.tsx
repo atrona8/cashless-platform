@@ -15,6 +15,7 @@ import { bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
+import { useAccountLabel } from '@/features/accounts/account-label';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
 import { FEE_RULES_MESSAGES, enumLabel } from './messages';
@@ -40,6 +41,7 @@ export function FeeRuleForm({
   onDone: (r: FormResult) => void;
 }) {
   const t = useT(FEE_RULES_MESSAGES);
+  const accountLabel = useAccountLabel();
   const tc = useCommonT();
   const qc = useQueryClient();
   const { operatorId, roles } = useStaff();
@@ -66,6 +68,8 @@ export function FeeRuleForm({
 
   const opts = (values: readonly string[], prefix?: string): ComboboxOption[] =>
     values.map((v) => ({ value: v, label: prefix ? enumLabel(t, prefix, v) : v }));
+  const accounts = (values: readonly string[]): ComboboxOption[] =>
+    values.map((v) => ({ value: v, label: accountLabel(v) }));
   const lock = (value: string | null, label: string): ComboboxOption[] =>
     value ? [{ value, label }] : [];
 
@@ -233,7 +237,7 @@ export function FeeRuleForm({
           <Combobox
             id="fee-rule-payer"
             label={t('field.payer')}
-            options={replacing ? lock(payer, payer ?? '') : opts(FEE_PURPOSES)}
+            options={replacing ? lock(payer, accountLabel(payer)) : accounts(FEE_PURPOSES)}
             value={payer}
             onChange={setPayer}
             emptyText={t('picker.empty')}
@@ -246,7 +250,9 @@ export function FeeRuleForm({
           <Combobox
             id="fee-rule-beneficiary"
             label={t('field.beneficiary')}
-            options={replacing ? lock(beneficiary, beneficiary ?? '') : opts(FEE_PURPOSES)}
+            options={
+              replacing ? lock(beneficiary, accountLabel(beneficiary)) : accounts(FEE_PURPOSES)
+            }
             value={beneficiary}
             onChange={setBeneficiary}
             emptyText={t('picker.empty')}

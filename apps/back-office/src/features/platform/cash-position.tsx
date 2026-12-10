@@ -1,6 +1,7 @@
 'use client';
 // Trésorerie de la plateforme (PLT-01) : le total et les comptes sont rendus tels que l'API les donne, aucun
 // chiffre n'est calculé ici.
+import { AccountLabel } from '@/features/accounts/account-label';
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
 import { ObjectLabel } from '@/components/object-label';
@@ -92,7 +93,8 @@ function Loaded({ position }: { position: Position }) {
                   <ul>
                     {e.accounts.map((a) => (
                       <li key={a.account_code}>
-                        {a.account_code} : <Money minor={a.balance} currency={position.currency} />
+                        <AccountLabel value={a.account_code} /> :{' '}
+                        <Money minor={a.balance} currency={position.currency} />
                       </li>
                     ))}
                   </ul>

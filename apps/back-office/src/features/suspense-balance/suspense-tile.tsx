@@ -11,6 +11,7 @@ import { formatDateTime } from '@/lib/format';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { SUSPENSE_MESSAGES } from './messages';
+import { useAccountLabel } from '@/features/accounts/account-label';
 
 type Balance = Ok<'getEventSuspenseBalance'>;
 
@@ -22,6 +23,7 @@ export function SuspenseTile({ eventId }: { eventId: string }) {
 
 function Body({ eventId }: { eventId: string }) {
   const t = useT(SUSPENSE_MESSAGES);
+  const accountLabel = useAccountLabel();
   const locale = useLocale();
   const q = useQuery({
     queryKey: ['getEventSuspenseBalance', eventId],
@@ -46,7 +48,7 @@ function Body({ eventId }: { eventId: string }) {
       {b ? (
         <div className="mt-1 text-xs text-ink3">
           {t('hint', {
-            account: b.account_code,
+            account: accountLabel(b.account_code),
             date: formatDateTime(b.as_of, undefined, locale),
           })}
         </div>
