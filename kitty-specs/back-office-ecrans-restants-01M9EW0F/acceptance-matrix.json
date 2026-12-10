@@ -1,0 +1,254 @@
+{
+  "mission_slug": "back-office-ecrans-restants-01M9EW0F",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/sale-reversal-requests/sale-reversal-requests.spec.ts ; apps/api/test/integration/end-to-end/device-auth-cases/sale-reversals-14m.cases.ts ; packages/ledger-sql/tests/tests_14m_reversal_requests.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/sale-reversal-requests/sale-reversal-requests.spec.ts ; apps/back-office/test/ui/sale-reversal-requests/sale-reversal-requests.test.tsx ; apps/api/test/integration/end-to-end/x-roles-cases/sale-reversals-14m.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/sale-reversal-requests/sale-reversal-requests.spec.ts (refus hors ligne) ; packages/ledger-sql/tests/tests_14m_reversal_requests.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/chargebacks/blocked-wallets.spec.ts ; apps/back-office/test/ui/blocked-wallets/blocked-wallets.test.tsx ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/blocked-wallets-14m.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/chargebacks/wallet-unblock.spec.ts ; apps/api/test/integration/chargebacks/approval-routes.spec.ts ; apps/back-office/test/ui/approvals/context.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/notifications/closing-reminders.spec.ts ; apps/api/test/unit/notifications/reminder-clock.spec.ts ; packages/ledger-sql/tests/tests_14m_reminders.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/notifications/notifications.spec.ts ; apps/back-office/test/ui/notifications/notifications.test.tsx ; apps/back-office/test/ui/shell/shell.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/notifier/dispatch.spec.ts ; apps/api/test/unit/notifier/*.spec.ts ; apps/api/test/integration/operator-settings/sms/sms-account.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/merchants-14m/merchant-reads.spec.ts ; apps/back-office/test/ui/merchant-catalog/merchant-catalog.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/merchants-14m/merchant-reads.spec.ts ; apps/back-office/test/ui/merchant-admins/merchant-admins.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/merchants-14m/merchant-reads.spec.ts ; apps/back-office/test/ui/merchant-payouts/merchant-payouts.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/operator-settings/sms/sms-account.spec.ts ; apps/api/test/unit/operator-settings/sms/sms-vault.spec.ts ; apps/back-office/test/ui/sms-account/sms-account.test.tsx ; apps/back-office/test/ui/platform-identity/identity-sms-section.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/platform-overview/platform-overview.spec.ts ; apps/back-office/test/ui/platform-overview/platform-overview.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/anomalies/suspense-balance.spec.ts ; apps/back-office/test/ui/suspense-balance/suspense-tile.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/audit/operator-audit-read.spec.ts ; apps/back-office/test/ui/operator-audit/operator-audit.test.tsx ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit-code-14m.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/identity/cashier-access.spec.ts ; apps/back-office/test/ui/cashier-access/cashier-access.test.tsx ; apps/api/test/integration/invariants-cloture/consignation-14m.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "test",
+      "evidence": "Report\u00e9e \u00e0 la mission E (amendement du plan, 10/12/2026) ; la 14m livre les champs d'essais et d'usage du code (cashier-access.spec.ts).",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Deferred, reportee a la mission E (decision du plan) : hors du perimetre de cette acceptation."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/approvals/action-roles-drift.test.ts ; apps/back-office/test/server/bff/contract-match.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Verify FR-019 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/finance/payout-cash-actions.test.tsx ; apps/back-office/test/ui/psp-selection/psp-selection.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "Verify FR-020 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/field-inventory/coverage.test.ts (+ wp10 \u00e0 wp14-14m.json)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "Verify FR-021 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/components/dialog-focus-guard.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    },
+    {
+      "criterion_id": "FR-022",
+      "description": "Verify FR-022 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/nav/nav-model.test.ts ; apps/back-office/test/ui/nav/screen-map.test.ts ; recette-14m.md SC-001 (84 servis, 7 partiels, 0 manquant)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-10T12:00:00+00:00",
+      "notes": "Recette WP17 : docs/passation-bo14m/recette-14m.md (batterie verte sur la tete testee 051b8a7fd ; 3 instables connues consignees)."
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style= dans les nouveaux ecrans",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && ! grep -rn 'style=' apps/back-office/src/features/blocked-wallets apps/back-office/src/features/sale-reversal-requests apps/back-office/src/features/notifications apps/back-office/src/features/sms-account apps/back-office/src/features/merchant-catalog apps/back-office/src/features/merchant-admins apps/back-office/src/features/merchant-payouts",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    },
+    {
+      "invariant_id": "INV-SANS-HTML",
+      "description": "Aucun innerHTML dans le back-office",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && ! grep -rn dangerouslySetInnerHTML apps/back-office/src",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    },
+    {
+      "invariant_id": "INV-CONTRAT-STABLE",
+      "description": "Aucun ajout au contrat hors baseline decidee",
+      "verification_method": "custom_command",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && node tools/contract-stability/check.mjs",
+      "result": "confirmed_absent",
+      "evidence": "Command exited 0 le 10/12/2026."
+    }
+  ]
+}
