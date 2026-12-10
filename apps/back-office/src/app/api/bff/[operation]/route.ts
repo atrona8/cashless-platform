@@ -1,4 +1,4 @@
-// Sécurité : relais fermé vers l'API (139 opérations : 88 + 31 du back-office + 4 de la 14h + 16 de la 14i), jeton ajouté côté serveur seulement, POST protégés par
+// Sécurité : relais fermé vers l'API (172 opérations, dont 17 de la 14m), jeton ajouté côté serveur seulement, POST protégés par
 // Origin + X-Requested-With, écritures sous garde d'authentification récente, en-têtes de réponse en liste blanche. À faire relire par une personne.
 import { NextRequest } from 'next/server';
 import { getBoConfig } from '@/server/config';
@@ -11,6 +11,7 @@ import {
   isUuid,
   readCsvBody,
   readJsonBody,
+  validateAuditReason,
   validateIdempotencyKey,
   validatePathValues,
 } from '@/server/bff/validate';
@@ -119,6 +120,13 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
       if (!key.ok) return finish(problem(400, requestId, request));
       idempotencyKey = key.value;
     }
+    // Motif d'une lecture croisée : obligatoire pour l'opération qui le porte, ignoré pour toutes les autres.
+    let auditReason: string | undefined;
+    if (op.auditReason) {
+      const reason = validateAuditReason(request.headers.get('x-audit-reason'));
+      if (!reason.ok) return finish(problem(400, requestId, request));
+      auditReason = reason.value;
+    }
     let body: unknown;
     if (method === 'POST' && op.body !== 'none') {
       const parsed =
@@ -140,6 +148,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
         token: access.token,
         locale,
         idempotencyKey,
+        auditReason,
         requestId,
       });
     } catch (err) {
