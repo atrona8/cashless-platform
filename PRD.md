@@ -936,6 +936,17 @@ ADR des patchs renumérotés 243 à 306. Puis :
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,
   les écritures et les écrans touchés par C, F et G ensuite.
+- **14n. Finition de la démonstration (décisions du porteur du 10/12/2026, après la 14m, avant la démo sur AWS)** :
+  (1) **noms réalistes** des données de démonstration (fait dans la recette WP17 de la 14m) ; (2) **aucune mention de
+  chantier** dans les écrans (« mission H », « bientôt », « arrive bientôt ») : textes retirés, écrans non servis masqués du
+  menu ; un avertissement utile reste sans la mention de mission (redevance : « ne la payez pas aussi par un versement ») ;
+  (3) **marque xaamga Ticket** dans le back-office (menu, pages de connexion et d'accès) et dans le thème Keycloak ;
+  (4) **logos des moyens de paiement** : Wave, Orange Money (logo **Max it**), carte (CB, Mastercard, Visa), **UV**
+  (logo « UV XAAMGA ») ; (5) **UV visibles** comme moyen et comme conversion partout où l'argent apparaît (recharges,
+  relevés, grand livre de la plateforme) ; (6) **mode des PSP choisi par PSP hors production** (Stripe en mode test
+  `sk_test_`, PayDunya en bac à sable, Wave et Orange Money simulés), clés de test dans le coffre (Secrets Manager sur
+  AWS, fichier privé hors dépôt en local) ; production inchangée (tout réel, refusé sans essai consigné). Aucun paiement
+  réel en démo.
 - **W. WhatsApp réel par l'API Cloud de Meta (décision du porteur du 10/12/2026, après la 14m)** : (1) adaptateur réel
   derrière le port `OtpProvider` existant (`customer-auth/otp-providers.ts`, place WhatsApp de la chaîne ADR-66/ADR-229) :
   modèle d'authentification Meta (bouton « copier le code », code ≤ 15 caractères, validité 10 min par défaut) ; numéro

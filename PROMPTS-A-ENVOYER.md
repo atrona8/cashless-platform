@@ -1928,6 +1928,22 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Mission 14n — Finition de la démonstration : marque, logos, UV, PSP en mode test (décisions du porteur du 10/12/2026)
+
+> Demandes du porteur du 10/12/2026, avant la démo sur AWS : noms réalistes (faits par la recette WP17 de la 14m) ;
+> retirer des écrans tout air de chantier (« sans effet avant la mission H », « bientôt »…) ; logo xaamga Ticket dans le
+> back-office ; logos des PSP fournis par le porteur (Wave, Max it pour Orange Money, CB/Mastercard/Visa pour la carte,
+> UV XAAMGA) ; UV présentes partout ; PSP en mode test pour la démo, sans dépense (« inclus les UV et tout »). Essais
+> du 10/12/2026 (sans frais) : adaptateur Wave conforme (session créée, relue, expirée) ; Stripe : clé réelle d'un
+> compte US, minimum 0,50 $ (l'essai à 100 XOF est refusé, 500 XOF accepté) : **monter le montant de l'essai Stripe** et
+> la recharge minimale par carte ; clé de test `sk_test_` à fournir par le porteur. Wave et Orange Money n'ont pas de
+> bac à sable utilisable : simulés en démo. Fichiers du porteur : logo `xaamga-ticket_logo_1-200.png`, logos dans
+> `images (1).zip` (hors dépôt ; copies optimisées dans `apps/back-office/public/`). Branche après la fusion de la 14m.
+
+- [ ] Lot unique accéléré (règle des missions de correction accélérées) : (1) textes de chantier retirés en cinq langues, entrées non servies masquées du menu, tests ; (2) logo et logos de paiement (`public/`, texte alternatif, aucun attribut `style`), thème Keycloak ; (3) UV comme moyen et conversion dans les écrans d'argent ; (4) `PSP_ADAPTERS` par PSP hors production (`fake` ou `real` par fournisseur), production inchangée, test de non-élargissement en production ; (5) montant de l'essai Stripe au-dessus du minimum ; (6) `tools/demo-back-office/demarrer.sh` charge aussi `seed-14m-demo.ts`. Relecture distincte, PR groupée avec la 14m si encore ouverte.
+
+---
+
 ## Mission W — WhatsApp réel par l'API Cloud de Meta : codes du festivalier et notifications (décision du porteur du 10/12/2026)
 
 > **Décidée par le porteur le 10/12/2026** : « on va utiliser WhatsApp car on a un compte Meta développeur, c'est plus
