@@ -86,6 +86,19 @@ modification d'une demande décidée · CL077 : limite d'essais SMS (5 en 10 min
 (0115). Les décisions concurrentes (`FOR UPDATE SKIP LOCKED`) ne sont prouvées en pgTAP que sur une session : WP03, WP05
 et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `locale = 'fr'` (pas de préférence en base).
 
+## Constats de la relecture de WP02 (à traiter par les lots nommés)
+
+- **WP05/WP07** : `ops_claim_deliveries` incrémente `attempts` à la prise ; une livraison dont le 5e essai plante reste
+  PENDING sans être reprise (`attempts < 5`) ni passée en FAILED. Prévoir le passage en FAILED des baux expirés à 5
+  essais (fonction ou balayage), avec test ; sinon le décrire dans le rapport.
+- **WP05** : `NEXT_STEP_READY` ne lit que `closing_new_conditions`, pas `event_transition_conditions`
+  (DEVICES_CAUGHT_UP, DEBIT_AUTHORITY_CENTRAL…) : confronter à research R3 ; si R3 attend les deux, corriger et tester.
+- **WP06** (renforcement, à faire puis consigner) : `cashless_platform` lit toute la table `operator_sms_account`, y
+  compris `secret_sealed`. Si l'API ne relit jamais ce secret par ce rôle, restreindre le SELECT par colonnes dans
+  `post-roles.sql` § 22 et adapter `tests_14m_rights.sql`.
+- Le pgTAP sur le cluster partagé voit 15 rôles `cashless_*` (rôle `cashless_bo_app` des tests du back-office) : 3
+  échecs d'inventaire attendus hors CI (`tests_14k_rights` 5, `tests_9b_rights` 3, `tests_refund_drops` 44).
+
 ## Rapport (fin de lot)
 
 Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de sortie), écarts au prompt ou à
