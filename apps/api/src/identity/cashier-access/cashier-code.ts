@@ -3,6 +3,11 @@
 // (jamais un SHA simple : 10^8 valeurs se forceraient hors ligne si la base fuyait). Ni le code ni l'empreinte ne
 // sont journalisés ni rendus par une lecture.
 //
+// Empreinte liée à la personne : HMAC-SHA256(clé, `<user_id>:<code>`). Deux caissiers au même code ont des empreintes
+// différentes. MISSION E (activation) : chercher le code ouvert PAR `user_id` (jamais par empreinte seule), recalculer
+// la même empreinte, comparer à temps constant (`timingSafeEqual`), avec une limite d'essais tenue en base
+// (`attempts`) ; aucune limite n'est codée par WP09 (émission seule).
+//
 // A RELIRE PAR UNE PERSONNE (cryptographie, clé).
 import { createHmac, randomInt } from 'node:crypto';
 
@@ -29,12 +34,14 @@ export function generateCashierCode(): string {
   return String(randomInt(0, 10 ** CASHIER_CODE_DIGITS)).padStart(CASHIER_CODE_DIGITS, '0');
 }
 
-/** Empreinte hexadécimale (64 caractères) du code de 8 chiffres ; toute autre forme lève avant le calcul. */
-export function cashierCodeHash(code: string, key: Buffer): string {
+/** Empreinte hexadécimale (64 caractères) du code de 8 chiffres de cette personne ; toute autre forme lève avant le calcul. */
+export function cashierCodeHash(userId: string, code: string, key: Buffer): string {
   if (key.length < MIN_KEY_LENGTH)
     throw new Error(`Empreinte du code du caissier : clé de ${MIN_KEY_LENGTH} octets au moins`);
   if (!/^[0-9]{8}$/.test(code)) throw new Error('Code du caissier : 8 chiffres attendus');
-  return createHmac('sha256', key).update(code, 'ascii').digest('hex');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))
+    throw new Error('Code du caissier : identifiant de personne attendu');
+  return createHmac('sha256', key).update(`${userId.toLowerCase()}:${code}`, 'ascii').digest('hex');
 }
 
 /**

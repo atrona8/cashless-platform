@@ -51,7 +51,7 @@ export class CashierAccessService {
     const code = generateCashierCode();
     const { rows } = await client.query<{ expires_at: Date }>(
       'SELECT cashier_activation_code_issue($1::uuid, $2, $3::uuid) AS expires_at',
-      [userId, cashierCodeHash(code, this.key), actor.principal.userId],
+      [userId, cashierCodeHash(userId, code, this.key), actor.principal.userId],
     );
     const expiresAt = rows[0]!.expires_at.toISOString();
     await this.audit.record(client, {

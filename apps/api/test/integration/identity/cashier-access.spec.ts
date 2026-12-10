@@ -24,12 +24,16 @@ describe('clé et code du caissier (unitaire)', () => {
 
   it('le code a 8 chiffres, zéros de tête compris, et l’empreinte est un HMAC à clé de 64 caractères', () => {
     for (let i = 0; i < 200; i += 1) expect(generateCashierCode()).toMatch(/^[0-9]{8}$/);
-    const a = cashierCodeHash('00000042', TEST_CASHIER_CODE_HMAC_KEY);
+    const u1 = '11111111-1111-4111-8111-111111111111';
+    const u2 = '22222222-2222-4222-8222-222222222222';
+    const a = cashierCodeHash(u1, '00000042', TEST_CASHIER_CODE_HMAC_KEY);
     expect(a).toMatch(/^[0-9a-f]{64}$/);
-    expect(a).not.toBe(cashierCodeHash('00000043', TEST_CASHIER_CODE_HMAC_KEY));
-    expect(a).not.toBe(cashierCodeHash('00000042', Buffer.alloc(32, 1)));
-    expect(() => cashierCodeHash('1234567', TEST_CASHIER_CODE_HMAC_KEY)).toThrow();
-    expect(() => cashierCodeHash('00000042', Buffer.alloc(16))).toThrow();
+    expect(a).toBe(cashierCodeHash(u1, '00000042', TEST_CASHIER_CODE_HMAC_KEY));
+    expect(a).not.toBe(cashierCodeHash(u2, '00000042', TEST_CASHIER_CODE_HMAC_KEY));
+    expect(a).not.toBe(cashierCodeHash(u1, '00000043', TEST_CASHIER_CODE_HMAC_KEY));
+    expect(a).not.toBe(cashierCodeHash(u1, '00000042', Buffer.alloc(32, 1)));
+    expect(() => cashierCodeHash(u1, '1234567', TEST_CASHIER_CODE_HMAC_KEY)).toThrow();
+    expect(() => cashierCodeHash(u1, '00000042', Buffer.alloc(16))).toThrow();
     expect(CASHIER_CODE_DIGITS).toBe(8);
   });
 
@@ -118,7 +122,9 @@ describe('POST /operators/{operator_id}/users/{user_id}/cashier-access', () => {
     const rows = await codes(w.cashierA.userId);
     expect(rows).toHaveLength(1);
     const row = rows[0]!;
-    expect(row.code_hmac).toBe(cashierCodeHash(res.body.code, TEST_CASHIER_CODE_HMAC_KEY));
+    expect(row.code_hmac).toBe(
+      cashierCodeHash(w.cashierA.userId, res.body.code, TEST_CASHIER_CODE_HMAC_KEY),
+    );
     expect(row.code_hmac).not.toContain(res.body.code);
     expect(row.created_by).toBe(w.organizerAdminA.userId);
     expect(row.attempts).toBe(0);
@@ -139,9 +145,13 @@ describe('POST /operators/{operator_id}/users/{user_id}/cashier-access', () => {
     const rows = await codes(w.cashierA.userId);
     const open = rows.filter((r) => r.used_at === null && r.cancelled_at === null);
     expect(open).toHaveLength(1);
-    expect(open[0]!.code_hmac).toBe(cashierCodeHash(second.body.code, TEST_CASHIER_CODE_HMAC_KEY));
+    expect(open[0]!.code_hmac).toBe(
+      cashierCodeHash(w.cashierA.userId, second.body.code, TEST_CASHIER_CODE_HMAC_KEY),
+    );
     const cancelled = rows.find(
-      (r) => r.code_hmac === cashierCodeHash(first.body.code, TEST_CASHIER_CODE_HMAC_KEY),
+      (r) =>
+        r.code_hmac ===
+        cashierCodeHash(w.cashierA.userId, first.body.code, TEST_CASHIER_CODE_HMAC_KEY),
     );
     expect(cancelled?.cancelled_at).not.toBeNull();
   });
@@ -179,7 +189,7 @@ describe('POST /operators/{operator_id}/users/{user_id}/cashier-access', () => {
     }
     expect(first.status).toBe(201);
     const code = first.body.code as string;
-    const hmac = cashierCodeHash(code, TEST_CASHIER_CODE_HMAC_KEY);
+    const hmac = cashierCodeHash(w.cashierA.userId, code, TEST_CASHIER_CODE_HMAC_KEY);
 
     expect(replay.status).toBe(409);
     expect(replay.body.code).toBe('CONFLICT_STATE');
