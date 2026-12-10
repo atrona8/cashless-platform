@@ -157,5 +157,7 @@
   "nav.OPE-14": "Monederos de la app bloqueados",
   "nav.COM-08": "Notificaciones",
   "payment.UV": "UV",
-  "uv.rate": "1 UV = 1 FCFA"
+  "uv.rate": "1 UV = 1 FCFA",
+  "nav.backToEvent": "Volver al evento",
+  "hourly.hourLabel": "{hour} h"
 }

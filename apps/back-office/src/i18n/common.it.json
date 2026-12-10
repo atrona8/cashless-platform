@@ -157,5 +157,7 @@
   "nav.OPE-14": "Portafogli dell’app bloccati",
   "nav.COM-08": "Notifiche",
   "payment.UV": "UV",
-  "uv.rate": "1 UV = 1 FCFA"
+  "uv.rate": "1 UV = 1 FCFA",
+  "nav.backToEvent": "Torna all'evento",
+  "hourly.hourLabel": "{hour}:00"
 }

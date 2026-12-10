@@ -1,4 +1,5 @@
 'use client';
+import { useBackToEvent } from '@/components/back-to-event';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -75,6 +76,7 @@ function stamp(d: Date): string {
 }
 
 function SalesTable({ eventId }: { eventId: string }) {
+  const back = useBackToEvent(eventId);
   const t = useT(salesMessages);
   const locale = useLocale();
   const event = useEvent(eventId);
@@ -128,6 +130,7 @@ function SalesTable({ eventId }: { eventId: string }) {
     <>
       <PageHeader
         title={t('list.title')}
+        back={back}
         subtitle={event.data ? event.data.name : undefined}
         actions={
           <div className="flex flex-col items-end gap-1">

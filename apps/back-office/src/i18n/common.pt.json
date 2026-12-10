@@ -157,5 +157,7 @@
   "nav.OPE-14": "Carteiras da app bloqueadas",
   "nav.COM-08": "Notificações",
   "payment.UV": "UV",
-  "uv.rate": "1 UV = 1 FCFA"
+  "uv.rate": "1 UV = 1 FCFA",
+  "nav.backToEvent": "Voltar ao evento",
+  "hourly.hourLabel": "{hour}h"
 }

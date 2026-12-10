@@ -1,4 +1,5 @@
 'use client';
+import { useBackToEvent } from '@/components/back-to-event';
 import { Inject, MARK } from '@/features/coherence/inject';
 import { useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +43,7 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
   const locale = useLocale();
   const { can } = useStaff();
   const event = useEvent(eventId);
+  const back = useBackToEvent(eventId);
   const timeZone = event.data?.timezone;
   const [status, setStatus] = useState<Anomaly['status'] | ''>('');
   const [kind, setKind] = useState<Anomaly['kind'] | ''>('');
@@ -73,7 +75,7 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
 
   return (
     <>
-      <PageHeader title={t('list.title')} subtitle={event.data?.name} />
+      <PageHeader title={t('list.title')} subtitle={event.data?.name} back={back} />
       {extra}
       {eventId ? <KpiTiles eventId={eventId} kind={kind} period={period} /> : null}
       <form
