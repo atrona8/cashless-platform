@@ -666,6 +666,7 @@ describe('architecture', () => {
       'main.edge.ts',
       'main.key-admin.ts',
       'main.maintenance.ts',
+      'main.notifier.ts',
       'main.personalization.ts',
       'main.psp-poller.ts',
       'main.snapshot-content.ts',

@@ -145,7 +145,7 @@
   "nav.SUP-10": "Portefeuille d'un festivalier",
   "nav.MCH-04": "Vendeurs",
   "nav.MCH-06": "Catalogue (si autorisé)",
-  "nav.MCH-07": "Relevés et versements",
+  "nav.MCH-07": "Versements",
   "nav.MCH-08": "Administrateurs du commerçant",
   "nav.BO-01": "Accueil (tableau de bord actuel)",
   "nav.BO-02": "Recherche par téléphone ou bracelet",
@@ -155,5 +155,8 @@
   "nav.BO-09": "Moyens de paiement (PSP)",
   "nav.BO-14": "Mes événements",
   "nav.BO-15": "Redevance de la plateforme (vue du prestataire)",
-  "nav.BO-16": "Choix des moyens de paiement de l’événement"
+  "nav.BO-16": "Choix des moyens de paiement de l’événement",
+  "nav.BO-17": "Relevé de l’événement",
+  "nav.OPE-14": "Portefeuilles de l’app bloqués",
+  "nav.COM-08": "Notifications"
 }

@@ -117,6 +117,11 @@ INSERT INTO m9b VALUES
  ('ops_unmatched_statements(interval)', false, 'cashless_maint'),
  ('ops_new_open_anomalies(timestamptz)', false, 'cashless_maint'),
  ('ops_raise_alert(integer,jsonb)', false, 'cashless_maint'), ('ops_long_transactions(interval)', false, 'cashless_maint'),
+ -- mission 14m, WP02 (0118, 0119) : rappels de clôture (cashless_maint), livraisons (cashless_notifier), internes
+ ('ops_issue_closing_reminders(timestamptz)', false, 'cashless_maint'),
+ ('ops_claim_deliveries(text,integer)', false, 'cashless_notifier'), ('ops_finish_delivery(uuid,text,text)', false, 'cashless_notifier'),
+ ('ops_closing_conditions_met(uuid,event_status)', false, NULL),
+ ('ops_notify_recipients(event,text,text,integer,text,text,uuid,timestamptz)', false, NULL),
  -- internes et fonctions de déclencheur : exécutables par personne
  ('refund_deposit(uuid,uuid,uuid,uuid)', false, NULL), ('closing_new_conditions(uuid,event_status)', false, NULL),
  ('statement_import_scope_guard()', true, NULL), ('external_statement_line_scope_guard()', true, NULL),
@@ -124,16 +129,17 @@ INSERT INTO m9b VALUES
  ('payout_scope_guard()', true, NULL), ('payout_transition_guard()', true, NULL), ('payout_no_delete()', true, NULL),
  ('account_mapping_scope_guard()', true, NULL),
  ('account_mapping_append_only()', true, NULL);
-SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 14::bigint, 'cashless_maint : quatorze ops_*');
-SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 14::bigint,
-  'ops_* : aucune fonction de plus que les quatorze listées');
+SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 15::bigint, 'cashless_maint : quinze ops_* (14m : ops_issue_closing_reminders)');
+SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 19::bigint,
+  'ops_* : aucune fonction de plus que les dix-neuf listées (14m : cinq ajoutées)');
 
 CREATE TEMP TABLE r9b (r text PRIMARY KEY);
 INSERT INTO r9b VALUES ('cashless_app'), ('cashless_platform'), ('cashless_tagkeys'), ('cashless_perso'),
  ('cashless_tagcheck'), ('cashless_keyadmin'), ('cashless_snapcontent'), ('cashless_snapsign'), ('cashless_maint'),
  ('cashless_edge'), ('cashless_edgeadmin'),
  ('cashless_pin'),  -- mission 11a, WP03 : processus vendor-pin (aucun droit sur les objets de la 9b)
- ('cashless_claimadmin');  -- mission 10a, WP04 : commande reissue-claim-codes (aucun droit sur les objets de la 9b)
+ ('cashless_claimadmin'),  -- mission 10a, WP04 : commande reissue-claim-codes (aucun droit sur les objets de la 9b)
+ ('cashless_notifier');  -- mission 14m, WP02 : processus notifier (EXECUTE de deux ops_* seulement)
 SELECT is((SELECT count(*) FROM pg_roles WHERE rolname LIKE 'cashless\_%'), (SELECT count(*) FROM r9b),
   'liste des rôles cashless_* : aucun rôle de plus que ceux testés');
 -- Fonctions de la mission exécutables par chaque rôle = liste attendue (set_eq sur regprocedure).

@@ -6,6 +6,7 @@ import { Module } from '@nestjs/common';
 import { MaintenanceDbModule } from '../db/maintenance-db.module';
 import { DeviceMaintenanceModule } from '../device-identity/device-maintenance';
 import { EdgeMaintenanceModule } from '../edge/maintenance/edge-maintenance.module';
+import { ClosingRemindersModule } from '../notifications/closing-reminders.worker';
 import { SealingModule } from '../sealing/sealing.module';
 import { ControlsModule } from './controls/controls.module';
 import { ProcessBaseModule } from './process-base';
@@ -19,6 +20,8 @@ import { ProcessBaseModule } from './process-base';
     SealingModule,
     DeviceMaintenanceModule,
     EdgeMaintenanceModule,
+    // Mission 14m (WP05) : rappels de clôture (COM-08), `ops_issue_closing_reminders`.
+    ClosingRemindersModule,
   ],
 })
 export class MaintenanceProcessModule {}

@@ -16,6 +16,7 @@ import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { GrantRoleForm } from './grant-role-dialog';
 import { STAFF_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Created = Ok<'createUser'>;
 const LOCAL = 'LOCAL';
@@ -34,8 +35,12 @@ function fieldFailure(pointer: string, message: string): ApiFailure {
 export function NewMemberDialog({ onClose }: { onClose: () => void }) {
   const t = useT(STAFF_MESSAGES);
   const [created, setCreated] = useState<Created | null>(null);
+  const [busy, setBusy] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !busy);
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-label={t('new.title')}
@@ -53,10 +58,11 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
               cancelLabel={t('grant.later')}
               onDone={onClose}
               onCancel={onClose}
+              onBusy={setBusy}
             />
           </>
         ) : (
-          <CreateForm onCreated={setCreated} onClose={onClose} />
+          <CreateForm onCreated={setCreated} onClose={onClose} onBusy={setBusy} />
         )}
       </div>
     </div>
@@ -66,9 +72,11 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
 function CreateForm({
   onCreated,
   onClose,
+  onBusy,
 }: {
   onCreated: (u: Created) => void;
   onClose: () => void;
+  onBusy: (busy: boolean) => void;
 }) {
   const t = useT(STAFF_MESSAGES);
   const tc = useCommonT();
@@ -121,13 +129,9 @@ function CreateForm({
   );
   const { pending, failure, needsReauth } = state;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  useEffect(() => onBusy(pending), [onBusy, pending]);
+  // Formulaire démonté (membre créé) : `busy` ne reste pas à vrai, Échap redevient possible sur la suite.
+  useEffect(() => () => onBusy(false), [onBusy]);
 
   const fe = (pointer: string): string | undefined => {
     const e = failure?.fieldErrors.find((x) => x.pointer === pointer);

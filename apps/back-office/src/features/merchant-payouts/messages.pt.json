@@ -1,0 +1,23 @@
+{
+  "title": "Os meus pagamentos",
+  "subtitle": "Os pagamentos de que o seu comerciante é beneficiário. Nenhum dado bancário é mostrado.",
+  "noMerchant": "Nenhum comerciante está associado à sua conta: este ecrã não tem nada para mostrar.",
+  "empty": "Nenhum pagamento para o seu comerciante por agora.",
+  "emptyFiltered": "Nenhum pagamento carregado tem este estado. Carregue mais ou mude o filtro.",
+  "filter.status": "Estado",
+  "filter.all": "Todos os estados",
+  "status.INITIATED": "Iniciado",
+  "status.CONFIRMED": "Confirmado",
+  "status.FAILED": "Falhado",
+  "method.BANK_TRANSFER": "Transferência bancária",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Numerário",
+  "col.event": "Evento",
+  "col.amount": "Montante",
+  "col.status": "Estado",
+  "col.method": "Modo",
+  "col.date": "Iniciado em",
+  "col.confirmed": "Confirmado em",
+  "notConfirmed": "Ainda não confirmado"
+}

@@ -1,7 +1,7 @@
 'use client';
 // Création d'un organisateur : raison sociale requise, pays et identifiant fiscal facultatifs. Écriture par
 // `useWrite` (clé stable, réauthentification) ; les refus de champ de l'API s'affichent sous le champ.
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
@@ -16,6 +16,7 @@ import type { Ok } from '@/lib/api/types';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { ORGANIZER_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Created = Ok<'createOrganizer'>;
 const COUNTRY = /^[A-Z]{2}$/;
@@ -83,13 +84,8 @@ export function CreateOrganizerDialog({
   );
   const { pending, failure, needsReauth } = state;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const fe = (pointer: string): string | undefined => {
     const e = failure?.fieldErrors.find((x) => x.pointer === pointer);
@@ -112,6 +108,7 @@ export function CreateOrganizerDialog({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}

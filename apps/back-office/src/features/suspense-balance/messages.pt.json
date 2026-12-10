@@ -1,0 +1,6 @@
+{
+  "title": "Conta de espera",
+  "zero": "A zero",
+  "nonzero": "Diferente de zero: a examinar",
+  "hint": "Conta {account} em {date}"
+}

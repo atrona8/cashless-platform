@@ -13,6 +13,7 @@ import { createTestApp } from '../../support/app';
 import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
+import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import { MISSION_9B_OPERATIONS } from '../../support/mission-9b-operations';
 import { withOwner } from '../../support/db';
@@ -53,6 +54,8 @@ function missionRoutes(): Route[] {
       // Mission 14i : dix-neuf opérations ajoutées (appels des stands, redevance, jours fermés), liste figée ; leurs
       // cas d'isolement sont dans `backoffice-isolation-cases/` (personnel) et les balayages du terminal (`DEVICE`).
       .filter((method) => !MISSION_14I_OPERATIONS.includes(operations[method]!.operationId))
+      // Mission 14m : dix-neuf opérations ajoutées (ADR-332), liste figée ; preuves dédiées (cas `*-14m`, matrice `x-roles`).
+      .filter((method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId))
       .map((method) => ({ method, path, operationId: operations[method]!.operationId })),
   );
 }

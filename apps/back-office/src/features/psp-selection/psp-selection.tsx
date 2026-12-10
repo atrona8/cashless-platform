@@ -3,7 +3,7 @@
 // `setEventPspSelection`). Aucune configuration modifiée : seul le choix change. Hors LIVE : 200, écrit ; pendant
 // LIVE : 202, demande à deux personnes, jamais présentée comme faite. Le titulaire, le moyen et l'organisateur
 // sont jugés par l'API (422 affiché). Aucun secret ici, pas même sa référence.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ErrorBanner } from '@/components/error-banner';
@@ -53,7 +53,8 @@ function Body({ eventId }: { eventId: string }) {
   const { operatorId, can } = useStaff();
   const event = useQuery({
     queryKey: ['getEvent', operatorId, eventId],
-    queryFn: () => bffGet<Ok<'getEvent'>>('getEvent', { operator_id: operatorId, event_id: eventId }),
+    queryFn: () =>
+      bffGet<Ok<'getEvent'>>('getEvent', { operator_id: operatorId, event_id: eventId }),
   });
   const selections = useQuery({
     queryKey: ['getEventPspSelections', eventId],
@@ -113,6 +114,11 @@ function Rows({
     organizer_id: organizerId,
     status: 'ACTIVE',
   });
+  // Toutes les pages : une configuration ACTIVE absente de la première page ne doit pas manquer au choix.
+  const { hasMore, loading: listLoading, error: listFailure, loadMore } = list;
+  useEffect(() => {
+    if (hasMore && !listLoading && !listFailure) loadMore();
+  }, [hasMore, listLoading, listFailure, loadMore]);
   // Une manche par moyen : après un envoi réussi, la ligne repart avec une nouvelle clé d'idempotence.
   const [rounds, setRounds] = useState<Record<string, number>>({});
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
@@ -133,7 +139,7 @@ function Rows({
                 method={method}
                 current={current}
                 configs={configs}
-                loading={list.loading}
+                loading={list.loading || list.hasMore}
                 hasError={listError !== null}
                 canWrite={canWrite}
                 outcome={outcomes[method] ?? null}
@@ -182,7 +188,8 @@ function Row({
   choiceRef.current = choice;
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
-  const label = (c: Config): string => `${enumLabel(t, 'provider', c.provider)} · ${shortId(c.psp_config_id)}`;
+  const label = (c: Config): string =>
+    `${enumLabel(t, 'provider', c.provider)} · ${shortId(c.psp_config_id)}`;
   const options: ComboboxOption[] = configs.map((c) => ({
     value: c.psp_config_id,
     label: label(c),

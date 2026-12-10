@@ -1,5 +1,6 @@
 // Intégration : déblocage d'un portefeuille bloqué par une contestation, action `WALLET_UNBLOCK` (mission 6, lot WP13,
-// T067 et T068 ; FR-028 ; ADR-74). ORGANIZER_ADMIN seul, deux personnes distinctes, vérifié de nouveau par la base.
+// T067 et T068 ; FR-028 ; ADR-74), repris par la mission 14m (WP04, OPE-14, ADR-334) : OPERATOR_ADMIN seul, deux
+// personnes distinctes, réauthentification récente, vérifié de nouveau par la base.
 import { randomUUID } from 'node:crypto';
 import { WALLET_UNBLOCK_ROLE } from '../../../src/chargebacks/wallet-unblock-action';
 import { ownerRows } from '../../support/media-fixtures';
@@ -11,15 +12,17 @@ jest.setTimeout(120_000);
 describe('déblocage de portefeuille', () => {
   let c: ChargebackWorld;
   let second: TestPerson;
+  let organizerAdmin: TestPerson;
   beforeAll(async () => {
     c = await ChargebackWorld.create();
-    second = await c.secondOrganizerAdmin();
+    second = c.cw.operatorAdmin2;
+    organizerAdmin = c.cw.w.organizerAdminA;
   }, 240_000);
   afterAll(async () => {
     await c.close();
   });
 
-  const author = () => c.cw.w.organizerAdminA;
+  const author = () => c.cw.w.operatorAdminA;
   const ask = (
     walletId: string,
     who: TestPerson = author(),
@@ -38,8 +41,8 @@ describe('déblocage de portefeuille', () => {
     return t;
   }
 
-  it('le rôle est ORGANIZER_ADMIN seul (constante bornée)', () => {
-    expect(WALLET_UNBLOCK_ROLE).toBe('ORGANIZER_ADMIN');
+  it('le rôle est OPERATOR_ADMIN seul (constante bornée)', () => {
+    expect(WALLET_UNBLOCK_ROLE).toBe('OPERATOR_ADMIN');
   });
 
   it('demande + seconde personne : portefeuille débloqué, contestation marquée, paiement de nouveau possible', async () => {
@@ -92,12 +95,66 @@ describe('déblocage de portefeuille', () => {
     expect(await c.walletStatus(t.walletId)).toBe('BLOCKED');
   });
 
-  it('valideur qui n’est pas ORGANIZER_ADMIN (OPERATOR_ADMIN) : refus, rien ne change', async () => {
+  it('ORGANIZER_ADMIN : refusé en demande (403) comme en approbation, rien ne change (API)', async () => {
     const t = await blocked();
+    expect((await ask(t.walletId, organizerAdmin)).status).toBe(403);
     const asked = await ask(t.walletId);
-    const res = await approve(asked.body.approval_request_id, c.cw.w.operatorAdminA);
+    expect(asked.status).toBe(202);
+    const res = await approve(asked.body.approval_request_id, organizerAdmin);
     expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).not.toBe(200);
     expect(await c.walletStatus(t.walletId)).toBe('BLOCKED');
+    expect(
+      await ownerRows(`SELECT status FROM approval_request WHERE id = $1`, [
+        asked.body.approval_request_id,
+      ]),
+    ).toEqual([{ status: 'PENDING' }]);
+  });
+
+  it('ORGANIZER_ADMIN valideur d’une demande approuvée : la base refuse (CL023), rien ne change', async () => {
+    const t = await blocked();
+    const requestId = randomUUID();
+    await ownerRows(
+      `INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
+       VALUES ($1, $2, 'WALLET_UNBLOCK', $3, $4::jsonb, $5)`,
+      [
+        requestId,
+        c.cw.w.ops.a,
+        t.walletId,
+        JSON.stringify({ wallet_id: t.walletId, scope_type: 'EVENT', scope_id: c.p.ev.eventId }),
+        author().userId,
+      ],
+    );
+    await ownerRows(
+      `UPDATE approval_request SET status = 'APPROVED', decided_by = $2, decided_at = clock_timestamp()
+        WHERE id = $1`,
+      [requestId, organizerAdmin.userId],
+    );
+    await expect(
+      c.cw.tx.run(c.cw.w.ops.a, (client) =>
+        client.query('SELECT unblock_wallet($1, $2)', [t.walletId, requestId]),
+      ),
+    ).rejects.toMatchObject({ code: 'CL023' });
+    expect(await c.walletStatus(t.walletId)).toBe('BLOCKED');
+  });
+
+  it('sans réauthentification récente : 401 REAUTH_REQUIRED, aucune demande créée, clé non consommée', async () => {
+    const t = await blocked();
+    const stale = await c.cw.w.idp.accessToken(author().subject, {
+      auth_time: Math.floor(Date.now() / 1000) - 1000,
+    });
+    const key = randomUUID();
+    const res = await ask(t.walletId, { ...author(), token: stale }, {}, key);
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe('REAUTH_REQUIRED');
+    expect(
+      await ownerRows(
+        `SELECT 1 FROM approval_request WHERE action = 'WALLET_UNBLOCK' AND target_id = $1`,
+        [t.walletId],
+      ),
+    ).toHaveLength(0);
+    // La même clé sert ensuite avec un jeton frais.
+    expect((await ask(t.walletId, author(), {}, key)).status).toBe(202);
   });
 
   it('portefeuille non bloqué, ou bloqué hors contestation : 409, rien ne change', async () => {
@@ -150,8 +207,9 @@ describe('déblocage de portefeuille', () => {
 
   it('autre prestataire, autre rôle, plateforme : refus sans fuite', async () => {
     const t = await blocked();
-    expect((await ask(t.walletId, c.cw.organizerAdminOp2)).status).toBe(404);
-    expect((await ask(t.walletId, c.cw.operatorAdmin2)).status).toBe(403);
+    expect((await ask(t.walletId, c.cw.operatorAdminOp2)).status).toBe(404);
+    expect((await ask(t.walletId, c.cw.organizerAdminOp2)).status).toBe(403);
+    expect((await ask(t.walletId, organizerAdmin)).status).toBe(403);
     expect((await ask(t.walletId, c.cw.supervisor)).status).toBe(403);
     expect((await ask(t.walletId, c.cw.w.platformAdmin)).status).toBe(403);
     expect((await ask(randomUUID())).status).toBe(404);

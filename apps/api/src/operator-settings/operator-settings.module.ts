@@ -11,10 +11,11 @@ import { TestEmailController } from './mail/test-email.controller';
 import { TestEmailLimiter } from './mail/test-email.limiter';
 import { TestEmailRepository } from './mail/test-email.repository';
 import { TestEmailService } from './mail/test-email.service';
+import { SmsModule } from './sms/sms.module';
 import { SmtpVault } from './smtp-vault';
 
 @Module({
-  imports: [TenantModule, MailModule],
+  imports: [TenantModule, MailModule, SmsModule],
   controllers: [EmailSettingsController, TestEmailController],
   providers: [
     EmailSettingsService,

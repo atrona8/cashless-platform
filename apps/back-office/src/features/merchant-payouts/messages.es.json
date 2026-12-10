@@ -1,0 +1,23 @@
+{
+  "title": "Mis pagos",
+  "subtitle": "Los pagos de los que su comercio es beneficiario. No se muestran datos bancarios.",
+  "noMerchant": "Ningún comercio está asociado a su cuenta: esta pantalla no tiene nada que mostrar.",
+  "empty": "Ningún pago para su comercio por ahora.",
+  "emptyFiltered": "Ningún pago cargado tiene este estado. Cargue más o cambie el filtro.",
+  "filter.status": "Estado",
+  "filter.all": "Todos los estados",
+  "status.INITIATED": "Iniciado",
+  "status.CONFIRMED": "Confirmado",
+  "status.FAILED": "Fallido",
+  "method.BANK_TRANSFER": "Transferencia bancaria",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Efectivo",
+  "col.event": "Evento",
+  "col.amount": "Importe",
+  "col.status": "Estado",
+  "col.method": "Modo",
+  "col.date": "Iniciado el",
+  "col.confirmed": "Confirmado el",
+  "notConfirmed": "Aún sin confirmar"
+}

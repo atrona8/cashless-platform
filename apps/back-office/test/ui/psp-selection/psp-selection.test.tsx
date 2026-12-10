@@ -72,7 +72,9 @@ describe('choix de PSP par événement', () => {
     await user.click((await screen.findAllByRole('combobox'))[0]!);
     const options = within(await screen.findByRole('listbox')).getAllByRole('option');
     expect(options).toHaveLength(1); // ni la suspendue, ni la carte
-    expect(screen.getAllByText(/configuration par défaut de l'organisateur/).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/configuration par défaut de l'organisateur/).length,
+    ).toBeGreaterThan(0);
   });
 
   it('hors LIVE : 200, choix enregistré, envoi par PUT du contrat avec clé d idempotence', async () => {
@@ -122,5 +124,31 @@ describe('choix de PSP par événement', () => {
     expect(screen.queryByRole('button', { name: 'Enregistrer le choix' })).not.toBeInTheDocument();
     expect(await screen.findByText(/Choix actuel : Wave · 00000000/)).toBeInTheDocument();
     await waitFor(() => expect(post).not.toHaveBeenCalled());
+  });
+
+  it('lit toutes les pages des configurations ACTIVE : celle de la page 2 est proposée', async () => {
+    get.mockImplementation(async (op: string, params?: Record<string, unknown>) => {
+      if (op === 'getEvent')
+        return { event_id: EVENT, organizer_id: ORG, name: 'Festival', status: 'DRAFT' };
+      if (op === 'getEventPspSelections') return { data: [] };
+      if (op === 'listPspConfigurations')
+        return params?.cursor === 'p2'
+          ? { data: [cfg(W1, 'WAVE', 'WAVE')], has_more: false }
+          : { data: [cfg(C1, 'CARD', 'STRIPE')], has_more: true, next_cursor: 'p2' };
+      throw new Error(op);
+    });
+    renderWithShell(<PspSelection eventId={EVENT} />, { roles: ['ORGANIZER_ADMIN'] });
+    await screen.findByText('Carte');
+    await waitFor(() =>
+      expect(get).toHaveBeenCalledWith(
+        'listPspConfigurations',
+        expect.objectContaining({ cursor: 'p2' }),
+      ),
+    );
+    const user = userEvent.setup();
+    await waitFor(async () => {
+      await user.click((await screen.findAllByRole('combobox'))[0]!);
+      expect(within(await screen.findByRole('listbox')).getAllByRole('option')).toHaveLength(1);
+    });
   });
 });

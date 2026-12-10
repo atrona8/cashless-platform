@@ -1,0 +1,17 @@
+{
+  "open": "Codice di attivazione",
+  "title": "Codice di attivazione del cassiere",
+  "summary": "Viene emesso un nuovo codice per {name}. Viene mostrato una sola volta: non è conservato da nessuna parte e non potrà essere riletto.",
+  "confirm": "Emetti il codice",
+  "result.title": "Codice da consegnare a {name}",
+  "result.code": "Codice di attivazione (8 cifre)",
+  "result.expires": "Scade il {date}",
+  "result.once": "Questo codice non sarà mai più mostrato. Consegnalo prima di chiudere questa finestra.",
+  "copy": "Copia",
+  "copied": "Codice copiato.",
+  "copyFailed": "Copia non riuscita: ricopia il codice a mano.",
+  "print": "Stampa",
+  "print.title": "Codice di attivazione di {name}",
+  "done": "Ho consegnato il codice",
+  "terminal.soon": "Attivazione al terminale: a breve."
+}

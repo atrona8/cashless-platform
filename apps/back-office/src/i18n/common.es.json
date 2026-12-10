@@ -145,7 +145,7 @@
   "nav.SUP-10": "Monedero de un asistente",
   "nav.MCH-04": "Vendedores",
   "nav.MCH-06": "Catálogo (si está autorizado)",
-  "nav.MCH-07": "Extractos y pagos",
+  "nav.MCH-07": "Pagos",
   "nav.MCH-08": "Administradores del comerciante",
   "nav.BO-01": "Inicio (panel actual)",
   "nav.BO-02": "Búsqueda por teléfono o pulsera",
@@ -155,5 +155,8 @@
   "nav.BO-09": "Medios de pago (PSP)",
   "nav.BO-14": "Mis eventos",
   "nav.BO-15": "Canon de la plataforma (vista del prestador)",
-  "nav.BO-16": "Medios de pago del evento"
+  "nav.BO-16": "Medios de pago del evento",
+  "nav.BO-17": "Extracto del evento",
+  "nav.OPE-14": "Monederos de la app bloqueados",
+  "nav.COM-08": "Notificaciones"
 }

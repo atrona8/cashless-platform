@@ -145,7 +145,7 @@
   "nav.SUP-10": "Customer wallet",
   "nav.MCH-04": "Vendors",
   "nav.MCH-06": "Catalogue (if allowed)",
-  "nav.MCH-07": "Statements and payouts",
+  "nav.MCH-07": "Payouts",
   "nav.MCH-08": "Merchant administrators",
   "nav.BO-01": "Home (current dashboard)",
   "nav.BO-02": "Search by phone or wristband",
@@ -155,5 +155,8 @@
   "nav.BO-09": "Payment service providers",
   "nav.BO-14": "My events",
   "nav.BO-15": "Platform royalty (operator view)",
-  "nav.BO-16": "Event payment method selection"
+  "nav.BO-16": "Event payment method selection",
+  "nav.BO-17": "Event statement",
+  "nav.OPE-14": "Blocked app wallets",
+  "nav.COM-08": "Notifications"
 }

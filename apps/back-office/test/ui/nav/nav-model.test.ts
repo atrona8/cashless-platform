@@ -124,9 +124,9 @@ describe('buildNav : groupe événement et paramètres', () => {
     const home = nav('MCH', ['MERCHANT_ADMIN'], '/fr/merchant');
     expect(byId(home, 'BO-14')).toMatchObject({ state: 'current', href: '/fr/merchant' });
     expect(byId(home, 'MCH-02')).toBeUndefined(); // atteint depuis le tableau de bord de l'événement
-    expect(byId(home, 'MCH-07')).toBeUndefined(); // groupe événement, absent sans événement choisi
+    expect(byId(home, 'BO-17')).toBeUndefined(); // groupe événement, absent sans événement choisi
     const inEvent = nav('MCH', ['MERCHANT_ADMIN'], `/fr/merchant/events/${EV}`);
-    expect(byId(inEvent, 'MCH-07')).toMatchObject({
+    expect(byId(inEvent, 'BO-17')).toMatchObject({
       state: 'active',
       href: `/fr/merchant/events/${EV}/statement`,
     });
@@ -318,6 +318,86 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
     for (const e of entries.filter((x) => x.classement === 'partiel')) {
       expect(e.manques.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('14m : écrans nouveaux atteignables depuis le menu', () => {
+  it('COM-08 : notifications, dans la barre de chaque profil', () => {
+    const ROLE: Record<string, string> = {
+      PLT: 'PLATFORM_ADMIN',
+      OPE: 'OPERATOR_ADMIN',
+      ORG: 'ORGANIZER_ADMIN',
+      SUP: 'SUPERVISOR',
+      MCH: 'MERCHANT_ADMIN',
+      STAFF: 'CASHIER',
+    };
+    for (const [profile, role] of Object.entries(ROLE)) {
+      expect(byId(nav(profile as Profile, [role], '/fr'), 'COM-08')).toMatchObject({
+        state: 'active',
+        href: '/fr/notifications',
+      });
+    }
+    expect(byId(nav('OPE', ['OPERATOR_ADMIN'], '/fr/notifications'), 'COM-08')?.state).toBe(
+      'current',
+    );
+  });
+
+  it('OPE-14 : portefeuilles bloqués, pour le prestataire seul', () => {
+    expect(byId(nav('OPE', ['OPERATOR_ADMIN'], '/fr'), 'OPE-14')).toMatchObject({
+      state: 'active',
+      href: '/fr/operator/blocked-wallets',
+    });
+    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], '/fr'), 'OPE-14')).toBeUndefined();
+    const denied = buildNav('OPE', canOf('ORGANIZER_ADMIN'), '/fr', 'fr', t);
+    expect(byId(denied, 'OPE-14')).toMatchObject({ state: 'forbidden', href: null });
+  });
+
+  it('SUP-08 : demandes d’annulation, dans le groupe événement du superviseur', () => {
+    expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-08')).toBeUndefined();
+    const inEvent = nav('SUP', ['SUPERVISOR'], `/fr/events/${EV}/sale-reversal-requests`);
+    expect(byId(inEvent, 'SUP-08')).toMatchObject({
+      state: 'current',
+      href: `/fr/events/${EV}/sale-reversal-requests`,
+    });
+  });
+
+  it.each([
+    ['MCH-06', '/fr/merchant/catalog'],
+    ['MCH-07', '/fr/merchant/payouts'],
+    ['MCH-08', '/fr/merchant/admins'],
+  ])('%s : page du commerçant', (id, href) => {
+    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], '/fr/merchant'), id)).toMatchObject({
+      state: 'active',
+      href,
+    });
+    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], href), id)?.state).toBe('current');
+  });
+
+  it('chaque écran de la mission est servi, sauf OPE-12 (mission H) et ORG-12 (mission E)', () => {
+    const IDS = [
+      'SUP-08',
+      'OPE-14',
+      'COM-08',
+      'PLT-01',
+      'PLT-09',
+      'COM-06',
+      'ORG-15',
+      'MCH-06',
+      'MCH-07',
+      'MCH-08',
+      'BO-17',
+    ];
+    for (const id of IDS) expect(SCREEN_MAP.find((e) => e.id === id)?.classement).toBe('servi');
+    const ope12 = SCREEN_MAP.find((e) => e.id === 'OPE-12')!;
+    const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
+    expect(ope12.manques.join(' ')).toContain('mission H');
+    expect(org12.manques.join(' ')).toContain('mission E');
+  });
+
+  it('OPE-14 : l’ancienne note « réservée à ORGANIZER_ADMIN » a disparu', () => {
+    const e = SCREEN_MAP.find((x) => x.id === 'OPE-14')!;
+    expect(JSON.stringify(e)).not.toContain('ORGANIZER_ADMIN');
+    expect(OPERATION_ROLES.requestWalletUnblock).toEqual(['OPERATOR_ADMIN']);
   });
 });
 

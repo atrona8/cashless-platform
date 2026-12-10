@@ -17,7 +17,7 @@ describe('routes de demande des contestations', () => {
     await c.close();
   });
 
-  const admin = () => c.cw.w.organizerAdminA;
+  const admin = () => c.cw.w.operatorAdminA;
   const post = (
     path: string,
     who = admin(),
@@ -62,13 +62,14 @@ describe('routes de demande des contestations', () => {
     ).toHaveLength(0);
   });
 
-  it('rôles : PLATFORM_ADMIN, CASHIER et SUPERVISOR refusés (403) ; prestataire B : 404', async () => {
+  it('rôles : PLATFORM_ADMIN, ORGANIZER_ADMIN, CASHIER et SUPERVISOR refusés (403) ; prestataire B : 404', async () => {
     const walletId = await blockedWallet();
     const path = `/wallets/${walletId}/unblock/approval-requests`;
     expect((await post(path, c.cw.w.platformAdmin)).status).toBe(403);
     expect((await post(path, c.cw.cashier2)).status).toBe(403);
     expect((await post(path, c.cw.supervisor)).status).toBe(403);
-    expect((await post(path, c.cw.organizerAdminOp2)).status).toBe(404);
-    expect((await post(path, c.cw.operatorAdminOp2)).status).toBe(403);
+    expect((await post(path, c.cw.w.organizerAdminA)).status).toBe(403);
+    expect((await post(path, c.cw.organizerAdminOp2)).status).toBe(403);
+    expect((await post(path, c.cw.operatorAdminOp2)).status).toBe(404);
   });
 });

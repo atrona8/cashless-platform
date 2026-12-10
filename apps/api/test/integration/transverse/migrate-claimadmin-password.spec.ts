@@ -20,6 +20,7 @@ const current = (role: string): string =>
 const GATEWAY = {
   CASHLESS_EDGE_PASSWORD: current('edge'),
   CASHLESS_EDGEADMIN_PASSWORD: current('edgeadmin'),
+  CASHLESS_NOTIFIER_PASSWORD: current('notifier'),
 };
 
 describe('migrate.ts : mot de passe de cashless_claimadmin', () => {

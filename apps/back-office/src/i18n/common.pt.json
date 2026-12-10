@@ -145,7 +145,7 @@
   "nav.SUP-10": "Carteira de um festivaleiro",
   "nav.MCH-04": "Vendedores",
   "nav.MCH-06": "Catálogo (se autorizado)",
-  "nav.MCH-07": "Extratos e pagamentos",
+  "nav.MCH-07": "Pagamentos",
   "nav.MCH-08": "Administradores do comerciante",
   "nav.BO-01": "Início (painel atual)",
   "nav.BO-02": "Pesquisa por telefone ou pulseira",
@@ -155,5 +155,8 @@
   "nav.BO-09": "Meios de pagamento (PSP)",
   "nav.BO-14": "Os meus eventos",
   "nav.BO-15": "Taxa da plataforma (vista do prestador)",
-  "nav.BO-16": "Meios de pagamento do evento"
+  "nav.BO-16": "Meios de pagamento do evento",
+  "nav.BO-17": "Extrato do evento",
+  "nav.OPE-14": "Carteiras da app bloqueadas",
+  "nav.COM-08": "Notificações"
 }

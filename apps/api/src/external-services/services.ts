@@ -12,6 +12,8 @@ export const EXTERNAL_SERVICES = [
   'device-token-signer',
   // Mission 14f (WP05) : envoi d'e-mails du prestataire (essai SMTP).
   'mail.smtp',
+  // Mission 14m (WP07) : envoi des SMS du prestataire (aucun adaptateur réel dans le dépôt : hors liste de production).
+  'sms.operator',
 ] as const;
 export type ExternalService = (typeof EXTERNAL_SERVICES)[number];
 

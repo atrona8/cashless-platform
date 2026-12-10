@@ -1,0 +1,8 @@
+{
+  "title": "Administrators of my business",
+  "subtitle": "The people who administer your merchant. Read-only list.",
+  "noMerchant": "No merchant is attached to your account: there is nothing to show on this screen.",
+  "empty": "No active administrator.",
+  "col.name": "Display name",
+  "col.granted": "Access granted on"
+}
