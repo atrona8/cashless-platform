@@ -77,7 +77,8 @@ import {
 jest.mock('../../../src/external-services/production-enabled', () => ({
   ...jest.requireActual('../../../src/external-services/production-enabled'),
   // `sms.operator` : adaptateur « réel » neutre du test (OP-N313 : aucun adaptateur réel n'a d'essai consigné).
-  PRODUCTION_ENABLED_SERVICES: ['device-ca', 'device-token-signer', 'sms.operator'],
+  // `whatsapp` (mission W) : adaptateur réel des codes, neutre ici ; listé comme essayé pour CE fichier seulement.
+  PRODUCTION_ENABLED_SERVICES: ['device-ca', 'device-token-signer', 'sms.operator', 'whatsapp'],
 }));
 
 x509.cryptoProvider.set(webcrypto as never);

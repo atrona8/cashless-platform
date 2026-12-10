@@ -356,7 +356,14 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
   });
   beforeEach(() => {
     delete process.env.DEVICE_IDENTITY_FAKE;
-    mockEnabled.splice(0, mockEnabled.length, 'device-ca', 'device-token-signer', 'sms.operator');
+    mockEnabled.splice(
+      0,
+      mockEnabled.length,
+      'device-ca',
+      'device-token-signer',
+      'sms.operator',
+      'whatsapp',
+    );
   });
   afterEach(() => mockEnabled.splice(0, mockEnabled.length));
   afterAll(() => {
@@ -462,7 +469,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     async (_n, token, service, provider) => {
       const app = await compile({ token, provider });
       try {
-        mockEnabled.splice(0, mockEnabled.length, 'sms.operator');
+        mockEnabled.splice(0, mockEnabled.length, 'sms.operator', 'whatsapp');
         let error: unknown;
         try {
           assertProcessIsSafe(app);
@@ -529,7 +536,10 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
           NEUTRAL.filter((neutral) => neutral !== token),
         ),
       ).rejects.toThrow(
-        new RegExp(`l’envoi des codes par ${label.replace(/[()]/g, '\\$&')} est un faux`),
+        // Mission W : WhatsApp a un adaptateur réel, la fabrique refuse faute de réglages Meta (jamais un faux).
+        token === OTP_WHATSAPP_PROVIDER
+          ? /WHATSAPP_ACCESS_TOKEN manquant/
+          : new RegExp(`l’envoi des codes par ${label.replace(/[()]/g, '\\$&')} est un faux`),
       );
     },
   );

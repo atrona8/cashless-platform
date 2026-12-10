@@ -37,8 +37,15 @@ const SRC = join(__dirname, '../../../src');
 const GUARD_SPEC = join(__dirname, '../../unit/production-guard.spec.ts');
 // Preuves de refus du processus notifier (SMS du prestataire, horloge des rappels : mission 14m, WP07).
 const NOTIFIER_GUARD_SPEC = join(__dirname, '../../unit/notifier/notifier-production.spec.ts');
+// Fusion 14n + W : le coffre fichier des PSP (14n) et l'envoi WhatsApp des notifications (W) prouvent leur refus en
+// production dans leur propre suite, lue ici comme les deux autres.
+const PSP_MODES_GUARD_SPEC = join(__dirname, '../../unit/psp/provider-modes.spec.ts');
+const WHATSAPP_GUARD_SPEC = join(__dirname, '../../unit/whatsapp/whatsapp-production.spec.ts');
 const guardText = (): string =>
-  readFileSync(GUARD_SPEC, 'utf8') + readFileSync(NOTIFIER_GUARD_SPEC, 'utf8');
+  readFileSync(GUARD_SPEC, 'utf8') +
+  readFileSync(NOTIFIER_GUARD_SPEC, 'utf8') +
+  readFileSync(PSP_MODES_GUARD_SPEC, 'utf8') +
+  readFileSync(WHATSAPP_GUARD_SPEC, 'utf8');
 /** Faux dont la preuve de refus est faite par JETON de port dans production-guard.spec.ts. */
 const COVERED_BY_TOKEN: Record<string, string> = {
   FakeDeviceCa: 'DEVICE_CA',
