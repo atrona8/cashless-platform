@@ -247,15 +247,17 @@ describe('x-roles : les rôles déclarés sont les rôles réellement admis (FR-
 
   it('chaque rôle du personnel : déclaré, jamais refusé pour droit ; non déclaré, refusé', async () => {
     const problems: string[] = [];
-    const unblockServedForOperatorAdmin = /OPERATOR_ADMIN/.test(
-      readFileSync(join(ROOT, 'apps/api/src/chargebacks/chargebacks.controller.ts'), 'utf8'),
-    );
+    // Le rôle admis est la constante `WALLET_UNBLOCK_ROLE` (le contrôleur ne porte pas le nom du rôle).
+    const unblockServedForOperatorAdmin =
+      /WALLET_UNBLOCK_ROLE\s*:\s*StaffRole\s*=\s*'OPERATOR_ADMIN'/.test(
+        readFileSync(join(ROOT, 'apps/api/src/chargebacks/wallet-unblock-action.ts'), 'utf8'),
+      );
     for (const op of operations) {
       const c = registry.cases[op.operationId];
       if (!c || c.external || !op.roles) continue;
       // 14m, transitoire : le contrat réserve `requestWalletUnblock` à `OPERATOR_ADMIN` (WP01, ADR-332) tant que
-      // le contrôleur (WP04, ADR-334) admet encore `ORGANIZER_ADMIN`, la matrice ne peut pas la jouer. Elle est
-      // sautée et NOMMÉE ; WP04 change le contrôleur, ce passe-droit disparaît seul et le cas est alors exigé.
+      // `WALLET_UNBLOCK_ROLE` (WP04, ADR-334) vaut encore `ORGANIZER_ADMIN`, la matrice ne peut pas la jouer. Elle est
+      // sautée et NOMMÉE ; WP04 change la constante, ce passe-droit disparaît seul et le cas est alors exigé.
       if (op.operationId === 'requestWalletUnblock' && !unblockServedForOperatorAdmin) {
         console.info('skipped: requestWalletUnblock (14m, contrôleur pas encore aligné par WP04)');
         continue;
