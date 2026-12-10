@@ -271,11 +271,16 @@
     "WP14": {
       "actor": "claude",
       "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "in_progress",
       "last_event_id": "01M9F4RW987QD2QGCC2627HFV2",
       "last_transition_at": "2026-12-10T04:53:17.644005+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
       "shell_pid": 84660,
       "shell_pid_created_at": "1796878350.11716"
     },
