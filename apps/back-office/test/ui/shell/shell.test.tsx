@@ -262,7 +262,10 @@ describe('coquille', () => {
   it('sélecteur de langue : même chemin et même requête en /en', () => {
     renderWithShell(<Shell>contenu</Shell>);
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/events?a=1');
-    expect(screen.queryByRole('link', { name: 'Français' })).not.toBeInTheDocument();
+    // Liste déroulante (comme la page de connexion) : la langue courante y figure, marquée.
+    expect(screen.getByRole('link', { name: 'Français' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'English' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByText('Français', { selector: 'summary span' })).toBeInTheDocument();
   });
 
   it('Mon compte : l’avatar de la barre latérale mène à /[locale]/account (COM-07)', () => {

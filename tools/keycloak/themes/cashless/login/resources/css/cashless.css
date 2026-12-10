@@ -58,11 +58,21 @@ body{font-family:"Public Sans",sans-serif;color:var(--cl-ink);background:var(--c
   justify-content:space-between;gap:12px;grid-template-columns:none}
 .cl-pane .pf-v5-c-login__main-header>*{margin:0}
 .cl-pane #kc-page-title{text-align:left;margin:0}
-.cl-lang{display:inline-flex;border:1px solid var(--cl-line2);border-radius:var(--cl-r);overflow:hidden;flex:none}
-.cl-pane a.cl-lang-item{padding:0 12px;height:34px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;
-  color:var(--cl-ink);text-decoration:none;background:var(--cl-surface)}
-.cl-pane a.cl-lang-item.cl-lang-current{background:var(--cl-ink);color:#fff}
-.cl-pane a.cl-lang-item:not(.cl-lang-current):hover{background:#F0F0F2}
+.cl-lang{position:relative;flex:none}
+.cl-lang>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 32px 0 12px;
+  border:1px solid var(--cl-line2);border-radius:var(--cl-r);background:var(--cl-surface);color:var(--cl-ink);font-size:13px;
+  font-weight:500;position:relative}
+.cl-lang>summary::-webkit-details-marker{display:none}
+.cl-lang>summary::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-5px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.cl-lang[open]>summary::after{transform:rotate(-135deg);margin-top:-1px}
+.cl-lang-menu{position:absolute;right:0;top:38px;z-index:10;min-width:170px;margin:0;padding:4px;list-style:none;
+  background:var(--cl-surface);border:1px solid var(--cl-line2);border-radius:var(--cl-r);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.cl-pane a.cl-lang-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;font-size:13px;
+  font-weight:500;color:var(--cl-ink);text-decoration:none}
+.cl-pane a.cl-lang-item:hover{background:#F0F0F2}
+.cl-pane a.cl-lang-item.cl-lang-selected{background:var(--cl-ink);color:#fff}
+.cl-lang>summary:focus-visible{outline:2px solid var(--cl-focus);outline-offset:2px}
 .cl-hint{margin:16px 0 0;color:var(--cl-ink3);font-size:13px;line-height:1.4}
 .cl-pane .pf-v5-c-login__main-body{padding:0}
 .cl-pane .pf-v5-c-login__main-footer{padding:16px 0 0}

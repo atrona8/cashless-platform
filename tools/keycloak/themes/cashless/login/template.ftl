@@ -195,17 +195,23 @@
       <div class="${properties.kcLoginMainHeader!}">
         <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
         <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
-        <div class="${properties.kcLoginMainHeaderUtilities!} cl-lang" role="group" aria-label="${msg("languages")}">
-          <#-- Ordre fixe du back-office (fr, en, es, it, pt) ; une langue du royaume hors de cette liste vient ensuite. -->
-          <#assign clOrder = ["fr", "en", "es", "it", "pt"]>
-          <#assign clLangs = []>
-          <#list clOrder as tag><#list locale.supported as l><#if l.languageTag == tag><#assign clLangs = clLangs + [l]></#if></#list></#list>
-          <#list locale.supported as l><#if !clOrder?seq_contains(l.languageTag)><#assign clLangs = clLangs + [l]></#if></#list>
+        <#-- Demande du porteur du 10/12/2026 (reprise de l'essai du 09/12) : liste deroulante sans script (details/summary), un drapeau par langue. -->
+        <#assign clFlags = {"fr": "🇫🇷", "en": "🇬🇧", "es": "🇪🇸", "it": "🇮🇹", "pt": "🇵🇹"}>
+        <#assign clOrder = ["fr", "en", "es", "it", "pt"]>
+        <#assign clLangs = []>
+        <#list clOrder as tag><#list locale.supported as l><#if l.languageTag == tag><#assign clLangs = clLangs + [l]></#if></#list></#list>
+        <#list locale.supported as l><#if !clOrder?seq_contains(l.languageTag)><#assign clLangs = clLangs + [l]></#if></#list>
+        <details class="${properties.kcLoginMainHeaderUtilities!} cl-lang">
+          <summary class="cl-lang-current" aria-label="${msg("languages")}">
+            <#list clLangs as l><#if l.languageTag == locale.currentLanguageTag><span aria-hidden="true">${clFlags[l.languageTag?keep_before("-")]!"🌐"}</span> ${l.label}</#if></#list>
+          </summary>
+          <ul class="cl-lang-menu" role="list">
           <#list clLangs as l>
-            <a href="${l.url}" lang="${l.languageTag}" title="${l.label}"
-               class="cl-lang-item<#if l.languageTag == locale.currentLanguageTag> cl-lang-current</#if>"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?keep_before("-")?upper_case}</a>
+            <li><a href="${l.url}" lang="${l.languageTag}"
+               class="cl-lang-item<#if l.languageTag == locale.currentLanguageTag> cl-lang-selected</#if>"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>><span aria-hidden="true">${clFlags[l.languageTag?keep_before("-")]!"🌐"}</span> ${l.label}</a></li>
           </#list>
-        </div>
+          </ul>
+        </details>
         </#if>
       </div>
       <div class="${properties.kcLoginMainBody!}">
