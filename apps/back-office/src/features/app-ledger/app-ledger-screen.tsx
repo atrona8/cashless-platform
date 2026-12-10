@@ -1,7 +1,6 @@
 'use client';
-// OPE-12 : grand livre partiel de l'application cliente, en lecture seule. Aucun bouton d'action
-// (les liaisons et les remboursements viennent avec la mission H) ; aucun total n'est calculé ici ;
-// le numéro est affiché tel que l'API le masque.
+// OPE-12 : grand livre partiel de l'application cliente, en lecture seule. Aucun bouton d'action,
+// aucun total n'est calculé ici ; le numéro est affiché tel que l'API le masque.
 import { useQuery } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
 import { ErrorBanner } from '@/components/error-banner';
@@ -9,7 +8,6 @@ import { Money } from '@/components/money';
 import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
-import { Banner } from '@/components/ui/banner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyFigures, type KeyFigure } from '@/components/ui/key-figures';
 import { bffGet } from '@/lib/api/bff-client';
@@ -78,7 +76,6 @@ function Loaded({ l }: { l: Ledger }) {
   ];
   return (
     <div className="flex flex-col gap-6">
-      <Banner tone="info">{t('banner.partial')}</Banner>
       <p className="text-sm text-ink2">
         {t('subtitle', { date: formatDateTime(l.generated_at, undefined, locale) })}
       </p>

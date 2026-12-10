@@ -38,7 +38,6 @@
   "grant.done": "Função atribuída.",
   "new.open": "Novo membro",
   "new.title": "Novo membro",
-  "new.help": "O código de ativação virá com o início de sessão do pessoal (missão E).",
   "new.issuer": "Emissor do token (iss)",
   "new.subject": "Sujeito do token (sub)",
   "new.displayName": "Nome de apresentação",

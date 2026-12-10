@@ -1,7 +1,6 @@
 'use client';
 // Choix du mode de l'app festivalier (OPE-06) : réglage `customer_app_mode` du niveau prestataire. L'envoi est
-// toujours le contenu complet du niveau (toutes les clés existantes reprises) ; le mode n'est pas appliqué avant
-// la mission H, et l'écran le dit. L'API refuse seule les modes interdits en production.
+// toujours le contenu complet du niveau (toutes les clés existantes reprises). L'API refuse seule les modes interdits en production.
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -165,9 +164,6 @@ function Editor({
         trigger.current();
       }}
     >
-      <Banner tone="info" className="mb-4">
-        {t('noEffect')}
-      </Banner>
       {published !== null ? (
         <Banner tone="success" className="mb-4">
           {t('saved', { version: published })}

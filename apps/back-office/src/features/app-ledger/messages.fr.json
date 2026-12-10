@@ -1,7 +1,6 @@
 {
   "title": "Grand livre de l'application",
   "subtitle": "Lecture seule, au {date}.",
-  "banner.partial": "Liaisons et remboursements notés : mission H. Cet écran ne permet aucune action.",
   "mode.label": "Mode de l'application",
   "mode.NONE": "Aucune application",
   "mode.MEDIA_TOPUP": "Recharge de bracelet",

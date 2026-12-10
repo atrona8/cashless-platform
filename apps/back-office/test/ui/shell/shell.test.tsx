@@ -56,32 +56,26 @@ describe('menus selon les rôles (x-roles)', () => {
     expect(link('Modèles de téléphone')).not.toBeInTheDocument();
   });
 
-  it('tableau de bord : nom, rôles traduits, lignes des écrans ouverts, bandeau des écrans à venir', () => {
+  it('tableau de bord : nom, rôles traduits, lignes des écrans ouverts, sans bandeau d’écrans à venir', () => {
     renderWithShell(<Dashboard />, { roles: ['SUPERVISOR'], locale: 'en' });
     expect(screen.getByText('Hello Personne de test')).toBeInTheDocument();
     expect(screen.getByText('Supervisor')).toBeInTheDocument();
     expect(link('Events')).toHaveAttribute('href', '/en/events');
     expect(link('Anomalies')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(/screens are coming soon/);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/coming soon/)).toBeNull();
   });
 });
 
 describe('coque par profil (FR-002)', () => {
-  it('barre latérale noire, groupes du profil, entrées grisées non focalisables', () => {
+  it('barre latérale noire, groupes du profil, écrans non servis masqués', () => {
     const { container } = renderWithShell(<Shell>contenu</Shell>, { roles: ['SUPERVISOR'] });
     const side = sidebar(container);
     expect(side).toHaveClass('bg-shell', 'text-shelltext');
     expect(within(side).getByText('Contrôle')).toBeInTheDocument();
-    // SUP-06 n'a pas d'écran dédié : entrée grisée, pas un lien (SUP-02 est servi par la 14i)
-    const soon = within(side)
-      .getByText('Bracelet : recherche et sortie de liste noire')
-      .closest('[aria-disabled]')!;
-    expect(soon.tagName).toBe('SPAN');
-    expect(soon).toHaveAttribute('aria-disabled', 'true');
-    expect(soon).toHaveAttribute('title', 'Bientôt disponible');
-    expect(soon).not.toHaveAttribute('href');
-    expect(soon).not.toHaveAttribute('tabindex');
-    expect(soon.querySelector('.sr-only')).toHaveTextContent('Bientôt disponible');
+    // SUP-06 n'a pas d'écran dédié : l'entrée est masquée, sans mention « bientôt » (SUP-02 est servi par la 14i)
+    expect(within(side).queryByText('Bracelet : recherche et sortie de liste noire')).toBeNull();
+    expect(within(side).queryByText(/Bientôt/)).toBeNull();
     expect(within(side).queryByRole('link', { name: /Appel d’un stand/ })).toBeNull();
   });
 

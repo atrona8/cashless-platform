@@ -15,8 +15,8 @@ const ROW = 'relative flex items-center gap-2.5 rounded-r px-2.5 py-2 text-sm';
 
 function Entry({ item }: { item: NavItem }) {
   const t = useCommonT();
-  if (item.state === 'soon' || item.state === 'forbidden') {
-    const reason = t(item.state === 'soon' ? 'shell.soon' : 'shell.forbidden');
+  if (item.state === 'forbidden') {
+    const reason = t('shell.forbidden');
     return (
       <li>
         <span
@@ -83,7 +83,8 @@ export function SideNav() {
       <SpaceSwitcher />
       <nav aria-label={t('nav.label')} className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
         {GROUP_ORDER.map((group) => {
-          const rows = items.filter((i) => i.group === group);
+          // Les écrans non servis (état `soon`) ne figurent pas au menu.
+          const rows = items.filter((i) => i.group === group && i.state !== 'soon');
           if (rows.length === 0) return null;
           const title =
             group === 'main'
