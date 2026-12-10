@@ -1,0 +1,38 @@
+[
+  {
+    "screen": "PLT-09",
+    "file": "src/features/sms-account/sms-account-section.tsx",
+    "field": "operator_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOperators",
+    "justification": null
+  },
+  {
+    "screen": "PLT-09",
+    "file": "src/features/sms-account/sms-account-form.tsx",
+    "field": "provider",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "setOperatorSmsAccount",
+    "justification": null
+  },
+  {
+    "screen": "PLT-09",
+    "file": "src/features/sms-account/sms-account-form.tsx",
+    "field": "sender_id",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Nom d'expéditeur ou numéro E.164 propre au prestataire : aucune lecture du contrat n'en donne la liste ; l'API valide le format (422)."
+  },
+  {
+    "screen": "PLT-09",
+    "file": "src/features/sms-account/sms-account-form.tsx",
+    "field": "secret",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Secret du fournisseur de SMS, saisi à la main, en écriture seule : jamais relu ni réaffiché ; l'API le valide (422)."
+  }
+]

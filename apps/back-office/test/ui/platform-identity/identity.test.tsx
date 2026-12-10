@@ -3,6 +3,8 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
+jest.mock('@/features/sms-account/sms-account-section', () => ({ SmsAccountSection: () => null }));
+
 import { screen } from '@testing-library/react';
 import { bffGet } from '@/lib/api/bff-client';
 import { IdentityScreen } from '@/features/platform-identity/identity-screen';

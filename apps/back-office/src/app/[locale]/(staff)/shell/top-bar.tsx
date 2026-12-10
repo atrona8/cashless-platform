@@ -1,4 +1,5 @@
 'use client';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { Breadcrumb } from './breadcrumb';
 import { EventSwitcher } from './event-switcher';
 import { LanguageSwitcher } from './language-switcher';
@@ -9,6 +10,7 @@ export function TopBar() {
       <Breadcrumb />
       <div className="ml-auto flex items-center gap-3.5">
         <EventSwitcher />
+        <NotificationBell />
         <LanguageSwitcher />
       </div>
     </header>
