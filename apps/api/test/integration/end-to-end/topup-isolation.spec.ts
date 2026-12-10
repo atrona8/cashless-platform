@@ -21,6 +21,7 @@ import { send, type TerminalResponse } from '../../support/test-terminal';
 import { ChargebackWorld } from '../chargebacks/chargeback-fixtures';
 import { closeBacklog } from '../webhooks/webhook-fixtures';
 import { MISSION_14K_CONTRACT_OPERATIONS } from '../../support/mission-14k-operations';
+import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
 
 jest.setTimeout(400_000);
 
@@ -35,13 +36,17 @@ function missionOperations(): string[] {
   };
   const ids: string[] = [];
   for (const [path, operations] of Object.entries(contract.paths))
-    if (MISSION_PATH.test(path))
+    // Mission W : le webhook de Meta (GATEWAY, jeton de vérification ou signature) a sa preuve dans la matrice `x-roles`
+    // (`x-roles-cases/psp-webhooks.cases.ts`) et `test/integration/whatsapp/webhook.spec.ts`, pas dans ce balayage.
+    if (MISSION_PATH.test(path) && !path.startsWith('/webhooks/whatsapp'))
       for (const operation of Object.values(operations))
         if (
           typeof operation === 'object' &&
           operation?.operationId &&
           // Mission 14k : `listCashDeposits` partage le chemin des dépôts ; son cas est dans `backoffice-isolation-cases/`.
-          !MISSION_14K_CONTRACT_OPERATIONS.includes(operation.operationId)
+          !MISSION_14K_CONTRACT_OPERATIONS.includes(operation.operationId) &&
+          // Mission 14m : `listBlockedAppWallets` et ses voisines ont leurs preuves dédiées (liste figée).
+          !MISSION_14M_CONTRACT_OPERATIONS.includes(operation.operationId)
         )
           ids.push(operation.operationId);
   return ids.sort();

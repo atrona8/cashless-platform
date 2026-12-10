@@ -1,0 +1,12 @@
+{
+  "title": "Catalogo dei miei punti vendita",
+  "subtitle": "Le categorie e gli articoli di ogni punto vendita del suo commerciante.",
+  "noMerchant": "Nessun commerciante è collegato al suo account: questa schermata non ha nulla da mostrare.",
+  "noEvents": "Il suo commerciante non partecipa ancora ad alcun evento.",
+  "noPos": "Nessun punto vendita per questo evento.",
+  "noOperator": "I punti vendita non possono essere elencati con il suo account.",
+  "event": "Evento",
+  "pos": "Punto vendita",
+  "readOnly": "Catalogo gestito dall'organizzatore: può consultarlo ma non modificarlo.",
+  "managed": "L'organizzatore le ha delegato la gestione di questo catalogo."
+}

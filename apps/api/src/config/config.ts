@@ -1,5 +1,7 @@
 // Configuration lue dans l'environnement (pas de @nestjs/config : aucune dépendance ajoutée).
+import { isAbsolute } from 'node:path';
 import { nodeEnv } from '@cashless/shared-rules';
+import { Secret } from '../psp/secret';
 
 export interface AppConfig {
   port: number;
@@ -200,6 +202,18 @@ export interface AppConfig {
    * démarrer ; la liste `PRODUCTION_ENABLED_SERVICES` (WP10) décide ensuite si le service réel tourne.
    */
   externalModes: ExternalModes;
+  /**
+   * Mode par fournisseur (`PSP_ADAPTER_MODES=STRIPE:real,WAVE:fake`, mission 14n) : l'emporte sur `PSP_ADAPTERS` pour
+   * les fournisseurs listés. HORS PRODUCTION seulement : la variable posée en production refuse le démarrage.
+   */
+  pspProviderModes: Partial<Record<'WAVE' | 'ORANGE_MONEY' | 'PAYDUNYA' | 'STRIPE', ExternalMode>>;
+  /**
+   * Dossier du coffre « fichier » des secrets PSP (`PSP_SECRET_STORE=file` + `PSP_SECRET_FILE_DIR`, mission 14n) :
+   * un JSON par référence, au format du coffre AWS. Hors production seulement ; `null` hors de ce mode.
+   */
+  pspSecretFileDir: string | null;
+  /** Recharge minimale par carte en unités de la devise (`PSP_CARD_MIN_TOPUP_XOF`, entier > 0, défaut 500 ; même règle en production). */
+  pspCardMinTopup: bigint;
   /** Délai d'un appel sortant vers un PSP (`PSP_HTTP_TIMEOUT_MS`, 1 000 à 30 000 ms, défaut 10 000). */
   pspHttpTimeoutMs: number;
   /** Adresses de base des API des PSP (`WAVE_API_BASE`, `PAYDUNYA_API_BASE`, `STRIPE_API_BASE`). */
@@ -210,6 +224,34 @@ export interface AppConfig {
   aws: { region: string; endpoint: string | null };
   /** Copie externe des scellements : seau (`SEAL_COPY_BUCKET`) et rétention (`SEAL_COPY_RETENTION_DAYS`). */
   sealCopy: { bucket: string | null; retentionDays: number };
+  /** WhatsApp (mission W) : compte unique de la plateforme, API Cloud de Meta. Secrets enveloppés, jamais journalisés. */
+  whatsapp: WhatsAppSettings;
+}
+
+/**
+ * Réglages WhatsApp (mission W, `docs/SERVICES-EXTERNES.md` §2.13). Aucune valeur dans le dépôt : tout vient de
+ * l'environnement. Les secrets sont des `Secret` (jamais affichés). Un réglage absent reste `null` : la complétude est
+ * exigée par l'adaptateur réel (à la construction pour le code du festivalier, à l'envoi pour les notifications).
+ */
+export interface WhatsAppSettings {
+  accessToken: Secret | null;
+  phoneNumberId: string | null;
+  /** Identifiant du compte WhatsApp Business (essai : existence des modèles). */
+  wabaId: string | null;
+  /** Identifiant de l'app Meta (essai : validité du jeton par `debug_token`). */
+  appId: string | null;
+  /** Version de la Graph API, épinglée (`v20.0` par défaut). */
+  apiVersion: string;
+  /** Adresse de base : https ; `http://127.0.0.1` ou `http://localhost` hors production seulement. */
+  apiBase: string;
+  /** Secret de l'app : signe les webhooks (`X-Hub-Signature-256`). */
+  appSecret: Secret | null;
+  /** Jeton de vérification de l'abonnement au webhook (GET). */
+  verifyToken: Secret | null;
+  otpTemplate: { name: string | null; lang: string };
+  notifyTemplate: { name: string | null; lang: string };
+  /** Délai d'un appel sortant (`WHATSAPP_HTTP_TIMEOUT_MS`, 1 000 à 15 000 ms, défaut 5 000). */
+  httpTimeoutMs: number;
 }
 
 export type ExternalMode = 'fake' | 'real';
@@ -224,6 +266,11 @@ export interface ExternalModes {
    * `fake` ailleurs).
    */
   deviceKeys?: ExternalMode;
+  /**
+   * Mission W (`WHATSAPP`) : `fake` hors production par défaut ; en production absent = `real` et `fake` posé = refus.
+   * Absent des configurations construites à la main : traité comme `fake` hors production, `real` en production.
+   */
+  whatsapp?: ExternalMode;
 }
 
 export const IOS_APP_ATTEST_ENVIRONMENTS = ['production', 'development'] as const;
@@ -1129,6 +1176,56 @@ function externalMode(env: NodeJS.ProcessEnv, name: string, production: boolean)
   return value;
 }
 
+const PSP_PROVIDER_NAMES = ['WAVE', 'ORANGE_MONEY', 'PAYDUNYA', 'STRIPE'] as const;
+
+/**
+ * `PSP_ADAPTER_MODES` (mission 14n) : `FOURNISSEUR:fake|real` séparés par des virgules. Refusé en production
+ * (tout réel y est la règle, essayé et listé fournisseur par fournisseur : `PRODUCTION_ENABLED_SERVICES`).
+ */
+function pspProviderModesOf(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+): AppConfig['pspProviderModes'] {
+  const raw = env.PSP_ADAPTER_MODES;
+  if (raw === undefined || raw.trim() === '') return {};
+  if (production)
+    throw new Error('PSP_ADAPTER_MODES posé : réglage par fournisseur interdit en production');
+  const modes: AppConfig['pspProviderModes'] = {};
+  for (const part of raw.split(',')) {
+    const [name, mode, ...rest] = part.trim().split(':');
+    if (
+      rest.length > 0 ||
+      !PSP_PROVIDER_NAMES.includes(name as (typeof PSP_PROVIDER_NAMES)[number]) ||
+      (mode !== 'fake' && mode !== 'real')
+    )
+      throw new Error(
+        `PSP_ADAPTER_MODES : « FOURNISSEUR:fake|real » attendu (WAVE, ORANGE_MONEY, PAYDUNYA, STRIPE)`,
+      );
+    const key = name as (typeof PSP_PROVIDER_NAMES)[number];
+    if (modes[key] !== undefined) throw new Error(`PSP_ADAPTER_MODES : ${key} répété`);
+    modes[key] = mode;
+  }
+  return modes;
+}
+
+/** `PSP_SECRET_STORE=file` et `PSP_SECRET_FILE_DIR` (mission 14n) : hors production seulement. */
+function pspSecretFileDirOf(env: NodeJS.ProcessEnv, production: boolean): string | null {
+  const dir = env.PSP_SECRET_FILE_DIR;
+  const file = env.PSP_SECRET_STORE === 'file';
+  if (production && (file || (dir !== undefined && dir !== '')))
+    throw new Error(
+      'PSP_SECRET_STORE=file ou PSP_SECRET_FILE_DIR posé : coffre fichier interdit en production',
+    );
+  if (!file) {
+    if (dir !== undefined && dir !== '')
+      throw new Error('PSP_SECRET_FILE_DIR sans PSP_SECRET_STORE=file');
+    return null;
+  }
+  if (dir === undefined || dir === '' || !isAbsolute(dir))
+    throw new Error('PSP_SECRET_FILE_DIR : chemin absolu obligatoire avec PSP_SECRET_STORE=file');
+  return dir;
+}
+
 /**
  * Adresse de base d'un PSP : `https:` exigé ; hors production, `http://127.0.0.1` ou `http://localhost` permis (faux
  * serveurs de test). Sans identifiants, requête ni fragment ; la barre finale est retirée.
@@ -1227,6 +1324,66 @@ function deviceKeysSettings(
   };
 }
 
+const WHATSAPP_DEFAULT_VERSION = 'v20.0';
+const WHATSAPP_DEFAULT_BASE = 'https://graph.facebook.com';
+const NUMERIC_ID = /^[0-9]{5,30}$/;
+const TEMPLATE_NAME = /^[a-z0-9_]{1,512}$/;
+const TEMPLATE_LANG = /^[a-z]{2}(_[A-Z]{2})?$/;
+
+function optionalSecret(env: NodeJS.ProcessEnv, name: string): Secret | null {
+  const value = env[name];
+  return value === undefined || value === '' ? null : Secret.of(value);
+}
+
+function numericId(env: NodeJS.ProcessEnv, name: string): string | null {
+  const value = env[name];
+  if (value === undefined || value === '') return null;
+  if (!NUMERIC_ID.test(value)) throw new Error(`${name} : identifiant numérique attendu`);
+  return value;
+}
+
+function whatsappTemplate(
+  env: NodeJS.ProcessEnv,
+  nameVar: string,
+  langVar: string,
+): { name: string | null; lang: string } {
+  const name = env[nameVar];
+  const lang = env[langVar];
+  if (name !== undefined && name !== '' && !TEMPLATE_NAME.test(name))
+    throw new Error(`${nameVar} : nom de modèle attendu (minuscules, chiffres, « _ »)`);
+  if (lang !== undefined && lang !== '' && !TEMPLATE_LANG.test(lang))
+    throw new Error(`${langVar} : code de langue attendu (fr, en, pt_BR…)`);
+  return { name: name === undefined || name === '' ? null : name, lang: lang || 'fr' };
+}
+
+/** Réglages WhatsApp (mission W). Valeurs d'environnement seulement ; les secrets ne sortent que par `reveal()`. */
+function whatsappSettings(env: NodeJS.ProcessEnv, production: boolean): WhatsAppSettings {
+  const version = env.WHATSAPP_API_VERSION || WHATSAPP_DEFAULT_VERSION;
+  if (!/^v[0-9]{1,2}\.[0-9]$/.test(version))
+    throw new Error('WHATSAPP_API_VERSION : version de la forme v20.0 attendue');
+  return {
+    accessToken: optionalSecret(env, 'WHATSAPP_ACCESS_TOKEN'),
+    phoneNumberId: numericId(env, 'WHATSAPP_PHONE_NUMBER_ID'),
+    wabaId: numericId(env, 'WHATSAPP_WABA_ID'),
+    appId: numericId(env, 'WHATSAPP_APP_ID'),
+    apiVersion: version,
+    apiBase: pspBase(env, 'WHATSAPP_API_BASE', WHATSAPP_DEFAULT_BASE, production),
+    appSecret: optionalSecret(env, 'WHATSAPP_APP_SECRET'),
+    verifyToken: optionalSecret(env, 'WHATSAPP_VERIFY_TOKEN'),
+    otpTemplate: whatsappTemplate(env, 'WHATSAPP_OTP_TEMPLATE_NAME', 'WHATSAPP_OTP_TEMPLATE_LANG'),
+    notifyTemplate: whatsappTemplate(
+      env,
+      'WHATSAPP_NOTIFY_TEMPLATE_NAME',
+      'WHATSAPP_NOTIFY_TEMPLATE_LANG',
+    ),
+    httpTimeoutMs: optionalInt(env, 'WHATSAPP_HTTP_TIMEOUT_MS', {
+      min: 1000,
+      max: 15000,
+      default: 5000,
+    }),
+  };
+}
+
 /** Réglages des services externes (mission 12b-1, `interfaces.md` §2). Aucun secret : ils vivent dans le coffre. */
 function externalServiceSettings(
   env: NodeJS.ProcessEnv,
@@ -1234,11 +1391,15 @@ function externalServiceSettings(
 ): Pick<
   AppConfig,
   | 'externalModes'
+  | 'pspProviderModes'
+  | 'pspSecretFileDir'
+  | 'pspCardMinTopup'
   | 'pspHttpTimeoutMs'
   | 'pspBases'
   | 'waveDefaultUrls'
   | 'aws'
   | 'sealCopy'
+  | 'whatsapp'
   | 'deviceCaActiveCertSha256'
   | 'deviceCaKeyRef'
   | 'deviceTokenPublicKeysFile'
@@ -1246,12 +1407,16 @@ function externalServiceSettings(
   | 'deviceTokenKeyRef'
   | 'deviceKeysKmsTimeoutMs'
 > {
+  const pspSecretFileDir = pspSecretFileDirOf(env, production);
   const externalModes: ExternalModes = {
     psp: externalMode(env, 'PSP_ADAPTERS', production),
-    pspSecrets: externalMode(env, 'PSP_SECRET_STORE', production),
+    // `file` (hors production) : le coffre est un faux de développement, comme `fake` pour les gardes.
+    pspSecrets:
+      pspSecretFileDir === null ? externalMode(env, 'PSP_SECRET_STORE', production) : 'fake',
     kms: externalMode(env, 'KMS_BACKEND', production),
     sealCopy: externalMode(env, 'SEAL_COPY', production),
     deviceKeys: externalMode(env, 'DEVICE_KEYS', production),
+    whatsapp: externalMode(env, 'WHATSAPP', production),
   };
   const endpoint = env.AWS_ENDPOINT_URL;
   if (production && endpoint !== undefined && endpoint !== '')
@@ -1264,7 +1429,13 @@ function externalServiceSettings(
     throw new Error('SEAL_COPY_BUCKET manquant : seau exigé quand SEAL_COPY=real');
   return {
     externalModes,
+    pspProviderModes: pspProviderModesOf(env, production),
+    pspSecretFileDir,
+    pspCardMinTopup: BigInt(
+      optionalInt(env, 'PSP_CARD_MIN_TOPUP_XOF', { min: 1, max: 100000000, default: 500 }),
+    ),
     ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
+    whatsapp: whatsappSettings(env, production),
     pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
       min: 1000,
       max: 30000,

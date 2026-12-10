@@ -3,8 +3,11 @@
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { AnomaliesModule } from './anomalies/anomalies.module';
+import { MerchantsModule } from './merchants/merchants.module';
 import { ApprovalModule } from './approval/approval.module';
 import { AuditModule } from './audit/audit.module';
+import { OperatorAuditReadModule } from './audit/operator-audit-read.module';
+import { CashierAccessModule } from './identity/cashier-access/cashier-access.module';
 import { ConfigResolverModule } from './configuration/config-resolver.module';
 import { ConfigurationCoreModule } from './configuration/configuration-core.module';
 import { CustomerAuthModule } from './customer-auth/customer-auth.module';
@@ -42,9 +45,12 @@ import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
 import { PayoutsModule } from './payouts/payouts.module';
+import { SaleReversalRequestsModule } from './sale-reversal-requests/sale-reversal-requests.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { StandCallsModule } from './stand-calls/stand-calls.module';
 import { StatementsModule } from './statements/statements.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { WhatsAppWebhookModule } from './whatsapp/whatsapp-webhook.module';
 import { VendorPinModule } from './vendor-pin/vendor-pin.module';
 import { VendorsModule } from './vendors/vendors.module';
 import { MeModule } from './customer-app/me.module';
@@ -101,6 +107,7 @@ import { WorkerRegistry } from './processes/worker';
     CashTopupModule,
     PspTopupsModule,
     WebhooksModule,
+    WhatsAppWebhookModule,
     ChargebacksModule,
     PayoutsModule,
     // Mission 14i (lot WP04) : redevance de la plateforme.
@@ -116,12 +123,20 @@ import { WorkerRegistry } from './processes/worker';
     ClosingModule,
     // Mission 9b (lot WP13) : relevés des parties, relevé du festivalier, export comptable.
     StandCallsModule,
+    // Mission 14m (lot WP03) : demandes d'annulation hors délai (SUP-08).
+    SaleReversalRequestsModule,
+    // Mission 14m (lot WP05) : notifications du personnel (COM-08).
+    NotificationsModule,
     StatementsModule,
     // Mission 11b (lot WP07) : liste et classement des anomalies du back-office.
     AnomaliesModule,
+    MerchantsModule,
     // Mission 14f (lot WP03) : tableau de bord et grand livre de l'app du prestataire.
     OperatorConsoleModule,
     OperatorSettingsModule,
+    // Mission 14m (lot WP09) : audit d'un prestataire par la plateforme (COM-06), code du caissier (ORG-12).
+    OperatorAuditReadModule,
+    CashierAccessModule,
     // Simulation du paiement PSP : développement seulement, absente en production (OP-N121).
     ...devPspSimulationImports(),
   ],

@@ -837,11 +837,11 @@ SELECT lives_ok(format($$SELECT complete_psp_topup(%L, %L, 0)$$, pg_temp.t('34')
 SELECT pg_temp.mkt('74', 'wp7', 'CARD', 4000, 'REF-74');
 SELECT pg_temp.paycard('74', 'fpU');
 CREATE TEMP TABLE cbu AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('74'), 'DSP-U', 1000);
-SELECT pg_temp.wreq('38aa61', pg_temp.wl('wp7'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa61', pg_temp.wl('wp7'), '38e001', '38e002');
 SELECT block_wallet_after_chargeback(pg_temp.wl('wp7'), (SELECT id FROM cbu));
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wp7'), pg_temp.id('38aa61'))), 'CL029',
   'déblocage : demande approuvée avant le blocage : CL029');
-SELECT pg_temp.wreq('38aa62', pg_temp.wl('wp7'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa62', pg_temp.wl('wp7'), '38e001', '38e002');
 SELECT lives_ok(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wp7'), pg_temp.id('38aa62')),
   'déblocage : demande approuvée après le blocage');
 
@@ -994,30 +994,30 @@ SELECT is(pg_temp.code(format($$SELECT block_wallet_after_chargeback(%L, %L)$$, 
 UPDATE wallet SET status = 'ACTIVE' WHERE id = pg_temp.wl('wc11');
 SELECT block_wallet_after_chargeback(pg_temp.wl('wc11'), (SELECT id FROM cbl));
 -- Demandes : ancienne (avant la contestation), autre portefeuille, autre action, rôle insuffisant, B.
-SELECT pg_temp.wreq('38aa51', pg_temp.wl('wc11'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa51', pg_temp.wl('wc11'), '38e001', '38e002');
 -- Nouvelle contestation APRÈS la demande : la demande ancienne ne débloque plus.
 CREATE TEMP TABLE cbm AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('64'), 'DSP-M', 1000);
 SELECT block_wallet_after_chargeback(pg_temp.wl('wc11'), (SELECT id FROM cbm));
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa51'))), 'CL029',
   'déblocage : demande antérieure à la dernière contestation : CL029');
-SELECT pg_temp.wreq('38aa52', pg_temp.wl('wc10'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa52', pg_temp.wl('wc10'), '38e001', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa52'))), 'CL023',
   'déblocage : demande d''un autre portefeuille : CL023');
-SELECT pg_temp.wreq('38aa53', pg_temp.wl('wc11'), '38f101', '38f102', 'PAYOUT');
+SELECT pg_temp.wreq('38aa53', pg_temp.wl('wc11'), '38e001', '38e002', 'PAYOUT');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa53'))), 'CL023',
   'déblocage : demande d''une autre action : CL023');
-SELECT pg_temp.wreq('38aa54', pg_temp.wl('wc11'), '38f101', NULL);
+SELECT pg_temp.wreq('38aa54', pg_temp.wl('wc11'), '38e001', NULL);
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa54'))), 'CL023',
   'déblocage : demande non approuvée : CL023');
-SELECT pg_temp.wreq('38aa55', pg_temp.wl('wc11'), '38e004', '38f102');
+SELECT pg_temp.wreq('38aa55', pg_temp.wl('wc11'), '38e004', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa55'))), 'CL023',
-  'déblocage : auteur sans rôle ORGANIZER_ADMIN : CL023');
-SELECT pg_temp.wreq('38aa56', pg_temp.wl('wc11'), '38e001', '38e002');
+  'déblocage : auteur sans rôle OPERATOR_ADMIN : CL023');
+SELECT pg_temp.wreq('38aa56', pg_temp.wl('wc11'), '38f101', '38f102');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa56'))), 'CL023',
-  'déblocage : deux OPERATOR_ADMIN (pas l''organisateur) : CL023');
+  'déblocage : deux ORGANIZER_ADMIN (pas l''administrateur du prestataire, mission 14m) : CL023');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa99'))), 'P0002',
   'déblocage : demande inconnue : P0002');
-SELECT pg_temp.wreq('38aa57', pg_temp.wl('wc11'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa57', pg_temp.wl('wc11'), '38e001', '38e002');
 SELECT pg_temp.sb();
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc11'), pg_temp.id('38aa57'))), 'P0002',
   'déblocage : demande d''un autre prestataire : P0002');
@@ -1034,7 +1034,7 @@ SELECT pg_temp.mkt('65', 'wc9', 'CARD', 6000, 'REF-65');
 SELECT pg_temp.paycard('65', 'fpG');
 CREATE TEMP TABLE cbo AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('65'), 'DSP-O', 1000);
 UPDATE wallet SET status = 'BLOCKED' WHERE id = pg_temp.wl('wc9');
-SELECT pg_temp.wreq('38aa58', pg_temp.wl('wc9'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa58', pg_temp.wl('wc9'), '38e001', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc9'), pg_temp.id('38aa58'))), 'CL029',
   'déblocage : portefeuille bloqué pour une autre cause : CL029');
 -- Défaut de 0038 corrigé par 0039 : une contestation sur un portefeuille DÉJÀ bloqué pour une autre
@@ -1047,7 +1047,7 @@ SELECT is((SELECT blocked_at IS NULL FROM psp_chargeback WHERE psp_chargeback_id
   'autre cause : blocked_at reste vide');
 SELECT lives_ok(format($$SELECT block_wallet_after_chargeback(%L, %L)$$, pg_temp.wl('wc9'), (SELECT id FROM cbo)),
   'autre cause : rejeu du blocage sans effet');
-SELECT pg_temp.wreq('38aa59', pg_temp.wl('wc9'), '38f101', '38f102');
+SELECT pg_temp.wreq('38aa59', pg_temp.wl('wc9'), '38e001', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('wc9'), pg_temp.id('38aa59'))), 'CL029',
   'autre cause + contestation : le déblocage par contestation est refusé (CL029)');
 SELECT is((SELECT status FROM wallet WHERE id = pg_temp.wl('wc9')), 'BLOCKED',
@@ -1071,7 +1071,7 @@ SELECT pg_temp.paycard('81', 'fpH');
 CREATE TEMP TABLE cbp AS SELECT psp_chargeback_id AS id FROM record_chargeback(pg_temp.t('81'), 'DSP-CP', 1000);
 UPDATE wallet SET status = 'BLOCKED' WHERE id = pg_temp.wl('we1');
 SELECT block_wallet_after_chargeback(pg_temp.wl('we1'), (SELECT id FROM cbp));
-SELECT pg_temp.wreq('38ab01', pg_temp.wl('we1'), '38f101', '38f102');
+SELECT pg_temp.wreq('38ab01', pg_temp.wl('we1'), '38e001', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('we1'), pg_temp.id('38ab01'))), 'CL029',
   'perte puis contestation : déblocage par contestation refusé (CL029)');
 SELECT is((SELECT status FROM wallet WHERE id = pg_temp.wl('we1')), 'BLOCKED', 'perte puis contestation : reste BLOCKED');
@@ -1087,7 +1087,7 @@ SELECT is((SELECT status || ':' || other_block FROM wallet WHERE id = pg_temp.wl
 UPDATE wallet SET status = 'BLOCKED' WHERE id = pg_temp.wl('we2');
 SELECT is((SELECT other_block FROM wallet WHERE id = pg_temp.wl('we2')), true,
   'contestation puis perte : l''autre cause est enregistrée (même statut BLOCKED réécrit)');
-SELECT pg_temp.wreq('38ab02', pg_temp.wl('we2'), '38f101', '38f102');
+SELECT pg_temp.wreq('38ab02', pg_temp.wl('we2'), '38e001', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('we2'), pg_temp.id('38ab02'))), 'CL029',
   'contestation puis perte : déblocage par contestation refusé (CL029)');
 SELECT is((SELECT status FROM wallet WHERE id = pg_temp.wl('we2')), 'BLOCKED', 'contestation puis perte : reste BLOCKED');
@@ -1111,7 +1111,7 @@ SELECT block_wallet_after_chargeback(pg_temp.wl('we3'), (SELECT id FROM cbs));
 SELECT block_wallet_after_chargeback(pg_temp.wl('we3'), (SELECT id FROM cbv));
 SELECT is((SELECT count(*)::int FROM psp_chargeback WHERE psp_chargeback_id IN ((SELECT id FROM cbs), (SELECT id FROM cbv))
              AND wallet_blocked), 0, 'cause tierce puis deux contestations : aucune marquée');
-SELECT pg_temp.wreq('38ab03', pg_temp.wl('we3'), '38f101', '38f102');
+SELECT pg_temp.wreq('38ab03', pg_temp.wl('we3'), '38e001', '38e002');
 SELECT is(pg_temp.code(format($$SELECT unblock_wallet(%L, %L)$$, pg_temp.wl('we3'), pg_temp.id('38ab03'))), 'CL029',
   'cause tierce puis deux contestations : déblocage par contestation refusé (CL029)');
 SELECT is((SELECT status FROM wallet WHERE id = pg_temp.wl('we3')), 'BLOCKED', 'cause tierce puis deux contestations : reste BLOCKED');

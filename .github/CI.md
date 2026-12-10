@@ -71,6 +71,15 @@ Sous Windows (Git Bash), ne pas `source tools/dev-db/env.sh` dans le shell qui l
 la variable `PERL5LIB` traverse `cmd.exe`, revient sous la forme `C:/…`, et Perl la coupe sur `:` (`pg_prove` ne
 trouve plus ses modules). Chaque script npm source `env.sh` lui-même.
 
+## Mission back-office-ecrans-restants (14m, lot WP15, 2026-12-10)
+
+Variables nouvelles (job et poste local) : `CASHLESS_NOTIFIER_PASSWORD` (mot de passe du rôle `cashless_notifier`, posé par
+`post-roles.sql` ; `migrate` le refuse absent en production ; valeur de test `cashless_notifier_ci` dans
+`ledger-tests.yml`, `cashless_notifier_local` dans `tools/dev-db/env.sh`) et `DATABASE_URL_NOTIFIER` (chaîne du processus
+`notifier`, obligatoire en production). `CASHIER_CODE_HMAC_KEY` (code d'activation du caissier) et `NOTIFIER_BACKOFFICE_URL`
+(lien des messages) ont une valeur de test hors production et sont refusées en production si absentes ou de test ; voir
+`docs/SERVICES-EXTERNES.md` § 2.24.
+
 ## Mission terminaux-paiement-en-ligne (lot WP14, 2026-10-26)
 
 Étape ajoutée au workflow, **après** la passe parallèle (`SKIP_LATENCY=1 npm test`) et les autres mesures, aucune

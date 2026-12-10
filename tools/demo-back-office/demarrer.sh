@@ -12,7 +12,7 @@
 #   - back-office compilé sur http://localhost:3100 (`next build` puis `next start`, sessions en mémoire).
 #
 # Il ne touche JAMAIS à l'API partagée (exports/cashless-api-main, port 80, base 5434, ngrok) ni à `cashless_test`.
-# Les données de démonstration sont celles de tools/demo-data (gardes `seed-guard.ts` et `seed-14i-guard.ts` :
+# Les données de démonstration sont celles de tools/demo-data (gardes `seed-guard.ts`, `seed-14i-guard.ts` et `seed-14m-guard.ts` :
 # refus en production). Comptes : voir exports/keycloak/README.md.
 set -euo pipefail
 
@@ -89,6 +89,7 @@ if [ "$SEMER" = 1 ]; then
     node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-backoffice-demo.ts
     node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-platform-demo.ts
     node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-14i-demo.ts
+    node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-14m-demo.ts
   } >"$LOGS/seed.log" 2>&1 || { echo "Semis en échec : $LOGS/seed.log" >&2; exit 1; }
 fi
 

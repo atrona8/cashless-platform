@@ -1,0 +1,6 @@
+{
+  "title": "Conto transitorio",
+  "zero": "A zero",
+  "nonzero": "Diverso da zero: da esaminare",
+  "hint": "Conto {account} al {date}"
+}

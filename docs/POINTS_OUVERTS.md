@@ -284,6 +284,24 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N300 | Back-office 14k : **plafond du relais relevé à 256 Kio pour la seule opération `importDeviceJournal`** (SUP-04, 16 Kio ailleurs) ; risque de déni de service sur le relais du back-office (ADR-331) | Non | Non | Mission de recette (13) ou mission du relais (à proposer) : import par flux ou dépôt direct |
 | OP-N301 | Back-office 14k : **devise du plafond de remboursement en espèces au niveau prestataire** (WP12) : aucune source de devise au contrat à ce niveau ; le montant est saisi en unités mineures de la devise de chaque événement | Non | Non | Un champ de devise au contrat ou une règle explicite (décision du porteur) |
 | OP-N302 | Back-office 14k (WP20) : **règles de l'API recopiées dans l'écran sans garde de dérive** (15 lignes « API » de `approvals/action-roles.ts`), droits à versement lus sur une page, `lotGate` sous filtre de statut, historique des attributions retirées non affiché ; l'API reste juge, aucun droit élargi | Non | Non | Test de dérive contre `apps/api` (source unique des règles, avec la source unique de la 14f) ; pagination complète |
+| OP-N303 | Back-office 14m : **annulation hors délai décidée par un seul `SUPERVISOR` réauthentifié**, sans plafond ni seconde validation (SUP-08, ADR-333) | Non | Non | Aucune : écart accepté (tests de borne : intégration `sale-reversal-requests`, pgTAP) |
+| OP-N304 | Back-office 14m : **déblocage d'un portefeuille réservé à deux `OPERATOR_ADMIN`**, `ORGANIZER_ADMIN` perd le droit (renforce) ; tests et écrans figés à adapter (OPE-14, ADR-334) | Non | Non | Sans objet (renforcement ; tests de borne : API, base, dérive WP14) |
+| OP-N305 | Back-office 14m : **anneau de clés SMTP/SMS copié dans le processus `notifier`** : secret plus exposé (COM-08, ADR-335) | Non | Non | Mission à proposer : secrets d'envoi sous KMS (comme ADR-322) |
+| OP-N306 | Back-office 14m : **secret SMS scellé par l'anneau SMTP**, sans KMS ; même dette qu'ADR-322 (PLT-09, ADR-336) | Non | Non | Mission à proposer : KMS pour les secrets d'envoi |
+| OP-N307 | Back-office 14m : **compte SMS réglé par la plateforme** et non par le prestataire (écart à la SPEC 2.0, modifie ADR-288) (PLT-09, ADR-336) | Non | Non | Décision du porteur (retour au prestataire) ; test de borne : seul `PLATFORM_ADMIN` écrit |
+| OP-N308 | Back-office 14m : **SMS comme canal des rappels** (absent de la SPEC 2.0, modifie ADR-306) ; contenu minimal sans donnée de festivalier ; fournisseur réel à choisir (COM-08, ADR-335) | Non | Non | Choix du fournisseur par le porteur ; adaptateur réel (faux refusé en production) |
+| OP-N309 | Back-office 14m : **lecture de l'audit d'un prestataire par la plateforme** (COM-06, ADR-337) ; la trace est imposée par le code, pas par la base | Non | Non | Aucune : écart accepté (tests : sans motif 422, sans réauthentification 401, jamais sans trace) |
+| OP-N310 | Back-office 14m : **lectures élargies** : versements et administrateurs du commerçant, solde du compte d'attente, file SUP-08 lue par l'organisateur et le prestataire, agrégats de la plateforme (ADR-338) | Non | Non | Aucune : écart accepté (tests de borne : isolement par opération) |
+| OP-N311 | Back-office 14m : **code d'activation du caissier** (secret d'authentification nouveau, empreinte HMAC à clé dédiée) ; activation, PIN et session à la mission E (ORG-12, ADR-339) | Non | Non | Mission E (activation) ; test : code absent des journaux, de l'audit et des réponses rejouées |
+| OP-N312 | Back-office 14m : **livraison « au moins une fois »** des e-mails et SMS (doublon possible après un plantage entre envoi et marquage) ; limite sans affaiblissement de sécurité (COM-08, ADR-335) | Non | Non | Mission à proposer : envoi idempotent côté fournisseur |
+| OP-N313 | Back-office 14m : **aucun adaptateur SMS réel** : en production, tout processus qui charge `SmsModule` (le `notifier` **et l'API publique**) refuse de démarrer tant qu'aucun adaptateur réel n'a d'essai consigné ; `sms.operator` hors `PRODUCTION_ENABLED_SERVICES` (règle 2 ; COM-08, PLT-09, ADR-340) | Non | **Oui** | Choix du fournisseur par le porteur, adaptateur réel essayé (compte rendu sous `docs/essais/`), puis ajout de `sms.operator` à `PRODUCTION_ENABLED_SERVICES` par une PR relue par une personne ; test : `apps/api/test/unit/notifier/notifier-production.spec.ts` |
+| OP-N314 | Back-office 14m : **coffre SMS** (PLT-09, ADR-336, ADR-340) : (a) renforcement de WP02 **non applicable** : `cashless_platform` relit `secret_sealed` (l'essai ouvre le secret pour l'envoyer), le SELECT n'est pas restreint par colonnes ; parade : secret seulement scellé (`enc:v1:`), jamais rendu ; (b) l'essai SMS s'envoie **sous le verrou de ligne** du compte (verrou long avec un fournisseur lent) ; (c) `SmsVaultError` à l'ouverture remonte en 500 générique | Non | Non tant que le fournisseur réel n'existe pas | Avec l'adaptateur réel (OP-N313) : fonction `SECURITY DEFINER` d'ouverture ou d'envoi (restreint le SELECT), envoi hors verrou, code d'erreur dédié ; tests de borne : `consignation-14m.spec.ts` (bloc OP-N314), `sms-vault.spec.ts` |
+| OP-N315 | Back-office 14m : **limites fonctionnelles du `notifier`** (COM-08, ADR-340) : le lien des messages mène à l'écran des notifications (`delivery_job` sans `event_id`, pas à l'écran de clôture) ; langue `fr` seule (aucune préférence en base) ; aucune sécurité affaiblie | Non | Non | Mission à proposer : `event_id` sur la livraison et préférence de langue par personne ; test de borne : `apps/api/test/unit/notifier/messages.spec.ts` et `consignation-14m.spec.ts` |
+| OP-N316 | Mission W : **état de la chaîne du code en mémoire du processus** (ADR-229) : un accusé `delivered` ou `read` reçu par un AUTRE processus de l'API que celui qui a envoyé le code n'arrête pas la minuterie ; la bascule vers le SMS principal part à 10 s malgré un message remis (un code de plus, jamais un code perdu) ; aucune sécurité affaiblie (ADR-342) | Non | Non | Mission à proposer : accusés partagés (base ou bus) ; test de borne : `apps/api/test/integration/invariants-cloture/consignation-w.spec.ts` |
+| OP-N317 | Mission W : **jeton d'accès WhatsApp de longue durée en variable d'environnement** (`WHATSAPP_ACCESS_TOKEN`, jeton d'utilisateur système), sans coffre ni rotation automatique ; secret plus exposé que dans un coffre (comme `SMTP_KEYRING`, ADR-322) ; jamais journalisé ni rendu (ADR-342) | Non | Non | Mission d'hébergement (coffre de secrets) ; tests : `whatsapp-production.spec.ts`, `whatsapp-adapter.spec.ts` |
+| OP-N318 | Mission W : **numéro de test du compte développeur Meta** : destinataires à déclarer chez Meta, modèles à faire approuver, débit limité ; aucun message de production tant que `whatsapp` n'est pas dans `PRODUCTION_ENABLED_SERVICES` (aucun essai réel consigné) (ADR-342) | Non | **Oui** (WhatsApp réel) | Essai réel `npm run essai -w @cashless/api -- whatsapp` consigné sous `docs/essais/whatsapp.json`, puis ajout de `whatsapp` à la liste par une PR relue par une personne ; test : `production-enabled.spec.ts`, `whatsapp-production.spec.ts` |
+| OP-N319 | Mission W : **livraison « au moins une fois » des notifications WhatsApp** et **corps bruts des statuts conservés 30 jours** (`whatsapp_webhook_receipt`, numéros de destinataires dans le corps, purge bornée à chaque réception) (ADR-343) | Non | Non | Mission à proposer : envoi idempotent ; purge planifiée ; test de borne : `webhook.spec.ts` (rétention), `consignation-w.spec.ts` |
+| OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du prestataire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4686,3 +4704,66 @@ permise, sans alarme :
 
 Levée : test de dérive lisant les règles de `apps/api` (à rattacher à la source unique prévue après la 14f), pagination
 complète des droits. Report : `PRD.md` (mission 14k) et `PROMPTS-A-ENVOYER.md` (mission 14m).
+
+### OP-N303 à OP-N312 — Back-office 14m : écrans restants (10 décembre 2026)
+
+Mission 14m `back-office-ecrans-restants-01M9EW0F` (WP01). Décrits par **ADR-332 à ADR-339**, tous **acceptés par le porteur
+avant le code** (plan du 10/12/2026). Le tableau d'index ci-dessus donne le risque et la levée de chacun ; un test de
+borne est prévu pour chaque écart (chemins dans l'ADR correspondant) ; les lots d'API les écrivent.
+
+- **OP-N303** SUP-08 (ADR-333) ; **OP-N304** OPE-14, renforce (ADR-334) ; **OP-N305** et **OP-N308** COM-08, `notifier` et SMS
+  (ADR-335) ; **OP-N306** et **OP-N307** PLT-09 (ADR-336) ; **OP-N309** COM-06 (ADR-337) ; **OP-N310** lectures (ADR-338) ;
+  **OP-N311** ORG-12 (ADR-339) ; **OP-N312** livraison au moins une fois (ADR-335).
+- **Fichiers à faire relire par une personne** (l'agent qui a écrit le code ne vaut pas relecture indépendante) : migrations
+  `0116` à `0120`, `post-roles.sql` § 22, `roles.sql`, `assert_reversible`, `unblock_wallet` ; `notifier/` et `sms-vault.ts` ;
+  `identity/cashier-access/*` ; `audit/operator-audit-read.*` ; `organization/platform/platform-overview.*` ;
+  `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json`. Levé par : relecture avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m).
+
+### OP-N313 à OP-N315 — Back-office 14m : compléments de consignation (10 décembre 2026, WP15)
+
+Décrits par **ADR-340**, relevés par les relectures de WP06, WP07 et WP09. **Écarts déjà acceptés au plan** : aucun ; ce sont
+des limites constatées au code, consignées ici avec leur borne (règle 3) ; aucun n'élargit un droit.
+
+- **OP-N313, bloque la production.** Aucun adaptateur SMS réel n'existe : seul `FakeSmsSender`. Le faux est refusé en
+  production (règle 2, `notifier-production.spec.ts`) et, comme `SmsModule` est chargé par l'API publique, **l'API
+  publique refuse elle aussi de démarrer en production** tant qu'aucun adaptateur réel n'a d'essai consigné. **À signaler au
+  porteur : point ouvert bloquant pour toute mise en production.**
+- **OP-N314.** Voir le tableau d'index : SELECT de `secret_sealed` non restreint, essai SMS envoyé sous verrou de ligne,
+  `SmsVaultError` en 500. Le secret n'est jamais rendu ni journalisé.
+- **OP-N315.** Lien vers l'écran des notifications, langue `fr` seule.
+- **Variables de déploiement nouvelles** (reportées dans `docs/SERVICES-EXTERNES.md` § 2.24 et `.github/CI.md`) :
+  `CASHIER_CODE_HMAC_KEY`, `CASHLESS_NOTIFIER_PASSWORD`, `DATABASE_URL_NOTIFIER`, `NOTIFIER_BACKOFFICE_URL`.
+- **Renforcements faits, sans dette** : mot de passe géré du rôle `cashless_notifier` (`CASHLESS_NOTIFIER_PASSWORD`,
+  `migrate` refusé en production sans lui) ; migration `0121` (le rappel « étape suivante possible » suit toutes les
+  conditions de `set_event_status`, et un bail expiré à la 5e tentative passe en `FAILED`) ; empreinte du code du caissier liée
+  à la personne (ADR-339).
+- **Fichiers à faire relire par une personne** (complète la liste d'OP-N303 à OP-N312) : `migrations/0121_reminders_fixes.sql`,
+  `packages/ledger-sql/src/migrate.ts` (mot de passe du rôle), `apps/api/src/operator-settings/sms/sms-account.repository.ts`
+  et `sms-account.service.ts` (ouverture du secret), `apps/api/src/identity/cashier-access/cashier-code.ts` (empreinte
+  HMAC). Levé par : relecture avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m ; missions héritières : E, hébergement, recette).
+
+### OP-N316 à OP-N320 — Mission W : WhatsApp réel par l'API Cloud de Meta (10 décembre 2026)
+
+Décrits par **ADR-341** (décision), **ADR-342** (limites) et **ADR-343** (migration 0122). **Écart de sécurité** : aucun
+affaiblissement n'est codé ; limites constatées avec leur borne.
+
+- **OP-N316.** Accusés de réception en mémoire du processus (voir le tableau d'index).
+- **OP-N317.** Jeton de longue durée en variable d'environnement.
+- **OP-N318.** Numéro de test, modèles à approuver ; `whatsapp` hors `PRODUCTION_ENABLED_SERVICES` : **bloque l'envoi réel en
+  production** (le réel est refusé au démarrage).
+- **OP-N319.** Livraison « au moins une fois », corps des statuts conservés 30 jours.
+- **OP-N320.** OP-N313 reste ouvert : le SMS est toujours factice.
+- **Variables nouvelles** (reportées dans `docs/SERVICES-EXTERNES.md` § 2.13) : `WHATSAPP`, `WHATSAPP_ACCESS_TOKEN`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID`, `WHATSAPP_APP_ID`, `WHATSAPP_API_VERSION`, `WHATSAPP_API_BASE`,
+  `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_OTP_TEMPLATE_LANG`,
+  `WHATSAPP_NOTIFY_TEMPLATE_NAME`, `WHATSAPP_NOTIFY_TEMPLATE_LANG`, `WHATSAPP_HTTP_TIMEOUT_MS`.
+- **Fichiers à faire relire par une personne** : `packages/ledger-sql/migrations/0122_whatsapp_channel.sql` et la section 23 de
+  `post-roles.sql` (fonctions `SECURITY DEFINER`, droits), `apps/api/src/whatsapp/whatsapp-signature.ts` et
+  `whatsapp-webhook.service.ts` (cryptographie, route publique), `whatsapp-client.ts` (secret, journaux). Levé par : relecture
+  avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission W ; missions héritières : hébergement, mission SMS).

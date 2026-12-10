@@ -40,9 +40,10 @@ const radio = (name: string) => screen.getByRole('radio', { name: new RegExp(`^$
 const SAVE = 'Enregistrer le mode';
 
 describe('mode de l app festivalier (OPE-06)', () => {
-  it('quatre cartes, valeur courante « Aucun usage » par défaut, bandeau sans effet avant la mission H', async () => {
+  it('quatre cartes, valeur courante « Aucun usage » par défaut, aucune mention de chantier', async () => {
     renderWithShell(<AppModeScreen />, OPERATOR);
-    await screen.findByText(/sans effet avant la mission H/);
+    await screen.findByText('Aucun usage');
+    expect(screen.queryByText(/mission H/)).toBeNull();
     expect(screen.getAllByRole('radio')).toHaveLength(4);
     expect(radio('Aucun usage')).toBeChecked();
     expect(get).toHaveBeenCalledWith('listOperatorConfigVersions', expect.anything());

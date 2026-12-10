@@ -47,6 +47,8 @@ env:
   CASHLESS_SNAPCONTENT_PASSWORD: cashless_snapcontent_ci
   CASHLESS_SNAPSIGN_PASSWORD: cashless_snapsign_ci
   CASHLESS_MAINT_PASSWORD: cashless_maint_ci
+  CASHLESS_NOTIFIER_PASSWORD: cashless_notifier_ci
+  DATABASE_URL_NOTIFIER: postgres://cashless_notifier:cashless_notifier_ci@localhost:5432/cashless_test
   DATABASE_URL_TAGKEYS: postgres://cashless_tagkeys:cashless_tagkeys_ci@localhost:5432/cashless_test
   DATABASE_URL_PERSO: postgres://cashless_perso:cashless_perso_ci@localhost:5432/cashless_test
   DATABASE_URL_TAGCHECK: postgres://cashless_tagcheck:cashless_tagcheck_ci@localhost:5432/cashless_test
@@ -296,9 +298,10 @@ jobs:
         run: npm test -w @cashless/gateway -- --runInBand --forceExit
 
       - name: Suites pgTAP (référence, scénario, S21, suites du dépôt dont celles des terminaux)
-        # Délai du test « statistiques absentes » (mission 7) : 15 s en CI, 5 s en local (porteur, 20/11/2026).
+        # Délai du test « statistiques absentes » (mission 7) : 30 s en CI (coupure du rôle réel ; 15 s du 20/11 au
+        # 10/12/2026, dépassés 3 fois sur 4 sur la PR #53 pour 0,4 s mesurée en local), 5 s en local.
         env:
-          PGOPTIONS: '-c cashless.no_stats_timeout=15s'
+          PGOPTIONS: '-c cashless.no_stats_timeout=30s'
         run: npm run test:pgtap -w @cashless/ledger-sql
 
       # Intégration en HTTPS réel (terminal de test, identité réelle) comprise : certificats générés

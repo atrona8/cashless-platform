@@ -258,6 +258,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   consignées : OP-N185, OP-N186, OP-N187, OP-N188, OP-N189, OP-N190, OP-N191, OP-N192, OP-N193, OP-N194, OP-N195, OP-N196, OP-N197, OP-N198 ; OP-N194 levé avant la fusion.
 
 ### 2.8 Argent réel : PSP, caisses, rapprochements, versements (§11)
+
+> **Recharge minimale par carte : 500 XOF** (décision du porteur du 10/12/2026, mission 14n ; Stripe refuse moins de 0,50 USD). Réglable par `PSP_CARD_MIN_TOPUP_XOF` (entier > 0, même règle en production) ; refus `422 VALIDATION_FAILED` (champ `amount`) avant tout appel au PSP. Wave et Orange Money : montant > 0 comme avant. Aucun code ajouté au contrat.
 - **Conversion en UV sur un compte de la plateforme** (besoin du porteur du 02/12/2026, mission J) : tout achat d'UV
   (guichet, app, PSP) crédite un compte de la plateforme, puis une écriture de conversion explicite échange l'argent
   reçu contre des UV (taux fixe 1 UV = 1 FCFA, ADR-275 ; la base reste en XOF). La plateforme est l'émetteur des UV et
@@ -407,6 +409,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   S3 Object Lock (copie des scellements). (§1.2, §13)
 - PSP : Wave Business, Orange Money, PayDunya, Stripe (webhooks signés, relevés). (§11.1)
 - Envoi des codes à usage unique : WhatsApp puis deux fournisseurs SMS (fournisseurs à choisir sur devis). (§8.5, ADR-66)
+  **WhatsApp choisi le 10/12/2026** : API Cloud de Meta (compte développeur du porteur), compte unique de la
+  plateforme, pour les codes du festivalier et les notifications COM-08 ; accusés par webhook signé (mission W).
 - Serveur d'identité OIDC pour l'authentification du personnel et les jetons d'approbation ; produit à choisir. (§3.2, §10.3)
 - Banque (virements, relevés), fournisseur d'impression des bracelets (fichier de commande, correspondance code ↔ UID). (§7.8, §11)
 - Passerelle locale sur site (mini-PC, Docker) : V2, désactivée en V1 (ADR-304). (§9.7)
@@ -874,7 +878,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
-- **Back-office, écrans manquants et partiels restants (mission 14m, décisions du porteur du 09/12/2026, à démarrer après la fusion de la 14k)** :
+- **Back-office, écrans manquants et partiels restants, back-office complet (mission 14m `back-office-ecrans-restants-01M9EW0F`, décisions du porteur du 09/12 et du 10/12/2026)** :
   (1) **Notifications (COM-08)** : rappels de clôture et escalades seulement (maquette v2.1) ; cloche, liste, lu ou non lu
   par personne, **plus e-mail et SMS** ; e-mail par les réglages d'e-mail existants du prestataire, SMS selon le compte SMS
   par prestataire (point 7) ; deux opérations à ajouter au contrat (lecture des notifications de la personne, marquage
@@ -897,10 +901,36 @@ ADR des patchs renumérotés 243 à 306. Puis :
   statut, date), jamais ceux des autres ; **élargissement de lecture accepté au cadrage** : ADR et test d'isolement ;
   (7) **Partiels** : compte SMS par prestataire (PLT-09, OP-N287, requis par le point 1) ; agrégats de la vue plateforme
   (PLT-01 : contrôles en cours, redevance, lecture agrégée à ajouter) ; tuile du solde du compte d'attente des anomalies
-  (ORG-15, lecture à ajouter). Restent rattachés ailleurs : OPE-12 (mission H), COM-06 lecture croisée de l'audit
-  (mission P), ORG-12 code d'activation (mission E). Contraintes communes : contrat élargi par ajouts rétrocompatibles
+  (ORG-15, lecture à ajouter) ;
+  (8) **Back-office complet (décision du porteur du 10/12/2026)** : la 14m sert aussi COM-06 (lecture croisée de
+  l'audit par la plateforme, part écran de la mission P), OPE-12 (liaisons et remboursements de l'app, part écran de la
+  mission H) et ORG-12 (code d'activation du caissier, part écran de la mission E), **avec la seule partie serveur
+  strictement nécessaire à ces écrans** ; le reste de E, H et P reste dans ces missions (à recadrer au specify si une
+  part serveur s'avère indissociable). Ces ajouts portent des écarts de sécurité possibles (accès de la plateforme aux
+  données d'un prestataire, connexion du personnel) : soumis au porteur au specify, avant code ;
+  (9) **Restes de la revue post-fusion de la 14k** : test de dérive des règles de l'API recopiées par l'écran et
+  pagination complète des droits à versement (OP-N302) ; lecture de toutes les pages des configurations de paiement
+  actives au choix de l'événement ; inventaire des champs étendu à tout le back-office (`src/components`, `src/app`,
+  tout composant de saisie) ; tous les dialogues faits main passent par le piège de focus commun, avec une garde.
+  Contraintes communes : contrat élargi par ajouts rétrocompatibles
   (`contract-baseline.json` avec décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des
   champs, accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code (règle du porteur du 13/10/2026).
+  **Consignation de la 14m (WP15, règle 3 de `CLAUDE.md`)** : écarts **OP-N303 à OP-N312** (ADR-332 à ADR-339) et
+  **OP-N313 à OP-N315** (ADR-340), chacun avec son test de borne (`consignation-14m.spec.ts`). Décisions : annulation hors
+  délai décidée par une seule personne du personnel réauthentifiée (OP-N303, 09/12) ; déblocage à deux `OPERATOR_ADMIN`
+  (OP-N304) ; processus `notifier` avec copie de l'anneau de clés (OP-N305, OP-N308) ; secret SMS scellé par l'anneau SMTP,
+  sans KMS (OP-N306, OP-N307) ; lecture de l'audit d'un prestataire par la plateforme (OP-N309) ; lectures élargies
+  (OP-N310) ; code d'activation du caissier (OP-N311) ; livraison « au moins une fois » (OP-N312). **Point ouvert bloquant
+  pour la production (OP-N313)** : aucun adaptateur SMS réel, donc tout processus qui charge `SmsModule`, API publique
+  comprise, refuse de démarrer en production tant qu'un adaptateur réel n'a pas d'essai consigné (fournisseur à choisir par le
+  porteur). Limites : secret SMS relu par `cashless_platform` et essai envoyé sous verrou de ligne (OP-N314) ; lien des messages
+  vers l'écran des notifications, langue `fr` seule (OP-N315). Renforcements faits, sans dette : mot de passe géré de
+  `cashless_notifier`, migration `0121`, empreinte du code du caissier liée à la personne. **Reports** : mission E
+  (activation du caissier : recherche par `user_id`, comparaison à temps constant, limite d'essais en base (`attempts`),
+  un seul code ouvert de 72 h ; aucune limite d'essais n'est codée en 14m), mission H (OPE-12 et portefeuilles hors
+  événement), mission d'hébergement (KMS des secrets d'envoi, OP-N305, OP-N306, OP-N314), mission de recette (fournisseur SMS
+  réel, relecture native). Variables de déploiement nouvelles : `CASHIER_CODE_HMAC_KEY`, `CASHLESS_NOTIFIER_PASSWORD`,
+  `DATABASE_URL_NOTIFIER`, `NOTIFIER_BACKOFFICE_URL`.
 - **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14k-14l, dans `main` le 09/12/2026) : la portée d'un
   rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
   lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
@@ -908,6 +938,38 @@ ADR des patchs renumérotés 243 à 306. Puis :
   prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,
   les écritures et les écrans touchés par C, F et G ensuite.
+- **14n. Finition de la démonstration (décisions du porteur du 10/12/2026, après la 14m, avant la démo sur AWS)** :
+  (1) **noms réalistes** des données de démonstration (fait dans la recette WP17 de la 14m) ; (2) **aucune mention de
+  chantier** dans les écrans (« mission H », « bientôt », « arrive bientôt ») : textes retirés, écrans non servis masqués du
+  menu ; un avertissement utile reste sans la mention de mission (redevance : « ne la payez pas aussi par un versement ») ;
+  (3) **marque xaamga Ticket** dans le back-office (menu, pages de connexion et d'accès) et dans le thème Keycloak ;
+  (4) **logos des moyens de paiement** : Wave, Orange Money (logo **Max it**), carte (CB, Mastercard, Visa), **UV**
+  (logo « UV XAAMGA ») ; (5) **UV visibles** comme moyen et comme conversion partout où l'argent apparaît (recharges,
+  relevés, grand livre de la plateforme) ; (6) **mode des PSP choisi par PSP hors production** (Stripe en mode test
+  `sk_test_`, Wave et Orange Money simulés ; **PayDunya écarté de cette version**, décision du porteur du 10/12/2026, adaptateur gardé), clés de test dans le coffre (Secrets Manager sur
+  AWS, fichier privé hors dépôt en local) ; production inchangée (tout réel, refusé sans essai consigné). Aucun paiement
+  réel en démo.
+- **W. WhatsApp réel par l'API Cloud de Meta (décision du porteur du 10/12/2026, après la 14m)** : (1) adaptateur réel
+  derrière le port `OtpProvider` existant (`customer-auth/otp-providers.ts`, place WhatsApp de la chaîne ADR-66/ADR-229) :
+  modèle d'authentification Meta (bouton « copier le code », code ≤ 15 caractères, validité 10 min par défaut) ; numéro
+  sans WhatsApp (131026) = bascule immédiate au SMS principal ; (2) **WhatsApp ajouté comme canal des notifications
+  COM-08** (rappels de clôture et escalades) par le processus `notifier`, avec un **compte WhatsApp unique de la
+  plateforme** (pas un par prestataire) et un modèle « utility » ; le SMS par prestataire (PLT-09) reste, toujours
+  factice ; (3) **webhook public signé** des statuts Meta (`sent`, `delivered`, `read`, `failed`) : ajout rétrocompatible
+  au contrat (GET de vérification par `hub.verify_token`, POST signé `X-Hub-Signature-256` = HMAC-SHA256 du corps brut
+  avec le secret de l'app, comparaison à temps constant, corps stocké brut, doublons ignorés : Meta réessaie 7 jours) ;
+  l'accusé `delivered` alimente `onDelivery` de la chaîne du code ; (4) secrets (jeton d'utilisateur système,
+  secret de l'app, jeton de vérification, `phone_number_id`, identifiant WABA) par variables d'environnement, jamais dans
+  le dépôt ; aucun numéro ni code journalisé ; (5) garde de production comme la 12b-1 : refus en production jusqu'à
+  l'essai réel consigné (`PRODUCTION_ENABLED_SERVICES`), une commande d'essai ; faux gardés pour les tests, aucun appel
+  réseau en test (serveur local simulant les réponses documentées). Limites connues : numéro de test du compte
+  développeur (destinataires à déclarer chez Meta), modèles à faire approuver par Meta, jeton temporaire à remplacer par
+  un jeton d'utilisateur système. Documentation : `developers.facebook.com/documentation/business-messaging/whatsapp/`.
+  **État (mission W réalisée sur `feat/whatsapp-meta`)** : adaptateur réel `whatsapp/` derrière `OtpProvider`, canal
+  `WHATSAPP` du `notifier` (migration 0122, ADR-343), webhook public signé `/webhooks/whatsapp` (ajout rétrocompatible au
+  contrat, ADR-341), variables `WHATSAPP_*`, commande d'essai `whatsapp` (sans envoi par défaut), garde de production
+  (`whatsapp` hors `PRODUCTION_ENABLED_SERVICES`). Limites OP-N316 à OP-N320 (ADR-342) : accusés en mémoire du processus,
+  jeton d'environnement, numéro de test, livraison « au moins une fois », **OP-N313 non levé** (SMS toujours factice).
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.

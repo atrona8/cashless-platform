@@ -1,7 +1,6 @@
 {
   "title": "Livro-razão da aplicação",
   "subtitle": "Apenas leitura, em {date}.",
-  "banner.partial": "Associações e reembolsos registados: missão H. Este ecrã não permite nenhuma ação.",
   "mode.label": "Modo da aplicação",
   "mode.NONE": "Nenhuma aplicação",
   "mode.MEDIA_TOPUP": "Carregamento de pulseira",

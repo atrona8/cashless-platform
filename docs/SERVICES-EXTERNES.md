@@ -143,6 +143,7 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 - **Sert à** : identifiants PSP et secrets de webhooks, **rangés par détenteur des fonds**, jamais partagés entre
   détenteurs (SPEC § 11.1) ; secrets applicatifs (`VENDOR_PIN_SECRET`, `VENDOR_PIN_IDEMPOTENCY_SECRET`,
   `VENDOR_PIN_CALL_KEY`, `IDEMPOTENCY_HMAC_KEY`, `CLAIM_CODE_HMAC_KEY` et sa version `CLAIM_CODE_HMAC_KEY_VERSION`,
+  `CASHIER_CODE_HMAC_KEY` (mission 14m, code d'activation du caissier),
   `ENROLLMENT_CODE_HMAC_KEY`, `CUSTOMER_AUTH_HMAC_KEY` (mission 10a), trousseau de chiffrement des IBAN
   `IBAN_KEYRING` / `IBAN_ACTIVE_KID` (mission 9b)…) et mots de passe des rôles de base.
 - **Mission 12b-1 (27/11/2026) : adaptateur écrit (`AwsSecretsManagerStore`, `apps/api/src/psp/aws/secrets-manager-store.ts`) pour les secrets des PSP, état « conforme à la documentation, à essayer ».** Un secret JSON par configuration PSP, **nom `psp/<holder_party_id>/<nom>`** (le segment après `psp/` est le détenteur des fonds ; un autre détenteur est refusé avant tout appel), valeur :
@@ -176,6 +177,15 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 
 Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors production ; refus si `NODE_ENV=production`). Pour un PSP : `--secret-ref <référence du coffre>` **ou** `--credentials <fichier JSON local>` (l'un des deux), et facultativement `--return-url`, `--notification-url`, `--sandbox` (PayDunya). Aucun paiement n'est conclu : la session créée est relue puis expirée. Réglages communs (aucun secret) : `PSP_ADAPTERS` (`fake`, `real`), `PSP_HTTP_TIMEOUT_MS` (10 000 par défaut), `WAVE_API_BASE`, `PAYDUNYA_API_BASE`, `STRIPE_API_BASE` (adresses `https` ; `http://127.0.0.1` seulement hors production). Le compte rendu est gardé sous `docs/essais/<service>.json` (forme : `docs/essais/README.md`). Le remboursement d'un paiement non crédité reste hors plateforme (D5, OP-N82).
 
+**Mode démo, un mode par PSP (mission 14n, décision du porteur du 10/12/2026), HORS PRODUCTION seulement.**
+
+- `PSP_ADAPTER_MODES=STRIPE:real,WAVE:fake,ORANGE_MONEY:fake` : mode `fake` ou `real` par fournisseur (`WAVE`, `ORANGE_MONEY`, `PAYDUNYA`, `STRIPE`) ; il l'emporte sur `PSP_ADAPTERS` pour les fournisseurs listés, les autres suivent `PSP_ADAPTERS`. Orange Money n'a pas d'adaptateur réel : `real` le laisse absent (503), jamais remplacé par un faux. **En production : la variable refuse le démarrage** (`loadConfig`, et `createPspAdapters`) ; en production tout est réel, refusé sans essai consigné, comme avant. Tests : `apps/api/test/unit/psp/provider-modes.spec.ts`.
+- **Wave et Orange Money n'ont pas de bac à sable utilisable : simulés en démo** (`fake`, références de coffre `demo-wave`, `demo-om`).
+- **PayDunya : non utilisé pour cette version (décision du porteur du 10/12/2026).** Pas de bac à sable, pas de logo, pas d'exemple de démo ; l'adaptateur et sa valeur dans le contrat sont conservés, simplement non configurés.
+- **Stripe en mode test** : créer un compte Stripe, copier la clé secrète de test `sk_test_…` (tableau de bord, mode test) et le secret de webhook `whsec_…` (écouteur `stripe listen` ou point de terminaison de test). Cartes de test (aucun débit) : `4242 4242 4242 4242` (succès), `4000 0000 0000 9995` (refus, fonds insuffisants), `4000 0025 0000 3155` (3-D Secure exigé) ; date future et CVC quelconques. Montant minimal : 0,50 USD, soit **500 XOF au plus bas** (100 XOF refusé le 10/12/2026) ; l'application impose la même borne : **recharge minimale par carte de 500 XOF** (`PSP_CARD_MIN_TOPUP_XOF`, défaut 500, même règle en production ; refus 422 `VALIDATION_FAILED` avant tout appel au PSP) ; l'essai (`psp-trial.ts`) crée donc une session de 500 XOF pour Stripe (100 XOF pour Wave).
+- **Coffre « fichier »** (démo locale sans AWS) : `PSP_SECRET_STORE=file` et `PSP_SECRET_FILE_DIR=<dossier absolu hors dépôt>` (par exemple sous `~/.cashless-secrets/`). Un JSON par référence : le fichier `<dossier>/<détenteur>/<nom>.json` répond à la référence `psp/<détenteur>/<nom>`, au format du § 2.4 (par exemple `{ "provider": "STRIPE", "credentials": { "secret_key": "sk_test_…" }, "notification": "whsec_…" }`). Une référence sans fichier retombe sur le faux coffre (références `demo-*` des fournisseurs simulés). Même contrôle du détenteur que le coffre AWS ; aucune valeur lue n'est journalisée ni reprise dans une erreur. **Refusé en production** : `PSP_SECRET_STORE=file` et `PSP_SECRET_FILE_DIR` font échouer `loadConfig`, `createPspSecretStore` refuse, et le coffre est un faux (`isFake`) pour la garde de production. Sur AWS (démo en ligne), les mêmes clés de test vont dans Secrets Manager (§ 2.4), sans ce coffre.
+- Exemple de démonstration : `PSP_ADAPTER_MODES=STRIPE:real,WAVE:fake,ORANGE_MONEY:fake PSP_SECRET_STORE=file PSP_SECRET_FILE_DIR=$HOME/.cashless-secrets/psp-demo`, la configuration PSP de la carte pointant vers `psp/<détenteur>/stripe-test`. Aucun paiement réel.
+
 - **À faire (porteur, action 11, ADR-70)** : ouvrir un compte **Wave Business** et un compte **marchand Orange
   Money** (accès de test et documentation des API ; Orange Money prend plusieurs semaines) ; obtenir les accès de test
   **PayDunya** et **Stripe** ; vérifier pour Stripe l'ouverture de compte et le versement en XOF pour un marchand
@@ -191,7 +201,7 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
 - **À transmettre à l'équipe** : seulement l'existence des accès de test ; les identifiants eux-mêmes sont posés
   directement dans Secrets Manager par le porteur.
 
-### 2.11 à 2.13 Codes à usage unique (SMS principal, SMS de repli, WhatsApp)
+### 2.11 à 2.13 Codes à usage unique (SMS principal, SMS de repli, WhatsApp) ; WhatsApp réel : mission W (`whatsapp`)
 
 - **À faire (porteur, action 10, ADR-66)** : demander les devis d'un **SMS principal local** couvrant Orange, Free et
   Expresso, d'un **SMS de repli international** et d'un **fournisseur WhatsApp agréé Meta** ; lancer la validation du
@@ -201,6 +211,53 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
   (20 s par défaut), code gardé 35 s au plus (ADR-225) ; limites `429 OTP_RATE_LIMITED`, `CUSTOMER_OTP_IP_HOURLY_MAX`.
   Routes `/customer-auth/*` **livrées** par la mission 10a (dans `main` le 23/11/2026) avec de faux fournisseurs
   (`customer-auth/otp-providers.ts`), refusés en production ; fournisseurs réels en mission 12b.
+
+#### 2.13 WhatsApp : API Cloud de Meta (mission W, décision du porteur du 10/12/2026)
+
+**WhatsApp est choisi** (compte développeur Meta du porteur), **un compte unique pour toute la plateforme**, pour deux usages :
+les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentification**) et les notifications COM-08 (canal
+`WHATSAPP` du `notifier`, modèle « utility »). Les SMS (principal, repli, SMS du prestataire PLT-09) restent **factices** :
+**OP-N313 n'est pas levé** (OP-N320).
+
+| Variable | Rôle | Particularité |
+|---|---|---|
+| `WHATSAPP` | `fake` ou `real` | absent : `fake` hors production, `real` en production ; `fake` posé en production : démarrage refusé |
+| `WHATSAPP_ACCESS_TOKEN` | jeton d'utilisateur système (`whatsapp_business_messaging`, `whatsapp_business_management`) | secret ; jamais journalisé ni renvoyé (OP-N317) |
+| `WHATSAPP_PHONE_NUMBER_ID` | identifiant du numéro d'envoi | numérique |
+| `WHATSAPP_WABA_ID`, `WHATSAPP_APP_ID` | compte WhatsApp Business ; app Meta | facultatifs : essai seulement (modèles ; `debug_token`) |
+| `WHATSAPP_API_VERSION` | version de la Graph API | défaut épinglé `v20.0` (forme `vNN.N`) ; la documentation lue le 10/12/2026 cite `v27.0` : à confirmer à l'essai |
+| `WHATSAPP_API_BASE` | adresse de base | défaut `https://graph.facebook.com` ; https seulement, `http://127.0.0.1` ou `localhost` hors production (essais) |
+| `WHATSAPP_APP_SECRET` | secret de l'app : signe les webhooks | secret ; sans lui le webhook répond `404` |
+| `WHATSAPP_VERIFY_TOKEN` | jeton de vérification de l'abonnement (GET) | secret |
+| `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_OTP_TEMPLATE_LANG` | modèle du code | langue `fr` par défaut ; **nom exigé** pour le réel (démarrage refusé sinon) |
+| `WHATSAPP_NOTIFY_TEMPLATE_NAME`, `WHATSAPP_NOTIFY_TEMPLATE_LANG` | modèle des notifications | sans nom : livraisons `SKIPPED` (`NOT_CONFIGURED`) |
+| `WHATSAPP_HTTP_TIMEOUT_MS` | délai d'un appel sortant | 1 000 à 15 000, défaut 5 000 |
+
+- **Envoi** : `POST <base>/<version>/<PHONE_NUMBER_ID>/messages`, `Authorization: Bearer`. Code : modèle d'authentification
+  (composant `body` avec le code, composant `button` `sub_type: url` d'`index: "0"` avec le même code ; 15 caractères au plus).
+  Un seul nouvel essai (réseau coupé, 429, 5xx), jamais après un délai dépassé (le message a pu partir). Réponse `131026`
+  (pas de WhatsApp) : bascule immédiate au SMS principal ; autre refus : `accepted: false` ; `deliveryRef` = `messages[0].id`.
+  Aucun numéro ni code ni texte de Meta dans les journaux, seulement le code d'erreur.
+- **Webhook à déclarer chez Meta** : `https://<hôte public de l'API>/v1/webhooks/whatsapp`, jeton de vérification =
+  `WHATSAPP_VERIFY_TOKEN`, champ abonné `messages`. Le POST doit porter `X-Hub-Signature-256` (secret de l'app) : sinon `401`
+  sans lecture du corps. `delivered` et `read` arrêtent la bascule SMS du code ; `failed` est consigné par son code d'erreur.
+  **Plusieurs processus** : la chaîne garde son état en mémoire (ADR-229) ; un accusé reçu par un autre processus n'arrête pas
+  la minuterie : la bascule SMS à 10 s se fait quand même (OP-N316). Les corps reçus sont conservés 30 jours (OP-N319).
+- **Modèles à faire approuver par Meta** (le texte exact dépend de la catégorie ; le code est ≤ 15 caractères) :
+  1. `cashless_code` (catégorie **Authentication**, langue `fr`) : corps imposé par Meta (« *<code> est votre code de
+     vérification.* »), bouton « Copier le code » ; validité 10 minutes par défaut.
+  2. `cashless_rappel` (catégorie **Utility**, langue `fr`), variables **nommées** `kind_label`, `event_name`, `step_label` :
+     « *Cashless : {{kind_label}}. L'événement « {{event_name}} » attend {{step_label}}. Ouvrez le back-office pour poursuivre.* »
+     Aucune autre donnée (ni prénom, ni festivalier). Les noms ci-dessus sont les défauts proposés, à poser dans les variables.
+- **Essai** : `npm run essai -w @cashless/api -- whatsapp` : **sans envoi** (état du numéro, validité du jeton par
+  `debug_token`, existence et approbation des modèles si `WHATSAPP_WABA_ID` est posé). `--send-to +221…` envoie **un** code
+  (avertissement « message facturé » ; destinataire à déclarer chez Meta tant que le numéro est un numéro de test, OP-N318).
+  Compte rendu JSON sans secret, jeton, numéro ni identifiant.
+- **Levée de la garde de production** : réglages posés, essai réussi (`docs/essais/whatsapp.json`), puis `whatsapp` ajouté à
+  `PRODUCTION_ENABLED_SERVICES` par une PR relue par une personne (§ 5). Tant que ce n'est pas fait, le réel et le faux sont
+  refusés en production (règle 2).
+- **Écart de sécurité** : aucun codé ; limites OP-N316 à OP-N320 (ADR-342).
+
 
 ### 2.14 Serveur d'identité OIDC
 
@@ -283,6 +340,24 @@ mot de passe. L'API ne s'en sert que pour l'e-mail d'essai (`sendOperatorTestEma
 - **Limite d'essais** : 5 par 10 minutes et par prestataire, en mémoire du processus (OP-N275).
 - **Réauthentification** : `setOperatorEmailSettings` et `sendOperatorTestEmail` exigent un jeton d'accès avec `auth_time`
   de moins de 300 s (`401 REAUTH_REQUIRED` sinon, ADR-321) ; vérification réelle avec le Keycloak de démo : OP-N285.
+
+### 2.24 Processus d'envoi `notifier` et SMS du prestataire (`sms.operator`, mission 14m)
+
+Le processus `notifier` envoie les rappels de clôture et les escalades par e-mail (réglages SMTP du prestataire, § 2.23) et par
+SMS (compte SMS réglé par la plateforme, PLT-09). Contenu minimal, sans donnée de festivalier.
+
+| Réglage | Rôle | Particularité |
+|---|---|---|
+| `CASHLESS_NOTIFIER_PASSWORD` | mot de passe du rôle de base `cashless_notifier`, posé par `migrate` | **obligatoire en production** : `migrate` refusé sans lui |
+| `DATABASE_URL_NOTIFIER` | chaîne de connexion du processus `notifier` (jamais celle de l'API ni de la plateforme) | **obligatoire en production** ; défaut local hors production |
+| `NOTIFIER_BACKOFFICE_URL` | adresse du back-office, base du lien des messages (`<url>/<langue>/notifications`) | https seulement ; http local hors production ; sans identifiant |
+| `CASHIER_CODE_HMAC_KEY` | clé de l'empreinte du code d'activation du caissier (HMAC-SHA256 sur `<user_id>:<code>`) | **obligatoire en production**, 32 octets au moins, distincte de la clé de test et des autres secrets HMAC ; lue par l'API (`cashier-code.ts`) |
+| `SMTP_KEYRING`, `SMTP_ACTIVE_KID` | scellent aussi le secret SMS (AAD distincte, ADR-336) ; anneau copié dans le `notifier` (ADR-335) | écart accepté, OP-N305 et OP-N306 ; à lever par la mission d'hébergement |
+
+- **Aucun adaptateur SMS réel (OP-N313, bloque la production)** : seul le faux existe ; en production, tout processus qui charge
+  `SmsModule` (le `notifier` et l'API publique) refuse de démarrer tant que `sms.operator` n'a pas d'essai consigné dans
+  `docs/essais/` et ne figure pas dans `PRODUCTION_ENABLED_SERVICES`. Le fournisseur reste à choisir (porteur).
+- **Livraison « au moins une fois »** (OP-N312), 5 tentatives, langue `fr` seule, lien vers l'écran des notifications (OP-N315).
 
 ## 3. Intervenants externes (pas des services techniques, mais bloquants)
 

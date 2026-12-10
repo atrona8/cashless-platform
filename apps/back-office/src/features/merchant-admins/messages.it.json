@@ -1,0 +1,8 @@
+{
+  "title": "Amministratori del mio esercizio",
+  "subtitle": "Le persone che amministrano il suo commerciante. Elenco di sola lettura.",
+  "noMerchant": "Nessun commerciante è collegato al suo account: questa schermata non ha nulla da mostrare.",
+  "empty": "Nessun amministratore attivo.",
+  "col.name": "Nome visualizzato",
+  "col.granted": "Diritto assegnato il"
+}

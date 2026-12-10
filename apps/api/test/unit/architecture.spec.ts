@@ -666,6 +666,7 @@ describe('architecture', () => {
       'main.edge.ts',
       'main.key-admin.ts',
       'main.maintenance.ts',
+      'main.notifier.ts',
       'main.personalization.ts',
       'main.psp-poller.ts',
       'main.snapshot-content.ts',
@@ -771,7 +772,8 @@ describe('architecture', () => {
     const adapters = files.filter((file) => /^psp\/(wave|paydunya|stripe)\//.test(file.path));
     expect(adapters.length).toBeGreaterThanOrEqual(3);
     expect(importersOf(adapters, 'axios', 'psp/http/')).toEqual([]);
-    expect(importersOf(files, 'axios', 'psp/http/')).toEqual([]);
+    // Mission W : le client de l'API Cloud de Meta (`whatsapp/whatsapp-client.ts`) est le seul autre importateur.
+    expect(importersOf(files, 'axios', 'psp/http/')).toEqual(['whatsapp/whatsapp-client.ts']);
     expect(
       importersOf(
         [...adapters, { path: 'psp/wave/x.ts', text: "import axios from 'axios';" }],

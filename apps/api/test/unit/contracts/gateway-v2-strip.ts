@@ -19,7 +19,12 @@ const CASH_SENTENCE =
 const BULLET = /^- `GATEWAY_V2_ONLY` .*\n/m;
 
 const STEP1_PROBLEM_CODES = ['PIN_TOO_WEAK', 'VENDOR_NOT_ALLOWED'];
-const STEP1_APPROVAL_ACTIONS = ['APP_PSP_SELECTION', 'EVENT_SETTLE', 'EVENT_CLOSE', 'OFFLINE_LIMITS_CHANGE'];
+const STEP1_APPROVAL_ACTIONS = [
+  'APP_PSP_SELECTION',
+  'EVENT_SETTLE',
+  'EVENT_CLOSE',
+  'OFFLINE_LIMITS_CHANGE',
+];
 // Puces et lignes de description ajoutées par l'étape 1 du contrat 2.0 (ADR-277, ADR-305), avec leurs lignes de suite.
 const STEP1_BULLETS = /^ *- `(?:PIN_TOO_WEAK|VENDOR_NOT_ALLOWED)` .*\n(?: {2}.*\n)*/gm;
 

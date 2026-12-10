@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
+import { SmsAccountSection } from '@/features/sms-account/sms-account-section';
 import { IDENTITY_MESSAGES } from './messages';
 
 type Settings = Ok<'getPlatformIdentitySettings'>;
@@ -116,6 +117,7 @@ function Loaded({ s }: { s: Settings }) {
           </dl>
         </CardContent>
       </Card>
+      <SmsAccountSection />
     </div>
   );
 }

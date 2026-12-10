@@ -23,6 +23,7 @@ const GROUP_ORDER: readonly NavGroup[] = ['main', 'event', 'control', 'staff'];
 export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'COM-04': 'shield-check',
   'COM-06': 'scroll-text',
+  'COM-08': 'bell',
   'PLT-01': 'layout-dashboard',
   'PLT-02': 'building',
   'PLT-05': 'globe',
@@ -40,6 +41,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'OPE-11': 'settings',
   'OPE-12': 'scroll-text',
   'OPE-13': 'users',
+  'OPE-14': 'lock',
   'OPE-15': 'shield-check',
   'OPE-16': 'scroll-text',
   'OPE-17': 'settings',
@@ -81,6 +83,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'BO-14': 'store',
   'BO-15': 'banknote',
   'BO-16': 'credit-card',
+  'BO-17': 'file-text',
 };
 
 /**

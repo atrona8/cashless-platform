@@ -1,5 +1,5 @@
 {
-  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout. Mission J (conversion en UV sur un compte de la plateforme, 03/12/2026) : décision du porteur ADR-313 : cinq opérations (getDeskDebt, requestDeskDebtWriteoff, getOperatorPayoutJustification, getPlatformCashPosition, listIssuanceCoverage) et leurs schémas (DeskDebt, DeskDebtWriteoffRequest, OperatorPayoutJustification, PlatformCashPosition, IssuanceCoverage, FundsModel, et leurs sous-schémas OperatorPayoutJustificationLine, PlatformCashEvent, PlatformCashAccount, IssuanceCoverageItem), propriété funds_model (lecture) d'Event, valeurs DESK_DEBT_TO_OPERATOR (TransactionType), DESK_DEBT_WRITEOFF (ApprovalAction) et ISSUANCE_COVERAGE_GAP (Anomaly.kind), descriptions d'ApprovalAction, d'EventUpdate et de FundsHolder ; retrait de issuer (Event, EventCreate, EventUpdate) épinglé dans admitted_removals. Contrat 2.0, première étape, décision du porteur du 07/12/2026 (ADR-277, ADR-305) : codes PIN_TOO_WEAK et VENDOR_NOT_ALLOWED de ProblemCode ; actions APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE de ApprovalAction ; descriptions de ProblemCode et d'ApprovalAction. Mission 14f (back-office du prestataire) : cinq opérations (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail) et leurs schémas (OperatorDashboard, OperatorAppLedger, OperatorEmailSettings, OperatorEmailSettingsUpdate, OperatorTestEmailResult), codes EMAIL_SETTINGS_NOT_SET, SMTP_PASSWORD_MISSING, RECIPIENT_MISSING et SMTP_HOST_NOT_ALLOWED (ProblemCode) ; ajouts seulement, aucune opération ni aucun schéma existant modifié. Décision du porteur : 07/12/2026 ADR-321. Mission 14f, garde de réauthentification côté API (WP05) : valeur REAUTH_REQUIRED de ProblemCode et sa puce, phrase ajoutée à la description de setOperatorEmailSettings et de sendOperatorTestEmail. Décision du porteur : 07/12/2026 ADR-321. Mission 14h (back-office, lectures et droits) : quatre opérations (listMerchantEvents, listEventBlockedVendors, listAuditEvents, getPlatformIdentitySettings) et sept schémas (MerchantEvent, MerchantEventPage, BlockedVendor, BlockedVendorPage, AuditEvent, AuditEventPage, PlatformIdentitySettings) ; SUPERVISOR ajouté en lecture seule à x-roles de listDevices et de getDevice, avec leurs descriptions complétées ; ajouts seulement, aucun autre x-roles ni aucune autre opération existante modifié. Décision du porteur : 08/12/2026 ADR-326. Mission 14i (back-office, appels des stands, redevance, jours fermés) : dix-neuf opérations (createStandCall, getCurrentStandCall, cancelStandCall, listEventStandCalls, getStandCall, takeStandCall, closeStandCall, listRoyaltyLines, getRoyaltyLine, validateRoyaltyLine, blockRoyaltyLine, unblockRoyaltyLine, confirmRoyaltyPayment, contestRoyaltyLine, getRoyaltyContestDelay, setRoyaltyContestDelay, listClosedDays, addClosedDay, removeClosedDay) et vingt schémas (StandCall*, RoyaltyLine*, RoyaltyPaymentConfirm, RoyaltyContestDelay*, ClosedDay*) ; ajouts seulement, aucun x-roles ni aucune opération existante modifié. Décision du porteur : 08/12/2026 ADR-328. Mission 14k (back-office, finition) : quatre opérations (listPlatformAdmins, revokePlatformAdmin, listKycVerifications, listCashDeposits) et cinq schémas (PlatformAdmin, PlatformAdminPage, KycVerificationPage, CashDeposit, CashDepositPage) ; ajouts seulement, aucun x-roles ni aucune opération existante modifié. Décision du porteur : 09/12/2026 ADR-330. Mission 14k, consolidation : descriptions de listKycVerifications et de listCashDeposits réécrites (un limit hors plage renvoie 400 VALIDATION_FAILED, plage 1 à 50 et 1 à 200 ; code de l'API inchangé), empreintes des deux opérations recalculées. Décision du porteur : 09/12/2026 ADR-330.",
+  "_comment": "Référence épinglée du contrat (mission 8). Changer ce fichier est une décision du porteur : ligne 'Décision du porteur : <date> <référence ADR>' exigée par check-baseline-decision.mjs. Fichier à faire relire par une personne. Mission 10a, décision du porteur du 20/11/2026 (ADR-225) : description du corps text/csv d'importClaimCodeAssociations, motifs BAD_PRINTED_NUMBER et PRINTED_NUMBER_TAKEN, réponse 422 de revokeKycVerification. Mission 9c (remboursement partiel en espèces), décision du porteur du 23/11/2026 (ADR-233) : opération refundPartialCash et schémas PartialCashRefundCreate et PartialCashRefund, propriété facultative cash_partial_refund_enabled d'Event et d'EventUpdate, descriptions d'Event, d'EventUpdate, de createOperatorConfigVersion et de getResolvedEventConfig. Mission 11b (routes du back-office), décision du porteur du 24/11/2026 (ADR-235) : onze opérations (getStaffProfile, listEventSales, getSale, listAnomalies, classifyAnomaly, searchMedia, getWalletOverview, searchCustomerByPhone, listPhoneModels, upsertPhoneModel, deletePhoneModel) et dix-huit schémas (StaffProfile, StaffAssignment, SalePage, SaleSummary, SaleDetail, SaleDetailLine, AnomalyPage, Anomaly, AnomalyClassificationCreate, MediaSearchResult, WalletOverview, CustomerSearchRequest, CustomerSearchResult, PhoneModel, PhoneModelPage, PhoneModelUpsert, DeviceModel, NfcLevel), propriétés facultatives device_model de DeviceEnrollmentRequest et de HeartbeatRequest, device_model et nfc_level de DeviceAdmin (donc de DeviceAdminDetail et de DevicePage). Aucune description existante modifiée. Mission 12b-1 (adaptateurs des fournisseurs choisis), decision du porteur du 26/11/2026 (D9) : receivePspWebhook accepte aussi application/x-www-form-urlencoded (paydunya seulement), description par fournisseur, description de pspHmac. Mission 12b-2 (autorité des terminaux et signataire des jetons sur AWS KMS), décision du porteur du 30/11/2026 (D5, ADR-241) : réponse 503 facultative de enrollDevice et de refreshDeviceToken, et une phrase ajoutée en fin de leur description (reprise de l'enrôlement ou du renouvellement). Aucune autre description existante modifiée. Mission A (passerelle locale reportée en V2), décision du porteur du 01/12/2026 (ADR-307, ADR-308 ; décisions D3 et D5) : x-release V2 et phrase de tête ajoutée à la description des cinq opérations /edge/*, réponse 422 (GATEWAY_V2_ONLY) et phrase ajoutée à la description de requestDebitAuthorityChange, valeur GATEWAY_V2_ONLY de ProblemCode et sa puce, deprecated et phrase de tête ajoutée à la description de cash_topup_offline dans OfflinePolicy et OfflinePolicyLevel. Aucun retrait, aucun required modifié. Mission B (retrait des remboursements), décision du porteur du 01/12/2026 (ADR-307) : retraits épinglés (`admitted_removals`), entrées d'ajouts devenues sans objet retirées. Aucun ajout. Mission J (conversion en UV sur un compte de la plateforme, 03/12/2026) : décision du porteur ADR-313 : cinq opérations (getDeskDebt, requestDeskDebtWriteoff, getOperatorPayoutJustification, getPlatformCashPosition, listIssuanceCoverage) et leurs schémas (DeskDebt, DeskDebtWriteoffRequest, OperatorPayoutJustification, PlatformCashPosition, IssuanceCoverage, FundsModel, et leurs sous-schémas OperatorPayoutJustificationLine, PlatformCashEvent, PlatformCashAccount, IssuanceCoverageItem), propriété funds_model (lecture) d'Event, valeurs DESK_DEBT_TO_OPERATOR (TransactionType), DESK_DEBT_WRITEOFF (ApprovalAction) et ISSUANCE_COVERAGE_GAP (Anomaly.kind), descriptions d'ApprovalAction, d'EventUpdate et de FundsHolder ; retrait de issuer (Event, EventCreate, EventUpdate) épinglé dans admitted_removals. Contrat 2.0, première étape, décision du porteur du 07/12/2026 (ADR-277, ADR-305) : codes PIN_TOO_WEAK et VENDOR_NOT_ALLOWED de ProblemCode ; actions APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE de ApprovalAction ; descriptions de ProblemCode et d'ApprovalAction. Mission 14f (back-office du prestataire) : cinq opérations (getOperatorDashboard, getOperatorAppLedger, getOperatorEmailSettings, setOperatorEmailSettings, sendOperatorTestEmail) et leurs schémas (OperatorDashboard, OperatorAppLedger, OperatorEmailSettings, OperatorEmailSettingsUpdate, OperatorTestEmailResult), codes EMAIL_SETTINGS_NOT_SET, SMTP_PASSWORD_MISSING, RECIPIENT_MISSING et SMTP_HOST_NOT_ALLOWED (ProblemCode) ; ajouts seulement, aucune opération ni aucun schéma existant modifié. Décision du porteur : 07/12/2026 ADR-321. Mission 14f, garde de réauthentification côté API (WP05) : valeur REAUTH_REQUIRED de ProblemCode et sa puce, phrase ajoutée à la description de setOperatorEmailSettings et de sendOperatorTestEmail. Décision du porteur : 07/12/2026 ADR-321. Mission 14h (back-office, lectures et droits) : quatre opérations (listMerchantEvents, listEventBlockedVendors, listAuditEvents, getPlatformIdentitySettings) et sept schémas (MerchantEvent, MerchantEventPage, BlockedVendor, BlockedVendorPage, AuditEvent, AuditEventPage, PlatformIdentitySettings) ; SUPERVISOR ajouté en lecture seule à x-roles de listDevices et de getDevice, avec leurs descriptions complétées ; ajouts seulement, aucun autre x-roles ni aucune autre opération existante modifié. Décision du porteur : 08/12/2026 ADR-326. Mission 14i (back-office, appels des stands, redevance, jours fermés) : dix-neuf opérations (createStandCall, getCurrentStandCall, cancelStandCall, listEventStandCalls, getStandCall, takeStandCall, closeStandCall, listRoyaltyLines, getRoyaltyLine, validateRoyaltyLine, blockRoyaltyLine, unblockRoyaltyLine, confirmRoyaltyPayment, contestRoyaltyLine, getRoyaltyContestDelay, setRoyaltyContestDelay, listClosedDays, addClosedDay, removeClosedDay) et vingt schémas (StandCall*, RoyaltyLine*, RoyaltyPaymentConfirm, RoyaltyContestDelay*, ClosedDay*) ; ajouts seulement, aucun x-roles ni aucune opération existante modifié. Décision du porteur : 08/12/2026 ADR-328. Mission 14k (back-office, finition) : quatre opérations (listPlatformAdmins, revokePlatformAdmin, listKycVerifications, listCashDeposits) et cinq schémas (PlatformAdmin, PlatformAdminPage, KycVerificationPage, CashDeposit, CashDepositPage) ; ajouts seulement, aucun x-roles ni aucune opération existante modifié. Décision du porteur : 09/12/2026 ADR-330. Mission 14k, consolidation : descriptions de listKycVerifications et de listCashDeposits réécrites (un limit hors plage renvoie 400 VALIDATION_FAILED, plage 1 à 50 et 1 à 200 ; code de l'API inchangé), empreintes des deux opérations recalculées. Décision du porteur : 09/12/2026 ADR-330. Mission 14m (back-office, écrans restants) : dix-neuf opérations (createSaleReversalRequest, listDeviceSaleReversalRequests, listEventSaleReversalRequests, validateSaleReversalRequest, refuseSaleReversalRequest, listBlockedAppWallets, listStaffNotifications, getStaffNotificationUnreadCount, markStaffNotificationRead, getOperatorSmsAccount, setOperatorSmsAccount, setOperatorSmsAccountState, testOperatorSmsAccount, listMerchantPayouts, listMerchantAdmins, getPlatformOverview, getEventSuspenseBalance, listOperatorAuditEvents, resendCashierAccess) et vingt-cinq schémas (SaleReversalRequest*, BlockedAppWallet*, StaffNotification*, SmsProvider, SmsFailureCode, OperatorSmsAccount*, OperatorSmsTestResult, MerchantPayout*, MerchantAdmin*, PlatformOverview, EventSuspenseBalance, CashierAccessCode), codes SMS_SECRET_MISSING et SMS_ACCOUNT_NOT_TESTED de ProblemCode et leurs puces. Première mission qui MODIFIE un x-roles existant : requestWalletUnblock passe de ORGANIZER_ADMIN à OPERATOR_ADMIN (renforcement, SPEC 2.0 §3.4), avec réauthentification récente ; description réécrite et empreinte du x-roles recalculée. Décision du porteur : 10/12/2026 ADR-332. Mission W (WhatsApp réel par l'API Cloud de Meta) : chemin /webhooks/whatsapp et ses deux opérations (verifyWhatsAppWebhook, receiveWhatsAppWebhook), ajout rétrocompatible ; aucune opération, aucun schéma ni x-roles existant modifié. Décision du porteur : 10/12/2026 ADR-341. Mission 14m, revue post-fusion (constat M4) : propriété external_reference retirée de MerchantPayout (texte libre saisi par le personnel, hors FR-011 et ADR-338 ; jamais publiée dans main) et description complétée ; empreinte recalculée. Décision du porteur : 10/12/2026 ADR-338.",
   "baseline": {
     "commit": "d2a7c538c81a2a790c1aec6902aaf09283bab58f",
     "path": "packages/contracts/openapi.yaml",
@@ -249,7 +249,7 @@
       "pointer": "/components/schemas/ProblemCode/description",
       "kind": "description",
       "before": "Codes métier stables (ne jamais renommer ; en ajouter est une évolution compatible). La traduction\nSQLSTATE → code suit SPECIFICATION §5.7 (jamais le texte du message SQL). Sens de chaque code :\n- `VALIDATION_FAILED` (400, ou 422 pour une valeur bien formée mais non prise en charge) : requête ou donnée invalide, y compris tout refus `CL001` de la base.\n- `UNAUTHENTICATED` (401) : jeton ou certificat absent, expiré ou invalide.\n- `FORBIDDEN` (403) : rôle insuffisant (y compris le valideur d'une demande d'approbation), ou refus de la\n  base faute de seconde personne distincte de l'auteur (`23514`).\n- `APPROVAL_REQUIRED` (403) : opération de guichet qui exige une seconde personne, sans en-tête\n  `X-Approval-Token` (ADR-74).\n- `APPROVAL_INVALID` : seconde validation refusée (ADR-74). Règle : `403` pour un jeton d'approbation sur\n  place (invalide, expiré, déjà utilisé, d'une autre action ou de la même personne que l'appelant, rôle\n  du valideur insuffisant) ; `409` (`CL023`) pour une demande d'approbation du back-office (expirée, déjà\n  décidée, ou décidée par son auteur). 403 = la preuve jointe à la requête ne vaut rien ; 409 = l'état\n  de la demande enregistrée ne permet plus la décision.\n- `NOT_FOUND` (404) : objet inexistant ou d'un autre prestataire (réponse neutre).\n- `RATE_LIMITED` (429) : trop de requêtes ou d'essais ; voir `Retry-After`.\n- `INTERNAL_ERROR` (500) : erreur interne ; réessayer avec la même clé d'idempotence.\n- `SERVICE_UNAVAILABLE` (503) : service momentanément indisponible ; réessayer avec la même clé.\n- `IDEMPOTENCY_KEY_REQUIRED` (400) : écriture sans en-tête `Idempotency-Key`.\n- `IDEMPOTENCY_KEY_REUSED` (409, `CL002`) : même clé, contenu différent.\n- `IDEMPOTENCY_KEY_IN_PROGRESS` (409) : requête concurrente avec la même clé encore en cours.\n- `ENROLLMENT_CODE_INVALID` (422) : code d'enrôlement inconnu ou déjà utilisé.\n- `ENROLLMENT_CODE_EXPIRED` (422) : code d'enrôlement expiré.\n- `ATTESTATION_FAILED` (422) : attestation de clé Android non conforme (clé hors du matériel sécurisé,\n  bootloader déverrouillé, application non signée ou modifiée). Pas de MDM (ADR-69).\n- `REFRESH_TOKEN_INVALID` (401) : jeton de rafraîchissement inconnu, déjà consommé (la famille est\n  révoquée) ou preuve de possession invalide.\n- `DEVICE_SUSPENDED` (403) : terminal suspendu.\n- `DEVICE_REVOKED` (403) : terminal révoqué (SQLSTATE `42501`).\n- `DEVICE_NOT_ASSIGNED` (409) : terminal sans affectation (événement, point de vente) pour cette action.\n- `DEVICE_MODE_NOT_ALLOWED` (422) : mode d'application non permis ; en V1, tout usage de `PAIRED_TPE`\n  ou de `payment_intent_id` (V2, ADR-43).\n- `CLOCK_SKEW_TOO_LARGE` (400) : horloge du terminal hors de la tolérance (`clock_tolerance_seconds`).\n  Sur une route de terminal, l'heure du serveur est renvoyée dans l'en-tête `Date`.\n- `DEVICE_SIGNATURE_INVALID` (401) : signature de la requête du terminal absente, invalide ou rejouée\n  (`deviceSignature`) ; la réponse ne dit pas quel élément a échoué.\n- `DEVICE_SERIAL_IN_USE` (409) : `serial` déjà porté par un terminal non révoqué du même prestataire.\n- `CURRENCY_MISMATCH` (422) : devise différente de celle de l'événement.\n- `AMOUNT_OUT_OF_RANGE` (422) : montant hors des bornes permises pour l'opération.\n- `INSUFFICIENT_FUNDS` (422, `CL007`) : solde disponible insuffisant (refus en ligne définitif).\n- `WALLET_BLOCKED` (422, `CL039`) : portefeuille bloqué ou clos (à l'initiation d'une recharge PSP et à la\n  notification).\n- `WALLET_LIMIT_EXCEEDED` (422, `CL008`) : plafond de solde dépassé.\n- `MONTHLY_TOPUP_LIMIT_EXCEEDED` (422, `CL009`) : plafond mensuel de recharge dépassé.\n- `MEDIA_UNKNOWN` (404) : UID ou bracelet inconnu (chemin en ligne ; dans un lot :\n  `MEDIA_NOT_IN_SNAPSHOT`).\n- `MEDIA_BLOCKED` (422, `CL038`) : bracelet `SUSPENDED` ou `BLACKLISTED`.\n- `MEDIA_NOT_ACTIVATED` (422) : bracelet `PERSONALIZED` ou `ISSUED`, pas encore rattaché.\n- `MEDIA_RETIRED` (422) : bracelet `RETIRED` ou `DESTROYED`.\n- `MEDIA_REPLACED` (422) : bracelet remplacé par un autre.\n- `MEDIA_RELEASED` (422) : bracelet restitué.\n- `MEDIA_UID_MISMATCH` (422) : identité lue incohérente avec l'UID enregistré.\n- `MEDIA_CLONE_SUSPECTED` (422) : compteur déjà vu ou identité retirée ; bracelet mis en liste noire.\n- `MEDIA_SIGNATURE_MISMATCH` (422) : signature d'originalité différente de celle de la personnalisation\n  (résultat `SIGNATURE_MISMATCH`) ; bracelet mis en liste noire (ADR-59).\n- `MEDIA_SIGNATURE_MISSING` (422) : signature d'originalité absente alors que la puce en a une enregistrée\n  (résultat `SIGNATURE_MISSING`) ; relire le bracelet. Pas de liste noire.\n- `MEDIA_STATE_INVALID` (409, `CL020`) : bracelet ou lot dans un état qui ne permet pas l'action\n  (remplacement, restitution avec espèces dues, rendu d'espèces sans somme due, lot, caution).\n- `MEDIA_WRONG_EVENT` (422) : bracelet d'un lot d'un autre événement.\n- `MEDIA_BATCH_INACTIVE` (422) : lot du bracelet non `ACTIVE`.\n- `MEDIA_CLAIM_INVALID` (422) : code de rattachement inconnu ou déjà utilisé (réponse identique).\n- `TAP_EXPIRED` (422) : `tap_id` au-delà de `tap_replay_window_seconds` (défaut 120 s), contrôle de l'API\n  avant écriture ; relire le bracelet.\n- `TAP_ALREADY_USED` (409) : `tap_id` déjà consommé par une autre opération, ou présenté par un autre\n  terminal (contrôle de l'API avant écriture).\n- `TAP_UNUSABLE` (409, `CL022`) : refus de `consume_tap` : passage déjà utilisé par une autre écriture, ou\n  par une demande de rattachement (lecture qui a confirmé un rattachement, `consume_tap_for_claim`), ou\n  écriture en ligne plus de `tap_replay_window_seconds` après la lecture ; relire le bracelet.\n- `ACTIVATION_MODE_NOT_ALLOWED` (422) : mode d'activation absent de `event.activation_modes`.\n- `ACCOUNT_REQUIRED` (422) : `identity_mode = ACCOUNT_REQUIRED` et aucun compte client fourni.\n- `DEPOSIT_OUTSTANDING` (409) : caution encore `HELD` ; la rendre avant la restitution.\n- `BALANCE_OUTSTANDING` (409) : portefeuille non soldé ; restitution impossible.\n- `DEPOSIT_PAYMENT_REQUIRED` (422) : caution `SEPARATE` sans moyen de paiement (`deposit_payment`).\n- `EVENT_CLOSING` (409, `CL004`) : grand livre en clôture ; recharges et ventes en ligne refusées.\n- `LEDGER_LOCKED` (409, `CL003`) : grand livre verrouillé.\n- `PERIOD_CLOSED` (409, `CL005`) : date dans une période close.\n- `DEBIT_AUTHORITY_EDGE` (409, `CL006`) : débits autorisés par la passerelle ; rejouer la même requête\n  (même clé) vers `edge_base_url`. Pas un refus.\n- `DEBIT_AUTHORITY_MOVING` (409) : bascule d'autorité en cours (passerelle en `RELEASING`). Pas un\n  refus définitif : garder la même clé, passer hors ligne si la politique le permet, puis rejouer vers\n  la nouvelle autorité (sync_protocol.md §5.1, §9.3).\n- `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.\n- `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.\n- `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).\n- `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).\n- `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.\n- `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte\n  `journal_transaction_reverses_once`).\n- `OFFLINE_NOT_ALLOWED` (403) : hors ligne désactivé pour ce terminal (seul nom de ce refus).\n- `SNAPSHOT_VERSION_UNKNOWN` (409) : version de snapshot inconnue pour ce grand livre ; demander un FULL.\n- `BATCH_IN_PROGRESS` (409, `CL010`) : un lot est déjà en cours pour ce terminal ; attendre son résultat.\n- `BATCH_TOO_LARGE` (413, `CL011`) : lot vide ou de plus de 500 opérations ou 1 Mio.\n- `PAYLOAD_TOO_LARGE` (413) : notification de PSP de plus de 64 Kio ; rien n'est conservé.\n- `BATCH_SIGNATURE_INVALID` (400) : signature de l'en-tête du lot invalide ; lot non traité.\n- `CHAIN_BROKEN` (409, `CL017`) : chaîne de hachage rompue (terminal ou passerelle) ; alerte, examen manuel.\n- `SEQ_OUT_OF_ORDER` (400 pour un lot de terminal non continu ; 409, `CL016`, pour un `edge_seq`\n  qui n'est pas le suivant attendu).\n- `SEQ_GAP_NOT_FOUND` (409, `CL012`) : le numéro à lever n'est pas un trou connu.\n- `SEQ_OUT_OF_RANGE` (409, `CL021`) : numéro ou lot au-delà de `contiguous_acked_seq + 10 000`\n  (`max_seq_jump`) ; refusé sans anomalie.\n- `PAYMENT_REQUEST_EXPIRED` (409) : demande de paiement QR expirée.\n- `PAYMENT_REQUEST_NOT_PENDING` (409, `CL037`) : demande de paiement QR déjà payée, annulée ou expirée, ou\n  jeton inconnu ; réponse unique, sans dire lequel des cas.\n- `QR_TOKEN_INVALID` (422) : jeton de QR client inconnu, expiré ou déjà utilisé.\n- `PAYMENT_INTENT_INVALID_STATE` (409, V2) : intention dans un état qui ne permet pas l'action.\n- `PAYMENT_INTENT_EXPIRED` (409, V2) : intention expirée.\n- `PSP_UNAVAILABLE` (503) : PSP injoignable ; réessayer avec la même clé. Inclut un fournisseur\n  indisponible en production tant que les adaptateurs réels ne sont pas livrés (OP-N81).\n- `PSP_NOT_CONFIGURED` (409) : aucune configuration PSP valide pour ce moyen et cet événement (S26b ou défaut de l'organisateur, titulaire = détenteur des fonds, ADR-72) ; le titulaire est contrôlé à la résolution.\n- `PSP_REJECTED` (422) : paiement refusé par le PSP.\n- `WEBHOOK_SIGNATURE_INVALID` (401) : signature HMAC du webhook entrant invalide.\n- `WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` (401) : horodatage du webhook hors tolérance (rejeu suspect).\n- `REFUND_NOT_ALLOWED` (422) : remboursement impossible (solde payé nul, destination non vérifiée…).\n- `REFUND_WINDOW_CLOSED` (422) : fenêtre de remboursement close.\n- `REFUND_ALREADY_OPEN` (409) : une demande de remboursement est déjà ouverte pour ce portefeuille.\n- `OTP_INVALID` (422) : code à usage unique faux, expiré ou déjà utilisé.\n- `CARD_DAILY_LIMIT` (422) : plafond de recharge par carte et par jour atteint (ADR-77). Contrôlé à la\n  notification, jamais à l'initiation : c'est le motif d'échec d'une recharge (`failure_reason`).\n- `OTP_RATE_LIMITED` (429) : trop de demandes ou d'essais de code à usage unique (défauts : 3 envois par\n  numéro sur 15 min, 10 demandes par IP et par heure, 5 essais par code puis blocage du numéro 30 min).\n- `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. demande de\n  remboursement qui n'est pas `REQUESTED` à l'approbation ; opération en espèces sans session de caisse\n  ouverte pour le terminal, ADR-89).\n- `EVENT_TRANSITION_INVALID` (409, `CL018`) : passage de statut d'événement non prévu (ADR-51).\n- `CLOSING_CONDITION_NOT_MET` (409, `CL019`) : condition de clôture calculable non remplie ; le détail nomme la condition (ADR-51).\n- `ENROLLMENT_EVENT_CLOSED` (422, `CL031`) : création d'un code d'enrôlement ou enrôlement refusé pour un\n  événement `CLOSED` ou un point de vente supprimé, ou, dès `CLOSING`, pour les modes `CATALOG_POS` et\n  `KEYPAD_TPE` (OP-N74) ; rien n'est écrit.\n- `VENDOR_SESSION_INVALID` (409, `CL032`) : session de vendeur absente, close, expirée, d'un autre terminal\n  ou autre que celle désignée, ou vendeur désactivé ou bloqué ; ouvrir une nouvelle session.\n- `VENDOR_PIN_INVALID` (401, `CL033`) : ouverture de session refusée ; réponse unique (même statut, même\n  corps) pour un PIN faux, un vendeur inconnu, bloqué, désactivé ou d'un autre commerçant (NFR-004).\n- `SALE_LINES_INVALID` (422, `CL034`) : lignes de vente refusées (article inconnu, inactif ou d'un autre\n  point de vente, prix ou taux ni courant ni servi au terminal, somme différente du montant) ; se\n  resynchroniser.\n",
-      "sha256": "dbdd28d6760582a334460ad012512c59529a7ba861b765472b28380524401092"
+      "sha256": "6e7cecf4f32ba5cc8f80204f190003ea9a5b1f425bdfe1b95570c424fc9b2c59"
     },
     {
       "pointer": "/components/schemas/ProblemCode/enum/92",
@@ -1256,6 +1256,237 @@
       "sha256": "9ede680d3bb967a3752f1673ac19ecc1b46d0f887cd8e066a22bff9a825f65fe"
     },
     {
+      "pointer": "/paths/~1device~1sale-reversal-requests",
+      "kind": "path",
+      "sha256": "5047354dbe9492a6dc46e42fa52f3bbc7b64e1b2ceb8279ae12f3779357b8719"
+    },
+    {
+      "pointer": "/paths/~1events~1{event_id}~1sale-reversal-requests",
+      "kind": "path",
+      "sha256": "64c7b4ea58bad3368d5b226661e0c6a84d07d7307e2fbc8850278ed09f04f1bd"
+    },
+    {
+      "pointer": "/paths/~1sale-reversal-requests~1{request_id}~1validate",
+      "kind": "path",
+      "sha256": "12338ac72c6e7a8097df8966a60e3b5b47c9de4bb5426a261989f5ef80fbe9bd"
+    },
+    {
+      "pointer": "/paths/~1sale-reversal-requests~1{request_id}~1refuse",
+      "kind": "path",
+      "sha256": "fa9c687a2f59677663b5642dbe6921b398ae62d0a98b64e6bcd4bd6700891753"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1blocked-wallets",
+      "kind": "path",
+      "sha256": "b8e0d04817ed947c6c3f055b05fc078dbb9647ee41e04d1cd7008fdf5ed4b49a"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1notifications",
+      "kind": "path",
+      "sha256": "452320d8f8293366ef8966eecd01bdcf79772bbf5e61f0b7f4126326b4cfa6ba"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1notifications~1unread-count",
+      "kind": "path",
+      "sha256": "0b1f3b84e60f634a08e5ad934399f74308a24a34c09c9c9bba6c6a13c3556b62"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1notifications~1{notification_id}~1read",
+      "kind": "path",
+      "sha256": "80474f4261f0dc017c3a14a18ef487c975fb26042ad3e3e39410fd0148c2d8fb"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1sms-account",
+      "kind": "path",
+      "sha256": "ddf8b1f167db7cd020f021cc08dbebb59ae7e1a5f355ecd23b88a8a2f4a7495d"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1sms-account~1state",
+      "kind": "path",
+      "sha256": "e573db429dc97696da6b315d86c8da8bb71b32d7ff3a2b741c1bef9c10f9d585"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1sms-account~1test",
+      "kind": "path",
+      "sha256": "8e6f7d73239589c79efc15c5130b3d63bad004911eb34dfa7c87d174d589637e"
+    },
+    {
+      "pointer": "/paths/~1merchants~1{merchant_id}~1payouts",
+      "kind": "path",
+      "sha256": "488546a19e19df4c73299a086bd9b4c27495bf02e39f3d01bd8a5c96b742834b"
+    },
+    {
+      "pointer": "/paths/~1merchants~1{merchant_id}~1admins",
+      "kind": "path",
+      "sha256": "ccf612b1381b73dba7ae94d280ad7ea8bf9f53059c70adf6213332f70b708b20"
+    },
+    {
+      "pointer": "/paths/~1platform~1overview",
+      "kind": "path",
+      "sha256": "a660bc541662e23e0102b06f5b25280b542113bdc33648ed5c18e5efca9026c2"
+    },
+    {
+      "pointer": "/paths/~1events~1{event_id}~1suspense-balance",
+      "kind": "path",
+      "sha256": "caf8bb28c85dcf01180b0d41bcd7d85f5d066e27b61dd41cfa2dfe2fc9971920"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1audit-events",
+      "kind": "path",
+      "sha256": "9097aa32220da99f5dffc3e43f94e51304aa0932fb5f4725fd23b4b3a954f088"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1users~1{user_id}~1cashier-access",
+      "kind": "path",
+      "sha256": "2c83a745eea56f6e6dcf01d678c091d61c0308ea42234127fdaa82f26d1c89f5"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRequestStatus",
+      "kind": "schema",
+      "sha256": "918156860de18b98709e29ef3d91c1d54fb62e91dd447a9be8fb2e27caf85fb9"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRequestCreate",
+      "kind": "schema",
+      "sha256": "1be31e349982f7017655ffed1a8460f300161cab8cbd848bd7067c8183e63bf3"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRefusal",
+      "kind": "schema",
+      "sha256": "618bea12f053b6f144949760268dfeffdfa4a4e789ba2b22a17979cf17c02b82"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRequestDeviceView",
+      "kind": "schema",
+      "sha256": "11a11cdea18126fe005a221924f6301cf9c9b62ef38207d29969f9e662bb62c3"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRequestDevicePage",
+      "kind": "schema",
+      "sha256": "741cd1d4b7dec73e17e69dde97d9d17c34a95a5a3854b8c18f0e12cb276117a5"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRequest",
+      "kind": "schema",
+      "sha256": "13f7092301c4c634964cd04209c2bbce9b03395b88962eb22e9457436cb90965"
+    },
+    {
+      "pointer": "/components/schemas/SaleReversalRequestPage",
+      "kind": "schema",
+      "sha256": "fd3f4ebbbea4689f7cf498ff31ff13afacb9151de18c51508ddba75141ca2d6e"
+    },
+    {
+      "pointer": "/components/schemas/BlockedAppWallet",
+      "kind": "schema",
+      "sha256": "6a732a2482ae8758c04489bc5f3aa688bd4379e2168b05d454ea0168f43e0a32"
+    },
+    {
+      "pointer": "/components/schemas/BlockedAppWalletPage",
+      "kind": "schema",
+      "sha256": "df432b13581c3df099fef00264341a6afafa13b31ddc04d420ff6825df3371ce"
+    },
+    {
+      "pointer": "/components/schemas/StaffNotification",
+      "kind": "schema",
+      "sha256": "965dbfe6658469064b267aa0ebdd12753b890e43088776224363752b50179777"
+    },
+    {
+      "pointer": "/components/schemas/StaffNotificationPage",
+      "kind": "schema",
+      "sha256": "eb2e782de8dade23a7bf07f7048250734ef01c4d53baec027e3b62cb62d29297"
+    },
+    {
+      "pointer": "/components/schemas/StaffNotificationUnreadCount",
+      "kind": "schema",
+      "sha256": "c59d82ba967ef1158a5fa97101b5fafa21043649e886047b09677311988daa99"
+    },
+    {
+      "pointer": "/components/schemas/SmsProvider",
+      "kind": "schema",
+      "sha256": "15d162595277e43a4e8c43ef2927e8d48b4a934e077d330421b01e1d36d318c1"
+    },
+    {
+      "pointer": "/components/schemas/SmsFailureCode",
+      "kind": "schema",
+      "sha256": "e81e940550fbed1f9f4c94672ae413f9d25dd7d0e83b4dd80e98791d16d68e66"
+    },
+    {
+      "pointer": "/components/schemas/OperatorSmsAccount",
+      "kind": "schema",
+      "sha256": "9397d472878b1a275d9b273babf3d79c968fd14a955ede2372242bd5a14bbe66"
+    },
+    {
+      "pointer": "/components/schemas/OperatorSmsAccountUpdate",
+      "kind": "schema",
+      "sha256": "cc9d11f803d9444f1140560d0d2f79643a805b2168c57a2bed7b51b1f9319131"
+    },
+    {
+      "pointer": "/components/schemas/OperatorSmsAccountState",
+      "kind": "schema",
+      "sha256": "263e1dbe6b1371d3563a8e6c3a0038bbb1fc65c71456d4c06d08da2e0a38a69b"
+    },
+    {
+      "pointer": "/components/schemas/OperatorSmsTestResult",
+      "kind": "schema",
+      "sha256": "8d4ca6f6b8ee63d55ff81e894ff5b43aae6e89880016a09eb0d8c9027b63119c"
+    },
+    {
+      "pointer": "/components/schemas/MerchantPayout",
+      "kind": "schema",
+      "sha256": "22ff86d088875631d46c2a4c9f4ddbe10da4c59d442a763643ac0fbd2e49e577"
+    },
+    {
+      "pointer": "/components/schemas/MerchantPayoutPage",
+      "kind": "schema",
+      "sha256": "87e78d7470539078a309cca487dea32e604d1e989ac8eeffef584fabf95c169b"
+    },
+    {
+      "pointer": "/components/schemas/MerchantAdmin",
+      "kind": "schema",
+      "sha256": "ca72695e0bd5277752add77acb58010cac79e8b3e2ad21e962d0abf033a94a64"
+    },
+    {
+      "pointer": "/components/schemas/MerchantAdminPage",
+      "kind": "schema",
+      "sha256": "66375881bf6c296233f340877555005ef4885c2943b461c224ed3420569be6e6"
+    },
+    {
+      "pointer": "/components/schemas/PlatformOverview",
+      "kind": "schema",
+      "sha256": "80a833feec6978bc98e8e38cf00eba15ece8b2d6dc928f9c93e83252882cfc07"
+    },
+    {
+      "pointer": "/components/schemas/EventSuspenseBalance",
+      "kind": "schema",
+      "sha256": "fd41962212fbe4f3a8829720cf832c972f2705459874a55605b349722fae2cf2"
+    },
+    {
+      "pointer": "/components/schemas/CashierAccessCode",
+      "kind": "schema",
+      "sha256": "9776300cc0f7ba9541e434f34396cdd785888e34cb9d4836cfcc48a0291ce498"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum/101",
+      "kind": "enum-value",
+      "sha256": "9c9ebd8d96850164bbd1b738fe80771c09248f94b1529a781ff0740c58f8c858"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum/102",
+      "kind": "enum-value",
+      "sha256": "28f3a3cdc29319cdae48ef7e3f2ffcb02757731eff0943d726d21622a8740d3c"
+    },
+    {
+      "pointer": "/paths/~1wallets~1{wallet_id}~1unblock~1approval-requests/post/description",
+      "kind": "description",
+      "before": "Rôle `ORGANIZER_ADMIN` seul. Action `WALLET_UNBLOCK`, charge `{wallet_id}`. Débloque un portefeuille\nbloqué par une contestation. Portefeuille non bloqué par une contestation : `409 CONFLICT_STATE`.\nOpération à deux personnes du back-office (ADR-74) : l'appel crée une demande d'approbation (`PENDING`) et\nrépond `202` ; rien n'est exécuté. Une autre personne (≠ auteur) l'approuve par `approveApprovalRequest`,\nqui exécute l'action une seule fois. Ni l'événement ni le prestataire ne viennent du corps : ils sont lus\nen base. Portefeuille d'un autre prestataire : `404`.\n",
+      "sha256": "38e54c8471da20e241c13b1c11adaa3158bd1f612a5e6c06a480da3d6275bbbe"
+    },
+    {
+      "pointer": "/paths/~1webhooks~1whatsapp",
+      "kind": "path",
+      "sha256": "a22dbfeac039640fc1a253127ce922fa019724a83a89fe312bfe53f02bfb0cb8"
+    },
+    {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
       "kind": "extension",
       "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
@@ -1523,7 +1754,7 @@
     {
       "pointer": "/paths/~1wallets~1{wallet_id}~1unblock~1approval-requests/post/x-roles",
       "kind": "extension",
-      "sha256": "f5717d08cdaa33c314a0744130e1bfccd26da15819e1ae678ce81f0fdf4bc383"
+      "sha256": "31781b6999d98820e7984d8247d8f3319ed75e85d202a2a1170450dbde880d06"
     },
     {
       "pointer": "/paths/~1webhooks~1{provider}~1{psp_config_id}/post/x-roles",

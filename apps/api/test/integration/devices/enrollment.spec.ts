@@ -34,6 +34,7 @@ import {
   type CustomerIdentityPort,
 } from '../../../src/customer-identity/customer-identity.port';
 import { FakeInProductionError } from '../../../src/kms/production-guard';
+import { SMS_SENDER } from '../../../src/operator-settings/sms/sms-sender.port';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { makeAuthorityBundle, makeTokenJwks } from '../../support/device-keys-fixtures';
 import { PublicProcessModule } from '../../../src/processes/public.module';
@@ -75,7 +76,9 @@ import {
 // du réel non listé reste prouvé ailleurs (`production-guard.spec.ts`, `processes.spec.ts`, `device-latency.spec.ts`).
 jest.mock('../../../src/external-services/production-enabled', () => ({
   ...jest.requireActual('../../../src/external-services/production-enabled'),
-  PRODUCTION_ENABLED_SERVICES: ['device-ca', 'device-token-signer'],
+  // `sms.operator` : adaptateur « réel » neutre du test (OP-N313 : aucun adaptateur réel n'a d'essai consigné).
+  // `whatsapp` (mission W) : adaptateur réel des codes, neutre ici ; listé comme essayé pour CE fichier seulement.
+  PRODUCTION_ENABLED_SERVICES: ['device-ca', 'device-token-signer', 'sms.operator', 'whatsapp'],
 }));
 
 x509.cryptoProvider.set(webcrypto as never);
@@ -865,11 +868,17 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
   // vise, le vérificateur d'attestation, soit atteinte et non un refus de réglage des clés (WP06, retouche hors carte).
   let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
   let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
+  // Mission 14m (WP09) : le graphe public exige en production la clé de l'empreinte des codes des caissiers ; une
+  // clé valide, propre à ce fichier, pour que le refus visé reste celui du vérificateur d'attestation.
+  const cashierKeyBefore = process.env.CASHIER_CODE_HMAC_KEY;
   beforeAll(async () => {
+    process.env.CASHIER_CODE_HMAC_KEY = 'c3'.repeat(32);
     authorities = await makeAuthorityBundle(1);
     tokenKeys = await makeTokenJwks(1);
   });
   afterAll(() => {
+    if (cashierKeyBefore === undefined) delete process.env.CASHIER_CODE_HMAC_KEY;
+    else process.env.CASHIER_CODE_HMAC_KEY = cashierKeyBefore;
     authorities.dispose();
     tokenKeys.dispose();
   });
@@ -914,7 +923,14 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
       .useValue(realLike[DEV_NOTIFICATION_FABRICATOR])
       // Envoi des e-mails d'essai (mission 14f) : « réel » neutre, pour que seul le vérificateur d'attestation soit visé.
       .overrideProvider(MAIL_SENDER)
-      .useValue({ send: () => Promise.reject(new Error('non appelé')) });
+      .useValue({ send: () => Promise.reject(new Error('non appelé')) })
+      // Envoi des SMS du prestataire (mission 14m) : « réel » neutre, pour que seul le vérificateur soit visé.
+      .overrideProvider(SMS_SENDER)
+      .useValue({
+        isFake: false,
+        service: 'sms.operator',
+        send: () => Promise.reject(new Error('non appelé')),
+      });
     if (attestation) builder.overrideProvider(ATTESTATION_VERIFIER).useValue(attestation);
     return builder.compile();
   };

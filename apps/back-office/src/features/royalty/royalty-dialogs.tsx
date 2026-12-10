@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import type { components } from '@cashless/contracts';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { WriteDialog } from '@/components/write-dialog';
@@ -14,6 +14,7 @@ import { messageForFailure } from '@/lib/errors';
 import { formatMoney } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { royaltyMessages } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 export type RoyaltyLine = components['schemas']['RoyaltyLine'];
 export type RoyaltyAction = 'validate' | 'block' | 'unblock' | 'contest' | 'pay';
@@ -122,9 +123,12 @@ export function RoyaltyPaymentDialog({
     { onSuccess: () => onDone() },
   );
   const { pending, failure, needsReauth } = state;
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
   const conflict = failure?.status === 409;
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="royalty-pay-title"

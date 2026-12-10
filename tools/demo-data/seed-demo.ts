@@ -158,15 +158,23 @@ async function walletWithAccounts(
 async function eventWorld(
   db: Client,
   idp: FakeIdp,
-  input: { operatorId: string; organizerId: string; eventId: string; suffix: string },
+  input: {
+    operatorId: string;
+    organizerId: string;
+    eventId: string;
+    suffix: string;
+    operatorName: string;
+    organizerName: string;
+    eventName: string;
+  },
 ): Promise<{ ledgerId: string; adminId: string; batchId: string }> {
   await db.query(
     `INSERT INTO party (id, kind, legal_name, country_code) VALUES ($1, 'OPERATOR', $2, 'SN')`,
-    [input.operatorId, `Prestataire Démo ${input.suffix}`],
+    [input.operatorId, input.operatorName],
   );
   await db.query(
     `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, 'ORGANIZER', $2, $3, 'SN')`,
-    [input.organizerId, input.operatorId, `Organisateur Démo ${input.suffix}`],
+    [input.organizerId, input.operatorId, input.organizerName],
   );
   const profile = demoId(`jurisdiction:${input.suffix}`);
   // Profil rempli avec les défauts provisoires du Sénégal (§17.2), marqués comme tels dans `rules.provisional` :
@@ -192,7 +200,7 @@ async function eventWorld(
   await db.query(
     `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder)
      VALUES ($1, $2, $3, $4, 'XOF', 'Africa/Dakar', $5, 'ORGANIZER')`,
-    [input.eventId, input.operatorId, input.organizerId, `Festival Démo ${input.suffix}`, profile],
+    [input.eventId, input.operatorId, input.organizerId, input.eventName, profile],
   );
   const contract = await db.query<{ id: string }>(
     `INSERT INTO contract (operator_id, kind, counterparty_id, valid_from, offline_loss_bearer, cash_diff_bearer,
@@ -234,9 +242,12 @@ async function catalog(
   eventId: string,
   actor: string,
 ): Promise<void> {
-  const shops: Array<[string, string, Array<[string, string, number]>]> = [
+  // [clé (fixe : elle donne les identifiants), libellé du commerçant, libellé du point de vente, catégorie, articles]
+  const shops: Array<[string, string, string, string, Array<[string, string, number]>]> = [
     [
       'Bar Démo',
+      'Le Comptoir du Baobab',
+      'Bar principal',
       'Boissons',
       [
         ['Jus de bissap', 'Bissap juice', 1500],
@@ -246,6 +257,8 @@ async function catalog(
     ],
     [
       'Restauration Démo',
+      'Chez Tante Coumba',
+      'Stand restauration',
       'Plats',
       [
         ['Thiéboudienne', 'Thieboudienne', 3500],
@@ -254,6 +267,8 @@ async function catalog(
     ],
     [
       'Boutique Démo',
+      'Boutique officielle du festival',
+      'Boutique',
       'Souvenirs',
       [
         ['T-shirt', 'T-shirt', 7500],
@@ -261,13 +276,13 @@ async function catalog(
       ],
     ],
   ];
-  for (const [name, category, items] of shops) {
+  for (const [name, label, posName, category, items] of shops) {
     const merchant = demoId(`merchant:${name}`);
     const participation = demoId(`participation:${name}`);
     const pos = demoId(`pos:${name}`);
     await db.query(
       `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, 'MERCHANT', $2, $3, 'SN')`,
-      [merchant, operatorId, name],
+      [merchant, operatorId, label],
     );
     await db.query(
       `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)
@@ -276,7 +291,7 @@ async function catalog(
     );
     await db.query(
       `INSERT INTO point_of_sale (id, operator_id, participation_id, name) VALUES ($1, $2, $3, $4)`,
-      [pos, operatorId, participation, `Comptoir ${name}`],
+      [pos, operatorId, participation, posName],
     );
     await asOperator(db, operatorId, async () => {
       await db.query('SELECT open_participation_account($1)', [participation]);
@@ -323,7 +338,7 @@ async function seed(): Promise<void> {
     await db.query('BEGIN');
     try {
       await db.query(
-        `INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (démo)'
+        `INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme Cashless Sénégal'
           WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM')`,
       );
       const a = await eventWorld(db, idp, {
@@ -331,12 +346,18 @@ async function seed(): Promise<void> {
         organizerId: ORG,
         eventId: EVENT,
         suffix: 'A',
+        operatorName: 'Teranga Cashless Services',
+        organizerName: 'Baobab Productions',
+        eventName: 'Festival Sons du Fleuve 2026',
       });
       const b = await eventWorld(db, idp, {
         operatorId: OP_B,
         organizerId: ORG_B,
         eventId: EVENT_B,
         suffix: 'B',
+        operatorName: 'Sahel Event Pay',
+        organizerName: 'Petite-Côte Événements',
+        eventName: 'Nuits de la Petite-Côte',
       });
       await catalog(db, OP, EVENT, a.adminId);
       const worlds = { A: a, B: b };

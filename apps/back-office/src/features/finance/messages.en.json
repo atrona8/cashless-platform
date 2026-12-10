@@ -182,5 +182,6 @@
   "cash.close.conflict": "Session not counted or already closed.",
   "cash.close.forbidden": "The supervisor who closes must not have counted.",
   "cash.close.done": "Session closed.",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "statement.type.TOPUP.uv": "Top-up in UV (conversion)"
 }

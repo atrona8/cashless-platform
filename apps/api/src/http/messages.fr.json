@@ -402,5 +402,13 @@
   "REAUTH_REQUIRED": {
     "title": "Réauthentification requise",
     "detail": "Cette opération exige une authentification récente : reconnectez-vous puis réessayez."
+  },
+  "SMS_SECRET_MISSING": {
+    "title": "Secret SMS manquant",
+    "detail": "Aucun secret n'est enregistré pour le compte SMS de ce prestataire : enregistrez-le avant l'essai ou l'activation."
+  },
+  "SMS_ACCOUNT_NOT_TESTED": {
+    "title": "Compte SMS non testé",
+    "detail": "Le compte SMS n'a pas d'essai réussi pour sa version actuelle : envoyez un SMS d'essai avant de l'activer."
   }
 }

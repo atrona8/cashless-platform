@@ -58,7 +58,6 @@
   "shell.group.event": "Evento",
   "shell.group.control": "Controlo",
   "shell.group.staff": "Pessoal",
-  "shell.soon": "Brevemente",
   "shell.forbidden": "Indisponível para a sua função",
   "shell.space.label": "Espaço",
   "shell.space.change": "Mudar de espaço",
@@ -78,8 +77,6 @@
   "event.status.RECONCILING": "Reconciliação",
   "event.status.SETTLING": "Liquidação",
   "event.status.CLOSED": "Encerrado",
-  "dashboard.soon.one": "Chega brevemente {count} ecrã.",
-  "dashboard.soon.other": "Chegam brevemente {count} ecrãs.",
   "language.es": "Español",
   "language.it": "Italiano",
   "language.pt": "Português",
@@ -145,7 +142,7 @@
   "nav.SUP-10": "Carteira de um festivaleiro",
   "nav.MCH-04": "Vendedores",
   "nav.MCH-06": "Catálogo (se autorizado)",
-  "nav.MCH-07": "Extratos e pagamentos",
+  "nav.MCH-07": "Pagamentos",
   "nav.MCH-08": "Administradores do comerciante",
   "nav.BO-01": "Início (painel atual)",
   "nav.BO-02": "Pesquisa por telefone ou pulseira",
@@ -155,5 +152,10 @@
   "nav.BO-09": "Meios de pagamento (PSP)",
   "nav.BO-14": "Os meus eventos",
   "nav.BO-15": "Taxa da plataforma (vista do prestador)",
-  "nav.BO-16": "Meios de pagamento do evento"
+  "nav.BO-16": "Meios de pagamento do evento",
+  "nav.BO-17": "Extrato do evento",
+  "nav.OPE-14": "Carteiras da app bloqueadas",
+  "nav.COM-08": "Notificações",
+  "payment.UV": "UV",
+  "uv.rate": "1 UV = 1 FCFA"
 }

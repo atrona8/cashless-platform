@@ -162,6 +162,10 @@ describe('API publique', () => {
 describe('aucun faux en production (démarrage réel)', () => {
   const PRODUCTION = {
     NODE_ENV: 'production',
+    // Mission W : WhatsApp réel (configuré) en production ; ce sont les faux SMS qui refusent ici.
+    WHATSAPP_ACCESS_TOKEN: 'jeton-de-test',
+    WHATSAPP_PHONE_NUMBER_ID: '109876543210987',
+    WHATSAPP_OTP_TEMPLATE_NAME: 'cashless_code',
     DATABASE_URL_APP: 'postgres://cashless_app:s@127.0.0.1:1/c',
     DATABASE_URL_PLATFORM: 'postgres://cashless_platform:s@127.0.0.1:1/c',
     DATABASE_URL_TAGKEYS: 'postgres://cashless_tagkeys:s@127.0.0.1:1/c',
@@ -219,7 +223,7 @@ describe('aucun faux en production (démarrage réel)', () => {
       'API publique',
       PublicProcessModule,
       FakeInProductionError,
-      /l’envoi des codes par WhatsApp est un faux/,
+      /l’envoi des codes par SMS \(principal\) est un faux/,
     ],
     // Nouvelle cause de `tag-keys` : il ne porte plus de signataire (il ne lit que le JWKS) ; ce qui le refuse est le
     // service de clés des bracelets réel, non listé. Le faux qu'il peut encore porter est prouvé juste après.

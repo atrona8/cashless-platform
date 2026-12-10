@@ -235,6 +235,8 @@ describe('essai : parcours de chaque service contre les faux serveurs', () => {
     expectCleanSuccess(r, 'psp.stripe');
     expect(r.report!.steps.map((s) => s.name)).toContain('releve-de-la-veille');
     expect([...stripe.sessions.values()].at(-1)?.status).toBe('expired');
+    // Minimum de Stripe (0,50 USD) : la session d'essai ne descend pas sous 500 XOF (100 XOF refusé le 10/12/2026).
+    expect([...stripe.sessions.values()].at(-1)?.amount_total).toBeGreaterThanOrEqual(500);
   });
 
   it('psp.secrets : lecture d’une référence de test et refus d’un autre détenteur', async () => {
@@ -523,7 +525,7 @@ describe('essai : bac à sable et garde de production', () => {
       expect(source).not.toMatch(/from '@aws-sdk/);
     }
     const all = EXTERNAL_SERVICES.length;
-    expect(all).toBe(9); // 8 + `mail.smtp` (14f, WP05), dont l'essai n'est pas livré
+    expect(all).toBe(11); // 8 + `mail.smtp` (14f, WP05) + `sms.operator` (14m, WP07), sans essai livré, + `whatsapp` (mission W)
   });
 });
 

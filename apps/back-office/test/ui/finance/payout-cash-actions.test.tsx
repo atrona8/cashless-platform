@@ -164,6 +164,58 @@ describe('versements : actions', () => {
     expect(await screen.findByText(/lot\.csv/)).toBeInTheDocument();
   });
 
+  test('droits sur plusieurs pages : le bénéficiaire de la page 2 est connu, le rôle jugé sur tout', async () => {
+    const OTHER = '99999999-9999-4999-8999-999999999999';
+    routeGet(mockGet, {
+      listPayoutEntitlements: (p: Record<string, unknown> | undefined) =>
+        p?.cursor === 'c2'
+          ? page([ENT])
+          : page([{ ...ENT, party_id: OTHER, party_kind: 'MERCHANT' }], {
+              next_cursor: 'c2',
+              has_more: true,
+            }),
+      listPayouts: page([PAYOUT_ROW]),
+    });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Exporter le lot' })).toBeEnabled(),
+    );
+    expect(mockGet).toHaveBeenCalledWith(
+      'listPayoutEntitlements',
+      expect.objectContaining({ cursor: 'c2' }),
+    );
+  });
+
+  test('filtre de statut : le rôle du lot se juge sur tous ses versements, filtrés ou non', async () => {
+    const OPERATOR_PARTY = '88888888-8888-4888-8888-888888888888';
+    const SIBLING = {
+      ...PAYOUT_ROW,
+      payout_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      beneficiary_party_id: OPERATOR_PARTY,
+      status: 'CONFIRMED',
+    };
+    routeGet(mockGet, {
+      listPayoutEntitlements: page([
+        ENT,
+        { ...ENT, party_id: OPERATOR_PARTY, party_kind: 'OPERATOR' },
+      ]),
+      // Le filtre `status=INITIATED` ne rend que la ligne de l'organisateur ; le lot compte aussi le prestataire.
+      listPayouts: (p: Record<string, unknown> | undefined) =>
+        page(p?.status === 'INITIATED' ? [PAYOUT_ROW] : [PAYOUT_ROW, SIBLING]),
+    });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    await userEvent.selectOptions(await screen.findByLabelText('Statut'), 'INITIATED');
+    await waitFor(() =>
+      expect(mockGet).toHaveBeenCalledWith(
+        'listPayouts',
+        expect.objectContaining({ status: 'INITIATED' }),
+      ),
+    );
+    const buttons = await screen.findAllByRole('button', { name: 'Exporter le lot' });
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toBeDisabled();
+  });
+
   test('aucun style en ligne dans l’onglet et la fenêtre de lot', async () => {
     routeGet(mockGet, DATA);
     const { container } = renderWithShell(<FinancePage eventId={EVENT_ID} />, {

@@ -1,4 +1,5 @@
 'use client';
+import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCommonT, useLocale } from '@/lib/i18n';
@@ -10,6 +11,9 @@ export default function NoAccessPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-canvas p-4">
       <Card className="w-full max-w-md">
+        <div className="px-5 pt-5">
+          <BrandLogo plate className="h-9 w-auto" />
+        </div>
         <CardHeader>
           <CardTitle>{t('noAccess.title')}</CardTitle>
         </CardHeader>

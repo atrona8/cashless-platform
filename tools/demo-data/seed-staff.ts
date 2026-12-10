@@ -21,6 +21,8 @@ interface StaffRole {
 }
 interface StaffPerson {
   username: string;
+  /** Adresse (domaine réservé `.example`) : la même que celle du royaume Keycloak. */
+  email: string;
   /** `sub` du jeton Keycloak : identifiant fixe du royaume importé. */
   subject: string;
   displayName: string;
@@ -37,31 +39,36 @@ export const STAFF: StaffPerson[] = [
   {
     username: 'orga.demo',
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001',
-    displayName: 'Organisatrice Démo',
+    email: 'aminata.diallo@baobab-productions.example',
+    displayName: 'Aminata Diallo',
     roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: ORGANIZER }],
   },
   {
     username: 'presta.demo',
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0002',
-    displayName: 'Prestataire Démo',
+    email: 'cheikh.mbaye@teranga-cashless.example',
+    displayName: 'Cheikh Mbaye',
     roles: [{ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: OPERATOR }],
   },
   {
     username: 'superviseur.demo',
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0003',
-    displayName: 'Superviseur Démo',
+    email: 'mamadou.gueye@teranga-cashless.example',
+    displayName: 'Mamadou Guèye',
     roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: EVENT }],
   },
   {
     username: 'sansrole.demo',
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0004',
-    displayName: 'Sans rôle Démo',
+    email: 'rokhaya.faye@teranga-cashless.example',
+    displayName: 'Rokhaya Faye',
     roles: [],
   },
   {
     username: 'plateforme.demo',
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005',
-    displayName: 'Plateforme Démo',
+    email: 'seydou.camara@cashless-platform.example',
+    displayName: 'Seydou Camara',
     platform: true,
     roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM', scopeId: null }],
   },
@@ -70,7 +77,7 @@ export const STAFF: StaffPerson[] = [
 /** Applique une personne ; rend les changements faits (vide = rien à changer). */
 async function seedPerson(db: Client, issuer: string, p: StaffPerson): Promise<string[]> {
   const changes: string[] = [];
-  const email = `${p.username}@demo.local`;
+  const email = p.email;
   const found = await db.query<{ id: string; display_name: string; email: string | null }>(
     `SELECT id, display_name, email FROM app_user WHERE issuer = $1 AND subject = $2`,
     [issuer, p.subject],

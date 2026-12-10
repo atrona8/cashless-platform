@@ -628,9 +628,9 @@
       "note": "Route servie par WP08 (mission J, ADR-313)"
     },
     "requestWalletUnblock": {
-      "roles": ["ORGANIZER_ADMIN"],
+      "roles": ["OPERATOR_ADMIN"],
       "source": "apps/api/src/chargebacks/chargebacks.controller.ts:63",
-      "note": "WALLET_UNBLOCK_ROLE (wallet-unblock-action.ts:19)"
+      "note": "WALLET_UNBLOCK_ROLE (wallet-unblock-action.ts:19) ; 14m (ADR-332) : ORGANIZER_ADMIN retiré, OPERATOR_ADMIN, servi par WP04"
     },
     "listApprovalRequests": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "SUPERVISOR"],
@@ -1037,6 +1037,16 @@
       "source": "apps/api/src/statements/my-wallet-statement.controller.ts:16",
       "note": "CustomerAuth"
     },
+    "verifyWhatsAppWebhook": {
+      "roles": ["GATEWAY"],
+      "source": "apps/api/src/whatsapp/whatsapp-webhook.controller.ts:15",
+      "note": "@Public ; authentification = jeton de vérification hub.verify_token (temps constant), WhatsAppWebhookService.verify"
+    },
+    "receiveWhatsAppWebhook": {
+      "roles": ["GATEWAY"],
+      "source": "apps/api/src/whatsapp/whatsapp-webhook.controller.ts:24",
+      "note": "@Public ; authentification = signature HMAC-SHA256 X-Hub-Signature-256 du corps brut, vérifiée avant toute lecture"
+    },
     "receivePspWebhook": {
       "roles": ["GATEWAY"],
       "source": "apps/api/src/webhooks/webhooks.controller.ts:14",
@@ -1329,6 +1339,101 @@
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/cash-sessions/cash-deposit-list.controller.ts:1",
       "note": "14k, WP02 ; contrôle servi par WP04"
+    },
+    "createSaleReversalRequest": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/sale-reversal-requests/sale-reversal-device.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP03"
+    },
+    "listDeviceSaleReversalRequests": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/sale-reversal-requests/sale-reversal-device.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP03"
+    },
+    "listEventSaleReversalRequests": {
+      "roles": ["SUPERVISOR", "ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/sale-reversal-requests/sale-reversal-staff.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP03"
+    },
+    "validateSaleReversalRequest": {
+      "roles": ["SUPERVISOR"],
+      "source": "apps/api/src/sale-reversal-requests/sale-reversal-staff.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP03"
+    },
+    "refuseSaleReversalRequest": {
+      "roles": ["SUPERVISOR"],
+      "source": "apps/api/src/sale-reversal-requests/sale-reversal-staff.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP03"
+    },
+    "listBlockedAppWallets": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/chargebacks/blocked-wallets.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP04"
+    },
+    "listStaffNotifications": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/notifications/staff-notifications.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP05"
+    },
+    "getStaffNotificationUnreadCount": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/notifications/staff-notifications.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP05"
+    },
+    "markStaffNotificationRead": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/notifications/staff-notifications.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP05"
+    },
+    "getOperatorSmsAccount": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/operator-settings/sms/sms-account.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP06"
+    },
+    "setOperatorSmsAccount": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/operator-settings/sms/sms-account.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP06"
+    },
+    "setOperatorSmsAccountState": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/operator-settings/sms/sms-account.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP06"
+    },
+    "testOperatorSmsAccount": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/operator-settings/sms/sms-account.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP06"
+    },
+    "listMerchantPayouts": {
+      "roles": ["MERCHANT_ADMIN"],
+      "source": "apps/api/src/merchants/merchant-reads.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP08"
+    },
+    "listMerchantAdmins": {
+      "roles": ["MERCHANT_ADMIN"],
+      "source": "apps/api/src/merchants/merchant-reads.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP08"
+    },
+    "getPlatformOverview": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/organization/platform/platform-overview.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP08"
+    },
+    "getEventSuspenseBalance": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/anomalies/suspense-balance.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP08"
+    },
+    "listOperatorAuditEvents": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/audit/operator-audit-read.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP09"
+    },
+    "resendCashierAccess": {
+      "roles": ["ORGANIZER_ADMIN"],
+      "source": "apps/api/src/identity/cashier-access/cashier-access.controller.ts:1",
+      "note": "14m, WP01 ; contrôle servi par WP09"
     }
   }
 }

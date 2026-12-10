@@ -3,7 +3,7 @@
   "title.operator": "My royalty",
   "subtitle.platform": "Track and decide royalty lines by provider.",
   "subtitle.operator": "Your royalty lines: confirm your payment or contest.",
-  "banner": "The royalty is not settled in the general ledger; reconciliation with payouts comes with mission F. Do not also pay it through a payout.",
+  "banner": "The royalty is settled outside the system: do not also pay it through a payout.",
   "tabs.label": "Royalty states",
   "tab.ALL": "All",
   "tab.TO_VALIDATE": "To validate",

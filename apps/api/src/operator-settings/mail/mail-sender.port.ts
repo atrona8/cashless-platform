@@ -27,8 +27,19 @@ export interface TestMailInput {
 
 export type TestMailOutcome = { ok: true } | { ok: false; code: FailureCode };
 
+/** Résultat d'un envoi : même forme que l'essai (seul un code, jamais le texte du serveur). */
+export type MailResult = TestMailOutcome;
+
+/** Message libre (mission 14m, WP07 ; COM-08) : les champs du mail d'essai, plus le sujet et le texte. */
+export interface MailMessageInput extends TestMailInput {
+  subject: string;
+  text: string;
+}
+
 export interface MailSender {
   readonly isFake: boolean;
   readonly service: 'mail.smtp';
   send(input: TestMailInput): Promise<TestMailOutcome>;
+  /** Envoie un message du prestataire (notifications) : même transport, mêmes délais, mot de passe mis à zéro. */
+  sendMessage(input: MailMessageInput): Promise<MailResult>;
 }

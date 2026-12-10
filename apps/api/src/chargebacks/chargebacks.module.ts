@@ -6,6 +6,8 @@ import { ConfigResolverModule } from '../configuration/config-resolver.module';
 import { TenantModule } from '../organization/tenant/tenant.module';
 import { PspTopupsModule } from '../topups/psp/psp-topups.module';
 import { PSP_DISPUTE_HANDLER } from '../webhooks/event-dispatcher';
+import { BlockedWalletsController } from './blocked-wallets.controller';
+import { BlockedWalletsService } from './blocked-wallets.service';
 import { ChargebacksController } from './chargebacks.controller';
 import { CHARGEBACK_DISPUTE_PROVIDERS } from './dispute-providers';
 import { WalletUnblockActions } from './wallet-unblock-action';
@@ -13,8 +15,8 @@ import { WalletUnblockActions } from './wallet-unblock-action';
 @Global()
 @Module({
   imports: [ConfigResolverModule, TenantModule, PspTopupsModule],
-  controllers: [ChargebacksController],
-  providers: [...CHARGEBACK_DISPUTE_PROVIDERS, WalletUnblockActions],
+  controllers: [ChargebacksController, BlockedWalletsController],
+  providers: [...CHARGEBACK_DISPUTE_PROVIDERS, WalletUnblockActions, BlockedWalletsService],
   exports: [PSP_DISPUTE_HANDLER],
 })
 export class ChargebacksModule {}

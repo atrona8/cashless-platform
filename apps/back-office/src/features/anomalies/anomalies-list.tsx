@@ -1,6 +1,6 @@
 'use client';
 import { Inject, MARK } from '@/features/coherence/inject';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -28,15 +28,16 @@ import { ANOMALY_KINDS, kindMessageKey, type Anomaly } from './kinds';
 import { anomaliesMessages } from './messages';
 import { ObjectLabel } from '@/components/object-label';
 
-export function AnomaliesList({ eventId }: { eventId?: string }) {
+/** `extra` : bloc posé sous l'en-tête (la page y met la tuile du compte d'attente, ORG-15). */
+export function AnomaliesList({ eventId, extra }: { eventId?: string; extra?: ReactNode }) {
   return (
     <RequireOperation op="listAnomalies">
-      <AnomaliesTable eventId={eventId} />
+      <AnomaliesTable eventId={eventId} extra={extra} />
     </RequireOperation>
   );
 }
 
-function AnomaliesTable({ eventId }: { eventId?: string }) {
+function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNode }) {
   const t = useT(anomaliesMessages);
   const locale = useLocale();
   const { can } = useStaff();
@@ -73,6 +74,7 @@ function AnomaliesTable({ eventId }: { eventId?: string }) {
   return (
     <>
       <PageHeader title={t('list.title')} subtitle={event.data?.name} />
+      {extra}
       {eventId ? <KpiTiles eventId={eventId} kind={kind} period={period} /> : null}
       <form
         className="mb-4 flex flex-wrap items-end gap-3"

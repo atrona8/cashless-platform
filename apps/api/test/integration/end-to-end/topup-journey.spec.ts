@@ -402,11 +402,11 @@ describe('SC-001 à SC-005 : parcours complet des recharges, caisses et PSP, tou
     const asked = await cw().bo(
       'POST',
       `/wallets/${walletId}/unblock/approval-requests`,
-      cw().w.organizerAdminA,
+      cw().w.operatorAdminA,
       {},
     );
     expect(asked.status).toBe(202);
-    const second = await c.secondOrganizerAdmin();
+    const second = cw().operatorAdmin2;
     const done = await cw().bo(
       'POST',
       `/approval-requests/${asked.body.approval_request_id}/approve`,

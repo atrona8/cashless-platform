@@ -1,0 +1,16 @@
+{
+  "open": "Activation code",
+  "title": "Cashier activation code",
+  "summary": "A new code is issued for {name}. It is shown only once: it is stored nowhere and cannot be read again.",
+  "confirm": "Issue the code",
+  "result.title": "Code to hand over to {name}",
+  "result.code": "Activation code (8 digits)",
+  "result.expires": "Expires on {date}",
+  "result.once": "This code will never be shown again. Hand it over before closing this window.",
+  "copy": "Copy",
+  "copied": "Code copied.",
+  "copyFailed": "Copy failed: copy the code by hand.",
+  "print": "Print",
+  "print.title": "Activation code of {name}",
+  "done": "I have handed over the code"
+}

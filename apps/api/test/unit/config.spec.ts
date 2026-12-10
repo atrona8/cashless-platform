@@ -947,6 +947,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       kms: 'fake',
       sealCopy: 'fake',
       deviceKeys: 'fake',
+      whatsapp: 'fake',
     });
     expect(config.pspHttpTimeoutMs).toBe(10000);
     expect(config.pspBases).toEqual({
@@ -968,6 +969,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       kms: 'real',
       sealCopy: 'real',
       deviceKeys: 'real',
+      whatsapp: 'real',
     });
     expect(config.sealCopy.bucket).toBe('scellements');
   });

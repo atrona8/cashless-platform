@@ -1,0 +1,16 @@
+{
+  "open": "Code d'activation",
+  "title": "Code d'activation du caissier",
+  "summary": "Un nouveau code est émis pour {name}. Il est affiché une seule fois : il n'est conservé nulle part et ne pourra pas être relu.",
+  "confirm": "Émettre le code",
+  "result.title": "Code à transmettre à {name}",
+  "result.code": "Code d'activation (8 chiffres)",
+  "result.expires": "Expire le {date}",
+  "result.once": "Ce code ne sera plus jamais affiché. Transmettez-le avant de fermer cette fenêtre.",
+  "copy": "Copier",
+  "copied": "Code copié.",
+  "copyFailed": "La copie a échoué : recopiez le code à la main.",
+  "print": "Imprimer",
+  "print.title": "Code d'activation de {name}",
+  "done": "J'ai transmis le code"
+}

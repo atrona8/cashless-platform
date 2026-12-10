@@ -38,7 +38,6 @@
   "grant.done": "Role granted.",
   "new.open": "New member",
   "new.title": "New member",
-  "new.help": "The activation code will come with the staff sign-in (mission E).",
   "new.issuer": "Token issuer (iss)",
   "new.subject": "Token subject (sub)",
   "new.displayName": "Display name",

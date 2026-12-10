@@ -10,15 +10,15 @@
 
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
-| COM Communs | 3 | 4 | 1 | 8 |
-| PLT Plateforme | 9 | 2 | 0 | 11 |
-| OPE Prestataire | 14 | 1 | 1 | 16 |
-| ORG Organisateur | 19 | 3 | 0 | 22 |
-| SUP Superviseur | 7 | 1 | 1 | 9 |
-| MCH Commerçant | 5 | 1 | 2 | 8 |
-| **Total maquettes** | 57 | 12 | 5 | 74 |
+| COM Communs | 5 | 3 | 0 | 8 |
+| PLT Plateforme | 11 | 0 | 0 | 11 |
+| OPE Prestataire | 15 | 1 | 0 | 16 |
+| ORG Organisateur | 20 | 2 | 0 | 22 |
+| SUP Superviseur | 8 | 1 | 0 | 9 |
+| MCH Commerçant | 8 | 0 | 0 | 8 |
+| **Total maquettes** | 67 | 7 | 0 | 74 |
 
-Entrées hors maquette (pages servies sans écran équivalent) : 16.
+Entrées hors maquette (pages servies sans écran équivalent) : 17.
 
 ## COM Communs
 
@@ -29,15 +29,15 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | COM-03 | Choisir un espace | partiel | — | — | rendu par le sélecteur d'espace de la coque, pas par une page dédiée |
 | COM-04 | Demandes d’approbation | servi | `/[locale]/approvals` | `listApprovalRequests` | — |
 | COM-05 | Détail d’une demande et décision | servi | `/[locale]/approvals/[approvalRequestId]` | `getApprovalRequest`, `approveApprovalRequest`, `rejectApprovalRequest` | — |
-| COM-06 | Journal d’audit | partiel | `/[locale]/audit` | `listAuditEvents` | lecture croisée de l'audit par la plateforme absente (mission P, OP-N286) |
+| COM-06 | Journal d’audit | servi | `/[locale]/audit` | `listAuditEvents` | — |
 | COM-07 | Mon compte | servi | `/[locale]/account` | — | — |
-| COM-08 | Notifications | manquant | — | — | aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner |
+| COM-08 | Notifications | servi | `/[locale]/notifications` | `listStaffNotifications`, `markStaffNotificationRead`, `getStaffNotificationUnreadCount` | — |
 
 ## PLT Plateforme
 
 | Id | Titre | Classement | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- |
-| PLT-01 | Vue d’ensemble de la plateforme | partiel | `/[locale]/platform` | `getPlatformCashPosition` | agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) |
+| PLT-01 | Vue d’ensemble de la plateforme | servi | `/[locale]/platform` | `getPlatformCashPosition`, `listIssuanceCoverage` | — |
 | PLT-02 | Prestataires | servi | `/[locale]/operators` | `listOperators`, `createOperator` | — |
 | PLT-03 | Fiche d’un prestataire | servi | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts` | — |
 | PLT-04 | Nouvelle version du contrat plateforme–prestataire | servi | — | `createPlatformContractVersion` | — |
@@ -45,7 +45,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | PLT-06 | Nouvelle version d’un profil de législation | servi | — | `createJurisdictionProfileVersion` | — |
 | PLT-07 | Redevance : versements à valider | servi | `/[locale]/platform/royalty` | `listRoyaltyLines`, `validateRoyaltyLine`, `blockRoyaltyLine`, `unblockRoyaltyLine`, `getRoyaltyContestDelay`, `setRoyaltyContestDelay` | — |
 | PLT-08 | Calendriers des jours ouvrés | servi | `/[locale]/platform/closed-days` | `listClosedDays`, `addClosedDay`, `removeClosedDay` | — |
-| PLT-09 | Identité et SMS | partiel | `/[locale]/platform/identity` | `getPlatformIdentitySettings` | compte SMS par prestataire absent (OP-N287) |
+| PLT-09 | Identité et SMS | servi | `/[locale]/platform/identity` | `getPlatformIdentitySettings`, `getOperatorSmsAccount` | — |
 | PLT-10 | Administrateurs de la plateforme | servi | `/[locale]/platform/admins` | `listPlatformAdmins`, `createPlatformAdmin`, `revokePlatformAdmin` | — |
 | PLT-11 | Dette du guichet | servi | `/[locale]/platform/desk-debt` | `getDeskDebt`, `requestDeskDebtWriteoff` | — |
 
@@ -62,10 +62,10 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | OPE-07 | Réglages des événements (prestataire) | servi | — | `getResolvedEventConfig`, `updateEvent` | — |
 | OPE-08 | Clés des bracelets | servi | `/[locale]/tag-keys` | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs` | — |
 | OPE-09 | Versements du prestataire | servi | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | — |
-| OPE-12 | Grand livre de l’app | partiel | `/[locale]/app-ledger` | `getOperatorAppLedger` | liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran |
+| OPE-12 | Grand livre de l’app | partiel | `/[locale]/app-ledger` | `getOperatorAppLedger` | attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran |
 | OPE-11 | Préférences du prestataire | servi | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
 | OPE-13 | Administrateurs et postes de personnalisation | servi | `/[locale]/operator/admins` | `listUsers`, `grantRole`, `revokeRole` | — |
-| OPE-14 | Portefeuilles de l'app bloqués | manquant | — | `requestWalletUnblock` | aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner |
+| OPE-14 | Portefeuilles de l'app bloqués | servi | `/[locale]/operator/blocked-wallets` | `listBlockedAppWallets`, `requestWalletUnblock` | — |
 | OPE-15 | Identifications des clients | servi | `/[locale]/kyc` | `listKycVerifications`, `revokeKycVerification` | — |
 | OPE-16 | Rapprochement du grand livre de l'app | servi | `/[locale]/reconciliation` | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation` | — |
 | OPE-17 | Règles de frais | servi | `/[locale]/fee-rules` | `listFeeRules`, `createFeeRule`, `replaceFeeRule` | — |
@@ -86,9 +86,9 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | ORG-09 | Terminaux | servi | `/[locale]/devices` | `listDevices`, `listPhoneModels`, `createDeviceEnrollmentCode` | — |
 | ORG-10 | Code d’enrôlement | servi | `/[locale]/devices/enrollment-codes` | `createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes` | — |
 | ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `grantRole`, `revokeRole` | — |
-| ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createUser` | code d'activation absent du contrat (mission E : connexion du personnel) |
+| ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createUser` | activation : mission E (connexion du personnel) ; le code est affiché une fois à la création |
 | ORG-13 | Bracelets : lots et inventaire | servi | `/[locale]/media/batches` | `listMediaBatches`, `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory` | — |
-| ORG-15 | Anomalies | partiel | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur) |
+| ORG-15 | Anomalies | servi | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-16 | Détail d’une anomalie et résolution | servi | `/[locale]/anomalies/[anomalyId]` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-17 | Clôture de l’événement | servi | `/[locale]/events/[eventId]/closing` | `listEventClosingSteps`, `getEventStatusConditions`, `previewEventClosingStep`, `executeEventClosingStep`, `transitionEventStatus` | — |
 | ORG-18 | Versements de l’organisateur | servi | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
@@ -107,7 +107,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | SUP-04 | Détail d’un terminal | servi | `/[locale]/devices/[deviceId]` | `getDevice`, `suspendDevice`, `revokeDevice`, `reactivateDevice` | — |
 | SUP-06 | Bracelet : recherche et sortie de liste noire | partiel | — | `searchMedia`, `requestMediaReinstatement` | servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur |
 | SUP-07 | Personnel bloqué | servi | `/[locale]/supervision/blocked-vendors` | `listEventBlockedVendors` | — |
-| SUP-08 | Ventes : demander une annulation | manquant | — | — | aucune opération de demande d'annulation de vente identifiée dans le contrat |
+| SUP-08 | Ventes : demander une annulation | servi | `/[locale]/events/[eventId]/sale-reversal-requests` | `listEventSaleReversalRequests`, `validateSaleReversalRequest`, `refuseSaleReversalRequest` | — |
 | SUP-09 | Sessions de caisse | servi | — | `listCashSessions`, `getCashSession`, `closeCashSession` | — |
 | SUP-10 | Portefeuille d'un festivalier | servi | `/[locale]/customers` | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | — |
 
@@ -120,9 +120,9 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | MCH-03 | Détail d’une vente | servi | `/[locale]/sales/[transactionId]` | `getSale`, `listVendors` | — |
 | MCH-04 | Vendeurs | servi | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | — |
 | MCH-05 | Ajouter un vendeur | servi | — | `createVendor` | — |
-| MCH-06 | Catalogue (si autorisé) | manquant | — | `getCatalog`, `createCatalogItem` | aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN |
-| MCH-07 | Relevés et versements | partiel | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | versements du commerçant absents (hors périmètre de la mission 14h) |
-| MCH-08 | Administrateurs du commerçant | manquant | — | — | aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise |
+| MCH-06 | Catalogue (si autorisé) | servi | `/[locale]/merchant/catalog` | `getCatalog`, `createCatalogCategory`, `createCatalogItem` | — |
+| MCH-07 | Relevés et versements | servi | `/[locale]/merchant/payouts` | `listMerchantPayouts` | — |
+| MCH-08 | Administrateurs du commerçant | servi | `/[locale]/merchant/admins` | `listMerchantAdmins` | — |
 
 ## Hors maquette
 
@@ -144,24 +144,15 @@ Entrées hors maquette (pages servies sans écran équivalent) : 16.
 | BO-14 | Mes événements | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
 | BO-15 | Redevance de la plateforme (vue du prestataire) | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | main 26 (OPE) |
 | BO-16 | Choix des moyens de paiement de l’événement | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | event 14 (ORG) |
+| BO-17 | Relevé du commerçant pour un événement | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | event 4 (MCH) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 
 Liste dédoublonnée des manques, avec les écrans concernés.
 
-- agrégats de contrôles et de redevance absents du contrat (seule la position de trésorerie existe) (PLT-01)
-- aucune opération de demande d'annulation de vente identifiée dans le contrat (SUP-08)
-- aucune page ; grantRole et revokeRole ne sont pas permises au rôle MERCHANT_ADMIN (x-roles) : inviter ou retirer un administrateur commerçant n'a pas d'opération permise (MCH-08)
-- aucune page ; opération absente du contrat : notifications (rappels de clôture, escalades) ; écran ajouté en v2.1, maquette à dessiner (COM-08)
-- aucune page ; requestWalletUnblock est réservée à ORGANIZER_ADMIN au contrat, alors que la SPEC 2.0 §3.4 la donne à OPERATOR_ADMIN ; écran ajouté en v2.1, maquette à dessiner (OPE-14)
-- aucune page ; setCatalogPolicy (autorisation du catalogue) n'est pas permise au rôle MERCHANT_ADMIN (MCH-06)
-- code d'activation absent du contrat (mission E : connexion du personnel) (ORG-12)
-- compte SMS par prestataire absent (OP-N287) (PLT-09)
+- activation : mission E (connexion du personnel) ; le code est affiché une fois à la création (ORG-12)
+- attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran (OPE-12)
 - le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
-- lecture croisée de l'audit par la plateforme absente (mission P, OP-N286) (COM-06)
-- liaisons et remboursements de l'app absents (mission H) ; aucune action sur cet écran (OPE-12)
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)
 - servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur (SUP-06)
 - servi par le serveur d'identité (thème Keycloak, lot 10) (COM-01, COM-02)
-- tuile « compte d'attente » des maquettes : aucun solde de compte d'attente des anomalies n'est lisible au contrat (ajout à décider par le porteur) (ORG-15)
-- versements du commerçant absents (hors périmètre de la mission 14h) (MCH-07)

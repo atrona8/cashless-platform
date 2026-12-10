@@ -24,11 +24,13 @@ describe('globals.css : thème sombre', () => {
     expect(vars("html[data-theme='dark']")).not.toHaveProperty('--color-ongold');
   });
 
-  it('la pastille or du logo utilise le texte fixe, pas ink (illisible en sombre)', () => {
+  it('le logo xaamga Ticket est sur un cartouche clair (menu et thème sombre), jamais sur le fond sombre', () => {
     const nav = readFileSync(
       join(__dirname, '../../../src/app/[locale]/(staff)/shell/side-nav.tsx'),
       'utf8',
     );
-    expect(nav).toMatch(/bg-gold[^"]*text-ongold/);
+    expect(nav).toMatch(/bg-white[^"]*"[^]*<BrandLogo/);
+    const css = readFileSync(join(__dirname, '../../../src/app/globals.css'), 'utf8');
+    expect(css).toMatch(/html\[data-theme='dark'\] \.brand-plate \{\s*background: #ffffff/);
   });
 });

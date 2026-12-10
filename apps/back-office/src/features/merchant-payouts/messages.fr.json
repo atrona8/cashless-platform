@@ -1,0 +1,23 @@
+{
+  "title": "Mes versements",
+  "subtitle": "Les versements dont votre commerçant est bénéficiaire. Aucune coordonnée bancaire n'est affichée.",
+  "noMerchant": "Aucun commerçant n'est rattaché à votre compte : cet écran n'a rien à afficher.",
+  "empty": "Aucun versement pour votre commerçant pour le moment.",
+  "emptyFiltered": "Aucun versement chargé n'a cet état. Chargez la suite ou changez de filtre.",
+  "filter.status": "État",
+  "filter.all": "Tous les états",
+  "status.INITIATED": "Initié",
+  "status.CONFIRMED": "Confirmé",
+  "status.FAILED": "Échoué",
+  "method.BANK_TRANSFER": "Virement bancaire",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Espèces",
+  "col.event": "Événement",
+  "col.amount": "Montant",
+  "col.status": "État",
+  "col.method": "Mode",
+  "col.date": "Initié le",
+  "col.confirmed": "Confirmé le",
+  "notConfirmed": "Pas encore confirmé"
+}

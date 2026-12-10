@@ -182,5 +182,6 @@
   "cash.close.conflict": "Session non comptée ou déjà fermée.",
   "cash.close.forbidden": "Le superviseur qui ferme ne doit pas avoir compté.",
   "cash.close.done": "Session fermée.",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "statement.type.TOPUP.uv": "Recharge en UV (conversion)"
 }

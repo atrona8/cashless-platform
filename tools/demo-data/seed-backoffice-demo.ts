@@ -238,7 +238,7 @@ async function main(): Promise<void> {
               operatorId: OP,
               merchantId: demoId('merchant:Bar Démo'),
               actorId: people.operatorAdmin.userId,
-              displayName: 'Awa Démo',
+              displayName: 'Ndèye Fall',
               pinHash: await pw.hasher.hash(PIN),
             }),
           );
@@ -264,7 +264,7 @@ async function main(): Promise<void> {
         }
         const asked = await person('POST', `/payments/${saleId}/reversal`, people.supervisor, {
           reason: 'CUSTOMER_CANCELLED',
-          comment: 'Client parti (démo)',
+          comment: 'Client parti',
           occurred_at: new Date().toISOString(),
         });
         must(asked, 202, 'demande d’annulation');
@@ -311,12 +311,12 @@ async function main(): Promise<void> {
         ),
       );
 
-      // Vendeurs : un par point de vente (Bar Démo, Restauration Démo).
+      // Vendeurs : un par point de vente (Le Comptoir du Baobab, Chez Tante Coumba).
       const pinHash = await pw.hasher.hash(PIN);
       const shops = await Promise.all(
         [
-          { name: 'Bar Démo', vendor: 'Awa Démo', model: ['Tecno', 'Spark 10'] },
-          { name: 'Restauration Démo', vendor: 'Moussa Démo', model: ['Itel', 'A60'] },
+          { name: 'Bar Démo', vendor: 'Ndèye Fall', model: ['Tecno', 'Spark 10'] },
+          { name: 'Restauration Démo', vendor: 'Babacar Diouf', model: ['Itel', 'A60'] },
         ].map(async (s) => {
           const vendorId = await withOwner((db) =>
             seedVendor(db, {
@@ -414,7 +414,7 @@ async function main(): Promise<void> {
             path: `/payments/${s.id}/reversal`,
             body: {
               reason: 'INPUT_ERROR',
-              comment: 'Erreur de saisie (démo)',
+              comment: 'Erreur de saisie',
               occurred_at: new Date().toISOString(),
               vendor_session_id: s.terminal.sessionId,
             },
@@ -430,7 +430,7 @@ async function main(): Promise<void> {
       const target = saleIds[REVERSED + 1]!;
       const asked = await person('POST', `/payments/${target.id}/reversal`, people.supervisor, {
         reason: 'CUSTOMER_CANCELLED',
-        comment: 'Client parti (démo)',
+        comment: 'Client parti',
         occurred_at: new Date().toISOString(),
       });
       must(asked, 202, 'demande d’annulation');
@@ -456,7 +456,8 @@ async function main(): Promise<void> {
           WHERE pp.ledger_id = $1 AND pp.net_claim > 0 AND pp.owner_party_id = $2`,
           [ledgerId, demoId('merchant:Bar Démo')],
         );
-        if (rights.length === 0) throw new Error('aucun droit net pour le commerçant Bar Démo');
+        if (rights.length === 0)
+          throw new Error('aucun droit net pour le commerçant Le Comptoir du Baobab');
         const amount = Math.min(Number(rights[0]!.net), 5_000);
         const asked = await person(
           'POST',

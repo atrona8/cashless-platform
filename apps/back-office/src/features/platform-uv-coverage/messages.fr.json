@@ -1,0 +1,16 @@
+{
+  "title": "Couverture des UV",
+  "subtitle": "UV converties, émises et dues aux portefeuilles, par grand livre de la plateforme. Lecture seule.",
+  "note": "Chaque UV émise est couverte par l'argent converti (1 UV = 1 FCFA). Un écart non nul est une anomalie.",
+  "empty": "Aucune conversion en UV pour le moment.",
+  "col.event": "Événement",
+  "col.ledger": "Grand livre",
+  "col.currency": "Devise",
+  "col.converted": "UV converties",
+  "col.issued": "UV émises",
+  "col.walletsPaid": "UV dues aux portefeuilles",
+  "col.gap": "Écart",
+  "gap.none": "Aucun écart",
+  "gap.alert": "Écart à examiner",
+  "summary.alert": "{count} grand(s) livre(s) présentent un écart de couverture des UV."
+}

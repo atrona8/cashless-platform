@@ -1,0 +1,16 @@
+{
+  "title": "Copertura delle UV",
+  "subtitle": "UV convertite, emesse e dovute ai portafogli, per libro mastro della piattaforma. Sola lettura.",
+  "note": "Ogni UV emessa è coperta dal denaro convertito (1 UV = 1 FCFA). Una differenza diversa da zero è un'anomalia.",
+  "empty": "Nessuna conversione in UV per il momento.",
+  "col.event": "Evento",
+  "col.ledger": "Libro mastro",
+  "col.currency": "Valuta",
+  "col.converted": "UV convertite",
+  "col.issued": "UV emesse",
+  "col.walletsPaid": "UV dovute ai portafogli",
+  "col.gap": "Differenza",
+  "gap.none": "Nessuna differenza",
+  "gap.alert": "Differenza da esaminare",
+  "summary.alert": "{count} libro/i mastro/i presentano una differenza di copertura delle UV."
+}

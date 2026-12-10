@@ -105,5 +105,7 @@
   "errors.SMTP_PASSWORD_MISSING": "Falta la contraseña del servidor de correo.",
   "errors.RECIPIENT_MISSING": "No hay ningún destinatario.",
   "errors.SMTP_HOST_NOT_ALLOWED": "Este servidor de correo no está permitido.",
-  "errors.REAUTH_REQUIRED": "Se requiere una autenticación reciente. Vuelva a iniciar sesión e inténtelo de nuevo."
+  "errors.REAUTH_REQUIRED": "Se requiere una autenticación reciente. Vuelva a iniciar sesión e inténtelo de nuevo.",
+  "errors.SMS_SECRET_MISSING": "No hay ningún secreto guardado para la cuenta SMS: guárdelo primero.",
+  "errors.SMS_ACCOUNT_NOT_TESTED": "La cuenta SMS no se ha probado con éxito: envíe primero un SMS de prueba."
 }

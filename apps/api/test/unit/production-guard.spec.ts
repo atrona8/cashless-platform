@@ -279,7 +279,8 @@ describe('aucun faux en production', () => {
       createDeviceIdentity(config, DEVICE_DEPS, { ...process.env, DEVICE_IDENTITY_FAKE: '1' }),
     ).toThrow(FakeInProductionError);
     expect((createCustomerIdentity(config) as { isFake?: boolean }).isFake).toBeUndefined();
-    expect(() => createWhatsAppProvider(config)).toThrow(FakeInProductionError);
+    // Mission W : WhatsApp a un adaptateur réel ; en production sans réglages Meta, la fabrique refuse (jamais un faux).
+    expect(() => createWhatsAppProvider(config)).toThrow(/WHATSAPP_ACCESS_TOKEN manquant/);
   });
 
   // ----- Mission identite-enrolement-terminaux (T038) : trois ports de plus, lus par la garde de démarrage -----

@@ -94,6 +94,35 @@ function assertRefBelongsToHolder(binding: PspSecretBinding): void {
     throw new PspSecretError('HOLDER_MISMATCH');
 }
 
+/**
+ * Lit le document JSON d'un secret PSP (forme de `docs/SERVICES-EXTERNES.md` § 2.4) et le contrôle contre le
+ * fournisseur de la configuration. Partagé avec le coffre « fichier » de développement. Aucune valeur dans les erreurs.
+ */
+export function parsePspSecretDocument(
+  text: string,
+  binding: PspSecretBinding,
+): { provider: string; credentials: PspCredentials; current: Secret; validUntil: Date | null } {
+  const document = parseJson(text);
+  const provider = document.provider;
+  if (typeof provider !== 'string' || provider !== binding.provider)
+    throw new PspSecretError('REF_INVALID');
+  const credentials = buildCredentials(provider, document.credentials);
+  const current = requiredSecret(document, 'notification');
+  // PayDunya : la preuve d'origine est le SHA-512 de la clé maître ; un autre secret de notification
+  // serait une configuration ambiguë (analyse L4).
+  if (credentials.provider === 'PAYDUNYA' && current.reveal() !== credentials.masterKey.reveal())
+    throw new PspSecretError('REF_INVALID');
+  return {
+    provider,
+    credentials,
+    current,
+    validUntil: parseValidUntil(document.previous_valid_until),
+  };
+}
+
+/** Contrôle de forme et du détenteur d'une référence, partagé avec le coffre « fichier ». */
+export { assertRefBelongsToHolder };
+
 interface CacheEntry {
   expiresAt: number;
   provider: string;
@@ -123,17 +152,7 @@ export class AwsSecretsManagerStore implements PspSecretStore {
     this.cache.delete(binding.secretRef);
 
     const text = await this.fetchString({ SecretId: binding.secretRef });
-    const document = parseJson(text);
-    const provider = document.provider;
-    if (typeof provider !== 'string' || provider !== binding.provider)
-      throw new PspSecretError('REF_INVALID');
-    const credentials = buildCredentials(provider, document.credentials);
-    const current = requiredSecret(document, 'notification');
-    // PayDunya : la preuve d'origine est le SHA-512 de la clé maître ; un autre secret de notification
-    // serait une configuration ambiguë (analyse L4).
-    if (credentials.provider === 'PAYDUNYA' && current.reveal() !== credentials.masterKey.reveal())
-      throw new PspSecretError('REF_INVALID');
-    const validUntil = parseValidUntil(document.previous_valid_until);
+    const { provider, credentials, current, validUntil } = parsePspSecretDocument(text, binding);
 
     let previous: Secret | null = null;
     if (credentials.provider !== 'PAYDUNYA' && validUntil !== null && validUntil.getTime() > now)

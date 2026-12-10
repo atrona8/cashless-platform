@@ -38,8 +38,8 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 155 opérations ; tout POST est sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(155);
+  it('compte exactement 174 opérations ; tout POST est sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(174);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
       // `createPlatformAdmin` : pas d'`Idempotency-Key` au contrat (14k), écriture sous garde quand même.
@@ -79,7 +79,8 @@ describe('registre du relais et contrat (garde de C-001)', () => {
     for (const q of op.query) {
       expect(found!.params.some((p) => p.in === 'query' && p.name === q)).toBe(true);
     }
-    if (op.method === 'GET') expect(op.write).toBeUndefined();
+    // `listOperatorAuditEvents` : seule lecture sous garde (lecture croisée, 14m, ADR-337).
+    if (op.method === 'GET' && name !== 'listOperatorAuditEvents') expect(op.write).toBeUndefined();
     if (op.idempotent) {
       expect(found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name))).toBe(
         true,

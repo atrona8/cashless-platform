@@ -1218,6 +1218,16 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission E — Personnel et droits (SPEC 2.0)
 
+> **Hérité de la 14m (10/12/2026, OP-N311, ADR-339)** : le code d'activation du caissier est **émis** par la 14m
+> (`resendCashierAccess`, 8 chiffres, 72 h, empreinte HMAC-SHA256(clé `CASHIER_CODE_HMAC_KEY`, `<user_id>:<code>`), un seul code
+> ouvert, `cashier_activation_code`) ; **l'activation, le PIN et la session du personnel sont à cette mission**. À son
+> plan : (1) chercher le code ouvert **par `user_id`**, jamais par empreinte seule ; (2) recalculer l'empreinte et la
+> comparer **à temps constant** ; (3) **limiter les essais en base** (colonne `attempts`) : **aucune limite d'essais n'est
+> codée en 14m** ; (4) un seul code ouvert de 72 h, l'émission annule le précédent ; (5) reprendre `cashierCodeHash`
+> (`identity/cashier-access/cashier-code.ts`) et la garde de démarrage de la clé ; (6) la réauthentification d'`resendCashierAccess`
+> (OP-N277) reste. Test de borne de l'émission : `apps/api/test/integration/identity/cashier-access.spec.ts`.
+
+
 > **Hérité de la 14f (plan du 07/12/2026)** : `createUser` ne rend aucun code d'activation ; l'écran ORG-12 « Nouveau caissier : code d'activation » reste « partiel » (création et rôle seulement). Le code d'activation à affichage unique (jamais journalisé, ni dans l'adresse, ni dans le stockage du navigateur) est à servir avec la connexion du personnel, puis l'écran à compléter.
 
 > Dépend de : Étape 0. **Prioritaire (décision du porteur du 02/12/2026)** : lancée avant J et C, en parallèle du back-office
@@ -1286,6 +1296,12 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
+
+> **Hérité de la 14m (10/12/2026, OP-N304, ADR-334)** : OPE-12 (liaisons et remboursements de l'app) reste à cette mission ;
+> la 14m ne livre que le déblocage à deux `OPERATOR_ADMIN` des portefeuilles bloqués de l'app (`listBlockedAppWallets`,
+> `requestWalletUnblock`, `ORGANIZER_ADMIN` écarté). **Les portefeuilles hors événement** (grand livre de l'app) arrivent ici :
+> le balayage des gardes de rôle, les écrans et les tests figés sur le déblocage (`wallet-unblock.spec.ts`) s'étendent
+> à eux sans rouvrir le droit à `ORGANIZER_ADMIN`.
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VN2K87QJVVQV7B0BMMCC` et `01M985VWF4Z94YNTKVV65W04TC`)** : la 14f livre `customer_app_mode` au catalogue des réglages (niveau `OPERATOR`, défaut `NONE`, plafond lu dans `jurisdiction_profile.rules.app_modes_allowed`, `NONE` seul en production) sans aucun contrôle d'usage, et un écran OPE-12 « partiel » lu sur `psp_topup` `CUSTOMER` et les anomalies `PSP_TOPUP_NOT_CREDITED`. Reste à H : contrôles d'usage (`APP_USE_NOT_ALLOWED`), `app_load_allowed` et `app_qr_allowed` par événement, défaut « le plus large permis par le pays » (SPEC 2.0 cible §17, au lieu de `NONE`), `app_modes_allowed` au profil du pays, liaisons et comptes `L-APP` dans `getOperatorAppLedger` (ajout rétrocompatible), « Noter le remboursement », arrêté mensuel.
 
@@ -1818,7 +1834,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission 14m — Back-office, écrans manquants et partiels restants (décisions du porteur du 09/12/2026)
 
-> Dépend de : 14k dans `main` (à démarrer après sa fusion). Slug à reporter au specify. Reprend les écrans laissés « à
+> Dépend de : 14k (acceptée le 10/12/2026 ; branche partie de la 14k, main fusionné après la PR #52). Slug à reporter au specify. Reprend les écrans laissés « à
 > reposer au porteur » (OP-N288) et les partiels de la carte des écrans. Restent rattachés ailleurs : OPE-12 (mission
 > H), COM-06 lecture croisée de l'audit (mission P), ORG-12 code d'activation (mission E).
 >
@@ -1860,12 +1876,31 @@ vendeurs et le catalogue : la mission les ajoute.
 > **7. Partiels** : PLT-09 compte SMS par prestataire (OP-N287, requis aussi par COM-08) ; PLT-01 agrégats de la vue
 > plateforme (contrôles en cours, redevance : lecture agrégée à ajouter) ; ORG-15 tuile du solde du compte d'attente
 > des anomalies (lecture à ajouter).
+> **8. Back-office complet (décision du porteur du 10/12/2026)** : aussi COM-06 (lecture croisée de l'audit, part écran
+> de P), OPE-12 (liaisons et remboursements de l'app, part écran de H), ORG-12 (code d'activation du caissier, part
+> écran de E), avec la seule partie serveur nécessaire à ces écrans ; le reste de E, H, P reste dans ces missions.
+> Écarts de sécurité possibles (accès de la plateforme, connexion du personnel) : au porteur au specify.
+> **9. Restes de la 14k** : OP-N302 (test de dérive, pagination des droits à versement), pagination des configurations
+> de paiement actives, inventaire des champs étendu, piège de focus imposé à tous les dialogues.
 >
 > **Contraintes communes** : contrat élargi (ajouts rétrocompatibles, `contract-baseline.json` avec décision du
-> porteur, `x-roles`), cinq langues sans dette (cliquet `i18n-dette.json`), listes de choix, inventaire des champs,
+> porteur, `x-roles`), cinq langues sans dette (aucun fichier de dette depuis la 14k), listes de choix, inventaire des champs,
 > accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code.
 
-- [ ] /spec-kitty.specify Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
+> **Consigné par WP15 (10/12/2026, règle 3)** : écarts **OP-N303 à OP-N312** (ADR-332 à ADR-339, WP01 : OP-N303 SUP-08,
+> OP-N304 OPE-14, OP-N305 et OP-N308 `notifier` et SMS, OP-N306 et OP-N307 compte SMS, OP-N309 audit, OP-N310 lectures,
+> OP-N311 code du caissier, OP-N312 livraison) et **OP-N313 à OP-N315** (ADR-340) ; tests de borne cités dans chaque ADR et vérifiés par
+> `apps/api/test/integration/invariants-cloture/consignation-14m.spec.ts`. **Point ouvert bloquant pour la production
+> (OP-N313)** : aucun adaptateur SMS réel, donc tout processus qui charge `SmsModule` (le `notifier` et l'API publique)
+> refuse de démarrer en production. Décisions : SUP-08 par une seule personne du personnel réauthentifiée (09/12, OP-N303,
+> ADR-333) ; OPE-14 à deux `OPERATOR_ADMIN` (OP-N304, ADR-334). Limites : livraison « au moins une fois » (OP-N312), lien
+> vers l'écran des notifications et langue `fr` seule (OP-N315), SELECT de `secret_sealed` non restreint et essai SMS sous
+> verrou de ligne (OP-N314). Renforcements faits, sans dette : mot de passe géré de `cashless_notifier`, migration `0121`,
+> empreinte du code du caissier liée à la personne. Variables de déploiement nouvelles : `CASHIER_CODE_HMAC_KEY`,
+> `CASHLESS_NOTIFIER_PASSWORD`, `DATABASE_URL_NOTIFIER`, `NOTIFIER_BACKOFFICE_URL` (`docs/SERVICES-EXTERNES.md` § 2.24,
+> `.github/CI.md`).
+
+- [x] /spec-kitty.specify (10/12/2026, `back-office-ecrans-restants-01M9EW0F`, branche `feat/back-office-ecrans-restants`, points 8 et 9 ajoutés) Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
   clôture et escalades seulement, cloche du back-office (liste, lu ou non lu par personne) plus e-mail et SMS, deux
   opérations au contrat (lecture des notifications de la personne, marquage lu), e-mail par les réglages d'e-mail du
   prestataire, SMS par le compte SMS par prestataire (PLT-09, OP-N287) ; à préciser : quelles escalades, destinataires,
@@ -1884,12 +1919,69 @@ vendeurs et le catalogue : la mission les ajoute.
   d'attente des anomalies. Contraintes : contrat élargi par ajouts rétrocompatibles (`contract-baseline.json` avec
   décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des champs, accessibilité axe,
   tout autre écart de sécurité soumis au porteur avant code.
-- [ ] /spec-kitty.plan
+- [x] /spec-kitty.plan (10/12/2026)
+- [x] /spec-kitty.tasks (10/12/2026, 17 lots)
+- [x] spec-kitty next --agent claude --mission back-office-ecrans-restants-01M9EW0F (17 lots implémentés, lanes a à p et planning)
+- [x] /spec-kitty.review --mission back-office-ecrans-restants-01M9EW0F (17 lots approuvés)
+- [x] /spec-kitty.accept --mission back-office-ecrans-restants-01M9EW0F (10/12/2026, `d52147088`, sans --force ni attestation ; matrice 22 critères dont FR-017 reporté à la mission E)
+- [x] spec-kitty consolidate --mission back-office-ecrans-restants-01M9EW0F (10/12/2026, 1 essai, squash `edfeeff8e` sur feat ; code de feat identique à la tête testée `051b8a7fd`, retouches de WP17 reprises en `d2a5fbd5e`). PR à ouvrir avec accord du porteur.
+
+---
+
+## Mission 14n — Finition de la démonstration : marque, logos, UV, PSP en mode test (décisions du porteur du 10/12/2026)
+
+> Demandes du porteur du 10/12/2026, avant la démo sur AWS : noms réalistes (faits par la recette WP17 de la 14m) ;
+> retirer des écrans tout air de chantier (« sans effet avant la mission H », « bientôt »…) ; logo xaamga Ticket dans le
+> back-office ; logos des PSP fournis par le porteur (Wave, Max it pour Orange Money, CB/Mastercard/Visa pour la carte,
+> UV XAAMGA) ; UV présentes partout ; PSP en mode test pour la démo, sans dépense (« inclus les UV et tout »). Essais
+> du 10/12/2026 (sans frais) : adaptateur Wave conforme (session créée, relue, expirée) ; Stripe : clé réelle d'un
+> compte US, minimum 0,50 $ (l'essai à 100 XOF est refusé, 500 XOF accepté) : **monter le montant de l'essai Stripe** et
+> la recharge minimale par carte ; clé de test `sk_test_` à fournir par le porteur. Wave et Orange Money n'ont pas de
+> bac à sable utilisable : simulés en démo. Fichiers du porteur : logo `xaamga-ticket_logo_1-200.png`, logos dans
+> `images (1).zip` (hors dépôt ; copies optimisées dans `apps/back-office/public/`). Branche après la fusion de la 14m.
+> **PayDunya écarté de cette version** (décision du porteur du 10/12/2026) : adaptateur gardé, non configuré en démo.
+
+- [ ] Lot unique accéléré (règle des missions de correction accélérées) : (1) textes de chantier retirés en cinq langues, entrées non servies masquées du menu, tests ; (2) logo et logos de paiement (`public/`, texte alternatif, aucun attribut `style`), thème Keycloak ; (3) UV comme moyen et conversion dans les écrans d'argent ; (4) `PSP_ADAPTERS` par PSP hors production (`fake` ou `real` par fournisseur), production inchangée, test de non-élargissement en production ; (5) montant de l'essai Stripe au-dessus du minimum ; (6) `tools/demo-back-office/demarrer.sh` charge aussi `seed-14m-demo.ts`. Relecture distincte, PR groupée avec la 14m si encore ouverte.
+
+---
+
+## Mission W — WhatsApp réel par l'API Cloud de Meta : codes du festivalier et notifications (décision du porteur du 10/12/2026)
+
+> **Décidée par le porteur le 10/12/2026** : « on va utiliser WhatsApp car on a un compte Meta développeur, c'est plus
+> rapide ; fais les changements ou ajoute un module, en vérifiant les documentations ». Choix du même jour : **codes et
+> notifications** (adaptateur réel pour le code du festivalier, et WhatsApp comme canal des notifications COM-08 avec un
+> compte unique de la plateforme ; SMS en repli, toujours factice) ; **webhook signé** des accusés, ajout rétrocompatible
+> au contrat. Démarre après la fusion de la 14m (le processus `notifier` et COM-08 en viennent), branche
+> `feat/whatsapp-meta` depuis `feat/back-office-ecrans-restants` fusionnée.
+>
+> **Documentation lue le 10/12/2026** (`developers.facebook.com/documentation/business-messaging/whatsapp/`) : envoi
+> `POST https://graph.facebook.com/v27.0/<PHONE_NUMBER_ID>/messages` (`Authorization: Bearer`, version à confirmer au
+> plan) ; hors fenêtre de service de 24 h, seuls les modèles approuvés partent ; modèle d'authentification (corps
+> imposé, bouton `copy_code`, code ≤ 15 caractères envoyé deux fois : corps et bouton, pas d'URL ni d'emoji, TTL 10 min
+> par défaut) ; modèle « utility » (variables nommées, approbation PENDING puis APPROVED) ; webhook : vérification
+> `hub.mode`/`hub.challenge`/`hub.verify_token`, signature `X-Hub-Signature-256: sha256=<HMAC-SHA256(corps, secret de
+> l'app)>`, réessais sur 7 jours (doublons), TLS valide ; statuts `sent`, `delivered`, `read`, `failed` (+ `errors`) ;
+> erreurs utiles 131026 (pas de WhatsApp), 131047 (fenêtre expirée), 132001 (modèle absent), 131056/130429 (débit),
+> 190 (jeton expiré) ; numéros en E.164 avec `+` ; Sénégal = région « Rest of Africa ». Jeton permanent : utilisateur
+> système (`whatsapp_business_messaging`, `whatsapp_business_management`). **Non vérifié, à confirmer au plan** : nombre
+> de destinataires du numéro de test, durée du jeton temporaire, « handshake » requis avant un OTP, débit par numéro.
+
+- [x] /spec-kitty.specify WhatsApp réel par l'API Cloud de Meta (SPECIFICATION §8.5, ADR-66, ADR-229 ; COM-08 de la 14m, ADR-335, ADR-340, OP-N313 ; 12b-1 pour la garde de production). (1) Adaptateur `OtpProvider` WhatsApp réel (modèle d'authentification, bascule SMS sur 131026 ou absence d'accusé à 10 s) ; (2) WhatsApp comme canal des notifications COM-08 par le `notifier`, compte unique de la plateforme, modèle « utility », préférence et numéro du destinataire (au specify : quels numéros du personnel, consentement, données minimales) ; (3) webhook public signé des statuts (ajout rétrocompatible au contrat, signalé au porteur le 10/12/2026 et accepté), corps brut stocké, idempotent ; (4) secrets par variables d'environnement, rien journalisé ; (5) refus en production jusqu'à l'essai réel consigné, commande d'essai. Écarts de sécurité éventuels soumis au porteur avant code.
+- [x] /spec-kitty.plan Version Graph API épinglée, client HTTP existant (aucune dépendance nouvelle sans `docs/08-pile-logicielle.md`), vecteurs de signature et réponses tirés de la documentation Meta, serveur local simulé en test, aucun appel réseau en test ; variables `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WABA_ID` (noms à fixer) dans `docs/SERVICES-EXTERNES.md` ; noms et langues des modèles (fr d'abord) ; ce qui lève (ou non) OP-N313.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+> **Réalisée en mission accélérée (un lot, sans rituel Spec Kitty), 10/12/2026**, branche `feat/whatsapp-meta` : adaptateur
+> `OtpProvider` WhatsApp (modèle d'authentification, 131026 = bascule SMS), webhook public signé (GET de vérification, POST
+> `X-Hub-Signature-256`, corps brut conservé 30 jours, doublons ignorés), canal `WHATSAPP` des notifications COM-08 (migration
+> `0122`), variables `WHATSAPP_*`, commande d'essai `whatsapp`, garde de production, ADR-341 à ADR-343, OP-N316 à OP-N320.
+> **À reporter aux missions héritières** : mission d'hébergement (coffre pour le jeton, OP-N317 ; purge, OP-N319), mission SMS
+> (OP-N313/OP-N320 : le SMS reste factice), essai réel puis ajout de `whatsapp` à `PRODUCTION_ENABLED_SERVICES` par une PR
+> relue (OP-N318), accusés partagés entre processus (OP-N316). Reste à faire par le porteur : faire approuver les deux
+> modèles chez Meta (texte au § 2.13 de `docs/SERVICES-EXTERNES.md`).
 
 ---
 
@@ -1905,6 +1997,18 @@ vendeurs et le catalogue : la mission les ajoute.
 > et consigner dans `docs/essais/`.
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
+
+> **Hérité de la 14m (10/12/2026, ADR-335, ADR-336, ADR-340 ; OP-N305, OP-N306, OP-N312 à OP-N315)** : **mission d'hébergement** :
+> (1) l'anneau de clés `SMTP_KEYRING` est copié dans le processus `notifier` et scelle aussi le secret SMS (OP-N305,
+> OP-N306) : secrets d'envoi sous KMS, anneau retiré du processus public et du `notifier`, SELECT de `secret_sealed` restreint
+> par une fonction `SECURITY DEFINER` d'ouverture (OP-N314) ; (2) variables de déploiement nouvelles à poser :
+> `CASHIER_CODE_HMAC_KEY` (32 octets au moins, distincte des autres secrets HMAC), `CASHLESS_NOTIFIER_PASSWORD` (`migrate`
+> refusé en production sans lui), `DATABASE_URL_NOTIFIER` (obligatoire en production), `NOTIFIER_BACKOFFICE_URL` (https) ;
+> (3) processus `notifier` à lancer. **Mission de recette** : **OP-N313 bloque la production** (aucun adaptateur SMS réel : le
+> `notifier` et l'API publique refusent de démarrer en production tant que `sms.operator` n'a pas d'essai consigné) : choisir
+> le fournisseur, essayer l'adaptateur, consigner `docs/essais/sms.operator.json`, puis ajouter `sms.operator` à
+> `PRODUCTION_ENABLED_SERVICES` ; relecture native des cinq langues du back-office ; livraison « au moins une fois » (OP-N312)
+> et lien des messages vers l'écran des notifications avec langue `fr` seule (OP-N315) à vérifier.
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :
 > (1) adresse du client du back-office dépendante du proxy : topologie du proxy fixée, `BO_TRUSTED_PROXY_HOPS` réglé et

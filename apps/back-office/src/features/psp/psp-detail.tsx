@@ -6,6 +6,7 @@ import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
@@ -70,7 +71,9 @@ function Detail({ pspConfigId }: { pspConfigId: string }) {
     <>
       <PageHeader
         title={`${t('detail.title')} ${enumLabel(t, 'method', d.method)}`}
-        subtitle={enumLabel(t, 'provider', d.provider)}
+        subtitle={
+          <PaymentMethodBadge kind={d.provider} label={enumLabel(t, 'provider', d.provider)} />
+        }
         back={{ href: `/${locale}/psp/${d.organizer_id}`, label: t('back') }}
       />
       {outcome?.kind === 'created' ? (

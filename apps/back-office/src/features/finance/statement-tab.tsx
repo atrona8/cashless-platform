@@ -1,4 +1,5 @@
 'use client';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { Combobox } from '@/components/ui/combobox';
 import { useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -71,6 +72,8 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
   const closing = q.data?.pages[0]?.closing_balance;
 
   const typeLabel = (type: string) => {
+    // Modèle `PLATFORM` : une recharge est l'argent reçu converti en UV (écriture `C-CONVERSION`).
+    if (type === 'TOPUP' && event.funds_model === 'PLATFORM') return t('statement.type.TOPUP.uv');
     const label = t(`statement.type.${type}`);
     return label === `statement.type.${type}` ? type : label;
   };
@@ -122,7 +125,16 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
                 header: t('statement.date'),
                 cell: (l) => <DateTime iso={l.occurred_at} timeZone={event.timezone} />,
               },
-              { key: 'type', header: t('statement.type'), cell: (l) => typeLabel(l.type) },
+              {
+                key: 'type',
+                header: t('statement.type'),
+                cell: (l) =>
+                  l.type === 'TOPUP' && event.funds_model === 'PLATFORM' ? (
+                    <PaymentMethodBadge kind="UV" label={typeLabel(l.type)} />
+                  ) : (
+                    typeLabel(l.type)
+                  ),
+              },
               { key: 'label', header: t('statement.label'), cell: (l) => l.label ?? '' },
               {
                 key: 'amount',

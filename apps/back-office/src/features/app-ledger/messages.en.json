@@ -1,7 +1,6 @@
 {
   "title": "App ledger",
   "subtitle": "Read only, as of {date}.",
-  "banner.partial": "Links and refunds are noted: mission H. This screen offers no action.",
   "mode.label": "App mode",
   "mode.NONE": "No app",
   "mode.MEDIA_TOPUP": "Wristband top-up",

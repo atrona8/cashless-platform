@@ -1,8 +1,7 @@
 // Parcours d'essai des PSP et du coffre des secrets (WP11, T049 ; research R-12). Les adaptateurs et le coffre sont
 // construits par les MÊMES fabriques que les processus (`createPspAdapters`, `createPspSecretStore`), réglage `real`,
 // hors production. Aucun paiement n'est conclu : la session créée est relue (`PENDING`) puis expirée.
-// Points « à confirmer à l'essai » : le montant minimal accepté par chaque PSP (100 XOF peut être refusé), le
-// relevé du jour de Wave et de la veille de Stripe (contenu éventuellement vide).
+// Points « à confirmer à l'essai » : le relevé du jour de Wave et de la veille de Stripe (contenu éventuellement vide).
 import { createPspAdapters, createPspSecretStore } from '../../psp/psp.providers';
 import { PspHttpClient, type PspHttpRequest } from '../../psp/http/psp-http';
 import type { PspAdapter } from '../../psp/psp-adapter.port';
@@ -103,6 +102,19 @@ async function expectState(
   if (status.state !== expected) throw new StepFailure(`etat-${status.state.toLowerCase()}`);
 }
 
+/**
+ * Montant de la session d'essai, en XOF. Stripe refuse 100 XOF (minimum de 0,50 USD, constaté le 10/12/2026 ;
+ * 500 XOF accepté) ; Wave et PayDunya acceptent 100 XOF. Aucun paiement n'est conclu : la session est expirée.
+ */
+export const TRIAL_AMOUNT_XOF: Readonly<
+  Record<'WAVE' | 'ORANGE_MONEY' | 'PAYDUNYA' | 'STRIPE', bigint>
+> = {
+  WAVE: 100n,
+  ORANGE_MONEY: 100n,
+  PAYDUNYA: 100n,
+  STRIPE: 500n,
+};
+
 export async function runPspTrial(ctx: TrialContext, service: string): Promise<Recorder> {
   const { provider, method } = SERVICE_PROVIDER[service]!;
   const http = new RecordingHttp(ctx.config);
@@ -127,7 +139,7 @@ export async function runPspTrial(ctx: TrialContext, service: string): Promise<R
         {
           pspTopupId: merchantReference,
           method,
-          amount: 100n,
+          amount: TRIAL_AMOUNT_XOF[provider],
           currency: 'XOF',
           payerMsisdn: null,
           returnUrl: ctx.options.returnUrl ?? null,

@@ -130,7 +130,7 @@ describe('garde de réauthentification récente', () => {
   });
 
   const writes = Object.entries(BFF_OPERATIONS as Record<string, BffOperation>).filter(
-    ([, o]) => o.write,
+    ([, o]) => o.write && o.method === 'POST',
   );
   it.each(writes)('%s : ancienne → 401 sans appel ; récente → relayée', async (name, op) => {
     const val = (p: string) => (op.intParams?.[p] ? '7' : (op.enumParams?.[p]?.[0] ?? ID));
@@ -150,6 +150,92 @@ describe('garde de réauthentification récente', () => {
     expect(init.method).toBe(op.upstream ?? 'POST');
     // `createPlatformAdmin` : pas de clé au contrat, aucune n'est transmise (14k).
     expect(init.headers['Idempotency-Key']).toBe(op.idempotent ? KEY : undefined);
+  });
+
+  // 14m (ADR-337) : `listOperatorAuditEvents` est une LECTURE sous la garde d'authentification récente, avec un motif
+  // en en-tête (`X-Audit-Reason`) obligatoire pour elle seule et jamais relayé pour une autre opération.
+  describe('14m : lecture croisée de l’audit (motif en en-tête)', () => {
+    const REASON = 'Demande%20du%20support%20n%C2%B0%2042';
+    const auditGet = (headers: Record<string, string> = {}, op = 'listOperatorAuditEvents') =>
+      GET(
+        new NextRequest(`${ORIGIN}/api/bff/${op}?operator_id=${ID}`, {
+          headers: { cookie: `${SESSION_COOKIE}=${sid}`, ...headers },
+        }),
+        ctx(op),
+      );
+
+    it('authentification ancienne : 401 REAUTH_REQUIRED, API non appelée', async () => {
+      await setAuthAge(301_000);
+      const res = await auditGet({ 'x-audit-reason': REASON });
+      expect((await problem(res)).code).toBe('REAUTH_REQUIRED');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([undefined, 'court', 'a'.repeat(1501), 'avec espace et accent é'])(
+      'motif absent ou invalide (%j) : 400, API non appelée',
+      async (reason) => {
+        await setAuthAge(10_000);
+        const res = await auditGet(reason === undefined ? {} : { 'x-audit-reason': reason });
+        expect(res.status).toBe(400);
+        expect(fetchMock).not.toHaveBeenCalled();
+      },
+    );
+
+    it('récente et motif valide : relayée avec X-Audit-Reason', async () => {
+      await setAuthAge(10_000);
+      const res = await auditGet({ 'x-audit-reason': REASON });
+      expect(res.status).toBe(200);
+      expect(fetchMock.mock.calls[0][1].headers['X-Audit-Reason']).toBe(REASON);
+      expect(fetchMock.mock.calls[0][1].method).toBe('GET');
+    });
+
+    it('X-Audit-Reason n’est relayé pour aucune autre opération', async () => {
+      await setAuthAge(10_000);
+      const res = await GET(
+        new NextRequest(`${ORIGIN}/api/bff/getPlatformOverview`, {
+          headers: { cookie: `${SESSION_COOKIE}=${sid}`, 'x-audit-reason': REASON },
+        }),
+        ctx('getPlatformOverview'),
+      );
+      expect(res.status).toBe(200);
+      expect(fetchMock.mock.calls[0][1].headers['X-Audit-Reason']).toBeUndefined();
+      const others = (Object.entries(BFF_OPERATIONS) as [string, BffOperation][])
+        .filter(([, o]) => o.auditReason)
+        .map(([n]) => n);
+      expect(others).toEqual(['listOperatorAuditEvents']);
+    });
+
+    it('le motif n’est jamais journalisé', async () => {
+      await setAuthAge(10_000);
+      const logs: string[] = [];
+      jest.spyOn(console, 'info').mockImplementation((...a) => void logs.push(a.join(' ')));
+      await auditGet({ 'x-audit-reason': REASON });
+      expect(logs.join(' ')).not.toContain(REASON);
+    });
+  });
+
+  it('14m : resendCashierAccess, réponse jamais mise en cache ni journalisée', async () => {
+    await setAuthAge(10_000);
+    const SECRET = 'CODE-CAISSIER-12345678';
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ code: SECRET }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+    const logs: string[] = [];
+    for (const m of ['info', 'log', 'warn', 'error', 'debug'] as const) {
+      jest.spyOn(console, m).mockImplementation((...a) => void logs.push(a.join(' ')));
+    }
+    expect(BFF_OPERATIONS.resendCashierAccess.write).toBe(true);
+    const res = await post('resendCashierAccess', {
+      qs: `?operator_id=${ID}&user_id=${ID}`,
+      body: null,
+    }).send();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.text()).toContain(SECRET);
+    expect(logs.join(' ')).not.toContain(SECRET);
   });
 
   it('une lecture n’est pas soumise à la garde (GET et recherche par téléphone)', async () => {

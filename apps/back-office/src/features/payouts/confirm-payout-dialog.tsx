@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { payoutsMessages } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Outcome = 'CONFIRMED' | 'FAILED';
 
@@ -42,10 +43,13 @@ export function ConfirmPayoutDialog({
     { onSuccess: () => onDone() },
   );
   const { pending, failure, needsReauth } = state;
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
   const conflict = failure?.status === 409;
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-payout-title"

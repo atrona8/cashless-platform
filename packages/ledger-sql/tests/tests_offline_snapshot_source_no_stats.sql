@@ -61,9 +61,10 @@ DELETE FROM pg_statistic
  WHERE starelid IN ('offline_snapshot_state'::regclass, 'media'::regclass, 'media_assignment'::regclass,
                     'media_status_history'::regclass);
 
--- 5 s par défaut (poste local) ; la CI pose 15 s par PGOPTIONS (`cashless.no_stats_timeout`, décision du porteur du
--- 20/11/2026 : trois dépassements à 5 s sur les machines de CI, PR #19, #20 et #22, sans régression de la fonction).
--- Le cas pathologique visé (boucle imbriquée) dépasse 60 s : 15 s le détecte toujours.
+-- 5 s par défaut (poste local) ; la CI pose 30 s par PGOPTIONS (`cashless.no_stats_timeout`), la coupure du rôle réel.
+-- 15 s du 20/11/2026 (trois dépassements à 5 s, PR #19, #20 et #22) au 10/12/2026 (trois dépassements à 15 s sur quatre
+-- exécutions de la PR #53, pour 0,4 s mesurée en local sur la même base neuve), sans régression de la fonction.
+-- Le cas pathologique visé (boucle imbriquée) dépasse 60 s : 30 s le détecte toujours. Durée affichée par diag.
 DO $$ BEGIN
   PERFORM set_config('statement_timeout',
                      coalesce(nullif(current_setting('cashless.no_stats_timeout', true), ''), '5s'), true);
@@ -72,8 +73,11 @@ END $$;
 -- Appels directs, sans lives_ok : lives_ok exécute dans une sous-transaction (bloc EXCEPTION) qui, sur les lignes non
 -- validées de cette transaction, ralentit tout d'un facteur 100 sans rapport avec la production (le travailleur appelle
 -- la fonction en tête de transaction, sur des données validées). Un dépassement du délai interrompt le fichier : échec.
+CREATE TEMP TABLE chrono55 AS SELECT clock_timestamp() AS t0;
 SELECT is((SELECT count(*)::int FROM offline_snapshot_source_rows(pg_temp.lg(), now() - interval '3 seconds')), 5,
           'DELTA sans statistiques : seuls les 5 jetons orphelins sont retirés');
+SELECT diag('DELTA sans statistiques : ' || round(extract(epoch FROM clock_timestamp() - t0)::numeric, 2) || ' s')
+  FROM chrono55;
 SELECT is((SELECT count(*)::int FROM offline_snapshot_source_rows(pg_temp.lg(), NULL)), 20005,
           'FULL : 20 000 vivants + 5 jetons orphelins');
 

@@ -173,7 +173,9 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // lignes x-roles de ces opérations existaient déjà dans la référence : empreintes seules).
   // mission 14i (ADR-328) : 17 chemins et 20 schémas = 452 (aucune ligne x-roles existante modifiée).
   // mission 14k (ADR-330) : 3 chemins, la méthode get de /kyc-verifications et 5 schémas = 461.
-  assert.match(out, /461 admise\(s\), 0 refusée/);
+  // mission 14m (ADR-332) : 17 chemins, 25 schémas, la description de ProblemCode et les deux lignes (description,
+  // x-roles) de requestWalletUnblock, premier x-roles existant modifié = 504 (décompte mesuré).
+  assert.match(out, /505 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

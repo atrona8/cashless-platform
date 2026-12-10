@@ -50,7 +50,7 @@ curl -X POST "$API/v1/me/customer-qr-tokens" \
 
 ## 2. Qui est en base
 
-**Prestataire A** (`operator_code` `demo-a`) `ec04692a-229e-482b-8542-7492544766c8`, événement « Festival Démo A »
+**Prestataire A** (`operator_code` `demo-a`) `ec04692a-229e-482b-8542-7492544766c8`, événement « Festival Sons du Fleuve 2026 »
 `16f8cb90-4cfd-4052-89e6-e3f155d0b29d` (EN SERVICE, XOF, rattachement depuis l'app autorisé).
 **Prestataire B** (`operator_code` `demo-b`) `6c4bedbe-a509-40c0-a6df-ecad419ef5d5`, événement `6ccda773-c3c4-493c-bfa8-895fc96c96b0`.
 
@@ -72,8 +72,8 @@ Montants en XOF (entiers). Sur un code déjà utilisé, l'API répond `422 MEDIA
 **Bracelets anonymes du prestataire A** (actifs, sans compte) : `FNT97-9A3JD` (10 000), `82CFB-WJUG9` (2 500),
 `WZ6WZ-DEEQE` (0).
 
-Catalogue (prestataire A) : Bar Démo (Jus de bissap 1 500, Soda 1 000, Eau 500), Restauration Démo (Thiéboudienne 3 500,
-Dibi 3 000), Boutique Démo (T-shirt 7 500, Casquette 4 000). Il est servi aux terminaux, pas à l'app festivalier.
+Catalogue (prestataire A) : Le Comptoir du Baobab (Jus de bissap 1 500, Soda 1 000, Eau 500), Chez Tante Coumba (Thiéboudienne 3 500,
+Dibi 3 000), Boutique officielle du festival (T-shirt 7 500, Casquette 4 000). Il est servi aux terminaux, pas à l'app festivalier.
 
 ## 3. Ce que l'app festivalier peut faire aujourd'hui
 

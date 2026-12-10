@@ -7,5 +7,6 @@
   "events.empty": "No event carries a balance.",
   "col.event": "Event",
   "col.operator": "Operator",
-  "col.accounts": "Accounts"
+  "col.accounts": "Accounts",
+  "uv.note": "Every UV purchase goes through the conversion: the money received is converted into UV, 1 UV = 1 FCFA. The balances below are the money held, before and after conversion."
 }

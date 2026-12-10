@@ -29,11 +29,11 @@ Limites : 3 codes par numéro sur 15 min, 10 demandes par adresse et par heure ;
 =====================================================================
 PRESTATAIRES ET ÉVÉNEMENTS
 =====================================================================
-Prestataire A : ec04692a-229e-482b-8542-7492544766c8
-  Événement   : Festival Démo A — 16f8cb90-4cfd-4052-89e6-e3f155d0b29d (LIVE, XOF)
+Prestataire A (Teranga Cashless Services) : ec04692a-229e-482b-8542-7492544766c8
+  Événement   : Festival Sons du Fleuve 2026 — 16f8cb90-4cfd-4052-89e6-e3f155d0b29d (LIVE, XOF)
 
-Prestataire B : 6c4bedbe-a509-40c0-a6df-ecad419ef5d5
-  Événement   : Festival Démo B — 6ccda773-c3c4-493c-bfa8-895fc96c96b0 (LIVE, XOF)
+Prestataire B (Sahel Event Pay) : 6c4bedbe-a509-40c0-a6df-ecad419ef5d5
+  Événement   : Nuits de la Petite-Côte — 6ccda773-c3c4-493c-bfa8-895fc96c96b0 (LIVE, XOF)
 
 =====================================================================
 FESTIVALIERS
@@ -97,9 +97,9 @@ Administrateur du prestataire B : 0081d7cc-afd2-4cc3-9773-21d013e0610d  (OPERATO
 =====================================================================
 CATALOGUE DU PRESTATAIRE A (servi aux terminaux, pas à l'app)
 =====================================================================
-Bar Démo           : Jus de bissap 1 500, Soda 1 000, Eau 500
-Restauration Démo  : Thiéboudienne 3 500, Dibi 3 000
-Boutique Démo      : T-shirt 7 500, Casquette 4 000
+Le Comptoir du Baobab           : Jus de bissap 1 500, Soda 1 000, Eau 500
+Chez Tante Coumba               : Thiéboudienne 3 500, Dibi 3 000
+Boutique officielle du festival : T-shirt 7 500, Casquette 4 000
 
 =====================================================================
 ROUTES QUI MARCHENT AUJOURD'HUI

@@ -16,6 +16,7 @@ import type { Ok } from '@/lib/api/types';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { PSP_MESSAGES, enumLabel } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 export const SECRET_REF_PATTERN = /^psp\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,100}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,7 +55,9 @@ const LOCAL = 'LOCAL';
  * Pré-remplissage du remplacement (`?method=&provider=&holder=`) : méthode, fournisseur et titulaire seulement,
  * chacun contrôlé ; jamais la référence du secret. `null` si rien d'exploitable.
  */
-export function parsePrefill(params: { get(name: string): string | null } | null): Partial<Form> | null {
+export function parsePrefill(
+  params: { get(name: string): string | null } | null,
+): Partial<Form> | null {
   if (!params) return null;
   const method = params.get('method');
   if (!METHODS.includes(method as Method)) return null;
@@ -155,14 +158,11 @@ export function CreatePspDialog({
     if (refusedSecret) setForm((f) => ({ ...f, secretRef: '' }));
   }, [refusedSecret, failure]);
 
+  // Premier champ ciblé à l'ouverture ; Tab piégé, Échap et retour du focus par `useModalFocus`.
   useEffect(() => {
     root.current?.querySelector<HTMLElement>('select')?.focus();
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  }, []);
+  useModalFocus(root, onClose, !pending);
 
   const set = (patch: Partial<Form>): void => setForm((f) => ({ ...f, ...patch }));
   const known = ['/provider', '/holder_party_id', '/secret_ref', '/valid_from', '/valid_until'];

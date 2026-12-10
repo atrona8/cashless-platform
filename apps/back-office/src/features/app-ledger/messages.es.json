@@ -1,7 +1,6 @@
 {
   "title": "Libro mayor de la aplicación",
   "subtitle": "Solo lectura, a fecha de {date}.",
-  "banner.partial": "Vinculaciones y reembolsos anotados: misión H. Esta pantalla no permite ninguna acción.",
   "mode.label": "Modo de la aplicación",
   "mode.NONE": "Ninguna aplicación",
   "mode.MEDIA_TOPUP": "Recarga de pulsera",
