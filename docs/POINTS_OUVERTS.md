@@ -294,6 +294,9 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N310 | Back-office 14m : **lectures élargies** : versements et administrateurs du commerçant, solde du compte d'attente, file SUP-08 lue par l'organisateur et le prestataire, agrégats de la plateforme (ADR-338) | Non | Non | Aucune : écart accepté (tests de borne : isolement par opération) |
 | OP-N311 | Back-office 14m : **code d'activation du caissier** (secret d'authentification nouveau, empreinte HMAC à clé dédiée) ; activation, PIN et session à la mission E (ORG-12, ADR-339) | Non | Non | Mission E (activation) ; test : code absent des journaux, de l'audit et des réponses rejouées |
 | OP-N312 | Back-office 14m : **livraison « au moins une fois »** des e-mails et SMS (doublon possible après un plantage entre envoi et marquage) ; limite sans affaiblissement de sécurité (COM-08, ADR-335) | Non | Non | Mission à proposer : envoi idempotent côté fournisseur |
+| OP-N313 | Back-office 14m : **aucun adaptateur SMS réel** : en production, tout processus qui charge `SmsModule` (le `notifier` **et l'API publique**) refuse de démarrer tant qu'aucun adaptateur réel n'a d'essai consigné ; `sms.operator` hors `PRODUCTION_ENABLED_SERVICES` (règle 2 ; COM-08, PLT-09, ADR-340) | Non | **Oui** | Choix du fournisseur par le porteur, adaptateur réel essayé (compte rendu sous `docs/essais/`), puis ajout de `sms.operator` à `PRODUCTION_ENABLED_SERVICES` par une PR relue par une personne ; test : `apps/api/test/unit/notifier/notifier-production.spec.ts` |
+| OP-N314 | Back-office 14m : **coffre SMS** (PLT-09, ADR-336, ADR-340) : (a) renforcement de WP02 **non applicable** : `cashless_platform` relit `secret_sealed` (l'essai ouvre le secret pour l'envoyer), le SELECT n'est pas restreint par colonnes ; parade : secret seulement scellé (`enc:v1:`), jamais rendu ; (b) l'essai SMS s'envoie **sous le verrou de ligne** du compte (verrou long avec un fournisseur lent) ; (c) `SmsVaultError` à l'ouverture remonte en 500 générique | Non | Non tant que le fournisseur réel n'existe pas | Avec l'adaptateur réel (OP-N313) : fonction `SECURITY DEFINER` d'ouverture ou d'envoi (restreint le SELECT), envoi hors verrou, code d'erreur dédié ; tests de borne : `consignation-14m.spec.ts` (bloc OP-N314), `sms-vault.spec.ts` |
+| OP-N315 | Back-office 14m : **limites fonctionnelles du `notifier`** (COM-08, ADR-340) : le lien des messages mène à l'écran des notifications (`delivery_job` sans `event_id`, pas à l'écran de clôture) ; langue `fr` seule (aucune préférence en base) ; aucune sécurité affaiblie | Non | Non | Mission à proposer : `event_id` sur la livraison et préférence de langue par personne ; test de borne : `apps/api/test/unit/notifier/messages.spec.ts` et `consignation-14m.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4712,3 +4715,28 @@ borne est prévu pour chaque écart (chemins dans l'ADR correspondant) ; les lot
   `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json`. Levé par : relecture avant la fusion de la PR.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m).
+
+### OP-N313 à OP-N315 — Back-office 14m : compléments de consignation (10 décembre 2026, WP15)
+
+Décrits par **ADR-340**, relevés par les relectures de WP06, WP07 et WP09. **Écarts déjà acceptés au plan** : aucun ; ce sont
+des limites constatées au code, consignées ici avec leur borne (règle 3) ; aucun n'élargit un droit.
+
+- **OP-N313, bloque la production.** Aucun adaptateur SMS réel n'existe : seul `FakeSmsSender`. Le faux est refusé en
+  production (règle 2, `notifier-production.spec.ts`) et, comme `SmsModule` est chargé par l'API publique, **l'API
+  publique refuse elle aussi de démarrer en production** tant qu'aucun adaptateur réel n'a d'essai consigné. **À signaler au
+  porteur : point ouvert bloquant pour toute mise en production.**
+- **OP-N314.** Voir le tableau d'index : SELECT de `secret_sealed` non restreint, essai SMS envoyé sous verrou de ligne,
+  `SmsVaultError` en 500. Le secret n'est jamais rendu ni journalisé.
+- **OP-N315.** Lien vers l'écran des notifications, langue `fr` seule.
+- **Variables de déploiement nouvelles** (reportées dans `docs/SERVICES-EXTERNES.md` § 2.24 et `.github/CI.md`) :
+  `CASHIER_CODE_HMAC_KEY`, `CASHLESS_NOTIFIER_PASSWORD`, `DATABASE_URL_NOTIFIER`, `NOTIFIER_BACKOFFICE_URL`.
+- **Renforcements faits, sans dette** : mot de passe géré du rôle `cashless_notifier` (`CASHLESS_NOTIFIER_PASSWORD`,
+  `migrate` refusé en production sans lui) ; migration `0121` (le rappel « étape suivante possible » suit toutes les
+  conditions de `set_event_status`, et un bail expiré à la 5e tentative passe en `FAILED`) ; empreinte du code du caissier liée
+  à la personne (ADR-339).
+- **Fichiers à faire relire par une personne** (complète la liste d'OP-N303 à OP-N312) : `migrations/0121_reminders_fixes.sql`,
+  `packages/ledger-sql/src/migrate.ts` (mot de passe du rôle), `apps/api/src/operator-settings/sms/sms-account.repository.ts`
+  et `sms-account.service.ts` (ouverture du secret), `apps/api/src/identity/cashier-access/cashier-code.ts` (empreinte
+  HMAC). Levé par : relecture avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m ; missions héritières : E, hébergement, recette).

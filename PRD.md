@@ -911,6 +911,22 @@ ADR des patchs renumérotés 243 à 306. Puis :
   Contraintes communes : contrat élargi par ajouts rétrocompatibles
   (`contract-baseline.json` avec décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des
   champs, accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code (règle du porteur du 13/10/2026).
+  **Consignation de la 14m (WP15, règle 3 de `CLAUDE.md`)** : écarts **OP-N303 à OP-N312** (ADR-332 à ADR-339) et
+  **OP-N313 à OP-N315** (ADR-340), chacun avec son test de borne (`consignation-14m.spec.ts`). Décisions : annulation hors
+  délai décidée par une seule personne du personnel réauthentifiée (OP-N303, 09/12) ; déblocage à deux `OPERATOR_ADMIN`
+  (OP-N304) ; processus `notifier` avec copie de l'anneau de clés (OP-N305, OP-N308) ; secret SMS scellé par l'anneau SMTP,
+  sans KMS (OP-N306, OP-N307) ; lecture de l'audit d'un prestataire par la plateforme (OP-N309) ; lectures élargies
+  (OP-N310) ; code d'activation du caissier (OP-N311) ; livraison « au moins une fois » (OP-N312). **Point ouvert bloquant
+  pour la production (OP-N313)** : aucun adaptateur SMS réel, donc tout processus qui charge `SmsModule`, API publique
+  comprise, refuse de démarrer en production tant qu'un adaptateur réel n'a pas d'essai consigné (fournisseur à choisir par le
+  porteur). Limites : secret SMS relu par `cashless_platform` et essai envoyé sous verrou de ligne (OP-N314) ; lien des messages
+  vers l'écran des notifications, langue `fr` seule (OP-N315). Renforcements faits, sans dette : mot de passe géré de
+  `cashless_notifier`, migration `0121`, empreinte du code du caissier liée à la personne. **Reports** : mission E
+  (activation du caissier : recherche par `user_id`, comparaison à temps constant, limite d'essais en base (`attempts`),
+  un seul code ouvert de 72 h ; aucune limite d'essais n'est codée en 14m), mission H (OPE-12 et portefeuilles hors
+  événement), mission d'hébergement (KMS des secrets d'envoi, OP-N305, OP-N306, OP-N314), mission de recette (fournisseur SMS
+  réel, relecture native). Variables de déploiement nouvelles : `CASHIER_CODE_HMAC_KEY`, `CASHLESS_NOTIFIER_PASSWORD`,
+  `DATABASE_URL_NOTIFIER`, `NOTIFIER_BACKOFFICE_URL`.
 - **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14k-14l, dans `main` le 09/12/2026) : la portée d'un
   rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
   lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
