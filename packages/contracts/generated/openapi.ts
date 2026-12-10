@@ -11215,7 +11215,7 @@ export type components = {
             /** @description Numéro masqué, par exemple `+221•••••••12`. */
             recipient_masked: string;
         };
-        /** @description Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro ni d'auteur. */
+        /** @description Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro, d'auteur ni de référence externe (texte libre saisi par le personnel à la confirmation). */
         MerchantPayout: {
             /** Format: uuid */
             payout_id: string;
@@ -11231,7 +11231,6 @@ export type components = {
             initiated_at: components["schemas"]["Timestamp"];
             /** Format: date-time */
             confirmed_at: string | null;
-            external_reference: string | null;
         };
         MerchantPayoutPage: {
             data: components["schemas"]["MerchantPayout"][];

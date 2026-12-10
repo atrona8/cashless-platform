@@ -43,7 +43,6 @@ const payout = (n: number, status: string, over: Record<string, unknown> = {}) =
   method: 'WAVE',
   initiated_at: '2026-12-01T10:00:00Z',
   confirmed_at: status === 'CONFIRMED' ? '2026-12-02T10:00:00Z' : null,
-  external_reference: 'REF-SECRET-1',
   ...over,
 });
 

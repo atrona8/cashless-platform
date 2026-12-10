@@ -68,3 +68,15 @@ L'agent qui a écrit le code ne vaut pas relecture indépendante.
 
 OP-N313 : aucun adaptateur SMS réel ; en production, `SmsModule` étant chargé par l'API publique, **l'API publique refuse
 de démarrer** tant qu'aucun adaptateur n'a d'essai consigné. Bloque toute mise en production (fournisseur à choisir).
+
+## Revue post-fusion (10/12/2026)
+
+Verdict PASS WITH NOTES (`kitty-specs/back-office-ecrans-restants-01M9EW0F/mission-review-report.md`). Suites données :
+
+- M4 (`external_reference` rendu au commerçant par `listMerchantPayouts`) : **champ retiré** sur décision du porteur
+  (renforcement, consigné dans ADR-338) ; contrat, référence épinglée, API et tests ajustés.
+- M1 : `recette-14m.md` rapatriée de la lane `lane-planning` (`051b8a7fd`), sautée par consolidate.
+- L3 (refus d'annulation sans réauthentification récente, alors que l'ADR-333 dit « valide ou refuse, réauthentifié ») :
+  contradiction entre l'ADR et le contrat, qui ne l'exige que pour `validateSaleReversalRequest`. Le contrat prime
+  (SPECIFICATION §0.3). Signalée au porteur, rien changé.
+- Autres constats LOW : laissés en l'état, détail dans le rapport.

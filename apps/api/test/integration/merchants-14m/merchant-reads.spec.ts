@@ -142,12 +142,10 @@ describe('lectures du commerçant (versements, administrateurs)', () => {
       method: 'WAVE',
       event_id: w.ids.eventA,
       event_name: 'Événement A',
-      external_reference: 'WAVE-REF-1',
     });
     expect(data[1]).toMatchObject({
       status: 'INITIATED',
       confirmed_at: null,
-      external_reference: null,
     });
     expect(Object.keys(data[0]!).sort()).toEqual(
       [
@@ -156,7 +154,6 @@ describe('lectures du commerçant (versements, administrateurs)', () => {
         'currency',
         'event_id',
         'event_name',
-        'external_reference',
         'initiated_at',
         'method',
         'payout_id',
@@ -165,6 +162,7 @@ describe('lectures du commerçant (versements, administrateurs)', () => {
     );
     const text = JSON.stringify(res.body);
     for (const secret of [
+      'WAVE-REF-1',
       SECRET_IBAN,
       SECRET_MSISDN,
       payouts.m2,

@@ -23784,8 +23784,9 @@ components:
           description: Numéro masqué, par exemple `+221•••••••12`.
     MerchantPayout:
       type: object
-      description: Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro ni d'auteur.
-      required: [payout_id, event_id, event_name, amount, currency, status, method, initiated_at, confirmed_at, external_reference]
+      description: Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro, d'auteur ni de
+        référence externe (texte libre saisi par le personnel à la confirmation).
+      required: [payout_id, event_id, event_name, amount, currency, status, method, initiated_at, confirmed_at]
       properties:
         payout_id:
           type: string
@@ -23810,8 +23811,6 @@ components:
         confirmed_at:
           type: [string, 'null']
           format: date-time
-        external_reference:
-          type: [string, 'null']
     MerchantPayoutPage:
       type: object
       required: [data, has_more]

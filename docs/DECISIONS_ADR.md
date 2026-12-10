@@ -6337,6 +6337,11 @@ Décision du porteur, 9 et 10 décembre 2026.
   `apps/api/test/integration/platform-overview/platform-overview.spec.ts` ; cas d'isolement par opération dans
   `apps/api/test/integration/end-to-end/backoffice-isolation-cases/lectures-14m.cases.ts` et
   `apps/api/test/integration/end-to-end/x-roles-cases/lectures-14m.cases.ts`.
+- **Renforcement du 10 décembre 2026 (revue post-fusion de la 14m, constat M4 ; décision du porteur).** `listMerchantPayouts`
+  ne rend plus `external_reference` : texte libre saisi par le personnel à la confirmation du versement, il pouvait porter
+  un IBAN ou un contact, hors de FR-011 (montant, statut, date, événement). Champ retiré du schéma `MerchantPayout`
+  (jamais publié dans `main`), empreinte de la référence du contrat recalculée. Test de borne : liste exacte des
+  propriétés et absence de la référence semée dans `merchant-reads.spec.ts`.
 - **Fichiers à faire relire** : `organization/platform/platform-overview.*`. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
   **Références.** OP-N310.
 

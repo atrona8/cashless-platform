@@ -20,7 +20,6 @@ export interface MerchantPayoutRow {
   method: string;
   initiated_at: Date;
   confirmed_at: Date | null;
-  external_ref: string | null;
 }
 
 export interface MerchantAdminRow {
@@ -41,7 +40,6 @@ export function merchantPayoutDto(row: MerchantPayoutRow) {
     method: row.method,
     initiated_at: row.initiated_at.toISOString(),
     confirmed_at: row.confirmed_at ? row.confirmed_at.toISOString() : null,
-    external_reference: row.external_ref,
   };
 }
 
@@ -68,8 +66,7 @@ export class MerchantsService {
     this.assertInScope(actor, merchantId);
     const { rows } = await client.query<MerchantPayoutRow>(
       `SELECT po.id AS payout_id, e.id AS event_id, e.name AS event_name, po.amount::text AS amount,
-              trim(l.currency) AS currency, po.status, po.method, po.initiated_at, po.confirmed_at,
-              po.external_ref
+              trim(l.currency) AS currency, po.status, po.method, po.initiated_at, po.confirmed_at
          FROM payout po
          JOIN ledger l ON l.id = po.ledger_id AND l.scope_type = 'EVENT'
          JOIN event e ON e.id = l.scope_id AND e.operator_id = po.operator_id
