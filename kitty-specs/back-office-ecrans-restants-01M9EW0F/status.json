@@ -1,7 +1,7 @@
 {
-  "event_count": 16,
-  "last_event_id": "01M9EZ1RC009DGH65ZK6D4K2M7",
-  "materialized_at": "2026-12-10T03:13:17.184456+00:00",
+  "event_count": 17,
+  "last_event_id": "01M9EZ1TZ6CYBEPS9GV9Q3S6FC",
+  "materialized_at": "2026-12-10T03:13:19.846657+00:00",
   "mission_number": "",
   "mission_slug": "back-office-ecrans-restants-01M9EW0F",
   "mission_type": "",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 16
+    "planned": 17
   },
   "work_packages": {
     "WP01": {
@@ -129,6 +129,13 @@
       "lane": "planned",
       "last_event_id": "01M9EZ1RC009DGH65ZK6D4K2M7",
       "last_transition_at": "2026-12-10T03:13:17.184456+00:00"
+    },
+    "WP17": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01M9EZ1TZ6CYBEPS9GV9Q3S6FC",
+      "last_transition_at": "2026-12-10T03:13:19.846657+00:00"
     }
   }
 }
