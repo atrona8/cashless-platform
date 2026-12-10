@@ -1,7 +1,7 @@
 {
-  "event_count": 65,
-  "last_event_id": "01M9FNX07XRMS1K3E3XRSDFAYE",
-  "materialized_at": "2026-12-10T09:52:38.653894+00:00",
+  "event_count": 66,
+  "last_event_id": "01M9FNY7G2HV62ABT26DEPR935",
+  "materialized_at": "2026-12-10T09:53:18.850499+00:00",
   "mission_number": "",
   "mission_slug": "back-office-ecrans-restants-01M9EW0F",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 5,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 4
   },
   "work_packages": {
@@ -104,7 +104,8 @@
       "shell_pid_created_at": "1796877895.321125",
       "subtasks": {
         "T016": "done",
-        "T017": "done"
+        "T017": "done",
+        "T018": "done"
       }
     },
     "WP04": {
@@ -327,12 +328,12 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01M9FNKX54VN85KMNBS23ER6C8",
-      "last_transition_at": "2026-12-10T09:47:40.581157+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9FNY7G2HV62ABT26DEPR935",
+      "last_transition_at": "2026-12-10T09:53:18.850499+00:00",
       "model": "__resolved_model_absent__",
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
+      "role": "reviewer",
       "shell_pid": 73916,
       "shell_pid_created_at": "1796878164.092326",
       "subtasks": {
@@ -359,7 +360,8 @@
       "shell_pid_created_at": "1796878350.11716",
       "subtasks": {
         "T058": "done",
-        "T059": "done"
+        "T059": "done",
+        "T060": "done"
       }
     },
     "WP15": {
