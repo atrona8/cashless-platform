@@ -1,5 +1,6 @@
 // Configuration lue dans l'environnement (pas de @nestjs/config : aucune dépendance ajoutée).
 import { nodeEnv } from '@cashless/shared-rules';
+import { Secret } from '../psp/secret';
 
 export interface AppConfig {
   port: number;
@@ -210,6 +211,34 @@ export interface AppConfig {
   aws: { region: string; endpoint: string | null };
   /** Copie externe des scellements : seau (`SEAL_COPY_BUCKET`) et rétention (`SEAL_COPY_RETENTION_DAYS`). */
   sealCopy: { bucket: string | null; retentionDays: number };
+  /** WhatsApp (mission W) : compte unique de la plateforme, API Cloud de Meta. Secrets enveloppés, jamais journalisés. */
+  whatsapp: WhatsAppSettings;
+}
+
+/**
+ * Réglages WhatsApp (mission W, `docs/SERVICES-EXTERNES.md` §2.13). Aucune valeur dans le dépôt : tout vient de
+ * l'environnement. Les secrets sont des `Secret` (jamais affichés). Un réglage absent reste `null` : la complétude est
+ * exigée par l'adaptateur réel (à la construction pour le code du festivalier, à l'envoi pour les notifications).
+ */
+export interface WhatsAppSettings {
+  accessToken: Secret | null;
+  phoneNumberId: string | null;
+  /** Identifiant du compte WhatsApp Business (essai : existence des modèles). */
+  wabaId: string | null;
+  /** Identifiant de l'app Meta (essai : validité du jeton par `debug_token`). */
+  appId: string | null;
+  /** Version de la Graph API, épinglée (`v20.0` par défaut). */
+  apiVersion: string;
+  /** Adresse de base : https ; `http://127.0.0.1` ou `http://localhost` hors production seulement. */
+  apiBase: string;
+  /** Secret de l'app : signe les webhooks (`X-Hub-Signature-256`). */
+  appSecret: Secret | null;
+  /** Jeton de vérification de l'abonnement au webhook (GET). */
+  verifyToken: Secret | null;
+  otpTemplate: { name: string | null; lang: string };
+  notifyTemplate: { name: string | null; lang: string };
+  /** Délai d'un appel sortant (`WHATSAPP_HTTP_TIMEOUT_MS`, 1 000 à 15 000 ms, défaut 5 000). */
+  httpTimeoutMs: number;
 }
 
 export type ExternalMode = 'fake' | 'real';
@@ -224,6 +253,11 @@ export interface ExternalModes {
    * `fake` ailleurs).
    */
   deviceKeys?: ExternalMode;
+  /**
+   * Mission W (`WHATSAPP`) : `fake` hors production par défaut ; en production absent = `real` et `fake` posé = refus.
+   * Absent des configurations construites à la main : traité comme `fake` hors production, `real` en production.
+   */
+  whatsapp?: ExternalMode;
 }
 
 export const IOS_APP_ATTEST_ENVIRONMENTS = ['production', 'development'] as const;
@@ -1227,6 +1261,66 @@ function deviceKeysSettings(
   };
 }
 
+const WHATSAPP_DEFAULT_VERSION = 'v20.0';
+const WHATSAPP_DEFAULT_BASE = 'https://graph.facebook.com';
+const NUMERIC_ID = /^[0-9]{5,30}$/;
+const TEMPLATE_NAME = /^[a-z0-9_]{1,512}$/;
+const TEMPLATE_LANG = /^[a-z]{2}(_[A-Z]{2})?$/;
+
+function optionalSecret(env: NodeJS.ProcessEnv, name: string): Secret | null {
+  const value = env[name];
+  return value === undefined || value === '' ? null : Secret.of(value);
+}
+
+function numericId(env: NodeJS.ProcessEnv, name: string): string | null {
+  const value = env[name];
+  if (value === undefined || value === '') return null;
+  if (!NUMERIC_ID.test(value)) throw new Error(`${name} : identifiant numérique attendu`);
+  return value;
+}
+
+function whatsappTemplate(
+  env: NodeJS.ProcessEnv,
+  nameVar: string,
+  langVar: string,
+): { name: string | null; lang: string } {
+  const name = env[nameVar];
+  const lang = env[langVar];
+  if (name !== undefined && name !== '' && !TEMPLATE_NAME.test(name))
+    throw new Error(`${nameVar} : nom de modèle attendu (minuscules, chiffres, « _ »)`);
+  if (lang !== undefined && lang !== '' && !TEMPLATE_LANG.test(lang))
+    throw new Error(`${langVar} : code de langue attendu (fr, en, pt_BR…)`);
+  return { name: name === undefined || name === '' ? null : name, lang: lang || 'fr' };
+}
+
+/** Réglages WhatsApp (mission W). Valeurs d'environnement seulement ; les secrets ne sortent que par `reveal()`. */
+function whatsappSettings(env: NodeJS.ProcessEnv, production: boolean): WhatsAppSettings {
+  const version = env.WHATSAPP_API_VERSION || WHATSAPP_DEFAULT_VERSION;
+  if (!/^v[0-9]{1,2}\.[0-9]$/.test(version))
+    throw new Error('WHATSAPP_API_VERSION : version de la forme v20.0 attendue');
+  return {
+    accessToken: optionalSecret(env, 'WHATSAPP_ACCESS_TOKEN'),
+    phoneNumberId: numericId(env, 'WHATSAPP_PHONE_NUMBER_ID'),
+    wabaId: numericId(env, 'WHATSAPP_WABA_ID'),
+    appId: numericId(env, 'WHATSAPP_APP_ID'),
+    apiVersion: version,
+    apiBase: pspBase(env, 'WHATSAPP_API_BASE', WHATSAPP_DEFAULT_BASE, production),
+    appSecret: optionalSecret(env, 'WHATSAPP_APP_SECRET'),
+    verifyToken: optionalSecret(env, 'WHATSAPP_VERIFY_TOKEN'),
+    otpTemplate: whatsappTemplate(env, 'WHATSAPP_OTP_TEMPLATE_NAME', 'WHATSAPP_OTP_TEMPLATE_LANG'),
+    notifyTemplate: whatsappTemplate(
+      env,
+      'WHATSAPP_NOTIFY_TEMPLATE_NAME',
+      'WHATSAPP_NOTIFY_TEMPLATE_LANG',
+    ),
+    httpTimeoutMs: optionalInt(env, 'WHATSAPP_HTTP_TIMEOUT_MS', {
+      min: 1000,
+      max: 15000,
+      default: 5000,
+    }),
+  };
+}
+
 /** Réglages des services externes (mission 12b-1, `interfaces.md` §2). Aucun secret : ils vivent dans le coffre. */
 function externalServiceSettings(
   env: NodeJS.ProcessEnv,
@@ -1239,6 +1333,7 @@ function externalServiceSettings(
   | 'waveDefaultUrls'
   | 'aws'
   | 'sealCopy'
+  | 'whatsapp'
   | 'deviceCaActiveCertSha256'
   | 'deviceCaKeyRef'
   | 'deviceTokenPublicKeysFile'
@@ -1252,6 +1347,7 @@ function externalServiceSettings(
     kms: externalMode(env, 'KMS_BACKEND', production),
     sealCopy: externalMode(env, 'SEAL_COPY', production),
     deviceKeys: externalMode(env, 'DEVICE_KEYS', production),
+    whatsapp: externalMode(env, 'WHATSAPP', production),
   };
   const endpoint = env.AWS_ENDPOINT_URL;
   if (production && endpoint !== undefined && endpoint !== '')
@@ -1265,6 +1361,7 @@ function externalServiceSettings(
   return {
     externalModes,
     ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
+    whatsapp: whatsappSettings(env, production),
     pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
       min: 1000,
       max: 30000,

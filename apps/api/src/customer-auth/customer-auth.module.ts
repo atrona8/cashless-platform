@@ -1,6 +1,7 @@
 // Authentification des festivaliers par code à usage unique. L'envoi du code passe par la chaîne WhatsApp, SMS
-// principal, SMS de repli (otp-chain.ts) ; les trois fournisseurs sont des FAUX jusqu'à la mission 12b, chacun refuse
-// le démarrage en production (otp-providers.ts, garde de processes/bootstrap.ts).
+// principal, SMS de repli (otp-chain.ts) ; WhatsApp a un adaptateur réel depuis la mission W (`WHATSAPP=real`), les deux
+// SMS restent des FAUX : chaque faux refuse le démarrage en production, le réel aussi tant que `whatsapp` n'est pas
+// dans `PRODUCTION_ENABLED_SERVICES` (otp-providers.ts, garde de processes/bootstrap.ts).
 import { Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config/config';
 import { TenantTx } from '../db/tenant-tx';
@@ -17,11 +18,18 @@ import {
   type OtpProvider,
 } from './otp-providers';
 import { OTP_SENDER } from './otp-sender';
+import { WhatsAppDeliveryBus } from '../whatsapp/whatsapp-delivery-bus';
+import { WHATSAPP_CLIENT, WhatsAppModule } from '../whatsapp/whatsapp.module';
 
 @Module({
+  imports: [WhatsAppModule],
   controllers: [CustomerAuthController],
   providers: [
-    { provide: OTP_WHATSAPP_PROVIDER, inject: [APP_CONFIG], useFactory: createWhatsAppProvider },
+    {
+      provide: OTP_WHATSAPP_PROVIDER,
+      inject: [APP_CONFIG, WHATSAPP_CLIENT, WhatsAppDeliveryBus],
+      useFactory: createWhatsAppProvider,
+    },
     {
       provide: OTP_SMS_PRIMARY_PROVIDER,
       inject: [APP_CONFIG],

@@ -2,7 +2,8 @@
 // défaut, réel avec `MAIL_SMTP_REAL=1`), `SMS_SENDER` (faux seul : aucun fournisseur réel dans le dépôt), coffres SMTP
 // et SMS (anneau `SMTP_KEYRING` copié dans ce processus : écart accepté, ADR-335). Le module SMS de l'API (contrôleur,
 // PlatformTx) n'est PAS importé : seuls le port, le faux et le coffre, sans accès à la plateforme. Les deux faux sont
-// refusés en production par `assertProcessIsSafe`.
+// refusés en production par `assertProcessIsSafe`. Mission W : `WhatsAppModule` (client de l'API Cloud, sans accès à la
+// base) fournit le canal WhatsApp ; faux hors production par défaut, réel refusé en production sans essai consigné.
 import { Module } from '@nestjs/common';
 import { MailModule } from '../operator-settings/mail/mail.module';
 import { FakeSmsSender } from '../operator-settings/sms/fake-sms-sender';
@@ -10,10 +11,11 @@ import { SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
 import { SmsVault } from '../operator-settings/sms/sms-vault';
 import { SmtpVault } from '../operator-settings/smtp-vault';
 import { DeliveriesRepository } from './deliveries.repository';
+import { WhatsAppModule } from '../whatsapp/whatsapp.module';
 import { NotificationDispatchWorker } from './notification-dispatch.worker';
 
 @Module({
-  imports: [MailModule],
+  imports: [MailModule, WhatsAppModule],
   providers: [
     DeliveriesRepository,
     SmtpVault,

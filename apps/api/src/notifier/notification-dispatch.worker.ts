@@ -35,7 +35,11 @@ import {
   type DeliveryFailureCode,
   type DeliveryJob,
 } from './deliveries.repository';
-import { backOfficeBase, buildMessage } from './messages';
+import {
+  WHATSAPP_NOTIFIER,
+  type WhatsAppNotificationSender,
+} from '../whatsapp/whatsapp-notification-sender';
+import { backOfficeBase, buildMessage, whatsappParts } from './messages';
 
 export const CLAIM_LIMIT = 20;
 
@@ -71,6 +75,7 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
     private readonly smsVault: SmsVault,
     @Inject(MAIL_SENDER) private readonly mail: MailSender,
     @Inject(SMS_SENDER) private readonly sms: SmsSender,
+    @Inject(WHATSAPP_NOTIFIER) private readonly whatsapp: WhatsAppNotificationSender,
     @Inject(SMTP_HOST_RESOLVER) private readonly resolver: HostResolver,
     @Inject(APP_CONFIG) config: Pick<AppConfig, 'production'>,
   ) {
@@ -109,14 +114,16 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
 
   describe(): Promise<string[]> {
     return Promise.resolve([
-      `${this.name} : envoi des e-mails et SMS des notifications (ops_claim_deliveries, ops_finish_delivery)`,
+      `${this.name} : envoi des e-mails, SMS et messages WhatsApp des notifications (ops_claim_deliveries, ops_finish_delivery)`,
     ]);
   }
 
   /** Jamais d'exception : toute panne devient un code fermé. */
   private async deliver(job: DeliveryJob): Promise<Outcome> {
     try {
-      return job.channel === 'EMAIL' ? await this.sendEmail(job) : await this.sendSms(job);
+      if (job.channel === 'EMAIL') return await this.sendEmail(job);
+      if (job.channel === 'WHATSAPP') return await this.sendWhatsApp(job);
+      return await this.sendSms(job);
     } catch {
       return { status: 'FAILED', code: 'UNKNOWN' };
     }
@@ -160,6 +167,14 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
     } finally {
       password.fill(0);
     }
+  }
+
+  /** Compte unique de la plateforme (variables d'environnement) : rien à ouvrir, aucun secret du prestataire. */
+  private async sendWhatsApp(job: DeliveryJob): Promise<Outcome> {
+    if (!this.whatsapp.isConfigured()) return { status: 'SKIPPED', code: 'NOT_CONFIGURED' };
+    if (job.recipient_phone === null) return { status: 'SKIPPED', code: 'NO_RECIPIENT' };
+    const result = await this.whatsapp.send({ to: job.recipient_phone, ...whatsappParts(job) });
+    return result.ok ? { status: 'SENT' } : { status: 'FAILED', code: result.code };
   }
 
   private async sendSms(job: DeliveryJob): Promise<Outcome> {

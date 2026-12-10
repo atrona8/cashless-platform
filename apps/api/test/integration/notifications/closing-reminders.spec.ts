@@ -122,6 +122,7 @@ describe('rappels de clôture (COM-08)', () => {
     expect(deliveries).toEqual([
       { channel: 'EMAIL', status: 'PENDING' },
       { channel: 'SMS', status: 'PENDING' },
+      { channel: 'WHATSAPP', status: 'PENDING' },
     ]);
   });
 
