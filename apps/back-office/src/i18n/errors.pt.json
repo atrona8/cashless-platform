@@ -105,5 +105,7 @@
   "errors.SMTP_PASSWORD_MISSING": "Falta a palavra-passe do servidor de correio.",
   "errors.RECIPIENT_MISSING": "Nenhum destinatário está indicado.",
   "errors.SMTP_HOST_NOT_ALLOWED": "Este servidor de correio não é permitido.",
-  "errors.REAUTH_REQUIRED": "É necessária uma autenticação recente. Inicie sessão novamente e tente de novo."
+  "errors.REAUTH_REQUIRED": "É necessária uma autenticação recente. Inicie sessão novamente e tente de novo.",
+  "errors.SMS_SECRET_MISSING": "Nenhum segredo guardado para a conta SMS: guarde-o primeiro.",
+  "errors.SMS_ACCOUNT_NOT_TESTED": "A conta SMS não foi testada com sucesso: envie primeiro um SMS de teste."
 }
