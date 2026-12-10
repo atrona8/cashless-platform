@@ -19,6 +19,7 @@
   "kind.FIXED": "Fixed date (month and day)",
   "kind.DATED": "Specific date",
   "field.weekday": "Day of the week",
+  "field.weekday.pick": "Choose a day",
   "field.monthDay": "Month-day (MM-DD)",
   "field.onDate": "Date (YYYY-MM-DD)",
   "field.label": "Label",
