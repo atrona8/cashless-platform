@@ -105,6 +105,14 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
 (lane-j) à `operations.ts` et `BffOperationId`, décomptes du relais à 173. WP16 met à jour l'entrée OPE-14 de
 `screen-map.json` (l'ancienne note « réservée à ORGANIZER_ADMIN » est obsolète).
 
+## Petites reprises relevées en relecture (pour WP16, qui touche tous les écrans)
+
+- WP11 : `notifications-screen.tsx`, l'échec de « Marquer comme lu » affiche `markRead.error` au lieu de
+  `messageForFailure` ; aucun test ne prouve que `IdentityScreen` rend `SmsAccountSection` (mock dans
+  `identity.test.tsx`) ; le champ expéditeur fait `trim()` à chaque frappe.
+- WP10 : aucun test ne prouve la suspension de la file SUP-08 quand l'onglet est caché.
+- WP12 : aucune assertion sur les paramètres de `getPartyStatement` (`party_kind`, `party_id`, `limit=1`).
+
 ## Rapport (fin de lot)
 
 Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de sortie), écarts au prompt ou à
