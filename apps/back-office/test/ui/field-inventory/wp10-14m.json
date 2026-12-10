@@ -1,0 +1,38 @@
+[
+  {
+    "screen": "sale-reversal-requests.list",
+    "file": "src/features/sale-reversal-requests/sale-reversal-requests-screen.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listEventSaleReversalRequests",
+    "justification": null
+  },
+  {
+    "screen": "sale-reversal-requests.refuse",
+    "file": "src/features/sale-reversal-requests/sale-reversal-requests-screen.tsx",
+    "field": "refusal_reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "refuseSaleReversalRequest",
+    "justification": "Motif de refus rédigé par le superviseur (10 à 200 caractères) et affiché sur le terminal : texte libre borné, sans valeur connue à proposer."
+  },
+  {
+    "screen": "blocked-wallets.list",
+    "file": "src/features/blocked-wallets/blocked-wallets-screen.tsx",
+    "field": "eventId",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "blocked-wallets.list",
+    "file": "src/features/blocked-wallets/blocked-wallets-screen.tsx",
+    "field": "cause",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:WALLET_CAUSES",
+    "justification": null
+  }
+]

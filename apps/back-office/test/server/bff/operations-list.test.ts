@@ -1,5 +1,5 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k, ces dernières écrites en dur ci-dessous) ;
+// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m, ces dernières écrites en dur ci-dessous) ;
 // ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -9,6 +9,7 @@ import { ADDED_14F } from './added-14f';
 import { ADDED_14H } from './added-14h';
 import { ADDED_14I } from './added-14i';
 import { ADDED_14K } from './added-14k';
+import { ADDED_14M } from './added-14m';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -85,7 +86,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -95,13 +96,14 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14H.map((a) => a[0]),
       ...ADDED_14I.map((a) => a[0]),
       ...ADDED_14K.map((a) => a[0]),
+      ...ADDED_14M.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(155);
-    expect(new Set(expected).size).toBe(155);
+    expect(expected).toHaveLength(173);
+    expect(new Set(expected).size).toBe(173);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 156e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 174e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -111,9 +113,10 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14H.map((a) => a[0]),
       ...ADDED_14I.map((a) => a[0]),
       ...ADDED_14K.map((a) => a[0]),
+      ...ADDED_14M.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(156);
+    expect(withExtra).toHaveLength(174);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -170,6 +173,26 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       'ORANGE_MONEY',
       'CARD',
     ]);
+  });
+
+  it.each(ADDED_14M)('14m : %s est %s %s', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    const isRead = method === 'GET';
+    expect(op.upstream ?? op.method).toBe(method);
+    expect(op.path).toBe(path);
+    expect(op.method).toBe(isRead ? 'GET' : 'POST');
+    // `listOperatorAuditEvents` : lecture croisée, seule lecture sous la garde d'authentification récente (ADR-337).
+    const guardedRead = name === 'listOperatorAuditEvents';
+    expect(op.write === true).toBe(!isRead || guardedRead);
+    expect(op.idempotent === true).toBe(!isRead);
+    expect(op.upstream !== undefined).toBe(method === 'PUT');
+    expect(op.auditReason === true).toBe(guardedRead);
+  });
+
+  it('14m : les deux opérations du terminal (DEVICE) n’entrent pas au relais', () => {
+    for (const n of ['createSaleReversalRequest', 'listDeviceSaleReversalRequests']) {
+      expect(Object.keys(BFF_OPERATIONS)).not.toContain(n);
+    }
   });
 
   it('14i : les trois opérations du terminal (DEVICE) n’entrent pas au relais', () => {

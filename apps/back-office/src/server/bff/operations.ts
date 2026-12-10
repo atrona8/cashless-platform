@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 155 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 173 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -29,6 +29,11 @@ export interface BffOperation {
   intParams?: Record<string, { min: number; max: number }>;
   /** Peut rendre text/csv. */
   csv?: true;
+  /**
+   * Relaie l'en-tête `X-Audit-Reason` du navigateur (motif d'une lecture croisée, 14m, ADR-337). Obligatoire pour
+   * l'opération qui le porte ; jamais relayé pour les autres. Le motif n'est jamais journalisé (`log.ts`).
+   */
+  auditReason?: true;
 }
 
 const OP = '/operators/{operator_id}';
@@ -525,6 +530,7 @@ export const BFF_OPERATIONS = {
   listCashDeposits: get('/ledgers/{ledger_id}/cash-deposits', ['ledger_id'], ['status', ...PAGE]),
   requestCashDeposit: post('/ledgers/{ledger_id}/cash-deposits/approval-requests', ['ledger_id']),
   getDeskDebt: get('/ledgers/{ledger_id}/desk-debt', ['ledger_id']),
+  requestWalletUnblock: post('/wallets/{wallet_id}/unblock/approval-requests', ['wallet_id']),
   requestDeskDebtWriteoff: post('/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests', [
     'ledger_id',
   ]),
@@ -552,6 +558,52 @@ export const BFF_OPERATIONS = {
     ...postAs('PUT', '/events/{event_id}/psp-selections/{method}', ['event_id', 'method']),
     enumParams: { method: ['WAVE', 'ORANGE_MONEY', 'CARD'] },
   },
+  // --- Mission 14m : dix-sept opérations du personnel ajoutées au contrat (ADR-332) ; les deux `DEVICE` n'y entrent pas ---
+  listEventSaleReversalRequests: get(
+    '/events/{event_id}/sale-reversal-requests',
+    ['event_id'],
+    ['status', ...PAGE],
+  ),
+  validateSaleReversalRequest: post(
+    '/sale-reversal-requests/{request_id}/validate',
+    ['request_id'],
+    'none',
+  ),
+  refuseSaleReversalRequest: post('/sale-reversal-requests/{request_id}/refuse', ['request_id']),
+  listBlockedAppWallets: get(`${OP}/blocked-wallets`, ['operator_id'], [...PAGE]),
+  listStaffNotifications: get('/staff/me/notifications', [], [...PAGE]),
+  getStaffNotificationUnreadCount: get('/staff/me/notifications/unread-count', []),
+  markStaffNotificationRead: post(
+    '/staff/me/notifications/{notification_id}/read',
+    ['notification_id'],
+    'none',
+  ),
+  getOperatorSmsAccount: get(`${OP}/sms-account`, ['operator_id']),
+  // Le corps de la requête porte le secret du fournisseur de SMS : jamais journalisé.
+  setOperatorSmsAccount: postAs('PUT', `${OP}/sms-account`, ['operator_id']),
+  setOperatorSmsAccountState: postAs('PUT', `${OP}/sms-account/state`, ['operator_id']),
+  testOperatorSmsAccount: post(`${OP}/sms-account/test`, ['operator_id'], 'none'),
+  listMerchantPayouts: get('/merchants/{merchant_id}/payouts', ['merchant_id'], [...PAGE]),
+  listMerchantAdmins: get('/merchants/{merchant_id}/admins', ['merchant_id'], [...PAGE]),
+  getPlatformOverview: get('/platform/overview', []),
+  getEventSuspenseBalance: get('/events/{event_id}/suspense-balance', ['event_id']),
+  // Lecture croisée : réauthentification récente exigée (garde du relais, `write`), motif relayé en en-tête.
+  listOperatorAuditEvents: {
+    ...get(
+      `${OP}/audit-events`,
+      ['operator_id'],
+      ['from', 'to', 'actor_id', 'action', 'object_type', 'object_id', ...PAGE],
+    ),
+    write: true,
+    auditReason: true,
+  },
+  // Réponse : code d'activation du caissier, affiché une fois ; jamais mis en cache ni journalisé (log.ts n'a pas de
+  // champ corps ; `cache-control: no-store` posé par le relais sur toute réponse).
+  resendCashierAccess: post(
+    `${OP}/users/{user_id}/cashier-access`,
+    ['operator_id', 'user_id'],
+    'none',
+  ),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;
