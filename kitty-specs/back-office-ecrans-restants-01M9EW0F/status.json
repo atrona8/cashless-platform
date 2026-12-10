@@ -225,7 +225,8 @@
       "last_transition_at": "2026-12-10T10:30:11.123636+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review"
+        "Ready for review",
+        "Relu : gardes de production, secrets, rôle notifier, mot de passe géré ; tests 100/100"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
