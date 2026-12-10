@@ -6146,6 +6146,9 @@ Décision du porteur : 09/12/2026 ADR-330
      (`event_id` obligatoire, événement de son organisateur seulement) lisent les identifications ; **4 derniers
      caractères de la pièce seulement** (`id_last4`), aucun champ ajouté à `KycVerification` ; ni superviseur, ni caissier,
      ni plateforme.
+     Renforcement du 10/12/2026 (revue post-fusion, décision du porteur) : le motif de révocation (`revoked_reason`,
+     texte libre de l'agent) n'est rendu qu'à `OPERATOR_ADMIN` ; `null` pour `ORGANIZER_ADMIN` (test
+     `apps/api/test/integration/kyc/kyc-list.spec.ts`, cas `ORGANIZER_ADMIN`).
   2. `listCashDeposits` (`GET /ledgers/{ledger_id}/cash-deposits`) : `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` lisent les
      dépôts en banque (demandes `CASH_DEPOSIT`) du grand livre de leur portée.
   3. `listPlatformAdmins` (`GET /platform/admins`), `revokePlatformAdmin` (`POST /platform/admins/{assignment_id}/revoke`) :

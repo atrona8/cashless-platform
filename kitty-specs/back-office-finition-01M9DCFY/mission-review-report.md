@@ -154,4 +154,5 @@ l'acceptation (M1) et la suite pgTAP n'a été rejouée que sur la base partagé
 - **m7 soldé** : OP-N302 (`docs/POINTS_OUVERTS.md`), report `PRD.md` (14k) et `PROMPTS-A-ENVOYER.md` (14m).
 - **m8 soldé** : `PRD.md` à jour (WP20 fusionné, fichiers WP20 à faire relire).
 - **M1** : matrice d'acceptation et `spec-kitty accept` après la CI verte de la PR #52.
-- **m3** (`revoked_reason` renvoyé par la liste KYC) : soumis au porteur.
+- **m3 soldé** (décision du porteur du 10/12/2026 : motif pour le prestataire seul) : `toKycListItem(row, withReason)`,
+  `null` pour `ORGANIZER_ADMIN` ; test `kyc-list.spec.ts` (vu en échec sans la correction) ; ADR-330 et OP-N297 à jour.

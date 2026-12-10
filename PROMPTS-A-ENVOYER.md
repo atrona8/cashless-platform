@@ -1899,7 +1899,10 @@ vendeurs et le catalogue : la mission les ajoute.
 > es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule
 > `importDeviceJournal`, déni de service possible sur le relais : lever par un import par flux ou un dépôt direct, ou
 > accepter à la recette ; test de borne `apps/back-office/test/server/bff/route-write.test.ts`) ; OP-N301 (devise du
-> plafond de remboursement en espèces au niveau prestataire).
+> plafond de remboursement en espèces au niveau prestataire). Essais humains SC-003 (une personne qui n'a jamais vu
+> l'écran publie une configuration d'organisateur valide du premier coup) et SC-004 (retrouver en moins de 30 s ce qui a
+> changé dans une ligne d'audit), reportés à la recette par le porteur le 10/12/2026 : à mener sur la démonstration
+> et consigner dans `docs/essais/`.
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
 

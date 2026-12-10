@@ -161,7 +161,7 @@ describe('liste des identifications (GET /kyc-verifications)', () => {
   it('4 derniers caractères de la pièce seulement ; aucun numéro complet ni colonne cachée dans la réponse', async () => {
     const res = await get(w.operatorAdminA);
     for (const item of res.body.data) expect(item.id_last4.length).toBeLessThanOrEqual(4);
-    expect(toKycListItem({ ...fakeRow(), id_last4: 'ABCD1234' }).id_last4).toBe('1234');
+    expect(toKycListItem({ ...fakeRow(), id_last4: 'ABCD1234' }, true).id_last4).toBe('1234');
     expect(JSON.stringify(res.body)).toContain(LAST4);
     expect(JSON.stringify(res.body)).not.toMatch(/id_number|document_number|national_id_number/);
   });
@@ -172,6 +172,16 @@ describe('liste des identifications (GET /kyc-verifications)', () => {
     const ids = ok.body.data.map((k: { kyc_verification_id: string }) => k.kyc_verification_id);
     expect(ids.sort()).toEqual([...kycA].sort());
     expect(ids).not.toContain(kycOtherEvent);
+    // Motif de révocation (texte libre) : jamais rendu à l'organisateur, rendu au prestataire.
+    const revoked = (
+      id: string,
+      body: { data: { kyc_verification_id: string; revoked_reason: string | null }[] },
+    ) => body.data.find((k) => k.kyc_verification_id === id)!;
+    expect(revoked(kycA[2]!, ok.body).revoked_reason).toBeNull();
+    expect(JSON.stringify(ok.body)).not.toContain('Pièce falsifiée');
+    expect(revoked(kycA[2]!, (await get(w.operatorAdminA)).body).revoked_reason).toBe(
+      'Pièce falsifiée',
+    );
     expect((await get(w.organizerAdminA)).status).toBe(422);
     // Événement d'un autre organisateur du même prestataire.
     expect((await get(w.organizerAdminA, `?event_id=${event2}`)).status).toBe(404);

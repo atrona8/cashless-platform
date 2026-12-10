@@ -4648,7 +4648,8 @@ prestataire et de l'organisateur (OP-N297). Le retrait des administrateurs de la
 élargi.
 
 - **OP-N297** : risque, un jeton volé ou une erreur de portée expose des identifications (4 derniers caractères de la
-  pièce) ou des dépôts d'un autre prestataire ou organisateur ; aucune mission ne le lève.
+  pièce) ou des dépôts d'un autre prestataire ou organisateur ; aucune mission ne le lève. Motif de révocation (texte
+  libre) réservé à `OPERATOR_ADMIN` depuis le 10/12/2026 (renforcement, ADR-330).
 - **OP-N298** : relecture native des traductions es, it, pt avant la production.
 - **OP-N299** : relecture humaine, liste dans la ligne d'index ; l'agent qui a écrit le code ne vaut pas relecture
   indépendante. Levé par : relecture avant la fusion.

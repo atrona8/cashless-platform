@@ -91,8 +91,12 @@ export function parseKycList(query: {
 const encodeCursor = (row: KycListRow): string =>
   Buffer.from(JSON.stringify({ t: row.verified_cursor, i: row.id })).toString('base64url');
 
-/** Liste blanche des champs du schéma `KycVerification` : aucune autre clé. */
-export function toKycListItem(row: KycListRow): KycVerification {
+/**
+ * Liste blanche des champs du schéma `KycVerification` : aucune autre clé. Le motif de révocation (texte libre de
+ * l'agent) n'est rendu qu'à l'administrateur du prestataire : `null` pour l'organisateur (décision du porteur du
+ * 10/12/2026, ADR-330).
+ */
+export function toKycListItem(row: KycListRow, withReason: boolean): KycVerification {
   return {
     kyc_verification_id: row.id,
     customer_id: row.customer_id,
@@ -107,7 +111,7 @@ export function toKycListItem(row: KycListRow): KycVerification {
     verified_at: row.verified_at.toISOString(),
     revoked_at: row.revoked_at ? row.revoked_at.toISOString() : null,
     revoked_by: row.revoked_by,
-    revoked_reason: row.revoked_reason,
+    revoked_reason: withReason ? row.revoked_reason : null,
   };
 }
 
@@ -157,7 +161,7 @@ export class KycListService {
     const hasMore = rows.length > request.limit;
     const page = rows.slice(0, request.limit);
     return {
-      data: page.map(toKycListItem),
+      data: page.map((row) => toKycListItem(row, operatorWide)),
       next_cursor: hasMore ? encodeCursor(page[page.length - 1]!) : null,
       has_more: hasMore,
     };
