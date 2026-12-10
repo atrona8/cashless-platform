@@ -36,6 +36,22 @@ export function complet({ evenement, ref, fichiers }) {
   return !fichiers.every(estLeger);
 }
 
+/**
+ * Mesure de capacité des instantanés hors ligne (NFR-003 à NFR-005, 14 min) : toujours sur main, sur un diff vide ou
+ * illisible, et sur une PR qui touche un chemin hors ligne ou instantané, le workflow, ou une migration qui en parle
+ * (allègement du 10/12/2026, ADR-344). `lire(fichier)` rend le contenu d'un fichier modifié (vide s'il a disparu).
+ */
+export const CHEMIN_HORS_LIGNE = /offline|snapshot|\.github\/workflows\//i;
+export function horsLigne({ evenement, ref, fichiers }, lire = () => '') {
+  if (evenement === 'push' && ref === 'refs/heads/main') return true;
+  if (!Array.isArray(fichiers) || fichiers.length === 0) return true;
+  return fichiers.some(
+    (f) =>
+      CHEMIN_HORS_LIGNE.test(f) ||
+      (/^packages\/ledger-sql\/migrations\/.*\.sql$/.test(f) && /offline|snapshot/i.test(lire(f))),
+  );
+}
+
 /** Un fichier de test « lit la doc » s'il nomme docs, kitty-specs, un .md de la racine ou le back-office. */
 export const LIT_LA_DOC =
   /docs|kitty-specs|PRD\.md|PROMPTS-A-ENVOYER|CLAUDE\.md|README\.md|apps\/back-office|\.md['`"]/;
@@ -90,11 +106,20 @@ function principal() {
     console.error(`diff illisible (${e.message}) : CI complète`);
   }
   const c = complet({ evenement, ref, fichiers });
+  const lire = (f) => {
+    try {
+      return readFileSync(join(RACINE, f), 'utf8');
+    } catch {
+      return '';
+    }
+  };
+  const h = horsLigne({ evenement, ref, fichiers }, lire);
   const hors = fichiers.filter((f) => !estLeger(f));
   console.log(`${fichiers.length} fichier(s) modifié(s) ; hors liste blanche : ${hors.length}`);
   for (const f of hors.slice(0, 20)) console.log(`  ${f}`);
-  console.log(`complet=${c}`);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `complet=${c}\n`);
+  console.log(`complet=${c}\nhors_ligne=${h}`);
+  if (process.env.GITHUB_OUTPUT)
+    appendFileSync(process.env.GITHUB_OUTPUT, `complet=${c}\nhors_ligne=${h}\n`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) principal();

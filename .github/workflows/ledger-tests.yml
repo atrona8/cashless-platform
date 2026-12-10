@@ -19,8 +19,17 @@
 # bout en bout lançables à la main (`kitty-specs/passerelle-v2-01M8S54V/quickstart.md`). Le scan Trivy de l'image
 # de la passerelle part avec lui (décision du porteur du 02/12/2026) : à rétablir avant toute livraison de la
 # passerelle.
+# Allègement du 10/12/2026 (décision du porteur, ADR-344) : une seule exécution par changement (`pull_request` pour
+# les branches, `push` pour main seulement : `on: [push, pull_request]` lançait deux CI identiques par push sur une
+# branche avec PR) ; Jest de l'API réparti en 4 jobs parallèles (`jest-api`) ; suites de la passerelle et de
+# tag-format plus lancées deux fois ; mesure de capacité des instantanés (14 min) sur main et sur les PR qui touchent
+# le hors ligne ou les instantanés seulement (`hors_ligne`, tools/ci/classer.mjs).
 name: ledger-tests
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -112,6 +121,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       complet: ${{ steps.classer.outputs.complet }}
+      hors_ligne: ${{ steps.classer.outputs.hors_ligne }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -173,13 +183,62 @@ jobs:
           (cd apps/api && SKIP_LATENCY=1 npx jest --runInBand $(cat "$RUNNER_TEMP/api-suites.txt"))
           node --test $(cat "$RUNNER_TEMP/tools-tests.txt")
 
+  # Jest de l'API, réparti en 4 parts (`--shard`) : ~28 min en un seul processus avant le 10/12/2026. Chaque part a sa
+  # base (service propre), recréée par reset-db ; les suites écartées de la passe parallèle (SKIP_LATENCY) restent
+  # lancées seules, en série, dans le job ledger.
+  jest-api:
+    needs: changes
+    if: needs.changes.outputs.complet == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      # Historique complet : le test SC-007 (media-port-swap.spec.ts) compare à la branche principale.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Connexions de PostgreSQL relevées à 300 (comme le job ledger)
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U postgres -c "ALTER SYSTEM SET max_connections = 300"
+          docker restart ${{ job.services.postgres.id }}
+          for i in $(seq 1 60); do
+            docker exec ${{ job.services.postgres.id }} pg_isready -U postgres && break
+            sleep 1
+          done
+          docker exec ${{ job.services.postgres.id }} pg_isready -U postgres
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Dépendances (sans scripts d'installation)
+        run: |
+          test "$(npm config get ignore-scripts)" = "true"
+          npm ci --ignore-scripts
+      - name: Tests Jest de l'API sur base recréée (part ${{ matrix.shard }} sur 4)
+        env:
+          JEST_SHARD: ${{ matrix.shard }}/4
+        run: |
+          npm run reset-db -w @cashless/ledger-sql
+          SKIP_LATENCY=1 npm test -w @cashless/api -- --shard="$JEST_SHARD"
+
   ledger:
     needs: changes
     # Seule condition admise (test ci-workflow.spec.ts) : la sortie du classement ; un push sur main est complet.
     if: needs.changes.outputs.complet == 'true'
     runs-on: ubuntu-24.04
-    # 60 min : la batterie dure de 43 à 45 min depuis la mission 12b-1 (run annulé à 45 min le 27/11/2026).
-    timeout-minutes: 60
+    # 45 min : ~20 min attendues depuis l'allègement du 10/12/2026 (43 à 60 min avant).
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:17
@@ -306,7 +365,9 @@ jobs:
 
       # Intégration en HTTPS réel (terminal de test, identité réelle) comprise : certificats générés
       # à l'exécution dans un répertoire temporaire privé.
-      - name: Tests Jest sur base recréée (unitaires, intégration, scénario)
+      # L'API est dans le job jest-api (4 parts) ; la passerelle et tag-format ont déjà tourné ci-dessus : ici les
+      # autres paquets seulement (liste tenue par ci-workflow.spec.ts : tout paquet avec des tests est couvert).
+      - name: Tests Jest sur base recréée (back-office, règles partagées, outil edge-admin)
         env:
           # Base jetable des sessions du back-office (mission 14b, WP01) : URL du rôle propriétaire du service ;
           # les tests y créent le rôle cashless_bo_app et appliquent db/migrations et db/grants.sql. Posée dans
@@ -315,7 +376,7 @@ jobs:
         run: |
           npm run reset-db -w @cashless/ledger-sql
           createdb cashless_bo_test
-          SKIP_LATENCY=1 npm test
+          SKIP_LATENCY=1 npm test -w @cashless/back-office -w @cashless/shared-rules -w @cashless/edge-admin
 
       # Concurrence de la mission recharges-caisses-psp (NFR-001, NFR-008, SC-003) : jusqu'à 100 connexions
       # simultanées par suite ; écartées de la passe parallèle (SKIP_LATENCY=1), lancées seules, en série.
@@ -406,7 +467,9 @@ jobs:
       # changement en 60 s) de la mission hors-ligne-snapshots-lots (WP21) : en série, serveur seul,
       # après la passe parallèle. SEULES : aucune autre suite ne tourne pendant la mesure, et les
       # travailleurs de snapshots voient tous les grands livres.
+      # 14 min : sur main, et sur les PR qui touchent le hors ligne ou les instantanés (classer.mjs, `hors_ligne`).
       - name: Latence des lots et des snapshots hors ligne, NFR-003 à NFR-005 (suites seules, sans nouvel essai)
+        if: needs.changes.outputs.hors_ligne == 'true'
         run: >-
           npm test -w @cashless/api -- --runInBand
           end-to-end/offline-latency end-to-end/snapshot-latency

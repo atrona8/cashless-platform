@@ -6447,3 +6447,24 @@ Décision du porteur : 10/12/2026 ADR-341.
   `apps/api/test/integration/notifier/dispatch.spec.ts`, `packages/ledger-sql/tests/tests_w_whatsapp.sql`.
 - **Fichiers à faire relire.** `migrations/0122_whatsapp_channel.sql`, `post-roles.sql` § 23. **Références.** OP-N319.
 
+
+## ADR-344 — CI allégée : une exécution par changement, Jest de l'API en 4 parts, mesure de capacité ciblée
+
+- **Statut** : Acceptée (décision du porteur du 10/12/2026 : « la CI a duré trop longtemps », options A, B et C).
+- **Contexte.** Une exécution du job `ledger` durait de 43 à 60 min (Jest complet en un processus 28 min, mesure de
+  capacité des instantanés 14 min) et chaque push d'une branche avec PR en lançait deux (`on: [push, pull_request]`).
+  Les suites de la passerelle et de tag-format tournaient deux fois par exécution.
+- **Décision.** (A) `pull_request` pour les branches, `push` pour main seulement, `workflow_dispatch` à la main.
+  (B) Étape « Latence des lots et des snapshots hors ligne » sous `needs.changes.outputs.hors_ligne == 'true'` : main,
+  diff vide ou illisible, chemin `offline`/`snapshot`, workflow, migration qui en parle (`tools/ci/classer.mjs`,
+  `horsLigne`). (C) Job `jest-api` : Jest de l'API en 4 parts (`--shard`, matrice 1 à 4, une base par part) ; le job
+  `ledger` ne relance plus la passerelle ni tag-format dans sa passe Jest.
+- **Risque.** Une régression de performance des instantanés introduite par une PR hors chemins hors ligne n'est vue
+  qu'au push sur main, après fusion. Une branche sans PR n'a plus de CI. Les suites de l'API ne partagent plus leur base
+  avec celles qui tournent seules ensuite dans `ledger` (chaque étape seule part de la base recréée par l'étape Jest
+  des autres paquets).
+- **Condition de révision.** Une régression de capacité découverte sur main : élargir `CHEMIN_HORS_LIGNE` ou rétablir
+  l'étape sur toute PR.
+- **Test de borne.** `apps/gateway/test/startup/ci-workflow.spec.ts` (push limité à main, tout paquet testé lancé, parts
+  1..N complètes, condition unique de la mesure de capacité, avec mutations) ; `tools/ci/classer.test.mjs`
+  (`horsLigne`) ; `tools/ci/local.test.mjs` (une part sur le poste).
