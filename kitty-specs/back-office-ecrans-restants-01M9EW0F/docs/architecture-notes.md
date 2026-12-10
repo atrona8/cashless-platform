@@ -33,4 +33,4 @@ Contribue à : `docs/04-architecture-diagram.md`, table « Décisions notables �
 
 ## Nécessaire pour cette mission ? Oui (proposition de l'Agent) : nouveau processus, nouveau rôle de base, six tables, écarts de sécurité à tracer.
 ## Complet ? Oui pour le plan (proposition de l'Agent), à recaler après la revue ; vue C4 non redessinée (le conteneur `notifier` est décrit en table), ADR et points ouverts à écrire par le lot du contrat.
-## Validé par : agent (proposition), à confirmer par le porteur
+## Validé par : porteur, le 10/12/2026 (nécessaire : oui, sans 03 ni 08 ; complet : oui pour le plan)
