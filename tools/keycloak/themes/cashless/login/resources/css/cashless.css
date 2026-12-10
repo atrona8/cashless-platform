@@ -40,6 +40,8 @@ body{font-family:"Public Sans",sans-serif;color:var(--cl-ink);background:var(--c
 .cl-brand{display:flex;align-items:center;gap:10px}
 .cl-mark{width:22px;height:22px;border-radius:5px;background:var(--cl-gold);color:var(--cl-ink);
   display:grid;place-items:center;font-family:Outfit,sans-serif;font-weight:700;font-size:14px}
+.cl-logo{background:#fff;border-radius:6px;padding:6px 10px;display:inline-block}
+.cl-logo img{display:block;height:36px;width:auto}
 .cl-brand-name{font-family:Outfit,sans-serif;font-weight:600;font-size:18px;color:#fff;letter-spacing:.2px}
 .cl-art-title{font-family:Outfit,sans-serif;font-weight:600;font-size:40px;line-height:46px;
   letter-spacing:-.5px;max-width:13ch;margin:0}

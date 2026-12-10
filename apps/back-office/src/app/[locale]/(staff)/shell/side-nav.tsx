@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
@@ -71,13 +72,9 @@ export function SideNav() {
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col border-r border-black bg-shell text-shelltext">
       <div className="flex h-14 items-center gap-2.5 border-b border-shellline px-5">
-        <span
-          aria-hidden="true"
-          className="grid size-[22px] place-items-center rounded-[5px] bg-gold font-figures text-sm font-bold text-ongold"
-        >
-          X
+        <span className="rounded-[5px] bg-white px-1.5 py-0.5">
+          <BrandLogo className="h-7 w-auto" />
         </span>
-        <span className="font-figures text-lg font-semibold text-ondark">Xaamga</span>
         <small className="ml-auto text-xs text-shellmuted">{t('shell.brand')}</small>
       </div>
       <SpaceSwitcher />

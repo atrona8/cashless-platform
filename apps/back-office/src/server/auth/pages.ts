@@ -16,7 +16,8 @@ const HEAD =
   '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Xaamga</title>' +
   '<link rel="stylesheet" href="/auth-pages.css">';
-const BRAND = '<p class="brand"><span aria-hidden="true">X</span>Xaamga</p>';
+const BRAND =
+  '<p class="brand"><img src="/brand/xaamga-ticket.png" alt="xaamga Ticket" width="200" height="53"></p>';
 
 export function htmlPage(
   status: number,
