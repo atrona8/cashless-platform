@@ -19,7 +19,11 @@ INSERT INTO sig VALUES
  ('ops_verify_audit_chain', '{uuid,timestamp with time zone}'), ('ops_ledger_controls', '{text}'),
  ('ops_overdue_payouts', '{interval}'), ('ops_unmatched_statements', '{interval}'),
  ('ops_new_open_anomalies', '{timestamp with time zone}'), ('ops_raise_alert', '{integer,jsonb}'),
- ('ops_long_transactions', '{interval}');
+ ('ops_long_transactions', '{interval}'),
+ -- mission 14m, WP02 (0118, 0119)
+ ('ops_issue_closing_reminders', '{timestamp with time zone}'), ('ops_closing_conditions_met', '{uuid,event_status}'),
+ ('ops_notify_recipients', '{event,text,text,integer,text,text,uuid,timestamp with time zone}'),
+ ('ops_claim_deliveries', '{text,integer}'), ('ops_finish_delivery', '{uuid,text,text}');
 SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'),
   (SELECT count(*) FROM sig), 'ops_* : liste exacte (une fonction de plus fait échouer la suite)');
 SELECT is((SELECT count(*) FROM sig s JOIN pg_proc p ON p.pronamespace = 'public'::regnamespace AND p.proname = s.fn

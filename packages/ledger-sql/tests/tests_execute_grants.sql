@@ -58,7 +58,7 @@ SELECT is((SELECT count(*)::int FROM pg_proc p
             JOIN pg_extension x ON x.oid = e.refobjid AND x.extname = 'pgcrypto'
            CROSS JOIN unnest(ARRAY['cashless_app', 'cashless_platform', 'cashless_tagkeys',
                                    'cashless_perso', 'cashless_tagcheck', 'cashless_keyadmin',
-                                   'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin']) r
+                                   'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin', 'cashless_notifier']) r
            WHERE has_function_privilege(r, p.oid, 'EXECUTE')), 0,
   'pgcrypto : aucun rôle applicatif ne l''exécute');
 
@@ -119,7 +119,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'update_catalog_category(uuid,text,text,integer,boolean,uuid)',
   'update_catalog_item(uuid,uuid,text,text,bigint,integer,boolean,uuid)',
   -- paiement et annulation (0033 ; record_device_seq du schéma de référence)
-  'assert_reversible(uuid,text,uuid,uuid,text,uuid)', 'assert_tap_payable(bigint,uuid)',
+  'assert_reversible(uuid,text,uuid,uuid,text,uuid,uuid)', 'assert_tap_payable(bigint,uuid)',
   'assert_wallet_payable(uuid)', 'record_device_seq(uuid,bigint,bytea,text,text,uuid,text,uuid)',
   'record_sale_attribution(uuid,uuid,text,uuid)',
   -- demandes de paiement QR (0034)
@@ -218,7 +218,11 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'check_issuance_coverage(uuid)', 'desk_debt_writeoff_open_at(uuid)',
   -- 0112 et 0113 : mission 14i, WP02 (post-roles.sql §20, ADR-328) : appels des stands et transition de la redevance
   'stand_call_create(uuid,text,text)', 'stand_call_cancel(uuid)', 'stand_call_take(uuid,uuid)',
-  'stand_call_close(uuid,uuid,text)', 'royalty_line_transition(uuid,text,uuid,text,date,text)'
+  'stand_call_close(uuid,uuid,text)', 'royalty_line_transition(uuid,text,uuid,text,date,text)',
+  -- 0116, 0118 et 0120 : mission 14m, WP02 (post-roles.sql §22, ADR-333 à ADR-336) : demandes d'annulation, notifications, code du caissier
+  'sale_reversal_request_create(uuid,uuid,uuid,text,text)', 'sale_reversal_request_decide(uuid,uuid,boolean,text)',
+  'record_reversal_request_attribution(uuid,uuid)', 'staff_notification_mark_read(uuid,uuid)',
+  'cashier_activation_code_issue(uuid,text,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -290,6 +294,10 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'edge_lock_handover(uuid,uuid)', 'edge_event_lock(uuid)',
                     -- mission 11a, WP03 : refund_deposit(uuid,uuid) gardée, à personne
                     'refund_deposit(uuid,uuid)',
+                    -- mission 14m, WP02 : rappels de clôture (cashless_maint), livraisons (cashless_notifier), internes
+                    'ops_issue_closing_reminders(timestamptz)', 'ops_claim_deliveries(text,integer)',
+                    'ops_finish_delivery(uuid,text,text)', 'ops_closing_conditions_met(uuid,event_status)',
+                    'sale_reversal_event_supervisor(uuid,uuid,uuid)',
                     -- mission 9b, lot WP06 (0083 à 0088) : internes, gardes et fonctions de déclencheur ; les
                     -- quatorze ops_* vont à cashless_maint seul (post-roles.sql §12)
                     'refund_deposit(uuid,uuid,uuid,uuid)', 'closing_new_conditions(uuid,event_status)',
@@ -374,10 +382,17 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   'ops_record_seal_copy(text,uuid,integer,text)', 'ops_seals_since(interval)',
   'ops_verify_ledger_seals(uuid,integer)', 'ops_verify_audit_chain(uuid,timestamptz)',
   'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)', 'ops_unmatched_statements(interval)',
-  'ops_new_open_anomalies(timestamptz)', 'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)'
+  'ops_new_open_anomalies(timestamptz)', 'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)',
+  -- mission 14m, WP02 (§22) : la tâche des rappels de clôture, rien d'autre
+  'ops_issue_closing_reminders(timestamptz)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
-  'remboursement et les quatorze ops_* (mission 9b), rien d''autre');
+  'remboursement, les quatorze ops_* (mission 9b) et les rappels de clôture (mission 14m), rien d''autre');
+-- Mission 14m, WP02 (post-roles.sql §22, ADR-335) : processus notifier. Liste figée : exactement deux fonctions.
+SELECT is(pg_temp.fns('cashless_notifier'), pg_temp.sigs(ARRAY[
+  'ops_claim_deliveries(text,integer)', 'ops_finish_delivery(uuid,text,text)'
+]::text[]::regprocedure[]),
+  'cashless_notifier : liste exacte (ops_claim_deliveries et ops_finish_delivery, mission 14m WP02)');
 -- Passerelle locale (WP09, post-roles.sql §9d et §9e). Listes figées, nommées, jamais ALL.
 SELECT is(pg_temp.fns('cashless_edge'), pg_temp.sigs(ARRAY[
   'identify_edge_gateway(bytea)', 'touch_edge_gateway(uuid)', 'get_current_edge_handover(uuid)',
@@ -422,7 +437,7 @@ SELECT is((SELECT coalesce(string_agg(r || ':' || p.oid::regprocedure::text, ' '
                                       ORDER BY r, p.oid::regprocedure::text), '')
              FROM pg_proc p CROSS JOIN unnest(ARRAY['public', 'cashless_app', 'cashless_platform', 'cashless_tagkeys',
                 'cashless_perso', 'cashless_tagcheck', 'cashless_keyadmin', 'cashless_snapcontent', 'cashless_snapsign',
-                'cashless_maint', 'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin']) r
+                'cashless_maint', 'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin', 'cashless_notifier']) r
             WHERE p.pronamespace = 'public'::regnamespace
               AND p.proname IN ('set_debit_authority', 'force_central_authority',
                                 'grant_edge_authority', 'ack_edge_handover', 'complete_edge_release',
@@ -442,7 +457,7 @@ SELECT is((SELECT coalesce(string_agg(r || ':' || p.oid::regprocedure::text, ' '
 SELECT is((SELECT count(*)::int FROM pg_proc p CROSS JOIN unnest(ARRAY['public', 'cashless_app',
             'cashless_platform', 'cashless_tagkeys', 'cashless_perso', 'cashless_tagcheck',
             'cashless_keyadmin', 'cashless_snapcontent', 'cashless_snapsign', 'cashless_maint',
-            'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin']) r
+            'cashless_edge', 'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin', 'cashless_notifier']) r
            WHERE p.pronamespace = 'public'::regnamespace
              AND p.proname IN ('refund_deposit',
                                'offline_snapshot_add_entries', 'offline_snapshot_draft_locked',
@@ -452,7 +467,11 @@ SELECT is((SELECT count(*)::int FROM pg_proc p CROSS JOIN unnest(ARRAY['public',
                                'offline_policy_scope_operator', 'offline_policy_actor_check',
                                'offline_policy_scope_guard', 'log_offline_policy', 'log_wallet_status',
                                'close_offline_batch_retry', 'device_journal_import_guard',
-                               'offline_batch_retry_guard', 'event_sync_deadline')
+                               'offline_batch_retry_guard', 'event_sync_deadline',
+                               -- mission 14m, WP02 : internes, gardes et fonction de déclencheur
+                               'ops_closing_conditions_met', 'ops_notify_recipients', 'sale_reversal_event_supervisor',
+                               'sale_reversal_request_guard', 'sale_reversal_request_validated_has_tx',
+                               'sale_reversal_request_event_closed', 'operator_sms_account_rate_guard')
              AND has_function_privilege(r, p.oid, 'EXECUTE')), 0,
   'fonctions internes et de déclencheur de 0043 à 0048 : exécutables par aucun rôle (ADR-140)');
 -- Toute fonction de public créée par 0043 à 0049 est nommée par une des listes ci-dessus : tests_offline_rights.sql.
@@ -491,7 +510,7 @@ CREATE TEMP TABLE wp07_before AS
     FROM unnest(ARRAY['public', 'cashless_app', 'cashless_platform', 'cashless_tagkeys',
                       'cashless_perso', 'cashless_tagcheck', 'cashless_keyadmin',
                       'cashless_snapcontent', 'cashless_snapsign', 'cashless_maint', 'cashless_edge',
-                      'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin']) r;
+                      'cashless_edgeadmin', 'cashless_pin', 'cashless_claimadmin', 'cashless_notifier']) r;
 \ir ../roles.sql
 \ir ../post-roles.sql
 CREATE FUNCTION public.wp07_future_probe() RETURNS int LANGUAGE sql AS 'SELECT 1';

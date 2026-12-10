@@ -37,11 +37,11 @@ SELECT ok(NOT has_table_privilege('cashless_platform', 'role_assignment', 'UPDAT
           AND has_table_privilege('cashless_platform', 'role_assignment', 'SELECT'),
           'cashless_platform : lit role_assignment, ne l''écrit pas (la fonction écrit)');
 
--- 2. Inventaire des rôles inchangé (la mission n'en crée aucun) --------------------------------------------------
+-- 2. Inventaire des rôles (14m, WP02 : cashless_notifier ajouté, roles.sql) --------------------------------------------------
 SELECT is((SELECT string_agg(rolname, ',' ORDER BY rolname) FROM pg_roles WHERE rolname LIKE 'cashless\_%'),
           'cashless_app,cashless_claimadmin,cashless_edge,cashless_edgeadmin,cashless_keyadmin,'
-          || 'cashless_maint,cashless_perso,cashless_pin,cashless_platform,cashless_snapcontent,cashless_snapsign,'
-          || 'cashless_tagcheck,cashless_tagkeys', 'inventaire des rôles cashless_* inchangé');
+          || 'cashless_maint,cashless_notifier,cashless_perso,cashless_pin,cashless_platform,cashless_snapcontent,cashless_snapsign,'
+          || 'cashless_tagcheck,cashless_tagkeys', 'inventaire des rôles cashless_* (avec cashless_notifier, 14m)');
 
 -- 3. Données (propriétaire) : trois personnes de la plateforme --------------------------------------------------
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name) VALUES
