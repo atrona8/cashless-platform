@@ -95,6 +95,10 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL063: { code: 'CONFLICT_STATE', status: 409 },
   // CL070 : passerelle locale reportée en V2 (ADR-304, mission A, migration 0103).
   CL070: { code: 'GATEWAY_V2_ONLY', status: 422 },
+  // Mission 14m (migration 0116, SUP-08) : CL075 délai d'annulation non dépassé (passer par l'annulation ordinaire) ;
+  // CL076 demande d'annulation déjà décidée, ou modification d'une demande décidée.
+  CL075: { code: 'CONFLICT_STATE', status: 409 },
+  CL076: { code: 'CONFLICT_STATE', status: 409 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus

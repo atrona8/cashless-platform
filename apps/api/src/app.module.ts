@@ -42,6 +42,7 @@ import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
 import { PayoutsModule } from './payouts/payouts.module';
+import { SaleReversalRequestsModule } from './sale-reversal-requests/sale-reversal-requests.module';
 import { StandCallsModule } from './stand-calls/stand-calls.module';
 import { StatementsModule } from './statements/statements.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
@@ -116,6 +117,8 @@ import { WorkerRegistry } from './processes/worker';
     ClosingModule,
     // Mission 9b (lot WP13) : relevés des parties, relevé du festivalier, export comptable.
     StandCallsModule,
+    // Mission 14m (lot WP03) : demandes d'annulation hors délai (SUP-08).
+    SaleReversalRequestsModule,
     StatementsModule,
     // Mission 11b (lot WP07) : liste et classement des anomalies du back-office.
     AnomaliesModule,

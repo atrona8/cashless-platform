@@ -23,6 +23,8 @@ export interface CallApiArgs {
   token: string;
   locale: ApiLocale;
   idempotencyKey?: string;
+  /** Motif de la lecture croisée (`X-Audit-Reason`), transmis seulement si l'opération le porte (`auditReason`). */
+  auditReason?: string;
   requestId: string;
 }
 
@@ -45,6 +47,7 @@ export async function callApi(op: BffOperation, args: CallApiArgs): Promise<Resp
     'X-Request-Id': isUuid(args.requestId) ? args.requestId : crypto.randomUUID(),
   };
   if (op.idempotent && args.idempotencyKey) headers['Idempotency-Key'] = args.idempotencyKey;
+  if (op.auditReason && args.auditReason) headers['X-Audit-Reason'] = args.auditReason;
   const hasBody = op.method === 'POST' && args.body !== undefined;
   const isCsvBody = hasBody && op.body === 'csv' && typeof args.body === 'string';
   if (hasBody) headers['Content-Type'] = isCsvBody ? 'text/csv; charset=utf-8' : 'application/json';

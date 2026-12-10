@@ -402,5 +402,13 @@
   "REAUTH_REQUIRED": {
     "title": "Recent authentication required",
     "detail": "This operation requires a recent sign-in: sign in again and retry."
+  },
+  "SMS_SECRET_MISSING": {
+    "title": "SMS secret missing",
+    "detail": "No secret is stored for this operator's SMS account: save it before testing or activating."
+  },
+  "SMS_ACCOUNT_NOT_TESTED": {
+    "title": "SMS account not tested",
+    "detail": "The SMS account has no successful test for its current version: send a test SMS before activating it."
   }
 }

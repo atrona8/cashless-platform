@@ -105,5 +105,7 @@
   "errors.SMTP_PASSWORD_MISSING": "The email server password is missing.",
   "errors.RECIPIENT_MISSING": "No recipient is set.",
   "errors.SMTP_HOST_NOT_ALLOWED": "This email server is not allowed.",
-  "errors.REAUTH_REQUIRED": "A recent sign-in is required. Sign in again, then retry."
+  "errors.REAUTH_REQUIRED": "A recent sign-in is required. Sign in again, then retry.",
+  "errors.SMS_SECRET_MISSING": "No secret is saved for the SMS account: save it first.",
+  "errors.SMS_ACCOUNT_NOT_TESTED": "The SMS account has not been tested successfully: send a test SMS first."
 }

@@ -29,4 +29,4 @@ Contribue à : `docs/02-use-case-diagram.md`, domaines « Administration et expl
 
 ## Nécessaire pour cette mission ? Oui (proposition de l'Agent) : la mission introduit des cas d'usage nouveaux pour cinq profils (stand, superviseur, prestataire, plateforme, commerçant) et ferme les derniers écrans manquants de la carte.
 ## Complet ? Oui pour le plan (proposition de l'Agent), à recaler après la revue : un diagramme `/illustre` généré et relu en image ; les restes de la 14k (US7) sont en tableau, sans acteur nouveau.
-## Validé par : agent (proposition), à confirmer par le porteur
+## Validé par : porteur, le 10/12/2026 (nécessaire : oui, sans 03 ni 08 ; complet : oui pour le plan)
