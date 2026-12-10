@@ -515,7 +515,7 @@ GRANT EXECUTE ON FUNCTION
   record_device_seq(uuid, bigint, bytea, text, text, uuid, text, uuid),
   assert_tap_payable(bigint, uuid), assert_wallet_payable(uuid),
   record_sale_attribution(uuid, uuid, text, uuid),
-  assert_reversible(uuid, text, uuid, uuid, text, uuid),
+  assert_reversible(uuid, text, uuid, uuid, text, uuid, uuid),
   --   Demandes de paiement QR (0034). payment_request_for_token prend l'identifiant ET
   --   l'empreinte du jeton (relecture WP05, cycle 1 : plus strict que l'arbitrage du 22/10).
   create_merchant_payment_request(uuid, uuid, bigint, character, integer, bytea, text, jsonb,
@@ -1371,3 +1371,53 @@ CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO c
 -- nominatives existantes (app_user et role_assignment, operator_id IS NULL), sans écriture directe.
 -- -----------------------------------------------------------------------------------------------
 GRANT EXECUTE ON FUNCTION revoke_platform_admin(uuid, uuid, text, uuid) TO cashless_platform;
+
+-- -----------------------------------------------------------------------------------------------
+-- 22. Mission 14m, lot WP02 (migrations 0116 à 0120 ; interfaces-lots § 4 ; ADR-333 à ADR-336). Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, rôle notifier, compte SMS scellé) : l'agent qui l'a écrite ne la
+-- relit pas.
+-- cashless_app : SELECT seulement sur sale_reversal_request et staff_notification (la RLS borne chaque ligne au prestataire
+-- de la session) ; AUCUN droit de table sur event_reminder, notification_delivery, operator_sms_account,
+-- cashier_activation_code ; écriture par les seules fonctions SECURITY DEFINER nommées ci-dessous. assert_reversible change
+-- de signature (7 paramètres) : le GRANT du § 4 la nomme.
+-- cashless_maint : EXECUTE ops_issue_closing_reminders, rien d'autre de nouveau.
+-- cashless_notifier : aucun droit de table ni de séquence ; EXECUTE ops_claim_deliveries et ops_finish_delivery SEULEMENT.
+-- cashless_platform : SELECT, INSERT et UPDATE par colonnes (hors operator_id) sur operator_sms_account (jamais DELETE), rien d'autre.
+-- -----------------------------------------------------------------------------------------------
+REVOKE ALL ON sale_reversal_request, event_reminder, staff_notification, notification_delivery, operator_sms_account,
+  cashier_activation_code FROM cashless_app;
+GRANT SELECT ON sale_reversal_request, staff_notification TO cashless_app;
+GRANT EXECUTE ON FUNCTION sale_reversal_request_create(uuid, uuid, uuid, text, text),
+  sale_reversal_request_decide(uuid, uuid, boolean, text), record_reversal_request_attribution(uuid, uuid),
+  staff_notification_mark_read(uuid, uuid), cashier_activation_code_issue(uuid, text, uuid) TO cashless_app;
+
+GRANT EXECUTE ON FUNCTION ops_issue_closing_reminders(timestamptz) TO cashless_maint;
+
+DO $$
+BEGIN
+  EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM cashless_notifier';
+  EXECUTE 'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM cashless_notifier';
+  EXECUTE 'REVOKE ALL ON ALL ROUTINES IN SCHEMA public FROM cashless_notifier';
+  EXECUTE 'GRANT USAGE ON SCHEMA public TO cashless_notifier';
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM cashless_notifier', current_database());
+END $$;
+GRANT EXECUTE ON FUNCTION ops_claim_deliveries(text, int), ops_finish_delivery(uuid, text, text) TO cashless_notifier;
+
+REVOKE ALL ON operator_sms_account FROM cashless_platform;
+GRANT SELECT, INSERT ON operator_sms_account TO cashless_platform;
+-- UPDATE par colonnes : operator_id (clé) n'est jamais modifiable.
+GRANT UPDATE (provider, sender_id, secret_sealed, secret_set_at, active, config_version, last_test_at, last_test_ok,
+  last_test_failure_code, last_test_config_version, recent_test_at, updated_at, updated_by)
+  ON operator_sms_account TO cashless_platform;
+DROP POLICY IF EXISTS platform_read ON operator_sms_account;
+DROP POLICY IF EXISTS platform_read_bound ON operator_sms_account;
+DROP POLICY IF EXISTS platform_insert ON operator_sms_account;
+DROP POLICY IF EXISTS platform_insert_bound ON operator_sms_account;
+DROP POLICY IF EXISTS platform_update ON operator_sms_account;
+DROP POLICY IF EXISTS platform_update_bound ON operator_sms_account;
+CREATE POLICY platform_read ON operator_sms_account FOR SELECT TO cashless_platform USING (true);
+CREATE POLICY platform_read_bound ON operator_sms_account AS RESTRICTIVE FOR SELECT TO cashless_platform USING (true);
+CREATE POLICY platform_insert ON operator_sms_account FOR INSERT TO cashless_platform WITH CHECK (true);
+CREATE POLICY platform_insert_bound ON operator_sms_account AS RESTRICTIVE FOR INSERT TO cashless_platform WITH CHECK (true);
+CREATE POLICY platform_update ON operator_sms_account FOR UPDATE TO cashless_platform USING (true) WITH CHECK (true);
+CREATE POLICY platform_update_bound ON operator_sms_account AS RESTRICTIVE FOR UPDATE TO cashless_platform USING (true) WITH CHECK (true);

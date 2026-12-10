@@ -219,8 +219,8 @@ CREATE FUNCTION pg_temp.leaks() RETURNS TABLE (role_name text, fn text) LANGUAGE
 $$;
 SELECT is((SELECT count(*)::int FROM pg_temp.leaks()), 0,
   'aucune fonction exécutable par un rôle cashless_* ne sort de l''argent d''un solde');
-SELECT is((SELECT count(*)::int FROM pg_roles WHERE left(rolname, 9) = 'cashless_'), 13,
-  'l''inventaire couvre les treize rôles cashless_*');
+SELECT is((SELECT count(*)::int FROM pg_roles WHERE left(rolname, 9) = 'cashless_'), 14,
+  'l''inventaire couvre les quatorze rôles cashless_* (cashless_notifier, 14m)');
 SELECT is((SELECT count(*)::int FROM event_status_transition
             WHERE from_status::text = 'REFUND_WINDOW' OR to_status::text = 'REFUND_WINDOW'), 0,
   'aucune ligne de event_status_transition ne cite REFUND_WINDOW');

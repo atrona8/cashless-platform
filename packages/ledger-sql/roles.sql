@@ -58,3 +58,21 @@ DO $$ BEGIN
     EXECUTE 'ALTER ROLE cashless_app SET transaction_timeout = ''60s''';
   END IF;
 END $$;
+
+-- Processus notifier (mission 14m, WP02, ADR-335) : rôle de base sans aucun droit de table. Ses seuls droits (EXECUTE de
+-- ops_claim_deliveries et ops_finish_delivery) sont posés par post-roles.sql § 22, qui lui retire aussi tout le reste ;
+-- le mot de passe se règle hors de ce fichier.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cashless_notifier') THEN
+    CREATE ROLE cashless_notifier LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;
+  END IF;
+END $$;
+ALTER ROLE cashless_notifier SET statement_timeout = '30s';
+ALTER ROLE cashless_notifier SET idle_in_transaction_session_timeout = '10s';
+ALTER ROLE cashless_notifier SET lock_timeout = '5s';
+DO $$
+BEGIN
+  IF current_setting('server_version_num')::int >= 170000 THEN
+    EXECUTE 'ALTER ROLE cashless_notifier SET transaction_timeout = ''60s''';
+  END IF;
+END $$;
