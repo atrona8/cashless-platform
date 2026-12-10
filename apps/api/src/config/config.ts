@@ -211,6 +211,8 @@ export interface AppConfig {
    * un JSON par référence, au format du coffre AWS. Hors production seulement ; `null` hors de ce mode.
    */
   pspSecretFileDir: string | null;
+  /** Recharge minimale par carte en unités de la devise (`PSP_CARD_MIN_TOPUP_XOF`, entier > 0, défaut 500 ; même règle en production). */
+  pspCardMinTopup: bigint;
   /** Délai d'un appel sortant vers un PSP (`PSP_HTTP_TIMEOUT_MS`, 1 000 à 30 000 ms, défaut 10 000). */
   pspHttpTimeoutMs: number;
   /** Adresses de base des API des PSP (`WAVE_API_BASE`, `PAYDUNYA_API_BASE`, `STRIPE_API_BASE`). */
@@ -1297,6 +1299,7 @@ function externalServiceSettings(
   | 'externalModes'
   | 'pspProviderModes'
   | 'pspSecretFileDir'
+  | 'pspCardMinTopup'
   | 'pspHttpTimeoutMs'
   | 'pspBases'
   | 'waveDefaultUrls'
@@ -1332,6 +1335,9 @@ function externalServiceSettings(
     externalModes,
     pspProviderModes: pspProviderModesOf(env, production),
     pspSecretFileDir,
+    pspCardMinTopup: BigInt(
+      optionalInt(env, 'PSP_CARD_MIN_TOPUP_XOF', { min: 1, max: 100000000, default: 500 }),
+    ),
     ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
     pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
       min: 1000,

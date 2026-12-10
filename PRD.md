@@ -258,6 +258,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   consignées : OP-N185, OP-N186, OP-N187, OP-N188, OP-N189, OP-N190, OP-N191, OP-N192, OP-N193, OP-N194, OP-N195, OP-N196, OP-N197, OP-N198 ; OP-N194 levé avant la fusion.
 
 ### 2.8 Argent réel : PSP, caisses, rapprochements, versements (§11)
+
+> **Recharge minimale par carte : 500 XOF** (décision du porteur du 10/12/2026, mission 14n ; Stripe refuse moins de 0,50 USD). Réglable par `PSP_CARD_MIN_TOPUP_XOF` (entier > 0, même règle en production) ; refus `422 VALIDATION_FAILED` (champ `amount`) avant tout appel au PSP. Wave et Orange Money : montant > 0 comme avant. Aucun code ajouté au contrat.
 - **Conversion en UV sur un compte de la plateforme** (besoin du porteur du 02/12/2026, mission J) : tout achat d'UV
   (guichet, app, PSP) crédite un compte de la plateforme, puis une écriture de conversion explicite échange l'argent
   reçu contre des UV (taux fixe 1 UV = 1 FCFA, ADR-275 ; la base reste en XOF). La plateforme est l'émetteur des UV et

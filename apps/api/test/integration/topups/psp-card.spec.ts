@@ -169,7 +169,7 @@ describe('recharge par carte', () => {
       const prints = [fp(), fp(), fp()];
       let last: Awaited<ReturnType<PspWorld['topup']>> | undefined;
       for (const f of prints) {
-        last = await p.topup({ method: 'CARD', amount: 1000, wallet: w });
+        last = await p.topup({ method: 'CARD', amount: 1500, wallet: w });
         await p.pay(last.row, { card: { fingerprint: f, threeDs: 'SUCCEEDED' } });
       }
       // Seuil par défaut 3 : atteint à la troisième empreinte distincte.
@@ -180,7 +180,7 @@ describe('recharge par carte', () => {
       await p.pay(last!.row, { card: { fingerprint: prints[2]!, threeDs: 'SUCCEEDED' } });
       expect((await p.anomalies('CARD_VELOCITY')).length).toBe(before + 1);
       // Empreinte déjà connue : pas nouvelle, pas d'anomalie.
-      const known = await p.topup({ method: 'CARD', amount: 1000, wallet: w });
+      const known = await p.topup({ method: 'CARD', amount: 1500, wallet: w });
       await p.pay(known.row, { card: { fingerprint: prints[0]!, threeDs: 'SUCCEEDED' } });
       expect((await p.anomalies('CARD_VELOCITY')).length).toBe(before + 1);
     });
