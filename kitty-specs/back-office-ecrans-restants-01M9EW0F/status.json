@@ -130,11 +130,16 @@
     "WP10": {
       "actor": "claude",
       "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "in_progress",
       "last_event_id": "01M9F421SVFA0PQSJ0RSZYY9C8",
       "last_transition_at": "2026-12-10T04:40:49.672366+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
       "shell_pid": 48473,
       "shell_pid_created_at": "1796877600.361319"
     },
