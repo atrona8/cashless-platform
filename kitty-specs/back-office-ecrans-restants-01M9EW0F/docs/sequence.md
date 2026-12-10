@@ -1,6 +1,6 @@
 # Séquences : mission back-office-ecrans-restants-01M9EW0F
 
-> État : **implémentée, revue terminée le 10/12/2026, non acceptée, non fusionnée dans `main`**. Flux recalés sur le code réel (migrations `0116` à `0121`, `apps/api/src/notifier/`, lane `lane-planning`).
+> État : **acceptée le 10/12/2026 (`d52147088`), consolidée sur `feat/back-office-ecrans-restants` (squash `edfeeff8e`, retouches de WP17 reprises `d2a5fbd5e`), revue post-fusion faite (PASS WITH NOTES), non mergée dans `main`**. Flux recalés sur le code réel (migrations `0116` à `0121`, `apps/api/src/notifier/`, lane `lane-planning`).
 
 ## Annulation hors délai demandée par le stand (SUP-08)
 

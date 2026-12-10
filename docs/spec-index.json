@@ -2755,7 +2755,7 @@
   {
     "mission": "back-office-ecrans-restants-01M9EW0F",
     "titre_cas_usage": "Back-office, écrans restants : annulation hors délai, rappels de clôture, déblocage, commerçant, audit croisé",
-    "statut": "implémentée, revue terminée le 10/12/2026 (17 lots approuvés), non acceptée, non mergée dans main",
+    "statut": "acceptée le 10/12/2026, consolidée, revue post-fusion faite (PASS WITH NOTES), non mergée dans main",
     "user_stories": [
       {
         "titre": "Annulation hors délai du stand",

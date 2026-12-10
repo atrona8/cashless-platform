@@ -1,5 +1,5 @@
 {
-  "derniere_verification_globale": "2026-12-10T18:00:00Z",
+  "derniere_verification_globale": "2026-12-10T15:47:01Z",
   "missions": {
     "fondations-grand-livre-01M4AY8M": {
       "statut": "mergée",
@@ -212,8 +212,8 @@
       "spec_index_a_jour": true
     },
     "back-office-ecrans-restants-01M9EW0F": {
-      "statut": "implémentée, revue terminée le 10/12/2026 (17 lots approuvés, code dans la lane lane-planning, tête 051b8a7fd), non acceptée, non mergée dans main ; OP-N313 bloque la production",
-      "verifie_le": "2026-12-10T18:00:00Z",
+      "statut": "acceptée le 10/12/2026 (d52147088), consolidée sur feat/back-office-ecrans-restants (squash edfeeff8e, retouches de WP17 d2a5fbd5e), revue post-fusion faite (PASS WITH NOTES, correctif d138b9df2), non mergée dans main ; OP-N313 bloque la production ; 14n, W et UV fusionnées sur la même branche, non mergées dans main",
+      "verifie_le": "2026-12-10T15:47:01Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
@@ -234,8 +234,8 @@
     }
   },
   "derniere_passe": {
-    "date": "2026-12-10T18:00:00Z",
-    "declencheur": "addendum post-review de la mission 14m (back-office-ecrans-restants-01M9EW0F)",
+    "date": "2026-12-10T15:47:01Z",
+    "declencheur": "jalon acceptation, consolidation et revue post-fusion de la mission 14m (back-office-ecrans-restants-01M9EW0F)",
     "dossiers_kitty_specs": 33,
     "cles_missions": 33,
     "resultat": "Désynchronisation initiale : 34 dossiers (dont .DS_Store) contre 31 clés ; deux dossiers sans spec.md ajoutés (non suivis) ; 12 missions du cache à statut périmé (cible ancêtre de origin/main) corrigées à « mergée dans main » ; 14m passée à « implémentée, revue terminée ». spec-index.json : 31 entrées, une par mission avec spec.md, statuts alignés. Missions 14n et W : aucun dossier kitty-specs ni spec.md, donc aucune entrée (elles figurent dans PRD.md, PROMPTS-A-ENVOYER.md et la table de fraîcheur).",

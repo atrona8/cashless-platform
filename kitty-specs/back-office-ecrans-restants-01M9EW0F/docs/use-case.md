@@ -1,6 +1,6 @@
 # Cas d'usage : mission back-office-ecrans-restants-01M9EW0F
 
-> État : **implémentée, revue terminée le 10/12/2026 (17 lots sur 17 approuvés), non acceptée, non fusionnée dans `main`** (mission 14m ; plan `10076679e`, artefacts et spec amendée `26fc3de97` ; code réuni dans la lane `lane-planning`, tête `051b8a7fd`). 8 Decision Moments au specify et 6 au plan. Recalé sur le code réel : les cas d'usage ci-dessous sont **réalisés**, les écarts au plan sont en fin de fichier.
+> État : **acceptée le 10/12/2026 (`d52147088`), consolidée sur `feat/back-office-ecrans-restants` (squash `edfeeff8e`, retouches de WP17 reprises `d2a5fbd5e`), revue post-fusion faite (PASS WITH NOTES), non mergée dans `main`** (mission 14m ; plan `10076679e`, artefacts et spec amendée `26fc3de97` ; code réuni dans la lane `lane-planning`, tête `051b8a7fd`). 8 Decision Moments au specify et 6 au plan. Recalé sur le code réel : les cas d'usage ci-dessous sont **réalisés**, les écarts au plan sont en fin de fichier.
 
 ## Cas d'usage propres à cette mission
 
@@ -19,7 +19,7 @@ Sources : [`usecase-back-office-ecrans-restants.excalidraw`](diagrams/usecase-ba
 | Voir contrôles en cours et redevance (US5, PLT-01) | administrateur de la plateforme | approbations en attente, anomalies ouvertes, événements en clôture, redevance par statut et devise ; plafond 200 prestataires | `getPlatformOverview` |
 | Voir le solde du compte d'attente (US5, ORG-15) | administrateurs de l'organisateur et du prestataire | solde par événement sur l'écran des anomalies | `getEventSuspenseBalance` |
 | Émettre le code d'activation du caissier (US6, ORG-12) | administrateur de l'organisateur | 8 chiffres, affichés une fois, 72 h, empreinte seule ; un nouveau code annule l'ancien ; **émission seule**, activation, PIN et session à la mission E | `resendCashierAccess` |
-| Voir catalogue, administrateurs et versements (US4, MCH-06 à MCH-08) | administrateur du commerçant | catalogue modifiable seulement si délégué ; administrateurs en liste (nom, date) ; versements dont le commerce est bénéficiaire, sans IBAN ; autre commerçant 404 | `listMerchantAdmins`, `listMerchantPayouts` ; catalogue : opérations existantes |
+| Voir catalogue, administrateurs et versements (US4, MCH-06 à MCH-08) | administrateur du commerçant | catalogue modifiable seulement si délégué ; administrateurs en liste (nom, date) ; versements dont le commerce est bénéficiaire (montant, statut, date, événement), sans IBAN ni référence saisie à la main (`external_reference` retiré le 10/12/2026) ; autre commerçant 404 | `listMerchantAdmins`, `listMerchantPayouts` ; catalogue : opérations existantes |
 | Restes de la revue de la 14k (US7) | personnes du back-office | test de dérive des règles recopiées, pagination complète, inventaire des champs étendu, piège de focus imposé | sans opération |
 
 Soit 19 opérations ajoutées (262 à 281 au contrat) et 1 droit modifié, toutes vérifiées par le contrat, la matrice `x-roles` et un balayage d'isolement par opération. **Restent partiels** : OPE-12 (attend le grand livre de l'app, mission H) et ORG-12 (activation, PIN, envois, session du personnel : mission E). La carte des écrans compte 84 « servi », 7 « partiel » (dont COM-01 à COM-03, portés par Keycloak ou la coque) et 0 « manquant ».
