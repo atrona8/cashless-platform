@@ -38,7 +38,6 @@
   "grant.done": "Rôle attribué.",
   "new.open": "Nouveau membre",
   "new.title": "Nouveau membre",
-  "new.help": "Le code d'activation viendra avec la connexion du personnel (mission E).",
   "new.issuer": "Émetteur du jeton (iss)",
   "new.subject": "Sujet du jeton (sub)",
   "new.displayName": "Nom d'affichage",

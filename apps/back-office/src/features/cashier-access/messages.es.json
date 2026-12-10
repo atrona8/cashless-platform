@@ -12,6 +12,5 @@
   "copyFailed": "La copia falló: copie el código a mano.",
   "print": "Imprimir",
   "print.title": "Código de activación de {name}",
-  "done": "He entregado el código",
-  "terminal.soon": "Activación en el terminal: próximamente."
+  "done": "He entregado el código"
 }

@@ -57,9 +57,9 @@ const SCREENS: Record<Staff, Screen[]> = {
       dialog: true,
     },
     {
-      name: 'OPE-13 panneau « Attribuer un rôle » ouvert',
+      name: 'OPE-13 dialogue « Nouveau membre » ouvert',
       path: '/fr/operator/admins',
-      prepare: openRowAction('Attribuer un rôle'),
+      prepare: openRowAction('Nouveau membre'),
       dialog: true,
     },
     {

@@ -71,7 +71,7 @@ describe('ORG-12 : code d activation du caissier', () => {
       undefined,
       expect.objectContaining({ idempotencyKey: expect.any(String) }),
     );
-    expect(screen.getByText(/Activation au terminal : bientôt/)).toBeInTheDocument();
+    expect(screen.queryByText(/bientôt/)).toBeNull();
     // Le code n'est ni dans l'adresse, ni dans un stockage, ni dans le cache des requêtes.
     expect(window.location.href).not.toContain(CODE);
     expect(JSON.stringify({ ...window.localStorage })).not.toContain(CODE);

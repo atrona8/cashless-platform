@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import type { components } from '@cashless/contracts';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateTime } from '@/components/date-time';
@@ -201,7 +202,9 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                 {
                   key: 'method',
                   header: t('payouts.method'),
-                  cell: (p) => t(`payouts.method.${p.method}`),
+                  cell: (p) => (
+                    <PaymentMethodBadge kind={p.method} label={t(`payouts.method.${p.method}`)} />
+                  ),
                 },
                 {
                   key: 'status',

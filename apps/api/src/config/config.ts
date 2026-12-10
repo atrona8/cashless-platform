@@ -1,4 +1,5 @@
 // Configuration lue dans l'environnement (pas de @nestjs/config : aucune dépendance ajoutée).
+import { isAbsolute } from 'node:path';
 import { nodeEnv } from '@cashless/shared-rules';
 
 export interface AppConfig {
@@ -200,6 +201,18 @@ export interface AppConfig {
    * démarrer ; la liste `PRODUCTION_ENABLED_SERVICES` (WP10) décide ensuite si le service réel tourne.
    */
   externalModes: ExternalModes;
+  /**
+   * Mode par fournisseur (`PSP_ADAPTER_MODES=STRIPE:real,WAVE:fake`, mission 14n) : l'emporte sur `PSP_ADAPTERS` pour
+   * les fournisseurs listés. HORS PRODUCTION seulement : la variable posée en production refuse le démarrage.
+   */
+  pspProviderModes: Partial<Record<'WAVE' | 'ORANGE_MONEY' | 'PAYDUNYA' | 'STRIPE', ExternalMode>>;
+  /**
+   * Dossier du coffre « fichier » des secrets PSP (`PSP_SECRET_STORE=file` + `PSP_SECRET_FILE_DIR`, mission 14n) :
+   * un JSON par référence, au format du coffre AWS. Hors production seulement ; `null` hors de ce mode.
+   */
+  pspSecretFileDir: string | null;
+  /** Recharge minimale par carte en unités de la devise (`PSP_CARD_MIN_TOPUP_XOF`, entier > 0, défaut 500 ; même règle en production). */
+  pspCardMinTopup: bigint;
   /** Délai d'un appel sortant vers un PSP (`PSP_HTTP_TIMEOUT_MS`, 1 000 à 30 000 ms, défaut 10 000). */
   pspHttpTimeoutMs: number;
   /** Adresses de base des API des PSP (`WAVE_API_BASE`, `PAYDUNYA_API_BASE`, `STRIPE_API_BASE`). */
@@ -1129,6 +1142,56 @@ function externalMode(env: NodeJS.ProcessEnv, name: string, production: boolean)
   return value;
 }
 
+const PSP_PROVIDER_NAMES = ['WAVE', 'ORANGE_MONEY', 'PAYDUNYA', 'STRIPE'] as const;
+
+/**
+ * `PSP_ADAPTER_MODES` (mission 14n) : `FOURNISSEUR:fake|real` séparés par des virgules. Refusé en production
+ * (tout réel y est la règle, essayé et listé fournisseur par fournisseur : `PRODUCTION_ENABLED_SERVICES`).
+ */
+function pspProviderModesOf(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+): AppConfig['pspProviderModes'] {
+  const raw = env.PSP_ADAPTER_MODES;
+  if (raw === undefined || raw.trim() === '') return {};
+  if (production)
+    throw new Error('PSP_ADAPTER_MODES posé : réglage par fournisseur interdit en production');
+  const modes: AppConfig['pspProviderModes'] = {};
+  for (const part of raw.split(',')) {
+    const [name, mode, ...rest] = part.trim().split(':');
+    if (
+      rest.length > 0 ||
+      !PSP_PROVIDER_NAMES.includes(name as (typeof PSP_PROVIDER_NAMES)[number]) ||
+      (mode !== 'fake' && mode !== 'real')
+    )
+      throw new Error(
+        `PSP_ADAPTER_MODES : « FOURNISSEUR:fake|real » attendu (WAVE, ORANGE_MONEY, PAYDUNYA, STRIPE)`,
+      );
+    const key = name as (typeof PSP_PROVIDER_NAMES)[number];
+    if (modes[key] !== undefined) throw new Error(`PSP_ADAPTER_MODES : ${key} répété`);
+    modes[key] = mode;
+  }
+  return modes;
+}
+
+/** `PSP_SECRET_STORE=file` et `PSP_SECRET_FILE_DIR` (mission 14n) : hors production seulement. */
+function pspSecretFileDirOf(env: NodeJS.ProcessEnv, production: boolean): string | null {
+  const dir = env.PSP_SECRET_FILE_DIR;
+  const file = env.PSP_SECRET_STORE === 'file';
+  if (production && (file || (dir !== undefined && dir !== '')))
+    throw new Error(
+      'PSP_SECRET_STORE=file ou PSP_SECRET_FILE_DIR posé : coffre fichier interdit en production',
+    );
+  if (!file) {
+    if (dir !== undefined && dir !== '')
+      throw new Error('PSP_SECRET_FILE_DIR sans PSP_SECRET_STORE=file');
+    return null;
+  }
+  if (dir === undefined || dir === '' || !isAbsolute(dir))
+    throw new Error('PSP_SECRET_FILE_DIR : chemin absolu obligatoire avec PSP_SECRET_STORE=file');
+  return dir;
+}
+
 /**
  * Adresse de base d'un PSP : `https:` exigé ; hors production, `http://127.0.0.1` ou `http://localhost` permis (faux
  * serveurs de test). Sans identifiants, requête ni fragment ; la barre finale est retirée.
@@ -1234,6 +1297,9 @@ function externalServiceSettings(
 ): Pick<
   AppConfig,
   | 'externalModes'
+  | 'pspProviderModes'
+  | 'pspSecretFileDir'
+  | 'pspCardMinTopup'
   | 'pspHttpTimeoutMs'
   | 'pspBases'
   | 'waveDefaultUrls'
@@ -1246,9 +1312,12 @@ function externalServiceSettings(
   | 'deviceTokenKeyRef'
   | 'deviceKeysKmsTimeoutMs'
 > {
+  const pspSecretFileDir = pspSecretFileDirOf(env, production);
   const externalModes: ExternalModes = {
     psp: externalMode(env, 'PSP_ADAPTERS', production),
-    pspSecrets: externalMode(env, 'PSP_SECRET_STORE', production),
+    // `file` (hors production) : le coffre est un faux de développement, comme `fake` pour les gardes.
+    pspSecrets:
+      pspSecretFileDir === null ? externalMode(env, 'PSP_SECRET_STORE', production) : 'fake',
     kms: externalMode(env, 'KMS_BACKEND', production),
     sealCopy: externalMode(env, 'SEAL_COPY', production),
     deviceKeys: externalMode(env, 'DEVICE_KEYS', production),
@@ -1264,6 +1333,11 @@ function externalServiceSettings(
     throw new Error('SEAL_COPY_BUCKET manquant : seau exigé quand SEAL_COPY=real');
   return {
     externalModes,
+    pspProviderModes: pspProviderModesOf(env, production),
+    pspSecretFileDir,
+    pspCardMinTopup: BigInt(
+      optionalInt(env, 'PSP_CARD_MIN_TOPUP_XOF', { min: 1, max: 100000000, default: 500 }),
+    ),
     ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
     pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
       min: 1000,

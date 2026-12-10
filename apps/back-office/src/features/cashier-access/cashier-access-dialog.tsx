@@ -121,7 +121,6 @@ function CodeView({
             {t('copyFailed')}
           </p>
         ) : null}
-        <p className="mt-4 text-xs text-ink3">{t('terminal.soon')}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" onClick={copyCode}>
             {t('copy')}

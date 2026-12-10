@@ -27,6 +27,22 @@ describe('demande de recharge PSP', () => {
     p.desk(term, 'POST', '/topups/psp', p.w.cashierA, body, key);
 
   describe('guichet', () => {
+    it('recharge minimale par carte : 499 refusé sans appel au PSP, 500 accepté, Wave à 100 accepté', async () => {
+      const card = p.adapter('CARD');
+      const spy = jest.spyOn(card, 'initiate');
+      const refused = await desk(
+        p.body((await p.wallet()).walletId, { provider: 'CARD', amount: 499 }),
+      );
+      expect(refused.status).toBe(422);
+      expect(refused.body).toMatchObject({ code: 'VALIDATION_FAILED' });
+      expect(JSON.stringify(refused.body)).toContain('amount');
+      expect(spy).not.toHaveBeenCalled();
+      const ok = await desk(p.body((await p.wallet()).walletId, { provider: 'CARD', amount: 500 }));
+      expect(ok.status).toBe(201);
+      const wave = await desk(p.body((await p.wallet()).walletId, { amount: 100 }));
+      expect(wave.status).toBe(201);
+    });
+
     it('201 : recharge PENDING, configuration figée, adresse de paiement, aucun écrit comptable ni secret', async () => {
       const { walletId } = await p.wallet();
       const journal = await p.count('SELECT 1 FROM journal_transaction WHERE ledger_id = $1', [

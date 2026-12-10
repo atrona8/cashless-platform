@@ -10,6 +10,7 @@
 // retrouve la ligne au lieu d'en créer une (`create_psp_topup` rejoue, ou refuse un autre contenu : CL029).
 // Un échec de l'adaptateur laisse la recharge `PENDING` (l'interrogation tranche) ; aucune erreur brute de
 // l'adaptateur ne sort (code normalisé seulement), aucun secret n'est journalisé.
+import { APP_CONFIG, type AppConfig } from '../../config/config';
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { Request } from 'express';
@@ -122,6 +123,7 @@ export class PspTopupsService {
     @Inject(PSP_ADAPTERS) private readonly adapters: PspAdapterRegistry,
     @Inject(PSP_SECRET_STORE) private readonly secrets: PspSecretStore,
     private readonly config: SqlConfigResolver,
+    @Inject(APP_CONFIG) private readonly appConfig: Pick<AppConfig, 'pspCardMinTopup'>,
   ) {}
 
   // ------------------------------------------------------------------------------ T054 : la demande
@@ -136,6 +138,14 @@ export class PspTopupsService {
     const input = parsePspTopupRequest(body);
     const requester = requesterOf(req);
     if (requester === null) throw new ProblemException('FORBIDDEN');
+    // Recharge minimale par carte (décision du porteur du 10/12/2026) : refus avant tout accès au PSP. Wave et
+    // Orange Money gardent la règle commune (montant > 0).
+    const cardMin = this.appConfig.pspCardMinTopup ?? 500n;
+    if (input.method === 'CARD' && input.amount < cardMin)
+      throw new ProblemException('VALIDATION_FAILED', {
+        status: 422,
+        detail: `amount : recharge minimale par carte : ${cardMin}.`,
+      });
     const topupId = deterministicTopupId(scope, key);
     // Temps 1 : base seule.
     const prepared = await this.tx.run(requester.operatorId, (client) =>

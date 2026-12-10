@@ -12,6 +12,5 @@
   "copyFailed": "Copy failed: copy the code by hand.",
   "print": "Print",
   "print.title": "Activation code of {name}",
-  "done": "I have handed over the code",
-  "terminal.soon": "Activation at the terminal: coming soon."
+  "done": "I have handed over the code"
 }

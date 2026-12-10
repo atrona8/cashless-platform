@@ -227,10 +227,10 @@
   ],
   "negative_invariants": [
     {
-      "invariant_id": "INV-STYLE-CSP",
-      "description": "Aucun attribut style= dans les nouveaux ecrans",
+      "invariant_id": "INV-CONTRAT-STABLE",
+      "description": "Aucun ajout au contrat hors baseline decidee",
       "verification_method": "custom_command",
-      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && ! grep -rn 'style=' apps/back-office/src/features/blocked-wallets apps/back-office/src/features/sale-reversal-requests apps/back-office/src/features/notifications apps/back-office/src/features/sms-account apps/back-office/src/features/merchant-catalog apps/back-office/src/features/merchant-admins apps/back-office/src/features/merchant-payouts",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && node tools/contract-stability/check.mjs",
       "result": "confirmed_absent",
       "evidence": "Command exited 0 le 10/12/2026."
     },
@@ -243,10 +243,10 @@
       "evidence": "Command exited 0 le 10/12/2026."
     },
     {
-      "invariant_id": "INV-CONTRAT-STABLE",
-      "description": "Aucun ajout au contrat hors baseline decidee",
+      "invariant_id": "INV-STYLE-CSP",
+      "description": "Aucun attribut style= dans les nouveaux ecrans",
       "verification_method": "custom_command",
-      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && node tools/contract-stability/check.mjs",
+      "verification_command": "cd /Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-lane-planning && ! grep -rn 'style=' apps/back-office/src/features/blocked-wallets apps/back-office/src/features/sale-reversal-requests apps/back-office/src/features/notifications apps/back-office/src/features/sms-account apps/back-office/src/features/merchant-catalog apps/back-office/src/features/merchant-admins apps/back-office/src/features/merchant-payouts",
       "result": "confirmed_absent",
       "evidence": "Command exited 0 le 10/12/2026."
     }

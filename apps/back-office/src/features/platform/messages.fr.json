@@ -7,5 +7,6 @@
   "events.empty": "Aucun événement ne porte de solde.",
   "col.event": "Événement",
   "col.operator": "Prestataire",
-  "col.accounts": "Comptes"
+  "col.accounts": "Comptes",
+  "uv.note": "Chaque achat d'UV passe par la conversion : l'argent reçu est converti en UV, 1 UV = 1 FCFA. Les soldes ci-dessous sont l'argent détenu, avant et après conversion."
 }

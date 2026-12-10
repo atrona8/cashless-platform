@@ -6,6 +6,8 @@ import { DataTable } from '@/components/data-table';
 import { ObjectLabel } from '@/components/object-label';
 import { ErrorBanner } from '@/components/error-banner';
 import { Money } from '@/components/money';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
+import { Banner } from '@/components/ui/banner';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,8 +47,15 @@ function Body() {
 
 function Loaded({ position }: { position: Position }) {
   const t = useT(PLATFORM_MESSAGES);
+  const tc = useCommonT();
   return (
     <div className="flex flex-col gap-6">
+      <Banner tone="info">
+        <span className="flex flex-wrap items-center gap-2">
+          <PaymentMethodBadge kind="UV" label={`${tc('payment.UV')} (${tc('uv.rate')})`} />
+          <span>{t('uv.note')}</span>
+        </span>
+      </Banner>
       <KeyFigures
         items={[
           {

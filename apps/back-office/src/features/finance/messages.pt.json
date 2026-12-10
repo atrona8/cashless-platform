@@ -182,5 +182,6 @@
   "cash.close.conflict": "Sessão não contada ou já encerrada.",
   "cash.close.forbidden": "O supervisor que encerra não deve ter feito a contagem.",
   "cash.close.done": "Sessão encerrada.",
-  "combo.empty": "Nenhuma opção disponível."
+  "combo.empty": "Nenhuma opção disponível.",
+  "statement.type.TOPUP.uv": "Carregamento em UV (conversão)"
 }

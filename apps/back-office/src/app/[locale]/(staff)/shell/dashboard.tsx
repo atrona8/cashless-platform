@@ -1,7 +1,6 @@
 'use client';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
-import { Banner } from '@/components/ui/banner';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { ListRow } from '@/components/ui/list-row';
@@ -15,7 +14,6 @@ export function Dashboard() {
   const { profile, roles } = useStaff();
   const items = useNavItems();
   const entries = items.filter((i) => i.href !== null && i.id !== 'BO-01');
-  const soon = items.filter((i) => i.state === 'soon').length;
   return (
     <>
       <PageHeader title={t('dashboard.welcome', { name: profile.display_name })} />
@@ -27,11 +25,6 @@ export function Dashboard() {
           ))}
         </div>
       </section>
-      {soon > 0 ? (
-        <Banner tone="info" className="mb-6">
-          {t(soon === 1 ? 'dashboard.soon.one' : 'dashboard.soon.other', { count: soon })}
-        </Banner>
-      ) : null}
       <section>
         <h2 className="mb-2 text-sm font-medium text-ink2">{t('dashboard.shortcuts')}</h2>
         {entries.length === 0 ? (

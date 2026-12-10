@@ -1,6 +1,6 @@
 'use client';
 // Nouveau membre (ORG-12) : `createUser` puis, dans le même dialogue, `grantRole` (créer ne donne aucun rôle).
-// Aucun code d'activation : l'API n'en rend pas (il viendra avec la connexion du personnel, mission E).
+// Aucun code d'activation : l'API n'en rend pas.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
@@ -171,7 +171,6 @@ function CreateForm({
   return (
     <form onSubmit={onSubmit} autoComplete="off">
       <h2 className="mb-1 text-lg font-semibold">{t('new.title')}</h2>
-      <p className="mb-4 text-sm text-ink2">{t('new.help')}</p>
       {field('displayName', '/display_name', t('new.displayName'), { autoFocus: true })}
       {field('issuer', '/issuer', t('new.issuer'))}
       {field('subject', '/subject', t('new.subject'))}

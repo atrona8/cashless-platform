@@ -2,6 +2,7 @@
 // MCH-07 : versements dont le commerçant est bénéficiaire (montant, état, date, événement). Jamais de coordonnée
 // bancaire : l'API ne la rend pas et l'écran n'en affiche aucune. Le filtre d'état porte sur les lignes chargées.
 import { useState } from 'react';
+import { PaymentMethodBadge } from '@/components/payment-method-badge';
 import { Banner } from '@/components/ui/banner';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -104,7 +105,9 @@ function Payouts({ merchantId }: { merchantId: string }) {
                   <TD>
                     <Badge tone={TONE[p.status]}>{t(`status.${p.status}`)}</Badge>
                   </TD>
-                  <TD>{t(`method.${p.method}`)}</TD>
+                  <TD>
+                    <PaymentMethodBadge kind={p.method} label={t(`method.${p.method}`)} />
+                  </TD>
                   <TD>{formatDate(p.initiated_at, undefined, locale)}</TD>
                   <TD>
                     {p.confirmed_at

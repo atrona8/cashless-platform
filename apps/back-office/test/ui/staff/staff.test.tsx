@@ -250,14 +250,14 @@ describe('personnel (ORG-11)', () => {
 });
 
 describe('nouveau membre (ORG-12)', () => {
-  it('crée la personne puis attribue un rôle, avec le texte d’aide sur le code d’activation', async () => {
+  it('crée la personne puis attribue un rôle, sans texte sur un code d’activation à venir', async () => {
     post.mockResolvedValueOnce({ ...person, role_assignments: [] });
     post.mockResolvedValueOnce(person.role_assignments[0]);
     const user = userEvent.setup();
     renderWithShell(<StaffScreen />, OPERATOR);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
-    expect(screen.getByText(/code d'activation viendra avec la connexion/)).toBeInTheDocument();
+    expect(screen.queryByText(/viendra avec la connexion/)).toBeNull();
     await user.type(screen.getByLabelText("Nom d'affichage"), 'Awa Ndiaye');
     await user.type(screen.getByLabelText('Émetteur du jeton (iss)'), 'https://id.test');
     await user.type(screen.getByLabelText('Sujet du jeton (sub)'), 'sub-1');

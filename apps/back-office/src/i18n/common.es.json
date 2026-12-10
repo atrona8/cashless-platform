@@ -58,7 +58,6 @@
   "shell.group.event": "Evento",
   "shell.group.control": "Control",
   "shell.group.staff": "Personal",
-  "shell.soon": "Próximamente",
   "shell.forbidden": "No disponible para su rol",
   "shell.space.label": "Espacio",
   "shell.space.change": "Cambiar de espacio",
@@ -78,8 +77,6 @@
   "event.status.RECONCILING": "Conciliación",
   "event.status.SETTLING": "Liquidación",
   "event.status.CLOSED": "Cerrado",
-  "dashboard.soon.one": "Próximamente llega {count} pantalla.",
-  "dashboard.soon.other": "Próximamente llegan {count} pantallas.",
   "language.es": "Español",
   "language.it": "Italiano",
   "language.pt": "Português",
@@ -158,5 +155,7 @@
   "nav.BO-16": "Medios de pago del evento",
   "nav.BO-17": "Extracto del evento",
   "nav.OPE-14": "Monederos de la app bloqueados",
-  "nav.COM-08": "Notificaciones"
+  "nav.COM-08": "Notificaciones",
+  "payment.UV": "UV",
+  "uv.rate": "1 UV = 1 FCFA"
 }

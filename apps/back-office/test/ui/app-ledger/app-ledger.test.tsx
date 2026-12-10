@@ -67,7 +67,7 @@ describe('grand livre de l app (OPE-12)', () => {
     expect(screen.getByText('120 achat(s) à rembourser à la main')).toBeInTheDocument();
     expect(screen.getByText('Les 1 plus récents sur 120 sont listés.')).toBeInTheDocument();
     expect(screen.getByText('+221 77 ••• 12 34')).toBeInTheDocument();
-    expect(screen.getByText(/Liaisons et remboursements notés : mission H/)).toBeInTheDocument();
+    expect(screen.queryByText(/mission H/)).toBeNull();
     // Pas de somme locale (870 000 + 99 000).
     expect(screen.queryByText(/969\D?000/)).toBeNull();
   });

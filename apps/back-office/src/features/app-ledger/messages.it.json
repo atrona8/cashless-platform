@@ -1,7 +1,6 @@
 {
   "title": "Libro mastro dell'applicazione",
   "subtitle": "Sola lettura, al {date}.",
-  "banner.partial": "Collegamenti e rimborsi annotati: missione H. Questa schermata non consente alcuna azione.",
   "mode.label": "Modalità dell'applicazione",
   "mode.NONE": "Nessuna applicazione",
   "mode.MEDIA_TOPUP": "Ricarica del braccialetto",

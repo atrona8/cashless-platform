@@ -66,7 +66,10 @@ test('plateforme : onglets, bandeau permanent, échues en tête avec alerte, mon
     'Payées',
     'Bloquées',
   ]);
-  expect(screen.getByRole('note')).toHaveTextContent(/mission F\. Ne la payez pas aussi/);
+  expect(screen.getByRole('note')).toHaveTextContent(
+    /hors système : ne la payez pas aussi par un versement/,
+  );
+  expect(screen.getByRole('note')).not.toHaveTextContent(/mission/);
   expect(screen.getByRole('alert')).toHaveTextContent(/délai de contestation/);
   const rows = screen.getAllByRole('row').slice(1);
   expect(rows[0]).toHaveTextContent('Échu');

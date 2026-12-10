@@ -153,3 +153,18 @@ body {
   }
 }
 /* fin stub (WP05) */
+
+/* Cartouche clair derrière le logo en thème sombre (le fond transparent du logo y serait peu lisible). */
+.brand-plate {
+  border-radius: 6px;
+}
+html[data-theme='dark'] .brand-plate {
+  background: #ffffff;
+  padding: 4px 8px;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .brand-plate {
+    background: #ffffff;
+    padding: 4px 8px;
+  }
+}

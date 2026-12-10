@@ -13,6 +13,8 @@
        dans l'en-tete de la page, la liste deroulante des langues est remplacee par une bascule FR | EN | ES | IT | PT (liens vers
        locale.supported, memes URL que le parent) ; sous le formulaire, sur la seule page "login", le texte
        d'invitation (message cashlessInvitationHint).
+    5. (mission 14n, 10/12/2026) marque xaamga Ticket : dans le panneau de marque, le logo (resources/img/xaamga-ticket.png,
+       ressource du theme, aucune URL externe) remplace le monogramme et le nom ecrits.
   Aucune autre ligne n'est changee : messages (message.summary), <#nested "form">, <#nested "info">,
   <#nested "socialProviders">, selecteur de langue, lien "Essayer une autre methode", attributs lang et dir,
   feuilles et scripts du parent (y compris ses <script type="module"> et son importmap) sont ceux du parent.
@@ -171,7 +173,7 @@
 <body id="keycloak-bg" class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">
 <div class="cl-split">
 <aside class="cl-art">
-  <div class="cl-brand"><span class="cl-mark" aria-hidden="true">X</span><span class="cl-brand-name">${msg("cashlessBrandName")}</span></div>
+  <div class="cl-brand"><span class="cl-logo"><img src="${url.resourcesPath}/img/xaamga-ticket.png" alt="${msg("cashlessBrandName")}" width="400" height="106"></span></div>
   <div class="cl-art-body">
     <p class="cl-art-title">${msg("cashlessBrandTagline")}</p>
     <p class="cl-art-text">${msg("cashlessBrandText")}</p>
@@ -193,17 +195,23 @@
       <div class="${properties.kcLoginMainHeader!}">
         <h1 class="${properties.kcLoginMainTitle!}" id="kc-page-title"><#nested "header"></h1>
         <#if realm.internationalizationEnabled  && locale.supported?size gt 1>
-        <div class="${properties.kcLoginMainHeaderUtilities!} cl-lang" role="group" aria-label="${msg("languages")}">
-          <#-- Ordre fixe du back-office (fr, en, es, it, pt) ; une langue du royaume hors de cette liste vient ensuite. -->
-          <#assign clOrder = ["fr", "en", "es", "it", "pt"]>
-          <#assign clLangs = []>
-          <#list clOrder as tag><#list locale.supported as l><#if l.languageTag == tag><#assign clLangs = clLangs + [l]></#if></#list></#list>
-          <#list locale.supported as l><#if !clOrder?seq_contains(l.languageTag)><#assign clLangs = clLangs + [l]></#if></#list>
+        <#-- Demande du porteur du 10/12/2026 (reprise de l'essai du 09/12) : liste deroulante sans script (details/summary), un drapeau par langue. -->
+        <#assign clFlags = {"fr": "🇫🇷", "en": "🇬🇧", "es": "🇪🇸", "it": "🇮🇹", "pt": "🇵🇹"}>
+        <#assign clOrder = ["fr", "en", "es", "it", "pt"]>
+        <#assign clLangs = []>
+        <#list clOrder as tag><#list locale.supported as l><#if l.languageTag == tag><#assign clLangs = clLangs + [l]></#if></#list></#list>
+        <#list locale.supported as l><#if !clOrder?seq_contains(l.languageTag)><#assign clLangs = clLangs + [l]></#if></#list>
+        <details class="${properties.kcLoginMainHeaderUtilities!} cl-lang">
+          <summary class="cl-lang-current" aria-label="${msg("languages")}">
+            <#list clLangs as l><#if l.languageTag == locale.currentLanguageTag><span aria-hidden="true">${clFlags[l.languageTag?keep_before("-")]!"🌐"}</span> ${l.label}</#if></#list>
+          </summary>
+          <ul class="cl-lang-menu" role="list">
           <#list clLangs as l>
-            <a href="${l.url}" lang="${l.languageTag}" title="${l.label}"
-               class="cl-lang-item<#if l.languageTag == locale.currentLanguageTag> cl-lang-current</#if>"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>>${l.languageTag?keep_before("-")?upper_case}</a>
+            <li><a href="${l.url}" lang="${l.languageTag}"
+               class="cl-lang-item<#if l.languageTag == locale.currentLanguageTag> cl-lang-selected</#if>"<#if l.languageTag == locale.currentLanguageTag> aria-current="true"</#if>><span aria-hidden="true">${clFlags[l.languageTag?keep_before("-")]!"🌐"}</span> ${l.label}</a></li>
           </#list>
-        </div>
+          </ul>
+        </details>
         </#if>
       </div>
       <div class="${properties.kcLoginMainBody!}">
