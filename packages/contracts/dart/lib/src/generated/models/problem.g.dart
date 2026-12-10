@@ -143,4 +143,6 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.recipientMissing: 'RECIPIENT_MISSING',
   ProblemCode.smtpHostNotAllowed: 'SMTP_HOST_NOT_ALLOWED',
   ProblemCode.reauthRequired: 'REAUTH_REQUIRED',
+  ProblemCode.smsSecretMissing: 'SMS_SECRET_MISSING',
+  ProblemCode.smsAccountNotTested: 'SMS_ACCOUNT_NOT_TESTED',
 };

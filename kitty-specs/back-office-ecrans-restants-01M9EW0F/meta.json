@@ -13,5 +13,7 @@
   "purpose_tldr": "Servir les derniers écrans du back-office : notifications, portefeuilles bloqués, annulations hors délai, écrans du commerçant et tuiles manquantes.",
   "slug": "back-office-ecrans-restants-01M9EW0F",
   "target_branch": "feat/back-office-ecrans-restants",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-10T03:32:01.204714+00:00"
 }

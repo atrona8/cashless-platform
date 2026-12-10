@@ -62,6 +62,21 @@ export function validateIdempotencyKey(raw: string | null): Validated<string> {
   return { ok: true, value: raw };
 }
 
+/** Motif d'une lecture croisée : texte encodé en pourcentage (ASCII imprimable), 10 à 1 500 caractères encodés. */
+const AUDIT_REASON_CHARS = /^[\x21-\x7e]+$/;
+const MAX_AUDIT_REASON = 1500;
+export function validateAuditReason(raw: string | null): Validated<string> {
+  if (
+    raw === null ||
+    raw.length < 10 ||
+    raw.length > MAX_AUDIT_REASON ||
+    !AUDIT_REASON_CHARS.test(raw)
+  ) {
+    return { ok: false, detail: 'X-Audit-Reason absent ou invalide' };
+  }
+  return { ok: true, value: raw };
+}
+
 /**
  * Lecture en flux avec borne dure : arrêt dès `max` + 1 octet lu, `Content-Length` absent ou faux sans effet
  * (OP-N246, point 5, levé). `empty` : aucun octet lu.
