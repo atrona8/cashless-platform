@@ -1834,6 +1834,11 @@ vendeurs et le catalogue : la mission les ajoute.
 > versements dont il est bénéficiaire : ADR et test d'isolement ; (c) MCH-08, si une lecture limitée à son commerce est
 > ajoutée : écart de lecture consigné. Tout autre écart : au porteur avant code.
 >
+> **Hérité de la 14k (revue post-fusion du 10/12/2026)** : OP-N302, règles de l'API recopiées par l'écran (WP20) sans
+> test de dérive (`approvals/action-roles.ts`, droits à versement sur une page) ; tout nouvel écran qui masque une
+> action selon une règle de l'API la prend dans la même source et ajoute le test de dérive. Dialogues modaux :
+> `useModalFocus` (`components/ui/use-modal-focus.ts`) ou `WriteDialog`, jamais un dialogue sans piège de focus.
+>
 > **1. COM-08 Notifications** : rappels de clôture et escalades seulement (maquette v2.1). Canal : back-office (cloche,
 > liste, lu ou non lu par personne), plus e-mail et SMS. Opérations à ajouter au contrat (lecture des notifications de
 > la personne, marquage lu). E-mail par les réglages d'e-mail du prestataire existants ; SMS selon le compte SMS par

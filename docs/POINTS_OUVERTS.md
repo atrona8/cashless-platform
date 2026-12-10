@@ -283,6 +283,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N299 | Back-office 14k : fichiers à faire relire par une personne (règle 4) : migration `0115_*` et `packages/ledger-sql/post-roles.sql` (§ 14k) ; API `identity/users/platform-admins.*`, services de liste des identifications et des dépôts ; `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json` ; `apps/back-office/src/server/bff/operations.ts` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N300 | Back-office 14k : **plafond du relais relevé à 256 Kio pour la seule opération `importDeviceJournal`** (SUP-04, 16 Kio ailleurs) ; risque de déni de service sur le relais du back-office (ADR-331) | Non | Non | Mission de recette (13) ou mission du relais (à proposer) : import par flux ou dépôt direct |
 | OP-N301 | Back-office 14k : **devise du plafond de remboursement en espèces au niveau prestataire** (WP12) : aucune source de devise au contrat à ce niveau ; le montant est saisi en unités mineures de la devise de chaque événement | Non | Non | Un champ de devise au contrat ou une règle explicite (décision du porteur) |
+| OP-N302 | Back-office 14k (WP20) : **règles de l'API recopiées dans l'écran sans garde de dérive** (15 lignes « API » de `approvals/action-roles.ts`), droits à versement lus sur une page, `lotGate` sous filtre de statut, historique des attributions retirées non affiché ; l'API reste juge, aucun droit élargi | Non | Non | Test de dérive contre `apps/api` (source unique des règles, avec la source unique de la 14f) ; pagination complète |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4668,3 +4669,19 @@ par le porteur avant le code). OP-N301 est une limite sans ADR : aucun droit ni 
   champ de devise au contrat (ajout rétrocompatible, soumis au porteur) ou par une règle explicite.
 
 Report : `PROMPTS-A-ENVOYER.md` (mission 13) et `PRD.md` (mission 14k).
+
+### OP-N302 — Back-office 14k : règles de l'API recopiées par WP20 (10 décembre 2026)
+
+Revue post-fusion de la 14k (`kitty-specs/back-office-finition-01M9DCFY/mission-review-report.md`, m7). WP20 masque ou
+désactive les actions que l'API refusera ; pour cela l'écran recopie des règles de l'API. Aucun contrôle de sécurité
+n'en dépend (l'API refuse dans tous les cas), mais une dérive ferait proposer une action refusée ou cacher une action
+permise, sans alarme :
+
+- 15 lignes « API » de `apps/back-office/src/features/approvals/action-roles.ts` sans test de dérive contre `apps/api`
+  (les lignes « SPEC » sont comparées au tableau de la SPEC §3.2) ;
+- droits à versement lus sur une page : bénéficiaire hors page, bouton désactivé à tort ;
+- `lotGate` (`features/finance/payouts-tab.tsx`) sous-estime les rôles d'un lot sous filtre de statut ;
+- historique des attributions retirées non affiché.
+
+Levée : test de dérive lisant les règles de `apps/api` (à rattacher à la source unique prévue après la 14f), pagination
+complète des droits. Report : `PRD.md` (mission 14k) et `PROMPTS-A-ENVOYER.md` (mission 14m).

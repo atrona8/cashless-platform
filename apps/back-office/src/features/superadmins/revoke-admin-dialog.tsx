@@ -1,10 +1,11 @@
 'use client';
 // Retrait d'un administrateur (`revokePlatformAdmin`) : réauthentification récente et clé d'idempotence exigées ;
 // refus de l'API (soi-même ou dernier administrateur `403`, déjà retiré `409`, inconnu `404`) affichés clairement.
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
@@ -44,15 +45,11 @@ export function RevokeAdminDialog({
     { onSuccess: (r) => onDoneRef.current(r) },
   );
   const { pending, failure, needsReauth } = state;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-label={t('revoke.title')}

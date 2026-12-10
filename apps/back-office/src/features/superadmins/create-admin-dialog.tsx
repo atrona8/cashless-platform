@@ -1,10 +1,11 @@
 'use client';
 // Ajout d'un administrateur de la plateforme (`createPlatformAdmin`) : champs du contrat, erreurs par champ.
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
@@ -92,13 +93,8 @@ export function CreateAdminDialog({
   );
   const { pending, failure, needsReauth } = state;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const fe = (pointer: string): string | undefined => {
     const e = failure?.fieldErrors.find((x) => x.pointer === pointer);
@@ -137,6 +133,7 @@ export function CreateAdminDialog({
   };
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-label={t('add.title')}

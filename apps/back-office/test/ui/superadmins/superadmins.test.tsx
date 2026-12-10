@@ -96,6 +96,31 @@ describe('administrateurs de la plateforme (PLT-10)', () => {
     expect(await within(screen.getByRole('dialog')).findByText(text)).toBeInTheDocument();
   });
 
+  it.each([
+    ['retrait', 'Retirer Awa Ndiaye'],
+    ['ajout', 'Ajouter un administrateur'],
+  ])(
+    'dialogue de %s : focus dedans, Tab piégé, Échap ferme et rend le focus',
+    async (_, opener) => {
+      const user = userEvent.setup();
+      renderWithShell(<SuperadminsScreen />, PLATFORM);
+      const button = await screen.findByRole('button', { name: opener });
+      await user.click(button);
+      const dlg = screen.getByRole('dialog');
+      expect(dlg).toContainElement(document.activeElement as HTMLElement);
+      const count = dlg.querySelectorAll('button, input').length;
+      for (let i = 0; i < count + 2; i += 1) {
+        await user.tab();
+        expect(dlg).toContainElement(document.activeElement as HTMLElement);
+      }
+      await user.tab({ shift: true });
+      expect(dlg).toContainElement(document.activeElement as HTMLElement);
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(button).toHaveFocus();
+    },
+  );
+
   it('réauthentification exigée (401) : invite affichée', async () => {
     const user = userEvent.setup();
     renderWithShell(<SuperadminsScreen />, PLATFORM);

@@ -857,17 +857,19 @@ ADR des patchs renumérotés 243 à 306. Puis :
     par l'API ; la description du contrat (`openapi.yaml`) est alignée, sans changer le code.
   - **WP20, cohérence des écrans et des règles de l'API** (ajouté hors runtime par décision du porteur du 09/12/2026) :
     audit de tous les écrans (action proposée que l'API refusera à coup sûr, identifiant brut à la place d'un nom,
-    refus mal expliqué) fait ; corrections en cours après la consolidation, avec relecture distincte. Décisions :
+    refus mal expliqué) fait ; corrections fusionnées le 09/12/2026 (`a147cde53`) après relecture distincte. Décisions :
     table « action → rôles » des approbations comparée par un test au tableau de la SPEC §3.2 ; versement dont le
     bénéficiaire n'est pas dans les droits nets : bouton désactivé avec la raison, l'API reste juge ; aucun changement
     de contrat, aucun droit élargi. Détail : `docs/passation-bo14k/wp20-coherence-droits.md`.
+    Limites restantes : OP-N302 (règles de l'API recopiées sans test de dérive, droits à versement sur une page).
   - **Fichiers à faire relire par une personne (règle 4)** : WP03 `packages/ledger-sql/migrations/0115_backoffice_finition.sql`
     (`revoke_platform_admin`, SECURITY DEFINER), `packages/ledger-sql/post-roles.sql` § 21,
     `apps/api/src/identity/users/platform-admins.service.ts` ; WP04 `kyc-list.service.ts`, `cash-deposit-list.service.ts`
     et leurs contrôleurs ; WP05 `create-admin-dialog.tsx`, `revoke-admin-dialog.tsx` ; WP06 portée de `grantRole`
     (`features/operator-admins/operator-admins-screen.tsx`) ; WP07 `features/identity-checks/*` et
     `features/cash-deposits/amount.ts` ; WP09 plafond du relais à 256 Kio ; WP13 `app/api/bff/[operation]/route.ts`,
-    `app/auth/reauth/done/route.ts` (relais et réauthentification) ; WP15 `kyc-form.tsx`, `email-settings-form.tsx`.
+    `app/auth/reauth/done/route.ts` (relais et réauthentification) ; WP15 `kyc-form.tsx`, `email-settings-form.tsx` ; WP20 `approvals/action-roles.ts`,
+    `payouts/payout-roles.ts`, `staff/role-scope.ts`, `media/action-statuses.ts`, `config/settings-catalog.ts`.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
