@@ -99,6 +99,14 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
 - Le pgTAP sur le cluster partagé voit 15 rôles `cashless_*` (rôle `cashless_bo_app` des tests du back-office) : 3
   échecs d'inventaire attendus hors CI (`tests_14k_rights` 5, `tests_9b_rights` 3, `tests_refund_drops` 44).
 
+## Constats de WP06 (pour WP07 et WP15)
+
+- Renforcement WP02 non applicable : l'API relit `secret_sealed` par `cashless_platform` (l'essai ouvre le secret pour
+  l'envoyer). SELECT par colonnes non fait ; parade : secret seulement scellé (`enc:v1:`), jamais rendu. Option future :
+  fonction `SECURITY DEFINER` d'ouverture ou d'envoi. **WP15** le consigne (point ouvert, rattaché à ADR-336).
+- Le faux `FakeSmsSender` doit être refusé en production : test à écrire par **WP07** (garde de production).
+- CL077 mappé sur `RATE_LIMITED` (429) ; fenêtre de 10 min recomposée en SQL (perte des microsecondes par `Date`).
+
 ## Oubli de WP01 corrigé hors lot
 
 `requestWalletUnblock` (opération existante, passée à `OPERATOR_ADMIN`) manquait au relais BFF : ajoutée par WP10
