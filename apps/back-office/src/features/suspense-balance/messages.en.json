@@ -1,0 +1,6 @@
+{
+  "title": "Suspense account",
+  "zero": "At zero",
+  "nonzero": "Not zero: to be reviewed",
+  "hint": "Account {account} as of {date}"
+}

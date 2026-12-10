@@ -1,0 +1,17 @@
+{
+  "open": "Código de activación",
+  "title": "Código de activación del cajero",
+  "summary": "Se emite un nuevo código para {name}. Se muestra una sola vez: no se conserva en ningún sitio y no se podrá volver a leer.",
+  "confirm": "Emitir el código",
+  "result.title": "Código para entregar a {name}",
+  "result.code": "Código de activación (8 dígitos)",
+  "result.expires": "Caduca el {date}",
+  "result.once": "Este código no se volverá a mostrar. Entréguelo antes de cerrar esta ventana.",
+  "copy": "Copiar",
+  "copied": "Código copiado.",
+  "copyFailed": "La copia falló: copie el código a mano.",
+  "print": "Imprimir",
+  "print.title": "Código de activación de {name}",
+  "done": "He entregado el código",
+  "terminal.soon": "Activación en el terminal: próximamente."
+}

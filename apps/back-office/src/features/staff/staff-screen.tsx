@@ -17,6 +17,8 @@ import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
+import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
+import { CASHIER_ACCESS_MESSAGES } from '@/features/cashier-access/messages';
 import { GrantRoleDialog } from './grant-role-dialog';
 import { canManageAssignment } from './role-scope';
 import { STAFF_MESSAGES, enumLabel } from './messages';
@@ -26,6 +28,8 @@ type User = components['schemas']['StaffUser'];
 type Assignment = components['schemas']['RoleAssignment'];
 /** Attributions en cours : une attribution retirée (`revoked_at`) n'a plus d'action possible (409). */
 const active = (u: User): Assignment[] => u.role_assignments.filter((a) => !a.revoked_at);
+/** Caissier : une attribution en cours du rôle CASHIER (le code d'activation ne concerne que lui). */
+const isCashier = (u: User): boolean => active(u).some((a) => a.role === 'CASHIER');
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
 
 export function StaffScreen() {
@@ -39,10 +43,12 @@ export function StaffScreen() {
 function StaffList() {
   const t = useT(STAFF_MESSAGES);
   const tc = useCommonT();
+  const tk = useT(CASHIER_ACCESS_MESSAGES);
   const qc = useQueryClient();
   const { can, operatorId, roles, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
   const [creating, setCreating] = useState(false);
+  const [codeFor, setCodeFor] = useState<User | null>(null);
   const [granting, setGranting] = useState<User | null>(null);
   const [revoking, setRevoking] = useState<{ user: User; assignment: Assignment } | null>(null);
   if (!operatorId) return <Banner tone="info">{t('noOperator')}</Banner>;
@@ -109,23 +115,44 @@ function StaffList() {
             {
               key: 'actions',
               header: t('col.actions'),
-              cell: (u) =>
-                can('grantRole') && u.status === 'ACTIVE' && u.user_id !== profile.user_id ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    aria-label={`${t('grant.open')} : ${u.display_name}`}
-                    onClick={() => setGranting(u)}
-                  >
-                    {t('grant.open')}
-                  </Button>
-                ) : null,
+              cell: (u) => (
+                <div className="flex flex-wrap gap-2">
+                  {can('grantRole') && u.status === 'ACTIVE' && u.user_id !== profile.user_id ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={`${t('grant.open')} : ${u.display_name}`}
+                      onClick={() => setGranting(u)}
+                    >
+                      {t('grant.open')}
+                    </Button>
+                  ) : null}
+                  {can('resendCashierAccess') && u.status === 'ACTIVE' && isCashier(u) ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={`${tk('open')} : ${u.display_name}`}
+                      onClick={() => setCodeFor(u)}
+                    >
+                      {tk('open')}
+                    </Button>
+                  ) : null}
+                </div>
+              ),
             },
           ]}
         />
       ) : null}
       <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
       {creating ? <NewMemberDialog onClose={() => setCreating(false)} /> : null}
+      {codeFor ? (
+        <CashierAccessDialog
+          operatorId={operatorId}
+          userId={codeFor.user_id}
+          userName={codeFor.display_name}
+          onClose={() => setCodeFor(null)}
+        />
+      ) : null}
       {granting ? (
         <GrantRoleDialog
           userId={granting.user_id}
