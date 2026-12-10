@@ -9,9 +9,9 @@ requirement_refs:
 - FR-006
 - FR-012
 - FR-016
+- FR-017
 - C-003
 - C-005
-- FR-017
 - C-006
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
@@ -31,9 +31,9 @@ create_intent:
 - packages/ledger-sql/migrations/0118_closing_reminders.sql
 - packages/ledger-sql/migrations/0119_notifier.sql
 - packages/ledger-sql/migrations/0120_sms_account_cashier_code.sql
-- packages/ledger-sql/tests/tests_14m_rights.sql
-- packages/ledger-sql/tests/tests_14m_reversal_requests.sql
 - packages/ledger-sql/tests/tests_14m_reminders.sql
+- packages/ledger-sql/tests/tests_14m_reversal_requests.sql
+- packages/ledger-sql/tests/tests_14m_rights.sql
 execution_mode: code_change
 model: sonnet
 owned_files:
@@ -73,7 +73,7 @@ Planification sur `feat/back-office-ecrans-restants` ; fusion finale dans `feat/
 
 ## Objective
 
-Base de données de la mission : voir les sous-tâches ; exigences FR-001, FR-002, FR-005, FR-006, FR-012, FR-016, C-003, C-005.
+Base de données de la mission : voir les sous-tâches ; exigences FR-001, FR-002, FR-005, FR-006, FR-012, FR-016, FR-017, C-003, C-005, C-006.
 
 ## Subtasks
 
