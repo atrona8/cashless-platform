@@ -6,7 +6,7 @@
 // automatique de `useWrite` trouve le champ vide : la personne le ressaisit (aucun PIN gardé en attente).
 // À faire relire par une personne.
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { VENDOR_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 const PIN_RE = /^[0-9]{6}$/;
 const LOCAL = 'LOCAL';
@@ -97,13 +98,8 @@ export function PinDialog(props: PinDialogProps) {
   const { pending, failure, needsReauth } = state;
   const { onClose } = props;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const hasPointer = (pointer: string): boolean =>
     failure?.fieldErrors.some((e) => e.pointer === pointer) ?? false;
@@ -119,6 +115,7 @@ export function PinDialog(props: PinDialogProps) {
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}

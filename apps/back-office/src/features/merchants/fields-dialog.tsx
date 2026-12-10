@@ -2,7 +2,7 @@
 // Dialogue d'écriture à plusieurs champs, piloté par une liste de champs du schéma. Écriture par `useWrite` (clé
 // stable, réauthentification, double clic) ; contrôles locaux avant tout envoi ; les refus de champ de l'API
 // s'affichent sous le champ, la saisie est conservée.
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { MERCHANT_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 const LOCAL = 'LOCAL';
 
@@ -56,15 +57,11 @@ export function Overlay({
   children: ReactNode;
 }) {
   const id = useId();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !busy) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, busy]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !busy);
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}

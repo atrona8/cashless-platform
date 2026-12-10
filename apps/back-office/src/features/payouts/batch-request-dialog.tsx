@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import type { components } from '@cashless/contracts';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
@@ -12,6 +12,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { payoutsMessages } from './messages';
 import { batchFromRequest, type PendingBatch } from './pending-banner';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Entitlement = components['schemas']['PayoutEntitlement'];
 type Line = components['schemas']['PayoutLine'];
@@ -73,11 +74,14 @@ export function BatchRequestDialog({
     { onSuccess: (r) => onPending(batchFromRequest(r)) },
   );
   const { pending, failure, needsReauth } = state;
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
   const set = (i: number, patch: Partial<Draft>) =>
     setDrafts((ds) => ds.map((d, j) => (j === i ? { ...d, ...patch } : d)));
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="batch-title"

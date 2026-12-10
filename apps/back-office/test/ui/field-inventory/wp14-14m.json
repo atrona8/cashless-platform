@@ -1,0 +1,20 @@
+[
+  {
+    "screen": "shell.event-switcher",
+    "file": "src/app/[locale]/(staff)/shell/event-switcher.tsx",
+    "field": "event-switcher",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "write-dialog.reason",
+    "file": "src/components/write-dialog.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Motif rédigé par la personne : texte libre borné par la fenêtre appelante (maxLength), sans valeur connue à proposer."
+  }
+]

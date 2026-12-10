@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { components } from '@cashless/contracts';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +7,7 @@ import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
 import { Money } from '@/components/money';
-import { useCursorList } from '@/lib/api/use-cursor-list';
+import { useCursorList, type CursorList } from '@/lib/api/use-cursor-list';
 import { Button } from '@/components/ui/button';
 import { BatchRequestDialog } from '@/features/payouts/batch-request-dialog';
 import { ConfirmPayoutDialog } from '@/features/payouts/confirm-payout-dialog';
@@ -33,6 +33,15 @@ const STATUS_TONE: Record<Payout['status'], BadgeTone> = {
   FAILED: 'danger',
 };
 
+/** Lit toutes les pages d'une liste : un choix qui en dépend ne se fonde jamais sur la première page seule. */
+function useExhaust<T>(list: CursorList<T>): boolean {
+  const { hasMore, loading, error, loadMore } = list;
+  useEffect(() => {
+    if (hasMore && !loading && !error) loadMore();
+  }, [hasMore, loading, error, loadMore]);
+  return !hasMore && !loading && !list.error;
+}
+
 /**
  * Droits et versements ; actions (lot, confirmation, export) masquées sans droit : l'API reste seule juge.
  * Un lot demandé répond `202` : bandeau d'attente, jamais « versé ». Montants toujours ceux de l'API.
@@ -52,17 +61,26 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
     ledger_id: event.ledger_id,
     status: status || undefined,
   });
+  // Tous les versements du grand livre, sans le filtre de statut : un lot mêle des statuts, son rôle exigé dépend
+  // de tous ses bénéficiaires (même clé de requête que `pay` quand le filtre est vide).
+  const allPay = useCursorList<Payout>('listPayouts', { ledger_id: event.ledger_id });
+  const entComplete = useExhaust(ent);
+  const allPayComplete = useExhaust(allPay);
   const kinds = useMemo(() => kindsByParty(ent.items), [ent.items]);
   // Rôle exigé selon le bénéficiaire (ADR-204) : seuls les droits dont la personne tient le rôle se demandent en lot.
-  const requestable = ent.items.filter((e) => payoutGate(roles, [e.party_kind]).ok);
+  const requestable = entComplete
+    ? ent.items.filter((e) => payoutGate(roles, [e.party_kind]).ok)
+    : [];
   const gateReason = (g: PayoutGate) => (g.ok ? null : tg(`payout.gate.${g.reason}`));
-  const lotGate = (p: Payout) =>
-    payoutGate(
-      roles,
-      pay.items
-        .filter((x) => x.approval_request_id === p.approval_request_id)
-        .map((x) => kinds.get(x.beneficiary_party_id)),
-    );
+  const lotGate = (p: Payout): PayoutGate =>
+    !entComplete || !allPayComplete
+      ? { ok: false, reason: 'unknown' }
+      : payoutGate(
+          roles,
+          allPay.items
+            .filter((x) => x.approval_request_id === p.approval_request_id)
+            .map((x) => kinds.get(x.beneficiary_party_id)),
+        );
   const money = (minor: number, currency: string) => <Money minor={minor} currency={currency} />;
 
   return (
@@ -80,14 +98,14 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
               onClick={() => setRequesting(true)}
               disabled={requestable.length === 0}
               aria-describedby={
-                ent.items.length > 0 && requestable.length === 0
+                entComplete && ent.items.length > 0 && requestable.length === 0
                   ? 'payout-request-reason'
                   : undefined
               }
             >
               {tp('request.button')}
             </Button>
-            {ent.items.length > 0 && requestable.length === 0 ? (
+            {entComplete && ent.items.length > 0 && requestable.length === 0 ? (
               <ReasonNote id="payout-request-reason" className="mt-1">
                 {tg('payout.request.none')}
               </ReasonNote>
@@ -212,7 +230,11 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                             {can('confirmPayout') && p.status === 'INITIATED' ? (
                               <ConfirmAction
                                 payout={p}
-                                gate={payoutGate(roles, [kinds.get(p.beneficiary_party_id)])}
+                                gate={
+                                  entComplete
+                                    ? payoutGate(roles, [kinds.get(p.beneficiary_party_id)])
+                                    : { ok: false, reason: 'unknown' }
+                                }
                                 label={tp('confirm.button')}
                                 reason={gateReason}
                                 onClick={() => {
