@@ -143,6 +143,7 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 - **Sert à** : identifiants PSP et secrets de webhooks, **rangés par détenteur des fonds**, jamais partagés entre
   détenteurs (SPEC § 11.1) ; secrets applicatifs (`VENDOR_PIN_SECRET`, `VENDOR_PIN_IDEMPOTENCY_SECRET`,
   `VENDOR_PIN_CALL_KEY`, `IDEMPOTENCY_HMAC_KEY`, `CLAIM_CODE_HMAC_KEY` et sa version `CLAIM_CODE_HMAC_KEY_VERSION`,
+  `CASHIER_CODE_HMAC_KEY` (mission 14m, code d'activation du caissier),
   `ENROLLMENT_CODE_HMAC_KEY`, `CUSTOMER_AUTH_HMAC_KEY` (mission 10a), trousseau de chiffrement des IBAN
   `IBAN_KEYRING` / `IBAN_ACTIVE_KID` (mission 9b)…) et mots de passe des rôles de base.
 - **Mission 12b-1 (27/11/2026) : adaptateur écrit (`AwsSecretsManagerStore`, `apps/api/src/psp/aws/secrets-manager-store.ts`) pour les secrets des PSP, état « conforme à la documentation, à essayer ».** Un secret JSON par configuration PSP, **nom `psp/<holder_party_id>/<nom>`** (le segment après `psp/` est le détenteur des fonds ; un autre détenteur est refusé avant tout appel), valeur :
@@ -283,6 +284,24 @@ mot de passe. L'API ne s'en sert que pour l'e-mail d'essai (`sendOperatorTestEma
 - **Limite d'essais** : 5 par 10 minutes et par prestataire, en mémoire du processus (OP-N275).
 - **Réauthentification** : `setOperatorEmailSettings` et `sendOperatorTestEmail` exigent un jeton d'accès avec `auth_time`
   de moins de 300 s (`401 REAUTH_REQUIRED` sinon, ADR-321) ; vérification réelle avec le Keycloak de démo : OP-N285.
+
+### 2.24 Processus d'envoi `notifier` et SMS du prestataire (`sms.operator`, mission 14m)
+
+Le processus `notifier` envoie les rappels de clôture et les escalades par e-mail (réglages SMTP du prestataire, § 2.23) et par
+SMS (compte SMS réglé par la plateforme, PLT-09). Contenu minimal, sans donnée de festivalier.
+
+| Réglage | Rôle | Particularité |
+|---|---|---|
+| `CASHLESS_NOTIFIER_PASSWORD` | mot de passe du rôle de base `cashless_notifier`, posé par `migrate` | **obligatoire en production** : `migrate` refusé sans lui |
+| `DATABASE_URL_NOTIFIER` | chaîne de connexion du processus `notifier` (jamais celle de l'API ni de la plateforme) | **obligatoire en production** ; défaut local hors production |
+| `NOTIFIER_BACKOFFICE_URL` | adresse du back-office, base du lien des messages (`<url>/<langue>/notifications`) | https seulement ; http local hors production ; sans identifiant |
+| `CASHIER_CODE_HMAC_KEY` | clé de l'empreinte du code d'activation du caissier (HMAC-SHA256 sur `<user_id>:<code>`) | **obligatoire en production**, 32 octets au moins, distincte de la clé de test et des autres secrets HMAC ; lue par l'API (`cashier-code.ts`) |
+| `SMTP_KEYRING`, `SMTP_ACTIVE_KID` | scellent aussi le secret SMS (AAD distincte, ADR-336) ; anneau copié dans le `notifier` (ADR-335) | écart accepté, OP-N305 et OP-N306 ; à lever par la mission d'hébergement |
+
+- **Aucun adaptateur SMS réel (OP-N313, bloque la production)** : seul le faux existe ; en production, tout processus qui charge
+  `SmsModule` (le `notifier` et l'API publique) refuse de démarrer tant que `sms.operator` n'a pas d'essai consigné dans
+  `docs/essais/` et ne figure pas dans `PRODUCTION_ENABLED_SERVICES`. Le fournisseur reste à choisir (porteur).
+- **Livraison « au moins une fois »** (OP-N312), 5 tentatives, langue `fr` seule, lien vers l'écran des notifications (OP-N315).
 
 ## 3. Intervenants externes (pas des services techniques, mais bloquants)
 

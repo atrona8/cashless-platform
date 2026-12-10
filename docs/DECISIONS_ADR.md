@@ -6195,3 +6195,198 @@ Décision du porteur, 9 décembre 2026 (mission 14k `back-office-finition-01M9DC
   propre).
 - **Report.** `PROMPTS-A-ENVOYER.md` (mission 13, recette) et `PRD.md` (mission 14k).
 - **Références.** OP-N300.
+
+## ADR-332 — Back-office, écrans restants (14m) : dix-neuf opérations ajoutées au contrat, `requestWalletUnblock` réservée à `OPERATOR_ADMIN`
+
+Décision du porteur, 10 décembre 2026 (mission 14m `back-office-ecrans-restants-01M9EW0F`, WP01).
+
+Décision du porteur : 10/12/2026 ADR-332
+
+- **Statut** : Acceptée, 10 décembre 2026. **Écart qui élargit des droits** (ajouts de lectures et d'écritures) et **qui en
+  retire un** (`ORGANIZER_ADMIN` perd `requestWalletUnblock` : renforce). Décidés par le porteur avant le code (plan).
+- **Décision.** Dix-neuf opérations ajoutées, en ajouts rétrocompatibles : `createSaleReversalRequest`,
+  `listDeviceSaleReversalRequests` (terminal), `listEventSaleReversalRequests`, `validateSaleReversalRequest`,
+  `refuseSaleReversalRequest`, `listBlockedAppWallets`, `listStaffNotifications`, `getStaffNotificationUnreadCount`,
+  `markStaffNotificationRead`, `getOperatorSmsAccount`, `setOperatorSmsAccount`, `setOperatorSmsAccountState`,
+  `testOperatorSmsAccount`, `listMerchantPayouts`, `listMerchantAdmins`, `getPlatformOverview`,
+  `getEventSuspenseBalance`, `listOperatorAuditEvents`, `resendCashierAccess` ; vingt-cinq schémas ; codes
+  `SMS_SECRET_MISSING` et `SMS_ACCOUNT_NOT_TESTED`. Première mission qui **modifie** un `x-roles` existant :
+  `requestWalletUnblock` passe de `ORGANIZER_ADMIN` à `OPERATOR_ADMIN`, avec réauthentification récente (la SPEC 2.0 §3.4
+  prime ici sur le contrat, par décision du porteur).
+- **Risque.** Voir ADR-333 à ADR-339 et OP-N303 à OP-N312, un par écart. Le contrat lui-même ne porte pas de droit : l'API
+  juge.
+- **Raison.** Écrans sans opération ; contradiction contrat / SPEC 2.0 à lever.
+- **Mission qui le lève.** Aucune (contrat). **Condition de levée.** Sans objet.
+- **Test de borne.** Base de stabilité `tools/contract-stability/contract-baseline.json` (ajouts épinglés un par un, ligne
+  `Décision du porteur`), matrice `x-roles` (`roles.json`), tests figés `apps/api/test/unit/contracts/mission-14m-strip.ts`
+  (liste exacte des ajouts, `x-roles` de `requestWalletUnblock` restauré).
+- **Fichiers à faire relire par une personne** : `tools/contract-stability/contract-baseline.json`, `x-roles/roles.json`.
+- **Report.** `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m).
+- **Références.** OP-N303 à OP-N312.
+
+## ADR-333 — Back-office, écrans restants (14m) : annulation hors délai décidée par un seul superviseur réauthentifié (SUP-08)
+
+Décision du porteur, 10 décembre 2026 (DM `01M9EXA445NS1437Q9VD38E7YN`).
+
+- **Statut** : Acceptée. **Écart qui affaiblit un contrôle** : la validation d'une annulation hors délai ne demande plus la
+  présence du vendeur ni une seconde personne.
+- **Décision.** Le `SUPERVISOR` de portée `EVENT`, réauthentifié (moins de 300 s), valide ou refuse, sans plafond de montant ;
+  la demande vient du terminal de la vente, en ligne ; nouveau mode `SUPERVISOR_REQUEST` de `assert_reversible`.
+- **Risque (OP-N303).** Un jeton de superviseur volé ou un superviseur malveillant annule des ventes anciennes sans
+  contre-validation ; borné par la réauthentification, l'inverse exact, la portée `EVENT`, le refus hors `LIVE` et `CLOSING`,
+  l'audit.
+- **Raison.** Geste d'argent quotidien en événement. **Mission qui le lève.** Aucune : écart accepté. **Condition de levée.**
+  Plafond ou seconde validation décidés par le porteur (décision du 09/12/2026 : une seule personne du personnel,
+  réauthentifiée, confirmée le 10/12/2026).
+- **Test de borne.** Intégration `apps/api/test/integration/sale-reversal-requests/sale-reversal-requests.spec.ts` (seul un
+  `SUPERVISOR` de portée `EVENT`, réauthentifié, valide ; refus hors `LIVE` et `CLOSING`) ; pgTAP
+  `packages/ledger-sql/tests/tests_14m_reversal_requests.sql` et `tests_14m_rights.sql`.
+- **Fichiers à faire relire** : migration `0116`, `assert_reversible`, `post-roles.sql` § 22.
+- **Report.** `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14m). **Références.** OP-N303.
+
+## ADR-334 — Back-office, écrans restants (14m) : déblocage d'un portefeuille par deux `OPERATOR_ADMIN` (OPE-14)
+
+Décision du porteur, 9 et 10 décembre 2026.
+
+- **Statut** : Acceptée. **Retrait d'un droit (renforce)** ; contredit le contrat précédent, aligne la SPEC 2.0 §3.4.
+- **Décision.** `WALLET_UNBLOCK` : demande et approbation par deux `OPERATOR_ADMIN` distincts ; `ORGANIZER_ADMIN` refusé
+  (API et base) ; réauthentification sur la demande ; `unblock_wallet` révisée.
+- **Risque (OP-N304).** Les tests et écrans figés sur `ORGANIZER_ADMIN` cassent ; règles recopiées par l'écran (garde de
+  dérive WP14). Aucun droit élargi.
+- **Mission qui le lève.** Sans objet (renforcement). **Test de borne.** `ORGANIZER_ADMIN` refusé (API et base), deux personnes
+  distinctes : `apps/api/test/integration/chargebacks/wallet-unblock.spec.ts` et pgTAP `tests_14m_rights.sql`.
+- **Fichiers à faire relire** : `unblock_wallet`, `post-roles.sql` § 22. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
+  **Références.** OP-N304.
+
+## ADR-335 — Back-office, écrans restants (14m) : processus d'envoi `notifier`, anneau de clés copié, SMS comme canal (COM-08) ; modifie ADR-306
+
+Décision du porteur, 10 décembre 2026 (DM `01M9EXABEQ3YXAM8KMXB6S9DAR`).
+
+- **Statut** : Acceptée. **Secret plus exposé** (anneau de clés SMTP/SMS copié dans un second processus) et **écart à la
+  SPEC 2.0** (le SMS n'est pas un canal des rappels dans ADR-306).
+- **Décision.** Nouveau processus `notifier`, rôle de base `cashless_notifier` limité à `ops_claim_deliveries` et
+  `ops_finish_delivery` ; livraison « au moins une fois », 5 tentatives ; canaux cloche, e-mail, SMS ; contenu minimal sans
+  donnée de festivalier.
+- **Risque (OP-N305, OP-N308).** Une compromission du processus `notifier` expose les secrets d'envoi (SMTP, SMS) de tous
+  les prestataires ; le SMS sort vers des numéros du personnel.
+- **Mission qui le lève.** À proposer (KMS pour les secrets d'envoi, comme ADR-322). **Condition de levée.** Secrets scellés
+  par un KMS ; anneau retiré du processus.
+- **Test de borne.** `notifier` n'importe ni `kms/` ni `PlatformTx` :
+  `apps/api/test/unit/notifier/notifier-architecture.spec.ts` ; son rôle de base n'a que ses fonctions :
+  `apps/api/test/integration/notifier/dispatch.spec.ts` ; contenu des messages sans donnée de festivalier :
+  `apps/api/test/unit/notifier/messages.spec.ts`.
+- **Complément (WP15, renforcement sans dette).** Le rôle `cashless_notifier` a un mot de passe géré
+  (`CASHLESS_NOTIFIER_PASSWORD`, `migrate` refusé en production sans lui ; `DATABASE_URL_NOTIFIER` obligatoire en
+  production) : `apps/api/test/integration/transverse/migrate-notifier-password.spec.ts`,
+  `apps/api/test/unit/notifier/notifier-production.spec.ts`. Migration `0121` : le rappel suit toutes les conditions de
+  `set_event_status`, un bail expiré à la 5e tentative passe en `FAILED`. Limites : livraison « au moins une fois »
+  (OP-N312), lien vers l'écran des notifications et langue `fr` seule (OP-N315, ADR-340).
+- **Fichiers à faire relire** : `notifier/`, `0119_notifier.sql`, `roles.sql`, `post-roles.sql` § 22. **Report.**
+  `PROMPTS-A-ENVOYER.md`, `PRD.md`. **Références.** OP-N305, OP-N308, OP-N312.
+
+## ADR-336 — Back-office, écrans restants (14m) : compte SMS réglé par la plateforme, secret scellé par l'anneau SMTP (PLT-09) ; modifie ADR-288
+
+Décision du porteur, 10 décembre 2026.
+
+- **Statut** : Acceptée. **Écart à la SPEC** (ADR-288 : compte enregistré par le prestataire) et **même dette qu'ADR-322**
+  (secret scellé par un anneau, pas de KMS).
+- **Décision.** Seul `PLATFORM_ADMIN` écrit le compte SMS (fournisseur en liste fermée, URL fixe), réauthentifié ; activer
+  exige un essai réussi sur la version courante ; secret scellé avec une AAD distincte de celle du SMTP.
+- **Risque (OP-N306, OP-N307).** Anneau compromis : secrets SMS lisibles ; le prestataire ne contrôle pas son compte.
+- **Mission qui le lève.** À proposer (KMS, adaptateur réel). **Condition de levée.** Secrets d'envoi scellés par un KMS ;
+  adaptateur réel essayé (OP-N313).
+- **Test de borne.** Enveloppe SMS refusée par le coffre SMTP et inversement ; aucun import `kms/` :
+  `apps/api/test/unit/operator-settings/sms/sms-vault.spec.ts` ; seul `PLATFORM_ADMIN` écrit, réauthentifié, secret jamais
+  rendu : `apps/api/test/integration/operator-settings/sms/sms-account.spec.ts`.
+- **Complément (WP15).** Le renforcement prévu à WP02 (SELECT de `secret_sealed` restreint par colonnes pour
+  `cashless_platform`) est **non applicable** : l'API relit le secret scellé pour l'essai. Le coffre SMS partage l'anneau
+  `SMTP_KEYRING` (AAD distincte). Limites de l'essai (envoi sous verrou de ligne, `SmsVaultError` en 500) : OP-N314,
+  ADR-340.
+- **Fichiers à faire relire** : `operator-settings/sms/sms-vault.ts`. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
+  **Références.** OP-N306, OP-N307.
+
+## ADR-337 — Back-office, écrans restants (14m) : lecture de l'audit d'un prestataire par la plateforme (COM-06)
+
+Décision du porteur, 10 décembre 2026 (DM `01M9EXAT1K2B0NP4XG9ETFQ31Z`).
+
+- **Statut** : Acceptée. **Élargit un droit** : la plateforme lit les lignes d'audit d'un prestataire.
+- **Décision.** `listOperatorAuditEvents` : motif obligatoire en en-tête `X-Audit-Reason`, réauthentification, trace
+  `AUDIT_READ_BY_PLATFORM` dans la chaîne du prestataire, libellé « Plateforme ».
+- **Risque (OP-N309).** La trace est imposée par le code, non par la base ; une lecture directe par un autre chemin ne la
+  produirait pas.
+- **Mission qui le lève.** Aucune : écart accepté. **Condition de levée.** Trace imposée par la base (mission P).
+- **Test de borne.** Sans motif `422`, sans réauthentification `401`, jamais sans trace (la lecture échoue si la trace ne
+  s'écrit pas) : `apps/api/test/integration/audit/operator-audit-read.spec.ts`.
+- **Fichiers à faire relire** : `audit/operator-audit-read.*`. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
+  **Références.** OP-N309.
+
+## ADR-338 — Back-office, écrans restants (14m) : lectures du commerçant, de l'organisateur et file SUP-08
+
+Décision du porteur, 9 et 10 décembre 2026.
+
+- **Statut** : Acceptée. **Élargit des lectures.**
+- **Décision.** `listMerchantPayouts` et `listMerchantAdmins` (`MERCHANT_ADMIN`, son commerçant, sans IBAN ni contact) ;
+  `getEventSuspenseBalance` (`ORGANIZER_ADMIN`, `OPERATOR_ADMIN`) ; `listEventSaleReversalRequests` lue aussi par
+  `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` ; `getPlatformOverview` (agrégats, sans donnée nominative).
+- **Risque (OP-N310).** Une erreur de portée expose les versements, les administrateurs d'un autre commerçant ou le solde
+  d'un autre événement.
+- **Mission qui le lève.** Aucune. **Condition de levée.** Sans objet (lectures bornées).
+- **Test de borne.** Autre commerçant `404` ; aucun IBAN, aucun contact :
+  `apps/api/test/integration/merchants-14m/merchant-reads.spec.ts` ; solde et agrégats :
+  `apps/api/test/integration/anomalies/suspense-balance.spec.ts`,
+  `apps/api/test/integration/platform-overview/platform-overview.spec.ts` ; cas d'isolement par opération dans
+  `apps/api/test/integration/end-to-end/backoffice-isolation-cases/lectures-14m.cases.ts` et
+  `apps/api/test/integration/end-to-end/x-roles-cases/lectures-14m.cases.ts`.
+- **Fichiers à faire relire** : `organization/platform/platform-overview.*`. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
+  **Références.** OP-N310.
+
+## ADR-339 — Back-office, écrans restants (14m) : code d'activation du caissier, émission seule (ORG-12)
+
+Décision du porteur, 10 décembre 2026 (DM `01M9EX9WSGANQ39G838PMAC0CB`).
+
+- **Statut** : Acceptée. **Secret d'authentification nouveau.**
+- **Décision.** `resendCashierAccess` : 8 chiffres (`crypto.randomInt`), 72 h, empreinte HMAC-SHA256 à clé dédiée
+  `CASHIER_CODE_HMAC_KEY` hors base, route `transient`, réauthentification, `ORGANIZER_ADMIN` seul ; émettre annule le
+  précédent. L'activation, le PIN et la session du personnel restent à la mission E.
+- **Risque (OP-N311).** Code fuité (journaux, audit, réponse rejouée) ; clé HMAC mal gardée.
+- **Mission qui le lève.** Mission E (activation). **Condition de levée.** Activation, PIN et session livrés avec recherche
+  par `user_id`, comparaison à temps constant et limite d'essais en base.
+- **Test de borne.** Code absent des journaux, de l'audit, des réponses rejouées ; garde de démarrage de la clé :
+  `apps/api/test/integration/identity/cashier-access.spec.ts`.
+- **Complément (WP15, renforcement sans dette).** L'empreinte est liée à la personne : HMAC-SHA256(clé, `<user_id>:<code>`),
+  donc deux caissiers au même code ont des empreintes différentes (`identity/cashier-access/cashier-code.ts`). Aucune
+  limite d'essais n'est codée en 14m (émission seule). **Reporté à la mission E** (`PROMPTS-A-ENVOYER.md`, `PRD.md`) :
+  chercher le code ouvert par `user_id` (jamais par empreinte seule), comparer à temps constant, limiter les essais en base
+  (`attempts`), un seul code ouvert de 72 h. Nouvelle variable `CASHIER_CODE_HMAC_KEY` : démarrage refusé en production si
+  absente, de moins de 32 octets, égale à la clé de test ou à un autre secret HMAC.
+- **Fichiers à faire relire** : `identity/cashier-access/*`. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
+  **Références.** OP-N311.
+
+## ADR-340 — Back-office, écrans restants (14m) : adaptateur SMS réel absent, limites du coffre SMS, limites du `notifier`
+
+Constats des relectures de WP06, WP07 et WP09, consignés par WP15 (10 décembre 2026) ; à soumettre au porteur avec le rapport
+de la mission (OP-N313 bloque la production).
+
+- **Statut** : Acceptée comme limite constatée (aucun droit élargi) ; **faux gardé plus longtemps que prévu** pour l'adaptateur
+  SMS : il n'y en a pas de réel dans la mission (règle 2 : le faux est refusé en production, et un test le prouve).
+- **Décision.** Pas d'adaptateur SMS réel dans la 14m ; le coffre SMS reste sur l'anneau `SMTP_KEYRING` ; l'essai SMS s'envoie
+  dans la transaction qui tient le verrou de ligne ; `SmsVaultError` rend un 500 générique ; la livraison est « au moins
+  une fois » ; le lien des messages mène à l'écran des notifications ; la langue est `fr`.
+- **Risque (OP-N313, OP-N314, OP-N315).** Sans adaptateur réel, **tout processus qui charge `SmsModule`, API publique
+  comprise, refuse de démarrer en production** : la mise en production est impossible tant que OP-N313 n'est pas levé. Le
+  SELECT de `secret_sealed` n'est pas restreint par colonnes (secret seulement scellé, jamais rendu). L'envoi sous
+  verrou peut tenir une ligne longtemps avec un fournisseur lent. Un doublon de message est possible (OP-N312).
+- **Raison.** Fournisseur non choisi par le porteur ; l'essai doit ouvrir le secret pour l'envoyer.
+- **Mission qui le lève.** Mission d'hébergement (KMS, adaptateur réel) pour OP-N313 et OP-N314 ; mission à proposer
+  (événement sur la livraison, préférence de langue) pour OP-N315. **Condition de levée.** Fournisseur choisi, adaptateur
+  essayé avec compte rendu consigné, `sms.operator` ajouté à `PRODUCTION_ENABLED_SERVICES` par une PR relue ; ouverture du
+  secret par une fonction `SECURITY DEFINER` ; envoi hors verrou.
+- **Test de borne.** Faux SMS refusé en production, adaptateur réel refusé sans essai consigné :
+  `apps/api/test/unit/notifier/notifier-production.spec.ts` ; coffre :
+  `apps/api/test/unit/operator-settings/sms/sms-vault.spec.ts` ; limites du dépôt (SELECT du secret, envoi sous verrou,
+  aucun adaptateur réel, `sms.operator` hors liste) : `apps/api/test/integration/invariants-cloture/consignation-14m.spec.ts`.
+- **Renforcements faits, sans dette** : mot de passe géré de `cashless_notifier` (ADR-335) ; migration `0121` ; empreinte du
+  code du caissier liée à la personne (ADR-339).
+- **Fichiers à faire relire** : `operator-settings/sms/sms-account.repository.ts`, `sms-account.service.ts`, `sms-vault.ts`,
+  `migrations/0121_reminders_fixes.sql`, `packages/ledger-sql/src/migrate.ts`. **Report.** `PROMPTS-A-ENVOYER.md`,
+  `PRD.md`. **Références.** OP-N313, OP-N314, OP-N315.

@@ -1218,6 +1218,16 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission E — Personnel et droits (SPEC 2.0)
 
+> **Hérité de la 14m (10/12/2026, OP-N311, ADR-339)** : le code d'activation du caissier est **émis** par la 14m
+> (`resendCashierAccess`, 8 chiffres, 72 h, empreinte HMAC-SHA256(clé `CASHIER_CODE_HMAC_KEY`, `<user_id>:<code>`), un seul code
+> ouvert, `cashier_activation_code`) ; **l'activation, le PIN et la session du personnel sont à cette mission**. À son
+> plan : (1) chercher le code ouvert **par `user_id`**, jamais par empreinte seule ; (2) recalculer l'empreinte et la
+> comparer **à temps constant** ; (3) **limiter les essais en base** (colonne `attempts`) : **aucune limite d'essais n'est
+> codée en 14m** ; (4) un seul code ouvert de 72 h, l'émission annule le précédent ; (5) reprendre `cashierCodeHash`
+> (`identity/cashier-access/cashier-code.ts`) et la garde de démarrage de la clé ; (6) la réauthentification d'`resendCashierAccess`
+> (OP-N277) reste. Test de borne de l'émission : `apps/api/test/integration/identity/cashier-access.spec.ts`.
+
+
 > **Hérité de la 14f (plan du 07/12/2026)** : `createUser` ne rend aucun code d'activation ; l'écran ORG-12 « Nouveau caissier : code d'activation » reste « partiel » (création et rôle seulement). Le code d'activation à affichage unique (jamais journalisé, ni dans l'adresse, ni dans le stockage du navigateur) est à servir avec la connexion du personnel, puis l'écran à compléter.
 
 > Dépend de : Étape 0. **Prioritaire (décision du porteur du 02/12/2026)** : lancée avant J et C, en parallèle du back-office
@@ -1286,6 +1296,12 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
+
+> **Hérité de la 14m (10/12/2026, OP-N304, ADR-334)** : OPE-12 (liaisons et remboursements de l'app) reste à cette mission ;
+> la 14m ne livre que le déblocage à deux `OPERATOR_ADMIN` des portefeuilles bloqués de l'app (`listBlockedAppWallets`,
+> `requestWalletUnblock`, `ORGANIZER_ADMIN` écarté). **Les portefeuilles hors événement** (grand livre de l'app) arrivent ici :
+> le balayage des gardes de rôle, les écrans et les tests figés sur le déblocage (`wallet-unblock.spec.ts`) s'étendent
+> à eux sans rouvrir le droit à `ORGANIZER_ADMIN`.
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VN2K87QJVVQV7B0BMMCC` et `01M985VWF4Z94YNTKVV65W04TC`)** : la 14f livre `customer_app_mode` au catalogue des réglages (niveau `OPERATOR`, défaut `NONE`, plafond lu dans `jurisdiction_profile.rules.app_modes_allowed`, `NONE` seul en production) sans aucun contrôle d'usage, et un écran OPE-12 « partiel » lu sur `psp_topup` `CUSTOMER` et les anomalies `PSP_TOPUP_NOT_CREDITED`. Reste à H : contrôles d'usage (`APP_USE_NOT_ALLOWED`), `app_load_allowed` et `app_qr_allowed` par événement, défaut « le plus large permis par le pays » (SPEC 2.0 cible §17, au lieu de `NONE`), `app_modes_allowed` au profil du pays, liaisons et comptes `L-APP` dans `getOperatorAppLedger` (ajout rétrocompatible), « Noter le remboursement », arrêté mensuel.
 
@@ -1871,6 +1887,19 @@ vendeurs et le catalogue : la mission les ajoute.
 > porteur, `x-roles`), cinq langues sans dette (aucun fichier de dette depuis la 14k), listes de choix, inventaire des champs,
 > accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code.
 
+> **Consigné par WP15 (10/12/2026, règle 3)** : écarts **OP-N303 à OP-N312** (ADR-332 à ADR-339, WP01 : OP-N303 SUP-08,
+> OP-N304 OPE-14, OP-N305 et OP-N308 `notifier` et SMS, OP-N306 et OP-N307 compte SMS, OP-N309 audit, OP-N310 lectures,
+> OP-N311 code du caissier, OP-N312 livraison) et **OP-N313 à OP-N315** (ADR-340) ; tests de borne cités dans chaque ADR et vérifiés par
+> `apps/api/test/integration/invariants-cloture/consignation-14m.spec.ts`. **Point ouvert bloquant pour la production
+> (OP-N313)** : aucun adaptateur SMS réel, donc tout processus qui charge `SmsModule` (le `notifier` et l'API publique)
+> refuse de démarrer en production. Décisions : SUP-08 par une seule personne du personnel réauthentifiée (09/12, OP-N303,
+> ADR-333) ; OPE-14 à deux `OPERATOR_ADMIN` (OP-N304, ADR-334). Limites : livraison « au moins une fois » (OP-N312), lien
+> vers l'écran des notifications et langue `fr` seule (OP-N315), SELECT de `secret_sealed` non restreint et essai SMS sous
+> verrou de ligne (OP-N314). Renforcements faits, sans dette : mot de passe géré de `cashless_notifier`, migration `0121`,
+> empreinte du code du caissier liée à la personne. Variables de déploiement nouvelles : `CASHIER_CODE_HMAC_KEY`,
+> `CASHLESS_NOTIFIER_PASSWORD`, `DATABASE_URL_NOTIFIER`, `NOTIFIER_BACKOFFICE_URL` (`docs/SERVICES-EXTERNES.md` § 2.24,
+> `.github/CI.md`).
+
 - [x] /spec-kitty.specify (10/12/2026, `back-office-ecrans-restants-01M9EW0F`, branche `feat/back-office-ecrans-restants`, points 8 et 9 ajoutés) Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
   clôture et escalades seulement, cloche du back-office (liste, lu ou non lu par personne) plus e-mail et SMS, deux
   opérations au contrat (lecture des notifications de la personne, marquage lu), e-mail par les réglages d'e-mail du
@@ -1911,6 +1940,18 @@ vendeurs et le catalogue : la mission les ajoute.
 > et consigner dans `docs/essais/`.
 
 > **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
+
+> **Hérité de la 14m (10/12/2026, ADR-335, ADR-336, ADR-340 ; OP-N305, OP-N306, OP-N312 à OP-N315)** : **mission d'hébergement** :
+> (1) l'anneau de clés `SMTP_KEYRING` est copié dans le processus `notifier` et scelle aussi le secret SMS (OP-N305,
+> OP-N306) : secrets d'envoi sous KMS, anneau retiré du processus public et du `notifier`, SELECT de `secret_sealed` restreint
+> par une fonction `SECURITY DEFINER` d'ouverture (OP-N314) ; (2) variables de déploiement nouvelles à poser :
+> `CASHIER_CODE_HMAC_KEY` (32 octets au moins, distincte des autres secrets HMAC), `CASHLESS_NOTIFIER_PASSWORD` (`migrate`
+> refusé en production sans lui), `DATABASE_URL_NOTIFIER` (obligatoire en production), `NOTIFIER_BACKOFFICE_URL` (https) ;
+> (3) processus `notifier` à lancer. **Mission de recette** : **OP-N313 bloque la production** (aucun adaptateur SMS réel : le
+> `notifier` et l'API publique refusent de démarrer en production tant que `sms.operator` n'a pas d'essai consigné) : choisir
+> le fournisseur, essayer l'adaptateur, consigner `docs/essais/sms.operator.json`, puis ajouter `sms.operator` à
+> `PRODUCTION_ENABLED_SERVICES` ; relecture native des cinq langues du back-office ; livraison « au moins une fois » (OP-N312)
+> et lien des messages vers l'écran des notifications avec langue `fr` seule (OP-N315) à vérifier.
 
 > **Hérité de la 14b (04/12/2026, ADR-317, OP-N246 ; décision du porteur du 04/12/2026 : bloquent la production)** :
 > (1) adresse du client du back-office dépendante du proxy : topologie du proxy fixée, `BO_TRUSTED_PROXY_HOPS` réglé et

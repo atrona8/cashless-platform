@@ -124,6 +124,7 @@ SELECT results_eq(
            ('currency_exponent','SELECT'),
            ('fee_rule','INSERT'), ('fee_rule','SELECT'),
            ('jurisdiction_profile','INSERT'), ('jurisdiction_profile','SELECT'),
+           ('operator_sms_account','INSERT'), ('operator_sms_account','SELECT'),   -- mission 14m, ADR-336
            ('party','INSERT'), ('party','SELECT'),
            ('role_assignment','SELECT'),
            ('royalty_contest_delay','INSERT'), ('royalty_contest_delay','SELECT'), ('royalty_line','SELECT')$$,   -- mission 14i, ADR-328
@@ -138,6 +139,11 @@ SELECT results_eq(
   $$VALUES ('approval_request','executed_tx_id'), ('approval_request','failure_code'), ('approval_request','failure_reason'),
            ('approval_request','result'), ('approval_request','status'),
            ('fee_rule','valid_to'),
+           ('operator_sms_account','active'), ('operator_sms_account','config_version'), ('operator_sms_account','last_test_at'),
+           ('operator_sms_account','last_test_config_version'), ('operator_sms_account','last_test_failure_code'),
+           ('operator_sms_account','last_test_ok'), ('operator_sms_account','provider'), ('operator_sms_account','recent_test_at'),
+           ('operator_sms_account','secret_sealed'), ('operator_sms_account','secret_set_at'), ('operator_sms_account','sender_id'),
+           ('operator_sms_account','updated_at'), ('operator_sms_account','updated_by'),   -- mission 14m, ADR-336 (operator_id exclu)
            ('party','country_code'), ('party','legal_name'), ('party','tax_id'),
            ('royalty_contest_delay','days'), ('royalty_contest_delay','updated_at'),
            ('royalty_contest_delay','updated_by')$$,   -- mission 14i, ADR-328
@@ -179,8 +185,8 @@ SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_app}' 
   'politiques restrictives du rôle applicatif : contrat, version de configuration, règle de frais (insertion, fermeture)');
 SELECT is((SELECT count(*)::int FROM pg_policies WHERE policyname LIKE 'app\_no\_%' AND roles <> '{cashless_app}'), 0,
   'politiques app_no_* : toutes réservées à cashless_app');
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_platform}'), 62,
-  'politiques du rôle de la plateforme : 8 tables en lecture et écriture (6 chacune), 3 en lecture seule (2 chacune), closed_day avec suppression (+2) (mission 14i, ADR-328)');
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_platform}'), 68,
+  'politiques du rôle de la plateforme : 8 tables en lecture et écriture (6 chacune), 3 en lecture seule (2 chacune), closed_day avec suppression (+2) (mission 14i, ADR-328), operator_sms_account sans suppression (+6) (mission 14m, ADR-336)');
 
 -- 3. Rôle applicatif, session du prestataire A : aucune écriture de plateforme --------------------------------------
 SET LOCAL SESSION AUTHORIZATION cashless_app;

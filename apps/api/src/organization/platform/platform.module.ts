@@ -13,6 +13,8 @@ import { OperatorsController } from './operators.controller';
 import { OperatorsService } from './operators.service';
 import { PlatformLedgerController } from './platform-ledger.controller';
 import { PlatformLedgerService } from './platform-ledger.service';
+import { PlatformOverviewController } from './platform-overview.controller';
+import { PlatformOverviewService } from './platform-overview.service';
 import { PlatformAccess } from './platform-access';
 import { PlatformApprovalActions } from './platform-approval-actions';
 
@@ -24,12 +26,14 @@ import { PlatformApprovalActions } from './platform-approval-actions';
     OperatorsController,
     PlatformConfigController,
     PlatformLedgerController,
+    PlatformOverviewController,
   ],
   providers: [
     AuditReadService,
     IdentitySettingsService,
     PlatformAccess,
     PlatformLedgerService,
+    PlatformOverviewService,
     OperatorsService,
     JurisdictionService,
     PlatformApprovalActions,

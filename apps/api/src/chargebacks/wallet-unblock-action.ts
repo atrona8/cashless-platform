@@ -1,8 +1,8 @@
-// Action à deux personnes `WALLET_UNBLOCK` (mission 6, lot WP13, T067 ; FR-028 ; ADR-74) : `ORGANIZER_ADMIN` seul, auteur
-// et valideur distincts. Ne débloque qu'un portefeuille bloqué par une contestation (au moins une ligne
+// Action à deux personnes `WALLET_UNBLOCK` (mission 6, lot WP13, T067 ; FR-028 ; ADR-74) : `OPERATOR_ADMIN` seul depuis
+// la mission 14m (WP04, OPE-14, ADR-334 ; avant : `ORGANIZER_ADMIN`), auteur et valideur distincts. Ne débloque qu'un portefeuille bloqué par une contestation (au moins une ligne
 // `psp_chargeback` avec `wallet_blocked`) ; un portefeuille bloqué aussi pour une autre cause (perte, fraude, avant ou
-// après la contestation : `wallet.other_block`, 0042) n'est jamais débloqué par cette voie. La base revérifie tout à l'exécution (`unblock_wallet` : demande approuvée, deux
-// `ORGANIZER_ADMIN` actifs, postérieure au dernier blocage).
+// après la contestation : `wallet.other_block`, 0042) n'est jamais débloqué par cette voie. La base revérifie tout à l'exécution (`unblock_wallet`, 0117 : demande approuvée, deux
+// `OPERATOR_ADMIN` actifs du prestataire, postérieure au dernier blocage).
 import { Injectable } from '@nestjs/common';
 import { ApprovalActionRegistry, type ApprovalActionDefinition } from '../approval/action-registry';
 import type { ApprovalRequestDto } from '../approval/approval.mapper';
@@ -16,7 +16,7 @@ import type { StaffRole } from '../identity/roles.decorator';
 import { isUuid, notFound, unprocessable } from '../organization/platform/platform.dto';
 
 /** Rôle unique du déblocage (FR-028) : test de bornage. */
-export const WALLET_UNBLOCK_ROLE: StaffRole = 'ORGANIZER_ADMIN';
+export const WALLET_UNBLOCK_ROLE: StaffRole = 'OPERATOR_ADMIN';
 
 export interface WalletUnblockPayload {
   wallet_id: string;

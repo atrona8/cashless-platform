@@ -5055,13 +5055,15 @@ paths:
     post:
       tags: [Approbations]
       operationId: requestWalletUnblock
-      x-roles: [ORGANIZER_ADMIN]
+      x-roles: [OPERATOR_ADMIN]
       summary: Demander le déblocage d'un portefeuille (deux personnes)
       description: |
-        Rôle `ORGANIZER_ADMIN` seul. Action `WALLET_UNBLOCK`, charge `{wallet_id}`. Débloque un portefeuille
+        Rôle `OPERATOR_ADMIN` seul (décision du porteur du 10/12/2026, ADR-332, SPEC 2.0 §3.4) : `ORGANIZER_ADMIN` n'a plus ce
+        droit. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`,
+        avant tout effet. Action `WALLET_UNBLOCK`, charge `{wallet_id}`. Débloque un portefeuille
         bloqué par une contestation. Portefeuille non bloqué par une contestation : `409 CONFLICT_STATE`.
         Opération à deux personnes du back-office (ADR-74) : l'appel crée une demande d'approbation (`PENDING`) et
-        répond `202` ; rien n'est exécuté. Une autre personne (≠ auteur) l'approuve par `approveApprovalRequest`,
+        répond `202` ; rien n'est exécuté. Un autre `OPERATOR_ADMIN` du prestataire (≠ auteur) l'approuve par `approveApprovalRequest`,
         qui exécute l'action une seule fois. Ni l'événement ni le prestataire ne viennent du corps : ils sont lus
         en base. Portefeuille d'un autre prestataire : `404`.
       security:
@@ -13571,6 +13573,852 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  # ------------------------------------------------ Back-office, écrans restants (mission 14m)
+  /device/sale-reversal-requests:
+    post:
+      tags: [Terminaux]
+      operationId: createSaleReversalRequest
+      x-roles: [DEVICE]
+      x-process: public
+      summary: Demander l'annulation d'une vente hors délai (terminal)
+      description: |
+        Le terminal demande, en ligne, l'annulation d'une vente de son point de vente dont le délai d'annulation est passé
+        (SUP-08, ADR-333) : `transaction_id` (la vente), `reason` (liste fermée), `note` facultative de 140 caractères au
+        plus, `vendor_session_id` (session de vendeur ouverte sur ce terminal ; absent ou invalide :
+        `409 VENDOR_SESSION_INVALID`). Aucune demande hors ligne. Le terminal ne passe jamais l'identifiant de la demande, du
+        vendeur, du montant ni du superviseur : ils sont lus en base. La demande reste `PENDING` jusqu'à la décision d'un
+        `SUPERVISOR` de l'événement.
+        Refus : vente d'un autre terminal ou d'un autre prestataire (`404` neutre) ; vente déjà annulée (`409 ALREADY_REVERSED`) ;
+        demande déjà en attente pour cette vente (`409 CONFLICT_STATE`) ; événement qui n'est pas `LIVE`
+        (`409 EVENT_CLOSING`) ; vente non annulable (`409 REVERSAL_NOT_ALLOWED`) ; corps invalide (`422 VALIDATION_FAILED`).
+        `Idempotency-Key` : UUID (portée `device:<device_id>:`), réponse non conservée. Aucun secret ni coordonnée de
+        festivalier dans la réponse.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleReversalRequestCreate'
+      responses:
+        '201':
+          description: Demande créée.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReversalRequestDeviceView'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    get:
+      tags: [Terminaux]
+      operationId: listDeviceSaleReversalRequests
+      x-roles: [DEVICE]
+      x-process: public
+      summary: Lister les demandes d'annulation du terminal
+      description: |
+        Demandes d'annulation hors délai faites depuis ce terminal, de la plus récente à la plus ancienne, avec leur état,
+        le motif de refus et le nom du superviseur qui a décidé (aucun autre identifiant de personne ne sort vers le terminal).
+        Filtres facultatifs `status` et `transaction_id`. Pagination par curseur ; curseur ou filtre invalide :
+        `422 VALIDATION_FAILED`.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: status
+          in: query
+          required: false
+          description: Ne rendre que les demandes de cet état.
+          schema:
+            $ref: '#/components/schemas/SaleReversalRequestStatus'
+        - name: transaction_id
+          in: query
+          required: false
+          description: Ne rendre que les demandes visant cette vente.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Page de demandes.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReversalRequestDevicePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /events/{event_id}/sale-reversal-requests:
+    get:
+      tags: [Événements]
+      operationId: listEventSaleReversalRequests
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR]
+      x-process: public
+      summary: Lister les demandes d'annulation hors délai d'un événement (back-office)
+      description: |
+        File des demandes d'annulation d'un événement (SUP-08), les `PENDING` d'abord (la plus ancienne en tête), puis les
+        décidées les plus récentes. Rôles : `SUPERVISOR` de l'événement de son rattachement `EVENT` ; `ORGANIZER_ADMIN` de
+        l'organisateur ; `OPERATOR_ADMIN` du prestataire. Événement hors du périmètre : `404` neutre. Filtre facultatif
+        `status`. Pagination par curseur ; curseur ou filtre invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: status
+          in: query
+          required: false
+          description: Ne rendre que les demandes de cet état.
+          schema:
+            $ref: '#/components/schemas/SaleReversalRequestStatus'
+      responses:
+        '200':
+          description: Page de demandes.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReversalRequestPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /sale-reversal-requests/{request_id}/validate:
+    post:
+      tags: [Événements]
+      operationId: validateSaleReversalRequest
+      x-roles: [SUPERVISOR]
+      x-process: public
+      summary: Valider une demande d'annulation hors délai (superviseur)
+      description: |
+        Le `SUPERVISOR` de l'événement (rattachement `EVENT` seul) valide la demande `PENDING` : l'écriture d'annulation liée
+        à la vente (inverse exact, une seule fois) est passée dans la même transaction (SUP-08, ADR-333). Sans plafond de
+        montant : écart consigné (OP-N303). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet.
+        Demande déjà décidée : `409 CONFLICT_STATE` ; vente déjà annulée : `409 ALREADY_REVERSED` ; événement qui n'est plus
+        `LIVE` ni `CLOSING` : `409 EVENT_CLOSING` ; annulation refusée par la base : `409 REVERSAL_NOT_ALLOWED`. Demande hors du
+        périmètre ou inconnue : `404` neutre. Journalisé (`SALE_REVERSAL_VALIDATED`).
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          description: Demande d'annulation de l'événement du rattachement de la personne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Demande validée.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReversalRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /sale-reversal-requests/{request_id}/refuse:
+    post:
+      tags: [Événements]
+      operationId: refuseSaleReversalRequest
+      x-roles: [SUPERVISOR]
+      x-process: public
+      summary: Refuser une demande d'annulation hors délai (superviseur)
+      description: |
+        Le `SUPERVISOR` de l'événement (rattachement `EVENT` seul) refuse la demande `PENDING` avec un motif de 10 à 200
+        caractères, que le terminal affiche. Rien n'est écrit au grand livre. Demande déjà décidée : `409 CONFLICT_STATE`. Motif
+        absent ou hors bornes : `422 VALIDATION_FAILED`. Demande hors du périmètre ou inconnue : `404` neutre. Journalisé
+        (`SALE_REVERSAL_REFUSED`).
+      parameters:
+        - name: request_id
+          in: path
+          required: true
+          description: Demande d'annulation de l'événement du rattachement de la personne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleReversalRefusal'
+      responses:
+        '200':
+          description: Demande refusée.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleReversalRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /operators/{operator_id}/blocked-wallets:
+    get:
+      tags: [Approbations]
+      operationId: listBlockedAppWallets
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Lister les portefeuilles de l'app bloqués (back-office)
+      description: |
+        Portefeuilles d'événement bloqués par une contestation de paiement, non débloqués, avec la cause, la date du blocage,
+        le nombre et le montant des contestations, et la demande de déblocage en attente s'il y en a une (OPE-14). Rôle :
+        `OPERATOR_ADMIN` du prestataire ; un autre prestataire : `404` neutre. Le déblocage passe par `requestWalletUnblock`
+        (deux `OPERATOR_ADMIN` distincts). Aucun numéro de téléphone ni coordonnée de festivalier. Pagination par curseur ;
+        curseur invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de portefeuilles bloqués.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockedAppWalletPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /staff/me/notifications:
+    get:
+      tags: [Personnes]
+      operationId: listStaffNotifications
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Lister les notifications de la personne connectée (cloche du back-office)
+      description: |
+        Rappels de clôture et escalades adressés à la personne connectée (COM-08), du plus récent au plus ancien, lus et non lus.
+        Tout le personnel du back-office ; chaque personne ne voit que ses notifications. Aucun texte n'est stocké : les libellés sont composés à l'affichage. Pagination par curseur ; curseur
+        invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de notifications.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffNotificationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /staff/me/notifications/unread-count:
+    get:
+      tags: [Personnes]
+      operationId: getStaffNotificationUnreadCount
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Nombre de notifications non lues de la personne connectée
+      description: |
+        Nombre de notifications non lues de la personne connectée (pastille de la cloche, COM-08). Tout le personnel du back-office ; chaque personne ne voit que ses notifications.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Nombre de notifications non lues.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffNotificationUnreadCount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /staff/me/notifications/{notification_id}/read:
+    post:
+      tags: [Personnes]
+      operationId: markStaffNotificationRead
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Marquer une notification comme lue
+      description: |
+        Marque lue une notification de la personne connectée, pour elle seule (COM-08). Déjà lue : même réponse, `read_at`
+        inchangé. Notification d'une autre personne ou inconnue : `404` neutre. Tout le personnel du back-office ; chaque personne ne voit que ses notifications.
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          description: Notification de la personne connectée (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Notification marquée lue.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffNotification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/sms-account:
+    get:
+      tags: [Organisation]
+      operationId: getOperatorSmsAccount
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Consulter le compte SMS d'un prestataire
+      description: |
+        Compte SMS réglé par la plateforme pour un prestataire (PLT-09, ADR-336). Le secret n'est JAMAIS rendu : `secret_set`
+        et `secret_set_at` disent seulement s'il est enregistré. Rien de réglé : `200` avec `configured: false`. Rôle :
+        `PLATFORM_ADMIN` seul ; prestataire inconnu : `404`.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Compte SMS, sans secret.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorSmsAccount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Organisation]
+      operationId: setOperatorSmsAccount
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Enregistrer le compte SMS d'un prestataire
+      description: |
+        Crée ou remplace le compte SMS : fournisseur (liste fermée, URL fixe dans le code, aucune URL saisie), émetteur
+        (`sender_id`) et secret facultatif (absent : le secret déjà enregistré est conservé). Le secret est scellé avant son
+        stockage et n'apparaît dans aucune réponse, aucun journal ni aucune ligne d'audit. Tout changement désactive le compte :
+        il faut le tester puis l'activer de nouveau. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`OPERATOR_SMS_ACCOUNT_UPDATED`, champs changés nommés,
+        jamais le secret). Valeur hors bornes : `422 VALIDATION_FAILED`. Rôle : `PLATFORM_ADMIN` seul.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperatorSmsAccountUpdate'
+      responses:
+        '200':
+          description: Compte enregistré, sans secret.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorSmsAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /operators/{operator_id}/sms-account/state:
+    put:
+      tags: [Organisation]
+      operationId: setOperatorSmsAccountState
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Activer ou désactiver le compte SMS d'un prestataire
+      description: |
+        Active (`active: true`) ou désactive le compte SMS. Activer exige un secret enregistré (`409 SMS_SECRET_MISSING`) et un
+        essai réussi sur la version courante du compte (`409 SMS_ACCOUNT_NOT_TESTED`). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
+        (`OPERATOR_SMS_ACCOUNT_ACTIVATED` ou `OPERATOR_SMS_ACCOUNT_DEACTIVATED`). Aucun compte réglé : `409 CONFLICT_STATE`.
+        Rôle : `PLATFORM_ADMIN` seul.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperatorSmsAccountState'
+      responses:
+        '200':
+          description: État enregistré.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorSmsAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /operators/{operator_id}/sms-account/test:
+    post:
+      tags: [Organisation]
+      operationId: testOperatorSmsAccount
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Envoyer un SMS d'essai avec le compte SMS d'un prestataire
+      description: |
+        Envoie un SMS d'essai au téléphone de la personne connectée (jamais à un numéro du corps : aucun corps). Aucun
+        secret enregistré : `409 SMS_SECRET_MISSING` ; la personne n'a pas de téléphone : `409 RECIPIENT_MISSING`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Au plus 5
+        essais par fenêtre de 10 minutes et par prestataire : `429 RATE_LIMITED` (limite tenue en base). Un échec d'envoi n'est
+        pas une erreur HTTP : `200` avec `ok: false` et un `failure_code` ; le texte d'erreur du fournisseur n'est jamais rendu.
+        Le résultat est enregistré comme dernier essai et journalisé (`OPERATOR_SMS_TEST_SENT`). Rôle : `PLATFORM_ADMIN` seul.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Résultat de l'essai (réussi ou non).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperatorSmsTestResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /merchants/{merchant_id}/payouts:
+    get:
+      tags: [Organisation]
+      operationId: listMerchantPayouts
+      x-roles: [MERCHANT_ADMIN]
+      x-process: public
+      summary: Lister les versements dont le commerçant est bénéficiaire
+      description: |
+        Versements dont le commerçant est le bénéficiaire (MCH-07), du plus récent au plus ancien : événement, montant,
+        devise, état, mode, dates et référence externe. Jamais d'IBAN, de numéro de mobile, d'auteur ni de coordonnée bancaire.
+        Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant, ou un commerçant hors portée : `404` neutre. Pagination
+        par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/MerchantId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de versements.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantPayoutPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /merchants/{merchant_id}/admins:
+    get:
+      tags: [Organisation]
+      operationId: listMerchantAdmins
+      x-roles: [MERCHANT_ADMIN]
+      x-process: public
+      summary: Lister les administrateurs d'un commerçant
+      description: |
+        Administrateurs actifs du commerçant (MCH-08) : nom affiché et date d'attribution seulement, sans e-mail, téléphone
+        ni identifiant de personne. Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant, ou hors portée : `404` neutre.
+        Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
+      parameters:
+        - $ref: '#/components/parameters/MerchantId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page d'administrateurs.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantAdminPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /platform/overview:
+    get:
+      tags: [Plateforme]
+      operationId: getPlatformOverview
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Vue d'ensemble de la plateforme (contrôles en cours et redevance)
+      description: |
+        Agrégats de la plateforme (PLT-01) : approbations en attente, anomalies ouvertes (par type), événements en clôture,
+        redevance par statut et par devise, nombre de prestataires. Calculés par une lecture cloisonnée par prestataire, au plus
+        200 prestataires (`truncated: true` au-delà). Aucune donnée nominative. Rôle : `PLATFORM_ADMIN` seul.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Vue d'ensemble.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformOverview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /events/{event_id}/suspense-balance:
+    get:
+      tags: [Événements]
+      operationId: getEventSuspenseBalance
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Solde du compte d'attente d'un événement
+      description: |
+        Solde du compte d'attente (`S-ATTENTE`) du grand livre de l'événement (ORG-15), à l'instant de la lecture.
+        Rôles : `ORGANIZER_ADMIN` (événements de son organisateur) ; `OPERATOR_ADMIN` du prestataire. Événement hors du
+        périmètre : `404` neutre. Lecture seule.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Solde du compte d'attente.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventSuspenseBalance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/audit-events:
+    get:
+      tags: [Plateforme]
+      operationId: listOperatorAuditEvents
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lire le journal d'audit d'un prestataire (plateforme)
+      description: |
+        Lecture croisée par la plateforme du journal d'audit d'un prestataire (COM-06, ADR-337) : mêmes lignes, mêmes
+        filtres et même page que `listAuditEvents`, pour le prestataire du chemin. Le motif (`X-Audit-Reason`) est obligatoire.
+        Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Chaque page lue inscrit une ligne `AUDIT_READ_BY_PLATFORM` dans le journal du prestataire (auteur, date, motif,
+        filtres, taille de page) : le prestataire la voit sous le libellé « Plateforme », sans le nom de la personne. Jamais
+        rendues : la chaîne d'intégrité. Prestataire inconnu : `404`. Pagination par curseur ; curseur ou filtre invalide :
+        `422 VALIDATION_FAILED`. L'en-tête du motif n'est jamais journalisé par l'API.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - name: X-Audit-Reason
+          in: header
+          required: true
+          description: |
+            Motif de la lecture, de 10 à 500 caractères, encodé en pourcentage (UTF-8) ; jamais dans l'URL. Absent ou hors
+            bornes : `422 VALIDATION_FAILED`. Consigné dans la ligne `AUDIT_READ_BY_PLATFORM` du prestataire, jamais ailleurs.
+          schema:
+            type: string
+            minLength: 10
+            maxLength: 1500
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: from
+          in: query
+          required: false
+          description: Instant UTC de début, inclus.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Instant UTC de fin, exclu.
+          schema:
+            type: string
+            format: date-time
+        - name: actor_id
+          in: query
+          required: false
+          description: Auteur de l'action.
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: query
+          required: false
+          description: Code de l'action.
+          schema:
+            type: string
+            maxLength: 64
+        - name: object_type
+          in: query
+          required: false
+          description: Type de l'objet concerné.
+          schema:
+            type: string
+            maxLength: 64
+        - name: object_id
+          in: query
+          required: false
+          description: Identifiant de l'objet concerné.
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        '200':
+          description: Page de lignes d'audit.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /operators/{operator_id}/users/{user_id}/cashier-access:
+    post:
+      tags: [Personnes]
+      operationId: resendCashierAccess
+      x-roles: [ORGANIZER_ADMIN]
+      x-process: public
+      summary: Émettre le code d'activation d'un caissier
+      description: |
+        Émet le code d'activation d'un caissier d'un événement de l'organisateur (ORG-12, ADR-339) : 8 chiffres, valables 72
+        heures, affichés une seule fois. Émettre un nouveau code annule le précédent. Le serveur n'en garde qu'une empreinte
+        (HMAC-SHA256 à clé dédiée). Le code part une seule fois : un rejeu de la même clé d'idempotence ne le renvoie pas (route
+        `transient`, refus au rejeu, `409 CONFLICT_STATE`), et il n'apparaît dans aucun journal, aucune ligne d'audit ni aucune
+        réponse rejouée. L'activation et le choix du PIN arrivent avec la session du personnel (mission E). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Personne qui
+        n'est pas caissier d'un événement de l'organisateur, ou hors du périmètre : `404` neutre. Journalisé
+        (`CASHIER_ACCESS_CODE_ISSUED`, sans code ni empreinte). Rôle : `ORGANIZER_ADMIN` seul.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '201':
+          description: Code émis (affiché une seule fois).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashierAccessCode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
 webhooks:
   paymentIntentSucceeded:
     post:
@@ -14610,6 +15458,10 @@ components:
         - `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès
           absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer
           (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).
+        - `SMS_SECRET_MISSING` (409) : aucun secret SMS enregistré pour le prestataire ; l'essai ou l'activation du
+          compte SMS est refusé (14m).
+        - `SMS_ACCOUNT_NOT_TESTED` (409) : le compte SMS n'a pas de dernier essai réussi sur sa version courante ;
+          l'activation est refusée (14m).
       enum:
         - VALIDATION_FAILED
         - UNAUTHENTICATED
@@ -14712,6 +15564,8 @@ components:
         - RECIPIENT_MISSING
         - SMTP_HOST_NOT_ALLOWED
         - REAUTH_REQUIRED
+        - SMS_SECRET_MISSING
+        - SMS_ACCOUNT_NOT_TESTED
     PageMeta:
       type: object
       required: [next_cursor, has_more]
@@ -22496,3 +23350,489 @@ components:
         measured_at:
           type: string
           format: date
+    SaleReversalRequestStatus:
+      type: string
+      enum: [PENDING, VALIDATED, REFUSED]
+      description: État d'une demande d'annulation hors délai (SUP-08). `VALIDATED` et `REFUSED` sont terminaux.
+    SaleReversalRequestCreate:
+      type: object
+      additionalProperties: false
+      required: [transaction_id, reason]
+      properties:
+        transaction_id:
+          type: string
+          format: uuid
+          description: Vente (`PURCHASE`) du terminal dont l'annulation est demandée.
+        reason:
+          type: string
+          enum: [INPUT_ERROR, CUSTOMER_CANCELLED, PRODUCT_UNAVAILABLE, DUPLICATE, OTHER]
+        note:
+          type: string
+          maxLength: 140
+          description: Note libre facultative.
+        vendor_session_id:
+          type: string
+          format: uuid
+          description: Session de vendeur ouverte sur ce terminal (sinon `409 VENDOR_SESSION_INVALID`).
+    SaleReversalRefusal:
+      type: object
+      additionalProperties: false
+      required: [refusal_reason]
+      properties:
+        refusal_reason:
+          type: string
+          minLength: 10
+          maxLength: 200
+          description: Motif du refus, affiché par le terminal.
+    SaleReversalRequestDeviceView:
+      type: object
+      description: Demande d'annulation vue du terminal. Aucun identifiant de personne.
+      required: [request_id, transaction_id, status, reason, note, refusal_reason, decided_by_name, created_at, decided_at]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        transaction_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/SaleReversalRequestStatus'
+        reason:
+          type: string
+          enum: [INPUT_ERROR, CUSTOMER_CANCELLED, PRODUCT_UNAVAILABLE, DUPLICATE, OTHER]
+        note:
+          type: [string, 'null']
+        refusal_reason:
+          type: [string, 'null']
+        decided_by_name:
+          type: [string, 'null']
+          description: Nom du superviseur qui a décidé.
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        decided_at:
+          type: [string, 'null']
+          format: date-time
+    SaleReversalRequestDevicePage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleReversalRequestDeviceView'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    SaleReversalRequest:
+      type: object
+      description: Demande d'annulation hors délai (back-office). Jamais de coordonnée de festivalier.
+      required: [request_id, transaction_id, status, reason, note, refusal_reason, decided_by_name, created_at, decided_at, device_id, pos_id, vendor_display_name, amount, currency, sale_recorded_at, reversal_tx_id]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        transaction_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/SaleReversalRequestStatus'
+        reason:
+          type: string
+          enum: [INPUT_ERROR, CUSTOMER_CANCELLED, PRODUCT_UNAVAILABLE, DUPLICATE, OTHER]
+        note:
+          type: [string, 'null']
+        refusal_reason:
+          type: [string, 'null']
+          description: Motif saisi par le superviseur, ou `EVENT_CLOSED` ou `ALREADY_REVERSED` (refus automatique).
+        decided_by_name:
+          type: [string, 'null']
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        decided_at:
+          type: [string, 'null']
+          format: date-time
+        device_id:
+          type: string
+          format: uuid
+        pos_id:
+          type: string
+          format: uuid
+        vendor_display_name:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        sale_recorded_at:
+          $ref: '#/components/schemas/Timestamp'
+        reversal_tx_id:
+          type: [string, 'null']
+          format: uuid
+          description: Écriture d'annulation, posée si la demande est `VALIDATED`.
+    SaleReversalRequestPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleReversalRequest'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    BlockedAppWallet:
+      type: object
+      description: Portefeuille d'événement bloqué par une contestation de paiement et non débloqué (OPE-14).
+      required: [wallet_id, event_id, ledger_id, currency, blocked_at, cause, chargeback_count, chargeback_amount, unblockable, pending_request_id]
+      properties:
+        wallet_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        ledger_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        blocked_at:
+          $ref: '#/components/schemas/Timestamp'
+        cause:
+          type: string
+          enum: [CHARGEBACK, CHARGEBACK_AND_OTHER]
+        chargeback_count:
+          type: integer
+          minimum: 1
+        chargeback_amount:
+          $ref: '#/components/schemas/Amount'
+        unblockable:
+          type: boolean
+          description: "`true` si le déblocage peut être demandé (cause : la contestation seule)."
+        pending_request_id:
+          type: [string, 'null']
+          format: uuid
+          description: Demande de déblocage `WALLET_UNBLOCK` en attente, s'il y en a une.
+    BlockedAppWalletPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockedAppWallet'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    StaffNotification:
+      type: object
+      description: Notification de la personne connectée (COM-08). Aucun texte stocké.
+      required: [id, kind, event_id, event_name, expected_step, reminder_no, reminders_before_escalation, created_at, read_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [CLOSING_REMINDER, CLOSING_ESCALATION]
+        event_id:
+          type: string
+          format: uuid
+        event_name:
+          type: string
+        expected_step:
+          type: string
+          enum: [CLOSING, RECONCILING, SETTLING, CLOSED]
+        reminder_no:
+          type: integer
+          minimum: 1
+        reminders_before_escalation:
+          type: integer
+          description: Nombre de rappels sans action avant l'escalade (3).
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        read_at:
+          type: [string, 'null']
+          format: date-time
+    StaffNotificationPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffNotification'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    StaffNotificationUnreadCount:
+      type: object
+      additionalProperties: false
+      required: [count]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+    SmsProvider:
+      type: string
+      enum: [FAKE_A, FAKE_B]
+      description: Fournisseurs de SMS, liste fermée (URL fixe dans le code). Le fournisseur réel viendra (point ouvert).
+    SmsFailureCode:
+      type: string
+      enum: [AUTH_FAILED, CONNECTION_FAILED, TIMEOUT, SENDER_REFUSED, RECIPIENT_REFUSED]
+      description: Cause d'un échec d'envoi de SMS, liste fermée. Jamais le texte d'erreur du fournisseur.
+    OperatorSmsAccount:
+      type: object
+      additionalProperties: false
+      description: |
+        Compte SMS d'un prestataire (PLT-09). AUCUNE propriété de secret : `secret_set` dit seulement s'il est
+        enregistré. `configured: false` : rien de réglé, les autres champs sont `null` ou `false`.
+      required: [configured, provider, sender_id, secret_set, secret_set_at, active, last_test_at, last_test_ok, last_test_failure_code, updated_at]
+      properties:
+        configured:
+          type: boolean
+        provider:
+          oneOf:
+            - $ref: '#/components/schemas/SmsProvider'
+            - type: 'null'
+        sender_id:
+          type: [string, 'null']
+        secret_set:
+          type: boolean
+        secret_set_at:
+          type: [string, 'null']
+          format: date-time
+        active:
+          type: boolean
+        last_test_at:
+          type: [string, 'null']
+          format: date-time
+        last_test_ok:
+          type: [boolean, 'null']
+        last_test_failure_code:
+          oneOf:
+            - $ref: '#/components/schemas/SmsFailureCode'
+            - type: 'null'
+        updated_at:
+          type: [string, 'null']
+          format: date-time
+    OperatorSmsAccountUpdate:
+      type: object
+      additionalProperties: false
+      required: [provider, sender_id]
+      properties:
+        provider:
+          $ref: '#/components/schemas/SmsProvider'
+        sender_id:
+          type: string
+          minLength: 1
+          maxLength: 16
+          pattern: '^([A-Za-z0-9]{1,11}|\+[1-9][0-9]{6,14})$'
+          description: Nom d'émetteur alphanumérique de 11 caractères au plus, ou numéro au format E.164.
+        secret:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 512
+          description: Secret du fournisseur ; absent, le secret enregistré est conservé. Jamais rendu, jamais journalisé.
+    OperatorSmsAccountState:
+      type: object
+      additionalProperties: false
+      required: [active]
+      properties:
+        active:
+          type: boolean
+    OperatorSmsTestResult:
+      type: object
+      additionalProperties: false
+      description: Résultat d'un SMS d'essai. Le texte d'erreur du fournisseur n'est jamais rendu.
+      required: [ok, failure_code, tested_at, recipient_masked]
+      properties:
+        ok:
+          type: boolean
+        failure_code:
+          oneOf:
+            - $ref: '#/components/schemas/SmsFailureCode'
+            - type: 'null'
+        tested_at:
+          $ref: '#/components/schemas/Timestamp'
+        recipient_masked:
+          type: string
+          description: Numéro masqué, par exemple `+221•••••••12`.
+    MerchantPayout:
+      type: object
+      description: Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro ni d'auteur.
+      required: [payout_id, event_id, event_name, amount, currency, status, method, initiated_at, confirmed_at, external_reference]
+      properties:
+        payout_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        event_name:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        status:
+          type: string
+          enum: [INITIATED, CONFIRMED, FAILED]
+        method:
+          type: string
+          enum: [BANK_TRANSFER, WAVE, ORANGE_MONEY, CASH]
+        initiated_at:
+          $ref: '#/components/schemas/Timestamp'
+        confirmed_at:
+          type: [string, 'null']
+          format: date-time
+        external_reference:
+          type: [string, 'null']
+    MerchantPayoutPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MerchantPayout'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    MerchantAdmin:
+      type: object
+      additionalProperties: false
+      description: Administrateur actif d'un commerçant, avec son nom affiché et sa date d'attribution seulement.
+      required: [display_name, granted_at]
+      properties:
+        display_name:
+          type: string
+        granted_at:
+          $ref: '#/components/schemas/Timestamp'
+    MerchantAdminPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MerchantAdmin'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    PlatformOverview:
+      type: object
+      description: Agrégats de la plateforme (PLT-01), lus prestataire par prestataire (200 au plus).
+      required: [pending_approvals, open_anomalies, closing_events, royalty, operators_total, truncated, computed_at]
+      properties:
+        pending_approvals:
+          type: object
+          required: [count, by_action]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            by_action:
+              type: array
+              items:
+                type: object
+                required: [action, count]
+                properties:
+                  action:
+                    type: string
+                  count:
+                    type: integer
+                    minimum: 0
+        open_anomalies:
+          type: object
+          required: [count, by_kind]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            by_kind:
+              type: array
+              items:
+                type: object
+                required: [kind, count]
+                properties:
+                  kind:
+                    type: string
+                  count:
+                    type: integer
+                    minimum: 0
+        closing_events:
+          type: object
+          required: [count]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+        royalty:
+          type: array
+          items:
+            type: object
+            required: [status, currency, count, amount_ttc]
+            properties:
+              status:
+                $ref: '#/components/schemas/RoyaltyLineStatus'
+              currency:
+                $ref: '#/components/schemas/Currency'
+              count:
+                type: integer
+                minimum: 0
+              amount_ttc:
+                type: integer
+                format: int64
+                minimum: 0
+        operators_total:
+          type: integer
+          minimum: 0
+        truncated:
+          type: boolean
+          description: "`true` si la plateforme compte plus de 200 prestataires : les agrégats ne portent que sur les 200 premiers."
+        computed_at:
+          $ref: '#/components/schemas/Timestamp'
+    EventSuspenseBalance:
+      type: object
+      description: Solde du compte d'attente (`S-ATTENTE`) du grand livre d'un événement.
+      required: [event_id, ledger_id, currency, account_code, balance, is_zero, as_of]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        ledger_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        account_code:
+          type: string
+        balance:
+          $ref: '#/components/schemas/SignedAmount'
+        is_zero:
+          type: boolean
+        as_of:
+          $ref: '#/components/schemas/Timestamp'
+    CashierAccessCode:
+      type: object
+      additionalProperties: false
+      description: Code d'activation d'un caissier. Rendu une seule fois ; jamais relu, jamais journalisé.
+      required: [user_id, code, expires_at]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: '^[0-9]{8}$'
+          description: Huit chiffres.
+        expires_at:
+          $ref: '#/components/schemas/Timestamp'

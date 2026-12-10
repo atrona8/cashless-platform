@@ -47,6 +47,8 @@ env:
   CASHLESS_SNAPCONTENT_PASSWORD: cashless_snapcontent_ci
   CASHLESS_SNAPSIGN_PASSWORD: cashless_snapsign_ci
   CASHLESS_MAINT_PASSWORD: cashless_maint_ci
+  CASHLESS_NOTIFIER_PASSWORD: cashless_notifier_ci
+  DATABASE_URL_NOTIFIER: postgres://cashless_notifier:cashless_notifier_ci@localhost:5432/cashless_test
   DATABASE_URL_TAGKEYS: postgres://cashless_tagkeys:cashless_tagkeys_ci@localhost:5432/cashless_test
   DATABASE_URL_PERSO: postgres://cashless_perso:cashless_perso_ci@localhost:5432/cashless_test
   DATABASE_URL_TAGCHECK: postgres://cashless_tagcheck:cashless_tagcheck_ci@localhost:5432/cashless_test
