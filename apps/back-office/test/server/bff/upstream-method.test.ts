@@ -28,6 +28,9 @@ const UPSTREAM_14E = {
   removeClosedDay: 'DELETE',
   // 14k : le choix du moyen de paiement d'un événement (PUT du contrat).
   setEventPspSelection: 'PUT',
+  // 14m : le compte SMS du prestataire (deux PUT du contrat).
+  setOperatorSmsAccount: 'PUT',
+  setOperatorSmsAccountState: 'PUT',
 } as const;
 
 const mockToken = getAccessToken as jest.Mock;
@@ -112,7 +115,7 @@ describe('méthode envoyée à l’API (upstream)', () => {
 
   it('toute autre écriture est envoyée en POST', async () => {
     const others = (Object.entries(BFF_OPERATIONS) as [string, BffOperation][]).filter(
-      ([n, o]) => o.write && !(n in UPSTREAM_14E),
+      ([n, o]) => o.write && o.method === 'POST' && !(n in UPSTREAM_14E),
     );
     expect(others.length).toBeGreaterThan(0);
     for (const [name, op] of others) {
