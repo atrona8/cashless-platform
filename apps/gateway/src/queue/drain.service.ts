@@ -236,6 +236,11 @@ export class DrainService {
       return { sent: 0, progress: false };
     }
     const outcome = await this.gatewayTx.run(async (tx) => {
+      // Même ordre de verrous que `markSent` (lot, puis opérations) : sinon une seconde instance
+      // en train de marquer le lot envoyé et celle-ci s'interbloquent.
+      await tx.query('SELECT 1 FROM edge_outgoing_batch WHERE batch_id = $1 FOR UPDATE', [
+        flight.batch_id,
+      ]);
       const applied = await applyResults(
         tx,
         { batchId: flight.batch_id, from, to },
