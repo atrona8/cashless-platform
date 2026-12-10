@@ -17,7 +17,7 @@ revue post-fusion de la 14k (`kitty-specs/back-office-finition-01M9DCFY/mission-
 
 Acteurs : le personnel du back-office (plateforme, prestataire, organisateur, superviseur, commerçant) et le stand sur
 son terminal. À la fin de la mission, chaque écran de la carte est servi, sauf OPE-12, qui attend le grand livre de
-l'app (mission H) faute de données.
+l'app (mission H) faute de données, et ORG-12, dont l'activation attend la session du personnel (mission E).
 
 Décisions du porteur (09/12/2026, reprises sans les reposer) : COM-08 limité aux rappels de clôture et aux escalades,
 par la cloche, l'e-mail et le SMS ; OPE-14 débloqué par deux `OPERATOR_ADMIN` distincts, `ORGANIZER_ADMIN` perd ce droit ;
@@ -30,7 +30,7 @@ Décisions du porteur du 10/12/2026 (Decision Moments) :
 |---|---|
 | Périmètre | Back-office complet : COM-06, OPE-12, ORG-12 avec la seule partie serveur nécessaire à l'écran ; restes de la revue de la 14k (OP-N302, pagination des configurations de paiement, inventaire des champs étendu, piège de focus imposé) |
 | OPE-12 | Reste partiel jusqu'à la mission H (aucune donnée de liaison ni de remboursement de l'app avant H) |
-| ORG-12 | Émission du code d'activation, en personne seulement, plus l'activation en ligne et la création du PIN ; envois par SMS ou e-mail, session du personnel et déblocage restent à la mission E |
+| ORG-12 | Émission du code d'activation seule, en personne (amendé au plan le 10/12/2026, DM `01M9EX9WSGANQ39G838PMAC0CB` : le PIN ne sert qu'avec la session du personnel de la mission E ; activation, PIN, envois, session et déblocage restent à la mission E) |
 | COM-06 | Lecture de l'audit d'un prestataire par la plateforme, avec motif obligatoire, réauthentification récente, et trace de chaque lecture visible du prestataire |
 | SUP-08 | Le stand demande depuis le terminal, en ligne ; le superviseur voit la file et valide ou refuse |
 | COM-08 | Règle de la SPEC 2.0 (1 h après la fin prévue, puis toutes les 6 h, puis chaque jour ; escalade au prestataire après 3 rappels), sans préférence par personne |
@@ -173,23 +173,22 @@ de l'audit d'un prestataire sans motif ou sans réauthentification est refusée,
 ### User Story 6 - Code d'activation du caissier (Priority: P2)
 
 L'organisateur crée un caissier, puis obtient son code d'activation : 8 chiffres, affichés une seule fois, valables
-72 h. Il le remet en main propre. Sur le terminal, le caissier touche son nom, saisit le code et choisit son PIN.
-Renvoyer un code annule le précédent et retire le PIN existant.
+72 h. Il le remet en main propre. Renvoyer un code annule le précédent. *Amendé au plan (10/12/2026)* : la saisie du
+code sur le terminal et le choix du PIN arrivent avec la session du personnel (mission E) ; ORG-12 reste partiel.
 
 **Why this priority**: sans code, l'organisateur doit aujourd'hui connaître l'identifiant technique de la personne au
 serveur d'identité (ORG-12 partiel).
 
-**Independent Test**: un code émis active le compte une fois et une seule ; après 5 essais faux, ou après 72 h, il est
-refusé ; il n'apparaît dans aucun journal, aucune ligne d'audit ni aucune réponse rejouée.
+**Independent Test**: un code émis s'affiche une fois, avec son expiration à 72 h ; un nouveau code annule le
+précédent ; il n'apparaît dans aucun journal, aucune ligne d'audit ni aucune réponse rejouée.
 
 **Acceptance Scenarios**:
 
 1. **Given** un organisateur réauthentifié, **When** il émet le code d'un caissier, **Then** le code s'affiche une fois
    avec sa date d'expiration ; il ne peut plus être relu ensuite.
-2. **Given** un code valide, **When** le caissier le saisit sur le terminal et choisit son PIN, **Then** son compte est
-   activé et le code est consommé.
-3. **Given** 5 essais faux ou un code expiré, **When** le caissier réessaie, **Then** l'activation est refusée.
-4. **Given** un code renvoyé, **When** l'ancien est saisi, **Then** il est refusé, et l'ancien PIN ne fonctionne plus.
+2. **Given** un code émis, **When** l'organisateur en émet un nouveau, **Then** l'ancien est annulé (état visible).
+3. **Given** une personne qui n'est pas caissier d'un événement de l'organisateur, **When** un code est demandé,
+   **Then** la demande est refusée.
 
 ---
 
@@ -250,13 +249,13 @@ main sans piège de focus fait échouer une garde ; un bénéficiaire en page 2 
 | FR-013 | Agrégats de la vue plateforme (PLT-01) | La vue d'ensemble de la plateforme affiche les contrôles en cours (approbations en attente, anomalies ouvertes, événements en clôture) et la redevance par statut et devise. (US5) | Medium | Open | [build] | no |
 | FR-014 | Solde du compte d'attente (ORG-15) | L'écran des anomalies affiche le solde du compte d'attente de l'événement aux administrateurs de l'organisateur et du prestataire. (US5) | Medium | Open | [build] | no |
 | FR-015 | Audit d'un prestataire lu par la plateforme (COM-06) | L'administrateur de la plateforme choisit un prestataire et lit son journal d'audit, avec un motif obligatoire et après réauthentification récente ; chaque lecture est inscrite (qui, quand, prestataire, filtres, motif) et visible du prestataire dans son journal. (US5) | High | Open | [build] | no |
-| FR-016 | Code d'activation du caissier (ORG-12) | L'administrateur de l'organisateur, réauthentifié, émet le code d'activation d'un de ses caissiers : 8 chiffres, affiché une fois, 72 h, 5 essais, usage unique ; un nouveau code annule l'ancien et retire le PIN existant. (US6) | High | Open | [build] | no |
-| FR-017 | Activation du caissier sur le terminal | Sur le terminal, le caissier saisit le code et choisit son PIN ; le compte est activé et le code consommé ; refus après expiration ou 5 essais. (US6) | High | Open | [build] | no |
+| FR-016 | Code d'activation du caissier (ORG-12) | L'administrateur de l'organisateur, réauthentifié, émet le code d'activation d'un de ses caissiers : 8 chiffres, affiché une fois, 72 h, gardé en empreinte seule ; un nouveau code annule l'ancien. (US6) | High | Open | [build] | no |
+| FR-017 | Activation du caissier sur le terminal | **Reportée à la mission E (amendement du plan, 10/12/2026)** : saisie du code, PIN et session du personnel ; la 14m garde les champs d'essais et d'usage du code pour que E les consomme. (US6) | Low | Deferred | [folded] | yes |
 | FR-018 | Test de dérive des règles recopiées | Les règles de l'API recopiées par les écrans (approbations, versements, rôles par portée, statuts) sont comparées à l'API par un test qui échoue en cas d'écart (OP-N302). (US7) | Medium | Open | [build] | no |
 | FR-019 | Pagination complète | Les droits à versement et les configurations de paiement actives sont lus sur toutes leurs pages là où un choix en dépend. (US7) | Medium | Open | [build] | no |
 | FR-020 | Inventaire des champs étendu | L'inventaire des champs couvre tous les dossiers du back-office et tout composant de saisie ; une entrée périmée ne masque pas une entrée manquante. (US7) | Medium | Open | [build] | no |
 | FR-021 | Piège de focus imposé | Tous les dialogues du back-office passent par le piège de focus commun ; une garde échoue sur un dialogue qui y échappe. (US7) | Medium | Open | [build] | no |
-| FR-022 | Carte des écrans et menu | Les nouveaux écrans ont leur entrée de menu selon le rôle ; la carte des écrans les marque servis ; seul OPE-12 reste partiel, avec la raison « attend la mission H ». (US1-US6) | Medium | Open | [build] | no |
+| FR-022 | Carte des écrans et menu | Les nouveaux écrans ont leur entrée de menu selon le rôle ; la carte des écrans les marque servis ; restent partiels OPE-12 (« attend la mission H ») et ORG-12 (« activation : mission E »). (US1-US6) | Medium | Open | [build] | no |
 
 ### Non-Functional Requirements
 
@@ -278,7 +277,7 @@ main sans piège de focus fait échouer une garde ; un bénéficiaire en page 2 
 | C-003 | Grand livre | Toute validation d'annulation passe par l'écriture d'annulation liée existante (inverse exact, une seule par vente) ; aucune écriture manuelle au grand livre. | Intégrité | High | Open |
 | C-004 | Aucun faux en production | Tout faux (fournisseur SMS, envoi de courrier, horloge des rappels, serveur d'identité) fait refuser le démarrage en configuration de production, preuve par un test. | Sécurité | High | Open |
 | C-005 | Secrets | Le secret du compte SMS est scellé comme le mot de passe SMTP, jamais relu en clair par l'API après saisie ; le code d'activation n'est gardé que sous forme d'empreinte. | Sécurité | High | Open |
-| C-006 | Hors périmètre | OPE-12 (liaisons et remboursements de l'app, mission H) ; envois du code d'activation par SMS ou e-mail, session du personnel, déblocage et vendeurs (mission E) ; reste de la mission P ; notifications de l'app du festivalier. | Périmètre | High | Open |
+| C-006 | Hors périmètre | OPE-12 (liaisons et remboursements de l'app, mission H) ; activation du caissier et PIN, envois du code d'activation par SMS ou e-mail, session du personnel, déblocage et vendeurs (mission E) ; reste de la mission P ; notifications de l'app du festivalier. | Périmètre | High | Open |
 | C-007 | Fichiers à relire | Les fichiers de droits de la base, de secrets, d'authentification et de lecture croisée sont signalés au porteur pour une relecture humaine. | Sécurité | High | Open |
 
 ### Key Entities
@@ -296,16 +295,16 @@ main sans piège de focus fait échouer une garde ; un bénéficiaire en page 2 
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 écran « manquant » et 1 seul écran « partiel » (OPE-12, raison : mission H) dans la carte des écrans du
-  back-office. — [build] · no-op passable: no
+- **SC-001**: 0 écran « manquant » ; seuls OPE-12 (mission H) et ORG-12 (activation, mission E) restent « partiels »
+  parmi les écrans de la mission dans la carte des écrans du back-office. — [build] · no-op passable: no
 - **SC-002**: Une annulation hors délai demandée au terminal est décidée par le superviseur en moins de 1 min sans
   qu'il se déplace (essai sur la démonstration). — [build] · no-op passable: no
 - **SC-003**: Un événement dont la fin prévue est passée produit son premier rappel dans l'heure, et l'escalade au
   troisième rappel sans action, dans 100 % des essais sur horloge avancée. — [build] · no-op passable: no
 - **SC-004**: 0 donnée d'un autre commerçant, prestataire ou événement dans les nouvelles lectures (balayages
   d'isolement). — [build] · no-op passable: no
-- **SC-005**: Un caissier est activé sur le terminal avec le code remis, sans que l'organisateur connaisse aucun
-  identifiant technique (essai sur la démonstration). — [build] · no-op passable: no
+- **SC-005**: L'organisateur obtient le code d'activation d'un caissier en moins de 30 s, affiché une seule fois, et
+  aucun code n'est retrouvé dans les journaux, l'audit ni les réponses rejouées. — [build] · no-op passable: no
 - **SC-006**: Chaque lecture de l'audit d'un prestataire par la plateforme est visible du prestataire, avec le motif,
   dans 100 % des essais. — [build] · no-op passable: no
 
@@ -317,10 +316,9 @@ main sans piège de focus fait échouer une garde ; un bénéficiaire en page 2 
   l'événement et de sa clôture.
 - Le délai d'annulation est le réglage existant de l'organisateur (`reversal_window_minutes`) ; la demande d'annulation
   ne vaut qu'au-delà.
-- La décision du superviseur suffit (une seule personne) : la demande vient d'une autre personne, le vendeur du stand ;
-  ce point est consigné comme écart s'il s'écarte de la double validation du back-office.
-- Le serveur d'identité permet un compte sans e-mail et la création d'un PIN ; sinon, le plan le signale au porteur
-  avant tout code.
+- Vérifié au plan : le serveur d'identité ne permet aujourd'hui ni compte sans e-mail ni PIN ; l'activation est donc
+  reportée à la mission E (DM `01M9EX9WSGANQ39G838PMAC0CB`).
+- SUP-08 : la décision du superviseur seul, réauthentifié, est un écart consigné (DM `01M9EXA445NS1437Q9VD38E7YN`).
 - Les comptes et données de démonstration manquants sont ajoutés par un semis gardé contre la production.
 
 ## Domain Language
