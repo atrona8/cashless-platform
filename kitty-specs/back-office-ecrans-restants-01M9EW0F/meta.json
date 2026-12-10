@@ -26,6 +26,7 @@
   "purpose_context": "Dernière mission d'écrans du back-office : elle ajoute les notifications de clôture et d'escalade, le déblocage à deux des portefeuilles de l'app, la validation par le superviseur des annulations hors délai, les écrans du commerçant (catalogue, administrateurs, versements) et les vues partielles restantes (compte SMS, agrégats de la plateforme, compte d'attente), selon les décisions du porteur du 09/12/2026.",
   "purpose_tldr": "Servir les derniers écrans du back-office : notifications, portefeuilles bloqués, annulations hors délai, écrans du commerçant et tuiles manquantes.",
   "slug": "back-office-ecrans-restants-01M9EW0F",
+  "status_phase": "1",
   "target_branch": "feat/back-office-ecrans-restants",
   "topology": "coord",
   "vcs": "git",
