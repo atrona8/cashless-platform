@@ -188,5 +188,34 @@ SELECT is((SELECT count(*)::int FROM ops_claim_deliveries('w6', 10)), 0, 'FAILED
 SELECT is(pg_temp.code($$UPDATE notification_delivery SET attempts = 6$$), '23514', 'plus de cinq tentatives refusées (CHECK)');
 SELECT is(pg_temp.code($$SELECT ops_finish_delivery(gen_random_uuid(), 'SENT', NULL)$$), 'P0002', 'livraison inconnue : P0002');
 
+-- 6. app.operator_id : le réglage de l'appelant est remis après le passage (ops_closing_conditions_met le change le temps de
+--    l'appel), vide ou posé (ajout du relecteur) -----------------------------------------------------------------------------
+SELECT set_config('app.operator_id', '', true);
+SELECT ok(pg_temp.run('2026-07-06 00:00:00+00') >= 0, 'passage avec app.operator_id vide');
+SELECT is(coalesce(current_setting('app.operator_id', true), ''), '', 'app.operator_id vide : remis tel quel après le passage');
+SELECT set_config('app.operator_id', pg_temp.id('14ba02')::text, true);
+SELECT ok(pg_temp.run('2026-07-07 00:00:00+00') >= 0, 'passage avec app.operator_id du prestataire B');
+SELECT is(current_setting('app.operator_id', true), pg_temp.id('14ba02')::text, 'app.operator_id de l''appelant remis après le passage');
+SELECT set_config('app.operator_id', '', true);
+
+-- 7. Branche SYNC_DEADLINE (ajout du relecteur) : RECONCILING, conditions de SETTLING non remplies, date limite de synchronisation
+--    (fin prévue + 72 h) atteinte : un rappel par jour sur l'étape SETTLING. closing_new_conditions est redéfinie ici (annulé par
+--    ROLLBACK) pour rendre une condition non remplie sans monter un grand livre complet.
+CREATE OR REPLACE FUNCTION closing_new_conditions(p_event uuid, p_to event_status)
+RETURNS TABLE (code text, met boolean, detail text) LANGUAGE sql AS
+  $$ SELECT 'FIXTURE_UNMET'::text, false, 'condition non remplie (fixture)'::text $$;
+INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, status, ends_at) VALUES
+ (pg_temp.id('14be05'), pg_temp.id('14ba01'), pg_temp.id('14bb01'), 'Synchro', 'XOF', 'Africa/Dakar', pg_temp.id('14bc01'), 'ORGANIZER', 'RECONCILING', '2026-08-01 12:00:00+00');
+SELECT is(pg_temp.cnt('14be05'), 0, 'SYNC_DEADLINE : aucune notification avant le passage');
+SELECT ok(pg_temp.run('2026-08-04 11:59:59+00') >= 0, 'passage une seconde avant la date limite');
+SELECT is(pg_temp.cnt('14be05'), 0, 'avant la date limite et conditions non remplies : aucun rappel');
+SELECT ok(pg_temp.run('2026-08-04 12:00:00+00') >= 0, 'passage à la date limite');
+SELECT is(pg_temp.rem('14be05', 'SETTLING'), 'SYNC_DEADLINE|1|false|-', 'à la date limite : rappel 1, SYNC_DEADLINE, étape SETTLING');
+SELECT is(pg_temp.cnt('14be05'), 2, 'rappel aux deux ORGANIZER_ADMIN actifs (f01, f02)');
+SELECT ok(pg_temp.run('2026-08-05 11:59:59+00') >= 0, 'passage une seconde avant +1 jour');
+SELECT is(pg_temp.cnt('14be05'), 2, 'un rappel par jour : rien avant +1 jour');
+SELECT ok(pg_temp.run('2026-08-05 12:00:00+00') >= 0, 'passage à +1 jour');
+SELECT is(pg_temp.rem('14be05', 'SETTLING'), 'SYNC_DEADLINE|2|false|-', 'à +1 jour : rappel 2');
+
 SELECT * FROM finish();
 ROLLBACK;
