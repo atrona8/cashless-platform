@@ -109,6 +109,13 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
 - Relecture WP06 (approuvé) : l'essai envoie dans la transaction qui tient le verrou de ligne (verrou long avec un
   fournisseur réel lent) ; `SmsVaultError` à l'ouverture remonte en 500 générique. À reprendre avec l'adaptateur réel.
 
+## Constats de WP09 (pour WP15 et le déploiement)
+
+- Nouvelle variable `CASHIER_CODE_HMAC_KEY` (lue dans `identity/cashier-access/cashier-code.ts`, pas dans `config.ts`) :
+  démarrage refusé en production si absente, < 32 octets, égale à la clé de test ou à un autre secret HMAC. **WP15** la
+  reporte (déploiement, `docs/`), la mission E reprend `cashierCodeHash` pour vérifier l'activation.
+- Empreinte HMAC sur le code seul (8 chiffres), sans liaison à l'utilisateur : à confirmer en relecture.
+
 ## Oubli de WP01 corrigé hors lot
 
 `requestWalletUnblock` (opération existante, passée à `OPERATOR_ADMIN`) manquait au relais BFF : ajoutée par WP10
