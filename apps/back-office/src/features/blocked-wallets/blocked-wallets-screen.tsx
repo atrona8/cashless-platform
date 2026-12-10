@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { WriteDialog } from '@/components/write-dialog';
 import { bffPost } from '@/lib/api/bff-client';
-import type { BffOperationId } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { formatMoney } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -29,9 +28,6 @@ import { BLOCKED_WALLETS_MESSAGES } from './messages';
 type Wallet = components['schemas']['BlockedAppWallet'];
 type Approval = components['schemas']['ApprovalRequest'];
 export const WALLET_CAUSES: readonly Wallet['cause'][] = ['CHARGEBACK', 'CHARGEBACK_AND_OTHER'];
-// Gabarit de relais : `requestWalletUnblock` est au contrat mais pas encore dans le relais BFF de WP01
-// (`operations.ts`, `BffOperationId`) ; le relais répond 404 tant qu'elle n'y est pas (voir le rapport du lot).
-const REQUEST_UNBLOCK = 'requestWalletUnblock' as BffOperationId;
 
 export function BlockedWalletsScreen() {
   return (
@@ -194,7 +190,7 @@ function Screen() {
           confirmLabel={t('request.confirm')}
           run={(idempotencyKey) =>
             bffPost<Approval>(
-              REQUEST_UNBLOCK,
+              'requestWalletUnblock',
               { wallet_id: target.wallet_id },
               {},
               { idempotencyKey },

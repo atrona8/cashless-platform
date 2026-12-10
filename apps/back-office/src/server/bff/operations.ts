@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 172 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 173 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -530,6 +530,7 @@ export const BFF_OPERATIONS = {
   listCashDeposits: get('/ledgers/{ledger_id}/cash-deposits', ['ledger_id'], ['status', ...PAGE]),
   requestCashDeposit: post('/ledgers/{ledger_id}/cash-deposits/approval-requests', ['ledger_id']),
   getDeskDebt: get('/ledgers/{ledger_id}/desk-debt', ['ledger_id']),
+  requestWalletUnblock: post('/wallets/{wallet_id}/unblock/approval-requests', ['wallet_id']),
   requestDeskDebtWriteoff: post('/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests', [
     'ledger_id',
   ]),

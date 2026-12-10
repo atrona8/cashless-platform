@@ -1,5 +1,5 @@
 // Liste fermée : le registre du code est EXACTEMENT la liste de contracts/bff-operations.md (24 du premier lot +
-// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 17 de la 14m, ces dernières écrites en dur ci-dessous) ;
+// 27 du second + 22 de la mission 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m, ces dernières écrites en dur ci-dessous) ;
 // ajouter ou retirer une opération sans mettre à jour le contrat fait échouer ce test (C-001).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -86,7 +86,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 17 de la 14m, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -98,12 +98,12 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14K.map((a) => a[0]),
       ...ADDED_14M.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(172);
-    expect(new Set(expected).size).toBe(172);
+    expect(expected).toHaveLength(173);
+    expect(new Set(expected).size).toBe(173);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 173e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 174e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -116,7 +116,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14M.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(173);
+    expect(withExtra).toHaveLength(174);
     expect(withExtra).not.toEqual(expected);
   });
 
