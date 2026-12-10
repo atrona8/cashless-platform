@@ -114,7 +114,11 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
 - Nouvelle variable `CASHIER_CODE_HMAC_KEY` (lue dans `identity/cashier-access/cashier-code.ts`, pas dans `config.ts`) :
   démarrage refusé en production si absente, < 32 octets, égale à la clé de test ou à un autre secret HMAC. **WP15** la
   reporte (déploiement, `docs/`), la mission E reprend `cashierCodeHash` pour vérifier l'activation.
-- Empreinte HMAC sur le code seul (8 chiffres), sans liaison à l'utilisateur : à confirmer en relecture.
+- Relecture WP09 (approuvé) : empreinte liée à la personne, HMAC(clé, `user_id:code`), ajoutée en renforcement après
+  relecture (commit de suite en lane-i). **WP15** le consigne (ADR rattaché à ORG-12, ADR-339) et reporte pour la mission E
+  dans `PROMPTS-A-ENVOYER.md` et `PRD.md` : recherche par `user_id`, comparaison à temps constant, limite d'essais en
+  base (`attempts`), un seul code ouvert de 72 h. Aucune limite d'essais n'est codée par WP09.
+- `backoffice-isolation.spec.ts` échoue au 2e lancement sans `reset-db` (fixture `closed-days.cases.ts`, hors 14m).
 
 ## Oubli de WP01 corrigé hors lot
 
