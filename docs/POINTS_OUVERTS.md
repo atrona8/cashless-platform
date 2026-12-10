@@ -4767,3 +4767,24 @@ affaiblissement n'est codé ; limites constatées avec leur borne.
   avant la fusion de la PR.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission W ; missions héritières : hébergement, mission SMS).
+
+### OP-N321 — Démo locale : Stripe et Wave en réel avec les clés de production de Xaamga Ticket (10 décembre 2026)
+
+Décrit par **ADR-345**. **Écart de sécurité accepté par le porteur** (choix du 10/12/2026 : « Stripe + Wave réels, test sans
+payer »).
+
+- **Risque.** Les clés de production de Xaamga Ticket (Stripe live, Wave) sont posées dans le coffre « fichier » du poste
+  (`~/.cashless-secrets/coffre-psp`, chmod 600, hors dépôt) et utilisées par l'API de démonstration (`NODE_ENV=development`,
+  faux serveur d'identité et faux KMS), exposée sur Internet par ngrok. Toute personne qui a l'adresse et un compte de démo
+  peut aller jusqu'au paiement réel ; l'argent arrive sur le compte de Xaamga Ticket et se rembourse hors plateforme.
+- **Bornes.** `PSP_ADAPTER_MODES` et le coffre fichier refusent le démarrage en production (tests
+  `apps/api/test/unit/psp/provider-modes.spec.ts`, `psp-dev-simulation.spec.ts`) ; la route de simulation ne déclare jamais
+  payée une recharge confiée à un PSP réel (`apps/api/test/unit/psp-dev-simulation-real-adapter.spec.ts`, échoue si la limite
+  s'élargit) ; Orange Money et PayDunya restent simulés ; essai de connexion sans paiement (`npm run essai`, session créée puis
+  expirée).
+- **Levé par.** Mise en ligne de la démo sur AWS avec des clés de test (Stripe `sk_test_…`) ou fin de la démo locale :
+  retirer `PSP_ADAPTER_MODES` et le coffre fichier de l'API partagée. Condition : plus aucune clé de production sur le poste.
+- **Fichiers à faire relire par une personne** : `apps/api/src/dev/psp-simulation.service.ts` (garde), réglages de démarrage de
+  `exports/cashless-api-main` (hors dépôt).
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14n, démo ; mission héritière : hébergement AWS de la démo).

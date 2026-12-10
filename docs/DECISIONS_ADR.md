@@ -6447,3 +6447,19 @@ Décision du porteur : 10/12/2026 ADR-341.
   `apps/api/test/integration/notifier/dispatch.spec.ts`, `packages/ledger-sql/tests/tests_w_whatsapp.sql`.
 - **Fichiers à faire relire.** `migrations/0122_whatsapp_channel.sql`, `post-roles.sql` § 23. **Références.** OP-N319.
 
+## ADR-345 — Démo locale : Stripe et Wave en réel, test de connexion sans paiement
+
+- **Statut** : Acceptée (décision du porteur du 10/12/2026). Écart de sécurité consigné : OP-N321.
+- **Contexte.** Le porteur veut prouver dans la démo que les connexions aux PSP fonctionnent. Aucune clé de test n'existe
+  (pas d'accès au tableau de bord Stripe ; Wave n'a pas de bac à sable utilisable) : seules les clés de production de Xaamga
+  Ticket sont disponibles.
+- **Décision.** API partagée de démonstration lancée avec `PSP_ADAPTER_MODES=STRIPE:real,WAVE:real,ORANGE_MONEY:fake,PAYDUNYA:fake`
+  et le coffre « fichier » hors dépôt. Une recharge crée une vraie page de paiement, abandonnée lors des essais (aucun argent
+  ne bouge). La route de simulation de paiement ne s'applique plus qu'aux PSP simulés.
+- **Risque.** Clés de production sur un poste et une API de développement exposée par ngrok ; paiement réel possible par toute
+  personne qui a l'adresse et un compte de démo ; remboursement hors plateforme.
+- **Mission qui le lève.** Hébergement de la démo sur AWS avec des clés de test. **Condition de levée.** Plus aucune clé de
+  production sur le poste ni dans l'API de démonstration.
+- **Test de borne.** `apps/api/test/unit/psp-dev-simulation-real-adapter.spec.ts` ; refus en production :
+  `apps/api/test/unit/psp/provider-modes.spec.ts`, `apps/api/test/unit/psp-dev-simulation.spec.ts`.
+- **Fichiers à faire relire.** `apps/api/src/dev/psp-simulation.service.ts`. **Références.** OP-N321, ADR-313 (UV), mission 14n.
