@@ -39,7 +39,7 @@ SELECT ok(NOT has_table_privilege('cashless_platform', 'role_assignment', 'UPDAT
 
 -- 2. Inventaire des rôles inchangé (la mission n'en crée aucun) --------------------------------------------------
 SELECT is((SELECT string_agg(rolname, ',' ORDER BY rolname) FROM pg_roles WHERE rolname LIKE 'cashless\_%'),
-          'cashless_app,cashless_bo_app,cashless_claimadmin,cashless_edge,cashless_edgeadmin,cashless_keyadmin,'
+          'cashless_app,cashless_claimadmin,cashless_edge,cashless_edgeadmin,cashless_keyadmin,'
           || 'cashless_maint,cashless_perso,cashless_pin,cashless_platform,cashless_snapcontent,cashless_snapsign,'
           || 'cashless_tagcheck,cashless_tagkeys', 'inventaire des rôles cashless_* inchangé');
 

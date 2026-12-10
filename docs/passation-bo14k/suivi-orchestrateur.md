@@ -126,3 +126,16 @@ Fichier de l'orchestrateur (sur `feat/back-office-finition` seulement, jamais da
 - À faire relire par une personne (WP20) : `approvals/action-roles.ts`, `payouts/payout-roles.ts`,
   `staff/role-scope.ts`, `media/action-statuses.ts`, `config/settings-catalog.ts`.
 - Mission 14m cadrée (`2e1ea30b8`).
+
+## CI de la PR #52 (10/12/2026)
+
+- Échec pgTAP sur GitHub (exécutions 48405149807 et 48405189013), deux causes :
+  1. `revoke_platform_admin` (0115) déclarée `SET search_path = public` sans `pg_temp` en dernier (OP-N59) : détectée par
+     `tests_definer_search_path.sql` (3 tests) et `tests_definer_trigger_writers.sql` (test 23). Corrigée en
+     `SET search_path = public, pg_temp` (renforce la sécurité : consigné ici, pas d'ADR). Migration non encore dans
+     `main`, modifiée en place.
+  2. `tests_14k_rights.sql` test 5 : l'inventaire attendait `cashless_bo_app`, rôle créé seulement par le Jest du
+     back-office sur la base de développement partagée (leçon n° 1 de la CI locale). Retiré de la liste attendue,
+     comme dans `tests_9b_rights.sql`.
+- Les relecteurs des lots ont validé pgTAP sur la base partagée : le défaut 2 y était invisible, le défaut 1 aurait dû
+  être vu (suite `tests_definer_search_path.sql` non relancée par WP03).

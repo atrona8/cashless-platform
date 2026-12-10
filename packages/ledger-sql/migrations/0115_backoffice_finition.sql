@@ -16,7 +16,7 @@
 CREATE FUNCTION revoke_platform_admin(p_actor uuid, p_assignment uuid, p_origin text DEFAULT NULL,
                                       p_request_id uuid DEFAULT NULL)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE ra role_assignment%ROWTYPE; u app_user%ROWTYPE; result jsonb;
 BEGIN
   -- 1. Verrou de l'ensemble des administrateurs actifs (attributions et personnes), toujours dans le même ordre.
