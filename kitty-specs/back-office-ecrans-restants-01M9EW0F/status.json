@@ -332,6 +332,9 @@
       "last_event_id": "01M9FNYBP0MCFDHCMY3CVH0FPJ",
       "last_transition_at": "2026-12-10T09:53:23.136647+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Relecture WP13 : approuve"
+      ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "review-cycle://back-office-ecrans-restants-01M9EW0F/WP13-ecrans-plateforme-organisateur/review-cycle-1.md",
