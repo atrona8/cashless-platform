@@ -130,7 +130,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
   'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
   'device_seq_registry:close_offline_batch_retry event:event_closed_royalty_line event:event_jurisdiction_bounds '
-  'event:event_references_guard event_psp_selection:event_psp_selection_guard '
+  'event:event_references_guard event:sale_reversal_request_event_closed event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
   'external_statement_line:external_statement_line_update_guard fee_rule:fee_rule_guard '
   -- Mission A (WP01, 0103, interfaces.md §1.4 bis) : garde d'insertion d'un grand livre sous autorité EDGE
@@ -141,6 +141,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- offline_policy_scope_guard (0043, contrôle de portée) et log_wallet_status (0047, AFTER UPDATE et
   -- AFTER INSERT avec WHEN : deux déclencheurs, une fonction)
   'offline_policy:log_offline_policy offline_policy:offline_policy_scope_guard '
+  -- Mission 14m (WP02, 0116, 0120) : demandes d'annulation (garde, contrainte différée, refus à la clôture) et limite d'essais SMS
+  'operator_sms_account:operator_sms_account_rate_guard '
   'payout:payout_scope_guard point_of_sale:point_of_sale_guard '
   -- Mission passerelle-locale (WP13, 0066, décision 38 du porteur) : check_balanced (déclencheur de contrainte
   -- différé posting_balanced) passe en DEFINER pour que le COMMIT d'une écriture sous cashless_edge lise `posting`
@@ -154,6 +156,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- Mission B (WP02, 0105) : refund_request_scope_guard et anomaly_cash_due_guard supprimées avec
   -- leurs tables.
   'role_assignment:role_assignment_guard '
+  'sale_reversal_request:sale_reversal_request_guard sale_reversal_request:sale_reversal_request_validated_has_tx '
   -- Mission 9b (WP06 ; 0083 à 0088) : les gardes de portée de account_mapping, closing_step,
   -- external_statement_line (insertion et mise à jour), payout et statement_import ne font que lire tenant_of_*()
   -- et refuser ; elles n'écrivent rien : aucun nouvel écrivain. Ajout exact de six entrées (une par table, deux

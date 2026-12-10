@@ -113,7 +113,10 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
  -- 0111 : mission 14f, WP04 (SELECT, INSERT, UPDATE à cashless_app seul, RLS forcée : borné par tests_14f_rights.sql)
  'operator_email_settings',
  -- 0112 à 0114 : mission 14i, WP02 (SELECT seul à cashless_app, closed_day sans droit : bornés par tests_14i_*.sql)
- 'stand_call', 'royalty_line', 'royalty_contest_delay', 'closed_day'])), '',
+ 'stand_call', 'royalty_line', 'royalty_contest_delay', 'closed_day',
+ -- 0116 à 0120 : mission 14m, WP02 (droits bornés par tests_14m_rights.sql)
+ 'sale_reversal_request', 'event_reminder', 'staff_notification', 'notification_delivery', 'operator_sms_account',
+ 'cashier_activation_code'])), '',
   'aucune table de public hors de la liste d''avant 0043 et des dix tables de la mission');
 SELECT is((SELECT count(*)::int FROM new_tables n JOIN pg_class c ON c.relname = n.t
             AND c.relnamespace = 'public'::regnamespace), 10, 'les dix tables nouvelles existent');
