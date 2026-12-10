@@ -80,9 +80,9 @@ describe("vue d'ensemble", () => {
   it("organisateur : chaque valeur est celle de l'API, sans calcul", async () => {
     reads();
     renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
-    expect(await screen.findByText('TRANSITION_ALLOWED')).toBeInTheDocument();
+    expect(await screen.findByText('Passage autorisé')).toBeInTheDocument();
     expect(await screen.findByText('TPE-BAR-01')).toBeInTheDocument();
-    expect(screen.getByText('CASH_DIFF')).toBeInTheDocument();
+    expect(screen.getByText('Écart de caisse')).toBeInTheDocument();
     const balances = screen.getByText('Soldes restants').closest('div')!.parentElement!;
     expect(within(balances).getByText('7')).toBeInTheDocument();
     expect(within(balances).getByText(/1.?234.?567/)).toBeInTheDocument();
@@ -90,6 +90,27 @@ describe("vue d'ensemble", () => {
     const risk = screen.getByText('Risque hors ligne').closest('div')!.parentElement!;
     expect(within(risk).getByText(/400.?000/)).toBeInTheDocument();
     expect(within(risk).getByText('3')).toBeInTheDocument();
+  });
+
+  // Demande du porteur du 10/12/2026 : « À traiter » dit quoi faire, sans code brut.
+  it('condition non remplie : nom clair et action à faire, jamais le code', async () => {
+    reads({
+      getEventStatusConditions: [
+        {
+          code: 'PAYOUT_PENDING_ZERO',
+          met: false,
+          detail: 'Des versements initiés…',
+          source: 'DATABASE',
+        },
+      ],
+    });
+    renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
+    expect(
+      await screen.findByText(
+        'Versements confirmés : Confirmez (ou annulez) les versements déjà lancés.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/PAYOUT_PENDING_ZERO/)).toBeNull();
   });
 
   it('valeur absente : « Non disponible »', async () => {
@@ -103,7 +124,7 @@ describe("vue d'ensemble", () => {
     reads({ getEventOfflineRisk: new ApiFailure({ status: 500, code: 'INTERNAL' }) });
     renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
     expect(await screen.findByText('TPE-BAR-01')).toBeInTheDocument();
-    expect(screen.getByText('TRANSITION_ALLOWED')).toBeInTheDocument();
+    expect(screen.getByText('Passage autorisé')).toBeInTheDocument();
     expect(screen.getByText('Risque hors ligne')).toBeInTheDocument();
     expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
   });
