@@ -43,6 +43,7 @@ import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
 import { PayoutsModule } from './payouts/payouts.module';
 import { SaleReversalRequestsModule } from './sale-reversal-requests/sale-reversal-requests.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { StandCallsModule } from './stand-calls/stand-calls.module';
 import { StatementsModule } from './statements/statements.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
@@ -119,6 +120,8 @@ import { WorkerRegistry } from './processes/worker';
     StandCallsModule,
     // Mission 14m (lot WP03) : demandes d'annulation hors délai (SUP-08).
     SaleReversalRequestsModule,
+    // Mission 14m (lot WP05) : notifications du personnel (COM-08).
+    NotificationsModule,
     StatementsModule,
     // Mission 11b (lot WP07) : liste et classement des anomalies du back-office.
     AnomaliesModule,
