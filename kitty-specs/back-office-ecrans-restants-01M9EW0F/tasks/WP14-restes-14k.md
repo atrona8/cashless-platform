@@ -1,7 +1,7 @@
 ---
 work_package_id: WP14
-title: "Restes de la revue de la 14k"
-dependencies: ["WP01"]
+title: Restes de la revue de la 14k
+dependencies: [WP01]
 requirement_refs:
 - FR-018
 - FR-019
@@ -10,6 +10,9 @@ requirement_refs:
 planning_base_branch: feat/back-office-ecrans-restants
 merge_target_branch: feat/back-office-ecrans-restants
 branch_strategy: Planning artifacts for this mission were generated on feat/back-office-ecrans-restants. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/back-office-ecrans-restants unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-back-office-ecrans-restants-01M9EW0F
+base_commit: 7833ffdd522dfeb9ac5ac2b7cee0d65af988bea7
+created_at: '2026-12-10T04:53:12.657963+00:00'
 subtasks: [T058, T059, T060, T061]
 phase: Phase 3 - Écrans
 agent: claude
@@ -25,29 +28,29 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- 'apps/back-office/src/features/approvals/action-roles.ts'
-- 'apps/back-office/test/ui/approvals/action-roles-drift.test.ts'
-- 'apps/back-office/src/features/payouts/payout-roles.ts'
-- 'apps/back-office/src/features/finance/payouts-tab.tsx'
-- 'apps/back-office/src/features/psp-selection/psp-selection.tsx'
-- 'apps/back-office/test/ui/field-inventory/coverage.test.ts'
-- 'apps/back-office/test/ui/field-inventory/field-inventory.test.ts'
-- 'apps/back-office/test/ui/components/dialog-focus-guard.test.ts'
-- 'apps/back-office/src/features/vendors/pin-dialog.tsx'
-- 'apps/back-office/src/features/media-batches/batch-create-dialog.tsx'
-- 'apps/back-office/src/features/kyc/kyc-form.tsx'
-- 'apps/back-office/src/features/operators/create-operator-dialog.tsx'
-- 'apps/back-office/src/features/enrollment/enrollment-dialog.tsx'
-- 'apps/back-office/src/features/contracts/contract-form.tsx'
-- 'apps/back-office/src/features/jurisdictions/profile-form.tsx'
-- 'apps/back-office/src/features/anomalies/classify-dialog.tsx'
-- 'apps/back-office/src/features/closed-days/add-dialog.tsx'
-- 'apps/back-office/src/features/merchants/fields-dialog.tsx'
-- 'apps/back-office/src/features/staff/grant-role-dialog.tsx'
-- 'apps/back-office/src/features/staff/new-member-dialog.tsx'
-- 'apps/back-office/src/features/organizers/create-organizer-dialog.tsx'
-- 'apps/back-office/src/features/payouts/batch-request-dialog.tsx'
-- 'apps/back-office/src/features/payouts/confirm-payout-dialog.tsx'
+- apps/back-office/src/features/approvals/action-roles.ts
+- apps/back-office/test/ui/approvals/action-roles-drift.test.ts
+- apps/back-office/src/features/payouts/payout-roles.ts
+- apps/back-office/src/features/finance/payouts-tab.tsx
+- apps/back-office/src/features/psp-selection/psp-selection.tsx
+- apps/back-office/test/ui/field-inventory/coverage.test.ts
+- apps/back-office/test/ui/field-inventory/field-inventory.test.ts
+- apps/back-office/test/ui/components/dialog-focus-guard.test.ts
+- apps/back-office/src/features/vendors/pin-dialog.tsx
+- apps/back-office/src/features/media-batches/batch-create-dialog.tsx
+- apps/back-office/src/features/kyc/kyc-form.tsx
+- apps/back-office/src/features/operators/create-operator-dialog.tsx
+- apps/back-office/src/features/enrollment/enrollment-dialog.tsx
+- apps/back-office/src/features/contracts/contract-form.tsx
+- apps/back-office/src/features/jurisdictions/profile-form.tsx
+- apps/back-office/src/features/anomalies/classify-dialog.tsx
+- apps/back-office/src/features/closed-days/add-dialog.tsx
+- apps/back-office/src/features/merchants/fields-dialog.tsx
+- apps/back-office/src/features/staff/grant-role-dialog.tsx
+- apps/back-office/src/features/staff/new-member-dialog.tsx
+- apps/back-office/src/features/organizers/create-organizer-dialog.tsx
+- apps/back-office/src/features/payouts/batch-request-dialog.tsx
+- apps/back-office/src/features/payouts/confirm-payout-dialog.tsx
 role: implementer
 tags: []
 ---
