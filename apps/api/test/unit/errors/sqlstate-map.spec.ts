@@ -82,6 +82,7 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL062', 'VALIDATION_FAILED', 422],
   ['CL063', 'CONFLICT_STATE', 409],
   ['CL070', 'GATEWAY_V2_ONLY', 422],
+  ['CL077', 'RATE_LIMITED', 429],
   ['P0002', 'NOT_FOUND', 404],
   ['42501', 'DEVICE_REVOKED', 403],
   ['P0001', 'INTERNAL_ERROR', 500],
