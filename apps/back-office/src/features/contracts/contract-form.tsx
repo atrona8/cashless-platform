@@ -17,6 +17,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import type { components } from '@cashless/contracts';
 import { CONTRACT_MESSAGES, enumLabel } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type S = components['schemas'];
 export type Contract = S['Contract'];
@@ -177,14 +178,11 @@ export function ContractForm({
   );
   const { pending, failure, needsReauth } = state;
 
+  // Premier champ ciblé à l'ouverture ; Tab piégé, Échap et retour du focus par `useModalFocus`.
   useEffect(() => {
     root.current?.querySelector<HTMLElement>('input')?.focus();
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  }, []);
+  useModalFocus(root, onClose, !pending);
 
   const set = (patch: Partial<Form>): void => setForm((f) => ({ ...f, ...patch }));
   const fe = (pointer: string): string | undefined =>

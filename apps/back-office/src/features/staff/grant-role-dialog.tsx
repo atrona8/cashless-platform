@@ -19,6 +19,7 @@ import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { grantableFor, type GrantableScope } from './role-scope';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Granted = Ok<'grantRole'>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -56,12 +57,14 @@ export function GrantRoleForm({
   onDone,
   onCancel,
   cancelLabel,
+  onBusy,
 }: {
   userId: string;
   heading: string;
   onDone: (granted: Granted) => void;
   onCancel: () => void;
   cancelLabel?: string;
+  onBusy?: (busy: boolean) => void;
 }) {
   const t = useT(STAFF_MESSAGES);
   const tc = useCommonT();
@@ -137,13 +140,7 @@ export function GrantRoleForm({
     : undefined;
   const showBanner = failure !== null && !needsReauth && !scopeField;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onCancel();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onCancel, pending]);
+  useEffect(() => onBusy?.(pending), [onBusy, pending]);
 
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
@@ -291,8 +288,12 @@ export function GrantRoleDialog({
   onClose: () => void;
 }) {
   const t = useT(STAFF_MESSAGES);
+  const [busy, setBusy] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !busy);
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-label={t('grant.title', { name: userName })}
@@ -304,6 +305,7 @@ export function GrantRoleDialog({
           heading={t('grant.title', { name: userName })}
           onDone={onClose}
           onCancel={onClose}
+          onBusy={setBusy}
         />
       </div>
     </div>

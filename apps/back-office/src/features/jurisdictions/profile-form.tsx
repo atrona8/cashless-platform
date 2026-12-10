@@ -24,6 +24,7 @@ import {
   type ProfileBody,
   type WriteResult,
 } from './profile-write';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 const COUNTRY = /^[A-Z]{2}$/;
 const AMOUNT = /^(0|[1-9][0-9]{0,17})$/;
@@ -128,13 +129,8 @@ export function ProfileForm({
     if (conflict) onConflict?.();
   }, [conflict, onConflict]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const set = (patch: Partial<FormValues>) => setValues((v) => ({ ...v, ...patch }));
 
@@ -179,6 +175,7 @@ export function ProfileForm({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="jur-title"

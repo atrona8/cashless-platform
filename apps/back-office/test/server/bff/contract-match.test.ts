@@ -163,9 +163,9 @@ describe('14k : correspondance des 16 ajouts au contrat', () => {
   });
 });
 
-describe('14m : correspondance des 17 ajouts au contrat', () => {
-  it('la liste en dur compte 17 noms distincts', () => {
-    expect(new Set(ADDED_14M.map((a) => a[0])).size).toBe(17);
+describe('14m : correspondance des 18 ajouts au contrat', () => {
+  it('la liste en dur compte 18 noms distincts', () => {
+    expect(new Set(ADDED_14M.map((a) => a[0])).size).toBe(18);
   });
 
   it.each(ADDED_14M)('%s (%s %s) correspond à openapi.yaml', (name, method, path) => {

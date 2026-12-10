@@ -1,5 +1,5 @@
 /**
- * Les 17 ajouts de la mission 14m au relais (liste en dur : nom, méthode du contrat, chemin) : les dix-sept opérations
+ * Les 18 ajouts (17 + `requestWalletUnblock`, oubliée par WP01) de la mission 14m au relais (liste en dur : nom, méthode du contrat, chemin) : les dix-sept opérations
  * du personnel ajoutées au contrat (ADR-332). Les deux opérations du terminal (`DEVICE`) n'entrent pas au relais.
  */
 export const ADDED_14M = [
@@ -20,4 +20,5 @@ export const ADDED_14M = [
   ['getEventSuspenseBalance', 'GET', '/events/{event_id}/suspense-balance'],
   ['listOperatorAuditEvents', 'GET', '/operators/{operator_id}/audit-events'],
   ['resendCashierAccess', 'POST', '/operators/{operator_id}/users/{user_id}/cashier-access'],
+  ['requestWalletUnblock', 'POST', '/wallets/{wallet_id}/unblock/approval-requests'],
 ] as const;

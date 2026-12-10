@@ -1,0 +1,23 @@
+{
+  "title": "I miei pagamenti",
+  "subtitle": "I pagamenti di cui il suo commerciante è beneficiario. Nessun dato bancario viene mostrato.",
+  "noMerchant": "Nessun commerciante è collegato al suo account: questa schermata non ha nulla da mostrare.",
+  "empty": "Nessun pagamento per il suo commerciante per ora.",
+  "emptyFiltered": "Nessun pagamento caricato ha questo stato. Carichi altri risultati o cambi filtro.",
+  "filter.status": "Stato",
+  "filter.all": "Tutti gli stati",
+  "status.INITIATED": "Avviato",
+  "status.CONFIRMED": "Confermato",
+  "status.FAILED": "Non riuscito",
+  "method.BANK_TRANSFER": "Bonifico bancario",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Contanti",
+  "col.event": "Evento",
+  "col.amount": "Importo",
+  "col.status": "Stato",
+  "col.method": "Modalità",
+  "col.date": "Avviato il",
+  "col.confirmed": "Confermato il",
+  "notConfirmed": "Non ancora confermato"
+}

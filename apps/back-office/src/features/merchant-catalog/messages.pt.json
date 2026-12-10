@@ -1,0 +1,12 @@
+{
+  "title": "Catálogo dos meus pontos de venda",
+  "subtitle": "As categorias e os artigos de cada ponto de venda do seu comerciante.",
+  "noMerchant": "Nenhum comerciante está associado à sua conta: este ecrã não tem nada para mostrar.",
+  "noEvents": "O seu comerciante ainda não participa em nenhum evento.",
+  "noPos": "Nenhum ponto de venda para este evento.",
+  "noOperator": "Os pontos de venda não podem ser listados com a sua conta.",
+  "event": "Evento",
+  "pos": "Ponto de venda",
+  "readOnly": "Catálogo gerido pelo organizador: pode consultá-lo, mas não alterá-lo.",
+  "managed": "O organizador delegou-lhe a gestão deste catálogo."
+}

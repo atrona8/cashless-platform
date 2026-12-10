@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -11,6 +11,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaffOptional } from '@/lib/staff/staff-context';
 import { anomaliesMessages } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 export const REASON_MAX = 500;
 
@@ -59,6 +60,8 @@ export function ClassifyDialog({
     },
   );
   const { pending, failure, needsReauth } = state;
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
   const fieldError = failure?.fieldErrors.find((e) => e.pointer === '/reason');
   const conflict = failure?.status === 409 && failure.code === 'CONFLICT_STATE';
 
@@ -77,6 +80,7 @@ export function ClassifyDialog({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="classify-title"

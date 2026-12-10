@@ -2,7 +2,7 @@
 // Création d'un lot (`createMediaBatch`) : champs du contrat, `422` sous le champ. Une caution a toujours un mode
 // et inversement : le mode n'est choisi (et envoyé) que si la caution est positive. Ne dépend que de `useWrite`.
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { BATCH_MESSAGES, enumLabel } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOCAL = 'LOCAL';
@@ -185,13 +186,8 @@ export function BatchCreateDialog({
   );
   const { pending, failure, needsReauth } = state;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const fe = (pointer: string): string | undefined =>
     failure?.fieldErrors.find((x) => x.pointer === pointer)?.message;
@@ -256,6 +252,7 @@ export function BatchCreateDialog({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}

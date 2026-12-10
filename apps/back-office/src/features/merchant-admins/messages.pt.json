@@ -1,0 +1,8 @@
+{
+  "title": "Administradores do meu comércio",
+  "subtitle": "As pessoas que administram o seu comerciante. Lista só de leitura.",
+  "noMerchant": "Nenhum comerciante está associado à sua conta: este ecrã não tem nada para mostrar.",
+  "empty": "Nenhum administrador ativo.",
+  "col.name": "Nome apresentado",
+  "col.granted": "Direito atribuído em"
+}

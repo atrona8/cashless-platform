@@ -2,7 +2,7 @@
 // Formulaire d'identification. Les données de la pièce (type, pays, derniers caractères, expiration) sont des
 // données personnelles : état local du formulaire seulement, envoyées dans le corps de l'appel, jamais dans
 // l'URL, la console, un stockage du navigateur ni une clé de requête. Vidées dès la réponse. À faire relire.
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
@@ -16,6 +16,7 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { countryOptions } from '@/features/jurisdictions/reference-options';
 import { createKyc, type KycCreated } from './use-kyc-write';
 import { KYC_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 export const ID_TYPES = [
   'NATIONAL_ID',
@@ -93,13 +94,8 @@ export function KycForm({
   const { pending, failure, needsReauth } = state;
 
   // Échap ferme (sauf pendant l'envoi).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const expiry = parseIsoDate(idExpiresOn);
   const expired = expiry !== undefined && expiry.getTime() < Date.now() - 86_400_000;
@@ -142,6 +138,7 @@ export function KycForm({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="kyc-title"

@@ -14,6 +14,7 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { addClosedDay, type ClosedDay, type ClosedDayCreate } from './closed-days-write';
 import { CLOSED_DAYS_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 const KINDS = ['WEEKLY', 'FIXED', 'DATED'] as const;
 type Kind = (typeof KINDS)[number];
@@ -81,13 +82,8 @@ export function AddDialog({
   useEffect(() => {
     if (duplicate) onConflict?.();
   }, [duplicate, onConflict]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  const root = useRef<HTMLDivElement>(null);
+  useModalFocus(root, onClose, !pending);
 
   const set = (patch: Partial<AddValues>) => setValues((v) => ({ ...v, ...patch }));
 
@@ -129,6 +125,7 @@ export function AddDialog({
 
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cd-title"

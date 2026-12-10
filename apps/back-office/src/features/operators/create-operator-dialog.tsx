@@ -18,6 +18,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { OPERATOR_MESSAGES } from './messages';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 export const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const LOCAL = 'LOCAL';
@@ -75,14 +76,11 @@ export function CreateOperatorDialog({ onClose }: { onClose: () => void }) {
   );
   const { pending, failure, needsReauth } = state;
 
+  // Premier champ ciblé à l'ouverture ; Tab piégé, Échap et retour du focus par `useModalFocus`.
   useEffect(() => {
     root.current?.querySelector<HTMLElement>('input')?.focus();
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  }, []);
+  useModalFocus(root, onClose, !pending);
 
   const known = ['/legal_name', '/country_code', '/tax_id'];
   const fe = (pointer: string): string | undefined => {
