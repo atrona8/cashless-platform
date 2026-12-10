@@ -120,6 +120,17 @@ et WP07 les rejouent à deux connexions en Jest. `ops_claim_deliveries` rend `lo
   base (`attempts`), un seul code ouvert de 72 h. Aucune limite d'essais n'est codée par WP09.
 - `backoffice-isolation.spec.ts` échoue au 2e lancement sans `reset-db` (fixture `closed-days.cases.ts`, hors 14m).
 
+## Constats de WP07 (pour WP15 et le déploiement)
+
+- Mot de passe géré de `cashless_notifier` (renforcement, 6fccc3801) : `CASHLESS_NOTIFIER_PASSWORD`, `migrate` refusé en
+  production sans elle ; `DATABASE_URL_NOTIFIER` obligatoire en production. **WP15** : reporter au déploiement et à
+  `.github/CI.md`.
+- Aucun adaptateur SMS réel : en production, tout processus qui charge `SmsModule` (API publique comprise) refuse de
+  démarrer tant qu'aucun adaptateur réel n'a d'essai consigné (règle 2). **WP15** : point ouvert, signalé au porteur.
+- Livraison « au moins une fois » (plantage entre envoi et marquage = renvoi) : point ouvert déjà au plan.
+- Lien des messages vers `<NOTIFIER_BACKOFFICE_URL>/<locale>/notifications` (pas l'écran de clôture : `delivery_job` sans
+  `event_id`) ; langue toujours `fr` (aucune préférence en base). **WP15** : reports pour une mission suivante.
+
 ## Oubli de WP01 corrigé hors lot
 
 `requestWalletUnblock` (opération existante, passée à `OPERATOR_ADMIN`) manquait au relais BFF : ajoutée par WP10
