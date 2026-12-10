@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1418" viewBox="0 0 1960 1418">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(20,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<ellipse cx="275.0" cy="253.33333333333331" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="419.99999999999994" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="586.6666666666666" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="753.3333333333334" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="920.0" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<ellipse cx="275.0" cy="1086.6666666666665" rx="165.0" ry="48.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="178.0" width="430" height="84" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<rect x="1010" y="278.0" width="430" height="84" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<rect x="1010" y="378.0" width="430" height="84" rx="12" ry="12" fill="#FF8A00" stroke="#CC6E00" stroke-width="2"/>
+<rect x="1010" y="478.0" width="430" height="84" rx="12" ry="12" fill="#06B6D4" stroke="#0E7490" stroke-width="2"/>
+<rect x="1010" y="578.0" width="430" height="84" rx="12" ry="12" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="678.0" width="430" height="84" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<rect x="1010" y="778.0" width="430" height="84" rx="12" ry="12" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<rect x="1010" y="878.0" width="430" height="84" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<rect x="1010" y="978.0" width="430" height="84" rx="12" ry="12" fill="#FF8A00" stroke="#CC6E00" stroke-width="2"/>
+<rect x="1010" y="1078.0" width="430" height="84" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="448,253.33333333333331 1000,220.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,220.0 981.3640489468315,231.69193432858359 980.0925291801449,210.63556699225117" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,419.99999999999994 1000,320.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,320.0 982.8825564966587,333.82002633535546 979.1222546340945,313.06316005400083" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,586.6666666666666 1000,420.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,420.0 984.5659405031258,435.67768501555474 978.468625015386,415.48337612016024" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,586.6666666666666 1000,520.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,520.0 982.0971136241948,532.7861901837493 979.5678211635965,511.8436486099957" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,586.6666666666666 1000,920.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,920.0 978.0205790418822,919.0486565573608 988.9249960782506,900.9909419451349" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,753.3333333333334 1000,620.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,620.0 983.7093530619882,634.7856289125978 978.7564481732207,614.2806026731006" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,753.3333333333334 1000,720.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,720.0 981.3640489468316,731.6919343285836 980.0925291801449,710.6355669922511" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,753.3333333333334 1000,820.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,820.0 979.5678211635965,828.1563513900044 982.0971136241948,807.2138098162507" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,920.0 1000,520.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,520.0 990.5552393556458,539.8694865653559 978.1773776177055,522.7880373669982" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,920.0 1000,920.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,920.0 980.6931836384118,930.5473618492924 980.6931836384118,909.4526381507076" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,920.0 1000,1020.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,1020.0 979.1222546340945,1026.936839945999 982.8825564966587,1006.1799736646445" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<polyline points="448,1086.6666666666665 1000,1120.0" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,1120.0 980.0925291801449,1129.3644330077489 981.3640489468316,1108.3080656714164" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Back-office, écrans restants (14m)</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">19 opérations ajoutées au contrat, 1 droit modifié (requestWalletUnblock), un nouveau processus d&#x27;envoi (notifier)</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé, non implémentée</text>
+<text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
+<text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
+<text x="275.0" y="244.5333333333333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal d&#x27;un stand</text>
+<text x="275.0" y="272.0333333333333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">(vendeur)</text>
+<text x="275.0" y="424.94999999999993" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Superviseur</text>
+<text x="275.0" y="591.6166666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin du prestataire</text>
+<text x="275.0" y="758.2833333333334" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin de la plateforme</text>
+<text x="275.0" y="924.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin de l&#x27;organisateur</text>
+<text x="275.0" y="1091.6166666666666" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin du commerçant</text>
+<text x="1225.0" y="211.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">Demander une annulation</text>
+<text x="1225.0" y="238.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">hors délai</text>
+<text x="1225.0" y="311.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">Valider ou refuser</text>
+<text x="1225.0" y="338.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="middle">la demande</text>
+<text x="1225.0" y="411.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Débloquer un portefeuille</text>
+<text x="1225.0" y="438.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">de l&#x27;app (à deux)</text>
+<text x="1225.0" y="511.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Recevoir rappels de clôture</text>
+<text x="1225.0" y="538.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">et escalades</text>
+<text x="1225.0" y="624.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Régler le compte SMS</text>
+<text x="1225.0" y="711.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Lire l&#x27;audit d&#x27;un</text>
+<text x="1225.0" y="738.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">prestataire (motif)</text>
+<text x="1225.0" y="811.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Voir contrôles en cours</text>
+<text x="1225.0" y="838.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">et redevance</text>
+<text x="1225.0" y="911.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Voir le solde du</text>
+<text x="1225.0" y="938.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">compte d&#x27;attente</text>
+<text x="1225.0" y="1011.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Émettre le code</text>
+<text x="1225.0" y="1038.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">d&#x27;activation du caissier</text>
+<text x="1225.0" y="1111.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Voir catalogue, administrateurs</text>
+<text x="1225.0" y="1138.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">et versements</text>
+<text x="60" y="1211.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan finalisé le 10/12/2026, non implémentée. SUP-08, OPE-14, COM-08, PLT-09, COM-06, PLT-01, ORG-15, ORG-12 (émission seule), MCH-06 à MCH-08.</text>
+<text x="60" y="1243.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Restent partiels : OPE-12 (attend la mission H) et ORG-12 (activation, PIN et session : mission E). Transverse : restes de la 14k (dérive des règles, pagination, inventaire, piège de focus), cinq langues.</text>
+<text x="60" y="1275.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">L&#x27;escalade au prestataire part après 3 rappels sans action ; le déblocage exige deux OPERATOR_ADMIN distincts.</text>
+</g>
+</svg>
