@@ -379,6 +379,9 @@
       "last_event_id": "01M9FP7GY6E4V3H62HW8335DYT",
       "last_transition_at": "2026-12-10T09:58:23.430646+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Relecture WP14 : approuve"
+      ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "review-cycle://back-office-ecrans-restants-01M9EW0F/WP14-restes-14k/review-cycle-1.md",
