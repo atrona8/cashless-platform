@@ -12,7 +12,7 @@ import 'timestamp.dart';
 
 part 'merchant_payout.g.dart';
 
-/// Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro ni d'auteur.
+/// Versement dont le commerçant est bénéficiaire. Ne porte jamais d'IBAN, de numéro, d'auteur ni de référence externe (texte libre saisi par le personnel à la confirmation).
 @JsonSerializable()
 class MerchantPayout {
   const MerchantPayout({
@@ -25,7 +25,6 @@ class MerchantPayout {
     required this.method,
     required this.initiatedAt,
     required this.confirmedAt,
-    required this.externalReference,
   });
 
   factory MerchantPayout.fromJson(Map<String, Object?> json) =>
@@ -45,8 +44,6 @@ class MerchantPayout {
   final Timestamp initiatedAt;
   @JsonKey(name: 'confirmed_at')
   final DateTime? confirmedAt;
-  @JsonKey(name: 'external_reference')
-  final String? externalReference;
 
   Map<String, Object?> toJson() => _$MerchantPayoutToJson(this);
 }

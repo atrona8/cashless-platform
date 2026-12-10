@@ -19,7 +19,6 @@ MerchantPayout _$MerchantPayoutFromJson(Map<String, dynamic> json) =>
       confirmedAt: json['confirmed_at'] == null
           ? null
           : DateTime.parse(json['confirmed_at'] as String),
-      externalReference: json['external_reference'] as String?,
     );
 
 Map<String, dynamic> _$MerchantPayoutToJson(MerchantPayout instance) =>
@@ -33,7 +32,6 @@ Map<String, dynamic> _$MerchantPayoutToJson(MerchantPayout instance) =>
       'method': instance.method,
       'initiated_at': instance.initiatedAt.toIso8601String(),
       'confirmed_at': instance.confirmedAt?.toIso8601String(),
-      'external_reference': instance.externalReference,
     };
 
 const _$MerchantPayoutStatusEnumMap = {
