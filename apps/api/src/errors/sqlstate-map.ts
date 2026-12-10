@@ -99,6 +99,8 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   // CL076 demande d'annulation déjà décidée, ou modification d'une demande décidée.
   CL075: { code: 'CONFLICT_STATE', status: 409 },
   CL076: { code: 'CONFLICT_STATE', status: 409 },
+  // Mission 14m (migration 0120, WP06) : limite d'essais SMS tenue en base (5 en 10 minutes ; trigger du compte SMS).
+  CL077: { code: 'RATE_LIMITED', status: 429 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus
