@@ -1,7 +1,7 @@
 {
-  "event_count": 26,
-  "last_event_id": "01M9F3Z1E3SJ68FQGWDPBCK8GN",
-  "materialized_at": "2026-12-10T04:39:11.043620+00:00",
+  "event_count": 28,
+  "last_event_id": "01M9F41HDNAZX9J3MGP0P9D9WY",
+  "materialized_at": "2026-12-10T04:40:32.855076+00:00",
   "mission_number": "",
   "mission_slug": "back-office-ecrans-restants-01M9EW0F",
   "mission_type": "",
@@ -13,9 +13,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 1,
-    "planned": 15
+    "planned": 14
   },
   "work_packages": {
     "WP01": {
@@ -135,11 +135,15 @@
       "last_transition_at": "2026-12-10T03:13:01.118511+00:00"
     },
     "WP11": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9EZ1B98T88R8VZ331Y6JXEN",
-      "last_transition_at": "2026-12-10T03:13:03.784171+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01M9F41HDNAZX9J3MGP0P9D9WY",
+      "last_transition_at": "2026-12-10T04:40:32.855076+00:00",
+      "shell_pid": 48371,
+      "shell_pid_created_at": "1796877595.384965"
     },
     "WP12": {
       "actor": "finalize-tasks",
