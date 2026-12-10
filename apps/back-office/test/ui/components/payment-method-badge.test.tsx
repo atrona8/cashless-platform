@@ -12,7 +12,7 @@ describe('PaymentMethodBadge', () => {
     ['ORANGE_MONEY', 'Orange Money', '/payment/orange-money.png'],
     ['CARD', 'Carte', '/payment/card.png'],
     ['STRIPE', 'Stripe', '/payment/card.png'],
-    ['PAYDUNYA', 'PayDunya', '/payment/card.png'],
+    
     ['UV', 'UV', '/payment/uv.png'],
   ])('%s : logo, texte alternatif, fichier présent, aucun style en ligne', (kind, label, src) => {
     const { container } = render(<PaymentMethodBadge kind={kind} label={label} />);
@@ -22,9 +22,11 @@ describe('PaymentMethodBadge', () => {
     expect(container.querySelector('[style]')).toBeNull();
   });
 
-  it('espèces et code inconnu : libellé seul, sans image', () => {
+  it('espèces, PayDunya (non utilisé) et code inconnu : libellé seul, sans image', () => {
     render(<PaymentMethodBadge kind="CASH" label="Espèces" />);
+    render(<PaymentMethodBadge kind="PAYDUNYA" label="PayDunya" />);
     expect(screen.getByText('Espèces')).toBeInTheDocument();
+    expect(screen.getByText('PayDunya')).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
   });
 });

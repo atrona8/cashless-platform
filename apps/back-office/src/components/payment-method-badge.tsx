@@ -11,12 +11,11 @@ const LOGOS: Readonly<Record<string, string>> = {
   ORANGE_MONEY: '/payment/orange-money.png',
   CARD: '/payment/card.png',
   STRIPE: '/payment/card.png',
-  PAYDUNYA: '/payment/card.png',
   UV: '/payment/uv.png',
 };
 
 /** Logo carte (CB, Mastercard, Visa) : rectangulaire ; les autres sont carrés. */
-const WIDE = new Set(['CARD', 'STRIPE', 'PAYDUNYA']);
+const WIDE = new Set(['CARD', 'STRIPE']);
 
 export function hasPaymentLogo(kind: string): boolean {
   return kind in LOGOS;
