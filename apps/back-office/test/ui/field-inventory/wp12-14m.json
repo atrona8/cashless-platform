@@ -1,0 +1,29 @@
+[
+  {
+    "screen": "MCH-06",
+    "file": "src/features/merchant-catalog/merchant-catalog-screen.tsx",
+    "field": "catalog-event",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listMerchantEvents",
+    "justification": null
+  },
+  {
+    "screen": "MCH-06",
+    "file": "src/features/merchant-catalog/merchant-catalog-screen.tsx",
+    "field": "catalog-pos",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listPointsOfSale",
+    "justification": null
+  },
+  {
+    "screen": "MCH-07",
+    "file": "src/features/merchant-payouts/merchant-payouts-screen.tsx",
+    "field": "payout-status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:PAYOUT_STATUSES",
+    "justification": null
+  }
+]
