@@ -1,21 +1,21 @@
 {
-  "event_count": 30,
-  "last_event_id": "01M9F41S41F767NT3BJBHR90WQ",
-  "materialized_at": "2026-12-10T04:40:40.782981+00:00",
+  "event_count": 48,
+  "last_event_id": "01M9F4REJTZSHD7MQTT3BKA3VY",
+  "materialized_at": "2026-12-10T04:53:03.706253+00:00",
   "mission_number": "",
   "mission_slug": "back-office-ecrans-restants-01M9EW0F",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 1,
+    "approved": 3,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 2,
-    "in_review": 1,
-    "planned": 13
+    "in_progress": 4,
+    "in_review": 2,
+    "planned": 8
   },
   "work_packages": {
     "WP01": {
@@ -59,11 +59,20 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01M9F3S6VTRBJ08FA15ZPW6PW1",
-      "last_transition_at": "2026-12-10T04:35:59.995112+00:00",
+      "lane": "approved",
+      "last_event_id": "01M9F45WQ2802M97C99VJ6DBXT",
+      "last_transition_at": "2026-12-10T04:42:55.586680+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Review passed"
+      ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-coord/kitty-specs/back-office-ecrans-restants-01M9EW0F/tasks/WP02-base-de-donnees/review-cycle-1.md",
+        "reference": "review-cycle://back-office-ecrans-restants-01M9EW0F/WP02-base-de-donnees/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 46055,
       "shell_pid_created_at": "1796877348.962282",
@@ -79,18 +88,36 @@
       }
     },
     "WP03": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9EZ0PEEVH2PAF0EC434RSRF",
-      "last_transition_at": "2026-12-10T03:12:42.446367+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01M9F4AE9MXQGTXX8K52HA1GV6",
+      "last_transition_at": "2026-12-10T04:45:24.255260+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 62412,
+      "shell_pid_created_at": "1796877895.321125"
     },
     "WP04": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9EZ0S28M8F4VWFZRCSR4MDV",
-      "last_transition_at": "2026-12-10T03:12:45.128303+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01M9F4A9XVFCJKPWEWCHHJW9PY",
+      "last_transition_at": "2026-12-10T04:45:19.814064+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 62381,
+      "shell_pid_created_at": "1796877893.892735"
     },
     "WP05": {
       "actor": "finalize-tasks",
@@ -114,11 +141,26 @@
       "last_transition_at": "2026-12-10T03:12:53.100297+00:00"
     },
     "WP08": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9EZ13FFDSAQDXBTHXA9HWH6",
-      "last_transition_at": "2026-12-10T03:12:55.791450+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01M9F43H7VGVGNHJ5ZKKVEM2D0",
+      "last_transition_at": "2026-12-10T04:41:36.722259+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 53684,
+      "shell_pid_created_at": "1796877659.310402",
+      "subtasks": {
+        "T037": "done",
+        "T038": "done",
+        "T039": "done",
+        "T040": "done"
+      }
     },
     "WP09": {
       "actor": "finalize-tasks",
@@ -128,11 +170,28 @@
       "last_transition_at": "2026-12-10T03:12:58.454951+00:00"
     },
     "WP10": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9EZ18NYC7Y318ZXXPPFF7TT",
-      "last_transition_at": "2026-12-10T03:13:01.118511+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_review",
+      "last_event_id": "01M9F4NSAS25VGA3NV8BHE4G4P",
+      "last_transition_at": "2026-12-10T04:51:36.410110+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "role": "reviewer",
+      "shell_pid": 80153,
+      "shell_pid_created_at": "1796878274.555515",
+      "subtasks": {
+        "T044": "done",
+        "T045": "done",
+        "T046": "done"
+      }
     },
     "WP11": {
       "actor": "claude",
@@ -141,32 +200,70 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01M9F41HDNAZX9J3MGP0P9D9WY",
-      "last_transition_at": "2026-12-10T04:40:32.855076+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9F4REJTZSHD7MQTT3BKA3VY",
+      "last_transition_at": "2026-12-10T04:53:03.706253+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review"
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 48371,
-      "shell_pid_created_at": "1796877595.384965"
+      "role": "reviewer",
+      "shell_pid": 85964,
+      "shell_pid_created_at": "1796878366.608279",
+      "subtasks": {
+        "T047": "done",
+        "T048": "done",
+        "T049": "done",
+        "T050": "done"
+      }
     },
     "WP12": {
       "actor": "claude",
       "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01M9F4PG74FHTTKSRYHC3YCZMC",
+      "last_transition_at": "2026-12-10T04:51:59.844575+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review",
+        "Review passed"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/back-office-ecrans-restants-01M9EW0F-coord/kitty-specs/back-office-ecrans-restants-01M9EW0F/tasks/WP12-ecrans-commercant/review-cycle-1.md",
+        "reference": "review-cycle://back-office-ecrans-restants-01M9EW0F/WP12-ecrans-commercant/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 73765,
+      "shell_pid_created_at": "1796878157.059825",
+      "subtasks": {
+        "T051": "done",
+        "T052": "done",
+        "T053": "done"
+      }
+    },
+    "WP13": {
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "in_progress",
-      "last_event_id": "01M9F41S41F767NT3BJBHR90WQ",
-      "last_transition_at": "2026-12-10T04:40:40.782981+00:00",
-      "shell_pid": 48467,
-      "shell_pid_created_at": "1796877599.853979"
-    },
-    "WP13": {
-      "actor": "finalize-tasks",
-      "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9EZ1GGG4KH3MSGQXMM6ERS9",
-      "last_transition_at": "2026-12-10T03:13:09.136204+00:00"
+      "last_event_id": "01M9F4KCY33321RA59YD7ZR3W6",
+      "last_transition_at": "2026-12-10T04:50:18.090011+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 73916,
+      "shell_pid_created_at": "1796878164.092326"
     },
     "WP14": {
       "actor": "finalize-tasks",
