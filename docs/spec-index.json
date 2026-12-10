@@ -2669,7 +2669,7 @@
   {
     "mission": "back-office-finition-01M9DCFY",
     "titre_cas_usage": "Back-office, finition : écrans manquants, choix de configuration, cinq langues",
-    "statut": "implémentée, relue (19 lots approuvés le 09/12/2026), acceptation et consolidation en cours, non mergée",
+    "statut": "implémentée, relue (19 lots approuvés le 09/12/2026), acceptée le 10/12/2026 après revue post-fusion (PASS WITH NOTES), consolidée sur feat/back-office-finition, PR #52 ouverte, non mergée dans main",
     "user_stories": [
       {
         "titre": "Écrans des opérations servies",

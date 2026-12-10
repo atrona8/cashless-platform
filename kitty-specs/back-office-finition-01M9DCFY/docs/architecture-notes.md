@@ -1,6 +1,6 @@
 # Notes d'architecture : mission back-office-finition-01M9DCFY
 
-> État : **implémentée, 19 lots approuvés le 09/12/2026, acceptation et consolidation en cours, non mergée** (code réuni dans la lane `s`). **ADR-330** et **OP-N297 à N299** écrits par le lot du contrat (WP02) ; l'ADR et le point ouvert du plafond du relais (SUP-04) restent **à écrire à la consolidation**. Recalé sur le code le 09/12/2026.
+> État : **implémentée, 19 lots approuvés le 09/12/2026, acceptée le 10/12/2026 après revue post-fusion, consolidée sur `feat/back-office-finition`, PR #52 vers main ouverte, non mergée dans main** ; revue post-fusion : `mission-review-report.md`. **ADR-330** et **OP-N297 à N299** écrits par le lot du contrat (WP02) ; l'ADR et le point ouvert du plafond du relais (SUP-04) restent **à écrire à la consolidation**. Recalé sur le code le 09/12/2026.
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission
 - Aucun conteneur nouveau, aucune table nouvelle. **Migration `0115_backoffice_finition.sql` réalisée** : une seule fonction `revoke_platform_admin` (SECURITY DEFINER, verrou `FOR UPDATE` sur toutes les attributions et personnes `PLATFORM_ADMIN` actives avant le compte, codes `CL001`, `CL071` à `CL074`, audit sans donnée personnelle) ; `EXECUTE` accordé par `post-roles.sql` § 21 (aucun nom de rôle dans la migration). La liste n'a pas de fonction (lectures déjà permises par les politiques de la plateforme). Le garde-fou « jamais zéro administrateur » existait (`role_assignment_guard`, 0003) mais sans verrou : deux retraits concurrents pouvaient tous deux réussir.
@@ -47,6 +47,15 @@ Relevé de 16 Kio à 256 Kio pour la seule opération `importDeviceJournal` (SUP
 - Traductions es, it, pt par un locuteur (messages juridiques et financiers) ; glossaire n° 31 et 32.
 
 ## Lien avec la synthèse globale
+## Après la revue post-fusion (10/12/2026)
+
+- `listKycVerifications` : `revoked_reason` (texte libre) rendu à `OPERATOR_ADMIN` seul, `null` pour `ORGANIZER_ADMIN`
+  (décision du porteur, renforcement consigné dans ADR-330 et OP-N297).
+- Dialogues modaux du back-office : hook commun `components/ui/use-modal-focus.ts` (focus piégé, Échap, focus rendu),
+  appliqué aux dialogues de PLT-10.
+- OP-N302 : règles de l'API recopiées par l'écran (WP20) sans test de dérive.
+- Essais humains SC-003 et SC-004 reportés à la recette (mission 13).
+
 Contribue à : `docs/04-architecture-diagram.md`, table « Décisions notables » (ligne de la mission 14k).
 
 ## Nécessaire pour cette mission ? Oui : trace l'écart au « front seul », la migration 0115, la dépendance nouvelle, les droits des quatre opérations et l'écart du plafond du relais.

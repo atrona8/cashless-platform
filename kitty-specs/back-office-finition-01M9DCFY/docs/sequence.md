@@ -1,6 +1,6 @@
 # Séquences : mission back-office-finition-01M9DCFY
 
-> État : **implémentée, 19 lots approuvés le 09/12/2026, acceptation et consolidation en cours, non mergée**. Flux recalé sur le code (`platform-admins.list.controller.ts`, migration 0115) : exact ; seul le bandeau du diagramme a changé.
+> État : **implémentée, 19 lots approuvés le 09/12/2026, acceptée le 10/12/2026 après revue post-fusion, consolidée sur `feat/back-office-finition`, PR #52 vers main ouverte, non mergée dans main**. Flux recalé sur le code (`platform-admins.list.controller.ts`, migration 0115) : exact ; seul le bandeau du diagramme a changé.
 
 ## Retrait d'un administrateur de la plateforme (PLT-10)
 

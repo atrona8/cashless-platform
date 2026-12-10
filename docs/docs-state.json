@@ -205,8 +205,8 @@
       "spec_index_a_jour": true
     },
     "back-office-finition-01M9DCFY": {
-      "statut": "relue, 19 lots approuvés le 09/12/2026, acceptation et consolidation en cours, non mergée (code dans la lane s)",
-      "verifie_le": "2026-12-09T20:00:00Z",
+      "statut": "relue, 19 lots approuvés le 09/12/2026, acceptée le 10/12/2026 après revue post-fusion (PASS WITH NOTES), consolidée sur feat/back-office-finition, PR #52 ouverte, non mergée dans main",
+      "verifie_le": "2026-12-10T02:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true

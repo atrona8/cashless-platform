@@ -1,6 +1,6 @@
 # Cas d'usage : mission back-office-finition-01M9DCFY
 
-> État : **implémentée, relue, 19 lots sur 19 approuvés le 09/12/2026 ; acceptation et consolidation en cours, non mergée** (code réuni dans la lane `s`). Mission 14k (spec `f2832d3e8`, spec amendée `62744be82`, plan `069f77b65`, artefacts `24ccd69a6`) ; elle absorbe l'ancienne 14l. Six décisions du porteur (Decision Moments) : 4 au specify, 2 au plan. **Écart au « front seul » décidé au plan** : quatre opérations ajoutées au contrat (ADR-330, OP-N297 à N299). Recalé sur le code de la lane `s` le 09/12/2026.
+> État : **implémentée, relue, 19 lots sur 19 approuvés le 09/12/2026 ; acceptée le 10/12/2026 après revue post-fusion, consolidée sur `feat/back-office-finition`, PR #52 vers main ouverte, non mergée dans main**. Mission 14k (spec `f2832d3e8`, spec amendée `62744be82`, plan `069f77b65`, artefacts `24ccd69a6`) ; elle absorbe l'ancienne 14l. Six décisions du porteur (Decision Moments) : 4 au specify, 2 au plan. **Écart au « front seul » décidé au plan** : quatre opérations ajoutées au contrat (ADR-330, OP-N297 à N299). Recalé sur le code de la lane `s` le 09/12/2026.
 
 ## Cas d'usage propres à cette mission
 
