@@ -874,7 +874,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
   par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
-- **Back-office, écrans manquants et partiels restants (mission 14m, décisions du porteur du 09/12/2026, à démarrer après la fusion de la 14k)** :
+- **Back-office, écrans manquants et partiels restants, back-office complet (mission 14m `back-office-ecrans-restants-01M9EW0F`, décisions du porteur du 09/12 et du 10/12/2026)** :
   (1) **Notifications (COM-08)** : rappels de clôture et escalades seulement (maquette v2.1) ; cloche, liste, lu ou non lu
   par personne, **plus e-mail et SMS** ; e-mail par les réglages d'e-mail existants du prestataire, SMS selon le compte SMS
   par prestataire (point 7) ; deux opérations à ajouter au contrat (lecture des notifications de la personne, marquage
@@ -897,8 +897,18 @@ ADR des patchs renumérotés 243 à 306. Puis :
   statut, date), jamais ceux des autres ; **élargissement de lecture accepté au cadrage** : ADR et test d'isolement ;
   (7) **Partiels** : compte SMS par prestataire (PLT-09, OP-N287, requis par le point 1) ; agrégats de la vue plateforme
   (PLT-01 : contrôles en cours, redevance, lecture agrégée à ajouter) ; tuile du solde du compte d'attente des anomalies
-  (ORG-15, lecture à ajouter). Restent rattachés ailleurs : OPE-12 (mission H), COM-06 lecture croisée de l'audit
-  (mission P), ORG-12 code d'activation (mission E). Contraintes communes : contrat élargi par ajouts rétrocompatibles
+  (ORG-15, lecture à ajouter) ;
+  (8) **Back-office complet (décision du porteur du 10/12/2026)** : la 14m sert aussi COM-06 (lecture croisée de
+  l'audit par la plateforme, part écran de la mission P), OPE-12 (liaisons et remboursements de l'app, part écran de la
+  mission H) et ORG-12 (code d'activation du caissier, part écran de la mission E), **avec la seule partie serveur
+  strictement nécessaire à ces écrans** ; le reste de E, H et P reste dans ces missions (à recadrer au specify si une
+  part serveur s'avère indissociable). Ces ajouts portent des écarts de sécurité possibles (accès de la plateforme aux
+  données d'un prestataire, connexion du personnel) : soumis au porteur au specify, avant code ;
+  (9) **Restes de la revue post-fusion de la 14k** : test de dérive des règles de l'API recopiées par l'écran et
+  pagination complète des droits à versement (OP-N302) ; lecture de toutes les pages des configurations de paiement
+  actives au choix de l'événement ; inventaire des champs étendu à tout le back-office (`src/components`, `src/app`,
+  tout composant de saisie) ; tous les dialogues faits main passent par le piège de focus commun, avec une garde.
+  Contraintes communes : contrat élargi par ajouts rétrocompatibles
   (`contract-baseline.json` avec décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des
   champs, accessibilité axe ; tout autre écart de sécurité soumis au porteur avant code (règle du porteur du 13/10/2026).
 - **Attribution de rôle par liste de choix** (demande du porteur du 08/12/2026, avancée de la 14k-14l, dans `main` le 09/12/2026) : la portée d'un
