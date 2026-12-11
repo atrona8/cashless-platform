@@ -16,6 +16,9 @@ import type { Ok } from '@/lib/api/types';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { PSP_MESSAGES, enumLabel } from './messages';
+import { useCursorList } from '@/lib/api/use-cursor-list';
+import { useObjectName } from '@/lib/names/use-object-name';
+import { useStaff } from '@/lib/staff/staff-context';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 export const SECRET_REF_PATTERN = /^psp\/[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,100}$/;
@@ -86,6 +89,39 @@ function fieldFailure(pointer: string, message: string): ApiFailure {
   });
 }
 
+type EventRow = { funds_holder?: string; funds_holder_party_id?: string | null };
+
+/**
+ * Titulaires possibles des fonds (demande du porteur du 11/12/2026 : un choix, plus une saisie d'identifiant) :
+ * l'organisateur, le prestataire, et les tiers détenteurs des fonds des événements de cet organisateur. Un titulaire
+ * pré-rempli (remplacement) absent de la liste y est ajouté tel quel. L'API reste juge (`holder_party_id`).
+ */
+function useHolderOptions(organizerId: string, current: string) {
+  const t = useT(PSP_MESSAGES);
+  const { operatorId } = useStaff();
+  const organizerName = useObjectName('organizer', organizerId);
+  const operatorName = useObjectName('operator', operatorId);
+  const events = useCursorList<EventRow>('listEvents', {
+    operator_id: operatorId,
+    organizer_id: organizerId,
+  });
+  const named = (role: string, name: string | undefined, partyId: string) =>
+    `${t(`create.holder.${role}`)} — ${name ?? partyId.slice(0, 8)}`;
+  const options: { value: string; label: string }[] = [
+    { value: organizerId, label: named('organizer', organizerName, organizerId) },
+  ];
+  if (operatorId)
+    options.push({ value: operatorId, label: named('operator', operatorName, operatorId) });
+  for (const e of events.items) {
+    const party = e.funds_holder === 'THIRD_PARTY' ? e.funds_holder_party_id : null;
+    if (party && !options.some((o) => o.value === party))
+      options.push({ value: party, label: named('thirdParty', undefined, party) });
+  }
+  if (current && !options.some((o) => o.value === current))
+    options.push({ value: current, label: current });
+  return options;
+}
+
 export function CreatePspDialog({
   organizerId,
   initial,
@@ -104,6 +140,7 @@ export function CreatePspDialog({
   const [form, setForm] = useState<Form>({ ...EMPTY, ...initial });
   const formRef = useRef(form);
   formRef.current = form;
+  const holderOptions = useHolderOptions(organizerId, form.holder);
   const msgRef = useRef({ holder: '', secret: '', dates: '' });
   msgRef.current = {
     holder: t('create.holder.invalid'),
@@ -241,14 +278,23 @@ export function CreatePspDialog({
         </select>
         {err(fe('/provider'))}
         <Label htmlFor={`${id}-holder`}>{t('create.holder')}</Label>
-        <Input
+        <select
           id={`${id}-holder`}
+          className={selectClass}
           value={form.holder}
           disabled={pending}
-          spellCheck={false}
           aria-invalid={Boolean(fe('/holder_party_id'))}
           onChange={(e) => set({ holder: e.target.value })}
-        />
+        >
+          <option value="" disabled>
+            {t('create.holder.choose')}
+          </option>
+          {holderOptions.map((o) => (
+            <option key={o.value} value={o.value} title={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
         {err(fe('/holder_party_id'))}
         <Label htmlFor={`${id}-secret`}>{t('create.secretRef')}</Label>
         <Input

@@ -121,7 +121,9 @@ describe('distinction et remplacement', () => {
   it('fiche : encart de remplacement, lien pré-rempli sans la référence du secret', async () => {
     const r = await openDetail('ACTIVE');
     expect(screen.getByText('Changer cette configuration')).toBeInTheDocument();
-    const href = screen.getByRole('link', { name: /Créer la nouvelle configuration/ }).getAttribute('href')!;
+    const href = screen
+      .getByRole('link', { name: /Créer la nouvelle configuration/ })
+      .getAttribute('href')!;
     expect(href).toContain(`/fr/psp/${ORG}?`);
     expect(href).toContain('method=WAVE');
     expect(href).toContain(`holder=${HOLDER}`);
@@ -344,7 +346,8 @@ describe('création d’un brouillon', () => {
     return { user, ...r };
   }
   const fill = async (user: ReturnType<typeof userEvent.setup>, secret = SECRET) => {
-    await user.type(screen.getByLabelText('Titulaire des fonds (identifiant de partie)'), HOLDER);
+    // Sélecteur du titulaire (11/12/2026) : l'organisateur lui-même.
+    await user.selectOptions(screen.getByLabelText('Titulaire des fonds'), ORG);
     await user.type(screen.getByLabelText('Référence du secret'), secret);
   };
 
@@ -361,7 +364,7 @@ describe('création d’un brouillon', () => {
       {
         method: 'WAVE',
         provider: 'WAVE',
-        holder_party_id: HOLDER,
+        holder_party_id: ORG,
         secret_ref: SECRET,
         is_default: false,
       },
@@ -404,13 +407,50 @@ describe('création d’un brouillon', () => {
     expect(document.body.textContent).not.toContain('sk_live');
   });
 
-  it('holder invalide bloqué', async () => {
+  it('titulaire non choisi : bloqué avant l’envoi', async () => {
     const { user } = await openCreate();
-    await user.type(screen.getByLabelText('Titulaire des fonds (identifiant de partie)'), 'abc');
     await user.type(screen.getByLabelText('Référence du secret'), SECRET);
     await user.click(btn('Créer le brouillon'));
     expect(post).not.toHaveBeenCalled();
-    expect(await screen.findByText('Saisissez un identifiant UUID valide.')).toBeVisible();
+    expect(await screen.findByText('Choisissez le titulaire des fonds.')).toBeVisible();
+  });
+
+  it('titulaires proposés : l’organisateur, le prestataire et les tiers détenteurs des événements', async () => {
+    const THIRD = '00000000-0000-4000-8000-0000000000cc';
+    get.mockImplementation((op: string) =>
+      Promise.resolve(
+        op === 'listEvents'
+          ? {
+              data: [
+                { funds_holder: 'THIRD_PARTY', funds_holder_party_id: THIRD },
+                { funds_holder: 'ORGANIZER', funds_holder_party_id: null },
+              ],
+              has_more: false,
+            }
+          : { data: [], has_more: false },
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithShell(<PspList organizerId={ORG} />, OPERATOR);
+    await user.click(await screen.findByRole('button', { name: 'Créer un brouillon' }));
+    const select = screen.getByLabelText('Titulaire des fonds');
+    await waitFor(() =>
+      expect(
+        within(select)
+          .getAllByRole('option')
+          .map((o) => o.getAttribute('value')),
+      ).toContain(THIRD),
+    );
+    const values = within(select)
+      .getAllByRole('option')
+      .map((o) => o.getAttribute('value'));
+    expect(values[0]).toBe('');
+    expect(values).toContain(ORG);
+    expect(values).toHaveLength(4);
+    expect(within(select).getByRole('option', { name: /^Organisateur — / })).toHaveValue(ORG);
+    expect(
+      within(select).getByRole('option', { name: /^Tiers détenteur des fonds — / }),
+    ).toHaveValue(THIRD);
   });
 
   it('422 de l’API : texte fixe sous secret_ref (valeur non répétée) et champ vidé', async () => {
@@ -476,7 +516,7 @@ describe('création d’un brouillon', () => {
     renderWithShell(<PspList organizerId={ORG} />, { roles: ['OPERATOR_ADMIN'], locale: 'en' });
     await user.click(await screen.findByRole('button', { name: 'Create a draft' }));
     await user.click(screen.getByRole('button', { name: 'Create the draft' }));
-    expect(await screen.findByText('Enter a valid UUID.')).toBeVisible();
+    expect(await screen.findByText('Choose the funds holder.')).toBeVisible();
     expect(screen.getByText(/Never type a secret/)).toBeVisible();
   });
 });
