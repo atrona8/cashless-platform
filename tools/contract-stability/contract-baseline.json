@@ -1487,6 +1487,21 @@
       "sha256": "a22dbfeac039640fc1a253127ce922fa019724a83a89fe312bfe53f02bfb0cb8"
     },
     {
+      "pointer": "/paths/~1operators~1{operator_id}~1staff-accounts",
+      "kind": "path",
+      "sha256": "3907cbc4eae44b548c4c875f954041a0e112389167f7c896b2133b67504f1f0e"
+    },
+    {
+      "pointer": "/components/schemas/StaffAccountCreate",
+      "kind": "schema",
+      "sha256": "a1e5411233ab4e1fb9589773ed037f51acc7174fbbe1e1b8d53cf32834839517"
+    },
+    {
+      "pointer": "/components/schemas/StaffAccountCreated",
+      "kind": "schema",
+      "sha256": "1593dc2deb75607b1aea90efe9b9f4d0fe9cf978395e955d288e56f9925fb716"
+    },
+    {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
       "kind": "extension",
       "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
@@ -2405,21 +2420,6 @@
       "pointer": "/paths/~1operators~1{operator_id}~1media-personalizations~1{media_id}~1claim-code/post/x-roles",
       "kind": "extension",
       "sha256": "34c50292cd37e2ec6d3f28d5a9bd6232fcca7c17e2235c1d2881f2f1ee14044d"
-    },
-    {
-      "pointer": "/paths/~1operators~1{operator_id}~1staff-accounts",
-      "kind": "path",
-      "sha256": "3907cbc4eae44b548c4c875f954041a0e112389167f7c896b2133b67504f1f0e"
-    },
-    {
-      "pointer": "/components/schemas/StaffAccountCreate",
-      "kind": "schema",
-      "sha256": "a1e5411233ab4e1fb9589773ed037f51acc7174fbbe1e1b8d53cf32834839517"
-    },
-    {
-      "pointer": "/components/schemas/StaffAccountCreated",
-      "kind": "schema",
-      "sha256": "1593dc2deb75607b1aea90efe9b9f4d0fe9cf978395e955d288e56f9925fb716"
     }
   ],
   "admitted_removals": [
