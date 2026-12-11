@@ -727,7 +727,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
   chiffrée effacée 90 jours après le rapprochement, ou 4 derniers caractères), superviseur au-delà de 50 000 ; fermeture
   de caisse par moyen, totaux « Autre » dans la dette du guichet avec les espèces, soldée par le dépôt élargi à tout
   moyen ; rapprochement des relevés « Autre » achat par achat, perte confirmée à deux ; `createCashTopup` retirée du
-  contrat (ADR-307), app terminal prévenue avant la fusion ;
+  contrat (ADR-307), app terminal prévenue avant la fusion ; plan du 11/12/2026 (ADR-351, ADR-352) : photo chiffrée en
+  base, clé dans la configuration du processus (écart accepté, OP-N324, levé par la mission d'hébergement), lecture par
+  `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, seuils de l'organisateur sous plafond du prestataire ; OP-N325 (durée de garde
+  d'une photo jamais rapprochée, à la recette avec le juriste) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier
