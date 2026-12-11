@@ -1,0 +1,11 @@
+# PostgreSQL 17 à horloge simulée (mission AS) : même image que la base de l'API partagée, plus libfaketime.
+# Seul le serveur final vit à l'heure simulée (enveloppe /usr/local/bin/postgres) : l'initialisation de l'image
+# (docker-entrypoint.sh, initdb) garde l'heure réelle, sinon elle se bloque.
+# Heure vue par la base = heure réelle + décalage lu dans /horloge/decalage (format libfaketime, ex. « -16329600 »).
+# Développement seulement : cette image ne sert qu'au générateur d'activité de démonstration.
+FROM postgres:17
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends faketime \
+ && rm -rf /var/lib/apt/lists/*
+COPY postgres-horloge.sh /usr/local/bin/postgres
+RUN chmod 755 /usr/local/bin/postgres
