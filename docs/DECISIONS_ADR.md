@@ -6622,3 +6622,46 @@ Décision du porteur : 10/12/2026 ADR-341.
   `media-isolation.spec.ts`, `apps/back-office/test/ui/desk-debt/desk-debt.test.tsx`.
 - **Report.** `PRD.md`, `PROMPTS-A-ENVOYER.md`, OP-N237.
 
+## ADR-351 — Mission C : guichet « Autre » en modèle `PLATFORM`, sans deux détenteurs
+
+- **Statut** : Acceptée par le porteur le 11/12/2026 (mission `guichet-deux-detenteurs-01M9K9KD`, specify :
+  `DM-01M9K9MFB9FE6F3R14CFVF5XBD`, `DM-01M9K9MRC2437ZSY8FXRWRBFSP`, `DM-01M9K9N1C7V2V3CK1S5DA5XDX3` ; plan :
+  `DM-01M9KAD8QBQ6P26BRX0YACFWSB`, `DM-01M9KADGB237T40QX8SC0RA4WK`). Précise ADR-292, ADR-293, ADR-298 et ADR-302 pour
+  les grands livres `PLATFORM` ; suit ADR-313.
+- **Contexte.** La SPEC 2.0 prévoyait pour la mission C deux détenteurs (`A-DETENTEUR-*`, `holder_position`, G9,
+  compensation). ADR-313 les a remplacés pour tout grand livre ouvert après 0106.
+- **Décision.**
+  1. `A-DETENTEUR-*`, `holder_position`, G9 et compensation ne sont pas codés ; `LEGACY` inchangé, sans moyen « Autre ».
+  2. `createDeskTopup` (moyens `CASH`, `OTHER`) remplace `createCashTopup`, retirée du contrat (ADR-307).
+  3. `TOPUP_OTHER` : `A-AUTRE-<moyen>` → `C-CONVERSION` → `L-WAL-P`, en ligne seulement, plafonds sans découpage.
+  4. Preuve au-delà de `other_payment_proof_threshold` (10 000), jeton d'un superviseur distinct au-delà de
+     `other_payment_supervisor_threshold` (50 000), réglés par l'organisateur sous plafonds du prestataire ; garde en
+     base en plus de la route.
+  5. Le caissier déclare chaque moyen au comptage, à l'aveugle (plus strict que la réponse du plan, qui la plaçait à la
+     fermeture) ; `CASH_CLOSE` met espèces et totaux « Autre » sur `A-TRANSIT` : une seule dette du guichet, soldée par
+     `CASH_DEPOSIT`, dont les droits ne changent pas ; `desk_debt` et `DESK_DEBT_OPEN` comptent `A-AUTRE-*`.
+  6. Rapprochement des relevés « Autre » par l'existant ; `listOtherPaymentGaps` ; perte confirmée par l'action à deux
+     `OTHER_PAYMENT_LOSS` (`ADJUSTMENT`, payeur `cash_diff_bearer`, crédit `A-TRANSIT`).
+- **Risques.** Un caissier valide un achat sans paiement reçu : borné par les seuils, la preuve, le superviseur et le
+  rapprochement a posteriori. Production fermée par OP-B3.
+- **Références.** SPEC 2.0 §5, §8.5, §11.2, §11.3 ; `kitty-specs/guichet-deux-detenteurs-01M9K9KD/plan.md`.
+
+## ADR-352 — Photo du reçu « Autre » chiffrée en base, clé dans la configuration du processus
+
+- **Statut** : Acceptée par le porteur le 11/12/2026 (`DM-01M9KACSPWAK6D58NJFFC8YRGF`, `DM-01M9KAD17R70BH320981TVEEMS`).
+  **Écart de sécurité accepté** (secret plus exposé : règle du 13/10/2026), OP-N324 ; durée de garde d'un achat jamais
+  rapproché : OP-N325.
+- **Contexte.** La preuve d'un achat « Autre » peut être une photo du reçu, donnée personnelle à effacer 90 jours après
+  le rapprochement. Le stockage S3 du projet est en Object Lock COMPLIANCE (aucune suppression possible).
+- **Décision.** Photo JPEG ou PNG (≤ 2 Mio) chiffrée par l'API en AES-256-GCM (anneau `RECEIPT_KEYRING`,
+  `RECEIPT_ACTIVE_KID`, format et AAD sur le modèle d'`iban-vault.ts`), stockée dans `receipt_photo` ; lue seulement par
+  `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` de l'événement, chaque lecture auditée ; effacée par `purge_receipt_photos`
+  (processus de maintenance) 90 jours après le rapprochement ou la perte confirmée ; démarrage refusé en production sans
+  anneau ; jamais dans un journal.
+- **Risque.** La clé est dans la configuration du processus public (comme `IBAN_KEYRING`) : quiconque lit cette
+  configuration et la base lit les photos.
+- **Levée.** Mission d'hébergement : clé tenue par le KMS (chiffrement par enveloppe). Condition : aucune clé de photo en
+  clair dans la configuration du processus public.
+- **Tests de borne.** Lecture refusée à tout autre rôle ; démarrage refusé en production sans anneau ; aucun octet de
+  photo dans les journaux des tests.
+- **Alternatives écartées.** S3 chiffré par KMS (nouveau service externe, production fermée jusqu'à un essai réel).
