@@ -1297,6 +1297,36 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/organizers/{organizer_id}/psp-secrets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Déposer les identifiants d'un PSP dans le coffre et obtenir leur référence
+         * @description Rôle `OPERATOR_ADMIN`. Écrit dans le coffre des secrets PSP les identifiants saisis pour un titulaire des fonds
+         *     (l'organisateur du chemin, le prestataire ou une autre partie du prestataire ; jamais la plateforme : `403`) et
+         *     rend la RÉFÉRENCE `psp/<holder_party_id>/<nom>` à donner ensuite à `createPspConfiguration`. Le nom est choisi
+         *     par l'API ; un dépôt n'écrase jamais un secret existant. **Écriture seule** : aucune opération ne relit un
+         *     secret ; ni la réponse, ni l'audit (`PSP_SECRET_STORED`, référence seule), ni les journaux ne le contiennent.
+         *     Champs de `credentials` par fournisseur : `WAVE` : `api_key` (et `request_signing_secret` facultatif) ;
+         *     `STRIPE` : `secret_key` ; `PAYDUNYA` : `master_key`, `private_key`, `token` (la clé maître signe aussi les
+         *     notifications). `notification_secret` (secret de signature des notifications : `whsec_…` chez Stripe, secret
+         *     du webhook chez Wave) est obligatoire pour `WAVE` et `STRIPE`, interdit pour `PAYDUNYA`. Orange Money n'a pas
+         *     d'adaptateur réel : `422`. Coffre indisponible : `503`, rien n'est écrit. Décision du porteur du 11/12/2026
+         *     (ADR-348).
+         */
+        post: operations["storePspSecret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/psp-configurations/{psp_config_id}": {
         parameters: {
             query?: never;
@@ -7824,6 +7854,22 @@ export type components = {
          * @enum {string}
          */
         PspConfigurationProvider: "WAVE" | "ORANGE_MONEY" | "PAYDUNYA" | "STRIPE";
+        /** @description Identifiants d'un PSP à déposer dans le coffre (ADR-348). Les valeurs ne sont jamais relues ni renvoyées. */
+        PspSecretCreate: {
+            /** Format: uuid */
+            holder_party_id: string;
+            /** @enum {string} */
+            provider: "WAVE" | "STRIPE" | "PAYDUNYA";
+            /** @description Champs propres au fournisseur (voir `storePspSecret`) ; tout autre champ est refusé `422`. */
+            credentials: {
+                [key: string]: string;
+            };
+            notification_secret?: string;
+        };
+        PspSecretStored: {
+            /** @description Référence à donner à `createPspConfiguration` ; jamais le secret. */
+            secret_ref: string;
+        };
         PspConfigurationCreate: {
             method: components["schemas"]["PspProvider"];
             provider: components["schemas"]["PspConfigurationProvider"];
@@ -15380,6 +15426,63 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    storePspSecret: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Organisateur du prestataire du chemin (sinon `404`). */
+                organizer_id: components["parameters"]["OrganizerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PspSecretCreate"];
+            };
+        };
+        responses: {
+            /** @description Secret déposé ; sa référence seule est rendue. */
+            201: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PspSecretStored"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getPspConfiguration: {

@@ -176,7 +176,8 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission 14m (ADR-332) : 17 chemins, 25 schémas, la description de ProblemCode et les deux lignes (description,
   // x-roles) de requestWalletUnblock, premier x-roles existant modifié = 504 (décompte mesuré).
   // createStaffAccount (ADR-346) : 1 chemin et 2 schémas = 508.
-  assert.match(out, /508 admise\(s\), 0 refusée/);
+  // storePspSecret (ADR-348) : 1 chemin et 2 schémas = 511.
+  assert.match(out, /511 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');
