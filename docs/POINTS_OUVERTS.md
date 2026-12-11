@@ -302,6 +302,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N318 | Mission W : **numéro de test du compte développeur Meta** : destinataires à déclarer chez Meta, modèles à faire approuver, débit limité ; aucun message de production tant que `whatsapp` n'est pas dans `PRODUCTION_ENABLED_SERVICES` (aucun essai réel consigné) (ADR-342) | Non | **Oui** (WhatsApp réel) | Essai réel `npm run essai -w @cashless/api -- whatsapp` consigné sous `docs/essais/whatsapp.json`, puis ajout de `whatsapp` à la liste par une PR relue par une personne ; test : `production-enabled.spec.ts`, `whatsapp-production.spec.ts` |
 | OP-N319 | Mission W : **livraison « au moins une fois » des notifications WhatsApp** et **corps bruts des statuts conservés 30 jours** (`whatsapp_webhook_receipt`, numéros de destinataires dans le corps, purge bornée à chaque réception) (ADR-343) | Non | Non | Mission à proposer : envoi idempotent ; purge planifiée ; test de borne : `webhook.spec.ts` (rétention), `consignation-w.spec.ts` |
 | OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du prestataire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
+| OP-N321 | Démo locale : **Stripe et Wave réels avec les clés de production de Xaamga Ticket** (coffre fichier `~/.cashless-secrets/coffre-psp`, hors dépôt) sur l'API de démo exposée par ngrok : un compte de démo peut aller jusqu'au paiement réel (ADR-345) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Démo sur AWS avec des clés de test, ou fin de la démo locale ; tests : `provider-modes.spec.ts`, `psp-dev-simulation-real-adapter.spec.ts` |
 | OP-N322 | Comptes du personnel créés par le back-office (ADR-346) : **compte de service Keycloak `manage-users` sur tout le royaume**, secret en variable d'environnement ; mot de passe provisoire montré une fois et remis à la main ; création sans plafond par les administrateurs d'organisateur ou de prestataire ; aucun essai réel consigné (`identity.keycloak-admin` refusé en production) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Coffre et permissions fines limitées au groupe du personnel, invitation (mission E, hébergement) ; test : `staff-accounts.spec.ts` (unitaire et intégration) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
@@ -4769,6 +4770,27 @@ affaiblissement n'est codé ; limites constatées avec leur borne.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission W ; missions héritières : hébergement, mission SMS).
 
+### OP-N321 — Démo locale : Stripe et Wave en réel avec les clés de production de Xaamga Ticket (10 décembre 2026)
+
+Décrit par **ADR-345**. **Écart de sécurité accepté par le porteur** (choix du 10/12/2026 : « Stripe + Wave réels, test sans
+payer »).
+
+- **Risque.** Les clés de production de Xaamga Ticket (Stripe live, Wave) sont posées dans le coffre « fichier » du poste
+  (`~/.cashless-secrets/coffre-psp`, chmod 600, hors dépôt) et utilisées par l'API de démonstration (`NODE_ENV=development`,
+  faux serveur d'identité et faux KMS), exposée sur Internet par ngrok. Toute personne qui a l'adresse et un compte de démo
+  peut aller jusqu'au paiement réel ; l'argent arrive sur le compte de Xaamga Ticket et se rembourse hors plateforme.
+- **Bornes.** `PSP_ADAPTER_MODES` et le coffre fichier refusent le démarrage en production (tests
+  `apps/api/test/unit/psp/provider-modes.spec.ts`, `psp-dev-simulation.spec.ts`) ; la route de simulation ne déclare jamais
+  payée une recharge confiée à un PSP réel (`apps/api/test/unit/psp-dev-simulation-real-adapter.spec.ts`, échoue si la limite
+  s'élargit) ; Orange Money et PayDunya restent simulés ; essai de connexion sans paiement (`npm run essai`, session créée puis
+  expirée).
+- **Levé par.** Mise en ligne de la démo sur AWS avec des clés de test (Stripe `sk_test_…`) ou fin de la démo locale :
+  retirer `PSP_ADAPTER_MODES` et le coffre fichier de l'API partagée. Condition : plus aucune clé de production sur le poste.
+- **Fichiers à faire relire par une personne** : `apps/api/src/dev/psp-simulation.service.ts` (garde), réglages de démarrage de
+  `exports/cashless-api-main` (hors dépôt).
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission 14n, démo ; mission héritière : hébergement AWS de la démo).
+
 ### OP-N322 — Comptes du personnel créés par le back-office (11 décembre 2026)
 
 Décrit par **ADR-346**. **Écart de sécurité accepté par le porteur le 10/12/2026** (droit plus large, secret plus exposé).
@@ -4784,4 +4806,3 @@ Décrit par **ADR-346**. **Écart de sécurité accepté par le porteur le 10/12
 - **Fichiers à faire relire par une personne** : voir ADR-346. Levé par : relecture avant la fusion de la PR.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : connexion du personnel, hébergement).
-

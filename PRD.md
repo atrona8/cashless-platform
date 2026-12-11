@@ -949,6 +949,11 @@ ADR des patchs renumérotés 243 à 306. Puis :
   `sk_test_`, Wave et Orange Money simulés ; **PayDunya écarté de cette version**, décision du porteur du 10/12/2026, adaptateur gardé), clés de test dans le coffre (Secrets Manager sur
   AWS, fichier privé hors dépôt en local) ; production inchangée (tout réel, refusé sans essai consigné). Aucun paiement
   réel en démo.
+  **Amendé le 10/12/2026 (porteur, ADR-345, OP-N321)** : faute de clés de test, la démo locale branche **Stripe et Wave en
+  réel** (clés de production de Xaamga Ticket, coffre fichier hors dépôt) pour prouver les connexions ; essais sans paiement
+  (page de paiement créée puis abandonnée) ; la simulation de paiement ne vaut plus que pour les PSP simulés. Levé par
+  l'hébergement AWS avec des clés de test.
+
 - **Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026, hors mission, « pour aller
   plus vite »)** : un administrateur (plateforme, prestataire, organisateur) crée le compte de connexion d'une personne
   depuis « Personnel » (nom, e-mail ou téléphone), sans passer par la console Keycloak ni saisir `iss`/`sub`. L'API crée le

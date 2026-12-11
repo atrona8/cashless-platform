@@ -1945,6 +1945,11 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+
+> **Amendement du 10/12/2026 (porteur, ADR-345, OP-N321)** : démo locale avec Stripe et Wave **réels** (clés de production de
+> Xaamga Ticket, coffre fichier hors dépôt), essais de connexion sans paiement ; route de simulation limitée aux PSP simulés.
+> Mission héritière : hébergement AWS de la démo, qui doit revenir à des clés de test et retirer les clés de production du poste.
+
 ## Hors mission — Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026)
 
 > Le porteur a demandé de ne pas ouvrir de mission Spec Kitty (« pas besoin de mission pour aller plus vite ») : travail
