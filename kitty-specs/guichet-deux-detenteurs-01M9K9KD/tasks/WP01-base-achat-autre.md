@@ -1,6 +1,6 @@
 ---
 work_package_id: WP01
-title: "Base : achat « Autre » (0123)"
+title: 'Base : achat « Autre » (0123)'
 dependencies: []
 requirement_refs:
 - FR-002
@@ -18,20 +18,23 @@ requirement_refs:
 planning_base_branch: feat/guichet-deux-detenteurs
 merge_target_branch: feat/guichet-deux-detenteurs
 branch_strategy: Planning artifacts for this mission were generated on feat/guichet-deux-detenteurs. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/guichet-deux-detenteurs unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-guichet-deux-detenteurs-01M9K9KD
+base_commit: fbce289617f842e5e9401b103a7fa6aad1ea00c0
+created_at: '2026-12-11T21:17:49.606477+00:00'
 subtasks: [T001, T002, T003, T004, T005, T006]
 phase: Phase 1 - Base de données
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [packages/ledger-sql/migrations/0123_desk_other_payment.sql, packages/ledger-sql/tests/tests_desk_other_payment.sql]
-authoritative_surface: packages/ledger-sql/
-create_intent: [packages/ledger-sql/migrations/0123_desk_other_payment.sql, packages/ledger-sql/tests/tests_desk_other_payment.sql]
 history:
 - timestamp: '2026-12-11T22:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: packages/ledger-sql/
+create_intent: [packages/ledger-sql/migrations/0123_desk_other_payment.sql, packages/ledger-sql/tests/tests_desk_other_payment.sql]
+execution_mode: code_change
+model: sonnet
+owned_files: [packages/ledger-sql/migrations/0123_desk_other_payment.sql, packages/ledger-sql/tests/tests_desk_other_payment.sql]
+role: implementer
 tags: []
 tracker_refs: []
 ---

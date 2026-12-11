@@ -14,5 +14,7 @@
   "purpose_tldr": "Le caissier du guichet vend des UV payées hors du système (Wave, Orange Money, TPE, virement) et ferme sa caisse moyen par moyen.",
   "slug": "guichet-deux-detenteurs-01M9K9KD",
   "target_branch": "feat/guichet-deux-detenteurs",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-11T21:17:39.117239+00:00"
 }
