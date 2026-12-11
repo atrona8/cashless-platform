@@ -19,6 +19,7 @@
   "debt.notClosed": "O evento não está encerrado: a passagem a crédito não está aberta.",
   "debt.settled": "Quitada",
   "writeoff.open": "Passar a crédito sobre o prestador",
+  "writeoff.unavailable": "Passagem a crédito sobre o prestador: ainda não disponível no back-office.",
   "writeoff.title": "Passar a dívida a crédito sobre o prestador",
   "writeoff.summary": "Restante devido: {amount}. Outra pessoa deve validar o pedido.",
   "writeoff.reason": "Motivo",

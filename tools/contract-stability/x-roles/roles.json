@@ -173,6 +173,11 @@
       "source": "apps/api/src/identity/users/users.controller.ts:126",
       "note": "context() -> staffAdminRole STAFF_ADMINS (role-rules.ts:121)"
     },
+    "getOperatorDeskDebt": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/cash-sessions/desk-debt.service.ts:12",
+      "note": "DESK_DEBT_READERS ; prestataire du chemin (ADR-350)"
+    },
     "storePspSecret": {
       "roles": ["OPERATOR_ADMIN"],
       "source": "apps/api/src/psp-configurations/psp-configurations.controller.ts:57",

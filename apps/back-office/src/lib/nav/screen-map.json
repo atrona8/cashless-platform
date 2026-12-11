@@ -255,7 +255,7 @@
     "title_en": "Desk debt",
     "classement": "servi",
     "route": "/[locale]/platform/desk-debt",
-    "operations": ["getDeskDebt", "requestDeskDebtWriteoff"],
+    "operations": ["getDeskDebt", "getOperatorDeskDebt", "requestDeskDebtWriteoff"],
     "manques": [],
     "nav": {
       "group": "main",

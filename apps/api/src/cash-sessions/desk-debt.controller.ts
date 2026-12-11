@@ -64,3 +64,27 @@ export class DeskDebtController {
     );
   }
 }
+
+/**
+ * `GET /operators/{operator_id}/ledgers/{ledger_id}/desk-debt` (`getOperatorDeskDebt`, ADR-350) : même lecture que
+ * `getDeskDebt`, le prestataire de la transaction étant celui du chemin (une personne de la plateforme, sans
+ * prestataire, y lit la dette de tout prestataire ; un rôle de prestataire, le sien seulement : `IdentityTenantContext`).
+ */
+@Controller('operators/:operator_id/ledgers')
+export class OperatorDeskDebtController {
+  constructor(
+    private readonly access: TenantAccess,
+    private readonly debts: DeskDebtService,
+  ) {}
+
+  @Get(':ledger_id/desk-debt')
+  read(@Req() req: Request, @Param('ledger_id') ledgerId: string) {
+    const actor = this.access.actor(req, DESK_DEBT_READERS);
+    const id = requireUuid(ledgerId);
+    return this.access.read(actor, async (client) => {
+      const ledger = await this.debts.ledger(client, id);
+      await this.debts.assertReader(client, actor, ledger);
+      return this.debts.state(client, ledger);
+    });
+  }
+}

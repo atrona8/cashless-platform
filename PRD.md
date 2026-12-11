@@ -954,6 +954,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (page de paiement créée puis abandonnée) ; la simulation de paiement ne vaut plus que pour les PSP simulés. Levé par
   l'hébergement AWS avec des clés de test.
 
+- **Dette du guichet lue par la plateforme (décision du porteur du 11/12/2026, ADR-350)** : l'écran PLT-11 lit la dette
+  d'un grand livre par le prestataire choisi ; le passage en créance depuis le back-office reste à ouvrir (OP-N237).
 - **Configuration de l'organisateur réglée par le prestataire (décision du porteur du 11/12/2026, ADR-349)** : toutes les
   clés du niveau organisateur sont publiées par le prestataire ; l'organisateur les consulte. Le niveau événement ne change
   pas (l'organisateur y garde ses réglages de festival).

@@ -19,6 +19,7 @@
   "debt.notClosed": "L'evento non è chiuso: il passaggio a credito non è aperto.",
   "debt.settled": "Saldato",
   "writeoff.open": "Passa a credito verso l'operatore",
+  "writeoff.unavailable": "Passaggio a credito verso il fornitore: non ancora disponibile dal back-office.",
   "writeoff.title": "Trasforma il debito in credito verso l'operatore",
   "writeoff.summary": "Residuo dovuto: {amount}. Un'altra persona deve convalidare la richiesta.",
   "writeoff.reason": "Motivo",

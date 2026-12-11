@@ -1525,6 +1525,30 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/operators/{operator_id}/ledgers/{ledger_id}/desk-debt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dette du détenteur du guichet, prestataire désigné dans le chemin
+         * @description Même réponse que `getDeskDebt`, le prestataire étant celui du chemin : une personne de la plateforme (sans
+         *     prestataire) lit ainsi la dette d'un grand livre de n'importe quel prestataire, que `getDeskDebt` lui refuse
+         *     (`403`, aucun prestataire de la transaction). Décision du porteur du 11/12/2026 (ADR-350). Un rôle de prestataire
+         *     ne vise que le sien (autre prestataire : `404`). Grand livre d'un autre prestataire que celui du chemin : `404`.
+         *     Lecture seule.
+         */
+        get: operations["getOperatorDeskDebt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ledgers/{ledger_id}/operator-payout-justification": {
         parameters: {
             query?: never;
@@ -15856,6 +15880,42 @@ export interface operations {
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
             };
             path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dette du guichet. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeskDebt"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getOperatorDeskDebt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
                 ledger_id: components["parameters"]["LedgerId"];
             };
             cookie?: never;

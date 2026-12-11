@@ -36,6 +36,11 @@ interface EventRow {
 }
 
 const LOCAL = 'LOCAL';
+/**
+ * Passage en créance depuis le back-office : FERMÉ tant que l'API refuse la demande à une personne de la plateforme
+ * (route sans prestataire, ADR-315, OP-N237 ; la lecture a été ouverte par ADR-350). L'ouvrir avec cette limite levée.
+ */
+export const WRITEOFF_FROM_BACK_OFFICE = false;
 const label = (name: string, id: string): string => `${name} · ${id.slice(0, 8)}`;
 const operatorOption = (o: OperatorRow): ComboboxOption => ({
   value: o.operator_id,
@@ -81,7 +86,9 @@ function Body() {
           <p className="text-sm text-ink2">{t('event.pickOperator')}</p>
         )}
       </div>
-      {ledgerId ? <DebtCard key={ledgerId} ledgerId={ledgerId} /> : null}
+      {ledgerId && operatorId ? (
+        <DebtCard key={ledgerId} ledgerId={ledgerId} operatorId={operatorId} />
+      ) : null}
     </>
   );
 }
@@ -154,16 +161,18 @@ function OperatorPicker({
   );
 }
 
-function DebtCard({ ledgerId }: { ledgerId: string }) {
+function DebtCard({ ledgerId, operatorId }: { ledgerId: string; operatorId: string }) {
   const t = useT(DESK_DEBT_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
   const { can } = useStaff();
   const [asking, setAsking] = useState(false);
   const [approvalId, setApprovalId] = useState<string | null>(null);
+  // ADR-350 : lecture par le prestataire du chemin, seule voie ouverte à une personne de la plateforme.
   const q = useQuery({
-    queryKey: ['getDeskDebt', ledgerId],
-    queryFn: () => bffGet<Debt>('getDeskDebt', { ledger_id: ledgerId }),
+    queryKey: ['getOperatorDeskDebt', operatorId, ledgerId],
+    queryFn: () =>
+      bffGet<Debt>('getOperatorDeskDebt', { operator_id: operatorId, ledger_id: ledgerId }),
   });
   if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
@@ -238,14 +247,19 @@ function DebtCard({ ledgerId }: { ledgerId: string }) {
         </p>
         {d.outstanding === 0 ? <p className="mt-2 text-sm text-ink2">{t('debt.settled')}</p> : null}
         {can('requestDeskDebtWriteoff') && d.outstanding > 0 ? (
-          <Button
-            type="button"
-            className="mt-4"
-            disabled={!opened || approvalId !== null}
-            onClick={() => setAsking(true)}
-          >
-            {t('writeoff.open')}
-          </Button>
+          WRITEOFF_FROM_BACK_OFFICE ? (
+            <Button
+              type="button"
+              className="mt-4"
+              disabled={!opened || approvalId !== null}
+              onClick={() => setAsking(true)}
+            >
+              {t('writeoff.open')}
+            </Button>
+          ) : (
+            // Note plutôt qu'un bouton qui recevrait 403 (voir WRITEOFF_FROM_BACK_OFFICE).
+            <p className="mt-4 text-sm text-ink2">{t('writeoff.unavailable')}</p>
+          )
         ) : null}
         {asking ? (
           <WriteDialog<unknown>

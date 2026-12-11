@@ -19,6 +19,7 @@
   "debt.notClosed": "The event is not closed: write-off is not open.",
   "debt.settled": "Settled",
   "writeoff.open": "Write off to the operator",
+  "writeoff.unavailable": "Write-off to the service provider: not yet available from the back office.",
   "writeoff.title": "Turn the debt into a receivable on the operator",
   "writeoff.summary": "Outstanding: {amount}. A second person must approve the request.",
   "writeoff.reason": "Reason",

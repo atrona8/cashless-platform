@@ -6602,3 +6602,23 @@ Décision du porteur : 10/12/2026 ADR-341.
   `apps/back-office/test/ui/config/config.test.tsx`.
 - **Report.** `SPECIFICATION.md` §4.1, `PRD.md`, `PROMPTS-A-ENVOYER.md`.
 
+## ADR-350 — La plateforme lit la dette du guichet par le chemin du prestataire
+
+- **Statut** : Acceptée par le porteur le 11/12/2026 (« la dette du guichet ne permet de rien afficher, donne l'accès »),
+  hors mission. Lève en partie OP-N237 (ADR-315).
+- **Contexte.** `getDeskDebt` (`/ledgers/{ledger_id}/desk-debt`) déclare `PLATFORM_ADMIN`, mais une personne de la
+  plateforme n'a pas de prestataire : sans `{operator_id}` dans le chemin, `IdentityTenantContext` lui répond 403.
+  L'écran PLT-11 restait vide.
+- **Décision.** Ajout rétrocompatible `getOperatorDeskDebt` (`GET /operators/{operator_id}/ledgers/{ledger_id}/desk-debt`),
+  même réponse, prestataire du chemin : la règle existante s'applique (la plateforme vise n'importe quel prestataire, un
+  rôle de prestataire le sien seulement ; grand livre d'un autre prestataire que celui du chemin : 404, par le
+  cloisonnement de la base). Aucun rôle ni droit de base nouveau : la plateforme lisait déjà les autres données d'un
+  prestataire par ce même mécanisme (`listEvents`, etc.). Le back-office lit la dette par cette route.
+- **Hors décision.** Le passage en créance (`requestDeskDebtWriteoff`, à deux `PLATFORM_ADMIN`) reste refusé par HTTP :
+  la demande serait créée au niveau du prestataire, où une personne de la plateforme ne décide pas les approbations. Le
+  back-office affiche une note au lieu du bouton (`WRITEOFF_FROM_BACK_OFFICE`, fermé) ; OP-N237 garde ce point.
+- **Tests.** `apps/api/test/integration/platform-conversion/desk-debt.spec.ts` (lecture par la plateforme, 404 sur un autre
+  chemin, refus des rôles sans droit ; 403 inchangé sur les routes sans prestataire), matrice `x-roles`, balayage
+  `media-isolation.spec.ts`, `apps/back-office/test/ui/desk-debt/desk-debt.test.tsx`.
+- **Report.** `PRD.md`, `PROMPTS-A-ENVOYER.md`, OP-N237.
+
