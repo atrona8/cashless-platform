@@ -721,7 +721,13 @@ ADR des patchs renumérotés 243 à 306. Puis :
   compte de la plateforme pour tous les prestataires ; le guichet encaisse pour la plateforme (dette du détenteur du
   guichet, versée par lui) ; la plateforme verse au prestataire un versement par événement, et le prestataire paie ses
   organisateurs et commerçants hors système (question au juriste : le prestataire redevient intermédiaire) ;
-- C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») et deux détenteurs (G9) ;
+- C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») ; **cadrage du porteur du 11/12/2026** (mission
+  `guichet-deux-detenteurs-01M9K9KD`) : deux détenteurs, `A-DETENTEUR`, G9 et compensation retirés (remplacés par ADR-313,
+  modèle `PLATFORM` seul, `LEGACY` inchangé) ; moyen « Autre » en ligne seulement, preuve au-delà de 10 000 (photo du reçu
+  chiffrée effacée 90 jours après le rapprochement, ou 4 derniers caractères), superviseur au-delà de 50 000 ; fermeture
+  de caisse par moyen, totaux « Autre » dans la dette du guichet avec les espèces, soldée par le dépôt élargi à tout
+  moyen ; rapprochement des relevés « Autre » achat par achat, perte confirmée à deux ; `createCashTopup` retirée du
+  contrat (ADR-307), app terminal prévenue avant la fusion ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier
