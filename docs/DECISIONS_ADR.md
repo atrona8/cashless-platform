@@ -6447,6 +6447,27 @@ Décision du porteur : 10/12/2026 ADR-341.
   `apps/api/test/integration/notifier/dispatch.spec.ts`, `packages/ledger-sql/tests/tests_w_whatsapp.sql`.
 - **Fichiers à faire relire.** `migrations/0122_whatsapp_channel.sql`, `post-roles.sql` § 23. **Références.** OP-N319.
 
+## ADR-344 — CI allégée : une exécution par changement, Jest de l'API en 4 parts, mesure de capacité ciblée
+
+- **Statut** : Acceptée (décision du porteur du 10/12/2026 : « la CI a duré trop longtemps », options A, B et C).
+- **Contexte.** Une exécution du job `ledger` durait de 43 à 60 min (Jest complet en un processus 28 min, mesure de
+  capacité des instantanés 14 min) et chaque push d'une branche avec PR en lançait deux (`on: [push, pull_request]`).
+  Les suites de la passerelle et de tag-format tournaient deux fois par exécution.
+- **Décision.** (A) `pull_request` pour les branches, `push` pour main seulement, `workflow_dispatch` à la main.
+  (B) Étape « Latence des lots et des snapshots hors ligne » sous `needs.changes.outputs.hors_ligne == 'true'` : main,
+  diff vide ou illisible, chemin `offline`/`snapshot`, workflow, migration qui en parle (`tools/ci/classer.mjs`,
+  `horsLigne`). (C) Job `jest-api` : Jest de l'API en 4 parts (`--shard`, matrice 1 à 4, une base par part) ; le job
+  `ledger` ne relance plus la passerelle ni tag-format dans sa passe Jest.
+- **Risque.** Une régression de performance des instantanés introduite par une PR hors chemins hors ligne n'est vue
+  qu'au push sur main, après fusion. Une branche sans PR n'a plus de CI. Les suites de l'API ne partagent plus leur base
+  avec celles qui tournent seules ensuite dans `ledger` (chaque étape seule part de la base recréée par l'étape Jest
+  des autres paquets).
+- **Condition de révision.** Une régression de capacité découverte sur main : élargir `CHEMIN_HORS_LIGNE` ou rétablir
+  l'étape sur toute PR.
+- **Test de borne.** `apps/gateway/test/startup/ci-workflow.spec.ts` (push limité à main, tout paquet testé lancé, parts
+  1..N complètes, condition unique de la mesure de capacité, avec mutations) ; `tools/ci/classer.test.mjs`
+  (`horsLigne`) ; `tools/ci/local.test.mjs` (une part sur le poste).
+
 ## ADR-345 — Démo locale : Stripe et Wave en réel, test de connexion sans paiement
 
 - **Statut** : Acceptée (décision du porteur du 10/12/2026). Écart de sécurité consigné : OP-N321.
@@ -6463,3 +6484,43 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Test de borne.** `apps/api/test/unit/psp-dev-simulation-real-adapter.spec.ts` ; refus en production :
   `apps/api/test/unit/psp/provider-modes.spec.ts`, `apps/api/test/unit/psp-dev-simulation.spec.ts`.
 - **Fichiers à faire relire.** `apps/api/src/dev/psp-simulation.service.ts`. **Références.** OP-N321, ADR-313 (UV), mission 14n.
+
+## ADR-346 — Création des comptes du personnel par le back-office : compte de service Keycloak « gérer les utilisateurs »
+
+- **Statut** : Acceptée par le porteur le 10/12/2026 (hors mission, « pour aller plus vite »), **écart qui affaiblit la
+  sécurité** (droit plus large et secret plus exposé), consigné avant le code (CLAUDE.md, règle 1).
+- **Décision.** `POST /operators/{operator_id}/staff-accounts` (`createStaffAccount`, ajout rétrocompatible au contrat) :
+  l'API crée le compte de connexion sur Keycloak (identifiant : l'e-mail en minuscules, à défaut le téléphone ; mot de
+  passe provisoire de 16 caractères tiré au hasard, à changer à la première connexion), puis enregistre la personne sous
+  l'émetteur de l'API (`OIDC_ISSUER`), sans rôle. Le mot de passe est rendu **une seule fois** : écriture idempotente
+  `transient` (un renvoi de la même clé reçoit 409, jamais la réponse), ni audit, ni journal, ni registre. Compte déjà
+  présent : 409 sans modification ; serveur injoignable : 503, rien créé ; enregistrement refusé ou transaction annulée
+  après la création : le compte créé est supprimé (compensation, au mieux). Remise par WhatsApp quand un modèle dédié sera
+  approuvé par Meta (le modèle des codes de vérification n'est pas détourné). Adaptateur :
+  `apps/api/src/identity/staff-accounts/identity-accounts.ts` ; faux refusé en production (règle 2).
+- **Risque.** (a) Le secret du compte de service (`IDENTITY_ADMIN_CLIENT_SECRET`, variable d'environnement) permet, à qui
+  le vole, de créer, modifier, désactiver ou supprimer **tout** compte du royaume, administrateurs de la plateforme
+  compris, et d'en changer le mot de passe : `manage-users` n'est pas restreint aux seuls comptes du personnel créés par
+  l'API. (b) Un administrateur d'organisateur ou de prestataire peut créer des comptes dans le royaume sans plafond (les
+  rôles restent donnés par l'API, `grantRole`). (c) Le mot de passe provisoire est montré à l'écran et transmis par la
+  personne qui crée le compte, hors de tout canal sûr tant que WhatsApp n'est pas branché. (d) Compensation au mieux : une
+  panne entre la création du compte et la suppression laisse un compte sans personne enregistrée (sans rôle, donc sans
+  accès aux données). (e) Personne inscrite par téléphone seul : Keycloak peut lui demander un e-mail à la première
+  connexion (profil utilisateur par défaut).
+- **Raison.** Le porteur veut créer les comptes depuis le back-office sans passer par la console Keycloak ni saisir
+  `iss`/`sub` (OP-N171) ; les permissions fines de Keycloak (FGAP v2) et un coffre de secrets dépassent ce travail.
+- **Mission qui le lève.** Mission d'hébergement (coffre, rotation du secret) pour (a) ; mission « connexion du personnel »
+  (mission E) pour (a) restreint par permissions fines à un groupe du personnel, (b) et (c) (invitation par lien ou
+  WhatsApp, plus de mot de passe montré). **Condition de levée.** Secret dans le coffre ; compte de service limité au
+  groupe du personnel ; `identity.keycloak-admin` listé dans `PRODUCTION_ENABLED_SERVICES` avec
+  `docs/essais/identity.keycloak-admin.json` ; mot de passe provisoire remplacé par une invitation.
+- **Test de borne.** `apps/api/test/unit/identity/staff-accounts.spec.ts` (l'adaptateur n'appelle que `POST users` et
+  `DELETE users/<sujet créé>` : tout autre chemin ou méthode d'administration le fait échouer ; journaux sans secret ;
+  faux et réel refusés en production), `apps/api/test/integration/identity/staff-accounts.spec.ts` (mot de passe absent
+  de l'audit et du registre, rejeu 409, compensation, droits),
+  `apps/api/test/unit/external-services/production-enabled.spec.ts`.
+- **Fichiers à faire relire par une personne.** `apps/api/src/identity/staff-accounts/identity-accounts.ts` (secret,
+  mot de passe, journaux), `apps/api/src/identity/users/users.controller.ts` (`createAccount`, compensation),
+  `tools/keycloak/realm-cashless.json` (droits du compte de service),
+  `apps/back-office/src/features/staff/new-member-dialog.tsx` (affichage et copie du mot de passe).
+- **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`. **Références.** OP-N322, OP-N171, OP-N277.

@@ -102,9 +102,7 @@ describe('compte SMS (PLT-09)', () => {
     expect(get).toHaveBeenCalledWith('getOperatorSmsAccount', { operator_id: OP });
     expect(screen.getByText('Inactif')).toBeVisible();
     expect(screen.getByLabelText('Expéditeur')).toHaveValue('TERANGA');
-    expect(screen.getByRole('combobox', { name: 'Fournisseur' })).toHaveValue(
-      'Fournisseur de démonstration A',
-    );
+    expect(screen.getByRole('combobox', { name: 'Fournisseur' })).toHaveValue('Fournisseur A');
     const f = secretField();
     expect(f).toHaveValue('');
     expect(f).toHaveAttribute('type', 'password');

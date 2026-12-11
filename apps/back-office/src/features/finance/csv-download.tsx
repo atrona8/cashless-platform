@@ -6,6 +6,8 @@ import { ApiFailure, bffDownloadHref, navigation } from '@/lib/api/bff-client';
 import type { BffOperationId } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
 import { financeMessages } from './messages';
+import { parseCsv } from '@/lib/csv';
+import { XLSX_TYPE, downloadBytes, toXlsx } from '@/lib/xlsx';
 
 /** Les exports peuvent durer jusqu'à 120 s côté relais. */
 const TIMEOUT_MS = 120_000;
@@ -55,7 +57,7 @@ export function CsvDownloadButton({
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState<{ name: string; unmapped: number | null } | null>(null);
 
-  async function run() {
+  async function run(format: 'csv' | 'xlsx') {
     setRunning(true);
     setError(null);
     setDone(null);
@@ -77,16 +79,23 @@ export function CsvDownloadButton({
         setError(failure);
         return;
       }
-      const blob = await res.blob();
-      const name = fileName(res.headers.get('Content-Disposition'), fallbackName);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      const csvName = fileName(res.headers.get('Content-Disposition'), fallbackName);
+      let name = csvName;
+      if (format === 'xlsx') {
+        // Même document que le CSV de l'API, converti dans le navigateur (aucun changement de l'API).
+        name = csvName.replace(/\.csv$/i, '') + '.xlsx';
+        downloadBytes(name, toXlsx(parseCsv(await res.text())), XLSX_TYPE);
+      } else {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
       const raw = res.headers.get('X-Unmapped-Count');
       const unmapped = raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : null;
       setDone({ name, unmapped });
@@ -100,9 +109,15 @@ export function CsvDownloadButton({
 
   return (
     <div className="space-y-2">
-      <Button variant="secondary" onClick={() => void run()} disabled={disabled || running}>
-        {running ? t('download.running') : (label ?? t('download.csv'))}
-      </Button>
+      {/* Demande du porteur du 10/12/2026 : tout document généré au moins en CSV et en Excel. */}
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => void run('csv')} disabled={disabled || running}>
+          {running ? t('download.running') : (label ?? t('download.csv'))}
+        </Button>
+        <Button variant="secondary" onClick={() => void run('xlsx')} disabled={disabled || running}>
+          {t('download.xlsx')}
+        </Button>
+      </div>
       {error ? <ErrorBanner error={error} /> : null}
       {done ? (
         <p role="status" className="text-sm text-ink2">

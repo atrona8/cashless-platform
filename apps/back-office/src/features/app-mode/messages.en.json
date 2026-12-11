@@ -10,7 +10,7 @@
   "mode.MEDIA_TOPUP_QR": "Wristband and QR purchase",
   "mode.MEDIA_TOPUP_QR.hint": "In addition, they pay at stalls by QR with a wristband balance.",
   "mode.APP_WALLET": "App wallet",
-  "mode.APP_WALLET.hint": "The balance is held by the app. Subject to legal advice; refused in production.",
+  "mode.APP_WALLET.hint": "The balance is held by the app.",
   "current": "Saved mode: {mode} (version {version}).",
   "current.none": "No version saved: the default mode is \"No use\".",
   "save": "Save the mode",
@@ -20,7 +20,7 @@
   "conflict": "Another change was published meanwhile. Values were reloaded: choose again.",
   "forbidden": "Your role cannot publish the operator configuration.",
   "readonly": "Your role can view this setting but not change it.",
-  "error.production": "This mode is not allowed in production.",
+  "error.production": "This mode is not allowed.",
   "error.violation": "Value refused ({rule}).",
   "psp.title": "Payment methods for purchases in the app",
   "psp.link": "Manage payment methods"

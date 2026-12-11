@@ -20,7 +20,8 @@ import { AUDIT_ACTIONS, AUDIT_OBJECT_TYPES } from '@/generated/audit-codes';
 import { ApiFailure } from '@/lib/api/bff-client';
 import { useBoundedItems } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
-import { csvSeparatorFor, downloadCsv, toCsv, type CsvColumn } from '@/lib/csv';
+import { csvSeparatorFor, downloadCsv, tableRows, toCsv, type CsvColumn } from '@/lib/csv';
+import { XLSX_TYPE, downloadBytes, toXlsx } from '@/lib/xlsx';
 import { formatDateTime } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -289,11 +290,23 @@ function AuditList({ extra }: { extra?: ReactNode }) {
     { header: t('col.objectId'), value: (r) => r.object_id },
     { header: t('col.origin'), value: (r) => r.origin },
   ];
-  const exportCsv = (): void => {
+  const exportName = (ext: 'csv' | 'xlsx'): string => {
     const d = new Date();
     const p = (n: number) => String(n).padStart(2, '0');
-    const name = `audit-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.csv`;
-    downloadCsv(name, toCsv(list.items, csvColumns, { separator: csvSeparatorFor(locale) }));
+    return `audit-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+  };
+  const exportCsv = (): void => {
+    downloadCsv(
+      exportName('csv'),
+      toCsv(list.items, csvColumns, { separator: csvSeparatorFor(locale) }),
+    );
+  };
+  const exportXlsx = (): void => {
+    downloadBytes(
+      exportName('xlsx'),
+      toXlsx(tableRows(list.items, csvColumns), t('title')),
+      XLSX_TYPE,
+    );
   };
 
   return (
@@ -310,6 +323,15 @@ function AuditList({ extra }: { extra?: ReactNode }) {
               onClick={exportCsv}
             >
               {tc('csv.export')}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              title={t('export.hint')}
+              disabled={list.loading || list.items.length === 0}
+              onClick={exportXlsx}
+            >
+              {tc('xlsx.export')}
             </Button>
             {list.hasMore && list.items.length > 0 ? (
               <p className="text-xs text-ink3">{tc('csv.capped', { count: list.items.length })}</p>

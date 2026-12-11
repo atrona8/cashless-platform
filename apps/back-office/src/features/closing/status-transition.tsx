@@ -11,6 +11,8 @@ import { bffPost, type ApiFailure } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { useT } from '@/lib/i18n';
+import { eventsMessages } from '@/features/events/messages';
+import { conditionAction, conditionLabel } from '@/features/events/condition-labels';
 import { useStaff } from '@/lib/staff/staff-context';
 import { EVENT_STATUSES, type EventStatus } from '@/features/events/status';
 import { CLOSING_MESSAGES, enumLabel } from './messages';
@@ -24,6 +26,7 @@ export function nextStatus(status: EventStatus): EventStatus | undefined {
 
 export function ConditionsList({ eventId, onlyUnmet }: { eventId: string; onlyUnmet?: boolean }) {
   const t = useT(CLOSING_MESSAGES);
+  const te = useT(eventsMessages);
   const q = useStatusConditions(eventId);
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const all = q.data ?? [];
@@ -45,8 +48,13 @@ export function ConditionsList({ eventId, onlyUnmet }: { eventId: string; onlyUn
                   ? t('conditions.notMet')
                   : t('conditions.unknown')}
             </Badge>
-            <span>{c.detail}</span>
-            <code className="text-xs text-ink3">{c.code}</code>
+            <span className="font-medium" title={c.code}>
+              {conditionLabel(te, c.code)}
+            </span>
+            <span className="text-ink2">{c.detail}</span>
+            {c.met === false && conditionAction(te, c.code, null) ? (
+              <span className="basis-full text-ink">→ {conditionAction(te, c.code, null)}</span>
+            ) : null}
           </li>
         ))}
       </ul>

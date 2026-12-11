@@ -60,5 +60,21 @@
   "grant.pick.error": "Non è stato possibile leggere l'elenco; inserisci l'identificativo dell'ambito.",
   "grant.pick.manual": "Inserisci l'identificativo a mano",
   "grant.pick.fromList": "Scegli dall'elenco",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "new.account.intro": "Inserisci il nome e un'e-mail o un telefono: l'account di accesso viene creato per te, con una password provvisoria.",
+  "new.account.confirm": "Crea l'account",
+  "new.advanced.show": "Persona già registrata sul server di identità",
+  "new.advanced.hide": "Crea un account di accesso a partire dall'e-mail o dal telefono",
+  "new.advanced.intro": "Opzione avanzata: la persona esiste già sul server di identità; indica l'emittente e il soggetto del suo token.",
+  "new.account.created": "Account creato: {name}.",
+  "new.account.once": "Mostrato una sola volta: trasmetti queste informazioni alla persona tramite un canale sicuro. Dovrà cambiare la password al primo accesso. Chiudere senza averle trasmesse le fa perdere.",
+  "new.account.login": "Identificativo di accesso",
+  "new.account.password": "Password provvisoria",
+  "new.account.copy": "Copia",
+  "new.account.copy.login": "Copia l'identificativo",
+  "new.account.copy.password": "Copia la password",
+  "new.account.copied": "Copiato.",
+  "new.account.copyFailed": "Copia non riuscita: copialo a mano.",
+  "new.account.conflict": "Esiste già un account con questa e-mail o questo telefono.",
+  "new.account.unavailable": "Server di identità non disponibile, riprova tra poco. Non è stato creato nulla."
 }

@@ -91,8 +91,16 @@ test('les suites en échec sont lues par paquet, sans doublon (le résumé de Je
   ]);
 });
 
-test('seule l’étape du Jest parallèle du workflow rejoue ses échecs', () => {
-  const etapes = WORKFLOW.jobs.ledger.steps.filter((e) => e.run);
-  const rejouees = etapes.filter(jestEnParallele).map((e) => e.name);
-  assert.deepEqual(rejouees, ['Tests Jest sur base recréée (unitaires, intégration, scénario)']);
+test('seules les étapes du Jest parallèle rejouent leurs échecs (job ledger et job jest-api)', () => {
+  const noms = (job) =>
+    WORKFLOW.jobs[job].steps.filter((e) => e.run && jestEnParallele(e)).map((e) => e.name);
+  assert.deepEqual(noms('ledger'), [
+    'Tests Jest sur base recréée (back-office, règles partagées, outil edge-admin)',
+  ]);
+  assert.equal(noms('jest-api').length, 1);
+});
+
+test('les parts de Jest du job jest-api tournent en une seule part sur le poste', () => {
+  const etape = WORKFLOW.jobs['jest-api'].steps.find((e) => e.env?.JEST_SHARD);
+  assert.equal(environnement(WORKFLOW, etape, {}).JEST_SHARD, '1/1');
 });

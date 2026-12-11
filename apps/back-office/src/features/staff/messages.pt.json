@@ -60,5 +60,21 @@
   "grant.pick.error": "Não foi possível ler a lista; introduza o identificador do âmbito.",
   "grant.pick.manual": "Introduzir o identificador à mão",
   "grant.pick.fromList": "Escolher na lista",
-  "combo.empty": "Nenhuma opção disponível."
+  "combo.empty": "Nenhuma opção disponível.",
+  "new.account.intro": "Indique o nome e um e-mail ou um telefone: a conta de acesso é criada por si, com uma palavra-passe provisória.",
+  "new.account.confirm": "Criar a conta",
+  "new.advanced.show": "Pessoa já registada no servidor de identidade",
+  "new.advanced.hide": "Criar uma conta de acesso a partir do e-mail ou do telefone",
+  "new.advanced.intro": "Opção avançada: a pessoa já existe no servidor de identidade; indique o emissor e o sujeito do seu token.",
+  "new.account.created": "Conta criada: {name}.",
+  "new.account.once": "Mostrado uma única vez: transmita estas informações à pessoa por um canal seguro. Terá de mudar a palavra-passe no primeiro acesso. Fechar sem as ter transmitido perde-as.",
+  "new.account.login": "Identificador de acesso",
+  "new.account.password": "Palavra-passe provisória",
+  "new.account.copy": "Copiar",
+  "new.account.copy.login": "Copiar o identificador",
+  "new.account.copy.password": "Copiar a palavra-passe",
+  "new.account.copied": "Copiado.",
+  "new.account.copyFailed": "A cópia falhou: copie à mão.",
+  "new.account.conflict": "Já existe uma conta com este e-mail ou telefone.",
+  "new.account.unavailable": "Servidor de identidade indisponível, tente novamente dentro de instantes. Nada foi criado."
 }

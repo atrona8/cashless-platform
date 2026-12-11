@@ -30,7 +30,7 @@
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3100/fr/login##http://localhost:3100/en/login"
+        "post.logout.redirect.uris": "http://localhost:3100/fr/login##http://localhost:3100/en/login##http://localhost:3100/es/login##http://localhost:3100/it/login##http://localhost:3100/pt/login"
       },
       "protocolMappers": [
         {
@@ -46,6 +46,22 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "cashless-staff-admin",
+      "name": "API Cashless : création des comptes du personnel (ADR-346)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CASHLESS_STAFF_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "frontchannelLogout": false,
+      "redirectUris": [],
+      "webOrigins": []
     }
   ],
   "users": [
@@ -133,6 +149,15 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "username": "service-account-cashless-staff-admin",
+      "enabled": true,
+      "serviceAccountClientId": "cashless-staff-admin",
+      "realmRoles": ["default-roles-cashless"],
+      "clientRoles": {
+        "realm-management": ["manage-users"]
+      }
     }
   ]
 }

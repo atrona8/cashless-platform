@@ -10,7 +10,7 @@
   "mode.MEDIA_TOPUP_QR": "Acquisto sul braccialetto e QR",
   "mode.MEDIA_TOPUP_QR.hint": "Inoltre, paga presso gli stand tramite QR con il saldo di un braccialetto.",
   "mode.APP_WALLET": "Portafoglio dell'app",
-  "mode.APP_WALLET.hint": "Il saldo è gestito dall'app. Soggetto al parere del giurista; rifiutato in produzione.",
+  "mode.APP_WALLET.hint": "Il saldo è gestito dall'app.",
   "current": "Modalità registrata: {mode} (versione {version}).",
   "current.none": "Nessuna versione registrata: la modalità predefinita è «Nessun utilizzo».",
   "save": "Registra la modalità",
@@ -20,7 +20,7 @@
   "conflict": "Nel frattempo è stata pubblicata un'altra modifica. I valori sono stati ricaricati: scelga di nuovo.",
   "forbidden": "Il Suo ruolo non consente di pubblicare la configurazione dell'operatore.",
   "readonly": "Il Suo ruolo può consultare questa impostazione, non modificarla.",
-  "error.production": "Questa modalità non è consentita in produzione.",
+  "error.production": "Questa modalità non è consentita.",
   "error.violation": "Valore rifiutato ({rule}).",
   "psp.title": "Mezzi di pagamento degli acquisti nell'app",
   "psp.link": "Gestisci i mezzi di pagamento"

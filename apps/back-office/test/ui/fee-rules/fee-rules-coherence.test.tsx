@@ -48,13 +48,17 @@ beforeEach(() => {
 describe('règles de frais : remplacement selon le rôle', () => {
   it('OPERATOR_ADMIN : remplace la règle du contrat, pas celle d’un événement', async () => {
     renderWithShell(<FeeRulesScreen />, { roles: ['OPERATOR_ADMIN'] });
-    await waitFor(() => expect(screen.getAllByText('ORG_FPREST')).toHaveLength(2));
+    await waitFor(() =>
+      expect(screen.getAllByText('Organisateur : frais du prestataire')).toHaveLength(2),
+    );
     expect(screen.getAllByRole('button', { name: /^Remplacer la règle/ })).toHaveLength(1);
   });
 
   it('ORGANIZER_ADMIN : remplace la règle d’un événement, pas celle du contrat', async () => {
     renderWithShell(<FeeRulesScreen />, { roles: ['ORGANIZER_ADMIN'] });
-    await waitFor(() => expect(screen.getAllByText('ORG_FPREST')).toHaveLength(2));
+    await waitFor(() =>
+      expect(screen.getAllByText('Organisateur : frais du prestataire')).toHaveLength(2),
+    );
     expect(screen.getAllByRole('button', { name: /^Remplacer la règle/ })).toHaveLength(1);
   });
 

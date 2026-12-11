@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 173 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 175 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -444,6 +444,7 @@ export const BFF_OPERATIONS = {
   createDeviceEnrollmentCode: post('/device-enrollment-codes', []),
   listDeviceEnrollmentCodes: get('/device-enrollment-codes', [], ['event_id', ...PAGE]),
   createUser: post(`${OP}/users`, ['operator_id']),
+  createStaffAccount: post(`${OP}/staff-accounts`, ['operator_id']),
   grantRole: post(`${OP}/users/{user_id}/role-assignments`, ['operator_id', 'user_id']),
   revokeRole: post(
     `${OP}/role-assignments/{assignment_id}/revoke`,

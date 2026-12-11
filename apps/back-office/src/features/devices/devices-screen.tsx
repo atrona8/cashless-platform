@@ -1,4 +1,5 @@
 'use client';
+import { useBackToEvent } from '@/components/back-to-event';
 import Link from 'next/link';
 import { Inject, MARK } from '@/features/coherence/inject';
 import { useSearchParams } from 'next/navigation';
@@ -76,10 +77,13 @@ function DevicesBody({
     status: status || undefined,
   });
   const none = t('none');
+  // Un superviseur n'a que ses événements : le retour ne sert qu'aux autres profils, venus d'un événement.
+  const back = useBackToEvent(supervisor ? undefined : eventId);
   return (
     <>
       <PageHeader
         title={supervisor ? t('title.event') : t('title')}
+        back={back}
         subtitle={
           eventId ? (
             <Inject

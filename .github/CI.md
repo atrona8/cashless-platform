@@ -1,5 +1,12 @@
 # Intégration continue — `ledger-tests`
 
+> **Depuis le 10/12/2026 (ADR-344)** : une exécution par changement (`pull_request` pour les branches, `push` sur main
+> seulement) ; Jest de l'API dans le job `jest-api` en 4 parts parallèles (`--shard`) ; le job `ledger` ne lance plus en
+> Jest que le back-office, `shared-rules` et `edge-admin` (passerelle et tag-format ont leurs étapes) ; la mesure de
+> capacité des instantanés (14 min) tourne sur main et sur les PR qui touchent le hors ligne ou les instantanés
+> (`hors_ligne` de `tools/ci/classer.mjs`). En local : `node tools/ci/local.mjs --job jest-api` lance l'API en une part.
+> Le texte ci-dessous décrit l'état antérieur.
+
 Workflow : [`.github/workflows/ledger-tests.yml`](workflows/ledger-tests.yml). Un seul job,
 `ledger`, sur `ubuntu-24.04` avec un service `postgres:17`, déclenché à chaque `push` et `pull_request` (une exécution
 par branche : la précédente est annulée), arrêté au bout de **45 minutes** (étapes ci-dessous). Il échoue à la première

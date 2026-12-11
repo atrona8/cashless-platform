@@ -80,7 +80,7 @@ function Loaded({ s }: { s: Settings }) {
           <dl className={DL}>
             <Row label={t('signer.provider')}>
               {provider === 'FAKE' ? (
-                <Badge tone="warn">{t('signer.provider.FAKE')}</Badge>
+                <Badge tone="neutral">{t('signer.provider.FAKE')}</Badge>
               ) : (
                 t('signer.provider.KMS')
               )}
@@ -105,7 +105,7 @@ function Loaded({ s }: { s: Settings }) {
             <ol className="list-decimal pl-5">
               {s.sms_providers.map((p, i) => (
                 <li key={`${i}:${p.name}`}>
-                  {p.name} {p.fake ? <Badge tone="warn">{t('sms.fake')}</Badge> : null}
+                  {p.name} {p.fake ? <Badge tone="neutral">{t('sms.fake')}</Badge> : null}
                 </li>
               ))}
             </ol>

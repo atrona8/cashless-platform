@@ -123,6 +123,32 @@ export function parseStaffUserCreate(raw: unknown): StaffUserCreate {
   };
 }
 
+/** `createStaffAccount` (ADR-346) : nom, et e-mail ou téléphone ; l'identifiant de connexion en est tiré. */
+export interface StaffAccountCreate {
+  displayName: string;
+  email: string | null;
+  phone: string | null;
+  /** E-mail en minuscules, à défaut le téléphone. */
+  login: string;
+}
+
+export function parseStaffAccountCreate(raw: unknown): StaffAccountCreate {
+  const body = object(raw);
+  const rawEmail = text(body, 'email', 320, false);
+  const phone = text(body, 'phone', 16, false);
+  if (rawEmail !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail))
+    throw invalid('email : adresse invalide.');
+  if (phone !== null && !E164.test(phone)) throw invalid('phone : numéro E.164 attendu.');
+  if (rawEmail === null && phone === null) throw invalid('email ou phone est obligatoire.');
+  const email = rawEmail === null ? null : rawEmail.toLowerCase();
+  return {
+    displayName: text(body, 'display_name', 200, true)!,
+    email,
+    phone,
+    login: email ?? phone!,
+  };
+}
+
 export function parseRoleGrant(raw: unknown): RoleGrantInput {
   const body = object(raw);
   const role = text(body, 'role', 32, true)!;

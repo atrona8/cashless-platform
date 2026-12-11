@@ -85,8 +85,8 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | ORG-08 | Points de vente et catalogue | servi | `/[locale]/events/[eventId]/merchants/[participationId]` | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `createPointOfSale` | — |
 | ORG-09 | Terminaux | servi | `/[locale]/devices` | `listDevices`, `listPhoneModels`, `createDeviceEnrollmentCode` | — |
 | ORG-10 | Code d’enrôlement | servi | `/[locale]/devices/enrollment-codes` | `createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes` | — |
-| ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `grantRole`, `revokeRole` | — |
-| ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createUser` | activation : mission E (connexion du personnel) ; le code est affiché une fois à la création |
+| ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `createStaffAccount`, `grantRole`, `revokeRole` | — |
+| ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createStaffAccount`, `createUser` | activation : mission E (connexion du personnel) ; le code est affiché une fois à la création |
 | ORG-13 | Bracelets : lots et inventaire | servi | `/[locale]/media/batches` | `listMediaBatches`, `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory` | — |
 | ORG-15 | Anomalies | servi | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-16 | Détail d’une anomalie et résolution | servi | `/[locale]/anomalies/[anomalyId]` | `listAnomalies`, `classifyAnomaly` | — |

@@ -3435,6 +3435,33 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/operators/{operator_id}/staff-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Créer le compte de connexion d'une personne du personnel et l'enregistrer
+         * @description Crée le compte de la personne sur le serveur d'identité (identifiant : l'e-mail, à défaut le téléphone) avec un
+         *     mot de passe provisoire à changer à la première connexion, puis l'enregistre dans le prestataire du chemin, sans
+         *     rôle (comme `createUser`) ; les rôles sont donnés ensuite par `grantRole`. Décision du porteur du 10/12/2026.
+         *     Le mot de passe provisoire n'est rendu qu'une fois : écriture idempotente **non rejouable** (un renvoi de la
+         *     même clé reçoit `409`, jamais la réponse d'origine) ; il n'est ni conservé ni journalisé. Un compte qui existe
+         *     déjà sur le serveur d'identité avec cet identifiant : `409 CONFLICT_STATE`, sans aucune modification de ce
+         *     compte. Serveur d'identité injoignable : `503 SERVICE_UNAVAILABLE`, rien n'est créé. Journalisé (`USER_CREATED`).
+         *     Rôles : comme `createUser`.
+         */
+        post: operations["createStaffAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/operators/{operator_id}/users/{user_id}": {
         parameters: {
             query?: never;
@@ -9493,6 +9520,23 @@ export type components = {
             /** Format: email */
             email?: string;
             phone?: string;
+        };
+        /**
+         * @description Personne à créer : `email` ou `phone` (E.164) obligatoire ; l'identifiant de connexion est l'e-mail, à défaut
+         *     le téléphone. Tout champ inconnu est ignoré.
+         */
+        StaffAccountCreate: {
+            display_name: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+        };
+        StaffAccountCreated: {
+            user: components["schemas"]["StaffUser"];
+            /** @description Identifiant de connexion (e-mail en minuscules, ou téléphone). */
+            login: string;
+            /** @description Mot de passe provisoire, à changer à la première connexion ; rendu une seule fois. */
+            temporary_password: string;
         };
         /**
          * @example {
@@ -20580,6 +20624,64 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    createStaffAccount: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffAccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Compte créé et personne enregistrée ; mot de passe provisoire rendu une seule fois. */
+            201: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    /** @description `/v1/operators/{operator_id}/users/{user_id}` */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAccountCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getUser: {

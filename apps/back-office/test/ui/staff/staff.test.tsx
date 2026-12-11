@@ -250,13 +250,16 @@ describe('personnel (ORG-11)', () => {
 });
 
 describe('nouveau membre (ORG-12)', () => {
-  it('crée la personne puis attribue un rôle, sans texte sur un code d’activation à venir', async () => {
+  it('option avancée : crée la personne (issuer, subject) puis attribue un rôle, sans texte sur un code d’activation à venir', async () => {
     post.mockResolvedValueOnce({ ...person, role_assignments: [] });
     post.mockResolvedValueOnce(person.role_assignments[0]);
     const user = userEvent.setup();
     renderWithShell(<StaffScreen />, OPERATOR);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
+    await user.click(
+      screen.getByRole('button', { name: "Personne déjà inscrite sur le serveur d'identité" }),
+    );
     expect(screen.queryByText(/viendra avec la connexion/)).toBeNull();
     await user.type(screen.getByLabelText("Nom d'affichage"), 'Awa Ndiaye');
     await user.type(screen.getByLabelText('Émetteur du jeton (iss)'), 'https://id.test');
@@ -288,6 +291,9 @@ describe('nouveau membre (ORG-12)', () => {
     renderWithShell(<StaffScreen />, OPERATOR);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
+    await user.click(
+      screen.getByRole('button', { name: "Personne déjà inscrite sur le serveur d'identité" }),
+    );
     await user.type(screen.getByLabelText("Nom d'affichage"), 'Awa Ndiaye');
     await user.type(screen.getByLabelText('Émetteur du jeton (iss)'), 'https://id.test');
     await user.type(screen.getByLabelText('Sujet du jeton (sub)'), 'sub-1');
@@ -303,11 +309,123 @@ describe('nouveau membre (ORG-12)', () => {
     renderWithShell(<StaffScreen />, OPERATOR);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
+    await user.click(
+      screen.getByRole('button', { name: "Personne déjà inscrite sur le serveur d'identité" }),
+    );
     await user.type(screen.getByLabelText("Nom d'affichage"), 'Moussa');
     await user.type(screen.getByLabelText('Émetteur du jeton (iss)'), 'https://id.test');
     await user.type(screen.getByLabelText('Sujet du jeton (sub)'), 's');
     await user.click(screen.getByRole('button', { name: 'Créer la personne' }));
     expect(await screen.findByText("Renseignez l'e-mail ou le téléphone.")).toBeVisible();
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe('nouveau membre : compte de connexion', () => {
+  const ACCOUNT = {
+    user: { ...person, role_assignments: [] },
+    login: 'awa.ndiaye@festival.test',
+    temporary_password: 'Tmp-Pa55-xyz',
+  };
+  const open = async () => {
+    const user = userEvent.setup();
+    writeText = jest.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+    const r = renderWithShell(<StaffScreen />, OPERATOR);
+    await screen.findByText('Awa Ndiaye');
+    await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
+    return { user, ...r };
+  };
+  const fill = async (user: ReturnType<typeof userEvent.setup>) => {
+    expect(screen.queryByLabelText('Émetteur du jeton (iss)')).toBeNull();
+    await user.type(screen.getByLabelText("Nom d'affichage"), 'Awa Ndiaye');
+    await user.type(screen.getByLabelText('E-mail'), 'awa.ndiaye@festival.test');
+    await user.click(screen.getByRole('button', { name: 'Créer le compte' }));
+  };
+  let writeText: jest.SpyInstance;
+
+  it('chemin par défaut : corps exact, mot de passe affiché et copiable, puis attribution du rôle', async () => {
+    post.mockResolvedValueOnce(ACCOUNT);
+    post.mockResolvedValueOnce(person.role_assignments[0]);
+    const { user, container } = await open();
+    await fill(user);
+    expect(await screen.findByTestId('staff-temporary-password')).toHaveTextContent('Tmp-Pa55-xyz');
+    expect(screen.getByTestId('staff-login')).toHaveTextContent('awa.ndiaye@festival.test');
+    expect(screen.getByText(/Affiché une seule fois/)).toBeInTheDocument();
+    expect(post.mock.calls[0]).toEqual([
+      'createStaffAccount',
+      { operator_id: OP },
+      { display_name: 'Awa Ndiaye', email: 'awa.ndiaye@festival.test' },
+      { idempotencyKey: expect.any(String) },
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Copier le mot de passe' }));
+    expect(writeText).toHaveBeenCalledWith('Tmp-Pa55-xyz');
+    expect(await screen.findByText('Copié.')).toBeInTheDocument();
+    // Échap ne ferme pas : le mot de passe serait perdu.
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await pick('Rôle', ROLE_LABEL.OPERATOR_ADMIN!);
+    await user.click(screen.getByRole('button', { name: 'Attribuer' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(post.mock.calls[1]![0]).toBe('grantRole');
+    expect(post.mock.calls[1]![1]).toEqual({ operator_id: OP, user_id: USER });
+    expect(container.ownerDocument.querySelector('[style]')).toBeNull();
+  });
+
+  it('mot de passe absent après fermeture et réouverture, ni dans le stockage ni dans l’URL', async () => {
+    post.mockResolvedValueOnce(ACCOUNT);
+    const { user } = await open();
+    await fill(user);
+    await screen.findByTestId('staff-temporary-password');
+    await user.click(screen.getByRole('button', { name: 'Plus tard' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body.textContent).not.toContain('Tmp-Pa55-xyz');
+    await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
+    expect(screen.queryByTestId('staff-temporary-password')).toBeNull();
+    expect(document.body.textContent).not.toContain('Tmp-Pa55-xyz');
+    expect(JSON.stringify({ ...window.localStorage })).not.toContain('Tmp-Pa55-xyz');
+    expect(JSON.stringify({ ...window.sessionStorage })).not.toContain('Tmp-Pa55-xyz');
+    expect(window.location.href).not.toContain('Tmp-Pa55-xyz');
+  });
+
+  it('409 : message dédié, corrigé puis renvoyé sous une nouvelle clé', async () => {
+    const { ApiFailure } = jest.requireActual('@/lib/api/bff-client');
+    post.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
+    post.mockResolvedValueOnce(ACCOUNT);
+    const { user } = await open();
+    await fill(user);
+    expect(
+      await screen.findByText('Un compte existe déjà avec cet e-mail ou ce téléphone.'),
+    ).toBeVisible();
+    expect(screen.queryByTestId('staff-temporary-password')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Créer le compte' }));
+    await screen.findByTestId('staff-temporary-password');
+    expect(post.mock.calls[1]![3].idempotencyKey).not.toBe(post.mock.calls[0]![3].idempotencyKey);
+  });
+
+  it('503 : message dédié, rien affiché, nouvel essai possible', async () => {
+    const { ApiFailure } = jest.requireActual('@/lib/api/bff-client');
+    post.mockRejectedValueOnce(new ApiFailure({ status: 503, code: 'SERVICE_UNAVAILABLE' }));
+    post.mockResolvedValueOnce(ACCOUNT);
+    const { user } = await open();
+    await fill(user);
+    expect(await screen.findByText(/Serveur d'identité indisponible, réessayez/)).toBeVisible();
+    expect(screen.queryByTestId('staff-temporary-password')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Créer le compte' }));
+    expect(await screen.findByTestId('staff-temporary-password')).toBeInTheDocument();
+  });
+
+  it('e-mail et téléphone absents : aucun envoi', async () => {
+    const { user } = await open();
+    await user.type(screen.getByLabelText("Nom d'affichage"), 'Moussa');
+    await user.click(screen.getByRole('button', { name: 'Créer le compte' }));
+    expect(await screen.findByText("Renseignez l'e-mail ou le téléphone.")).toBeVisible();
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('sans droit createStaffAccount : chemin issuer/subject direct, sans bascule', async () => {
+    (globalThis as { __denyOps?: string[] }).__denyOps = ['createStaffAccount'];
+    await open();
+    expect(screen.getByLabelText('Émetteur du jeton (iss)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Personne déjà inscrite/ })).toBeNull();
   });
 });

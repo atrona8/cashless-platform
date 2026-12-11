@@ -226,6 +226,23 @@ export interface AppConfig {
   sealCopy: { bucket: string | null; retentionDays: number };
   /** WhatsApp (mission W) : compte unique de la plateforme, API Cloud de Meta. Secrets enveloppés, jamais journalisés. */
   whatsapp: WhatsAppSettings;
+  /** Comptes du personnel sur le serveur d'identité (ADR-346) : compte de service Keycloak. Secret enveloppé. */
+  identityAdmin: IdentityAdminSettings;
+}
+
+/**
+ * Création des comptes du personnel (décision du porteur du 10/12/2026, ADR-346). Royaume et adresse tirés de
+ * `OIDC_ISSUER` (`<base>/realms/<royaume>`) : le compte est créé là où l'API vérifie les jetons. `IDENTITY_ADMIN_BASE`
+ * remplace l'adresse seule (réseau interne) ; `IDENTITY_ADMIN_CLIENT_ID` et `IDENTITY_ADMIN_CLIENT_SECRET` : compte de
+ * service limité à « gérer les utilisateurs ». Un réglage absent reste `null` : l'adaptateur réel répond alors 503.
+ */
+export interface IdentityAdminSettings {
+  baseUrl: string | null;
+  realm: string | null;
+  clientId: string | null;
+  clientSecret: Secret | null;
+  /** Délai d'un appel sortant (`IDENTITY_ADMIN_HTTP_TIMEOUT_MS`, 1 000 à 15 000 ms, défaut 5 000). */
+  httpTimeoutMs: number;
 }
 
 /**
@@ -271,6 +288,11 @@ export interface ExternalModes {
    * Absent des configurations construites à la main : traité comme `fake` hors production, `real` en production.
    */
   whatsapp?: ExternalMode;
+  /**
+   * Comptes du personnel (`IDENTITY_ADMIN`, ADR-346) : `fake` hors production par défaut ; en production absent = `real`
+   * et `fake` posé = refus. Absent des configurations construites à la main : comme `whatsapp`.
+   */
+  identityAdmin?: ExternalMode;
 }
 
 export const IOS_APP_ATTEST_ENVIRONMENTS = ['production', 'development'] as const;
@@ -1384,6 +1406,30 @@ function whatsappSettings(env: NodeJS.ProcessEnv, production: boolean): WhatsApp
   };
 }
 
+const KEYCLOAK_ISSUER = /^(https?:\/\/[^?#]+?)\/realms\/([^/?#]+)\/?$/;
+
+function identityAdminSettings(
+  env: NodeJS.ProcessEnv,
+  issuer: string,
+  production: boolean,
+): IdentityAdminSettings {
+  const match = KEYCLOAK_ISSUER.exec(issuer);
+  const override = httpsUrl(env, 'IDENTITY_ADMIN_BASE', production, true);
+  const base = (override ?? match?.[1] ?? null)?.replace(/\/+$/, '') ?? null;
+  return {
+    // En production, jamais le secret du compte de service en clair : adresse non https = non configuré (503).
+    baseUrl: base !== null && production && !base.startsWith('https://') ? null : base,
+    realm: match ? decodeURIComponent(match[2]!) : null,
+    clientId: env.IDENTITY_ADMIN_CLIENT_ID || null,
+    clientSecret: optionalSecret(env, 'IDENTITY_ADMIN_CLIENT_SECRET'),
+    httpTimeoutMs: optionalInt(env, 'IDENTITY_ADMIN_HTTP_TIMEOUT_MS', {
+      min: 1000,
+      max: 15000,
+      default: 5000,
+    }),
+  };
+}
+
 /** Réglages des services externes (mission 12b-1, `interfaces.md` §2). Aucun secret : ils vivent dans le coffre. */
 function externalServiceSettings(
   env: NodeJS.ProcessEnv,
@@ -1417,6 +1463,7 @@ function externalServiceSettings(
     sealCopy: externalMode(env, 'SEAL_COPY', production),
     deviceKeys: externalMode(env, 'DEVICE_KEYS', production),
     whatsapp: externalMode(env, 'WHATSAPP', production),
+    identityAdmin: externalMode(env, 'IDENTITY_ADMIN', production),
   };
   const endpoint = env.AWS_ENDPOINT_URL;
   if (production && endpoint !== undefined && endpoint !== '')
@@ -1485,6 +1532,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     env[name] || (production ? '' : LOCAL_TAG_URLS[name]);
   const base = env.PROBLEM_TYPE_BASE || 'https://errors.cashless/';
   const claimKey = claimCodeHmacKey(env, production);
+  const oidc = loadOidc(env, production);
   return {
     port: positiveInt('PORT', env.PORT, 3000),
     databaseUrl: databaseUrl || LOCAL_DATABASE_URL,
@@ -1494,7 +1542,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     platformPoolSize: positiveInt('DB_PLATFORM_POOL_SIZE', env.DB_PLATFORM_POOL_SIZE, 2),
     problemTypeBase: base.endsWith('/') ? base : `${base}/`,
     production,
-    oidc: loadOidc(env, production),
+    oidc,
+    identityAdmin: identityAdminSettings(env, oidc.issuer, production),
     tagKeysDatabaseUrl: tagUrl('DATABASE_URL_TAGKEYS'),
     personalizationDatabaseUrl: tagUrl('DATABASE_URL_PERSO'),
     tagCheckDatabaseUrl: tagUrl('DATABASE_URL_TAGCHECK'),

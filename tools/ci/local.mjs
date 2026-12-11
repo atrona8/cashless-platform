@@ -88,6 +88,9 @@ export function environnement(workflow, etape, base = process.env) {
   const env = { ...base };
   for (const [k, v] of Object.entries(workflow.env ?? {})) env[k] = versPoste(v);
   for (const [k, v] of Object.entries(etape.env ?? {})) env[k] = versPoste(v);
+  // Parts de Jest (job jest-api, `${{ matrix.shard }}/N`) : le poste lance tout en une part.
+  for (const [k, v] of Object.entries(env))
+    if (/\$\{\{\s*matrix\.shard\s*\}\}\/\d+/.test(String(v))) env[k] = '1/1';
   env.PGHOST = '127.0.0.1';
   env.PGPORT = PORT;
   env.M8_PG_CONTAINER = CONTENEUR;
@@ -135,7 +138,7 @@ export function suitesEnEchec(journal) {
 
 /** Étape de Jest en parallèle (« npm test » de tout le dépôt) : seule étape dont les échecs se rejouent seuls. */
 export const jestEnParallele = (etape) =>
-  /(^|\n)\s*SKIP_LATENCY=1 npm test\s*$/m.test(etape.run ?? '');
+  /(^|\n)\s*SKIP_LATENCY=1 npm test\b/m.test(etape.run ?? '');
 
 /** Étape propre au runner GitHub : elle nomme le conteneur du service. */
 export const propreAuRunner = (etape) => /\$\{\{\s*job\.services/.test(etape.run ?? '');

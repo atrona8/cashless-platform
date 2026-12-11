@@ -1,6 +1,7 @@
 'use client';
 // ORG-06 : commerçants (participations) d'un événement. Le `202` d'une participation est une demande à deux :
 // bandeau or avec lien, aucune ligne présentée comme acquise.
+import { useBackToEvent } from '@/components/back-to-event';
 import Link from 'next/link';
 import { useState } from 'react';
 import { AccessDenied } from '@/components/access-denied';
@@ -38,6 +39,7 @@ function OperatorOnly({ eventId }: { eventId: string }) {
 }
 
 function Screen({ eventId, operatorId }: { eventId: string; operatorId: string }) {
+  const back = useBackToEvent(eventId);
   const t = useT(MERCHANT_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
@@ -54,6 +56,7 @@ function Screen({ eventId, operatorId }: { eventId: string; operatorId: string }
     <>
       <PageHeader
         title={t('list.title')}
+        back={back}
         subtitle={t('list.subtitle')}
         actions={
           can('createParticipation') ? (

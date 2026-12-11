@@ -53,6 +53,7 @@ export const OPERATION_ROLES = {
   createPointOfSale: ['ORGANIZER_ADMIN'],
   createPspConfiguration: ['OPERATOR_ADMIN'],
   createSaleReversalRequest: ['DEVICE'],
+  createStaffAccount: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   createStandCall: ['DEVICE'],
   createTap: ['DEVICE'],
   createUser: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],

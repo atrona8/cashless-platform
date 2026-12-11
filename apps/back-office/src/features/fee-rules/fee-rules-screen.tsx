@@ -17,6 +17,7 @@ import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { SidePanel } from '@/components/ui/side-panel';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { AccountLabel, useAccountLabel } from '@/features/accounts/account-label';
 import { useStaff } from '@/lib/staff/staff-context';
 import { FeeRuleForm, type FeeRule, type FormResult } from './fee-rule-form';
 import { FEE_RULES_MESSAGES, enumLabel } from './messages';
@@ -36,6 +37,7 @@ export function FeeRulesScreen() {
 
 function FeeRules() {
   const t = useT(FEE_RULES_MESSAGES);
+  const accountLabel = useAccountLabel();
   const tc = useCommonT();
   const locale = useLocale();
   const { can, operatorId, roles } = useStaff();
@@ -147,11 +149,15 @@ function FeeRules() {
                 </>
               ),
             },
-            { key: 'payer', header: t('col.payer'), cell: (r) => r.payer_purpose },
+            {
+              key: 'payer',
+              header: t('col.payer'),
+              cell: (r) => <AccountLabel value={r.payer_purpose} />,
+            },
             {
               key: 'beneficiary',
               header: t('col.beneficiary'),
-              cell: (r) => r.beneficiary_purpose,
+              cell: (r) => <AccountLabel value={r.beneficiary_purpose} />,
             },
             { key: 'basis', header: t('col.basis'), cell: (r) => enumLabel(t, 'basis', r.basis) },
             {
@@ -179,8 +185,8 @@ function FeeRules() {
                     size="sm"
                     variant="secondary"
                     aria-label={t('replace.aria', {
-                      payer: r.payer_purpose,
-                      beneficiary: r.beneficiary_purpose,
+                      payer: accountLabel(r.payer_purpose),
+                      beneficiary: accountLabel(r.beneficiary_purpose),
                     })}
                     onClick={() => open(r)}
                   >

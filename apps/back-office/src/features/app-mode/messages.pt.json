@@ -10,7 +10,7 @@
   "mode.MEDIA_TOPUP.hint": "O festivaleiro compra UV na aplicação, diretamente numa pulseira associada à sua conta.",
   "mode.MEDIA_TOPUP_QR.hint": "Além disso, paga nas bancas por QR com o saldo de uma pulseira.",
   "mode.APP_WALLET": "Carteira da aplicação",
-  "mode.APP_WALLET.hint": "O saldo é mantido pela aplicação. Sujeito ao parecer do jurista; recusado em produção.",
+  "mode.APP_WALLET.hint": "O saldo é mantido pela app.",
   "current": "Modo registado: {mode} (versão {version}).",
   "current.none": "Nenhuma versão registada: o modo predefinido é «Nenhuma utilização».",
   "save": "Guardar o modo",
@@ -20,7 +20,7 @@
   "conflict": "Entretanto foi publicada outra alteração. Os valores foram recarregados: escolha novamente.",
   "forbidden": "A sua função não permite publicar a configuração do prestador.",
   "readonly": "A sua função pode consultar esta definição, mas não a alterar.",
-  "error.production": "Este modo não é permitido em produção.",
+  "error.production": "Este modo não é permitido.",
   "error.violation": "Valor recusado ({rule}).",
   "psp.title": "Métodos de pagamento das compras na aplicação",
   "psp.link": "Gerir os métodos de pagamento"

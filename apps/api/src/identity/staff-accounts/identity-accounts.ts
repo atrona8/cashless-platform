@@ -1,0 +1,288 @@
+// Comptes de connexion du personnel sur le serveur d'identité (décision du porteur du 10/12/2026, ADR-346) : l'API crée
+// le compte Keycloak d'une personne avec un mot de passe provisoire, par un compte de service limité à « gérer les
+// utilisateurs » du royaume. Deux appels seulement : créer un compte, supprimer un compte QUE l'API vient de créer
+// (compensation quand l'enregistrement échoue). Jamais de lecture, de modification, de mot de passe changé ni de rôle
+// donné sur un compte existant (test de borne : test/unit/identity/staff-accounts.spec.ts).
+// Règles : aucune redirection suivie, réponse bornée à 64 Kio, aucun nouvel essai (une création a pu aboutir), jamais de
+// mot de passe, de secret, de jeton ni d'identifiant de connexion dans un journal ou une erreur.
+import { randomInt, randomUUID } from 'node:crypto';
+import { Logger } from '@nestjs/common';
+import axios, { type AxiosInstance } from 'axios';
+import type { IdentityAdminSettings } from '../../config/config';
+
+/** Service externe de `PRODUCTION_ENABLED_SERVICES` (garde de production, mission 12b-1). */
+export const IDENTITY_ADMIN_SERVICE = 'identity.keycloak-admin';
+export const IDENTITY_ACCOUNTS = Symbol('IDENTITY_ACCOUNTS');
+export const IDENTITY_ADMIN_MAX_RESPONSE_BYTES = 64 * 1024;
+
+export interface NewAccount {
+  /** Identifiant de connexion : l'e-mail en minuscules, à défaut le téléphone. */
+  login: string;
+  email: string | null;
+  displayName: string;
+  temporaryPassword: string;
+}
+
+/** `EXISTS` : un compte porte déjà cet identifiant (ou cet e-mail) ; `UNAVAILABLE` : rien n'a été créé, ou on ne sait pas. */
+export class IdentityAccountError extends Error {
+  constructor(readonly kind: 'EXISTS' | 'REJECTED' | 'UNAVAILABLE') {
+    super(`serveur d'identité : ${kind}`);
+    this.name = 'IdentityAccountError';
+  }
+}
+
+export interface IdentityAccounts {
+  readonly isFake: boolean;
+  /** Crée le compte ; rend son identifiant (`sub` des jetons). Lève `IdentityAccountError`. */
+  create(account: NewAccount): Promise<{ subject: string }>;
+  /** Supprime un compte que `create` vient de rendre (compensation). Ne lève jamais : rend faux en cas d'échec. */
+  removeCreated(subject: string): Promise<boolean>;
+}
+
+const PASSWORD_ALPHABETS = [
+  'ABCDEFGHJKLMNPQRSTUVWXYZ',
+  'abcdefghijkmnopqrstuvwxyz',
+  '23456789',
+  '-_.!?@#%+=',
+] as const;
+
+/** Mot de passe provisoire de 16 caractères (tirage cryptographique), au moins un caractère de chaque famille. */
+export function generateTemporaryPassword(length = 16): string {
+  const all = PASSWORD_ALPHABETS.join('');
+  const chars = PASSWORD_ALPHABETS.map((a) => a[randomInt(a.length)]!);
+  while (chars.length < length) chars.push(all[randomInt(all.length)]!);
+  for (let i = chars.length - 1; i > 0; i -= 1) {
+    const j = randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j]!, chars[i]!];
+  }
+  return chars.join('');
+}
+
+/** Prénom et nom pour le profil Keycloak : premier mot, puis le reste (le nom entier s'il n'y a qu'un mot). */
+export function splitDisplayName(displayName: string): { firstName: string; lastName: string } {
+  const words = displayName.trim().split(/\s+/);
+  const first = words[0] ?? displayName;
+  return { firstName: first, lastName: words.length > 1 ? words.slice(1).join(' ') : first };
+}
+
+/** Faux (tests, poste local) : comptes en mémoire. Refusé en production par la garde du démarrage (règle 2). */
+export class FakeIdentityAccounts implements IdentityAccounts {
+  readonly isFake = true;
+  behavior: 'OK' | 'UNAVAILABLE' = 'OK';
+  readonly accounts = new Map<string, { subject: string; account: NewAccount }>();
+  readonly removed: string[] = [];
+
+  create(account: NewAccount): Promise<{ subject: string }> {
+    if (this.behavior === 'UNAVAILABLE')
+      return Promise.reject(new IdentityAccountError('UNAVAILABLE'));
+    if (this.accounts.has(account.login.toLowerCase()))
+      return Promise.reject(new IdentityAccountError('EXISTS'));
+    const subject = randomUUID();
+    this.accounts.set(account.login.toLowerCase(), { subject, account });
+    return Promise.resolve({ subject });
+  }
+
+  removeCreated(subject: string): Promise<boolean> {
+    for (const [login, entry] of this.accounts)
+      if (entry.subject === subject) {
+        this.accounts.delete(login);
+        this.removed.push(subject);
+        return Promise.resolve(true);
+      }
+    return Promise.resolve(false);
+  }
+}
+
+/** Requête sortante, isolée pour le test de borne (méthodes et chemins appelés). */
+export type IdentityAdminHttp = (request: {
+  method: 'POST' | 'DELETE';
+  url: string;
+  headers: Record<string, string>;
+  data?: string;
+}) => Promise<{ status: number; headers: Record<string, string | undefined>; json: unknown }>;
+
+function axiosTransport(timeoutMs: number): IdentityAdminHttp {
+  const http: AxiosInstance = axios.create({
+    timeout: timeoutMs,
+    validateStatus: () => true,
+    responseType: 'arraybuffer',
+    maxRedirects: 0,
+    proxy: false,
+    maxContentLength: IDENTITY_ADMIN_MAX_RESPONSE_BYTES,
+    maxBodyLength: IDENTITY_ADMIN_MAX_RESPONSE_BYTES,
+    transformResponse: (data: unknown) => data,
+  });
+  return async (request) => {
+    const res = await http.request<ArrayBuffer>(request);
+    const text = Buffer.from(res.data ?? []).toString('utf8');
+    let json: unknown = null;
+    try {
+      json = text === '' ? null : JSON.parse(text);
+    } catch {
+      json = null;
+    }
+    const headers: Record<string, string | undefined> = {};
+    for (const [name, value] of Object.entries(res.headers ?? {}))
+      headers[name.toLowerCase()] = typeof value === 'string' ? value : undefined;
+    return { status: res.status, headers, json };
+  };
+}
+
+/**
+ * Keycloak (API d'administration REST) : jeton du compte de service par `client_credentials`, gardé jusqu'à 30 s de sa
+ * fin, puis `POST /admin/realms/<royaume>/users` ; l'identifiant est lu dans l'en-tête `Location`.
+ */
+export class KeycloakIdentityAccounts implements IdentityAccounts {
+  readonly isFake = false;
+  readonly service = IDENTITY_ADMIN_SERVICE;
+  private readonly logger = new Logger('IdentityAccounts');
+  private token: { value: string; expiresAt: number } | null = null;
+
+  constructor(
+    private readonly settings: IdentityAdminSettings,
+    private readonly http: IdentityAdminHttp = axiosTransport(settings.httpTimeoutMs),
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  /** Réglages complets (adresse, royaume, client, secret). */
+  isConfigured(): boolean {
+    const s = this.settings;
+    return s.baseUrl !== null && s.realm !== null && s.clientId !== null && s.clientSecret !== null;
+  }
+
+  private adminUrl(path: string): string {
+    return `${this.settings.baseUrl}/admin/realms/${encodeURIComponent(this.settings.realm!)}/${path}`;
+  }
+
+  async create(account: NewAccount): Promise<{ subject: string }> {
+    if (!this.isConfigured()) {
+      this.journal('create', null, 'UNCONFIGURED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    const { firstName, lastName } = splitDisplayName(account.displayName);
+    const body = JSON.stringify({
+      username: account.login,
+      ...(account.email === null ? {} : { email: account.email, emailVerified: false }),
+      firstName,
+      lastName,
+      enabled: true,
+      credentials: [{ type: 'password', value: account.temporaryPassword, temporary: true }],
+      requiredActions: ['UPDATE_PASSWORD'],
+    });
+    const res = await this.call('create', 'POST', this.adminUrl('users'), body);
+    if (res.status === 409) {
+      this.journal('create', 409, 'EXISTS');
+      throw new IdentityAccountError('EXISTS');
+    }
+    if (res.status === 400) {
+      this.journal('create', 400, 'REJECTED');
+      throw new IdentityAccountError('REJECTED');
+    }
+    const subject = /\/users\/([0-9a-f-]{36})$/i.exec(res.headers.location ?? '')?.[1];
+    if (res.status !== 201 || subject === undefined) {
+      this.journal('create', res.status, 'UNEXPECTED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    this.journal('create', 201, 'OK');
+    return { subject: subject.toLowerCase() };
+  }
+
+  async removeCreated(subject: string): Promise<boolean> {
+    if (!/^[0-9a-f-]{36}$/i.test(subject) || !this.isConfigured()) return false;
+    try {
+      const res = await this.call('remove', 'DELETE', this.adminUrl(`users/${subject}`));
+      this.journal('remove', res.status, res.status === 204 ? 'OK' : 'UNEXPECTED');
+      return res.status === 204;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Appel authentifié ; un 401 renouvelle le jeton une fois (jeton révoqué avant sa fin). */
+  private async call(
+    operation: string,
+    method: 'POST' | 'DELETE',
+    url: string,
+    data?: string,
+  ): Promise<{ status: number; headers: Record<string, string | undefined> }> {
+    for (let attempt = 1; ; attempt += 1) {
+      const token = await this.accessToken(operation);
+      let res;
+      try {
+        res = await this.http({
+          method,
+          url,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(data === undefined ? {} : { 'Content-Type': 'application/json' }),
+          },
+          data,
+        });
+      } catch {
+        // Délai dépassé ou réseau : la création a pu aboutir ; jamais de nouvel essai.
+        this.journal(operation, null, 'NETWORK');
+        throw new IdentityAccountError('UNAVAILABLE');
+      }
+      if (res.status === 401 && attempt === 1) {
+        this.token = null;
+        continue;
+      }
+      if (res.status === 401 || res.status === 403 || res.status >= 500) {
+        this.journal(operation, res.status, 'REFUSED');
+        throw new IdentityAccountError('UNAVAILABLE');
+      }
+      return res;
+    }
+  }
+
+  private async accessToken(operation: string): Promise<string> {
+    if (this.token !== null && this.token.expiresAt > this.now()) return this.token.value;
+    const form = new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: this.settings.clientId!,
+      client_secret: this.settings.clientSecret!.reveal(),
+    }).toString();
+    let res;
+    try {
+      res = await this.http({
+        method: 'POST',
+        url: `${this.settings.baseUrl}/realms/${encodeURIComponent(this.settings.realm!)}/protocol/openid-connect/token`,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        data: form,
+      });
+    } catch {
+      this.journal(`${operation}:token`, null, 'NETWORK');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    const json = (res.json ?? {}) as { access_token?: unknown; expires_in?: unknown };
+    if (res.status !== 200 || typeof json.access_token !== 'string') {
+      this.journal(`${operation}:token`, res.status, 'REFUSED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    const lifetime = typeof json.expires_in === 'number' ? json.expires_in : 60;
+    this.token = {
+      value: json.access_token,
+      expiresAt: this.now() + Math.max(0, lifetime - 30) * 1000,
+    };
+    return this.token.value;
+  }
+
+  private journal(operation: string, status: number | null, outcome: string): void {
+    // Ni identifiant de connexion, ni mot de passe, ni jeton, ni corps : opération, état, issue.
+    this.logger.log(
+      JSON.stringify({ service: IDENTITY_ADMIN_SERVICE, operation, status, outcome }),
+    );
+  }
+}
+
+/** Mode du service : réglage `IDENTITY_ADMIN`, sinon `real` en production et `fake` ailleurs. */
+export function createIdentityAccounts(config: {
+  production: boolean;
+  externalModes?: { identityAdmin?: 'fake' | 'real' };
+  identityAdmin: IdentityAdminSettings;
+}): IdentityAccounts {
+  const mode = config.externalModes?.identityAdmin ?? (config.production ? 'real' : 'fake');
+  return mode === 'real'
+    ? new KeycloakIdentityAccounts(config.identityAdmin)
+    : new FakeIdentityAccounts();
+}

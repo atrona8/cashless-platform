@@ -1,6 +1,9 @@
 'use client';
-// Nouveau membre (ORG-12) : `createUser` puis, dans le même dialogue, `grantRole` (créer ne donne aucun rôle).
-// Aucun code d'activation : l'API n'en rend pas.
+// Nouveau membre (ORG-12) : par défaut `createStaffAccount` (nom + e-mail ou téléphone ; l'API crée le compte sur le
+// serveur d'identité et rend un mot de passe provisoire, affiché une seule fois), sinon, en option avancée,
+// `createUser` (issuer/subject d'une personne déjà inscrite). Puis, dans le même dialogue, `grantRole`.
+// Le mot de passe provisoire ne vit que dans l'état de ce composant : jamais d'URL, de stockage, de journal ni de
+// cache de requêtes ; il disparaît à la fermeture du dialogue.
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ReauthPrompt } from '@/components/reauth-prompt';
@@ -19,6 +22,8 @@ import { STAFF_MESSAGES } from './messages';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Created = Ok<'createUser'>;
+type AccountCreated = Ok<'createStaffAccount'>;
+type Outcome = { kind: 'user'; user: Created } | { kind: 'account'; account: AccountCreated };
 const LOCAL = 'LOCAL';
 const PHONE = /^\+[1-9][0-9]{6,14}$/;
 const FIELDS = ['/issuer', '/subject', '/display_name', '/email', '/phone'];
@@ -34,10 +39,17 @@ function fieldFailure(pointer: string, message: string): ApiFailure {
 
 export function NewMemberDialog({ onClose }: { onClose: () => void }) {
   const t = useT(STAFF_MESSAGES);
-  const [created, setCreated] = useState<Created | null>(null);
+  const [created, setCreated] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  useModalFocus(root, onClose, !busy);
+  // Mot de passe affiché : pas d'Échap, fermer sans l'avoir transmis le perdrait (il ne sera plus rendu).
+  useModalFocus(root, onClose, !busy && created?.kind !== 'account');
+  const person =
+    created?.kind === 'account'
+      ? { id: created.account.user.user_id, name: created.account.user.display_name }
+      : created
+        ? { id: created.user.user_id, name: created.user.display_name }
+        : null;
   return (
     <div
       ref={root}
@@ -47,14 +59,18 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
     >
       <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-r2 bg-surface p-6">
-        {created ? (
+        {created && person ? (
           <>
-            <Banner tone="success" className="mb-4">
-              {t('new.created', { name: created.display_name })}
-            </Banner>
+            {created.kind === 'account' ? (
+              <Credentials account={created.account} />
+            ) : (
+              <Banner tone="success" className="mb-4">
+                {t('new.created', { name: person.name })}
+              </Banner>
+            )}
             <GrantRoleForm
-              userId={created.user_id}
-              heading={t('grant.title', { name: created.display_name })}
+              userId={person.id}
+              heading={t('grant.title', { name: person.name })}
               cancelLabel={t('grant.later')}
               onDone={onClose}
               onCancel={onClose}
@@ -69,12 +85,73 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+function Credentials({ account }: { account: AccountCreated }) {
+  const t = useT(STAFF_MESSAGES);
+  const [copy, setCopy] = useState<'idle' | 'ok' | 'failed'>('idle');
+  const copyText = (text: string): void => {
+    const write = navigator.clipboard?.writeText(text);
+    if (!write) return setCopy('failed');
+    write.then(
+      () => setCopy('ok'),
+      () => setCopy('failed'),
+    );
+  };
+  const row = (label: string, value: string, copyLabel: string, testId: string) => (
+    <div className="mb-2">
+      <p className="text-sm text-ink2">{label}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="select-all break-all font-mono text-base font-semibold" data-testid={testId}>
+          {value}
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          aria-label={copyLabel}
+          onClick={() => copyText(value)}
+        >
+          {t('new.account.copy')}
+        </Button>
+      </div>
+    </div>
+  );
+  return (
+    <section
+      className="mb-4"
+      aria-label={t('new.account.created', { name: account.user.display_name })}
+    >
+      <Banner tone="success" className="mb-2">
+        {t('new.account.created', { name: account.user.display_name })}
+      </Banner>
+      <Banner tone="warn" className="mb-3">
+        {t('new.account.once')}
+      </Banner>
+      {row(t('new.account.login'), account.login, t('new.account.copy.login'), 'staff-login')}
+      {row(
+        t('new.account.password'),
+        account.temporary_password,
+        t('new.account.copy.password'),
+        'staff-temporary-password',
+      )}
+      {copy === 'ok' ? (
+        <p role="status" className="text-sm text-green">
+          {t('new.account.copied')}
+        </p>
+      ) : null}
+      {copy === 'failed' ? (
+        <p role="alert" className="text-sm text-red">
+          {t('new.account.copyFailed')}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 function CreateForm({
   onCreated,
   onClose,
   onBusy,
 }: {
-  onCreated: (u: Created) => void;
+  onCreated: (o: Outcome) => void;
   onClose: () => void;
   onBusy: (busy: boolean) => void;
 }) {
@@ -82,7 +159,13 @@ function CreateForm({
   const tc = useCommonT();
   const id = useId();
   const qc = useQueryClient();
-  const { operatorId } = useStaff();
+  const { operatorId, can } = useStaff();
+  const canAccount = can('createStaffAccount');
+  const canUser = can('createUser');
+  // Chemin par défaut : le compte de connexion ; l'option avancée (issuer/subject) reste à la demande.
+  const [advanced, setAdvanced] = useState(!canAccount);
+  const advancedRef = useRef(advanced);
+  advancedRef.current = advanced;
   const [form, setForm] = useState({
     issuer: '',
     subject: '',
@@ -102,9 +185,27 @@ function CreateForm({
   onCreatedRef.current = onCreated;
 
   const { state, submit, reauthenticate } = useWrite(
-    async (idempotencyKey: string): Promise<Created> => {
+    async (idempotencyKey: string): Promise<Outcome> => {
       const f = formRef.current;
       const m = msgRef.current;
+      if (!advancedRef.current) {
+        const name = f.displayName.trim();
+        const email = f.email.trim();
+        const phone = f.phone.trim();
+        if (!name) throw fieldFailure('/display_name', m.required);
+        if (!email && !phone) throw fieldFailure('/email', m.contact);
+        if (phone && !PHONE.test(phone)) throw fieldFailure('/phone', m.phone);
+        const payload: Record<string, string> = { display_name: name };
+        if (email) payload.email = email;
+        if (phone) payload.phone = phone;
+        const account = await bffPost<AccountCreated>(
+          'createStaffAccount',
+          { operator_id: operatorId },
+          payload,
+          { idempotencyKey },
+        );
+        return { kind: 'account', account };
+      }
       const issuer = f.issuer.trim();
       const subject = f.subject.trim();
       const name = f.displayName.trim();
@@ -118,12 +219,15 @@ function CreateForm({
       const body: Record<string, string> = { issuer, subject, display_name: name };
       if (email) body.email = email;
       if (phone) body.phone = phone;
-      return bffPost<Created>('createUser', { operator_id: operatorId }, body, { idempotencyKey });
+      const user = await bffPost<Created>('createUser', { operator_id: operatorId }, body, {
+        idempotencyKey,
+      });
+      return { kind: 'user', user };
     },
     {
-      onSuccess: (user) => {
+      onSuccess: (outcome) => {
         void qc.invalidateQueries({ queryKey: ['listUsers'] });
-        onCreatedRef.current(user);
+        onCreatedRef.current(outcome);
       },
     },
   );
@@ -142,6 +246,14 @@ function CreateForm({
     failure !== null &&
     !needsReauth &&
     !failure.fieldErrors.some((e) => FIELDS.includes(e.pointer));
+  // Création du compte : textes propres au 409 (compte déjà présent) et au 503 (serveur d'identité injoignable).
+  const accountMessage = (): string | null => {
+    if (advanced || !failure) return null;
+    if (failure.status === 409 && failure.code === 'CONFLICT_STATE')
+      return t('new.account.conflict');
+    if (failure.status === 503) return t('new.account.unavailable');
+    return null;
+  };
   const field = (
     key: keyof typeof form,
     pointer: string,
@@ -171,9 +283,12 @@ function CreateForm({
   return (
     <form onSubmit={onSubmit} autoComplete="off">
       <h2 className="mb-1 text-lg font-semibold">{t('new.title')}</h2>
+      <p className="mb-2 text-sm text-ink2">
+        {advanced ? t('new.advanced.intro') : t('new.account.intro')}
+      </p>
       {field('displayName', '/display_name', t('new.displayName'), { autoFocus: true })}
-      {field('issuer', '/issuer', t('new.issuer'))}
-      {field('subject', '/subject', t('new.subject'))}
+      {advanced ? field('issuer', '/issuer', t('new.issuer')) : null}
+      {advanced ? field('subject', '/subject', t('new.subject')) : null}
       {field('email', '/email', t('new.email'), { type: 'email' })}
       {field('phone', '/phone', t('new.phone'), { type: 'tel' })}
       {needsReauth ? (
@@ -183,15 +298,27 @@ function CreateForm({
       ) : null}
       {showBanner ? (
         <Banner tone="danger" className="mt-3">
-          {messageForFailure(failure, tc)}
+          {accountMessage() ?? messageForFailure(failure, tc)}
         </Banner>
+      ) : null}
+      {canAccount && canUser ? (
+        <div className="mt-3">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={pending}
+            onClick={() => setAdvanced((a) => !a)}
+          >
+            {advanced ? t('new.advanced.hide') : t('new.advanced.show')}
+          </Button>
+        </div>
       ) : null}
       <div className="mt-5 flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
           {t('cancel')}
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? tc('write.sending') : t('new.confirm')}
+          {pending ? tc('write.sending') : advanced ? t('new.confirm') : t('new.account.confirm')}
         </Button>
       </div>
     </form>

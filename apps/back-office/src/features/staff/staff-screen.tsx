@@ -60,7 +60,7 @@ function StaffList() {
         title={t('title')}
         subtitle={t('subtitle')}
         actions={
-          can('createUser') ? (
+          can('createStaffAccount') || can('createUser') ? (
             <Button onClick={() => setCreating(true)}>{t('new.open')}</Button>
           ) : undefined
         }

@@ -154,6 +154,8 @@ describe('export CSV', () => {
     const first = renderWithShell(<SalesList eventId={EVENT_ID} />);
     await screen.findByText('Aucune vente pour ces critères.');
     expect(screen.getByRole('button', { name: 'Exporter en CSV' })).toBeDisabled();
+    // CSV et Excel au moins pour tout document généré (porteur, 10/12/2026).
+    expect(screen.getByRole('button', { name: 'Exporter en Excel' })).toBeDisabled();
     first.unmount();
 
     route(page([sale(1)], true));

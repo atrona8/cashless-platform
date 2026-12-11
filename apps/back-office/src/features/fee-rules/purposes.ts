@@ -1,5 +1,6 @@
 // Usages de compte (`purpose`) qu'une règle de frais peut débiter ou créditer : ceux du plan de comptes
-// (SPECIFICATION §5.2) hors portefeuilles, argent et suspens. Codes affichés tels quels, jamais traduits.
+// (SPECIFICATION §5.2) hors portefeuilles, argent et suspens. Affichés par leur nom lisible
+// (`features/accounts/account-label.tsx`, demande du porteur du 10/12/2026), jamais en code brut.
 export const FEE_PURPOSES = [
   'MERCHANT',
   'ORG_COM',
