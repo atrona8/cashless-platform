@@ -728,7 +728,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
   à affichage unique, attendu par l'écran ORG-12 de la 14f ;
 - F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ; **rapprochement de la redevance de la
   plateforme** (lignes `royalty_line` de la 14i, payées hors système, avec le versement `payout` au bénéficiaire
-  `PLATFORM` : risque de double paiement, OP-N292, ADR-328) ;
+  `PLATFORM` : risque de double paiement, OP-N292, ADR-328) ; **calendrier des versements** (ADR-295 §5 : fin + délai
+  en jours ouvrés, calendrier du pays, virement au jour ouvré suivant) branché sur les jours fermés de la 14i, avec
+  jours fermés propres au prestataire et règles de retrait d'un jour fermé (jour passé ou déjà utilisé, bénéficiaires
+  prévenus) ;
 - G. Clôture par l'organisateur, `SETTLING` et `CLOSED` à deux, rappels et escalade ;
 - H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
   à tout moment dans le grand livre de l'app, héritée de B) ; reprend de la 14f le réglage `customer_app_mode` (déjà au
@@ -996,6 +999,13 @@ ADR des patchs renumérotés 243 à 306. Puis :
   contrat, ADR-341), variables `WHATSAPP_*`, commande d'essai `whatsapp` (sans envoi par défaut), garde de production
   (`whatsapp` hors `PRODUCTION_ENABLED_SERVICES`). Limites OP-N316 à OP-N320 (ADR-342) : accusés en mémoire du processus,
   jeton d'environnement, numéro de test, livraison « au moins une fois », **OP-N313 non levé** (SMS toujours factice).
+- Personnel (demande du porteur du 11/12/2026) : l'écran Personnel couvre tous les rôles d'administration ; un
+  `PLATFORM_ADMIN` choisit un prestataire et crée son administrateur ; `OPERATOR_ADMIN` attribue aussi `PERSONALIZER`.
+- AS. Activité simulée de démonstration (besoin du porteur du 11/12/2026) : base dédiée remplie par un générateur à
+  **horloge simulée** (environ 6 mois, 8 événements à différents stades, 250 festivaliers, 1 500 ventes), **toutes les règles du système respectées** : opérations par les routes de l'API et les fonctions
+  de la base, aucun INSERT direct dans le grand livre ni date corrigée après coup (grand livre immuable, tolérance
+  d'horloge de 120 s, §9.6) ; PSP simulés seulement ; données personnelles fictives ; refus en production (règle 2).
+  La base de l'API partagée n'est pas touchée ; bascule à la demande du porteur.
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.

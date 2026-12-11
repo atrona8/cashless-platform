@@ -15,6 +15,9 @@ export default tseslint.config(
       'packages/contracts/generated/**',
       'tools/nfc-bench/**',
       '.worktrees/**',
+      // Dossiers locaux ignorés par git (copies des agents, exports de l'API partagée) : la CI locale les verrait.
+      '.claude/**',
+      'exports/**',
       '.kittify/**',
       'kitty-specs/**',
       'apps/back-office/.next/**',

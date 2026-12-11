@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ErrorBanner } from '@/components/error-banner';
-import { ApiFailure, bffDownloadHref, navigation } from '@/lib/api/bff-client';
+import { ApiFailure, bffDownloadHref, redirectToLogin } from '@/lib/api/bff-client';
 import type { BffOperationId } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
 import { financeMessages } from './messages';
@@ -72,8 +72,7 @@ export function CsvDownloadButton({
       if (!res.ok) {
         const failure = await failureOf(res);
         if (failure.status === 401 && failure.code === 'SESSION_EXPIRED') {
-          const { pathname, search } = window.location;
-          navigation.assign(`/${locale}/login?returnTo=${encodeURIComponent(pathname + search)}`);
+          redirectToLogin(locale);
           return;
         }
         setError(failure);

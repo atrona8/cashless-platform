@@ -26,11 +26,11 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "frontchannelLogout": false,
-      "redirectUris": ["http://localhost:3100/auth/callback"],
+      "redirectUris": ["http://localhost:3100/auth/callback", "https://localhost:3443/auth/callback"],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3100/fr/login##http://localhost:3100/en/login##http://localhost:3100/es/login##http://localhost:3100/it/login##http://localhost:3100/pt/login"
+        "post.logout.redirect.uris": "http://localhost:3100/fr/login##http://localhost:3100/en/login##http://localhost:3100/es/login##http://localhost:3100/it/login##http://localhost:3100/pt/login##https://localhost:3443/fr/login##https://localhost:3443/en/login##https://localhost:3443/es/login##https://localhost:3443/it/login##https://localhost:3443/pt/login"
       },
       "protocolMappers": [
         {

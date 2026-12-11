@@ -1265,6 +1265,18 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Hérité de la 14i (08/12/2026, OP-N292, OP-N293, ADR-328)** : la redevance de la plateforme est suivie par `royalty_line` (sans écriture, paiement hors système) ; la créance `L-PLT-REDEV` / `PLT_TAX` reste ouverte au grand livre. **F rapproche** la ligne payée avec le versement `payout` au bénéficiaire `PLATFORM` et refuse un double paiement (test) ; `platform_fee_mode` n'est lu par aucune étape de clôture (une ligne naît aussi pour `INVOICED`) : à trancher avec G.
 
+> **Calendrier des versements et jours fermés (vérification du 11/12/2026, demande du porteur)** : la SPEC §11.4 en
+> vigueur (« manuels en V1 ») ne lie pas encore les versements aux jours ouvrés ; c'est l'ADR-295 (§5) que F doit
+> appliquer : date = `ends_at` + délai (3 jours ouvrés par défaut, profil de législation), jamais avant `SETTLING` ;
+> calendrier du pays de l'événement ; en jours calendaires, versement préparé le jour fermé, virement réel au jour
+> ouvré suivant. La 14i a livré le calendrier par pays (`closed_day`, PLATFORM_ADMIN seul) **sans effet sur les
+> versements**. Deux points à traiter par F : (1) **jours fermés propres à un prestataire** (prévus par l'ADR-295 §5,
+> absents du code : `closed_day` ne connaît que le pays) ; (2) **règles de retrait d'un jour fermé** une fois le
+> calendrier branché : aujourd'hui le retrait est une suppression définitive sans condition (réauthentification et
+> audit `CLOSED_DAY_REMOVED` seulement) ; F doit au moins refuser le retrait d'un jour passé ou ayant servi à dater
+> un versement préparé, et prévenir les bénéficiaires dont la date change (à soumettre au porteur au plan : règle
+> du 13/10/2026 si un droit ou un contrôle change). Mettre §11.4 de la SPEC à jour en conséquence.
+
 > **Reste hérité de la 14f (07/12/2026, OP-N282, OP-N283)** : ORG-18 sans Valider ni Bloquer ni onglets À valider / À payer / Payés (opérations absentes du contrat) ; `to_validate` du tableau de bord sur tous les événements ; `topups_today` sans déduction des remboursements du PSP.
 
 - [ ] /spec-kitty.specify Versements préparés et compensation (SPEC 2.0 §11 ; ADR-295 à ADR-297, ADR-306) : versements préparés par le système (fin + délai, 3 jours ouvrés par défaut, calendriers par pays) ; cycle préparé → bloqué → validé → confirmé → échec ; celui qui paie valide (exceptions de l'ADR-306) ; contestation vers le haut ; compensation entre détenteurs par un compte de transit (`HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`) ; réglages `payout_*`, `upward_dispute_mode`, `internal_payout_destination`.
@@ -1986,6 +1998,15 @@ vendeurs et le catalogue : la mission les ajoute.
 > personnel » (mission E) et la mission d'hébergement** : permissions fines limitées au groupe du personnel, secret au
 > coffre, invitation à la place du mot de passe montré, essai `identity.keycloak-admin` consigné.
 
+## Hors mission — Création des comptes du personnel pour tous les rôles d'administration (demande du porteur du 11/12/2026)
+
+> « Vérifie cela pour tous les rôles du back-office et complète. » Écarts constatés entre `role-rules.ts` (API) et
+> l'écran Personnel : (1) un `PLATFORM_ADMIN` n'a pas de prestataire, l'écran est bloqué (« Cet écran concerne le
+> personnel d'un prestataire ») : il doit choisir un prestataire puis créer son administrateur (`createStaffAccount`
+> + `grantRole OPERATOR_ADMIN`, seul rôle qu'il attribue) ; (2) `OPERATOR_ADMIN` ne peut pas attribuer `PERSONALIZER`
+> dans l'écran alors que l'API l'admet. `ORGANIZER_ADMIN` : conforme. Aucun changement du contrat ni de l'API (l'API
+> reste l'arbitre). Mission accélérée, branche `feat/personnel-tous-roles`.
+
 ## Mission W — WhatsApp réel par l'API Cloud de Meta : codes du festivalier et notifications (décision du porteur du 10/12/2026)
 
 > **Décidée par le porteur le 10/12/2026** : « on va utiliser WhatsApp car on a un compte Meta développeur, c'est plus
@@ -2023,6 +2044,32 @@ vendeurs et le catalogue : la mission les ajoute.
 > (OP-N313/OP-N320 : le SMS reste factice), essai réel puis ajout de `whatsapp` à `PRODUCTION_ENABLED_SERVICES` par une PR
 > relue (OP-N318), accusés partagés entre processus (OP-N316). Reste à faire par le porteur : faire approuver les deux
 > modèles chez Meta (texte au § 2.13 de `docs/SERVICES-EXTERNES.md`).
+
+## Mission AS — Activité simulée : base de démonstration remplie par une horloge simulée (décision du porteur du 11/12/2026)
+
+> **Demande du porteur du 11/12/2026** : « que la base de données soit remplie avec des valeurs qui pourraient traduire
+> une réelle activité du système ; toutes les règles du système devront être respectées ». Choix du même jour :
+> **horloge simulée** (historique de plusieurs mois, pas tout daté du jour), **nouvelle base dédiée** (la base de
+> l'API partagée `cashless_dev` n'est pas touchée ; bascule de l'API sur la nouvelle base à la demande du porteur),
+> **volume** : 8 événements à différents stades (Dakar, Saint-Louis, Saly…) sur environ 6 mois ; volumes réduits par
+> le porteur le même jour : **250 festivaliers, 1 500 ventes**. Menée en mission accélérée (un lot, sans rituel Spec Kitty).
+>
+> Contraintes tirées du code : le grand livre est immuable ; une vente en ligne est refusée à plus de 120 s de l'heure
+> de la base (§9.6) ; une opération hors ligne antérieure au snapshot est ramenée à une borne (`CLOCK_SKEW`). Aucune
+> date n'est donc corrigée après coup : la base et l'API embarquée vivent à l'heure simulée pendant la génération
+> (PostgreSQL dédié sous `libfaketime`, `Date` simulée dans le processus Node), et **toute opération passe par les
+> routes de l'API ou les fonctions de la base**, comme `seed-backoffice-demo.ts` et `seed-ventes-demo.ts`. PSP
+> **simulés seulement** (aucun paiement réel, même si l'API partagée a des clés réelles). Données personnelles
+> fictives (noms réalistes, numéros dans des plages non attribuées, e-mails `.example`). Garde de `seed-guard.ts`
+> (règle 2 : refus en production) et test qui le prouve.
+
+- [ ] /spec-kitty.specify Activité simulée de démonstration (SPECIFICATION §5, §6, §8, §9.6, §11, §12 ; scripts `tools/demo-data/` ; règle 2 du 13/10/2026) : générateur qui joue jour après jour, à l'heure simulée, la vie de 8 événements (création, contrats, profil de législation, commerçants et catalogues, terminaux, caisses, festivaliers anonymes et identifiés, recharges PSP simulées et espèces, ventes aux heures de pointe, ventes hors ligne synchronisées, annulations, remboursements, anomalies, demandes à deux personnes, clôture complète : casse, règlement, versements, redevance) ; base dédiée ; aucun INSERT direct dans le grand livre
+- [ ] /spec-kitty.plan Conteneur PostgreSQL 17 dédié avec `libfaketime` (même image et mêmes extensions que `cashless-api-db-1`, port à part) ; `Date` simulée par `@sinonjs/fake-timers` (seulement `Date`) dans le processus du générateur ; avance de l'horloge seulement vers l'avant ; graine aléatoire fixe (relance reproductible) ; contrôles de fin : invariants du grand livre (`ledger_invariant`, `balance_drift`, `hot_account_side_check`), aucune anomalie `CLOCK_SKEW` non voulue ; garde de production éprouvée par un test
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ---
 

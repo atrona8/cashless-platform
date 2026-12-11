@@ -1,0 +1,11 @@
+[
+  {
+    "screen": "staff (choix du prestataire, PLATFORM_ADMIN)",
+    "file": "src/features/staff/staff-screen.tsx",
+    "field": "operator_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listOperators",
+    "justification": null
+  }
+]

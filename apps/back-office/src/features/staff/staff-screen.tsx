@@ -15,7 +15,9 @@ import { Button } from '@/components/ui/button';
 import { bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useT } from '@/lib/i18n';
-import { useStaff } from '@/lib/staff/staff-context';
+import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
+import { Combobox } from '@/components/ui/combobox';
+import { useOptionsFrom } from '@/components/ui/use-options';
 import type { components } from '@cashless/contracts';
 import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
 import { CASHIER_ACCESS_MESSAGES } from '@/features/cashier-access/messages';
@@ -24,6 +26,7 @@ import { canManageAssignment } from './role-scope';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
 
+type Operator = components['schemas']['Operator'];
 type User = components['schemas']['StaffUser'];
 type Assignment = components['schemas']['RoleAssignment'];
 /** Attributions en cours : une attribution retirée (`revoked_at`) n'a plus d'action possible (409). */
@@ -35,8 +38,49 @@ const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
 export function StaffScreen() {
   return (
     <RequireOperation op="listUsers">
-      <StaffList />
+      <StaffEntry />
     </RequireOperation>
+  );
+}
+
+/** Plateforme sans prestataire dans son profil : elle choisit d'abord le prestataire, puis voit son personnel. */
+function StaffEntry() {
+  const { operatorId, roles, can } = useStaff();
+  if (!operatorId && roles.has('PLATFORM_ADMIN') && can('listOperators')) return <OperatorChoice />;
+  return <StaffList />;
+}
+
+function OperatorChoice() {
+  const t = useT(STAFF_MESSAGES);
+  const operators = useCursorList<Operator>('listOperators', {});
+  const [chosen, setChosen] = useState('');
+  const options = useOptionsFrom(operators.items, (o: Operator) => ({
+    value: o.operator_id,
+    label: o.legal_name,
+  }));
+  return (
+    <>
+      <div className="mb-6 max-w-sm space-y-1">
+        <Combobox
+          id="staff-operator"
+          label={t('operator.label')}
+          placeholder={t('operator.placeholder')}
+          options={options}
+          value={chosen || null}
+          onChange={(v) => setChosen(v ?? '')}
+          loading={operators.loading}
+          emptyText={t('combo.empty')}
+        />
+      </div>
+      {operators.error ? <ErrorBanner error={operators.error} onRetry={operators.reload} /> : null}
+      {chosen ? (
+        <StaffOperatorScope key={chosen} operatorId={chosen}>
+          <StaffList />
+        </StaffOperatorScope>
+      ) : (
+        <Banner tone="info">{t('operator.choose')}</Banner>
+      )}
+    </>
   );
 }
 
