@@ -231,14 +231,21 @@
       "addendum_plan_applique": false,
       "addendum_review_applique": false,
       "spec_index_a_jour": false
+    },
+    "guichet-deux-detenteurs-01M9K9KD": {
+      "statut": "planifiée : plan finalisé le 11/12/2026 (commits 7e907f8ad, a63d995da, 8d23e28f3, 9f1d530fe), rien n'est codé ; ADR-351, ADR-352, OP-N324, OP-N325",
+      "verifie_le": "2026-12-11T12:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {
-    "date": "2026-12-10T15:47:01Z",
-    "declencheur": "jalon acceptation, consolidation et revue post-fusion de la mission 14m (back-office-ecrans-restants-01M9EW0F)",
-    "dossiers_kitty_specs": 33,
-    "cles_missions": 33,
-    "resultat": "Désynchronisation initiale : 34 dossiers (dont .DS_Store) contre 31 clés ; deux dossiers sans spec.md ajoutés (non suivis) ; 12 missions du cache à statut périmé (cible ancêtre de origin/main) corrigées à « mergée dans main » ; 14m passée à « implémentée, revue terminée ». spec-index.json : 31 entrées, une par mission avec spec.md, statuts alignés. Missions 14n et W : aucun dossier kitty-specs ni spec.md, donc aucune entrée (elles figurent dans PRD.md, PROMPTS-A-ENVOYER.md et la table de fraîcheur).",
+    "date": "2026-12-11T12:00:00Z",
+    "declencheur": "jalon plan finalisé de la mission C (guichet-deux-detenteurs-01M9K9KD)",
+    "dossiers_kitty_specs": 34,
+    "cles_missions": 34,
+    "resultat": "Addendum post-plan appliqué : docs locaux et diagramme créés, 01, 02, 04, 05, 07 et 09 complétés (03 et 08 non touchés), spec-index.json (32 entrées), ligne de journal et tableaux de 06. Autres missions non réinterrogées.",
     "reste_a_faire": "Rattrapage de la prose des documents globaux 01, 02, 04, 05, 07, 09 et des lignes de 06 pour les 12 missions désormais dans main (statut « non mergée » encore écrit) : audit périodique ou passe dédiée."
   }
 }

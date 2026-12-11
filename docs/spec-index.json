@@ -2846,5 +2846,82 @@
       "Limites consignées : livraison au moins une fois (OP-N312), langue fr seule des messages (OP-N315), coffre SMS (OP-N314)"
     ],
     "source": "kitty-specs/back-office-ecrans-restants-01M9EW0F/spec.md"
+  },
+  {
+    "mission": "guichet-deux-detenteurs-01M9K9KD",
+    "titre_cas_usage": "Guichet : moyen « Autre » et fermeture de caisse par moyen",
+    "statut": "planifiée (plan finalisé le 11/12/2026, rien n'est codé)",
+    "user_stories": [
+      {
+        "titre": "Vendre des UV Autre",
+        "detail": "Un festivalier paie par Wave sur le téléphone du guichet ; le caissier choisit « Autre » puis le détail du moyen, saisit le montant et valide : le bracelet est crédité en une écriture qui passe par la conversion, l'argent est dû par le détenteur du guichet à la plateforme."
+      },
+      {
+        "titre": "Preuve et validation par seuil",
+        "detail": "Au-delà de 10 000, le caissier joint la photo du reçu ou les quatre derniers caractères de la référence ; au-delà de 50 000, un superviseur de l'événement, distinct du caissier, valide par un jeton à usage unique ; la photo est effacée 90 jours après le rapprochement."
+      },
+      {
+        "titre": "Fermer la caisse par moyen",
+        "detail": "Le caissier compte ses espèces à l'aveugle et déclare le total de chaque moyen « Autre » ; le superviseur ferme ; chaque total déclaré rejoint la dette du guichet et l'écart est imputé au payeur des écarts de caisse ; le dépôt à deux solde la dette."
+      },
+      {
+        "titre": "Rapprocher les relevés Autre",
+        "detail": "Le détenteur fournit l'export du compte de réception ; le back-office le rapproche achat par achat ; un achat sans ligne est un écart à expliquer ; une perte confirmée s'écrit à deux."
+      },
+      {
+        "titre": "Contrat et SPEC alignés",
+        "detail": "L'opération des espèces est retirée du contrat au profit de l'opération unique du guichet (retrait déclaré, ADR-307), les équipes clientes sont prévenues avant la fusion, la SPEC 2.0 cible et la SPEC courante décrivent le modèle plateforme."
+      }
+    ],
+    "entites_cles": [
+      "Achat « Autre »",
+      "Compte « Autre » d'un moyen",
+      "Déclaration de fermeture par moyen",
+      "Photo de reçu",
+      "Ligne de relevé d'un compte de réception",
+      "Dette du guichet"
+    ],
+    "resultat_mesurable": "Écart de couverture de l'émission égal à 0 sur 100 % des parcours « Autre » testés ; achat « Autre » sans photo en moins de 500 ms au 95e centile ; 100 % des photos effacées au plus 24 h après leur échéance de 90 jours",
+    "hypotheses": [
+      "Seuils par défaut (10 000 et 50 000) tirés de la cascade de configuration, réglables par l'organisateur sous un plafond du prestataire",
+      "Jeton du superviseur par le mécanisme existant de validation sur place",
+      "Relevé importé par le mécanisme d'import existant, étendu aux comptes « Autre »",
+      "Dépôt existant élargi à l'argent « Autre » sans changer ses droits",
+      "App terminal déléguée : ses écrans « Autre » hors mission"
+    ],
+    "contraintes": [
+      "Grand livre immuable : correction par contre-passation ou écriture à deux",
+      "Modèle PLATFORM seul ; LEGACY inchangé",
+      "Aucun accès de la plateforme aux comptes Wave, Orange Money ou bancaires du détenteur",
+      "Écart de sécurité soumis au porteur avant le code (photo chiffrée en base, clé dans la configuration : OP-N324, ADR-352)",
+      "Aucun faux en production ; production fermée (OP-B3)",
+      "Fichiers .sql générés jamais modifiés à la main"
+    ],
+    "cas_limites": [
+      "Montant exactement égal à un seuil : seuil inclus",
+      "Événement LEGACY : aucun achat « Autre »",
+      "Photo trop lourde ou format non admis : refus sans écriture",
+      "Session fermée avant le rapprochement : rapprochement toujours possible",
+      "Achat annulé : contre-passation existante",
+      "Relevé importé deux fois : ligne unique par compte, source et référence",
+      "Photo d'un achat jamais rapproché : gardée, OP-N325"
+    ],
+    "fonctionnel": [
+      "Opération unique createDeskTopup (CASH, OTHER) à la place de createCashTopup",
+      "Comptes A-AUTRE par moyen et par événement, écriture TOPUP_OTHER par la conversion, en ligne seulement, sans découpage",
+      "Preuve au-delà du seuil, jeton de superviseur au-delà du second seuil",
+      "Photo chiffrée, lecture réservée et auditée, effacement à 90 jours",
+      "Déclaration par moyen au comptage, CASH_CLOSE par moyen sur la dette du guichet, dépôt de tout moyen",
+      "Import et rapprochement des relevés Autre, achats sans ligne, perte confirmée à deux",
+      "Retrait de createCashTopup du contrat (ADR-307), SPEC alignée"
+    ],
+    "non_fonctionnel": [
+      "Couverture exacte et invariants à 0",
+      "Achat sans photo sous 500 ms au p95",
+      "Photo bornée à 2 Mio JPEG ou PNG, jamais en clair dans les journaux",
+      "Effacement à l'heure (24 h)",
+      "Messages fr et en, back-office en 5 langues"
+    ],
+    "source": "kitty-specs/guichet-deux-detenteurs-01M9K9KD/spec.md"
   }
 ]
