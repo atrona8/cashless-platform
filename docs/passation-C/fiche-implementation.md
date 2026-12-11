@@ -132,3 +132,15 @@ différence non annoncée ; un `.sql` généré modifié ; une migration qui nom
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse (11/12/2026, `analysis-report.md`, verdict « prêt »)** :
+  - **R1** (WP06) : `read_receipt_photo` ne vérifie pas le rôle : test de borne côté API obligatoire (CASHIER,
+    SUPERVISOR, MERCHANT_ADMIN, autre prestataire : 403 ou 404, jamais d'octet de photo).
+  - **R2** (WP03) : prouver par pgTAP, sous `cashless_maint`, que `purge_receipt_photos` efface à travers la RLS
+    forcée ; sinon s'arrêter et le signaler (aucun contournement).
+  - **L2** (WP06) : intervalle du travail d'effacement par défaut 3 600 s (NFR-004 : au plus 24 h après l'échéance).
+  - **I1, I2, L1** (WP11) : aligner `plan.md` et `data-model.md` sur `interfaces.md` (trois migrations, clé
+    `(cash_session_id, count_no)`, `receipt_photo.operator_id`) ; préciser C-004 (aucun droit du dépôt élargi). WP11
+    possède pour cela `kitty-specs/guichet-deux-detenteurs-01M9K9KD/{plan.md,data-model.md,spec.md}` en retouche hors
+    carte, à lister dans sa note.
+  - **I3** (WP11) : la SPEC 2.0 cible suit `interfaces.md` (CL078, 409), contradiction signalée au porteur.
