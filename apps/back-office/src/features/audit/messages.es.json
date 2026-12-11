@@ -257,5 +257,6 @@
   "action.EDGE_GATEWAY_REVOKED": "Pasarela local revocada",
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Rol de la pasarela modificado",
   "action.EDGE_REPLAY_CEILING": "Límite de repeticiones alcanzado",
-  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clave de instantánea de pasarela registrada"
+  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clave de instantánea de pasarela registrada",
+  "action.PSP_SECRET_STORED": "Secreto de PSP guardado en la caja fuerte"
 }

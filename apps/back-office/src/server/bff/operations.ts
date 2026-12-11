@@ -315,6 +315,7 @@ export const BFF_OPERATIONS = {
     query: [],
   },
   createPspConfiguration: post('/organizers/{organizer_id}/psp-configurations', ['organizer_id']),
+  storePspSecret: post('/organizers/{organizer_id}/psp-secrets', ['organizer_id']),
   requestPspConfigurationChange: post('/psp-configurations/{psp_config_id}/approval-requests', [
     'psp_config_id',
   ]),

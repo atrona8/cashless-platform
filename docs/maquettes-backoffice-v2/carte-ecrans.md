@@ -137,7 +137,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | BO-07 | Configuration d'un niveau | `/[locale]/config/[level]` | `listPlatformConfigVersions`, `listOperatorConfigVersions`, `listOrganizerConfigVersions`, `createPlatformConfigVersion`, `createOperatorConfigVersion`, `createOrganizerConfigVersion` | — |
 | BO-08 | Configuration d'un organisateur | `/[locale]/config/[level]/[organizerId]` | `listOrganizerConfigVersions`, `listOrganizers`, `createOrganizerConfigVersion` | — |
 | BO-09 | Moyens de paiement (PSP) | `/[locale]/psp` | `listPspConfigurations` | main 25 (OPE, ORG) |
-| BO-10 | PSP d'un organisateur | `/[locale]/psp/[organizerId]` | `listPspConfigurations`, `listOrganizers`, `createPspConfiguration`, `listApprovalRequests` | — |
+| BO-10 | PSP d'un organisateur | `/[locale]/psp/[organizerId]` | `listPspConfigurations`, `listOrganizers`, `createPspConfiguration`, `storePspSecret`, `listApprovalRequests` | — |
 | BO-11 | Configuration PSP | `/[locale]/psp/config/[pspConfigId]` | `getPspConfiguration`, `requestPspConfigurationChange` | — |
 | BO-12 | Finances d'un événement | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
 | BO-13 | Session de caisse | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |

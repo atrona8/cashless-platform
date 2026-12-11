@@ -257,5 +257,6 @@
   "action.EDGE_GATEWAY_REVOKED": "Local gateway revoked",
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Gateway role changed",
   "action.EDGE_REPLAY_CEILING": "Replay ceiling reached",
-  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Gateway snapshot key registered"
+  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Gateway snapshot key registered",
+  "action.PSP_SECRET_STORED": "PSP secret stored in the vault"
 }

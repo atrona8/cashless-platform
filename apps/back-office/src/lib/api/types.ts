@@ -62,6 +62,7 @@ export type BffOperationId = Extract<
   | 'listPspConfigurations'
   | 'getPspConfiguration'
   | 'createPspConfiguration'
+  | 'storePspSecret'
   | 'requestPspConfigurationChange'
   | 'importAccountStatement'
   | 'listStatementLines'
