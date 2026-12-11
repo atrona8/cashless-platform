@@ -3978,10 +3978,10 @@ export type paths = {
         put?: never;
         /**
          * Publier une version de configuration d'un organisateur
-         * @description Crée la version suivante du niveau `ORGANIZER` (contenu complet). Chaque clé n'est acceptée que du rôle qui la
-         *     règle (catalogue des réglages) : clé d'un autre rôle modifiée : `403 FORBIDDEN`, rien n'est écrit. Hors bornes
-         *     : `422 VALIDATION_FAILED` (`violations`). Journalisé (`CONFIG_VERSION_CREATED`). Rôles : `OPERATOR_ADMIN`,
-         *     `ORGANIZER_ADMIN` de cet organisateur.
+         * @description Crée la version suivante du niveau `ORGANIZER` (contenu complet). Toutes les clés de ce niveau sont réglées
+         *     par le prestataire (décision du porteur du 11/12/2026, ADR-349) : l'`ORGANIZER_ADMIN` lit sa configuration
+         *     (`listOrganizerConfigVersions`) mais ne la publie pas (`403 FORBIDDEN`). Hors bornes : `422 VALIDATION_FAILED`
+         *     (`violations`). Journalisé (`CONFIG_VERSION_CREATED`). Rôle : `OPERATOR_ADMIN`.
          */
         post: operations["createOrganizerConfigVersion"];
         delete?: never;

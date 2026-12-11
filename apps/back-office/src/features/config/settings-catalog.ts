@@ -127,8 +127,8 @@ export function notAllowedInProduction(key: string, value: unknown): boolean {
 }
 
 /**
- * Rôle qui règle la clé à ce niveau (`regulatingRole` de l'API) : la plateforme et le prestataire règlent leur propre
- * niveau ; en dessous, le rôle désigné par le catalogue. Une clé réglée par un rôle que la personne ne tient pas
+ * Rôle qui règle la clé à ce niveau (`regulatingRole` de l'API) : la plateforme règle son niveau, le prestataire le
+ * sien et celui de ses organisateurs (ADR-349) ; à l'événement, le rôle désigné par le catalogue. Une clé réglée par un rôle que la personne ne tient pas
  * répond 403 (« qui règle quoi »).
  */
 export function regulatingRole(
@@ -136,6 +136,7 @@ export function regulatingRole(
   level: ConfigLevelName,
 ): 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' {
   if (level === 'platform') return 'PLATFORM_ADMIN';
-  if (level === 'operator') return 'OPERATOR_ADMIN';
+  // ADR-349 : le prestataire règle aussi la configuration de chacun de ses organisateurs.
+  if (level === 'operator' || level === 'organizer') return 'OPERATOR_ADMIN';
   return entry.setBy;
 }

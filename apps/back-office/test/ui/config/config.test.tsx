@@ -103,22 +103,19 @@ describe('configuration', () => {
       .queryAllByRole('option')
       .map((o) => o.textContent ?? '');
 
-  it('niveau organisateur : l’organisateur se voit proposer spend_order et wallet_scope, pas les frais PSP (ADR-347)', async () => {
-    serve({ organizer: {} });
+  it('niveau organisateur : l’organisateur le consulte en lecture seule, sans ajout ni publication (ADR-349)', async () => {
+    serve({ organizer: { spend_order: 'PAID_FIRST' } });
     renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
       roles: ['ORGANIZER_ADMIN'],
     });
     await screen.findByText(/Version en vigueur : 3/);
-    await userEvent.click(field('Ajouter un réglage'));
-    const names = addOptions();
-    expect(names).toHaveLength(2);
-    for (const label of ['Portée du portefeuille', 'Ordre de dépense']) {
-      expect(names.some((n) => n.startsWith(label))).toBe(true);
-    }
-    expect(names.some((n) => n.startsWith('Qui supporte les frais du PSP'))).toBe(false);
+    expect(screen.getByText('Vous pouvez consulter ce niveau, pas le modifier.')).toBeVisible();
+    expect(field('Ordre de dépense')).toBeDisabled();
+    expect(screen.queryByLabelText('Ajouter un réglage')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publier' })).toBeNull();
   });
 
-  it('niveau organisateur : le prestataire choisit qui paie les frais PSP de cet organisateur (ADR-347)', async () => {
+  it('niveau organisateur : le prestataire se voit proposer les trois réglages du niveau (ADR-347, ADR-349)', async () => {
     serve({ organizer: {} });
     renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
       roles: ['OPERATOR_ADMIN'],
@@ -126,23 +123,23 @@ describe('configuration', () => {
     await screen.findByText(/Version en vigueur : 3/);
     await userEvent.click(field('Ajouter un réglage'));
     const names = addOptions();
-    expect(names).toHaveLength(1);
-    expect(names[0]!.startsWith('Qui supporte les frais du PSP')).toBe(true);
+    expect(names).toHaveLength(3);
+    for (const label of [
+      'Portée du portefeuille',
+      'Ordre de dépense',
+      'Qui supporte les frais du PSP',
+    ])
+      expect(names.some((n) => n.startsWith(label))).toBe(true);
   });
 
-  it('plus rien à ajouter pour soi : le message nomme le rôle qui choisit le reste, jamais « aucun réglage »', async () => {
-    serve({ organizer: { spend_order: 'PAID_FIRST', wallet_scope: 'EVENT' } });
+  it('niveau organisateur : une clé déjà posée est modifiable par le prestataire', async () => {
+    serve({ organizer: { spend_order: 'PAID_FIRST' } });
     renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
-      roles: ['ORGANIZER_ADMIN'],
+      roles: ['OPERATOR_ADMIN'],
     });
     await screen.findByText(/Version en vigueur : 3/);
-    await userEvent.click(field('Ajouter un réglage'));
-    expect(
-      await screen.findByText(
-        "Les réglages restants de ce niveau sont choisis par l'administrateur du prestataire.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('Aucun réglage à ajouter à ce niveau.')).toBeNull();
+    expect(field('Ordre de dépense')).toBeEnabled();
+    expect(screen.queryByText(/lecture seule pour vous/)).toBeNull();
   });
 
   it('niveau prestataire : quatre clés admises ; les clés déjà présentes sont exclues', async () => {
@@ -380,21 +377,6 @@ describe('configuration', () => {
     ).toBeInTheDocument();
     expect(post.mock.calls[0][0]).toBe('createOrganizerConfigVersion');
     expect(post.mock.calls[0][1]).toEqual({ operator_id: DEMO_OPERATOR_ID, organizer_id: ORG });
-  });
-
-  it("niveau organisateur : une clé réglée par l'organisateur est en lecture seule pour le prestataire, avec la raison", async () => {
-    serve({ organizer: { spend_order: 'PAID_FIRST' } });
-    renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
-      roles: ['OPERATOR_ADMIN'],
-    });
-    await screen.findByText(/Version en vigueur : 3/);
-    expect(field('Ordre de dépense')).toBeDisabled();
-    expect(
-      screen.getByText(
-        "Réglage réservé à l'administrateur de l'organisateur : lecture seule pour vous.",
-      ),
-    ).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Retirer' })).toBeNull();
   });
 
   it("niveau organisateur : liste des organisateurs, sélection reflétée dans l'URL", async () => {

@@ -32,6 +32,8 @@ describe('latence des routes de configuration', () => {
   let app: INestApplication;
   let operatorId: string;
   let organizerAdmin: TestPerson;
+  // ADR-349 : la configuration du niveau organisateur n'est publiée que par le prestataire.
+  let operatorAdmin: TestPerson;
   const ids = { organizer: randomUUID(), profile: randomUUID(), contract: randomUUID() };
   let eventId: string;
   let participationId: string;
@@ -75,6 +77,10 @@ describe('latence des routes de configuration', () => {
         operatorId,
         roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: ids.organizer }],
       });
+      operatorAdmin = await idp.createPerson(db, {
+        operatorId,
+        roles: [{ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: operatorId }],
+      });
     });
     app = await createTestApp({ identity: idp });
   });
@@ -96,10 +102,10 @@ describe('latence des routes de configuration', () => {
     request(app.getHttpServer())
       .get(`${O()}${path}`)
       .set('Authorization', `Bearer ${organizerAdmin.token}`);
-  const write = (method: 'post' | 'patch', path: string, body: object) => () =>
+  const write = (method: 'post' | 'patch', path: string, body: object, who?: TestPerson) => () =>
     request(app.getHttpServer())
       [method](`${O()}${path}`)
-      .set('Authorization', `Bearer ${organizerAdmin.token}`)
+      .set('Authorization', `Bearer ${(who ?? organizerAdmin).token}`)
       .set('Idempotency-Key', randomUUID())
       .send(body);
   const newEvent = (n: number) =>
@@ -148,9 +154,12 @@ describe('latence des routes de configuration', () => {
     // Écritures de configuration de mise en route, hors mesure elles aussi (première version de chaque niveau).
     expect(
       (
-        await write('post', `/organizers/${ids.organizer}/config-versions`, {
-          settings: { spend_order: 'PROMO_FIRST' },
-        })()
+        await write(
+          'post',
+          `/organizers/${ids.organizer}/config-versions`,
+          { settings: { spend_order: 'PROMO_FIRST' } },
+          operatorAdmin,
+        )()
       ).status,
     ).toBe(201);
     expect(
@@ -187,10 +196,12 @@ describe('latence des routes de configuration', () => {
           written += 1;
           samples.push(
             await timed(
-              write('post', `/organizers/${ids.organizer}/config-versions`, {
-                // Clé de l'organisateur (`psp_fee_bearer` est au prestataire depuis ADR-347).
-                settings: { spend_order: written % 2 ? 'PROMO_FIRST' : 'PAID_FIRST' },
-              }),
+              write(
+                'post',
+                `/organizers/${ids.organizer}/config-versions`,
+                { settings: { spend_order: written % 2 ? 'PROMO_FIRST' : 'PAID_FIRST' } },
+                operatorAdmin,
+              ),
               201,
             ),
           );

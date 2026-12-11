@@ -39,7 +39,7 @@ export const OPERATION_ROLES = {
   createOperator: ['PLATFORM_ADMIN'],
   createOperatorConfigVersion: ['OPERATOR_ADMIN'],
   createOrganizer: ['OPERATOR_ADMIN'],
-  createOrganizerConfigVersion: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
+  createOrganizerConfigVersion: ['OPERATOR_ADMIN'],
   createOrganizerContract: ['OPERATOR_ADMIN'],
   createOrganizerContractVersion: ['OPERATOR_ADMIN'],
   createParticipation: ['ORGANIZER_ADMIN'],

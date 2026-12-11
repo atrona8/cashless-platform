@@ -204,7 +204,8 @@ export class TenantController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    const actor = this.access.actor(req, ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN']);
+    // ADR-349 : la configuration d'un organisateur n'est publiée que par son prestataire.
+    const actor = this.access.actor(req, ['OPERATOR_ADMIN']);
     const settings = parseSettings(body);
     return tx.run(async (client) => {
       await this.organizer(client, actor, organizerId);
