@@ -141,6 +141,21 @@ describe('jours fermés', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  // Constat du porteur du 10/12/2026 : la liste des jours de la semaine proposait « Choisir un pays ».
+  it('la liste des jours de la semaine invite à choisir un jour, pas un pays', async () => {
+    const user = userEvent.setup();
+    await openCountry(user);
+    await user.click(screen.getByRole('button', { name: 'Ajouter un jour fermé' }));
+    const dialog = screen.getByRole('dialog');
+    await user.selectOptions(within(dialog).getByLabelText('Nature'), 'WEEKLY');
+    const jours = within(dialog).getByLabelText('Jour de la semaine');
+    const textes = within(jours)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(textes[0]).toBe('Choisir un jour');
+    expect(textes.join(' ')).not.toMatch(/pays/i);
+  });
+
   it('aucun attribut style ; corps par nature ; mois-jour valide', async () => {
     await openCountry(userEvent.setup());
     expect(document.querySelectorAll('[style]')).toHaveLength(0);

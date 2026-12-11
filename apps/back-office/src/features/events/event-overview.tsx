@@ -18,6 +18,8 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { OperationId } from '@/generated/operation-roles';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { anomaliesMessages } from '@/features/anomalies/messages';
+import { anomalyLabel, conditionAction, conditionLabel } from './condition-labels';
 import { useStaff } from '@/lib/staff/staff-context';
 import { eventsMessages } from './messages';
 import { nextStatus } from './next-step';
@@ -134,7 +136,9 @@ function ConditionsCard({ ev }: { ev: Ev }) {
           {rows.map((c) => (
             <li key={c.code} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <span className="font-medium text-ink">{c.code}</span>
+                <span className="font-medium text-ink" title={c.code}>
+                  {conditionLabel(t, c.code)}
+                </span>
                 <span className="ml-2 text-ink2">{c.detail}</span>
               </span>
               <Badge tone={c.met === true ? 'ok' : c.met === false ? 'warn' : 'neutral'}>
@@ -231,6 +235,7 @@ const SHOWN = 5;
 
 function AnomaliesCard({ ev }: { ev: Ev }) {
   const t = useT(eventsMessages);
+  const ta = useT(anomaliesMessages);
   const locale = useLocale();
   const q = useCardRead<Ok<'listAnomalies'>>('listAnomalies', 'anomalies', {
     event_id: ev.event_id,
@@ -251,7 +256,9 @@ function AnomaliesCard({ ev }: { ev: Ev }) {
         <ul className="divide-y divide-line text-sm">
           {rows.map((a) => (
             <li key={a.anomaly_id} className="flex justify-between gap-2 py-2">
-              <span className="font-medium text-ink">{a.kind}</span>
+              <span className="font-medium text-ink" title={a.kind}>
+                {anomalyLabel(ta, a.kind)}
+              </span>
               <DateTime iso={a.created_at} timeZone={ev.timezone} />
             </li>
           ))}
@@ -376,7 +383,10 @@ function TodoCard({ ev }: { ev: Ev }) {
       if (c.met === false) {
         items.push({
           kind: 'condition',
-          label: t('overview.todo.condition', { code: c.code, detail: c.detail ?? '' }),
+          label: t('overview.todo.condition', {
+            label: conditionLabel(t, c.code),
+            action: conditionAction(t, c.code, c.detail),
+          }),
           href: `/${locale}/events/${encodeURIComponent(ev.event_id)}#conditions`,
         });
       }

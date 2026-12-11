@@ -19,6 +19,7 @@
   "kind.FIXED": "Data fissa (mese e giorno)",
   "kind.DATED": "Data precisa",
   "field.weekday": "Giorno della settimana",
+  "field.weekday.pick": "Scelga un giorno",
   "field.monthDay": "Mese-giorno (MM-GG)",
   "field.onDate": "Data (AAAA-MM-GG)",
   "field.label": "Etichetta",

@@ -168,7 +168,7 @@ export function AddDialog({
                 onChange={(e) => set({ weekday: e.target.value })}
                 className="flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
               >
-                <option value="">{t('filter.pick')}</option>
+                <option value="">{t('field.weekday.pick')}</option>
                 {WEEKDAYS.map((d) => (
                   <option key={d} value={String(d)}>
                     {t(`wd.${d}`)}

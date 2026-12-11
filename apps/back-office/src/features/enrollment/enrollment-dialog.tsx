@@ -3,6 +3,7 @@
 // (jamais dans l'adresse, le stockage, la console ni le cache de requêtes) et s'efface à la fermeture. Après une
 // erreur qui n'est pas un refus définitif (réseau, 5xx, délai), la demande a peut-être abouti : l'API refuse le rejeu
 // de la même clé, donc aucun nouvel envoi n'est offert ; la personne repart d'un formulaire neuf (nouvelle clé).
+import { useSaleFilterData } from '@/features/sales/use-sale-filters';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -256,6 +257,8 @@ function EnrollmentForm({
       hint: ev.event_id.slice(0, 8),
     })),
   ];
+  const pos = useSaleFilterData(form.eventId);
+  const posOptions = pos.posOptions.map((o) => ({ value: o.id, label: o.name }));
   const set = (patch: Partial<typeof form>): void => setForm((f) => ({ ...f, ...patch }));
 
   return (
@@ -269,20 +272,24 @@ function EnrollmentForm({
         label={t('dialog.event')}
         options={eventOptions}
         value={form.eventId || null}
-        onChange={(v) => set({ eventId: v ?? '' })}
+        onChange={(v) => set({ eventId: v ?? '', posId: '' })}
         placeholder={t('dialog.event.choose')}
         emptyText={t('combo.empty')}
         loading={events.loading && events.items.length === 0}
         disabled={pending || lost}
       />
       {err(fe('/event_id'))}
-      <Label htmlFor={`${id}-pos`}>{t('dialog.pos')}</Label>
-      <Input
+      {/* Points de vente des commerçants de l'événement choisi (demande du porteur du 10/12/2026 : une liste,
+          plus un identifiant à saisir). */}
+      <Combobox
         id={`${id}-pos`}
-        value={form.posId}
-        disabled={pending || lost}
-        aria-invalid={Boolean(fe('/pos_id'))}
-        onChange={(e) => set({ posId: e.target.value })}
+        label={t('dialog.pos')}
+        options={posOptions}
+        value={form.posId || null}
+        onChange={(v) => set({ posId: v ?? '' })}
+        placeholder={t(form.eventId ? 'dialog.pos.choose' : 'dialog.pos.eventFirst')}
+        emptyText={t('dialog.pos.none')}
+        disabled={pending || lost || !form.eventId || !pos.posEnabled}
       />
       {err(fe('/pos_id'))}
       <Label htmlFor={`${id}-station`}>{t('dialog.station')}</Label>

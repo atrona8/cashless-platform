@@ -19,6 +19,7 @@
   "kind.FIXED": "Date fixe (mois et jour)",
   "kind.DATED": "Date précise",
   "field.weekday": "Jour de la semaine",
+  "field.weekday.pick": "Choisir un jour",
   "field.monthDay": "Mois-jour (MM-JJ)",
   "field.onDate": "Date (AAAA-MM-JJ)",
   "field.label": "Libellé",

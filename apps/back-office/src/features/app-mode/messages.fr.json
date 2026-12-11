@@ -10,7 +10,7 @@
   "mode.MEDIA_TOPUP_QR": "Achat sur bracelet et QR",
   "mode.MEDIA_TOPUP_QR.hint": "En plus, il paie aux stands par QR avec le solde d'un bracelet.",
   "mode.APP_WALLET": "Portefeuille de l'app",
-  "mode.APP_WALLET.hint": "Le solde est porté par l'app. Soumis à l'avis du juriste ; refusé en production.",
+  "mode.APP_WALLET.hint": "Le solde est porté par l'app.",
   "current": "Mode enregistré : {mode} (version {version}).",
   "current.none": "Aucune version enregistrée : le mode par défaut est « Aucun usage ».",
   "save": "Enregistrer le mode",
@@ -20,7 +20,7 @@
   "conflict": "Un autre changement a été publié entre-temps. Les valeurs ont été rechargées : choisissez à nouveau.",
   "forbidden": "Votre rôle ne permet pas de publier la configuration du prestataire.",
   "readonly": "Votre rôle peut consulter ce réglage, pas le modifier.",
-  "error.production": "Ce mode n'est pas autorisé en production.",
+  "error.production": "Ce mode n'est pas autorisé.",
   "error.violation": "Valeur refusée ({rule}).",
   "psp.title": "Moyens de paiement des achats dans l'app",
   "psp.link": "Gérer les moyens de paiement"

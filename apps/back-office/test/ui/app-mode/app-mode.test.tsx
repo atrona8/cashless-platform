@@ -101,9 +101,7 @@ describe('mode de l app festivalier (OPE-06)', () => {
     await screen.findByRole('radio', { name: /^Aucun usage/ });
     await userEvent.click(radio("Portefeuille de l'app"));
     await userEvent.click(screen.getByRole('button', { name: SAVE }));
-    expect(
-      await screen.findByText("Ce mode n'est pas autorisé en production."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Ce mode n'est pas autorisé.")).toBeInTheDocument();
     expect(screen.queryByText(/Mode enregistré \(version/)).toBeNull();
   });
 

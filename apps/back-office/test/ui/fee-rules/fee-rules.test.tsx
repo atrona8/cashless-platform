@@ -52,7 +52,9 @@ beforeEach(() => {
 describe('règles de frais (OPE-17)', () => {
   it('liste les règles et ne propose le remplacement que pour une règle en vigueur', async () => {
     const { container } = renderWithShell(<FeeRulesScreen />, ADMIN);
-    await waitFor(() => expect(screen.getAllByText('ORG_FPREST')).toHaveLength(2));
+    await waitFor(() =>
+      expect(screen.getAllByText('Organisateur : frais du prestataire')).toHaveLength(2),
+    );
     expect(screen.getAllByRole('button', { name: /^Remplacer la règle/ })).toHaveLength(1);
     expect(screen.getAllByText('1.5 %')).toHaveLength(2);
     expect(get).toHaveBeenCalledWith('listFeeRules', expect.objectContaining({ operator_id: OP }));
@@ -63,7 +65,7 @@ describe('règles de frais (OPE-17)', () => {
     post.mockResolvedValue(rule());
     const user = userEvent.setup();
     renderWithShell(<FeeRulesScreen />, ADMIN);
-    await screen.findAllByText('ORG_FPREST');
+    await screen.findAllByText('Organisateur : frais du prestataire');
     await user.click(screen.getByRole('button', { name: 'Nouvelle règle' }));
     const panel = screen.getByRole('dialog');
     const pick = async (label: RegExp, option: RegExp) => {
@@ -72,8 +74,8 @@ describe('règles de frais (OPE-17)', () => {
     };
     await pick(/^Organisateur/, /Orga Dakar/);
     await pick(/^Contrat/, /Contrat v2/);
-    await pick(/^Payeur/, /^ORG_FPREST$/);
-    await pick(/^Bénéficiaire/, /^OPE_FRAIS$/);
+    await pick(/^Payeur/, /^Organisateur : frais du prestataire$/);
+    await pick(/^Bénéficiaire/, /^Prestataire : frais facturés$/);
     await pick(/^Assiette/, /Montant des recharges/);
     await user.clear(within(panel).getByLabelText(/^Taux/));
     await user.type(within(panel).getByLabelText(/^Taux/), '150');
@@ -99,7 +101,7 @@ describe('règles de frais (OPE-17)', () => {
   it('refuse une saisie invalide sans appeler l’API', async () => {
     const user = userEvent.setup();
     renderWithShell(<FeeRulesScreen />, ADMIN);
-    await screen.findAllByText('ORG_FPREST');
+    await screen.findAllByText('Organisateur : frais du prestataire');
     await user.click(screen.getByRole('button', { name: 'Nouvelle règle' }));
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Créer la règle' }),
@@ -112,7 +114,7 @@ describe('règles de frais (OPE-17)', () => {
     post.mockResolvedValue(rule({ version: 2 }));
     const user = userEvent.setup();
     renderWithShell(<FeeRulesScreen />, ADMIN);
-    await screen.findAllByText('ORG_FPREST');
+    await screen.findAllByText('Organisateur : frais du prestataire');
     await user.click(screen.getByRole('button', { name: /^Remplacer la règle/ }));
     const panel = screen.getByRole('dialog');
     for (const name of [/^Portée/, /^Payeur/, /^Bénéficiaire/, /^Assiette/])
@@ -134,7 +136,7 @@ describe('règles de frais (OPE-17)', () => {
     post.mockResolvedValue({ approval_request_id: 'req-1' });
     const user = userEvent.setup();
     renderWithShell(<FeeRulesScreen />, ADMIN);
-    await screen.findAllByText('ORG_FPREST');
+    await screen.findAllByText('Organisateur : frais du prestataire');
     await user.click(screen.getByRole('button', { name: /^Remplacer la règle/ }));
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Remplacer la règle' }),
@@ -148,7 +150,7 @@ describe('règles de frais (OPE-17)', () => {
     post.mockRejectedValue(new ApiFailure({ status: 422, code: 'VALIDATION_FAILED' }));
     const user = userEvent.setup();
     renderWithShell(<FeeRulesScreen />, ADMIN);
-    await screen.findAllByText('ORG_FPREST');
+    await screen.findAllByText('Organisateur : frais du prestataire');
     await user.click(screen.getByRole('button', { name: /^Remplacer la règle/ }));
     const panel = screen.getByRole('dialog');
     await user.click(within(panel).getByRole('button', { name: 'Remplacer la règle' }));

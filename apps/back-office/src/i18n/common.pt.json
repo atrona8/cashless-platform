@@ -54,7 +54,7 @@
   "write.reauth.button": "Autenticar novamente",
   "write.sessionClosed": "A sua sessão foi encerrada. Inicie sessão novamente para continuar.",
   "shell.account": "A minha conta",
-  "shell.brand": "Back-office",
+  "shell.brand": "Back-office do Cashless",
   "shell.group.event": "Evento",
   "shell.group.control": "Controlo",
   "shell.group.staff": "Pessoal",
@@ -157,5 +157,8 @@
   "nav.OPE-14": "Carteiras da app bloqueadas",
   "nav.COM-08": "Notificações",
   "payment.UV": "UV",
-  "uv.rate": "1 UV = 1 FCFA"
+  "uv.rate": "1 UV = 1 FCFA",
+  "nav.backToEvent": "Voltar ao evento",
+  "hourly.hourLabel": "{hour}h",
+  "xlsx.export": "Exportar para Excel"
 }
