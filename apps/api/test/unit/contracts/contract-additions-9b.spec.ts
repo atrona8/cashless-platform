@@ -8,6 +8,7 @@ import { withoutMission14i } from './mission-14i-strip';
 import { withoutMission14k } from './mission-14k-strip';
 import { withoutMission14m } from './mission-14m-strip';
 import { withoutMissionW } from './mission-w-strip';
+import { withoutStaffAccounts } from './staff-accounts-strip';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { withoutContractStep1 } from './gateway-v2-strip';
@@ -49,7 +50,9 @@ const next = withoutContractStep1(
         withoutMission14k(
           withoutMission14m(
             withoutMissionW(
-              parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj as never,
+              withoutStaffAccounts(
+                parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj,
+              ) as never,
             ) as never,
           ),
         ),

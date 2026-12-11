@@ -24,7 +24,13 @@ import { TENANT_CONTEXT, type TenantContextProvider } from '../../tenancy/tenant
 import { requestPrincipal } from '../principal';
 import type { RolesRequest } from '../roles.guard';
 import { staffAdminRole } from './role-rules';
-import { parseLimit, parseRoleGrant, parseStaffUserCreate } from './users.dto';
+import { IDENTITY_ACCOUNTS, type IdentityAccounts } from '../staff-accounts/identity-accounts';
+import {
+  parseLimit,
+  parseRoleGrant,
+  parseStaffAccountCreate,
+  parseStaffUserCreate,
+} from './users.dto';
 import { UsersService } from './users.service';
 
 @Controller('operators/:operator_id')
@@ -32,6 +38,7 @@ export class UsersController {
   constructor(
     private readonly users: UsersService,
     @Inject(TENANT_CONTEXT) private readonly tenant: TenantContextProvider,
+    @Inject(IDENTITY_ACCOUNTS) private readonly accounts: IdentityAccounts,
   ) {}
 
   @Get('users')
@@ -64,6 +71,43 @@ export class UsersController {
       res.setHeader('Location', `/v1/operators/${operatorId}/users/${user.user_id}`);
       return user;
     });
+  }
+
+  /**
+   * Compte de connexion créé sur le serveur d'identité, puis personne enregistrée (ADR-346). Réponse jamais conservée
+   * (`transient` : elle porte le mot de passe provisoire). Si l'enregistrement échoue ou que la transaction est
+   * annulée après la création du compte, le compte créé est supprimé (compensation, au mieux).
+   */
+  @Post('staff-accounts')
+  @Idempotent({ scope: 'bo:', transient: true })
+  async createAccount(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body: unknown,
+    @IdempotentTransaction() tx: IdempotentTx,
+  ) {
+    const { operatorId, actor } = this.context(req);
+    const input = parseStaffAccountCreate(body);
+    let created: string | null = null;
+    try {
+      return await tx.run(async (client) => {
+        const result = await this.users.createAccount(
+          client,
+          operatorId,
+          input,
+          { ...actor, audit: auditContext(req) },
+          this.accounts,
+          (subject) => {
+            created = subject;
+          },
+        );
+        res.setHeader('Location', `/v1/operators/${operatorId}/users/${result.user.user_id}`);
+        return result;
+      });
+    } catch (error) {
+      if (created !== null) await this.accounts.removeCreated(created);
+      throw error;
+    }
   }
 
   @Post('users/:user_id/disable')

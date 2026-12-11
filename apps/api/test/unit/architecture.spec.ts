@@ -773,7 +773,11 @@ describe('architecture', () => {
     expect(adapters.length).toBeGreaterThanOrEqual(3);
     expect(importersOf(adapters, 'axios', 'psp/http/')).toEqual([]);
     // Mission W : le client de l'API Cloud de Meta (`whatsapp/whatsapp-client.ts`) est le seul autre importateur.
-    expect(importersOf(files, 'axios', 'psp/http/')).toEqual(['whatsapp/whatsapp-client.ts']);
+    // ADR-346 : le client d'administration de Keycloak (`identity/staff-accounts/identity-accounts.ts`) aussi.
+    expect(importersOf(files, 'axios', 'psp/http/')).toEqual([
+      'identity/staff-accounts/identity-accounts.ts',
+      'whatsapp/whatsapp-client.ts',
+    ]);
     expect(
       importersOf(
         [...adapters, { path: 'psp/wave/x.ts', text: "import axios from 'axios';" }],

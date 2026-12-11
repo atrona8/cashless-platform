@@ -1,9 +1,20 @@
+import { randomUUID } from 'node:crypto';
 // Cas de la matrice x-roles : people (mission routes-backoffice, WP10 ; interfaces.md §3, research D3).
 import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
   { operationId: 'listUsers' },
   { operationId: 'createUser' },
+  {
+    operationId: 'createStaffAccount',
+    note: 'ADR-346 : e-mail distinct à chaque appel (le faux des comptes refuse un identifiant déjà créé).',
+    prepare: (fx) =>
+      Promise.resolve({
+        method: 'POST',
+        path: `/operators/${fx.ids.operator_id}/staff-accounts`,
+        body: { display_name: 'Compte matrice', email: `matrice-${randomUUID()}@festival.test` },
+      }),
+  },
   { operationId: 'getUser' },
   { operationId: 'disableUser' },
   {

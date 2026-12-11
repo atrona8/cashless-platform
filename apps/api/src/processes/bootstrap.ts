@@ -45,6 +45,7 @@ import {
   TOKEN_SIGNER,
 } from '../security/port-tokens';
 import { WHATSAPP_NOTIFIER } from '../whatsapp/whatsapp-notification-sender';
+import { IDENTITY_ACCOUNTS } from '../identity/staff-accounts/identity-accounts';
 import { WorkerRegistry } from './worker';
 
 function optional(app: INestApplicationContext, token: symbol): object | null {
@@ -82,6 +83,8 @@ export function assertProcessIsSafe(app: INestApplicationContext): AppConfig {
     'l’horloge des rappels': optional(app, REMINDER_CLOCK),
     // Mission W : canal WhatsApp des notifications (le code festivalier est déjà couvert plus haut).
     'l’envoi des notifications par WhatsApp': optional(app, WHATSAPP_NOTIFIER),
+    // ADR-346 : création des comptes du personnel sur le serveur d'identité.
+    'la création des comptes du personnel': optional(app, IDENTITY_ACCOUNTS),
   });
   return config;
 }
