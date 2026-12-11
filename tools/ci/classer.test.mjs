@@ -2,7 +2,7 @@
 // main peut échapper à la CI complète, ou si les suites qui lisent la doc ne sont plus choisies.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { complet, estLeger, lecteursDoc, LEGER } from './classer.mjs';
+import { complet, estLeger, horsLigne, lecteursDoc, LEGER } from './classer.mjs';
 
 test('liste blanche figée (élargir = décision du porteur, ADR et ce test)', () => {
   assert.deepEqual(
@@ -71,5 +71,46 @@ test('suites qui lisent la doc : consignation de l’API et des outils de contra
   assert.ok(
     tools.includes('tools/contract-stability/check-baseline-decision.test.mjs'),
     tools.join('\n'),
+  );
+});
+
+// Allègement du 10/12/2026 (ADR-344) : la mesure de capacité des instantanés (14 min) ne tourne plus sur toute PR.
+test('mesure de capacité hors ligne : main, diff vide, chemins hors ligne ou instantanés, workflow', () => {
+  assert.equal(
+    horsLigne({ evenement: 'push', ref: 'refs/heads/main', fichiers: ['README.md'] }),
+    true,
+  );
+  assert.equal(horsLigne({ evenement: 'pull_request', ref: '', fichiers: [] }), true);
+  assert.equal(horsLigne({ evenement: 'pull_request', ref: '', fichiers: undefined }), true);
+  for (const f of [
+    'apps/api/src/offline/batches.service.ts',
+    'apps/api/src/snapshots/snapshot-content.worker.ts',
+    'packages/ledger-sql/tests/tests_offline_snapshot_source_no_stats.sql',
+    '.github/workflows/ledger-tests.yml',
+  ])
+    assert.equal(horsLigne({ evenement: 'pull_request', ref: '', fichiers: [f] }), true, f);
+});
+
+test('mesure de capacité hors ligne : une migration compte si elle parle du hors ligne', () => {
+  const pr = {
+    evenement: 'pull_request',
+    ref: '',
+    fichiers: ['packages/ledger-sql/migrations/0999_x.sql'],
+  };
+  assert.equal(
+    horsLigne(pr, () => 'CREATE OR REPLACE FUNCTION offline_snapshot_source_rows'),
+    true,
+  );
+  assert.equal(
+    horsLigne(pr, () => 'CREATE TABLE staff_notification (id uuid)'),
+    false,
+  );
+});
+
+test('mesure de capacité hors ligne : sautée sur une PR du back-office ou de l’API hors hors-ligne', () => {
+  const fichiers = ['apps/back-office/app/page.tsx', 'apps/api/src/http/language.ts', 'docs/x.md'];
+  assert.equal(
+    horsLigne({ evenement: 'pull_request', ref: '', fichiers }, () => ''),
+    false,
   );
 });

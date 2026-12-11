@@ -27,6 +27,8 @@ interface Step {
   'continue-on-error'?: unknown;
 }
 interface Job {
+  needs?: string | string[];
+  strategy?: { matrix?: Record<string, unknown> };
   'runs-on'?: string;
   'timeout-minutes'?: number;
   'continue-on-error'?: unknown;
@@ -36,6 +38,7 @@ interface Job {
   steps?: Step[];
 }
 interface Workflow {
+  on?: Record<string, unknown> | string | string[];
   env?: Record<string, unknown>;
   jobs?: Record<string, Job>;
 }
@@ -56,6 +59,21 @@ const SHA = /^[^@\s]+@[0-9a-f]{40}(\s|$)/;
 /** Seules conditions admises sur les jobs `ledger` et `leger` (ADR-329). */
 const LEDGER_IF = "needs.changes.outputs.complet == 'true'";
 const LEGER_IF = "needs.changes.outputs.complet != 'true'";
+
+const HORS_LIGNE_IF = "needs.changes.outputs.hors_ligne == 'true'";
+/** Paquets du dépôt qui ont un script de test (lus dans package.json, jamais une liste tenue à la main). */
+const PAQUETS_TESTES: string[] = (
+  JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as { workspaces: string[] }
+).workspaces
+  .map(
+    (d) =>
+      JSON.parse(readFileSync(join(REPO, d, 'package.json'), 'utf8')) as {
+        name: string;
+        scripts?: Record<string, string>;
+      },
+  )
+  .filter((p) => p.scripts?.['test'])
+  .map((p) => p.name);
 
 /** Violations des règles de la CI (liste vide = conforme). */
 export function violations(doc: Workflow): string[] {
@@ -173,6 +191,46 @@ export function violations(doc: Workflow): string[] {
     }
   }
 
+  // Allègement du 10/12/2026 (ADR-344). Une exécution par changement : `push` limité à main (sinon chaque push d'une
+  // branche avec PR lance deux CI identiques) et `pull_request` présent.
+  {
+    const on = doc.on;
+    const triggers =
+      on && typeof on === 'object' && !Array.isArray(on) ? (on as Record<string, unknown>) : {};
+    if (!('pull_request' in triggers))
+      out.push('déclencheurs : pull_request absent (ou forme liste)');
+    const push = triggers['push'] as { branches?: unknown } | null | undefined;
+    if (!push || JSON.stringify(push.branches) !== JSON.stringify(['main']))
+      out.push('déclencheurs : push non limité à main (deux CI par push sur une branche avec PR)');
+  }
+  // Tout paquet qui a des tests est lancé quelque part (`npm test -w <paquet>`), et l'API en toutes ses parts.
+  {
+    const runs = Object.values(jobs).flatMap((j) => steps(j).map((s) => s.run ?? ''));
+    for (const nom of PAQUETS_TESTES)
+      if (!runs.some((r) => new RegExp(`npm test[^\\n]*-w ${nom}(\\s|$)`).test(r)))
+        out.push(`paquet ${nom} : aucun « npm test -w ${nom} » dans le workflow`);
+    const api = jobs['jest-api'];
+    const parts = api?.strategy?.matrix?.['shard'];
+    const pas = steps(api).find((s) => /npm test -w @cashless\/api -- --shard=/.test(s.run ?? ''));
+    const total = Number(/\/(\d+)$/.exec(String(pas?.env?.['JEST_SHARD'] ?? ''))?.[1]);
+    if (!api || !pas) out.push('jest-api : Jest de l’API en parts (--shard) absent');
+    else if (
+      !Array.isArray(parts) ||
+      !(total > 0) ||
+      JSON.stringify(parts) !== JSON.stringify(Array.from({ length: total }, (_, i) => i + 1))
+    )
+      out.push(
+        `jest-api : parts ${JSON.stringify(parts)} ≠ 1..${total} (des suites ne tournent pas)`,
+      );
+    if (api && api.if !== LEDGER_IF) out.push('jest-api : condition autre que celle du job ledger');
+  }
+  // Mesure de capacité des instantanés : seule condition admise, la sortie `hors_ligne` du classement.
+  {
+    const cap = named(ledger, 'Latence des lots et des snapshots hors ligne');
+    if (!cap) out.push('étape de latence des lots et des snapshots hors ligne absente');
+    else if (cap.if !== undefined && cap.if !== HORS_LIGNE_IF)
+      out.push('latence des snapshots : `if:` autre que needs.changes.outputs.hors_ligne');
+  }
   // Aucune tolérance d'échec, aucune action non épinglée, aucune écoute sur le port 80.
   for (const [jobName, job] of Object.entries(jobs)) {
     if (job['continue-on-error'] !== undefined)
@@ -452,6 +510,38 @@ describe('T117 : le workflow de CI (ledger-tests.yml)', () => {
           });
         },
         /image de la passerelle/,
+      ],
+      [
+        'push sur toutes les branches (deux CI par push)',
+        (d) => {
+          d.on = ['push', 'pull_request'];
+        },
+        /pull_request absent|push non limité à main/,
+      ],
+      [
+        'une part de l’API oubliée',
+        (d) => {
+          d.jobs!['jest-api']!.strategy!.matrix!['shard'] = [1, 2, 3];
+        },
+        /jest-api : parts/,
+      ],
+      [
+        'un paquet testé retiré du workflow',
+        (d) => {
+          for (const j of Object.values(d.jobs!))
+            for (const st of j.steps ?? [])
+              if (st.run) st.run = st.run.replace(' -w @cashless/edge-admin', '');
+        },
+        /paquet @cashless\/edge-admin/,
+      ],
+      [
+        'mesure de capacité sous une autre condition',
+        (d) => {
+          d.jobs!['ledger']!.steps!.find((st) =>
+            (st.name ?? '').startsWith('Latence des lots et des snapshots'),
+          )!.if = "github.event_name == 'schedule'";
+        },
+        /latence des snapshots : `if:`/,
       ],
     ];
     it.each(cases)('%s', (_name, mutate, expected) => {
