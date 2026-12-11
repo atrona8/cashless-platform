@@ -95,6 +95,8 @@ export type AuditAction =
   | 'CATALOG_POLICY_SET'
   // Mission 6, lot WP10 : configurations PSP et choix par événement
   | 'PSP_CONFIGURATION_CREATED'
+  // ADR-348 : dépôt d'un secret PSP depuis le back-office (référence seule dans l'audit).
+  | 'PSP_SECRET_STORED'
   | 'PSP_CONFIGURATION_STATUS_CHANGED'
   | 'EVENT_PSP_SELECTION_CHANGED'
   // Mission 6 (lot WP08) : sessions de caisse et dépôt en banque

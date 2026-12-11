@@ -1,13 +1,21 @@
-// Aide des tests de contrat figés avant la création des comptes du personnel : retire du contrat courant les seuls ajouts
-// de `createStaffAccount` (le chemin `/operators/{operator_id}/staff-accounts`, son opération et deux schémas, décision du
-// porteur du 10/12/2026, ADR-346). Ce n'est pas une suite de tests. Chaque ajout retiré doit exister : s'il manque, l'aide
+// Aide des tests de contrat figés avant les ajouts hors mission des 10 et 11/12/2026 : retire du contrat courant les seuls
+// ajouts de `createStaffAccount` (chemin `/operators/{operator_id}/staff-accounts`, ADR-346) et de `storePspSecret`
+// (chemin `/organizers/{organizer_id}/psp-secrets`, ADR-348), leurs opérations et leurs deux schémas chacun. Ce n'est pas une suite de tests. Chaque ajout retiré doit exister : s'il manque, l'aide
 // lève une erreur. Ajout le plus récent : appliqué avant `withoutMissionW`.
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
 
-export const STAFF_ACCOUNTS_PATHS = ['/operators/{operator_id}/staff-accounts'] as const;
-export const STAFF_ACCOUNTS_OPERATIONS = ['createStaffAccount'] as const;
-export const STAFF_ACCOUNTS_SCHEMAS = ['StaffAccountCreate', 'StaffAccountCreated'] as const;
+export const STAFF_ACCOUNTS_PATHS = [
+  '/operators/{operator_id}/staff-accounts',
+  '/organizers/{organizer_id}/psp-secrets',
+] as const;
+export const STAFF_ACCOUNTS_OPERATIONS = ['createStaffAccount', 'storePspSecret'] as const;
+export const STAFF_ACCOUNTS_SCHEMAS = [
+  'StaffAccountCreate',
+  'StaffAccountCreated',
+  'PspSecretCreate',
+  'PspSecretStored',
+] as const;
 
 export function withoutStaffAccounts(spec: Obj): Obj {
   const copy = structuredClone(spec);

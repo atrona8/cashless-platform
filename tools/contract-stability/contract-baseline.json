@@ -1502,6 +1502,21 @@
       "sha256": "1593dc2deb75607b1aea90efe9b9f4d0fe9cf978395e955d288e56f9925fb716"
     },
     {
+      "pointer": "/paths/~1organizers~1{organizer_id}~1psp-secrets",
+      "kind": "path",
+      "sha256": "5791c028ab105499c58de9c5b9f03a461b54155790bcf3feadd0fb3d216b162d"
+    },
+    {
+      "pointer": "/components/schemas/PspSecretCreate",
+      "kind": "schema",
+      "sha256": "04eff19403f1cbd7997dc42fbc95c30099f86fa2a0b65272607a74d3d6ea1ca7"
+    },
+    {
+      "pointer": "/components/schemas/PspSecretStored",
+      "kind": "schema",
+      "sha256": "3db7ce0d6368e79f40c1beeede08f79129f789ca732d9a4c51b887095337bdb7"
+    },
+    {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
       "kind": "extension",
       "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"

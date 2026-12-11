@@ -3444,6 +3444,62 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /organizers/{organizer_id}/psp-secrets:
+    post:
+      tags: [Organisation]
+      operationId: storePspSecret
+      x-roles: [OPERATOR_ADMIN]
+      summary: Déposer les identifiants d'un PSP dans le coffre et obtenir leur référence
+      description: |
+        Rôle `OPERATOR_ADMIN`. Écrit dans le coffre des secrets PSP les identifiants saisis pour un titulaire des fonds
+        (l'organisateur du chemin, le prestataire ou une autre partie du prestataire ; jamais la plateforme : `403`) et
+        rend la RÉFÉRENCE `psp/<holder_party_id>/<nom>` à donner ensuite à `createPspConfiguration`. Le nom est choisi
+        par l'API ; un dépôt n'écrase jamais un secret existant. **Écriture seule** : aucune opération ne relit un
+        secret ; ni la réponse, ni l'audit (`PSP_SECRET_STORED`, référence seule), ni les journaux ne le contiennent.
+        Champs de `credentials` par fournisseur : `WAVE` : `api_key` (et `request_signing_secret` facultatif) ;
+        `STRIPE` : `secret_key` ; `PAYDUNYA` : `master_key`, `private_key`, `token` (la clé maître signe aussi les
+        notifications). `notification_secret` (secret de signature des notifications : `whsec_…` chez Stripe, secret
+        du webhook chez Wave) est obligatoire pour `WAVE` et `STRIPE`, interdit pour `PAYDUNYA`. Orange Money n'a pas
+        d'adaptateur réel : `422`. Coffre indisponible : `503`, rien n'est écrit. Décision du porteur du 11/12/2026
+        (ADR-348).
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/OrganizerId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PspSecretCreate'
+      responses:
+        '201':
+          description: Secret déposé ; sa référence seule est rendue.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PspSecretStored'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /psp-configurations/{psp_config_id}:
     get:
       tags: [Organisation]
@@ -18181,6 +18237,38 @@ components:
         (intégrations directes), `PAYDUNYA` (agrégateur local) et `STRIPE` (PSP international) pour la carte.
         Ne pas confondre avec `PspProvider`, qui porte le MOYEN de paiement (`WAVE`, `ORANGE_MONEY`, `CARD`).
       enum: [WAVE, ORANGE_MONEY, PAYDUNYA, STRIPE]
+    PspSecretCreate:
+      type: object
+      required: [holder_party_id, provider, credentials]
+      additionalProperties: false
+      description: |
+        Identifiants d'un PSP à déposer dans le coffre (ADR-348). Les valeurs ne sont jamais relues ni renvoyées.
+      properties:
+        holder_party_id:
+          type: string
+          format: uuid
+        provider:
+          type: string
+          enum: [WAVE, STRIPE, PAYDUNYA]
+        credentials:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 1
+            maxLength: 1000
+          description: Champs propres au fournisseur (voir `storePspSecret`) ; tout autre champ est refusé `422`.
+        notification_secret:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    PspSecretStored:
+      type: object
+      required: [secret_ref]
+      properties:
+        secret_ref:
+          type: string
+          pattern: '^psp/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,100}$'
+          description: Référence à donner à `createPspConfiguration` ; jamais le secret.
     PspConfigurationCreate:
       type: object
       required: [method, provider, holder_party_id, secret_ref]

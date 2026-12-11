@@ -38,11 +38,20 @@
   {
     "screen": "PSP-CREATE",
     "file": "src/features/psp/create-psp-dialog.tsx",
-    "field": "secret_ref",
+    "field": "credentials",
     "nature": "texte-libre",
     "control": "libre",
-    "source": "createPspConfiguration",
-    "justification": "Référence du coffre au format psp/<uuid>/<nom>, inconnue du back-office ; motif contrôlé, jamais un secret."
+    "source": "storePspSecret",
+    "justification": "Identifiants du PSP (clé d'API, clé secrète, jeton…) propres au fournisseur, jamais listés : champs masqués, déposés dans le coffre par l'API (ADR-348), jamais répétés."
+  },
+  {
+    "screen": "PSP-CREATE",
+    "file": "src/features/psp/create-psp-dialog.tsx",
+    "field": "notification_secret",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "storePspSecret",
+    "justification": "Secret de signature du webhook du PSP (Wave, Stripe) : champ masqué, déposé dans le coffre par l'API (ADR-348), jamais répété."
   },
   {
     "screen": "PSP-CREATE",

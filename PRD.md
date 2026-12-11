@@ -954,6 +954,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (page de paiement créée puis abandonnée) ; la simulation de paiement ne vaut plus que pour les PSP simulés. Levé par
   l'hébergement AWS avec des clés de test.
 
+- **Identifiants PSP saisis dans le back-office (décision du porteur du 11/12/2026, ADR-348)** : à la création d'une
+  configuration PSP, l'administrateur du prestataire saisit les identifiants du fournisseur (et le titulaire des fonds
+  dans une liste) ; l'API les dépose dans le coffre et garde la référence. Écart de sécurité consigné (OP-N323 : transit
+  du secret, droit de création dans le coffre) ; levée par l'hébergement et la connexion du personnel.
 - **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est choisi par le
   **prestataire** pour chaque organisateur (et, au besoin, chaque événement), jamais par l'organisateur, qui ne peut plus
   imputer les frais au prestataire ni aux festivaliers de lui-même.

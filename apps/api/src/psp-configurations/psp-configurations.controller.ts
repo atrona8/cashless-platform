@@ -12,7 +12,11 @@ import {
 import { invalid, pageOf, pageRequest, requireUuid } from '../organization/platform/platform.dto';
 import { TenantAccess } from '../organization/tenant/tenant-access';
 import { PspConfigurationActions } from './psp-configuration-action';
-import { parseChangeRequest, parseCreatePspConfiguration } from './psp-configurations.dto';
+import {
+  parseChangeRequest,
+  parseCreatePspConfiguration,
+  parsePspSecretCreate,
+} from './psp-configurations.dto';
 import { PspConfigurationsService } from './psp-configurations.service';
 
 const STATUSES = ['DRAFT', 'ACTIVE', 'SUSPENDED'];
@@ -38,6 +42,22 @@ export class PspConfigurationsController {
     requireUuid(organizerId);
     const input = parseCreatePspConfiguration(body);
     return tx.run((client) => this.configs.create(client, actor, organizerId, input));
+  }
+
+  /** Dépôt des identifiants d'un PSP (ADR-348) : la réponse et le registre ne portent que la référence. */
+  @Post('organizers/:organizer_id/psp-secrets')
+  @HttpCode(201)
+  @Idempotent({ scope: 'bo:', keyUuid: true })
+  storeSecret(
+    @Req() req: Request,
+    @Param('organizer_id') organizerId: string,
+    @Body() body: unknown,
+    @IdempotentTransaction() tx: IdempotentTx,
+  ) {
+    const actor = this.access.actor(req, ['OPERATOR_ADMIN']);
+    requireUuid(organizerId);
+    const input = parsePspSecretCreate(body);
+    return tx.run((client) => this.configs.storeSecret(client, actor, organizerId, input));
   }
 
   @Get('organizers/:organizer_id/psp-configurations')

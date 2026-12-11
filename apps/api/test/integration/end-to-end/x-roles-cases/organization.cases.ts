@@ -3,6 +3,21 @@ import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
   { operationId: 'createPspConfiguration' },
+  {
+    operationId: 'storePspSecret',
+    note: 'ADR-348 : dépôt au nom de l’organisateur de la matrice (faux coffre, nom tiré au hasard à chaque appel).',
+    prepare: (fx) =>
+      Promise.resolve({
+        method: 'POST',
+        path: `/organizers/${fx.ids.organizer_id}/psp-secrets`,
+        body: {
+          holder_party_id: fx.ids.organizer_id,
+          provider: 'STRIPE',
+          credentials: { secret_key: 'sk_test_matrice' },
+          notification_secret: 'whsec_matrice',
+        },
+      }),
+  },
   { operationId: 'listPspConfigurations' },
   { operationId: 'getPspConfiguration' },
   { operationId: 'listOrganizers' },

@@ -6547,3 +6547,38 @@ Décision du porteur : 10/12/2026 ADR-341.
   `apps/back-office/test/ui/config/config.test.tsx`.
 - **Report.** `SPECIFICATION.md` §4.2, `PRD.md`, `PROMPTS-A-ENVOYER.md`.
 
+## ADR-348 — Identifiants PSP saisis dans le back-office et déposés par l'API dans le coffre
+
+- **Statut** : Acceptée par le porteur le 11/12/2026 (choix « secret saisi, coffre écrit », « pour permettre quelque
+  chose de fonctionnel »), hors mission, **écart qui affaiblit la sécurité** (secret plus exposé, droit plus large),
+  soumis avant le code (CLAUDE.md, règle 1).
+- **Contexte.** Une configuration PSP ne portait qu'une RÉFÉRENCE de coffre (`psp/<titulaire>/<nom>`), le secret étant
+  posé hors de la plateforme (console AWS, fichier du poste en démo). Aucun secret ne passait par le navigateur ni
+  par l'API.
+- **Décision.** Nouvelle opération `storePspSecret` (`POST /organizers/{organizer_id}/psp-secrets`, OPERATOR_ADMIN,
+  ajout rétrocompatible) : identifiants par fournisseur (Wave, Stripe, PayDunya ; Orange Money simulé, refusé) et secret
+  de signature des notifications ; l'API contrôle le titulaire (le prestataire ou une de ses parties, jamais la
+  plateforme), tire le nom au hasard, dépose dans le coffre (`store` du port : AWS `CreateSecret`, fichier `wx` 0600,
+  faux en mémoire) et rend la référence seule. Écriture seule : aucune lecture, aucun écrasement. Le back-office
+  enchaîne dépôt puis `createPspConfiguration` ; l'activation reste à deux personnes.
+- **Risque.** (a) Le secret transite par le navigateur, le relais du back-office et l'API (TLS ; jamais journalisé, ni
+  audité, ni gardé dans le registre d'idempotence : seule l'empreinte HMAC du corps y est) ; un poste compromis ou une
+  session volée d'OPERATOR_ADMIN peut déposer des identifiants de son choix (sans effet tant que l'activation à deux
+  n'a pas eu lieu). (b) L'API gagne le droit d'écrire dans le coffre (`secretsmanager:CreateSecret` sur `psp/*`) : une
+  API compromise peut créer des secrets (pas en lire de nouveaux, pas en remplacer). (c) Secrets orphelins si la
+  configuration n'est jamais créée (dépôt puis abandon) ; aucun nettoyage. (d) Pas de réauthentification récente exigée
+  par l'API sur cette route (comme les autres écritures du personnel, OP-N277).
+- **Raison.** Rendre la configuration PSP utilisable par le prestataire sans accès à AWS ni au poste.
+- **Mission qui le lève.** Mission d'hébergement (droits IAM limités, journal CloudTrail des dépôts, nettoyage des
+  orphelins) ; mission « connexion du personnel » pour (d). **Condition de levée.** Droit `CreateSecret` restreint et
+  audité côté AWS ; réauthentification récente exigée ; `psp.secrets` essayé et listé dans `PRODUCTION_ENABLED_SERVICES`.
+- **Test de borne.** `apps/api/test/unit/psp/psp-secret-store-write.spec.ts` (aucun coffre ne remplace, ne modifie ni ne
+  supprime un secret ; aucune réponse du contrat ne rend d'identifiants ; fichier 0600 exclusif, aucun lien symbolique),
+  `apps/api/test/integration/psp-configurations/psp-secrets.spec.ts` (secret absent de la réponse, de l'audit et du
+  registre ; titulaires ; droits).
+- **Fichiers à faire relire par une personne.** `apps/api/src/psp/file/file-psp-secret-store.ts`,
+  `apps/api/src/psp/aws/secrets-manager-store.ts`, `apps/api/src/psp-configurations/psp-configurations.service.ts`
+  (`storeSecret`), `apps/api/src/psp-configurations/psp-configurations.dto.ts` (`parsePspSecretCreate`),
+  `apps/back-office/src/features/psp/create-psp-dialog.tsx`.
+- **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`, `docs/SERVICES-EXTERNES.md` § 2.4. **Références.** OP-N323, OP-N277.
+

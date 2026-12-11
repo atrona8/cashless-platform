@@ -2,6 +2,7 @@
 import { createHmac } from 'node:crypto';
 import {
   PspSecretError,
+  type PspSecretDocument,
   type PspSecretBinding,
   type PspSecretStore,
   type PspSecrets,
@@ -95,6 +96,27 @@ export class FakePspSecretStore implements PspSecretStore {
         credentials: { ...found.credentials },
         notification: { ...found.notification },
       });
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
+  /** Dépôt (ADR-348), hors production : rangé comme `put` (identifiants FAKE), jamais d'écrasement. */
+  store(
+    binding: Omit<PspSecretBinding, 'configurationId'>,
+    document: PspSecretDocument,
+  ): Promise<void> {
+    try {
+      const { holder, name } = parseRef(binding.secretRef);
+      if (holder !== binding.holderPartyId.toLowerCase())
+        throw new PspSecretError('HOLDER_MISMATCH');
+      if (this.entries.has(`${holder}/${name}`)) throw new PspSecretError('EXISTS');
+      const key = Object.values(document.credentials)[0];
+      this.put(binding.secretRef, {
+        ...(key === undefined ? {} : { key }),
+        current: document.notification,
+      });
+      return Promise.resolve();
     } catch (error) {
       return Promise.reject(error);
     }

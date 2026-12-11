@@ -307,6 +307,7 @@ export const OPERATION_ROLES = {
   setRoyaltyContestDelay: ['PLATFORM_ADMIN'],
   setVendorPin: ['OPERATOR_ADMIN', 'MERCHANT_ADMIN'],
   setVendorStatus: ['OPERATOR_ADMIN', 'MERCHANT_ADMIN'],
+  storePspSecret: ['OPERATOR_ADMIN'],
   submitEdgeSyncBatch: ['GATEWAY'],
   submitOfflineBatch: ['DEVICE'],
   suspendDevice: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],

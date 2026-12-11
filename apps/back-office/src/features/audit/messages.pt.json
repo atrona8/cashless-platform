@@ -257,5 +257,6 @@
   "action.EDGE_GATEWAY_REVOKED": "Gateway local revogado",
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Função do gateway local alterada",
   "action.EDGE_REPLAY_CEILING": "Limite de repetição atingido",
-  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chave de instantâneo do gateway local registada"
+  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chave de instantâneo do gateway local registada",
+  "action.PSP_SECRET_STORED": "Segredo PSP guardado no cofre"
 }

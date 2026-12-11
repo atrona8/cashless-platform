@@ -257,5 +257,6 @@
   "action.EDGE_GATEWAY_REVOKED": "Passerelle locale révoquée",
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Rôle de la passerelle modifié",
   "action.EDGE_REPLAY_CEILING": "Plafond de rejeu atteint",
-  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clé d'instantané de passerelle enregistrée"
+  "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clé d'instantané de passerelle enregistrée",
+  "action.PSP_SECRET_STORED": "Secret PSP déposé dans le coffre"
 }

@@ -38,8 +38,12 @@ function missionRoutes(): Route[] {
   return Object.entries(contract.paths).flatMap(([path, operations]) =>
     (['get', 'post', 'patch'] as const)
       .filter((method) => operations[method] && MISSION_TAGS.includes(operations[method]!.tags[0]!))
-      // Configurations PSP (mission 6, WP10) : leur balayage est dans test/integration/psp-configurations/isolation.
-      .filter((method) => !/PspConfiguration|PspSelection/.test(operations[method]!.operationId))
+      // Configurations PSP (mission 6, WP10) : leur balayage est dans test/integration/psp-configurations/isolation ;
+      // dépôt des secrets (`storePspSecret`, ADR-348) : psp-configurations/psp-secrets.spec.ts (autre prestataire 404).
+      .filter(
+        (method) =>
+          !/PspConfiguration|PspSelection|PspSecret/.test(operations[method]!.operationId),
+      )
       // Mission 9b : balayage dédié (`invariants-cloture/isolation-9b.spec.ts`), liste figée.
       .filter((method) => !MISSION_9B_OPERATIONS.includes(operations[method]!.operationId))
       // Mission 11b : balayage dédié (`backoffice-isolation.spec.ts`), liste figée.

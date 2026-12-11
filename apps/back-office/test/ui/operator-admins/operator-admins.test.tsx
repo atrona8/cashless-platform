@@ -84,6 +84,15 @@ describe('administrateurs du prestataire (OPE-13)', () => {
     expect(container.querySelector('[style]')).toBeNull();
   });
 
+  it('un personnalisateur se retire comme un administrateur (bouton présent pour l’OPERATOR_ADMIN)', async () => {
+    renderWithShell(<OperatorAdminsScreen />, ADMIN);
+    expect(
+      await screen.findByRole('button', {
+        name: /Retirer le rôle Personnalisateur à Boubacar Perso/,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('filtre par rôle', async () => {
     const user = userEvent.setup();
     renderWithShell(<OperatorAdminsScreen />, ADMIN);

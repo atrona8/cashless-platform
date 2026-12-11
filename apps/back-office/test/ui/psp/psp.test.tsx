@@ -118,7 +118,7 @@ describe('distinction et remplacement', () => {
     expect(screen.getByTitle(CFG)).toHaveTextContent('00000000');
   });
 
-  it('fiche : encart de remplacement, lien pré-rempli sans la référence du secret', async () => {
+  it('fiche : encart de remplacement, lien pré-rempli sans identifiant', async () => {
     const r = await openDetail('ACTIVE');
     expect(screen.getByText('Changer cette configuration')).toBeInTheDocument();
     const href = screen
@@ -139,7 +139,8 @@ describe('distinction et remplacement', () => {
     expect(await screen.findByLabelText('Moyen de paiement')).toHaveValue('CARD');
     expect(screen.getByLabelText('Fournisseur')).toHaveValue('STRIPE');
     expect(screen.getByLabelText(/Titulaire des fonds/)).toHaveValue(HOLDER);
-    expect(screen.getByLabelText('Référence du secret')).toHaveValue('');
+    expect(screen.getByLabelText('Clé secrète Stripe')).toHaveValue('');
+    expect(screen.queryByLabelText('Référence du secret')).not.toBeInTheDocument();
     nav.search = '';
   });
 });
@@ -151,8 +152,9 @@ describe('fiche', () => {
     op.unmount();
   });
 
-  it('secret_ref affiché pour OPERATOR_ADMIN, absent sans message pour ORGANIZER_ADMIN', async () => {
+  it('référence affichée (« Secret enregistré dans le coffre ») pour OPERATOR_ADMIN, absent sans message pour ORGANIZER_ADMIN', async () => {
     const op = await openDetail('ACTIVE');
+    expect(screen.getByText('Secret enregistré dans le coffre')).toBeInTheDocument();
     expect(screen.getByText('wave-key')).toBeInTheDocument();
     expect(screen.queryByText(SECRET)).not.toBeInTheDocument(); // chemin complet jamais affiché
     op.unmount();
@@ -160,7 +162,7 @@ describe('fiche', () => {
     renderWithShell(<PspDetail pspConfigId={CFG} />, ORGANIZER);
     await screen.findByText('Version');
     expect(screen.queryByText(SECRET)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Référence du secret/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Secret enregistré dans le coffre/)).not.toBeInTheDocument();
     expect(screen.queryByText(/masqué/i)).not.toBeInTheDocument();
     expect(actionButtons()).toHaveLength(0);
   });
@@ -345,71 +347,205 @@ describe('création d’un brouillon', () => {
     await user.click(await screen.findByRole('button', { name: 'Créer un brouillon' }));
     return { user, ...r };
   }
-  const fill = async (user: ReturnType<typeof userEvent.setup>, secret = SECRET) => {
+  type User = ReturnType<typeof userEvent.setup>;
+  const SK = 'sk_live_51HzzzzSECRETKEYvalue';
+  const WHSEC = 'whsec_NOTIF_SECRET_value';
+  const SECRET_FIELDS_BY_PROVIDER: Record<string, [string, string][]> = {
+    WAVE: [
+      ["Clé d'API Wave", 'wave_sk_api'],
+      ['Secret de signature des notifications (webhook)', 'wave_whsec_notif'],
+    ],
+    STRIPE: [
+      ['Clé secrète Stripe', SK],
+      ['Secret de signature des notifications (webhook)', WHSEC],
+    ],
+    PAYDUNYA: [
+      ['Clé maître PayDunya', 'pd_master_val'],
+      ['Clé privée PayDunya', 'pd_private_val'],
+      ['Jeton PayDunya', 'pd_token_val'],
+    ],
+  };
+  const fillHolder = (user: User) =>
+    user.selectOptions(screen.getByLabelText('Titulaire des fonds'), ORG);
+  const fillSecrets = async (user: User, provider: string) => {
+    for (const [label, value] of SECRET_FIELDS_BY_PROVIDER[provider]!)
+      await user.type(screen.getByLabelText(label), value);
+  };
+  const fill = async (user: User, provider = 'WAVE') => {
     // Sélecteur du titulaire (11/12/2026) : l'organisateur lui-même.
-    await user.selectOptions(screen.getByLabelText('Titulaire des fonds'), ORG);
-    await user.type(screen.getByLabelText('Référence du secret'), secret);
+    await fillHolder(user);
+    await fillSecrets(user, provider);
+  };
+  const choose = async (user: User, method: string, provider: string) => {
+    await user.selectOptions(screen.getByLabelText('Moyen de paiement'), method);
+    await user.selectOptions(screen.getByLabelText('Fournisseur'), provider);
+  };
+  const STORED = { secret_ref: SECRET };
+  const FIXED = { is_default: false, method: 'WAVE', provider: 'WAVE', holder_party_id: ORG };
+  /** Les deux appels : `storePspSecret` rend la référence, puis `createPspConfiguration`. */
+  const bothCalls = () => {
+    post.mockImplementation((op: string) =>
+      Promise.resolve(op === 'storePspSecret' ? STORED : cfg('DRAFT')),
+    );
+  };
+  const storeCalls = () => post.mock.calls.filter((c) => c[0] === 'storePspSecret');
+  const createCalls = () => post.mock.calls.filter((c) => c[0] === 'createPspConfiguration');
+  const noSecretAnywhere = (...values: string[]) => {
+    const dump = JSON.stringify([
+      document.body.innerHTML,
+      Object.entries(localStorage),
+      Object.entries(sessionStorage),
+      window.location.href,
+    ]);
+    for (const v of values) expect(dump).not.toContain(v);
+    for (const i of Array.from(document.querySelectorAll('input')))
+      for (const v of values) expect(i.value).not.toContain(v);
   };
 
-  it('corps exact (champs du contrat seulement) puis lien vers la fiche, champ vidé', async () => {
+  it('WAVE : dépôt puis création, corps exacts, champs masqués, vidés après succès', async () => {
     const { user } = await openCreate();
-    expect(screen.getByText(/Ne saisissez jamais un secret/)).toBeVisible();
+    expect(screen.getByLabelText("Clé d'API Wave")).toHaveAttribute('type', 'password');
+    expect(screen.getByLabelText("Clé d'API Wave")).toHaveAttribute('autocomplete', 'new-password');
+    expect(screen.getByLabelText('Secret de signature des requêtes Wave (facultatif)')).toHaveValue(
+      '',
+    );
+    expect(screen.queryByLabelText('Référence du secret')).not.toBeInTheDocument();
     await fill(user);
-    post.mockResolvedValue(cfg('DRAFT'));
+    await user.type(
+      screen.getByLabelText('Secret de signature des requêtes Wave (facultatif)'),
+      'wave_sign_val',
+    );
+    bothCalls();
     await user.click(btn('Créer le brouillon'));
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
-    expect(post).toHaveBeenCalledWith(
-      'createPspConfiguration',
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(post.mock.calls[0]).toEqual([
+      'storePspSecret',
       { organizer_id: ORG },
       {
-        method: 'WAVE',
-        provider: 'WAVE',
         holder_party_id: ORG,
-        secret_ref: SECRET,
-        is_default: false,
+        provider: 'WAVE',
+        credentials: { api_key: 'wave_sk_api', request_signing_secret: 'wave_sign_val' },
+        notification_secret: 'wave_whsec_notif',
       },
       { idempotencyKey: expect.any(String) },
-    );
+    ]);
+    expect(post.mock.calls[1]).toEqual([
+      'createPspConfiguration',
+      { organizer_id: ORG },
+      { ...FIXED, secret_ref: SECRET },
+      { idempotencyKey: expect.any(String) },
+    ]);
+    expect(post.mock.calls[0]![3].idempotencyKey).not.toBe(post.mock.calls[1]![3].idempotencyKey);
     const link = await screen.findByRole('link', { name: 'Ouvrir la configuration' });
     expect(link).toHaveAttribute('href', `/fr/psp/config/${CFG}`);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.queryByDisplayValue(SECRET)).not.toBeInTheDocument();
+    expect(document.body.innerHTML).not.toContain('wave_sk_api');
   });
 
-  it('carte : fournisseurs PayDunya et Stripe seulement ; dates et défaut envoyés', async () => {
+  it('WAVE : secret de signature des requêtes facultatif, absent du corps s’il est vide', async () => {
     const { user } = await openCreate();
-    await user.selectOptions(screen.getByLabelText('Moyen de paiement'), 'CARD');
-    const provider = screen.getByLabelText('Fournisseur');
-    expect(
-      within(provider)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['PayDunya', 'Stripe']);
-    await user.selectOptions(provider, 'STRIPE');
     await fill(user);
+    bothCalls();
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(storeCalls()[0]![2].credentials).toEqual({ api_key: 'wave_sk_api' });
+  });
+
+  it('STRIPE : clé secrète et secret du webhook', async () => {
+    const { user } = await openCreate();
+    await choose(user, 'CARD', 'STRIPE');
+    await fill(user, 'STRIPE');
     await user.click(screen.getByLabelText(/Configuration par défaut/));
     await user.type(screen.getByLabelText('Valide à partir de (facultatif)'), '2026-12-10T08:00');
-    post.mockResolvedValue(cfg('DRAFT'));
+    bothCalls();
     await user.click(btn('Créer le brouillon'));
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
-    const body = post.mock.calls[0]![2];
-    expect(body).toMatchObject({ method: 'CARD', provider: 'STRIPE', is_default: true });
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(storeCalls()[0]![2]).toEqual({
+      holder_party_id: ORG,
+      provider: 'STRIPE',
+      credentials: { secret_key: SK },
+      notification_secret: WHSEC,
+    });
+    const body = createCalls()[0]![2];
+    expect(body).toMatchObject({
+      method: 'CARD',
+      provider: 'STRIPE',
+      secret_ref: SECRET,
+      is_default: true,
+    });
     expect(body.valid_from).toBe(new Date('2026-12-10T08:00').toISOString());
     expect('valid_until' in body).toBe(false);
   });
 
-  it('secret_ref hors motif (un vrai secret collé) : bloqué avant l’envoi, jamais répété', async () => {
+  it('PAYDUNYA : trois identifiants, aucun notification_secret envoyé', async () => {
     const { user } = await openCreate();
-    await fill(user, 'sk_live_51Habcdefghijklmnop');
+    await choose(user, 'CARD', 'PAYDUNYA');
+    expect(
+      screen.queryByLabelText(/Secret de signature des notifications/),
+    ).not.toBeInTheDocument();
+    await fill(user, 'PAYDUNYA');
+    bothCalls();
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    const deposit = storeCalls()[0]![2];
+    expect(deposit).toEqual({
+      holder_party_id: ORG,
+      provider: 'PAYDUNYA',
+      credentials: {
+        master_key: 'pd_master_val',
+        private_key: 'pd_private_val',
+        token: 'pd_token_val',
+      },
+    });
+    expect('notification_secret' in deposit).toBe(false);
+  });
+
+  it('carte : fournisseurs PayDunya et Stripe seulement', async () => {
+    const { user } = await openCreate();
+    await user.selectOptions(screen.getByLabelText('Moyen de paiement'), 'CARD');
+    expect(
+      within(screen.getByLabelText('Fournisseur'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['PayDunya', 'Stripe']);
+  });
+
+  it('ORANGE_MONEY : aucun champ secret, note, aucun dépôt, référence de démonstration', async () => {
+    const { user } = await openCreate();
+    await choose(user, 'ORANGE_MONEY', 'ORANGE_MONEY');
+    expect(screen.getByText('Orange Money est simulé : aucun identifiant à saisir.')).toBeVisible();
+    expect(document.querySelectorAll('input[type="password"]')).toHaveLength(0);
+    await fillHolder(user);
+    post.mockResolvedValue(cfg('DRAFT'));
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(storeCalls()).toHaveLength(0);
+    expect(post).toHaveBeenCalledWith(
+      'createPspConfiguration',
+      { organizer_id: ORG },
+      {
+        method: 'ORANGE_MONEY',
+        provider: 'ORANGE_MONEY',
+        holder_party_id: ORG,
+        secret_ref: `psp/${ORG}/demo-om`,
+        is_default: false,
+      },
+      { idempotencyKey: expect.any(String) },
+    );
+  });
+
+  it('identifiant obligatoire manquant : bloqué avant tout appel', async () => {
+    const { user } = await openCreate();
+    await fillHolder(user);
+    await user.type(screen.getByLabelText("Clé d'API Wave"), 'wave_sk_api');
     await user.click(btn('Créer le brouillon'));
     expect(post).not.toHaveBeenCalled();
-    expect(await screen.findByText(/La référence doit avoir la forme/)).toBeVisible();
-    expect(document.body.textContent).not.toContain('sk_live');
+    expect(await screen.findByText('Ce champ est obligatoire.')).toBeVisible();
   });
 
   it('titulaire non choisi : bloqué avant l’envoi', async () => {
     const { user } = await openCreate();
-    await user.type(screen.getByLabelText('Référence du secret'), SECRET);
+    await fillSecrets(user, 'WAVE');
     await user.click(btn('Créer le brouillon'));
     expect(post).not.toHaveBeenCalled();
     expect(await screen.findByText('Choisissez le titulaire des fonds.')).toBeVisible();
@@ -453,39 +589,138 @@ describe('création d’un brouillon', () => {
     ).toHaveValue(THIRD);
   });
 
-  it('422 de l’API : texte fixe sous secret_ref (valeur non répétée) et champ vidé', async () => {
+  it('dépôt réussi puis création refusée : nouvel essai sans second dépôt', async () => {
+    const { user } = await openCreate();
+    await fill(user);
+    post.mockImplementation((op: string) =>
+      op === 'storePspSecret'
+        ? Promise.resolve(STORED)
+        : Promise.reject(
+            new ApiFailure({
+              status: 422,
+              code: 'VALIDATION_FAILED',
+              fieldErrors: [{ pointer: '/valid_until', message: 'x' }],
+            }),
+          ),
+    );
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    await screen.findByRole('alert');
+    // Les identifiants saisis sont toujours là : la personne corrige la date et réessaie.
+    expect(screen.getByLabelText("Clé d'API Wave")).toHaveValue('wave_sk_api');
+    bothCalls();
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(3));
+    expect(storeCalls()).toHaveLength(1);
+    expect(createCalls()).toHaveLength(2);
+    expect(createCalls()[1]![2].secret_ref).toBe(SECRET);
+    // Refus définitif de la création : nouvelle clé pour le second essai.
+    expect(createCalls()[1]![3].idempotencyKey).not.toBe(createCalls()[0]![3].idempotencyKey);
+  });
+
+  it('identifiant modifié après un dépôt : nouveau dépôt sous une nouvelle clé', async () => {
+    const { user } = await openCreate();
+    await fill(user);
+    post.mockImplementation((op: string) =>
+      op === 'storePspSecret'
+        ? Promise.resolve(STORED)
+        : Promise.reject(new ApiFailure({ status: 0, code: 'NETWORK_ERROR' })),
+    );
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    await user.type(screen.getByLabelText("Clé d'API Wave"), 'X');
+    bothCalls();
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(4));
+    expect(storeCalls()).toHaveLength(2);
+    expect(storeCalls()[1]![3].idempotencyKey).not.toBe(storeCalls()[0]![3].idempotencyKey);
+    expect(storeCalls()[1]![2].credentials.api_key).toBe('wave_sk_apiX');
+  });
+
+  it('secrets absents du DOM, du stockage et de l’URL après succès, et après fermeture/réouverture', async () => {
+    const { user } = await openCreate();
+    await fill(user);
+    noSecretAnywhere(); // contrôle de l'aide : rien à chercher
+    bothCalls();
+    await user.click(btn('Créer le brouillon'));
+    await screen.findByRole('link', { name: 'Ouvrir la configuration' });
+    noSecretAnywhere('wave_sk_api', 'wave_whsec_notif');
+    // Fermeture avec saisie en cours, puis réouverture.
+    await user.click(screen.getByRole('button', { name: 'Créer un brouillon' }));
+    await user.type(screen.getByLabelText("Clé d'API Wave"), 'wave_sk_second');
+    await user.click(btn('Annuler'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    noSecretAnywhere('wave_sk_second');
+    await user.click(screen.getByRole('button', { name: 'Créer un brouillon' }));
+    expect(screen.getByLabelText("Clé d'API Wave")).toHaveValue('');
+    noSecretAnywhere('wave_sk_second');
+  });
+
+  it('503 du dépôt : message du coffre indisponible, aucune création, secrets gardés', async () => {
+    const { user } = await openCreate();
+    await fill(user);
+    post.mockRejectedValue(new ApiFailure({ status: 503, code: 'SERVICE_UNAVAILABLE' }));
+    await user.click(btn('Créer le brouillon'));
+    await screen.findByRole('alert');
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(createCalls()).toHaveLength(0);
+    expect(document.body.textContent).not.toContain('wave_sk_api');
+    expect(screen.getByLabelText("Clé d'API Wave")).toHaveValue('wave_sk_api');
+  });
+
+  it('422 du dépôt : texte fixe sous le champ, valeur non répétée, champ vidé', async () => {
     const { user } = await openCreate();
     await fill(user);
     post.mockRejectedValue(
       new ApiFailure({
         status: 422,
         code: 'VALIDATION_FAILED',
-        fieldErrors: [{ pointer: '/secret_ref', message: `ressemble à un secret: ${SECRET}` }],
+        fieldErrors: [
+          { pointer: '/credentials/api_key', message: 'invalide : wave_sk_api (trop court)' },
+        ],
       }),
     );
     await user.click(btn('Créer le brouillon'));
-    expect(await screen.findByText(/Cette valeur est refusée/)).toBeVisible();
-    expect(screen.queryByText(/ressemble à un secret/)).not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText('Référence du secret')).toHaveValue(''));
+    expect(await screen.findByText(/refusée par le coffre/)).toBeVisible();
+    expect(document.body.textContent).not.toContain('invalide :');
+    expect(document.body.textContent).not.toContain('wave_sk_api');
+    await waitFor(() => expect(screen.getByLabelText("Clé d'API Wave")).toHaveValue(''));
+    expect(createCalls()).toHaveLength(0);
+  });
+
+  it('409 du dépôt (référence prise) : nouvelle clé au nouvel essai', async () => {
+    const { user } = await openCreate();
+    await fill(user);
+    post.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
+    await user.click(btn('Créer le brouillon'));
+    await screen.findByRole('alert');
+    bothCalls();
+    await user.click(btn('Créer le brouillon'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(3));
+    expect(storeCalls()[1]![3].idempotencyKey).not.toBe(storeCalls()[0]![3].idempotencyKey);
   });
 
   it('422 sur le fournisseur : sous le bon champ', async () => {
     const { user } = await openCreate();
     await fill(user);
-    post.mockRejectedValue(
-      new ApiFailure({
-        status: 422,
-        code: 'VALIDATION_FAILED',
-        fieldErrors: [{ pointer: '/provider', message: 'x' }],
-      }),
+    bothCalls();
+    post.mockImplementation((op: string) =>
+      op === 'storePspSecret'
+        ? Promise.resolve(STORED)
+        : Promise.reject(
+            new ApiFailure({
+              status: 422,
+              code: 'VALIDATION_FAILED',
+              fieldErrors: [{ pointer: '/provider', message: 'x' }],
+            }),
+          ),
     );
     await user.click(btn('Créer le brouillon'));
     expect(await screen.findByText(/pas compatible avec ce moyen/)).toBeVisible();
   });
 
-  it('rejeu : même clé ; REAUTH_REQUIRED : reprise avec le même corps', async () => {
-    const user0 = await openCreate();
-    const { user } = user0;
+  it('rejeu : même clé ; REAUTH_REQUIRED : reprise avec les mêmes corps', async () => {
+    const { user } = await openCreate();
     const opened = jest.spyOn(window, 'open').mockReturnValue(null);
     await fill(user);
     post.mockRejectedValueOnce(NETWORK());
@@ -494,12 +729,14 @@ describe('création d’un brouillon', () => {
     post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
     await user.click(btn('Créer le brouillon'));
     expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
-    post.mockResolvedValueOnce(cfg('DRAFT'));
+    bothCalls();
     reauthDone();
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(3));
-    const keys = post.mock.calls.map((c) => c[3].idempotencyKey);
-    expect(new Set(keys).size).toBe(1);
-    expect(post.mock.calls[2]![2]).toEqual(post.mock.calls[0]![2]);
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(4));
+    const stores = storeCalls();
+    expect(stores).toHaveLength(3);
+    expect(new Set(stores.map((c) => c[3].idempotencyKey)).size).toBe(1);
+    expect(stores[2]![2]).toEqual(stores[0]![2]);
+    expect(createCalls()).toHaveLength(1);
     opened.mockRestore();
   });
 
@@ -517,7 +754,7 @@ describe('création d’un brouillon', () => {
     await user.click(await screen.findByRole('button', { name: 'Create a draft' }));
     await user.click(screen.getByRole('button', { name: 'Create the draft' }));
     expect(await screen.findByText('Choose the funds holder.')).toBeVisible();
-    expect(screen.getByText(/Never type a secret/)).toBeVisible();
+    expect(screen.getByText(/Enter the PSP credentials/)).toBeVisible();
   });
 });
 

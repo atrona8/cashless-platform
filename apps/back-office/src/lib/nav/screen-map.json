@@ -1259,6 +1259,7 @@
       "listPspConfigurations",
       "listOrganizers",
       "createPspConfiguration",
+      "storePspSecret",
       "listApprovalRequests"
     ],
     "manques": [],

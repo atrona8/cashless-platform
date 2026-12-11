@@ -304,6 +304,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du prestataire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
 | OP-N321 | Démo locale : **Stripe et Wave réels avec les clés de production de Xaamga Ticket** (coffre fichier `~/.cashless-secrets/coffre-psp`, hors dépôt) sur l'API de démo exposée par ngrok : un compte de démo peut aller jusqu'au paiement réel (ADR-345) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Démo sur AWS avec des clés de test, ou fin de la démo locale ; tests : `provider-modes.spec.ts`, `psp-dev-simulation-real-adapter.spec.ts` |
 | OP-N322 | Comptes du personnel créés par le back-office (ADR-346) : **compte de service Keycloak `manage-users` sur tout le royaume**, secret en variable d'environnement ; mot de passe provisoire montré une fois et remis à la main ; création sans plafond par les administrateurs d'organisateur ou de prestataire ; aucun essai réel consigné (`identity.keycloak-admin` refusé en production) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Coffre et permissions fines limitées au groupe du personnel, invitation (mission E, hébergement) ; test : `staff-accounts.spec.ts` (unitaire et intégration) |
+| OP-N323 | Identifiants PSP saisis dans le back-office et déposés par l'API dans le coffre (ADR-348) : **le secret transite par le navigateur et l'API**, l'API **gagne le droit de créer des secrets** (`CreateSecret` sur `psp/*`), secrets orphelins sans nettoyage, pas de réauthentification récente exigée | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Droit IAM restreint et audité, nettoyage des orphelins, réauthentification (hébergement, connexion du personnel) ; test : `psp-secret-store-write.spec.ts`, `psp-secrets.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4806,3 +4807,18 @@ Décrit par **ADR-346**. **Écart de sécurité accepté par le porteur le 10/12
 - **Fichiers à faire relire par une personne** : voir ADR-346. Levé par : relecture avant la fusion de la PR.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : connexion du personnel, hébergement).
+
+### OP-N323 — Identifiants PSP saisis dans le back-office (11 décembre 2026)
+
+Décrit par **ADR-348**. **Écart de sécurité accepté par le porteur le 11/12/2026** (secret plus exposé, droit plus large).
+
+- **Transit.** Les identifiants passent par le navigateur, le relais et l'API ; ni journal, ni audit (référence seule), ni
+  registre d'idempotence (empreinte HMAC du corps seulement).
+- **Droit du coffre.** L'API crée des secrets (`CreateSecret` sur `psp/*`, fichier exclusif en démo), sans jamais en
+  remplacer ni en relire par cette voie ; borne : `apps/api/test/unit/psp/psp-secret-store-write.spec.ts`.
+- **Orphelins.** Un dépôt sans configuration créée reste dans le coffre (aucun nettoyage).
+- **Réauthentification.** Non exigée par l'API sur cette route (même écart que OP-N277).
+- **Fichiers à faire relire par une personne** : voir ADR-348. Levé par : relecture avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : hébergement, connexion du personnel).
+

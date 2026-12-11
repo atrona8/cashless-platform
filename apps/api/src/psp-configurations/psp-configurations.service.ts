@@ -3,16 +3,20 @@
 //
 // A RELIRE PAR UNE PERSONNE : `toDto` (dto) et ce fichier décident qui voit `secret_ref`. Jamais par `SELECT *`
 // ni par colonne : seule `psp_configuration_secret_ref(id)` le lit (WP05), et seulement pour l'OPERATOR_ADMIN.
-import { Injectable } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
+import { Inject, Injectable } from '@nestjs/common';
 import { AuditService, type AuditContext } from '../audit/audit.service';
 import type { TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
 import type { Role } from '../identity/principal';
 import { notFound } from '../organization/platform/platform.dto';
 import { scopesHeld, type TenantActor } from '../organization/tenant/tenant-access';
+import { PspSecretError, type PspSecretStore } from '../psp/psp-secret-store.port';
+import { PSP_SECRET_STORE } from '../psp/psp.tokens';
 import {
   CONFIG_COLUMNS,
   toDto,
+  type PspSecretCreate,
   type PspConfigurationCreate,
   type PspConfigurationDto,
   type PspConfigurationRow,
@@ -40,7 +44,64 @@ export async function isPlatformParty(client: TxClient, partyId: string): Promis
 
 @Injectable()
 export class PspConfigurationsService {
-  constructor(private readonly audit: AuditService) {}
+  constructor(
+    private readonly audit: AuditService,
+    @Inject(PSP_SECRET_STORE) private readonly secrets: PspSecretStore,
+  ) {}
+
+  /**
+   * Dépôt des identifiants d'un PSP (ADR-348) : titulaire = le prestataire ou une de ses parties (jamais la plateforme),
+   * nom tiré au hasard, secret jamais relu ni rendu ; l'audit ne porte que la référence. Le dépôt est fait avant la
+   * fin de la transaction : si elle échoue ensuite, le secret reste orphelin (aucune configuration ne le vise).
+   */
+  async storeSecret(
+    client: TxClient,
+    actor: TenantActor,
+    organizerId: string,
+    input: PspSecretCreate,
+  ): Promise<{ secret_ref: string }> {
+    await this.assertOrganizer(client, actor, organizerId);
+    if (await isPlatformParty(client, input.holder_party_id))
+      throw new ProblemException('FORBIDDEN', {
+        detail: 'Les secrets au titulaire de la plateforme ne se déposent pas ici.',
+      });
+    const { rows } = await client.query(
+      `SELECT 1 FROM party WHERE id = $1 AND (id = $2 OR operator_id = $2)`,
+      [input.holder_party_id, actor.operatorId],
+    );
+    if (!rows[0]) throw notFound();
+    const name = `${input.provider.toLowerCase()}-${randomBytes(6).toString('hex')}`;
+    const secretRef = `psp/${input.holder_party_id.toLowerCase()}/${name}`;
+    if (this.secrets.store === undefined)
+      throw new ProblemException('SERVICE_UNAVAILABLE', { detail: 'Coffre sans dépôt.' });
+    try {
+      await this.secrets.store(
+        { holderPartyId: input.holder_party_id.toLowerCase(), secretRef, provider: input.provider },
+        {
+          provider: input.provider,
+          credentials: input.credentials,
+          notification: input.notification,
+        },
+      );
+    } catch (error) {
+      if (error instanceof PspSecretError && error.code === 'EXISTS')
+        throw new ProblemException('CONFLICT_STATE', { status: 409 });
+      throw new ProblemException('SERVICE_UNAVAILABLE');
+    }
+    await this.audit.record(client, {
+      ...actor.audit,
+      operatorId: actor.operatorId,
+      action: 'PSP_SECRET_STORED',
+      objectType: 'psp_secret',
+      // Référence et fournisseur seulement : jamais une valeur.
+      after: {
+        secret_ref: secretRef,
+        provider: input.provider,
+        holder_party_id: input.holder_party_id,
+      },
+    });
+    return { secret_ref: secretRef };
+  }
 
   /** Organisateur du prestataire de la transaction (RLS) ; autre prestataire ou inconnu : `404`. */
   async assertOrganizer(client: TxClient, actor: TenantActor, organizerId: string): Promise<void> {
