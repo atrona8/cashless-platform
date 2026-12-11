@@ -231,11 +231,7 @@
     "route": "/[locale]/platform/identity",
     "operations": ["getPlatformIdentitySettings", "getOperatorSmsAccount"],
     "manques": [],
-    "nav": {
-      "group": "main",
-      "order": 5,
-      "profiles": ["PLT"]
-    }
+    "nav": null
   },
   {
     "id": "PLT-10",
