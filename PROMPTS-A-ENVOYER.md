@@ -1950,6 +1950,12 @@ vendeurs et le catalogue : la mission les ajoute.
 > Xaamga Ticket, coffre fichier hors dépôt), essais de connexion sans paiement ; route de simulation limitée aux PSP simulés.
 > Mission héritière : hébergement AWS de la démo, qui doit revenir à des clés de test et retirer les clés de production du poste.
 
+## Hors mission — Qui paie les frais PSP : le prestataire, pour chaque organisateur (décision du porteur du 11/12/2026)
+
+> Relevé en recette (prestataire au niveau organisateur : « aucun réglage à ajouter »). `psp_fee_bearer` passe à
+> `OPERATOR_ADMIN` (ADR-347) ; message du back-office qui nomme le rôle qui choisit les réglages restants. Branche
+> `fix/frais-psp-prestataire`, sans changement du contrat.
+
 ## Hors mission — Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026)
 
 > Le porteur a demandé de ne pas ouvrir de mission Spec Kitty (« pas besoin de mission pour aller plus vite ») : travail

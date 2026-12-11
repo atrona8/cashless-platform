@@ -954,6 +954,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (page de paiement créée puis abandonnée) ; la simulation de paiement ne vaut plus que pour les PSP simulés. Levé par
   l'hébergement AWS avec des clés de test.
 
+- **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est choisi par le
+  **prestataire** pour chaque organisateur (et, au besoin, chaque événement), jamais par l'organisateur, qui ne peut plus
+  imputer les frais au prestataire ni aux festivaliers de lui-même.
 - **Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026, hors mission, « pour aller
   plus vite »)** : un administrateur (plateforme, prestataire, organisateur) crée le compte de connexion d'une personne
   depuis « Personnel » (nom, e-mail ou téléphone), sans passer par la console Keycloak ni saisir `iss`/`sub`. L'API crée le

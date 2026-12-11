@@ -91,7 +91,7 @@ describe('catalogue des réglages', () => {
     expect(settingOf('funds_holder')?.default).toBeUndefined();
   });
 
-  it('qui règle quoi : terminaux, synchronisation, cartes et autre numéro au prestataire ; le reste à l’organisateur', () => {
+  it('qui règle quoi : terminaux, synchronisation, cartes, frais PSP et autre numéro au prestataire ; le reste à l’organisateur', () => {
     const operatorKeys = [
       'tap_replay_window_seconds',
       'sync_deadline_hours',
@@ -104,6 +104,8 @@ describe('catalogue des réglages', () => {
       'reconcile_sync_seconds',
       'heartbeat_seconds',
       'local_retention_days',
+      // ADR-347 : qui paie les frais PSP, choisi par le prestataire pour chaque organisateur.
+      'psp_fee_bearer',
     ];
     const organizerKeys = [
       'name',
@@ -116,7 +118,6 @@ describe('catalogue des réglages', () => {
       'reversal_window_minutes',
       'funds_holder',
       'spend_order',
-      'psp_fee_bearer',
     ];
     for (const key of operatorKeys)
       expect([key, regulatingRole(settingOf(key)!, 'EVENT')]).toEqual([key, 'OPERATOR_ADMIN']);

@@ -98,24 +98,51 @@ describe('configuration', () => {
     expect(screen.getByText(/Défaut : Promotionnel d'abord/)).toBeInTheDocument();
   });
 
-  it('niveau organisateur : exactement spend_order, psp_fee_bearer et wallet_scope sont proposés', async () => {
+  const addOptions = () =>
+    within(screen.getByRole('listbox', { name: 'Ajouter un réglage' }))
+      .queryAllByRole('option')
+      .map((o) => o.textContent ?? '');
+
+  it('niveau organisateur : l’organisateur se voit proposer spend_order et wallet_scope, pas les frais PSP (ADR-347)', async () => {
     serve({ organizer: {} });
     renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
       roles: ['ORGANIZER_ADMIN'],
     });
     await screen.findByText(/Version en vigueur : 3/);
     await userEvent.click(field('Ajouter un réglage'));
-    const names = within(screen.getByRole('listbox', { name: 'Ajouter un réglage' }))
-      .getAllByRole('option')
-      .map((o) => o.textContent ?? '');
-    expect(names).toHaveLength(3);
-    for (const label of [
-      'Portée du portefeuille',
-      'Ordre de dépense',
-      'Qui supporte les frais du PSP',
-    ]) {
+    const names = addOptions();
+    expect(names).toHaveLength(2);
+    for (const label of ['Portée du portefeuille', 'Ordre de dépense']) {
       expect(names.some((n) => n.startsWith(label))).toBe(true);
     }
+    expect(names.some((n) => n.startsWith('Qui supporte les frais du PSP'))).toBe(false);
+  });
+
+  it('niveau organisateur : le prestataire choisit qui paie les frais PSP de cet organisateur (ADR-347)', async () => {
+    serve({ organizer: {} });
+    renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
+      roles: ['OPERATOR_ADMIN'],
+    });
+    await screen.findByText(/Version en vigueur : 3/);
+    await userEvent.click(field('Ajouter un réglage'));
+    const names = addOptions();
+    expect(names).toHaveLength(1);
+    expect(names[0]!.startsWith('Qui supporte les frais du PSP')).toBe(true);
+  });
+
+  it('plus rien à ajouter pour soi : le message nomme le rôle qui choisit le reste, jamais « aucun réglage »', async () => {
+    serve({ organizer: { spend_order: 'PAID_FIRST', wallet_scope: 'EVENT' } });
+    renderWithShell(<ConfigLevel level="organizer" organizerId={ORG} />, {
+      roles: ['ORGANIZER_ADMIN'],
+    });
+    await screen.findByText(/Version en vigueur : 3/);
+    await userEvent.click(field('Ajouter un réglage'));
+    expect(
+      await screen.findByText(
+        "Les réglages restants de ce niveau sont choisis par l'administrateur du prestataire.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Aucun réglage à ajouter à ce niveau.')).toBeNull();
   });
 
   it('niveau prestataire : quatre clés admises ; les clés déjà présentes sont exclues', async () => {

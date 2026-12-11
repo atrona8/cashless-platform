@@ -162,11 +162,14 @@ const DEFINITIONS: readonly SettingDefinition[] = [
       default: 'PROMO_FIRST',
     },
   ),
+  // Qui paie les frais PSP : choisi par le PRESTATAIRE pour chaque organisateur (et, au besoin, chaque événement),
+  // jamais par l'organisateur (décision du porteur du 11/12/2026, ADR-347 : un organisateur ne peut plus imputer les
+  // frais au prestataire ni aux festivaliers de lui-même).
   setting(
     'psp_fee_bearer',
     ['OPERATOR', 'ORGANIZER', 'EVENT'],
     oneOf('ORGANIZER', 'OPERATOR', 'CUSTOMER'),
-    'ORGANIZER_ADMIN',
+    'OPERATOR_ADMIN',
     {
       default: 'ORGANIZER',
     },

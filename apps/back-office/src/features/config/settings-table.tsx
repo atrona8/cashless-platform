@@ -69,8 +69,13 @@ export function SettingsTable({
   const patch = (id: number, p: Partial<Row>) =>
     onChange(rows.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const present = new Set(rows.map((r) => r.key));
-  const addable: ComboboxOption[] = entriesForLevel(level)
-    .filter((e) => !present.has(e.key) && roles.has(regulatingRole(e, level)))
+  const remaining = entriesForLevel(level).filter((e) => !present.has(e.key));
+  // Réglages restants que d'autres rôles choisissent (« qui règle quoi ») : les nommer plutôt que dire « aucun ».
+  const othersOnly = [
+    ...new Set(remaining.map((e) => regulatingRole(e, level)).filter((r) => !roles.has(r))),
+  ];
+  const addable: ComboboxOption[] = remaining
+    .filter((e) => roles.has(regulatingRole(e, level)))
     .map((e) => ({
       value: e.key,
       label: t(`setting.${e.key}.label`),
@@ -103,7 +108,13 @@ export function SettingsTable({
             label={t('action.add')}
             options={addable}
             value={null}
-            emptyText={t('add.none')}
+            emptyText={
+              othersOnly.length > 0
+                ? t('add.othersOnly', {
+                    roles: othersOnly.map((r) => t(`add.role.${r}`)).join(', '),
+                  })
+                : t('add.none')
+            }
             placeholder={t('add.placeholder')}
             onChange={(key) => {
               const e = key ? catalogEntry(key) : undefined;

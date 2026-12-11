@@ -197,7 +197,12 @@ export async function createApiConfigFixture(
   );
   // Réglages de cascade du scénario, posés au niveau de l'organisateur : le niveau plateforme, commun à toutes les
   // suites, ne doit pas décider de l'ordre de dépense ni du payeur des frais de paiement de ce festival.
+  // L'ordre de dépense est réglé par l'organisateur, le payeur des frais PSP par le prestataire (ADR-347) : la
+  // seconde version recopie la première (contenu complet du niveau).
   await created(organizerAdmin, `/operators/${op}/organizers/${org}/config-versions`, {
+    settings: { spend_order: config.spendOrder },
+  });
+  await created(operatorAdmin, `/operators/${op}/organizers/${org}/config-versions`, {
     settings: { spend_order: config.spendOrder, psp_fee_bearer: config.pspFeeBearer },
   });
   const merchants = {} as Record<MerchantKey, string>;

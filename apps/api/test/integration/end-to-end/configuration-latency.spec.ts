@@ -149,7 +149,7 @@ describe('latence des routes de configuration', () => {
     expect(
       (
         await write('post', `/organizers/${ids.organizer}/config-versions`, {
-          settings: { psp_fee_bearer: 'ORGANIZER' },
+          settings: { spend_order: 'PROMO_FIRST' },
         })()
       ).status,
     ).toBe(201);
@@ -188,7 +188,8 @@ describe('latence des routes de configuration', () => {
           samples.push(
             await timed(
               write('post', `/organizers/${ids.organizer}/config-versions`, {
-                settings: { psp_fee_bearer: written % 2 ? 'ORGANIZER' : 'CUSTOMER' },
+                // Clé de l'organisateur (`psp_fee_bearer` est au prestataire depuis ADR-347).
+                settings: { spend_order: written % 2 ? 'PROMO_FIRST' : 'PAID_FIRST' },
               }),
               201,
             ),
