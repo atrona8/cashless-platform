@@ -60,5 +60,21 @@
   "grant.pick.error": "The list could not be read; enter the scope identifier.",
   "grant.pick.manual": "Enter the identifier by hand",
   "grant.pick.fromList": "Choose from the list",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "new.account.intro": "Enter the name and an email or a phone: the sign-in account is created for you, with a temporary password.",
+  "new.account.confirm": "Create the account",
+  "new.advanced.show": "Person already registered on the identity server",
+  "new.advanced.hide": "Create a sign-in account from the email or phone",
+  "new.advanced.intro": "Advanced option: the person already exists on the identity server; enter the issuer and subject of their token.",
+  "new.account.created": "Account created: {name}.",
+  "new.account.once": "Shown only once: pass this information to the person through a secure channel. They must change the password at first sign-in. Closing without passing it on loses it.",
+  "new.account.login": "Sign-in identifier",
+  "new.account.password": "Temporary password",
+  "new.account.copy": "Copy",
+  "new.account.copy.login": "Copy the identifier",
+  "new.account.copy.password": "Copy the password",
+  "new.account.copied": "Copied.",
+  "new.account.copyFailed": "Copy failed: copy it by hand.",
+  "new.account.conflict": "An account already exists with this email or phone.",
+  "new.account.unavailable": "Identity server unavailable, try again in a moment. Nothing was created."
 }
