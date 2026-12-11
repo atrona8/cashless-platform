@@ -6,6 +6,7 @@ import {
   bffHttp,
   bffPost,
   navigation,
+  resetLoginRedirectForTests,
 } from '@/lib/api/bff-client';
 
 let seen: InternalAxiosRequestConfig | undefined;
@@ -22,6 +23,7 @@ function answer(status: number, data: unknown, headers: Record<string, string> =
 
 beforeEach(() => {
   seen = undefined;
+  resetLoginRedirectForTests();
   window.history.pushState({}, '', '/fr/events?page=2');
 });
 
@@ -103,6 +105,31 @@ describe('bff-client', () => {
       `/fr/login?returnTo=${encodeURIComponent('/fr/events?page=2')}`,
     );
     expect(settled).toBe(false);
+    assign.mockRestore();
+  });
+
+  it('401 SESSION_EXPIRED sur plusieurs appels simultanés : un seul renvoi vers la connexion', async () => {
+    const assign = jest.spyOn(navigation, 'assign').mockImplementation(() => undefined);
+    answer(401, { code: 'SESSION_EXPIRED' });
+    void bffGet('listEvents');
+    void bffGet('listEvents');
+    void bffPost('listEvents', {}, {});
+    await new Promise((r) => setTimeout(r, 20));
+    expect(assign).toHaveBeenCalledTimes(1);
+    assign.mockRestore();
+  });
+
+  it('page restaurée du cache après un renvoi : un nouveau renvoi est possible', async () => {
+    const assign = jest.spyOn(navigation, 'assign').mockImplementation(() => undefined);
+    answer(401, { code: 'SESSION_EXPIRED' });
+    void bffGet('listEvents');
+    await new Promise((r) => setTimeout(r, 20));
+    const restored = new Event('pageshow') as Event & { persisted: boolean };
+    Object.defineProperty(restored, 'persisted', { value: true });
+    window.dispatchEvent(restored);
+    void bffGet('listEvents');
+    await new Promise((r) => setTimeout(r, 20));
+    expect(assign).toHaveBeenCalledTimes(2);
     assign.mockRestore();
   });
 

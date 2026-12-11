@@ -59,6 +59,29 @@ export const navigation = {
   },
 };
 
+// Un seul renvoi vers la connexion par onglet : plusieurs appels en parallèle qui reçoivent 401 ouvriraient sinon
+// chacun une connexion en cours côté serveur (20 au plus par adresse, 10 min : un onglet bloquait les autres
+// navigateurs de la machine). Page restaurée du cache (retour arrière depuis Keycloak) : le renvoi redevient possible.
+let loginRedirectStarted = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) loginRedirectStarted = false;
+  });
+}
+
+/** Renvoie vers la connexion en revenant ensuite à la page courante ; sans effet si un renvoi est déjà parti. */
+export function redirectToLogin(locale: string): void {
+  if (loginRedirectStarted) return;
+  loginRedirectStarted = true;
+  const { pathname, search } = window.location;
+  navigation.assign(`/${locale}/login?returnTo=${encodeURIComponent(pathname + search)}`);
+}
+
+/** Tests seulement : un nouveau renvoi redevient possible. */
+export function resetLoginRedirectForTests(): void {
+  loginRedirectStarted = false;
+}
+
 function currentLocale(): ApiLocale {
   const m = LOCALE_PREFIX_STRICT.exec(window.location.pathname);
   return m?.[1] === 'en' ? 'en' : 'fr';
@@ -113,10 +136,7 @@ async function run<T>(request: Promise<AxiosResponse<T>>): Promise<T> {
   } catch (err) {
     const failure = toFailure(err);
     if (failure.status === 401 && failure.code === 'SESSION_EXPIRED') {
-      const { pathname, search } = window.location;
-      navigation.assign(
-        `/${currentLocale()}/login?returnTo=${encodeURIComponent(pathname + search)}`,
-      );
+      redirectToLogin(currentLocale());
       // L'écran ne montre pas d'erreur : la navigation emporte la page.
       return new Promise<T>(() => undefined);
     }
