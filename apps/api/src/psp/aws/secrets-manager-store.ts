@@ -2,10 +2,15 @@
 // `psp/<holder_party_id>/<nom>`, valeur JSON `{ provider, credentials, notification, previous_valid_until }`.
 // Aucun secret, aucune référence ni aucun détenteur attendu dans un message ou un journal ; les valeurs ne vivent
 // que dans `Secret`. Les identifiants AWS viennent de la chaîne par défaut du SDK (rôle du processus).
-import { GetSecretValueCommand, type SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
+import {
+  CreateSecretCommand,
+  GetSecretValueCommand,
+  type SecretsManagerClient,
+} from '@aws-sdk/client-secrets-manager';
 import { Logger } from '@nestjs/common';
 import {
   PspSecretError,
+  type PspSecretDocument,
   type PspCredentials,
   type PspSecretBinding,
   type PspSecretStore,
@@ -172,6 +177,28 @@ export class AwsSecretsManagerStore implements PspSecretStore {
       secrets,
     });
     return this.copy(secrets);
+  }
+
+  /**
+   * Dépôt (ADR-348) : `CreateSecret` seul : aucune nouvelle valeur posée sur un secret existant. Droit IAM
+   * `secretsmanager:CreateSecret` limité au préfixe `psp/*` (à poser par la mission d'hébergement).
+   */
+  async store(
+    binding: Omit<PspSecretBinding, 'configurationId'>,
+    document: PspSecretDocument,
+  ): Promise<void> {
+    assertRefBelongsToHolder({ ...binding, configurationId: '' });
+    try {
+      await this.client.send(
+        new CreateSecretCommand({
+          Name: binding.secretRef,
+          SecretString: JSON.stringify(document),
+        }),
+      );
+    } catch (error) {
+      const name = isObject(error) ? error.name : undefined;
+      throw new PspSecretError(name === 'ResourceExistsException' ? 'EXISTS' : 'UNAVAILABLE');
+    }
   }
 
   private copy(secrets: PspSecrets): PspSecrets {

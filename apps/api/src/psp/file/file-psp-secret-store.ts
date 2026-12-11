@@ -4,10 +4,11 @@
 // Une référence sans fichier retombe sur le faux coffre (références `demo-*` des fournisseurs simulés).
 // `isFake = true` : la garde de production refuse ce coffre (aucun faux en production) ; `loadConfig` et
 // `createPspSecretStore` le refusent déjà avant. Aucune valeur lue n'est journalisée ni reprise dans une erreur.
-import { lstat, readFile, realpath } from 'node:fs/promises';
+import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import {
   PspSecretError,
+  type PspSecretDocument,
   type PspSecretBinding,
   type PspSecretStore,
   type PspSecrets,
@@ -54,5 +55,30 @@ export class FilePspSecretStore implements PspSecretStore {
       // Pas de version précédente dans un fichier : le secret de notification courant seul.
       notification: { current, previous: null, previousValidUntil: null },
     };
+  }
+
+  /**
+   * Dépôt (ADR-348) : `<dossier>/<détenteur>/<nom>.json`, dossier 0700 et fichier 0600, création exclusive (`wx` :
+   * jamais d'écrasement), aucun lien symbolique, chemin réel sous le dossier du coffre.
+   */
+  async store(
+    binding: Omit<PspSecretBinding, 'configurationId'>,
+    document: PspSecretDocument,
+  ): Promise<void> {
+    assertRefBelongsToHolder({ ...binding, configurationId: '' });
+    const [, holder, ...name] = binding.secretRef.split('/');
+    const folder = join(this.directory, holder!);
+    const file = join(folder, `${name.join('/')}.json`);
+    try {
+      await mkdir(folder, { recursive: true, mode: 0o700 });
+      if ((await lstat(folder)).isSymbolicLink()) throw new PspSecretError('REF_INVALID');
+      const root = await realpath(this.directory);
+      if (!(await realpath(folder)).startsWith(root + sep)) throw new PspSecretError('REF_INVALID');
+      await writeFile(file, JSON.stringify(document, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    } catch (error) {
+      if (error instanceof PspSecretError) throw error;
+      if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new PspSecretError('EXISTS');
+      throw new PspSecretError('UNAVAILABLE');
+    }
   }
 }

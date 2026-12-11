@@ -186,3 +186,84 @@ export function parseChangeRequest(raw: unknown): ChangeRequestInput {
     throw unprocessable('compliance_ref : référence de conformité de 1 à 200 caractères requise.');
   return { status, compliance_ref: ref.trim() };
 }
+
+// ------------------------------------------------------------------ Dépôt d'un secret (ADR-348)
+
+/** Champs de `credentials` par fournisseur : obligatoires, puis facultatifs. Tout autre champ est refusé. */
+export const SECRET_FIELDS: Readonly<
+  Record<
+    'WAVE' | 'STRIPE' | 'PAYDUNYA',
+    { required: readonly string[]; optional: readonly string[] }
+  >
+> = {
+  WAVE: { required: ['api_key'], optional: ['request_signing_secret'] },
+  STRIPE: { required: ['secret_key'], optional: [] },
+  PAYDUNYA: { required: ['master_key', 'private_key', 'token'], optional: [] },
+};
+
+export interface PspSecretCreate {
+  holder_party_id: string;
+  provider: 'WAVE' | 'STRIPE' | 'PAYDUNYA';
+  credentials: Record<string, string>;
+  /** PayDunya : la clé maître (signature des notifications) ; sinon le secret saisi. */
+  notification: string;
+}
+
+const SECRET_BODY_FIELDS = new Set([
+  'holder_party_id',
+  'provider',
+  'credentials',
+  'notification_secret',
+]);
+const secretValue = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 1000 && value.trim() === value;
+
+/** Corps de `storePspSecret`. Les messages nomment le CHAMP, jamais la valeur (un secret). */
+export function parsePspSecretCreate(raw: unknown): PspSecretCreate {
+  const body = objectBody(raw);
+  for (const key of Object.keys(body))
+    if (!SECRET_BODY_FIELDS.has(key)) throw unprocessable(`${key} : champ inconnu.`);
+  if (!isUuid(body.holder_party_id)) throw unprocessable('holder_party_id : identifiant attendu.');
+  const provider = body.provider;
+  if (provider === 'ORANGE_MONEY')
+    throw unprocessable(
+      "provider : Orange Money n'a pas d'adaptateur réel, aucun secret à déposer.",
+    );
+  if (provider !== 'WAVE' && provider !== 'STRIPE' && provider !== 'PAYDUNYA')
+    throw unprocessable('provider : WAVE, STRIPE ou PAYDUNYA attendu.');
+  const raw_credentials = body.credentials;
+  if (
+    typeof raw_credentials !== 'object' ||
+    raw_credentials === null ||
+    Array.isArray(raw_credentials)
+  )
+    throw unprocessable('credentials : objet attendu.');
+  const fields = SECRET_FIELDS[provider];
+  const credentials: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw_credentials as Record<string, unknown>)) {
+    if (!fields.required.includes(key) && !fields.optional.includes(key))
+      throw unprocessable(`credentials.${key} : champ inconnu pour ${provider}.`);
+    if (value === null || value === '') continue;
+    if (!secretValue(value))
+      throw unprocessable(`credentials.${key} : texte de 1 à 1000 caractères, sans espace autour.`);
+    credentials[key] = value;
+  }
+  for (const key of fields.required)
+    if (credentials[key] === undefined) throw unprocessable(`credentials.${key} : obligatoire.`);
+  const notification = body.notification_secret;
+  if (provider === 'PAYDUNYA') {
+    if (notification !== undefined && notification !== null)
+      throw unprocessable(
+        'notification_secret : interdit pour PAYDUNYA (la clé maître signe les notifications).',
+      );
+    return {
+      holder_party_id: body.holder_party_id,
+      provider,
+      credentials,
+      notification: credentials.master_key!,
+    };
+  }
+  if (!secretValue(notification))
+    throw unprocessable('notification_secret : obligatoire, texte de 1 à 1000 caractères.');
+  return { holder_party_id: body.holder_party_id, provider, credentials, notification };
+}
