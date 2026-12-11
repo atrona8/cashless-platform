@@ -20,6 +20,7 @@ services:
       # Valeurs substituées dans realm-cashless.json (${...}) : aucun secret n'est écrit dans le royaume.
       CASHLESS_BO_CLIENT_SECRET: ${CASHLESS_BO_CLIENT_SECRET:?voir .env.example}
       CASHLESS_DEMO_PASSWORD: ${CASHLESS_DEMO_PASSWORD:?voir .env.example}
+      CASHLESS_STAFF_ADMIN_CLIENT_SECRET: ${CASHLESS_STAFF_ADMIN_CLIENT_SECRET:?voir .env.example}
     volumes:
       - ./realm-cashless.json:/opt/keycloak/data/import/realm-cashless.json:ro
       - ./themes/cashless:/opt/keycloak/themes/cashless:ro
