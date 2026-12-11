@@ -1950,6 +1950,12 @@ vendeurs et le catalogue : la mission les ajoute.
 > Xaamga Ticket, coffre fichier hors dépôt), essais de connexion sans paiement ; route de simulation limitée aux PSP simulés.
 > Mission héritière : hébergement AWS de la démo, qui doit revenir à des clés de test et retirer les clés de production du poste.
 
+## Hors mission — Configuration de l'organisateur réglée par le prestataire (décision du porteur du 11/12/2026)
+
+> Toutes les clés du niveau organisateur passent au prestataire (ADR-349, prolonge ADR-347) ; `createOrganizerConfigVersion`
+> réservé à `OPERATOR_ADMIN` (contrat). Niveau événement inchangé, au choix du porteur. Branche
+> `fix/config-organisateur-prestataire`.
+
 ## Hors mission — Identifiants PSP saisis dans le back-office (décision du porteur du 11/12/2026)
 
 > Le porteur a choisi « secret saisi, coffre écrit » pour rendre la configuration PSP fonctionnelle : `storePspSecret`

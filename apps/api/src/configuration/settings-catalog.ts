@@ -202,12 +202,13 @@ export function eventColumnKeys(): SettingDefinition[] {
 }
 
 /**
- * Rôle qui règle une clé à un niveau : la plateforme et le prestataire règlent leur propre niveau ; en dessous,
- * le rôle désigné par le catalogue.
+ * Rôle qui règle une clé à un niveau : la plateforme règle son niveau ; le PRESTATAIRE règle le sien ET celui de chacun
+ * de ses organisateurs (décision du porteur du 11/12/2026, ADR-349 : l'organisateur ne règle plus sa configuration) ;
+ * à l'événement, le rôle désigné par le catalogue.
  */
 export function regulatingRole(definition: SettingDefinition, level: ConfigLevel): SettingRole {
   if (level === 'PLATFORM') return 'PLATFORM_ADMIN';
-  if (level === 'OPERATOR') return 'OPERATOR_ADMIN';
+  if (level === 'OPERATOR' || level === 'ORGANIZER') return 'OPERATOR_ADMIN';
   return definition.setBy;
 }
 

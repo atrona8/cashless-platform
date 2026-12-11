@@ -36,5 +36,19 @@ export function withoutStaffAccounts(spec: Obj): Obj {
     if (!(name in schemas)) throw new Error(`withoutStaffAccounts : schéma ${name} introuvable`);
     delete schemas[name];
   }
+  // ADR-349 : `createOrganizerConfigVersion` réservé au prestataire ; on RESTAURE ses rôles et sa description d'origine.
+  const op = (paths['/operators/{operator_id}/organizers/{organizer_id}/config-versions'] as Obj)
+    ?.post as Obj | undefined;
+  if (!op || JSON.stringify(op['x-roles']) !== JSON.stringify(['OPERATOR_ADMIN']))
+    throw new Error('withoutStaffAccounts : createOrganizerConfigVersion inattendu');
+  op['x-roles'] = ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'];
+  op.description = ORGANIZER_CONFIG_DESCRIPTION_BEFORE;
   return copy;
 }
+
+/** Description de `createOrganizerConfigVersion` avant ADR-349 (texte exact de main). */
+const ORGANIZER_CONFIG_DESCRIPTION_BEFORE =
+  "Crée la version suivante du niveau `ORGANIZER` (contenu complet). Chaque clé n'est acceptée que du rôle qui la\n" +
+  "règle (catalogue des réglages) : clé d'un autre rôle modifiée : `403 FORBIDDEN`, rien n'est écrit. Hors bornes\n" +
+  ': `422 VALIDATION_FAILED` (`violations`). Journalisé (`CONFIG_VERSION_CREATED`). Rôles : `OPERATOR_ADMIN`,\n' +
+  '`ORGANIZER_ADMIN` de cet organisateur.\n';

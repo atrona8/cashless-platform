@@ -228,6 +228,11 @@ Le **profil de législation** (`jurisdiction_profile`, par pays et versionné) f
 
 Chaque transaction DOIT enregistrer la version de configuration qui a servi à la calculer (paramètre `p_config_version` de `post_transaction`, stocké dans `journal_transaction.config_version_id`) ; chaque ligne de frais DOIT enregistrer sa règle (champ `fee_rule_id` de la ligne, stocké dans `posting.fee_rule_id`).
 
+**Qui règle chaque niveau (décisions du porteur du 11/12/2026, ADR-347 et ADR-349)** : la plateforme règle son niveau ;
+le **prestataire** règle le sien **et celui de chacun de ses organisateurs**, toutes clés comprises (l'organisateur lit sa
+configuration, il ne la publie pas) ; à l'événement, chaque clé est réglée par le rôle que désigne le catalogue (les
+paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le prestataire ; les autres par l'organisateur).
+
 ### 4.2 Paramètres
 
 | Paramètre | Niveau | Valeurs | Défaut | Effet |

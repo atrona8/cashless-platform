@@ -133,11 +133,16 @@ describe('catalogue des réglages', () => {
     ).toEqual([...operatorKeys].sort());
   });
 
-  it('chaque niveau supérieur est réglé par son propre rôle', () => {
+  it('plateforme : son administrateur ; prestataire ET organisateur : le prestataire, pour toute clé (ADR-349)', () => {
     const spendOrder = settingOf('spend_order')!;
     expect(regulatingRole(spendOrder, 'PLATFORM')).toBe('PLATFORM_ADMIN');
     expect(regulatingRole(spendOrder, 'OPERATOR')).toBe('OPERATOR_ADMIN');
-    expect(regulatingRole(spendOrder, 'ORGANIZER')).toBe('ORGANIZER_ADMIN');
+    // Toutes les clés du niveau organisateur, quel que soit le rôle désigné à l'événement.
+    for (const key of ['spend_order', 'wallet_scope', 'psp_fee_bearer'])
+      expect(regulatingRole(settingOf(key)!, 'ORGANIZER')).toBe('OPERATOR_ADMIN');
+    // À l'événement, le catalogue décide toujours (l'organisateur garde ses clés : décision du 11/12/2026).
+    expect(regulatingRole(spendOrder, 'EVENT')).toBe('ORGANIZER_ADMIN');
+    expect(regulatingRole(settingOf('wallet_scope')!, 'EVENT')).toBe('ORGANIZER_ADMIN');
     expect(settingOf('cash_refund_single_max_cap')?.levels).toEqual(['OPERATOR']);
     expect(settingOf('cash_refund_single_max')?.cappedBy).toBe('cash_refund_single_max_cap');
   });

@@ -6582,3 +6582,23 @@ Décision du porteur : 10/12/2026 ADR-341.
   `apps/back-office/src/features/psp/create-psp-dialog.tsx`.
 - **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`, `docs/SERVICES-EXTERNES.md` § 2.4. **Références.** OP-N323, OP-N277.
 
+## ADR-349 — La configuration du niveau organisateur est réglée par le prestataire seul
+
+- **Statut** : Acceptée par le porteur le 11/12/2026 (« pour les configurations du prestataire et des orga, tout doit être
+  contrôlé uniquement par le prestataire »), hors mission. Prolonge ADR-347 (frais PSP) à toutes les clés du niveau.
+- **Décision.** `regulatingRole` rend `OPERATOR_ADMIN` aux niveaux `OPERATOR` **et** `ORGANIZER`, pour toute clé (API et
+  copie du back-office) ; `createOrganizerConfigVersion` n'admet plus que `OPERATOR_ADMIN` (`x-roles` et description du
+  contrat mis à jour, référence de stabilité ré-épinglée). L'`ORGANIZER_ADMIN` garde la lecture
+  (`listOrganizerConfigVersions`) ; le back-office lui montre ce niveau en lecture seule.
+- **Hors décision.** Le niveau **événement** ne change pas (choix du porteur du même jour) : l'organisateur y règle encore
+  compte festivalier, modes d'activation, bracelet perdu, remboursement en espèces maximal (dans le plafond du
+  prestataire), délai d'annulation, ordre de dépense et portée du portefeuille ; le prestataire, les réglages des terminaux
+  et des cartes, et les frais PSP.
+- **Effet sur les droits.** Resserrement pour l'organisateur ; aucun droit nouveau pour le prestataire hors de son
+  périmètre (il publiait déjà ce niveau pour ses propres clés). Les versions déjà publiées par des organisateurs restent
+  valables.
+- **Tests.** `apps/api/test/unit/configuration/settings-catalog.spec.ts`, `apps/api/test/integration/organization/tenant.spec.ts`
+  (organisateur : lecture oui, publication 403 ; prestataire : toutes les clés), matrice `x-roles`,
+  `apps/back-office/test/ui/config/config.test.tsx`.
+- **Report.** `SPECIFICATION.md` §4.1, `PRD.md`, `PROMPTS-A-ENVOYER.md`.
+

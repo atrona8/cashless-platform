@@ -954,6 +954,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (page de paiement créée puis abandonnée) ; la simulation de paiement ne vaut plus que pour les PSP simulés. Levé par
   l'hébergement AWS avec des clés de test.
 
+- **Configuration de l'organisateur réglée par le prestataire (décision du porteur du 11/12/2026, ADR-349)** : toutes les
+  clés du niveau organisateur sont publiées par le prestataire ; l'organisateur les consulte. Le niveau événement ne change
+  pas (l'organisateur y garde ses réglages de festival).
 - **Identifiants PSP saisis dans le back-office (décision du porteur du 11/12/2026, ADR-348)** : à la création d'une
   configuration PSP, l'administrateur du prestataire saisit les identifiants du fournisseur (et le titulaire des fonds
   dans une liste) ; l'API les dépose dans le coffre et garde la référence. Écart de sécurité consigné (OP-N323 : transit

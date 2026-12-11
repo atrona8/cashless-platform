@@ -119,9 +119,9 @@
       "note": "ORGANIZER_READERS (l.49)"
     },
     "createOrganizerConfigVersion": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
-      "source": "apps/api/src/organization/tenant/tenant.controller.ts:207",
-      "note": "TenantAccess.actor"
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/organization/tenant/tenant.controller.ts:208",
+      "note": "TenantAccess.actor ; ADR-349 : le prestataire seul"
     },
     "listOrganizerContracts": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
