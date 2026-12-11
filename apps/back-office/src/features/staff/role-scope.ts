@@ -8,6 +8,7 @@ const OPERATOR_ADMIN_GRANTS: Record<string, readonly GrantableScope[]> = {
   SUPERVISOR: ['ORGANIZER', 'EVENT'],
   CASHIER: ['ORGANIZER', 'EVENT'],
   MERCHANT_ADMIN: ['MERCHANT'],
+  PERSONALIZER: ['OPERATOR'],
 };
 const ORGANIZER_ADMIN_GRANTS: Record<string, readonly GrantableScope[]> = {
   SUPERVISOR: ['ORGANIZER', 'EVENT'],

@@ -28,6 +28,22 @@ export function useStaff(): StaffValue {
   return value;
 }
 
+/**
+ * Prestataire choisi par la plateforme (son profil n'en a pas) : tout ce qui est dessous lit `operatorId` comme
+ * s'il venait du profil. L'API reste l'arbitre des droits.
+ */
+export function StaffOperatorScope({
+  operatorId,
+  children,
+}: {
+  operatorId: string;
+  children: ReactNode;
+}) {
+  const base = useStaff();
+  const value = useMemo(() => ({ ...base, operatorId }), [base, operatorId]);
+  return <StaffContext.Provider value={value}>{children}</StaffContext.Provider>;
+}
+
 /** Version qui ne lève pas : pour `ErrorBanner`, utilisable aussi hors du gabarit du personnel. */
 export function useStaffOptional(): StaffValue | null {
   return useContext(StaffContext);
