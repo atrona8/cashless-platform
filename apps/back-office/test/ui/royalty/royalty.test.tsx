@@ -191,6 +191,24 @@ test('délai par prestataire : lecture, « provisoire », écriture', async () =
   expect(await screen.findByText('Délai enregistré.')).toBeInTheDocument();
 });
 
+test('délai provisoire sans date (« porteur du projet », valeur réelle de l’API) : aucune erreur, qui confirme affiché', async () => {
+  routeGet(mockGet, {
+    listRoyaltyLines: page([]),
+    listOperators: page([{ operator_id: OP_ID, legal_name: 'Prestataire A' }]),
+    getRoyaltyContestDelay: {
+      operator_id: OP_ID,
+      days: 15,
+      provisional: true,
+      confirm_by: 'porteur du projet',
+    },
+  });
+  renderWithShell(<PlatformRoyaltyScreen />, { roles: ['PLATFORM_ADMIN'] });
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Prestataire' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Prestataire A' }));
+  expect(await screen.findByText(/Délai actuel : 15 jours/)).toBeInTheDocument();
+  expect(screen.getByText(/À confirmer par : porteur du projet/)).toBeInTheDocument();
+});
+
 test('délai hors 1-90 : aucun appel', async () => {
   routeGet(mockGet, {
     listRoyaltyLines: page([]),

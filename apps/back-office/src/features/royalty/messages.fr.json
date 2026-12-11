@@ -67,6 +67,7 @@
   "delay.provisional": "provisoire",
   "delay.confirmed": "confirmé",
   "delay.confirmBy": "À confirmer avant le {date}",
+  "delay.confirmByWho": "À confirmer par : {who}",
   "delay.saved": "Délai enregistré.",
   "delay.invalid": "Entrez un nombre entier de 1 à 90.",
   "combo.empty": "Aucun choix disponible."
