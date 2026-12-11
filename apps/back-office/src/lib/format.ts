@@ -61,7 +61,11 @@ function partsOf(date: Date, options: Intl.DateTimeFormatOptions, locale: Locale
  * UTC → fuseau de l'événement : « 4 déc., 10:12 » (« 4 Dec, 10:12 »), avec l'année si elle diffère de
  * l'année courante dans ce fuseau. Sans fuseau : celui du navigateur, avec son nom court affiché.
  */
+/** Vrai si la chaîne se lit comme une date (une date invalide fait lever `Intl.DateTimeFormat.format`). */
+export const isDate = (value: string): boolean => !Number.isNaN(new Date(value).getTime());
+
 export function formatDateTime(iso: string, timeZone: string | undefined, locale: Locale): string {
+  if (!isDate(iso)) return iso;
   const date = new Date(iso);
   const tz = timeZone ? { timeZone } : {};
   const p = partsOf(
@@ -84,7 +88,9 @@ export function formatDateTime(iso: string, timeZone: string | undefined, locale
 }
 
 /** Date longue : « 4 décembre 2026 » (« 4 December 2026 »). */
+/** Date seule ; une valeur qui n'est pas une date est rendue telle quelle (jamais d'exception d'affichage). */
 export function formatDate(iso: string, timeZone: string | undefined, locale: Locale): string {
+  if (!isDate(iso)) return iso;
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     year: 'numeric',
     month: 'long',

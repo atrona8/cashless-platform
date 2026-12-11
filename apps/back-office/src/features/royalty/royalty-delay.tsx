@@ -16,7 +16,7 @@ import { bffGet, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
-import { formatDate } from '@/lib/format';
+import { formatDate, isDate } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { royaltyMessages } from './messages';
@@ -110,7 +110,12 @@ function DelayForm({ operatorId }: { operatorId: string }) {
             {t(delay.provisional ? 'delay.provisional' : 'delay.confirmed')}
           </Badge>
           {delay.provisional && delay.confirm_by
-            ? ` · ${t('delay.confirmBy', { date: formatDate(delay.confirm_by, 'UTC', locale) })}`
+            ? ` · ${
+                // L'API rend aujourd'hui « porteur du projet » (qui confirme) et non une date : écart au contrat.
+                isDate(delay.confirm_by)
+                  ? t('delay.confirmBy', { date: formatDate(delay.confirm_by, 'UTC', locale) })
+                  : t('delay.confirmByWho', { who: delay.confirm_by })
+              }`
             : ''}
         </p>
       ) : null}
