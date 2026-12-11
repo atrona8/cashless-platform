@@ -55,7 +55,9 @@ function missionRoutes(): Route[] {
       // cas d'isolement sont dans `backoffice-isolation-cases/` (personnel) et les balayages du terminal (`DEVICE`).
       .filter((method) => !MISSION_14I_OPERATIONS.includes(operations[method]!.operationId))
       // Mission 14m : dix-neuf opérations ajoutées (ADR-332), liste figée ; preuves dédiées (cas `*-14m`, matrice `x-roles`).
-      .filter((method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId))
+      .filter(
+        (method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId),
+      )
       .map((method) => ({ method, path, operationId: operations[method]!.operationId })),
   );
 }
@@ -125,7 +127,7 @@ describe('balayage d’isolation des routes de configuration', () => {
     createOperatorConfigVersion: () => ({ settings: { spend_order: 'PAID_FIRST' } }),
     createOrganizer: () => ({ legal_name: INTRUS }),
     updateOrganizer: () => ({ legal_name: INTRUS }),
-    createOrganizerConfigVersion: () => ({ settings: { psp_fee_bearer: 'CUSTOMER' } }),
+    createOrganizerConfigVersion: () => ({ settings: { spend_order: 'PAID_FIRST' } }),
     createOrganizerContract: () => ({
       valid_from: '2026-01-01T00:00:00Z',
       offline_loss_bearer: 'OPERATOR',

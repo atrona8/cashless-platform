@@ -503,9 +503,9 @@ describe('organisation d’un prestataire', () => {
       ).toEqual(before);
     });
 
-    it('organisateur : réglé par son ORGANIZER_ADMIN ; un autre organisateur ou le prestataire : 403', async () => {
+    it('organisateur : réglé par son ORGANIZER_ADMIN ; un autre organisateur ou le prestataire : 403 ; frais PSP : le prestataire seul (ADR-347)', async () => {
       const created = await post(organizerAdmin, `${A()}/organizers/${ids.a1}/config-versions`, {
-        settings: { psp_fee_bearer: 'CUSTOMER', wallet_scope: 'EVENT' },
+        settings: { spend_order: 'PAID_FIRST', wallet_scope: 'EVENT' },
       });
       expect(created.status).toBe(201);
       expect(created.body).toMatchObject({
@@ -520,7 +520,7 @@ describe('organisation d’un prestataire', () => {
       expect(
         (
           await post(otherOrganizerAdmin, `${A()}/organizers/${ids.a1}/config-versions`, {
-            settings: { psp_fee_bearer: 'OPERATOR' },
+            settings: { spend_order: 'PROMO_FIRST' },
           })
         ).status,
       ).toBe(403);
@@ -528,12 +528,41 @@ describe('organisation d’un prestataire', () => {
       expect(
         (
           await post(adminA, `${A()}/organizers/${ids.a1}/config-versions`, {
-            settings: { psp_fee_bearer: 'OPERATOR', wallet_scope: 'EVENT' },
+            settings: { wallet_scope: 'EVENT' },
           })
         ).status,
       ).toBe(403);
+      // ADR-347 : l'organisateur ne choisit jamais qui paie les frais PSP, ni seul ni avec une de ses clés.
+      for (const settings of [
+        { psp_fee_bearer: 'OPERATOR' },
+        { psp_fee_bearer: 'CUSTOMER' },
+        { psp_fee_bearer: 'ORGANIZER', spend_order: 'PAID_FIRST' },
+      ])
+        expect(
+          (await post(organizerAdmin, `${A()}/organizers/${ids.a1}/config-versions`, { settings }))
+            .status,
+        ).toBe(403);
+      // Le prestataire le choisit pour cet organisateur, en recopiant les clés de l'organisateur (contenu complet) :
+      // les omettre reviendrait à les retirer, ce qui ne lui appartient pas.
+      expect(
+        (
+          await post(adminA, `${A()}/organizers/${ids.a1}/config-versions`, {
+            settings: { psp_fee_bearer: 'ORGANIZER' },
+          })
+        ).status,
+      ).toBe(403);
+      const bearer = await post(adminA, `${A()}/organizers/${ids.a1}/config-versions`, {
+        settings: { spend_order: 'PAID_FIRST', wallet_scope: 'EVENT', psp_fee_bearer: 'CUSTOMER' },
+      });
+      expect(bearer.status).toBe(201);
+      expect(bearer.body).toMatchObject({ scope_type: 'ORGANIZER', scope_id: ids.a1, version: 2 });
+      // Le payeur des frais posé par le prestataire est recopié tel quel (le retirer serait le modifier : 403).
       const scope = await post(organizerAdmin, `${A()}/organizers/${ids.a1}/config-versions`, {
-        settings: { wallet_scope: 'ORGANIZER' },
+        settings: {
+          spend_order: 'PAID_FIRST',
+          psp_fee_bearer: 'CUSTOMER',
+          wallet_scope: 'ORGANIZER',
+        },
       });
       expect(scope.status).toBe(422);
       expect(problem(scope).detail).toContain('wallet_scope');

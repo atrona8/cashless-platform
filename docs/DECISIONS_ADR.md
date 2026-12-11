@@ -6524,3 +6524,26 @@ Décision du porteur : 10/12/2026 ADR-341.
   `tools/keycloak/realm-cashless.json` (droits du compte de service),
   `apps/back-office/src/features/staff/new-member-dialog.tsx` (affichage et copie du mot de passe).
 - **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`. **Références.** OP-N322, OP-N171, OP-N277.
+
+## ADR-347 — Qui paie les frais PSP : choisi par le prestataire pour chaque organisateur
+
+- **Statut** : Acceptée par le porteur le 11/12/2026 (« le prestataire choisit pour chaque orga »), hors mission.
+- **Contexte.** `psp_fee_bearer` (SPECIFICATION §4.2) était réglé par `ORGANIZER_ADMIN` aux niveaux organisateur et
+  événement, sans borne : un organisateur pouvait imputer seul les frais PSP au prestataire (`OPERATOR`, compte
+  `L-OPE-FPSP`) ou aux festivaliers (`CUSTOMER`). La spécification ne disait pas qui décide ; le code avait tranché sans
+  ADR. Relevé par le porteur dans le back-office (niveau organisateur vu par le prestataire : « aucun réglage »).
+- **Décision.** `psp_fee_bearer` est réglé par **`OPERATOR_ADMIN`** à tous ses niveaux (prestataire, organisateur,
+  événement) : `apps/api/src/configuration/settings-catalog.ts` et sa copie du back-office. Aucun changement du contrat :
+  le prestataire publie déjà les versions de configuration d'un organisateur (`createOrganizerConfigVersion`) et les
+  réglages prestataire d'un événement (`EVENT_OPERATOR_SETTINGS_CHANGE`). Chaque version portant le contenu complet du
+  niveau, chacun recopie les clés de l'autre sans les changer (seules les clés modifiées sont contrôlées).
+- **Effet sur les droits.** L'organisateur perd ce réglage (resserrement) ; le prestataire le gagne aux niveaux
+  organisateur et événement. Les versions déjà écrites par des organisateurs restent valables ; les modifier exige le
+  prestataire.
+- **Back-office.** Quand il ne reste à un niveau que des réglages d'un autre rôle, « Ajouter un réglage » nomme ce rôle au
+  lieu d'afficher « Aucun réglage à ajouter ».
+- **Tests.** `apps/api/test/unit/configuration/settings-catalog.spec.ts` (qui règle quoi),
+  `apps/api/test/integration/organization/tenant.spec.ts` (organisateur refusé, prestataire admis, contenu complet),
+  `apps/back-office/test/ui/config/config.test.tsx`.
+- **Report.** `SPECIFICATION.md` §4.2, `PRD.md`, `PROMPTS-A-ENVOYER.md`.
+

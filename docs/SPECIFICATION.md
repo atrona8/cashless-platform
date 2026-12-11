@@ -244,7 +244,7 @@ Chaque transaction DOIT enregistrer la version de configuration qui a servi à l
 | `sync_deadline_hours` | Événement (prestataire) | Heures, 1 à 720 | 72 | Date limite de synchronisation = fin de l'événement (`ends_at`, à défaut passage en `CLOSING`) + ce délai (`event_sync_deadline`, ADR-73, §12.1) |
 | `card_topup_daily_max_per_card` | Événement (prestataire) | Montant | 100 000 | Recharge par carte : plafond par carte et par jour (ADR-77, §11.1) |
 | `card_alert_cards_per_wallet` | Événement (prestataire) | Nombre, 2 à 20 | 3 | Alerte `CARD_VELOCITY` à partir de ce nombre de cartes sur un portefeuille (ADR-77) |
-| `psp_fee_bearer` | Événement | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
+| `psp_fee_bearer` | Événement ; **choisi par le prestataire** pour chaque organisateur (et, au besoin, chaque événement), jamais par l'organisateur (ADR-347) | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
 | `breakage_destination` | Législation | `ORGANIZER`, `OPERATOR`, `LEGAL_ACCOUNT` | Selon le profil | Destination de la casse. `ORGANIZER` ou `OPERATOR` : partage selon le contrat ; `LEGAL_ACCOUNT` : compte `L-LEGAL-CASSE` ; `NONE` est retirée (ADR-302, ADR-309) : refusée par la base ; une ligne existante reste lisible |
 | `inactivity_breakage_days` | Organisateur (si `wallet_scope = ORGANIZER`) | Jours | Aucun | Casse des portefeuilles durables inactifs |
 | `offline_policy` | Organisateur, événement, terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne |

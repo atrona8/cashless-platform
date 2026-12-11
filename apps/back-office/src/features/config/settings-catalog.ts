@@ -82,7 +82,7 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
     'psp_fee_bearer',
     ['OPERATOR', 'ORGANIZER', 'EVENT'],
     oneOf('ORGANIZER', 'OPERATOR', 'CUSTOMER'),
-    ORG,
+    OPE,
     {
       default: 'ORGANIZER',
     },
