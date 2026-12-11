@@ -1,0 +1,20 @@
+{
+  "change_mode": "bulk_edit",
+  "coordination_branch": "kitty/mission-guichet-deux-detenteurs-01M9K9KD",
+  "created_at": "2026-12-11T19:34:39.562726+00:00",
+  "flattened": false,
+  "friendly_name": "Guichet : moyen Autre et fermeture de caisse par moyen (SPEC 2.0, mission C)",
+  "mid8": "01M9K9KD",
+  "mission_id": "01M9K9KDJJX4J6N7XDVXYATZZC",
+  "mission_number": null,
+  "mission_slug": "guichet-deux-detenteurs-01M9K9KD",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Mission C de la SPEC 2.0 : après la mission J (plateforme émettrice et détentrice des fonds, dette du guichet), le guichet accepte, en plus des espèces, les paiements reçus hors du système sur les comptes du détenteur du guichet, avec preuve et validation selon le montant, une fermeture de caisse qui arrête chaque moyen et un rapprochement avec les relevés.",
+  "purpose_tldr": "Le caissier du guichet vend des UV payées hors du système (Wave, Orange Money, TPE, virement) et ferme sa caisse moyen par moyen.",
+  "slug": "guichet-deux-detenteurs-01M9K9KD",
+  "target_branch": "feat/guichet-deux-detenteurs",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-11T21:17:39.117239+00:00"
+}

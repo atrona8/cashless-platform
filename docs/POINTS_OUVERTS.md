@@ -305,6 +305,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N321 | Démo locale : **Stripe et Wave réels avec les clés de production de Xaamga Ticket** (coffre fichier `~/.cashless-secrets/coffre-psp`, hors dépôt) sur l'API de démo exposée par ngrok : un compte de démo peut aller jusqu'au paiement réel (ADR-345) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Démo sur AWS avec des clés de test, ou fin de la démo locale ; tests : `provider-modes.spec.ts`, `psp-dev-simulation-real-adapter.spec.ts` |
 | OP-N322 | Comptes du personnel créés par le back-office (ADR-346) : **compte de service Keycloak `manage-users` sur tout le royaume**, secret en variable d'environnement ; mot de passe provisoire montré une fois et remis à la main ; création sans plafond par les administrateurs d'organisateur ou de prestataire ; aucun essai réel consigné (`identity.keycloak-admin` refusé en production) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Coffre et permissions fines limitées au groupe du personnel, invitation (mission E, hébergement) ; test : `staff-accounts.spec.ts` (unitaire et intégration) |
 | OP-N323 | Identifiants PSP saisis dans le back-office et déposés par l'API dans le coffre (ADR-348) : **le secret transite par le navigateur et l'API**, l'API **gagne le droit de créer des secrets** (`CreateSecret` sur `psp/*`), secrets orphelins sans nettoyage, pas de réauthentification récente exigée | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Droit IAM restreint et audité, nettoyage des orphelins, réauthentification (hébergement, connexion du personnel) ; test : `psp-secret-store-write.spec.ts`, `psp-secrets.spec.ts` |
+| OP-N324 | Mission C : **clé de chiffrement des photos de reçus « Autre » dans la configuration du processus public** (`RECEIPT_KEYRING`, ADR-352), comme les IBAN ; quiconque lit cette configuration et la base lit les photos | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Mission d'hébergement : clé tenue par le KMS ; tests de borne : lecture réservée à `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, démarrage refusé en production sans anneau |
+| OP-N325 | Mission C : **photo d'un achat « Autre » jamais rapproché ni passé en perte gardée sans limite** (la preuve d'un écart ouvert n'est pas effacée, ADR-352) | Non | **Oui** (donnée personnelle sans durée maximale) | Porteur, avec le juriste : durée maximale de garde ; puis borne codée |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4822,3 +4824,17 @@ Décrit par **ADR-348**. **Écart de sécurité accepté par le porteur le 11/12
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : hébergement, connexion du personnel).
 
+
+
+### OP-N324 — Clé des photos de reçus « Autre » dans la configuration du processus (11 décembre 2026)
+
+Décrit par **ADR-352** (mission C, `guichet-deux-detenteurs-01M9K9KD`). **Écart de sécurité accepté par le porteur le
+11/12/2026** (secret plus exposé). Photos chiffrées en base par l'API, anneau `RECEIPT_KEYRING` dans la configuration
+du processus public. Levé par la mission d'hébergement (clé au KMS). Tests de borne : lecture réservée aux deux rôles,
+démarrage refusé en production sans anneau, aucun octet de photo dans les journaux. Fichiers à faire relire par une
+personne : `apps/api/src/receipts/receipt-vault.ts`, configuration de l'anneau.
+
+### OP-N325 — Photo d'un achat « Autre » jamais rapproché (11 décembre 2026)
+
+La photo n'est effacée que 90 jours après le rapprochement ou la perte confirmée ; un achat resté en écart garde sa
+photo sans limite (ADR-352). À trancher par le porteur avec le juriste : durée maximale, puis borne codée.

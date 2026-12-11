@@ -1,0 +1,52 @@
+# Mission C (guichet-deux-detenteurs-01M9K9KD) : retrait de l'opération `createCashTopup`, remplacée par
+# `createDeskTopup` (moyen CASH). Décision du porteur du 11/12/2026 (DM-01M9K9N1C7V2V3CK1S5DA5XDX3), retrait
+# autorisé par ADR-307. Inventaire du 11/12/2026 : 66 fichiers.
+target:
+  term: createCashTopup
+  replacement: createDeskTopup
+  operation: rename
+
+categories:
+  code_symbols:         { action: rename }                 # contrôleur, service, debit-paths, served-operations (API et passerelle)
+  import_paths:         { action: rename }                 # chemins de modules renommés avec les fichiers (topups/cash -> topups/desk)
+  filesystem_paths:     { action: manual_review }          # fichiers de tests et de services renommés au cas par cas
+  serialized_keys:      { action: manual_review }          # operationId du contrat et énumération EdgeStaffTokenAudit.route : renommés ; clés JSON des corps : inchangées
+  cli_commands:         { action: do_not_change }          # aucun script npm ne porte ce nom
+  user_facing_strings:  { action: rename_if_user_visible } # docs vivantes (07-api-reference, SPECIFICATION, SPEC 2.0 cible)
+  tests_fixtures:       { action: rename }                 # cas x-roles, cas d'authentification des terminaux, suites topups
+  logs_telemetry:       { action: do_not_change }          # action d'audit CASH_TOPUP conservée (lignes d'audit historiques)
+
+exceptions:
+  - path: "packages/ledger-sql/migrations/0*.sql"
+    action: do_not_change
+    reason: "Migrations historiques immuables (0063 cite l'ancien nom) ; toute évolution passe par une migration nouvelle"
+  - path: "packages/ledger-sql/**/*generated*"
+    action: do_not_change
+    reason: "Fichiers SQL générés : modifier les générateurs, jamais les sorties (CLAUDE.md)"
+  - path: "kitty-specs/[!g]*/**"
+    action: do_not_change
+    reason: "Artefacts des missions antérieures : historique"
+  - path: "docs/passation-*/**"
+    action: do_not_change
+    reason: "Fiches de passation des missions antérieures : historique"
+  - path: "docs/DECISIONS_ADR.md"
+    action: manual_review
+    reason: "ADR antérieurs inchangés ; seuls les ADR nouveaux de la mission sont ajoutés"
+  - path: "docs/POINTS_OUVERTS.md"
+    action: manual_review
+    reason: "Lignes antérieures inchangées ; entrées nouvelles de la mission ajoutées"
+  - path: "docs/CHANGEMENTS*.md"
+    action: manual_review
+    reason: "Synthèses historiques de la SPEC 2.0 : une note datée, pas de réécriture"
+  - path: "PROMPTS-A-ENVOYER.md"
+    action: manual_review
+    reason: "Sections des missions passées inchangées ; seule la section de la mission C évolue"
+  - path: "packages/contracts/generated/**"
+    action: rename
+    reason: "Régénéré depuis openapi.yaml (jamais modifié à la main)"
+  - path: "packages/contracts/dart/lib/src/generated/**"
+    action: rename
+    reason: "Régénéré depuis openapi.yaml (jamais modifié à la main)"
+  - path: "apps/back-office/src/generated/**"
+    action: rename
+    reason: "Régénéré depuis openapi.yaml (jamais modifié à la main)"
