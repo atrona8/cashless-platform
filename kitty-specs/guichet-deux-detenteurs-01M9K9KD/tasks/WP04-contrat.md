@@ -1,6 +1,6 @@
 ---
 work_package_id: WP04
-title: "Contrat"
+title: Contrat
 dependencies: []
 requirement_refs:
 - FR-001
@@ -14,8 +14,10 @@ requirement_refs:
 - C-006
 planning_base_branch: feat/guichet-deux-detenteurs
 merge_target_branch: feat/guichet-deux-detenteurs
-branch_strategy: Planning artifacts for this mission were generated on feat/guichet-deux-detenteurs. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes
-  must merge back into feat/guichet-deux-detenteurs unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/guichet-deux-detenteurs. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/guichet-deux-detenteurs unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-guichet-deux-detenteurs-01M9K9KD
+base_commit: 9a014840b7054f56f619e07bb798703b9604c5a5
+created_at: '2026-12-11T21:18:40.416209+00:00'
 subtasks:
 - T018
 - T019
@@ -23,10 +25,15 @@ subtasks:
 - T021
 phase: Phase 2 - Contrat
 agent: claude
-model: sonnet
+history:
+- timestamp: '2026-12-11T22:00:00Z'
+  agent: claude
+  action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
-role: implementer
+authoritative_surface: packages/contracts/
+create_intent: []
 execution_mode: code_change
+model: sonnet
 owned_files:
 - packages/contracts/openapi.yaml
 - packages/contracts/generated/openapi.ts
@@ -40,12 +47,7 @@ owned_files:
 - tools/contract-stability/x-roles/roles.json
 - apps/api/src/http/messages.fr.json
 - apps/api/src/http/messages.en.json
-authoritative_surface: packages/contracts/
-create_intent: []
-history:
-- timestamp: '2026-12-11T22:00:00Z'
-  agent: claude
-  action: Prompt generated via /spec-kitty.tasks
+role: implementer
 tags: []
 tracker_refs: []
 ---
