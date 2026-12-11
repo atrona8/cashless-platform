@@ -359,6 +359,10 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       who: 'staff',
       note: 'Grand livre de A lu par le personnel de B : 403 ou 404 neutre, sans montant de A.',
     },
+    getOperatorDeskDebt: {
+      who: 'staff',
+      note: 'ADR-350 : grand livre de A lu par le personnel de B sur son propre chemin ou celui de A : 404, sans montant.',
+    },
     requestDeskDebtWriteoff: {
       who: 'staff',
       body: () => ({ reason: INTRUS }),
@@ -730,9 +734,9 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       return rows[0] as Record<string, unknown>;
     });
 
-  it('le contrat déclare les 49 opérations (46, plus les trois routes de la mission J), chacune a un cas, aucun cas n’est orphelin', () => {
-    expect(routes).toHaveLength(49);
-    expect(new Set(routes.map((route) => route.operationId)).size).toBe(49);
+  it('le contrat déclare les 50 opérations (46, plus les trois routes de la mission J et getOperatorDeskDebt, ADR-350), chacune a un cas, aucun cas n’est orphelin', () => {
+    expect(routes).toHaveLength(50);
+    expect(new Set(routes.map((route) => route.operationId)).size).toBe(50);
     for (const route of routes) expect(PROCESSES).toContain(route.process);
     expect(
       routes.filter((route) => !(route.operationId in cases)).map((route) => route.operationId),

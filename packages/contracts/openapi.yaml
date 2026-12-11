@@ -3915,6 +3915,43 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /operators/{operator_id}/ledgers/{ledger_id}/desk-debt:
+    get:
+      tags: []
+      operationId: getOperatorDeskDebt
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Dette du détenteur du guichet, prestataire désigné dans le chemin
+      description: |
+        Même réponse que `getDeskDebt`, le prestataire étant celui du chemin : une personne de la plateforme (sans
+        prestataire) lit ainsi la dette d'un grand livre de n'importe quel prestataire, que `getDeskDebt` lui refuse
+        (`403`, aucun prestataire de la transaction). Décision du porteur du 11/12/2026 (ADR-350). Un rôle de prestataire
+        ne vise que le sien (autre prestataire : `404`). Grand livre d'un autre prestataire que celui du chemin : `404`.
+        Lecture seule.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/LedgerId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Dette du guichet.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeskDebt'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /ledgers/{ledger_id}/operator-payout-justification:
     get:
       tags: []

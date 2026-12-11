@@ -13,6 +13,7 @@ import { ADDED_14M } from './added-14m';
 import { ADDED_UV } from './added-uv';
 import { ADDED_STAFF_ACCOUNT } from './added-staff-account';
 import { ADDED_PSP_SECRET } from './added-psp-secret';
+import { ADDED_DESK_DEBT } from './added-desk-debt';
 
 const FIRST_LOT = [
   'getStaffProfile',
@@ -103,13 +104,14 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_UV.map((a) => a[0]),
       ...ADDED_STAFF_ACCOUNT.map((a) => a[0]),
       ...ADDED_PSP_SECRET.map((a) => a[0]),
+      ...ADDED_DESK_DEBT.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(176);
-    expect(new Set(expected).size).toBe(176);
+    expect(expected).toHaveLength(177);
+    expect(new Set(expected).size).toBe(177);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 177e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 178e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -123,9 +125,10 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_UV.map((a) => a[0]),
       ...ADDED_STAFF_ACCOUNT.map((a) => a[0]),
       ...ADDED_PSP_SECRET.map((a) => a[0]),
+      ...ADDED_DESK_DEBT.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(177);
+    expect(withExtra).toHaveLength(178);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -314,6 +317,13 @@ describe('compte de connexion du personnel', () => {
       ]);
     },
   );
+});
+
+describe('dette du guichet par le prestataire du chemin (ADR-350)', () => {
+  it.each(ADDED_DESK_DEBT)('%s est %s %s, lecture sans garde', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    expect([op.method, op.path, op.write === true]).toEqual([method, path, false]);
+  });
 });
 
 describe('dépôt du secret PSP (ADR-348)', () => {

@@ -451,7 +451,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
     ).toHaveLength(1);
   });
 
-  it('limite connue : un PLATFORM_ADMIN sans prestataire reçoit 403 par HTTP (droit non élargi)', async () => {
+  it('limite connue : un PLATFORM_ADMIN sans prestataire reçoit 403 sur les routes sans prestataire (lecture : voir ADR-350 ; passage en créance non élargi)', async () => {
     const ev = x.p;
     expect((await debtOf(ev, pa1)).status).toBe(403);
     expect(
@@ -474,6 +474,24 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
         )
       ).status,
     ).toBe(403);
+  });
+
+  it('ADR-350 : la plateforme lit la dette par le chemin du prestataire (getOperatorDeskDebt) ; isolement inchangé', async () => {
+    const ev = x.p;
+    const via = (operator: string, who: TestPerson) =>
+      bo('GET', `/operators/${operator}/ledgers/${ev.ledgerId}/desk-debt`, who);
+    const direct = await debtOf(ev, operatorAdmin());
+    const platform = await via(x.w.ops.a, pa1);
+    expect(platform.status).toBe(200);
+    expect(contractViolations('DeskDebt', platform.body)).toEqual([]);
+    expect(platform.body).toEqual(direct.body);
+    // Prestataire du chemin différent de celui du grand livre : rien (404), même pour la plateforme.
+    expect((await via(x.w.ops.b, pa1)).status).toBe(404);
+    // Un rôle de prestataire ne vise que le sien ; un caissier n'a pas le droit de lire.
+    expect((await via(x.w.ops.a, operatorAdmin())).status).toBe(200);
+    expect((await via(x.w.ops.a, x.pw.sw.operatorAdminOp2)).status).toBe(404);
+    expect((await via(x.w.ops.a, x.w.cashierA)).status).toBe(403);
+    expect((await via(x.w.ops.a, strangerOrganizer)).status).toBe(403);
   });
 
   it('LEGACY : getDeskDebt à zéro (contrat), passage en créance refusé, conditions de SETTLING inchangées', async () => {

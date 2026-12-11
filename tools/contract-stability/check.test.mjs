@@ -178,7 +178,8 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // createStaffAccount (ADR-346) : 1 chemin et 2 schémas = 508.
   // storePspSecret (ADR-348) : 1 chemin et 2 schémas = 511.
   // createOrganizerConfigVersion (ADR-349) : description réécrite (x-roles : empreinte seule) = 512.
-  assert.match(out, /512 admise\(s\), 0 refusée/);
+  // getOperatorDeskDebt (ADR-350) : 1 chemin = 513.
+  assert.match(out, /513 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

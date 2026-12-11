@@ -103,6 +103,7 @@ export const OPERATION_ROLES = {
   getOperator: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN'],
   getOperatorAppLedger: ['OPERATOR_ADMIN'],
   getOperatorDashboard: ['OPERATOR_ADMIN'],
+  getOperatorDeskDebt: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   getOperatorEmailSettings: ['OPERATOR_ADMIN'],
   getOperatorPayoutJustification: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN'],
   getOperatorSmsAccount: ['PLATFORM_ADMIN'],

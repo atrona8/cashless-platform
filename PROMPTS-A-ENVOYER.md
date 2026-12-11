@@ -1950,6 +1950,12 @@ vendeurs et le catalogue : la mission les ajoute.
 > Xaamga Ticket, coffre fichier hors dépôt), essais de connexion sans paiement ; route de simulation limitée aux PSP simulés.
 > Mission héritière : hébergement AWS de la démo, qui doit revenir à des clés de test et retirer les clés de production du poste.
 
+## Hors mission — Dette du guichet lue par la plateforme (décision du porteur du 11/12/2026)
+
+> `getOperatorDeskDebt` (ADR-350) : la plateforme lit la dette par le chemin du prestataire ; l'écran PLT-11 l'affiche.
+> **Reste à faire (OP-N237)** : passage en créance par HTTP pour la plateforme (approbations de niveau prestataire
+> décidées par des personnes de la plateforme). Branche `fix/dette-guichet-plateforme`.
+
 ## Hors mission — Configuration de l'organisateur réglée par le prestataire (décision du porteur du 11/12/2026)
 
 > Toutes les clés du niveau organisateur passent au prestataire (ADR-349, prolonge ADR-347) ; `createOrganizerConfigVersion`

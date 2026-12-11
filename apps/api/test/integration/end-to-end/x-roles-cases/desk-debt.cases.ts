@@ -4,6 +4,10 @@ import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
   {
+    operationId: 'getOperatorDeskDebt',
+    note: 'ADR-350 : même lecture, prestataire du chemin ; les trois rôles déclarés sont admis (plateforme comprise).',
+  },
+  {
     operationId: 'getDeskDebt',
     conditionalRoles: ['PLATFORM_ADMIN'],
     note: 'PLATFORM_ADMIN est déclaré au contrat mais refusé (403) : `IdentityTenantContext` ne l’admet que sur `/operators/:operator_id/…` (ADR-315, OP-N237). Plus strict que le contrat, donc pas exigé admis ici.',

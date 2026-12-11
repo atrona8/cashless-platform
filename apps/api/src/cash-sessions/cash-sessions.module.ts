@@ -9,7 +9,7 @@ import { CashDepositActions } from './cash-deposit-action';
 import { CashDepositListController } from './cash-deposit-list.controller';
 import { CashDepositListService } from './cash-deposit-list.service';
 import { CashSessionReadService } from './cash-session-read.service';
-import { DeskDebtController } from './desk-debt.controller';
+import { DeskDebtController, OperatorDeskDebtController } from './desk-debt.controller';
 import { DeskDebtWriteoffActions } from './desk-debt-writeoff-action';
 import { DeskDebtService } from './desk-debt.service';
 import { CashSessionsController } from './cash-sessions.controller';
@@ -24,6 +24,7 @@ import { EventCashSessionsController } from './event-cash-sessions.controller';
     CashDepositController,
     CashDepositListController,
     DeskDebtController,
+    OperatorDeskDebtController,
   ],
   providers: [
     CashSessionsService,

@@ -47,7 +47,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | PLT-08 | Calendriers des jours ouvrés | servi | `/[locale]/platform/closed-days` | `listClosedDays`, `addClosedDay`, `removeClosedDay` | — |
 | PLT-09 | Identité et SMS | servi | `/[locale]/platform/identity` | `getPlatformIdentitySettings`, `getOperatorSmsAccount` | — |
 | PLT-10 | Administrateurs de la plateforme | servi | `/[locale]/platform/admins` | `listPlatformAdmins`, `createPlatformAdmin`, `revokePlatformAdmin` | — |
-| PLT-11 | Dette du guichet | servi | `/[locale]/platform/desk-debt` | `getDeskDebt`, `requestDeskDebtWriteoff` | — |
+| PLT-11 | Dette du guichet | servi | `/[locale]/platform/desk-debt` | `getDeskDebt`, `getOperatorDeskDebt`, `requestDeskDebtWriteoff` | — |
 
 ## OPE Prestataire
 

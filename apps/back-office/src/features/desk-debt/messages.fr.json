@@ -19,6 +19,7 @@
   "debt.notClosed": "L'événement n'est pas clos : le passage en créance n'est pas ouvert.",
   "debt.settled": "Soldée",
   "writeoff.open": "Passer en créance sur le prestataire",
+  "writeoff.unavailable": "Passage en créance sur le prestataire : pas encore disponible depuis le back-office.",
   "writeoff.title": "Passer la dette en créance sur le prestataire",
   "writeoff.summary": "Reste dû : {amount}. Une seconde personne doit valider la demande.",
   "writeoff.reason": "Motif",

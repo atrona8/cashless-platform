@@ -1523,6 +1523,11 @@
       "sha256": "0c667c7be22d2920902aefb382ea59c1a97929b0e68a07d4c76242b6816030d2"
     },
     {
+      "pointer": "/paths/~1operators~1{operator_id}~1ledgers~1{ledger_id}~1desk-debt",
+      "kind": "path",
+      "sha256": "41b1641ca79cf07468d08c987bad3736d7f4c3b07edb07eebbfa8b6a56daf637"
+    },
+    {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
       "kind": "extension",
       "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
