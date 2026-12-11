@@ -149,6 +149,11 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 - **Mission 12b-1 (27/11/2026) : adaptateur écrit (`AwsSecretsManagerStore`, `apps/api/src/psp/aws/secrets-manager-store.ts`) pour les secrets des PSP, état « conforme à la documentation, à essayer ».** Un secret JSON par configuration PSP, **nom `psp/<holder_party_id>/<nom>`** (le segment après `psp/` est le détenteur des fonds ; un autre détenteur est refusé avant tout appel), valeur :
   `{ "provider": "WAVE" | "PAYDUNYA" | "STRIPE", "credentials": { … }, "notification": "<secret de notification>", "previous_valid_until": null | "<date ISO>" }`.
   `credentials` : Wave `{ "api_key", "request_signing_secret" (facultatif) }` ; PayDunya `{ "master_key", "private_key", "token" }` ; Stripe `{ "secret_key" }`. **PayDunya : `notification` doit être identique à `credentials.master_key`** (sinon `REF_INVALID`). Rotation : la version `AWSPREVIOUS` fournit le secret de notification précédent, valable jusqu'à `previous_valid_until` de la version courante (jamais pour PayDunya). Cache de 60 s en mémoire. **À poser** : ces secrets, un rôle IAM de lecture (`secretsmanager:GetSecretValue` sur `psp/*`), `PSP_SECRET_STORE=real` (absent en production = `real`). **Essai** : `npm run essai -w @cashless/api -- psp.secrets --secret-ref <référence> --provider <WAVE|PAYDUNYA|STRIPE>`. **Levée de la garde (D6)** : `'psp.secrets'` dans `PRODUCTION_ENABLED_SERVICES`.
+- **Dépôt depuis le back-office (`storePspSecret`, ADR-348, 11/12/2026)** : l'administrateur du prestataire saisit les
+  identifiants ; l'API les dépose dans le coffre sous un nom tiré au hasard (`psp/<titulaire>/<fournisseur>-<12 hex>`) et
+  rend la référence. AWS : `CreateSecret` seul (jamais de nouvelle valeur sur un secret existant) ; **à poser** : droit IAM
+  `secretsmanager:CreateSecret` sur `psp/*`. Coffre « fichier » (démo) : fichier 0600 créé en exclusif sous
+  `PSP_SECRET_FILE_DIR`. Aucune opération ne relit un secret.
 - **Comment** : adaptateur AWS derrière le port du coffre (`PSP_SECRET_STORE`) ; dépendance épinglée (`@aws-sdk/client-secrets-manager` 3.1172.0, `docs/08-pile-logicielle.md`). Les secrets applicatifs listés ci-dessus restent à la 12b.
 
 ### 2.5 S3 Object Lock (compte distinct)

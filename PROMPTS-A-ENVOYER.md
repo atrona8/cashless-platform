@@ -1950,6 +1950,14 @@ vendeurs et le catalogue : la mission les ajoute.
 > Xaamga Ticket, coffre fichier hors dépôt), essais de connexion sans paiement ; route de simulation limitée aux PSP simulés.
 > Mission héritière : hébergement AWS de la démo, qui doit revenir à des clés de test et retirer les clés de production du poste.
 
+## Hors mission — Identifiants PSP saisis dans le back-office (décision du porteur du 11/12/2026)
+
+> Le porteur a choisi « secret saisi, coffre écrit » pour rendre la configuration PSP fonctionnelle : `storePspSecret`
+> (ajout au contrat), dépôt par l'API dans le coffre, référence rendue ; titulaire des fonds choisi dans une liste.
+> Écart de sécurité consigné : **ADR-348, OP-N323**. **À reprendre par la mission d'hébergement** (droit IAM
+> `CreateSecret` restreint et audité, nettoyage des orphelins) **et la mission « connexion du personnel »**
+> (réauthentification récente). Branche `feat/saisie-secret-psp`.
+
 ## Hors mission — Qui paie les frais PSP : le prestataire, pour chaque organisateur (décision du porteur du 11/12/2026)
 
 > Relevé en recette (prestataire au niveau organisateur : « aucun réglage à ajouter »). `psp_fee_bearer` passe à
