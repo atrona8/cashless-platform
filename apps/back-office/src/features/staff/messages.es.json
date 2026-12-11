@@ -60,5 +60,21 @@
   "grant.pick.error": "No se pudo leer la lista; introduzca el identificador del ámbito.",
   "grant.pick.manual": "Introducir el identificador a mano",
   "grant.pick.fromList": "Elegir de la lista",
-  "combo.empty": "No hay ninguna opción disponible."
+  "combo.empty": "No hay ninguna opción disponible.",
+  "new.account.intro": "Introduzca el nombre y un correo o un teléfono: la cuenta de acceso se crea por usted, con una contraseña provisional.",
+  "new.account.confirm": "Crear la cuenta",
+  "new.advanced.show": "Persona ya registrada en el servidor de identidad",
+  "new.advanced.hide": "Crear una cuenta de acceso a partir del correo o del teléfono",
+  "new.advanced.intro": "Opción avanzada: la persona ya existe en el servidor de identidad; indique el emisor y el sujeto de su token.",
+  "new.account.created": "Cuenta creada: {name}.",
+  "new.account.once": "Se muestra una sola vez: transmita estos datos a la persona por un canal seguro. Deberá cambiar la contraseña en el primer acceso. Cerrar sin haberlos transmitido los pierde.",
+  "new.account.login": "Identificador de acceso",
+  "new.account.password": "Contraseña provisional",
+  "new.account.copy": "Copiar",
+  "new.account.copy.login": "Copiar el identificador",
+  "new.account.copy.password": "Copiar la contraseña",
+  "new.account.copied": "Copiado.",
+  "new.account.copyFailed": "La copia ha fallado: cópielo a mano.",
+  "new.account.conflict": "Ya existe una cuenta con este correo o teléfono.",
+  "new.account.unavailable": "Servidor de identidad no disponible, inténtelo de nuevo en un momento. No se ha creado nada."
 }

@@ -47,6 +47,20 @@ OIDC_AUDIENCE=cashless-api
 OIDC_JWKS_URI=http://localhost:8180/realms/cashless/protocol/openid-connect/certs
 ```
 
+Création des comptes du personnel depuis le back-office (« Personnel » → « Nouveau membre », ADR-346) : l'API crée le
+compte dans ce royaume par le compte de service `cashless-staff-admin` (rôle `manage-users` de `realm-management`
+seulement). Sans ces variables, l'API garde un faux (comptes en mémoire, connexion impossible) :
+
+```
+IDENTITY_ADMIN=real
+IDENTITY_ADMIN_CLIENT_ID=cashless-staff-admin
+IDENTITY_ADMIN_CLIENT_SECRET=secret-demo-comptes-personnel-publique-2026   # CASHLESS_STAFF_ADMIN_CLIENT_SECRET de .env
+```
+
+Royaume et adresse sont tirés de `OIDC_ISSUER`. Un royaume déjà importé (base H2 existante) n'a pas ce client : le
+recréer (`down` puis `up`, comptes créés perdus) ou l'ajouter dans la console (client confidentiel, « Service accounts
+roles » seul, rôle `realm-management` → `manage-users`).
+
 Puis, sur la base de l'API (après `seed-demo.ts`), les personnes et leurs rôles (idempotent) :
 
 ```bash

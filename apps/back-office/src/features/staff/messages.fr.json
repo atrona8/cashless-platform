@@ -60,5 +60,21 @@
   "grant.pick.error": "La liste n'a pas pu être lue ; saisissez l'identifiant de la portée.",
   "grant.pick.manual": "Saisir l'identifiant à la main",
   "grant.pick.fromList": "Choisir dans la liste",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "new.account.intro": "Saisissez le nom et un e-mail ou un téléphone : le compte de connexion est créé pour vous, avec un mot de passe provisoire.",
+  "new.account.confirm": "Créer le compte",
+  "new.advanced.show": "Personne déjà inscrite sur le serveur d'identité",
+  "new.advanced.hide": "Créer un compte de connexion à partir de l'e-mail ou du téléphone",
+  "new.advanced.intro": "Option avancée : la personne existe déjà sur le serveur d'identité ; indiquez l'émetteur et le sujet de son jeton.",
+  "new.account.created": "Compte créé : {name}.",
+  "new.account.once": "Affiché une seule fois : transmettez ces informations à la personne par un canal sûr. Elle devra changer le mot de passe à la première connexion. Fermer sans les avoir transmises les perd.",
+  "new.account.login": "Identifiant de connexion",
+  "new.account.password": "Mot de passe provisoire",
+  "new.account.copy": "Copier",
+  "new.account.copy.login": "Copier l'identifiant",
+  "new.account.copy.password": "Copier le mot de passe",
+  "new.account.copied": "Copié.",
+  "new.account.copyFailed": "La copie a échoué : recopiez à la main.",
+  "new.account.conflict": "Un compte existe déjà avec cet e-mail ou ce téléphone.",
+  "new.account.unavailable": "Serveur d'identité indisponible, réessayez dans un instant. Rien n'a été créé."
 }

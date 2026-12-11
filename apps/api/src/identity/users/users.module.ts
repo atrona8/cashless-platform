@@ -7,10 +7,16 @@ import { PlatformAdminsController } from './platform-admins.controller';
 import { PlatformAdminsService } from './platform-admins.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { APP_CONFIG } from '../../config/config';
+import { createIdentityAccounts, IDENTITY_ACCOUNTS } from '../staff-accounts/identity-accounts';
 
 @Module({
   imports: [PlatformModule],
   controllers: [UsersController, PlatformAdminsController, PlatformAdminsListController],
-  providers: [UsersService, PlatformAdminsService],
+  providers: [
+    UsersService,
+    PlatformAdminsService,
+    { provide: IDENTITY_ACCOUNTS, inject: [APP_CONFIG], useFactory: createIdentityAccounts },
+  ],
 })
 export class UsersModule {}

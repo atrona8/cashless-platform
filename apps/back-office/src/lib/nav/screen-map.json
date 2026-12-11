@@ -683,7 +683,7 @@
     "title_en": "Event staff",
     "classement": "servi",
     "route": "/[locale]/staff",
-    "operations": ["listUsers", "createUser", "grantRole", "revokeRole"],
+    "operations": ["listUsers", "createUser", "createStaffAccount", "grantRole", "revokeRole"],
     "manques": [],
     "nav": {
       "group": "event",
@@ -698,7 +698,7 @@
     "title_en": "New cashier: activation code",
     "classement": "partiel",
     "route": null,
-    "operations": ["createUser"],
+    "operations": ["createStaffAccount", "createUser"],
     "manques": [
       "activation : mission E (connexion du personnel) ; le code est affiché une fois à la création"
     ],

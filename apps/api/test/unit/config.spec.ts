@@ -948,6 +948,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       sealCopy: 'fake',
       deviceKeys: 'fake',
       whatsapp: 'fake',
+      identityAdmin: 'fake',
     });
     expect(config.pspHttpTimeoutMs).toBe(10000);
     expect(config.pspBases).toEqual({
@@ -970,6 +971,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       sealCopy: 'real',
       deviceKeys: 'real',
       whatsapp: 'real',
+      identityAdmin: 'real',
     });
     expect(config.sealCopy.bucket).toBe('scellements');
   });

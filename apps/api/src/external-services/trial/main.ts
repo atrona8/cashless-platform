@@ -44,6 +44,9 @@ export function parseArgs(argv: readonly string[]): Parsed | { error: string } {
   // `mail.smtp` (14f, WP05) : aucun essai contre un vrai serveur n'est livré ; sans ce refus, la commande
   // retomberait sur l'essai de la copie des scellements et en rendrait un compte rendu sous un faux nom.
   if (service === 'mail.smtp') return { error: 'essai de mail.smtp non livré (14f)' };
+  // ADR-346 : même raison ; l'essai de la création des comptes du personnel reste à écrire (OP-N322).
+  if (service === 'identity.keycloak-admin')
+    return { error: 'essai de identity.keycloak-admin non livré (ADR-346)' };
   const found: Record<string, string> = {};
   let sandbox = false;
   for (let i = 0; i < rest.length; i += 1) {

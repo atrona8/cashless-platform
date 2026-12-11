@@ -1,7 +1,13 @@
 // Personnes du personnel et attributions de rôles (FR-006, FR-008, contrat « Personnes »). Les écritures reçoivent
 // le client de la transaction métier (IdempotentTx) : travail et audit sont validés ou annulés ensemble. Les
 // lectures ouvrent leur transaction cloisonnée par le prestataire du chemin.
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../../config/config';
+import {
+  generateTemporaryPassword,
+  IdentityAccountError,
+  type IdentityAccounts,
+} from '../staff-accounts/identity-accounts';
 import { AuditService, type AuditContext } from '../../audit/audit.service';
 import { TenantTx, type TxClient } from '../../db/tenant-tx';
 import { ProblemException } from '../../errors/problem';
@@ -26,6 +32,7 @@ import {
   type RoleAssignmentDto,
   type RoleAssignmentRow,
   type RoleGrantInput,
+  type StaffAccountCreate,
   type StaffUserCreate,
   type StaffUserDto,
 } from './users.dto';
@@ -67,6 +74,7 @@ export class UsersService {
   constructor(
     private readonly tx: TenantTx,
     private readonly audit: AuditService,
+    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, 'oidc'>,
   ) {}
 
   // ------------------------------------------------------------------ Lectures
@@ -155,6 +163,55 @@ export class UsersService {
       after: dto,
     });
     return dto;
+  }
+
+  /**
+   * `createStaffAccount` (ADR-346) : compte créé sur le serveur d'identité (émetteur des jetons que l'API accepte), puis
+   * `create` comme `createUser`. `onCreated` reçoit l'identifiant du compte dès sa création, pour la compensation.
+   * Le mot de passe provisoire n'est rendu qu'ici : ni audit, ni journal, ni registre d'idempotence.
+   */
+  async createAccount(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; login: string; temporary_password: string }> {
+    const temporaryPassword = generateTemporaryPassword();
+    let subject: string;
+    try {
+      ({ subject } = await accounts.create({
+        login: input.login,
+        email: input.email,
+        displayName: input.displayName,
+        temporaryPassword,
+      }));
+    } catch (error) {
+      if (!(error instanceof IdentityAccountError)) throw error;
+      if (error.kind === 'EXISTS')
+        throw conflict('Un compte existe déjà avec cet identifiant sur le serveur d’identité.');
+      if (error.kind === 'REJECTED')
+        throw new ProblemException('VALIDATION_FAILED', {
+          status: 400,
+          detail: 'Compte refusé par le serveur d’identité.',
+        });
+      throw new ProblemException('SERVICE_UNAVAILABLE');
+    }
+    onCreated(subject);
+    const user = await this.create(
+      client,
+      operatorId,
+      {
+        issuer: this.config.oidc.issuer,
+        subject,
+        displayName: input.displayName,
+        email: input.email,
+        phone: input.phone,
+      },
+      actor,
+    );
+    return { user, login: input.login, temporary_password: temporaryPassword };
   }
 
   async disable(

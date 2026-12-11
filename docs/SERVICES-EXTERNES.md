@@ -269,6 +269,15 @@ les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentifica
   Mission 12b (OP-N56 : preuve de la personne qui décide une approbation ; OP-N171 : créer une personne exige
   aujourd'hui son `issuer` et son `subject`, le serveur retenu doit permettre un parcours d'invitation). Le back-office
   lit le profil et les rôles de la personne connectée par `GET /staff/me` (mission 11b).
+- **Création des comptes du personnel (`identity.keycloak-admin`, ADR-346, 11/12/2026)** : `createStaffAccount` crée le
+  compte Keycloak (mot de passe provisoire, `UPDATE_PASSWORD` exigé) par l'API d'administration REST, avec un compte de
+  service `client_credentials` réduit au rôle `manage-users` de `realm-management`. Variables : `IDENTITY_ADMIN`
+  (`fake` hors production par défaut ; `fake` refusé en production), `IDENTITY_ADMIN_CLIENT_ID`,
+  `IDENTITY_ADMIN_CLIENT_SECRET` (secret, jamais journalisé), `IDENTITY_ADMIN_BASE` (facultatif : remplace l'adresse
+  tirée de `OIDC_ISSUER`, https hors machine locale), `IDENTITY_ADMIN_HTTP_TIMEOUT_MS` (1 000 à 15 000, défaut 5 000).
+  Royaume tiré de `OIDC_ISSUER` (`<base>/realms/<royaume>`). Hors `PRODUCTION_ENABLED_SERVICES` : le réel est refusé au
+  démarrage en production tant qu'un essai n'est pas consigné (aucun essai livré, OP-N322). Montage de démo :
+  `tools/keycloak/README.md`.
 
 ### 2.15 NXP (signature d'originalité des puces)
 

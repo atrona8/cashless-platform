@@ -302,6 +302,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N318 | Mission W : **numéro de test du compte développeur Meta** : destinataires à déclarer chez Meta, modèles à faire approuver, débit limité ; aucun message de production tant que `whatsapp` n'est pas dans `PRODUCTION_ENABLED_SERVICES` (aucun essai réel consigné) (ADR-342) | Non | **Oui** (WhatsApp réel) | Essai réel `npm run essai -w @cashless/api -- whatsapp` consigné sous `docs/essais/whatsapp.json`, puis ajout de `whatsapp` à la liste par une PR relue par une personne ; test : `production-enabled.spec.ts`, `whatsapp-production.spec.ts` |
 | OP-N319 | Mission W : **livraison « au moins une fois » des notifications WhatsApp** et **corps bruts des statuts conservés 30 jours** (`whatsapp_webhook_receipt`, numéros de destinataires dans le corps, purge bornée à chaque réception) (ADR-343) | Non | Non | Mission à proposer : envoi idempotent ; purge planifiée ; test de borne : `webhook.spec.ts` (rétention), `consignation-w.spec.ts` |
 | OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du prestataire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
+| OP-N322 | Comptes du personnel créés par le back-office (ADR-346) : **compte de service Keycloak `manage-users` sur tout le royaume**, secret en variable d'environnement ; mot de passe provisoire montré une fois et remis à la main ; création sans plafond par les administrateurs d'organisateur ou de prestataire ; aucun essai réel consigné (`identity.keycloak-admin` refusé en production) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Coffre et permissions fines limitées au groupe du personnel, invitation (mission E, hébergement) ; test : `staff-accounts.spec.ts` (unitaire et intégration) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4767,3 +4768,20 @@ affaiblissement n'est codé ; limites constatées avec leur borne.
   avant la fusion de la PR.
 
 Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission W ; missions héritières : hébergement, mission SMS).
+
+### OP-N322 — Comptes du personnel créés par le back-office (11 décembre 2026)
+
+Décrit par **ADR-346**. **Écart de sécurité accepté par le porteur le 10/12/2026** (droit plus large, secret plus exposé).
+
+- **Droit.** Le compte de service `cashless-staff-admin` a `manage-users` sur tout le royaume : il peut agir sur tout compte,
+  administrateurs compris. L'API n'en exerce que deux appels (création, suppression du compte qu'elle vient de créer) ;
+  borne : `apps/api/test/unit/identity/staff-accounts.spec.ts`.
+- **Secret.** `IDENTITY_ADMIN_CLIENT_SECRET` en variable d'environnement, sans coffre ni rotation.
+- **Mot de passe provisoire.** Affiché une fois dans le back-office, à remettre par un canal sûr ; WhatsApp quand un modèle
+  dédié sera approuvé par Meta.
+- **Production.** `identity.keycloak-admin` hors `PRODUCTION_ENABLED_SERVICES` : le réel est refusé au démarrage ; aucun
+  essai livré (`npm run essai -- identity.keycloak-admin` refusé).
+- **Fichiers à faire relire par une personne** : voir ADR-346. Levé par : relecture avant la fusion de la PR.
+
+Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (missions héritières : connexion du personnel, hébergement).
+
