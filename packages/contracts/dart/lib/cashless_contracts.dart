@@ -527,6 +527,8 @@ export 'src/generated/models/snapshot_header.dart';
 export 'src/generated/models/snapshot_header_kind.dart';
 export 'src/generated/models/snapshot_keys.dart';
 export 'src/generated/models/spend_order.dart';
+export 'src/generated/models/staff_account_create.dart';
+export 'src/generated/models/staff_account_created.dart';
 export 'src/generated/models/staff_assignment.dart';
 export 'src/generated/models/staff_assignment_role.dart';
 export 'src/generated/models/staff_assignment_scope_type.dart';

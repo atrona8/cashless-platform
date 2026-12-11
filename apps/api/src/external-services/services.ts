@@ -16,6 +16,8 @@ export const EXTERNAL_SERVICES = [
   'sms.operator',
   // Mission W : WhatsApp (API Cloud de Meta) : codes du festivalier et notifications ; compte unique de la plateforme.
   'whatsapp',
+  // Création des comptes du personnel (ADR-346) : API d'administration de Keycloak, compte de service.
+  'identity.keycloak-admin',
 ] as const;
 export type ExternalService = (typeof EXTERNAL_SERVICES)[number];
 

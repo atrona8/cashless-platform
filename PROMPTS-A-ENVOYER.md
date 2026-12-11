@@ -1945,6 +1945,16 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Hors mission — Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026)
+
+> Le porteur a demandé de ne pas ouvrir de mission Spec Kitty (« pas besoin de mission pour aller plus vite ») : travail
+> mené directement sur la branche `feat/creation-comptes-personnel`, PR vers main avec son accord. Décisions : compte de
+> service Keycloak « gérer les utilisateurs » ; opération ajoutée au contrat ; mot de passe provisoire affiché une seule fois
+> (WhatsApp quand un modèle dédié sera approuvé par Meta). Écart de sécurité consigné : **ADR-346, OP-N322** (droit
+> `manage-users` sur tout le royaume, secret en variable d'environnement). **À reprendre par la mission « connexion du
+> personnel » (mission E) et la mission d'hébergement** : permissions fines limitées au groupe du personnel, secret au
+> coffre, invitation à la place du mot de passe montré, essai `identity.keycloak-admin` consigné.
+
 ## Mission W — WhatsApp réel par l'API Cloud de Meta : codes du festivalier et notifications (décision du porteur du 10/12/2026)
 
 > **Décidée par le porteur le 10/12/2026** : « on va utiliser WhatsApp car on a un compte Meta développeur, c'est plus

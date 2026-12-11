@@ -949,6 +949,15 @@ ADR des patchs renumérotés 243 à 306. Puis :
   `sk_test_`, Wave et Orange Money simulés ; **PayDunya écarté de cette version**, décision du porteur du 10/12/2026, adaptateur gardé), clés de test dans le coffre (Secrets Manager sur
   AWS, fichier privé hors dépôt en local) ; production inchangée (tout réel, refusé sans essai consigné). Aucun paiement
   réel en démo.
+- **Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026, hors mission, « pour aller
+  plus vite »)** : un administrateur (plateforme, prestataire, organisateur) crée le compte de connexion d'une personne
+  depuis « Personnel » (nom, e-mail ou téléphone), sans passer par la console Keycloak ni saisir `iss`/`sub`. L'API crée le
+  compte Keycloak par un compte de service limité à « gérer les utilisateurs » du royaume, puis enregistre la personne ;
+  **mot de passe provisoire affiché une seule fois** (à changer à la première connexion), jamais conservé (écriture
+  idempotente non rejouable). Remise par **WhatsApp** dès qu'un modèle dédié est approuvé par Meta (le modèle des codes de
+  vérification n'est pas détourné). Nouvelle opération du contrat, rétrocompatible (accord du porteur). Risque consigné :
+  le secret du compte de service permet de créer ou modifier tout compte du royaume (ADR-346, OP-N322 ; levée par la
+  mission « connexion du personnel » et l'hébergement : permissions fines, coffre, invitation).
 - **W. WhatsApp réel par l'API Cloud de Meta (décision du porteur du 10/12/2026, après la 14m)** : (1) adaptateur réel
   derrière le port `OtpProvider` existant (`customer-auth/otp-providers.ts`, place WhatsApp de la chaîne ADR-66/ADR-229) :
   modèle d'authentification Meta (bouton « copier le code », code ≤ 15 caractères, validité 10 min par défaut) ; numéro

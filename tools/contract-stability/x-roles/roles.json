@@ -173,6 +173,11 @@
       "source": "apps/api/src/identity/users/users.controller.ts:126",
       "note": "context() -> staffAdminRole STAFF_ADMINS (role-rules.ts:121)"
     },
+    "createStaffAccount": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/identity/users/users.controller.ts:166",
+      "note": "context() -> staffAdminRole STAFF_ADMINS (role-rules.ts:121) ; ADR-346"
+    },
     "disableUser": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
       "source": "apps/api/src/identity/users/users.controller.ts:77",
