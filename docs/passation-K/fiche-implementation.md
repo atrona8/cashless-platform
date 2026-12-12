@@ -147,6 +147,10 @@ modifié.
   - `npx tsc --noEmit -p apps/back-office` sort à 1 sur `feat/profil-utilisateur` même sans la mission (1 384 erreurs,
     toutes dans `apps/back-office/test/`, matchers jest-dom) : **préexistant**. Critère : aucune erreur hors de `test/` et
     aucune erreur nouvelle (comparer à la liste de la base, sans numéros de ligne).
-  - pgTAP : `tests_14k_rights`, `tests_9b_rights`, `tests_refund_drops` rouges sans la mission K (cause en cours
-    d'examen par la relecture de WP02) : ne pas les prendre pour une régression.
+  - pgTAP : `tests_14k_rights`, `tests_9b_rights`, `tests_refund_drops` rouges sans la mission K : rôle serveur
+    `cashless_bo_app` (base de développement du back-office) en trop dans l'inventaire des rôles. **Préexistant**,
+    ne pas toucher au rôle ni aux tests.
+  - La suite pgTAP complète dure ~35 min sur ce poste : lance tes suites et les gardes transverses listées en
+    « Relecture » (`tests_execute_grants`, `tests_definer_search_path`, `tests_default_acl`,
+    `tests_definer_trigger_writers`, `tests_offline_rights`, suites du profil), pas la suite complète.
   - WP04 a ajouté `apps/api/test/unit/contracts/mission-k-strip.ts` (retrait des ajouts K pour les tests figés).
