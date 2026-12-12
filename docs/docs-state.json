@@ -238,14 +238,21 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": false,
       "spec_index_a_jour": true
+    },
+    "profil-utilisateur-01M9MNK0": {
+      "statut": "planifiée : plan finalisé le 12/12/2026 (commits 910cdacd9, 5a0dada02), rien n'est codé ; ADR-353 à ADR-355, OP-N326 à OP-N328 à consigner par le premier lot",
+      "verifie_le": "2026-12-12T12:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {
-    "date": "2026-12-11T12:00:00Z",
-    "declencheur": "jalon plan finalisé de la mission C (guichet-deux-detenteurs-01M9K9KD)",
-    "dossiers_kitty_specs": 34,
-    "cles_missions": 34,
-    "resultat": "Addendum post-plan appliqué : docs locaux et diagramme créés, 01, 02, 04, 05, 07 et 09 complétés (03 et 08 non touchés), spec-index.json (32 entrées), ligne de journal et tableaux de 06. Autres missions non réinterrogées.",
+    "date": "2026-12-12T12:00:00Z",
+    "declencheur": "jalon plan finalisé de la mission K (profil-utilisateur-01M9MNK0)",
+    "dossiers_kitty_specs": 35,
+    "cles_missions": 35,
+    "resultat": "Addendum post-plan appliqué : docs locaux et diagramme créés, 01, 02, 04, 05, 07 et 09 complétés (03 et 08 non touchés), spec-index.json (33 entrées), ligne de journal et tableaux de 06. Autres missions non réinterrogées.",
     "reste_a_faire": "Rattrapage de la prose des documents globaux 01, 02, 04, 05, 07, 09 et des lignes de 06 pour les 12 missions désormais dans main (statut « non mergée » encore écrit) : audit périodique ou passe dédiée."
   }
 }
