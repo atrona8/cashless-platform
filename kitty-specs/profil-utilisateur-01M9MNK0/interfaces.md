@@ -31,6 +31,16 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
   écriture du profil et par la lecture de son propre profil (au plus une écriture par jour). La purge prend en plus,
   pour un festivalier, `max(wallet.last_activity_at)` de ses portefeuilles et `max(customer_refresh_token.created_at)`.
 
+- **E9 — Aucun oracle des numéros (renforcement, orchestrateur, 12/12/2026, après WP03)** : « numéro déjà vérifié par
+  un autre compte » (CL084, `PHONE_UNAVAILABLE`) n'est révélé **qu'à la confirmation**, c'est-à-dire à qui a reçu le
+  code sur ce numéro. La demande de code (festivalier `requestMyPhoneChange`, personnel `staff_phone_challenge_create`)
+  répond pareil que le numéro soit libre ou pris (le code part ; la limite de 3 par 15 min s'applique) ; la
+  confirmation revérifie et lève CL084. Modèle : la connexion (« Même chemin, numéro connu ou non »,
+  `customer-auth.service.ts`).
+- **E10 — Photo sur profil anonymisé** : déposer une photo crée ou remet à jour la ligne de profil (`last_activity_at`,
+  `anonymized_at = NULL`), pour le festivalier (WP06) comme pour le personnel (`staff_photo_put`, WP03) : une photo
+  sans ligne de profil échapperait à la purge.
+
 ## 1. Base
 
 ### 1.1 `M/0126_user_profile.sql` (WP02)
@@ -84,8 +94,7 @@ Toutes `SECURITY DEFINER SET search_path = public` (sauf mention), lignes ≤ 10
   `staff_photo_get(p_user_id, p_operator_id) RETURNS TABLE (media_type text, ciphertext bytea, kid text)`,
   `staff_photo_delete(p_user_id, p_operator_id) RETURNS boolean`.
 - `staff_phone_challenge_create(p_user_id, p_operator_id, p_phone text, p_channel text, p_code_hash bytea,
-  p_ttl_seconds int) RETURNS uuid` : refuse avec **CL084** un numéro déjà vérifié par une autre personne du même
-  prestataire (ou de la plateforme si `p_operator_id` NULL) ; invalide les défis vivants de la personne ; limite
+  p_ttl_seconds int) RETURNS uuid` : **ne** vérifie **pas** si le numéro est pris (E9) ; invalide les défis vivants de la personne ; limite
   3 par 15 min et par personne : au-delà, rend NULL et l'API répond `OTP_RATE_LIMITED` (aucun SQLSTATE nouveau).
 - `staff_phone_challenge_check(p_user_id, p_operator_id, p_challenge_id uuid, p_code_hash bytea) RETURNS text` :
   `'OK'` (consommé : `app_user.phone` et `phone_verified_at` posés dans la même transaction), `'INVALID'` (essai
