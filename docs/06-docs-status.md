@@ -62,6 +62,7 @@
 | 10/12/2026 | **PayDunya écarté de cette version** (décision du porteur du 10/12/2026 : adaptateur gardé, non configuré en démo ; commit `bef2a9744`) | Puce 14n (point 6) et § 8 ; rien de retiré du périmètre de la 12b-1 | Oui (« Mission 14n », encadré « PayDunya écarté de cette version ») ; ligne rattrapée au jalon post-review de la 14m le 10/12/2026 |
 | 08/12/2026 | Mission 14l (cinq langues complètes et listes de choix ; front seul, décision du porteur du 08/12/2026) | Périmètre fonctionnel, back-office : puce « Back-office, cinq langues complètes et listes de choix (mission 14l) » | Oui (« Mission 14l ») |
 | 11/12/2026 | Mission C `guichet-deux-detenteurs-01M9K9KD` (guichet : moyen « Autre », fermeture par moyen, dette « Autre », rapprochement des relevés, photo du reçu chiffrée ; cadrage du porteur du 11/12/2026, plan ADR-351, ADR-352, OP-N324, OP-N325) | Périmètre fonctionnel (guichet) et §8 (héritages de la mission d'hébergement et de la recette) ; commits `e718009ec` (specify), `9f1d530fe` (plan) | Oui (« Mission C », héritage pour l'hébergement et la recette) ; ligne consignée au jalon post-plan du 11/12/2026 |
+| 12/12/2026 | Mission K spécifiée (`profil-utilisateur-01M9MNK0`, 9 décisions) ; contrôle d'âge à la vente sorti de K par le porteur → mission KA consignée | §2.11 Sécurité et données personnelles (K, KA) | Oui (mission K mise à jour, mission KA ajoutée) |
 
 ## Documents globaux
 

@@ -1398,10 +1398,18 @@ vendeurs et le catalogue : la mission les ajoute.
 > sénégalaise 2008-12 et CDP ; sexe et photo sensibles) avant la production. Ajouts au contrat seulement, soumis au
 > porteur avant d'être codés (consigne du 05/11/2026).
 
-- [ ] /spec-kitty.specify Profil de l'utilisateur (besoin du porteur du 02/12/2026 ; SPEC 2.0 §10, §13.5 ; ADR à écrire qui amende la minimisation de §13.5) : un utilisateur [festivalier et/ou personnel, à trancher] consulte et modifie son profil : date de naissance, sexe, numéro de téléphone vérifié (changement par code à usage unique), adresse, photo facultative ; [champs restants à lister par le porteur] ; chaque champ a une finalité écrite ; lecture et modification par l'utilisateur lui-même (`/me`), lecture par [rôles à trancher] ; suppression de la photo à tout moment ; données anonymisées à l'échéance de `rules.retention_days` (OP-N12), sauf l'exception d'ADR-305.
+> **Spécifiée le 12/12/2026** (`profil-utilisateur-01M9MNK0`, branche `feat/profil-utilisateur`, spec `e8defe3c4`), 9 décisions :
+> festivaliers et personnel ; date de naissance, sexe (Femme, Homme, Ne souhaite pas répondre) et téléphone vérifié
+> obligatoires, ville et quartier facultatifs, photo facultative ; téléphone du personnel vérifié par code ; profil
+> demandé à chaque connexion, non bloquant ; lecture nominative par l'utilisateur, OPERATOR_ADMIN (son prestataire) et
+> PLATFORM_ADMIN (prestataire désigné), journalisée ; statistiques anonymisées par événement au back-office, cases de
+> moins de 5 masquées ; aucune condition d'âge à la création (juriste avant la production) ; **contrôle d'âge à la
+> vente sorti de K** (mission KA ci-dessous).
+
+- [x] /spec-kitty.specify Profil de l'utilisateur (besoin du porteur du 02/12/2026 ; SPEC 2.0 §10, §13.5 ; ADR à écrire qui amende la minimisation de §13.5) : un utilisateur [festivalier et/ou personnel, à trancher] consulte et modifie son profil : date de naissance, sexe, numéro de téléphone vérifié (changement par code à usage unique), adresse, photo facultative ; [champs restants à lister par le porteur] ; chaque champ a une finalité écrite ; lecture et modification par l'utilisateur lui-même (`/me`), lecture par [rôles à trancher] ; suppression de la photo à tout moment ; données anonymisées à l'échéance de `rules.retention_days` (OP-N12), sauf l'exception d'ADR-305.
 - [ ] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS), formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.**
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel : profil-utilisateur-…]
+- [ ] spec-kitty next --agent claude --mission profil-utilisateur-01M9MNK0
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty consolidate --mission [slug réel]
@@ -2312,6 +2320,31 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] /spec-kitty.plan Mission A. Décider d'abord de la livraison de l'image de la passerelle ; aucune livraison sans scan en CI. Les tests de la passerelle gardés par la mission A (`apps/gateway/test/`, `test/integration/edge/`, `tests_edge_*.sql`) sont le point de départ.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : passerelle-v2-reprise-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission KA — Contrôle d'âge à la vente (sorti de la mission K par le porteur le 12/12/2026)
+
+> Dépend de : K (`profil-utilisateur-01M9MNK0`, date de naissance au profil). Décision du porteur du 12/12/2026 au
+> specify de K : « profil seul ; le contrôle d'âge à la vente (catalogue, terminal, hors ligne, bracelet anonyme) est
+> une mission suivante ». Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
+> **Périmètre** : âge minimal par produit au catalogue (par exemple alcool, 18 ans) ; refus au terminal d'une vente
+> d'un produit soumis à un âge quand le porteur du bracelet est trop jeune ; comportement hors ligne (l'âge doit être
+> connu du terminal sans réseau : donnée au snapshot ou sur le bracelet, à trancher) ; **bracelet anonyme** (sans
+> profil, donc sans âge : refus, contrôle visuel par le vendeur, ou autre, à trancher) ; profil incomplet, qui devient
+> alors bloquant pour un achat soumis à un âge (décision de K : « le blocage viendra avec le contrôle d'âge »).
+> **À trancher au specify** : règle pour le bracelet anonyme ; seuil par pays (profil de législation `rules`) ou par
+> produit ; donnée d'âge transmise au terminal (minimisation : un booléen « majeur » plutôt que la date) ; avis du
+> juriste. Règle 1 de `CLAUDE.md` : toute donnée personnelle ajoutée au snapshot ou au bracelet est soumise au porteur
+> avant d'être codée.
+
+- [ ] /spec-kitty.specify Contrôle d'âge à la vente (SPEC 2.0 §5 catalogue, §9 hors ligne, §13.5 ; mission K) : âge minimal par produit ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme ; profil incomplet bloquant pour un achat soumis à un âge
+- [ ] /spec-kitty.plan Donnée d'âge minimale au terminal (booléen ou tranche plutôt que la date de naissance) ; snapshot hors ligne et format du bracelet inchangés sans décision du porteur ; tests de refus en ligne et hors ligne ; aucun faux en production
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty merge --mission [slug réel]
