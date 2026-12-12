@@ -72,8 +72,8 @@ flowchart LR
 **Primary Dependencies**: existantes seulement : NestJS, `pg`, `node:crypto` (AES-256-GCM), Next.js, openapi-typescript,
 chaîne `OtpProvider` (`apps/api/src/customer-auth/otp-chain.ts`) ; **aucune dépendance ajoutée** (contrôles de chaîne
 d'approvisionnement, DIRECTIVE_051 : sans objet ; aucune passe adverse de dépendance requise)
-**Storage**: PostgreSQL 17 : migration `0124_user_profile.sql` (premier numéro libre après `0123_desk_other_payment.sql`
-de la mission C ; renuméroter à la consolidation si C en prend d'autres) ; photo chiffrée en `bytea`
+**Storage**: PostgreSQL 17 : migrations `0126_user_profile.sql` et `0127_user_profile_functions.sql` (la mission C prend `0123` à
+`0125` ; `interfaces.md` E1) ; photo chiffrée en `bytea`
 **Testing**: pgTAP (RLS, gardes, purge), Jest d'intégration de l'API sur base recréée (`apps/api/test/support/db.ts`),
 balayage de cloisonnement et matrice `x-roles`, Jest du back-office (5 langues, `i18n-translations.test.ts`),
 contrôle de stabilité du contrat (`tools/contract-stability/contract-baseline.json`)
@@ -85,7 +85,7 @@ hors dépôt (elle consomme le contrat)
 **Constraints**: photo ≤ 2 Mio décodée, JPEG ou PNG vérifiés par signature d'octets, corps de la route ≤ 3 Mio ; aucune
 donnée du profil dans les journaux ni dans l'URL ; code ≤ 10 min, 5 essais, 5 demandes par heure et par compte ;
 `.sql` générés intouchés ; aucun faux en production
-**Scale/Scope**: 15 FR, 1 migration, 23 opérations nouvelles, 0 opération existante modifiée, 3 écrans du
+**Scale/Scope**: 15 FR, 2 migrations, 23 opérations nouvelles, 0 opération existante modifiée, 3 écrans du
 back-office, 1 travail de maintenance
 
 ## Charter Check
@@ -123,7 +123,8 @@ kitty-specs/profil-utilisateur-01M9MNK0/
 
 ```
 packages/ledger-sql/
-├── migrations/0124_user_profile.sql        # tables, RLS, fonctions DEFINER, purge, statistiques
+├── migrations/0126_user_profile.sql        # tables, RLS, gardes
+├── migrations/0127_user_profile_functions.sql # fonctions DEFINER, purge, statistiques
 ├── post-roles.sql                          # droits au plus juste (section K)
 └── tests/                                  # pgTAP : RLS, purge, masquage
 packages/contracts/openapi.yaml             # 23 opérations, schémas UserProfile, AudienceStats
@@ -156,9 +157,9 @@ apps/back-office/
 
 - **Purpose**: stocker le profil, la photo chiffrée et les demandes de code du personnel, cloisonnés par prestataire.
 - **Relevant requirements**: FR-001, FR-002, FR-003, FR-006, FR-014, NFR-003, C-007
-- **Affected surfaces**: `0124_user_profile.sql` (`customer_profile`, `staff_profile`, `profile_photo`,
+- **Affected surfaces**: `0126_user_profile.sql` et `0127_user_profile_functions.sql` (`customer_profile`, `staff_profile`, `profile_photo`,
   `staff_phone_challenge`, `app_user.phone_verified_at`, fonctions DEFINER de la plateforme), `post-roles.sql`,
-  pgTAP, `sqlstate-map.ts` (CL082 et suivants)
+  pgTAP, `sqlstate-map.ts` (CL083 à CL085)
 - **Sequencing/depends-on**: none
 - **Risks**: droits de la base : fichier à faire relire par une personne ; aucun lien entre profil et bracelet anonyme
   (FR-014 : la table n'a pas de colonne de média).

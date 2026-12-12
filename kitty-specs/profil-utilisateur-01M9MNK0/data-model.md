@@ -1,8 +1,8 @@
 # Data Model — Profil de l'utilisateur (mission K)
 
-Migration unique `packages/ledger-sql/migrations/0124_user_profile.sql`. Toute table porte `operator_id`, RLS ENABLE +
-FORCE, politique `tenant_isolation` (modèle 0080). Codes d'erreur nouveaux : premiers numéros libres après CL081
-(mission C), soit CL082 et suivants (OP-N219).
+Migrations `0126_user_profile.sql` (tables) et `0127_user_profile_functions.sql` (fonctions) ; `interfaces.md` fait foi. Toute table porte `operator_id`, RLS ENABLE +
+FORCE, politique `tenant_isolation` (modèle 0080). Codes d'erreur nouveaux : premiers numéros libres après CL082
+(mission C), soit CL083 à CL085 (OP-N219).
 
 ## customer_profile
 
@@ -10,7 +10,7 @@ FORCE, politique `tenant_isolation` (modèle 0080). Codes d'erreur nouveaux : pr
 |---|---|---|
 | customer_id | uuid PK → `customer_identity(customer_id)` | un profil par compte |
 | operator_id | uuid NOT NULL | égal à celui de `customer_identity` (garde) |
-| birth_date | date | NULL tant que non saisi ; `> 1900-01-01` et `<= current_date` (CL082) |
+| birth_date | date | NULL tant que non saisi ; `> 1900-01-01` et `<= current_date` (CL083) |
 | sex | text | `FEMALE`, `MALE`, `UNDISCLOSED` ou NULL (CHECK) |
 | city | text | ≤ 80 caractères, NULL permis |
 | district | text | ≤ 80 caractères, NULL permis |

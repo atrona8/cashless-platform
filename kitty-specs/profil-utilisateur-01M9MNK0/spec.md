@@ -2,7 +2,7 @@
 
 **Branche de la mission** : `feat/profil-utilisateur`
 **Créée** : 12/12/2026
-**Statut** : Brouillon
+**Statut** : Planifiée (plan du 12/12/2026)
 **Entrée** : besoin du porteur du 02/12/2026 (`PROMPTS-A-ENVOYER.md`, mission K) : « les utilisateurs doivent pouvoir
 avoir un profil, date de naissance, sexe, numéro de téléphone, photo (non obligatoire)… », adresse ajoutée le même jour ;
 9 décisions du specify (12/12/2026, `decisions/`).

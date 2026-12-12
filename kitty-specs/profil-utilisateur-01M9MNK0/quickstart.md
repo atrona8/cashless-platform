@@ -1,6 +1,6 @@
 # Quickstart — essai de la mission K
 
-Prérequis : base de développement recréée avec `0124_user_profile.sql`, API lancée avec `PROFILE_KEYRING` et
+Prérequis : base de développement recréée avec `0126_user_profile.sql` et `0127_user_profile_functions.sql`, API lancée avec `PROFILE_KEYRING` et
 `PROFILE_ACTIVE_KID` de test, back-office sur 3100.
 
 1. **Festivalier** : se connecter par code (`requestCustomerOtp` / `exchangeCustomerOtp`), `GET /me/profile` →

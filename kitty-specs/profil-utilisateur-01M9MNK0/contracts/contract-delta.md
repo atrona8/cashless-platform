@@ -10,7 +10,7 @@ VALIDATION_FAILED`. Les écritures exigent `Idempotency-Key`. 23 opérations.
 | getMyProfile | GET /me/profile | CUSTOMER | profil + `complete` |
 | putMyProfile | PUT /me/profile | CUSTOMER | date de naissance, sexe, ville, quartier |
 | putMyProfilePhoto | PUT /me/profile/photo | CUSTOMER | `{media_type, data_base64}` |
-| getMyProfilePhoto | GET /me/profile/photo | CUSTOMER | octets de l'image |
+| getMyProfilePhoto | GET /me/profile/photo | CUSTOMER | JSON `{media_type, data_base64}` (`interfaces.md` E3) |
 | deleteMyProfilePhoto | DELETE /me/profile/photo | CUSTOMER | |
 | requestMyPhoneChange | POST /me/phone-change | CUSTOMER | `{phone, channel}` → code envoyé au nouveau numéro |
 | confirmMyPhoneChange | POST /me/phone-change/confirm | CUSTOMER | `{challenge_id, code}` |
@@ -49,7 +49,7 @@ exemple `/users/{user_id}` du personnel) ; tout renommage est une correction de 
 - `PROFILE_BIRTH_DATE_INVALID` (date future ou avant 1900)
 - `PHONE_UNAVAILABLE` (numéro déjà vérifié par un autre compte du même prestataire, message neutre)
 - `PROFILE_PHOTO_INVALID` (format non reconnu)
-- limite de demandes de code : réutiliser le code existant de la limite OTP s'il existe, sinon `OTP_RATE_LIMITED`
+- limite de demandes de code : `OTP_RATE_LIMITED` et `OTP_INVALID` existants, réutilisés
 
 ## Contrôles du contrat
 
