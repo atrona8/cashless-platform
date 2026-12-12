@@ -102,7 +102,7 @@ export const OPERATION_ROLES = {
   getDeviceSeqStatus: ['DEVICE'],
   getEdgeReplicationFeed: ['GATEWAY'],
   getEvent: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN', 'SUPERVISOR'],
-  getEventAudienceStats: ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN'],
+  getEventAudienceStats: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   getEventDeviceSyncStatus: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   getEventOfflinePolicy: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   getEventOfflineRisk: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],

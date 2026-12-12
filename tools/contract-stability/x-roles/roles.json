@@ -1460,7 +1460,7 @@
       "note": "14m, WP01 ; contrôle servi par WP08"
     },
     "getEventSuspenseBalance": {
-      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/anomalies/suspense-balance.controller.ts:1",
       "note": "14m, WP01 ; contrôle servi par WP08"
     },
@@ -1473,6 +1473,121 @@
       "roles": ["ORGANIZER_ADMIN"],
       "source": "apps/api/src/identity/cashier-access/cashier-access.controller.ts:1",
       "note": "14m, WP01 ; contrôle servi par WP09"
+    },
+    "getMyProfile": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/self/customer-profile.controller.ts:24",
+      "note": "CustomerAuth ; mission K"
+    },
+    "putMyProfile": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/self/customer-profile.controller.ts:33",
+      "note": "CustomerAuth ; mission K"
+    },
+    "getMyProfilePhoto": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/self/customer-profile.controller.ts:46",
+      "note": "CustomerAuth ; mission K"
+    },
+    "putMyProfilePhoto": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/self/customer-profile.controller.ts:54",
+      "note": "CustomerAuth ; mission K"
+    },
+    "deleteMyProfilePhoto": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/self/customer-profile.controller.ts:68",
+      "note": "CustomerAuth ; mission K"
+    },
+    "requestMyPhoneChange": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/phone/customer-phone.controller.ts:25",
+      "note": "CustomerAuth ; mission K"
+    },
+    "confirmMyPhoneChange": {
+      "roles": ["CUSTOMER"],
+      "source": "apps/api/src/profile/phone/customer-phone.controller.ts:40",
+      "note": "CustomerAuth ; mission K"
+    },
+    "getMyStaffUserProfile": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/self/staff-user-profile.controller.ts:24",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "putMyStaffUserProfile": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/self/staff-user-profile.controller.ts:31",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "getMyStaffProfilePhoto": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/self/staff-user-profile.controller.ts:39",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "putMyStaffProfilePhoto": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/self/staff-user-profile.controller.ts:45",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "deleteMyStaffProfilePhoto": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/self/staff-user-profile.controller.ts:53",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "requestStaffPhoneVerification": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/phone/staff-phone.controller.ts:24",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "confirmStaffPhoneVerification": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "CASHIER", "PERSONALIZER"],
+      "source": "apps/api/src/profile/phone/staff-phone.controller.ts:38",
+      "note": "garde globale du personnel, requestPrincipal (personne de la plateforme comprise) : tous les rôles du personnel (ni VENDOR, ni CUSTOMER) ; mission K, ADR-355"
+    },
+    "getCustomerUserProfile": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/profile/support/profile-support.controller.ts:20",
+      "note": "access.actor(req, ['OPERATOR_ADMIN']) ; ADR-355"
+    },
+    "getCustomerUserProfilePhoto": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/profile/support/profile-support.controller.ts:28",
+      "note": "access.actor(req, ['OPERATOR_ADMIN']) ; ADR-355"
+    },
+    "getStaffUserProfile": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/profile/support/profile-support.controller.ts:36",
+      "note": "access.actor(req, ['OPERATOR_ADMIN']) ; ADR-355"
+    },
+    "getStaffUserProfilePhoto": {
+      "roles": ["OPERATOR_ADMIN"],
+      "source": "apps/api/src/profile/support/profile-support.controller.ts:44",
+      "note": "access.actor(req, ['OPERATOR_ADMIN']) ; ADR-355"
+    },
+    "getOperatorCustomerUserProfile": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/profile/support/operator-profile-support.controller.ts:21",
+      "note": "access.actor(req, ['PLATFORM_ADMIN']) ; prestataire du chemin (ADR-350, ADR-355)"
+    },
+    "getOperatorCustomerUserProfilePhoto": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/profile/support/operator-profile-support.controller.ts:29",
+      "note": "access.actor(req, ['PLATFORM_ADMIN']) ; prestataire du chemin (ADR-350, ADR-355)"
+    },
+    "getOperatorStaffUserProfile": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/profile/support/operator-profile-support.controller.ts:37",
+      "note": "access.actor(req, ['PLATFORM_ADMIN']) ; prestataire du chemin (ADR-350, ADR-355)"
+    },
+    "getOperatorStaffUserProfilePhoto": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/profile/support/operator-profile-support.controller.ts:45",
+      "note": "access.actor(req, ['PLATFORM_ADMIN']) ; prestataire du chemin (ADR-350, ADR-355)"
+    },
+    "getEventAudienceStats": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/profile/stats/audience-stats.controller.ts:20",
+      "note": "access.actor(req, ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN']) ; ADR-355"
     }
   }
 }

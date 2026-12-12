@@ -15429,7 +15429,7 @@ paths:
     get:
       tags: [Événements]
       operationId: getEventAudienceStats
-      x-roles: [ORGANIZER_ADMIN, OPERATOR_ADMIN]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
       summary: Statistiques du public d'un événement (tranche d'âge et sexe)
       description: |

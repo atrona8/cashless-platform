@@ -1528,6 +1528,146 @@
       "sha256": "41b1641ca79cf07468d08c987bad3736d7f4c3b07edb07eebbfa8b6a56daf637"
     },
     {
+      "pointer": "/paths/~1me~1profile",
+      "kind": "path",
+      "sha256": "d932a00b218d909a1e6672853b92578f7e5bd79e397204b4496f4d3ed183dc24"
+    },
+    {
+      "pointer": "/paths/~1me~1profile~1photo",
+      "kind": "path",
+      "sha256": "362a65f7f63d84ed818004db75355736557e5abe913478357327b751da399543"
+    },
+    {
+      "pointer": "/paths/~1me~1phone-change",
+      "kind": "path",
+      "sha256": "397867ffc69803fe80977c4e208288ef7cd90ccf46cda748b58caf136fbef45d"
+    },
+    {
+      "pointer": "/paths/~1me~1phone-change~1confirm",
+      "kind": "path",
+      "sha256": "efafc7ab3b1ae82dfc3c4ef0591d965d8e4afb456a78a66a4ac211889321bf7f"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1profile",
+      "kind": "path",
+      "sha256": "f47328be5338030aedb13fedd646227ecf34636c03d2a95b3cdfed3d89056e5c"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1profile~1photo",
+      "kind": "path",
+      "sha256": "df343eb05526fcb47aea831991ca334dd91b2ec2b3424c24aedb0e561977fd8c"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1phone-verification",
+      "kind": "path",
+      "sha256": "1336252bcb7022bc9c631202cde6e3e22dc329154fcc4b6cd21804bb5f84df70"
+    },
+    {
+      "pointer": "/paths/~1staff~1me~1phone-verification~1confirm",
+      "kind": "path",
+      "sha256": "c0c903360c0f9f6de7de55940890bdc1f2b92aee43095b7f62ab25670dc408ba"
+    },
+    {
+      "pointer": "/paths/~1customers~1{customer_id}~1profile",
+      "kind": "path",
+      "sha256": "b6445592521216fe98d5bc837b2d253a07a11f540675b28c9aa5a8c6fb66b5d7"
+    },
+    {
+      "pointer": "/paths/~1users~1{user_id}~1profile",
+      "kind": "path",
+      "sha256": "229baa878cfe8be6505174b74072a9c71f049b777009ddcba9edf718583e4ba6"
+    },
+    {
+      "pointer": "/paths/~1customers~1{customer_id}~1profile~1photo",
+      "kind": "path",
+      "sha256": "b676aa335711c4960391248c9659c79ebdbb4688dff0f71c51c53f5f6645c065"
+    },
+    {
+      "pointer": "/paths/~1users~1{user_id}~1profile~1photo",
+      "kind": "path",
+      "sha256": "69188c4d2f2f0f44b7cefb0ce5e346fe0753d18cabfee4ba094a3bc325dba183"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1customers~1{customer_id}~1profile",
+      "kind": "path",
+      "sha256": "eaaa5912a9d05e661ea26af005ee4dc6ac49a5bd32caadb547819d19c867d790"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1users~1{user_id}~1profile",
+      "kind": "path",
+      "sha256": "1ace50fee79061947db4920b4a2f1d117cb59aaaaa63abc9f545fc4139f62a7e"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1customers~1{customer_id}~1profile~1photo",
+      "kind": "path",
+      "sha256": "ee22db66828263933bd503e1534aeb243d9db2aa02b25312b715fb0cabe86a17"
+    },
+    {
+      "pointer": "/paths/~1operators~1{operator_id}~1users~1{user_id}~1profile~1photo",
+      "kind": "path",
+      "sha256": "c20755263f447b6ce80e53f660f14450f8b1456cbe6cf0895da8b5d3666b3cb8"
+    },
+    {
+      "pointer": "/paths/~1events~1{event_id}~1audience-stats",
+      "kind": "path",
+      "sha256": "560f7d1c52ad6a6925c9f497c2d69fa449643a183b85dce4a3f263d2906450de"
+    },
+    {
+      "pointer": "/components/schemas/UserProfile",
+      "kind": "schema",
+      "sha256": "924fd4418709463a829c8adc8d9fa241703481a1fc4f84a22aea8a004ab31138"
+    },
+    {
+      "pointer": "/components/schemas/StaffUserProfile",
+      "kind": "schema",
+      "sha256": "90312dffa0ebb8c7d4da06c3d7e7fd4f664068463edc6eb26ae4b7dcc6f4e4d5"
+    },
+    {
+      "pointer": "/components/schemas/UserProfileUpdate",
+      "kind": "schema",
+      "sha256": "49d25b789657ceb6ed8c2761bd767f580bb631ee094269e809115d71ece8d198"
+    },
+    {
+      "pointer": "/components/schemas/ProfilePhoto",
+      "kind": "schema",
+      "sha256": "46da96935ff3bc507c1e359d6d0fccd4c43e3f7aedd841a82f2e2e7c5706d93d"
+    },
+    {
+      "pointer": "/components/schemas/PhoneChangeRequest",
+      "kind": "schema",
+      "sha256": "49763f0cdcfeb4a169efc07bf3385b5b7a03c019e56d0ccd5eaa2246712b7b73"
+    },
+    {
+      "pointer": "/components/schemas/PhoneChallenge",
+      "kind": "schema",
+      "sha256": "2e5ad17a7cdc0530731ad800c6e59521384a600f9553f203b5d03bec07759db4"
+    },
+    {
+      "pointer": "/components/schemas/PhoneChallengeConfirm",
+      "kind": "schema",
+      "sha256": "228442710dbffe8b778296e42958d74af1f423c9e6fca02a31ea4fef65c837c1"
+    },
+    {
+      "pointer": "/components/schemas/AudienceStats",
+      "kind": "schema",
+      "sha256": "1dc389ce4c5954ea3b693d891f640b3efd14942dacbe4107553c8fa58ddba2f4"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum/103",
+      "kind": "enum-value",
+      "sha256": "59930f86b05bf6f628043d80ed803c1dc5fb1a917edf07e81b7cafa433d811ac"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum/104",
+      "kind": "enum-value",
+      "sha256": "19eee7a3a929cd4879df0699fef2a144bf9fd5c064388451fd0b175dc1e454e5"
+    },
+    {
+      "pointer": "/components/schemas/ProblemCode/enum/105",
+      "kind": "enum-value",
+      "sha256": "65ee305759dcc9304ac10d9ff1c0e53eb8e1cebde606eefe7a4b7de99b4fc164"
+    },
+    {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",
       "kind": "extension",
       "sha256": "6f95846c5e16a6aae4bdbb28ade141c532eb03fd1a3bd1e524d89e5fdee973a3"
@@ -2446,146 +2586,6 @@
       "pointer": "/paths/~1operators~1{operator_id}~1media-personalizations~1{media_id}~1claim-code/post/x-roles",
       "kind": "extension",
       "sha256": "34c50292cd37e2ec6d3f28d5a9bd6232fcca7c17e2235c1d2881f2f1ee14044d"
-    },
-    {
-      "pointer": "/paths/~1me~1profile",
-      "kind": "path",
-      "sha256": "d932a00b218d909a1e6672853b92578f7e5bd79e397204b4496f4d3ed183dc24"
-    },
-    {
-      "pointer": "/paths/~1me~1profile~1photo",
-      "kind": "path",
-      "sha256": "362a65f7f63d84ed818004db75355736557e5abe913478357327b751da399543"
-    },
-    {
-      "pointer": "/paths/~1me~1phone-change",
-      "kind": "path",
-      "sha256": "397867ffc69803fe80977c4e208288ef7cd90ccf46cda748b58caf136fbef45d"
-    },
-    {
-      "pointer": "/paths/~1me~1phone-change~1confirm",
-      "kind": "path",
-      "sha256": "efafc7ab3b1ae82dfc3c4ef0591d965d8e4afb456a78a66a4ac211889321bf7f"
-    },
-    {
-      "pointer": "/paths/~1staff~1me~1profile",
-      "kind": "path",
-      "sha256": "f47328be5338030aedb13fedd646227ecf34636c03d2a95b3cdfed3d89056e5c"
-    },
-    {
-      "pointer": "/paths/~1staff~1me~1profile~1photo",
-      "kind": "path",
-      "sha256": "df343eb05526fcb47aea831991ca334dd91b2ec2b3424c24aedb0e561977fd8c"
-    },
-    {
-      "pointer": "/paths/~1staff~1me~1phone-verification",
-      "kind": "path",
-      "sha256": "1336252bcb7022bc9c631202cde6e3e22dc329154fcc4b6cd21804bb5f84df70"
-    },
-    {
-      "pointer": "/paths/~1staff~1me~1phone-verification~1confirm",
-      "kind": "path",
-      "sha256": "c0c903360c0f9f6de7de55940890bdc1f2b92aee43095b7f62ab25670dc408ba"
-    },
-    {
-      "pointer": "/paths/~1customers~1{customer_id}~1profile",
-      "kind": "path",
-      "sha256": "b6445592521216fe98d5bc837b2d253a07a11f540675b28c9aa5a8c6fb66b5d7"
-    },
-    {
-      "pointer": "/paths/~1users~1{user_id}~1profile",
-      "kind": "path",
-      "sha256": "229baa878cfe8be6505174b74072a9c71f049b777009ddcba9edf718583e4ba6"
-    },
-    {
-      "pointer": "/paths/~1customers~1{customer_id}~1profile~1photo",
-      "kind": "path",
-      "sha256": "b676aa335711c4960391248c9659c79ebdbb4688dff0f71c51c53f5f6645c065"
-    },
-    {
-      "pointer": "/paths/~1users~1{user_id}~1profile~1photo",
-      "kind": "path",
-      "sha256": "69188c4d2f2f0f44b7cefb0ce5e346fe0753d18cabfee4ba094a3bc325dba183"
-    },
-    {
-      "pointer": "/paths/~1operators~1{operator_id}~1customers~1{customer_id}~1profile",
-      "kind": "path",
-      "sha256": "eaaa5912a9d05e661ea26af005ee4dc6ac49a5bd32caadb547819d19c867d790"
-    },
-    {
-      "pointer": "/paths/~1operators~1{operator_id}~1users~1{user_id}~1profile",
-      "kind": "path",
-      "sha256": "1ace50fee79061947db4920b4a2f1d117cb59aaaaa63abc9f545fc4139f62a7e"
-    },
-    {
-      "pointer": "/paths/~1operators~1{operator_id}~1customers~1{customer_id}~1profile~1photo",
-      "kind": "path",
-      "sha256": "ee22db66828263933bd503e1534aeb243d9db2aa02b25312b715fb0cabe86a17"
-    },
-    {
-      "pointer": "/paths/~1operators~1{operator_id}~1users~1{user_id}~1profile~1photo",
-      "kind": "path",
-      "sha256": "c20755263f447b6ce80e53f660f14450f8b1456cbe6cf0895da8b5d3666b3cb8"
-    },
-    {
-      "pointer": "/paths/~1events~1{event_id}~1audience-stats",
-      "kind": "path",
-      "sha256": "f0dade0470a5f4c8100cc9ac714e9f8bc4bca6e02af346cfeea8934c83621905"
-    },
-    {
-      "pointer": "/components/schemas/UserProfile",
-      "kind": "schema",
-      "sha256": "924fd4418709463a829c8adc8d9fa241703481a1fc4f84a22aea8a004ab31138"
-    },
-    {
-      "pointer": "/components/schemas/StaffUserProfile",
-      "kind": "schema",
-      "sha256": "90312dffa0ebb8c7d4da06c3d7e7fd4f664068463edc6eb26ae4b7dcc6f4e4d5"
-    },
-    {
-      "pointer": "/components/schemas/UserProfileUpdate",
-      "kind": "schema",
-      "sha256": "49d25b789657ceb6ed8c2761bd767f580bb631ee094269e809115d71ece8d198"
-    },
-    {
-      "pointer": "/components/schemas/ProfilePhoto",
-      "kind": "schema",
-      "sha256": "46da96935ff3bc507c1e359d6d0fccd4c43e3f7aedd841a82f2e2e7c5706d93d"
-    },
-    {
-      "pointer": "/components/schemas/PhoneChangeRequest",
-      "kind": "schema",
-      "sha256": "49763f0cdcfeb4a169efc07bf3385b5b7a03c019e56d0ccd5eaa2246712b7b73"
-    },
-    {
-      "pointer": "/components/schemas/PhoneChallenge",
-      "kind": "schema",
-      "sha256": "2e5ad17a7cdc0530731ad800c6e59521384a600f9553f203b5d03bec07759db4"
-    },
-    {
-      "pointer": "/components/schemas/PhoneChallengeConfirm",
-      "kind": "schema",
-      "sha256": "228442710dbffe8b778296e42958d74af1f423c9e6fca02a31ea4fef65c837c1"
-    },
-    {
-      "pointer": "/components/schemas/AudienceStats",
-      "kind": "schema",
-      "sha256": "1dc389ce4c5954ea3b693d891f640b3efd14942dacbe4107553c8fa58ddba2f4"
-    },
-    {
-      "pointer": "/components/schemas/ProblemCode/enum/103",
-      "kind": "enum-value",
-      "sha256": "59930f86b05bf6f628043d80ed803c1dc5fb1a917edf07e81b7cafa433d811ac"
-    },
-    {
-      "pointer": "/components/schemas/ProblemCode/enum/104",
-      "kind": "enum-value",
-      "sha256": "19eee7a3a929cd4879df0699fef2a144bf9fd5c064388451fd0b175dc1e454e5"
-    },
-    {
-      "pointer": "/components/schemas/ProblemCode/enum/105",
-      "kind": "enum-value",
-      "sha256": "65ee305759dcc9304ac10d9ff1c0e53eb8e1cebde606eefe7a4b7de99b4fc164"
     }
   ],
   "admitted_removals": [
