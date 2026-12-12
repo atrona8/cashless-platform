@@ -48,6 +48,12 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
   expires_in }`. Le client relit par GET. L'absence de purge du registre (lacune antérieure) est signalée au porteur.
 - **E12 — `updated_at`** = date du dernier changement d'un champ du profil ; la pose de `last_activity_at` seule ne le
   change pas (garde de `0126`).
+- **E13 — `customer_id` dans la recherche par numéro (décision du porteur, 12/12/2026, après WP10)** :
+  `CustomerSearchResult` gagne `customer_id` (`uuid`, `null` admis, ajout rétrocompatible), rempli **seulement si
+  l'appelant est `OPERATOR_ADMIN`** (le seul rôle de la recherche qui lit le profil), `null` pour `ORGANIZER_ADMIN`
+  et `SUPERVISOR` (aucun élargissement : ils ne voient que `customer_ref` masqué). Une recherche qui trouve plusieurs
+  comptes est impossible (numéro unique par prestataire) ; aucun résultat : `null`. Le back-office affiche le lien
+  « Profil » de la fiche festivalier si `customer_id` est présent. Test : `null` pour les deux autres rôles.
 
 ## 1. Base
 
