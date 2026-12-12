@@ -154,3 +154,12 @@ modifié.
     « Relecture » (`tests_execute_grants`, `tests_definer_search_path`, `tests_default_acl`,
     `tests_definer_trigger_writers`, `tests_offline_rights`, suites du profil), pas la suite complète.
   - WP04 a ajouté `apps/api/test/unit/contracts/mission-k-strip.ts` (retrait des ajouts K pour les tests figés).
+- **E9 et E10 (12/12/2026, `interfaces.md` §0) priment sur les prompts** :
+  - **WP07** : `requestPhoneChange` ne refuse **plus** un numéro pris avant l'envoi (contrairement à T031 du prompt) :
+    le code part dans tous les cas, `PHONE_UNAVAILABLE` n'est rendu qu'à la confirmation (bon code, numéro pris). Le
+    test « numéro d'un autre compte → 409 » se joue donc à la confirmation ; ajoute un test qui prouve que la demande
+    rend la même réponse pour un numéro libre et un numéro pris.
+  - **WP06** : déposer une photo crée ou remet à jour la ligne `customer_profile` (`last_activity_at`,
+    `anonymized_at = NULL`), sinon la photo échappe à la purge.
+  - **WP09** : la purge traverse la RLS parce que le propriétaire de la fonction l'ignore (comme les `ops_*`,
+    post-roles § 12c) ; ne pas « corriger », c'est consigné.
