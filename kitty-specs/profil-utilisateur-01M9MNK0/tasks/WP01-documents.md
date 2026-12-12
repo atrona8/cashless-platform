@@ -1,6 +1,6 @@
 ---
 work_package_id: WP01
-title: "Documents : ADR, points ouverts, SPEC §13.5"
+title: 'Documents : ADR, points ouverts, SPEC §13.5'
 dependencies: []
 requirement_refs:
 - C-001
@@ -10,20 +10,23 @@ requirement_refs:
 planning_base_branch: feat/profil-utilisateur
 merge_target_branch: feat/profil-utilisateur
 branch_strategy: Planning artifacts for this mission were generated on feat/profil-utilisateur. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/profil-utilisateur unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-profil-utilisateur-01M9MNK0
+base_commit: 8f26896a8b22afb33745bbe4011bd6fd796b26d3
+created_at: '2026-12-12T09:20:21.453054+00:00'
 subtasks: [T001, T002, T003, T004]
 phase: Phase 1 - Documents
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, docs/SPECIFICATION.md, PRD.md, PROMPTS-A-ENVOYER.md]
-authoritative_surface: docs/
-create_intent: []
 history:
 - timestamp: '2026-12-12T10:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: docs/
+create_intent: []
+execution_mode: code_change
+model: sonnet
+owned_files: [docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, docs/SPECIFICATION.md, PRD.md, PROMPTS-A-ENVOYER.md]
+role: implementer
 tags: []
 tracker_refs: []
 ---

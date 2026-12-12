@@ -13,5 +13,7 @@
   "purpose_tldr": "Festivaliers et personnel ont un profil (date de naissance, sexe, téléphone vérifié, adresse, photo facultative) qu'ils consultent et modifient eux-mêmes.",
   "slug": "profil-utilisateur-01M9MNK0",
   "target_branch": "feat/profil-utilisateur",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-12T09:20:12.035582+00:00"
 }
