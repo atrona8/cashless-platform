@@ -1,6 +1,6 @@
 ---
 work_package_id: WP03
-title: "Base : fonctions, statistiques, purge, droits"
+title: 'Base : fonctions, statistiques, purge, droits'
 dependencies: [WP02]
 requirement_refs:
 - FR-002
@@ -14,20 +14,23 @@ requirement_refs:
 planning_base_branch: feat/profil-utilisateur
 merge_target_branch: feat/profil-utilisateur
 branch_strategy: Planning artifacts for this mission were generated on feat/profil-utilisateur. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/profil-utilisateur unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-profil-utilisateur-01M9MNK0
+base_commit: afd739711b76feda9a99817eed63d12717e32103
+created_at: '2026-12-12T09:45:32.629686+00:00'
 subtasks: [T010, T011, T012, T013, T014, T015]
 phase: Phase 2 - Base
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [packages/ledger-sql/migrations/0127_user_profile_functions.sql, packages/ledger-sql/post-roles.sql, packages/ledger-sql/tests/tests_user_profile_functions.sql]
-authoritative_surface: packages/ledger-sql/migrations/0127_user_profile_functions.sql
-create_intent: [packages/ledger-sql/migrations/0127_user_profile_functions.sql, packages/ledger-sql/tests/tests_user_profile_functions.sql]
 history:
 - timestamp: '2026-12-12T10:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: packages/ledger-sql/migrations/0127_user_profile_functions.sql
+create_intent: [packages/ledger-sql/migrations/0127_user_profile_functions.sql, packages/ledger-sql/tests/tests_user_profile_functions.sql]
+execution_mode: code_change
+model: sonnet
+owned_files: [packages/ledger-sql/migrations/0127_user_profile_functions.sql, packages/ledger-sql/post-roles.sql, packages/ledger-sql/tests/tests_user_profile_functions.sql]
+role: implementer
 tags: []
 tracker_refs: []
 ---
