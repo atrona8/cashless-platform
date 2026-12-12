@@ -143,3 +143,10 @@ modifié.
     à vérifier) ; aucune mesure de temps exigée en mode accéléré.
   - **F1, F3** : `interfaces.md` prime sur `data-model.md` et `research.md`.
   - **U1** (WP04, WP09) : la matrice `x-roles` est rouge entre WP04 et WP09 ; seul WP09 la lance.
+- **Relectures (12/12/2026)** :
+  - `npx tsc --noEmit -p apps/back-office` sort à 1 sur `feat/profil-utilisateur` même sans la mission (1 384 erreurs,
+    toutes dans `apps/back-office/test/`, matchers jest-dom) : **préexistant**. Critère : aucune erreur hors de `test/` et
+    aucune erreur nouvelle (comparer à la liste de la base, sans numéros de ligne).
+  - pgTAP : `tests_14k_rights`, `tests_9b_rights`, `tests_refund_drops` rouges sans la mission K (cause en cours
+    d'examen par la relecture de WP02) : ne pas les prendre pour une régression.
+  - WP04 a ajouté `apps/api/test/unit/contracts/mission-k-strip.ts` (retrait des ajouts K pour les tests figés).
