@@ -163,3 +163,7 @@ modifié.
     `anonymized_at = NULL`), sinon la photo échappe à la purge.
   - **WP09** : la purge traverse la RLS parce que le propriétaire de la fonction l'ignore (comme les `ops_*`,
     post-roles § 12c) ; ne pas « corriger », c'est consigné.
+- **Droits réels (12/12/2026, rejet de WP07 cycle 1)** : tout test Jest du serveur tourne sous `cashless_app` sur base
+  neuve (`reset-db`) ; un INSERT/UPDATE/DELETE direct sur une table où `post-roles.sql` ne donne pas le droit rend
+  42501. Ne **jamais** corriger par GRANT sur la table (règle 1) : une fonction SECURITY DEFINER étroite dans `0127`,
+  EXECUTE à `cashless_app` seul dans `post-roles.sql`, plus un test pgTAP qui échoue si le droit direct revient.
