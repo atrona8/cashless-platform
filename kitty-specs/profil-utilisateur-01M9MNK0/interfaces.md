@@ -108,6 +108,9 @@ Toutes `SECURITY DEFINER SET search_path = public` (sauf mention), lignes ≤ 10
   `'OK'` (consommé : `app_user.phone` et `phone_verified_at` posés dans la même transaction), `'INVALID'` (essai
   compté), `'BLOCKED'`. L'essai faux compté survit (l'API appelle dans une transaction propre, comme
   `verifyChallenge`).
+- `customer_phone_apply(p_operator_id, p_customer_id, p_phone) RETURNS void` (**WP07 cycle 2**, DEFINER, chemin
+  figé) : pose `customer_identity.phone` et `verified_at` pour ce seul compte ; CL084 sur numéro pris (message fixe, sans
+  titulaire), CL085 sur compte inconnu chez ce prestataire ; `EXECUTE` à `cashless_app` seul (aucun UPDATE de table).
 - `event_audience_stats(p_event_id uuid) RETURNS TABLE (age_band text, sex text, count int, masked boolean)`
   (**`SECURITY INVOKER`**, sous la RLS du prestataire de l'appelant) : 6 tranches × 3 sexes = **18 lignes toujours**,
   `count` NULL et `masked` vrai si 1 ≤ n ≤ 4 ; n = 0 rendu 0, non masqué ; âge à `event.starts_at::date` (date UTC ; `starts_at` NULL :
@@ -119,8 +122,8 @@ Toutes `SECURITY DEFINER SET search_path = public` (sauf mention), lignes ≤ 10
   `anonymized_at`, supprime `profile_photo` et les défis de numéro de la personne ; `FOR UPDATE SKIP LOCKED`.
 - **Droits (`post-roles.sql`, section « Mission K », WP03 seul)** : `cashless_app` : `SELECT, INSERT, UPDATE` sur
   `customer_profile` ; `SELECT, INSERT, DELETE` sur `profile_photo` ; `SELECT` sur `staff_profile` (lecture du support)
-  ; **aucun** droit direct sur `staff_phone_challenge` ; `EXECUTE` sur les fonctions `staff_*` et
-  `event_audience_stats` ; `cashless_maint` : `EXECUTE` sur `purge_expired_profiles` seulement. Révoquer `PUBLIC`.
+  ; **aucun** droit direct sur `staff_phone_challenge` ; `EXECUTE` sur les fonctions `staff_*`,
+  `customer_phone_apply` et `event_audience_stats` ; `cashless_maint` : `EXECUTE` sur `purge_expired_profiles` seulement. Révoquer `PUBLIC`.
 
 ## 2. Contrat (WP04)
 
