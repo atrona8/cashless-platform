@@ -35,7 +35,7 @@ dans les README des dossiers concernés.
 | `npm run start:personalization -w @cashless/api` | Processus de personnalisation des bracelets. Base : `DATABASE_URL_PERSO` |
 | `npm run start:vendor-pin -w @cashless/api` | Routes internes du code du vendeur, écoute locale, port `VENDOR_PIN_PORT` (défaut 3003), hôte `VENDOR_PIN_HOST`. Base : `DATABASE_URL_PIN` |
 | `npm run start:edge -w @cashless/api` | Processus `edge` (`/edge/*`), port `EDGE_LISTEN_PORT`, certificats `EDGE_TLS_CERT_FILE`, `EDGE_TLS_KEY_FILE`, `EDGE_CA_CERT_FILE`. Base : `DATABASE_URL_EDGE`. Refuse de démarrer en production (ADR-304) |
-| `npm run start:maintenance -w @cashless/api -- --once` | Travailleur de purge des terminaux ; `--once` : un passage, `--list` : ce qui attend, sans rien écrire. Base : `DATABASE_URL_MAINT` |
+| `npm run start:maintenance -w @cashless/api -- --once` | Processus de maintenance, sans route : purges (nonces, essais d'enrôlement des terminaux), scellement, contrôles permanents et alertes, rappels de clôture ; `--once` : un passage, `--list` : ce qui attend, sans rien écrire. Base : `DATABASE_URL_MAINT` |
 | `npm run start:psp-poller -w @cashless/api -- --once` | Travailleur d'interrogation des PSP (mêmes options `--once`, `--list`) |
 | `npm run start:snapshot-signer -w @cashless/api` | Signature des snapshots hors ligne, repasse toutes les `SNAPSHOT_POLL_SECONDS` ; `--once`, `--list`. Base : `DATABASE_URL_SNAPSIGN` |
 | `npm run start:snapshot-content -w @cashless/api -- --once` | Production du contenu des snapshots ; `--once`, `--list`. Base : `DATABASE_URL_SNAPCONTENT` |
