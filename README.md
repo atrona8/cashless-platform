@@ -49,8 +49,9 @@ dans les README des dossiers concernés.
 | `npm run migrate -w @cashless/gateway` | Migrations `edge-NNNN` de la base locale de la passerelle, puis arrêt |
 | `docker compose -f apps/gateway/docker-compose.site.yml --env-file site.env up -d` | Déploiement de site de la passerelle (PostgreSQL 17 voisin, volumes sur disque chiffré). `site.env` hors dépôt ; voir `docs/procedure-site-passerelle.md` |
 | `docker compose -f tools/keycloak/docker-compose.yml up -d` | Keycloak de démonstration, `127.0.0.1:8180`, royaume `cashless`. Copier d'abord `tools/keycloak/.env.example` en `.env` ; démonstration seulement |
-| `bash tools/dev-db/setup.sh` | Installe une fois le cluster PostgreSQL 17 privé du poste (sans Docker, avec pgTAP et `pg_prove`). Idempotent |
+| `bash tools/dev-db/setup.sh` | Poste **Windows** (Git Bash) : installe une fois le cluster PostgreSQL 17 privé (sans Docker, avec pgTAP et `pg_prove`). Idempotent |
 | `bash tools/dev-db/start.sh` et `bash tools/dev-db/stop.sh` | Démarre et arrête ce cluster (`127.0.0.1:5433`, base `cashless_test`) |
+| `colima start` puis `docker start cashless-platform-pg17` | Poste **macOS** : base de développement dans Docker (PostgreSQL 17, pgTAP installé, `127.0.0.1:5433`, voir `.github/CI.md`). Même port et mêmes bases que le cluster de `tools/dev-db` |
 | `source tools/dev-db/env.sh` | Pose `PG*`, `NODE_ENV=development`, `TRUST_PROXY_HOPS` et les mots de passe locaux des rôles ; toutes les valeurs sont surchargeables |
 | `bash tools/demo-back-office/demarrer.sh` | Démo du checkout : PostgreSQL et Keycloak (conteneurs Docker), API sur 3000, back-office compilé sur 3100, base `cashless_demo`. `REINIT_DB=1` efface et remplit la base ; `API_PORT`, `BO_PORT`. Refuse `NODE_ENV=production` |
 | `bash tools/demo-back-office/arreter.sh` | Arrête l'API et le back-office de la démo, par PID ; laisse PostgreSQL et Keycloak |
