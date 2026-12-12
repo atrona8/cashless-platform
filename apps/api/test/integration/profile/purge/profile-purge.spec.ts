@@ -10,6 +10,7 @@ import { MaintenanceProcessModule } from '../../../../src/processes/maintenance.
 import {
   PROFILE_PURGE_BATCH,
   ProfilePurgeWorker,
+  profilePurgeIntervalSeconds,
 } from '../../../../src/profile/purge/profile-purge.worker';
 import { WorkerRegistry } from '../../../../src/processes/worker';
 import { MAINT_URL, withOwner } from '../../../support/db';
@@ -251,6 +252,29 @@ describe('purge des profils échus (processus maintenance, rôle cashless_maint)
     } finally {
       await moduleRef.close();
     }
+  });
+
+  it('défaut de 395 jours : inactif depuis 394 jours gardé, depuis 396 jours purgé', async () => {
+    const ids = await withOwner(async (db) => ({
+      kept: await customerProfile(db, opA, 394),
+      purged: await customerProfile(db, opA, 396),
+    }));
+    const { moduleRef, worker } = await start();
+    try {
+      await worker.runOnce();
+      intact(await customerRow(ids.kept.customerId));
+      wiped(await customerRow(ids.purged.customerId));
+    } finally {
+      await moduleRef.close();
+    }
+  });
+
+  it('PROFILE_PURGE_INTERVAL_SECONDS : 60 et 86 400 acceptés, 59 et 86 401 refusés', () => {
+    expect(profilePurgeIntervalSeconds('60')).toBe(60);
+    expect(profilePurgeIntervalSeconds('86400')).toBe(86_400);
+    expect(profilePurgeIntervalSeconds(undefined)).toBe(3600);
+    expect(() => profilePurgeIntervalSeconds('59')).toThrow(/PROFILE_PURGE_INTERVAL_SECONDS/);
+    expect(() => profilePurgeIntervalSeconds('86401')).toThrow(/PROFILE_PURGE_INTERVAL_SECONDS/);
   });
 
   it(

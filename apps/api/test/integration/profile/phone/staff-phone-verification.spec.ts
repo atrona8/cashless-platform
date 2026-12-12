@@ -266,10 +266,10 @@ describe('vérification du numéro du personnel par code', () => {
         (await post(app, '/staff/me/phone-verification', {}, { phone: freshPhone() })).status,
       ).toBe(401);
       const customer = await customerWithPhone(w.ops.a, freshPhone());
-      expect([401, 403]).toContain(
+      expect(
         (await post(app, '/staff/me/phone-verification', customer.headers, { phone: freshPhone() }))
           .status,
-      );
+      ).toBe(401);
       expect((await ask(who, '0612345678')).status).toBe(422);
       expect((await confirm(who, randomUUID(), 'abc')).status).toBe(422);
       expect((await confirm(who, randomUUID(), '123456')).status).toBe(422);

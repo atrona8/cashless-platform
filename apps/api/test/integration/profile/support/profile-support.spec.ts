@@ -376,7 +376,7 @@ describe('lecture du profil par le support (/customers, /users, /operators/{id}/
     },
   );
 
-  it('photo d une personne de la plateforme par /operators/{id}/… : 404, aucune audit', async () => {
+  it('photo d une personne de la plateforme par /operators/{id}/… : 404, sans audit', async () => {
     for (const suffix of ['profile', 'profile/photo']) {
       const res = await get(
         `/operators/${w.ops.a}/users/${platform.userId}/${suffix}`,

@@ -166,7 +166,7 @@ describe('statistiques du public (GET /events/{event_id}/audience-stats)', () =>
     },
   );
 
-  it('bornes du seuil : 1 et 4 masquées, 5 visible, sans total qui permette de les déduire', async () => {
+  it('bornes du seuil : 1 et 4 masquées, 5 visible, sans total pour les déduire', async () => {
     const res = await get(w.ids.eventA, w.operatorAdminA);
     expect(res.status).toBe(200);
     expect(cell(res.body, '35_44', 'MALE')).toEqual({

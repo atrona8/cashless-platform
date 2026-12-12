@@ -33,9 +33,9 @@ export class CustomerPhoneService {
   }
 
   /**
-   * Vérification dans une transaction PROPRE (l'essai faux compté et le blocage survivent à ' +
-     'l'erreur rendue), puis
-   * consommation du code et changement du numéro dans la transaction de l'appelant : tout ou rien.
+   * Vérification dans une transaction PROPRE (l'essai faux compté et le blocage survivent à
+   * l'erreur rendue), puis consommation du code et changement du numéro dans la transaction de
+   * l'appelant : tout ou rien.
    */
   async confirm(
     customer: CustomerContext,

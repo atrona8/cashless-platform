@@ -1,6 +1,8 @@
-// Contrôle de format de la photo du profil (mission K, WP05 ; interfaces.md §3.1 ; FR-006, NFR-001).
-// JPEG ou PNG seulement, 2 Mio décodés au plus ; les octets magiques font foi sur tout `media_type` annoncé
-// (l'appelant compare). Le message d'erreur est fixe : ni octet, ni longueur, ni extrait de la photo.
+// Contrôle de format de la photo du profil (mission K, WP05 ; interfaces.md §3.1 ; FR-006,
+// NFR-001).
+// JPEG ou PNG seulement, 2 Mio décodés au plus ; les octets magiques font foi sur tout
+// `media_type` annoncé (l'appelant compare). Le message d'erreur est fixe : ni octet, ni longueur,
+// ni extrait de la photo.
 
 /** Borne des octets décodés (2 Mio). */
 export const PROFILE_PHOTO_MAX_BYTES = 2_097_152;

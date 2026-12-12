@@ -307,8 +307,8 @@ describe('changement du numéro du festivalier par code', () => {
       const who = await customerWithPhone(w.ops.a, freshPhone());
       expect((await post(app, '/me/phone-change', {}, { phone: freshPhone() })).status).toBe(401);
       const staff = { Authorization: `Bearer ${w.cashierA.token}` };
-      expect([401, 403]).toContain(
-        (await post(app, '/me/phone-change', staff, { phone: freshPhone() })).status,
+      expect((await post(app, '/me/phone-change', staff, { phone: freshPhone() })).status).toBe(
+        401,
       );
       expect((await confirm(who, 'pas-un-uuid', '123456')).status).toBe(422);
       expect(

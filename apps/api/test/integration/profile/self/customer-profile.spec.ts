@@ -444,7 +444,7 @@ describe('profil du festivalier par lui-même (/me/profile)', () => {
         .set(bearer(staff))
         .set('Idempotency-Key', newKey())
         .send(method === 'PUT' ? VALID_PROFILE : undefined);
-      expect([401, 403]).toContain(res.status);
+      expect(res.status).toBe(401);
     });
 
     it.each([
@@ -459,7 +459,7 @@ describe('profil du festivalier par lui-même (/me/profile)', () => {
         .set(awa.headers)
         .set('Idempotency-Key', newKey())
         .send(method === 'PUT' ? VALID_PROFILE : undefined);
-      expect([401, 403]).toContain(res.status);
+      expect(res.status).toBe(401);
     });
 
     it('sans jeton : 401', async () => {

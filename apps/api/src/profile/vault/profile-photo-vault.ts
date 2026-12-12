@@ -1,9 +1,11 @@
 // Coffre de la photo du profil (mission K, WP05 ; interfaces.md §3.1 ; FR-006, NFR-002, C-005).
 // AES-256-GCM sur des OCTETS : `iv(12) ‖ chiffré ‖ tag(16)`, données associées (AAD)
-// `CASHLESS/PROFILE-PHOTO/v1|<operatorId ?? 'platform'>|<type>|<id>` : une photo ne s'ouvre que pour son propriétaire.
-// ÉCART DE SÉCURITÉ ACCEPTÉ PAR LE PORTEUR (OP-N326) : l'anneau `PROFILE_KEYRING` est dans le processus public,
-// au lieu d'un KMS. Ce fichier n'importe donc rien de `kms/`. Aucun message d'erreur ne cite le clair, la clé,
-// le `kid` ni une taille. À faire relire par une personne (cryptographie).
+// `CASHLESS/PROFILE-PHOTO/v1|<operatorId ?? 'platform'>|<type>|<id>` : une photo ne s'ouvre que
+// pour son propriétaire.
+// ÉCART DE SÉCURITÉ ACCEPTÉ PAR LE PORTEUR (OP-N326) : l'anneau `PROFILE_KEYRING` est dans le
+// processus public, au lieu d'un KMS. Ce fichier n'importe donc rien de `kms/`. Aucun message
+// d'erreur ne cite le clair, la clé, le `kid` ni une taille. À faire relire par une personne
+// (cryptographie).
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { Global, Inject, Injectable, Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/config';
@@ -106,7 +108,7 @@ export class ProfilePhotoVault {
   }
 }
 
-/** Fourni au seul processus public (`app.module.ts`) : le processus `maintenance` n'a pas l'anneau. */
+/** Fourni au seul processus public (`app.module.ts`) : `maintenance` n'a pas l'anneau. */
 @Global()
 @Module({ providers: [ProfilePhotoVault], exports: [ProfilePhotoVault] })
 export class ProfileVaultModule {}

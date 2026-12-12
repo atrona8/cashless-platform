@@ -373,7 +373,7 @@ describe('profil du personnel par lui-même (/staff/me/profile)', () => {
         .set(customer.headers)
         .set('Idempotency-Key', newKey())
         .send(method === 'PUT' ? VALID_PROFILE : undefined);
-      expect([401, 403]).toContain(res.status);
+      expect(res.status).toBe(401);
     });
 
     it('jeton du personnel refusé sur /me/profile ; sans jeton 401', async () => {

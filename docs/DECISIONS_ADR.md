@@ -6744,9 +6744,10 @@ Décision du porteur : 10/12/2026 ADR-341.
      case de moins de 5 personnes masquée. Lecteurs : `ORGANIZER_ADMIN` **et** `OPERATOR_ADMIN` (liste validée par le
      porteur, `DM-01M9MQ08S21VQCBJQ9D0NP6RSR`). Population : comptes festivaliers ayant un portefeuille sur le grand
      livre de l'événement ; le personnel n'y entre pas.
-  5. **E13 (porteur, 12/12/2026, après WP10).** `searchCustomerByPhone` rend `customer_id` à `OPERATOR_ADMIN` seul
-     (lien « Profil » du back-office) ; `null` pour `ORGANIZER_ADMIN` et `SUPERVISOR`, qui ne voient que
-     `customer_ref` masqué. Ajout rétrocompatible au contrat ; aucun rôle ne voit plus qu'il ne peut déjà lire.
+  5. **E13 (porteur, 12/12/2026, après WP10).** `searchCustomerByPhone` rend `customer_id` à
+     `OPERATOR_ADMIN` seul (lien « Profil » du back-office) ; `null` pour `ORGANIZER_ADMIN` et
+     `SUPERVISOR`, qui ne voient que `customer_ref` masqué. Ajout rétrocompatible au contrat ;
+     aucun rôle ne voit plus qu'il ne peut déjà lire.
 - **Risques.** Un `OPERATOR_ADMIN` lit des profils nominatifs de son prestataire : borné par le cloisonnement du
   prestataire (autre prestataire : 404) et l'audit de chaque lecture. Recoupement d'une case masquée par différence :
   borné par l'absence de total et de marge.

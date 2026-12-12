@@ -195,6 +195,21 @@ describe('recherche d’un festivalier par numéro', () => {
     expect(await id(people.operatorAdminB, phone)).toBeNull();
   });
 
+  it('E13 : OPERATOR_ADMIN cumulé à ORGANIZER_ADMIN reçoit customer_id (il lit le profil)', async () => {
+    const both = await withOwner((db) =>
+      w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        roles: [
+          { role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: w.ops.a },
+          { role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: w.ids.organizerA },
+        ],
+      }),
+    );
+    const res = await search(both, { phone });
+    expect(res.status).toBe(200);
+    expect(res.body.customer_id).toBe(customerId);
+  });
+
   it('PLATFORM_ADMIN, CASHIER, VENDOR, MERCHANT_ADMIN : 403, et aucune ligne d’audit', async () => {
     const refused = [w.platformAdmin, w.cashierA, people.vendorA, people.merchantAdminParticipant];
     for (const person of refused) {
