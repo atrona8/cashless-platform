@@ -2927,7 +2927,7 @@
   {
     "mission": "profil-utilisateur-01M9MNK0",
     "titre_cas_usage": "Profil de l'utilisateur : festivaliers et personnel",
-    "statut": "planifiée (plan finalisé le 12/12/2026, rien n'est codé)",
+    "statut": "implémentée, relue, en attente d'accept/merge (10 lots approuvés le 12/12/2026, non mergée)",
     "user_stories": [
       {
         "titre": "Compléter son profil",
@@ -2961,7 +2961,7 @@
     "resultat_mesurable": "Profil complété en moins d'une minute sans photo ; 100 % des comptes existants utilisables sans profil ; 100 % des lectures par un tiers journalisées et 0 lecture par un rôle non autorisé ; 0 case de moins de 5 visible ; 0 donnée sensible du profil dans les journaux ; enregistrement et relecture sous 1 s au 95e centile, statistiques de 50 000 utilisateurs sous 3 s",
     "hypotheses": [
       "Tranches d'âge : moins de 18, 18-24, 25-34, 35-44, 45-54, 55 et plus, âge calculé à la date de début de l'événement",
-      "Un utilisateur compte dans un événement s'il a un bracelet rattaché ou une transaction sur un portefeuille du grand livre",
+      "Un utilisateur compte dans un événement s'il a un portefeuille sur le grand livre de l'événement (comptes festivaliers seulement ; le personnel n'y entre pas)",
       "Le personnel désigne tout compte du personnel connecté au back-office ou au terminal",
       "L'envoi du code réutilise la chaîne OtpProvider des missions 10a, 10c et W",
       "Conservation : rules.retention_days, défaut 395 jours en l'absence de la clé (OP-N12, valeur à confirmer par le juriste)",
@@ -2970,12 +2970,13 @@
     "contraintes": [
       "Amendement de la SPEC 2.0 §13.5 par ADR avant tout code",
       "Avis écrit du juriste avant la production (OP-N327)",
-      "Contrat : ajouts seulement, getMe et /staff/me inchangés",
+      "Contrat : ajouts seulement (23 opérations plus customer_id nullable dans la recherche par numéro, E13), getMe et /staff/me inchangés",
       "Droit de lecture nominative nouveau soumis au porteur (ADR-355), test de borne",
       "Écart de sécurité accepté : clé de la photo dans la configuration du processus (OP-N326, ADR-354)",
       "Aucun faux en production, PROFILE_KEYRING obligatoire",
       "Contrôle d'âge à la vente hors de la mission (mission KA)",
-      "Fichiers .sql générés jamais modifiés à la main"
+      "Fichiers .sql générés jamais modifiés à la main",
+      "Rien de personnel dans api_idempotency : écritures et confirmations en 204 sans corps (E11)"
     ],
     "cas_limites": [
       "Compte antérieur sans profil : invité à chaque connexion, jamais bloqué",
@@ -2985,7 +2986,8 @@
       "Échéance de conservation : profil anonymisé, écritures comptables conservées sans lien nominatif",
       "Bracelet anonyme : jamais de profil",
       "Case masquée non déductible : aucun total ni marge",
-      "Numéro du compte non anonymisé à l'échéance (OP-N328, lacune antérieure)"
+      "Numéro du compte non anonymisé à l'échéance (OP-N328, lacune antérieure)",
+      "Numéro déjà pris : révélé seulement à la confirmation, jamais à la demande de code (E9)"
     ],
     "fonctionnel": [
       "Profil du festivalier et du personnel : date de naissance, sexe, ville, quartier, photo",
@@ -2996,13 +2998,13 @@
       "Statistiques anonymisées par événement, cases de moins de 5 masquées",
       "Anonymisation à l'échéance de conservation",
       "Bracelet anonyme sans profil",
-      "23 opérations ajoutées au contrat, trois écrans du back-office"
+      "23 opérations ajoutées au contrat, trois écrans du back-office, lien « Profil » pour OPERATOR_ADMIN seul (E13)"
     ],
     "non_fonctionnel": [
       "Aucune donnée du profil dans les journaux",
       "Photo chiffrée, 2 Mio, JPEG ou PNG",
       "Cloisonnement entre prestataires : 0 lecture croisée",
-      "Code valable 10 minutes, 5 essais, 5 demandes par heure",
+      "Code valable 300 s, 3 demandes par 15 minutes, 5 essais (constantes existantes, plus strictes que NFR-004)",
       "Enregistrement sous 1 s au p95, statistiques sous 3 s",
       "Textes en cinq langues, erreurs en fr et en"
     ],

@@ -20,7 +20,7 @@
 <polyline points="707.6666666666666,594.72 1210.3333333333333,594.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1210.3333333333333,594.72 1191.026516971745,605.2673618492925 1191.026516971745,584.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
 <rect x="690.0" y="557.72" width="540.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="1224.3333333333333,670.72 1727.0,670.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,670.72 1707.6931836384117,681.2673618492925 1707.6931836384117,660.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
-<rect x="1185.8666666666666" y="633.72" width="581.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="1175.4666666666665" y="633.72" width="602.4" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="1212.3333333333333,746.72 709.6666666666666,746.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="709.6666666666666,746.72 728.9734830282548,736.1726381507076 728.9734830282548,757.2673618492925" fill="#047857" stroke="#047857" stroke-width="1"/>
 <rect x="866.8" y="709.72" width="186.4" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="707.6666666666666,822.72 1210.3333333333333,822.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1210.3333333333333,822.72 1191.026516971745,833.2673618492925 1191.026516971745,812.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
@@ -30,7 +30,7 @@
 <rect x="1465.0" y="944.72" width="540" height="56" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Profil : saisie par l&#x27;utilisateur, lecture journalisée par le support</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le profil se lit et se modifie par soi-même ; un tiers autorisé le lit, et chaque lecture laisse une trace sans valeur du profil</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, approuvé, non mergée</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Festivalier ou personnel</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Administrateur (support)</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
@@ -43,9 +43,9 @@
 <text x="34.0" y="445.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">3</text>
 <text x="701.6666666666666" y="499.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">complete : true, relecture à l&#x27;identique</text>
 <text x="34.0" y="521.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">4</text>
-<text x="960.0" y="575.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Lire le profil d&#x27;un festivalier de son prestataire</text>
+<text x="960.0" y="575.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Au clic, après la mention d&#x27;audit : lire le profil</text>
 <text x="34.0" y="597.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
-<text x="1476.6666666666665" y="651.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Lecture et ligne PROFILE_READ (identifiants seulement)</text>
+<text x="1476.6666666666665" y="651.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Lecture et ligne PROFILE_VIEWED (identifiants seulement)</text>
 <text x="34.0" y="673.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
 <text x="960.0" y="727.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Profil nominatif</text>
 <text x="34.0" y="749.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
@@ -55,8 +55,8 @@
 <text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
 <text x="1735.0" y="976.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">Maintenance : profil échu anonymisé, photo effacée</text>
 <text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
-<text x="60" y="1040.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 12/12/2026 (mission K, ADR-353 à ADR-355), rien n&#x27;est codé. Organisateur, caissier et superviseur n&#x27;ont aucune lecture nominative (403).</text>
+<text x="60" y="1040.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Recalé le 12/12/2026 sur le code (mission K, WP01 à WP10 approuvés, ADR-353 à ADR-355), non mergée. Organisateur, caissier et superviseur n&#x27;ont aucune lecture nominative (403).</text>
 <text x="60" y="1065.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">La plateforme lit sous /operators/{operator_id}/... en désignant le prestataire. La photo est chiffrée en base, sa clé est dans la configuration (écart accepté, OP-N326).</text>
-<text x="60" y="1090.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors schéma : code à usage unique du téléphone, statistiques par événement (cases de moins de 5 masquées, sans total).</text>
+<text x="60" y="1090.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">L&#x27;écran du support affiche la mention d&#x27;audit avant la lecture, qui ne part qu&#x27;au clic. Hors schéma : code du téléphone, statistiques (cases de moins de 5 masquées, sans total).</text>
 </g>
 </svg>
