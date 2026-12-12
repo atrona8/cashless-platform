@@ -135,3 +135,11 @@ modifié.
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse (12/12/2026, `analysis-report.md`, verdict « prêt »)** :
+  - **I1, I2, I3** (WP01) : ADR-353 consigne le renforcement du code (E2 plus strict que NFR-004) ; OP-N328 porte le
+    téléphone laissé au compte (FR-013) ; ADR-355 consigne la lecture des statistiques par `OPERATOR_ADMIN`.
+  - **C1** (WP03) : index qui servent `event_audience_stats` (`wallet (ledger_id, customer_id)` s'il n'existe pas déjà,
+    à vérifier) ; aucune mesure de temps exigée en mode accéléré.
+  - **F1, F3** : `interfaces.md` prime sur `data-model.md` et `research.md`.
+  - **U1** (WP04, WP09) : la matrice `x-roles` est rouge entre WP04 et WP09 ; seul WP09 la lance.
