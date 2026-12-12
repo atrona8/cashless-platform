@@ -170,3 +170,9 @@ modifié.
 - **WP10 (12/12/2026, compte rendu de WP08)** : WP08 ajoute les actions d'audit `PROFILE_VIEWED` et
   `PROFILE_PHOTO_VIEWED` ; WP10 les ajoute à `apps/back-office/src/generated/audit-codes.ts` (par son générateur s'il
   existe) et aux messages `operator-audit` dans les cinq langues (fr, en, es, it, pt).
+- **Batterie complète (12/12/2026)** : deux écarts passés entre les relectures, à vérifier par tout lot qui touche le
+  contrat : (1) `npm run check -w @cashless/contracts` (types TypeScript **et Dart** : `npm run generate:dart -w
+  @cashless/contracts` après tout changement d'`openapi.yaml`) ; (2) `node --test
+  tools/contract-stability/x-roles/x-roles.test.mjs` et `node tools/contract-stability/x-roles/apply.mjs --check` :
+  toute opération ajoutée entre dans `x-roles/roles.json` (source = ligne du contrôle réel), rôles dans l'ordre
+  canonique de `ROLE_VALUES`.
