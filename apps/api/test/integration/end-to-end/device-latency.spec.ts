@@ -363,6 +363,8 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       'device-token-signer',
       'sms.operator',
       'whatsapp',
+      // ADR-346 : comptes du personnel, réel neutre de ce fichier (la vraie liste reste vide).
+      'identity.keycloak-admin',
     );
   });
   afterEach(() => mockEnabled.splice(0, mockEnabled.length));
@@ -469,7 +471,13 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     async (_n, token, service, provider) => {
       const app = await compile({ token, provider });
       try {
-        mockEnabled.splice(0, mockEnabled.length, 'sms.operator', 'whatsapp');
+        mockEnabled.splice(
+          0,
+          mockEnabled.length,
+          'sms.operator',
+          'whatsapp',
+          'identity.keycloak-admin',
+        );
         let error: unknown;
         try {
           assertProcessIsSafe(app);
