@@ -43,7 +43,7 @@
 13. **WP09** : travailleur `profile-purge` toutes les heures ; `purge_expired_profiles` s'exécute sous son propriétaire et traverse la RLS (limite héritée des `ops_*`, consignée dans l'en-tête de `0127`, pas encore dans `POINTS_OUVERTS.md`) ; `EXECUTE` à `cashless_maint` seul.
 14. **WP08, WP10** : actions d'audit nommées `PROFILE_VIEWED` et `PROFILE_PHOTO_VIEWED` (plan : `PROFILE_READ`, `PROFILE_PHOTO_READ`) ; lecture du support au clic après la mention d'audit.
 15. **E13** (décision du porteur après WP10) : `searchCustomerByPhone` rend `customer_id` à `OPERATOR_ADMIN` seul, `null` pour `ORGANIZER_ADMIN` et `SUPERVISOR` ; modifie une opération existante (ajout rétrocompatible), alors que le plan disait « aucune modifiée » ; ADR-355 point 5.
-16. **Relais** : 16 opérations relayées sur 23 ; plafond du corps à 3 Mio pour les deux dépôts de photo (écart de plafond du relais, qui était de 16 Kio sauf `importDeviceJournal`).
+16. **Relais** : 16 opérations relayées sur 23 ; plafond du corps à 3 Mio pour le seul dépôt relayé (`putMyStaffProfilePhoto` ; les `/me/*` du festivalier ne sont pas relayés) (écart de plafond du relais, qui était de 16 Kio sauf `importDeviceJournal`).
 
 ## Écarts de sécurité et dettes ouverts
 
