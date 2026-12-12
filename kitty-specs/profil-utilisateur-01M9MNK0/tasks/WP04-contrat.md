@@ -1,6 +1,6 @@
 ---
 work_package_id: WP04
-title: "Contrat : 23 opérations du profil"
+title: 'Contrat : 23 opérations du profil'
 dependencies: []
 requirement_refs:
 - FR-001
@@ -14,20 +14,23 @@ requirement_refs:
 planning_base_branch: feat/profil-utilisateur
 merge_target_branch: feat/profil-utilisateur
 branch_strategy: Planning artifacts for this mission were generated on feat/profil-utilisateur. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/profil-utilisateur unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-profil-utilisateur-01M9MNK0
+base_commit: 55671025d9ff12a3afe1791d7f4ac0fae1a0a2bc
+created_at: '2026-12-12T09:22:03.070936+00:00'
 subtasks: [T016, T017, T018, T019, T020]
 phase: Phase 3 - Contrat et coffre
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [packages/contracts/openapi.yaml, packages/contracts/generated/**, packages/contracts/dart/**, tools/contract-stability/contract-baseline.json, tools/contract-stability/pii-params.test.mjs, package.json, apps/api/src/http/messages.fr.json, apps/api/src/http/messages.en.json, apps/back-office/src/lib/api/types.ts, apps/back-office/src/generated/operation-roles.ts]
-authoritative_surface: packages/contracts/
-create_intent: [tools/contract-stability/pii-params.test.mjs]
 history:
 - timestamp: '2026-12-12T10:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: packages/contracts/
+create_intent: [tools/contract-stability/pii-params.test.mjs]
+execution_mode: code_change
+model: sonnet
+owned_files: [packages/contracts/openapi.yaml, packages/contracts/generated/**, packages/contracts/dart/**, tools/contract-stability/contract-baseline.json, tools/contract-stability/pii-params.test.mjs, package.json, apps/api/src/http/messages.fr.json, apps/api/src/http/messages.en.json, apps/back-office/src/lib/api/types.ts, apps/back-office/src/generated/operation-roles.ts]
+role: implementer
 tags: []
 tracker_refs: []
 ---
