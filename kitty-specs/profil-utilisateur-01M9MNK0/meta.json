@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-profil-utilisateur-01M9MNK0",
+  "created_at": "2026-12-12T08:23:23.311961+00:00",
+  "flattened": false,
+  "friendly_name": "Profil de l'utilisateur (festivaliers et personnel, mission K)",
+  "mid8": "01M9MNK0",
+  "mission_id": "01M9MNK0A2PE30N9NQNV0ZTERV",
+  "mission_number": null,
+  "mission_slug": "profil-utilisateur-01M9MNK0",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Mission K, besoin du porteur du 02/12/2026 : un profil de l'utilisateur, pour les festivaliers et le personnel, sert au contrôle d'âge (vente d'alcool), aux statistiques anonymisées des organisateurs et à l'information de l'utilisateur. Il élargit la minimisation des données personnelles de la SPEC 2.0 §13.5, ce qui exige un ADR et l'avis du juriste avant la production ; le bracelet anonyme reste sans donnée personnelle.",
+  "purpose_tldr": "Festivaliers et personnel ont un profil (date de naissance, sexe, téléphone vérifié, adresse, photo facultative) qu'ils consultent et modifient eux-mêmes.",
+  "slug": "profil-utilisateur-01M9MNK0",
+  "target_branch": "feat/profil-utilisateur",
+  "topology": "coord"
+}
