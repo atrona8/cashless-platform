@@ -1,6 +1,6 @@
 ---
 work_package_id: WP02
-title: "Base : tables du profil, photo, défis, gardes"
+title: 'Base : tables du profil, photo, défis, gardes'
 dependencies: []
 requirement_refs:
 - FR-001
@@ -13,20 +13,23 @@ requirement_refs:
 planning_base_branch: feat/profil-utilisateur
 merge_target_branch: feat/profil-utilisateur
 branch_strategy: Planning artifacts for this mission were generated on feat/profil-utilisateur. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/profil-utilisateur unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-profil-utilisateur-01M9MNK0
+base_commit: baa8a2c83616c668bd9f2d725e8b2b25793634bb
+created_at: '2026-12-12T09:21:12.687988+00:00'
 subtasks: [T005, T006, T007, T008, T009]
 phase: Phase 2 - Base
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [packages/ledger-sql/migrations/0126_user_profile.sql, packages/ledger-sql/tests/tests_user_profile.sql]
-authoritative_surface: packages/ledger-sql/migrations/0126_user_profile.sql
-create_intent: [packages/ledger-sql/migrations/0126_user_profile.sql, packages/ledger-sql/tests/tests_user_profile.sql]
 history:
 - timestamp: '2026-12-12T10:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: packages/ledger-sql/migrations/0126_user_profile.sql
+create_intent: [packages/ledger-sql/migrations/0126_user_profile.sql, packages/ledger-sql/tests/tests_user_profile.sql]
+execution_mode: code_change
+model: sonnet
+owned_files: [packages/ledger-sql/migrations/0126_user_profile.sql, packages/ledger-sql/tests/tests_user_profile.sql]
+role: implementer
 tags: []
 tracker_refs: []
 ---
