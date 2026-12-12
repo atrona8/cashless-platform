@@ -1,6 +1,6 @@
 ---
 work_package_id: WP10
-title: "Back-office : mon profil, fiche du support, statistiques"
+title: 'Back-office : mon profil, fiche du support, statistiques'
 dependencies: [WP04, WP08]
 requirement_refs:
 - FR-004
@@ -11,20 +11,23 @@ requirement_refs:
 planning_base_branch: feat/profil-utilisateur
 merge_target_branch: feat/profil-utilisateur
 branch_strategy: Planning artifacts for this mission were generated on feat/profil-utilisateur. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/profil-utilisateur unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-profil-utilisateur-01M9MNK0
+base_commit: fb283c5d11244df375fbfaf4bd491a8d64b02a7c
+created_at: '2026-12-12T21:38:58.030051+00:00'
 subtasks: [T044, T045, T046, T047, T048, T049]
 phase: Phase 5 - Transverse et interface
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [apps/back-office/src/features/profile/**, apps/back-office/src/features/audience/**, apps/back-office/src/server/bff/operations.ts, apps/back-office/src/generated/audit-codes.ts, "apps/back-office/src/app/[locale]/(staff)/account/profile/**", "apps/back-office/src/app/[locale]/(staff)/profiles/**", "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/audience/**", apps/back-office/test/ui/profile/**]
-authoritative_surface: apps/back-office/src/features/profile/
-create_intent: [apps/back-office/src/features/profile/my-profile-screen.tsx, apps/back-office/src/features/profile/support-profile-screen.tsx, apps/back-office/src/features/profile/profile-reminder.tsx, apps/back-office/src/features/audience/audience-screen.tsx, "apps/back-office/src/app/[locale]/(staff)/account/profile/page.tsx", "apps/back-office/src/app/[locale]/(staff)/profiles/[kind]/[id]/page.tsx", "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/audience/page.tsx"]
 history:
 - timestamp: '2026-12-12T10:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: apps/back-office/src/features/profile/
+create_intent: [apps/back-office/src/features/profile/my-profile-screen.tsx, apps/back-office/src/features/profile/support-profile-screen.tsx, apps/back-office/src/features/profile/profile-reminder.tsx, apps/back-office/src/features/audience/audience-screen.tsx, 'apps/back-office/src/app/[locale]/(staff)/account/profile/page.tsx', 'apps/back-office/src/app/[locale]/(staff)/profiles/[kind]/[id]/page.tsx', 'apps/back-office/src/app/[locale]/(staff)/events/[eventId]/audience/page.tsx']
+execution_mode: code_change
+model: sonnet
+owned_files: [apps/back-office/src/features/profile/**, apps/back-office/src/features/audience/**, apps/back-office/src/server/bff/operations.ts, apps/back-office/src/generated/audit-codes.ts, 'apps/back-office/src/app/[locale]/(staff)/account/profile/**', 'apps/back-office/src/app/[locale]/(staff)/profiles/**', 'apps/back-office/src/app/[locale]/(staff)/events/[eventId]/audience/**', apps/back-office/test/ui/profile/**]
+role: implementer
 tags: []
 tracker_refs: []
 ---
