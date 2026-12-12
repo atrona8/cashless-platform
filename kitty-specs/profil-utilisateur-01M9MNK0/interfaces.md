@@ -41,6 +41,14 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
   `anonymized_at = NULL`), pour le festivalier (WP06) comme pour le personnel (`staff_photo_put`, WP03) : une photo
   sans ligne de profil échapperait à la purge.
 
+- **E11 — Rien de personnel dans le registre d'idempotence (renforcement, orchestrateur, 12/12/2026, après WP06)** :
+  `api_idempotency` garde la réponse de chaque écriture idempotente et n'a aucune purge. Toute écriture de la mission
+  répond donc **204 sans corps** : `putMyProfile`, `putMyStaffUserProfile` (comme les dépôts de photo),
+  `confirmMyPhoneChange`, `confirmStaffPhoneVerification` ; les demandes de code ne rendent que `{ challenge_id,
+  expires_in }`. Le client relit par GET. L'absence de purge du registre (lacune antérieure) est signalée au porteur.
+- **E12 — `updated_at`** = date du dernier changement d'un champ du profil ; la pose de `last_activity_at` seule ne le
+  change pas (garde de `0126`).
+
 ## 1. Base
 
 ### 1.1 `M/0126_user_profile.sql` (WP02)
