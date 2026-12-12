@@ -1,6 +1,6 @@
 ---
 work_package_id: WP05
-title: "Coffre de la photo du profil"
+title: Coffre de la photo du profil
 dependencies: []
 requirement_refs:
 - FR-006
@@ -10,20 +10,23 @@ requirement_refs:
 planning_base_branch: feat/profil-utilisateur
 merge_target_branch: feat/profil-utilisateur
 branch_strategy: Planning artifacts for this mission were generated on feat/profil-utilisateur. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/profil-utilisateur unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-profil-utilisateur-01M9MNK0
+base_commit: 8230555cb8801e031ac32535ae963e674ab63c5a
+created_at: '2026-12-12T09:22:54.309530+00:00'
 subtasks: [T021, T022, T023, T024]
 phase: Phase 3 - Contrat et coffre
 agent: claude
-model: sonnet
-agent_profile: implementer-ivan
-role: implementer
-execution_mode: code_change
-owned_files: [apps/api/src/profile/vault/**, apps/api/src/config/config.ts, apps/api/test/unit/profile/vault/**]
-authoritative_surface: apps/api/src/profile/vault/
-create_intent: [apps/api/src/profile/vault/profile-photo-format.ts, apps/api/src/profile/vault/profile-photo-vault.ts, apps/api/test/unit/profile/vault/profile-photo-format.spec.ts, apps/api/test/unit/profile/vault/profile-photo-vault.spec.ts, apps/api/test/unit/profile/vault/profile-config.spec.ts]
 history:
 - timestamp: '2026-12-12T10:00:00Z'
   agent: claude
   action: Prompt generated via /spec-kitty.tasks
+agent_profile: implementer-ivan
+authoritative_surface: apps/api/src/profile/vault/
+create_intent: [apps/api/src/profile/vault/profile-photo-format.ts, apps/api/src/profile/vault/profile-photo-vault.ts, apps/api/test/unit/profile/vault/profile-photo-format.spec.ts, apps/api/test/unit/profile/vault/profile-photo-vault.spec.ts, apps/api/test/unit/profile/vault/profile-config.spec.ts]
+execution_mode: code_change
+model: sonnet
+owned_files: [apps/api/src/profile/vault/**, apps/api/src/config/config.ts, apps/api/test/unit/profile/vault/**]
+role: implementer
 tags: []
 tracker_refs: []
 ---
