@@ -167,3 +167,6 @@ modifié.
   neuve (`reset-db`) ; un INSERT/UPDATE/DELETE direct sur une table où `post-roles.sql` ne donne pas le droit rend
   42501. Ne **jamais** corriger par GRANT sur la table (règle 1) : une fonction SECURITY DEFINER étroite dans `0127`,
   EXECUTE à `cashless_app` seul dans `post-roles.sql`, plus un test pgTAP qui échoue si le droit direct revient.
+- **WP10 (12/12/2026, compte rendu de WP08)** : WP08 ajoute les actions d'audit `PROFILE_VIEWED` et
+  `PROFILE_PHOTO_VIEWED` ; WP10 les ajoute à `apps/back-office/src/generated/audit-codes.ts` (par son générateur s'il
+  existe) et aux messages `operator-audit` dans les cinq langues (fr, en, es, it, pt).
