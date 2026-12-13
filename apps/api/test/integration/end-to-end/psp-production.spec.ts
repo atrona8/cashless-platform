@@ -62,7 +62,9 @@ function sources(dir: string): string[] {
 export function fakeClasses(files: Array<{ path: string; text: string }>): string[] {
   const found: string[] = [];
   for (const { text } of files) {
-    const re = /export class (\w+)[^{]*\{[\s\S]*?readonly isFake\s*=\s*true/g;
+    // Le corps s'arrête à la classe exportée suivante : sinon une classe sans `isFake` (ex. une erreur)
+    // placée avant un faux lui était attribuée (IdentityAccountError devant FakeIdentityAccounts, ADR-346).
+    const re = /export class (\w+)[^{]*\{(?:(?!export class )[\s\S])*?readonly isFake\s*=\s*true/g;
     for (const match of text.matchAll(re)) found.push(match[1]!);
   }
   return found.sort();
