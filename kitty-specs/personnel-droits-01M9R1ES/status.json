@@ -1,7 +1,7 @@
 {
-  "event_count": 26,
-  "last_event_id": "01M9RM82YGYTY4P1VQDWHHNBEJ",
-  "materialized_at": "2026-12-13T21:16:54.609409+00:00",
+  "event_count": 27,
+  "last_event_id": "01M9RMA59SC4TX3WEX4BTWY134",
+  "materialized_at": "2026-12-13T21:18:02.553390+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -14,8 +14,8 @@
     "done": 0,
     "for_review": 1,
     "in_progress": 0,
-    "in_review": 1,
-    "planned": 11
+    "in_review": 0,
+    "planned": 12
   },
   "work_packages": {
     "WP01": {
@@ -57,11 +57,11 @@
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
-      "force_count": 0,
+      "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01M9RM3TJVQ639E1JY1GYJD6MF",
-      "last_transition_at": "2026-12-13T21:14:34.971761+00:00",
+      "lane": "planned",
+      "last_event_id": "01M9RMA59SC4TX3WEX4BTWY134",
+      "last_transition_at": "2026-12-13T21:18:02.553390+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Migration 0128 + post-roles 26 + tests_staff_rights/tests_role_scope_bound. Hors carte : tests_definer_trigger_writers.sql (liste des declencheurs DEFINER, +event_closed_end_staff_roles). Tests existants changes expres (OPERATOR_ADMIN perd les vendeurs) : tests_vendors, tests_11a_rights, tests_payment_rights, tests_vendor_session_key (create_vendor par OPERATOR_ADMIN refuse). CHECK MERCHANT=>parent_id NON pose (point d'arret : casse 2 suites engendrees + >=13 pgTAP + ~28 fixtures Jest). Mutations verifiees (8 + CHECK + grants). Lignes >100 car. restantes dans les tests.",
@@ -69,6 +69,12 @@
         "- 2026-12-13T21:13:45Z – claude – shell_pid=8183 – Commit 3, hors carte : apps/api/test/integration/vendors/vendor-fixtures.ts (seedVendor : attribution MERCHANT_ADMIN temporaire, retiree aussitot). Scripts tools/demo-data inchanges (passent par seedVendor)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP02-base-droits/review-cycle-1.md",
+        "reference": "review-cycle://personnel-droits-01M9R1ES/WP02-base-droits/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "changes_requested"
+      },
       "role": "reviewer",
       "shell_pid": 29618,
       "shell_pid_created_at": "1797196465.349478",
