@@ -129,6 +129,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
               AND p.proname <> 'edge_ref_trigger'),
   'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
   'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
+  'customer_profile:customer_profile_guard '
   'device_seq_registry:close_offline_batch_retry event:event_closed_royalty_line event:event_jurisdiction_bounds '
   'event:event_references_guard event:sale_reversal_request_event_closed event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
@@ -150,6 +151,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- refuser une écriture déséquilibrée : aucun nouvel écrivain (posting n'est écrit que par les fonctions du grand
   -- livre). Fonction à faire relire par une personne (0066).
   'posting:check_balanced posting:posting_cash_desk_guard '
+  -- Mission K (WP02, 0126) : gardes du profil (date, prestataire) et de la photo
+  'profile_photo:profile_photo_guard '
   'psp_chargeback:psp_chargeback_cap psp_chargeback:psp_chargeback_guard '
   'psp_configuration:psp_configuration_immutable psp_event:psp_event_guard '
   'psp_topup:psp_topup_transition_guard '
@@ -161,6 +164,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- external_statement_line (insertion et mise à jour), payout et statement_import ne font que lire tenant_of_*()
   -- et refuser ; elles n'écrivent rien : aucun nouvel écrivain. Ajout exact de six entrées (une par table, deux
   -- pour external_statement_line), à leur place alphabétique dans la liste ci-dessus.
+  'staff_profile:staff_profile_guard '
   'statement_import:statement_import_scope_guard '
   'wallet:log_wallet_status wallet:log_wallet_status',
   'fonctions de déclencheur SECURITY DEFINER : liste exacte (une nouvelle impose de revoir ses écrivains)');

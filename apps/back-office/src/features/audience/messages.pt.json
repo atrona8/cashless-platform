@@ -1,0 +1,19 @@
+{
+  "title": "Público do evento",
+  "subtitle": "Distribuição por faixa etária e sexo, com base nos perfis preenchidos pelos participantes.",
+  "back": "Voltar ao evento",
+  "reference": "Idade calculada em {date}.",
+  "masked.note": "As células com menos de {n} pessoas ficam ocultas. Nenhum total é exibido.",
+  "masked.cell": "< {n}",
+  "table.caption": "Público por faixa etária e sexo",
+  "col.band": "Faixa etária",
+  "band.UNDER_18": "Menos de 18 anos",
+  "band.18_24": "18 a 24 anos",
+  "band.25_34": "25 a 34 anos",
+  "band.35_44": "35 a 44 anos",
+  "band.45_54": "45 a 54 anos",
+  "band.55_PLUS": "55 anos ou mais",
+  "sex.FEMALE": "Mulheres",
+  "sex.MALE": "Homens",
+  "sex.UNDISCLOSED": "Não informado"
+}

@@ -2923,5 +2923,91 @@
       "Messages fr et en, back-office en 5 langues"
     ],
     "source": "kitty-specs/guichet-deux-detenteurs-01M9K9KD/spec.md"
+  },
+  {
+    "mission": "profil-utilisateur-01M9MNK0",
+    "titre_cas_usage": "Profil de l'utilisateur : festivaliers et personnel",
+    "statut": "implémentée, relue, en attente d'accept/merge (10 lots approuvés le 12/12/2026, non mergée)",
+    "user_stories": [
+      {
+        "titre": "Compléter son profil",
+        "detail": "Après connexion, un festivalier au profil incomplet est invité à saisir date de naissance et sexe, et peut ajouter ville, quartier et photo ; il peut ignorer l'invitation et continuer à utiliser l'app."
+      },
+      {
+        "titre": "Profil du personnel",
+        "detail": "Un membre du personnel a le même profil ; il vérifie son téléphone par un code à usage unique puis saisit date de naissance et sexe ; aucun autre membre du personnel ne le lit."
+      },
+      {
+        "titre": "Changer de numéro",
+        "detail": "Un utilisateur change de numéro ; le nouveau numéro n'est retenu qu'après saisie du code reçu sur ce numéro, l'ancien reste en place sinon ; un numéro déjà pris est refusé sans révéler son titulaire."
+      },
+      {
+        "titre": "Support lit un profil",
+        "detail": "L'administrateur d'un prestataire lit le profil d'un de ses festivaliers ou membres du personnel, l'administrateur de la plateforme en désignant le prestataire ; chaque lecture est journalisée ; tout autre rôle et tout autre prestataire sont refusés."
+      },
+      {
+        "titre": "Statistiques d'audience",
+        "detail": "Un organisateur voit pour son événement la répartition des utilisateurs identifiés par tranche d'âge et par sexe ; une case de moins de 5 personnes est masquée et aucun total n'est publié."
+      }
+    ],
+    "entites_cles": [
+      "Profil",
+      "Téléphone vérifié",
+      "Demande de code",
+      "Lecture nominative journalisée",
+      "Statistiques d'événement",
+      "Photo chiffrée"
+    ],
+    "resultat_mesurable": "Profil complété en moins d'une minute sans photo ; 100 % des comptes existants utilisables sans profil ; 100 % des lectures par un tiers journalisées et 0 lecture par un rôle non autorisé ; 0 case de moins de 5 visible ; 0 donnée sensible du profil dans les journaux ; enregistrement et relecture sous 1 s au 95e centile, statistiques de 50 000 utilisateurs sous 3 s",
+    "hypotheses": [
+      "Tranches d'âge : moins de 18, 18-24, 25-34, 35-44, 45-54, 55 et plus, âge calculé à la date de début de l'événement",
+      "Un utilisateur compte dans un événement s'il a un portefeuille sur le grand livre de l'événement (comptes festivaliers seulement ; le personnel n'y entre pas)",
+      "Le personnel désigne tout compte du personnel connecté au back-office ou au terminal",
+      "L'envoi du code réutilise la chaîne OtpProvider des missions 10a, 10c et W",
+      "Conservation : rules.retention_days, défaut 395 jours en l'absence de la clé (OP-N12, valeur à confirmer par le juriste)",
+      "La plateforme lit sous /operators/{operator_id}, sans dépendance à la mission P"
+    ],
+    "contraintes": [
+      "Amendement de la SPEC 2.0 §13.5 par ADR avant tout code",
+      "Avis écrit du juriste avant la production (OP-N327)",
+      "Contrat : ajouts seulement (23 opérations plus customer_id nullable dans la recherche par numéro, E13), getMe et /staff/me inchangés",
+      "Droit de lecture nominative nouveau soumis au porteur (ADR-355), test de borne",
+      "Écart de sécurité accepté : clé de la photo dans la configuration du processus (OP-N326, ADR-354)",
+      "Aucun faux en production, PROFILE_KEYRING obligatoire",
+      "Contrôle d'âge à la vente hors de la mission (mission KA)",
+      "Fichiers .sql générés jamais modifiés à la main",
+      "Rien de personnel dans api_idempotency : écritures et confirmations en 204 sans corps (E11)"
+    ],
+    "cas_limites": [
+      "Compte antérieur sans profil : invité à chaque connexion, jamais bloqué",
+      "Mineur : aucune condition d'âge dans cette version",
+      "« Ne souhaite pas répondre » : réponse valide, profil complet",
+      "Photo trop lourde ou format refusé : photo précédente intacte",
+      "Échéance de conservation : profil anonymisé, écritures comptables conservées sans lien nominatif",
+      "Bracelet anonyme : jamais de profil",
+      "Case masquée non déductible : aucun total ni marge",
+      "Numéro du compte non anonymisé à l'échéance (OP-N328, lacune antérieure)",
+      "Numéro déjà pris : révélé seulement à la confirmation, jamais à la demande de code (E9)"
+    ],
+    "fonctionnel": [
+      "Profil du festivalier et du personnel : date de naissance, sexe, ville, quartier, photo",
+      "Invitation non bloquante à compléter",
+      "Téléphone vérifié par code à usage unique, changement après confirmation",
+      "Suppression de la photo à tout moment",
+      "Lecture nominative par OPERATOR_ADMIN et PLATFORM_ADMIN, journalisée, aucun autre lecteur",
+      "Statistiques anonymisées par événement, cases de moins de 5 masquées",
+      "Anonymisation à l'échéance de conservation",
+      "Bracelet anonyme sans profil",
+      "23 opérations ajoutées au contrat, trois écrans du back-office, lien « Profil » pour OPERATOR_ADMIN seul (E13)"
+    ],
+    "non_fonctionnel": [
+      "Aucune donnée du profil dans les journaux",
+      "Photo chiffrée, 2 Mio, JPEG ou PNG",
+      "Cloisonnement entre prestataires : 0 lecture croisée",
+      "Code valable 300 s, 3 demandes par 15 minutes, 5 essais (constantes existantes, plus strictes que NFR-004)",
+      "Enregistrement sous 1 s au p95, statistiques sous 3 s",
+      "Textes en cinq langues, erreurs en fr et en"
+    ],
+    "source": "kitty-specs/profil-utilisateur-01M9MNK0/spec.md"
   }
 ]

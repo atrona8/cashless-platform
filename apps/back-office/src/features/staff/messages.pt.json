@@ -79,5 +79,6 @@
   "new.account.copied": "Copiado.",
   "new.account.copyFailed": "A cópia falhou: copie à mão.",
   "new.account.conflict": "Já existe uma conta com este e-mail ou telefone.",
-  "new.account.unavailable": "Servidor de identidade indisponível, tente novamente dentro de instantes. Nada foi criado."
+  "new.account.unavailable": "Servidor de identidade indisponível, tente novamente dentro de instantes. Nada foi criado.",
+  "profile.open": "Perfil"
 }

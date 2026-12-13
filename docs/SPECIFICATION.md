@@ -1398,7 +1398,7 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 
 ### 13.5 Données personnelles
 
-- Minimisation : un festivalier anonyme n'a aucune donnée personnelle ; un compte a un numéro de téléphone vérifié.
+- Minimisation : un festivalier anonyme n'a aucune donnée personnelle ; un compte a un numéro de téléphone vérifié. Amendée par ADR-353 : un compte festivalier et une personne du personnel ont un profil (date de naissance, sexe, ville, quartier, photo facultative) ; le festivalier anonyme n'a toujours aucune donnée personnelle.
 - Durée de conservation des historiques des festivaliers identifiés : paramètre du profil de législation (`rules.retention_days`). À l'échéance, les données personnelles sont anonymisées ; les écritures comptables sont conservées, sans lien nominatif. Valeurs : OP-N12.
 - Localisation des données : région paramétrable ; `eu-west-3` (Paris) à titre provisoire (ADR-65).
 

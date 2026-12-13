@@ -78,7 +78,14 @@ jest.mock('../../../src/external-services/production-enabled', () => ({
   ...jest.requireActual('../../../src/external-services/production-enabled'),
   // `sms.operator` : adaptateur « réel » neutre du test (OP-N313 : aucun adaptateur réel n'a d'essai consigné).
   // `whatsapp` (mission W) : adaptateur réel des codes, neutre ici ; listé comme essayé pour CE fichier seulement.
-  PRODUCTION_ENABLED_SERVICES: ['device-ca', 'device-token-signer', 'sms.operator', 'whatsapp'],
+  // `identity.keycloak-admin` (ADR-346) : création des comptes du personnel, neutre ici, idem.
+  PRODUCTION_ENABLED_SERVICES: [
+    'device-ca',
+    'device-token-signer',
+    'sms.operator',
+    'whatsapp',
+    'identity.keycloak-admin',
+  ],
 }));
 
 x509.cryptoProvider.set(webcrypto as never);

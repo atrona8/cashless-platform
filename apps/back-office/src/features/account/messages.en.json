@@ -24,5 +24,7 @@
   "scope.OPERATOR": "operator",
   "scope.ORGANIZER": "organizer",
   "scope.EVENT": "event",
-  "scope.MERCHANT": "merchant"
+  "scope.MERCHANT": "merchant",
+  "profile.link": "My profile",
+  "profile.linkHint": "Date of birth, sex, city, photo and verified number: never mandatory."
 }

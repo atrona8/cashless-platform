@@ -14684,6 +14684,779 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
 
+  # ---------------------------------------------------------------- Profil (mission K, ADR-353)
+  /me/profile:
+    get:
+      tags: [App client]
+      operationId: getMyProfile
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Lire son profil du festivalier
+      description: |
+        Profil du festivalier (date de naissance, sexe, ville, quartier, présence d'une photo) et `complete`.
+        Finalité : connaître le public de l'événement (statistiques par tranche d'âge et sexe, sans total) et aider le support (ADR-353). Jamais bloquant : un profil incomplet ne refuse aucune opération.
+        Jeton festivalier seulement. Aucune donnée du profil dans l'URL.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Profil."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags: [App client]
+      operationId: putMyProfile
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Renseigner son profil du festivalier
+      description: |
+        Remplace le profil : `birth_date` et `sex` obligatoires, `city` et `district` facultatifs (80 caractères au plus).
+        Date de naissance future ou antérieure à 1900 : `422 PROFILE_BIRTH_DATE_INVALID`. Écriture idempotente.
+        Finalité : connaître le public de l'événement (statistiques par tranche d'âge et sexe, sans total) et aider le support (ADR-353). Jamais bloquant : un profil incomplet ne refuse aucune opération.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+      responses:
+        '204':
+          description: "Profil enregistré. Aucun corps : le registre d'idempotence ne garde aucune donnée du profil ; relire par GET."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /me/profile/photo:
+    get:
+      tags: [App client]
+      operationId: getMyProfilePhoto
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Lire sa photo
+      description: |
+        Photo en JSON `{media_type, data_base64}` (octets non bruts : le relais ne transporte que du JSON). Aucune photo : `404`.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Photo."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhoto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [App client]
+      operationId: putMyProfilePhoto
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Déposer ou remplacer sa photo
+      description: |
+        Photo facultative, `image/jpeg` ou `image/png`, 2 Mio décodés au plus ; corps de 3 Mio au plus (`413 PAYLOAD_TOO_LARGE`).
+        Format ou contenu non reconnu : `422 PROFILE_PHOTO_INVALID`. Chiffrée en base. Écriture idempotente.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePhoto'
+      responses:
+        '204':
+          description: "Photo enregistrée."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      tags: [App client]
+      operationId: deleteMyProfilePhoto
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Supprimer sa photo
+      description: |
+        Idempotent : sans photo, la réponse est aussi `204`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '204':
+          description: "Photo supprimée (ou absente)."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /me/phone-change:
+    post:
+      tags: [App client]
+      operationId: requestMyPhoneChange
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Demander le changement de son numéro
+      description: |
+        Envoie un code à usage unique au nouveau numéro (`phone`, `channel`) ; il n'est changé qu'à la confirmation.
+        Valable 300 s, 3 demandes par 15 min et par numéro, 5 essais. Numéro déjà utilisé par un autre compte du prestataire :
+        `409 PHONE_UNAVAILABLE` (réponse neutre). Trop de demandes : `429 OTP_RATE_LIMITED` avec `Retry-After`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneChangeRequest'
+      responses:
+        '202':
+          description: "Code envoyé."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneChallenge'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /me/phone-change/confirm:
+    post:
+      tags: [App client]
+      operationId: confirmMyPhoneChange
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Confirmer le changement de son numéro
+      description: |
+        Confirme le changement avec le code reçu. Code faux, expiré ou déjà utilisé : `422 OTP_INVALID`.
+        Numéro devenu indisponible : `409 PHONE_UNAVAILABLE`. Trop d'essais : `429 OTP_RATE_LIMITED`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneChallengeConfirm'
+      responses:
+        '204':
+          description: "Numéro confirmé (aucun corps : le registre d'idempotence ne garde aucune donnée personnelle)."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /staff/me/profile:
+    get:
+      tags: [Personnes]
+      operationId: getMyStaffUserProfile
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Lire son profil de la personne du personnel
+      description: |
+        Profil de la personne du personnel (date de naissance, sexe, ville, quartier, présence d'une photo) et `complete`. Pour le personnel : `phone` et `phone_verified` en plus.
+        Finalité : connaître le public de l'événement (statistiques par tranche d'âge et sexe, sans total) et aider le support (ADR-353). Jamais bloquant : un profil incomplet ne refuse aucune opération.
+        Jeton du personnel seulement. Aucune donnée du profil dans l'URL.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Profil."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags: [Personnes]
+      operationId: putMyStaffUserProfile
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Renseigner son profil de la personne du personnel
+      description: |
+        Remplace le profil : `birth_date` et `sex` obligatoires, `city` et `district` facultatifs (80 caractères au plus).
+        Date de naissance future ou antérieure à 1900 : `422 PROFILE_BIRTH_DATE_INVALID`. Écriture idempotente.
+        Finalité : connaître le public de l'événement (statistiques par tranche d'âge et sexe, sans total) et aider le support (ADR-353). Jamais bloquant : un profil incomplet ne refuse aucune opération.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+      responses:
+        '204':
+          description: "Profil enregistré. Aucun corps : le registre d'idempotence ne garde aucune donnée du profil ; relire par GET."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /staff/me/profile/photo:
+    get:
+      tags: [Personnes]
+      operationId: getMyStaffProfilePhoto
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Lire sa photo
+      description: |
+        Photo en JSON `{media_type, data_base64}` (octets non bruts : le relais ne transporte que du JSON). Aucune photo : `404`.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Photo."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhoto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Personnes]
+      operationId: putMyStaffProfilePhoto
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Déposer ou remplacer sa photo
+      description: |
+        Photo facultative, `image/jpeg` ou `image/png`, 2 Mio décodés au plus ; corps de 3 Mio au plus (`413 PAYLOAD_TOO_LARGE`).
+        Format ou contenu non reconnu : `422 PROFILE_PHOTO_INVALID`. Chiffrée en base. Écriture idempotente.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePhoto'
+      responses:
+        '204':
+          description: "Photo enregistrée."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      tags: [Personnes]
+      operationId: deleteMyStaffProfilePhoto
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Supprimer sa photo
+      description: |
+        Idempotent : sans photo, la réponse est aussi `204`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '204':
+          description: "Photo supprimée (ou absente)."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /staff/me/phone-verification:
+    post:
+      tags: [Personnes]
+      operationId: requestStaffPhoneVerification
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Demander la vérification de son numéro
+      description: |
+        Envoie un code à usage unique au numéro (`phone`, `channel`) pour le faire vérifier ; un profil du personnel n'est
+        complet qu'avec un numéro vérifié (jamais bloquant). Numéro déjà vérifié par une autre personne : `409 PHONE_UNAVAILABLE`
+        (réponse neutre). Trop de demandes : `429 OTP_RATE_LIMITED` avec `Retry-After`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneChangeRequest'
+      responses:
+        '202':
+          description: "Code envoyé."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneChallenge'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /staff/me/phone-verification/confirm:
+    post:
+      tags: [Personnes]
+      operationId: confirmStaffPhoneVerification
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER, PERSONALIZER]
+      x-process: public
+      summary: Confirmer la vérification de son numéro
+      description: |
+        Confirme la vérification avec le code reçu. Code faux, expiré ou déjà utilisé : `422 OTP_INVALID`.
+        Numéro devenu indisponible : `409 PHONE_UNAVAILABLE`. Trop d'essais : `429 OTP_RATE_LIMITED`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneChallengeConfirm'
+      responses:
+        '204':
+          description: "Numéro confirmé (aucun corps : le registre d'idempotence ne garde aucune donnée personnelle)."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /customers/{customer_id}/profile:
+    get:
+      tags: [Personnes]
+      operationId: getCustomerUserProfile
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Lire le profil d'un festivalier (support)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. 
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+      parameters:
+        - name: customer_id
+          in: path
+          required: true
+          description: "Compte festivalier du prestataire (sinon `404`)."
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Profil."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /users/{user_id}/profile:
+    get:
+      tags: [Personnes]
+      operationId: getStaffUserProfile
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Lire le profil d'une personne du personnel (support)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. La personne de la plateforme n'est jamais lue ici.
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Profil."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /customers/{customer_id}/profile/photo:
+    get:
+      tags: [Personnes]
+      operationId: getCustomerUserProfilePhoto
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Lire la photo d'un festivalier (support)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_PHOTO_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. 
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+      parameters:
+        - name: customer_id
+          in: path
+          required: true
+          description: "Compte festivalier du prestataire (sinon `404`)."
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Photo."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhoto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /users/{user_id}/profile/photo:
+    get:
+      tags: [Personnes]
+      operationId: getStaffUserProfilePhoto
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Lire la photo d'une personne du personnel (support)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_PHOTO_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. La personne de la plateforme n'est jamais lue ici.
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Photo."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhoto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/customers/{customer_id}/profile:
+    get:
+      tags: [Personnes]
+      operationId: getOperatorCustomerUserProfile
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lire le profil d'un festivalier d'un prestataire (plateforme)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. 
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+        Prestataire du chemin ; `PLATFORM_ADMIN` seulement.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - name: customer_id
+          in: path
+          required: true
+          description: "Compte festivalier du prestataire (sinon `404`)."
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Profil."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/users/{user_id}/profile:
+    get:
+      tags: [Personnes]
+      operationId: getOperatorStaffUserProfile
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lire le profil d'une personne du personnel d'un prestataire (plateforme)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. La personne de la plateforme n'est jamais lue ici.
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+        Prestataire du chemin ; `PLATFORM_ADMIN` seulement.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Profil."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUserProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/customers/{customer_id}/profile/photo:
+    get:
+      tags: [Personnes]
+      operationId: getOperatorCustomerUserProfilePhoto
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lire la photo d'un festivalier d'un prestataire (plateforme)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_PHOTO_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. 
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+        Prestataire du chemin ; `PLATFORM_ADMIN` seulement.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - name: customer_id
+          in: path
+          required: true
+          description: "Compte festivalier du prestataire (sinon `404`)."
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Photo."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhoto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /operators/{operator_id}/users/{user_id}/profile/photo:
+    get:
+      tags: [Personnes]
+      operationId: getOperatorStaffUserProfilePhoto
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lire la photo d'une personne du personnel d'un prestataire (plateforme)
+      description: |
+        Chaque lecture est journalisée (`PROFILE_PHOTO_VIEWED`, identifiants seuls) ; inconnu ou d'un autre prestataire : `404`. La personne de la plateforme n'est jamais lue ici.
+        Lecture nominative par un tiers : finalité d'assistance (ADR-353), jamais d'écriture.
+        Prestataire du chemin ; `PLATFORM_ADMIN` seulement.
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Photo."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfilePhoto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /events/{event_id}/audience-stats:
+    get:
+      tags: [Événements]
+      operationId: getEventAudienceStats
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Statistiques du public d'un événement (tranche d'âge et sexe)
+      description: |
+        Grille de 6 tranches d'âge par 3 sexes (18 cases, toujours), âge à la date de début de l'événement. Une case de 1 à 4 personnes est
+        masquée (`count` nul, `masked` vrai) ; aucun total ni marge dans la réponse. Profils incomplets ou anonymisés exclus.
+        Événement hors de la portée de l'appelant : `404`. Finalité : connaître le public (ADR-355).
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: "Grille."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudienceStats'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 webhooks:
   paymentIntentSucceeded:
     post:
@@ -15727,6 +16500,10 @@ components:
           compte SMS est refusé (14m).
         - `SMS_ACCOUNT_NOT_TESTED` (409) : le compte SMS n'a pas de dernier essai réussi sur sa version courante ;
           l'activation est refusée (14m).
+        - `PROFILE_BIRTH_DATE_INVALID` (422, `CL083`) : date de naissance future ou antérieure à 1900 (ADR-353).
+        - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
+        - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message
+          neutre, le titulaire n'est jamais révélé.
       enum:
         - VALIDATION_FAILED
         - UNAUTHENTICATED
@@ -15831,6 +16608,9 @@ components:
         - REAUTH_REQUIRED
         - SMS_SECRET_MISSING
         - SMS_ACCOUNT_NOT_TESTED
+        - PROFILE_BIRTH_DATE_INVALID
+        - PROFILE_PHOTO_INVALID
+        - PHONE_UNAVAILABLE
     PageMeta:
       type: object
       required: [next_cursor, has_more]
@@ -23614,6 +24394,13 @@ components:
         masked_phone:
           type: string
           description: Numéro masqué (indicatif, deux chiffres, étoiles, deux derniers chiffres).
+        customer_id:
+          type: [string, 'null']
+          format: uuid
+          description: |
+            Identifiant du compte festivalier trouvé, pour ouvrir sa fiche d'assistance (`getCustomerUserProfile`).
+            Rempli seulement pour `OPERATOR_ADMIN`, seul rôle de la recherche qui lit un profil nominatif ;
+            `null` pour `ORGANIZER_ADMIN` et `SUPERVISOR`, et quand aucun compte n'est trouvé.
         wallets:
           type: array
           items:
@@ -24163,3 +24950,170 @@ components:
           description: Huit chiffres.
         expires_at:
           $ref: '#/components/schemas/Timestamp'
+    UserProfile:
+      type: object
+      additionalProperties: false
+      description: |
+        Profil d'un festivalier ou d'une personne du personnel (finalité : connaître le public et aider le support,
+        ADR-353). Jamais bloquant. `complete` : date de naissance et sexe renseignés. Aucune donnée du profil n'est
+        jamais placée dans une URL.
+      required: [birth_date, sex, city, district, has_photo, complete, updated_at]
+      properties:
+        birth_date:
+          type: [string, 'null']
+          format: date
+        sex:
+          type: [string, 'null']
+          enum: [FEMALE, MALE, UNDISCLOSED, null]
+        city:
+          type: [string, 'null']
+          maxLength: 80
+        district:
+          type: [string, 'null']
+          maxLength: 80
+        has_photo:
+          type: boolean
+        complete:
+          type: boolean
+        updated_at:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+    StaffUserProfile:
+      type: object
+      additionalProperties: false
+      description: |
+        Profil d'une personne du personnel : `UserProfile` plus le numéro et son état de vérification. `complete`
+        exige aussi `phone_verified`.
+      required: [birth_date, sex, city, district, has_photo, complete, updated_at, phone, phone_verified]
+      properties:
+        birth_date:
+          type: [string, 'null']
+          format: date
+        sex:
+          type: [string, 'null']
+          enum: [FEMALE, MALE, UNDISCLOSED, null]
+        city:
+          type: [string, 'null']
+          maxLength: 80
+        district:
+          type: [string, 'null']
+          maxLength: 80
+        has_photo:
+          type: boolean
+        complete:
+          type: boolean
+        updated_at:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        phone:
+          type: [string, 'null']
+          pattern: '^\+[1-9][0-9]{6,14}$'
+        phone_verified:
+          type: boolean
+    UserProfileUpdate:
+      type: object
+      additionalProperties: false
+      description: Corps de `putMyProfile` et `putMyStaffUserProfile` (remplacement). Date future ou avant 1900 refusée.
+      required: [birth_date, sex]
+      properties:
+        birth_date:
+          type: string
+          format: date
+        sex:
+          type: string
+          enum: [FEMALE, MALE, UNDISCLOSED]
+        city:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 80
+        district:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 80
+    ProfilePhoto:
+      type: object
+      additionalProperties: false
+      description: |
+        Photo de profil, en dépôt comme en lecture : `image/jpeg` ou `image/png`, 2 Mio décodés au plus, base64 strict.
+        Chiffrée en base ; jamais journalisée.
+      required: [media_type, data_base64]
+      properties:
+        media_type:
+          type: string
+          enum: [image/jpeg, image/png]
+        data_base64:
+          type: string
+          maxLength: 2796204
+    PhoneChangeRequest:
+      type: object
+      additionalProperties: false
+      description: Numéro à faire vérifier ou à adopter, et canal d'envoi du code (comme `requestCustomerOtp`).
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          pattern: '^\+[1-9][0-9]{6,14}$'
+        channel:
+          type: string
+          enum: [AUTO, SMS, WHATSAPP]
+          default: AUTO
+    PhoneChallenge:
+      type: object
+      additionalProperties: false
+      description: Défi de numéro créé ; le code part au numéro demandé.
+      required: [challenge_id, expires_in]
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        expires_in:
+          type: integer
+          description: Secondes de validité du code (300).
+    PhoneChallengeConfirm:
+      type: object
+      additionalProperties: false
+      required: [challenge_id, code]
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+    AudienceStats:
+      type: object
+      additionalProperties: false
+      description: |
+        Grille âge × sexe du public d'un événement. 18 cases toujours ; une case de 1 à 4 est masquée (`count` nul).
+        Aucun champ de total ni de marge.
+      required: [event_id, age_reference_date, min_cell_size, cells]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        age_reference_date:
+          type: string
+          format: date
+        min_cell_size:
+          type: integer
+          description: Taille minimale d'une case affichée (5).
+        cells:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [age_band, sex, count, masked]
+            properties:
+              age_band:
+                type: string
+                enum: [UNDER_18, 18_24, 25_34, 35_44, 45_54, 55_PLUS]
+              sex:
+                type: string
+                enum: [FEMALE, MALE, UNDISCLOSED]
+              count:
+                type: [integer, 'null']
+                minimum: 0
+              masked:
+                type: boolean

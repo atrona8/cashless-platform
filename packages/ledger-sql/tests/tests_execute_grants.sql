@@ -151,6 +151,12 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'read_psp_event_body(uuid,uuid)', 'complete_psp_topup(uuid,uuid,bigint,text)',
   'complete_card_topup(uuid,uuid,bigint,text,text,text)',
   'fail_psp_topup(uuid,text,boolean,text,text,text)', 'record_webhook_rejection(uuid,text)', 'record_whatsapp_webhook(bytea)',
+  -- mission K, WP03 (§24) : profil du personnel, défis du numéro, statistiques d'audience
+  'staff_profile_get(uuid,uuid)', 'staff_profile_put(uuid,uuid,date,text,text,text)',
+  'staff_photo_put(uuid,uuid,text,bytea,text)', 'staff_photo_get(uuid,uuid)',
+  'staff_photo_delete(uuid,uuid)', 'staff_phone_challenge_create(uuid,uuid,text,text,bytea,integer)',
+  'staff_phone_challenge_check(uuid,uuid,uuid,bytea)', 'event_audience_stats(uuid)',
+  'customer_phone_apply(uuid,uuid,text)',
   'card_topups_today(uuid,text,timestamptz)', 'wallet_card_count(uuid,text)',
   -- contestations (0038)
   'record_chargeback(uuid,text,bigint,boolean)', 'attach_chargeback_tx(uuid,uuid)',
@@ -384,7 +390,9 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)', 'ops_unmatched_statements(interval)',
   'ops_new_open_anomalies(timestamptz)', 'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)',
   -- mission 14m, WP02 (§22) : la tâche des rappels de clôture, rien d'autre
-  'ops_issue_closing_reminders(timestamptz)'
+  'ops_issue_closing_reminders(timestamptz)',
+  -- mission K, WP03 (§24) : la purge des profils échus, rien d'autre
+  'purge_expired_profiles(integer)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
   'remboursement, les quatorze ops_* (mission 9b) et les rappels de clôture (mission 14m), rien d''autre');

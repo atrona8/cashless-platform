@@ -107,5 +107,8 @@
   "errors.SMTP_HOST_NOT_ALLOWED": "This email server is not allowed.",
   "errors.REAUTH_REQUIRED": "A recent sign-in is required. Sign in again, then retry.",
   "errors.SMS_SECRET_MISSING": "No secret is saved for the SMS account: save it first.",
-  "errors.SMS_ACCOUNT_NOT_TESTED": "The SMS account has not been tested successfully: send a test SMS first."
+  "errors.SMS_ACCOUNT_NOT_TESTED": "The SMS account has not been tested successfully: send a test SMS first.",
+  "errors.PROFILE_BIRTH_DATE_INVALID": "Invalid date of birth.",
+  "errors.PROFILE_PHOTO_INVALID": "Invalid photo (JPEG or PNG, 2 MiB at most).",
+  "errors.PHONE_UNAVAILABLE": "This number cannot be used."
 }

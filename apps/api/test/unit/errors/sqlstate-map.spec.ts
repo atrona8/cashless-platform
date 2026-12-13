@@ -85,6 +85,10 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL075', 'CONFLICT_STATE', 409],
   ['CL076', 'CONFLICT_STATE', 409],
   ['CL077', 'RATE_LIMITED', 429],
+  // mission K (profil de l'utilisateur)
+  ['CL083', 'PROFILE_BIRTH_DATE_INVALID', 422],
+  ['CL084', 'PHONE_UNAVAILABLE', 409],
+  ['CL085', 'VALIDATION_FAILED', 422],
   ['P0002', 'NOT_FOUND', 404],
   ['42501', 'DEVICE_REVOKED', 403],
   ['P0001', 'INTERNAL_ERROR', 500],

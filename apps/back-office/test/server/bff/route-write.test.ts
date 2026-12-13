@@ -489,11 +489,14 @@ describe('plafonds de corps par opération (décision du porteur, 09/12/2026)', 
   const MAX_JOURNAL_BYTES = 256 * 1024;
   const pad = (n: number) => JSON.stringify({ note: 'x'.repeat(n - 11) });
 
-  it('seule importDeviceJournal a un plafond propre, à 256 Kio exactement', () => {
+  it('seules importDeviceJournal (256 Kio) et la photo du personnel (3 Mio) ont un plafond propre', () => {
     const own = Object.entries(BFF_OPERATIONS)
       .filter(([, op]) => (op as BffOperation).maxBodyBytes !== undefined)
       .map(([name, op]) => [name, (op as BffOperation).maxBodyBytes]);
-    expect(own).toEqual([['importDeviceJournal', MAX_JOURNAL_BYTES]]);
+    expect(own).toEqual([
+      ['importDeviceJournal', MAX_JOURNAL_BYTES],
+      ['putMyStaffProfilePhoto', 3_145_728],
+    ]);
   });
 
   it('importDeviceJournal : 256 Kio accepté, 256 Kio + 1 refusé sans appel', async () => {

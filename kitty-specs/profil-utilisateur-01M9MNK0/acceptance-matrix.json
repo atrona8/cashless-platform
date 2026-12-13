@@ -1,0 +1,159 @@
+{
+  "mission_slug": "profil-utilisateur-01M9MNK0",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/self/customer-profile.spec.ts ; packages/ledger-sql/tests/tests_user_profile.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/self/staff-profile.spec.ts ; packages/ledger-sql/tests/tests_user_profile_functions.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/self/customer-profile.spec.ts ; apps/api/test/integration/profile/self/staff-profile.spec.ts (date future, sexe hors liste)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/profile/profile-reminder.test.tsx ; apps/back-office/test/ui/shell/shell.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/phone/customer-phone-change.spec.ts ; apps/api/test/integration/profile/phone/staff-phone-verification.spec.ts ; packages/ledger-sql/tests/tests_user_profile_functions.sql (customer_phone_apply)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/self/customer-profile.spec.ts ; apps/api/test/integration/profile/self/staff-profile.spec.ts ; apps/api/test/unit/profile/vault/profile-photo-vault.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/support/profile-support.spec.ts ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/profile.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/support/profile-support.spec.ts (/operators/{operator_id}/\u2026)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/support/profile-support.spec.ts (une ligne d'audit par lecture, identifiants seuls)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/support/profile-support.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/profile.cases.ts (matrice x-roles)",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/stats/audience-stats.spec.ts ; packages/ledger-sql/tests/tests_user_profile_functions.sql ; apps/back-office/test/ui/profile/audience.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/stats/audience-stats.spec.ts (1 et 4 masqu\u00e9es, 5 visible, aucun total) ; packages/ledger-sql/tests/tests_user_profile_functions.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/profile/purge/profile-purge.spec.ts (394 jours gard\u00e9, 396 purg\u00e9) ; apps/api/test/integration/maintenance/purge.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_user_profile.sql (section 11) ; packages/ledger-sql/tests/tests_user_profile_functions.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/profile/my-profile.test.tsx ; apps/back-office/test/ui/profile/support-profile.test.tsx ; apps/back-office/test/ui/profile/links.test.tsx ; apps/back-office/test/ui/i18n-translations.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-13T01:23:44+00:00",
+      "notes": "Batterie locale (CI locale ledger 1 \u00e0 32 et jest-api) sur la t\u00eate int\u00e9gr\u00e9e 2219feaec ; relectures distinctes WP01 \u00e0 WP10 approuv\u00e9es."
+    }
+  ],
+  "negative_invariants": []
+}

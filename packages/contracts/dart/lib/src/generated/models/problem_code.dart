@@ -156,6 +156,10 @@ import 'package:json_annotation/json_annotation.dart';
 ///   compte SMS est refusé (14m).
 /// - `SMS_ACCOUNT_NOT_TESTED` (409) : le compte SMS n'a pas de dernier essai réussi sur sa version courante ;.
 ///   l'activation est refusée (14m).
+/// - `PROFILE_BIRTH_DATE_INVALID` (422, `CL083`) : date de naissance future ou antérieure à 1900 (ADR-353).
+/// - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
+/// - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message.
+///   neutre, le titulaire n'est jamais révélé.
 ///
 @JsonEnum()
 enum ProblemCode {
@@ -364,7 +368,13 @@ enum ProblemCode {
   @JsonValue('SMS_SECRET_MISSING')
   smsSecretMissing('SMS_SECRET_MISSING'),
   @JsonValue('SMS_ACCOUNT_NOT_TESTED')
-  smsAccountNotTested('SMS_ACCOUNT_NOT_TESTED');
+  smsAccountNotTested('SMS_ACCOUNT_NOT_TESTED'),
+  @JsonValue('PROFILE_BIRTH_DATE_INVALID')
+  profileBirthDateInvalid('PROFILE_BIRTH_DATE_INVALID'),
+  @JsonValue('PROFILE_PHOTO_INVALID')
+  profilePhotoInvalid('PROFILE_PHOTO_INVALID'),
+  @JsonValue('PHONE_UNAVAILABLE')
+  phoneUnavailable('PHONE_UNAVAILABLE');
 
   const ProblemCode(this.json);
 

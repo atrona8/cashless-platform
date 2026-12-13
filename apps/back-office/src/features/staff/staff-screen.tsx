@@ -2,6 +2,7 @@
 // ORG-11 : personnel et rôles. Liste par nom d'affichage seulement (ni e-mail ni téléphone) ; retrait d'un rôle
 // avec confirmation (`WriteDialog` : `useWrite`, réauthentification) ; attribution et création en dialogue.
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
 import { ErrorBanner } from '@/components/error-banner';
@@ -14,7 +15,7 @@ import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
 import { Combobox } from '@/components/ui/combobox';
 import { useOptionsFrom } from '@/components/ui/use-options';
@@ -84,11 +85,23 @@ function OperatorChoice() {
   );
 }
 
+/** Fiche du support : identifiants opaques seulement ; la plateforme ajoute le prestataire en requête. */
+function profileHref(
+  locale: string,
+  userId: string,
+  operatorId: string,
+  platform: boolean,
+): string {
+  const base = `/${locale}/profiles/staff/${encodeURIComponent(userId)}`;
+  return platform ? `${base}?operator=${encodeURIComponent(operatorId)}` : base;
+}
+
 function StaffList() {
   const t = useT(STAFF_MESSAGES);
   const tc = useCommonT();
   const tk = useT(CASHIER_ACCESS_MESSAGES);
   const qc = useQueryClient();
+  const locale = useLocale();
   const { can, operatorId, roles, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
   const [creating, setCreating] = useState(false);
@@ -161,6 +174,21 @@ function StaffList() {
               header: t('col.actions'),
               cell: (u) => (
                 <div className="flex flex-wrap gap-2">
+                  {(can('getStaffUserProfile') || can('getOperatorStaffUserProfile')) &&
+                  u.user_id !== profile.user_id ? (
+                    <Link
+                      className="inline-flex h-[30px] items-center rounded-r border border-line2 px-3 text-[13px] font-medium"
+                      aria-label={`${t('profile.open')} : ${u.display_name}`}
+                      href={profileHref(
+                        locale,
+                        u.user_id,
+                        operatorId,
+                        profile.operator_id === null,
+                      )}
+                    >
+                      {t('profile.open')}
+                    </Link>
+                  ) : null}
                   {can('grantRole') && u.status === 'ACTIVE' && u.user_id !== profile.user_id ? (
                     <Button
                       size="sm"

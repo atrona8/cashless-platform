@@ -171,5 +171,6 @@
   "config.levelName.OPERATOR": "the service provider",
   "config.levelName.ORGANIZER": "the organizer",
   "config.levelName.EVENT": "the event",
-  "config.levelName.PARTICIPATION": "the merchant's participation"
+  "config.levelName.PARTICIPATION": "the merchant's participation",
+  "links.audience": "Audience"
 }

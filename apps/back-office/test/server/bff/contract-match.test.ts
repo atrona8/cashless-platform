@@ -80,7 +80,11 @@ describe('14e : correspondance des 15 ajouts au contrat', () => {
       .map(([n]) => n)
       .sort();
     // 14e : trois ; 14f : `setOperatorEmailSettings` (PUT) ; 14i : `setRoyaltyContestDelay` (PUT), `removeClosedDay` (DELETE) ; 14k : `setEventPspSelection` (PUT) ; 14m : `setOperatorSmsAccount` et `setOperatorSmsAccountState` (PUT)
+    // K : `putMyStaffUserProfile`, `putMyStaffProfilePhoto` (PUT), `deleteMyStaffProfilePhoto` (DELETE)
     expect(withUpstream).toEqual([
+      'deleteMyStaffProfilePhoto',
+      'putMyStaffProfilePhoto',
+      'putMyStaffUserProfile',
       'removeClosedDay',
       'setDeviceOfflinePolicy',
       'setEventOfflinePolicy',

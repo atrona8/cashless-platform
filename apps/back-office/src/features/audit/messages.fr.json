@@ -258,5 +258,7 @@
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Rôle de la passerelle modifié",
   "action.EDGE_REPLAY_CEILING": "Plafond de rejeu atteint",
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clé d'instantané de passerelle enregistrée",
-  "action.PSP_SECRET_STORED": "Secret PSP déposé dans le coffre"
+  "action.PSP_SECRET_STORED": "Secret PSP déposé dans le coffre",
+  "action.PROFILE_VIEWED": "Profil consulté",
+  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée"
 }

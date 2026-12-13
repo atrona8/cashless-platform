@@ -195,4 +195,7 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.reauthRequired: 'REAUTH_REQUIRED',
   ProblemCode.smsSecretMissing: 'SMS_SECRET_MISSING',
   ProblemCode.smsAccountNotTested: 'SMS_ACCOUNT_NOT_TESTED',
+  ProblemCode.profileBirthDateInvalid: 'PROFILE_BIRTH_DATE_INVALID',
+  ProblemCode.profilePhotoInvalid: 'PROFILE_PHOTO_INVALID',
+  ProblemCode.phoneUnavailable: 'PHONE_UNAVAILABLE',
 };

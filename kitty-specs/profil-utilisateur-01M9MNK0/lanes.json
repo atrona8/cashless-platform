@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "mission_slug": "profil-utilisateur-01M9MNK0",
+  "mission_id": "01M9MNK0A2PE30N9NQNV0ZTERV",
+  "mission_branch": "kitty/mission-profil-utilisateur-01M9MNK0",
+  "target_branch": "feat/profil-utilisateur",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0126_user_profile.sql",
+        "packages/ledger-sql/tests/tests_user_profile.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/http/messages.en.json",
+        "apps/api/src/http/messages.fr.json",
+        "apps/back-office/src/generated/operation-roles.ts",
+        "apps/back-office/src/lib/api/types.ts",
+        "package.json",
+        "packages/contracts/dart/**",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/pii-params.test.mjs"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/config/config.ts",
+        "apps/api/src/profile/vault/**",
+        "apps/api/test/unit/profile/vault/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0127_user_profile_functions.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_user_profile_functions.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/src/profile/self/**",
+        "apps/api/test/integration/profile/profile-fixtures.ts",
+        "apps/api/test/integration/profile/self/**",
+        "apps/api/test/unit/errors/sqlstate-map.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/src/customer-auth/customer-auth.service.ts",
+        "apps/api/src/profile/phone/**",
+        "apps/api/test/integration/profile/phone/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/src/profile/stats/**",
+        "apps/api/src/profile/support/**",
+        "apps/api/test/integration/profile/stats/**",
+        "apps/api/test/integration/profile/support/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/src/profile/purge/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/profile.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/profile.cases.ts",
+        "apps/api/test/integration/profile/no-profile-data-in-logs.spec.ts",
+        "apps/api/test/integration/profile/purge/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-f",
+        "lane-g",
+        "lane-h"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "apps/back-office/src/app/[locale]/(staff)/account/profile/**",
+        "apps/back-office/src/app/[locale]/(staff)/events/[eventId]/audience/**",
+        "apps/back-office/src/app/[locale]/(staff)/profiles/**",
+        "apps/back-office/src/features/audience/**",
+        "apps/back-office/src/features/profile/**",
+        "apps/back-office/src/generated/audit-codes.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/test/ui/profile/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-h"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-12-12T09:09:59.393192+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "a8d35d4bbcf0c6a4a384075dab6a4527ee7127c1"
+}

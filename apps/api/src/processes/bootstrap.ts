@@ -17,6 +17,7 @@ import { readAuthorityBundle } from '../device-keys/public-keys';
 import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
 import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
+import { applyProfilePhotoBody } from '../profile/self/photo-body';
 import { assertEdgeSwitchOpen } from '../db/edge-switch-probe';
 import { assertEdgeProcessAllowed } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
@@ -263,6 +264,8 @@ export async function serve(
   if (cors) app.enableCors({ origin: '*', exposedHeaders: '*' });
   // `POST /offline-batches` lit son corps lui-même (1 Mio), avant l'analyseur global qui reste à 100 ko (WP18).
   applyBatchBody(app);
+  // Mission K (WP06) : `PUT …/profile/photo` (3 Mio), avant l'analyseur global.
+  applyProfilePhotoBody(app);
   // `POST /edge/sync-batches` : même principe, 1 Mio, écouteur `edge` seulement (WP13, OP-N95).
   if (options.listener === 'edge') applyEdgeSyncBody(app);
   // Documentation interactive : API publique seulement, jamais en production (décidé au démarrage, routes non montées).

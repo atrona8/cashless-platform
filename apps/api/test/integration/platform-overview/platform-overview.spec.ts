@@ -29,7 +29,12 @@ type Overview = {
 describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
   let w: MediaWorld;
   let app: INestApplication;
-  let before: Overview;
+  const seeded = {
+    approvals: [] as string[],
+    anomalies: [] as string[],
+    closing: [] as string[],
+    royalty: [] as string[],
+  };
   let service: PlatformOverviewService;
 
   const read = (person: TestPerson) =>
@@ -49,7 +54,6 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
     app = await createTestApp({ identity: w.idp });
     service = app.get(PlatformOverviewService);
     service.cap = Number.MAX_SAFE_INTEGER;
-    before = (await read(w.platformAdmin)).body as Overview;
     await withOwner(async (db) => {
       const insertEvent = async (operatorId: string, status: string, currency = 'XOF') => {
         const id = randomUUID();
@@ -61,43 +65,48 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
         );
         return id;
       };
-      await insertEvent(w.ops.a, 'CLOSING');
-      await insertEvent(w.ops.a, 'CLOSING');
+      seeded.closing.push(await insertEvent(w.ops.a, 'CLOSING'));
+      seeded.closing.push(await insertEvent(w.ops.a, 'CLOSING'));
       await insertEvent(w.ops.a, 'LIVE');
       // Approbations en attente : deux chez A, une chez B, une de la plateforme elle-même ; une expirée (écartée).
-      const approval = (operatorId: string | null, action: string, expires = '1 hour') =>
-        db.query(
+      const approval = async (operatorId: string | null, action: string, expires = '1 hour') => {
+        const r = await db.query<{ id: string }>(
           `INSERT INTO approval_request (operator_id, action, payload, requested_by, expires_at)
-           VALUES ($1, $2, '{}'::jsonb, $3, clock_timestamp() + $4::interval)`,
+           VALUES ($1, $2, '{}'::jsonb, $3, clock_timestamp() + $4::interval) RETURNING id`,
           [operatorId, action, randomUUID(), expires],
         );
+        seeded.approvals.push(r.rows[0]!.id);
+      };
       await approval(w.ops.a, 'WAIVE_SEQ_GAP');
       await approval(w.ops.a, 'WAIVE_SEQ_GAP');
       await approval(w.ops.b, 'PAYOUT');
       await approval(null, 'PLATFORM_CONTRACT_VERSION');
       await approval(w.ops.a, 'PAYOUT', '-1 hour');
       // Anomalies : deux ouvertes (A), une résolue (écartée).
-      const anomaly = (operatorId: string, kind: string, status: string) =>
-        db.query(
+      const anomaly = async (operatorId: string, kind: string, status: string) => {
+        const r = await db.query<{ id: string }>(
           `INSERT INTO anomaly (operator_id, ledger_id, kind, amount, status)
-           VALUES ($1, (SELECT id FROM ledger WHERE operator_id = $1 AND scope_type = 'EVENT' LIMIT 1), $2, 1000, $3)`,
+           VALUES ($1, (SELECT id FROM ledger WHERE operator_id = $1 AND scope_type = 'EVENT' LIMIT 1), $2, 1000, $3) RETURNING id`,
           [operatorId, kind, status],
         );
+        seeded.anomalies.push(r.rows[0]!.id);
+      };
       await anomaly(w.ops.a, 'CASH_DIFF', 'OPEN');
       await anomaly(w.ops.a, 'CASH_DIFF', 'OPEN');
       await anomaly(w.ops.a, 'CLOCK_SKEW', 'RESOLVED');
       // Redevance : trois lignes, deux statuts, une seule devise.
       const royalty = async (status: string, amount: number) => {
         const event = await insertEvent(w.ops.a, 'DRAFT');
-        await db.query(
+        const r = await db.query<{ id: string }>(
           `INSERT INTO royalty_line (operator_id, event_id, event_name, operator_name, currency, amount_ttc, amount_ht, amount_tax, status,
                                   paid_on, payment_reference, paid_by)
            VALUES ($1, $2, 'Redevance', 'Prestataire A', 'XOF', $3, $3, 0, $4,
                    CASE WHEN $4 = 'PAID' THEN current_date END,
                    CASE WHEN $4 = 'PAID' THEN 'REF-1' END,
-                   CASE WHEN $4 = 'PAID' THEN $5::uuid END)`,
+                   CASE WHEN $4 = 'PAID' THEN $5::uuid END) RETURNING id`,
           [w.ops.a, event, amount, status, randomUUID()],
         );
+        seeded.royalty.push(r.rows[0]!.id);
       };
       await royalty('TO_PAY', 1000);
       await royalty('TO_PAY', 2500);
@@ -109,69 +118,132 @@ describe('vue d’ensemble de la plateforme (getPlatformOverview)', () => {
     await app.close();
   });
 
-  it('rend l’écart exact des lignes semées et le total de la base', async () => {
-    const auditBefore = await ownerRows<{ n: string }>('SELECT count(*)::text AS n FROM audit_log');
-    const res = await read(w.platformAdmin);
-    expect(res.status).toBe(200);
-    expect(contractViolations('PlatformOverview', res.body)).toEqual([]);
-    const after = res.body as Overview;
-    expect(after.truncated).toBe(false);
-
-    expect(after.pending_approvals.count - before.pending_approvals.count).toBe(4);
-    expect(
-      count(after.pending_approvals.by_action, 'WAIVE_SEQ_GAP') -
-        count(before.pending_approvals.by_action, 'WAIVE_SEQ_GAP'),
-    ).toBe(2);
-    expect(
-      count(after.pending_approvals.by_action, 'PAYOUT') -
-        count(before.pending_approvals.by_action, 'PAYOUT'),
-    ).toBe(1);
-    expect(
-      count(after.pending_approvals.by_action, 'PLATFORM_CONTRACT_VERSION') -
-        count(before.pending_approvals.by_action, 'PLATFORM_CONTRACT_VERSION'),
-    ).toBe(1);
-    expect(after.open_anomalies.count - before.open_anomalies.count).toBe(2);
-    expect(
-      count(after.open_anomalies.by_kind, 'CASH_DIFF') -
-        count(before.open_anomalies.by_kind, 'CASH_DIFF'),
-    ).toBe(2);
-    expect(after.closing_events.count - before.closing_events.count).toBe(2);
-    expect(royaltyOf(after, 'TO_PAY', 'XOF').count - royaltyOf(before, 'TO_PAY', 'XOF').count).toBe(
-      2,
-    );
-    expect(
-      royaltyOf(after, 'TO_PAY', 'XOF').amount_ttc - royaltyOf(before, 'TO_PAY', 'XOF').amount_ttc,
-    ).toBe(3500);
-    expect(
-      royaltyOf(after, 'PAID', 'XOF').amount_ttc - royaltyOf(before, 'PAID', 'XOF').amount_ttc,
-    ).toBe(400);
-
-    // Comparaison à la base : tous les prestataires, lus en propriétaire.
-    const [db] = await ownerRows<Record<string, string>>(
+  // Les agrégats portent sur toute la base, que d'autres suites modifient en parallèle : une lecture de l'API et une
+  // lecture de la base à deux instants différents ne se comparent pas. On lit la base avant et après l'appel et on
+  // n'accepte la paire que si la base n'a pas bougé entre les deux (sinon on relit, 20 essais).
+  type Totals = {
+    approvals: number;
+    anomalies: number;
+    closing: number;
+    operators: number;
+    byAction: Record<string, number>;
+    byKind: Record<string, number>;
+    royalty: { status: string; currency: string; n: number; s: number }[];
+  };
+  const dbTotals = async (): Promise<Totals> => {
+    const [t] = await ownerRows<Record<string, string>>(
       `SELECT (SELECT count(*) FROM approval_request WHERE status = 'PENDING' AND expires_at > clock_timestamp())::text AS approvals,
               (SELECT count(*) FROM anomaly WHERE status = 'OPEN')::text AS anomalies,
               (SELECT count(*) FROM event WHERE status = 'CLOSING')::text AS closing,
               (SELECT count(*) FROM party WHERE kind = 'OPERATOR')::text AS operators`,
     );
-    expect(after.pending_approvals.count).toBe(Number(db!.approvals));
-    expect(after.open_anomalies.count).toBe(Number(db!.anomalies));
-    expect(after.closing_events.count).toBe(Number(db!.closing));
-    expect(after.operators_total).toBe(Number(db!.operators));
-    const royaltyDb = await ownerRows<{ status: string; currency: string; n: string; s: string }>(
+    const group = async (sql: string) =>
+      Object.fromEntries(
+        (await ownerRows<{ k: string; n: string }>(sql)).map((r) => [r.k, Number(r.n)]),
+      );
+    const royalty = await ownerRows<{ status: string; currency: string; n: string; s: string }>(
       `SELECT status, currency::text AS currency, count(*)::text AS n, sum(amount_ttc)::text AS s
-         FROM royalty_line GROUP BY status, currency`,
+         FROM royalty_line GROUP BY status, currency ORDER BY status, currency`,
     );
-    expect(after.royalty).toHaveLength(royaltyDb.length);
-    for (const row of royaltyDb)
-      expect(royaltyOf(after, row.status, row.currency)).toMatchObject({
-        count: Number(row.n),
-        amount_ttc: Number(row.s),
-      });
+    return {
+      approvals: Number(t!.approvals),
+      anomalies: Number(t!.anomalies),
+      closing: Number(t!.closing),
+      operators: Number(t!.operators),
+      byAction: await group(
+        `SELECT action::text AS k, count(*)::text AS n FROM approval_request
+          WHERE status = 'PENDING' AND expires_at > clock_timestamp() GROUP BY action`,
+      ),
+      byKind: await group(
+        `SELECT kind::text AS k, count(*)::text AS n FROM anomaly WHERE status = 'OPEN' GROUP BY kind`,
+      ),
+      royalty: royalty.map((r) => ({
+        status: r.status,
+        currency: r.currency,
+        n: Number(r.n),
+        s: Number(r.s),
+      })),
+    };
+  };
+  const stableRead = async (): Promise<{ after: Overview; db: Totals; status: number }> => {
+    for (let attempt = 1; ; attempt += 1) {
+      const db1 = await dbTotals();
+      const res = await read(w.platformAdmin);
+      const db2 = await dbTotals();
+      if (attempt >= 20 || JSON.stringify(db1) === JSON.stringify(db2))
+        return { after: res.body as Overview, db: db2, status: res.status };
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  };
 
-    // Lecture seule : rien n'est écrit au journal d'audit ; aucune donnée nominative.
-    const auditAfter = await ownerRows<{ n: string }>('SELECT count(*)::text AS n FROM audit_log');
-    expect(auditAfter[0]!.n).toBe(auditBefore[0]!.n);
-    const text = JSON.stringify(res.body);
+  it('rend le total de la base, dont l’écart exact des lignes semées', async () => {
+    // Les lignes semées par ce test, comptées par leurs identifiants avec les mêmes prédicats que l'API.
+    const [mine] = await ownerRows<Record<string, string>>(
+      `SELECT (SELECT count(*) FROM approval_request WHERE id = ANY($1::uuid[]) AND status = 'PENDING' AND expires_at > clock_timestamp())::text AS approvals,
+              (SELECT count(*) FROM approval_request WHERE id = ANY($1::uuid[]) AND status = 'PENDING' AND expires_at > clock_timestamp() AND action = 'WAIVE_SEQ_GAP')::text AS waive,
+              (SELECT count(*) FROM approval_request WHERE id = ANY($1::uuid[]) AND status = 'PENDING' AND expires_at > clock_timestamp() AND action = 'PAYOUT')::text AS payout,
+              (SELECT count(*) FROM approval_request WHERE id = ANY($1::uuid[]) AND status = 'PENDING' AND expires_at > clock_timestamp() AND action = 'PLATFORM_CONTRACT_VERSION')::text AS contract,
+              (SELECT count(*) FROM anomaly WHERE id = ANY($2::uuid[]) AND status = 'OPEN')::text AS anomalies,
+              (SELECT count(*) FROM anomaly WHERE id = ANY($2::uuid[]) AND status = 'OPEN' AND kind = 'CASH_DIFF')::text AS cash_diff,
+              (SELECT count(*) FROM event WHERE id = ANY($3::uuid[]) AND status = 'CLOSING')::text AS closing,
+              (SELECT count(*) FROM royalty_line WHERE id = ANY($4::uuid[]) AND status = 'TO_PAY' AND currency = 'XOF')::text AS to_pay,
+              (SELECT coalesce(sum(amount_ttc), 0) FROM royalty_line WHERE id = ANY($4::uuid[]) AND status = 'TO_PAY' AND currency = 'XOF')::text AS to_pay_sum,
+              (SELECT coalesce(sum(amount_ttc), 0) FROM royalty_line WHERE id = ANY($4::uuid[]) AND status = 'PAID' AND currency = 'XOF')::text AS paid_sum`,
+      [seeded.approvals, seeded.anomalies, seeded.closing, seeded.royalty],
+    );
+    expect(mine).toEqual({
+      approvals: '4',
+      waive: '2',
+      payout: '1',
+      contract: '1',
+      anomalies: '2',
+      cash_diff: '2',
+      closing: '2',
+      to_pay: '2',
+      to_pay_sum: '3500',
+      paid_sum: '400',
+    });
+
+    const auditActor = async () =>
+      Number(
+        (
+          await ownerRows<{ n: string }>(
+            'SELECT count(*)::text AS n FROM audit_log WHERE actor_id = $1',
+            [w.platformAdmin.userId],
+          )
+        )[0]!.n,
+      );
+    const auditBefore = await auditActor();
+    const { after, db, status } = await stableRead();
+    expect(status).toBe(200);
+    expect(contractViolations('PlatformOverview', after)).toEqual([]);
+    expect(after.truncated).toBe(false);
+
+    // Comparaison à la base : tous les prestataires, lus en propriétaire, base inchangée pendant la lecture.
+    expect(after.pending_approvals.count).toBe(db.approvals);
+    expect(after.open_anomalies.count).toBe(db.anomalies);
+    expect(after.closing_events.count).toBe(db.closing);
+    expect(after.operators_total).toBe(db.operators);
+    for (const [action, n] of Object.entries(db.byAction))
+      expect(count(after.pending_approvals.by_action, action)).toBe(n);
+    for (const [kind, n] of Object.entries(db.byKind))
+      expect(count(after.open_anomalies.by_kind, kind)).toBe(n);
+    expect(after.pending_approvals.by_action).toHaveLength(Object.keys(db.byAction).length);
+    expect(after.open_anomalies.by_kind).toHaveLength(Object.keys(db.byKind).length);
+    expect(after.royalty).toHaveLength(db.royalty.length);
+    for (const row of db.royalty)
+      expect(royaltyOf(after, row.status, row.currency)).toMatchObject({
+        count: row.n,
+        amount_ttc: row.s,
+      });
+    // Les lignes semées sont comprises dans ces totaux.
+    expect(db.approvals).toBeGreaterThanOrEqual(4);
+    expect(db.anomalies).toBeGreaterThanOrEqual(2);
+    expect(db.closing).toBeGreaterThanOrEqual(2);
+
+    // Lecture seule : rien n'est écrit au journal d'audit par la personne qui lit ; aucune donnée nominative.
+    expect(await auditActor()).toBe(auditBefore);
+    const text = JSON.stringify(after);
     for (const secret of [w.ops.a, w.ops.b, w.operatorAdminA.userId, 'Prestataire A', 'Redevance'])
       expect(text).not.toContain(secret);
   }, 120_000);

@@ -100,6 +100,8 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
  -- 0080 : authentification des festivaliers (droits bornés par tests_customer_auth.sql)
  'customer_identity', 'customer_refresh_token', 'operator_public_code', 'otp_challenge',
  'otp_phone_block',
+ -- 0126 : profil de l'utilisateur, mission K (droits bornés par tests_user_profile_functions.sql, WP03)
+ 'customer_profile', 'profile_photo', 'staff_phone_challenge', 'staff_profile',
  -- 0081 : refund_request supprimée par 0105 (mission B)
  -- 0083 à 0088 : mission 9b, lot WP06 (droits bornés par tests_9b_rights.sql ; payout et external_statement_line
  -- étaient déjà listées)

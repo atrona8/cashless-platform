@@ -322,6 +322,9 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-318 | Back-office : apparence des maquettes PC v2 (mission 14c) | Acceptée, 6 décembre 2026 (mission 14c, décisions du porteur) ; aucun écart de sécurité ; restes consignés (OP-N247 à OP-N255) |
 | ADR-319 | Back-office : écrans du prestataire et de la plateforme (mission 14d), relais étendu de 22 opérations | Acceptée, 6 décembre 2026 (mission 14d) ; aucun écart de sécurité ; restes consignés (OP-N256 à OP-N261) |
 | ADR-320 | Back-office : cycle de l'événement de l'organisateur (mission 14e), relais étendu de 14 opérations, libellé d'objet | Acceptée, 7 décembre 2026 (mission 14e) ; aucun écart qui affaiblit la sécurité ; restes consignés (OP-N263 à OP-N270) |
+| ADR-353 | Profil de l'utilisateur : la minimisation de §13.5 est élargie (mission K) | Acceptée, 12 décembre 2026 |
+| ADR-354 | Photo du profil chiffrée en base, clé dans la configuration du processus (mission K) | Acceptée, 12 décembre 2026 ; écart de sécurité consigné : OP-N326 |
+| ADR-355 | Lecture nominative du profil et statistiques d'audience (mission K) | Acceptée, 12 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -6665,3 +6668,116 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Tests de borne.** Lecture refusée à tout autre rôle ; démarrage refusé en production sans anneau ; aucun octet de
   photo dans les journaux des tests.
 - **Alternatives écartées.** S3 chiffré par KMS (nouveau service externe, production fermée jusqu'à un essai réel).
+
+## ADR-353 — Profil de l'utilisateur : la minimisation de §13.5 est élargie
+
+- **Statut** : Acceptée par le porteur le 12/12/2026 (mission `profil-utilisateur-01M9MNK0`, specify :
+  `DM-01M9MNM4EDF35GMPPDCN1YPAJH`, `DM-01M9MNMKJV81XZP7QJYSHT2QGS`, `DM-01M9MNMTYNNMNAP5ZZY2ZHS9Y1`,
+  `DM-01M9MP502QNFRGHDGPM6SWCJKB`, `DM-01M9MP5EZ4RYNY87FY8M6VC7D7`, `DM-01M9MP5PB923BAWVNF8Q677K1K` ; plan :
+  `DM-01M9MQ01C2AS41P6YB0189THWA`). Amende SPECIFICATION §13.5 (minimisation).
+- **Contexte.** §13.5 ne permet qu'un numéro de téléphone vérifié par compte. Le porteur veut un profil (besoin du
+  02/12/2026) pour informer l'utilisateur, produire des statistiques anonymisées pour les organisateurs et, plus tard,
+  contrôler l'âge à la vente.
+- **Décision.**
+  1. Champs : date de naissance, sexe (`FEMALE`, `MALE`, `UNDISCLOSED`), ville, quartier, photo facultative. Portée : le
+     compte festivalier (`customer_identity`) et la personne du personnel (`app_user`, personne de la plateforme
+     comprise). Un festivalier anonyme (bracelet sans compte) n'a aucun profil ni donnée personnelle.
+  2. Finalité écrite de chaque champ. Date de naissance : information, statistiques anonymisées, contrôle d'âge (mission
+     KA). Sexe : information et statistiques anonymisées. Ville et quartier : information et statistiques futures, à
+     confirmer par le juriste (OP-N327). Photo : information de l'utilisateur seulement.
+  3. Obligatoires : date de naissance et sexe (et, pour le personnel, numéro vérifié par code). Facultatifs : ville,
+     quartier, photo. Profil demandé à chaque connexion, jamais bloquant ; le blocage viendra avec le contrôle d'âge (KA).
+  4. Aucune condition d'âge à la création du compte dans cette version ; l'avis du juriste précède la production
+     (OP-N327).
+  5. Purge : le profil et la photo sont effacés à `rules.retention_days` (défaut 395 jours, OP-N12) après la dernière
+     activité, par le processus de maintenance.
+  6. Code à usage unique (changement de numéro du festivalier, vérification du numéro du personnel) : les constantes
+     existantes de `customer-auth.service.ts` (code valable 300 s, 3 demandes par 15 minutes et par numéro, 5 essais,
+     blocage 30 minutes), **plus strictes que NFR-004** (10 minutes, 5 demandes par heure). Renforcement, consigné ici.
+- **Hors décision.** Anonymisation du **compte** festivalier (numéro, historique nominatif) : lacune antérieure, rendue
+  visible par K, consignée OP-N328 (FR-013 range le téléphone dans le profil ; K n'anonymise que les champs du profil).
+  Contrôle d'âge à la vente : mission KA.
+- **Risques.** Données personnelles sensibles (sexe, photo, date de naissance de possibles mineurs) : production fermée
+  jusqu'à l'avis du juriste (loi sénégalaise 2008-12, CDP), OP-N327.
+- **Tests de borne (prévus).** `packages/ledger-sql/tests/tests_user_profile.sql`, `tests_user_profile_functions.sql`,
+  `apps/api/test/integration/profile/**` : date future refusée, sexe hors liste refusé, bracelet anonyme sans profil,
+  profil récent conservé et profil échu purgé, constantes du code à usage unique.
+- **Report.** `SPECIFICATION.md` §13.5, `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md` (missions K, KA). **Références.** OP-N12,
+  OP-N327, OP-N328.
+
+## ADR-354 — Photo du profil chiffrée en base, clé dans la configuration du processus
+
+- **Statut** : Acceptée par le porteur le 12/12/2026 (`DM-01M9MPZJM0RFW5HTE0KDBZK0SD`). **Écart de sécurité accepté**
+  (secret plus exposé : règle du 13/10/2026), OP-N326. Suit le modèle d'ADR-352.
+- **Contexte.** La photo du profil est une donnée personnelle sensible, à effacer à la demande ou à la purge. Le stockage
+  S3 du projet est en Object Lock COMPLIANCE (aucune suppression possible).
+- **Décision.** Photo JPEG ou PNG (≤ 2 Mio, type reconnu par les octets magiques) chiffrée par l'API en AES-256-GCM
+  (anneau `PROFILE_KEYRING`, clé active `PROFILE_ACTIVE_KID`, format sur le modèle d'`iban-vault.ts`), avec une AAD liée
+  au propriétaire (une photo ne s'ouvre pas avec l'enveloppe d'un autre compte). Stockée dans `profile_photo`. Suppression
+  à tout moment par l'utilisateur et par la purge. Démarrage refusé en production sans anneau. Jamais dans un journal.
+- **Risque.** La clé est dans la configuration du processus public (comme `IBAN_KEYRING`, `RECEIPT_KEYRING`) : quiconque
+  lit cette configuration et la base lit les photos. Les métadonnées EXIF ne sont pas retirées (research R-02).
+- **Raison de l'écart.** Aucun KMS réel avant la mission d'hébergement ; un stockage externe ajouterait un service que
+  la production fermée ne peut pas essayer.
+- **Levée.** Mission d'hébergement : clé tenue par le KMS (chiffrement par enveloppe). Condition : aucune clé de photo en
+  clair dans la configuration du processus public (OP-N326).
+- **Tests de borne (prévus).** Démarrage refusé en production sans anneau ; photo lisible d'aucun autre compte ; photo
+  illisible après suppression et après purge ; GIF, SVG ou HTML déguisé refusé ; plus de 2 Mio refusé ; aucun octet de
+  photo dans les journaux.
+- **Fichiers à faire relire par une personne.** Le coffre de la photo (`apps/api/src/profile/`) et la configuration de
+  l'anneau, à la fusion.
+- **Report.** `PRD.md`, `PROMPTS-A-ENVOYER.md` (mission d'hébergement). **Références.** OP-N326, OP-N324, ADR-352.
+
+## ADR-355 — Lecture nominative du profil et statistiques d'audience
+
+- **Statut** : Acceptée par le porteur le 12/12/2026 (specify : `DM-01M9MNMBXWEXFHMK5D08EV619H`,
+  `DM-01M9MP57FW0ZKW1P19AHVQF5X7`, `DM-01M9MPRBKQES2GSCRQF989SAHF` ; plan : `DM-01M9MPZT07QR9XWVFEMEX54T5V`,
+  `DM-01M9MQ08S21VQCBJQ9D0NP6RSR`). Suit ADR-350 pour le chemin de la plateforme.
+- **Contexte.** Le profil est nominatif ; un organisateur n'a pas à le lire, mais veut connaître son public.
+- **Décision.**
+  1. Lecteurs du profil nominatif : l'utilisateur lui-même ; `OPERATOR_ADMIN` pour les festivaliers et le personnel de
+     son prestataire ; `PLATFORM_ADMIN` par `/operators/{operator_id}/…` (prestataire désigné dans le chemin, modèle
+     ADR-350). Le profil d'une personne de la plateforme n'est lu que par elle-même. Aucun autre rôle.
+  2. Chaque lecture par un tiers ajoute une ligne à `audit_log` : identifiants seuls, aucune valeur du profil.
+  3. Les identifiants de l'URL sont des UUID opaques ; jamais de donnée personnelle en chemin ou en requête.
+  4. Statistiques par événement (`/events/{event_id}/audience-stats`) : grille tranche d'âge × sexe, **aucun total**,
+     case de moins de 5 personnes masquée. Lecteurs : `ORGANIZER_ADMIN` **et** `OPERATOR_ADMIN` (liste validée par le
+     porteur, `DM-01M9MQ08S21VQCBJQ9D0NP6RSR`). Population : comptes festivaliers ayant un portefeuille sur le grand
+     livre de l'événement ; le personnel n'y entre pas.
+  5. **E13 (porteur, 12/12/2026, après WP10).** `searchCustomerByPhone` rend `customer_id` à
+     `OPERATOR_ADMIN` seul (lien « Profil » du back-office) ; `null` pour `ORGANIZER_ADMIN` et
+     `SUPERVISOR`, qui ne voient que `customer_ref` masqué. Ajout rétrocompatible au contrat ;
+     aucun rôle ne voit plus qu'il ne peut déjà lire.
+- **Risques.** Un `OPERATOR_ADMIN` lit des profils nominatifs de son prestataire : borné par le cloisonnement du
+  prestataire (autre prestataire : 404) et l'audit de chaque lecture. Recoupement d'une case masquée par différence :
+  borné par l'absence de total et de marge.
+- **Tests de borne (prévus).** Rôles exclus refusés (`ORGANIZER_ADMIN`, `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`,
+  `PERSONALIZER`) ; profil d'un autre prestataire : 404 ; `PLATFORM_ADMIN` sans prestataire dans le chemin : refusé ;
+  profil d'une personne de la plateforme lu par un tiers : refusé ; ligne d'audit sans valeur du profil ; test « aucune
+  donnée personnelle en chemin ou en requête » ; case de 1 à 4 masquée, aucun total, événement d'un autre organisateur
+  refusé ; `customer_id` de la recherche `null` pour `ORGANIZER_ADMIN` et `SUPERVISOR` (E13).
+- **Report.** `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`. **Références.** ADR-350, ADR-353.
+
+## ADR-356 — Mission K : cinq routes du personnel hors de la garde d'idempotence RISK-2
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (écart qui affaiblit un contrôle, règle 1 ; OP-N329).
+- **Contexte.** La garde RISK-2 (`apps/api/test/unit/idempotency-guard.spec.ts`) exige que toute route
+  `@Idempotent` écrive par la transaction d'idempotence (`@IdempotentTransaction()`). Cinq routes du personnel de K
+  (`StaffPhoneController.request` et `.confirm`, `StaffUserProfileController.put`, `.putPhoto`, `.deletePhoto`)
+  écrivent par les fonctions `staff_*` (EXECUTE à `cashless_app` seul). Pour une personne de la plateforme, la
+  transaction d'idempotence est celle de `cashless_platform`, qui n'a pas ce droit, et l'intercepteur exige
+  `PLATFORM_ADMIN` pour toute écriture de la plateforme.
+- **Décision.** Les cinq routes gardent leur transaction propre ; elles sont listées nommément comme exception de la
+  garde (`RISK2_EXCEPTIONS`, liste fermée et exacte : une sixième route, ou une route devenue conforme restée dans la
+  liste, fait échouer la garde). Aucun droit n'est élargi. La sixième route fautive de K
+  (`CustomerPhoneController.request`) est rendue conforme.
+- **Risques.** Panne entre l'écriture métier et l'enregistrement d'idempotence : un rejeu peut rendre la réponse sans
+  l'écriture, ou refaire l'écriture. Borné : le PUT et le DELETE du profil et de la photo sont idempotents par nature ;
+  la demande de code est limitée (3 par 15 min, code de 5 min, 5 essais) ; la confirmation compte l'essai faux dans sa
+  propre transaction.
+- **Options écartées.** EXECUTE des `staff_*` à `cashless_platform` et contrainte `PLATFORM_ADMIN` adaptée (droit
+  plus large) ; fonctions SQL dédiées (migration 0128, report de la PR).
+- **Levée.** Mission à fixer par le porteur : fonctions dédiées appelables sous la transaction de la plateforme, sans
+  élargir `staff_*` ; condition : les cinq routes conformes et `RISK2_EXCEPTIONS` vide.
+- **Report.** `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`, `POINTS_OUVERTS.md` (OP-N329). **Références.** ADR-353, ADR-355.
+

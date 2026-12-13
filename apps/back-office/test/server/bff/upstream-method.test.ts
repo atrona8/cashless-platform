@@ -31,6 +31,10 @@ const UPSTREAM_14E = {
   // 14m : le compte SMS du prestataire (deux PUT du contrat).
   setOperatorSmsAccount: 'PUT',
   setOperatorSmsAccountState: 'PUT',
+  // Mission K : le profil du personnel (deux PUT, un DELETE du contrat).
+  putMyStaffUserProfile: 'PUT',
+  putMyStaffProfilePhoto: 'PUT',
+  deleteMyStaffProfilePhoto: 'DELETE',
 } as const;
 
 const mockToken = getAccessToken as jest.Mock;
