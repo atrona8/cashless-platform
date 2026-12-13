@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-13T21:16:15.117836+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Contrat + registres : 8 operations, 12 schemas, CashierId, 3 ProblemCode, CL086-CL092, 11 actions d'audit, vendor_pin_mode et cashier_access_method. Retouches hors carte : aucune fichier code ; tags existants reutilises (Personnes, Approbations). Rouges attendus : matrice x-roles et balayages (routes en WP14). Mutations verifiees (baseline, message en, ProblemCode, x-roles createVendor, setBy catalogue). Ecarts : aucun affaiblissement ; renforcement : OPERATOR_ADMIN retire de createMerchant/createVendor/setVendorPin/setVendorStatus."
+        "Contrat + registres : 8 operations, 12 schemas, CashierId, 3 ProblemCode, CL086-CL092, 11 actions d'audit, vendor_pin_mode et cashier_access_method. Retouches hors carte : aucune fichier code ; tags existants reutilises (Personnes, Approbations). Rouges attendus : matrice x-roles et balayages (routes en WP14). Mutations verifiees (baseline, message en, ProblemCode, x-roles createVendor, setBy catalogue). Ecarts : aucun affaiblissement ; renforcement : OPERATOR_ADMIN retire de createMerchant/createVendor/setVendorPin/setVendorStatus.",
+        "Relecture WP01 : contrat-stability 586 admises/0 refusee, contracts check OK, tsc API ec=0, Jest lot 253/253, BO 27/27 ; relaxations toutes epinglees (summary/description/$ref Vendor->VendorCreated allOf), aucun retrait non liste ; x-roles conformes a operations.md. A noter WP12/WP13 : libelles d'audit absents du back-office. Fichiers a relire par une personne : contract-baseline.json, roles.json."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
