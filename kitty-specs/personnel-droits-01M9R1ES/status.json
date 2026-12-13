@@ -1,7 +1,7 @@
 {
-  "event_count": 27,
-  "last_event_id": "01M9RMA59SC4TX3WEX4BTWY134",
-  "materialized_at": "2026-12-13T21:18:02.553390+00:00",
+  "event_count": 28,
+  "last_event_id": "01M9RMM3Q7KG3E7T7NRB0Y3VZK",
+  "materialized_at": "2026-12-13T21:23:28.615544+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 12
   },
   "work_packages": {
@@ -117,17 +117,17 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01M9RM82YGYTY4P1VQDWHHNBEJ",
-      "last_transition_at": "2026-12-13T21:16:54.609409+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9RMM3Q7KG3E7T7NRB0Y3VZK",
+      "last_transition_at": "2026-12-13T21:23:28.615544+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Retouches hors carte : architecture.spec.ts (importeurs d'axios), external-services/trial/main.ts (refus d'essai non livré du nouveau service) et trial.spec.ts (13 services), test/support/tls.ts (variables du royaume des terminaux dans DEVICE_PRODUCTION, sinon tout test de config en production casse). Écart de convention : TERMINAL_IDENTITY_MODE absente en production refusée (§6), alors que externalMode rend real. Keycloak 26.8.2 exige l'étendue kc-admin-api sur le compte de service (corrigé dans le royaume). Mutations vérifiées : refus du faux, ligne bootstrap, borne de liste fermée. deleteCredential lit d'abord GET users/{id}/credentials (à valider par le porteur). Points: relecture humaine terminal-identity.ts, realm-cashless-terminal.json, config.ts secrets."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 8197,
-      "shell_pid_created_at": "1797195310.814618",
+      "role": "reviewer",
+      "shell_pid": 37616,
+      "shell_pid_created_at": "1797196999.564522",
       "subtasks": {
         "T031": "done",
         "T032": "done",
