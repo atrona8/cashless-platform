@@ -152,3 +152,9 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **Analyse du 13/12/2026** (`<M>/analysis-report.md`, verdict prêt) : `interfaces.md` E9 à E14 font foi (E12 prime sur
+  §4.1 pour l'emplacement de `TerminalIdentity` : `apps/api/src/identity/staff-accounts/`). NFR-001 (WP04) : écart
+  médian mesuré sur au moins 50 essais par cas dans le même processus, sous `SKIP_LATENCY` comme les autres tests de
+  latence. **Ne modifie jamais `spec.md`, `plan.md` ni `tasks.md`** : l'analyse deviendrait périmée et bloquerait
+  les autres lots.
