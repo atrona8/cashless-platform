@@ -61,10 +61,18 @@ export class PartiesService {
     operatorId: string,
     fields: PartyFields & { legal_name: string },
     actor: AuditContext,
+    parentId: string | null = null,
   ) {
     const { rows } = await client.query<PartyRow>(
-      `INSERT INTO party (kind, operator_id, legal_name, country_code, tax_id) VALUES ($1, $2, $3, $4, $5) RETURNING ${COLUMNS}`,
-      [kind, operatorId, fields.legal_name, fields.country_code ?? null, fields.tax_id ?? null],
+      `INSERT INTO party (kind, operator_id, legal_name, country_code, tax_id, parent_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNS}`,
+      [
+        kind,
+        operatorId,
+        fields.legal_name,
+        fields.country_code ?? null,
+        fields.tax_id ?? null,
+        parentId,
+      ],
     );
     const created = dto(kind, rows[0]!);
     await this.audit.record(client, {
