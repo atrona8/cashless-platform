@@ -45,6 +45,9 @@
       "last_event_id": "01M9RKMP5TN15E0TR35AAJG76S",
       "last_transition_at": "2026-12-13T21:06:18.939315+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Migration 0128 + post-roles 26 + tests_staff_rights/tests_role_scope_bound. Hors carte : tests_definer_trigger_writers.sql (liste des declencheurs DEFINER, +event_closed_end_staff_roles). Tests existants changes expres (OPERATOR_ADMIN perd les vendeurs) : tests_vendors, tests_11a_rights, tests_payment_rights, tests_vendor_session_key (create_vendor par OPERATOR_ADMIN refuse). CHECK MERCHANT=>parent_id NON pose (point d'arret : casse 2 suites engendrees + >=13 pgTAP + ~28 fixtures Jest). Mutations verifiees (8 + CHECK + grants). Lignes >100 car. restantes dans les tests."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 8183,
