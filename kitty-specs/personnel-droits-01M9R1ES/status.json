@@ -29,6 +29,9 @@
       "last_event_id": "01M9RM03MT9NX392G61KKWRC32",
       "last_transition_at": "2026-12-13T21:12:33.178687+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Contrat + registres : 8 operations, 12 schemas, CashierId, 3 ProblemCode, CL086-CL092, 11 actions d'audit, vendor_pin_mode et cashier_access_method. Retouches hors carte : aucune fichier code ; tags existants reutilises (Personnes, Approbations). Rouges attendus : matrice x-roles et balayages (routes en WP14). Mutations verifiees (baseline, message en, ProblemCode, x-roles createVendor, setBy catalogue). Ecarts : aucun affaiblissement ; renforcement : OPERATOR_ADMIN retire de createMerchant/createVendor/setVendorPin/setVendorStatus."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 11862,
