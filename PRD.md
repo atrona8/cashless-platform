@@ -356,6 +356,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   condition d'âge à la création du compte dans cette version. **Amende la SPEC 2.0 §13.5** (minimisation) : ADR avant
   le code ; **avis écrit du juriste avant la production** (loi 2008-12, CDP). Le bracelet anonyme reste sans donnée
   personnelle.
+  Décisions écrites : **ADR-353** (champs, finalités, purge, code à usage unique), **ADR-354** (photo chiffrée en base,
+  écart accepté **OP-N326**), **ADR-355** (lecture nominative, statistiques) ; **OP-N327** (avis du juriste, bloque la
+  production), **OP-N328** (anonymisation du compte, lacune antérieure, bloque la production).
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
   catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
   terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.

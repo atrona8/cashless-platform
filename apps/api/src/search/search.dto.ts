@@ -68,5 +68,7 @@ export interface MediaSearchResult {
 
 export interface CustomerSearchResult {
   masked_phone: string;
+  /** Seulement pour OPERATOR_ADMIN (E13, ouvre la fiche du support) ; `null` sinon ou sans résultat. */
+  customer_id: string | null;
   wallets: WalletOverview[];
 }

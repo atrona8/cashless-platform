@@ -79,5 +79,6 @@
   "new.account.copied": "Copied.",
   "new.account.copyFailed": "Copy failed: copy it by hand.",
   "new.account.conflict": "An account already exists with this email or phone.",
-  "new.account.unavailable": "Identity server unavailable, try again in a moment. Nothing was created."
+  "new.account.unavailable": "Identity server unavailable, try again in a moment. Nothing was created.",
+  "profile.open": "Profile"
 }

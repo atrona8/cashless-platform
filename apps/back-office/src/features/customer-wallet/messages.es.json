@@ -31,5 +31,6 @@
   "mediaStatus.BLACKLISTED": "En lista negra",
   "mediaStatus.RELEASED": "Liberada",
   "mediaStatus.RETIRED": "Retirada",
-  "mediaStatus.DESTROYED": "Destruida"
+  "mediaStatus.DESTROYED": "Destruida",
+  "profile.open": "Perfil"
 }

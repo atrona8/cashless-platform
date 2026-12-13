@@ -1,0 +1,19 @@
+{
+  "title": "Event audience",
+  "subtitle": "Breakdown by age band and sex, based on the profiles filled in by festival-goers.",
+  "back": "Back to the event",
+  "reference": "Age calculated on {date}.",
+  "masked.note": "Cells with fewer than {n} people are hidden. No total is shown.",
+  "masked.cell": "< {n}",
+  "table.caption": "Audience by age band and sex",
+  "col.band": "Age band",
+  "band.UNDER_18": "Under 18",
+  "band.18_24": "18 to 24",
+  "band.25_34": "25 to 34",
+  "band.35_44": "35 to 44",
+  "band.45_54": "45 to 54",
+  "band.55_PLUS": "55 and over",
+  "sex.FEMALE": "Female",
+  "sex.MALE": "Male",
+  "sex.UNDISCLOSED": "Not specified"
+}

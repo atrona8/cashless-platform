@@ -72,7 +72,7 @@ describe('Mon compte', () => {
 
   it('le lien de la console est construit depuis l émetteur donné, en nouvel onglet', () => {
     renderWithShell(<AccountScreen issuer={`${ISSUER}/`} />, { profile: superviseur });
-    const link = screen.getByRole('link');
+    const link = screen.getByRole('link', { name: /console/i });
     expect(link).toHaveAttribute('href', `${ISSUER}/account`);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');

@@ -122,7 +122,7 @@ describe('recherche d’un festivalier par numéro', () => {
     expect(res.body.wallets.map((x: { wallet_id: string }) => x.wallet_id).sort()).toEqual(
       [walletE1, walletE2].sort(),
     );
-    expect(Object.keys(res.body).sort()).toEqual(['masked_phone', 'wallets']);
+    expect(Object.keys(res.body).sort()).toEqual(['customer_id', 'masked_phone', 'wallets']);
     expect(contractViolations('CustomerSearchResult', res.body)).toEqual([]);
     const refs = new Set(res.body.wallets.map((x: { customer_ref: string }) => x.customer_ref));
     expect(refs.size).toBe(1);
@@ -181,6 +181,18 @@ describe('recherche d’un festivalier par numéro', () => {
     const unknown = await search(people.operatorAdminB, { phone: phoneNumber() });
     expect(other.status).toBe(unknown.status);
     expect(Object.keys(other.body)).toEqual(Object.keys(unknown.body));
+  });
+
+  it('E13 : customer_id rendu à OPERATOR_ADMIN seul ; null pour les autres rôles et sans résultat', async () => {
+    const id = async (person: TestPerson, number: string) =>
+      (await search(person, { phone: number })).body.customer_id;
+    expect(await id(w.operatorAdminA, phone)).toBe(customerId);
+    expect(await id(w.organizerAdminA, phone)).toBeNull();
+    expect(await id(people.organizerAdminA2, phone)).toBeNull();
+    expect(await id(w.supervisorA, phone)).toBeNull();
+    expect(await id(people.supervisorEventA, phone)).toBeNull();
+    expect(await id(w.operatorAdminA, phoneNumber())).toBeNull();
+    expect(await id(people.operatorAdminB, phone)).toBeNull();
   });
 
   it('PLATFORM_ADMIN, CASHIER, VENDOR, MERCHANT_ADMIN : 403, et aucune ligne d’audit', async () => {
@@ -279,7 +291,11 @@ describe('recherche d’un festivalier par numéro', () => {
         expect(text).not.toContain(phone.slice(-6));
         expect(text).not.toContain(neighbor.slice(1));
       }
-      expect(Object.keys(body as object).sort()).toEqual(['masked_phone', 'wallets']);
+      expect(Object.keys(body as object).sort()).toEqual([
+        'customer_id',
+        'masked_phone',
+        'wallets',
+      ]);
     }
   });
 });

@@ -107,5 +107,8 @@
   "errors.SMTP_HOST_NOT_ALLOWED": "Ce serveur de courriel n'est pas autorisé.",
   "errors.REAUTH_REQUIRED": "Une authentification récente est requise. Reconnectez-vous puis recommencez.",
   "errors.SMS_SECRET_MISSING": "Aucun secret n'est enregistré pour le compte SMS : enregistrez-le d'abord.",
-  "errors.SMS_ACCOUNT_NOT_TESTED": "Le compte SMS n'a pas été testé avec succès : envoyez d'abord un SMS d'essai."
+  "errors.SMS_ACCOUNT_NOT_TESTED": "Le compte SMS n'a pas été testé avec succès : envoyez d'abord un SMS d'essai.",
+  "errors.PROFILE_BIRTH_DATE_INVALID": "Date de naissance non valide.",
+  "errors.PROFILE_PHOTO_INVALID": "Photo non valide (JPEG ou PNG, 2 Mio au plus).",
+  "errors.PHONE_UNAVAILABLE": "Ce numéro ne peut pas être utilisé."
 }

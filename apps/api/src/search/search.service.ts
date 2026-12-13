@@ -227,14 +227,20 @@ export class SearchService {
         objectType: 'CUSTOMER_SEARCH',
         after: { result_count: rows.length, customer_ids: customers, scope: scopeSummary(scope) },
       });
-      return { rows } as const;
+      return { rows, customers } as const;
     });
     // Le refus se lève après le COMMIT de la ligne d'audit du refus.
     if ('limited' in outcome)
       throw new ProblemException('RATE_LIMITED', {
         headers: { 'Retry-After': String(outcome.limited) },
       });
-    return { masked_phone: maskPhone(phone), wallets: outcome.rows.map(toOverview) };
+    // E13 : l'identifiant du compte n'est rendu qu'à OPERATOR_ADMIN, seul rôle de la recherche qui lit un profil.
+    const isOperatorAdmin = scope.principal.assignments.some((a) => a.role === 'OPERATOR_ADMIN');
+    return {
+      masked_phone: maskPhone(phone),
+      customer_id: isOperatorAdmin ? (outcome.customers[0] ?? null) : null,
+      wallets: outcome.rows.map(toOverview),
+    };
   }
 }
 

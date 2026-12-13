@@ -1,0 +1,19 @@
+{
+  "title": "Público del evento",
+  "subtitle": "Distribución por tramo de edad y sexo, según los perfiles rellenados por los asistentes.",
+  "back": "Volver al evento",
+  "reference": "Edad calculada el {date}.",
+  "masked.note": "Las casillas con menos de {n} personas están ocultas. No se muestra ningún total.",
+  "masked.cell": "< {n}",
+  "table.caption": "Público por tramo de edad y sexo",
+  "col.band": "Tramo de edad",
+  "band.UNDER_18": "Menos de 18 años",
+  "band.18_24": "18 a 24 años",
+  "band.25_34": "25 a 34 años",
+  "band.35_44": "35 a 44 años",
+  "band.45_54": "45 a 54 años",
+  "band.55_PLUS": "55 años o más",
+  "sex.FEMALE": "Mujeres",
+  "sex.MALE": "Hombres",
+  "sex.UNDISCLOSED": "No indicado"
+}

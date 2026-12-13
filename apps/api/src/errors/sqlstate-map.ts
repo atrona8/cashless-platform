@@ -101,6 +101,12 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL076: { code: 'CONFLICT_STATE', status: 409 },
   // Mission 14m (migration 0120, WP06) : limite d'essais SMS tenue en base (5 en 10 minutes ; trigger du compte SMS).
   CL077: { code: 'RATE_LIMITED', status: 429 },
+  // Mission K (migration 0126, profil de l'utilisateur) : CL083 date de naissance future ; CL084 numéro déjà vérifié
+  // par un autre compte du prestataire (révélé à la confirmation seulement, E9) ; CL085 prestataire du profil
+  // différent de celui du compte.
+  CL083: { code: 'PROFILE_BIRTH_DATE_INVALID', status: 422 },
+  CL084: { code: 'PHONE_UNAVAILABLE', status: 409 },
+  CL085: { code: 'VALIDATION_FAILED', status: 422 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus

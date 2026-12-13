@@ -1407,8 +1407,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > vente sorti de K** (mission KA ci-dessous).
 
 - [x] /spec-kitty.specify Profil de l'utilisateur (besoin du porteur du 02/12/2026 ; SPEC 2.0 §10, §13.5 ; ADR à écrire qui amende la minimisation de §13.5) : un utilisateur [festivalier et/ou personnel, à trancher] consulte et modifie son profil : date de naissance, sexe, numéro de téléphone vérifié (changement par code à usage unique), adresse, photo facultative ; [champs restants à lister par le porteur] ; chaque champ a une finalité écrite ; lecture et modification par l'utilisateur lui-même (`/me`), lecture par [rôles à trancher] ; suppression de la photo à tout moment ; données anonymisées à l'échéance de `rules.retention_days` (OP-N12), sauf l'exception d'ADR-305.
-- [ ] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS), formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.**
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS), formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.** (12/12/2026, plan `910cdacd9` ; ADR-353 à ADR-355, OP-N326 à OP-N328)
+- [x] /spec-kitty.tasks (12/12/2026, 10 lots WP01 à WP10)
 - [ ] spec-kitty next --agent claude --mission profil-utilisateur-01M9MNK0
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
@@ -2098,6 +2098,11 @@ vendeurs et le catalogue : la mission les ajoute.
 > de reçus « Autre » (`RECEIPT_KEYRING`) à passer sous KMS (OP-N324, écart de sécurité accepté) ; **recette** : durée maximale
 > de garde d'une photo d'achat jamais rapproché à fixer avec le juriste (OP-N325) ; relecture humaine de
 > `0123_desk_other_payment.sql` et du coffre des photos.
+>
+> **Hérité de la mission K (12/12/2026, ADR-354 ; OP-N326, OP-N327, OP-N328)** : **mission d'hébergement** : clé des photos
+> de profil (`PROFILE_KEYRING`) à passer sous KMS, à côté d'OP-N324 (OP-N326, écart de sécurité accepté) ; **avant la
+> production** : avis écrit du juriste (OP-N327), anonymisation du compte festivalier (OP-N328, mission à fixer par le
+> porteur) ; relecture humaine du coffre de la photo (`apps/api/src/profile/`).
 
 > **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions
 > es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule
@@ -2336,6 +2341,10 @@ vendeurs et le catalogue : la mission les ajoute.
 > connu du terminal sans réseau : donnée au snapshot ou sur le bracelet, à trancher) ; **bracelet anonyme** (sans
 > profil, donc sans âge : refus, contrôle visuel par le vendeur, ou autre, à trancher) ; profil incomplet, qui devient
 > alors bloquant pour un achat soumis à un âge (décision de K : « le blocage viendra avec le contrôle d'âge »).
+>
+> **Hérité de K (12/12/2026, ADR-353)** : la date de naissance vient du profil de K (comptes festivaliers et personnel) ;
+> KA rend le **profil incomplet bloquant** pour un achat soumis à un âge (K le demande à chaque connexion sans jamais
+> bloquer). Un bracelet anonyme n'a ni profil ni âge.
 > **À trancher au specify** : règle pour le bracelet anonyme ; seuil par pays (profil de législation `rules`) ou par
 > produit ; donnée d'âge transmise au terminal (minimisation : un booléen « majeur » plutôt que la date) ; avis du
 > juriste. Règle 1 de `CLAUDE.md` : toute donnée personnelle ajoutée au snapshot ou au bracelet est soumise au porteur

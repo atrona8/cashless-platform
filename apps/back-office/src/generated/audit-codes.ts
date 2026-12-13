@@ -123,6 +123,8 @@ export const AUDIT_ACTIONS = [
   { code: 'PLATFORM_ADMIN_REVOKED', source: 'migration' },
   { code: 'POINT_OF_SALE_CREATED', source: 'union' },
   { code: 'POINT_OF_SALE_RENAMED', source: 'union' },
+  { code: 'PROFILE_PHOTO_VIEWED', source: 'union' },
+  { code: 'PROFILE_VIEWED', source: 'union' },
   { code: 'PSP_CONFIGURATION_CREATED', source: 'union' },
   { code: 'PSP_CONFIGURATION_STATUS_CHANGED', source: 'union' },
   { code: 'PSP_EVENT_BODY_READ', source: 'migration' },

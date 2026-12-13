@@ -52,8 +52,11 @@ type Exchange =
   | { kind: 'OK'; tokens: TokenResponse }
   | { kind: 'INVALID' }
   | { kind: 'BLOCKED'; retryAfter: number };
-/** Usage d'un code à usage unique : la connexion seule (la décision du titulaire d'un remboursement est retirée). */
-export type ChallengePurpose = 'LOGIN';
+/**
+ * Usage d'un code à usage unique : la connexion, ou le changement de numéro d'un compte connecté (mission K, WP07 ;
+ * le code part au NOUVEAU numéro et ne vaut que pour le compte (`subject_id`) qui l'a demandé).
+ */
+export type ChallengePurpose = 'LOGIN' | 'PHONE_CHANGE';
 /** Issue du cœur de vérification : le code est consommé (`CONSUMED`), refusé, ou le numéro est bloqué. */
 type Check =
   | { kind: 'CONSUMED'; phone: string }
@@ -63,9 +66,14 @@ type Check =
 interface Binding {
   purpose: ChallengePurpose;
   expectedPhone: string | null;
+  /** Compte demandeur : exigé pour `PHONE_CHANGE`, comparé AVANT le code et sans compter d'essai. */
+  subjectId?: string;
   /** `false` : le code est vérifié (essais comptés) mais pas consommé ; la consommation vient après. */
   consume?: boolean;
 }
+/** Un code de changement de numéro ne vaut que pour le compte qui l'a demandé ; la connexion n'a pas de compte. */
+const subjectMatches = (purpose: string, stored: string | null, expected: string | undefined) =>
+  purpose !== 'PHONE_CHANGE' || (expected !== undefined && stored === expected);
 type Renewal = { kind: 'OK'; tokens: TokenResponse } | { kind: 'REFUSED' };
 
 @Injectable()
@@ -138,8 +146,15 @@ export class CustomerAuthService {
     clientRef: string;
     purpose: ChallengePurpose;
     perAddressLimit: boolean;
+    /** Compte demandeur : requis pour `PHONE_CHANGE`, interdit pour `LOGIN`. */
+    subjectId?: string;
   }): Promise<{ challengeId: string; code: string }> {
     const { operatorId, phone, clientRef } = input;
+    const subjectId = input.subjectId ?? null;
+    if ((input.purpose === 'PHONE_CHANGE') !== (subjectId !== null))
+      throw new Error(
+        'createChallenge : subjectId requis pour PHONE_CHANGE et interdit pour LOGIN',
+      );
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const challengeId = randomUUID();
     await this.tx.run(operatorId, async (client) => {
@@ -155,16 +170,19 @@ export class CustomerAuthService {
         input.perAddressLimit ? clientRef : null,
       );
       if (wait !== null) throw rateLimited(wait);
-      // Un seul code vivant par (numéro, usage) : le nouveau remplace les précédents (moins de codes à deviner).
+      // Un seul code vivant par (numéro, usage, compte demandeur) : le nouveau remplace les précédents (moins de
+      // codes à deviner). Pour la connexion le compte est toujours NULL : comportement inchangé.
       await client.query(
         `UPDATE otp_challenge SET invalidated_at = clock_timestamp()
           WHERE operator_id = $1 AND phone = $2 AND purpose = $3
+            AND subject_id IS NOT DISTINCT FROM $4
             AND consumed_at IS NULL AND invalidated_at IS NULL`,
-        [operatorId, phone, input.purpose],
+        [operatorId, phone, input.purpose, subjectId],
       );
       await client.query(
-        `INSERT INTO otp_challenge (id, operator_id, phone, channel, code_hash, client_ref, expires_at, purpose)
-         VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + make_interval(secs => $7), $8)`,
+        `INSERT INTO otp_challenge (id, operator_id, phone, channel, code_hash, client_ref, expires_at, purpose,
+                                    subject_id)
+         VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + make_interval(secs => $7), $8, $9)`,
         [
           challengeId,
           operatorId,
@@ -174,6 +192,7 @@ export class CustomerAuthService {
           clientRef,
           OTP_TTL_SECONDS,
           input.purpose,
+          subjectId,
         ],
       );
     });
@@ -219,6 +238,62 @@ export class CustomerAuthService {
     return waits.length > 0 ? Math.max(...waits) : null;
   }
 
+  // ----- Changement de numéro (mission K, WP07) -----------------------------------------------------------------
+
+  /**
+   * Envoie un code au NOUVEAU numéro d'un compte connecté. Le code part que le numéro soit libre ou déjà pris (E9) :
+   * `PHONE_UNAVAILABLE` n'est rendu qu'à la confirmation, à qui a reçu le code. Numéro identique au sien : `422`.
+   * Mêmes limites que la connexion (3 par 15 min et par numéro, blocage du numéro), sans limite par adresse.
+   */
+  async requestPhoneChange(input: {
+    operatorId: string;
+    customerId: string;
+    phone: string;
+    channel: OtpChannel;
+  }): Promise<{ challengeId: string; code: string }> {
+    const same = await this.tx.run(input.operatorId, async (client) => {
+      const { rowCount } = await client.query(
+        'SELECT 1 FROM customer_identity WHERE operator_id = $1 AND customer_id = $2 AND phone = $3',
+        [input.operatorId, input.customerId, input.phone],
+      );
+      return rowCount === 1;
+    });
+    if (same) throw new ProblemException('VALIDATION_FAILED', { status: 422 });
+    return this.createChallenge({
+      operatorId: input.operatorId,
+      phone: input.phone,
+      channel: input.channel,
+      clientRef: 'phone-change',
+      purpose: 'PHONE_CHANGE',
+      perAddressLimit: false,
+      subjectId: input.customerId,
+    });
+  }
+
+  /**
+   * Numéro auquel un défi de changement de numéro a été envoyé (usage `PHONE_CHANGE`, ce prestataire) ; `422
+   * OTP_INVALID` sans compter d'essai sinon. Il ne rend rien au client : le compte demandeur est contrôlé ensuite,
+   * par `verifyChallengeOnly` puis `consumeChallenge` (`subjectId`).
+   */
+  async phoneChangeTarget(input: { operatorId: string; otpRequestId: string }): Promise<string> {
+    const challengeId = this.parseRequestId(input.otpRequestId);
+    const phone = await this.tx.run(input.operatorId, async (client) => {
+      const { rows } = await client.query<{ phone: string }>(
+        `SELECT phone FROM otp_challenge
+          WHERE id = $1 AND operator_id = $2 AND purpose = 'PHONE_CHANGE'`,
+        [challengeId, input.operatorId],
+      );
+      return rows[0]?.phone ?? null;
+    });
+    if (phone === null) throw otpInvalid();
+    return phone;
+  }
+
+  /** Envoi d'un code par la chaîne de canaux, pour les codes qui n'ont pas de défi dans `otp_challenge` (personnel). */
+  sendCode(phone: string, code: string, channel: OtpChannel): Promise<void> {
+    return this.sender.send(phone, code, channel);
+  }
+
   // ----- Échange du code ---------------------------------------------------------------------------------------
 
   async exchange(input: { requestId: string; code: string }): Promise<TokenResponse> {
@@ -245,6 +320,7 @@ export class CustomerAuthService {
     expectedPhone: string;
     purpose: ChallengePurpose;
     operatorId?: string;
+    subjectId?: string;
   }): Promise<void> {
     const challengeId = this.parseRequestId(input.otpRequestId);
     const operatorId = await this.challengeOperator(challengeId);
@@ -253,6 +329,7 @@ export class CustomerAuthService {
       this.checkCode(client, operatorId, challengeId, input.code, {
         purpose: input.purpose,
         expectedPhone: input.expectedPhone,
+        subjectId: input.subjectId,
       }),
     );
     if (outcome.kind === 'BLOCKED') throw rateLimited(outcome.retryAfter);
@@ -269,6 +346,7 @@ export class CustomerAuthService {
     expectedPhone: string;
     purpose: ChallengePurpose;
     operatorId?: string;
+    subjectId?: string;
   }): Promise<void> {
     const challengeId = this.parseRequestId(input.otpRequestId);
     const operatorId = await this.challengeOperator(challengeId);
@@ -277,6 +355,7 @@ export class CustomerAuthService {
       this.checkCode(client, operatorId, challengeId, input.code, {
         purpose: input.purpose,
         expectedPhone: input.expectedPhone,
+        subjectId: input.subjectId,
         consume: false,
       }),
     );
@@ -296,11 +375,16 @@ export class CustomerAuthService {
       expectedPhone: string;
       purpose: ChallengePurpose;
       operatorId: string;
+      subjectId?: string;
     },
   ): Promise<void> {
     const challengeId = this.parseRequestId(input.otpRequestId);
-    const { rows } = await client.query<{ phone: string; purpose: string }>(
-      `SELECT phone, purpose FROM otp_challenge
+    const { rows } = await client.query<{
+      phone: string;
+      purpose: string;
+      subject_id: string | null;
+    }>(
+      `SELECT phone, purpose, subject_id FROM otp_challenge
         WHERE id = $1 AND operator_id = $2
           AND consumed_at IS NULL AND invalidated_at IS NULL AND expires_at > clock_timestamp()
         FOR UPDATE`,
@@ -310,7 +394,8 @@ export class CustomerAuthService {
     if (
       !challenge ||
       challenge.purpose !== input.purpose ||
-      challenge.phone !== input.expectedPhone
+      challenge.phone !== input.expectedPhone ||
+      !subjectMatches(challenge.purpose, challenge.subject_id, input.subjectId)
     )
       throw otpInvalid();
     await client.query('UPDATE otp_challenge SET consumed_at = clock_timestamp() WHERE id = $1', [
@@ -376,8 +461,9 @@ export class CustomerAuthService {
       attempts: number;
       usable: boolean;
       purpose: string;
+      subject_id: string | null;
     }>(
-      `SELECT code_hash, attempts, purpose,
+      `SELECT code_hash, attempts, purpose, subject_id,
               (consumed_at IS NULL AND invalidated_at IS NULL AND expires_at > clock_timestamp()) AS usable
          FROM otp_challenge WHERE id = $1 FOR UPDATE`,
       [challengeId],
@@ -393,7 +479,8 @@ export class CustomerAuthService {
     // Liaison : usage et numéro du défi, avant toute comparaison du code, sans essai compté.
     if (
       challenge.purpose !== binding.purpose ||
-      (binding.expectedPhone !== null && binding.expectedPhone !== phone)
+      (binding.expectedPhone !== null && binding.expectedPhone !== phone) ||
+      !subjectMatches(challenge.purpose, challenge.subject_id, binding.subjectId)
     )
       return { kind: 'INVALID' };
     if (!challenge.usable) return { kind: 'INVALID' };

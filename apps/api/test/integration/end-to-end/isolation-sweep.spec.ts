@@ -13,6 +13,7 @@ import { withOwner } from '../../support/db';
 import { DemoApprovalModule } from '../../support/demo-approval-action';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
+import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
 import { createOperators, type Operators } from '../transverse/fixtures';
 
 const CONTRACT = join(__dirname, '../../../../../packages/contracts/openapi.yaml');
@@ -41,6 +42,8 @@ function missionRoutes(): Route[] {
         .filter(
           (method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId!),
         )
+        // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
+        .filter((method) => !MISSION_K_OPERATIONS.includes(operations[method]!.operationId!))
         .map((method) => ({ method, path, operationId: operations[method]!.operationId! })),
     );
 }

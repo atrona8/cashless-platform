@@ -7,6 +7,7 @@ import { MaintenanceDbModule } from '../db/maintenance-db.module';
 import { DeviceMaintenanceModule } from '../device-identity/device-maintenance';
 import { EdgeMaintenanceModule } from '../edge/maintenance/edge-maintenance.module';
 import { ClosingRemindersModule } from '../notifications/closing-reminders.worker';
+import { ProfilePurgeModule } from '../profile/purge/profile-purge.worker';
 import { SealingModule } from '../sealing/sealing.module';
 import { ControlsModule } from './controls/controls.module';
 import { ProcessBaseModule } from './process-base';
@@ -22,6 +23,8 @@ import { ProcessBaseModule } from './process-base';
     EdgeMaintenanceModule,
     // Mission 14m (WP05) : rappels de clôture (COM-08), `ops_issue_closing_reminders`.
     ClosingRemindersModule,
+    // Mission K (WP09) : purge des profils échus (`purge_expired_profiles`).
+    ProfilePurgeModule,
   ],
 })
 export class MaintenanceProcessModule {}

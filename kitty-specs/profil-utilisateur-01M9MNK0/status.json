@@ -1,0 +1,361 @@
+{
+  "event_count": 96,
+  "last_event_id": "01M9PG6K5AN2TQXBK55FRFHRMR",
+  "materialized_at": "2026-12-13T01:27:42.507257+00:00",
+  "mission_number": "26",
+  "mission_slug": "profil-utilisateur-01M9MNK0",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 10,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG5QZWGTDFAN708689NHVT",
+      "last_transition_at": "2026-12-13T01:27:14.684588+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "ADR-353 à 355, OP-N326 à 328 (numéros libres), SPEC §13.5, PRD, PROMPTS. Aucune retouche hors carte. E2 consigné (renforcement). Index ADR : lignes ajoutées après ADR-320 (l'index s'arrête là).",
+        "cycle 1 corrigé : OP-N326 bloque la production, raison ajoutée",
+        "Cycle 1 corrigé (64a3bf753), vérifié par l'orchestrateur (missions accélérées) : OP-N326 bloque la production jusqu'au KMS, raison de l'écart ajoutée.",
+        "Commit 498fb2a41 après approbation : ADR-355 point 5 (E13, décision du porteur du 12/12/2026), texte seul ; relecture courte distincte",
+        "Relecture 498fb2a41: seul DECISIONS_ADR.md, ADR-355 pt 5 conforme a E13 (interfaces.md) et a search.service.ts l.241; ligne 'Decision du porteur' exacte. Reserve non bloquante: lignes ajoutees de 104 a 114 car., comme le reste de la section ADR-355 (96 a 119)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "auto-approval:WP01:20261212",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 64499,
+      "shell_pid_created_at": "1797067745.697242",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG5V1QPBYJKBCWSAP1YJW9",
+      "last_transition_at": "2026-12-13T01:27:17.816066+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0126 + tests_user_profile.sql ; mutations CL083, CL085, declencheur numero, search_path verifiees ; retouches hors carte : inventaires de tests_definer_trigger_writers.sql et tests_offline_rights.sql",
+        "WP02 approuve : 0126 conforme a interfaces.md 1.1/1.2 ; pgTAP tests_user_profile (59) et gardes transverses vertes ; suite complete 104 ok, 3 rouges preexistantes (role serveur cashless_bo_app en trop : tests_14k_rights, tests_9b_rights, tests_refund_drops). Retouches des inventaires trigger_writers et offline_rights justifiees."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP02-base-tables/review-cycle-1.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP02-base-tables/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 71706,
+      "shell_pid_created_at": "1797067924.991788",
+      "subtasks": {
+        "T005": "done",
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG643QYWN5QAZAXYG118D7",
+      "last_transition_at": "2026-12-13T01:27:27.095428+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0127 + section 24 post-roles + pgTAP 140 tests; 17 mutations vérifiées; retouche hors carte: tests_execute_grants.sql (inventaires, objets K seulement). Purge traverse la RLS via propriétaire (limite héritée ops_*).",
+        "cycle 1 : E9 applique",
+        "Relecture WP03 : 7 suites pgTAP vertes ; droits conformes a 1.3 ; E9 respecte ; fonctions du personnel verifient ACTIVE+prestataire (IS NOT DISTINCT FROM) ; search_path fige ; purge par le meme mecanisme proprietaire que ops_*. A faire relire par une personne."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP03-base-fonctions-droits/review-cycle-2.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP03-base-fonctions-droits/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 1990,
+      "shell_pid_created_at": "1797070064.000541",
+      "subtasks": {
+        "T010": "done",
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG5Y2M5Q0ME09XS5DTQW36",
+      "last_transition_at": "2026-12-13T01:27:20.916568+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Contrat WP04 : 17 chemins, 23 operations, 8 schemas, 3 ProblemCode, base de stabilite 538, Dart, types back-office, controle pii-params (mutation verifiee). Retouches hors carte : apps/api/test/unit/contracts/mission-k-strip.ts (nouveau) et staff-accounts-strip.ts (aide des tests de contrat figes), tools/contract-stability/check.test.mjs (513 -> 538). Matrix x-roles non lancee.",
+        "Relecture WP04 : 23 operations, ajouts seulement, x-roles fideles, check.mjs 538/0 refusee, 59 tests, tsc api 0, tsc back-office preexistant identique (1384 erreurs test/)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP04-contrat/review-cycle-1.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP04-contrat/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 77126,
+      "shell_pid_created_at": "1797068311.777966",
+      "subtasks": {
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG613CB98EFQRQVR4Z0KPE",
+      "last_transition_at": "2026-12-13T01:27:24.013216+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Retouches hors carte (une ligne chacune) : apps/api/src/app.module.ts (import de ProfileVaultModule), apps/api/test/support/tls.ts (PROFILE_KEYRING et PROFILE_ACTIVE_KID dans DEVICE_PRODUCTION). Mutations vérifiées : refus de production, refus de la clé de test, AAD (id, prestataire), borne 2 Mio, octets magiques. Tests profile/config/operator-settings/architecture verts, tsc 0.",
+        "Relecture WP05 : 300 tests verts, tsc 0, AAD lie proprietaire, IV aleatoire, prod refuse anneau absent/cle de test/kid absent, module hors maintenance"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP05-coffre-photo/review-cycle-1.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP05-coffre-photo/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 66672,
+      "shell_pid_created_at": "1797067805.968462",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG6739ED3TQ3XE1CN6N2V9",
+      "last_transition_at": "2026-12-13T01:27:30.153545+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP06 : /me/profile*, /staff/me/profile*, CL083-085, fixtures. Hors carte : bootstrap.ts et test/support/app.ts (applyProfilePhotoBody, 3 Mio), app.module.ts. Photo festivalier : DELETE puis INSERT (pas d'UPDATE sur profile_photo). Mutations : media_type annonce, last_activity_at, E10, limite 3 Mio : toutes rougissent.",
+        "Cycle 2 : E11 (PUT /me/profile et /staff/me/profile en 204 sans corps, rien dans api_idempotency), E12 (updated_at repose seulement si un champ du profil change). Retouches hors carte : packages/contracts/openapi.yaml + generated/openapi.ts (deux operations seulement), tools/contract-stability/contract-baseline.json (empreintes des chemins /me/profile et /staff/me/profile), migration 0126_user_profile.sql (gardes). Mutations verifiees : E11 et E12. pgTAP profil 59 et 143 ok, jest profil/self + contracts verts, node --test contract-stability 59 ok, check.mjs 0.",
+        "Cycle 2 : E11 (PUT 204 sans corps, api_idempotency sans donnée) et E12 (updated_at seulement si un champ change) faits et testés ; Jest profil 84/84 sous cashless_app sur base neuve ; pgTAP profil, grants, search_path, default_acl verts ; check.mjs 0 ; eslint, prettier, tsc 0"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP06-api-profil-soi-meme/review-cycle-2.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP06-api-profil-soi-meme/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 48943,
+      "shell_pid_created_at": "1797110336.252532",
+      "subtasks": {
+        "T025": "done",
+        "T026": "done",
+        "T027": "done",
+        "T028": "done",
+        "T029": "done",
+        "T030": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG6A46C82CTDXJMNW38KQP",
+      "last_transition_at": "2026-12-13T01:27:33.254608+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "E9+E11 faits. Retouches hors carte : packages/contracts/openapi.yaml et generated/openapi.ts (seules confirmMyPhoneChange et confirmStaffPhoneVerification, 200 -> 204 sans corps), tools/contract-stability/contract-baseline.json (2 empreintes de chemins recalculees). Mutations verifiees : corps rendu par confirmation (service client, controleur personnel) -> les 2 tests E11 du registre echouent. check.mjs 0 refusee, node --test contract-stability 59/59, tsc/eslint/prettier a 0.",
+        "Cycle 2 : customer_phone_apply (DEFINER, 0127 section 7) pose le numero sans UPDATE de table ; EXECUTE cashless_app seul (post-roles 24) ; CL084 -> PHONE_UNAVAILABLE ; chemin du personnel deja par fonction. Retouches hors carte : 0127, post-roles.sql, tests_user_profile_functions.sql, tests_execute_grants.sql. Mutations : GRANT UPDATE direct et retrait EXECUTE -> pgTAP rouge, retablis, cmp ok. pgTAP 4 suites vertes, jest phone+sqlstate-map+architecture 246 verts.",
+        "Cycle 2 ok"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP07-api-telephone/review-cycle-2.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP07-api-telephone/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 57451,
+      "shell_pid_created_at": "1797110674.588467",
+      "subtasks": {
+        "T031": "done",
+        "T032": "done",
+        "T033": "done",
+        "T034": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG6D4Q0CK005JXZQYMJEA4",
+      "last_transition_at": "2026-12-13T01:27:36.343626+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Support (4 lectures OPERATOR_ADMIN, 4 PLATFORM_ADMIN par le chemin) et statistiques. Retouches hors carte : app.module.ts (2 modules), audit.service.ts (PROFILE_VIEWED, PROFILE_PHOTO_VIEWED). Mutations vérifiées : audit retiré, operator_id d'audit pris ailleurs, assertOrganizerScope retiré, masked forcé à faux. A relire par une personne : profile-support.service.ts. Aucun GRANT posé.",
+        "Relecture WP08 : droits, audit, stats, gardes verts. Reste : lignes > 100 car. (commentaires d'en-tête, service l.53, stats l.28 et 31, tests) à corriger au plus tôt ; matrice de tests : cases non couvertes signalées."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP08-api-support-statistiques/review-cycle-1.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP08-api-support-statistiques/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 69318,
+      "shell_pid_created_at": "1797111314.883152",
+      "subtasks": {
+        "T035": "done",
+        "T036": "done",
+        "T037": "done",
+        "T038": "done",
+        "T039": "done"
+      }
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG6G5F6WXPAR7FVN6APYGQ",
+      "last_transition_at": "2026-12-13T01:27:39.439605+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP09 : ProfilePurgeWorker (profile-purge, 3600 s, lots de 500, cashless_maint), 23 cas x-roles + 9 cas d'isolement, test des journaux avec controle positif. Retouches hors carte : maintenance.module.ts (ProfilePurgeModule) ; maintenance/purge.spec.ts (12 -> 13 travailleurs) ; backoffice-isolation.spec.ts (swept + garde 59) ; isolation-sweep, configuration-isolation, media-isolation (filtre MISSION_K_OPERATIONS) ; test/support/mission-k-operations.ts (liste figee) ; reprise A : lignes <= 100 dans WP06 a WP08 et 0127 (commentaire) ; reprise B : cases de droits dans profile-support.spec.ts et audience-stats.spec.ts. Mutations : lot plein, echeance 0, journal avec ville, role SUPERVISOR aux stats : toutes echouent ; filtre operator_id du service de support retire : survit (RLS customer_identity tient). Aucun trou de securite trouve.",
+        "Relecture WP09 : purge (cashless_maint seul, echeance last_activity_at/wallet/jeton, retention_days pays, 395 defaut, personnel et plateforme purges selon interfaces.md), reprise A sans test affaibli (comptes de it/expect identiques), reprise B codes exacts, 23 operations balayees, pgTAP 5 suites, jest cibles, x-roles-matrix, eslint/prettier/tsc/contract-stability verts. Notes non bloquantes : [401,403] restants en WP06/WP07, commentaire garble customer-phone.service.ts:36, 2 titres de test >100 car., pas de test des bornes de PROFILE_PURGE_INTERVAL_SECONDS."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/profil-utilisateur-01M9MNK0-coord/kitty-specs/profil-utilisateur-01M9MNK0/tasks/WP09-purge-balayages/review-cycle-1.md",
+        "reference": "review-cycle://profil-utilisateur-01M9MNK0/WP09-purge-balayages/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 94593,
+      "shell_pid_created_at": "1797113086.81907",
+      "subtasks": {
+        "T040": "done",
+        "T041": "done",
+        "T042": "done",
+        "T043": "done"
+      }
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01M9PG6K5AN2TQXBK55FRFHRMR",
+      "last_transition_at": "2026-12-13T01:27:42.507257+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Relais 16 operations (193 au total ; plafond 3 Mio sur la photo du personnel seulement, celles du festivalier /me ne sont pas relayees). Retouches hors carte : shell.tsx (ProfileReminder), account-screen + messages.ts (lien, et import es/it/pt qui manquait), staff-screen (lien Profil), event-detail (lien Public), messages audit et operator-audit (PROFILE_VIEWED, PROFILE_PHOTO_VIEWED), i18n/errors.* (3 codes WP04 sans message : test problem-codes rouge), tests du relais (compte 193, upstream, plafonds), account.test (lien par nom), field-inventory/wp10-k.json. Mutations verifiees : date future, case masquee, lecture avant clic, lien selon role, invitation complete. tsc back-office 0, eslint 0.",
+        "Relecture WP10 : 16 operations au relais conformes au contrat (x-roles, aucun /me/*, plafond 3 Mio seul), aucun ajout au contrat, donnees du profil hors URL/journal/stockage (photo en data: validee, gcTime 0 sur fiche support et photo), mention avant lecture, grille sans total avec < 5, i18n 5 langues a 100 %, audit-codes a jour. jest cible 1091 verts, tsc hors test sans erreur, eslint et prettier a 0.",
+        "Commit aabff519e après approbation : E13 (customer_id de searchCustomerByPhone, OPERATOR_ADMIN seul), décision du porteur du 12/12/2026, ADR-355 point 5",
+        "Verdict du relecteur distinct (agent de relecture E13, 12/12/2026) : conforme, aucun constat bloquant ; Jest search-customer 13/13, contracts 53/53, contract-stability et check-baseline-decision à 0, tsc API et back-office à 0, Jest back-office 345/345. Enregistré par l'orchestrateur."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "auto-approval:WP10:20261212",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 83516,
+      "shell_pid_created_at": "1797112370.509903",
+      "subtasks": {
+        "T044": "done",
+        "T045": "done",
+        "T046": "done",
+        "T047": "done",
+        "T048": "done",
+        "T049": "done"
+      }
+    }
+  }
+}

@@ -29,5 +29,7 @@
   "action.OPERATOR_SMS_ACCOUNT_ACTIVATED": "Cuenta SMS activada",
   "action.OPERATOR_SMS_ACCOUNT_DEACTIVATED": "Cuenta SMS desactivada",
   "action.OPERATOR_SMS_TEST_SENT": "Prueba de la cuenta SMS enviada",
-  "action.CASHIER_ACCESS_CODE_ISSUED": "Código de activación de cajero emitido"
+  "action.CASHIER_ACCESS_CODE_ISSUED": "Código de activación de cajero emitido",
+  "action.PROFILE_VIEWED": "Perfil consultado",
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
 }

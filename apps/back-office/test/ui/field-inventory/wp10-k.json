@@ -1,0 +1,65 @@
+[
+  {
+    "screen": "profile.my",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "birth_date",
+    "nature": "date",
+    "control": "date",
+    "source": "putMyStaffUserProfile",
+    "justification": null
+  },
+  {
+    "screen": "profile.my",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "sex",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "putMyStaffUserProfile",
+    "justification": null
+  },
+  {
+    "screen": "profile.my",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "city",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "putMyStaffUserProfile",
+    "justification": "Ville saisie par la personne elle-même (80 caractères au plus) : texte libre borné, sans liste fermée à proposer."
+  },
+  {
+    "screen": "profile.my",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "district",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "putMyStaffUserProfile",
+    "justification": "Quartier saisi par la personne elle-même (80 caractères au plus) : texte libre borné, sans liste fermée à proposer."
+  },
+  {
+    "screen": "profile.my.photo",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "data_base64",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "putMyStaffProfilePhoto",
+    "justification": "Fichier image (JPEG ou PNG, 2 Mio au plus) choisi par la personne : lu en base64 côté navigateur, aucune valeur à proposer."
+  },
+  {
+    "screen": "profile.my.phone",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "phone",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestStaffPhoneVerification",
+    "justification": "Numéro à vérifier saisi par la personne (format international contrôlé avant l'envoi) : aucune valeur connue à proposer."
+  },
+  {
+    "screen": "profile.my.phone",
+    "file": "src/features/profile/my-profile-screen.tsx",
+    "field": "code",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "confirmStaffPhoneVerification",
+    "justification": "Code à 6 chiffres reçu sur le numéro : saisie unique, aucune valeur connue à proposer."
+  }
+]

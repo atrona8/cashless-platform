@@ -410,5 +410,17 @@
   "SMS_ACCOUNT_NOT_TESTED": {
     "title": "Compte SMS non testé",
     "detail": "Le compte SMS n'a pas d'essai réussi pour sa version actuelle : envoyez un SMS d'essai avant de l'activer."
+  },
+  "PROFILE_BIRTH_DATE_INVALID": {
+    "title": "Date de naissance invalide",
+    "detail": "La date de naissance doit être passée et postérieure à 1900."
+  },
+  "PROFILE_PHOTO_INVALID": {
+    "title": "Photo invalide",
+    "detail": "La photo doit être une image JPEG ou PNG de 2 Mio au plus."
+  },
+  "PHONE_UNAVAILABLE": {
+    "title": "Numéro indisponible",
+    "detail": "Ce numéro ne peut pas être utilisé."
   }
 }

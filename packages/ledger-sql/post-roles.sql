@@ -1431,3 +1431,39 @@ CREATE POLICY platform_update_bound ON operator_sms_account AS RESTRICTIVE FOR U
 -- -----------------------------------------------------------------------------------------------
 REVOKE ALL ON whatsapp_webhook_receipt FROM cashless_app;
 GRANT EXECUTE ON FUNCTION record_whatsapp_webhook(bytea) TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 24. Mission K, profil de l'utilisateur (migrations 0126 et 0127 ; ADR-353 à ADR-355 ;
+-- interfaces.md § 1.3). Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, personne de la plateforme, purge hors
+-- tenant).
+-- cashless_app : SELECT, INSERT, UPDATE sur customer_profile ; SELECT, INSERT, DELETE sur
+-- profile_photo ; SELECT seulement sur staff_profile (lecture du support, sous RLS) ; AUCUN droit
+-- sur staff_phone_challenge ; EXECUTE sur les fonctions staff_*, event_audience_stats et
+-- customer_phone_apply (seul chemin d'écriture du numéro : aucun UPDATE sur customer_identity).
+-- cashless_maint : EXECUTE purge_expired_profiles SEULEMENT. Les trois fonctions d'aide
+-- (profile_staff_ok, profile_staff_phone_taken, profile_retention_days) n'ont aucun droit
+-- d'exécution : seules les fonctions DEFINER ci-dessous les appellent. PUBLIC n'a rien.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON customer_profile, staff_profile, profile_photo, staff_phone_challenge
+  FROM PUBLIC, cashless_app;
+GRANT SELECT, INSERT, UPDATE ON customer_profile TO cashless_app;
+GRANT SELECT, INSERT, DELETE ON profile_photo TO cashless_app;
+GRANT SELECT ON staff_profile TO cashless_app;
+
+REVOKE ALL ON FUNCTION staff_profile_get(uuid, uuid),
+  staff_profile_put(uuid, uuid, date, text, text, text),
+  staff_photo_put(uuid, uuid, text, bytea, text), staff_photo_get(uuid, uuid),
+  staff_photo_delete(uuid, uuid), staff_phone_challenge_create(uuid, uuid, text, text, bytea, int),
+  staff_phone_challenge_check(uuid, uuid, uuid, bytea), event_audience_stats(uuid),
+  purge_expired_profiles(int), profile_staff_ok(uuid, uuid),
+  profile_staff_phone_taken(uuid, uuid, text), profile_retention_days(uuid),
+  customer_phone_apply(uuid, uuid, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION staff_profile_get(uuid, uuid),
+  staff_profile_put(uuid, uuid, date, text, text, text),
+  staff_photo_put(uuid, uuid, text, bytea, text), staff_photo_get(uuid, uuid),
+  staff_photo_delete(uuid, uuid), staff_phone_challenge_create(uuid, uuid, text, text, bytea, int),
+  staff_phone_challenge_check(uuid, uuid, uuid, bytea), event_audience_stats(uuid),
+  customer_phone_apply(uuid, uuid, text)
+  TO cashless_app;
+GRANT EXECUTE ON FUNCTION purge_expired_profiles(int) TO cashless_maint;

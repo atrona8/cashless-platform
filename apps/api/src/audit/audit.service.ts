@@ -189,7 +189,10 @@ export type AuditAction =
   | 'OPERATOR_SMS_ACCOUNT_DEACTIVATED'
   | 'OPERATOR_SMS_TEST_SENT'
   | 'AUDIT_READ_BY_PLATFORM'
-  | 'CASHIER_ACCESS_CODE_ISSUED';
+  | 'CASHIER_ACCESS_CODE_ISSUED'
+  // Mission K (WP08) : lecture nominative d'un profil ou de sa photo par un tiers (identifiants seuls)
+  | 'PROFILE_VIEWED'
+  | 'PROFILE_PHOTO_VIEWED';
 
 /** Qui agit, avec quel rôle, d'où, pour quelle requête (voir `auditContext`). */
 export interface AuditContext {
