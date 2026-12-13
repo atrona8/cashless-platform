@@ -170,3 +170,7 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   `tools/keycloak/docker-compose.yml` exige les trois secrets `CASHLESS_TERMINAL_*` : à prévenir avant un `up`.
 - **WP02, refus 1** : une variable de session (`set_config`) n'est jamais une preuve d'autorisation ; toute fonction
   DEFINER qui reçoit une identité en paramètre vérifie qu'elle appartient au prestataire de la session.
+- **WP06 approuvé** : les jetons du royaume `cashless-terminal` portent l'audience `cashless-api`, comme ceux du royaume
+  `cashless`. **WP08, WP10, WP11** : vérifier l'émetteur **et** le JWKS du royaume des terminaux (jamais l'audience
+  seule) ; test de borne : un jeton du royaume `cashless` à même audience est refusé partout où un jeton du royaume des
+  terminaux est attendu, et inversement.
