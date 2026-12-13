@@ -117,6 +117,9 @@
       "last_event_id": "01M9RNSSW3QVGR6VCD5TMHRYEC",
       "last_transition_at": "2026-12-13T21:44:03.716002+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "WP04 prêt. Tests changés exprès (droits retirés à l'OPERATOR_ADMIN) : users.spec.ts (grant CASHIER/SUPERVISOR/MERCHANT_ADMIN par organisateur, personnes créées par l'ORGANIZER_ADMIN, 404->403 sans oracle autre prestataire/objet inconnu, portée ORGANIZER 422) ; tenant.spec.ts (OPERATOR_ADMIN createMerchant 403, parent_id) ; role-rules.spec.ts. Hors carte : aucune. Mutations vérifiées : retrait user_scope_check (échec), SUPERVISOR portée ORGANIZER (échec), retrait RequireRecentAuth (échec). PLATFORM_ADMIN : user_scope_check rend NONE (cu exige le prestataire de session) donc calcul équivalent dans l'API. createUser/createStaffAccount : x-roles sans MERCHANT_ADMIN, donc il ne peut inviter. Libellés audit : à WP12/13. A relire : role-rules.ts."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 45964,
