@@ -1,7 +1,7 @@
 {
-  "event_count": 18,
-  "last_event_id": "01M9RK1HYPKJ9KX24BHQG7F8ZK",
-  "materialized_at": "2026-12-13T20:55:51.970570+00:00",
+  "event_count": 24,
+  "last_event_id": "01M9RM3TJVQ639E1JY1GYJD6MF",
+  "materialized_at": "2026-12-13T21:14:34.971761+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "software-dev",
@@ -13,17 +13,37 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 2,
-    "in_review": 0,
-    "planned": 12
+    "in_progress": 1,
+    "in_review": 2,
+    "planned": 11
   },
   "work_packages": {
     "WP01": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9RHZ3QM6QMNTGGSSNJ3BQMQ",
-      "last_transition_at": "2026-12-13T20:37:03.348144+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_review",
+      "last_event_id": "01M9RM1ZCH8M64XH5BDSX2GVTD",
+      "last_transition_at": "2026-12-13T21:13:34.354021+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Contrat + registres : 8 operations, 12 schemas, CashierId, 3 ProblemCode, CL086-CL092, 11 actions d'audit, vendor_pin_mode et cashier_access_method. Retouches hors carte : aucune fichier code ; tags existants reutilises (Personnes, Approbations). Rouges attendus : matrice x-roles et balayages (routes en WP14). Mutations verifiees (baseline, message en, ProblemCode, x-roles createVendor, setBy catalogue). Ecarts : aucun affaiblissement ; renforcement : OPERATOR_ADMIN retire de createMerchant/createVendor/setVendorPin/setVendorStatus."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "role": "reviewer",
+      "shell_pid": 28026,
+      "shell_pid_created_at": "1797196404.466085",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
     },
     "WP02": {
       "actor": "claude",
@@ -32,14 +52,28 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01M9RK1BC1QN7NWYA6HBJ7TGAP",
-      "last_transition_at": "2026-12-13T20:55:45.229292+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9RM3TJVQ639E1JY1GYJD6MF",
+      "last_transition_at": "2026-12-13T21:14:34.971761+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Migration 0128 + post-roles 26 + tests_staff_rights/tests_role_scope_bound. Hors carte : tests_definer_trigger_writers.sql (liste des declencheurs DEFINER, +event_closed_end_staff_roles). Tests existants changes expres (OPERATOR_ADMIN perd les vendeurs) : tests_vendors, tests_11a_rights, tests_payment_rights, tests_vendor_session_key (create_vendor par OPERATOR_ADMIN refuse). CHECK MERCHANT=>parent_id NON pose (point d'arret : casse 2 suites engendrees + >=13 pgTAP + ~28 fixtures Jest). Mutations verifiees (8 + CHECK + grants). Lignes >100 car. restantes dans les tests.",
+        "- 2026-12-13T21:10:49Z – claude – shell_pid=8183 – Commit 2 : fixtures hors carte tests_vendors, tests_11a_rights, tests_payment_rights, tests_vendor_session_key (vendeur cree par MERCHANT_ADMIN ou ORGANIZER_ADMIN parent) ; SQL a 100 car.",
+        "- 2026-12-13T21:13:45Z – claude – shell_pid=8183 – Commit 3, hors carte : apps/api/test/integration/vendors/vendor-fixtures.ts (seedVendor : attribution MERCHANT_ADMIN temporaire, retiree aussitot). Scripts tools/demo-data inchanges (passent par seedVendor)."
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 8183,
-      "shell_pid_created_at": "1797195310.565617"
+      "role": "reviewer",
+      "shell_pid": 29618,
+      "shell_pid_created_at": "1797196465.349478",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done",
+        "T012": "done",
+        "T013": "done"
+      }
     },
     "WP03": {
       "actor": "finalize-tasks",
