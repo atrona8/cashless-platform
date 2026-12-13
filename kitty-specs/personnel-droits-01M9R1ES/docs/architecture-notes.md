@@ -9,7 +9,7 @@
 - **Keycloak** : second royaume `cashless-terminal` (`tools/keycloak/realm-cashless-terminal.json`), PIN des caissiers et superviseurs comme mots de passe, clients `cashless-terminal-session` et `cashless-terminal-approval` seuls à avoir le *direct grant*, compte de service distinct `cashless-terminal-admin`.
 - **Passerelle** : vérification de la liaison terminal par `edge_staff_session` (réplication).
 - **Processus `vendor-pin`** : reste le seul lecteur du secret des PIN de vendeur.
-- **Contrat** : 8 opérations ajoutées, des opérations existantes modifiées (le plan en annonce 6, `contracts/operations.md` en liste 11 lignes), retraits cités par ADR-307 (voir `contracts/operations.md`).
+- **Contrat** : 8 opérations ajoutées, des opérations existantes modifiées (11, `contracts/operations.md` §3), retraits cités par ADR-307 (voir `contracts/operations.md`).
 - **Back-office** : écran « Utilisateurs » (liste, fiche, actions selon `manageable`), `role-scope.ts` retiré, ORG-12 « servi » (6 écrans partiels sur 91 ensuite), cinq langues.
 - **Dépendances** : aucune ajoutée.
 

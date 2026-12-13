@@ -48,7 +48,7 @@ du contrat, hors de ce dépôt).
 écart médian < 20 ms entre « hors périmètre » et « inexistant » (NFR-001).
 **Constraints** : 0 secret journalisé (NFR-002) ; retrait effectif à la requête suivante (NFR-003) ; essais comptés en
 base, 0 dépassement sur 20 essais parallèles (NFR-005) ; cinq langues (NFR-006) ; règle du 13/10/2026 sur les écarts.
-**Scale/Scope** : ~18 FR ; 8 opérations ajoutées, 6 modifiées ; 3 migrations ; 1 royaume Keycloak ; ~6 écrans ou
+**Scale/Scope** : ~18 FR ; 8 opérations ajoutées, 11 modifiées (`contracts/operations.md` §3) ; 3 migrations ; 1 royaume Keycloak ; ~6 écrans ou
 dialogues du back-office.
 
 ## Charter Check
@@ -61,7 +61,7 @@ Pas de charte Spec Kitty (`.kittify/charter/` absent) : section sautée. Les rè
 | Sources normatives (SPECIFICATION §0.3) | Les écarts à la lettre de la SPEC 2.0 sont **nommés** ci-dessous (ADR-358 à ADR-362), aucun en silence |
 | Écarts qui affaiblissent la sécurité | Tous soumis au porteur au plan et acceptés (DM ci-dessus) ; dette nommée : ADR + OP + test de borne + report |
 | Aucun faux en production | Royaume de test, faux SMS/e-mail, faux Keycloak terminal : refus de démarrage, test par service (IC-07) |
-| `.sql` générés intouchés | Aucun ; migration `0128` (`0129` si elle dépasse 600 lignes ; `0123` à `0125` pris par la mission C), SQLSTATE `CL086` à `CL092` (`CL078` à `CL081` pris par C) ; mappage dans `interfaces.md` §0 |
+| `.sql` générés intouchés | Aucun ; migrations `0128` à `0130` (une par lot, `interfaces.md` E1 ; `0123` à `0125` pris par la mission C), SQLSTATE `CL086` à `CL092` (`CL078` à `CL081` pris par C) ; mappage dans `interfaces.md` §0 |
 | Contrat stable | Ajouts rétrocompatibles et retraits listés au porteur (`contracts/operations.md`) avant tout code, ADR-307 pour les retraits |
 | Cinq langues, `ProblemCode` fr et en | Tests existants (`i18n-translations`, `satisfies` de `language.ts`) |
 
@@ -152,8 +152,9 @@ kitty-specs/personnel-droits-01M9R1ES/
 
 ```
 packages/ledger-sql/
-├── migrations/0128_staff_rights.sql         # règles, retrait hors règle, parent_id, connexion du personnel (tables et fonctions DEFINER)
-├── migrations/0129_staff_login.sql          # seulement si 0128 dépasse 600 lignes (seconde moitié, sans autre changement)
+├── migrations/0128_staff_rights.sql         # règles, retrait hors règle, parent_id, descendance (WP02)
+├── migrations/0129_staff_login.sql          # codes, compteurs, miroirs, staff_session, approval_token_grant (WP03)
+├── migrations/0130_edge_staff_session.sql   # réplication de staff_session vers la passerelle (WP11)
 ├── post-roles.sql                           # GRANT EXECUTE nommés, REVOKE d'écriture des nouvelles tables
 └── tests/tests_staff_*.sql, tests_role_scope_bound.sql
 packages/contracts/openapi.yaml              # contracts/operations.md

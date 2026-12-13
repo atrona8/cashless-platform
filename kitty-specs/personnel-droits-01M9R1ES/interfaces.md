@@ -6,9 +6,10 @@ Les `IC-xx` renvoient aux préoccupations de `plan.md`. Le fragment OpenAPI corr
 
 ## 0. Écarts au plan décidés ici (planificateur, 13/12/2026)
 
-- **E1 — Numéros** : migration `M/0128_staff_rights.sql` (dernier numéro du dépôt `0127` ; la mission C prend `0123` à
-  `0125`) ; SQLSTATE **`CL086` à `CL092`** (C : `CL078` à `CL081` ; jamais `CL065` à `CL070`, OP-N219). Si le fichier
-  dépasse 600 lignes, la seconde moitié devient `M/0129_staff_login.sql` (aucun autre changement). Mappage :
+- **E1 — Numéros** (révisé aux tâches, 13/12/2026, pour que chaque lot possède son fichier) : `M/0128_staff_rights.sql`
+  (droits, WP02), `M/0129_staff_login.sql` (connexion du personnel, WP03), `M/0130_edge_staff_session.sql`
+  (réplication vers la passerelle, WP11) ; la mission C prend `0123` à `0125`. SQLSTATE **`CL086` à `CL092`** (C :
+  `CL078` à `CL081` ; jamais `CL065` à `CL070`, OP-N219). Mappage :
   `CL086` dernier `OPERATOR_ADMIN` actif (409 `CONFLICT_STATE`), `CL087` code d'activation du caissier invalide ou épuisé
   (401 `ACTIVATION_CODE_INVALID`), `CL088` PIN du caissier ou du valideur verrouillé (401 `STAFF_PIN_INVALID`),
   `CL089` `CASHIER` et `SUPERVISOR` du même événement (409 `CONFLICT_STATE`), `CL090` code d'activation du vendeur
@@ -102,8 +103,8 @@ Toutes `x-process: public` sauf mention ; erreurs habituelles `400`, `401`, `403
   le jeton ; SPEC 3.4, research R-29) ; l'API enregistre `act` = `operation_id` et `act_hash` dans
   `approval_token_grant` à l'émission. Réponse `201` : `{ approval_token: string, expires_at: date-time }`,
   **transitoire**.
-- Droit : `approver_id` est un `SUPERVISOR` actif de l'événement du terminal (un `ORGANIZER_ADMIN` actif de son organisateur
-  seulement si research R-16 est accepté) ; différent de la personne connectée sur le terminal (session du
+- Droit : `approver_id` est un `SUPERVISOR` actif de l'événement du terminal (jamais un `ORGANIZER_ADMIN` sur
+  terminal : R-16 tranché, OP-N336) ; différent de la personne connectée sur le terminal (session du
   caissier ou du vendeur) ; `operation_id` dans la liste fermée de `APPROVAL_OPERATIONS` (4.3).
 - Refus : `403 APPROVAL_INVALID` (même corps pour PIN faux, verrouillé, valideur sans droit, valideur = appelant,
   opération hors liste), `422 VALIDATION_FAILED` (forme). Audit `APPROVAL_TOKEN_ISSUED` (valideur, opération, jti ;
@@ -134,8 +135,8 @@ Toutes `x-process: public` sauf mention ; erreurs habituelles `400`, `401`, `403
   SUPERVISOR de l'événement du vendeur) ; **jamais** la personne bloquée (un vendeur ne se débloque pas lui-même) ;
   `404` hors périmètre.
 - Voie terminal (`DEVICE`) : `X-Approval-Token` **obligatoire** (`403 APPROVAL_REQUIRED` s'il manque, `403
-  APPROVAL_INVALID` si invalide) ; `act` = `unlockVendor` ; valideur = `sub` du jeton, `SUPERVISOR` ou
-  `ORGANIZER_ADMIN`. Audit `VENDOR_UNLOCKED` (auteur ou valideur, jamais de PIN).
+  APPROVAL_INVALID` si invalide) ; `act` = `unlockVendor` ; valideur = `sub` du jeton, `SUPERVISOR` seul
+  (OP-N336). Audit `VENDOR_UNLOCKED` (auteur ou valideur, jamais de PIN).
 
 #### `unlockCashier`
 
