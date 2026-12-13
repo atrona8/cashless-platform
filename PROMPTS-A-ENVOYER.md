@@ -2102,7 +2102,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Hérité de la mission K (12/12/2026, ADR-354 ; OP-N326, OP-N327, OP-N328)** : **mission d'hébergement** : clé des photos
 > de profil (`PROFILE_KEYRING`) à passer sous KMS, à côté d'OP-N324 (OP-N326, écart de sécurité accepté) ; **avant la
 > production** : avis écrit du juriste (OP-N327), anonymisation du compte festivalier (OP-N328, mission à fixer par le
-> porteur) ; relecture humaine du coffre de la photo (`apps/api/src/profile/`).
+> porteur) ; relecture humaine du coffre de la photo (`apps/api/src/profile/`). **Écart accepté le 13/12/2026
+> (ADR-356, OP-N329)** : cinq routes du personnel hors de la garde RISK-2 ; mission à fixer par le porteur pour des
+> fonctions dédiées sous la transaction de la plateforme, jusqu'à vider `RISK2_EXCEPTIONS`.
 
 > **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions
 > es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule

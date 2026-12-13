@@ -310,6 +310,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N326 | Mission K : **clé de chiffrement des photos de profil dans la configuration du processus public** (`PROFILE_KEYRING`, ADR-354), comme les IBAN et les reçus ; quiconque lit cette configuration et la base lit les photos | Non | **Oui** (écart de sécurité accepté le 12/12/2026) | Mission d'hébergement : clé tenue par le KMS ; tests de borne : démarrage refusé en production sans anneau, photo d'un compte illisible avec l'enveloppe d'un autre, aucun octet de photo dans les journaux |
 | OP-N327 | Mission K : **avis écrit du juriste** sur le profil (loi sénégalaise 2008-12, CDP) : sexe et photo, mineurs (aucune condition d'âge à la création), finalité de la ville et du quartier, durée de 395 jours (ADR-353) | Non | **Oui** | Porteur et juriste : avis écrit avant la production |
 | OP-N328 | Mission K : **anonymisation du compte festivalier** (numéro, historique nominatif) à l'échéance de `rules.retention_days` : lacune antérieure à K, rendue visible par elle ; K n'anonymise que les champs du profil et laisse le téléphone au compte (ADR-353) | Non | **Oui** (données personnelles conservées sans fin) | Mission à fixer par le porteur ; test : anonymisation du numéro et de l'historique nominatif à l'échéance |
+| OP-N329 | Mission K : **cinq routes du personnel hors de la garde d'idempotence RISK-2** (enregistrement d'idempotence hors de la transaction métier), écart accepté par le porteur le 13/12/2026 (ADR-356) | Non | Non | Mission à fixer par le porteur ; test : `RISK2_EXCEPTIONS` (liste fermée de 5) dans `idempotency-guard.spec.ts`, vide à la levée |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4868,3 +4869,14 @@ profil (FR-013), mais le numéro est aussi l'identité du compte (`customer_iden
 anonymise les champs du profil et la photo ; le numéro et l'historique nominatif du compte restent, sans affaiblir
 l'existant. **Bloque la production : oui** (données personnelles conservées sans fin, contraire à §13.5). Mission : à fixer
 par le porteur. Test à écrire par cette mission : numéro et historique nominatif anonymisés à l'échéance.
+
+### OP-N329 — Cinq routes du personnel hors de la garde RISK-2 (13 décembre 2026)
+
+Écart **accepté par le porteur** (ADR-356) : `StaffPhoneController.request` et `.confirm`,
+`StaffUserProfileController.put`, `.putPhoto` et `.deletePhoto` écrivent par les fonctions `staff_*` hors de la
+transaction d'idempotence ; les rendre conformes exigerait d'élargir les droits de `cashless_platform`. Risque :
+réponse rejouée sans l'écriture, ou l'inverse, après une panne entre les deux ; borné (opérations idempotentes par
+nature, code de téléphone limité). **Bloque la production : non.** Test : `RISK2_EXCEPTIONS` dans
+`apps/api/test/unit/idempotency-guard.spec.ts` (liste fermée de 5, échoue si elle grandit). Levée : mission à fixer
+par le porteur (fonctions dédiées sous la transaction de la plateforme) ; condition : liste vide.
+

@@ -6757,3 +6757,27 @@ Décision du porteur : 10/12/2026 ADR-341.
   donnée personnelle en chemin ou en requête » ; case de 1 à 4 masquée, aucun total, événement d'un autre organisateur
   refusé ; `customer_id` de la recherche `null` pour `ORGANIZER_ADMIN` et `SUPERVISOR` (E13).
 - **Report.** `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`. **Références.** ADR-350, ADR-353.
+
+## ADR-356 — Mission K : cinq routes du personnel hors de la garde d'idempotence RISK-2
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (écart qui affaiblit un contrôle, règle 1 ; OP-N329).
+- **Contexte.** La garde RISK-2 (`apps/api/test/unit/idempotency-guard.spec.ts`) exige que toute route
+  `@Idempotent` écrive par la transaction d'idempotence (`@IdempotentTransaction()`). Cinq routes du personnel de K
+  (`StaffPhoneController.request` et `.confirm`, `StaffUserProfileController.put`, `.putPhoto`, `.deletePhoto`)
+  écrivent par les fonctions `staff_*` (EXECUTE à `cashless_app` seul). Pour une personne de la plateforme, la
+  transaction d'idempotence est celle de `cashless_platform`, qui n'a pas ce droit, et l'intercepteur exige
+  `PLATFORM_ADMIN` pour toute écriture de la plateforme.
+- **Décision.** Les cinq routes gardent leur transaction propre ; elles sont listées nommément comme exception de la
+  garde (`RISK2_EXCEPTIONS`, liste fermée et exacte : une sixième route, ou une route devenue conforme restée dans la
+  liste, fait échouer la garde). Aucun droit n'est élargi. La sixième route fautive de K
+  (`CustomerPhoneController.request`) est rendue conforme.
+- **Risques.** Panne entre l'écriture métier et l'enregistrement d'idempotence : un rejeu peut rendre la réponse sans
+  l'écriture, ou refaire l'écriture. Borné : le PUT et le DELETE du profil et de la photo sont idempotents par nature ;
+  la demande de code est limitée (3 par 15 min, code de 5 min, 5 essais) ; la confirmation compte l'essai faux dans sa
+  propre transaction.
+- **Options écartées.** EXECUTE des `staff_*` à `cashless_platform` et contrainte `PLATFORM_ADMIN` adaptée (droit
+  plus large) ; fonctions SQL dédiées (migration 0128, report de la PR).
+- **Levée.** Mission à fixer par le porteur : fonctions dédiées appelables sous la transaction de la plateforme, sans
+  élargir `staff_*` ; condition : les cinq routes conformes et `RISK2_EXCEPTIONS` vide.
+- **Report.** `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`, `POINTS_OUVERTS.md` (OP-N329). **Références.** ADR-353, ADR-355.
+
