@@ -55,10 +55,8 @@ REVOKE ALL ON FUNCTION active_operator_admins(uuid) FROM PUBLIC;
 
 -- 3. Garde des personnes
 -- ---------------------------------------------------------------------------------------------
--- Corps de 0003 repris. Ajouts : réactivation par user_reactivate seul (variable app.reactivating
--- égale à l'id ET
--- exécution sous le propriétaire de la table, comme le statut de l'événement), dernier
--- OPERATOR_ADMIN actif (CL086).
+-- Corps de 0003 repris. Ajout : dernier OPERATOR_ADMIN actif (CL086). La réactivation est gardée
+-- par un déclencheur INVOKER distinct (3 bis) : une variable de session n'est jamais une preuve.
 CREATE OR REPLACE FUNCTION app_user_guard() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
@@ -76,13 +74,6 @@ BEGIN
      IS DISTINCT FROM (OLD.id, OLD.operator_id, OLD.issuer, OLD.subject, OLD.created_by,
        OLD.created_at) THEN
     RAISE EXCEPTION 'Personne : identité immuable' USING ERRCODE = 'CL001';
-  END IF;
-  IF OLD.status = 'DISABLED' AND NEW.status = 'ACTIVE'
-     AND (coalesce(current_setting('app.reactivating', true), '') <> NEW.id::text
-          OR current_user <> (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = TG_RELID))
-            THEN
-    RAISE EXCEPTION 'Personne désactivée : réactivation par user_reactivate seulement'
-      USING ERRCODE = 'CL001';
   END IF;
   IF OLD.status = 'ACTIVE' AND NEW.status = 'DISABLED'
      AND EXISTS (SELECT 1 FROM role_assignment WHERE user_id = OLD.id AND role = 'PLATFORM_ADMIN'
@@ -105,6 +96,27 @@ BEGIN
   RETURN NEW;
 END $$;
 REVOKE ALL ON FUNCTION app_user_guard() FROM PUBLIC;
+
+-- 3 bis. Réactivation : DISABLED -> ACTIVE seulement sous le propriétaire de la table
+-- ---------------------------------------------------------------------------------------------
+-- Déclencheur SECURITY INVOKER : current_user est le rôle qui exécute réellement l'UPDATE. Sous
+-- cashless_app (UPDATE direct) ce n'est jamais le propriétaire ; sous user_reactivate (SECURITY
+-- DEFINER) c'est lui : cette condition-là ne se falsifie pas. La variable app.reactivating, posée
+-- par user_reactivate, s'y ajoute seulement pour refuser l'UPDATE direct du propriétaire.
+CREATE FUNCTION app_user_reactivation_guard() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
+BEGIN
+  IF current_user <> (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = TG_RELID)
+     OR coalesce(current_setting('app.reactivating', true), '') <> NEW.id::text THEN
+    RAISE EXCEPTION 'Personne désactivée : réactivation par user_reactivate seulement'
+      USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION app_user_reactivation_guard() FROM PUBLIC;
+CREATE TRIGGER app_user_reactivation_guard BEFORE UPDATE OF status ON app_user
+  FOR EACH ROW WHEN (OLD.status = 'DISABLED' AND NEW.status = 'ACTIVE')
+  EXECUTE FUNCTION app_user_reactivation_guard();
 
 -- 4. Garde des attributions
 -- ------------------------------------------------------------------------------------------
@@ -149,7 +161,11 @@ BEGIN
         ERRCODE = 'CL001';
     END IF;
     IF NEW.role IN ('SUPERVISOR', 'CASHIER') AND NEW.scope_type = 'EVENT' THEN
-      SELECT status INTO ev_status FROM event WHERE id = NEW.scope_id;
+      -- Verrous : l'événement (FOR SHARE : attend une clôture en cours) et le couple
+      -- (événement, personne) : deux rôles opposés simultanés se suivent.
+      SELECT status INTO ev_status FROM event WHERE id = NEW.scope_id FOR SHARE;
+      PERFORM pg_advisory_xact_lock(hashtextextended(
+        'staff-role:' || NEW.scope_id::text || ':' || NEW.user_id::text, 0));
       IF ev_status = 'CLOSED' THEN
         RAISE EXCEPTION 'Attribution : événement clos' USING ERRCODE = 'CL092';
       END IF;
@@ -288,14 +304,18 @@ REVOKE ALL ON FUNCTION vendor_admin_allowed(uuid, uuid, uuid) FROM PUBLIC;
 -- 'NONE' : hors périmètre OU inconnue (même résultat, même requête : pas d'oracle). Jamais
 -- 'MANAGES' pour soi-même.
 -- Une seule requête, sans branche selon l'existence de la cible. Les règles reprennent la table de
--- interfaces.md §2.
+-- interfaces.md §2. Session du prestataire (app.operator_id) : appelant et cible doivent en être ;
+-- session sans prestataire : appelant de la plateforme seulement. Sinon 'NONE' (sans oracle).
 CREATE FUNCTION user_scope_check(p_caller uuid, p_target uuid) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  WITH cu AS (SELECT u.id, u.operator_id FROM app_user u WHERE u.id = p_caller AND u.status =
-    'ACTIVE'),
+  WITH s AS (SELECT nullif(current_setting('app.operator_id', true), '')::uuid AS op),
+  cu AS (SELECT u.id, u.operator_id FROM app_user u, s
+          WHERE u.id = p_caller AND u.status = 'ACTIVE'
+            AND ((s.op IS NULL AND u.operator_id IS NULL) OR u.operator_id = s.op)),
   c AS (SELECT cu.operator_id, ra.role, ra.scope_id
           FROM cu JOIN role_assignment ra ON ra.user_id = cu.id AND ra.revoked_at IS NULL),
-  t AS (SELECT u.id, u.operator_id, u.created_by FROM app_user u WHERE u.id = p_target),
+  t AS (SELECT u.id, u.operator_id, u.created_by FROM app_user u, s
+         WHERE u.id = p_target AND (s.op IS NULL OR u.operator_id = s.op)),
   tr AS (SELECT ra.role, ra.scope_type, ra.scope_id, e.organizer_id AS event_org, m.parent_id AS
     merchant_org
            FROM role_assignment ra
@@ -348,15 +368,18 @@ REVOKE ALL ON FUNCTION user_scope_check(uuid, uuid) FROM PUBLIC;
 -- touchée : un rôle retiré le reste (on ne ressuscite rien). Toute autre situation : CL001.
 CREATE FUNCTION user_reactivate(p_user uuid, p_actor uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE t app_user%ROWTYPE;
+DECLARE t app_user%ROWTYPE; op uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
 BEGIN
+  -- Cible et acteur du prestataire de la session (ou acteur de la plateforme sans prestataire) ;
+  -- même refus neutre pour tout le reste (inconnu, autre prestataire, active, soi-même).
   SELECT * INTO t FROM app_user WHERE id = p_user FOR UPDATE;
   IF NOT FOUND OR t.status <> 'DISABLED' OR p_actor IS NULL OR p_actor = p_user
+     OR (op IS NOT NULL AND t.operator_id IS DISTINCT FROM op)
      OR NOT (user_scope_check(p_actor, p_user) = 'MANAGES'
-             OR EXISTS (SELECT 1 FROM app_user a JOIN role_assignment ra ON ra.user_id = a.id
-                         WHERE a.id = p_actor AND a.status = 'ACTIVE' AND t.operator_id IS NOT NULL
-                           AND a.operator_id = t.operator_id AND ra.role = 'OPERATOR_ADMIN'
-                           AND ra.revoked_at IS NULL)) THEN
+             OR (op IS NOT NULL AND EXISTS (
+                   SELECT 1 FROM app_user a JOIN role_assignment ra ON ra.user_id = a.id
+                    WHERE a.id = p_actor AND a.status = 'ACTIVE' AND a.operator_id = op
+                      AND ra.role = 'OPERATOR_ADMIN' AND ra.revoked_at IS NULL))) THEN
     RAISE EXCEPTION 'Réactivation refusée' USING ERRCODE = 'CL001';
   END IF;
   PERFORM set_config('app.reactivating', p_user::text, true);

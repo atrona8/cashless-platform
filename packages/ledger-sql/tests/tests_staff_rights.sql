@@ -56,6 +56,9 @@ SELECT pg_temp.id(u), CASE WHEN o IS NULL THEN NULL ELSE pg_temp.id(o) END, 'htt
     'a1'),
                ('sup', 'a1'), ('cas', 'a1'), ('cas2', 'a1'), ('ma', 'a1'), ('ma2', 'a1'),
                ('s3', 'a1'), ('c3', 'a1')) v(u, o);
+INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name) VALUES
+ (pg_temp.id('xb'), pg_temp.id('a2'), 'https://idp.test', 's128xb', 'xb@test', 'Personne xb');
+UPDATE app_user SET status = 'DISABLED', disabled_at = now() WHERE id = pg_temp.id('xb');
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name, created_by) VALUES
  (pg_temp.id('nobody'), pg_temp.id('a1'), 'https://idp.test', 's128nobody', 'n@test', 'Personne n',
   pg_temp.id('oa1'));
@@ -89,7 +92,8 @@ SELECT is((SELECT count(*)::int FROM pg_proc p
               AND has_function_privilege('cashless_app', p.oid, 'EXECUTE')), 0,
   'fonctions d''appui et de migration : EXECUTE à personne d''autre');
 
--- 2. user_scope_check : table de interfaces.md §2
+-- 2. user_scope_check : table de interfaces.md §2 (session du prestataire A)
+SELECT set_config('app.operator_id', pg_temp.id('a1')::text, true);
 -- ------------------------------------------------------------------
 SELECT is(pg_temp.sc('oa1', 'oa2'), 'MANAGES', 'OPERATOR_ADMIN gère un autre OPERATOR_ADMIN');
 SELECT is(pg_temp.sc('oa1', 'oa1'), 'READS', 'jamais MANAGES pour soi-même (invariant 4)');
@@ -100,8 +104,18 @@ SELECT is(pg_temp.sc('oa1', 'ma'), 'READS', 'OPERATOR_ADMIN lit MERCHANT_ADMIN')
 SELECT is(pg_temp.sc('oa1', 'nobody'), 'READS', 'personne sans rôle créée par l''appelant : lue');
 SELECT is(pg_temp.sc('oa1', 'ob'), 'NONE', 'autre prestataire : hors périmètre');
 SELECT is(pg_temp.sc('oa1', 'pa'), 'NONE', 'PLATFORM_ADMIN : invisible pour OPERATOR_ADMIN');
+SELECT is(pg_temp.sc('pa', 'oa1'), 'NONE',
+  'session de prestataire : un PLATFORM_ADMIN n''y agit pas');
+SELECT set_config('app.operator_id', '', true);
 SELECT is(pg_temp.sc('pa', 'oa1'), 'MANAGES', 'PLATFORM_ADMIN gère OPERATOR_ADMIN');
 SELECT is(pg_temp.sc('pa', 'og1'), 'READS', 'PLATFORM_ADMIN lit ORGANIZER_ADMIN');
+SELECT is(pg_temp.sc('oa1', 'oa2'), 'NONE',
+  'session sans prestataire : appelant de prestataire refusé');
+SELECT set_config('app.operator_id', pg_temp.id('a2')::text, true);
+SELECT is(pg_temp.sc('oa1', 'oa2'), 'NONE',
+  'session de B : appelant et cible de A, hors périmètre');
+SELECT is(pg_temp.sc('oa1', 'ob'), 'NONE', 'session de B : appelant de A refusé');
+SELECT set_config('app.operator_id', pg_temp.id('a1')::text, true);
 SELECT is(pg_temp.sc('og1', 'sup'), 'MANAGES', 'ORGANIZER_ADMIN gère SUPERVISOR de son événement');
 SELECT is(pg_temp.sc('og1', 'cas'), 'MANAGES', 'ORGANIZER_ADMIN gère CASHIER de son événement');
 SELECT is(pg_temp.sc('og1', 'cas2'), 'NONE',
@@ -194,8 +208,19 @@ SELECT is(pg_temp.code($$UPDATE app_user SET status = 'DISABLED', disabled_at = 
 
 -- 6. Réactivation ---------------------------------------------------------------------------------
 -- -----------------
+-- Contournement : sous cashless_app, ni l'UPDATE direct ni set_config ne réactivent.
+SET LOCAL ROLE cashless_app;
 SELECT is(pg_temp.code($$UPDATE app_user SET status = 'ACTIVE', disabled_at = NULL
-  WHERE id = pg_temp.id('oa2')$$), 'CL001', 'UPDATE direct DISABLED -> ACTIVE : CL001');
+  WHERE id = pg_temp.id('oa2')$$), 'CL001',
+    'cashless_app : UPDATE direct DISABLED -> ACTIVE : CL001');
+SELECT set_config('app.reactivating', pg_temp.id('oa2')::text, true);
+SELECT is(pg_temp.code($$UPDATE app_user SET status = 'ACTIVE', disabled_at = NULL
+  WHERE id = pg_temp.id('oa2')$$), 'CL001',
+  'cashless_app : set_config(app.reactivating) puis UPDATE : CL001');
+RESET ROLE;
+SELECT is((SELECT status FROM app_user WHERE id = pg_temp.id('oa2')), 'DISABLED',
+  'oa2 : toujours DISABLED');
+SELECT set_config('app.reactivating', '', true);
 SET LOCAL ROLE cashless_app;
 SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('oa2'), pg_temp.id('oa2'))$$), 'CL001',
   'soi-même : CL001');
@@ -205,6 +230,14 @@ SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('oa2'), pg_temp.id('o
   'OPERATOR_ADMIN d''un autre prestataire : CL001');
 SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('oa1'), pg_temp.id('oa2'))$$), 'CL001',
   'cible déjà ACTIVE : CL001');
+-- Cible d'un autre prestataire : même refus que pour une cible inconnue (session de A).
+SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('xb'), pg_temp.id('ob'))$$), 'CL001',
+  'session de A, cible et acteur de B : CL001');
+SELECT is(pg_temp.msg($$SELECT user_reactivate(pg_temp.id('xb'), pg_temp.id('ob'))$$),
+  pg_temp.msg($$SELECT user_reactivate(gen_random_uuid(), pg_temp.id('oa1'))$$),
+  'même message que pour une cible inconnue (sans oracle)');
+SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('xb'), pg_temp.id('oa1'))$$), 'CL001',
+  'session de A, cible de B, acteur de A : CL001');
 SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('oa2'), NULL)$$), 'CL001',
   'acteur absent : CL001');
 SELECT is(pg_temp.code($$SELECT user_reactivate(gen_random_uuid(), pg_temp.id('oa1'))$$), 'CL001',
@@ -212,6 +245,14 @@ SELECT is(pg_temp.code($$SELECT user_reactivate(gen_random_uuid(), pg_temp.id('o
 SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('oa2'), pg_temp.id('oa1'))$$), NULL,
   'OPERATOR_ADMIN du prestataire : accepté');
 RESET ROLE;
+SELECT is((SELECT status FROM app_user WHERE id = pg_temp.id('xb')), 'DISABLED',
+  'xb (B) : intacte');
+SELECT set_config('app.operator_id', pg_temp.id('a2')::text, true);
+SET LOCAL ROLE cashless_app;
+SELECT is(pg_temp.code($$SELECT user_reactivate(pg_temp.id('xb'), pg_temp.id('ob'))$$), NULL,
+  'session de B : OPERATOR_ADMIN de B réactive xb');
+RESET ROLE;
+SELECT set_config('app.operator_id', pg_temp.id('a1')::text, true);
 SELECT is((SELECT status || coalesce(disabled_at::text, '-') FROM app_user WHERE id =
   pg_temp.id('oa2')), 'ACTIVE-',
   'oa2 : ACTIVE, disabled_at vidé');
@@ -228,14 +269,14 @@ RESET ROLE;
 SELECT is((SELECT count(*)::int FROM role_assignment WHERE user_id = pg_temp.id('cas2') AND
   revoked_at IS NULL
               AND role = 'CASHIER'), 0, 'réactivation : le rôle retiré n''est pas rendu');
-SELECT is(coalesce(current_setting('app.reactivating', true), ''), '',
-  'app.reactivating remise à zéro');
 SELECT is(pg_temp.code($$UPDATE app_user SET status = 'DISABLED', disabled_at = now() WHERE id =
   pg_temp.id('cas2')$$),
   NULL, 'cas2 : redésactivé');
+SET LOCAL ROLE cashless_app;
 SELECT is(pg_temp.code($$UPDATE app_user SET status = 'ACTIVE', disabled_at = NULL WHERE id =
   pg_temp.id('cas2')$$),
   'CL001', 'après une réactivation, l''UPDATE direct reste refusé');
+RESET ROLE;
 
 -- 7. party.parent_id (fill_merchant_parents)
 -- ------------------------------------------------------------------------
