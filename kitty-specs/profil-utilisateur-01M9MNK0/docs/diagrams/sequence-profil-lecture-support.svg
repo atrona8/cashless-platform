@@ -30,7 +30,7 @@
 <rect x="1465.0" y="944.72" width="540" height="56" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Profil : saisie par l&#x27;utilisateur, lecture journalisée par le support</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le profil se lit et se modifie par soi-même ; un tiers autorisé le lit, et chaque lecture laisse une trace sans valeur du profil</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, approuvé, non mergée</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Mergée dans main (13/12/2026)</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Festivalier ou personnel</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Administrateur (support)</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
@@ -55,7 +55,7 @@
 <text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
 <text x="1735.0" y="976.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">Maintenance : profil échu anonymisé, photo effacée</text>
 <text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
-<text x="60" y="1040.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Recalé le 12/12/2026 sur le code (mission K, WP01 à WP10 approuvés, ADR-353 à ADR-355), non mergée. Organisateur, caissier et superviseur n&#x27;ont aucune lecture nominative (403).</text>
+<text x="60" y="1040.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Recalé le 12/12/2026 sur le code (mission K, WP01 à WP10 approuvés, ADR-353 à ADR-355), mergée dans main le 13/12/2026 (PR #66). Organisateur, caissier et superviseur n&#x27;ont aucune lecture nominative (403).</text>
 <text x="60" y="1065.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">La plateforme lit sous /operators/{operator_id}/... en désignant le prestataire. La photo est chiffrée en base, sa clé est dans la configuration (écart accepté, OP-N326).</text>
 <text x="60" y="1090.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">L&#x27;écran du support affiche la mention d&#x27;audit avant la lecture, qui ne part qu&#x27;au clic. Hors schéma : code du téléphone, statistiques (cases de moins de 5 masquées, sans total).</text>
 </g>

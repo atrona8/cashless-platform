@@ -1,6 +1,6 @@
 # Cas d'usage : mission profil-utilisateur-01M9MNK0
 
-> État : **implémentée, relue (WP01 à WP10 approuvés le 12/12/2026), review terminée, en attente d'accept/merge** ; code dans les lanes a à j, pas encore fusionné dans `feat/profil-utilisateur`. Mission K : profil de l'utilisateur, festivaliers et personnel. ADR-353 à ADR-355 et OP-N326 à OP-N328 écrits par WP01 (lane a). Diagramme de cas d'usage en Mermaid (repli du routage) ; un diagramme `/illustre` de séquence dans `sequence.md`.
+> État : **mergée dans `main` le 13/12/2026** (PR #66, `37a96ea3c` ; revue post-fusion PASS WITH NOTES, `mission-review-report.md` ; clé des photos resserrée au processus public, ADR-357 et OP-N330). Avant la fusion : **implémentée, relue (WP01 à WP10 approuvés le 12/12/2026), review terminée, en attente d'accept/merge** ; code dans les lanes a à j, pas encore fusionné dans `feat/profil-utilisateur`. Mission K : profil de l'utilisateur, festivaliers et personnel. ADR-353 à ADR-355 et OP-N326 à OP-N328 écrits par WP01 (lane a). Diagramme de cas d'usage en Mermaid (repli du routage) ; un diagramme `/illustre` de séquence dans `sequence.md`.
 
 ## Cas d'usage propres à cette mission (implémentés dans les lanes, non mergés)
 

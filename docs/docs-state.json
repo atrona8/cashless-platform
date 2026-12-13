@@ -240,8 +240,8 @@
       "spec_index_a_jour": true
     },
     "profil-utilisateur-01M9MNK0": {
-      "statut": "implémentée, relue (WP01 à WP10 approuvés le 12/12/2026), review terminée, en attente d'accept/merge, non mergée ; code dans les lanes a à j",
-      "verifie_le": "2026-12-12T18:00:00Z",
+      "statut": "mergée dans main le 13/12/2026 (PR #66, 37a96ea3c) ; acceptée, consolidée (167b6f4e6), revue post-fusion PASS WITH NOTES ; M2 corrigé sur fix/k-cle-photos-processus-public (1a5a7eede) ; ADR-357, OP-N330 ; relecture humaine faite le 13/12/2026",
+      "verifie_le": "2026-12-13T16:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true

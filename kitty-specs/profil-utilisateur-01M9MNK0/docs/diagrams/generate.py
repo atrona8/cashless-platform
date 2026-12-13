@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non mergée','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Mergée dans main (13/12/2026)','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, approuvé, non mergée','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Mergée dans main (13/12/2026)','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -102,5 +102,5 @@ files.append(sequence('sequence-profil-lecture-support','Profil : saisie par l\'
   ('s','a','Lire un profil d\'un autre prestataire'),
   ('a','s','404, sans révéler si le profil existe','bad'),
   ('d','d','Maintenance : profil échu anonymisé, photo effacée','self')],
- note="Recalé le 12/12/2026 sur le code (mission K, WP01 à WP10 approuvés, ADR-353 à ADR-355), non mergée. Organisateur, caissier et superviseur n'ont aucune lecture nominative (403).\nLa plateforme lit sous /operators/{operator_id}/... en désignant le prestataire. La photo est chiffrée en base, sa clé est dans la configuration (écart accepté, OP-N326).\nL'écran du support affiche la mention d'audit avant la lecture, qui ne part qu'au clic. Hors schéma : code du téléphone, statistiques (cases de moins de 5 masquées, sans total)."))
+ note="Recalé le 12/12/2026 sur le code (mission K, WP01 à WP10 approuvés, ADR-353 à ADR-355), mergée dans main le 13/12/2026 (PR #66). Organisateur, caissier et superviseur n'ont aucune lecture nominative (403).\nLa plateforme lit sous /operators/{operator_id}/... en désignant le prestataire. La photo est chiffrée en base, sa clé est dans la configuration (écart accepté, OP-N326).\nL'écran du support affiche la mention d'audit avant la lecture, qui ne part qu'au clic. Hors schéma : code du téléphone, statistiques (cases de moins de 5 masquées, sans total)."))
 for f in files: print(r.render(f))
