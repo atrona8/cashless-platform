@@ -54,7 +54,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -69,6 +69,7 @@
         "- 2026-12-13T21:13:45Z – claude – shell_pid=8183 – Commit 3, hors carte : apps/api/test/integration/vendors/vendor-fixtures.ts (seedVendor : attribution MERCHANT_ADMIN temporaire, retiree aussitot). Scripts tools/demo-data inchanges (passent par seedVendor)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP02-base-droits/review-cycle-1.md",
         "reference": "review-cycle://personnel-droits-01M9R1ES/WP02-base-droits/review-cycle-1.md",
@@ -76,16 +77,16 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 29618,
-      "shell_pid_created_at": "1797196465.349478",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done",
-        "T011": "done",
-        "T012": "done",
-        "T013": "done"
+        "T007": "planned",
+        "T008": "planned",
+        "T009": "planned",
+        "T010": "planned",
+        "T011": "planned",
+        "T012": "planned",
+        "T013": "planned"
       }
     },
     "WP03": {
