@@ -179,6 +179,19 @@ export const DEVICE_PRODUCTION = {
   SMTP_ACTIVE_KID: 'k1',
   PROFILE_KEYRING: `k1:${Buffer.alloc(32, 0x0a).toString('base64')}`,
   PROFILE_ACTIVE_KID: 'k1',
+  // Mission E (WP06) : royaume `cashless-terminal`, obligatoire en production (interfaces.md §6) ; secrets distincts.
+  TERMINAL_IDENTITY_MODE: 'real',
+  OIDC_TERMINAL_ISSUER: 'https://id.cashless.example/realms/cashless-terminal',
+  OIDC_TERMINAL_JWKS_URI:
+    'https://id.cashless.example/realms/cashless-terminal/protocol/openid-connect/certs',
+  TERMINAL_IDP_BASE: 'https://id.cashless.example',
+  TERMINAL_SESSION_CLIENT_ID: 'cashless-terminal-session',
+  TERMINAL_SESSION_CLIENT_SECRET: 'secret-session-terminal-0123456789-abcdef',
+  TERMINAL_APPROVAL_CLIENT_ID: 'cashless-terminal-approval',
+  TERMINAL_APPROVAL_CLIENT_SECRET: 'secret-approbation-terminal-0123456789-abc',
+  TERMINAL_ADMIN_CLIENT_ID: 'cashless-terminal-admin',
+  TERMINAL_ADMIN_CLIENT_SECRET: 'secret-admin-terminal-0123456789-abcdefgh',
+  VENDOR_CODE_HMAC_KEY: '0b'.repeat(32),
   CLOCK_TOLERANCE_SECONDS: '120',
   DEVICE_REQUEST_AUTHORITIES: 'api.cashless.example',
 };
