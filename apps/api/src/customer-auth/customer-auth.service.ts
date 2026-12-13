@@ -149,7 +149,7 @@ export class CustomerAuthService {
     /** Compte demandeur : requis pour `PHONE_CHANGE`, interdit pour `LOGIN`. */
     subjectId?: string;
   }): Promise<{ challengeId: string; code: string }> {
-    const { operatorId, phone, clientRef } = input;
+    const { operatorId, phone } = input;
     const subjectId = input.subjectId ?? null;
     if ((input.purpose === 'PHONE_CHANGE') !== (subjectId !== null))
       throw new Error(
@@ -157,48 +157,67 @@ export class CustomerAuthService {
       );
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const challengeId = randomUUID();
-    await this.tx.run(operatorId, async (client) => {
-      await this.lockPhone(client, operatorId, phone);
-      if (input.perAddressLimit)
-        await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
-          `customer-otp-client:${operatorId}:${clientRef}`,
-        ]);
-      const wait = await this.waitBeforeRequest(
-        client,
-        operatorId,
-        phone,
-        input.perAddressLimit ? clientRef : null,
-      );
-      if (wait !== null) throw rateLimited(wait);
-      // Un seul code vivant par (numéro, usage, compte demandeur) : le nouveau remplace les précédents (moins de
-      // codes à deviner). Pour la connexion le compte est toujours NULL : comportement inchangé.
-      await client.query(
-        `UPDATE otp_challenge SET invalidated_at = clock_timestamp()
-          WHERE operator_id = $1 AND phone = $2 AND purpose = $3
-            AND subject_id IS NOT DISTINCT FROM $4
-            AND consumed_at IS NULL AND invalidated_at IS NULL`,
-        [operatorId, phone, input.purpose, subjectId],
-      );
-      await client.query(
-        `INSERT INTO otp_challenge (id, operator_id, phone, channel, code_hash, client_ref, expires_at, purpose,
-                                    subject_id)
-         VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + make_interval(secs => $7), $8, $9)`,
-        [
-          challengeId,
-          operatorId,
-          phone,
-          input.channel,
-          this.codeHash(challengeId, code),
-          clientRef,
-          OTP_TTL_SECONDS,
-          input.purpose,
-          subjectId,
-        ],
-      );
-    });
+    await this.tx.run(operatorId, (client) =>
+      this.registerChallenge(client, { ...input, challengeId, code, subjectId }),
+    );
     // Après validation du défi : l'envoi n'a lieu que pour un défi enregistré. Même chemin, numéro connu ou non.
     await this.sender.send(phone, code, input.channel, { challengeId, operatorId });
     return { challengeId, code };
+  }
+
+  /** Enregistrement du défi dans la transaction de l'appelant (verrou du numéro, attente, remplacement, insertion). */
+  private async registerChallenge(
+    client: TxClient,
+    input: {
+      operatorId: string;
+      phone: string;
+      channel: OtpChannel;
+      clientRef: string;
+      purpose: ChallengePurpose;
+      perAddressLimit: boolean;
+      challengeId: string;
+      code: string;
+      subjectId: string | null;
+    },
+  ): Promise<void> {
+    const { operatorId, phone, clientRef, challengeId, code, subjectId } = input;
+    await this.lockPhone(client, operatorId, phone);
+    if (input.perAddressLimit)
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+        `customer-otp-client:${operatorId}:${clientRef}`,
+      ]);
+    const wait = await this.waitBeforeRequest(
+      client,
+      operatorId,
+      phone,
+      input.perAddressLimit ? clientRef : null,
+    );
+    if (wait !== null) throw rateLimited(wait);
+    // Un seul code vivant par (numéro, usage, compte demandeur) : le nouveau remplace les précédents (moins de
+    // codes à deviner). Pour la connexion le compte est toujours NULL : comportement inchangé.
+    await client.query(
+      `UPDATE otp_challenge SET invalidated_at = clock_timestamp()
+        WHERE operator_id = $1 AND phone = $2 AND purpose = $3
+          AND subject_id IS NOT DISTINCT FROM $4
+          AND consumed_at IS NULL AND invalidated_at IS NULL`,
+      [operatorId, phone, input.purpose, subjectId],
+    );
+    await client.query(
+      `INSERT INTO otp_challenge (id, operator_id, phone, channel, code_hash, client_ref, expires_at, purpose,
+                                  subject_id)
+       VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp() + make_interval(secs => $7), $8, $9)`,
+      [
+        challengeId,
+        operatorId,
+        phone,
+        input.channel,
+        this.codeHash(challengeId, code),
+        clientRef,
+        OTP_TTL_SECONDS,
+        input.purpose,
+        subjectId,
+      ],
+    );
   }
 
   /** Secondes à attendre avant une nouvelle demande (numéro bloqué, 3 par 15 min, adresse par heure), sinon `null`. */
@@ -245,29 +264,38 @@ export class CustomerAuthService {
    * `PHONE_UNAVAILABLE` n'est rendu qu'à la confirmation, à qui a reçu le code. Numéro identique au sien : `422`.
    * Mêmes limites que la connexion (3 par 15 min et par numéro, blocage du numéro), sans limite par adresse.
    */
-  async requestPhoneChange(input: {
-    operatorId: string;
-    customerId: string;
-    phone: string;
-    channel: OtpChannel;
-  }): Promise<{ challengeId: string; code: string }> {
-    const same = await this.tx.run(input.operatorId, async (client) => {
-      const { rowCount } = await client.query(
-        'SELECT 1 FROM customer_identity WHERE operator_id = $1 AND customer_id = $2 AND phone = $3',
-        [input.operatorId, input.customerId, input.phone],
-      );
-      return rowCount === 1;
-    });
-    if (same) throw new ProblemException('VALIDATION_FAILED', { status: 422 });
-    return this.createChallenge({
+  async requestPhoneChange(
+    client: TxClient,
+    input: { operatorId: string; customerId: string; phone: string; channel: OtpChannel },
+  ): Promise<{ challengeId: string; code: string; send: () => Promise<void> }> {
+    const { rowCount } = await client.query(
+      'SELECT 1 FROM customer_identity WHERE operator_id = $1 AND customer_id = $2 AND phone = $3',
+      [input.operatorId, input.customerId, input.phone],
+    );
+    if (rowCount === 1) throw new ProblemException('VALIDATION_FAILED', { status: 422 });
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const challengeId = randomUUID();
+    await this.registerChallenge(client, {
       operatorId: input.operatorId,
       phone: input.phone,
       channel: input.channel,
       clientRef: 'phone-change',
       purpose: 'PHONE_CHANGE',
       perAddressLimit: false,
+      challengeId,
+      code,
       subjectId: input.customerId,
     });
+    // L'envoi a lieu APRÈS la validation du défi (l'appelant l'appelle une fois la transaction close).
+    return {
+      challengeId,
+      code,
+      send: () =>
+        this.sender.send(input.phone, code, input.channel, {
+          challengeId,
+          operatorId: input.operatorId,
+        }),
+    };
   }
 
   /**

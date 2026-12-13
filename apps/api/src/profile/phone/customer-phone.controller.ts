@@ -23,14 +23,15 @@ export class CustomerPhoneController {
   @Post()
   @HttpCode(202)
   @CustomerAuth()
-  @Idempotent({ scope, writes: false })
+  @Idempotent({ scope })
   async request(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Body() body: unknown,
+    @IdempotentTransaction() tx: IdempotentTx,
   ) {
     const input = parsePhoneChangeRequest(body);
-    const { code, body: accepted } = await this.phone.request(requestCustomer(req), input);
+    const { code, body: accepted } = await this.phone.request(requestCustomer(req), input, tx);
     if (this.phone.senderIsFake) res.setHeader(TEST_OTP_CODE_HEADER, code);
     return accepted;
   }

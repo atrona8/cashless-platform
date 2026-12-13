@@ -20,16 +20,30 @@ export class CustomerPhoneService {
 
   /**
    * Même réponse que le numéro soit libre ou déjà pris (E9) : la collision n'est dite qu'à la
-   * confirmation.
+   * confirmation. Le défi s'enregistre dans la transaction de l'appelant (celle de l'idempotence) ;
+   * le code part APRÈS sa validation, hors transaction (un envoi lent ne tient ni verrou ni
+   * connexion).
    */
-  async request(customer: CustomerContext, input: { phone: string; channel: OtpChannel }) {
-    const { challengeId, code } = await this.auth.requestPhoneChange({
-      operatorId: customer.operatorId,
-      customerId: customer.customerId,
-      phone: input.phone,
-      channel: input.channel,
+  async request(
+    customer: CustomerContext,
+    input: { phone: string; channel: OtpChannel },
+    idem: IdempotentTx,
+  ) {
+    // La valeur rendue par `run` est la réponse ENREGISTRÉE : le code reste hors d'elle (E11).
+    let registered: { code: string; send: () => Promise<void> } | undefined;
+    const body = await idem.run(async (client) => {
+      const challenge = await this.auth.requestPhoneChange(client, {
+        operatorId: customer.operatorId,
+        customerId: customer.customerId,
+        phone: input.phone,
+        channel: input.channel,
+      });
+      registered = challenge;
+      return { challenge_id: challenge.challengeId, expires_in: OTP_TTL_SECONDS };
     });
-    return { code, body: { challenge_id: challengeId, expires_in: OTP_TTL_SECONDS } };
+    if (!registered) throw new Error('requestPhoneChange : défi non enregistré');
+    await registered.send();
+    return { code: registered.code, body };
   }
 
   /**
