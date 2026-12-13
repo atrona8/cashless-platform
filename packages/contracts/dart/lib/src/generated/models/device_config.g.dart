@@ -26,6 +26,9 @@ DeviceConfig _$DeviceConfigFromJson(Map<String, dynamic> json) => DeviceConfig(
   serverTime: DateTime.parse(json['server_time'] as String),
   clockToleranceSeconds:
       (json['clock_tolerance_seconds'] as num?)?.toInt() ?? 120,
+  cashiers: (json['cashiers'] as List<dynamic>?)
+      ?.map((e) => DeviceCashier.fromJson(e as Map<String, dynamic>))
+      .toList(),
   pos: json['pos'] == null
       ? null
       : Pos.fromJson(json['pos'] as Map<String, dynamic>),
@@ -37,6 +40,7 @@ DeviceConfig _$DeviceConfigFromJson(Map<String, dynamic> json) => DeviceConfig(
 Map<String, dynamic> _$DeviceConfigToJson(DeviceConfig instance) =>
     <String, dynamic>{
       'terminal_settings': instance.terminalSettings,
+      'cashiers': instance.cashiers,
       'config_id': instance.configId,
       'device': instance.device,
       'event': instance.event,

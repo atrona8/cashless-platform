@@ -422,5 +422,17 @@
   "PHONE_UNAVAILABLE": {
     "title": "Number unavailable",
     "detail": "This number cannot be used."
+  },
+  "STAFF_PIN_INVALID": {
+    "title": "Sign-in refused",
+    "detail": "Sign-in was refused. Check your personal code or ask a supervisor for help."
+  },
+  "ACTIVATION_CODE_INVALID": {
+    "title": "Activation code refused",
+    "detail": "This activation code is not valid. Ask a supervisor for a new one."
+  },
+  "USER_HAS_OTHER_MANAGERS": {
+    "title": "Deactivation refused",
+    "detail": "You cannot deactivate this person. Contact the operator administrator."
   }
 }

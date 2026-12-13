@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'vendor_state.dart';
 import 'vendor_status.dart';
 
 part 'vendor.g.dart';
@@ -19,6 +20,7 @@ class Vendor {
     required this.displayName,
     required this.status,
     required this.locked,
+    this.state,
   });
 
   factory Vendor.fromJson(Map<String, Object?> json) => _$VendorFromJson(json);
@@ -31,6 +33,7 @@ class Vendor {
   final String displayName;
   final VendorStatus status;
   final bool locked;
+  final VendorState? state;
 
   Map<String, Object?> toJson() => _$VendorToJson(this);
 }

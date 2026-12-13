@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'catalog.dart';
 import 'debit_authority.dart';
 import 'device.dart';
+import 'device_cashier.dart';
 import 'event.dart';
 import 'offline_policy.dart';
 import 'pos.dart';
@@ -30,6 +31,7 @@ class DeviceConfig {
     required this.seq,
     required this.serverTime,
     this.clockToleranceSeconds = 120,
+    this.cashiers,
     this.pos,
     this.catalog,
   });
@@ -40,6 +42,10 @@ class DeviceConfig {
   /// Réglages de fonctionnement de l'événement (ADR-61, SPECIFICATION §9.8), bornés par la base.
   @JsonKey(name: 'terminal_settings')
   final TerminalSettings terminalSettings;
+
+  /// Caissiers et superviseurs de l'événement du terminal (terminal de guichet seulement) ; jamais d'empreinte.
+  ///
+  final List<DeviceCashier>? cashiers;
 
   /// Identifiant de la configuration servie (`device_config_served.id`), stable tant que la politique.
   /// effective, l'époque et le plancher de séquence ne changent pas. Le terminal le recopie dans chaque.
