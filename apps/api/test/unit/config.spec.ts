@@ -193,8 +193,10 @@ describe('loadConfig', () => {
 
   // ----- Mission identite-enrolement-terminaux (T036) -----
 
-  // `VENDOR_PIN_SECRET` n'est plus exigé de l'API (WP04) : il l'est de `vendorPinSettings`.
-  it.each(Object.keys(DEVICE_PRODUCTION).filter((name) => name !== 'VENDOR_PIN_SECRET'))(
+  // `VENDOR_PIN_SECRET` n'est plus exigé de l'API (WP04) : il l'est de `vendorPinSettings`. L'anneau des photos
+  // non plus (revue de K, M2) : il l'est de `profileKeyringSettings` (test/unit/profile/vault/profile-config.spec.ts).
+  const NOT_SHARED = new Set(['VENDOR_PIN_SECRET', 'PROFILE_KEYRING', 'PROFILE_ACTIVE_KID']);
+  it.each(Object.keys(DEVICE_PRODUCTION).filter((name) => !NOT_SHARED.has(name)))(
     'production : %s obligatoire, absent ou vide refusé',
     (name) => {
       const { [name]: _omitted, ...without } = PRODUCTION as Record<string, string>;

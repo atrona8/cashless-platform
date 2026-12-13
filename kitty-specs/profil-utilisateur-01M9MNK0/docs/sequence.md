@@ -1,6 +1,6 @@
 # Séquences : mission profil-utilisateur-01M9MNK0
 
-> État : **implémentée, relue, en attente d'accept/merge** (review du 12/12/2026). Diagramme `/illustre`, police sans empattement, regénéré le 12/12/2026 par `diagrams/generate.py` (bandeau « Implémenté, approuvé, non mergée ») et relu en image. Sources dans [`diagrams/`](diagrams/).
+> État : **mergée dans `main` le 13/12/2026** (PR #66, `37a96ea3c` ; revue post-fusion PASS WITH NOTES, `mission-review-report.md` ; clé des photos resserrée au processus public, ADR-357 et OP-N330). Avant la fusion : **implémentée, relue, en attente d'accept/merge** (review du 12/12/2026). Diagramme `/illustre`, police sans empattement, regénéré le 12/12/2026 par `diagrams/generate.py` (bandeau « Implémenté, approuvé, non mergée ») et relu en image. Sources dans [`diagrams/`](diagrams/).
 
 ## Flux internes propres à cette mission
 

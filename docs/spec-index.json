@@ -2927,7 +2927,7 @@
   {
     "mission": "profil-utilisateur-01M9MNK0",
     "titre_cas_usage": "Profil de l'utilisateur : festivaliers et personnel",
-    "statut": "implémentée, relue, en attente d'accept/merge (10 lots approuvés le 12/12/2026, non mergée)",
+    "statut": "mergée (dans main le 13/12/2026, PR #66 ; revue post-fusion PASS WITH NOTES)",
     "user_stories": [
       {
         "titre": "Compléter son profil",

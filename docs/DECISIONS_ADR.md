@@ -325,6 +325,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-353 | Profil de l'utilisateur : la minimisation de §13.5 est élargie (mission K) | Acceptée, 12 décembre 2026 |
 | ADR-354 | Photo du profil chiffrée en base, clé dans la configuration du processus (mission K) | Acceptée, 12 décembre 2026 ; écart de sécurité consigné : OP-N326 |
 | ADR-355 | Lecture nominative du profil et statistiques d'audience (mission K) | Acceptée, 12 décembre 2026 |
+| ADR-356 | Mission K : cinq routes du personnel hors de la garde d'idempotence RISK-2 | Acceptée, 13 décembre 2026 ; écart consigné : OP-N329 |
+| ADR-357 | Mission K : fonctions DEFINER du numéro et du personnel, identité fournie par l'API (revue post-fusion) | Acceptée, 13 décembre 2026 ; écart consigné : OP-N330 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -6721,6 +6723,12 @@ Décision du porteur : 10/12/2026 ADR-341.
   la production fermée ne peut pas essayer.
 - **Levée.** Mission d'hébergement : clé tenue par le KMS (chiffrement par enveloppe). Condition : aucune clé de photo en
   clair dans la configuration du processus public (OP-N326).
+- **Portée resserrée (13/12/2026, revue post-fusion de K, constat M2).** Le code fusionné faisait lire et exiger
+  l'anneau par `loadConfig`, donc par tous les processus de l'API (maintenance, notifier, psp-poller, snapshot…), au-delà
+  de l'écart accepté. Corrigé sur choix du porteur : l'anneau est lu par `profileKeyringSettings`, appelé par le seul
+  `ProfileVaultModule`, importé par le seul `AppModule` (processus public). Garde :
+  `apps/api/test/unit/profile/vault/profile-keyring-scope.spec.ts` (échoue si `loadConfig` le relit ou si un autre
+  module ou processus l'importe).
 - **Tests de borne (prévus).** Démarrage refusé en production sans anneau ; photo lisible d'aucun autre compte ; photo
   illisible après suppression et après purge ; GIF, SVG ou HTML déguisé refusé ; plus de 2 Mio refusé ; aucun octet de
   photo dans les journaux.
@@ -6781,3 +6789,28 @@ Décision du porteur : 10/12/2026 ADR-341.
   élargir `staff_*` ; condition : les cinq routes conformes et `RISK2_EXCEPTIONS` vide.
 - **Report.** `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`, `POINTS_OUVERTS.md` (OP-N329). **Références.** ADR-353, ADR-355.
 
+## ADR-357 — Mission K : fonctions DEFINER du numéro et du personnel, identité fournie par l'API
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (revue post-fusion de K, constats m1 et m2 ; OP-N330).
+- **Contexte.** La revue post-fusion de K (`kitty-specs/profil-utilisateur-01M9MNK0/mission-review-report.md`) a relevé
+  deux choix de droits sans ADR. (m1) `customer_phone_apply(operator_id, customer_id, phone)` (`0127`, § 7), choisie au
+  cycle 2 de WP07 : `cashless_app` n'a aucun UPDATE sur `customer_identity` ; le numéro de connexion du festivalier ne
+  change que par cette fonction, pour un seul compte, après la consommation du code contrôlée par l'API. (m2) Les
+  fonctions `staff_*` (`0127`) reçoivent `(p_user_id, p_operator_id)` de l'API (tirés du jeton) et ne les relient à
+  aucune identité de session dans la base ; elles vérifient seulement que la personne est ACTIVE et rattachée à ce
+  prestataire. Leur propriétaire ignore la RLS forcée, comme les `ops_*` (post-roles § 12c).
+- **Décision.** (m1) Droit accepté et consigné : **renforcement** par rapport à un UPDATE direct (une ligne, un numéro,
+  codes CL084 et CL085), sans dette propre. (m2) Limite acceptée et consignée (OP-N330) : la base croit l'API sur
+  l'identité de l'appelant, pour ces fonctions comme pour `customer_phone_apply`.
+- **Risque.** Qui contrôle le processus public ou la connexion `cashless_app` peut lire ou écrire le profil, la photo et
+  les défis de numéro de toute personne ACTIVE du personnel, et rediriger un compte festivalier vers un numéro de son
+  choix ; rien de plus (pas d'autre table, pas d'autre rôle).
+- **Bornes et tests.** EXECUTE à `cashless_app` seul, REVOKE de PUBLIC (`post-roles.sql`, section 24) ; échouent si un
+  autre rôle obtient le droit : `packages/ledger-sql/tests/tests_execute_grants.sql` (liste des fonctions de K) et
+  `tests_user_profile_functions.sql` (droits, `search_path`, personne d'un autre prestataire ou désactivée refusée,
+  numéro déjà pris).
+- **Options écartées.** Lier les fonctions à une identité de session de la base : chantier commun à tous les `ops_*`,
+  sans gain tant que l'API pose elle-même cette identité.
+- **Levée.** Mission à fixer par le porteur, avec les `ops_*` : identité de l'appelant prouvée à la base (jeton vérifié
+  ou rôle par personne). Condition : aucune fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
+- **Report.** `POINTS_OUVERTS.md` (OP-N330), `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`. **Références.** ADR-353 à ADR-356.

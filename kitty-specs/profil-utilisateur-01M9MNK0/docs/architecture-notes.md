@@ -1,6 +1,6 @@
 # Notes d'architecture : mission profil-utilisateur-01M9MNK0
 
-> État : **implémentée, relue (WP01 à WP10 approuvés le 12/12/2026), review terminée, en attente d'accept/merge** ; code dans les lanes `.worktrees/profil-utilisateur-01M9MNK0-lane-{a..j}`, pas encore fusionné dans `feat/profil-utilisateur`. Aucun diagramme dans ce fichier (routage : prose et tableau seuls).
+> État : **mergée dans `main` le 13/12/2026** (PR #66, `37a96ea3c` ; revue post-fusion PASS WITH NOTES, `mission-review-report.md` ; clé des photos resserrée au processus public, ADR-357 et OP-N330). Avant la fusion : **implémentée, relue (WP01 à WP10 approuvés le 12/12/2026), review terminée, en attente d'accept/merge** ; code dans les lanes `.worktrees/profil-utilisateur-01M9MNK0-lane-{a..j}`, pas encore fusionné dans `feat/profil-utilisateur`. Aucun diagramme dans ce fichier (routage : prose et tableau seuls).
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission (réalisés)
 
