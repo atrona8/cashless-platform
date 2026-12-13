@@ -1,6 +1,8 @@
 {
+  "accept_commit": "ef90a70862101fc3899bacfea42ba99edaf80160",
   "acceptance_history": [
     {
+      "accept_commit": "ef90a70862101fc3899bacfea42ba99edaf80160",
       "acceptance_mode": "local",
       "accepted_at": "2026-12-13T01:24:13.690148+00:00",
       "accepted_by": "claude (orchestrateur)",
