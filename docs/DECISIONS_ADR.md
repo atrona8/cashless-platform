@@ -6846,6 +6846,11 @@ Décision du porteur : 10/12/2026 ADR-341.
   de service, `cashless-terminal-admin`, au secret distinct, borné à une liste fermée testée (créer, activer et
   désactiver, poser le PIN à l'activation seulement, retirer le PIN, lire et lever le blocage de force brute) ; faux
   refusé en production. Risque propre : avec ce secret, poser un PIN connu puis ouvrir une session au nom d'un caissier.
+- **Extension (porteur, 13/12/2026, WP06, `DM-01M9RMJG31W4Y0GK06YK2D8HX7`).** Pour retirer le PIN, Keycloak exige
+  l'identifiant de l'authentifiant : `cashless-terminal-admin` lit `GET users/<id>/credentials` (métadonnées, aucun
+  secret), pour cette seule cible, puis le supprime. La liste fermée gagne cette lecture ; `terminal-admin-bounds.spec.ts`
+  la borne à ce chemin. Constaté au même lot : le rôle `manage-users` du compte vaut pour tout le royaume
+  `cashless-terminal` (qui ne contient que les comptes miroirs du personnel) ; la borne est la liste fermée de l'API.
 - **Report.** `POINTS_OUVERTS.md` (OP-N332), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
 
 ## ADR-360 — Mission E : PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct

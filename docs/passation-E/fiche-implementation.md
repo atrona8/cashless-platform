@@ -163,3 +163,10 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   l'`OPERATOR_ADMIN`) : 9 tests de `vendors.spec.ts` et `vendor-sessions.spec.ts` (`/vendors/:id/pin`,
   `/vendors/:id/status` par un `OPERATOR_ADMIN` → 404). **WP12 ou WP13** : libellés des 11 actions d'audit nouvelles
   dans `operator-audit/messages.*.json` (absents après WP01).
+- **WP06** (13/12/2026) : `GET users/<id>/credentials` accepté par le porteur dans la liste fermée de
+  `cashless-terminal-admin` (ADR-359, OP-N332). **WP05** : Keycloak 26.8 exige l'étendue `kc-admin-api` dans le jeton
+  du compte de service : `cashless-staff-admin` doit la recevoir comme `cashless-terminal-admin`. **WP07** : vérifier
+  que `CASHIER_CODE_HMAC_KEY` et `VENDOR_CODE_HMAC_KEY` sont distinctes (`OTHER_KEYS` de `cashier-code.ts`).
+  `tools/keycloak/docker-compose.yml` exige les trois secrets `CASHLESS_TERMINAL_*` : à prévenir avant un `up`.
+- **WP02, refus 1** : une variable de session (`set_config`) n'est jamais une preuve d'autorisation ; toute fonction
+  DEFINER qui reçoit une identité en paramètre vérifie qu'elle appartient au prestataire de la session.

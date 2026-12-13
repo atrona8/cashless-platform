@@ -4911,6 +4911,10 @@ limite s'élargit : pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORG
 Décrit par **ADR-359** (plan de la mission E). Risque : Le secret du compte de service permet de bloquer ou de réinitialiser le PIN de tout le personnel de la plateforme (pas des comptes d'administration de Keycloak). **Bloque la production : non.** Tests qui échouent si la
 limite s'élargit : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. Levée : Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même.
 
+Extension du 13/12/2026 (WP06, décision du porteur `DM-01M9RMJG31W4Y0GK06YK2D8HX7`) : `cashless-terminal-admin` lit aussi
+`GET users/<id>/credentials` (métadonnées, cible unique) pour retirer le PIN ; `manage-users` couvre tout le royaume
+`cashless-terminal`, qui ne contient que les comptes miroirs. Test : `terminal-admin-bounds.spec.ts` (liste fermée).
+
 ### OP-N333 — PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct (13 décembre 2026)
 
 Décrit par **ADR-360** (plan de la mission E). Risque : Le PIN transite par l'API (jamais journalisé ni stocké) ; le *direct grant*, déconseillé par OAuth 2.1, est ouvert dans ce royaume. **Bloque la production : non.** Tests qui échouent si la
