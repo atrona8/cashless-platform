@@ -122,7 +122,8 @@
       "last_transition_at": "2026-12-13T21:25:31.418896+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Retouches hors carte : architecture.spec.ts (importeurs d'axios), external-services/trial/main.ts (refus d'essai non livré du nouveau service) et trial.spec.ts (13 services), test/support/tls.ts (variables du royaume des terminaux dans DEVICE_PRODUCTION, sinon tout test de config en production casse). Écart de convention : TERMINAL_IDENTITY_MODE absente en production refusée (§6), alors que externalMode rend real. Keycloak 26.8.2 exige l'étendue kc-admin-api sur le compte de service (corrigé dans le royaume). Mutations vérifiées : refus du faux, ligne bootstrap, borne de liste fermée. deleteCredential lit d'abord GET users/{id}/credentials (à valider par le porteur). Points: relecture humaine terminal-identity.ts, realm-cashless-terminal.json, config.ts secrets."
+        "Retouches hors carte : architecture.spec.ts (importeurs d'axios), external-services/trial/main.ts (refus d'essai non livré du nouveau service) et trial.spec.ts (13 services), test/support/tls.ts (variables du royaume des terminaux dans DEVICE_PRODUCTION, sinon tout test de config en production casse). Écart de convention : TERMINAL_IDENTITY_MODE absente en production refusée (§6), alors que externalMode rend real. Keycloak 26.8.2 exige l'étendue kc-admin-api sur le compte de service (corrigé dans le royaume). Mutations vérifiées : refus du faux, ligne bootstrap, borne de liste fermée. deleteCredential lit d'abord GET users/{id}/credentials (à valider par le porteur). Points: relecture humaine terminal-identity.ts, realm-cashless-terminal.json, config.ts secrets.",
+        "Review passed: realm, closed-list identity, prod guard, config verified; 196 tests, tsc 0"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
