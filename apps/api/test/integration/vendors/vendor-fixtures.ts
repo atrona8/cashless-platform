@@ -1,6 +1,6 @@
 // Amorçage des suites des vendeurs (mission 5b, lot WP09) : commerçant, participation et point de
 // vente posés directement par le propriétaire ; vendeurs créés par la fonction de la base
-// (`create_vendor`, auteur OPERATOR_ADMIN du prestataire) avec une empreinte calculée par le
+// (`create_vendor`, auteur MERCHANT_ADMIN du commerçant, voir `seedVendor`) avec une empreinte calculée par le
 // hacheur de l'application sous test (même secret). Écritures directes : amorçage seulement.
 import { randomUUID } from 'node:crypto';
 import type { Client } from 'pg';
@@ -57,7 +57,11 @@ export async function seedPos(
   return { merchantId, participationId, posId };
 }
 
-/** Vendeur créé par `create_vendor` ; rend son identifiant. */
+/**
+ * Vendeur créé par `create_vendor`; rend son identifiant. Depuis la mission E (migration 0128),
+ * l'OPERATOR_ADMIN ne crée plus de vendeur : l'auteur `actorId` reçoit, le temps de l'appel,
+ * l'attribution MERCHANT_ADMIN du commerçant (retirée aussitôt, rien ne reste actif).
+ */
 export function seedVendor(
   db: Client,
   input: {
@@ -69,12 +73,30 @@ export function seedVendor(
   },
 ): Promise<string> {
   return asOperator(db, input.operatorId, async () => {
+    const held = await db.query(
+      `SELECT 1 FROM role_assignment WHERE user_id = $1 AND role = 'MERCHANT_ADMIN'
+          AND scope_type = 'MERCHANT' AND scope_id = $2 AND revoked_at IS NULL`,
+      [input.actorId, input.merchantId],
+    );
+    if (held.rowCount === 0)
+      await db.query(
+        `INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
+         VALUES ($1, 'MERCHANT_ADMIN', 'MERCHANT', $2, NULL)`,
+        [input.actorId, input.merchantId],
+      );
     const { rows } = await db.query<{ id: string }>('SELECT create_vendor($1, $2, $3, $4) AS id', [
       input.merchantId,
       input.displayName,
       input.pinHash,
       input.actorId,
     ]);
+    if (held.rowCount === 0)
+      await db.query(
+        `UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = $1
+          WHERE user_id = $1 AND role = 'MERCHANT_ADMIN' AND scope_type = 'MERCHANT'
+            AND scope_id = $2 AND revoked_at IS NULL`,
+        [input.actorId, input.merchantId],
+      );
     return rows[0]!.id;
   });
 }
