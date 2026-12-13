@@ -351,6 +351,12 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   l'`OPERATOR_ADMIN` perd l'attribution de `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN` et la création de commerçants et
   de vendeurs (réduction de droits, Q1). Le détail (actions exactes par niveau, visibilité des personnes d'un niveau
   inférieur, sort des rôles déjà attribués par un `OPERATOR_ADMIN`) se tranche au specify de la mission E.
+  Tranché au specify et au plan de E (13/12/2026) : descendance en lecture, niveau direct en gestion ; rôles hors règle
+  retirés par migration, audités ; désactivation par qui gère tous les rôles de la personne, ou l'`OPERATOR_ADMIN`.
+- Connexion du personnel (mission E, plan du 13/12/2026) : PIN des caissiers et superviseurs dans un royaume Keycloak
+  dédié aux terminaux (ADR-360), session du caissier liée au terminal en base (ADR-361), jeton d'approbation lié à
+  l'action en base (ADR-362) ; portée `EVENT` imposée par l'API (ADR-358) ; compte de service élargi au personnel
+  (ADR-359). Écarts consignés OP-N331 à OP-N335. `OFFLINE_LIMITS_CHANGE` et les réglages `enrollment_*` : mission G.
 - Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)
