@@ -158,3 +158,8 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   médian mesuré sur au moins 50 essais par cas dans le même processus, sous `SKIP_LATENCY` comme les autres tests de
   latence. **Ne modifie jamais `spec.md`, `plan.md` ni `tasks.md`** : l'analyse deviendrait périmée et bloquerait
   les autres lots.
+- **WP02** (13/12/2026) : le CHECK `MERCHANT ⇒ parent_id` est posé par WP14 (E15). `seedVendor` crée le vendeur sous
+  une attribution `MERCHANT_ADMIN` temporaire. Restent rouges, **à reprendre par WP09** (droits retirés exprès à
+  l'`OPERATOR_ADMIN`) : 9 tests de `vendors.spec.ts` et `vendor-sessions.spec.ts` (`/vendors/:id/pin`,
+  `/vendors/:id/status` par un `OPERATOR_ADMIN` → 404). **WP12 ou WP13** : libellés des 11 actions d'audit nouvelles
+  dans `operator-audit/messages.*.json` (absents après WP01).
