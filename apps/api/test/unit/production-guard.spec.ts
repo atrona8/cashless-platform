@@ -22,6 +22,10 @@ import { RealDeviceIdentity } from '../../src/device-identity/real-device-identi
 import { FakeKms } from '../../src/kms/fake-kms';
 import { FakeSealCopy } from '../../src/sealing/fake-seal-copy';
 import { FakeMailSender } from '../../src/operator-settings/mail/fake-mail-sender';
+import {
+  FakeIdentityAccounts,
+  IDENTITY_ACCOUNTS,
+} from '../../src/identity/staff-accounts/identity-accounts';
 import { MAIL_SENDER } from '../../src/operator-settings/mail/mail-sender.port';
 import { createSealCopy } from '../../src/sealing/sealing.module';
 import { FakeOperationProcessor } from '../../src/offline/batches/fake-operation-processor';
@@ -216,6 +220,24 @@ describe('aucun faux en production', () => {
     expect(() => assertProcessIsSafe(processWith(true, MAIL_SENDER, {}) as never)).not.toThrow();
   });
 
+  // ADR-346 : la création des comptes du personnel (FakeIdentityAccounts) est refusée au démarrage en
+  // production ; un port réel (sans `isFake`) passe.
+  it('création des comptes du personnel : la garde de démarrage nomme FakeIdentityAccounts', () => {
+    expect(() =>
+      assertProcessIsSafe(
+        processWith(true, IDENTITY_ACCOUNTS, new FakeIdentityAccounts()) as never,
+      ),
+    ).toThrow(/la création des comptes du personnel est un faux/);
+    expect(() =>
+      assertProcessIsSafe(
+        processWith(false, IDENTITY_ACCOUNTS, new FakeIdentityAccounts()) as never,
+      ),
+    ).not.toThrow();
+    expect(() =>
+      assertProcessIsSafe(processWith(true, IDENTITY_ACCOUNTS, {}) as never),
+    ).not.toThrow();
+  });
+
   it.each([
     ['le service de clés', new FakeKms()],
     ['la copie externe des scellements', new FakeSealCopy()],
@@ -228,6 +250,7 @@ describe('aucun faux en production', () => {
     ['l’envoi des codes, FakeOtpSender', new FakeOtpSender()],
     ['l’envoi des codes, FakeProvider', new FakeWhatsAppProvider()],
     ['l’envoi des e-mails d’essai', new FakeMailSender()],
+    ['la création des comptes du personnel', new FakeIdentityAccounts()],
   ])('garde de démarrage : %s en production fait échouer le démarrage', (name, fake) => {
     expect(() => assertNoFakeInProduction(true, { [name]: fake })).toThrow(new RegExp(name));
     expect(() => assertNoFakeInProduction(false, { [name]: fake })).not.toThrow();
