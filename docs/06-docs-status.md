@@ -63,6 +63,7 @@
 | 08/12/2026 | Mission 14l (cinq langues complètes et listes de choix ; front seul, décision du porteur du 08/12/2026) | Périmètre fonctionnel, back-office : puce « Back-office, cinq langues complètes et listes de choix (mission 14l) » | Oui (« Mission 14l ») |
 | 11/12/2026 | Mission C `guichet-deux-detenteurs-01M9K9KD` (guichet : moyen « Autre », fermeture par moyen, dette « Autre », rapprochement des relevés, photo du reçu chiffrée ; cadrage du porteur du 11/12/2026, plan ADR-351, ADR-352, OP-N324, OP-N325) | Périmètre fonctionnel (guichet) et §8 (héritages de la mission d'hébergement et de la recette) ; commits `e718009ec` (specify), `9f1d530fe` (plan) | Oui (« Mission C », héritage pour l'hébergement et la recette) ; ligne consignée au jalon post-plan du 11/12/2026 |
 | 12/12/2026 | Mission K spécifiée (`profil-utilisateur-01M9MNK0`, 9 décisions) ; contrôle d'âge à la vente sorti de K par le porteur → mission KA consignée | §2.11 Sécurité et données personnelles (K, KA) | Oui (mission K mise à jour, mission KA ajoutée) |
+| 13/12/2026 | Mission E élargie par le porteur : **gestion des utilisateurs selon « qui gère qui »** (chaque administrateur gère les seules personnes de son périmètre, SPEC 2.0 §3.2) ; prochaine mission du back-office | §2.10 Double validation et rôles ; liste des missions (E) | Oui (mission E mise à jour dans `PROMPTS-A-ENVOYER.md`) |
 
 ## Documents globaux
 

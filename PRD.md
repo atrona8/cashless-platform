@@ -340,6 +340,17 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Gestion des personnes et des rôles par portée (plateforme, prestataire, organisateur, événement, commerçant) via
   des routes du back-office ajoutées au contrat, chaque action journalisée ; amorçage du premier
   `PLATFORM_ADMIN` par une commande d'exploitation. (décidé le 08/10/2026, mission 2)
+- **Gestion des utilisateurs selon « qui gère qui »** (mission E élargie, décision du porteur du 13/12/2026). Chaque
+  administrateur gère, depuis le back-office, les personnes qu'il a le droit de gérer, et elles seules :
+  `PLATFORM_ADMIN` → `OPERATOR_ADMIN` ; `OPERATOR_ADMIN` → `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `PERSONALIZER` de son
+  prestataire ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` de ses événements (portée `EVENT` seule), `MERCHANT_ADMIN`
+  de ses commerçants, vendeurs de ses commerçants internes ; `MERCHANT_ADMIN` → autres `MERCHANT_ADMIN` et vendeurs de son
+  commerçant (SPEC 2.0 §3.2 « Qui attribue quoi », ADR-291). Gérer = lister, créer ou inviter, attribuer et retirer un
+  rôle, désactiver et réactiver, renvoyer l'accès (code d'activation, invitation), débloquer ; jamais soi-même, jamais
+  hors de son périmètre (`403`, sans révéler l'existence de la personne). Le code et le contrat s'alignent sur la SPEC :
+  l'`OPERATOR_ADMIN` perd l'attribution de `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN` et la création de commerçants et
+  de vendeurs (réduction de droits, Q1). Le détail (actions exactes par niveau, visibilité des personnes d'un niveau
+  inférieur, sort des rôles déjà attribués par un `OPERATOR_ADMIN`) se tranche au specify de la mission E.
 - Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)
@@ -745,7 +756,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier
-  à affichage unique, attendu par l'écran ORG-12 de la 14f ;
+  à affichage unique, attendu par l'écran ORG-12 de la 14f ; **gestion des utilisateurs selon « qui gère qui »** (§2.10,
+  ajoutée par le porteur le 13/12/2026) ;
 - F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ; **rapprochement de la redevance de la
   plateforme** (lignes `royalty_line` de la 14i, payées hors système, avec le versement `payout` au bénéficiaire
   `PLATFORM` : risque de double paiement, OP-N292, ADR-328) ; **calendrier des versements** (ADR-295 §5 : fin + délai
