@@ -1467,3 +1467,15 @@ GRANT EXECUTE ON FUNCTION staff_profile_get(uuid, uuid),
   customer_phone_apply(uuid, uuid, text)
   TO cashless_app;
 GRANT EXECUTE ON FUNCTION purge_expired_profiles(int) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 26. Mission E, droits du personnel (migration 0128 ; ADR-358, OP-N331 ; interfaces.md § 3).
+-- Rejouable. A FAIRE RELIRE PAR UNE PERSONNE (fonctions DEFINER sur les droits, post-roles.sql).
+-- cashless_app : EXECUTE user_scope_check et user_reactivate SEULEMENT. active_operator_admins
+-- (appui des gardes), retire_out_of_rule_roles et fill_merchant_parents (appelées une fois par la
+-- migration) : à personne.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION user_scope_check(uuid, uuid), user_reactivate(uuid, uuid),
+  active_operator_admins(uuid), retire_out_of_rule_roles(), fill_merchant_parents()
+  FROM PUBLIC, cashless_app;
+GRANT EXECUTE ON FUNCTION user_scope_check(uuid, uuid), user_reactivate(uuid, uuid) TO cashless_app;
