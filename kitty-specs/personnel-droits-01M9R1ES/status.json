@@ -66,7 +66,8 @@
       "notes": [
         "Migration 0128 + post-roles 26 + tests_staff_rights/tests_role_scope_bound. Hors carte : tests_definer_trigger_writers.sql (liste des declencheurs DEFINER, +event_closed_end_staff_roles). Tests existants changes expres (OPERATOR_ADMIN perd les vendeurs) : tests_vendors, tests_11a_rights, tests_payment_rights, tests_vendor_session_key (create_vendor par OPERATOR_ADMIN refuse). CHECK MERCHANT=>parent_id NON pose (point d'arret : casse 2 suites engendrees + >=13 pgTAP + ~28 fixtures Jest). Mutations verifiees (8 + CHECK + grants). Lignes >100 car. restantes dans les tests.",
         "- 2026-12-13T21:10:49Z – claude – shell_pid=8183 – Commit 2 : fixtures hors carte tests_vendors, tests_11a_rights, tests_payment_rights, tests_vendor_session_key (vendeur cree par MERCHANT_ADMIN ou ORGANIZER_ADMIN parent) ; SQL a 100 car.",
-        "- 2026-12-13T21:13:45Z – claude – shell_pid=8183 – Commit 3, hors carte : apps/api/test/integration/vendors/vendor-fixtures.ts (seedVendor : attribution MERCHANT_ADMIN temporaire, retiree aussitot). Scripts tools/demo-data inchanges (passent par seedVendor)."
+        "- 2026-12-13T21:13:45Z – claude – shell_pid=8183 – Commit 3, hors carte : apps/api/test/integration/vendors/vendor-fixtures.ts (seedVendor : attribution MERCHANT_ADMIN temporaire, retiree aussitot). Scripts tools/demo-data inchanges (passent par seedVendor).",
+        "Correctifs relecture 1 : declencheur INVOKER app_user_reactivation_guard (current_user proprietaire + variable), user_reactivate et user_scope_check lies a app.operator_id, FOR SHARE event + verrou advisory (evenement, personne) pour CL092 et CL089, lignes <=100. Mutations verifiees, courses a deux psql verifiees."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
