@@ -39,6 +39,33 @@ Les `IC-xx` renvoient aux préoccupations de `plan.md`. Le fragment OpenAPI corr
   d'`ORGANIZER_ADMIN`, le valideur sur terminal est un `SUPERVISOR` seul (OP-N336) ; compte `cashless-terminal-admin`
   distinct, extension d'ADR-359 ; auteur du retrait par migration = la personne elle-même (R-17) ; le compte de service du royaume ne fait que la liste fermée du 5.
 
+- **E9 — PIN du superviseur (décision du porteur, 13/12/2026, aux tâches, `DM-01M9RHY1R4K37NDP6RW866BXBG`)** : même parcours que le caissier, sans
+  opération nouvelle. `resendCashierAccess` émet le code pour une personne qui a un rôle `CASHIER` **ou** `SUPERVISOR`
+  actif sur un événement de l'organisateur ; `activateCashier` active l'une ou l'autre ; `DeviceConfig.cashiers` liste
+  les caissiers **et** les superviseurs de l'événement du terminal, avec un champ `role` (`CASHIER` | `SUPERVISOR`) ;
+  descriptions du contrat élargies (rétrocompatible, WP01). Mêmes règles : 5 essais, 72 h, usage unique, PIN fort,
+  compte miroir créé au premier code (WP03, WP07, WP08). `createStaffSession` reste réservé au rôle `CASHIER`.
+- **E10 — `X-Staff-Authorization` (orchestrateur, application du plan)** : après E, un jeton présenté dans cet en-tête
+  n'est accepté que s'il est émis par le royaume `cashless-terminal` (client `cashless-terminal-session`) **et** que
+  `staff_session_check(jti, terminal appelant)` rend la personne. Plus aucun jeton du royaume `cashless` dans cet
+  en-tête, sans période de double acceptation ; les tests existants qui en forgeaient changent exprès (nommés dans la
+  note de WP08). Vérification du jeton : `verifyStaffSession` dans `oidc-verifier.ts` (WP10), consommée par WP08.
+- **E11 — `staff_session` a une clé `uuid`** : colonne `id uuid PK DEFAULT gen_random_uuid()`, `jti text UNIQUE NOT
+  NULL` (data-model 1.4 ajusté), pour que la réplication vers la passerelle (`edge_reference_change.entity_id uuid`)
+  porte `id` ; `entity_kind` gagne `STAFF_SESSION` (WP11). Pas de `md5(jti)::uuid`.
+- **E12 — Noms et emplacements** : rôle de maintenance = `cashless_maint` (nom du code ; « `cashless_maintenance` » du
+  §3 est une coquille) ; `TerminalIdentity` et son module Nest dans `apps/api/src/identity/staff-accounts/`
+  (`terminal-identity.ts`, `terminal-identity.module.ts`, WP06), importé par WP05, WP07, WP08, WP10 ; `canDisable`
+  fonction pure dans `role-rules.ts` (WP04), utilisée par WP05 ; copie du catalogue des réglages du back-office :
+  WP01 (et non WP13).
+- **E13 — `setBy` du catalogue** : `vendor_pin_mode` est réglé par l'organisateur (événement) et le `MERCHANT_ADMIN`
+  (participation), sans double validation (research R-24, conforme à la SPEC) : WP01 élargit le type `setBy` au
+  `MERCHANT_ADMIN` pour cette seule clé, avec un test qui échoue si une autre clé le reçoit. Pas de réglage
+  `staff_session_max_minutes` : 12 h est une constante du code (plan.md l. 172 corrigé).
+- **E14 — Émetteur du royaume des terminaux à la passerelle** : la passerelle vérifie le jeton de session contre
+  l'émetteur et le JWKS du royaume `cashless-terminal` (variables de la passerelle, WP11), puis la liaison
+  `edge_staff_session`.
+
 ## 1. Contrat : opérations
 
 Toutes `x-process: public` sauf mention ; erreurs habituelles `400`, `401`, `403`, `404`, `422 VALIDATION_FAILED`,
@@ -213,7 +240,7 @@ Compléments :
 ## 3. Fonctions SQL (`M/0128`)
 
 Toutes `SECURITY DEFINER`, `SET search_path = public, pg_temp`, `REVOKE ALL ... FROM PUBLIC`. `A` = `GRANT EXECUTE` à
-`cashless_app`, `P` = à `cashless_pin` (processus `vendor-pin`), `M` = à `cashless_maintenance`. Aucune ne prend d'identité
+`cashless_app`, `P` = à `cashless_pin` (processus `vendor-pin`), `M` = à `cashless_maint`. Aucune ne prend d'identité
 d'appelant sans la recouper avec `app.operator_id` ; celles qui prennent `p_actor` le **revérifient** en base
 (renforcement, modèle `vendor_admin_allowed`).
 

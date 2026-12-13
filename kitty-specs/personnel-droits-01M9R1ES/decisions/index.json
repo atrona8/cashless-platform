@@ -363,6 +363,30 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-13T20:36:28.548619Z",
+      "decision_id": "01M9RHY1R4K37NDP6RW866BXBG",
+      "final_answer": "Meme parcours que le caissier (resendCashierAccess, activateCashier, DeviceConfig.cashiers avec role)",
+      "input_key": "supervisor_pin",
+      "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",
+      "mission_slug": "personnel-droits-01M9R1ES",
+      "opened_by": "cli",
+      "options": [
+        "Meme parcours que le caissier (resendCashierAccess, activateCashier, DeviceConfig.cashiers avec role)",
+        "Operations dediees au superviseur",
+        "Reporter a une autre mission"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "PIN du superviseur : comment le SUPERVISOR obtient-il son PIN du royaume cashless-terminal ?",
+      "rationale": "Decision du porteur du 13/12/2026 aux taches : aucune operation nouvelle, interfaces.md E9",
+      "resolved_at": "2026-12-13T20:36:47.836500Z",
+      "resolved_by": "porteur",
+      "slot_key": "plan.identity.supervisor-pin",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",

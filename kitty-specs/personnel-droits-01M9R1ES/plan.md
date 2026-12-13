@@ -169,7 +169,7 @@ apps/api/src/
 ├── vendors/                                 # activateVendor, changeVendorPin, unlockVendor, PIN tiré par le serveur
 ├── approval/onsite/                         # createApprovalToken, vérification par liaison en base
 ├── organization/tenant/                     # createMerchant : ORGANIZER_ADMIN seul, parent_id
-└── configuration/settings-catalog.ts        # vendor_pin_mode, cashier_access_method, staff_session_max_minutes
+└── configuration/settings-catalog.ts        # vendor_pin_mode, cashier_access_method (12 h : constante, E13)
 apps/gateway/src/staff/                      # liaison terminal (edge_staff_session)
 apps/back-office/src/features/staff/         # liste, fiche, actions selon manageable ; role-scope.ts retiré
 apps/back-office/src/features/cashier-access/# ORG-12 complet

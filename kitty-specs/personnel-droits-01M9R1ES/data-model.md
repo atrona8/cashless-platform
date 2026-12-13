@@ -63,7 +63,8 @@ terminal existant (`pin-attempt-lock.ts`, 429) reste en plus.
 
 | Colonne | Type | Règle |
 |---|---|---|
-| `jti` | `text PK` | identifiant du jeton Keycloak de la session |
+| `id` | `uuid PK DEFAULT gen_random_uuid()` | clé répliquée vers la passerelle (`interfaces.md` E11) |
+| `jti` | `text UNIQUE NOT NULL` | identifiant du jeton Keycloak de la session |
 | `operator_id` | `uuid NOT NULL` | RLS |
 | `user_id` | `uuid NOT NULL REFERENCES app_user(id)` | le caissier |
 | `device_id` | `uuid NOT NULL REFERENCES device(id)` | le seul terminal qui peut présenter ce jeton |
