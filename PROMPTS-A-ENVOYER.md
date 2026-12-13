@@ -2105,6 +2105,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > porteur) ; relecture humaine du coffre de la photo (`apps/api/src/profile/`). **Écart accepté le 13/12/2026
 > (ADR-356, OP-N329)** : cinq routes du personnel hors de la garde RISK-2 ; mission à fixer par le porteur pour des
 > fonctions dédiées sous la transaction de la plateforme, jusqu'à vider `RISK2_EXCEPTIONS`.
+> **Revue post-fusion de K (13/12/2026, ADR-357, OP-N330)** : les fonctions `staff_*` et `customer_phone_apply`
+> reçoivent l'identité de l'appelant de l'API ; à lever avec les `ops_*` (identité prouvée à la base). Clé des photos
+> resserrée au processus public (ADR-354, garde `profile-keyring-scope.spec.ts`).
 
 > **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions
 > es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule

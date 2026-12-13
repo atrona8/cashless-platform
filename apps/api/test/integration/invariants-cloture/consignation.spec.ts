@@ -212,8 +212,8 @@ describe('consignation de la mission 12b-1', () => {
     // OP-N321 : démo PSP réels (PR #56, ADR-345) ; OP-N322 : comptes du personnel créés par le back-office (ADR-346) ;
     // OP-N323 : identifiants PSP saisis dans le back-office (ADR-348).
     // Mission C : OP-N324, OP-N325 (ADR-351, ADR-352). Mission K : OP-N326 à OP-N328 (ADR-353 à ADR-355),
-    // OP-N329 (ADR-356).
-    expect(rows.filter((r) => Number(r.slice(4)) > 329)).toEqual([]);
+    // OP-N329 (ADR-356), OP-N330 (revue post-fusion, ADR-357).
+    expect(rows.filter((r) => Number(r.slice(4)) > 330)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {

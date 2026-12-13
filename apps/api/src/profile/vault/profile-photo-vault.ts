@@ -7,8 +7,8 @@
 // d'erreur ne cite le clair, la clé, le `kid` ni une taille. À faire relire par une personne
 // (cryptographie).
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { Global, Inject, Injectable, Module } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../../config/config';
+import { Global, Module } from '@nestjs/common';
+import { profileKeyringSettings } from '../../config/config';
 
 const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
@@ -49,12 +49,17 @@ const aad = (owner: PhotoOwner): Buffer =>
     'utf8',
   );
 
-@Injectable()
+/** Anneau de la photo, lu par `profileKeyringSettings` (processus public seul). */
+export interface ProfileKeyring {
+  profileKeyring: ReadonlyMap<string, Buffer>;
+  profileActiveKid: string;
+}
+
 export class ProfilePhotoVault {
   readonly #keys: ReadonlyMap<string, Buffer>;
   readonly #activeKid: string;
 
-  constructor(@Inject(APP_CONFIG) config: Pick<AppConfig, 'profileKeyring' | 'profileActiveKid'>) {
+  constructor(config: ProfileKeyring) {
     const keys = new Map<string, Buffer>();
     for (const [kid, key] of config.profileKeyring) {
       if (!KID.test(kid) || key.length !== KEY_LENGTH)
@@ -108,7 +113,18 @@ export class ProfilePhotoVault {
   }
 }
 
-/** Fourni au seul processus public (`app.module.ts`) : `maintenance` n'a pas l'anneau. */
+/**
+ * Fourni au seul processus public (`app.module.ts`) : il lit et exige l'anneau à sa création (refus de démarrer en
+ * production sans lui). `loadConfig` ne le lit pas : les autres processus ne le reçoivent pas (OP-N326, M2).
+ */
 @Global()
-@Module({ providers: [ProfilePhotoVault], exports: [ProfilePhotoVault] })
+@Module({
+  providers: [
+    {
+      provide: ProfilePhotoVault,
+      useFactory: () => new ProfilePhotoVault(profileKeyringSettings()),
+    },
+  ],
+  exports: [ProfilePhotoVault],
+})
 export class ProfileVaultModule {}

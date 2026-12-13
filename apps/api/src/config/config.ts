@@ -168,13 +168,6 @@ export interface AppConfig {
   smtpKeyring: ReadonlyMap<string, Buffer>;
   /** `kid` de l'anneau qui scelle les nouveaux mots de passe SMTP (`SMTP_ACTIVE_KID`). */
   smtpActiveKid: string;
-  /**
-   * Anneau de clés de la photo du profil (`PROFILE_KEYRING`, même forme que `SMTP_KEYRING`).
-   * Écart de sécurité accepté par le porteur (OP-N326, au lieu du KMS). Jamais journalisé.
-   */
-  profileKeyring: ReadonlyMap<string, Buffer>;
-  /** `kid` de l'anneau qui scelle les nouvelles photos (`PROFILE_ACTIVE_KID`). */
-  profileActiveKid: string;
   /** Envoi SMTP réel de l'e-mail d'essai (`MAIL_SMTP_REAL === '1'`) ; sinon aucun envoi (WP05). */
   mailSmtpReal: boolean;
   /**
@@ -947,11 +940,16 @@ function smtpKeyring(
  * Anneau de clés de la photo du profil (`PROFILE_KEYRING`, `PROFILE_ACTIVE_KID`) : mêmes règles que l'anneau SMTP
  * (décodage strict, 32 octets, production obligatoire, clé de test refusée). Dupliqué de `smtpKeyring`, non
  * factorisé : les messages d'erreur des autres anneaux sont figés par des tests.
+ *
+ * Hors de `loadConfig` (revue post-fusion de K, M2) : OP-N326 n'accepte l'anneau que dans le processus public.
+ * Seul `ProfileVaultModule`, importé par `AppModule` (processus public), l'appelle ; les autres processus ne le
+ * lisent ni ne l'exigent. Garde : `test/unit/profile/vault/profile-keyring-scope.spec.ts`.
  */
-function profileKeyring(
-  env: NodeJS.ProcessEnv,
-  production: boolean,
-): { profileKeyring: ReadonlyMap<string, Buffer>; profileActiveKid: string } {
+export function profileKeyringSettings(env: NodeJS.ProcessEnv = process.env): {
+  profileKeyring: ReadonlyMap<string, Buffer>;
+  profileActiveKid: string;
+} {
+  const production = nodeEnv(env.NODE_ENV) === 'production';
   const raw = env.PROFILE_KEYRING;
   const ring = new Map<string, Buffer>();
   if (!raw) {
@@ -1651,7 +1649,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pinDatabaseUrl: tagUrl('DATABASE_URL_PIN'),
     ...ibanKeyring(env, production),
     ...smtpKeyring(env, production),
-    ...profileKeyring(env, production),
     mailSmtpReal: env.MAIL_SMTP_REAL === '1',
     ...externalServiceSettings(env, production),
   };

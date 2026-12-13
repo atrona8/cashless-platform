@@ -311,6 +311,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N327 | Mission K : **avis écrit du juriste** sur le profil (loi sénégalaise 2008-12, CDP) : sexe et photo, mineurs (aucune condition d'âge à la création), finalité de la ville et du quartier, durée de 395 jours (ADR-353) | Non | **Oui** | Porteur et juriste : avis écrit avant la production |
 | OP-N328 | Mission K : **anonymisation du compte festivalier** (numéro, historique nominatif) à l'échéance de `rules.retention_days` : lacune antérieure à K, rendue visible par elle ; K n'anonymise que les champs du profil et laisse le téléphone au compte (ADR-353) | Non | **Oui** (données personnelles conservées sans fin) | Mission à fixer par le porteur ; test : anonymisation du numéro et de l'historique nominatif à l'échéance |
 | OP-N329 | Mission K : **cinq routes du personnel hors de la garde d'idempotence RISK-2** (enregistrement d'idempotence hors de la transaction métier), écart accepté par le porteur le 13/12/2026 (ADR-356) | Non | Non | Mission à fixer par le porteur ; test : `RISK2_EXCEPTIONS` (liste fermée de 5) dans `idempotency-guard.spec.ts`, vide à la levée |
+| OP-N330 | Mission K : **fonctions DEFINER du personnel (`staff_*`) et `customer_phone_apply` : la base croit l'API sur l'identité de l'appelant** (limite héritée des `ops_*`), consignée à la revue post-fusion le 13/12/2026 (ADR-357) | Non | Non | Mission à fixer par le porteur, avec les `ops_*` ; tests : `tests_execute_grants.sql`, `tests_user_profile_functions.sql` (EXECUTE à `cashless_app` seul) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4854,6 +4855,9 @@ l'enveloppe d'un autre compte, aucun octet de photo dans les journaux. Bloque la
 Raison de l'écart (règle 3) : aucun KMS réel avant la mission d'hébergement, et un stockage externe ajouterait un service
 que la production fermée ne peut pas essayer ; S3 en Object Lock ne permet pas la suppression exigée.
 Fichiers à faire relire par une personne : le coffre de la photo (`apps/api/src/profile/`), configuration de l'anneau.
+**Portée resserrée le 13/12/2026** (revue post-fusion, constat M2) : l'anneau n'est lu et exigé que par le processus
+public (`profileKeyringSettings`, `ProfileVaultModule`), plus par `loadConfig` ; garde
+`apps/api/test/unit/profile/vault/profile-keyring-scope.spec.ts`.
 
 ### OP-N327 — Avis du juriste sur le profil (12 décembre 2026)
 
@@ -4880,3 +4884,13 @@ nature, code de téléphone limité). **Bloque la production : non.** Test : `RI
 `apps/api/test/unit/idempotency-guard.spec.ts` (liste fermée de 5, échoue si elle grandit). Levée : mission à fixer
 par le porteur (fonctions dédiées sous la transaction de la plateforme) ; condition : liste vide.
 
+### OP-N330 — Identité de l'appelant fournie par l'API aux fonctions DEFINER de K (13 décembre 2026)
+
+Décrit par **ADR-357** (revue post-fusion de K, constats m1 et m2). Les fonctions `staff_*` et `customer_phone_apply`
+(`0127`) reçoivent l'identité de l'appelant de l'API, sans preuve dans la base ; leur propriétaire ignore la RLS forcée,
+comme les `ops_*` (post-roles § 12c). Risque : qui contrôle le processus public ou la connexion `cashless_app` lit ou
+écrit le profil et la photo de toute personne ACTIVE du personnel, et peut rediriger un compte festivalier vers un autre
+numéro. **Bloque la production : non** (même limite que les `ops_*`, déjà acceptée). Tests qui échouent si la limite
+s'élargit : `packages/ledger-sql/tests/tests_execute_grants.sql` et `tests_user_profile_functions.sql` (EXECUTE à
+`cashless_app` seul, `search_path` fixé). Levée : mission à fixer par le porteur, avec les `ops_*` ; condition : aucune
+fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
