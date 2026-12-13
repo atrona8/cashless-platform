@@ -3,6 +3,8 @@
 // (chemin `/organizers/{organizer_id}/psp-secrets`, ADR-348), leurs opérations et leurs deux schémas chacun, puis
 // `getOperatorDeskDebt` (ADR-350, chemin seul). Ce n'est pas une suite de tests. Chaque ajout retiré doit exister : s'il manque, l'aide
 // lève une erreur. Ajout le plus récent : appliqué avant `withoutMissionW`.
+import { withoutMissionK } from './mission-k-strip';
+
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
 
@@ -24,7 +26,8 @@ export const STAFF_ACCOUNTS_SCHEMAS = [
 ] as const;
 
 export function withoutStaffAccounts(spec: Obj): Obj {
-  const copy = structuredClone(spec);
+  // Mission K (ADR-353 à 355) : ajout le plus récent, retiré en premier.
+  const copy = structuredClone(withoutMissionK(spec));
   const paths = copy.paths as Obj;
   const found: string[] = [];
   for (const path of STAFF_ACCOUNTS_PATHS) {

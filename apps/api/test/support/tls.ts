@@ -177,6 +177,8 @@ export const DEVICE_PRODUCTION = {
   IBAN_ACTIVE_KID: 'k1',
   SMTP_KEYRING: `k1:${Buffer.alloc(32, 0x09).toString('base64')}`,
   SMTP_ACTIVE_KID: 'k1',
+  PROFILE_KEYRING: `k1:${Buffer.alloc(32, 0x0a).toString('base64')}`,
+  PROFILE_ACTIVE_KID: 'k1',
   CLOCK_TOLERANCE_SECONDS: '120',
   DEVICE_REQUEST_AUTHORITIES: 'api.cashless.example',
 };

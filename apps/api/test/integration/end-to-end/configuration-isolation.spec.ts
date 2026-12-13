@@ -14,6 +14,7 @@ import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
+import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import { MISSION_9B_OPERATIONS } from '../../support/mission-9b-operations';
 import { withOwner } from '../../support/db';
@@ -62,6 +63,8 @@ function missionRoutes(): Route[] {
       .filter(
         (method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId),
       )
+      // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
+      .filter((method) => !MISSION_K_OPERATIONS.includes(operations[method]!.operationId))
       .map((method) => ({ method, path, operationId: operations[method]!.operationId })),
   );
 }

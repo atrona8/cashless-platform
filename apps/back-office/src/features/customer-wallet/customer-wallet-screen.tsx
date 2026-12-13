@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { ErrorBanner } from '@/components/error-banner';
 import { ObjectLabel } from '@/components/object-label';
@@ -15,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Uv } from '@/components/uv';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
-import { useCommonT, useT } from '@/lib/i18n';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { CUSTOMER_WALLET_MESSAGES, enumLabel } from './messages';
 import { WalletPanel } from './wallet-panel';
 
@@ -36,6 +37,7 @@ export function CustomerWalletScreen() {
 function Screen() {
   const t = useT(CUSTOMER_WALLET_MESSAGES);
   const tc = useCommonT();
+  const locale = useLocale();
   const [phone, setPhone] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [wait, setWait] = useState(0);
@@ -126,6 +128,15 @@ function Screen() {
                 <span className="text-ink2">{t('masked')} : </span>
                 <span className="font-mono font-semibold">{result.masked_phone}</span>
               </p>
+              {result.customer_id ? (
+                // E13 : fiche d'assistance, seulement si l'API rend l'identifiant (OPERATOR_ADMIN).
+                <Link
+                  className="mt-2 inline-block text-sm font-medium underline"
+                  href={`/${locale}/profiles/customer/${encodeURIComponent(result.customer_id)}`}
+                >
+                  {t('profile.open')}
+                </Link>
+              ) : null}
               <h3 className="mt-4 text-sm font-semibold">{t('wallets')}</h3>
               {result.wallets.length === 0 ? (
                 <p className="text-sm text-ink2">{t('noWallets')}</p>

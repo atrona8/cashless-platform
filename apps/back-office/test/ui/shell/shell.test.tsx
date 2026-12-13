@@ -207,10 +207,10 @@ describe('sélecteur d’événement', () => {
   it('absent hors d’une route à [eventId]', () => {
     renderWithShell(<Shell>x</Shell>, { roles: ['ORGANIZER_ADMIN'] });
     expect(screen.queryByLabelText('Choisir un événement')).toBeNull();
-    // La cloche (COM-08) lit son compteur ; le sélecteur, lui, ne lit aucun événement.
-    expect(mockGet.mock.calls.filter(([op]) => op !== 'getStaffNotificationUnreadCount')).toEqual(
-      [],
-    );
+    // La cloche (COM-08) lit son compteur et l'invitation au profil (mission K) lit le profil de la
+    // personne ; le sélecteur, lui, ne lit aucun événement.
+    const shellReads = new Set(['getStaffNotificationUnreadCount', 'getMyStaffUserProfile']);
+    expect(mockGet.mock.calls.filter(([op]) => !shellReads.has(op))).toEqual([]);
   });
 
   it('liste, étape en mot, nom dans le groupe et le fil d’Ariane ; choisir remplace l’identifiant', async () => {

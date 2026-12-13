@@ -1,0 +1,19 @@
+{
+  "title": "Public de l’événement",
+  "subtitle": "Répartition par tranche d’âge et par sexe, d’après les profils renseignés par les festivaliers.",
+  "back": "Retour à l’événement",
+  "reference": "Âge calculé au {date}.",
+  "masked.note": "Les cases de moins de {n} personnes sont masquées. Aucun total n’est affiché.",
+  "masked.cell": "< {n}",
+  "table.caption": "Public par tranche d’âge et par sexe",
+  "col.band": "Tranche d’âge",
+  "band.UNDER_18": "Moins de 18 ans",
+  "band.18_24": "18 à 24 ans",
+  "band.25_34": "25 à 34 ans",
+  "band.35_44": "35 à 44 ans",
+  "band.45_54": "45 à 54 ans",
+  "band.55_PLUS": "55 ans et plus",
+  "sex.FEMALE": "Femmes",
+  "sex.MALE": "Hommes",
+  "sex.UNDISCLOSED": "Non précisé"
+}

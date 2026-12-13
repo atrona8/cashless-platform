@@ -29,5 +29,7 @@
   "action.OPERATOR_SMS_ACCOUNT_ACTIVATED": "Account SMS attivato",
   "action.OPERATOR_SMS_ACCOUNT_DEACTIVATED": "Account SMS disattivato",
   "action.OPERATOR_SMS_TEST_SENT": "Prova dell'account SMS inviata",
-  "action.CASHIER_ACCESS_CODE_ISSUED": "Codice di attivazione di un cassiere emesso"
+  "action.CASHIER_ACCESS_CODE_ISSUED": "Codice di attivazione di un cassiere emesso",
+  "action.PROFILE_VIEWED": "Profilo consultato",
+  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata"
 }

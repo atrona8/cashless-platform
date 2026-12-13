@@ -345,15 +345,24 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   (décidé par le porteur du projet le 08/10/2026)
 
 ### 2.11 Sécurité et données personnelles (§13)
-- **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K) : un utilisateur a un profil avec date de
-  naissance, sexe, numéro de téléphone (vérifié) et photo facultative ; liste à compléter par le porteur. **Contradiction
-  avec la SPEC 2.0 §13.5** (minimisation : un compte n'a qu'un numéro vérifié), qui prime : ADR à écrire avant le code.
-  **Tranché le 02/12/2026** : festivaliers et personnel ; date de naissance pour le contrôle d'âge (vente d'alcool),
-  les statistiques anonymisées et l'information ; téléphone vérifié, date de naissance et sexe obligatoires, photo
-  facultative ; adresse ajoutée (obligatoire ou non, format et finalité à trancher) ; le bracelet anonyme reste sans
-  donnée personnelle. Reste à trancher : la suite de la liste ; finalité de chaque champ ; champs obligatoires ; qui
-  lit le profil ; stockage chiffré et effacement de la photo ; conservation (`rules.retention_days`, OP-N12). Avis du
-  juriste (données personnelles) avant la production.
+- **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K, spécifiée le 12/12/2026) : festivaliers
+  avec un compte et personnel ont un profil : date de naissance, sexe (Femme, Homme, Ne souhaite pas répondre) et
+  téléphone vérifié par code à usage unique (personnel compris) **obligatoires** ; ville et quartier, photo
+  **facultatifs**. Finalités : information de l'utilisateur, statistiques anonymisées des organisateurs, contrôle d'âge
+  (mission KA). Profil demandé à chaque connexion, **non bloquant**. Lecture nominative : l'utilisateur, OPERATOR_ADMIN
+  de son prestataire, PLATFORM_ADMIN avec un prestataire désigné ; chaque lecture par un tiers journalisée ; aucun
+  autre rôle. Organisateurs : agrégats par tranche d'âge et sexe pour leur événement, cases de moins de 5 personnes
+  masquées. Photo chiffrée, supprimable à tout moment ; anonymisation à `rules.retention_days` (OP-N12). Aucune
+  condition d'âge à la création du compte dans cette version. **Amende la SPEC 2.0 §13.5** (minimisation) : ADR avant
+  le code ; **avis écrit du juriste avant la production** (loi 2008-12, CDP). Le bracelet anonyme reste sans donnée
+  personnelle.
+  Décisions écrites : **ADR-353** (champs, finalités, purge, code à usage unique), **ADR-354** (photo chiffrée en base,
+  écart accepté **OP-N326**), **ADR-355** (lecture nominative, statistiques) ; **OP-N327** (avis du juriste, bloque la
+  production), **OP-N328** (anonymisation du compte, lacune antérieure, bloque la production) ; **ADR-356** et
+  **OP-N329** (cinq routes du personnel hors de la garde d'idempotence RISK-2, écart accepté le 13/12/2026).
+- **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
+  catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
+  terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.
 - RLS par prestataire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.
 - Durcissement serveur de la mission 11a : droits de `cashless_app` réduits (aucun droit de table ou
   de colonne ajouté, un seul `EXECUTE` nouveau hors lots : `advance_app_attest_counter`, OP-N152),

@@ -75,6 +75,14 @@ function EventDetailBody({ eventId }: { eventId: string }) {
       icon: 'smartphone',
     });
 
+  if (can('getEventAudienceStats'))
+    links.push({
+      key: 'aud',
+      href: `/${locale}/events/${encodeURIComponent(ev.event_id)}/audience`,
+      label: t('links.audience'),
+      icon: 'users',
+    });
+
   const dateCell = (iso: string | null) =>
     iso ? <DateTime iso={iso} timeZone={ev.timezone} /> : t('detail.noDate');
 

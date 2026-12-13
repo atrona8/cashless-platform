@@ -24,5 +24,7 @@
   "scope.OPERATOR": "prestador",
   "scope.ORGANIZER": "organizador",
   "scope.EVENT": "evento",
-  "scope.MERCHANT": "comerciante"
+  "scope.MERCHANT": "comerciante",
+  "profile.link": "Meu perfil",
+  "profile.linkHint": "Data de nascimento, sexo, cidade, foto e número verificado: nunca obrigatórios."
 }

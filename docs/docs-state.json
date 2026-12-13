@@ -238,14 +238,21 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": false,
       "spec_index_a_jour": true
+    },
+    "profil-utilisateur-01M9MNK0": {
+      "statut": "implémentée, relue (WP01 à WP10 approuvés le 12/12/2026), review terminée, en attente d'accept/merge, non mergée ; code dans les lanes a à j",
+      "verifie_le": "2026-12-12T18:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {
-    "date": "2026-12-11T12:00:00Z",
-    "declencheur": "jalon plan finalisé de la mission C (guichet-deux-detenteurs-01M9K9KD)",
-    "dossiers_kitty_specs": 34,
-    "cles_missions": 34,
-    "resultat": "Addendum post-plan appliqué : docs locaux et diagramme créés, 01, 02, 04, 05, 07 et 09 complétés (03 et 08 non touchés), spec-index.json (32 entrées), ligne de journal et tableaux de 06. Autres missions non réinterrogées.",
-    "reste_a_faire": "Rattrapage de la prose des documents globaux 01, 02, 04, 05, 07, 09 et des lignes de 06 pour les 12 missions désormais dans main (statut « non mergée » encore écrit) : audit périodique ou passe dédiée."
+    "date": "2026-12-12T18:00:00Z",
+    "declencheur": "jalon review terminée de la mission K (profil-utilisateur-01M9MNK0)",
+    "dossiers_kitty_specs": 35,
+    "cles_missions": 35,
+    "resultat": "Addendum post-review appliqué : docs locaux recalés sur les lanes a à j (16 écarts), diagramme regénéré, 01, 02, 04, 05, 07 et 09 recalés (03 et 08 non touchés), spec-index.json, ligne de journal de 06. Autres missions non réinterrogées.",
+    "reste_a_faire": "Rattrapage de la prose des documents globaux 01, 02, 04, 05, 07, 09 et des lignes de 06 pour les 12 missions désormais dans main (statut « non mergée » encore écrit) : audit périodique ou passe dédiée. Mission K : accept, consolidation, reports de la lane a (PRD, PROMPTS, ADR, points ouverts), dettes d'idempotence et de RLS de la purge à consigner."
   }
 }

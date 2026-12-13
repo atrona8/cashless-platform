@@ -1,12 +1,13 @@
 'use client';
 // Mon compte (COM-07) : profil déjà chargé par la coque, aucune lecture nouvelle. Les changements de mot de passe,
 // de double authentification et de sessions se font sur le serveur d'identité : on y renvoie, rien n'est saisi ici.
+import Link from 'next/link';
 import { Inject, MARK } from '@/features/coherence/inject';
 import { ObjectLabel } from '@/components/object-label';
 import type { ObjectType } from '@/lib/names/types';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useT } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { enumLabel } from '@/features/staff/messages';
 import type { ThemePreference } from '@/lib/theme';
@@ -26,7 +27,8 @@ export function AccountScreen({
   theme?: ThemePreference;
 }) {
   const t = useT(ACCOUNT_MESSAGES);
-  const { profile } = useStaff();
+  const locale = useLocale();
+  const { profile, can } = useStaff();
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
@@ -82,6 +84,19 @@ export function AccountScreen({
             )}
           </CardContent>
         </Card>
+        {can('getMyStaffUserProfile') ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('profile.link')}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2 text-sm">
+              <p className="text-ink2">{t('profile.linkHint')}</p>
+              <Link className="font-medium text-ink underline" href={`/${locale}/account/profile`}>
+                {t('profile.link')}
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
         <ThemeSetting initial={theme} />
         <Card>
           <CardHeader>

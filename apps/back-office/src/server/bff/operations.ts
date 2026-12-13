@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 177 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 193 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -23,7 +23,7 @@ export interface BffOperation {
   write?: true;
   /** Corps de la requête (POST) : `json` par défaut (≤ 16 Kio), `csv` (≤ 1 Mio), `none` (aucun). */
   body?: 'json' | 'csv' | 'none';
-  /** Plafond du corps JSON propre à l'opération (octets) ; absent : 16 Kio. Seule `importDeviceJournal` en a un. */
+  /** Plafond du corps JSON propre à l'opération (octets) ; absent : 16 Kio. `importDeviceJournal` (256 Kio) et les deux dépôts de photo du profil (3 Mio, mission K) en ont un. */
   maxBodyBytes?: number;
   /** Paramètres de chemin entiers stricts (chiffres seuls, sans signe ni zéro de tête), bornes incluses. */
   intParams?: Record<string, { min: number; max: number }>;
@@ -613,6 +613,38 @@ export const BFF_OPERATIONS = {
     ['operator_id', 'user_id'],
     'none',
   ),
+  // Mission K, profil de l'utilisateur : 16 opérations (les 7 du festivalier `/me/*` ne sont pas relayées).
+  // Aucune donnée du profil dans une URL : seuls des identifiants opaques en chemin ; `log.ts` n'a aucun champ corps.
+  getMyStaffUserProfile: get('/staff/me/profile', []),
+  putMyStaffUserProfile: postAs('PUT', '/staff/me/profile', []),
+  // Corps : `{ media_type, data_base64 }` (≤ 2 Mio d'image, donc ≤ 3 Mio en base64) ; jamais journalisé ni mis en cache.
+  putMyStaffProfilePhoto: {
+    ...postAs('PUT', '/staff/me/profile/photo', []),
+    maxBodyBytes: 3_145_728,
+  },
+  getMyStaffProfilePhoto: get('/staff/me/profile/photo', []),
+  deleteMyStaffProfilePhoto: postAs('DELETE', '/staff/me/profile/photo', [], 'none'),
+  requestStaffPhoneVerification: post('/staff/me/phone-verification', []),
+  confirmStaffPhoneVerification: post('/staff/me/phone-verification/confirm', []),
+  // Lectures nominatives par le support : chaque lecture est journalisée par l'API (PROFILE_VIEWED).
+  getCustomerUserProfile: get('/customers/{customer_id}/profile', ['customer_id']),
+  getCustomerUserProfilePhoto: get('/customers/{customer_id}/profile/photo', ['customer_id']),
+  getStaffUserProfile: get('/users/{user_id}/profile', ['user_id']),
+  getStaffUserProfilePhoto: get('/users/{user_id}/profile/photo', ['user_id']),
+  getOperatorCustomerUserProfile: get(`${OP}/customers/{customer_id}/profile`, [
+    'operator_id',
+    'customer_id',
+  ]),
+  getOperatorCustomerUserProfilePhoto: get(`${OP}/customers/{customer_id}/profile/photo`, [
+    'operator_id',
+    'customer_id',
+  ]),
+  getOperatorStaffUserProfile: get(`${OP}/users/{user_id}/profile`, ['operator_id', 'user_id']),
+  getOperatorStaffUserProfilePhoto: get(`${OP}/users/{user_id}/profile/photo`, [
+    'operator_id',
+    'user_id',
+  ]),
+  getEventAudienceStats: get('/events/{event_id}/audience-stats', ['event_id']),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

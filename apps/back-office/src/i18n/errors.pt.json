@@ -107,5 +107,8 @@
   "errors.SMTP_HOST_NOT_ALLOWED": "Este servidor de correio não é permitido.",
   "errors.REAUTH_REQUIRED": "É necessária uma autenticação recente. Inicie sessão novamente e tente de novo.",
   "errors.SMS_SECRET_MISSING": "Nenhum segredo guardado para a conta SMS: guarde-o primeiro.",
-  "errors.SMS_ACCOUNT_NOT_TESTED": "A conta SMS não foi testada com sucesso: envie primeiro um SMS de teste."
+  "errors.SMS_ACCOUNT_NOT_TESTED": "A conta SMS não foi testada com sucesso: envie primeiro um SMS de teste.",
+  "errors.PROFILE_BIRTH_DATE_INVALID": "Data de nascimento inválida.",
+  "errors.PROFILE_PHOTO_INVALID": "Foto inválida (JPEG ou PNG, no máximo 2 MiB).",
+  "errors.PHONE_UNAVAILABLE": "Este número não pode ser usado."
 }

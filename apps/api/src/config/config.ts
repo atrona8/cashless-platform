@@ -168,6 +168,13 @@ export interface AppConfig {
   smtpKeyring: ReadonlyMap<string, Buffer>;
   /** `kid` de l'anneau qui scelle les nouveaux mots de passe SMTP (`SMTP_ACTIVE_KID`). */
   smtpActiveKid: string;
+  /**
+   * Anneau de clés de la photo du profil (`PROFILE_KEYRING`, même forme que `SMTP_KEYRING`).
+   * Écart de sécurité accepté par le porteur (OP-N326, au lieu du KMS). Jamais journalisé.
+   */
+  profileKeyring: ReadonlyMap<string, Buffer>;
+  /** `kid` de l'anneau qui scelle les nouvelles photos (`PROFILE_ACTIVE_KID`). */
+  profileActiveKid: string;
   /** Envoi SMTP réel de l'e-mail d'essai (`MAIL_SMTP_REAL === '1'`) ; sinon aucun envoi (WP05). */
   mailSmtpReal: boolean;
   /**
@@ -405,6 +412,8 @@ const TEST_VENDOR_PIN_CALL_KEY = Buffer.from(
 const TEST_IBAN_KEY = Buffer.from('cashless-iban-key-de-test-uniq-0', 'utf8');
 /** Clé SMTP de test (32 octets), hors production seulement : sa valeur est publique. */
 const TEST_SMTP_KEY = Buffer.from('cashless-smtp-key-de-test-uniq-0', 'utf8');
+/** Clé de la photo du profil de test (32 octets), hors production seulement : sa valeur est publique. */
+const TEST_PROFILE_KEY = Buffer.from('cashless-profile-key-de-test-u-0', 'utf8');
 
 /** Les secrets de test : refusés en production même posés explicitement (ex. `env.sh` sourcé par erreur). */
 const TEST_HMAC_KEYS = [
@@ -932,6 +941,57 @@ function smtpKeyring(
   if (!ring.has(smtpActiveKid))
     throw new Error('SMTP_ACTIVE_KID : doit désigner un kid de SMTP_KEYRING');
   return { smtpKeyring: ring, smtpActiveKid };
+}
+
+/**
+ * Anneau de clés de la photo du profil (`PROFILE_KEYRING`, `PROFILE_ACTIVE_KID`) : mêmes règles que l'anneau SMTP
+ * (décodage strict, 32 octets, production obligatoire, clé de test refusée). Dupliqué de `smtpKeyring`, non
+ * factorisé : les messages d'erreur des autres anneaux sont figés par des tests.
+ */
+function profileKeyring(
+  env: NodeJS.ProcessEnv,
+  production: boolean,
+): { profileKeyring: ReadonlyMap<string, Buffer>; profileActiveKid: string } {
+  const raw = env.PROFILE_KEYRING;
+  const ring = new Map<string, Buffer>();
+  if (!raw) {
+    if (production)
+      throw new Error(
+        'PROFILE_KEYRING manquant : anneau de clés de la photo obligatoire en production',
+      );
+    ring.set('test', TEST_PROFILE_KEY);
+  } else {
+    raw.split(',').forEach((item, index) => {
+      const at = `PROFILE_KEYRING : élément ${index + 1}`;
+      const colon = item.indexOf(':');
+      if (colon < 0) throw new Error(`${at} sans « : » (attendu kid:clé en base64)`);
+      const kid = item.slice(0, colon);
+      const encoded = item.slice(colon + 1);
+      if (!IBAN_KID.test(kid))
+        throw new Error(`${at} : kid invalide (1 à 32 caractères parmi A-Z a-z 0-9 _ -)`);
+      if (ring.has(kid)) throw new Error(`${at} : kid en double`);
+      const key = STRICT_BASE64.test(encoded) ? Buffer.from(encoded, 'base64') : Buffer.alloc(0);
+      if (
+        key.length !== 32 ||
+        key.toString('base64').replace(/=+$/, '') !== encoded.replace(/=+$/, '')
+      )
+        throw new Error(`${at} : clé de 32 octets en base64 attendue`);
+      if (production && key.equals(TEST_PROFILE_KEY))
+        throw new Error('PROFILE_KEYRING : clé de test refusée en production');
+      ring.set(kid, key);
+    });
+  }
+  const active = env.PROFILE_ACTIVE_KID;
+  if (!active) {
+    if (raw || production)
+      throw new Error(
+        'PROFILE_ACTIVE_KID manquant : kid actif de l’anneau de la photo obligatoire',
+      );
+  }
+  const profileActiveKid = active || 'test';
+  if (!ring.has(profileActiveKid))
+    throw new Error('PROFILE_ACTIVE_KID : doit désigner un kid de PROFILE_KEYRING');
+  return { profileKeyring: ring, profileActiveKid };
 }
 
 const PIN_PROCESS_OTHER_SECRETS = [
@@ -1591,6 +1651,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     pinDatabaseUrl: tagUrl('DATABASE_URL_PIN'),
     ...ibanKeyring(env, production),
     ...smtpKeyring(env, production),
+    ...profileKeyring(env, production),
     mailSmtpReal: env.MAIL_SMTP_REAL === '1',
     ...externalServiceSettings(env, production),
   };

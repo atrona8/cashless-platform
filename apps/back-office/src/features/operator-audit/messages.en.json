@@ -29,5 +29,7 @@
   "action.OPERATOR_SMS_ACCOUNT_ACTIVATED": "SMS account activated",
   "action.OPERATOR_SMS_ACCOUNT_DEACTIVATED": "SMS account deactivated",
   "action.OPERATOR_SMS_TEST_SENT": "SMS account test sent",
-  "action.CASHIER_ACCESS_CODE_ISSUED": "Cashier activation code issued"
+  "action.CASHIER_ACCESS_CODE_ISSUED": "Cashier activation code issued",
+  "action.PROFILE_VIEWED": "Profile viewed",
+  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed"
 }

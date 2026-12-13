@@ -57,12 +57,28 @@ export function idempotencyOffenders(path: string, text: string): string[] {
   return offenders;
 }
 
+// Exception consignée (ADR-356, OP-N329, décision du porteur du 13/12/2026) : routes du personnel de la
+// mission K dont l'écriture passe par les fonctions `staff_*` (EXECUTE à `cashless_app` seul), que la
+// transaction de la plateforme (`cashless_platform`, personne de la plateforme) ne peut pas appeler sans
+// élargir un droit. Liste FERMÉE : toute route ajoutée fait échouer la garde ; toute route de la liste
+// devenue conforme aussi (la retirer de la liste).
+export const RISK2_EXCEPTIONS: readonly string[] = [
+  'profile/phone/staff-phone.controller.ts › StaffPhoneController.request : sans @IdempotentTransaction()',
+  'profile/phone/staff-phone.controller.ts › StaffPhoneController.confirm : sans @IdempotentTransaction()',
+  'profile/self/staff-user-profile.controller.ts › StaffUserProfileController.put : sans @IdempotentTransaction()',
+  'profile/self/staff-user-profile.controller.ts › StaffUserProfileController.putPhoto : sans @IdempotentTransaction()',
+  'profile/self/staff-user-profile.controller.ts › StaffUserProfileController.deletePhoto : sans @IdempotentTransaction()',
+];
+
 describe('idempotence : écriture par la transaction métier (RISK-2)', () => {
-  it('aucune route @Idempotent de src/ n’écrit hors de IdempotentTx', () => {
+  it('aucune route @Idempotent de src/ n’écrit hors de IdempotentTx (hors exceptions ADR-356)', () => {
     const offenders = sources(SRC).flatMap((path) =>
       idempotencyOffenders(relative(SRC, path).split(sep).join('/'), readFileSync(path, 'utf8')),
     );
-    expect(offenders).toEqual([]);
+    expect(offenders.filter((o) => !RISK2_EXCEPTIONS.includes(o))).toEqual([]);
+    // Liste fermée et exacte : une exception levée doit sortir de la liste.
+    expect(RISK2_EXCEPTIONS.filter((e) => !offenders.includes(e))).toEqual([]);
+    expect(RISK2_EXCEPTIONS).toHaveLength(5);
   });
 
   it('un contrôleur fautif est signalé par fichier et par méthode', () => {

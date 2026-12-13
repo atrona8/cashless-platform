@@ -18,6 +18,10 @@ import { PublicDeviceIdentityModule } from './device-identity/device-identity.mo
 import { DevicesModule } from './devices/devices.module';
 import { DebitAuthorityModule } from './debit-authority/debit-authority.module';
 import { IbanVaultModule } from './common/iban-vault';
+import { ProfileVaultModule } from './profile/vault/profile-photo-vault';
+import { ProfileSelfModule } from './profile/self/profile-self.module';
+import { ProfileSupportModule } from './profile/support/profile-support.module';
+import { AudienceStatsModule } from './profile/stats/audience-stats.module';
 import { ProblemFilter } from './errors/problem.filter';
 import { EventsModule } from './events/events.module';
 import { HealthModule } from './health/health.controller';
@@ -54,6 +58,7 @@ import { WhatsAppWebhookModule } from './whatsapp/whatsapp-webhook.module';
 import { VendorPinModule } from './vendor-pin/vendor-pin.module';
 import { VendorsModule } from './vendors/vendors.module';
 import { MeModule } from './customer-app/me.module';
+import { ProfilePhoneModule } from './profile/phone/profile-phone.module';
 import { RequestIdMiddleware } from './http/request-id.middleware';
 import { PlatformModule } from './organization/platform/platform.module';
 import { ClosedDaysModule } from './platform/closed-days/closed-days.module';
@@ -65,6 +70,8 @@ import { WorkerRegistry } from './processes/worker';
     DbModule,
     // Mission durcissements-serveur (WP08) : coffre d'IBAN, anneau de clés lu en configuration.
     IbanVaultModule,
+    // Mission K (WP05) : coffre de la photo du profil (OP-N326), processus public seulement.
+    ProfileVaultModule,
     HealthModule,
     IdempotencyModule,
     IdentityModule,
@@ -86,8 +93,15 @@ import { WorkerRegistry } from './processes/worker';
     MediaPublicModule,
     // Lectures de l'app festivalier (/me), servies avant la mission 10a (porteur, 10/11/2026).
     MeModule,
+    // Mission K (WP06) : profil du festivalier et du personnel par eux-mêmes.
+    ProfileSelfModule,
+    // Mission K (WP08) : lecture du profil par le support, statistiques du public d'un événement.
+    ProfileSupportModule,
+    AudienceStatsModule,
     // Authentification des festivaliers par code à usage unique (faux envoyeur jusqu'à la mission 12b).
     CustomerAuthModule,
+    // Mission K (lot WP07) : téléphone vérifié par code (festivalier et personnel).
+    ProfilePhoneModule,
     // Mission identite-enrolement-terminaux : routes des terminaux (enrôlement, jetons, configuration, back-office).
     DevicesModule,
     // Mission 5b : PIN des vendeurs (argon2 éprouvé au démarrage, sinon démarrage refusé).

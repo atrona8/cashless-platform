@@ -75,10 +75,18 @@ describe('notifications du personnel', () => {
   it('compte des non lues, marquage lu idempotent et sans audit', async () => {
     const before = await get('/staff/me/notifications/unread-count');
     expect(before.body).toEqual({ count: 3 });
+    // Seulement ce que ce test touche : les lignes dont l'acteur est la personne du jeton ou dont l'objet est l'une de
+    // ses notifications (la base est partagée avec d'autres suites qui écrivent au journal en parallèle).
     const audits = async () =>
       withOwner(async (db) =>
         Number(
-          (await db.query<{ n: string }>('SELECT count(*)::text AS n FROM audit_log')).rows[0]!.n,
+          (
+            await db.query<{ n: string }>(
+              `SELECT count(*)::text AS n FROM audit_log
+                WHERE actor_id = $1 OR approver_id = $1 OR object_id = ANY($2::text[])`,
+              [who().userId, [...mine, theirs]],
+            )
+          ).rows[0]!.n,
         ),
       );
     const a0 = await audits();

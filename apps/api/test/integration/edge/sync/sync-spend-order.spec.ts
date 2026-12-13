@@ -85,11 +85,36 @@ describe('ordre de dépense : rejeu central et page de réplication', () => {
     expect((await terms(s)).spend_order).toBe('PROMO_FIRST');
   });
 
+  // Le défaut du central dépend du niveau PLATFORM (config_version global, écrit par d'autres suites en parallèle,
+  // p. ex. un PAID_FIRST transitoire). Même requête que edge_spend_promo_first (0061) pour ce niveau.
+  const platformSpendOrder = async () =>
+    (
+      await owner.query<{ v: string | null }>(
+        `SELECT settings ->> 'spend_order' AS v FROM config_version
+          WHERE scope_type = 'PLATFORM' AND valid_from <= clock_timestamp()
+          ORDER BY version DESC LIMIT 1`,
+      )
+    ).rows[0]?.v ?? null;
+
   it('aucun réglage : défaut du central PROMO_FIRST, annoncé tel quel à la passerelle', async () => {
-    const s = await site(null);
-    await replay(s);
-    expect(await split(s)).toEqual({ WALLET_PROMO: 1_000, WALLET_PAID: 500 });
-    await owner.query(`SELECT set_config('app.operator_id', $1, false)`, [s.operatorId]);
-    expect((await terms(s)).spend_order).toBe('PROMO_FIRST');
+    // Le niveau plateforme doit rester le même pendant l'essai ; sinon on recommence avec un autre site. Sans réglage
+    // de plateforme, l'attendu est PROMO_FIRST (le défaut) ; avec un réglage stable, c'est lui.
+    for (let attempt = 1; ; attempt += 1) {
+      const platformBefore = await platformSpendOrder();
+      const s = await site(null);
+      await replay(s);
+      const paid = await split(s);
+      await owner.query(`SELECT set_config('app.operator_id', $1, false)`, [s.operatorId]);
+      const announced = (await terms(s)).spend_order;
+      if ((await platformSpendOrder()) !== platformBefore && attempt < 5) continue;
+      const expected = platformBefore ?? 'PROMO_FIRST';
+      expect(paid).toEqual(
+        expected === 'PAID_FIRST'
+          ? { WALLET_PAID: 1_500 }
+          : { WALLET_PROMO: 1_000, WALLET_PAID: 500 },
+      );
+      expect(announced).toBe(expected);
+      return;
+    }
   });
 });

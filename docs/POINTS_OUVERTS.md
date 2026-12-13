@@ -307,6 +307,10 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N323 | Identifiants PSP saisis dans le back-office et déposés par l'API dans le coffre (ADR-348) : **le secret transite par le navigateur et l'API**, l'API **gagne le droit de créer des secrets** (`CreateSecret` sur `psp/*`), secrets orphelins sans nettoyage, pas de réauthentification récente exigée | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Droit IAM restreint et audité, nettoyage des orphelins, réauthentification (hébergement, connexion du personnel) ; test : `psp-secret-store-write.spec.ts`, `psp-secrets.spec.ts` |
 | OP-N324 | Mission C : **clé de chiffrement des photos de reçus « Autre » dans la configuration du processus public** (`RECEIPT_KEYRING`, ADR-352), comme les IBAN ; quiconque lit cette configuration et la base lit les photos | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Mission d'hébergement : clé tenue par le KMS ; tests de borne : lecture réservée à `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, démarrage refusé en production sans anneau |
 | OP-N325 | Mission C : **photo d'un achat « Autre » jamais rapproché ni passé en perte gardée sans limite** (la preuve d'un écart ouvert n'est pas effacée, ADR-352) | Non | **Oui** (donnée personnelle sans durée maximale) | Porteur, avec le juriste : durée maximale de garde ; puis borne codée |
+| OP-N326 | Mission K : **clé de chiffrement des photos de profil dans la configuration du processus public** (`PROFILE_KEYRING`, ADR-354), comme les IBAN et les reçus ; quiconque lit cette configuration et la base lit les photos | Non | **Oui** (écart de sécurité accepté le 12/12/2026) | Mission d'hébergement : clé tenue par le KMS ; tests de borne : démarrage refusé en production sans anneau, photo d'un compte illisible avec l'enveloppe d'un autre, aucun octet de photo dans les journaux |
+| OP-N327 | Mission K : **avis écrit du juriste** sur le profil (loi sénégalaise 2008-12, CDP) : sexe et photo, mineurs (aucune condition d'âge à la création), finalité de la ville et du quartier, durée de 395 jours (ADR-353) | Non | **Oui** | Porteur et juriste : avis écrit avant la production |
+| OP-N328 | Mission K : **anonymisation du compte festivalier** (numéro, historique nominatif) à l'échéance de `rules.retention_days` : lacune antérieure à K, rendue visible par elle ; K n'anonymise que les champs du profil et laisse le téléphone au compte (ADR-353) | Non | **Oui** (données personnelles conservées sans fin) | Mission à fixer par le porteur ; test : anonymisation du numéro et de l'historique nominatif à l'échéance |
+| OP-N329 | Mission K : **cinq routes du personnel hors de la garde d'idempotence RISK-2** (enregistrement d'idempotence hors de la transaction métier), écart accepté par le porteur le 13/12/2026 (ADR-356) | Non | Non | Mission à fixer par le porteur ; test : `RISK2_EXCEPTIONS` (liste fermée de 5) dans `idempotency-guard.spec.ts`, vide à la levée |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4838,3 +4842,41 @@ personne : `apps/api/src/receipts/receipt-vault.ts`, configuration de l'anneau.
 
 La photo n'est effacée que 90 jours après le rapprochement ou la perte confirmée ; un achat resté en écart garde sa
 photo sans limite (ADR-352). À trancher par le porteur avec le juriste : durée maximale, puis borne codée.
+
+### OP-N326 — Clé des photos de profil dans la configuration du processus (12 décembre 2026)
+
+Décrit par **ADR-354** (mission K, `profil-utilisateur-01M9MNK0`). **Écart de sécurité accepté par le porteur le
+12/12/2026** (`DM-01M9MPZJM0RFW5HTE0KDBZK0SD`, secret plus exposé). Photos chiffrées en base par l'API (AES-256-GCM),
+anneau `PROFILE_KEYRING` dans la configuration du processus public ; métadonnées EXIF non retirées. Risque : quiconque lit
+cette configuration et la base lit les photos. Levé par la mission d'hébergement (clé au KMS) ; condition : aucune clé de
+photo en clair dans la configuration. Tests de borne : démarrage refusé en production sans anneau, photo illisible avec
+l'enveloppe d'un autre compte, aucun octet de photo dans les journaux. Bloque la production : oui, jusqu'à la levée par le KMS (comme OP-N324).
+Raison de l'écart (règle 3) : aucun KMS réel avant la mission d'hébergement, et un stockage externe ajouterait un service
+que la production fermée ne peut pas essayer ; S3 en Object Lock ne permet pas la suppression exigée.
+Fichiers à faire relire par une personne : le coffre de la photo (`apps/api/src/profile/`), configuration de l'anneau.
+
+### OP-N327 — Avis du juriste sur le profil (12 décembre 2026)
+
+Décrit par **ADR-353**. Avis écrit à obtenir sur : sexe et photo (données sensibles), mineurs (aucune condition d'âge à la
+création du compte dans cette version, `DM-01M9MNMTYNNMNAP5ZZY2ZHS9Y1`, `DM-01M9MP5PB923BAWVNF8Q677K1K`), finalité de la
+ville et du quartier, durée de conservation (395 jours par défaut, OP-N12), loi sénégalaise 2008-12 et CDP. **Bloque la
+production : oui.** Responsables : porteur et juriste.
+
+### OP-N328 — Anonymisation du compte festivalier à l'échéance (12 décembre 2026)
+
+Lacune **antérieure à K**, rendue visible par elle (plan, « Écart à la spec ») : la spec range le téléphone dans le
+profil (FR-013), mais le numéro est aussi l'identité du compte (`customer_identity`) : l'effacer ferme le compte. K
+anonymise les champs du profil et la photo ; le numéro et l'historique nominatif du compte restent, sans affaiblir
+l'existant. **Bloque la production : oui** (données personnelles conservées sans fin, contraire à §13.5). Mission : à fixer
+par le porteur. Test à écrire par cette mission : numéro et historique nominatif anonymisés à l'échéance.
+
+### OP-N329 — Cinq routes du personnel hors de la garde RISK-2 (13 décembre 2026)
+
+Écart **accepté par le porteur** (ADR-356) : `StaffPhoneController.request` et `.confirm`,
+`StaffUserProfileController.put`, `.putPhoto` et `.deletePhoto` écrivent par les fonctions `staff_*` hors de la
+transaction d'idempotence ; les rendre conformes exigerait d'élargir les droits de `cashless_platform`. Risque :
+réponse rejouée sans l'écriture, ou l'inverse, après une panne entre les deux ; borné (opérations idempotentes par
+nature, code de téléphone limité). **Bloque la production : non.** Test : `RISK2_EXCEPTIONS` dans
+`apps/api/test/unit/idempotency-guard.spec.ts` (liste fermée de 5, échoue si elle grandit). Levée : mission à fixer
+par le porteur (fonctions dédiées sous la transaction de la plateforme) ; condition : liste vide.
+

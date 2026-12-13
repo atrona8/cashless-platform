@@ -25,6 +25,7 @@ import {
   MISSION_14M_PLATFORM_OPERATIONS,
   MISSION_14M_STAFF_OPERATIONS,
 } from '../../support/mission-14m-operations';
+import { MISSION_K_SWEPT_OPERATIONS } from '../../support/mission-k-operations';
 import {
   MISSION_14I_OPERATIONS,
   MISSION_14I_STAFF_OPERATIONS,
@@ -112,6 +113,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     // 14m : les 15 opérations du personnel balayées ; les 2 du terminal (balayages du terminal, WP03) et les 2 de la
     // plateforme (preuves dédiées WP08, WP09, matrice `x-roles`) n'y entrent pas.
     ...MISSION_14M_STAFF_OPERATIONS,
+    // Mission K (WP09) : les 9 lectures du profil par le support et les statistiques du public.
+    ...MISSION_K_SWEPT_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -194,7 +197,9 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_14M_CONTRACT_OPERATIONS).toHaveLength(19);
     expect(new Set(MISSION_14M_CONTRACT_OPERATIONS).size).toBe(19);
     expect(MISSION_14M_CONTRACT_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(50);
+    expect(MISSION_K_SWEPT_OPERATIONS).toHaveLength(9);
+    expect(MISSION_K_SWEPT_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(59);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);
