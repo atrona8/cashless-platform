@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'role_assignment.dart';
 import 'staff_user_status.dart';
 import 'timestamp.dart';
+import 'user_audit_entry.dart';
 
 part 'staff_user.g.dart';
 
@@ -24,6 +25,9 @@ class StaffUser {
     required this.roleAssignments,
     this.email,
     this.phone,
+    this.managed,
+    this.canDisable,
+    this.recentAudit,
   });
 
   factory StaffUser.fromJson(Map<String, Object?> json) =>
@@ -50,6 +54,17 @@ class StaffUser {
   /// Attributions actives.
   @JsonKey(name: 'role_assignments')
   final List<RoleAssignment> roleAssignments;
+
+  /// L'appelant gère au moins un rôle de la personne ; sinon lecture seule.
+  final bool? managed;
+
+  /// L'appelant peut désactiver (ou réactiver) le compte.
+  @JsonKey(name: 'can_disable')
+  final bool? canDisable;
+
+  /// Seulement dans la réponse de `getUser`.
+  @JsonKey(name: 'recent_audit')
+  final List<UserAuditEntry>? recentAudit;
 
   Map<String, Object?> toJson() => _$StaffUserToJson(this);
 }

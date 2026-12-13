@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "mission_slug": "personnel-droits-01M9R1ES",
+  "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",
+  "mission_branch": "kitty/mission-personnel-droits-01M9R1ES",
+  "target_branch": "feat/personnel-droits",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "apps/api/src/audit/audit.service.ts",
+        "apps/api/src/configuration/settings-catalog.ts",
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/src/http/messages.en.json",
+        "apps/api/src/http/messages.fr.json",
+        "apps/api/test/unit/configuration/settings-catalog.spec.ts",
+        "apps/api/test/unit/contracts/mission-e-contract.spec.ts",
+        "apps/api/test/unit/contracts/mission-e-strip.ts",
+        "apps/api/test/unit/contracts/staff-accounts-strip.ts",
+        "apps/api/test/unit/errors/sqlstate-map.spec.ts",
+        "apps/back-office/src/features/config/settings-catalog.ts",
+        "apps/back-office/src/generated/audit-codes.ts",
+        "apps/back-office/src/generated/operation-roles.ts",
+        "packages/contracts/dart/lib/**",
+        "packages/contracts/generated/openapi.ts",
+        "packages/contracts/generated/problem-codes.ts",
+        "packages/contracts/generated/problem-statuses.ts",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0128_staff_rights.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_role_scope_bound.sql",
+        "packages/ledger-sql/tests/tests_staff_rights.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/config/config.ts",
+        "apps/api/src/external-services/services.ts",
+        "apps/api/src/identity/staff-accounts/terminal-identity.module.ts",
+        "apps/api/src/identity/staff-accounts/terminal-identity.ts",
+        "apps/api/src/processes/bootstrap.ts",
+        "apps/api/test/unit/config-terminal.spec.ts",
+        "apps/api/test/unit/identity/terminal-admin-bounds.spec.ts",
+        "apps/api/test/unit/identity/terminal-realm.spec.ts",
+        "apps/api/test/unit/production-guard.spec.ts",
+        "tools/keycloak/.env.example",
+        "tools/keycloak/README.md",
+        "tools/keycloak/docker-compose.yml",
+        "tools/keycloak/realm-cashless-terminal.json",
+        "tools/keycloak/verifier-pin.sh"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0129_staff_login.sql",
+        "packages/ledger-sql/tests/tests_14m_rights.sql",
+        "packages/ledger-sql/tests/tests_approvals.sql",
+        "packages/ledger-sql/tests/tests_identity.sql",
+        "packages/ledger-sql/tests/tests_staff_login.sql",
+        "packages/ledger-sql/tests/tests_vendors.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/identity/users/role-rules.ts",
+        "apps/api/src/identity/users/users.controller.ts",
+        "apps/api/src/identity/users/users.dto.ts",
+        "apps/api/src/identity/users/users.service.ts",
+        "apps/api/src/organization/tenant/parties.service.ts",
+        "apps/api/src/organization/tenant/tenant.controller.ts",
+        "apps/api/test/integration/identity/users-scope.spec.ts",
+        "apps/api/test/integration/identity/users.spec.ts",
+        "apps/api/test/integration/organization/tenant.spec.ts",
+        "apps/api/test/unit/identity/role-rules-bounds.spec.ts",
+        "apps/api/test/unit/identity/role-rules.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/identity/staff-accounts/identity-accounts.ts",
+        "apps/api/src/identity/staff-mirror/staff-mirror-reconcile.worker.ts",
+        "apps/api/src/identity/users/user-lifecycle.controller.ts",
+        "apps/api/src/identity/users/user-lifecycle.service.ts",
+        "apps/api/src/identity/users/users.module.ts",
+        "apps/api/test/integration/identity/staff-accounts.spec.ts",
+        "apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts",
+        "apps/api/test/integration/identity/user-lifecycle.spec.ts",
+        "apps/api/test/unit/identity/staff-accounts.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-f"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/src/common/pin-rules.ts",
+        "apps/api/src/identity/cashier-access/activate.service.ts",
+        "apps/api/src/identity/cashier-access/cashier-access.controller.ts",
+        "apps/api/src/identity/cashier-access/cashier-access.module.ts",
+        "apps/api/src/identity/cashier-access/cashier-access.service.ts",
+        "apps/api/src/identity/cashier-access/cashier-activation.controller.ts",
+        "apps/api/src/identity/cashier-access/cashier-code.ts",
+        "apps/api/test/integration/identity/cashier-access.spec.ts",
+        "apps/api/test/integration/identity/cashier-activation.spec.ts",
+        "apps/api/test/unit/common/pin-rules.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-c",
+        "lane-f"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "apps/api/src/approval/issue/approval-binding.ts",
+        "apps/api/src/approval/issue/approval-issue.module.ts",
+        "apps/api/src/approval/issue/approval-token.controller.ts",
+        "apps/api/src/approval/issue/approval-token.service.ts",
+        "apps/api/src/approval/onsite/act-hash.ts",
+        "apps/api/src/approval/onsite/device-onsite-approval.ts",
+        "apps/api/src/approval/onsite/onsite-approval.module.ts",
+        "apps/api/src/approval/onsite/onsite-approval.ts",
+        "apps/api/src/identity/oidc-verifier.ts",
+        "apps/api/test/integration/approval/approval-token.spec.ts",
+        "apps/api/test/integration/approval/onsite.spec.ts",
+        "apps/api/test/integration/end-to-end/identity-journey.spec.ts",
+        "apps/api/test/integration/media/release-chaining.spec.ts",
+        "apps/api/test/integration/reversals/reversal-fixtures.ts",
+        "apps/api/test/integration/reversals/reversal-supervisor.spec.ts",
+        "apps/api/test/support/terminal-realm-tokens.ts",
+        "apps/api/test/unit/approval/approval-grant-bounds.spec.ts",
+        "apps/api/test/unit/identity/oidc-verifier.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-c",
+        "lane-f"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-k",
+      "wp_ids": [
+        "WP11"
+      ],
+      "write_scope": [
+        "apps/gateway/migrations/edge-0011_staff_session.sql",
+        "apps/gateway/src/config/config.ts",
+        "apps/gateway/src/replication/delta-purge.ts",
+        "apps/gateway/src/replication/page-schema.ts",
+        "apps/gateway/src/replication/reference-store.ts",
+        "apps/gateway/src/staff/identity-keys.service.ts",
+        "apps/gateway/src/staff/staff-session-binding.ts",
+        "apps/gateway/src/staff/staff-token.guard.ts",
+        "apps/gateway/src/staff/staff.module.ts",
+        "apps/gateway/test/counter/staff-guard-conditions.spec.ts",
+        "apps/gateway/test/counter/staff-session-binding.spec.ts",
+        "apps/gateway/test/replication/staff-session.spec.ts",
+        "apps/gateway/test/startup/schema.spec.ts",
+        "packages/ledger-sql/migrations/0130_edge_staff_session.sql",
+        "packages/ledger-sql/tests/tests_edge_staff_session.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/src/devices/config/device-config.service.ts",
+        "apps/api/src/identity/authentication.guard.ts",
+        "apps/api/src/identity/staff-session/cashier-unlock.controller.ts",
+        "apps/api/src/identity/staff-session/cashier-unlock.service.ts",
+        "apps/api/src/identity/staff-session/staff-session.controller.ts",
+        "apps/api/src/identity/staff-session/staff-session.module.ts",
+        "apps/api/src/identity/staff-session/staff-session.service.ts",
+        "apps/api/src/identity/staff-token.decorator.ts",
+        "apps/api/test/integration/devices/config.spec.ts",
+        "apps/api/test/integration/identity/cashier-unlock.spec.ts",
+        "apps/api/test/integration/identity/staff-session.spec.ts",
+        "apps/api/test/unit/identity/authentication-guard.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-g",
+        "lane-j"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/src/vendor-pin/vendor-pin-change.service.ts",
+        "apps/api/src/vendor-pin/vendor-pin-internal.controller.ts",
+        "apps/api/src/vendor-pin/vendor-pin-server.module.ts",
+        "apps/api/src/vendors/vendor-activation.controller.ts",
+        "apps/api/src/vendors/vendor-activation.service.ts",
+        "apps/api/src/vendors/vendor-codes.ts",
+        "apps/api/src/vendors/vendor-pin.client.ts",
+        "apps/api/src/vendors/vendor-sessions.service.ts",
+        "apps/api/src/vendors/vendors.controller.ts",
+        "apps/api/src/vendors/vendors.dto.ts",
+        "apps/api/src/vendors/vendors.module.ts",
+        "apps/api/src/vendors/vendors.service.ts",
+        "apps/api/test/integration/vendor-pin/vendor-pin-process.spec.ts",
+        "apps/api/test/integration/vendors/vendor-activation.spec.ts",
+        "apps/api/test/integration/vendors/vendor-fixtures.ts",
+        "apps/api/test/integration/vendors/vendor-pin-change.spec.ts",
+        "apps/api/test/integration/vendors/vendor-pin-mode.spec.ts",
+        "apps/api/test/integration/vendors/vendor-unlock.spec.ts",
+        "apps/api/test/integration/vendors/vendors.spec.ts",
+        "apps/api/test/unit/vendors/vendors.dto.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-g",
+        "lane-j"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-l",
+      "wp_ids": [
+        "WP12"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/staff/grant-role-dialog.tsx",
+        "apps/back-office/src/features/staff/messages.en.json",
+        "apps/back-office/src/features/staff/messages.es.json",
+        "apps/back-office/src/features/staff/messages.fr.json",
+        "apps/back-office/src/features/staff/messages.it.json",
+        "apps/back-office/src/features/staff/messages.pt.json",
+        "apps/back-office/src/features/staff/messages.ts",
+        "apps/back-office/src/features/staff/role-scope.ts",
+        "apps/back-office/src/features/staff/staff-screen.tsx",
+        "apps/back-office/src/features/staff/user-actions.tsx",
+        "apps/back-office/src/features/staff/user-detail.tsx",
+        "apps/back-office/src/server/bff/operations.ts",
+        "apps/back-office/test/server/bff/added-e.ts",
+        "apps/back-office/test/ui/staff/staff-coherence.test.tsx",
+        "apps/back-office/test/ui/staff/staff-detail.test.tsx",
+        "apps/back-office/test/ui/staff/staff-managed.test.tsx",
+        "apps/back-office/test/ui/staff/staff-tous-roles.test.tsx",
+        "apps/back-office/test/ui/staff/staff.test.tsx"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-d",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-m",
+      "wp_ids": [
+        "WP13"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/cashier-access/cashier-access-dialog.tsx",
+        "apps/back-office/src/features/cashier-access/messages.en.json",
+        "apps/back-office/src/features/cashier-access/messages.es.json",
+        "apps/back-office/src/features/cashier-access/messages.fr.json",
+        "apps/back-office/src/features/cashier-access/messages.it.json",
+        "apps/back-office/src/features/cashier-access/messages.pt.json",
+        "apps/back-office/src/features/cashier-access/messages.ts",
+        "apps/back-office/src/features/config/messages.en.json",
+        "apps/back-office/src/features/config/messages.es.json",
+        "apps/back-office/src/features/config/messages.fr.json",
+        "apps/back-office/src/features/config/messages.it.json",
+        "apps/back-office/src/features/config/messages.pt.json",
+        "apps/back-office/src/features/staff/new-member-dialog.tsx",
+        "apps/back-office/src/features/vendors/messages.en.json",
+        "apps/back-office/src/features/vendors/messages.es.json",
+        "apps/back-office/src/features/vendors/messages.fr.json",
+        "apps/back-office/src/features/vendors/messages.it.json",
+        "apps/back-office/src/features/vendors/messages.pt.json",
+        "apps/back-office/src/features/vendors/messages.ts",
+        "apps/back-office/src/features/vendors/pin-dialog.tsx",
+        "apps/back-office/src/features/vendors/vendors-screen.tsx",
+        "apps/back-office/src/lib/nav/screen-map.json",
+        "apps/back-office/test/ui/cashier-access/cashier-access.test.tsx",
+        "apps/back-office/test/ui/cashier-access/org12-flow.test.tsx",
+        "apps/back-office/test/ui/cashier-access/org12-secrets.test.tsx",
+        "apps/back-office/test/ui/config/pin-settings.test.tsx",
+        "apps/back-office/test/ui/nav/nav-model.test.ts",
+        "apps/back-office/test/ui/nav/screen-map.test.ts",
+        "apps/back-office/test/ui/vendors/vendors-pin-mode.test.tsx",
+        "apps/back-office/test/ui/vendors/vendors.test.tsx"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "app-shell"
+      ],
+      "depends_on_lanes": [
+        "lane-g",
+        "lane-i",
+        "lane-l"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-n",
+      "wp_ids": [
+        "WP14"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-e.cases.ts",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts",
+        "apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts",
+        "apps/api/test/integration/end-to-end/staff-login-journey.spec.ts",
+        "apps/api/test/integration/end-to-end/staff-reauth.spec.ts",
+        "apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts",
+        "apps/api/test/integration/end-to-end/staff-secrets.spec.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/approvals.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/people.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/registry.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/vendors.cases.ts",
+        "apps/api/test/integration/invariants-cloture/consignation-e.spec.ts",
+        "apps/api/test/integration/invariants-cloture/consignation.spec.ts",
+        "apps/api/test/support/mission-11b-operations.ts",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md",
+        "tools/demo-data/seed-staff.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-e",
+        "lane-h",
+        "lane-i",
+        "lane-k",
+        "lane-m"
+      ],
+      "parallel_group": 5
+    }
+  ],
+  "computed_at": "2026-12-13T20:37:40.349543+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "078a165f092847ede90884f13b53223b41faa362"
+}
