@@ -14,15 +14,19 @@ CREATE EXTENSION IF NOT EXISTS pgtap;
 SELECT no_plan();
 
 SELECT is((SELECT pg_get_constraintdef(oid) FROM pg_constraint
-            WHERE conrelid = 'role_assignment'::regclass AND conname = 'role_assignment_role_scope'),
+            WHERE conrelid = 'role_assignment'::regclass AND conname =
+              'role_assignment_role_scope'),
   'CHECK ((((role = ''PLATFORM_ADMIN''::text) AND (scope_type = ''PLATFORM''::text)) '
   'OR ((role = ''OPERATOR_ADMIN''::text) AND (scope_type = ''OPERATOR''::text)) '
   'OR ((role = ''ORGANIZER_ADMIN''::text) AND (scope_type = ''ORGANIZER''::text)) '
   'OR ((role = ANY (ARRAY[''SUPERVISOR''::text, ''CASHIER''::text])) '
   'AND (scope_type = ANY (ARRAY[''ORGANIZER''::text, ''EVENT''::text]))) '
-  'OR ((role = ANY (ARRAY[''MERCHANT_ADMIN''::text, ''VENDOR''::text])) AND (scope_type = ''MERCHANT''::text)) '
-  'OR ((role = ANY (ARRAY[''CUSTOMER''::text, ''PERSONALIZER''::text])) AND (scope_type = ''OPERATOR''::text))))',
-  'role_assignment_role_scope : définition figée (ADR-358, OP-N331 : portée tenue par l''API seule)');
+  'OR ((role = ANY (ARRAY[''MERCHANT_ADMIN''::text, ''VENDOR''::text])) AND (scope_type '
+    '= ''MERCHANT''::text)) '
+  'OR ((role = ANY (ARRAY[''CUSTOMER''::text, ''PERSONALIZER''::text])) AND (scope_type '
+    '= ''OPERATOR''::text))))',
+  'role_assignment_role_scope : définition figée (ADR-358, OP-N331 : portée tenue par l''API '
+    'seule)');
 SELECT is((SELECT count(*)::int FROM pg_constraint
             WHERE conrelid = 'role_assignment'::regclass AND contype = 'c'), 6,
   'role_assignment : six CHECK, aucun contrôle de portée de plus en base');

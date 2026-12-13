@@ -2,15 +2,21 @@
 -- lot WP02 ;
 -- interfaces.md §3 ; data-model §2, §4, §5.1, §6 ; research R-17, R-18, R-21 ; ADR-358, OP-N331).
 -- Contenu :
---   1. app_user_guard : DISABLED -> ACTIVE seulement par user_reactivate ; dernier OPERATOR_ADMIN actif : CL086.
---   2. role_assignment_guard : retrait du dernier OPERATOR_ADMIN : CL086 ; CASHIER et SUPERVISOR du même événement :
---      CL089 ; rôle d'événement sur un événement CLOSED : CL092. Le CHECK role_assignment_role_scope est INCHANGÉ
+--   1. app_user_guard : DISABLED -> ACTIVE seulement par user_reactivate ; dernier OPERATOR_ADMIN
+--      actif : CL086.
+--   2. role_assignment_guard : retrait du dernier OPERATOR_ADMIN : CL086 ; CASHIER et SUPERVISOR du
+--      même événement :
+--      CL089 ; rôle d'événement sur un événement CLOSED : CL092. Le CHECK
+--      role_assignment_role_scope est INCHANGÉ
 --      (la portée EVENT de SUPERVISOR et CASHIER est tenue par l'API seule : ADR-358, OP-N331).
 --   3. Fin des rôles SUPERVISOR et CASHIER d'un événement à son passage en CLOSED.
---   4. party.parent_id des commerçants rempli (l'organisateur parent) ; échec voulu si un commerçant n'a aucun
---      organisateur ou en a plusieurs (P0001). Le CHECK « MERCHANT => parent_id » N'EST PAS posé ici : point soumis
+--   4. party.parent_id des commerçants rempli (l'organisateur parent) ; échec voulu si un
+--      commerçant n'a aucun
+--      organisateur ou en a plusieurs (P0001). Le CHECK « MERCHANT => parent_id » N'EST PAS posé
+--      ici : point soumis
 --      au porteur (les suites de test engendrées créent des commerçants sans parent_id).
---   5. vendor_admin_allowed : l'OPERATOR_ADMIN perd la gestion des vendeurs ; l'ORGANIZER_ADMIN de l'organisateur
+--   5. vendor_admin_allowed : l'OPERATOR_ADMIN perd la gestion des vendeurs ; l'ORGANIZER_ADMIN de
+--      l'organisateur
 --      parent d'un commerçant interne la gagne.
 --   6. user_scope_check, user_reactivate, active_operator_admins, retire_out_of_rule_roles.
 -- La barrière de la règle « qui gère qui » est l'API (role-rules.ts). La base ne porte que
@@ -30,7 +36,8 @@
 -- ------------------------------------------------------
 CREATE INDEX party_parent_idx ON party (parent_id) WHERE parent_id IS NOT NULL;
 CREATE INDEX event_organizer_idx ON event (organizer_id);
-CREATE INDEX role_assignment_scope_idx ON role_assignment (scope_type, scope_id) WHERE revoked_at IS NULL;
+CREATE INDEX role_assignment_scope_idx ON role_assignment (scope_type, scope_id) WHERE revoked_at
+  IS NULL;
 
 -- 2. Nombre d'OPERATOR_ADMIN actifs d'un prestataire
 -- ----------------------------------------------------------------
@@ -66,19 +73,23 @@ BEGIN
     RETURN NEW;
   END IF;
   IF (NEW.id, NEW.operator_id, NEW.issuer, NEW.subject, NEW.created_by, NEW.created_at)
-     IS DISTINCT FROM (OLD.id, OLD.operator_id, OLD.issuer, OLD.subject, OLD.created_by, OLD.created_at) THEN
+     IS DISTINCT FROM (OLD.id, OLD.operator_id, OLD.issuer, OLD.subject, OLD.created_by,
+       OLD.created_at) THEN
     RAISE EXCEPTION 'Personne : identité immuable' USING ERRCODE = 'CL001';
   END IF;
   IF OLD.status = 'DISABLED' AND NEW.status = 'ACTIVE'
      AND (coalesce(current_setting('app.reactivating', true), '') <> NEW.id::text
-          OR current_user <> (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = TG_RELID)) THEN
+          OR current_user <> (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = TG_RELID))
+            THEN
     RAISE EXCEPTION 'Personne désactivée : réactivation par user_reactivate seulement'
       USING ERRCODE = 'CL001';
   END IF;
   IF OLD.status = 'ACTIVE' AND NEW.status = 'DISABLED'
-     AND EXISTS (SELECT 1 FROM role_assignment WHERE user_id = OLD.id AND role = 'PLATFORM_ADMIN' AND revoked_at IS NULL)
+     AND EXISTS (SELECT 1 FROM role_assignment WHERE user_id = OLD.id AND role = 'PLATFORM_ADMIN'
+       AND revoked_at IS NULL)
      AND active_platform_admins(NULL, OLD.id) = 0 THEN
-    RAISE EXCEPTION 'Dernier administrateur de la plateforme : désactivation interdite' USING ERRCODE = 'CL001';
+    RAISE EXCEPTION 'Dernier administrateur de la plateforme : désactivation interdite' USING
+      ERRCODE = 'CL001';
   END IF;
   IF OLD.status = 'ACTIVE' AND NEW.status = 'DISABLED' AND OLD.operator_id IS NOT NULL THEN
     -- Verrou par prestataire : deux désactivations (ou retraits) concurrentes des deux derniers se
@@ -87,7 +98,8 @@ BEGIN
     IF EXISTS (SELECT 1 FROM role_assignment WHERE user_id = OLD.id AND role = 'OPERATOR_ADMIN'
                   AND revoked_at IS NULL)
        AND active_operator_admins(OLD.operator_id) <= 1 THEN
-      RAISE EXCEPTION 'Dernier administrateur du prestataire : désactivation interdite' USING ERRCODE = 'CL086';
+      RAISE EXCEPTION 'Dernier administrateur du prestataire : désactivation interdite' USING
+        ERRCODE = 'CL086';
     END IF;
   END IF;
   RETURN NEW;
@@ -118,18 +130,23 @@ BEGIN
     -- Une personne de la plateforme n'a que la portée plateforme ; une personne d'un prestataire
     -- jamais celle-ci.
     IF (u.operator_id IS NULL) <> (NEW.scope_type = 'PLATFORM') THEN
-      RAISE EXCEPTION 'Attribution : portée incompatible avec le rattachement de la personne' USING ERRCODE = 'CL001';
+      RAISE EXCEPTION 'Attribution : portée incompatible avec le rattachement de la personne' USING
+        ERRCODE = 'CL001';
     END IF;
     -- Objet absent : laissé à la contrainte role_assignment_scope_id (23514).
     ok := CASE WHEN NEW.scope_id IS NULL THEN true ELSE CASE NEW.scope_type
       WHEN 'PLATFORM'  THEN true
       WHEN 'OPERATOR'  THEN NEW.scope_id = u.operator_id
-      WHEN 'ORGANIZER' THEN EXISTS (SELECT 1 FROM party WHERE id = NEW.scope_id AND kind = 'ORGANIZER' AND operator_id = u.operator_id)
-      WHEN 'MERCHANT'  THEN EXISTS (SELECT 1 FROM party WHERE id = NEW.scope_id AND kind = 'MERCHANT' AND operator_id = u.operator_id)
-      WHEN 'EVENT'     THEN EXISTS (SELECT 1 FROM event WHERE id = NEW.scope_id AND operator_id = u.operator_id)
+      WHEN 'ORGANIZER' THEN EXISTS (SELECT 1 FROM party WHERE id = NEW.scope_id AND kind =
+        'ORGANIZER' AND operator_id = u.operator_id)
+      WHEN 'MERCHANT'  THEN EXISTS (SELECT 1 FROM party WHERE id = NEW.scope_id AND kind =
+        'MERCHANT' AND operator_id = u.operator_id)
+      WHEN 'EVENT'     THEN EXISTS (SELECT 1 FROM event WHERE id = NEW.scope_id AND operator_id =
+        u.operator_id)
    END END;
     IF NOT coalesce(ok, false) THEN
-      RAISE EXCEPTION 'Attribution : objet de portée inconnu ou d''un autre prestataire' USING ERRCODE = 'CL001';
+      RAISE EXCEPTION 'Attribution : objet de portée inconnu ou d''un autre prestataire' USING
+        ERRCODE = 'CL001';
     END IF;
     IF NEW.role IN ('SUPERVISOR', 'CASHIER') AND NEW.scope_type = 'EVENT' THEN
       SELECT status INTO ev_status FROM event WHERE id = NEW.scope_id;
@@ -137,28 +154,36 @@ BEGIN
         RAISE EXCEPTION 'Attribution : événement clos' USING ERRCODE = 'CL092';
       END IF;
       IF EXISTS (SELECT 1 FROM role_assignment ra
-                  WHERE ra.user_id = NEW.user_id AND ra.scope_type = 'EVENT' AND ra.scope_id = NEW.scope_id
+                  WHERE ra.user_id = NEW.user_id AND ra.scope_type = 'EVENT' AND ra.scope_id =
+                    NEW.scope_id
                     AND ra.revoked_at IS NULL
-                    AND ra.role = CASE NEW.role WHEN 'CASHIER' THEN 'SUPERVISOR' ELSE 'CASHIER' END) THEN
-        RAISE EXCEPTION 'Attribution : CASHIER et SUPERVISOR du même événement' USING ERRCODE = 'CL089';
+                    AND ra.role = CASE NEW.role WHEN 'CASHIER' THEN 'SUPERVISOR' ELSE 'CASHIER'
+                      END) THEN
+        RAISE EXCEPTION 'Attribution : CASHIER et SUPERVISOR du même événement' USING ERRCODE =
+          'CL089';
       END IF;
     END IF;
     RETURN NEW;
   END IF;
   -- UPDATE : seul le retrait est permis, une seule fois.
-  IF (NEW.id, NEW.operator_id, NEW.user_id, NEW.role, NEW.scope_type, NEW.scope_id, NEW.granted_by, NEW.granted_at)
-     IS DISTINCT FROM (OLD.id, OLD.operator_id, OLD.user_id, OLD.role, OLD.scope_type, OLD.scope_id, OLD.granted_by, OLD.granted_at)
+  IF (NEW.id, NEW.operator_id, NEW.user_id, NEW.role, NEW.scope_type, NEW.scope_id, NEW.granted_by,
+    NEW.granted_at)
+     IS DISTINCT FROM (OLD.id, OLD.operator_id, OLD.user_id, OLD.role, OLD.scope_type,
+       OLD.scope_id, OLD.granted_by, OLD.granted_at)
      OR OLD.revoked_at IS NOT NULL THEN
     RAISE EXCEPTION 'Attribution : seul un retrait unique est permis' USING ERRCODE = 'CL001';
   END IF;
-  IF NEW.revoked_at IS NOT NULL AND OLD.role = 'PLATFORM_ADMIN' AND active_platform_admins(OLD.id, NULL) = 0 THEN
-    RAISE EXCEPTION 'Dernier administrateur de la plateforme : retrait interdit' USING ERRCODE = 'CL001';
+  IF NEW.revoked_at IS NOT NULL AND OLD.role = 'PLATFORM_ADMIN' AND active_platform_admins(OLD.id,
+    NULL) = 0 THEN
+    RAISE EXCEPTION 'Dernier administrateur de la plateforme : retrait interdit' USING ERRCODE =
+      'CL001';
   END IF;
   IF NEW.revoked_at IS NOT NULL AND OLD.role = 'OPERATOR_ADMIN' AND OLD.operator_id IS NOT NULL THEN
     PERFORM pg_advisory_xact_lock(hashtextextended('operator-admins:' || OLD.operator_id::text, 0));
     IF EXISTS (SELECT 1 FROM app_user WHERE id = OLD.user_id AND status = 'ACTIVE')
        AND active_operator_admins(OLD.operator_id) <= 1 THEN
-      RAISE EXCEPTION 'Dernier administrateur du prestataire : retrait interdit' USING ERRCODE = 'CL086';
+      RAISE EXCEPTION 'Dernier administrateur du prestataire : retrait interdit' USING ERRCODE =
+        'CL086';
     END IF;
   END IF;
   RETURN NEW;
@@ -180,8 +205,10 @@ BEGIN
               AND revoked_at IS NULL ORDER BY id
               FOR UPDATE
   LOOP
-    UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = r.user_id WHERE id = r.id;
-    INSERT INTO audit_log (operator_id, actor_id, actor_role, action, object_type, object_id, before, after, origin)
+    UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = r.user_id WHERE id =
+      r.id;
+    INSERT INTO audit_log (operator_id, actor_id, actor_role, action, object_type, object_id,
+      before, after, origin)
     VALUES (NEW.operator_id, NULL, NULL, 'ROLE_REVOKED', 'role_assignment', r.id::text,
             jsonb_build_object('user_id', r.user_id, 'role', r.role, 'scope_type', r.scope_type,
                                'scope_id', r.scope_id, 'revoked_at', NULL),
@@ -205,7 +232,8 @@ CREATE FUNCTION fill_merchant_parents() RETURNS int
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE bad text; filled int;
 BEGIN
-  SELECT string_agg(m.id::text || ' (' || m.legal_name || ' : ' || coalesce(o.n, 0) || ' organisateur(s))',
+  SELECT string_agg(m.id::text || ' (' || m.legal_name || ' : ' || coalesce(o.n, 0) ||
+    ' organisateur(s))',
                     ', ' ORDER BY m.id)
     INTO bad
     FROM party m
@@ -218,7 +246,8 @@ BEGIN
       USING ERRCODE = 'P0001';
   END IF;
   UPDATE party m SET parent_id = (SELECT DISTINCT e.organizer_id
-                                    FROM merchant_participation mp JOIN event e ON e.id = mp.event_id
+                                    FROM merchant_participation mp JOIN event e ON e.id =
+                                      mp.event_id
                                    WHERE mp.merchant_id = m.id)
    WHERE m.kind = 'MERCHANT' AND m.parent_id IS NULL;
   GET DIAGNOSTICS filled = ROW_COUNT;
@@ -233,7 +262,8 @@ SELECT fill_merchant_parents();
 -- commerçant INTERNE
 -- (parent_id et aucune participation EXTERNAL) ; MERCHANT_ADMIN du commerçant inchangé. INTERNE :
 -- jamais accordée.
-CREATE OR REPLACE FUNCTION vendor_admin_allowed(p_operator uuid, p_merchant uuid, p_actor uuid) RETURNS boolean
+CREATE OR REPLACE FUNCTION vendor_admin_allowed(p_operator uuid, p_merchant uuid, p_actor uuid)
+  RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT EXISTS (
     SELECT 1 FROM app_user u
@@ -243,7 +273,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
        AND ((a.role = 'MERCHANT_ADMIN' AND a.scope_type = 'MERCHANT' AND a.scope_id = p_merchant)
             OR (a.role = 'ORGANIZER_ADMIN' AND a.scope_type = 'ORGANIZER'
                 AND EXISTS (SELECT 1 FROM party m
-                             WHERE m.id = p_merchant AND m.kind = 'MERCHANT' AND m.operator_id = p_operator
+                             WHERE m.id = p_merchant AND m.kind = 'MERCHANT' AND m.operator_id =
+                               p_operator
                                AND m.parent_id = a.scope_id)
                 AND NOT EXISTS (SELECT 1 FROM merchant_participation mp
                                  WHERE mp.merchant_id = p_merchant AND mp.link_type = 'EXTERNAL'))))
@@ -260,11 +291,13 @@ REVOKE ALL ON FUNCTION vendor_admin_allowed(uuid, uuid, uuid) FROM PUBLIC;
 -- interfaces.md §2.
 CREATE FUNCTION user_scope_check(p_caller uuid, p_target uuid) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  WITH cu AS (SELECT u.id, u.operator_id FROM app_user u WHERE u.id = p_caller AND u.status = 'ACTIVE'),
+  WITH cu AS (SELECT u.id, u.operator_id FROM app_user u WHERE u.id = p_caller AND u.status =
+    'ACTIVE'),
   c AS (SELECT cu.operator_id, ra.role, ra.scope_id
           FROM cu JOIN role_assignment ra ON ra.user_id = cu.id AND ra.revoked_at IS NULL),
   t AS (SELECT u.id, u.operator_id, u.created_by FROM app_user u WHERE u.id = p_target),
-  tr AS (SELECT ra.role, ra.scope_type, ra.scope_id, e.organizer_id AS event_org, m.parent_id AS merchant_org
+  tr AS (SELECT ra.role, ra.scope_type, ra.scope_id, e.organizer_id AS event_org, m.parent_id AS
+    merchant_org
            FROM role_assignment ra
            LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
            LEFT JOIN party m ON ra.scope_type = 'MERCHANT' AND m.id = ra.scope_id
@@ -297,7 +330,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
                               OR (tr.scope_type = 'ORGANIZER' AND tr.scope_id = c.scope_id)
                               OR (tr.scope_type = 'MERCHANT' AND tr.merchant_org = c.scope_id)))
           OR (c.role = 'MERCHANT_ADMIN' AND c.operator_id = t.operator_id
-              AND EXISTS (SELECT 1 FROM tr WHERE tr.scope_type = 'MERCHANT' AND tr.scope_id = c.scope_id)))
+              AND EXISTS (SELECT 1 FROM tr WHERE tr.scope_type = 'MERCHANT' AND tr.scope_id =
+                c.scope_id)))
            ) AS yes)
   SELECT CASE WHEN (SELECT yes FROM manages) THEN 'MANAGES'
               WHEN (SELECT yes FROM reads) THEN 'READS'
@@ -336,7 +370,8 @@ REVOKE ALL ON FUNCTION user_reactivate(uuid, uuid) FROM PUBLIC;
 -- Appelée UNE fois ci-dessous, par la migration (propriétaire, prestataire posé ligne à ligne comme
 -- create_platform_admin) ; EXECUTE à personne d'autre. Retire (revoked_by = la personne elle-même,
 -- R-17) :
---   - les SUPERVISOR, CASHIER et MERCHANT_ADMIN accordés par un OPERATOR_ADMIN du même prestataire qui n'est pas
+--   - les SUPERVISOR, CASHIER et MERCHANT_ADMIN accordés par un OPERATOR_ADMIN du même prestataire
+--     qui n'est pas
 --     ORGANIZER_ADMIN de l'organisateur concerné ;
 --   - les SUPERVISOR et CASHIER de portée ORGANIZER.
 -- Conservés : granted_by NULL de portée EVENT, et ceux d'un ORGANIZER_ADMIN de l'organisateur
@@ -365,14 +400,17 @@ BEGIN
                   AND NOT EXISTS (SELECT 1 FROM role_assignment g
                                    WHERE g.user_id = ra.granted_by AND g.role = 'ORGANIZER_ADMIN'
                                      AND g.revoked_at IS NULL
-                                     AND g.scope_id = CASE ra.scope_type WHEN 'EVENT' THEN e.organizer_id
+                                     AND g.scope_id = CASE ra.scope_type WHEN 'EVENT' THEN
+                                       e.organizer_id
                                                         WHEN 'ORGANIZER' THEN ra.scope_id
                                                         WHEN 'MERCHANT' THEN m.parent_id END)))
        ORDER BY ra.id
     LOOP
-      UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = r.user_id WHERE id = r.id;
+      UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = r.user_id WHERE id =
+        r.id;
       removed := removed + 1;
-      INSERT INTO audit_log (operator_id, actor_id, actor_role, action, object_type, object_id, before, after,
+      INSERT INTO audit_log (operator_id, actor_id, actor_role, action, object_type, object_id,
+        before, after,
                              origin)
       VALUES (op, NULL, NULL, 'ROLE_REVOKED', 'role_assignment', r.id::text,
               jsonb_build_object('user_id', r.user_id, 'role', r.role, 'scope_type', r.scope_type,
