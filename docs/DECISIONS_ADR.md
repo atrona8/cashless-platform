@@ -327,6 +327,11 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-355 | Lecture nominative du profil et statistiques d'audience (mission K) | Acceptée, 12 décembre 2026 |
 | ADR-356 | Mission K : cinq routes du personnel hors de la garde d'idempotence RISK-2 | Acceptée, 13 décembre 2026 ; écart consigné : OP-N329 |
 | ADR-357 | Mission K : fonctions DEFINER du numéro et du personnel, identité fournie par l'API (revue post-fusion) | Acceptée, 13 décembre 2026 ; écart consigné : OP-N330 |
+| ADR-358 | Mission E : portée `EVENT` de `SUPERVISOR` et `CASHIER` imposée par l'API, contrainte en base inchangée | Acceptée, 13 décembre 2026 ; écart consigné : OP-N331 |
+| ADR-359 | Mission E : compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel | Acceptée, 13 décembre 2026 ; écart consigné : OP-N332 |
+| ADR-360 | Mission E : PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct | Acceptée, 13 décembre 2026 ; écart consigné : OP-N333 |
+| ADR-361 | Mission E : jeton du caissier lié au terminal en base, et non par certificat (RFC 8705) | Acceptée, 13 décembre 2026 ; écart consigné : OP-N334 |
+| ADR-362 | Mission E : jeton d'approbation signé par Keycloak, liaison à l'action tenue en base | Acceptée, 13 décembre 2026 ; écart consigné : OP-N335 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -6814,3 +6819,67 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Mission à fixer par le porteur, avec les `ops_*` : identité de l'appelant prouvée à la base (jeton vérifié
   ou rôle par personne). Condition : aucune fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
 - **Report.** `POINTS_OUVERTS.md` (OP-N330), `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`. **Références.** ADR-353 à ADR-356.
+
+## ADR-358 — Mission E : portée `EVENT` de `SUPERVISOR` et `CASHIER` imposée par l'API, contrainte en base inchangée
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (plan de la mission E, `personnel-droits-01M9R1ES`) ; écart de
+  sécurité consigné : OP-N331.
+- **Contexte.** La SPEC 2.0 §3.2 refuse la portée `ORGANIZER` pour `SUPERVISOR` et `CASHIER` ; la contrainte `role_assignment_role_scope` (`0003`) l'accepte encore. La resserrer casse fixtures et générateurs de `packages/ledger-sql`.
+- **Décision.** `grantRole` refuse la portée `ORGANIZER` pour ces rôles (`422`, `ROLE_SCOPES` de `role-rules.ts`) ; la migration `0128` retire les lignes actives hors règle (auditées) ; la contrainte en base reste large (`DM-01M9R2FKBPZP6M5RMQT62VPVVN`).
+- **Risque.** Une écriture qui contourne l'API (connexion `cashless_app` compromise, fonction future) peut encore poser une portée `ORGANIZER` ; la personne agirait alors sur tous les événements de l'organisateur.
+- **Bornes et tests.** pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORGANIZER` pour ces rôles ; liste des portées figée) ; Jest : `grantRole` portée `ORGANIZER` → `422`.
+- **Options écartées.** Contrainte en base resserrée avec fixtures corrigées.
+- **Levée.** Mission à fixer par le porteur ; condition : `role_assignment_role_scope` n'accepte plus `ORGANIZER` pour ces rôles.
+- **Report.** `POINTS_OUVERTS.md` (OP-N331), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-359 — Mission E : compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (plan de la mission E, `personnel-droits-01M9R1ES`) ; écart de
+  sécurité consigné : OP-N332.
+- **Contexte.** Désactiver un compte doit fermer l'accès au serveur d'identité ; poser le PIN d'un caissier se fait dans le royaume terminal. Le compte `cashless-staff-admin` n'appelle aujourd'hui que `POST users` et `DELETE users/<sub>`.
+- **Décision.** Élargi à `PUT users/<sub>` (`enabled`) et `PUT users/<sub>/reset-password` (royaume `cashless-terminal`), bornés par permissions fines au groupe du personnel (`DM-01M9R2G1YS9ED6EVPQFCTD9DG2`). La base fait foi ; Keycloak est rattrapé par réessai.
+- **Risque.** Le secret du compte de service permet de bloquer ou de réinitialiser le PIN de tout le personnel de la plateforme (pas des comptes d'administration de Keycloak).
+- **Bornes et tests.** `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel.
+- **Options écartées.** Ne pas élargir (désactivation côté plateforme seule).
+- **Levée.** Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même.
+- **Extension (porteur, 13/12/2026, `DM-01M9R3Y835642XRJSP512S325Q`).** Le royaume `cashless-terminal` a son propre compte
+  de service, `cashless-terminal-admin`, au secret distinct, borné à une liste fermée testée (créer, activer et
+  désactiver, poser le PIN à l'activation seulement, retirer le PIN, lire et lever le blocage de force brute) ; faux
+  refusé en production. Risque propre : avec ce secret, poser un PIN connu puis ouvrir une session au nom d'un caissier.
+- **Report.** `POINTS_OUVERTS.md` (OP-N332), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-360 — Mission E : PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (plan de la mission E, `personnel-droits-01M9R1ES`) ; écart de
+  sécurité consigné : OP-N333.
+- **Contexte.** La SPEC 2.0 §3.3 veut le PIN vérifié par le serveur d'identité, seul émetteur des jetons de personne. L'API reçoit le PIN du terminal.
+- **Décision.** Royaume `cashless-terminal`, PIN = mot de passe ; seuls les clients confidentiels `cashless-terminal-session` et `cashless-terminal-approval` (durée de jeton propre à chacun) ont le *direct grant* (ROPC) ; l'API compte les essais en base avant l'appel ; Keycloak garde sa protection contre la force brute, à un seuil plus haut (`DM-01M9R2F4QRAX7TF3FYNDQARZW0`).
+- **Risque.** Le PIN transite par l'API (jamais journalisé ni stocké) ; le *direct grant*, déconseillé par OAuth 2.1, est ouvert dans ce royaume.
+- **Bornes et tests.** `terminal-realm.spec.ts` : `cashless-terminal-session` et `cashless-terminal-approval` seuls clients à *direct grant*, aucun autre flux ; Jest : essai compté avant l'appel, 0 dépassement sur 20 essais parallèles.
+- **Options écartées.** PIN vérifié par un processus de l'API puis échange de jeton ; API signataire (contraire à ADR-289).
+- **Levée.** Mission à fixer par le porteur ; condition : le terminal s'authentifie lui-même chez Keycloak.
+- **Report.** `POINTS_OUVERTS.md` (OP-N333), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-361 — Mission E : jeton du caissier lié au terminal en base, et non par certificat (RFC 8705)
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (plan de la mission E, `personnel-droits-01M9R1ES`) ; écart de
+  sécurité consigné : OP-N334.
+- **Contexte.** La SPEC 2.0 §3.2 et §3.3 veut un jeton lié au certificat du terminal. Quand l'API obtient le jeton pour le terminal, Keycloak ne voit pas ce certificat ; aucun vérificateur ne contrôlait cette liaison jusqu'ici.
+- **Décision.** Table `staff_session` (`jti`, personne, terminal, fin ≤ 12 h) ; l'API et la passerelle (`edge_staff_session`, répliquée) refusent le jeton présenté par un autre terminal (`DM-01M9R3AMPG3NAB82S41Q6VV0QX`).
+- **Risque.** La passerelle hors ligne s'appuie sur sa dernière réplication : un retrait fait pendant la coupure n'y vaut qu'à la réplication suivante (comme SPEC §3.3).
+- **Bornes et tests.** Jest : jeton présenté par un autre terminal → `401` ; passerelle : idem sur `edge_staff_session`.
+- **Options écartées.** Terminal en mTLS chez Keycloak (exposition de Keycloak aux terminaux, travail sur l'app).
+- **Levée.** Mission à fixer par le porteur ; condition : jetons de personne émis avec `cnf.x5t#S256` et vérifiés.
+- **Report.** `POINTS_OUVERTS.md` (OP-N334), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-362 — Mission E : jeton d'approbation signé par Keycloak, liaison à l'action tenue en base
+
+- **Statut** : Acceptée par le porteur le 13/12/2026 (plan de la mission E, `personnel-droits-01M9R1ES`) ; écart de
+  sécurité consigné : OP-N335.
+- **Contexte.** La SPEC 2.0 §3.4 met `act` et `act_hash` dans le jeton. Keycloak ne sait pas les y mettre sans extension Java.
+- **Décision.** `createApprovalToken` obtient un jeton Keycloak (5 min) et enregistre `approval_token_grant` (`jti`, valideur, terminal, opération, `act_hash`) ; `verifyApproval` lit la liaison en base ; `approval_token_use` reste l'usage unique (`DM-01M9R2FC1KK089E2XFWMMHR2PT`).
+- **Risque.** La liaison à l'action dépend de la base de l'API et non de la signature ; qui écrit dans `approval_token_grant` peut lier un jeton valide à une autre action.
+- **Bornes et tests.** Jest : jeton sans liaison, d'une autre action, d'un autre corps ou de la même personne → `403 APPROVAL_INVALID` ; pgTAP : écriture de `approval_token_grant` par fonction DEFINER seule.
+- **Options écartées.** SPI Java maison dans Keycloak ; processus signeur séparé.
+- **Levée.** Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité.
+- **Report.** `POINTS_OUVERTS.md` (OP-N335), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
