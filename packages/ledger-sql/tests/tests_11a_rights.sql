@@ -111,7 +111,9 @@ SELECT is((SELECT array_agg(p.oid::regprocedure::text ORDER BY p.oid::regprocedu
               AND NOT EXISTS (SELECT 1 FROM pg_depend e WHERE e.classid = 'pg_proc'::regclass
                                  AND e.objid = p.oid AND e.deptype = 'e')
               AND has_function_privilege('cashless_pin', p.oid, 'EXECUTE')),
-  ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)'],
+  ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)',
+        -- mission E, WP03 : activation et changement de PIN du vendeur (colonne P, interfaces.md §3)
+        'vendor_activate(uuid,uuid,text)', 'vendor_change_pin(uuid,text)'],
   'cashless_pin : exactement begin_vendor_pin_check et open_vendor_session sur tout le schéma');
 -- Fonctions de la mission : SECURITY DEFINER avec search_path fixé (la section 4 de tests_definer_trigger_writers le
 -- vérifie pour tout le schéma ; ici les nouvelles fonctions nommément).

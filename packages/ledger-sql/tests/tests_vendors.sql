@@ -178,8 +178,8 @@ SELECT ok((SELECT NOT coalesce(reloptions @> ARRAY['security_invoker=true'], fal
   'vendor_public : exécutée avec les droits du propriétaire (pas security_invoker)');
 SELECT is((SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
             WHERE attrelid = 'vendor_public'::regclass AND attnum > 0 AND NOT attisdropped),
-  ARRAY['id', 'operator_id', 'merchant_id', 'display_name', 'status', 'locked'],
-  'vendor_public : ni pin_hash, ni failed_attempts, ni locked_at');
+  ARRAY['id', 'operator_id', 'merchant_id', 'display_name', 'status', 'locked', 'pin_set'],
+  'vendor_public : ni pin_hash, ni failed_attempts, ni locked_at (pin_set : booléen, mission E)');
 SELECT ok(EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'vendor_session_open_per_device'
                      AND indexdef LIKE '%UNIQUE%' AND indexdef LIKE '%closed_at IS NULL%'),
   'index unique partiel : une session ouverte par terminal');
