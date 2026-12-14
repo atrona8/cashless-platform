@@ -1525,7 +1525,3 @@ GRANT EXECUTE ON FUNCTION vendor_activate(uuid, uuid, text), vendor_change_pin(u
   TO cashless_pin;
 GRANT EXECUTE ON FUNCTION staff_mirror_reconcile(), staff_mirror_mark_synced(uuid, boolean)
   TO cashless_maint;
-
--- WP08 : état de connexion du personnel (lecture seule, 0129), cashless_app seul.
-REVOKE ALL ON FUNCTION staff_login_state(uuid[]) FROM PUBLIC, cashless_app;
-GRANT EXECUTE ON FUNCTION staff_login_state(uuid[]) TO cashless_app;
