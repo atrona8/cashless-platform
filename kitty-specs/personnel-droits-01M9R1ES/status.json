@@ -280,6 +280,9 @@
       "last_event_id": "01M9T244Q6J05C42W4HFJ09TQE",
       "last_transition_at": "2026-12-14T10:38:39.846333+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review. Retouches hors carte: startup-guard.ts (https du JWKS terminaux, meme regle), page-applier.ts (now a onPageApplied), bench/harness de test (champs config, liaison auto), staff-token.spec, tolerance-bounds.spec, production-refusals.spec, startup-guard.spec, gateway-v2-guard.spec, tests_edge_replication.sql (30->32 contraintes), tests_definer_trigger_writers.sql. Tests existants changes expres: guard R-20 (personne = user_id de la liaison, plus iss/sub), cle edge_identity_key (emetteur,kid). Mutations verifiees: liaison terminal, revocation, echeance, revoked_at NULL, purge, emetteur, bornage evenement SQL."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 18714,
