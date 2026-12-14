@@ -41,6 +41,7 @@ describe('edge-0001', () => {
       'edge_replication_cursor',
       'edge_cash_session',
       'edge_vendor_session',
+      'edge_staff_session',
       'edge_vendor',
       'edge_device',
       'edge_device_token_family',

@@ -14,6 +14,7 @@ import {
   ISSUER,
   epochSeconds,
   readyBench,
+  userIdOf,
   type Bench,
   type TestDevice,
 } from './_support/bench';
@@ -35,6 +36,11 @@ beforeAll(async () => {
   }));
   sessionId = session.id;
   other = await bench.newDevice();
+  // Liaison du jeton `jti-1` au terminal `device` (ADR-361) : condition préalable à toutes les autres.
+  await bench.q(
+    `INSERT INTO edge_staff_session (jti, user_id, device_id, expires_at) VALUES ($1, $2, $3, $4)`,
+    ['jti-1', userIdOf('cashier-1'), device.deviceId, new Date(activatedAt.getTime() + 4 * HOUR)],
+  );
   authorizer = bench.app.get(StaffAuthorizer);
   gatewayTx = new GatewayTx(bench.db.pool);
   (bench.clock as unknown as { now: () => Date }).now = () =>
@@ -79,7 +85,16 @@ describe('chaque condition de R-20 échoue SEULE (appel direct de authorize)', (
   });
 
   it('condition 3 : session du bon prêteur et de la bonne personne, autre terminal', async () => {
+    // La liaison suit le terminal appelant : seule la session de caisse reste celle de `device`.
+    await bench.q(`UPDATE edge_staff_session SET device_id = $1`, [other.deviceId]);
     expect(await condition(other)).toBe(3);
+    await bench.q(`UPDATE edge_staff_session SET device_id = $1`, [device.deviceId]);
+  });
+
+  it('condition 2 : la personne de la liaison n’a pas ouvert la session de caisse', async () => {
+    await bench.q('UPDATE edge_cash_session SET opened_by_user_id = gen_random_uuid()');
+    expect(await condition(device)).toBe(2);
+    await bench.q('UPDATE edge_cash_session SET opened_by_user_id = $1', [userIdOf('cashier-1')]);
   });
 
   it('condition 4 : status différent de OPEN (closed_at nul, usable_on_edge vrai)', async () => {

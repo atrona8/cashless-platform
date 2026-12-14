@@ -186,7 +186,7 @@ export async function applyPage(
     );
   }
   const finalPage = !page.has_more && !ref.has_more;
-  await ctx.purge.onPageApplied(tx, page.edge_seq_applied, !page.has_more);
+  await ctx.purge.onPageApplied(tx, page.edge_seq_applied, !page.has_more, ctx.now);
   await step('purge');
 
   // Les curseurs en dernier, dans la même transaction.

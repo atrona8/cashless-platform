@@ -170,6 +170,9 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- et refuser ; elles n'écrivent rien : aucun nouvel écrivain. Ajout exact de six entrées (une par table, deux
   -- pour external_statement_line), à leur place alphabétique dans la liste ci-dessus.
   'staff_profile:staff_profile_guard '
+  -- Mission E (WP11, 0130) : déclencheur du journal de réplication des sessions du personnel ; écrivain
+  -- unique edge_ref_emit_many, comme edge_ref_trigger (deux déclencheurs : INSERT et revoked_at).
+  'staff_session:edge_ref_staff_session_trigger staff_session:edge_ref_staff_session_trigger '
   'statement_import:statement_import_scope_guard '
   'wallet:log_wallet_status wallet:log_wallet_status',
   'fonctions de déclencheur SECURITY DEFINER : liste exacte (une nouvelle impose de revoir ses écrivains)');
