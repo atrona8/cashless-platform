@@ -31,5 +31,16 @@
   "action.OPERATOR_SMS_TEST_SENT": "Teste da conta SMS enviado",
   "action.CASHIER_ACCESS_CODE_ISSUED": "Código de ativação de caixa emitido",
   "action.PROFILE_VIEWED": "Perfil consultado",
-  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
+  "action.USER_ENABLED": "Pessoa reativada",
+  "action.CASHIER_ACTIVATED": "Caixa ativado",
+  "action.CASHIER_CODE_FAILED": "Código de ativação de caixa incorreto",
+  "action.STAFF_SESSION_OPENED": "Sessão do pessoal aberta",
+  "action.STAFF_PIN_FAILED": "PIN do pessoal incorreto",
+  "action.STAFF_LOCKED": "Pessoal bloqueado após PINs incorretos",
+  "action.CASHIER_UNLOCKED": "Caixa desbloqueado",
+  "action.VENDOR_ACTIVATED": "Vendedor ativado",
+  "action.VENDOR_PIN_CHANGED": "PIN do vendedor alterado",
+  "action.VENDOR_UNLOCKED": "Vendedor desbloqueado",
+  "action.APPROVAL_TOKEN_ISSUED": "Token de aprovação emitido"
 }

@@ -23,9 +23,11 @@ jest.mock('@/lib/roles', () => {
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
 const OPERATOR = { roles: ['OPERATOR_ADMIN'] } as const;
+const ORGANIZER = { roles: ['ORGANIZER_ADMIN'] } as const;
 const USER = '88888888-8888-4888-8888-888888888888';
 const ASSIGN = '99999999-9999-4999-8999-999999999999';
 const EVENT = '44444444-4444-4444-8444-444444444444';
+const CLOSED_EVENT = '55555555-5555-4555-8555-555555555555';
 const ORG1 = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
 const ORG2 = 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb';
 const MERCH = 'cccccccc-3333-4333-8333-cccccccccccc';
@@ -36,7 +38,11 @@ const lists = (op: string) => {
       { organizer_id: ORG2, legal_name: 'Zèbre Productions' },
       { organizer_id: ORG1, legal_name: 'Alpha Live' },
     ]);
-  if (op === 'listEvents') return page([{ event_id: EVENT, name: 'Festival Dakar' }]);
+  if (op === 'listEvents')
+    return page([
+      { event_id: EVENT, name: 'Festival Dakar', status: 'ACTIVE' },
+      { event_id: CLOSED_EVENT, name: 'Festival Clos', status: 'CLOSED' },
+    ]);
   if (op === 'listMerchants') return page([{ merchant_id: MERCH, legal_name: 'Chez Awa' }]);
   return page([person]);
 };
@@ -51,6 +57,8 @@ const person = {
   status: 'ACTIVE',
   created_at: '2026-12-01T08:00:00Z',
   disabled_at: null,
+  managed: true,
+  can_disable: true,
   role_assignments: [
     {
       assignment_id: ASSIGN,
@@ -60,6 +68,7 @@ const person = {
       granted_by: null,
       granted_at: '2026-12-02T08:00:00Z',
       revoked_at: null,
+      managed: true,
     },
   ],
 };
@@ -78,6 +87,8 @@ async function pick(name: string | RegExp, option: string | RegExp): Promise<voi
 }
 const ROLE_LABEL: Record<string, string> = {
   SUPERVISOR: 'Superviseur',
+  ORGANIZER_ADMIN: 'Administrateur organisateur',
+  PERSONALIZER: 'Personnalisateur',
   OPERATOR_ADMIN: 'Administrateur prestataire',
   MERCHANT_ADMIN: 'Administrateur commerçant',
 };
@@ -121,7 +132,7 @@ describe('personnel (ORG-11)', () => {
   it('attribution : rôle, portée et identifiant dans le corps exact', async () => {
     post.mockResolvedValue({ ...person.role_assignments[0], assignment_id: 'x' });
     const user = userEvent.setup();
-    renderWithShell(<StaffScreen />, OPERATOR);
+    renderWithShell(<StaffScreen />, ORGANIZER);
     await screen.findByText('Awa Ndiaye');
     await user.click(screen.getByRole('button', { name: /Attribuer un rôle : Awa/ }));
     await pick('Rôle', ROLE_LABEL.SUPERVISOR!);
@@ -169,9 +180,9 @@ describe('personnel (ORG-11)', () => {
       return { user, ...r };
     };
 
-    it('organisateurs : noms triés avec id abrégé, UUID envoyé, sélection réinitialisée au changement de portée', async () => {
+    it('organisateurs : noms triés avec id abrégé, UUID envoyé, sélection réinitialisée au changement de rôle', async () => {
       post.mockResolvedValue({ ...person.role_assignments[0], assignment_id: 'x' });
-      const { user, container } = await open('SUPERVISOR', 'ORGANIZER');
+      const { user, container } = await open('ORGANIZER_ADMIN', 'ORGANIZER');
       const select = await screen.findByRole('combobox', { name: 'Organisateur' });
       await user.click(select);
       const labels = within(await screen.findByRole('listbox'))
@@ -185,15 +196,16 @@ describe('personnel (ORG-11)', () => {
       expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
       await user.click(screen.getByRole('option', { name: /Zèbre/ }));
       expect(screen.getByRole('button', { name: 'Attribuer' })).toBeEnabled();
-      await pick('Portée', SCOPE_LABEL.EVENT!);
-      expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
-      await pick('Portée', SCOPE_LABEL.ORGANIZER!);
+      await pick('Rôle', ROLE_LABEL.PERSONALIZER!);
+      expect(screen.getByRole('button', { name: 'Attribuer' })).toBeEnabled();
+      await pick('Rôle', ROLE_LABEL.ORGANIZER_ADMIN!);
       expect(screen.getByRole('combobox', { name: 'Organisateur' })).toHaveValue('');
+      expect(screen.getByRole('button', { name: 'Attribuer' })).toBeDisabled();
       await pick('Organisateur', /Zèbre/);
       await user.click(screen.getByRole('button', { name: 'Attribuer' }));
       await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
       expect(post.mock.calls[0]![2]).toEqual({
-        role: 'SUPERVISOR',
+        role: 'ORGANIZER_ADMIN',
         scope_type: 'ORGANIZER',
         scope_id: ORG2,
       });
@@ -201,11 +213,13 @@ describe('personnel (ORG-11)', () => {
     });
 
     it('événements et commerçants : liste par nom', async () => {
-      const { user } = await open('SUPERVISOR', 'EVENT');
+      const { user } = await open('SUPERVISOR', 'EVENT', ORGANIZER.roles);
       await user.click(await screen.findByRole('combobox', { name: 'Événement' }));
       expect(
         await screen.findByRole('option', { name: 'Festival Dakar · 44444444' }),
       ).toBeInTheDocument();
+      // Aucun rôle d'événement sur un événement clos : il n'est pas proposé.
+      expect(screen.queryByRole('option', { name: /Festival Clos/ })).toBeNull();
       await pick('Rôle', ROLE_LABEL.MERCHANT_ADMIN!);
       await user.click(await screen.findByRole('combobox', { name: 'Commerçant' }));
       expect(
@@ -220,7 +234,7 @@ describe('personnel (ORG-11)', () => {
     it('sans droit de lire la liste : champ UUID en repli, aucune lecture de la liste', async () => {
       post.mockResolvedValue({ ...person.role_assignments[0], assignment_id: 'x' });
       (globalThis as { __denyOps?: string[] }).__denyOps = ['listMerchants'];
-      const { user } = await open('MERCHANT_ADMIN', 'MERCHANT');
+      const { user } = await open('MERCHANT_ADMIN', 'MERCHANT', ORGANIZER.roles);
       const input = screen.getByLabelText('Identifiant de la portée');
       expect(get).not.toHaveBeenCalledWith('listMerchants', expect.anything());
       await user.type(input, 'pas-un-uuid');
@@ -236,7 +250,7 @@ describe('personnel (ORG-11)', () => {
           ? Promise.reject(new ApiFailure({ status: 503, code: 'UNAVAILABLE' }))
           : Promise.resolve(lists(op)),
       );
-      await open('SUPERVISOR', 'ORGANIZER');
+      await open('ORGANIZER_ADMIN', 'ORGANIZER');
       expect(await screen.findByText(/n'a pas pu être lue/)).toBeInTheDocument();
       expect(screen.getByLabelText('Identifiant de la portée')).toBeInTheDocument();
     });

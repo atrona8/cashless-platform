@@ -26,8 +26,11 @@ const user = (id: string, name: string, role: string) => ({
       scope_type: 'OPERATOR',
       scope_id: OP,
       revoked_at: null,
+      managed: true,
     },
   ],
+  managed: true,
+  can_disable: true,
 });
 
 beforeEach(() => {
