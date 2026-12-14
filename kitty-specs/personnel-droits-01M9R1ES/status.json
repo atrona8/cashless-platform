@@ -1,7 +1,7 @@
 {
-  "event_count": 60,
-  "last_event_id": "01M9T244Q6J05C42W4HFJ09TQE",
-  "materialized_at": "2026-12-14T10:38:39.846333+00:00",
+  "event_count": 61,
+  "last_event_id": "01M9T265BW9YCX0ZQ28W81FGVX",
+  "materialized_at": "2026-12-14T10:39:46.045163+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 2,
-    "in_review": 1,
+    "in_review": 2,
     "planned": 5
   },
   "work_packages": {
@@ -276,17 +276,17 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01M9T244Q6J05C42W4HFJ09TQE",
-      "last_transition_at": "2026-12-14T10:38:39.846333+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9T265BW9YCX0ZQ28W81FGVX",
+      "last_transition_at": "2026-12-14T10:39:46.045163+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review. Retouches hors carte: startup-guard.ts (https du JWKS terminaux, meme regle), page-applier.ts (now a onPageApplied), bench/harness de test (champs config, liaison auto), staff-token.spec, tolerance-bounds.spec, production-refusals.spec, startup-guard.spec, gateway-v2-guard.spec, tests_edge_replication.sql (30->32 contraintes), tests_definer_trigger_writers.sql. Tests existants changes expres: guard R-20 (personne = user_id de la liaison, plus iss/sub), cle edge_identity_key (emetteur,kid). Mutations verifiees: liaison terminal, revocation, echeance, revoked_at NULL, purge, emetteur, bornage evenement SQL."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 18714,
-      "shell_pid_created_at": "1797243344.261055",
+      "role": "reviewer",
+      "shell_pid": 48814,
+      "shell_pid_created_at": "1797244772.452757",
       "subtasks": {
         "T054": "done",
         "T055": "done",
