@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2006" height="1178" viewBox="0 0 2006 1178">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(66,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<ellipse cx="185.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<polyline points="185.0,236 185.0,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="576.6666666666666" y="160" width="250" height="76" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<polyline points="701.6666666666666,236 701.6666666666666,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1093.3333333333333" y="160" width="250" height="76" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="1218.3333333333333,236 1218.3333333333333,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1610.0" y="160" width="250" height="76" rx="12" ry="12" fill="#06B6D4" stroke="#0E7490" stroke-width="2"/>
+<polyline points="1735.0,236 1735.0,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<polyline points="191.0,294.4 693.6666666666666,294.4" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="693.6666666666666,294.4 674.3598503050785,304.94736184929246 674.3598503050785,283.8526381507075" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="246.1333333333333" y="257.4" width="394.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="707.6666666666666,375.5111111111111 1210.3333333333333,375.5111111111111" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1210.3333333333333,375.5111111111111 1191.026516971745,386.0584729604036 1191.026516971745,364.96374926181863" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="752.4" y="338.5111111111111" width="415.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1212.3333333333333,456.6222222222222 709.6666666666666,456.6222222222222" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="709.6666666666666,456.6222222222222 728.9734830282548,446.0748603729297 728.9734830282548,467.1695840715147" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="747.2" y="419.6222222222222" width="425.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="707.6666666666666,537.7333333333333 1727.0,537.7333333333333" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,537.7333333333333 1707.6931836384117,548.2806951826258 1707.6931836384117,527.1859714840409" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="969.1333333333332" y="500.73333333333335" width="498.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1729.0,618.8444444444444 709.6666666666666,618.8444444444444" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="709.6666666666666,618.8444444444444 728.9734830282548,608.297082595152 728.9734830282548,629.3918062937369" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="1067.9333333333332" y="581.8444444444444" width="300.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="707.6666666666666,699.9555555555555 1210.3333333333333,699.9555555555555" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1210.3333333333333,699.9555555555555 1191.026516971745,710.502917404848 1191.026516971745,689.4081937062631" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="575.5999999999999" y="662.9555555555555" width="768.8000000000001" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="695.6666666666666,781.0666666666667 193.0,781.0666666666667" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,781.0666666666667 212.3068163615882,770.5193048173743 212.3068163615882,791.6140285159591" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="235.73333333333332" y="744.0666666666667" width="415.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="695.6666666666666,862.1777777777778 193.0,862.1777777777778" fill="none" stroke="#DC2626" stroke-width="2"/><polygon points="193.0,862.1777777777778 212.3068163615882,851.6304159284854 212.3068163615882,872.7251396270702" fill="#DC2626" stroke="#DC2626" stroke-width="1"/>
+<rect x="173.33333333333331" y="825.1777777777778" width="540.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="943.3333333333333" y="913.288888888889" width="550" height="56" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Session du caissier au guichet (createStaffSession)</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le PIN est compté en base avant tout appel à Keycloak ; la session est liée au terminal en base</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé, non implémenté</text>
+<text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal (guichet)</text>
+<text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
+<text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
+<text x="1735.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Keycloak (terminal)</text>
+<text x="443.3333333333333" y="275.67499999999995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">createStaffSession : caissier et PIN</text>
+<text x="34.0" y="297.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">1</text>
+<text x="960.0" y="356.7861111111111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">begin_staff_pin_check : compte l&#x27;essai</text>
+<text x="34.0" y="378.56111111111113" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">2</text>
+<text x="960.0" y="437.8972222222222" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">OK, ou REFUSED sans distinguer la cause</text>
+<text x="34.0" y="459.6722222222222" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">3</text>
+<text x="1218.3333333333335" y="519.0083333333333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Direct grant, client cashless-terminal-session</text>
+<text x="34.0" y="540.7833333333333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">4</text>
+<text x="1218.3333333333335" y="600.1194444444444" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Jeton signé (jti, sub, exp)</text>
+<text x="34.0" y="621.8944444444444" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
+<text x="960.0" y="681.2305555555555" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">staff_pin_check_ok puis staff_session_open (jti, terminal, 12 h au plus)</text>
+<text x="34.0" y="703.0055555555555" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
+<text x="443.3333333333333" y="762.3416666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">201 : jeton pour X-Staff-Authorization</text>
+<text x="34.0" y="784.1166666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
+<text x="443.3333333333333" y="843.4527777777778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">401 STAFF_PIN_INVALID, même corps pour toute cause</text>
+<text x="34.0" y="865.2277777777778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
+<text x="1218.3333333333333" y="945.563888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">5e PIN faux : blocage 15 min sur tous les terminaux</text>
+<text x="34.0" y="946.338888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
+<text x="60" y="1023.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 13/12/2026 (ADR-360, ADR-361 ; OP-N333, OP-N334), non implémenté. Le jeton n&#x27;est accepté que du terminal de sa ligne staff_session, par l&#x27;API et par la passerelle (edge_staff_session).</text>
+<text x="60" y="1048.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">L&#x27;échec garde l&#x27;essai compté ; le déblocage par unlockCashier ne touche pas au PIN. Le PIN n&#x27;est jamais journalisé.</text>
+</g>
+</svg>
