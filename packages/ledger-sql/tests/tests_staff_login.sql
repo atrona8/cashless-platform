@@ -979,6 +979,40 @@ SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g368', 'unloc
   NULL)$$, pg_temp.hh('corps-368'))), 'CL091',
   'usage par un terminal autre que celui de la liaison : CL091, sans dépendre du 4e argument');
 
+-- 7 bis. staff_login_state (ADR-369) : lecture seule, prestataire de la session seul. -------------
+DELETE FROM staff_mirror_account WHERE user_id IN (pg_temp.id('x'), pg_temp.id('dis'),
+  pg_temp.id('bx'));
+DELETE FROM staff_pin_lock WHERE user_id IN (pg_temp.id('x'), pg_temp.id('dis'), pg_temp.id('bx'));
+INSERT INTO staff_mirror_account (user_id, operator_id, realm, kc_subject, desired_enabled,
+  pin_set) VALUES
+ (pg_temp.id('x'), pg_temp.id('a1'), 'cashless-terminal', 'kc-369-x', true, true),
+ (pg_temp.id('bx'), pg_temp.id('a2'), 'cashless-terminal', 'kc-369-bx', true, true);
+INSERT INTO staff_pin_lock (user_id, operator_id, failed_attempts, locked_until) VALUES
+ (pg_temp.id('x'), pg_temp.id('a1'), 5, clock_timestamp() + interval '10 minutes'),
+ (pg_temp.id('dis'), pg_temp.id('a1'), 5, clock_timestamp() - interval '1 minute'),
+ (pg_temp.id('bx'), pg_temp.id('a2'), 5, clock_timestamp() + interval '10 minutes');
+SELECT pg_temp.a();
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('x'), pg_temp.id('dis'),
+  pg_temp.id('bx')])), 2,
+  'staff_login_state : une ligne par personne du prestataire de la session');
+SELECT is((SELECT pin_set FROM staff_login_state(ARRAY[pg_temp.id('x')])), true,
+  'staff_login_state : pin_set rendu');
+SELECT is((SELECT locked_until > clock_timestamp() FROM staff_login_state(ARRAY[pg_temp.id('x')])),
+  true, 'staff_login_state : locked_until rendu tant que le blocage court');
+SELECT is((SELECT locked_until FROM staff_login_state(ARRAY[pg_temp.id('dis')])), NULL,
+  'staff_login_state : blocage échu, locked_until NULL');
+SELECT is((SELECT pin_set FROM staff_login_state(ARRAY[pg_temp.id('dis')])), false,
+  'staff_login_state : sans miroir, pin_set faux');
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('bx')])), 0,
+  'staff_login_state : personne d''un autre prestataire, aucune ligne');
+SELECT pg_temp.b();
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('x')])), 0,
+  'staff_login_state : sous le prestataire B, personne de A : aucune ligne');
+SELECT pg_temp.none();
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('x'), pg_temp.id('bx')])),
+  0, 'staff_login_state : session sans app.operator_id, aucune ligne');
+SELECT pg_temp.a();
+
 -- 8. Aucun nom de rôle ni code interdit dans la migration -----------------------------------------
 SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.pronamespace = 'public'::regnamespace

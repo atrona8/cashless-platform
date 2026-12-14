@@ -952,3 +952,22 @@ ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_one_caller
          OR (caller_id IS NULL AND caller_device_id IS NOT NULL
              AND caller_vendor_session_id IS NULL
              AND operation_id IN ('unlockVendor', 'unlockCashier')));
+
+-- 8. staff_login_state (ADR-369, OP-N343)
+-- --------------------------------------------------------------------------------------------
+-- État de connexion de personnes du prestataire de la session, pour `DeviceConfig.cashiers` et pour
+-- l'audit du blocage. Lecture seule, une ligne par personne demandée (PIN posé au miroir, fin de
+-- blocage non échue) ; aucun compteur, aucun secret. Aucune ligne pour une personne d'un autre
+-- prestataire ni sans `app.operator_id`.
+CREATE FUNCTION staff_login_state(p_users uuid[])
+RETURNS TABLE (user_id uuid, pin_set boolean, locked_until timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT u.id, coalesce(m.pin_set, false),
+         CASE WHEN k.locked_until > clock_timestamp() THEN k.locked_until END
+    FROM app_user u
+    LEFT JOIN staff_mirror_account m ON m.user_id = u.id AND m.operator_id = u.operator_id
+    LEFT JOIN staff_pin_lock k ON k.user_id = u.id AND k.operator_id = u.operator_id
+   WHERE u.id = ANY (p_users)
+     AND u.operator_id = nullif(current_setting('app.operator_id', true), '')::uuid;
+$$;
+REVOKE ALL ON FUNCTION staff_login_state(uuid[]) FROM PUBLIC;
