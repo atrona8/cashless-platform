@@ -256,7 +256,8 @@ BEGIN
   VALUES (v_operator, v.id, d.id, now(), now() + interval '30 seconds')
   RETURNING id INTO v_check;
   RETURN QUERY SELECT v_check,
-    coalesce(v.pin_hash, '$argon2id$v=19$m=19456,t=2,p=1$c2VsMDAzMQ$'
+    -- Empreinte factice : sel de 16 octets (argon2 refuse un sel court, ce qui rendait un 500).
+    coalesce(v.pin_hash, '$argon2id$v=19$m=19456,t=2,p=1$ZmFjdGljZTAxMjlzZWwwMQ$'
                          || repeat('A', 43)),
     v_attempts >= 5;
 END $$;
