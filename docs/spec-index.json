@@ -3009,5 +3009,99 @@
       "Textes en cinq langues, erreurs en fr et en"
     ],
     "source": "kitty-specs/profil-utilisateur-01M9MNK0/spec.md"
+  },
+  {
+    "mission": "personnel-droits-01M9R1ES",
+    "titre_cas_usage": "Personnel et droits : « qui gère qui » et connexion du personnel",
+    "statut": "planifiée (plan finalisé le 13/12/2026, rien n'est codé)",
+    "user_stories": [
+      {
+        "titre": "Organisateur gère son personnel",
+        "detail": "L'organisateur voit ses superviseurs, caissiers et administrateurs de commerçants, crée un caissier pour un de ses événements, lui donne le rôle, retire un superviseur, désactive puis réactive un caissier ; tout est refusé (403 sans oracle) sur l'événement d'un autre organisateur."
+      },
+      {
+        "titre": "Prestataire voit tout en lecture",
+        "detail": "L'administrateur du prestataire crée un organisateur et son premier administrateur, gère les autres administrateurs du prestataire et les personnalisateurs ; il voit en lecture seule superviseurs, caissiers, administrateurs de commerçants et vendeurs, sans bouton d'action."
+      },
+      {
+        "titre": "Commerçant gère ses vendeurs",
+        "detail": "L'administrateur d'un commerçant externe invite un autre administrateur, crée un vendeur, réinitialise son PIN, le désactive, le débloque ; l'organisateur fait de même pour un commerçant interne."
+      },
+      {
+        "titre": "Désactiver avec plusieurs gestionnaires",
+        "detail": "Une personne qui a des rôles gérés par plusieurs administrateurs ne peut être désactivée que par un gestionnaire de tous ses rôles ou par l'administrateur du prestataire ; un gestionnaire partiel reçoit un refus nommé sans la liste des autres rôles."
+      },
+      {
+        "titre": "Caissier active son compte",
+        "detail": "Le caissier reçoit son code d'activation (en personne, SMS ou e-mail), l'utilise une fois au guichet, choisit son PIN, puis ouvre une session liée au terminal ; 5 PIN faux le bloquent 15 minutes."
+      },
+      {
+        "titre": "Vendeur reçoit ou choisit son PIN",
+        "detail": "En mode généré, le PIN est tiré par le serveur et affiché une fois à l'administrateur ; en mode choisi, le vendeur reçoit un code d'activation et choisit son PIN à sa première connexion en ligne."
+      },
+      {
+        "titre": "Superviseur valide et débloque",
+        "detail": "Sur le terminal d'un caissier, le superviseur saisit son identifiant et son code personnel ; le terminal obtient un jeton d'approbation de 5 minutes lié à l'action, qui sert une fois ; il débloque ainsi un vendeur ou un caissier."
+      },
+      {
+        "titre": "Nettoyage des rôles hors règle",
+        "detail": "À l'installation, les rôles attribués hors de la règle « qui gère qui » sont retirés, chacun avec une ligne d'audit ; l'organisateur les réattribue selon la nouvelle règle s'il le veut."
+      }
+    ],
+    "entites_cles": [
+      "Personne du personnel",
+      "Attribution de rôle",
+      "Code d'activation",
+      "Vendeur",
+      "Blocage",
+      "Jeton d'approbation",
+      "Ligne d'audit"
+    ],
+    "resultat_mesurable": "100 % des cas interdits refusés et 100 % des cas autorisés réussis sur la matrice rôle administrateur × rôle visé × action ; 0 attribution hors règle après installation, chaque retrait audité ; un caissier neuf de la création à une session ouverte en moins de 2 minutes ; écran ORG-12 servi (6 écrans partiels sur 91) ; 0 secret (code, PIN, jeton) dans les journaux d'un parcours complet",
+    "hypotheses": [
+      "Keycloak sait vérifier un PIN pour une session de caissier et signer un jeton d'approbation, sinon option la plus étroite soumise au porteur",
+      "Le code d'activation du caissier est déjà émis par la 14m (resendCashierAccess, cashier_activation_code)",
+      "Le processus vendor-pin reste le seul lecteur du secret des PIN de vendeur",
+      "Les envois par SMS et e-mail réutilisent les comptes d'envoi existants (ADR-287, ADR-288, mission W)",
+      "La base de démonstration est rejouable : la migration de retrait y est vérifiée avant la fusion"
+    ],
+    "contraintes": [
+      "SPEC 2.0 §3.2 à §3.4 et §4.2 priment ; toute contradiction signalée au porteur",
+      "Opérations ajoutées et retraits de droits listés au porteur avant d'être codés (liste validée le 13/12/2026)",
+      "Tout écart qui affaiblit la sécurité soumis au porteur avant d'être codé",
+      "Aucun faux en production, prouvé par un test",
+      "Migrations au premier numéro libre, SQLSTATE pris dans sqlstate-map.ts, droits par fonctions étroites",
+      "VENDOR et CUSTOMER non attribuables par grantRole ; PLATFORM_ADMIN seulement par la commande d'exploitation"
+    ],
+    "cas_limites": [
+      "Personne ne gère ni ne désactive son propre compte",
+      "Dernier PLATFORM_ADMIN ou dernier OPERATOR_ADMIN actif d'un prestataire non retirable",
+      "CASHIER et SUPERVISOR du même événement refusés (409)",
+      "Rôle sur un événement CLOSED non attribuable, terminé au passage en CLOSED",
+      "Renvoyer l'accès annule le code précédent et retire le PIN",
+      "Réponse hors périmètre identique que la personne existe ou non",
+      "Hors ligne : une opération faite dans une session ouverte avant un retrait reste acceptée",
+      "Rôles retirés par la migration pendant un événement LIVE : accès perdu à la requête suivante"
+    ],
+    "fonctionnel": [
+      "Règle « qui gère qui » appliquée à toutes les écritures du personnel (FR-001)",
+      "Portée EVENT imposée à SUPERVISOR et CASHIER (FR-002)",
+      "Commerçants et vendeurs créés par l'organisateur ou le commerçant (FR-003)",
+      "Liste et fiche par descendance avec mention géré ou lecture seule (FR-004, FR-005)",
+      "Créer ou inviter, désactiver et réactiver, renvoyer l'accès (FR-006, FR-007, FR-009)",
+      "Retrait des rôles hors règle à l'installation (FR-008)",
+      "Activation du caissier, PIN des vendeurs, règles du PIN, session du caissier (FR-010 à FR-013)",
+      "Blocage, déblocage, jeton d'approbation (FR-014, FR-015)",
+      "Écran ORG-12 complet, réauthentification récente, écrans Utilisateurs en cinq langues (FR-016 à FR-018)"
+    ],
+    "non_fonctionnel": [
+      "Pas d'oracle : écart médian < 20 ms entre hors périmètre et inexistant (NFR-001)",
+      "Aucun secret dans les journaux, l'audit, l'idempotence ou l'adresse (NFR-002)",
+      "Retrait effectif à la requête suivante (NFR-003)",
+      "Liste de 2 000 personnes en moins de 1 s au p95 (NFR-004)",
+      "Limites d'essais comptées en base, 0 dépassement sur 20 essais simultanés (NFR-005)",
+      "Cinq langues sans clé manquante (NFR-006)"
+    ],
+    "source": "kitty-specs/personnel-droits-01M9R1ES/spec.md"
   }
 ]
