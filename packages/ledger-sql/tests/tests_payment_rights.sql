@@ -85,7 +85,10 @@ SELECT pg_temp.id(u), pg_temp.id(o), 'https://idp.test', 's0052' || u, u || '@te
   FROM (VALUES ('52e001', '52a001'), ('52e011', '52a002')) AS v(u, o);
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by) VALUES
  (pg_temp.id('52e001'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('52a001'), NULL),
- (pg_temp.id('52e011'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('52a002'), NULL);
+ (pg_temp.id('52e011'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('52a002'), NULL),
+ -- Mission E : seul le MERCHANT_ADMIN du commerçant crée un vendeur (l'OPERATOR_ADMIN a perdu ce droit).
+ (pg_temp.id('52e001'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('52b101'), NULL),
+ (pg_temp.id('52e011'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('52b111'), NULL);
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, status) VALUES
  (pg_temp.id('52aa01'), pg_temp.id('52a001'), 'POS', 'KEYPAD_TPE', pg_temp.id('52d001'),
   pg_temp.id('52f101'), 'P52-AA01', 'ACTIVE'),
@@ -157,7 +160,7 @@ SELECT is(pg_temp.cols('cashless_app', t, 'SELECT'), e::text[],
   'cashless_app : colonnes lisibles de ' || t || ', liste exacte')
   FROM (VALUES
     ('vendor', '{created_at,created_by,display_name,id,merchant_id,operator_id,status,updated_at}'),
-    ('vendor_public', '{display_name,id,locked,merchant_id,operator_id,status}'),
+    ('vendor_public', '{display_name,id,locked,merchant_id,operator_id,pin_set,status}'),
     ('vendor_session', '{closed_at,closed_reason,device_id,expires_at,id,opened_at,operator_id,'
                        || 'vendor_id}'),
     ('vendor_pin_check', '{created_at,device_id,expires_at,id,operator_id,used_at,vendor_id}'),
