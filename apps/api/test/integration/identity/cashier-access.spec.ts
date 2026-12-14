@@ -48,6 +48,10 @@ describe('clé et code du caissier (unitaire)', () => {
     expect(() =>
       cashierCodeKey({ CASHIER_CODE_HMAC_KEY: good, ENROLLMENT_CODE_HMAC_KEY: good }, true),
     ).toThrow(/doit différer/);
+    // Mission E (WP07) : la clé des codes des vendeurs doit aussi différer de celle des caissiers.
+    expect(() =>
+      cashierCodeKey({ CASHIER_CODE_HMAC_KEY: good, VENDOR_CODE_HMAC_KEY: good }, true),
+    ).toThrow(/doit différer de VENDOR_CODE_HMAC_KEY/);
     expect(cashierCodeKey({ CASHIER_CODE_HMAC_KEY: good }, true).length).toBe(32);
   });
 

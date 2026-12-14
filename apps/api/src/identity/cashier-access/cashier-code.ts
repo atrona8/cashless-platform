@@ -28,6 +28,7 @@ const OTHER_KEYS = [
   'CUSTOMER_AUTH_HMAC_KEY',
   'VENDOR_PIN_IDEMPOTENCY_SECRET',
   'VENDOR_PIN_CALL_KEY',
+  'VENDOR_CODE_HMAC_KEY',
 ] as const;
 
 export function generateCashierCode(): string {
