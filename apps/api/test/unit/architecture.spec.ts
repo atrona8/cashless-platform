@@ -620,6 +620,8 @@ describe('architecture', () => {
       .map((file) => file.path)
       .sort();
     expect(handlers).toEqual([
+      // Mission E (WP07) : activation du caissier, le PIN ne va qu'à `TerminalIdentity.setPin`.
+      'identity/cashier-access/activate.service.ts',
       'vendors/vendor-pin.client.ts',
       'vendors/vendor-sessions.service.ts',
       'vendors/vendors.controller.ts',
