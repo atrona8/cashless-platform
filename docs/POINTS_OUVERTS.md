@@ -4960,3 +4960,14 @@ Blocage de WP07, décision du porteur. Décrit par **ADR-365**. **Bloque la prod
 
 Blocage de WP07, décision du porteur. Décrit par **ADR-366**. Fonction en moins, sans affaiblissement. **Bloque la
 production : non.**
+
+### OP-N341 — Déblocage depuis un terminal sans session (14 décembre 2026)
+
+Fin de WP09, décision du porteur. Décrit par **ADR-367**. Pour `unlockVendor` et `unlockCashier` seulement, l'appelant
+terminal n'a plus de session ; reste le jeton du `SUPERVISOR` lié en base à l'action, au corps et au terminal. Risque :
+terminal volé + PIN de superviseur. **Bloque la production : non.**
+
+### OP-N342 — Mode du PIN d'un vendeur à plusieurs participations (14 décembre 2026)
+
+Fin de WP09, décision du porteur. Décrit par **ADR-368**. `SELF_CHOSEN` si toutes les participations non closes le
+demandent, sinon `GENERATED`. **Bloque la production : non.**

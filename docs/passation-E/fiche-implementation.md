@@ -199,3 +199,9 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   `features/vendors/pin-dialog.tsx` envoie encore un corps : à réécrire (PIN tiré par le serveur, jamais tapé par
   l'administrateur). Les 5 opérations relayées par WP12 (`getUser`, `disableUser`, `enableUser`, `unlockVendor`,
   `unlockCashier`) et les libellés d'audit sont déjà en place : ne pas les dupliquer.
+- **Après WP09** (14/12/2026) : `set_vendor_pin(…, NULL)` accepté dans `0129` (lane c, commit 9efaadc34) :
+  réinitialisation `SELF_CHOSEN` (empreinte vidée, blocage levé, sessions fermées). **Déblocage depuis un terminal
+  sans session** (ADR-367, OP-N341) : pour `unlockVendor` et `unlockCashier` seulement, `approval_token_use` accepte un
+  appelant terminal sans session (lane c) ; toute autre opération sans session reste refusée. **Mode du PIN**
+  (ADR-368, OP-N342) : `SELF_CHOSEN` si toutes les participations non closes du commerçant le demandent, sinon
+  `GENERATED`. **WP08, WP09** : relancer `merge-deps.sh` pour recevoir ces ajouts.

@@ -6946,3 +6946,35 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Mission à fixer par le porteur (WP14 ou mission W) ; condition : `code` facultatif au contrat et file de
   notification lue par le worker `notifier`.
 - **Report.** `POINTS_OUVERTS.md` (OP-N340), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-367 — Mission E : déblocage depuis un terminal sans session (`unlockVendor`, `unlockCashier`)
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (fin de WP09) ; écart de sécurité consigné : OP-N341.
+- **Contexte.** La consommation commune des jetons d'approbation (`approval_token_use`, 0033) exige qu'un appelant
+  terminal présente une session de vendeur ouverte sur ce terminal. Le vendeur bloqué n'en a pas et un `SUPERVISOR`
+  n'ouvre pas de session de terminal (`createStaffSession` réservé au `CASHIER`) : le déblocage par terminal exigeait
+  qu'un autre vendeur soit connecté.
+- **Décision.** Pour `unlockVendor` et `unlockCashier` **seulement**, l'appelant terminal est accepté sans session
+  (terminal seul). Ce qui reste : jeton signé par Keycloak après le PIN du `SUPERVISOR` (valideur `SUPERVISOR` seul,
+  OP-N336), lié en base à l'action, au corps et au terminal appelant (`approval_token_grant_check`, ADR-362), à usage
+  unique ; la personne bloquée ne se débloque jamais elle-même ; débloquer ne change pas le PIN ; audit.
+- **Risque.** Contrôle retiré : un terminal volé sans personne connectée peut servir à débloquer, mais seulement avec
+  un PIN de `SUPERVISOR` valide, sur ce terminal, pour cette action.
+- **Options écartées.** Session du superviseur (inexistante) ; toute session ouverte du terminal (déblocage impossible
+  sur un terminal de vendeur seul) ; garder la limite.
+- **Bornes et tests.** pgTAP : une autre opération (`reversePayment`, `releaseMedia`) sans session reste refusée ;
+  Jest : déblocage par terminal sans session accepté, jeton d'un autre terminal ou d'une autre action refusé.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N341), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-368 — Mission E : mode du PIN d'un vendeur quand son commerçant a plusieurs participations
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (fin de WP09) ; consignée : OP-N342.
+- **Contexte.** `vendor_pin_mode` se règle par participation (commerçant × événement, E13) alors qu'un vendeur
+  appartient au commerçant entier.
+- **Décision.** `SELF_CHOSEN` seulement si **toutes** les participations non closes du commerçant le demandent ; sinon
+  `GENERATED` (PIN tiré par le serveur).
+- **Risque.** Aucun affaiblissement : en cas de désaccord, le mode le plus contrôlé s'applique.
+- **Bornes et tests.** Jest (WP09) : une participation `SELF_CHOSEN` et une `GENERATED` → `GENERATED`.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N342), `PROMPTS-A-ENVOYER.md` (mission E).
