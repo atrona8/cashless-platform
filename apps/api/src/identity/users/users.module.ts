@@ -10,10 +10,11 @@ import { UserLifecycleService } from './user-lifecycle.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { APP_CONFIG } from '../../config/config';
+import { TerminalIdentityModule } from '../staff-accounts/terminal-identity.module';
 import { createIdentityAccounts, IDENTITY_ACCOUNTS } from '../staff-accounts/identity-accounts';
 
 @Module({
-  imports: [PlatformModule],
+  imports: [PlatformModule, TerminalIdentityModule],
   controllers: [
     UsersController,
     UserLifecycleController,

@@ -11,7 +11,7 @@ import type { TxClient } from '../../db/tenant-tx';
 import { ProblemException } from '../../errors/problem';
 import { isSqlError } from '../../errors/sqlstate-map';
 import type { IdentityAccounts } from '../staff-accounts/identity-accounts';
-import { canDisable } from './role-rules';
+import type { TerminalIdentity } from '../staff-accounts/terminal-identity';
 import {
   staffUserDto,
   type AppUserRow,
@@ -25,6 +25,9 @@ export interface LifecycleOutcome {
   user: StaffUserDto;
   /** Compte du royaume `cashless` à suivre (émetteur de l'API) ; `null` si la personne n'en a pas. */
   follow: { subject: string; enabled: boolean; platformAdmin: boolean } | null;
+  /** Sujet du compte miroir du royaume des terminaux (`staff_mirror_subject`), `null` sans miroir (ADR-365). */
+  terminalSubject: string | null;
+  enabled: boolean;
 }
 
 const forbidden = (): ProblemException => new ProblemException('FORBIDDEN');
@@ -106,7 +109,12 @@ export class UserLifecycleService {
       before: staffUserDto(before, rows),
       after: staffUserDto(after, rows),
     });
-    return { user: dto, follow: this.follow(after, rows, false) };
+    return {
+      user: dto,
+      follow: this.follow(after, rows, false),
+      terminalSubject: await this.terminalSubject(client, userId),
+      enabled: false,
+    };
   }
 
   async enable(
@@ -143,27 +151,53 @@ export class UserLifecycleService {
       before: staffUserDto(before, rows),
       after: staffUserDto(after, current),
     });
-    return { user: dto, follow: this.follow(after, current, true) };
+    return {
+      user: dto,
+      follow: this.follow(after, current, true),
+      terminalSubject: await this.terminalSubject(client, userId),
+      enabled: true,
+    };
   }
 
-  /** Après la validation : suit sur le serveur d'identité, au mieux. Jamais d'erreur rendue à l'appelant. */
-  async followIdentity(outcome: LifecycleOutcome, accounts: IdentityAccounts): Promise<void> {
+  private async terminalSubject(client: TxClient, userId: string): Promise<string | null> {
+    const { rows } = await client.query<{ subject: string | null }>(
+      'SELECT staff_mirror_subject($1::uuid) AS subject',
+      [userId],
+    );
+    return rows[0]?.subject ?? null;
+  }
+
+  /**
+   * Après la validation : suit sur les serveurs d'identité (royaume `cashless`, puis royaume des terminaux s'il y a un
+   * miroir), au mieux. Jamais d'erreur rendue à l'appelant ; le travailleur de rapprochement rattrape le miroir.
+   */
+  async followIdentity(
+    outcome: LifecycleOutcome,
+    accounts: IdentityAccounts,
+    terminal: TerminalIdentity,
+  ): Promise<void> {
     const { follow } = outcome;
-    if (follow === null) return;
-    try {
-      await accounts.setEnabled(follow.subject, follow.enabled, {
-        platformAdmin: follow.platformAdmin,
-      });
-    } catch {
-      // La base fait foi (principal relu à chaque requête) : alerte sans secret, ni identifiant ni sujet.
-      this.logger.warn(
-        JSON.stringify({
-          alert: 'IDENTITY_FOLLOW_FAILED',
-          operation: 'setEnabled',
-          enabled: follow.enabled,
-        }),
-      );
+    if (follow !== null) {
+      try {
+        await accounts.setEnabled(follow.subject, follow.enabled, {
+          platformAdmin: follow.platformAdmin,
+        });
+      } catch {
+        this.alert('cashless', follow.enabled);
+      }
     }
+    if (outcome.terminalSubject !== null) {
+      try {
+        await terminal.setEnabled(outcome.terminalSubject, outcome.enabled);
+      } catch {
+        this.alert('cashless-terminal', outcome.enabled);
+      }
+    }
+  }
+
+  /** Alerte sans secret : ni identifiant ni sujet. */
+  private alert(realm: string, enabled: boolean): void {
+    this.logger.warn(JSON.stringify({ alert: 'IDENTITY_FOLLOW_FAILED', realm, enabled }));
   }
 
   private follow(

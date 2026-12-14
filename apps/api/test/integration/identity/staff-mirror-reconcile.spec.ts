@@ -184,11 +184,14 @@ describe('rapprochement des comptes miroirs', () => {
     await disableInBase(userId);
     terminal.behavior = 'UNAVAILABLE';
     const lines: string[] = [];
-    const spies = (['log', 'warn', 'error'] as const).map((level) =>
-      jest.spyOn(Logger.prototype, level).mockImplementation((m: unknown) => {
-        lines.push(String(m));
-      }),
-    );
+    const capture = (m: unknown): void => {
+      lines.push(String(m));
+    };
+    const spies = [
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(capture),
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(capture),
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(capture),
+    ];
     try {
       await worker.runOnce();
     } finally {

@@ -13,6 +13,7 @@ import { requestPrincipal } from '../principal';
 import { RequireRecentAuth } from '../recent-auth.guard';
 import type { RolesRequest } from '../roles.guard';
 import { IDENTITY_ACCOUNTS, type IdentityAccounts } from '../staff-accounts/identity-accounts';
+import { TERMINAL_IDENTITY, type TerminalIdentity } from '../staff-accounts/terminal-identity';
 import { staffAdminRole } from './role-rules';
 import { UserLifecycleService, type LifecycleOutcome } from './user-lifecycle.service';
 
@@ -22,6 +23,7 @@ export class UserLifecycleController {
     private readonly lifecycle: UserLifecycleService,
     @Inject(TENANT_CONTEXT) private readonly tenant: TenantContextProvider,
     @Inject(IDENTITY_ACCOUNTS) private readonly accounts: IdentityAccounts,
+    @Inject(TERMINAL_IDENTITY) private readonly terminal: TerminalIdentity,
   ) {}
 
   @Post('users/:user_id/disable')
@@ -73,7 +75,8 @@ export class UserLifecycleController {
       done.outcome = await work(client, operatorId, actor);
       return done.outcome.user;
     });
-    if (done.outcome) await this.lifecycle.followIdentity(done.outcome, this.accounts);
+    if (done.outcome)
+      await this.lifecycle.followIdentity(done.outcome, this.accounts, this.terminal);
     return user;
   }
 }

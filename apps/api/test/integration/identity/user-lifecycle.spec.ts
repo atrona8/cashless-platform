@@ -10,6 +10,10 @@ import {
   IDENTITY_ACCOUNTS,
   type AccountTarget,
 } from '../../../src/identity/staff-accounts/identity-accounts';
+import {
+  FakeTerminalIdentity,
+  TERMINAL_IDENTITY,
+} from '../../../src/identity/staff-accounts/terminal-identity';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
@@ -378,5 +382,43 @@ describe('désactiver et réactiver une personne', () => {
     expect(again.status).toBe(200);
     expect(again.body).toEqual(first.body);
     expect(accounts.calls).toHaveLength(1);
+  });
+
+  describe('royaume des terminaux (miroir)', () => {
+    const terminal = () => app.get<FakeTerminalIdentity>(TERMINAL_IDENTITY, { strict: false });
+    async function mirrored() {
+      const target = await cashier();
+      const { subject } = await terminal().createMirror(target.userId);
+      await withOwner(async (db) => {
+        await db.query(`SELECT set_config('app.operator_id', $1, false)`, [ops.a]);
+        await db.query('SELECT staff_mirror_upsert($1, $2, true, false)', [target.userId, subject]);
+        await db.query(`SELECT set_config('app.operator_id', '', false)`);
+      });
+      return { target, subject };
+    }
+
+    it('désactivation puis réactivation : le compte miroir suit APRÈS la validation (ADR-365)', async () => {
+      const { target, subject } = await mirrored();
+      expect((await act(opAdminA, 'disable', target.userId)).status).toBe(200);
+      expect(terminal().accounts.get(subject)!.enabled).toBe(false);
+      expect((await act(opAdminA, 'enable', target.userId)).status).toBe(200);
+      expect(terminal().accounts.get(subject)!.enabled).toBe(true);
+    });
+
+    it('royaume des terminaux en échec : 200 et la base fait foi ; sans miroir : aucun appel', async () => {
+      const { target, subject } = await mirrored();
+      terminal().behavior = 'UNAVAILABLE';
+      try {
+        expect((await act(opAdminA, 'disable', target.userId)).status).toBe(200);
+      } finally {
+        terminal().behavior = 'OK';
+      }
+      expect(await statusOf(target.userId)).toBe('DISABLED');
+      expect(terminal().accounts.get(subject)!.enabled).toBe(true); // le travailleur rattrape
+      const plain = await cashier();
+      const before = terminal().accounts.size;
+      expect((await act(opAdminA, 'disable', plain.userId)).status).toBe(200);
+      expect(terminal().accounts.size).toBe(before);
+    });
   });
 });
