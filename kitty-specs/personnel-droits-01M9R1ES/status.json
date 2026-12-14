@@ -171,7 +171,8 @@
       "last_transition_at": "2026-12-14T10:40:21.100008+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Hors carte : users.spec.ts (404 devenu 403 sans oracle, 2 attentes), users.service/controller (disable retiré, helpers publics), maintenance.module (1 ligne), realm-cashless.json (kc-admin-api). Écart renforçant : setEnabled/resetPassword exigent une cible AccountTarget, PLATFORM_ADMIN refusé sans appel. clearPin non appelé par le rapprochement. Mutations: canDisable, soi-même, scope NONE, revoke_user, Keycloak avant commit, liste identity-accounts, refus plateforme, mark_synced, appel terminal : toutes détectées."
+        "Hors carte : users.spec.ts (404 devenu 403 sans oracle, 2 attentes), users.service/controller (disable retiré, helpers publics), maintenance.module (1 ligne), realm-cashless.json (kc-admin-api). Écart renforçant : setEnabled/resetPassword exigent une cible AccountTarget, PLATFORM_ADMIN refusé sans appel. clearPin non appelé par le rapprochement. Mutations: canDisable, soi-même, scope NONE, revoke_user, Keycloak avant commit, liste identity-accounts, refus plateforme, mark_synced, appel terminal : toutes détectées.",
+        "Relecture WP05 : approuvé. Suites du lot, users, users-scope, production-guard, architecture, sqlstate-map, errors, contract-stability verts ; eslint, prettier, tsc code 0 ; 2 mutations tuées (garde PLATFORM_ADMIN du client, staff_session_revoke_user). Point à suivre WP07/WP08 : verifier u.status ACTIVE à l'ouverture de session (déjà en base, ligne 458 de 0129)."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
