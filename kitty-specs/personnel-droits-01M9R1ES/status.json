@@ -366,6 +366,9 @@
       "last_event_id": "01M9V14YDFQBQDEP0KF2CHP03V",
       "last_transition_at": "2026-12-14T19:40:52.015645+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Hors carte: operator-admins-screen (retire canManageAssignment, lit managed), operator-audit/messages.* + generated/audit-codes (11 actions), i18n/errors.*, lib/api/types.ts, tests contract-match/operations-contract/operations-list (+5 ajouts, 198), cashier-access (managed; bouton aussi pour SUPERVISOR, E9), no-secret-body-log (setVendorPin sans corps, ADR-307), field-inventory staff-tous-roles.json, operator-admins test. operations.ts: setVendorPin body none (contrat R-28). Mutations verifiees: bouton sans managed, ORGANIZER proposee, relais createStaffSession. Aucun ecart de securite."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 52850,
