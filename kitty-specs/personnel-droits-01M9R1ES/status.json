@@ -1,7 +1,7 @@
 {
-  "event_count": 42,
-  "last_event_id": "01M9SZSHF8DN6D1BCDQ8MSYC1X",
-  "materialized_at": "2026-12-14T09:57:55.304981+00:00",
+  "event_count": 43,
+  "last_event_id": "01M9SZVT0ER53DSS6BA23AHAR4",
+  "materialized_at": "2026-12-14T09:59:09.582829+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 9
   },
   "work_packages": {
@@ -97,17 +97,17 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01M9SZSHF8DN6D1BCDQ8MSYC1X",
-      "last_transition_at": "2026-12-14T09:57:55.304981+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9SZVT0ER53DSS6BA23AHAR4",
+      "last_transition_at": "2026-12-14T09:59:09.582829+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "0129 + tests_staff_login (205 tests) verts ; gardes transverses vertes. Retouches hors carte : post-roles.sql (section 27), tests_execute_grants, tests_11a_bounds, tests_11a_rights, tests_definer_trigger_writers, tests_offline_rights, tests_payment_rights (listes figees). tests_vendors ajuste (vendeur sans PIN) ; tests_approvals, tests_identity, tests_14m_rights inchanges. Hors liste E12 : staff_mirror_mark_synced. 31 mutations verifiees (annulation de chaque controle echoue), tests ajoutes pour consume annule et liaison expiree. Controles redondants (defense en profondeur) mutes par paires. Test des 20 essais : boucle serialisee par verrou de ligne, pas de dblink. Fichiers a faire relire : 0129, section 27 de post-roles.sql."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 45957,
-      "shell_pid_created_at": "1797197422.408465",
+      "role": "reviewer",
+      "shell_pid": 10846,
+      "shell_pid_created_at": "1797242340.654149",
       "subtasks": {
         "T014": "done",
         "T015": "done",
