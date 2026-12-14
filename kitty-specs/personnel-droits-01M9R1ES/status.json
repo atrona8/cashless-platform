@@ -226,7 +226,7 @@
     },
     "WP07": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -240,6 +240,7 @@
         "ADR-365 (staff_mirror_subject, NULL = pas de compte) et ADR-366 (SMS/EMAIL -> 409 avant émission). Hors carte : test/unit/architecture.spec.ts (liste figée OP-N151, 1 ligne). Tests changés exprès : cashier-access.spec (superviseur n'est plus 404, E9). Lacune E9 : cashier_activation_code_issue (0120) refuse SUPERVISOR (CL041) : à lever dans une migration. Mutations vérifiées : timingSafeEqual, assertStrongPin avant essai, révocation des sessions, garde IN_PERSON, pin-rules, clés HMAC."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP07-caissier-activation/review-cycle-1.md",
         "reference": "review-cycle://personnel-droits-01M9R1ES/WP07-caissier-activation/review-cycle-1.md",
@@ -247,14 +248,14 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 58388,
-      "shell_pid_created_at": "1797245046.03445",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T035": "done",
-        "T036": "done",
-        "T037": "done",
-        "T038": "done",
-        "T039": "done"
+        "T035": "planned",
+        "T036": "planned",
+        "T037": "planned",
+        "T038": "planned",
+        "T039": "planned"
       }
     },
     "WP08": {
