@@ -170,6 +170,9 @@
       "last_event_id": "01M9T1PABZY60NEWNWRFG0DAFV",
       "last_transition_at": "2026-12-14T10:31:06.880075+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Hors carte : users.spec.ts (404 devenu 403 sans oracle, 2 attentes), users.service/controller (disable retiré, helpers publics), maintenance.module (1 ligne), realm-cashless.json (kc-admin-api). Écart renforçant : setEnabled/resetPassword exigent une cible AccountTarget, PLATFORM_ADMIN refusé sans appel. clearPin non appelé par le rapprochement. Mutations: canDisable, soi-même, scope NONE, revoke_user, Keycloak avant commit, liste identity-accounts, refus plateforme, mark_synced, appel terminal : toutes détectées."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 23912,
