@@ -214,3 +214,6 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
 - **Lane c, b5ce7d497** (14/12/2026) : l'empreinte factice de `begin_vendor_pin_check` a un sel de 16 octets (le sel de
   7 octets faisait lever argon2 : `500` au lieu de `401` pour un vendeur à activer). WP09 garde un contournement dans
   `vendor-pin.digester.ts`, à juger en relecture.
+- **Lane b, c34e73ba7** (14/12/2026) : `platform-admins-14k.spec.ts` rouge depuis `0128` (nettoyage du test hors de
+  `user_reactivate`, refusé à raison par `app_user_reactivation_guard`) ; corrigé dans le test seul, la garde est
+  intacte. Un nettoyage de test qui réactive une personne lève les deux gardes, ou appelle `user_reactivate`.
