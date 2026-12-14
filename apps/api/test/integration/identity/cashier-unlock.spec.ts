@@ -220,7 +220,7 @@ describe('unlockCashier', () => {
   const approval = async (
     approver: TestPerson,
     target: string,
-    over: { act?: string } = {},
+    over: { act?: string; deviceId?: string } = {},
   ): Promise<string> => {
     let subject = mirrors.get(approver.userId);
     if (!subject) {
@@ -232,7 +232,7 @@ describe('unlockCashier', () => {
       return await issueApproval(idp.terminal, db, {
         approver: { userId: approver.userId, subject },
         operatorId,
-        deviceId: terminal.deviceId,
+        deviceId: over.deviceId ?? terminal.deviceId,
         act: over.act ?? 'unlockCashier',
         actHash: actHash('POST', `/v1/cashiers/${target}/unlock`, null),
       });
@@ -247,32 +247,49 @@ describe('unlockCashier', () => {
     return client;
   };
 
-  // POINT SOUMIS AU PORTEUR (WP08) : `approval_token_use_one_caller` (0033) exige une session de vendeur pour un
-  // appelant terminal ; un guichet n'en a pas. Tant que la contrainte n'est pas assouplie (migration, hors du lot),
-  // la voie du terminal reste FERMÉE (refus 403, rien débloqué, jeton non consommé) : jamais d'ouverture sans liaison.
-  it('terminal avec le jeton d un SUPERVISOR : refusé tant que la contrainte d usage n est pas assouplie', async () => {
+  // ADR-367 : l'usage du jeton est inscrit avec le terminal appelant et AUCUNE session (guichet).
+  it('terminal avec le jeton d un SUPERVISOR, sans aucune session : 204, usage unique, PIN conservé', async () => {
     const target = await cashier();
     await block(target);
     const token = await approval(supervisor, target.userId);
+    expect((await byDevice(target.userId, token)).status).toBe(204);
+    expect(await lockOf(target.userId)).toMatchObject({ failed_attempts: 0, locked_until: null });
+    expect((await session(target)).status).toBe(201);
+    const use = await withOwner(
+      async (db) =>
+        (
+          await db.query(
+            `SELECT caller_device_id, caller_vendor_session_id, caller_id, approver_id
+               FROM approval_token_use WHERE target_id = $1`,
+            [target.userId],
+          )
+        ).rows,
+    );
+    expect(use).toEqual([
+      {
+        caller_device_id: terminal.deviceId,
+        caller_vendor_session_id: null,
+        caller_id: null,
+        approver_id: supervisor.userId,
+      },
+    ]);
+    // Rejeu du même jeton : refusé (usage unique).
     expect((await byDevice(target.userId, token)).status).toBe(403);
-    expect((await lockOf(target.userId)).locked_until).not.toBeNull();
   });
 
-  // Parcours complet visé une fois la contrainte assouplie : activer en retirant `.skip`.
-  it.skip('terminal avec le jeton d un SUPERVISOR : 204, usage unique, autre action ou cible refusée', async () => {
+  it('terminal : jeton d un autre terminal, d une autre action ou d une autre cible : 403, rien débloqué', async () => {
     const target = await cashier();
     const other = await cashier();
     await block(target);
     await block(other);
-    const token = await approval(supervisor, target.userId);
-    expect((await byDevice(other.userId, token)).status).toBe(403);
-    const wrongAct = await approval(supervisor, other.userId, { act: 'releaseMedia' });
-    expect((await byDevice(other.userId, wrongAct)).status).toBe(403);
+    const foreignDevice = await approval(supervisor, target.userId, { deviceId: desk.deviceId });
+    expect((await byDevice(target.userId, foreignDevice)).status).toBe(403);
+    const wrongAct = await approval(supervisor, target.userId, { act: 'releaseMedia' });
+    expect((await byDevice(target.userId, wrongAct)).status).toBe(403);
+    const forOther = await approval(supervisor, other.userId);
+    expect((await byDevice(target.userId, forOther)).status).toBe(403);
+    expect((await lockOf(target.userId)).locked_until).not.toBeNull();
     expect((await lockOf(other.userId)).locked_until).not.toBeNull();
-    expect((await byDevice(target.userId, token)).status).toBe(204);
-    expect(await lockOf(target.userId)).toMatchObject({ failed_attempts: 0, locked_until: null });
-    expect((await session(target)).status).toBe(201);
-    expect((await byDevice(target.userId, token)).status).toBe(403);
   });
 
   it('terminal : valideur ORGANIZER_ADMIN refusé (SUPERVISOR seul, OP-N336)', async () => {
