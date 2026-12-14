@@ -16,7 +16,8 @@ import { createIdentityVerifier, IDENTITY_VERIFIER } from './oidc-verifier';
     {
       provide: IDENTITY_VERIFIER,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig) => createIdentityVerifier(config.oidc),
+      useFactory: (config: AppConfig) =>
+        createIdentityVerifier(config.oidc, config.terminalIdentity),
     },
     AuthenticationGuard,
     { provide: APP_GUARD, useExisting: AuthenticationGuard },

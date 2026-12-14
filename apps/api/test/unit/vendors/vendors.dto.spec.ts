@@ -2,8 +2,10 @@
 // refusés sans écho, nom du vendeur borné, réponses en liste blanche.
 import { ProblemException } from '../../../src/errors/problem';
 import {
+  parseVendorActivation,
   parseVendorCreate,
-  parseVendorPinChange,
+  parseVendorPinReset,
+  parseVendorPinSelfChange,
   parseVendorSessionOpen,
   parseVendorStatusChange,
   terminalVendorDto,
@@ -45,28 +47,55 @@ describe('PIN : exactement 6 chiffres, refus sans écho', () => {
     ['absent', undefined, ''],
     ['chiffres arabes-indiens', '١٢٣٤٥٦', '١٢٣٤٥٦'],
   ];
-  it.each(badPins)('createVendor : %s → 422 sans écho', (_name, pin, echo) => {
-    expectSilentRefusal(() => parseVendorCreate({ display_name: 'Awa', pin }), echo);
+  it.each(badPins)('activateVendor : pin %s → 422 sans écho', (_name, pin, echo) => {
+    expectSilentRefusal(() => parseVendorActivation({ code: '12345678', pin }), echo);
   });
-  it.each(badPins)('setVendorPin : %s → 422 sans écho', (_name, pin, echo) => {
-    expectSilentRefusal(() => parseVendorPinChange({ pin }), echo);
+  it.each(badPins)('changeVendorPin : new_pin %s → 422 sans écho', (_name, pin, echo) => {
+    expectSilentRefusal(() => parseVendorPinSelfChange({ old_pin: '135790', new_pin: pin }), echo);
   });
   it.each(badPins)('openVendorSession : %s → 422 sans écho', (_name, pin, echo) => {
     expectSilentRefusal(() => parseVendorSessionOpen({ vendor_id: VENDOR, pin }), echo);
   });
+  it("code d'activation : 8 chiffres exactement", () => {
+    for (const code of ['1234567', '123456789', '1234567a', 12345678, undefined])
+      expectSilentRefusal(() => parseVendorActivation({ code, pin: '135790' }), '');
+  });
   it('champ inconnu : refusé sans citer son nom (qui pourrait être la valeur)', () => {
-    expectSilentRefusal(() => parseVendorPinChange({ pin: '123456', '654321': true }), '654321');
+    expectSilentRefusal(
+      () => parseVendorActivation({ code: '12345678', pin: '135790', '654321': true }),
+      '654321',
+    );
   });
   it('PIN valide accepté tel quel', () => {
-    expect(parseVendorCreate({ display_name: ' Awa (bar) ', pin: '012345' })).toEqual({
-      displayName: 'Awa (bar)',
+    expect(parseVendorActivation({ code: '00000001', pin: '012345' })).toEqual({
+      code: '00000001',
       pin: '012345',
     });
-    expect(parseVendorPinChange({ pin: '000000' })).toBe('000000');
+    expect(parseVendorPinSelfChange({ old_pin: '000000', new_pin: '135790' })).toEqual({
+      oldPin: '000000',
+      newPin: '135790',
+    });
     expect(parseVendorSessionOpen({ vendor_id: VENDOR.toUpperCase(), pin: '999999' })).toEqual({
       vendorId: VENDOR,
       pin: '999999',
     });
+  });
+});
+
+// ADR-307 : un administrateur ne tape jamais le PIN d'un vendeur. Ces tests échouent si le champ `pin` revient
+// dans `VendorCreate` ou dans `VendorPinChange`.
+describe('ADR-307 : aucun PIN dans le corps de création ni de réinitialisation', () => {
+  it('createVendor : nom seul ; un `pin` envoyé est refusé sans écho', () => {
+    expect(parseVendorCreate({ display_name: ' Awa (bar) ' })).toEqual({
+      displayName: 'Awa (bar)',
+    });
+    expectSilentRefusal(() => parseVendorCreate({ display_name: 'Awa', pin: '135790' }), '135790');
+    expectSilentRefusal(() => parseVendorCreate({ display_name: 'Awa', pin: 5 }), '');
+  });
+  it('setVendorPin : corps vide seulement ; un `pin` envoyé est refusé sans écho', () => {
+    expect(() => parseVendorPinReset({})).not.toThrow();
+    expect(() => parseVendorPinReset(undefined)).not.toThrow();
+    expectSilentRefusal(() => parseVendorPinReset({ pin: '135790' }), '135790');
   });
 });
 
@@ -77,12 +106,10 @@ describe('nom du vendeur et statut', () => {
     ['81 caractères', 'x'.repeat(81)],
     ['nombre', 12],
   ])('display_name %s → 422', (_name, value) => {
-    expectSilentRefusal(() => parseVendorCreate({ display_name: value, pin: '123456' }), '');
+    expectSilentRefusal(() => parseVendorCreate({ display_name: value }), '');
   });
   it('display_name de 80 caractères accepté', () => {
-    expect(
-      parseVendorCreate({ display_name: 'x'.repeat(80), pin: '123456' }).displayName,
-    ).toHaveLength(80);
+    expect(parseVendorCreate({ display_name: 'x'.repeat(80) }).displayName).toHaveLength(80);
   });
   it('statut : ACTIVE ou DISABLED seulement', () => {
     expect(parseVendorStatusChange({ status: 'DISABLED' })).toBe('DISABLED');
@@ -105,6 +132,7 @@ describe('réponses : liste blanche, conformes au contrat (NFR-002)', () => {
     pin_hash: '$argon2id$v=19$m=19456,t=2,p=1$x$y',
     failed_attempts: 3,
     locked_at: null,
+    pin_set: true,
   };
   it('Vendor', () => {
     const dto = vendorDto(polluted);
@@ -112,8 +140,13 @@ describe('réponses : liste blanche, conformes au contrat (NFR-002)', () => {
     for (const key of SECRET_KEYS) expect(dto).not.toHaveProperty(key);
     expect(JSON.stringify(dto)).not.toContain('$argon2id$');
   });
-  it('TerminalVendor : identifiant et nom seulement', () => {
-    expect(Object.keys(terminalVendorDto(polluted)).sort()).toEqual(['display_name', 'vendor_id']);
+  it('TerminalVendor : identifiant, nom et état seulement', () => {
+    const dto = terminalVendorDto(polluted);
+    expect(Object.keys(dto).sort()).toEqual(['display_name', 'state', 'vendor_id']);
+    expect(contractViolations('TerminalVendor', dto)).toEqual([]);
+    expect(dto.state).toBe('ACTIVE');
+    expect(terminalVendorDto({ ...polluted, locked: true }).state).toBe('LOCKED');
+    expect(terminalVendorDto({ ...polluted, pin_set: false }).state).toBe('TO_ACTIVATE');
   });
   it('VendorSession', () => {
     const dto = vendorSessionDto({

@@ -11,6 +11,8 @@
 --   5. staff_session (session liée au terminal) et sa révocation (clôture de l'événement,
 --      retrait du rôle CASHIER).
 --   6. approval_token_grant : liaison du jeton d'approbation à l'action, en ajout seul.
+--   7. approval_token_use : appelant terminal sans session pour unlockVendor et unlockCashier
+--      seulement (ADR-367, OP-N341).
 -- Règle (refus 1 de WP02) : une variable de session (set_config) n'est JAMAIS une preuve ; chaque
 -- fonction qui reçoit une identité (personne, auteur, vendeur, terminal, valideur) vérifie que
 -- l'objet appartient au prestataire de la session (app.operator_id) et ne rend pas de réponse
@@ -433,6 +435,39 @@ BEGIN
    WHERE s.vendor_id = v.id AND s.operator_id = v_op AND s.closed_at IS NULL;
 END $$;
 REVOKE ALL ON FUNCTION vendor_change_pin(uuid, text) FROM PUBLIC;
+
+-- set_vendor_pin est une REINITIALISATION (setVendorPin) : un hash NULL remet le vendeur « à
+-- activer » (SELF_CHOSEN : pin_hash NULL, vendor_activate possible ensuite) ; un hash non NULL
+-- garde exactement le comportement de 0031. Dans les deux cas : blocage levé, compteur à 0,
+-- essais non utilisés retirés, sessions ouvertes fermées (PIN_CHANGED).
+-- Contrôles d'auteur et de prestataire inchangés (hors périmètre : no_data_found
+-- sans oracle). Droits inchangés (REPLACE les garde).
+CREATE OR REPLACE FUNCTION set_vendor_pin(p_vendor uuid, p_pin_hash text, p_actor uuid)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  v vendor%ROWTYPE;
+BEGIN
+  IF v_operator IS NULL OR p_vendor IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF p_pin_hash IS NOT NULL
+     AND (p_pin_hash NOT LIKE '$argon2id$v=19$%' OR length(p_pin_hash) > 200) THEN
+    RAISE EXCEPTION 'Vendeur : empreinte du PIN invalide' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO v FROM vendor WHERE id = p_vendor AND operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF p_actor IS NULL OR NOT vendor_admin_allowed(v_operator, v.merchant_id, p_actor) THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  UPDATE vendor SET pin_hash = p_pin_hash, failed_attempts = 0, locked_at = NULL, updated_at = now()
+   WHERE id = v.id AND operator_id = v_operator;
+  DELETE FROM vendor_pin_check
+   WHERE vendor_id = v.id AND operator_id = v_operator AND used_at IS NULL;
+  UPDATE vendor_session SET closed_at = now(), closed_reason = 'PIN_CHANGED'
+   WHERE vendor_id = v.id AND operator_id = v_operator AND closed_at IS NULL;
+END $$;
 
 -- Déblocage : compteur et blocage à zéro, pin_hash INTACT. L'auteur est revérifié en base :
 -- administrateur du commerçant (vendor_admin_allowed) OU SUPERVISOR actif (portée EVENT) d'un
@@ -887,10 +922,33 @@ BEGIN
      OR (p_device IS NOT NULL AND g.device_id <> p_device)
      OR NOT EXISTS (SELECT 1 FROM approval_token_use t
                      WHERE t.jti = g.jti AND t.operator_id = v_op AND t.operation_id = g.act
-                       AND t.approver_id = g.approver_id)
+                       AND t.approver_id = g.approver_id
+                       AND (t.caller_device_id IS NULL OR t.caller_device_id = g.device_id))
      OR NOT staff_role_on_device(v_op, g.approver_id, g.device_id, ARRAY['SUPERVISOR']) THEN
     RAISE EXCEPTION 'Liaison du jeton d''approbation invalide' USING ERRCODE = 'CL091';
   END IF;
   RETURN g.approver_id;
 END $$;
 REVOKE ALL ON FUNCTION approval_token_grant_check(text, text, text, uuid) FROM PUBLIC;
+
+-- 7. approval_token_use : appelant terminal sans session (ADR-367, OP-N341)
+-- --------------------------------------------------------------------------------------------
+-- 0033 § 4 exige, pour un appelant terminal, le terminal ET la session de vendeur ouverte sur lui.
+-- Un vendeur bloqué n'a pas de session et un SUPERVISOR n'en ouvre pas : pour `unlockVendor` et
+-- `unlockCashier` SEULEMENT, le terminal seul est accepté. Toute autre opération garde la session
+-- (test de borne en pgTAP). La preuve de liaison reste approval_token_grant_check : jeton lié à
+-- l'action, au corps et au terminal (ADR-362), usage unique ; ci-dessus, la ligne d'usage d'un
+-- terminal doit aussi être celle du terminal de la liaison, quel que soit le 4e argument.
+-- Sans session, le terminal appartient au même prestataire : clé composite (id, operator_id) sur
+-- device (clé candidate triviale : id est déjà la clé primaire ; aucune ligne réécrite).
+ALTER TABLE device ADD CONSTRAINT device_id_operator_key UNIQUE (id, operator_id);
+ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_caller_device_fk
+  FOREIGN KEY (caller_device_id, operator_id) REFERENCES device (id, operator_id);
+ALTER TABLE approval_token_use DROP CONSTRAINT approval_token_use_one_caller;
+ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_one_caller
+  CHECK ((caller_id IS NOT NULL AND caller_device_id IS NULL AND caller_vendor_session_id IS NULL)
+         OR (caller_id IS NULL AND caller_device_id IS NOT NULL
+             AND caller_vendor_session_id IS NOT NULL)
+         OR (caller_id IS NULL AND caller_device_id IS NOT NULL
+             AND caller_vendor_session_id IS NULL
+             AND operation_id IN ('unlockVendor', 'unlockCashier')));

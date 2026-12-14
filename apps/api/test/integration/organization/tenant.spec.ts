@@ -287,7 +287,7 @@ describe('organisation d’un prestataire', () => {
   });
 
   describe('commerçants', () => {
-    it('créés et modifiés par OPERATOR_ADMIN et ORGANIZER_ADMIN, sans condition commerciale', async () => {
+    it('créés par l’ORGANIZER_ADMIN seul (parent_id), modifiés par lui et l’OPERATOR_ADMIN, sans condition commerciale', async () => {
       const byOrganizer = await post(organizerAdmin, `${A()}/merchants`, {
         legal_name: 'Bar du Port',
         country_code: 'SN',
@@ -301,9 +301,13 @@ describe('organisation d’un prestataire', () => {
         'operator_id',
         'tax_id',
       ]);
+      // Droit retiré exprès à l'OPERATOR_ADMIN (« qui gère qui », 13/12/2026) : il ne crée plus de commerçant.
       expect((await post(adminA, `${A()}/merchants`, { legal_name: 'Food truck' })).status).toBe(
-        201,
+        403,
       );
+      expect(
+        await rows(`SELECT parent_id FROM party WHERE id = $1`, [byOrganizer.body.merchant_id]),
+      ).toEqual([{ parent_id: ids.a1 }]);
       const updated = await patch(
         organizerAdmin,
         `${A()}/merchants/${byOrganizer.body.merchant_id}`,

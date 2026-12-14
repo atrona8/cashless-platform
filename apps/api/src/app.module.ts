@@ -5,6 +5,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { AnomaliesModule } from './anomalies/anomalies.module';
 import { MerchantsModule } from './merchants/merchants.module';
 import { ApprovalModule } from './approval/approval.module';
+import { ApprovalIssueModule } from './approval/issue/approval-issue.module';
 import { AuditModule } from './audit/audit.module';
 import { OperatorAuditReadModule } from './audit/operator-audit-read.module';
 import { CashierAccessModule } from './identity/cashier-access/cashier-access.module';
@@ -78,6 +79,7 @@ import { WorkerRegistry } from './processes/worker';
     AuditModule,
     UsersModule,
     ApprovalModule,
+    ApprovalIssueModule,
     // Mission configuration-parties-evenements : cœur de la configuration, puis routes dans l'ordre des dépendances.
     ConfigurationCoreModule,
     PlatformModule,
