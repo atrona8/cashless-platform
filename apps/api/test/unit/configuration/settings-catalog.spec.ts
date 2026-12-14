@@ -150,4 +150,27 @@ describe('catalogue des réglages', () => {
   it('wallet_scope : seul EVENT est accepté dans cette mission (C-007)', () => {
     expect(settingOf('wallet_scope')?.type).toEqual({ kind: 'enum', values: ['EVENT'] });
   });
+
+  it('mission E : vendor_pin_mode est la seule clé réglée par MERCHANT_ADMIN (E13, R-24)', () => {
+    const merchantKeys = [...SETTINGS_CATALOG.values()]
+      .filter((d) => d.setBy === 'MERCHANT_ADMIN')
+      .map((d) => d.key);
+    expect(merchantKeys).toEqual(['vendor_pin_mode']);
+    const mode = settingOf('vendor_pin_mode')!;
+    expect(mode.type).toEqual({ kind: 'enum', values: ['GENERATED', 'SELF_CHOSEN'] });
+    expect(mode.default).toBe('GENERATED');
+    expect(mode.levels).toEqual(['EVENT', 'PARTICIPATION']);
+    // L'organisateur règle à l'événement, le MERCHANT_ADMIN à la participation seulement.
+    expect(regulatingRole(mode, 'EVENT')).toBe('ORGANIZER_ADMIN');
+    expect(regulatingRole(mode, 'PARTICIPATION')).toBe('MERCHANT_ADMIN');
+  });
+
+  it('mission E : cashier_access_method, réglé par l’organisateur à l’événement, IN_PERSON par défaut', () => {
+    const method = settingOf('cashier_access_method')!;
+    expect(method.type).toEqual({ kind: 'enum', values: ['IN_PERSON', 'SMS', 'EMAIL'] });
+    expect(method.default).toBe('IN_PERSON');
+    expect(method.levels).toEqual(['EVENT']);
+    expect(regulatingRole(method, 'EVENT')).toBe('ORGANIZER_ADMIN');
+    expect(settingOf('staff_session_max_minutes')).toBeUndefined();
+  });
 });

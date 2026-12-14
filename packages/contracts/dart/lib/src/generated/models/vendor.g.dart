@@ -12,6 +12,7 @@ Vendor _$VendorFromJson(Map<String, dynamic> json) => Vendor(
   displayName: json['display_name'] as String,
   status: $enumDecode(_$VendorStatusEnumMap, json['status']),
   locked: json['locked'] as bool,
+  state: $enumDecodeNullable(_$VendorStateEnumMap, json['state']),
 );
 
 Map<String, dynamic> _$VendorToJson(Vendor instance) => <String, dynamic>{
@@ -20,9 +21,16 @@ Map<String, dynamic> _$VendorToJson(Vendor instance) => <String, dynamic>{
   'display_name': instance.displayName,
   'status': instance.status,
   'locked': instance.locked,
+  'state': instance.state,
 };
 
 const _$VendorStatusEnumMap = {
   VendorStatus.active: 'ACTIVE',
   VendorStatus.disabled: 'DISABLED',
+};
+
+const _$VendorStateEnumMap = {
+  VendorState.active: 'ACTIVE',
+  VendorState.toActivate: 'TO_ACTIVATE',
+  VendorState.locked: 'LOCKED',
 };
