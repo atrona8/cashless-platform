@@ -21,6 +21,11 @@ services:
       CASHLESS_BO_CLIENT_SECRET: ${CASHLESS_BO_CLIENT_SECRET:?voir .env.example}
       CASHLESS_DEMO_PASSWORD: ${CASHLESS_DEMO_PASSWORD:?voir .env.example}
       CASHLESS_STAFF_ADMIN_CLIENT_SECRET: ${CASHLESS_STAFF_ADMIN_CLIENT_SECRET:?voir .env.example}
+      # Valeurs substituées dans realm-cashless-terminal.json (royaume des terminaux, mission E).
+      CASHLESS_TERMINAL_SESSION_CLIENT_SECRET: ${CASHLESS_TERMINAL_SESSION_CLIENT_SECRET:?voir .env.example}
+      CASHLESS_TERMINAL_APPROVAL_CLIENT_SECRET: ${CASHLESS_TERMINAL_APPROVAL_CLIENT_SECRET:?voir .env.example}
+      CASHLESS_TERMINAL_ADMIN_CLIENT_SECRET: ${CASHLESS_TERMINAL_ADMIN_CLIENT_SECRET:?voir .env.example}
     volumes:
       - ./realm-cashless.json:/opt/keycloak/data/import/realm-cashless.json:ro
+      - ./realm-cashless-terminal.json:/opt/keycloak/data/import/realm-cashless-terminal.json:ro
       - ./themes/cashless:/opt/keycloak/themes/cashless:ro
