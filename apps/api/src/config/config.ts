@@ -228,6 +228,42 @@ export interface AppConfig {
   whatsapp: WhatsAppSettings;
   /** Comptes du personnel sur le serveur d'identité (ADR-346) : compte de service Keycloak. Secret enveloppé. */
   identityAdmin: IdentityAdminSettings;
+  /**
+   * Royaume `cashless-terminal` (mission E, WP06) : PIN du personnel de terrain. Toujours posé par `loadConfig` ; absent
+   * des configurations construites à la main (traité comme `fake` hors production).
+   */
+  terminalIdentity?: TerminalIdentitySettings;
+  /** Clé de l'empreinte des codes d'activation des vendeurs (`VENDOR_CODE_HMAC_KEY`, mission E). */
+  vendorCodeHmacKey?: Buffer;
+  /** Purge de `staff_session` (`STAFF_SESSION_RETENTION_HOURS`, défaut 36 : 12 h de durée plus 24 h). */
+  staffSessionRetentionHours?: number;
+  /** Purge de `approval_token_grant` (`APPROVAL_GRANT_RETENTION_HOURS`, défaut 24). */
+  approvalGrantRetentionHours?: number;
+}
+
+/** Client confidentiel du royaume des terminaux : identifiant et secret (enveloppé, jamais affiché). */
+export interface TerminalClientSettings {
+  clientId: string | null;
+  clientSecret: Secret | null;
+}
+
+/**
+ * Royaume `cashless-terminal` (mission E, `interfaces.md` §6). `mode` : `real` ou `fake` (`TERMINAL_IDENTITY_MODE`).
+ * Un réglage absent hors production reste `null` : l'adaptateur réel répond alors « indisponible ».
+ */
+export interface TerminalIdentitySettings {
+  mode: 'real' | 'fake';
+  issuer: string | null;
+  jwksUri: string | null;
+  sessionAudience: string;
+  /** Base des points d'accès (jetons, administration), sans barre finale. */
+  baseUrl: string | null;
+  realm: string | null;
+  session: TerminalClientSettings;
+  approval: TerminalClientSettings;
+  admin: TerminalClientSettings;
+  /** Délai d'un appel sortant : celui de `IDENTITY_ADMIN_HTTP_TIMEOUT_MS`. */
+  httpTimeoutMs: number;
 }
 
 /**
@@ -397,6 +433,11 @@ const TEST_CUSTOMER_AUTH_HMAC_KEY = Buffer.from(
   'cashless-customer-auth-hmac-key-de-test-uniquement-0',
   'utf8',
 );
+/** Clé de l'empreinte des codes des vendeurs (mission E), hors production seulement : sa valeur est publique. */
+export const TEST_VENDOR_CODE_HMAC_KEY = Buffer.from(
+  'cashless-vendor-code-hmac-key-de-test-uniquement-00',
+  'utf8',
+);
 const TEST_VENDOR_PIN_CALL_KEY = Buffer.from(
   'cashless-vendor-pin-call-key-de-test-uniquement-000',
   'utf8',
@@ -417,6 +458,7 @@ const TEST_HMAC_KEYS = [
   TEST_VENDOR_PIN_IDEMPOTENCY_SECRET,
   TEST_CUSTOMER_AUTH_HMAC_KEY,
   TEST_VENDOR_PIN_CALL_KEY,
+  TEST_VENDOR_CODE_HMAC_KEY,
 ];
 
 /**
@@ -1488,6 +1530,151 @@ function identityAdminSettings(
   };
 }
 
+/** Autres secrets du processus : un secret du royaume des terminaux n'en reprend aucun (interfaces.md §6). */
+const OTHER_PROCESS_SECRETS = [
+  'IDENTITY_ADMIN_CLIENT_SECRET',
+  'WHATSAPP_ACCESS_TOKEN',
+  'WHATSAPP_APP_SECRET',
+  'WHATSAPP_VERIFY_TOKEN',
+  'CLAIM_CODE_HMAC_KEY',
+  'IDEMPOTENCY_HMAC_KEY',
+  'ENROLLMENT_CODE_HMAC_KEY',
+  'CUSTOMER_AUTH_HMAC_KEY',
+  'VENDOR_PIN_SECRET',
+  'VENDOR_PIN_IDEMPOTENCY_SECRET',
+  'VENDOR_PIN_CALL_KEY',
+  'CASHIER_CODE_HMAC_KEY',
+  'VENDOR_CODE_HMAC_KEY',
+] as const;
+
+/** Adresse du royaume des terminaux : absente = refus en production ; https exigé (http local permis hors production). */
+function terminalUrl(env: NodeJS.ProcessEnv, name: string, production: boolean): string | null {
+  const value = httpsUrl(env, name, production, true);
+  if (value === null && production)
+    throw new Error(
+      `${name} manquant : réglage du royaume des terminaux obligatoire en production`,
+    );
+  return value;
+}
+
+/** Secret d'un client du royaume des terminaux : 32 caractères au moins, distinct de tout autre secret (production). */
+function terminalSecret(env: NodeJS.ProcessEnv, name: string, production: boolean): Secret | null {
+  const raw = env[name];
+  if (raw === undefined || raw === '') {
+    if (production)
+      throw new Error(
+        `${name} manquant : secret du royaume des terminaux obligatoire en production`,
+      );
+    return null;
+  }
+  if (production) {
+    if (raw.length < 32) throw new Error(`${name} : 32 caractères au moins attendus`);
+    for (const other of [...OTHER_PROCESS_SECRETS, ...TERMINAL_SECRET_NAMES])
+      if (other !== name && env[other] === raw)
+        throw new Error(`${name} : doit différer de ${other}`);
+  }
+  return Secret.of(raw);
+}
+const TERMINAL_SECRET_NAMES = [
+  'TERMINAL_SESSION_CLIENT_SECRET',
+  'TERMINAL_APPROVAL_CLIENT_SECRET',
+  'TERMINAL_ADMIN_CLIENT_SECRET',
+] as const;
+
+function terminalIdentitySettings(
+  env: NodeJS.ProcessEnv,
+  oidc: OidcConfig,
+  production: boolean,
+): TerminalIdentitySettings {
+  const rawMode = env.TERMINAL_IDENTITY_MODE;
+  if (rawMode === undefined || rawMode === '') {
+    if (production)
+      throw new Error('TERMINAL_IDENTITY_MODE manquant : « real » obligatoire en production');
+  } else if (rawMode !== 'fake' && rawMode !== 'real') {
+    throw new Error('TERMINAL_IDENTITY_MODE : « fake » ou « real » attendu');
+  } else if (production && rawMode === 'fake') {
+    throw new Error(
+      'TERMINAL_IDENTITY_MODE : « fake » refusé en production (aucun faux en production)',
+    );
+  }
+  const mode = rawMode === 'real' ? 'real' : production ? 'real' : 'fake';
+  const issuer = terminalUrl(env, 'OIDC_TERMINAL_ISSUER', production);
+  const jwksUri = terminalUrl(env, 'OIDC_TERMINAL_JWKS_URI', production);
+  if (production && issuer === oidc.issuer.replace(/\/+$/, ''))
+    throw new Error('OIDC_TERMINAL_ISSUER : doit différer de OIDC_ISSUER (royaume distinct)');
+  if (production && jwksUri === oidc.jwksUri.replace(/\/+$/, ''))
+    throw new Error('OIDC_TERMINAL_JWKS_URI : doit différer de OIDC_JWKS_URI (royaume distinct)');
+  const sessionAudience = env.OIDC_TERMINAL_SESSION_AUDIENCE ?? 'cashless-api';
+  if (sessionAudience.trim() === '')
+    throw new Error('OIDC_TERMINAL_SESSION_AUDIENCE : valeur non vide attendue');
+  const match = issuer === null ? null : KEYCLOAK_ISSUER.exec(issuer);
+  const baseUrl = terminalUrl(env, 'TERMINAL_IDP_BASE', production) ?? match?.[1] ?? null;
+  const client = (prefix: 'SESSION' | 'APPROVAL' | 'ADMIN'): TerminalClientSettings => ({
+    clientId: env[`TERMINAL_${prefix}_CLIENT_ID`] || null,
+    clientSecret: terminalSecret(env, `TERMINAL_${prefix}_CLIENT_SECRET`, production),
+  });
+  const session = client('SESSION');
+  const approval = client('APPROVAL');
+  const admin = client('ADMIN');
+  if (production)
+    for (const [name, c] of [
+      ['TERMINAL_SESSION_CLIENT_ID', session],
+      ['TERMINAL_APPROVAL_CLIENT_ID', approval],
+      ['TERMINAL_ADMIN_CLIENT_ID', admin],
+    ] as const)
+      if (c.clientId === null)
+        throw new Error(
+          `${name} manquant : client du royaume des terminaux obligatoire en production`,
+        );
+  return {
+    mode,
+    issuer,
+    jwksUri,
+    sessionAudience,
+    baseUrl: baseUrl?.replace(/\/+$/, '') ?? null,
+    realm: match ? decodeURIComponent(match[2]!) : null,
+    session,
+    approval,
+    admin,
+    httpTimeoutMs: optionalInt(env, 'IDENTITY_ADMIN_HTTP_TIMEOUT_MS', {
+      min: 1000,
+      max: 15000,
+      default: 5000,
+    }),
+  };
+}
+
+/** `VENDOR_CODE_HMAC_KEY` : comme `hmacKey`, et en production distincte de tout autre secret HMAC du processus. */
+function vendorCodeHmacKeyOf(env: NodeJS.ProcessEnv, production: boolean): Buffer {
+  const key = hmacKey(
+    env,
+    'VENDOR_CODE_HMAC_KEY',
+    'de l’empreinte des codes d’activation des vendeurs',
+    production,
+    TEST_VENDOR_CODE_HMAC_KEY,
+  );
+  if (production)
+    for (const other of OTHER_PROCESS_SECRETS)
+      if (other !== 'VENDOR_CODE_HMAC_KEY' && env[other] === env.VENDOR_CODE_HMAC_KEY)
+        throw new Error(`VENDOR_CODE_HMAC_KEY : doit différer de ${other}`);
+  return key;
+}
+
+/** Rétention (en heures) : `minProduction` en production, 1 ailleurs. */
+function retentionHours(
+  env: NodeJS.ProcessEnv,
+  name: string,
+  fallback: number,
+  minProduction: number,
+  production: boolean,
+): number {
+  return optionalInt(env, name, {
+    min: production ? minProduction : 1,
+    max: 8760,
+    default: fallback,
+  });
+}
+
 /** Réglages des services externes (mission 12b-1, `interfaces.md` §2). Aucun secret : ils vivent dans le coffre. */
 function externalServiceSettings(
   env: NodeJS.ProcessEnv,
@@ -1602,6 +1789,22 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     production,
     oidc,
     identityAdmin: identityAdminSettings(env, oidc.issuer, production),
+    terminalIdentity: terminalIdentitySettings(env, oidc, production),
+    vendorCodeHmacKey: vendorCodeHmacKeyOf(env, production),
+    staffSessionRetentionHours: retentionHours(
+      env,
+      'STAFF_SESSION_RETENTION_HOURS',
+      36,
+      12,
+      production,
+    ),
+    approvalGrantRetentionHours: retentionHours(
+      env,
+      'APPROVAL_GRANT_RETENTION_HOURS',
+      24,
+      1,
+      production,
+    ),
     tagKeysDatabaseUrl: tagUrl('DATABASE_URL_TAGKEYS'),
     personalizationDatabaseUrl: tagUrl('DATABASE_URL_PERSO'),
     tagCheckDatabaseUrl: tagUrl('DATABASE_URL_TAGCHECK'),
