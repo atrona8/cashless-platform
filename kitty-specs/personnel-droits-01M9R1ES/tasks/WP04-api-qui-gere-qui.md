@@ -17,6 +17,9 @@ requirement_refs:
 planning_base_branch: feat/personnel-droits
 merge_target_branch: feat/personnel-droits
 branch_strategy: Planning artifacts for this mission were generated on feat/personnel-droits. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/personnel-droits unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-personnel-droits-01M9R1ES
+base_commit: 1c9052c3c6c855964bb08e6d1cf89e63189bf2da
+created_at: '2026-12-13T21:31:02.132061+00:00'
 subtasks: [T020, T021, T022, T023, T024, T025]
 phase: Phase 2 - Qui gère qui (API)
 agent: claude
