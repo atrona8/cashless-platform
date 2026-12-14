@@ -172,5 +172,6 @@
   "config.levelName.ORGANIZER": "o organizador",
   "config.levelName.EVENT": "o evento",
   "config.levelName.PARTICIPATION": "a participação do comerciante",
-  "links.audience": "Público"
+  "links.audience": "Público",
+  "admins.single": "Este organizador não tem dois administradores ativos. A entrada em serviço, a liquidação e o encerramento exigem duas pessoas: adicione um segundo administrador antes do evento."
 }

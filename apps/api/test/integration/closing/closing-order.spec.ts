@@ -24,7 +24,7 @@ describe('ordre et conditions des étapes de clôture', () => {
     expect(fr!.detail).toMatch(/session de caisse/);
     const en = (await conditions('en')).find((c) => c.code === 'NO_OPEN_CASH_SESSION');
     expect(en!.detail).toMatch(/cash session/);
-    const refused = await w.post('/status-transitions').send({ to: 'RECONCILING' });
+    const refused = await w.transition('RECONCILING');
     expect(refused.status).toBe(409);
     expect(refused.body.code).toBe('CLOSING_CONDITION_NOT_MET');
     expect(refused.body.detail).toContain('NO_OPEN_CASH_SESSION');
@@ -35,7 +35,7 @@ describe('ordre et conditions des étapes de clôture', () => {
               closed_by = opened_by WHERE event_id = $1`,
       [w.fx.eventId],
     );
-    const closing = await w.post('/status-transitions').send({ to: 'RECONCILING' });
+    const closing = await w.transition('RECONCILING');
     expect([closing.status, closing.body.code]).toEqual([409, 'CLOSING_CONDITION_NOT_MET']);
     expect(closing.body.detail).toContain('NO_OPEN_CASH_SESSION');
   });
@@ -76,9 +76,9 @@ describe('ordre et conditions des étapes de clôture', () => {
   });
 
   it('FR-001, FR-002 : CLOSED refusé tant que les six étapes ne sont pas faites ; REFUND_WINDOW refusé', async () => {
-    const refund = await w.post('/status-transitions').send({ to: 'REFUND_WINDOW' });
+    const refund = await w.transition('REFUND_WINDOW');
     expect(refund.status).toBe(422);
-    const early = await w.post('/status-transitions').send({ to: 'CLOSED' });
+    const early = await w.transition('CLOSED');
     expect(early.status).toBe(409);
     expect(early.body.detail).toContain('CLOSING_STEPS_DONE');
   });
@@ -98,7 +98,7 @@ describe('ordre et conditions des étapes de clôture', () => {
       expect((await w.post(`/closing-steps/${step}`)).status).toBe(200);
     await w.payOutMerchants();
     await w.replay(44, 46);
-    const closed = await w.post('/status-transitions').send({ to: 'CLOSED' });
+    const closed = await w.transition('CLOSED');
     expect([closed.status, closed.body.detail]).toEqual([200, undefined]);
   });
 

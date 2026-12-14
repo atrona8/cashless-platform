@@ -10,6 +10,7 @@ import { createTestApp } from '../../support/app';
 import { contractViolations } from '../../support/contract-schema';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
+import { approveWith, secondPerson, settled, type Outcome } from '../../support/two-persons';
 import { ownerRows } from '../../support/media-fixtures';
 import { createOperators, type Operators } from '../transverse/fixtures';
 
@@ -37,6 +38,8 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
   let supervisor: TestPerson;
   let platformAdmin: TestPerson;
   let opAdminB: TestPerson;
+  /** Seconde personne de chaque rédacteur (deux personnes, ADR-358). */
+  const second = new Map<TestPerson, TestPerson>();
 
   beforeAll(async () => {
     idp = await FakeIdp.create();
@@ -98,13 +101,29 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
         roles: [{ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: ops.b }],
       });
     });
+    second.set(opAdmin, await secondPerson(idp, ops.a, 'OPERATOR_ADMIN', ops.a));
+    second.set(org1Admin, await secondPerson(idp, ops.a, 'ORGANIZER_ADMIN', id.org1));
+    second.set(org2Admin, await secondPerson(idp, ops.a, 'ORGANIZER_ADMIN', id.org2));
     app = await createTestApp({ identity: idp });
   });
   afterAll(async () => {
     await app?.close();
   });
 
-  const call = (
+  /** Requête brute, puis approbation par la seconde personne si la route répond 202. */
+  const call = async (
+    method: 'get' | 'put',
+    path: string,
+    who?: TestPerson,
+    body?: unknown,
+    key: string = randomUUID(),
+  ): Promise<Outcome> => {
+    const res = await raw(method, path, who, body, key);
+    const approver = who && second.get(who);
+    if (!approver) return res as unknown as Outcome;
+    return settled(res, approveWith(app, approver));
+  };
+  const raw = (
     method: 'get' | 'put',
     path: string,
     who?: TestPerson,
@@ -141,6 +160,37 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
       `SELECT version, deleted FROM offline_policy_history WHERE scope_id = $1 ORDER BY id`,
       [scope],
     );
+
+  it('deux personnes : un seul admin ne change ni plafond ni politique (ADR-358)', async () => {
+    const cases: [string, string, TestPerson, TestPerson][] = [
+      [P.ceiling(), ops.a, opAdmin, org1Admin],
+      [P.org(id.org2), id.org2, org2Admin, opAdmin],
+      [P.event(id.event2), id.event2, org2Admin, org1Admin],
+    ];
+    for (const [path, scope, author, outsider] of cases) {
+      const demand = await raw('put', path, author, { max_per_sale: 1 });
+      expect([path, demand.status]).toEqual([path, 202]);
+      expect(demand.body).toMatchObject({ action: 'OFFLINE_LIMITS_CHANGE', status: 'PENDING' });
+      const decide = (who: TestPerson, verb: 'approve' | 'reject', body: object = {}) =>
+        request(app.getHttpServer())
+          .post(`/v1/approval-requests/${demand.body.approval_request_id}/${verb}`)
+          .set('Authorization', `Bearer ${who.token}`)
+          .set('Idempotency-Key', randomUUID())
+          .send(body);
+      expect((await decide(author, 'approve')).status).toBe(409);
+      expect((await decide(outsider, 'approve')).status).toBe(403);
+      expect(await ownerRows('SELECT 1 FROM offline_policy WHERE scope_id = $1', [scope])).toEqual(
+        [],
+      );
+      expect((await decide(second.get(author)!, 'reject', { note: 'Refus de test' })).status).toBe(
+        200,
+      );
+      expect(await ownerRows('SELECT 1 FROM offline_policy WHERE scope_id = $1', [scope])).toEqual(
+        [],
+      );
+      expect(await history(scope)).toEqual([]);
+    }
+  });
 
   it('plafond : jamais posé = version 0 ; pose, relecture, rôles', async () => {
     const empty = await call('get', P.ceiling(), opAdmin);
@@ -398,17 +448,19 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
     expect(created.map((r) => r.status).sort()).toEqual([200, 409]);
   });
 
-  it('même clé : rejeu sans second appel ; autre corps : refus, aucune écriture', async () => {
+  it('même clé : rejeu sans seconde demande ; autre corps : refus, aucune écriture', async () => {
     const key = randomUUID();
     const v = (await row('ORGANIZER', id.org1))!.version as number;
-    const first = await call('put', P.org(), org1Admin, { version: v, max_per_sale: 700 }, key);
-    const replay = await call('put', P.org(), org1Admin, { version: v, max_per_sale: 700 }, key);
-    expect(first.status).toBe(200);
-    expect(replay.status).toBe(200);
+    const first = await raw('put', P.org(), org1Admin, { version: v, max_per_sale: 700 }, key);
+    const replay = await raw('put', P.org(), org1Admin, { version: v, max_per_sale: 700 }, key);
+    expect([first.status, replay.status]).toEqual([202, 202]);
     expect(replay.body).toEqual(first.body);
     expect(replay.headers['idempotency-replayed']).toBe('true');
+    expect((await row('ORGANIZER', id.org1))!.version).toBe(v);
+    const done = await settled(first, approveWith(app, second.get(org1Admin)!));
+    expect(done.status).toBe(200);
     expect((await row('ORGANIZER', id.org1))!.version).toBe(v + 1);
-    const other = await call('put', P.org(), org1Admin, { version: v + 1, max_per_sale: 701 }, key);
+    const other = await raw('put', P.org(), org1Admin, { version: v + 1, max_per_sale: 701 }, key);
     expect(other.status).toBe(409);
     expect(other.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
     expect(Number((await row('ORGANIZER', id.org1))!.max_per_sale)).toBe(700);

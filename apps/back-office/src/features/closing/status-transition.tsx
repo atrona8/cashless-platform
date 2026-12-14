@@ -15,6 +15,7 @@ import { eventsMessages } from '@/features/events/messages';
 import { conditionAction, conditionLabel } from '@/features/events/condition-labels';
 import { useStaff } from '@/lib/staff/staff-context';
 import { EVENT_STATUSES, type EventStatus } from '@/features/events/status';
+import { DeviceSync } from './device-sync';
 import { CLOSING_MESSAGES, enumLabel } from './messages';
 import { approvalIdOf, useReloadClosing, useStatusConditions } from './use-closing';
 import { FailureBanner, PendingBanner, WriteFeedback, isDefinitiveRefusal } from './write-feedback';
@@ -62,6 +63,9 @@ export function ConditionsList({ eventId, onlyUnmet }: { eventId: string; onlyUn
   );
 }
 
+/** Passages approuvés par une seconde personne (ADR-305) : repris du contrat de `transitionEventStatus`. */
+const TWO_PERSONS: EventStatus[] = ['LIVE', 'SETTLING', 'CLOSED'];
+
 type Outcome = { kind: 'done'; status: string } | { kind: 'pending'; id: string };
 
 export function StatusTransition({ eventId, status }: { eventId: string; status: EventStatus }) {
@@ -73,6 +77,8 @@ export function StatusTransition({ eventId, status }: { eventId: string; status:
   // Nouvelle clé d'idempotence seulement après un refus 4xx définitif (l'API le rejoue sous la même clé).
   const [attempt, setAttempt] = useState(0);
   const next = nextStatus(status);
+  // Bouton inactif tant qu'une condition est dite non remplie (UX-062) ; « pas encore calculable » : l'API juge.
+  const blocked = (useStatusConditions(eventId).data ?? []).some((c) => c.met === false);
   return (
     <Card className="mt-6">
       <CardHeader>
@@ -86,6 +92,7 @@ export function StatusTransition({ eventId, status }: { eventId: string; status:
         ) : null}
         {outcome?.kind === 'pending' ? <PendingBanner approvalRequestId={outcome.id} /> : null}
         <ConditionsList eventId={eventId} />
+        {next === 'RECONCILING' || next === 'SETTLING' ? <DeviceSync eventId={eventId} /> : null}
         {next === undefined ? (
           <p className="text-sm text-ink2">{t('transition.final')}</p>
         ) : (
@@ -96,6 +103,7 @@ export function StatusTransition({ eventId, status }: { eventId: string; status:
             {can('transitionEventStatus') && !confirming ? (
               <Button
                 type="button"
+                disabled={blocked}
                 onClick={() => {
                   setOutcome(null);
                   setRefusal(null);
@@ -104,6 +112,9 @@ export function StatusTransition({ eventId, status }: { eventId: string; status:
               >
                 {t('transition.button', { status: enumLabel(t, 'eventStatus', next) })}
               </Button>
+            ) : null}
+            {can('transitionEventStatus') && blocked ? (
+              <p className="text-sm text-ink2">{t('transition.blocked')}</p>
             ) : null}
             {confirming ? (
               // `key` : une clé d'idempotence par essai (créée au montage, gardée sauf refus 4xx définitif).
@@ -185,7 +196,12 @@ function TransitionConfirm({
   const label = enumLabel(t, 'eventStatus', to);
   return (
     <div className="space-y-3 rounded-r border border-line p-4">
-      <Banner tone="warn">{t('transition.warning')}</Banner>
+      <Banner tone="warn">
+        <p>{t(`transition.effect.${to}`)}</p>
+        <p className="mt-1">{t('transition.irreversible')}</p>
+        {TWO_PERSONS.includes(to) ? <p className="mt-1">{t('transition.twoPersons')}</p> : null}
+        <p className="mt-1">{t('transition.warning')}</p>
+      </Banner>
       {refusal ? <FailureBanner failure={refusal} named422 /> : null}
       <WriteFeedback state={state} reauthenticate={reauthenticate} named422 hideDefinitive />
       <div className="flex gap-2">

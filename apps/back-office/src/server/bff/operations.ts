@@ -413,6 +413,7 @@ export const BFF_OPERATIONS = {
     ),
     enumParams: { step: CLOSING_STEPS },
   },
+  getEventDeviceSyncStatus: get('/events/{event_id}/device-sync-status', ['event_id']),
   getEventOfflineRisk: get('/events/{event_id}/offline-risk', ['event_id']),
   getEventOfflinePolicy: get('/events/{event_id}/offline-policy', ['event_id']),
   setEventOfflinePolicy: postAs('PUT', '/events/{event_id}/offline-policy', ['event_id']),

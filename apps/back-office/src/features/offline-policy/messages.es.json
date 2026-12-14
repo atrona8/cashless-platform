@@ -3,7 +3,7 @@
   "subtitle": "Lo que los terminales del evento pueden hacer sin red.",
   "back": "Volver al evento",
   "event.title": "Política del evento",
-  "event.help": "Un valor dejado vacío hereda del nivel superior (organizador, luego límite del prestador).",
+  "event.help": "Un valor dejado vacío hereda del nivel superior (organizador, luego límite del prestador). Dos personas: la solicitud debe aprobarse antes de aplicarse.",
   "device.title": "Política de un terminal",
   "device.help": "Un valor dejado vacío hereda del evento.",
   "device.select": "Terminal",

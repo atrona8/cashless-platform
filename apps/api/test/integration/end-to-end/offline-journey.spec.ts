@@ -18,6 +18,7 @@ import { FakeKms } from '../../../src/kms/fake-kms';
 import { contractViolations } from '../../support/contract-schema';
 import { OWNER_URL, withOwner } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
+import { secondPerson, settled } from '../../support/two-persons';
 import {
   getSnapshot,
   openSnapshotPassword,
@@ -115,8 +116,17 @@ describe('SC-001, SC-010, SC-012 : parcours complet hors ligne, tout par l’API
         max_snapshot_age_seconds: 900,
       },
     );
-    expect(ceiling.status).toBe(200);
-    expect((ceiling.body as any).policy.max_total_per_device).toBe(300_000);
+    const ceilingDone = await settled(ceiling, async (id) =>
+      personCall(
+        jw.api,
+        'POST',
+        `/approval-requests/${id}/approve`,
+        await secondPerson(w().idp, op(), 'OPERATOR_ADMIN', op()),
+        {},
+      ),
+    );
+    expect(ceilingDone.status).toBe(200);
+    expect(ceilingDone.body.policy.max_total_per_device).toBe(300_000);
     // L'organisateur règle l'événement AU-DESSUS du plafond.
     const event = await personCall(
       jw.api,
@@ -130,8 +140,17 @@ describe('SC-001, SC-010, SC-012 : parcours complet hors ligne, tout par l’API
         max_per_sale: 20_000,
       },
     );
-    expect(event.status).toBe(200);
-    expect(contractViolations('OfflinePolicyLevelView', event.body)).toEqual([]);
+    const eventDone = await settled(event, async (id) =>
+      personCall(
+        jw.api,
+        'POST',
+        `/approval-requests/${id}/approve`,
+        await secondPerson(w().idp, op(), 'ORGANIZER_ADMIN', w().ids.organizerA),
+        {},
+      ),
+    );
+    expect(eventDone.status).toBe(200);
+    expect(contractViolations('OfflinePolicyLevelView', eventDone.body)).toEqual([]);
     const device = await personCall(
       jw.api,
       'GET',

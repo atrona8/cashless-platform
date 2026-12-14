@@ -1,5 +1,5 @@
 // Routes de statut d'un événement (contrat, tag Événements) : conditions d'un passage et passage. Seule cette route
-// change le statut. `DRAFT → LIVE` : conditions remplies, puis demande à deux `EVENT_GO_LIVE` (202) ; les autres
+// change le statut. Vers `LIVE`, `SETTLING` et `CLOSED` : conditions remplies, puis demande à deux (202) ; les autres
 // passages sont immédiats, appliqués par `set_event_status` avec la personne connectée pour auteur.
 import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
@@ -29,7 +29,14 @@ const READERS: readonly Role[] = [
   'ORGANIZER_ADMIN',
   'SUPERVISOR',
 ];
-const WRITERS: readonly Role[] = ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN'];
+const WRITERS: readonly Role[] = ['ORGANIZER_ADMIN'];
+
+/** Passages qui créent une demande à deux ; les autres sont immédiats. */
+const TWO_PERSON: Partial<Record<EventStatus, 'EVENT_GO_LIVE' | 'EVENT_SETTLE' | 'EVENT_CLOSE'>> = {
+  LIVE: 'EVENT_GO_LIVE',
+  SETTLING: 'EVENT_SETTLE',
+  CLOSED: 'EVENT_CLOSE',
+};
 
 const isStatus = (value: unknown): value is EventStatus =>
   typeof value === 'string' && (EVENT_STATUSES as readonly string[]).includes(value);
@@ -82,8 +89,9 @@ export class StatusController {
       if (settingRolesOn(actor, event.organizer_id).length === 0)
         throw new ProblemException('FORBIDDEN');
       await this.status.assertMet(client, event, to, language);
-      if (to === 'LIVE') {
-        // Mise en service : deux ORGANIZER_ADMIN de l'organisateur.
+      const action = TWO_PERSON[to];
+      if (action) {
+        // Mise en service, règlement, clôture : deux ORGANIZER_ADMIN de l'organisateur (ADR-82, ADR-305).
         if (
           !scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER').includes(event.organizer_id)
         )
@@ -92,12 +100,14 @@ export class StatusController {
           client,
           actor.operatorId,
           {
-            action: 'EVENT_GO_LIVE',
+            action,
             targetId: event.id,
             payload: {
               event_id: event.id,
               to,
-              config_version_id: await this.events.currentVersionId(client, event.id),
+              ...(to === 'LIVE'
+                ? { config_version_id: await this.events.currentVersionId(client, event.id) }
+                : {}),
             },
           },
           { principal: actor.principal, audit: actor.audit },

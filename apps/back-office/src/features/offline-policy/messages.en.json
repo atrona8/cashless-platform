@@ -3,7 +3,7 @@
   "subtitle": "What the event's terminals are allowed to do without a network.",
   "back": "Back to the event",
   "event.title": "Event policy",
-  "event.help": "A blank value inherits from the level above (organizer, then the operator ceiling).",
+  "event.help": "A blank value inherits from the level above (organizer, then the operator ceiling). Two people: the request must be approved before it applies.",
   "device.title": "Terminal policy",
   "device.help": "A blank value inherits from the event.",
   "device.select": "Terminal",

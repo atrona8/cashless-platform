@@ -1,6 +1,7 @@
 // D5 (mission 12b-2, décision du porteur du 30/11/2026, ADR-241) : `enrollDevice` et `refreshDeviceToken`
 // déclarent aussi la réponse `503 SERVICE_UNAVAILABLE`, et leur description gagne une phrase en fin de texte.
 // Rien d'autre ne change dans le contrat.
+import { withoutAuditAu1 } from './audit-au1-strip';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -67,7 +68,9 @@ const load = (): Obj =>
           withoutMission14k(
             withoutMission14m(
               withoutMissionW(
-                withoutStaffAccounts(parse(readFileSync(CONTRACT, 'utf8')) as Obj) as never,
+                withoutStaffAccounts(
+                  withoutAuditAu1(parse(readFileSync(CONTRACT, 'utf8'))) as Obj,
+                ) as never,
               ) as never,
             ),
           ),

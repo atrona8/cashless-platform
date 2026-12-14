@@ -3,7 +3,7 @@
   "subtitle": "Ciò che i terminali dell'evento possono fare senza rete.",
   "back": "Torna all'evento",
   "event.title": "Politica dell'evento",
-  "event.help": "Un valore lasciato vuoto eredita dal livello superiore (organizzatore, poi massimale dell'operatore).",
+  "event.help": "Un valore lasciato vuoto eredita dal livello superiore (organizzatore, poi massimale dell'operatore). Due persone: la richiesta deve essere approvata prima di applicarsi.",
   "device.title": "Politica di un terminale",
   "device.help": "Un valore lasciato vuoto eredita dall'evento.",
   "device.select": "Terminale",

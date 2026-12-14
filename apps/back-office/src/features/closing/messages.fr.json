@@ -65,5 +65,19 @@
   "transition.cancel": "Annuler",
   "transition.sending": "Envoi…",
   "transition.done": "L'état de l'événement est maintenant : {status}.",
-  "transition.warning": "Le changement d'état est enregistré dans le journal. L'API vérifie les conditions."
+  "transition.warning": "Le changement d'état est enregistré dans le journal. L'API vérifie les conditions.",
+  "transition.blocked": "Le passage sera possible quand toutes les conditions seront remplies.",
+  "transition.effect.LIVE": "Les ventes et les recharges deviennent possibles. Ensuite, chaque changement de réglage demandera une seconde personne.",
+  "transition.effect.CLOSING": "Les ventes et les recharges en ligne s'arrêtent. Chaque terminal doit envoyer ses opérations en attente.",
+  "transition.effect.RECONCILING": "Place au contrôle des caisses, des comptes de paiement et des anomalies.",
+  "transition.effect.SETTLING": "Les ventes hors ligne reçues après ce passage ne seront plus enregistrées automatiquement : il faudra les corriger à la main.",
+  "transition.effect.CLOSED": "Les comptes de l'événement sont verrouillés. Seul le versement d'un solde dû au compte légal reste possible.",
+  "transition.irreversible": "On ne peut pas revenir à l'état précédent.",
+  "transition.twoPersons": "Une seconde personne devra approuver : rien ne change avant.",
+  "sync.allSent": "Tous les terminaux ont envoyé leurs opérations.",
+  "sync.pending": "Terminaux qui n'ont pas tout envoyé : {count}",
+  "sync.deadline": "Date limite d'envoi :",
+  "syncReason.NOT_SEEN_SINCE_CLOSING": "pas vu depuis la fin des ventes",
+  "syncReason.SEQ_GAP": "des opérations manquent",
+  "syncReason.BATCH_IN_PROGRESS": "envoi en cours"
 }

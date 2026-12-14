@@ -3,7 +3,7 @@
   "subtitle": "O que os terminais do evento podem fazer sem rede.",
   "back": "Voltar ao evento",
   "event.title": "Política do evento",
-  "event.help": "Um valor deixado vazio herda do nível superior (organizador, depois limite do prestador).",
+  "event.help": "Um valor deixado vazio herda do nível superior (organizador, depois limite do prestador). Duas pessoas: o pedido tem de ser aprovado antes de se aplicar.",
   "device.title": "Política de um terminal",
   "device.help": "Um valor deixado vazio herda do evento.",
   "device.select": "Terminal",

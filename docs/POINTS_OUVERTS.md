@@ -312,6 +312,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N328 | Mission K : **anonymisation du compte festivalier** (numéro, historique nominatif) à l'échéance de `rules.retention_days` : lacune antérieure à K, rendue visible par elle ; K n'anonymise que les champs du profil et laisse le téléphone au compte (ADR-353) | Non | **Oui** (données personnelles conservées sans fin) | Mission à fixer par le porteur ; test : anonymisation du numéro et de l'historique nominatif à l'échéance |
 | OP-N329 | Mission K : **cinq routes du personnel hors de la garde d'idempotence RISK-2** (enregistrement d'idempotence hors de la transaction métier), écart accepté par le porteur le 13/12/2026 (ADR-356) | Non | Non | Mission à fixer par le porteur ; test : `RISK2_EXCEPTIONS` (liste fermée de 5) dans `idempotency-guard.spec.ts`, vide à la levée |
 | OP-N330 | Mission K : **fonctions DEFINER du personnel (`staff_*`) et `customer_phone_apply` : la base croit l'API sur l'identité de l'appelant** (limite héritée des `ops_*`), consignée à la revue post-fusion le 13/12/2026 (ADR-357) | Non | Non | Mission à fixer par le porteur, avec les `ops_*` ; tests : `tests_execute_grants.sql`, `tests_user_profile_functions.sql` (EXECUTE à `cashless_app` seul) |
+| OP-N331 | Audit AU-1 : **règlement, clôture et plafonds hors ligne à deux : la règle est tenue par l'API, pas par la base** (comme `EVENT_GO_LIVE`) (ADR-358) | Non | Non | À accepter ou à renforcer par le porteur ; tests : `events/status.spec.ts`, `offline/policy.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4894,3 +4895,10 @@ numéro. **Bloque la production : non** (même limite que les `ops_*`, déjà ac
 s'élargit : `packages/ledger-sql/tests/tests_execute_grants.sql` et `tests_user_profile_functions.sql` (EXECUTE à
 `cashless_app` seul, `search_path` fixé). Levée : mission à fixer par le porteur, avec les `ops_*` ; condition : aucune
 fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
+
+### OP-N331 — Règles à deux d'AU-1 tenues par l'API (14 décembre 2026)
+
+`set_event_status` et `set_offline_policy` ne vérifient pas en base qu'une demande approuvée existe : qui contrôle
+la connexion `cashless_app` peut régler, clôturer ou changer un plafond seul (ADR-358). Échouent si l'API rouvre le
+passage à une seule personne : `apps/api/test/integration/events/status.spec.ts` et `offline/policy.spec.ts`. Levée :
+garde dans la base exigeant la demande `APPROVED` ; condition : les deux fonctions refusent un appel sans elle.

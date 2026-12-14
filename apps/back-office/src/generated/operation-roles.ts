@@ -394,7 +394,7 @@ export const OPERATION_ROLES = {
   takeDeposit: ['SUPERVISOR', 'CASHIER', 'DEVICE'],
   takeStandCall: ['SUPERVISOR'],
   testOperatorSmsAccount: ['PLATFORM_ADMIN'],
-  transitionEventStatus: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
+  transitionEventStatus: ['ORGANIZER_ADMIN'],
   unblockRoyaltyLine: ['PLATFORM_ADMIN'],
   updateCatalogCategory: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN', 'MERCHANT_ADMIN'],
   updateCatalogItem: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN', 'MERCHANT_ADMIN'],

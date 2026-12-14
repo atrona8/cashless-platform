@@ -2,8 +2,9 @@
 // openapi.yaml, tag « Hors ligne », `getOfflineCeiling` à `getEventOfflineRisk`). La portée vient
 // du chemin, jamais du corps. Hors périmètre : `404` neutre (jamais `403`, pas d'oracle
 // d'existence) ; rôle absent : `403`.
-import { Body, Controller, Get, Param, Put, Req } from '@nestjs/common';
-import type { Request } from 'express';
+import { Body, Controller, Get, Param, Put, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { respondAccepted } from '../../approval/approval.service';
 import {
   Idempotent,
   IdempotentTransaction,
@@ -40,14 +41,15 @@ export class OfflinePolicyController {
     rawId: string,
     body: unknown,
     tx: IdempotentTx,
+    res: Response,
   ) {
     const actor = this.access.actor(req, roles);
     const id = requireUuid(rawId);
     const update = parseUpdate(body);
     return tx.run(async (client) => {
-      const { view, role } = await this.policies.put(client, actor, type, id, update);
-      (req as RolesRequest).exercisedRole = role;
-      return view;
+      const outcome = await this.policies.put(client, actor, type, id, update);
+      (req as RolesRequest).exercisedRole = outcome.role;
+      return 'request' in outcome ? respondAccepted(res, outcome.request) : outcome.view;
     });
   }
 
@@ -60,11 +62,12 @@ export class OfflinePolicyController {
   @Idempotent({ scope: 'bo:', keyUuid: true })
   setCeiling(
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
     @Param('operator_id') id: string,
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    return this.write(req, ['OPERATOR_ADMIN'], 'OPERATOR_CEILING', id, body, tx);
+    return this.write(req, ['OPERATOR_ADMIN'], 'OPERATOR_CEILING', id, body, tx, res);
   }
 
   @Get('organizers/:organizer_id/offline-policy')
@@ -76,11 +79,12 @@ export class OfflinePolicyController {
   @Idempotent({ scope: 'bo:', keyUuid: true })
   setOrganizer(
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
     @Param('organizer_id') id: string,
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    return this.write(req, WRITERS, 'ORGANIZER', id, body, tx);
+    return this.write(req, WRITERS, 'ORGANIZER', id, body, tx, res);
   }
 
   @Get('events/:event_id/offline-policy')
@@ -92,11 +96,12 @@ export class OfflinePolicyController {
   @Idempotent({ scope: 'bo:', keyUuid: true })
   setEvent(
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
     @Param('event_id') id: string,
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    return this.write(req, WRITERS, 'EVENT', id, body, tx);
+    return this.write(req, WRITERS, 'EVENT', id, body, tx, res);
   }
 
   @Get('devices/:device_id/offline-policy')
@@ -108,11 +113,12 @@ export class OfflinePolicyController {
   @Idempotent({ scope: 'bo:', keyUuid: true })
   setDevice(
     @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
     @Param('device_id') id: string,
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    return this.write(req, WRITERS, 'DEVICE', id, body, tx);
+    return this.write(req, WRITERS, 'DEVICE', id, body, tx, res);
   }
 
   @Get('events/:event_id/offline-risk')

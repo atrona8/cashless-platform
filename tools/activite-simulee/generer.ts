@@ -583,12 +583,11 @@ async function main(): Promise<void> {
     const statut = async (c: Ctx) =>
       (await q<{ s: string }>('SELECT status::text AS s FROM event WHERE id = $1', [c.eventId]))[0]!
         .s;
-    /** Changement d'état par l'organisateur (ouverture : sa décision, SPEC §12) ; à défaut par le prestataire. */
+    /** Changement d'état par l'organisateur seul (ADR-358). */
     const passer = async (c: Ctx, to: string) => {
       const chemin = `/operators/${OP}/events/${c.eventId}/status-transitions`;
       let r = await person('POST', chemin, c.orgAdmin, { to });
-      if (r.status === 403) r = await person('POST', chemin, opAdmin, { to });
-      // Ouverture (EVENT_GO_LIVE) et autres passages à deux personnes : approuvés par le second administrateur.
+      // Ouverture, règlement et clôture : deux personnes, approuvés par le second administrateur.
       if (r.status === 202)
         r = await person(
           'POST',

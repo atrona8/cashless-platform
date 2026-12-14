@@ -19,6 +19,7 @@ import type { EventStatus } from '../../src/ledger/status-matrix';
 import { createTestApp } from '../support/app';
 import { withOwner } from '../support/db';
 import { FakeIdp, type TestPerson } from '../support/fake-idp';
+import { settled } from '../support/two-persons';
 import { scenario } from '../unit/builders/support/scenario-lines';
 import { createApiConfigFixture, type ApiConfigFixture } from './api-config-fixture';
 import { STEPS } from './commands';
@@ -74,14 +75,21 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     }
     return Promise.resolve(req.buffer(true));
   };
-  const must = (res: Res, status: number, what: string) => {
+  const must = <T extends { status: number; text: string }>(
+    res: T,
+    status: number,
+    what: string,
+  ) => {
     if (res.status !== status) throw new Error(`${what} : ${res.status} ${res.text}`);
     return res;
   };
 
   const base = () => `/operators/${op()}/events/${fx.eventId}`;
-  const transition = (to: EventStatus, who: TestPerson = opAdmin()) =>
-    http('post', `${base()}/status-transitions`, who, { body: { to } });
+  const transition = async (to: EventStatus) =>
+    settled(
+      await http('post', `${base()}/status-transitions`, orgAdmin(), { body: { to } }),
+      (id) => http('post', `/approval-requests/${id}/approve`, organizerAdmin2),
+    );
   const eventStatus = async () =>
     (
       await owner<{ s: string }>('SELECT status::text AS s FROM event WHERE id = $1', [fx.eventId])

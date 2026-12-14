@@ -172,5 +172,6 @@
   "config.levelName.ORGANIZER": "the organizer",
   "config.levelName.EVENT": "the event",
   "config.levelName.PARTICIPATION": "the merchant's participation",
-  "links.audience": "Audience"
+  "links.audience": "Audience",
+  "admins.single": "This organizer does not have two active administrators. Going live, settlement and closure need two people: add a second administrator before the event."
 }

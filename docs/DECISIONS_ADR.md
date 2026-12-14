@@ -6814,3 +6814,21 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Mission à fixer par le porteur, avec les `ops_*` : identité de l'appelant prouvée à la base (jeton vérifié
   ou rôle par personne). Condition : aucune fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
 - **Report.** `POINTS_OUVERTS.md` (OP-N330), `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`. **Références.** ADR-353 à ADR-356.
+
+## ADR-358 — Audit du back-office, AU-1 : règlement, clôture et plafonds hors ligne à deux personnes
+
+- **Statut** : Acceptée. Décision du porteur : 14/12/2026 ADR-358.
+- **Contexte.** ADR-305 (SPEC 2.0 §3.4) prévoit `EVENT_SETTLE`, `EVENT_CLOSE` et `OFFLINE_LIMITS_CHANGE`, « à ajouter
+  par migration » : elles ne l'étaient pas. Une personne seule réglait, clôturait ou relevait un plafond hors ligne
+  (audit UX-049, UX-050) et le prestataire changeait le statut à la place de l'organisateur (UX-063).
+- **Décision.** `transitionEventStatus` vers `SETTLING` et `CLOSED`, `setOfflineCeiling`, `setOrganizerOfflinePolicy`
+  et `setEventOfflinePolicy` répondent `202` : rien ne change avant l'approbation d'une seconde personne du même rôle.
+  `transitionEventStatus` est réservé à `ORGANIZER_ADMIN` (renforcement : `OPERATOR_ADMIN` retiré). Migration `0128`.
+- **Niveau terminal.** `setDeviceOfflinePolicy` reste immédiat : absent d'ADR-305, il ne peut que restreindre les
+  niveaux supérieurs et sert de coupure d'urgence.
+- **Limite.** Comme `EVENT_GO_LIVE`, la règle est tenue par l'API : `set_event_status` et `set_offline_policy` ne
+  vérifient pas en base qu'une demande approuvée existe.
+- **Conséquences.** Un organisateur avec un seul `ORGANIZER_ADMIN`, ou un prestataire avec un seul `OPERATOR_ADMIN`,
+  ne peut plus clôturer ni changer son plafond : il faut un second compte avant le premier événement. Restreindre le
+  hors ligne d'un événement demande aussi deux personnes (la coupure par terminal reste immédiate).
+- **Références.** ADR-82, ADR-305 ; `docs/SPECIFICATION-2.0-CIBLE.md` §3.4 (inchangée).

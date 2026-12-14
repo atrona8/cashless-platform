@@ -3,7 +3,7 @@
   "subtitle": "Ce que les terminaux de l'événement ont le droit de faire sans réseau.",
   "back": "Retour à l'événement",
   "event.title": "Politique de l'événement",
-  "event.help": "Une valeur laissée vide hérite du niveau au-dessus (organisateur, puis plafond du prestataire).",
+  "event.help": "Une valeur laissée vide hérite du niveau au-dessus (organisateur, puis plafond du prestataire). Deux personnes : la demande doit être approuvée avant de s'appliquer.",
   "device.title": "Politique d'un terminal",
   "device.help": "Une valeur laissée vide hérite de l'événement.",
   "device.select": "Terminal",

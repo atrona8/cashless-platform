@@ -22,6 +22,7 @@ import { startHttpsApp, type HttpsTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
+import { settled } from '../../support/two-persons';
 import { send, TestTerminal, type TerminalResponse } from '../../support/test-terminal';
 
 jest.setTimeout(240_000);
@@ -125,6 +126,8 @@ describe('SC-011, NFR-007 : isolation des routes hors ligne', () => {
       await role('ORGANIZER_ADMIN'),
       await role('SUPERVISOR'),
     ];
+    // Seconde personne des politiques à deux (ADR-358).
+    const admin2 = await role('ORGANIZER_ADMIN');
     if (key === 'B') {
       eventId = randomUUID();
       ledgerId = await withOwner(async (db) => {
@@ -156,7 +159,10 @@ describe('SC-011, NFR-007 : isolation des routes hors ligne', () => {
       `/events/${eventId}/offline-policy`,
       `/devices/${deviceId}/offline-policy`,
     ]) {
-      const res = await person('PUT', path, admin, { max_per_sale: 500, offline_enabled: true });
+      const asked = await person('PUT', path, admin, { max_per_sale: 500, offline_enabled: true });
+      const res = await settled(asked, (id) =>
+        person('POST', `/approval-requests/${id}/approve`, admin2, {}),
+      );
       if (res.status !== 200) throw new Error(`politique ${path} : ${res.status} ${res.text}`);
     }
     // Snapshot publié du grand livre (amorçage en propriétaire), lot ouvert, trou, import.

@@ -97,6 +97,7 @@ export type BffOperationId = Extract<
   | 'listEventClosingSteps'
   | 'previewEventClosingStep'
   | 'executeEventClosingStep'
+  | 'getEventDeviceSyncStatus'
   | 'getEventOfflineRisk'
   | 'getEventOfflinePolicy'
   | 'setEventOfflinePolicy'

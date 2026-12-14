@@ -353,6 +353,8 @@ async function main(): Promise<void> {
       operatorAdmin: await make('OPERATOR_ADMIN', 'OPERATOR', OP),
       operatorAdmin2: await make('OPERATOR_ADMIN', 'OPERATOR', OP),
       organizerAdmin: await make('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
+      // Seconde personne du règlement (deux personnes, ADR-358).
+      organizerAdmin2: await make('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
       supervisor: await make('SUPERVISOR', 'EVENT', EVENT_P),
       cashier: await make('CASHIER', 'EVENT', EVENT_P),
       platformAdmin: await idp.createPerson(db, {
@@ -586,15 +588,24 @@ async function main(): Promise<void> {
     const status = async () =>
       (await q<{ s: string }>('SELECT status::text AS s FROM event WHERE id = $1', [EVENT_P]))[0]!
         .s;
-    const transition = async (to: string) =>
-      person(
+    const transition = async (to: string) => {
+      const res = await person(
         'POST',
         `/operators/${OP}/events/${EVENT_P}/status-transitions`,
-        people.operatorAdmin,
-        {
-          to,
-        },
+        people.organizerAdmin,
+        { to },
       );
+      if (res.status !== 202) return res;
+      // Règlement et clôture : la seconde personne approuve (ADR-358).
+      const approved = await person(
+        'POST',
+        `/approval-requests/${String(res.body.approval_request_id)}/approve`,
+        people.organizerAdmin2,
+        {},
+      );
+      must(approved, 200, `approbation du passage ${to}`);
+      return approved;
+    };
     if ((await status()) === 'LIVE') {
       // Événement terminé : début et fin dans le passé, pour que les terminaux ne bloquent pas la clôture.
       await q(

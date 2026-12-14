@@ -2109,6 +2109,10 @@ vendeurs et le catalogue : la mission les ajoute.
 > reçoivent l'identité de l'appelant de l'API ; à lever avec les `ops_*` (identité prouvée à la base). Clé des photos
 > resserrée au processus public (ADR-354, garde `profile-keyring-scope.spec.ts`).
 
+> **Audit du back-office, AU-1 (14/12/2026, ADR-358, OP-N331)** : `EVENT_SETTLE`, `EVENT_CLOSE` et
+> `OFFLINE_LIMITS_CHANGE` sont à deux, tenues par l'API ; relecture humaine de `0128`, `closing-actions.ts`,
+> `offline-limits-action.ts`, `action-registry.ts` et de la référence du contrat.
+
 > **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions
 > es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule
 > `importDeviceJournal`, déni de service possible sur le relais : lever par un import par flux ou un dépôt direct, ou

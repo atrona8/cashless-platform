@@ -362,6 +362,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   **OP-N329** (cinq routes du personnel hors de la garde d'idempotence RISK-2, écart accepté le 13/12/2026) ;
   **ADR-357** et **OP-N330** (revue post-fusion du 13/12/2026 : fonctions DEFINER du personnel et du numéro, la base
   croit l'API sur l'identité de l'appelant, comme les `ops_*`) ; clé des photos lue par le seul processus public.
+- **Audit du back-office, AU-1** (14/12/2026, **ADR-358**) : règlement, clôture et plafonds hors ligne à deux personnes ;
+  le prestataire ne change plus le statut d'un événement ; **OP-N331** (règle tenue par l'API, pas par la base). Il faut
+  deux administrateurs par organisateur et par prestataire avant le premier événement.
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
   catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
   terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.

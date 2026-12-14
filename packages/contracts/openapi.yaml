@@ -5508,6 +5508,8 @@ paths:
       x-roles: [OPERATOR_ADMIN]
       summary: Poser ou effacer le plafond hors ligne du prestataire
       description: |
+        Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+        l'approbation (ADR-305).
         Remplace le niveau `OPERATOR_CEILING`. Concurrence optimiste par `version` (`409 CONFLICT_STATE`,
         `CL046`). Un corps sans valeur (seulement `version`) efface le plafond. `cash_topup_offline: true` est
         refusé par le schéma (`422 VALIDATION_FAILED`, `CL047`). Rôle : `OPERATOR_ADMIN`. Prestataire autre que
@@ -5542,6 +5544,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OfflinePolicyLevelView'
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5593,6 +5597,8 @@ paths:
       x-roles: [ORGANIZER_ADMIN]
       summary: Poser ou effacer la politique hors ligne d'un organisateur
       description: |
+        Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+        l'approbation (ADR-305).
         Remplace le niveau `ORGANIZER`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
         version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
         (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
@@ -5630,6 +5636,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OfflinePolicyLevelView'
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5681,6 +5689,8 @@ paths:
       x-roles: [ORGANIZER_ADMIN]
       summary: Poser ou effacer la politique hors ligne d'un événement
       description: |
+        Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+        l'approbation (ADR-305).
         Remplace le niveau `EVENT`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
         version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
         (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
@@ -5718,6 +5728,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OfflinePolicyLevelView'
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -10471,15 +10483,15 @@ paths:
     post:
       tags: [Événements]
       operationId: transitionEventStatus
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-roles: [ORGANIZER_ADMIN]
       summary: Faire passer un événement au statut suivant
       description: |
-        Le statut ne change que par cette opération (§12.1). `DRAFT → LIVE` : conditions de configuration toutes
-        remplies, puis opération à deux personnes (`202`, action `EVENT_GO_LIVE`) ; à l'approbation les conditions
-        sont revérifiées. Autres passages : immédiats (`200`). Passage non prévu : `409 EVENT_TRANSITION_INVALID` ;
+        Le statut ne change que par cette opération (§12.1). Vers `LIVE`, `SETTLING` et `CLOSED` : conditions toutes
+        remplies, puis opération à deux personnes (`202`, actions `EVENT_GO_LIVE`, `EVENT_SETTLE`, `EVENT_CLOSE`,
+        ADR-305) ; à l'approbation les conditions sont revérifiées. Autres passages : immédiats (`200`). Passage non prévu : `409 EVENT_TRANSITION_INVALID` ;
         condition non remplie : `409 CLOSING_CONDITION_NOT_MET`, le `detail` nomme la condition. Journalisé
-        (`EVENT_STATUS_CHANGED`, avant, après, valideur). Rôles : `ORGANIZER_ADMIN` de l'organisateur,
-        `OPERATOR_ADMIN`.
+        (`EVENT_STATUS_CHANGED`, avant, après, valideur). Rôle : `ORGANIZER_ADMIN` de l'organisateur ; le
+        prestataire consulte mais ne change pas le statut (ADR-358).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/EventPathId'

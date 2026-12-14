@@ -2261,7 +2261,9 @@ export type paths = {
         get: operations["getOfflineCeiling"];
         /**
          * Poser ou effacer le plafond hors ligne du prestataire
-         * @description Remplace le niveau `OPERATOR_CEILING`. Concurrence optimiste par `version` (`409 CONFLICT_STATE`,
+         * @description Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+         *     l'approbation (ADR-305).
+         *     Remplace le niveau `OPERATOR_CEILING`. Concurrence optimiste par `version` (`409 CONFLICT_STATE`,
          *     `CL046`). Un corps sans valeur (seulement `version`) efface le plafond. `cash_topup_offline: true` est
          *     refusé par le schéma (`422 VALIDATION_FAILED`, `CL047`). Rôle : `OPERATOR_ADMIN`. Prestataire autre que
          *     celui de la personne (hors `PLATFORM_ADMIN`) : `404` neutre (`CL045`). Journalisé.
@@ -2292,7 +2294,9 @@ export type paths = {
         get: operations["getOrganizerOfflinePolicy"];
         /**
          * Poser ou effacer la politique hors ligne d'un organisateur
-         * @description Remplace le niveau `ORGANIZER`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
+         * @description Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+         *     l'approbation (ADR-305).
+         *     Remplace le niveau `ORGANIZER`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
          *     version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
          *     (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
          *     nulle ou absente hérite. `cash_topup_offline: true` est refusé par le schéma lui-même
@@ -2328,7 +2332,9 @@ export type paths = {
         get: operations["getEventOfflinePolicy"];
         /**
          * Poser ou effacer la politique hors ligne d'un événement
-         * @description Remplace le niveau `EVENT`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
+         * @description Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+         *     l'approbation (ADR-305).
+         *     Remplace le niveau `EVENT`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
          *     version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
          *     (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
          *     nulle ou absente hérite. `cash_topup_offline: true` est refusé par le schéma lui-même
@@ -4231,12 +4237,12 @@ export type paths = {
         put?: never;
         /**
          * Faire passer un événement au statut suivant
-         * @description Le statut ne change que par cette opération (§12.1). `DRAFT → LIVE` : conditions de configuration toutes
-         *     remplies, puis opération à deux personnes (`202`, action `EVENT_GO_LIVE`) ; à l'approbation les conditions
-         *     sont revérifiées. Autres passages : immédiats (`200`). Passage non prévu : `409 EVENT_TRANSITION_INVALID` ;
+         * @description Le statut ne change que par cette opération (§12.1). Vers `LIVE`, `SETTLING` et `CLOSED` : conditions toutes
+         *     remplies, puis opération à deux personnes (`202`, actions `EVENT_GO_LIVE`, `EVENT_SETTLE`, `EVENT_CLOSE`,
+         *     ADR-305) ; à l'approbation les conditions sont revérifiées. Autres passages : immédiats (`200`). Passage non prévu : `409 EVENT_TRANSITION_INVALID` ;
          *     condition non remplie : `409 CLOSING_CONDITION_NOT_MET`, le `detail` nomme la condition. Journalisé
-         *     (`EVENT_STATUS_CHANGED`, avant, après, valideur). Rôles : `ORGANIZER_ADMIN` de l'organisateur,
-         *     `OPERATOR_ADMIN`.
+         *     (`EVENT_STATUS_CHANGED`, avant, après, valideur). Rôle : `ORGANIZER_ADMIN` de l'organisateur ; le
+         *     prestataire consulte mais ne change pas le statut (ADR-358).
          */
         post: operations["transitionEventStatus"];
         delete?: never;
@@ -18024,6 +18030,7 @@ export interface operations {
                     "application/json": components["schemas"]["OfflinePolicyLevelView"];
                 };
             };
+            202: components["responses"]["ApprovalRequestAccepted"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -18124,6 +18131,7 @@ export interface operations {
                     "application/json": components["schemas"]["OfflinePolicyLevelView"];
                 };
             };
+            202: components["responses"]["ApprovalRequestAccepted"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
@@ -18224,6 +18232,7 @@ export interface operations {
                     "application/json": components["schemas"]["OfflinePolicyLevelView"];
                 };
             };
+            202: components["responses"]["ApprovalRequestAccepted"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

@@ -65,5 +65,19 @@
   "transition.cancel": "Cancelar",
   "transition.sending": "Enviando…",
   "transition.done": "El estado del evento es ahora: {status}.",
-  "transition.warning": "El cambio de estado queda registrado en el diario. La API comprueba las condiciones."
+  "transition.warning": "El cambio de estado queda registrado en el diario. La API comprueba las condiciones.",
+  "transition.blocked": "Podrá continuar cuando se cumplan todas las condiciones.",
+  "transition.effect.LIVE": "Las ventas y las recargas pasan a ser posibles. Después, cada cambio de ajuste requerirá una segunda persona.",
+  "transition.effect.CLOSING": "Las ventas y las recargas en línea se detienen. Cada terminal debe enviar sus operaciones pendientes.",
+  "transition.effect.RECONCILING": "Toca revisar las cajas, las cuentas de pago y las anomalías.",
+  "transition.effect.SETTLING": "Las ventas sin conexión recibidas después de este paso ya no se registran automáticamente: habrá que corregirlas a mano.",
+  "transition.effect.CLOSED": "Las cuentas del evento quedan bloqueadas. Solo sigue siendo posible el pago de un saldo debido a la cuenta legal.",
+  "transition.irreversible": "No se puede volver al estado anterior.",
+  "transition.twoPersons": "Una segunda persona deberá aprobar: nada cambia antes.",
+  "sync.allSent": "Todos los terminales han enviado sus operaciones.",
+  "sync.pending": "Terminales que no han enviado todo: {count}",
+  "sync.deadline": "Fecha límite de envío:",
+  "syncReason.NOT_SEEN_SINCE_CLOSING": "no visto desde el cierre de las ventas",
+  "syncReason.SEQ_GAP": "faltan operaciones",
+  "syncReason.BATCH_IN_PROGRESS": "envío en curso"
 }

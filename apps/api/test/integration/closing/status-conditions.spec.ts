@@ -21,7 +21,7 @@ describe('conditions de passage des statuts', () => {
     const before = (await conditions('SETTLING')).find((c) => c.code === 'PSP_RECONCILED')!;
     expect(before).toMatchObject({ met: false, source: 'DATABASE' });
     expect(before.detail).not.toMatch(/pas encore calculable/);
-    const refused = await w.post('/status-transitions').send({ to: 'SETTLING' });
+    const refused = await w.transition('SETTLING');
     expect(refused.status).toBe(409);
     expect(refused.body.detail).toContain('PSP_RECONCILED');
     await w.settle();

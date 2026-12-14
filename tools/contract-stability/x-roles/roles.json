@@ -239,7 +239,7 @@
       "note": "READERS (l.26)"
     },
     "transitionEventStatus": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["ORGANIZER_ADMIN"],
       "source": "apps/api/src/events/status/status.controller.ts:75",
       "note": "WRITERS (l.32)"
     },
