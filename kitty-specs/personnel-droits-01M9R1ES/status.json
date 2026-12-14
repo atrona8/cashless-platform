@@ -1,7 +1,7 @@
 {
-  "event_count": 70,
-  "last_event_id": "01M9T2SXHCQ5J9XJ8TM9C9KCJA",
-  "materialized_at": "2026-12-14T10:50:33.388397+00:00",
+  "event_count": 71,
+  "last_event_id": "01M9T2XHTTBMSXHD4P90WWVC9Y",
+  "materialized_at": "2026-12-14T10:52:32.474563+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -10,12 +10,12 @@
     "approved": 7,
     "blocked": 0,
     "canceled": 0,
-    "claimed": 0,
+    "claimed": 1,
     "done": 0,
     "for_review": 0,
     "in_progress": 1,
     "in_review": 1,
-    "planned": 5
+    "planned": 4
   },
   "work_packages": {
     "WP01": {
@@ -225,15 +225,15 @@
       }
     },
     "WP07": {
-      "actor": "claude",
+      "actor": "user",
       "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "planned",
-      "last_event_id": "01M9T2N3894JWFHWRD6BJ8C0K2",
-      "last_transition_at": "2026-12-14T10:47:55.402305+00:00",
+      "lane": "claimed",
+      "last_event_id": "01M9T2XHTTBMSXHD4P90WWVC9Y",
+      "last_transition_at": "2026-12-14T10:52:32.474563+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "- 2026-12-14T10:22:04Z – claude – shell_pid=18697 – Bloqué après T035 : aucune lecture de staff_mirror_account.kc_subject pour cashless_app (0129/post-roles), nécessaire à setPin/clearPin ; voir compte rendu",
@@ -247,15 +247,15 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
-        "T035": "planned",
-        "T036": "planned",
-        "T037": "planned",
-        "T038": "planned",
-        "T039": "planned"
+        "T035": "done",
+        "T036": "done",
+        "T037": "done",
+        "T038": "done",
+        "T039": "done"
       }
     },
     "WP08": {
