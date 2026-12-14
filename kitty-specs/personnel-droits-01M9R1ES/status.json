@@ -276,6 +276,9 @@
       "last_event_id": "01M9T2AMM3HKC1QC91SS3TPP0J",
       "last_transition_at": "2026-12-14T10:42:12.739958+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "WP10 prêt. Retouches hors carte: app.module.ts (+ApprovalIssueModule), identity.module.ts (2e royaume au vérifieur), test/support/fake-idp.ts (royaume terminal, approvalToken retiré, sign public), test/support/approval-event.ts (nouveau), test/unit/architecture.spec.ts (liste figée OP-N151), test/integration/identity/authentication.spec.ts (stub verifyStaffSession). Tests changés exprès: onsite, reversal-supervisor, reversal-fixtures, release-chaining, identity-journey, oidc-verifier.spec. Mutations: retrait checkApprovalGrant, ajout d'opération, retrait countAttempt, retrait contrôle d'opération, clés du royaume cashless: tous détectés. Non détectée: bound!==approverId (redondant avec la base). Nom retenu: verifyStaffSession pour WP08. Écart à soumettre: device_id du jeton non comparable (voir compte rendu)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 18703,
