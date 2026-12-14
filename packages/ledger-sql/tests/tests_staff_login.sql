@@ -456,6 +456,47 @@ UPDATE vendor SET pin_hash = NULL WHERE id = current_setting('t.v1')::uuid;
 SELECT is(pg_temp.code(format($$SELECT vendor_change_pin(%L, %L)$$, current_setting('t.v1')::uuid,
   pg_temp.ph('888888'))), 'P0002', 'vendor_change_pin : vendeur sans PIN : refusé');
 UPDATE vendor SET pin_hash = pg_temp.ph('654321') WHERE id = current_setting('t.v1')::uuid;
+-- set_vendor_pin avec NULL : réinitialisation SELF_CHOSEN (blocage levé, sessions fermées).
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('x'))), 'P0002',
+  'set_vendor_pin NULL : auteur hors périmètre : P0002');
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, NULL)$$,
+  current_setting('t.v2')::uuid)), 'P0002', 'set_vendor_pin NULL : sans auteur : P0002');
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, 'pas-phc', %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('ma'))), 'CL001',
+  'set_vendor_pin : empreinte non PHC toujours refusée : CL001');
+SELECT is((SELECT pin_hash FROM vendor WHERE id = current_setting('t.v2')::uuid),
+  pg_temp.ph('777777'), 'set_vendor_pin refusé : pin_hash intact');
+SELECT set_config('t.chk', (SELECT check_id::text
+  FROM begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d2'))), true);
+SELECT set_config('t.sess', (SELECT vendor_session_id::text
+  FROM open_vendor_session(current_setting('t.chk')::uuid, pg_temp.id('d2'))), true);
+UPDATE vendor SET failed_attempts = 5, locked_at = now()
+ WHERE id = current_setting('t.v2')::uuid;
+SELECT pg_temp.b();
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('ma'))), 'P0002',
+  'set_vendor_pin NULL : autre prestataire : P0002');
+SELECT pg_temp.a();
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('ma'))), NULL,
+  'set_vendor_pin NULL : accepté pour le MERCHANT_ADMIN');
+SELECT is((SELECT pin_hash IS NULL AND failed_attempts = 0 AND locked_at IS NULL
+             FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
+  'set_vendor_pin NULL : pin_hash vidé, compteur à 0, blocage levé');
+SELECT is((SELECT closed_reason FROM vendor_session WHERE id = current_setting('t.sess')::uuid),
+  'PIN_CHANGED', 'set_vendor_pin NULL : session ouverte fermée');
+SELECT vendor_code_issue(current_setting('t.v2')::uuid, repeat('f', 64), pg_temp.id('ma'));
+SELECT vendor_code_attempt(current_setting('t.v2')::uuid);
+SELECT is(pg_temp.code(format($$SELECT vendor_activate(%L, %L, %L)$$, current_setting('t.v2')::uuid,
+  (SELECT id FROM vendor_activation_code WHERE vendor_id = current_setting('t.v2')::uuid
+      AND used_at IS NULL AND cancelled_at IS NULL), pg_temp.ph('555555'))), NULL,
+  'vendor_activate possible après la réinitialisation');
+SELECT is((SELECT pin_hash FROM vendor WHERE id = current_setting('t.v2')::uuid),
+  pg_temp.ph('555555'), 'PIN choisi posé après réinitialisation');
+SELECT set_vendor_pin(current_setting('t.v2')::uuid, pg_temp.ph('777777'), pg_temp.id('ma'));
+SELECT is((SELECT pin_hash FROM vendor WHERE id = current_setting('t.v2')::uuid),
+  pg_temp.ph('777777'), 'set_vendor_pin non NULL : empreinte posée comme avant');
 -- Déblocage : pin_hash intact, auteur revérifié.
 SELECT begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d1'));
 SELECT begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d1'));

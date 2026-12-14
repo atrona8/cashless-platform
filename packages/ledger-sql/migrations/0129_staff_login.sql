@@ -434,6 +434,39 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION vendor_change_pin(uuid, text) FROM PUBLIC;
 
+-- set_vendor_pin est une REINITIALISATION (setVendorPin) : un hash NULL remet le vendeur « à
+-- activer » (SELF_CHOSEN : pin_hash NULL, vendor_activate possible ensuite) ; un hash non NULL
+-- garde exactement le comportement de 0031. Dans les deux cas : blocage levé, compteur à 0,
+-- essais non utilisés retirés, sessions ouvertes fermées (PIN_CHANGED).
+-- Contrôles d'auteur et de prestataire inchangés (hors périmètre : no_data_found
+-- sans oracle). Droits inchangés (REPLACE les garde).
+CREATE OR REPLACE FUNCTION set_vendor_pin(p_vendor uuid, p_pin_hash text, p_actor uuid)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  v vendor%ROWTYPE;
+BEGIN
+  IF v_operator IS NULL OR p_vendor IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF p_pin_hash IS NOT NULL
+     AND (p_pin_hash NOT LIKE '$argon2id$v=19$%' OR length(p_pin_hash) > 200) THEN
+    RAISE EXCEPTION 'Vendeur : empreinte du PIN invalide' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO v FROM vendor WHERE id = p_vendor AND operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF p_actor IS NULL OR NOT vendor_admin_allowed(v_operator, v.merchant_id, p_actor) THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  UPDATE vendor SET pin_hash = p_pin_hash, failed_attempts = 0, locked_at = NULL, updated_at = now()
+   WHERE id = v.id AND operator_id = v_operator;
+  DELETE FROM vendor_pin_check
+   WHERE vendor_id = v.id AND operator_id = v_operator AND used_at IS NULL;
+  UPDATE vendor_session SET closed_at = now(), closed_reason = 'PIN_CHANGED'
+   WHERE vendor_id = v.id AND operator_id = v_operator AND closed_at IS NULL;
+END $$;
+
 -- Déblocage : compteur et blocage à zéro, pin_hash INTACT. L'auteur est revérifié en base :
 -- administrateur du commerçant (vendor_admin_allowed) OU SUPERVISOR actif (portée EVENT) d'un
 -- événement non clos de l'organisateur parent du commerçant du vendeur (ADR-363, décision du
