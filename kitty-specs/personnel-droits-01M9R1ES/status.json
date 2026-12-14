@@ -101,6 +101,9 @@
       "last_event_id": "01M9SZSHF8DN6D1BCDQ8MSYC1X",
       "last_transition_at": "2026-12-14T09:57:55.304981+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "0129 + tests_staff_login (205 tests) verts ; gardes transverses vertes. Retouches hors carte : post-roles.sql (section 27), tests_execute_grants, tests_11a_bounds, tests_11a_rights, tests_definer_trigger_writers, tests_offline_rights, tests_payment_rights (listes figees). tests_vendors ajuste (vendeur sans PIN) ; tests_approvals, tests_identity, tests_14m_rights inchanges. Hors liste E12 : staff_mirror_mark_synced. 31 mutations verifiees (annulation de chaque controle echoue), tests ajoutes pour consume annule et liaison expiree. Controles redondants (defense en profondeur) mutes par paires. Test des 20 essais : boucle serialisee par verrou de ligne, pas de dblink. Fichiers a faire relire : 0129, section 27 de post-roles.sql."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 45957,
