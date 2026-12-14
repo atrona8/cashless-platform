@@ -17,13 +17,15 @@ import {
 } from '../../../src/idempotency/idempotent.decorator';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
+import { seedEventWithDevice } from '../../support/approval-event';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
+import { issueApproval, type IssueInput } from '../../support/terminal-realm-tokens';
 import { createOperators, type Operators } from '../transverse/fixtures';
 
 const PATH = '/v1/__test/onsite-refunds';
 
 interface RefundBody {
-  organizer_id: string;
+  event_id: string;
   note: string;
   approved_by?: string;
 }
@@ -38,17 +40,17 @@ class OnsiteRefundController {
   @RequiresOnsiteApproval({
     operationId: 'releaseMedia',
     role: 'SUPERVISOR',
-    scope: (req) => ({ type: 'ORGANIZER', id: String((req.body as RefundBody).organizer_id) }),
+    scope: (req) => ({ type: 'EVENT', id: String((req.body as RefundBody).event_id) }),
   })
   refund(@Req() req: Request, @Body() body: RefundBody, @IdempotentTransaction() tx: IdempotentTx) {
     return tx.run(async (client) => {
       const approvedBy = await consumeOnsiteApproval(client, req, this.audit);
       await client.query(
         `INSERT INTO config_version (operator_id, scope_type, scope_id, version, valid_from, settings)
-         VALUES (current_setting('app.operator_id')::uuid, 'ORGANIZER', $1,
+         VALUES (current_setting('app.operator_id')::uuid, 'EVENT', $1,
                  1 + (SELECT count(*) FROM config_version WHERE scope_id = $1), now(),
                  jsonb_build_object('note', $2::text, 'approved_by', $3::text))`,
-        [body.organizer_id, body.note, approvedBy],
+        [body.event_id, body.note, approvedBy],
       );
       return { approved_by: approvedBy };
     });
@@ -60,11 +62,13 @@ class OnsiteTestModule {}
 
 describe('jeton d’approbation sur place', () => {
   let idp: FakeIdp;
-  let otherIdp: FakeIdp; // même émetteur, autre clé : signature invalide
   let app: INestApplication;
   let ops: Operators;
   const organizer = randomUUID();
   const organizerB = randomUUID();
+  let eventId = '';
+  let deviceId = '';
+  let eventB = '';
   let cashier: TestPerson; // appelant
   let supervisor: TestPerson; // valideur correct
   let cashier2: TestPerson; // sans le rôle SUPERVISOR
@@ -73,7 +77,6 @@ describe('jeton d’approbation sur place', () => {
 
   beforeAll(async () => {
     idp = await FakeIdp.create();
-    otherIdp = await FakeIdp.create();
     ops = await createOperators();
     await withOwner(async (db) => {
       await db.query(
@@ -81,6 +84,8 @@ describe('jeton d’approbation sur place', () => {
            ($1, 'ORGANIZER', $3, 'Org A', 'SN'), ($2, 'ORGANIZER', $4, 'Org B', 'CI')`,
         [organizer, organizerB, ops.a, ops.b],
       );
+      ({ eventId, deviceId } = await seedEventWithDevice(db, ops.a, organizer));
+      eventB = (await seedEventWithDevice(db, ops.b, organizerB)).eventId;
       const make = (
         operatorId: string,
         scopeId: string,
@@ -90,13 +95,13 @@ describe('jeton d’approbation sur place', () => {
         idp.createPerson(db, {
           operatorId,
           status,
-          roles: [{ role, scopeType: 'ORGANIZER', scopeId }],
+          roles: [{ role, scopeType: 'EVENT', scopeId }],
         });
-      cashier = await make(ops.a, organizer, 'CASHIER');
-      supervisor = await make(ops.a, organizer, 'SUPERVISOR');
-      cashier2 = await make(ops.a, organizer, 'CASHIER');
-      supervisorB = await make(ops.b, organizerB, 'SUPERVISOR');
-      disabledSupervisor = await make(ops.a, organizer, 'SUPERVISOR', 'DISABLED');
+      cashier = await make(ops.a, eventId, 'CASHIER');
+      supervisor = await make(ops.a, eventId, 'SUPERVISOR');
+      cashier2 = await make(ops.a, eventId, 'CASHIER');
+      supervisorB = await make(ops.b, eventB, 'SUPERVISOR');
+      disabledSupervisor = await make(ops.a, eventId, 'SUPERVISOR', 'DISABLED');
     });
     app = await createTestApp({ identity: idp, imports: [OnsiteTestModule] });
   });
@@ -105,19 +110,33 @@ describe('jeton d’approbation sur place', () => {
     await app.close();
   });
 
-  const body = (note = `refund-${randomUUID()}`): RefundBody => ({ organizer_id: organizer, note });
+  const body = (note = `refund-${randomUUID()}`): RefundBody => ({ event_id: eventId, note });
+  /**
+   * Jeton du royaume des terminaux et sa liaison en base (`approval_token_grant`) : `act` et `act_hash` ne sont PAS
+   * dans le jeton. `bind` règle ce qui est enregistré (opération, corps), `overrides` les défauts du jeton.
+   */
   const tokenFor = (
     who: TestPerson,
     payload: object,
-    overrides: { act?: string; jti?: string; ttlSeconds?: number; issuer?: FakeIdp } = {},
+    overrides: Partial<Pick<IssueInput, 'jti' | 'ttlSeconds' | 'otherKey' | 'bind' | 'claims'>> & {
+      act?: string;
+      boundPayload?: object;
+    } = {},
   ) =>
-    (overrides.issuer ?? idp).approvalToken({
-      subject: who.subject,
-      act: overrides.act ?? 'releaseMedia',
-      actHash: actHash('POST', PATH, payload),
-      jti: overrides.jti,
-      ttlSeconds: overrides.ttlSeconds,
-    });
+    withOwner((db) =>
+      issueApproval(idp.terminal, db, {
+        approver: who,
+        operatorId: ops.a,
+        deviceId,
+        act: overrides.act ?? 'releaseMedia',
+        actHash: actHash('POST', PATH, overrides.boundPayload ?? payload),
+        jti: overrides.jti,
+        ttlSeconds: overrides.ttlSeconds,
+        otherKey: overrides.otherKey,
+        bind: overrides.bind,
+        claims: overrides.claims,
+      }),
+    );
   const send = (payload: object, token?: string, key: string = randomUUID()) => {
     const req = request(app.getHttpServer())
       .post(PATH)
@@ -190,12 +209,38 @@ describe('jeton d’approbation sur place', () => {
 
   const refusals: Array<[string, (payload: RefundBody, jti: string) => Promise<string>]> = [
     ['expiré', (p, jti) => tokenFor(supervisor, p, { jti, ttlSeconds: -60 })],
-    ['mal signé (autre clé)', (p, jti) => tokenFor(supervisor, p, { jti, issuer: otherIdp })],
+    ['mal signé (autre clé)', (p, jti) => tokenFor(supervisor, p, { jti, otherKey: true })],
     ['autre audience (jeton d’accès)', () => idp.accessToken(supervisor.subject)],
-    ['autre act', (p, jti) => tokenFor(supervisor, p, { jti, act: 'refundDeposit' })],
     [
-      'corps modifié (act_hash)',
-      (p, jti) => tokenFor(supervisor, { ...p, note: `${p.note}-autre` }, { jti }),
+      'lié à une autre opération (act en base)',
+      (p, jti) => tokenFor(supervisor, p, { jti, act: 'reversePayment' }),
+    ],
+    [
+      'lié à un autre corps (act_hash en base)',
+      (p, jti) => tokenFor(supervisor, p, { jti, boundPayload: { ...p, note: `${p.note}-autre` } }),
+    ],
+    [
+      'sans liaison en base, claims act et act_hash seuls',
+      (p, jti) =>
+        tokenFor(supervisor, p, {
+          jti,
+          bind: false,
+          claims: { act: 'releaseMedia', act_hash: actHash('POST', PATH, p) },
+        }),
+    ],
+    [
+      'du royaume cashless (émetteur et clés autres), claims act et act_hash',
+      (p, jti) =>
+        idp.sign(
+          {
+            aud: idp.config.approvalAudience,
+            jti,
+            act: 'releaseMedia',
+            act_hash: actHash('POST', PATH, p),
+          },
+          supervisor.subject,
+          120,
+        ),
     ],
     ['émis pour l’appelant', (p, jti) => tokenFor(cashier, p, { jti })],
     ['sujet sans le rôle', (p, jti) => tokenFor(cashier2, p, { jti })],
@@ -203,13 +248,7 @@ describe('jeton d’approbation sur place', () => {
     ['sujet désactivé', (p, jti) => tokenFor(disabledSupervisor, p, { jti })],
     [
       'sujet inconnu',
-      (p, jti) =>
-        idp.approvalToken({
-          subject: `inconnu-${randomUUID()}`,
-          act: 'releaseMedia',
-          actHash: actHash('POST', PATH, p),
-          jti,
-        }),
+      (p, jti) => idp.terminal.approvalToken({ subject: `inconnu-${randomUUID()}`, jti }),
     ],
   ];
 

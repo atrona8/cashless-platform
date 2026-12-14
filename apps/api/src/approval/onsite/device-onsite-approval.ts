@@ -4,8 +4,9 @@
 // contrôles de vendeur et de fenêtre d'une annulation, pas ceux du terminal.
 //
 // La variante ne relâche AUCUN contrôle de `OnsiteApprovalGuard` : elle appelle la MÊME vérification
-// (`verifyOnsiteApproval`, onsite-approval.ts) — signature, émetteur, audience, durée ; `act` ; `act_hash` = requête
-// exacte, corps compris ; valideur connu, ACTIVE, du même prestataire ; rôle exercé sur la portée — et la MÊME
+// (`verifyOnsiteApproval`, onsite-approval.ts) — signature, émetteur et clés du royaume `cashless-terminal`,
+// audience, durée ; valideur (compte miroir) connu, ACTIVE, du même prestataire ; rôle exercé sur la portée ;
+// `act` et `act_hash` (requête exacte, corps compris) relus dans la liaison en base à la consommation — et la MÊME
 // consommation (`recordApprovalUse`). Seuls changent l'appelant (un terminal et sa session de vendeur : aucune
 // personne, donc pas de « valideur ≠ appelant » à contrôler) et la portée, qui dépend de la vente (asynchrone).
 //
@@ -43,7 +44,7 @@ import {
 const DEVICE_ONSITE = 'approval:device-onsite';
 
 export interface DeviceOnsiteApprovalOptions {
-  /** operationId du contrat, attendu dans le claim `act`. */
+  /** operationId du contrat, comparé à la liaison en base (`act`). */
   operationId: string;
   /** Rôle exigé du valideur, sur la portée de l'opération (ou une portée englobante). */
   role: StaffRole;
@@ -83,7 +84,8 @@ export class DeviceOnsiteApprovalGuard implements CanActivate {
       context.getHandler(),
     );
     // Route mal déclarée : refus (jamais un passage sans contrôle).
-    if (!options) throw new ProblemException('UNAUTHENTICATED');
+    // Sur terminal, le valideur est un SUPERVISOR seul (OP-N336) : une route qui en demande un autre est mal déclarée.
+    if (!options || options.role !== 'SUPERVISOR') throw new ProblemException('UNAUTHENTICATED');
     const req = context.switchToHttp().getRequest<DeviceOnsiteRequest>();
     // Route exclusive « terminal ou personne » : le chemin de la personne n'a ni terminal ni jeton sur place (la
     // seconde personne approuve la demande SALE_REVERSAL) ; l'en-tête n'y est pas lu.
