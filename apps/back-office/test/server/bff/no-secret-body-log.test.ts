@@ -101,11 +101,12 @@ describe('journal du relais : aucun corps, aucun secret', () => {
     expectNoSecret();
   });
 
-  it('setVendorPin : le PIN de la requête n’est pas journalisé', async () => {
-    fetchMock.mockResolvedValue(json(200, { id: ID }));
-    const res = await call('setVendorPin', { pin: PIN });
+  it('setVendorPin : le PIN tiré de la réponse n’est pas journalisé (aucun corps en requête)', async () => {
+    fetchMock.mockResolvedValue(json(200, { id: ID, pin: PIN }));
+    const res = await call('setVendorPin', {});
     expect(res.status).toBe(200);
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ pin: PIN });
+    expect(fetchMock.mock.calls[0][1].body).toBeUndefined();
+    expect(await res.text()).toContain(PIN); // relayé au navigateur, jamais au journal
     expectNoSecret();
   });
 
@@ -117,10 +118,7 @@ describe('journal du relais : aucun corps, aucun secret', () => {
     expectNoSecret();
   });
 
-  it.each([
-    ['setVendorPin', { pin: PIN }, 'pin'],
-    ['setOperatorEmailSettings', { password: SMTP_PASSWORD }, 'password'],
-  ] as const)(
+  it.each([['setOperatorEmailSettings', { password: SMTP_PASSWORD }, 'password']] as const)(
     '%s : une erreur 4xx qui reprend la saisie n’atteint pas le journal',
     async (name, body, field) => {
       const value = (body as Record<string, string>)[field];
@@ -148,7 +146,7 @@ describe('journal du relais : aucun corps, aucun secret', () => {
 
   it('chaque ligne du journal est un objet à champs fixes, sans corps', async () => {
     fetchMock.mockResolvedValue(json(200, { id: ID }));
-    await call('setVendorPin', { pin: PIN });
+    await call('setOperatorEmailSettings', { password: SMTP_PASSWORD });
     const lines = logged.map((l) => JSON.parse(l) as Record<string, unknown>);
     for (const l of lines) {
       expect(Object.keys(l).sort()).toEqual(

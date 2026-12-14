@@ -477,8 +477,8 @@ export const BFF_OPERATIONS = {
   listVendors: get('/merchants/{merchant_id}/vendors', ['merchant_id'], ['status', ...PAGE]),
   createVendor: post('/merchants/{merchant_id}/vendors', ['merchant_id']),
   setVendorStatus: post('/vendors/{vendor_id}/status', ['vendor_id']),
-  // Le corps de la requête porte le PIN : jamais journalisé.
-  setVendorPin: post('/vendors/{vendor_id}/pin', ['vendor_id']),
+  // Mission E (ADR-307, R-28) : réinitialisation sans corps ; le PIN tiré ou le code est dans la réponse seulement.
+  setVendorPin: post('/vendors/{vendor_id}/pin', ['vendor_id'], 'none'),
   getOperatorDashboard: get(`${OP}/dashboard`, ['operator_id']),
   getOperatorAppLedger: get(`${OP}/app-ledger`, ['operator_id']),
   getOperatorEmailSettings: get(`${OP}/email-settings`, ['operator_id']),

@@ -45,13 +45,17 @@ export function allowedActions(
   const other = user.user_id !== selfId;
   const active = user.status === 'ACTIVE';
   const live = activeAssignments(user);
-  // Le code d'activation et le déblocage ne concernent que le rôle CASHIER, sur une attribution gérée.
+  // Le déblocage ne concerne que le rôle CASHIER, sur une attribution gérée.
   const managedCashier = live.some((a) => a.role === 'CASHIER' && a.managed === true);
+  // E9 : le code d'activation s'émet aussi pour un `SUPERVISOR` géré (PIN du valideur) ; le déblocage, non.
+  const managedPinRole = live.some(
+    (a) => (a.role === 'CASHIER' || a.role === 'SUPERVISOR') && a.managed === true,
+  );
   return {
     grant: other && active && user.managed === true && ok('grantRole'),
     disable: other && active && user.can_disable === true && ok('disableUser'),
     enable: other && user.status === 'DISABLED' && user.can_disable === true && ok('enableUser'),
-    resendAccess: other && active && managedCashier && ok('resendCashierAccess'),
+    resendAccess: other && active && managedPinRole && ok('resendCashierAccess'),
     unlockCashier: other && active && managedCashier && ok('unlockCashier'),
     revoke: new Set(
       other && ok('revokeRole')

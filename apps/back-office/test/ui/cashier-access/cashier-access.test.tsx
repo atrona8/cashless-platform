@@ -49,11 +49,12 @@ beforeEach(() => {
 });
 
 describe('ORG-12 : code d activation du caissier', () => {
-  it('bouton pour le seul caissier, et seulement pour l organisateur', async () => {
+  it('bouton pour le caissier et le superviseur gérés (E9), seulement pour l organisateur', async () => {
     renderWithShell(<StaffScreen />, { roles: ['ORGANIZER_ADMIN'] });
     expect(await screen.findByText('Awa Caisse')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Code d'activation/ })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Code d'activation/ })).toHaveLength(2);
     expect(screen.getByRole('button', { name: /Code d'activation : Awa Caisse/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: /Code d'activation : Moussa Admin/ })).toBeVisible();
   });
 
   it('rôle sans le droit : aucun bouton', async () => {

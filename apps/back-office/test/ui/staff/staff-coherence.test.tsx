@@ -118,7 +118,9 @@ describe('cohérence : présence du bouton = autorisation de l’API (table §2)
       expect(has(/Attribuer un rôle : Awa/)).toBe(g && canCall(rights, 'grantRole'));
       expect(has(/^Retirer : .* — Awa/)).toBe(g && canCall(rights, 'revokeRole'));
       expect(has(/^Code d.activation : Awa/)).toBe(
-        g && target === 'CASHIER' && canCall(rights, 'resendCashierAccess'),
+        g &&
+          (target === 'CASHIER' || target === 'SUPERVISOR') &&
+          canCall(rights, 'resendCashierAccess'),
       );
       expect(
         screen.getByText(g ? 'Géré par moi' : 'Lecture seule', { selector: 'span' }),
