@@ -1,0 +1,638 @@
+# Fragment OpenAPI : ajouts et modifications de la mission E (`personnel-droits-01M9R1ES`).
+#
+# Ce fichier n'est PAS le contrat : il est la source relue par le porteur avant tout ajout à
+# `packages/contracts/openapi.yaml` (consigne du 05/11/2026). `interfaces.md` prime en cas de différence.
+# Liste soumise au porteur le 13/12/2026 (C-002), avant tout code ; décisions du plan du 13/12/2026 appliquées
+# (ADR-358 à ADR-362, OP-N331 à OP-N335 ; session liée au terminal en base ; jeton d'approbation lié à l'action en base).
+# Hors périmètre : `OFFLINE_LIMITS_CHANGE` et les réglages `enrollment_*` (reportés à la mission G).
+#
+# Forme : trois blocs. `paths` (opérations ajoutées), `modifications` (opérations existantes, hors du format OpenAPI :
+# lecture humaine, appliquée à la main dans `openapi.yaml` par le lot IC-02), `components` (schémas, paramètres, codes).
+# Sécurité : mêmes schémas que `openVendorSession` (`deviceMtls`, `deviceToken`, `deviceSignature`) pour les routes de
+# terminal ; `humanBearer` pour les routes de personne.
+
+paths:
+
+  /operators/{operator_id}/users/{user_id}/enable:
+    post:
+      tags: [Personnes]
+      operationId: enableUser
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      summary: Réactiver une personne désactivée
+      description: |
+        Rend l'accès à une personne désactivée par `disableUser` ; ses attributions non retirées et encore valides
+        (événement non `CLOSED`) redeviennent effectives, aucune attribution retirée n'est rétablie. Mêmes droits que
+        `disableUser` : qui gère **tous** les rôles de la personne, ou l'`OPERATOR_ADMIN` de son prestataire ; jamais
+        soi-même, jamais un `PLATFORM_ADMIN`. Hors droit ou personne inconnue : `403 FORBIDDEN`, même corps (sans
+        oracle). Déjà active : `409 CONFLICT_STATE`. Journalisé (`USER_ENABLED`). Authentification récente exigée.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Personne réactivée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /cashiers/{cashier_id}/activate:
+    post:
+      tags: [Personnel]
+      operationId: activateCashier
+      x-roles: [DEVICE]
+      # Un seul appel (code et PIN) : research R-26.
+      summary: Activer un caissier par son code et choisir son PIN
+      description: |
+        Au guichet, en ligne seulement. Le caissier saisit le code d'activation de 8 chiffres reçu (en personne, par SMS
+        ou par e-mail selon `cashier_access_method`) et choisit son PIN de 6 chiffres. Ordre : PIN trop simple (`422
+        PIN_TOO_WEAK`) avant tout ; l'essai de code est compté en base (5 essais, usage unique, 72 h) ; l'empreinte du
+        code, cherchée par la personne, est comparée à temps constant ; le PIN est posé chez le serveur d'identité ;
+        le code est consommé. Refus : `401 ACTIVATION_CODE_INVALID`, même corps pour un code faux, expiré, annulé,
+        épuisé ou inconnu et pour un caissier désactivé, déjà activé ou d'un autre événement. Le code et le PIN ne sont
+        jamais renvoyés, journalisés, audités ni conservés par l'idempotence.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/CashierId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashierActivation'
+            example:
+              code: '48291375'
+              pin: '482913'
+      responses:
+        '204':
+          description: Caissier activé ; il peut ouvrir une session (`createStaffSession`).
+        '401':
+          description: '`ACTIVATION_CODE_INVALID`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /staff-sessions:
+    post:
+      tags: [Personnel]
+      operationId: createStaffSession
+      x-roles: [DEVICE]
+      summary: Ouvrir la session d'un caissier au guichet
+      description: |
+        En ligne seulement. L'API compte l'essai en base, fait vérifier le PIN par le serveur d'identité (royaume
+        `cashless-terminal`) et rend le jeton qu'il délivre, de 12 h au plus. Le jeton passe ensuite dans
+        `X-Staff-Authorization`. La session est **liée au terminal en base** (`staff_session`, ADR-361) : l'API et la
+        passerelle n'acceptent le jeton que du terminal qui l'a obtenu, tant que la session n'est ni révoquée ni
+        expirée. 5 PIN faux bloquent le caissier 15 min sur tous les terminaux, déblocage par `unlockCashier`.
+        Refus : `401 STAFF_PIN_INVALID`, même corps pour un PIN faux, un caissier inconnu, bloqué, désactivé, à activer
+        ou sans rôle `CASHIER` sur l'événement du terminal. Le PIN et le jeton ne sont jamais journalisés, audités ni
+        conservés par l'idempotence : un renvoi de la même clé reçoit `409 CONFLICT_STATE` et n'est pas un essai.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffSessionCreate'
+      responses:
+        '201':
+          description: Session ouverte (réponse jamais rejouée).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffSession'
+        '401':
+          description: '`STAFF_PIN_INVALID`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /approval-tokens:
+    post:
+      tags: [Approbation]
+      operationId: createApprovalToken
+      x-roles: [DEVICE]
+      summary: Obtenir un jeton d'approbation sur place
+      description: |
+        Le valideur (`SUPERVISOR` de l'événement du terminal, ou `ORGANIZER_ADMIN` si la décision R-16 est prise) saisit
+        son identifiant et son code personnel sur le terminal. L'API compte l'essai en base, fait vérifier le code par
+        le serveur d'identité (royaume `cashless-terminal`, client d'approbation) et rend le jeton signé par celui-ci : 5 min,
+        usage unique, audience d'approbation. Le terminal calcule `act_hash` (SHA-256 de la requête canonique JCS :
+        méthode, chemin, corps, sans le jeton) ; l'API **enregistre en base à l'émission** `act` (= `operation_id`) et
+        `act_hash` dans `approval_token_grant` ; elles ne sont pas des revendications signées (écart consigné :
+        ADR-362, OP-N335). Le jeton ne sert qu'à
+        l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
+        Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
+        connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
+        `unlockCashier`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalTokenCreate'
+      responses:
+        '201':
+          description: Jeton émis (réponse jamais rejouée).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalTokenIssued'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /vendors/{vendor_id}/activate:
+    post:
+      tags: [Vendeurs]
+      operationId: activateVendor
+      x-roles: [DEVICE]
+      summary: Activer un vendeur par son code et choisir son PIN (`SELF_CHOSEN`)
+      description: |
+        À sa première connexion, en ligne, sur le terminal de son point de vente. Même règles que `activateCashier`
+        (code de 8 chiffres, usage unique, 72 h, 5 essais comptés en base, comparaison à temps constant, `422
+        PIN_TOO_WEAK` avant tout). Le PIN est haché (argon2id) par le processus `vendor-pin`. Refus : `401
+        ACTIVATION_CODE_INVALID`, même corps pour tous les cas. Seul un vendeur à activer (`state: TO_ACTIVATE`) du
+        point de vente du terminal est concerné.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/VendorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorActivation'
+      responses:
+        '204':
+          description: Vendeur activé.
+        '401':
+          description: '`ACTIVATION_CODE_INVALID`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /vendors/{vendor_id}/pin-change:
+    post:
+      tags: [Vendeurs]
+      operationId: changeVendorPin
+      x-roles: [VENDOR, DEVICE]
+      summary: Changer son propre PIN (vendeur, en ligne)
+      description: |
+        Dans une session de vendeur ouverte sur ce terminal. L'ancien PIN est vérifié par le processus `vendor-pin` avec
+        compte d'essai : un ancien PIN faux compte comme un essai faux (5 = blocage jusqu'au déblocage). Le nouveau PIN
+        passe `PIN_TOO_WEAK` et diffère de l'ancien. Les autres sessions du vendeur se ferment (`PIN_CHANGED`).
+        Refus : `401 VENDOR_PIN_INVALID` (même corps que `openVendorSession`). Aucun PIN n'est journalisé ni conservé
+        par l'idempotence.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/VendorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorPinSelfChange'
+      responses:
+        '204':
+          description: PIN changé.
+        '401':
+          description: '`VENDOR_PIN_INVALID`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /vendors/{vendor_id}/unlock:
+    post:
+      tags: [Vendeurs]
+      operationId: unlockVendor
+      x-roles: [ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, DEVICE]
+      summary: Débloquer un vendeur sans toucher à son PIN
+      description: |
+        Lève le blocage (5 PIN faux) et remet le compteur à zéro ; le PIN est inchangé. Au back-office : l'`ORGANIZER_ADMIN`
+        d'un commerçant interne, le `MERCHANT_ADMIN` du commerçant ou le `SUPERVISOR` de l'événement (authentification
+        récente exigée). Sur le terminal : `X-Approval-Token` obligatoire (`403 APPROVAL_REQUIRED` s'il manque, `403
+        APPROVAL_INVALID` s'il est invalide, d'une autre action, rejoué ou de la personne connectée), `act` =
+        `unlockVendor`. Celui qui débloque n'est jamais la personne bloquée. Hors périmètre : `404`. Journalisé
+        (`VENDOR_UNLOCKED`).
+      security:
+        - humanBearer: []
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/VendorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/ApprovalToken'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Vendeur débloqué.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cashiers/{cashier_id}/unlock:
+    post:
+      tags: [Personnel]
+      operationId: unlockCashier
+      x-roles: [ORGANIZER_ADMIN, SUPERVISOR, DEVICE]
+      summary: Débloquer un caissier sans toucher à son PIN
+      description: |
+        Lève le blocage de 15 min (compteur de la base et détection de force brute du serveur d'identité). Au
+        back-office : l'`ORGANIZER_ADMIN` de l'organisateur de l'événement du caissier ou le `SUPERVISOR` de cet
+        événement (authentification récente exigée). Sur le terminal : `X-Approval-Token` obligatoire, `act` =
+        `unlockCashier`. Celui qui débloque n'est jamais la personne bloquée. Hors périmètre : `404`. Journalisé
+        (`CASHIER_UNLOCKED`).
+      security:
+        - humanBearer: []
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+      parameters:
+        - $ref: '#/components/parameters/CashierId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/ApprovalToken'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '204':
+          description: Caissier débloqué.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Opérations existantes modifiées (appliquées à la main dans openapi.yaml par IC-02 ; empreintes recalculées par
+# `tools/contract-stability/x-roles/apply.mjs --repin`).
+# ---------------------------------------------------------------------------------------------------------------------
+modifications:
+  listUsers:
+    x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]   # inchangé
+    description_ajout: |
+      Rend la descendance entière de l'appelant (prestataire : tout le prestataire ; organisateur : portée `ORGANIZER`,
+      événements de l'organisateur, commerçants dont il est le parent) avec, par personne, `managed` et `can_disable`, et
+      par attribution `managed` (R-27). Hors descendance : absente.
+  getUser:
+    description_ajout: |
+      Gagne `recent_audit` (10 dernières lignes d'audit concernant la personne, sans `before` ni `after`). Hors
+      descendance : `404`, même corps qu'une personne inconnue.
+  disableUser:
+    x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
+    description_remplacement: |
+      Fermer l'accès de la personne entière (tous rôles), réversible par `enableUser`. Permis à qui gère **tous** les
+      rôles de la personne, ou à l'`OPERATOR_ADMIN` de son prestataire ; sinon `403 USER_HAS_OTHER_MANAGERS` (sans la liste
+      des autres rôles). Jamais soi-même ni un `PLATFORM_ADMIN`. Le dernier `PLATFORM_ADMIN` : `403 FORBIDDEN` ; le dernier
+      `OPERATOR_ADMIN` actif d'un prestataire : `409 CONFLICT_STATE`. Authentification récente exigée.
+  grantRole:
+    x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
+    description_ajout: |
+      Matrice « qui gère qui » (`interfaces.md` §2). `SUPERVISOR` et `CASHIER` : portée `EVENT` seule, événement non
+      `CLOSED` (`422 VALIDATION_FAILED` sinon). `CASHIER` et `SUPERVISOR` du même événement : `409 CONFLICT_STATE`.
+      Hors droit ou personne inconnue : `403` identique. Authentification récente exigée.
+  revokeRole:
+    x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
+  createUser:
+    description_ajout: 'Crée la personne sans rôle ; le rôle suit par `grantRole`. Authentification récente exigée.'
+  createStaffAccount:
+    description_ajout: 'Authentification récente exigée. Ne sert plus aux caissiers.'
+  createMerchant:
+    x-roles: [ORGANIZER_ADMIN]
+    description_ajout: "Écrit `party.parent_id` (l'organisateur de l'appelant). Authentification récente exigée."
+  createVendor:
+    x-roles: [ORGANIZER_ADMIN, MERCHANT_ADMIN]
+    requestBody: 'VendorCreate sans `pin` (retrait, ADR-307).'
+    response_201: 'VendorCreated (Vendor + pin tiré une fois en GENERATED, ou activation_code en SELF_CHOSEN) ; transitoire.'
+  setVendorPin:
+    x-roles: [ORGANIZER_ADMIN, MERCHANT_ADMIN]
+    # Retrait de `VendorPinChange.pin` (research R-28, ADR-307).
+    description_remplacement: |
+      Réinitialise le PIN : le serveur tire un PIN (`GENERATED`, rendu une fois) ou émet un code d'activation
+      (`SELF_CHOSEN`), lève le blocage et ferme les sessions. L'administrateur ne tape jamais le PIN.
+    response_200: 'VendorSecretIssued ; transitoire.'
+  setVendorStatus:
+    x-roles: [ORGANIZER_ADMIN, MERCHANT_ADMIN]
+  resendCashierAccess:
+    description_ajout: |
+      Retire le PIN du caissier, annule le code précédent et envoie le nouveau selon `cashier_access_method` : `IN_PERSON`
+      rend le code une fois ; `SMS` ou `EMAIL` l'envoie sans le rendre.
+  listTerminalVendors:
+    description_ajout: 'Chaque vendeur gagne `state` : `ACTIVE`, `TO_ACTIVATE` ou `LOCKED`.'
+  getDeviceConfig:
+    description_ajout: "Un terminal de guichet reçoit `cashiers` (`DeviceCashier`) ; jamais d'empreinte de PIN."
+
+components:
+
+  parameters:
+    CashierId:
+      name: cashier_id
+      in: path
+      required: true
+      description: Identifiant de la personne qui a le rôle `CASHIER` (celui de `DeviceConfig.cashiers`).
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+
+    CashierActivation:
+      type: object
+      additionalProperties: false
+      required: [code, pin]
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{8}$'
+          description: Code d'activation reçu ; jamais renvoyé ni journalisé.
+        pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+          description: PIN choisi ; refusé s'il est trop simple (`422 PIN_TOO_WEAK`) ; jamais renvoyé ni journalisé.
+
+    StaffSessionCreate:
+      type: object
+      additionalProperties: false
+      required: [cashier_id, pin]
+      properties:
+        cashier_id:
+          type: string
+          format: uuid
+        pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+
+    StaffSession:
+      type: object
+      required: [access_token, token_type, expires_at]
+      properties:
+        access_token:
+          type: string
+          description: Jeton du serveur d'identité ; à envoyer dans `X-Staff-Authorization` (`Bearer <jeton>`).
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_at:
+          type: string
+          format: date-time
+          description: 12 h au plus après l'ouverture.
+
+    ApprovalTokenCreate:
+      type: object
+      additionalProperties: false
+      required: [approver_id, pin, operation_id, act_hash]
+      properties:
+        approver_id:
+          type: string
+          format: uuid
+        pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+        operation_id:
+          type: string
+          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier]
+          description: Liste fermée ; toute autre valeur est refusée.
+        act_hash:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: |
+            SHA-256 de la requête canonique (méthode, chemin, corps en JSON canonique JCS RFC 8785, sans le jeton),
+            calculé par le terminal ; l'API l'enregistre, elle le compare à la requête reçue à l'usage.
+
+    ApprovalTokenIssued:
+      type: object
+      required: [approval_token, expires_at]
+      properties:
+        approval_token:
+          type: string
+          description: À envoyer dans `X-Approval-Token`, une seule fois.
+        expires_at:
+          type: string
+          format: date-time
+          description: 5 min après l'émission.
+
+    VendorActivation:
+      type: object
+      additionalProperties: false
+      required: [code, pin]
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{8}$'
+        pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+
+    VendorPinSelfChange:
+      type: object
+      additionalProperties: false
+      required: [old_pin, new_pin]
+      properties:
+        old_pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+        new_pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+          writeOnly: true
+
+    VendorCreated:
+      description: Vendeur créé ; le secret n'est rendu qu'une fois et jamais rejoué.
+      allOf:
+        - $ref: '#/components/schemas/Vendor'
+        - $ref: '#/components/schemas/VendorSecretIssued'
+
+    VendorSecretIssued:
+      type: object
+      description: |
+        En `GENERATED` : `pin` (tiré par le serveur). En `SELF_CHOSEN` : `activation_code` et `activation_expires_at`.
+        Les deux ne sont jamais présents ensemble.
+      properties:
+        pin:
+          type: string
+          pattern: '^[0-9]{6}$'
+        activation_code:
+          type: string
+          pattern: '^[0-9]{8}$'
+        activation_expires_at:
+          type: string
+          format: date-time
+
+    CashierState:
+      type: string
+      enum: [ACTIVE, TO_ACTIVATE, LOCKED]
+
+    DeviceCashier:
+      type: object
+      required: [cashier_id, display_name, state]
+      properties:
+        cashier_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        state:
+          $ref: '#/components/schemas/CashierState'
+        locked_until:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Fin du blocage, pour l'état `LOCKED` seulement.
+
+    UserAuditEntry:
+      type: object
+      required: [action, at, actor_display_name]
+      properties:
+        action:
+          type: string
+        at:
+          type: string
+          format: date-time
+        actor_display_name:
+          type:
+            - string
+            - 'null'
+          description: Auteur affiché ; `null` pour une migration ou la commande d'exploitation.
+
+    # Ajouts de champs aux schémas existants (appliqués par IC-02)
+    StaffUser_additions:
+      description: Champs ajoutés à `StaffUser` (rétrocompatibles).
+      properties:
+        managed:
+          type: boolean
+          description: L'appelant gère au moins un rôle de la personne ; sinon lecture seule.
+        can_disable:
+          type: boolean   # R-27
+          description: L'appelant peut désactiver (ou réactiver) le compte.
+        recent_audit:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/UserAuditEntry'
+          description: Seulement dans la réponse de `getUser`.
+    RoleAssignment_additions:
+      description: Champ ajouté à chaque attribution de rôle rendue (R-27).
+      properties:
+        managed:
+          type: boolean
+    DeviceConfig_additions:
+      description: Champ ajouté à `DeviceConfig` (terminal de guichet).
+      properties:
+        cashiers:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DeviceCashier'
+    Vendor_additions:
+      description: Champ ajouté aux vendeurs rendus au terminal et au back-office.
+      properties:
+        state:
+          type: string
+          enum: [ACTIVE, TO_ACTIVATE, LOCKED]
+
+    # Retraits (ADR-307) : `VendorCreate.pin` ; `VendorPinChange.pin` (R-28).
+
+    ProblemCode_additions:
+      description: Codes ajoutés à `ProblemCode` (messages fr et en dans `apps/api/src/http/language.ts`).
+      enum:
+        - STAFF_PIN_INVALID          # 401 : session du caissier refusée, réponse unique
+        - ACTIVATION_CODE_INVALID    # 401 : code d'activation refusé, réponse unique
+        - USER_HAS_OTHER_MANAGERS     # 403 : désactivation refusée, la personne a des rôles hors de la gestion de l'appelant
