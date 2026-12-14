@@ -164,6 +164,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'vendor_code_issue(uuid,text,uuid)', 'vendor_code_attempt(uuid)', 'vendor_unlock(uuid,uuid)',
   'begin_staff_pin_check(uuid,uuid)', 'staff_pin_check_ok(uuid)', 'staff_unlock(uuid,uuid)',
   'staff_mirror_upsert(uuid,text,boolean,boolean)', 'identify_staff_mirror(text,text)',
+  'staff_mirror_subject(uuid)', -- ADR-365
   'staff_session_open(text,uuid,uuid,timestamp with time zone)',
   'staff_session_check(text,uuid)', 'staff_session_revoke_user(uuid,text)',
   'approval_token_grant_create(text,uuid,uuid,uuid,text,text,timestamp with time zone)',
