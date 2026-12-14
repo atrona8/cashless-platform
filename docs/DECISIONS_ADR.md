@@ -6978,3 +6978,18 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Bornes et tests.** Jest (WP09) : une participation `SELF_CHOSEN` et une `GENERATED` → `GENERATED`.
 - **Levée.** Aucune prévue.
 - **Report.** `POINTS_OUVERTS.md` (OP-N342), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-369 — Mission E : état de connexion du personnel lisible par l'API (`staff_login_state`)
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (fin de WP08) ; consignée : OP-N343.
+- **Contexte.** `DeviceConfig.cashiers` rend l'état (`LOCKED`, à activer) des caissiers et superviseurs, et l'API doit
+  détecter le 5e essai faux pour l'audit `STAFF_LOCKED` ; `cashless_app` n'a aucun droit sur `staff_pin_lock` ni
+  `staff_mirror_account`.
+- **Décision.** `staff_login_state(p_users uuid[]) → (user_id, pin_set, locked_until)` (DEFINER, lecture seule,
+  `search_path` figé), EXECUTE à `cashless_app` seul, dans `0129` ; aucune ligne hors prestataire de la session ;
+  aucun compteur ni secret.
+- **Risque.** Droit de lecture ajouté : l'API lit si un PIN est posé et la fin d'un blocage.
+- **Bornes et tests.** pgTAP : autre prestataire ou session sans prestataire → aucune ligne ;
+  `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N343), `PROMPTS-A-ENVOYER.md` (mission E).

@@ -4971,3 +4971,8 @@ terminal volé + PIN de superviseur. **Bloque la production : non.**
 
 Fin de WP09, décision du porteur. Décrit par **ADR-368**. `SELF_CHOSEN` si toutes les participations non closes le
 demandent, sinon `GENERATED`. **Bloque la production : non.**
+
+### OP-N343 — `staff_login_state` hors de la liste fermée E12 (14 décembre 2026)
+
+Fin de WP08, décision du porteur. Décrit par **ADR-369**. Lecture seule, EXECUTE à `cashless_app` seul. **Bloque la
+production : non.**

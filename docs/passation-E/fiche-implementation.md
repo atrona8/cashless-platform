@@ -205,3 +205,9 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   appelant terminal sans session (lane c) ; toute autre opération sans session reste refusée. **Mode du PIN**
   (ADR-368, OP-N342) : `SELF_CHOSEN` si toutes les participations non closes du commerçant le demandent, sinon
   `GENERATED`. **WP08, WP09** : relancer `merge-deps.sh` pour recevoir ces ajouts.
+- **Après WP08** (14/12/2026) : `approval_token_use` accepte un terminal sans session pour `unlockVendor` et
+  `unlockCashier` (lane c, ed400286f) ; `approval_token_grant_check` refuse aussi un usage dont `caller_device_id`
+  n'est pas le terminal de la liaison. `staff_login_state` acceptée (ADR-369, OP-N343) : reportée dans la lane c,
+  **WP08 retire sa copie** de `0129`, `post-roles.sql` et `tests_execute_grants.sql`. **401 accepté** (décision du
+  porteur) pour une personne d'un autre prestataire sur un terminal : la relecture vérifie qu'un 2xx fait toujours
+  échouer la matrice et que le 401 ne dépend pas de l'existence de la personne.
