@@ -144,7 +144,7 @@
       "note": "ORGANIZER_READERS + MERCHANT_ADMIN ; MERCHANT_ADMIN limité à ses commerçants (l.314)"
     },
     "createMerchant": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["ORGANIZER_ADMIN"],
       "source": "apps/api/src/organization/tenant/tenant.controller.ts:332",
       "note": "MERCHANT_WRITERS (l.50) via createParty"
     },
@@ -189,17 +189,17 @@
       "note": "context() -> staffAdminRole STAFF_ADMINS (role-rules.ts:121) ; ADR-346"
     },
     "disableUser": {
-      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/identity/users/users.controller.ts:77",
       "note": "context(req, ['PLATFORM_ADMIN','OPERATOR_ADMIN'])"
     },
     "grantRole": {
-      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/identity/users/role-rules.ts:75",
       "note": "canGrant : GRANTERS l.36-41 ; rôle exact selon le rôle donné et sa portée"
     },
     "revokeRole": {
-      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/identity/users/users.service.ts:254",
       "note": "canGrant (role-rules.ts:75), même règle que grantRole"
     },
@@ -698,7 +698,7 @@
       "note": "VENDOR_ADMINS (l.27)"
     },
     "createVendor": {
-      "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
+      "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/vendors/vendors.controller.ts:63",
       "note": "VENDOR_ADMINS (l.27)"
     },
@@ -708,12 +708,12 @@
       "note": "VENDOR_ADMINS (l.27)"
     },
     "setVendorPin": {
-      "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
+      "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/vendors/vendors.controller.ts:100",
       "note": "VENDOR_ADMINS (l.27)"
     },
     "setVendorStatus": {
-      "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
+      "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/vendors/vendors.controller.ts:115",
       "note": "VENDOR_ADMINS (l.27)"
     },
@@ -1588,6 +1588,46 @@
       "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/profile/stats/audience-stats.controller.ts:20",
       "note": "access.actor(req, ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN']) ; ADR-355"
+    },
+    "enableUser": {
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/identity/users/users.controller.ts:90",
+      "note": "mission E, WP05 ; mêmes droits que disableUser (canDisable, role-rules.ts)"
+    },
+    "activateCashier": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/identity/cashier-access/activate.controller.ts:1",
+      "note": "mission E, WP07 ; terminal du guichet (mTLS, jeton, signature), mode TOPUP_DESK"
+    },
+    "createStaffSession": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/identity/staff-session/staff-session.controller.ts:1",
+      "note": "mission E, WP07 ; terminal du guichet"
+    },
+    "createApprovalToken": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/approval/issue/approval-token.controller.ts:1",
+      "note": "mission E, WP10 ; terminal ; valideur SUPERVISOR seul (OP-N336)"
+    },
+    "activateVendor": {
+      "roles": ["DEVICE"],
+      "source": "apps/api/src/vendors/vendors.controller.ts:1",
+      "note": "mission E, WP09 ; terminal du point de vente"
+    },
+    "changeVendorPin": {
+      "roles": ["VENDOR", "DEVICE"],
+      "source": "apps/api/src/vendors/vendors.controller.ts:1",
+      "note": "mission E, WP09 ; terminal ET session du vendeur"
+    },
+    "unlockVendor": {
+      "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "DEVICE"],
+      "source": "apps/api/src/vendors/vendors.controller.ts:1",
+      "note": "mission E, WP09 ; personne, ou terminal avec X-Approval-Token (act = unlockVendor)"
+    },
+    "unlockCashier": {
+      "roles": ["ORGANIZER_ADMIN", "SUPERVISOR", "DEVICE"],
+      "source": "apps/api/src/identity/cashier-access/cashier-access.controller.ts:1",
+      "note": "mission E, WP07 ; personne, ou terminal avec X-Approval-Token (act = unlockCashier)"
     }
   }
 }

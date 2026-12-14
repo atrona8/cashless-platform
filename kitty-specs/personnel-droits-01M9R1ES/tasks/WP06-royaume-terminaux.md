@@ -1,6 +1,6 @@
 ---
 work_package_id: WP06
-title: 'Royaume Keycloak des terminaux'
+title: Royaume Keycloak des terminaux
 dependencies: []
 requirement_refs:
 - FR-010
@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/personnel-droits
 merge_target_branch: feat/personnel-droits
 branch_strategy: Planning artifacts for this mission were generated on feat/personnel-droits. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/personnel-droits unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-personnel-droits-01M9R1ES
+base_commit: 061c692510cc3fb99f11c90fe0b8ec324e4a24ca
+created_at: '2026-12-13T20:55:44.940498+00:00'
 subtasks: [T031, T032, T033, T034]
 phase: Phase 1 - Fondations
 agent: claude
