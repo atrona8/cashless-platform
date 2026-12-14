@@ -13,5 +13,7 @@
   "purpose_tldr": "Chaque administrateur gère au back-office les seules personnes de son périmètre, et le personnel se connecte et s'active de façon sûre.",
   "slug": "personnel-droits-01M9R1ES",
   "target_branch": "feat/personnel-droits",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-13T20:55:32.874566+00:00"
 }

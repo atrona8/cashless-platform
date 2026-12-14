@@ -20,6 +20,7 @@ class RoleAssignment {
     required this.grantedBy,
     required this.grantedAt,
     required this.revokedAt,
+    this.managed,
   });
 
   factory RoleAssignment.fromJson(Map<String, Object?> json) =>
@@ -42,6 +43,9 @@ class RoleAssignment {
   final Timestamp grantedAt;
   @JsonKey(name: 'revoked_at')
   final DateTime? revokedAt;
+
+  /// L'appelant gère ce rôle ; sinon lecture seule (R-27).
+  final bool? managed;
 
   Map<String, Object?> toJson() => _$RoleAssignmentToJson(this);
 }

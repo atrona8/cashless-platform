@@ -66,6 +66,11 @@ Les `IC-xx` renvoient aux préoccupations de `plan.md`. Le fragment OpenAPI corr
   l'émetteur et le JWKS du royaume `cashless-terminal` (variables de la passerelle, WP11), puis la liaison
   `edge_staff_session`.
 
+- **E15 — Contrainte `MERCHANT ⇒ parent_id` (décision du porteur, 13/12/2026, `DM-01M9RKTC556XZ4C6CE2M4DEFK3`)** :
+  WP02 remplit `party.parent_id` sans poser le CHECK ; WP14 le pose dans `M/0131_merchant_parent_check.sql` après avoir
+  corrigé les générateurs (`gen_tests.py`, `gen_golden.py`) et les fixtures. Pendant la mission, `createMerchant` est
+  la seule barrière ; rien n'est fusionné dans `main` sans la contrainte.
+
 ## 1. Contrat : opérations
 
 Toutes `x-process: public` sauf mention ; erreurs habituelles `400`, `401`, `403`, `404`, `422 VALIDATION_FAILED`,
