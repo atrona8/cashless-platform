@@ -186,3 +186,7 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   aussi `kc_subject`. Relance `merge-deps.sh <lettre>` pour la recevoir. **Code du caissier** : `IN_PERSON` seul ;
   `SMS`/`EMAIL` → `409 CONFLICT_STATE` avant toute émission ou retrait de PIN (ADR-366), contrat inchangé.
 
+- **Ajouts de l'orchestrateur dans la lane c** (14/12/2026, après WP07 et WP10) : `cashier_activation_code_issue`
+  accepte aussi un `SUPERVISOR` (E9, commit feed2069d) ; `approval_token_grant_check` prend un 4e argument
+  `p_device uuid` (commit dea58f17a, ADR-362) : un appelant **terminal** passe toujours son `device_id` (jamais NULL),
+  NULL seulement pour un appelant personne. **WP08, WP09** : relancer `merge-deps.sh` pour les recevoir.
