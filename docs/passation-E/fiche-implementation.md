@@ -195,3 +195,7 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   `ON CONFLICT (issuer, kid)`, `GATEWAY_TERMINAL_IDENTITY_ISSUER`, jeton du royaume des terminaux lié à une session ;
   fichiers hors des `owned_files`, à ajouter à la carte de WP14. (2) Test qui tue un repli
   `terminalIdentityIssuer ?? identityIssuer` dans la passerelle (mutation survivante, inoffensive aujourd'hui).
+- **WP12 approuvé** (14/12/2026). **WP13** : `setVendorPin` est relayé avec un corps `none` (contrat, ADR-307) ;
+  `features/vendors/pin-dialog.tsx` envoie encore un corps : à réécrire (PIN tiré par le serveur, jamais tapé par
+  l'administrateur). Les 5 opérations relayées par WP12 (`getUser`, `disableUser`, `enableUser`, `unlockVendor`,
+  `unlockCashier`) et les libellés d'audit sont déjà en place : ne pas les dupliquer.
