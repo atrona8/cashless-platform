@@ -387,6 +387,55 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-13T21:09:25.286052Z",
+      "decision_id": "01M9RKTC556XZ4C6CE2M4DEFK3",
+      "final_answer": "Le poser en WP14 apres correction des generateurs et fixtures",
+      "input_key": "merchant_parent_check",
+      "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",
+      "mission_slug": "personnel-droits-01M9R1ES",
+      "opened_by": "cli",
+      "options": [
+        "Le poser en WP14 apres correction des generateurs et fixtures",
+        "Lot dedie avant les autres",
+        "Declencheur limite a l API",
+        "Ne pas le poser"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "CHECK MERCHANT => party.parent_id : quand le poser (15 suites pgTAP sur 17 et ~28 fixtures Jest cassees) ?",
+      "rationale": "Decision du porteur du 13/12/2026 (implementation WP02) ; rien n arrive en production sans la contrainte, tout est fusionne ensemble",
+      "resolved_at": "2026-12-13T21:09:39.062646Z",
+      "resolved_by": "porteur",
+      "slot_key": "plan.data.merchant-parent-check",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-13T21:22:35.746080Z",
+      "decision_id": "01M9RMJG31W4Y0GK06YK2D8HX7",
+      "final_answer": "Accepter la lecture",
+      "input_key": "terminal_admin_credentials_read",
+      "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",
+      "mission_slug": "personnel-droits-01M9R1ES",
+      "opened_by": "cli",
+      "options": [
+        "Accepter la lecture",
+        "Remplacer par un PIN aleatoire",
+        "Supprimer l utilisateur miroir"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Liste fermee du compte cashless-terminal-admin : accepter GET users/{id}/credentials pour retirer le PIN ?",
+      "rationale": "Decision du porteur du 13/12/2026 (WP06) : lecture des metadonnees des authentifiants, cible unique, bornee par terminal-admin-bounds.spec.ts ; ADR-359 et OP-N332 completes",
+      "resolved_at": "2026-12-13T21:22:43.203778Z",
+      "resolved_by": "porteur",
+      "slot_key": "plan.identity.terminal-admin-credentials-read",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",

@@ -157,6 +157,8 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'staff_photo_delete(uuid,uuid)', 'staff_phone_challenge_create(uuid,uuid,text,text,bytea,integer)',
   'staff_phone_challenge_check(uuid,uuid,uuid,bytea)', 'event_audience_stats(uuid)',
   'customer_phone_apply(uuid,uuid,text)',
+  -- mission E, WP02 (§26) : portée d'une personne et réactivation, rien d'autre
+  'user_scope_check(uuid,uuid)', 'user_reactivate(uuid,uuid)',
   'card_topups_today(uuid,text,timestamptz)', 'wallet_card_count(uuid,text)',
   -- contestations (0038)
   'record_chargeback(uuid,text,bigint,boolean)', 'attach_chargeback_tx(uuid,uuid)',

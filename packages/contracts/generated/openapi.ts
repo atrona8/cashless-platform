@@ -148,7 +148,8 @@ export type paths = {
          * @description Configuration complète du terminal appelant : affectation (événement, devise, point de vente,
          *     station), mode d'application, catalogue, politique hors ligne effective (`effective_offline_policy`),
          *     clés publiques de vérification du snapshot (ECDSA P-256 par défaut), autorité de débit courante et époque,
-         *     heure serveur (pour la correction d'horloge). Supporte `If-None-Match` (ETag).
+         *     heure serveur (pour la correction d'horloge). Un terminal de guichet reçoit aussi `cashiers` (caissiers et
+         *     superviseurs de l'événement, jamais d'empreinte). Supporte `If-None-Match` (ETag).
          */
         get: operations["getDeviceConfig"];
         put?: never;
@@ -817,12 +818,13 @@ export type paths = {
         get: operations["listVendors"];
         put?: never;
         /**
-         * Créer un vendeur (nom et PIN)
-         * @description Crée un vendeur `ACTIVE` du commerçant avec son PIN (exactement 6 chiffres). Le serveur ne garde que
-         *     l'empreinte argon2id du PIN, calculée par l'API ; le PIN n'est jamais renvoyé, journalisé ni audité. PIN
-         *     mal formé : `422 VALIDATION_FAILED`, sans écho de la valeur. Une ligne d'audit (sans PIN ni
-         *     empreinte). Rôles : `MERCHANT_ADMIN` du commerçant ; `OPERATOR_ADMIN` du prestataire. Autre périmètre :
-         *     `404` neutre.
+         * Créer un vendeur (nom seul)
+         * @description Crée un vendeur du commerçant. L'administrateur ne tape jamais le PIN (ADR-307) : en mode `GENERATED` le
+         *     serveur tire un PIN de 6 chiffres, rendu une seule fois dans la réponse ; en mode `SELF_CHOSEN` il émet un code
+         *     d'activation (`activateVendor`) rendu une seule fois. La réponse porte un secret : elle est transitoire, jamais
+         *     rejouée (un renvoi de la même clé reçoit `409 CONFLICT_STATE`), jamais journalisée ni auditée. Le serveur ne
+         *     garde que l'empreinte argon2id. Rôles : `ORGANIZER_ADMIN` (commerçant interne), `MERCHANT_ADMIN` du commerçant.
+         *     Autre périmètre : `404` neutre.
          */
         post: operations["createVendor"];
         delete?: never;
@@ -861,11 +863,12 @@ export type paths = {
         get?: never;
         put?: never;
         /**
-         * Donner un nouveau PIN à un vendeur (débloque)
-         * @description Remplace l'empreinte du PIN (exactement 6 chiffres), remet le compteur d'échecs à 0, lève le blocage et
-         *     ferme les sessions ouvertes du vendeur (`PIN_CHANGED`). Seul moyen de débloquer un vendeur bloqué après
-         *     5 PIN faux. PIN mal formé : `422 VALIDATION_FAILED`, sans écho de la valeur. Une ligne d'audit
-         *     (sans PIN ni empreinte). Rôles : comme `createVendor`. Autre périmètre : `404`.
+         * Réinitialiser le PIN d'un vendeur
+         * @description Réinitialise le PIN sans corps (ADR-307, R-28) : l'administrateur ne tape jamais le PIN. `GENERATED` : le serveur
+         *     tire un PIN (rendu une seule fois) ; `SELF_CHOSEN` : le serveur émet un code d'activation. Lève le blocage et
+         *     ferme les sessions ouvertes du vendeur (`PIN_CHANGED`). La réponse porte un secret : transitoire, jamais
+         *     rejouée (`409 CONFLICT_STATE` au renvoi de la clé), jamais journalisée. Une ligne d'audit (sans secret).
+         *     Rôles : comme `createVendor`. Autre périmètre : `404`.
          */
         post: operations["setVendorPin"];
         delete?: never;
@@ -906,7 +909,7 @@ export type paths = {
         /**
          * Vendeurs proposés à l'écran de connexion du terminal
          * @description `vendor_id` et `display_name` des vendeurs `ACTIVE` du commerçant du point de vente du terminal, rien
-         *     d'autre (ni statut de blocage, ni compteur, ni empreinte). Sert l'écran de choix du vendeur.
+         *     d'autre que `state` (`ACTIVE`, `TO_ACTIVATE` ou `LOCKED`) : ni compteur, ni empreinte. Sert l'écran de choix du vendeur.
          */
         get: operations["listTerminalVendors"];
         put?: never;
@@ -3544,9 +3547,12 @@ export type paths = {
         put?: never;
         /**
          * Désactiver une personne
-         * @description Définitif : la personne ne peut plus s'authentifier (`401` dès la requête suivante) ; ses attributions sont
-         *     conservées pour l'historique. Désactiver le dernier `PLATFORM_ADMIN` : `403 FORBIDDEN`. Déjà désactivée :
-         *     `409 CONFLICT_STATE`. Journalisé (`USER_DISABLED`). Rôles : `PLATFORM_ADMIN`, `OPERATOR_ADMIN`.
+         * @description Ferme l'accès de la personne entière (tous rôles) : elle ne peut plus s'authentifier (`401` dès la requête
+         *     suivante) ; ses attributions sont conservées pour l'historique ; réversible par `enableUser`. Permis à qui gère
+         *     **tous** les rôles de la personne, ou à l'`OPERATOR_ADMIN` de son prestataire ; sinon `403
+         *     USER_HAS_OTHER_MANAGERS` (sans la liste des autres rôles). Jamais soi-même ni un `PLATFORM_ADMIN`. Le dernier
+         *     `PLATFORM_ADMIN` : `403 FORBIDDEN` ; le dernier `OPERATOR_ADMIN` actif d'un prestataire : `409 CONFLICT_STATE`.
+         *     Déjà désactivée : `409 CONFLICT_STATE`. Journalisé (`USER_DISABLED`). Authentification récente exigée.
          */
         post: operations["disableUser"];
         delete?: never;
@@ -3566,11 +3572,12 @@ export type paths = {
         put?: never;
         /**
          * Attribuer un rôle sur une portée
-         * @description Qui peut attribuer quoi : `PLATFORM_ADMIN` → `OPERATOR_ADMIN` (prestataire) ; `OPERATOR_ADMIN` →
-         *     `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN` dans son prestataire ;
-         *     `ORGANIZER_ADMIN` → `SUPERVISOR`, `CASHIER` sur son organisateur ou ses événements, `MERCHANT_ADMIN` sur les
-         *     commerçants qui participent à ses événements. Jamais à soi-même (`403`). Droit insuffisant : `403`. Rôle et
-         *     portée incompatibles, `VENDOR` ou `CUSTOMER` : `422 VALIDATION_FAILED`. Attribution active identique :
+         * @description Qui gère qui (mission E) : `PLATFORM_ADMIN` → `OPERATOR_ADMIN` ; `OPERATOR_ADMIN` → `OPERATOR_ADMIN`,
+         *     `ORGANIZER_ADMIN`, `PERSONALIZER` de son prestataire ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` (portée
+         *     `EVENT` seule, événement non `CLOSED`), `MERCHANT_ADMIN` de ses commerçants ; `MERCHANT_ADMIN` →
+         *     `MERCHANT_ADMIN` de son commerçant. Jamais à soi-même (`403`). Droit insuffisant ou personne inconnue : `403`,
+         *     même corps. `CASHIER` et `SUPERVISOR` du même événement : `409 CONFLICT_STATE`. Rôle et
+         *     portée incompatibles, `VENDOR` ou `CUSTOMER` : `422 VALIDATION_FAILED`. Authentification récente exigée. Attribution active identique :
          *     `409 CONFLICT_STATE`. `PLATFORM_ADMIN` se donne par `createPlatformAdmin`. Journalisé (`ROLE_GRANTED`).
          */
         post: operations["grantRole"];
@@ -4080,7 +4087,8 @@ export type paths = {
         /**
          * Créer un commerçant
          * @description Crée la partie `MERCHANT` dans le prestataire du chemin ; elle est inscrite ensuite aux événements par
-         *     `createParticipation`. Journalisé (`MERCHANT_CREATED`). Rôles : `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`.
+         *     `createParticipation`. Journalisé (`MERCHANT_CREATED`). Rôle : `ORGANIZER_ADMIN` seul (le prestataire ne crée plus de
+         *     commerçant) ; écrit `party.parent_id` (l'organisateur de l'appelant). Authentification récente exigée.
          */
         post: operations["createMerchant"];
         delete?: never;
@@ -6092,15 +6100,219 @@ export type paths = {
         put?: never;
         /**
          * Émettre le code d'activation d'un caissier
-         * @description Émet le code d'activation d'un caissier d'un événement de l'organisateur (ORG-12, ADR-339) : 8 chiffres, valables 72
+         * @description Émet le code d'activation d'un caissier ou d'un superviseur (E9) d'un événement de l'organisateur (ORG-12, ADR-339) : 8 chiffres, valables 72
          *     heures, affichés une seule fois. Émettre un nouveau code annule le précédent. Le serveur n'en garde qu'une empreinte
          *     (HMAC-SHA256 à clé dédiée). Le code part une seule fois : un rejeu de la même clé d'idempotence ne le renvoie pas (route
          *     `transient`, refus au rejeu, `409 CONFLICT_STATE`), et il n'apparaît dans aucun journal, aucune ligne d'audit ni aucune
-         *     réponse rejouée. L'activation et le choix du PIN arrivent avec la session du personnel (mission E). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Personne qui
+         *     réponse rejouée. L'activation et le choix du PIN se font au guichet par `activateCashier`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Personne qui
          *     n'est pas caissier d'un événement de l'organisateur, ou hors du périmètre : `404` neutre. Journalisé
          *     (`CASHIER_ACCESS_CODE_ISSUED`, sans code ni empreinte). Rôle : `ORGANIZER_ADMIN` seul.
          */
         post: operations["resendCashierAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/operators/{operator_id}/users/{user_id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Réactiver une personne désactivée
+         * @description Rend l'accès à une personne désactivée par `disableUser` ; ses attributions non retirées et encore valides
+         *     (événement non `CLOSED`) redeviennent effectives, aucune attribution retirée n'est rétablie. Mêmes droits que
+         *     `disableUser` : qui gère **tous** les rôles de la personne, ou l'`OPERATOR_ADMIN` de son prestataire ; jamais
+         *     soi-même, jamais un `PLATFORM_ADMIN`. Hors droit ou personne inconnue : `403 FORBIDDEN`, même corps (sans
+         *     oracle). Déjà active : `409 CONFLICT_STATE`. Journalisé (`USER_ENABLED`). Authentification récente exigée.
+         */
+        post: operations["enableUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cashiers/{cashier_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activer un caissier ou un superviseur par son code et choisir son PIN
+         * @description Au guichet, en ligne seulement. Le caissier ou le superviseur (E9) saisit le code d'activation de 8 chiffres reçu (en personne, par SMS
+         *     ou par e-mail selon `cashier_access_method`) et choisit son PIN de 6 chiffres. Ordre : PIN trop simple (`422
+         *     PIN_TOO_WEAK`) avant tout ; l'essai de code est compté en base (5 essais, usage unique, 72 h) ; l'empreinte du
+         *     code, cherchée par la personne, est comparée à temps constant ; le PIN est posé chez le serveur d'identité ;
+         *     le code est consommé. Refus : `401 ACTIVATION_CODE_INVALID`, même corps pour un code faux, expiré, annulé,
+         *     épuisé ou inconnu et pour un caissier désactivé, déjà activé ou d'un autre événement. Le code et le PIN ne sont
+         *     jamais renvoyés, journalisés, audités ni conservés par l'idempotence.
+         */
+        post: operations["activateCashier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ouvrir la session d'un caissier au guichet
+         * @description En ligne seulement. L'API compte l'essai en base, fait vérifier le PIN par le serveur d'identité (royaume
+         *     `cashless-terminal`) et rend le jeton qu'il délivre, de 12 h au plus. Le jeton passe ensuite dans
+         *     `X-Staff-Authorization`. La session est **liée au terminal en base** (`staff_session`, ADR-361) : l'API et la
+         *     passerelle n'acceptent le jeton que du terminal qui l'a obtenu, tant que la session n'est ni révoquée ni
+         *     expirée. 5 PIN faux bloquent le caissier 15 min sur tous les terminaux, déblocage par `unlockCashier`.
+         *     Refus : `401 STAFF_PIN_INVALID`, même corps pour un PIN faux, un caissier inconnu, bloqué, désactivé, à activer
+         *     ou sans rôle `CASHIER` sur l'événement du terminal. Le PIN et le jeton ne sont jamais journalisés, audités ni
+         *     conservés par l'idempotence : un renvoi de la même clé reçoit `409 CONFLICT_STATE` et n'est pas un essai.
+         */
+        post: operations["createStaffSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approval-tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Obtenir un jeton d'approbation sur place
+         * @description Le valideur (`SUPERVISOR` de l'événement du terminal seul, jamais un `ORGANIZER_ADMIN` : OP-N336) saisit
+         *     son identifiant et son code personnel sur le terminal. L'API compte l'essai en base, fait vérifier le code par
+         *     le serveur d'identité (royaume `cashless-terminal`, client d'approbation) et rend le jeton signé par celui-ci : 5 min,
+         *     usage unique, audience d'approbation. Le terminal calcule `act_hash` (SHA-256 de la requête canonique JCS :
+         *     méthode, chemin, corps, sans le jeton) ; l'API **enregistre en base à l'émission** `act` (= `operation_id`) et
+         *     `act_hash` dans `approval_token_grant` ; elles ne sont pas des revendications signées (écart consigné :
+         *     ADR-362, OP-N335). Le jeton ne sert qu'à
+         *     l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
+         *     Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
+         *     connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
+         *     `unlockCashier`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+         */
+        post: operations["createApprovalToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors/{vendor_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activer un vendeur par son code et choisir son PIN (`SELF_CHOSEN`)
+         * @description À sa première connexion, en ligne, sur le terminal de son point de vente. Même règles que `activateCashier`
+         *     (code de 8 chiffres, usage unique, 72 h, 5 essais comptés en base, comparaison à temps constant, `422
+         *     PIN_TOO_WEAK` avant tout). Le PIN est haché (argon2id) par le processus `vendor-pin`. Refus : `401
+         *     ACTIVATION_CODE_INVALID`, même corps pour tous les cas. Seul un vendeur à activer (`state: TO_ACTIVATE`) du
+         *     point de vente du terminal est concerné.
+         */
+        post: operations["activateVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors/{vendor_id}/pin-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Changer son propre PIN (vendeur, en ligne)
+         * @description Dans une session de vendeur ouverte sur ce terminal. L'ancien PIN est vérifié par le processus `vendor-pin` avec
+         *     compte d'essai : un ancien PIN faux compte comme un essai faux (5 = blocage jusqu'au déblocage). Le nouveau PIN
+         *     passe `PIN_TOO_WEAK` et diffère de l'ancien. Les autres sessions du vendeur se ferment (`PIN_CHANGED`).
+         *     Refus : `401 VENDOR_PIN_INVALID` (même corps que `openVendorSession`). Aucun PIN n'est journalisé ni conservé
+         *     par l'idempotence.
+         */
+        post: operations["changeVendorPin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors/{vendor_id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Débloquer un vendeur sans toucher à son PIN
+         * @description Lève le blocage (5 PIN faux) et remet le compteur à zéro ; le PIN est inchangé. Au back-office : l'`ORGANIZER_ADMIN`
+         *     d'un commerçant interne, le `MERCHANT_ADMIN` du commerçant ou le `SUPERVISOR` de l'événement (authentification
+         *     récente exigée). Sur le terminal : `X-Approval-Token` obligatoire (`403 APPROVAL_REQUIRED` s'il manque, `403
+         *     APPROVAL_INVALID` s'il est invalide, d'une autre action, rejoué ou de la personne connectée), `act` =
+         *     `unlockVendor`. Celui qui débloque n'est jamais la personne bloquée. Hors périmètre : `404`. Journalisé
+         *     (`VENDOR_UNLOCKED`).
+         */
+        post: operations["unlockVendor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cashiers/{cashier_id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Débloquer un caissier sans toucher à son PIN
+         * @description Lève le blocage de 15 min (compteur de la base et détection de force brute du serveur d'identité). Au
+         *     back-office : l'`ORGANIZER_ADMIN` de l'organisateur de l'événement du caissier ou le `SUPERVISOR` de cet
+         *     événement (authentification récente exigée). Sur le terminal : `X-Approval-Token` obligatoire, `act` =
+         *     `unlockCashier`. Celui qui débloque n'est jamais la personne bloquée. Hors périmètre : `404`. Journalisé
+         *     (`CASHIER_UNLOCKED`).
+         */
+        post: operations["unlockCashier"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6789,9 +7001,15 @@ export type components = {
          *     - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
          *     - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message
          *       neutre, le titulaire n'est jamais révélé.
+         *     - `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,
+         *       désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).
+         *     - `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur
+         *       (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).
+         *     - `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de
+         *       l'appelant ; ces rôles ne sont pas listés (mission E).
          * @enum {string}
          */
-        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY" | "PIN_TOO_WEAK" | "VENDOR_NOT_ALLOWED" | "EMAIL_SETTINGS_NOT_SET" | "SMTP_PASSWORD_MISSING" | "RECIPIENT_MISSING" | "SMTP_HOST_NOT_ALLOWED" | "REAUTH_REQUIRED" | "SMS_SECRET_MISSING" | "SMS_ACCOUNT_NOT_TESTED" | "PROFILE_BIRTH_DATE_INVALID" | "PROFILE_PHOTO_INVALID" | "PHONE_UNAVAILABLE";
+        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY" | "PIN_TOO_WEAK" | "VENDOR_NOT_ALLOWED" | "EMAIL_SETTINGS_NOT_SET" | "SMTP_PASSWORD_MISSING" | "RECIPIENT_MISSING" | "SMTP_HOST_NOT_ALLOWED" | "REAUTH_REQUIRED" | "SMS_SECRET_MISSING" | "SMS_ACCOUNT_NOT_TESTED" | "PROFILE_BIRTH_DATE_INVALID" | "PROFILE_PHOTO_INVALID" | "PHONE_UNAVAILABLE" | "STAFF_PIN_INVALID" | "ACTIVATION_CODE_INVALID" | "USER_HAS_OTHER_MANAGERS";
         PageMeta: {
             next_cursor: string | null;
             has_more: boolean;
@@ -7236,6 +7454,8 @@ export type components = {
                 /** @default 120 */
                 tap_replay_window_seconds: number;
             };
+            /** @description Caissiers et superviseurs de l'événement du terminal (terminal de guichet seulement) ; jamais d'empreinte. */
+            cashiers?: components["schemas"]["DeviceCashier"][];
             /**
              * Format: int64
              * @description Identifiant de la configuration servie (`device_config_served.id`), stable tant que la politique
@@ -7706,6 +7926,8 @@ export type components = {
             display_name: string;
             status: components["schemas"]["VendorStatus"];
             locked: boolean;
+            /** @enum {string} */
+            state?: "ACTIVE" | "TO_ACTIVATE" | "LOCKED";
         };
         VendorPage: {
             data: components["schemas"]["Vendor"][];
@@ -8041,19 +8263,9 @@ export type components = {
         };
         VendorCreate: {
             display_name: string;
-            /**
-             * @description PIN du vendeur : exactement 6 chiffres. Jamais renvoyé, journalisé ni audité ; le serveur n'en garde
-             *     que l'empreinte argon2id. Mal formé : `422 VALIDATION_FAILED`, sans écho de la valeur.
-             */
-            pin: string;
         };
-        VendorPinChange: {
-            /**
-             * @description PIN du vendeur : exactement 6 chiffres. Jamais renvoyé, journalisé ni audité ; le serveur n'en garde
-             *     que l'empreinte argon2id. Mal formé : `422 VALIDATION_FAILED`, sans écho de la valeur.
-             */
-            pin: string;
-        };
+        /** @description Sans champ (ADR-307, research R-28) : `setVendorPin` réinitialise le PIN, l'administrateur ne le tape plus. */
+        VendorPinChange: Record<string, never>;
         VendorStatusChange: {
             status: components["schemas"]["VendorStatus"];
         };
@@ -8080,9 +8292,105 @@ export type components = {
             /** Format: uuid */
             vendor_id: string;
             display_name: string;
+            /** @enum {string} */
+            state?: "ACTIVE" | "TO_ACTIVATE" | "LOCKED";
         };
         TerminalVendorList: {
             data: components["schemas"]["TerminalVendor"][];
+        };
+        CashierActivation: {
+            /** @description Code d'activation reçu ; jamais renvoyé ni journalisé. */
+            code: string;
+            /** @description PIN choisi ; refusé s'il est trop simple (`422 PIN_TOO_WEAK`) ; jamais renvoyé ni journalisé. */
+            pin: string;
+        };
+        StaffSessionCreate: {
+            /** Format: uuid */
+            cashier_id: string;
+            pin: string;
+        };
+        /** @description Réponse transitoire (E3), le jeton est un secret, jamais conservé ni rejoué par l'idempotence. */
+        StaffSession: {
+            /** @description Jeton du serveur d'identité ; à envoyer dans `X-Staff-Authorization` (`Bearer <jeton>`). */
+            access_token: string;
+            /** @enum {string} */
+            token_type: "Bearer";
+            /**
+             * Format: date-time
+             * @description 12 h au plus après l'ouverture.
+             */
+            expires_at: string;
+        };
+        ApprovalTokenCreate: {
+            /** Format: uuid */
+            approver_id: string;
+            pin: string;
+            /**
+             * @description Liste fermée ; toute autre valeur est refusée.
+             * @enum {string}
+             */
+            operation_id: "releaseMedia" | "reversePayment" | "unlockVendor" | "unlockCashier";
+            /**
+             * @description SHA-256 de la requête canonique (méthode, chemin, corps en JSON canonique JCS RFC 8785, sans le jeton),
+             *     calculé par le terminal ; l'API l'enregistre, elle le compare à la requête reçue à l'usage.
+             */
+            act_hash: string;
+        };
+        /** @description Réponse transitoire (E3), le jeton est un secret, jamais conservé ni rejoué par l'idempotence. */
+        ApprovalTokenIssued: {
+            /** @description À envoyer dans `X-Approval-Token`, une seule fois. */
+            approval_token: string;
+            /**
+             * Format: date-time
+             * @description 5 min après l'émission.
+             */
+            expires_at: string;
+        };
+        VendorActivation: {
+            code: string;
+            pin: string;
+        };
+        VendorPinSelfChange: {
+            old_pin: string;
+            new_pin: string;
+        };
+        /** @description Vendeur créé ; le secret est rendu une seule fois (réponse transitoire, jamais rejouée). */
+        VendorCreated: components["schemas"]["Vendor"] & components["schemas"]["VendorSecretIssued"];
+        /**
+         * @description Réponse transitoire (E3) : jamais conservée ni rejouée par l'idempotence.
+         *     En `GENERATED` : `pin` (tiré par le serveur). En `SELF_CHOSEN` : `activation_code` et `activation_expires_at`.
+         *     Les deux ne sont jamais présents ensemble.
+         */
+        VendorSecretIssued: {
+            pin?: string;
+            activation_code?: string;
+            /** Format: date-time */
+            activation_expires_at?: string;
+        };
+        /** @enum {string} */
+        CashierState: "ACTIVE" | "TO_ACTIVATE" | "LOCKED";
+        DeviceCashier: {
+            /** Format: uuid */
+            cashier_id: string;
+            display_name: string;
+            /**
+             * @description Rôle de la personne sur l'événement du terminal (E9). Seul un `CASHIER` ouvre une session.
+             * @enum {string}
+             */
+            role: "CASHIER" | "SUPERVISOR";
+            state: components["schemas"]["CashierState"];
+            /**
+             * Format: date-time
+             * @description Fin du blocage, pour l'état `LOCKED` seulement.
+             */
+            locked_until?: string | null;
+        };
+        UserAuditEntry: {
+            action: string;
+            /** Format: date-time */
+            at: string;
+            /** @description Auteur affiché ; `null` pour une migration ou la commande d'exploitation. */
+            actor_display_name: string | null;
         };
         CatalogLabel: string;
         CatalogCategory: {
@@ -9809,6 +10117,8 @@ export type components = {
             granted_at: components["schemas"]["Timestamp"];
             /** Format: date-time */
             revoked_at: string | null;
+            /** @description L'appelant gère ce rôle ; sinon lecture seule (R-27). */
+            managed?: boolean;
         };
         /**
          * @description Un champ `approved_by` ou tout autre champ inconnu est ignoré.
@@ -10051,6 +10361,12 @@ export type components = {
             disabled_at: string | null;
             /** @description Attributions actives. */
             role_assignments: components["schemas"]["RoleAssignment"][];
+            /** @description L'appelant gère au moins un rôle de la personne ; sinon lecture seule. */
+            managed?: boolean;
+            /** @description L'appelant peut désactiver (ou réactiver) le compte. */
+            can_disable?: boolean;
+            /** @description Seulement dans la réponse de `getUser`. */
+            recent_audit?: components["schemas"]["UserAuditEntry"][];
         };
         /**
          * @description Statut d'un événement (§12.1). Ne change que par `transitionEventStatus`.
@@ -12215,6 +12531,8 @@ export type components = {
          *     demande inconnue.
          */
         PaymentRequestToken: string;
+        /** @description Identifiant de la personne qui a le rôle `CASHIER` ou `SUPERVISOR` (celui de `DeviceConfig.cashiers`). */
+        CashierId: string;
         /** @description Vendeur d'un commerçant ; hors du périmètre de la personne ou d'un autre prestataire → `404`. */
         VendorId: string;
         /** @description Commerçant du prestataire de la personne ; hors de son périmètre ou inconnu → `404`. */
@@ -14510,15 +14828,14 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "display_name": "Awa (bar)",
-                 *       "pin": "482913"
+                 *       "display_name": "Awa (bar)"
                  *     }
                  */
                 "application/json": components["schemas"]["VendorCreate"];
             };
         };
         responses: {
-            /** @description Vendeur créé. */
+            /** @description Vendeur créé ; le secret n'est rendu qu'une fois (réponse transitoire). */
             201: {
                 headers: {
                     "X-Request-Id": components["headers"]["X-Request-Id"];
@@ -14537,7 +14854,7 @@ export interface operations {
                      *       "locked": false
                      *     }
                      */
-                    "application/json": components["schemas"]["Vendor"];
+                    "application/json": components["schemas"]["VendorCreated"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -14615,13 +14932,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VendorPinChange"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description PIN changé, vendeur débloqué. */
+            /** @description PIN réinitialisé ; le secret n'est rendu qu'une fois (réponse transitoire). */
             200: {
                 headers: {
                     "X-Request-Id": components["headers"]["X-Request-Id"];
@@ -14629,7 +14942,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Vendor"];
+                    "application/json": components["schemas"]["VendorSecretIssued"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -27974,6 +28287,561 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    enableUser: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+                user_id: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Personne réactivée. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffUser"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    activateCashier: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description Identifiant de corrélation (UUID), obligatoire sur une route de terminal : composant signé
+                 *     `"x-request-id"` (`deviceSignature`).
+                 */
+                "X-Request-Id": components["parameters"]["DeviceRequestId"];
+                /**
+                 * @description Paramètres de la signature du terminal (RFC 9421, libellé `dev`) : composants couverts et `created`,
+                 *     `nonce`, `keyid`, `alg`. Profil : `deviceSignature`.
+                 * @example dev=("@method" "@authority" "@path" "@query" "content-digest" "x-request-id");created=1797000000;nonce="q3RfUjx7d8bL0mNp4sVw2A";keyid="3f7d2c10-6a55-4b6e-9d0e-1c2b3a4d5e6f";alg="ecdsa-p256-sha256"
+                 */
+                "Signature-Input": components["parameters"]["SignatureInput"];
+                /**
+                 * @description Signature ECDSA P-256 (`r ‖ s`, 64 octets) du terminal, libellé `dev` ; profil `deviceSignature`.
+                 * @example dev=:l0ZLDkpZDOz58wdBIAxR/JjJVNndy47EtbZxcSvK5T/3rZUvojnTbojLpcXq3k+myvFhnNCuD8vTDlrRu6FlCQ==:
+                 */
+                Signature: components["parameters"]["Signature"];
+                /**
+                 * @description Empreinte du corps (RFC 9530), `sha-256` seul, sur les octets bruts du corps ; présente même pour un corps
+                 *     vide. Composant signé `"content-digest"`.
+                 * @example sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:
+                 */
+                "Content-Digest": components["parameters"]["ContentDigest"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifiant de la personne qui a le rôle `CASHIER` ou `SUPERVISOR` (celui de `DeviceConfig.cashiers`). */
+                cashier_id: components["parameters"]["CashierId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "code": "00000000",
+                 *       "pin": "000000"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CashierActivation"];
+            };
+        };
+        responses: {
+            /** @description Caissier activé ; il peut ouvrir une session (`createStaffSession`). */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ACTIVATION_CODE_INVALID`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createStaffSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description Identifiant de corrélation (UUID), obligatoire sur une route de terminal : composant signé
+                 *     `"x-request-id"` (`deviceSignature`).
+                 */
+                "X-Request-Id": components["parameters"]["DeviceRequestId"];
+                /**
+                 * @description Paramètres de la signature du terminal (RFC 9421, libellé `dev`) : composants couverts et `created`,
+                 *     `nonce`, `keyid`, `alg`. Profil : `deviceSignature`.
+                 * @example dev=("@method" "@authority" "@path" "@query" "content-digest" "x-request-id");created=1797000000;nonce="q3RfUjx7d8bL0mNp4sVw2A";keyid="3f7d2c10-6a55-4b6e-9d0e-1c2b3a4d5e6f";alg="ecdsa-p256-sha256"
+                 */
+                "Signature-Input": components["parameters"]["SignatureInput"];
+                /**
+                 * @description Signature ECDSA P-256 (`r ‖ s`, 64 octets) du terminal, libellé `dev` ; profil `deviceSignature`.
+                 * @example dev=:l0ZLDkpZDOz58wdBIAxR/JjJVNndy47EtbZxcSvK5T/3rZUvojnTbojLpcXq3k+myvFhnNCuD8vTDlrRu6FlCQ==:
+                 */
+                Signature: components["parameters"]["Signature"];
+                /**
+                 * @description Empreinte du corps (RFC 9530), `sha-256` seul, sur les octets bruts du corps ; présente même pour un corps
+                 *     vide. Composant signé `"content-digest"`.
+                 * @example sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:
+                 */
+                "Content-Digest": components["parameters"]["ContentDigest"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Session ouverte (réponse jamais rejouée). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffSession"];
+                };
+            };
+            /** @description `STAFF_PIN_INVALID`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    createApprovalToken: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description Identifiant de corrélation (UUID), obligatoire sur une route de terminal : composant signé
+                 *     `"x-request-id"` (`deviceSignature`).
+                 */
+                "X-Request-Id": components["parameters"]["DeviceRequestId"];
+                /**
+                 * @description Paramètres de la signature du terminal (RFC 9421, libellé `dev`) : composants couverts et `created`,
+                 *     `nonce`, `keyid`, `alg`. Profil : `deviceSignature`.
+                 * @example dev=("@method" "@authority" "@path" "@query" "content-digest" "x-request-id");created=1797000000;nonce="q3RfUjx7d8bL0mNp4sVw2A";keyid="3f7d2c10-6a55-4b6e-9d0e-1c2b3a4d5e6f";alg="ecdsa-p256-sha256"
+                 */
+                "Signature-Input": components["parameters"]["SignatureInput"];
+                /**
+                 * @description Signature ECDSA P-256 (`r ‖ s`, 64 octets) du terminal, libellé `dev` ; profil `deviceSignature`.
+                 * @example dev=:l0ZLDkpZDOz58wdBIAxR/JjJVNndy47EtbZxcSvK5T/3rZUvojnTbojLpcXq3k+myvFhnNCuD8vTDlrRu6FlCQ==:
+                 */
+                Signature: components["parameters"]["Signature"];
+                /**
+                 * @description Empreinte du corps (RFC 9530), `sha-256` seul, sur les octets bruts du corps ; présente même pour un corps
+                 *     vide. Composant signé `"content-digest"`.
+                 * @example sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:
+                 */
+                "Content-Digest": components["parameters"]["ContentDigest"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalTokenCreate"];
+            };
+        };
+        responses: {
+            /** @description Jeton émis (réponse jamais rejouée). */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovalTokenIssued"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    activateVendor: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description Identifiant de corrélation (UUID), obligatoire sur une route de terminal : composant signé
+                 *     `"x-request-id"` (`deviceSignature`).
+                 */
+                "X-Request-Id": components["parameters"]["DeviceRequestId"];
+                /**
+                 * @description Paramètres de la signature du terminal (RFC 9421, libellé `dev`) : composants couverts et `created`,
+                 *     `nonce`, `keyid`, `alg`. Profil : `deviceSignature`.
+                 * @example dev=("@method" "@authority" "@path" "@query" "content-digest" "x-request-id");created=1797000000;nonce="q3RfUjx7d8bL0mNp4sVw2A";keyid="3f7d2c10-6a55-4b6e-9d0e-1c2b3a4d5e6f";alg="ecdsa-p256-sha256"
+                 */
+                "Signature-Input": components["parameters"]["SignatureInput"];
+                /**
+                 * @description Signature ECDSA P-256 (`r ‖ s`, 64 octets) du terminal, libellé `dev` ; profil `deviceSignature`.
+                 * @example dev=:l0ZLDkpZDOz58wdBIAxR/JjJVNndy47EtbZxcSvK5T/3rZUvojnTbojLpcXq3k+myvFhnNCuD8vTDlrRu6FlCQ==:
+                 */
+                Signature: components["parameters"]["Signature"];
+                /**
+                 * @description Empreinte du corps (RFC 9530), `sha-256` seul, sur les octets bruts du corps ; présente même pour un corps
+                 *     vide. Composant signé `"content-digest"`.
+                 * @example sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:
+                 */
+                "Content-Digest": components["parameters"]["ContentDigest"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Vendeur d'un commerçant ; hors du périmètre de la personne ou d'un autre prestataire → `404`. */
+                vendor_id: components["parameters"]["VendorId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorActivation"];
+            };
+        };
+        responses: {
+            /** @description Vendeur activé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `ACTIVATION_CODE_INVALID`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    changeVendorPin: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description Identifiant de corrélation (UUID), obligatoire sur une route de terminal : composant signé
+                 *     `"x-request-id"` (`deviceSignature`).
+                 */
+                "X-Request-Id": components["parameters"]["DeviceRequestId"];
+                /**
+                 * @description Paramètres de la signature du terminal (RFC 9421, libellé `dev`) : composants couverts et `created`,
+                 *     `nonce`, `keyid`, `alg`. Profil : `deviceSignature`.
+                 * @example dev=("@method" "@authority" "@path" "@query" "content-digest" "x-request-id");created=1797000000;nonce="q3RfUjx7d8bL0mNp4sVw2A";keyid="3f7d2c10-6a55-4b6e-9d0e-1c2b3a4d5e6f";alg="ecdsa-p256-sha256"
+                 */
+                "Signature-Input": components["parameters"]["SignatureInput"];
+                /**
+                 * @description Signature ECDSA P-256 (`r ‖ s`, 64 octets) du terminal, libellé `dev` ; profil `deviceSignature`.
+                 * @example dev=:l0ZLDkpZDOz58wdBIAxR/JjJVNndy47EtbZxcSvK5T/3rZUvojnTbojLpcXq3k+myvFhnNCuD8vTDlrRu6FlCQ==:
+                 */
+                Signature: components["parameters"]["Signature"];
+                /**
+                 * @description Empreinte du corps (RFC 9530), `sha-256` seul, sur les octets bruts du corps ; présente même pour un corps
+                 *     vide. Composant signé `"content-digest"`.
+                 * @example sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:
+                 */
+                "Content-Digest": components["parameters"]["ContentDigest"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Vendeur d'un commerçant ; hors du périmètre de la personne ou d'un autre prestataire → `404`. */
+                vendor_id: components["parameters"]["VendorId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorPinSelfChange"];
+            };
+        };
+        responses: {
+            /** @description PIN changé. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `VENDOR_PIN_INVALID`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    unlockVendor: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Jeton d'approbation sur place (guichet, ADR-74, SPECIFICATION §3.2). La seconde personne saisit son code
+                 *     personnel sur le même terminal ; le serveur d'identité (OIDC, authentification renforcée) délivre un JWT
+                 *     signé, valable 5 min, à usage unique (`jti` mémorisé jusqu'à l'expiration), lié à l'action :
+                 *     `sub` = valideur, `act` = operationId, `act_hash` = SHA-256 (hex) de la requête canonique
+                 *     (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
+                 *     Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
+                 *     rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
+                 *     l'exige (au-delà de `event.cash_refund_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+                 *     (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
+                 *     nécessité, il est vérifié puis consommé de la même façon.
+                 */
+                "X-Approval-Token"?: components["parameters"]["ApprovalToken"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Vendeur d'un commerçant ; hors du périmètre de la personne ou d'un autre prestataire → `404`. */
+                vendor_id: components["parameters"]["VendorId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vendeur débloqué. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vendor"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    unlockCashier: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Jeton d'approbation sur place (guichet, ADR-74, SPECIFICATION §3.2). La seconde personne saisit son code
+                 *     personnel sur le même terminal ; le serveur d'identité (OIDC, authentification renforcée) délivre un JWT
+                 *     signé, valable 5 min, à usage unique (`jti` mémorisé jusqu'à l'expiration), lié à l'action :
+                 *     `sub` = valideur, `act` = operationId, `act_hash` = SHA-256 (hex) de la requête canonique
+                 *     (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
+                 *     Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
+                 *     rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
+                 *     l'exige (au-delà de `event.cash_refund_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+                 *     (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
+                 *     nécessité, il est vérifié puis consommé de la même façon.
+                 */
+                "X-Approval-Token"?: components["parameters"]["ApprovalToken"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifiant de la personne qui a le rôle `CASHIER` ou `SUPERVISOR` (celui de `DeviceConfig.cashiers`). */
+                cashier_id: components["parameters"]["CashierId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Caissier débloqué. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getMyProfile: {

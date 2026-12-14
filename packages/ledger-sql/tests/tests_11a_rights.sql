@@ -41,6 +41,9 @@ INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
 VALUES (pg_temp.id('11e001'), pg_temp.id('11a001'), 'https://idp.test', 's11a1', 'u@test', 'Personne A');
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
 VALUES (pg_temp.id('11e001'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('11a001'), NULL);
+-- Mission E : seul le MERCHANT_ADMIN du commerçant crée un vendeur (l'OPERATOR_ADMIN a perdu ce droit).
+INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
+VALUES (pg_temp.id('11e001'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('11b101'), NULL);
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, status)
 VALUES (pg_temp.id('11aa01'), pg_temp.id('11a001'), 'POS', 'KEYPAD_TPE', pg_temp.id('11d001'),
         pg_temp.id('11f101'), 'P11-AA01', 'ACTIVE');

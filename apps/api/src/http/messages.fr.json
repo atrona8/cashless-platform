@@ -422,5 +422,17 @@
   "PHONE_UNAVAILABLE": {
     "title": "Numéro indisponible",
     "detail": "Ce numéro ne peut pas être utilisé."
+  },
+  "STAFF_PIN_INVALID": {
+    "title": "Connexion refusée",
+    "detail": "La connexion a été refusée. Vérifiez votre code personnel ou demandez de l'aide à un responsable."
+  },
+  "ACTIVATION_CODE_INVALID": {
+    "title": "Code d'activation refusé",
+    "detail": "Ce code d'activation n'est pas valable. Demandez-en un nouveau à un responsable."
+  },
+  "USER_HAS_OTHER_MANAGERS": {
+    "title": "Désactivation refusée",
+    "detail": "Cette personne ne peut pas être désactivée par vous. Adressez-vous à l'administrateur du prestataire."
   }
 }
