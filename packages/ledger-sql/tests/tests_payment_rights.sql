@@ -160,7 +160,7 @@ SELECT is(pg_temp.cols('cashless_app', t, 'SELECT'), e::text[],
   'cashless_app : colonnes lisibles de ' || t || ', liste exacte')
   FROM (VALUES
     ('vendor', '{created_at,created_by,display_name,id,merchant_id,operator_id,status,updated_at}'),
-    ('vendor_public', '{display_name,id,locked,merchant_id,operator_id,status}'),
+    ('vendor_public', '{display_name,id,locked,merchant_id,operator_id,pin_set,status}'),
     ('vendor_session', '{closed_at,closed_reason,device_id,expires_at,id,opened_at,operator_id,'
                        || 'vendor_id}'),
     ('vendor_pin_check', '{created_at,device_id,expires_at,id,operator_id,used_at,vendor_id}'),
