@@ -1,7 +1,7 @@
 {
-  "event_count": 67,
-  "last_event_id": "01M9T2EDY5HWGJGJ0KZKEW0NEP",
-  "materialized_at": "2026-12-14T10:44:16.965343+00:00",
+  "event_count": 68,
+  "last_event_id": "01M9T2N3894JWFHWRD6BJ8C0K2",
+  "materialized_at": "2026-12-14T10:47:55.402305+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -14,8 +14,8 @@
     "done": 0,
     "for_review": 1,
     "in_progress": 1,
-    "in_review": 2,
-    "planned": 4
+    "in_review": 1,
+    "planned": 5
   },
   "work_packages": {
     "WP01": {
@@ -229,17 +229,23 @@
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
-      "force_count": 0,
+      "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01M9T2EDY5HWGJGJ0KZKEW0NEP",
-      "last_transition_at": "2026-12-14T10:44:16.965343+00:00",
+      "lane": "planned",
+      "last_event_id": "01M9T2N3894JWFHWRD6BJ8C0K2",
+      "last_transition_at": "2026-12-14T10:47:55.402305+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "- 2026-12-14T10:22:04Z – claude – shell_pid=18697 – Bloqué après T035 : aucune lecture de staff_mirror_account.kc_subject pour cashless_app (0129/post-roles), nécessaire à setPin/clearPin ; voir compte rendu",
         "ADR-365 (staff_mirror_subject, NULL = pas de compte) et ADR-366 (SMS/EMAIL -> 409 avant émission). Hors carte : test/unit/architecture.spec.ts (liste figée OP-N151, 1 ligne). Tests changés exprès : cashier-access.spec (superviseur n'est plus 404, E9). Lacune E9 : cashier_activation_code_issue (0120) refuse SUPERVISOR (CL041) : à lever dans une migration. Mutations vérifiées : timingSafeEqual, assertStrongPin avant essai, révocation des sessions, garde IN_PERSON, pin-rules, clés HMAC."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP07-caissier-activation/review-cycle-1.md",
+        "reference": "review-cycle://personnel-droits-01M9R1ES/WP07-caissier-activation/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "changes_requested"
+      },
       "role": "reviewer",
       "shell_pid": 58388,
       "shell_pid_created_at": "1797245046.03445",
