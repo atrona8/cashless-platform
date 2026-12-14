@@ -214,4 +214,46 @@ describe('Déblocage du vendeur (WP09)', () => {
     expect((await state(id)).locked).toBe(true);
     expect((await state(other)).locked).toBe(true);
   });
+
+  it('terminal SANS session de vendeur (ADR-367) : 200, usage inséré avec le terminal et une session NULL ; jeton d’un autre terminal refusé', async () => {
+    const t = await v.enrolled();
+    const other = await v.enrolled();
+    expect(
+      await ownerRows('SELECT 1 FROM vendor_session WHERE device_id = $1', [t.deviceId]),
+    ).toEqual([]);
+    const id = await locked();
+    const foreign = await locked();
+    const wrongAct = await locked();
+    const token = await approval(t, supervisor, id);
+    // Jeton émis à `other`, présenté par `t` : refusé (liaison au terminal).
+    const stolen = await approval(other, supervisor, foreign);
+    const refusedTerminal = await termUnlock(t, foreign, stolen);
+    expect([refusedTerminal.status, refusedTerminal.body.code]).toEqual([403, 'APPROVAL_INVALID']);
+    // Jeton d'une autre action : refusé.
+    const refusedAct = await termUnlock(
+      t,
+      wrongAct,
+      await approval(t, supervisor, wrongAct, 'reversePayment'),
+    );
+    expect([refusedAct.status, refusedAct.body.code]).toEqual([403, 'APPROVAL_INVALID']);
+    const before = await state(id);
+    const ok = await termUnlock(t, id, token);
+    expect(ok.status).toBe(200);
+    expect(await state(id)).toEqual({
+      pin_hash: before.pin_hash,
+      failed_attempts: 0,
+      locked: false,
+    });
+    const uses = await ownerRows<{
+      caller_device_id: string;
+      caller_vendor_session_id: string | null;
+    }>(
+      `SELECT caller_device_id, caller_vendor_session_id FROM approval_token_use
+        WHERE operation_id = 'unlockVendor' AND target_id = $1`,
+      [id],
+    );
+    expect(uses).toEqual([{ caller_device_id: t.deviceId, caller_vendor_session_id: null }]);
+    expect((await state(foreign)).locked).toBe(true);
+    expect((await state(wrongAct)).locked).toBe(true);
+  });
 });

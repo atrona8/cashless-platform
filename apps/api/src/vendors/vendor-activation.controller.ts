@@ -151,10 +151,9 @@ export class VendorActivationController {
       // Sans jeton : refus nommé, enregistré avec la clé ; jeton refusé : son erreur ; sinon consommé ici.
       if (deviceOnsiteState(req).kind === 'none')
         throw new ProblemException('APPROVAL_REQUIRED', { status: 403 });
-      const session = await this.activation.openSession(client, device);
-      if (!session) throw new ProblemException('VENDOR_SESSION_INVALID');
+      // Aucune session de vendeur exigée (ADR-367) : le terminal seul est enregistré comme appelant.
       const approverId = await consumeDeviceOnsiteApproval(client, req, this.audit, {
-        vendorSessionId: session.id,
+        vendorSessionId: null,
         targetId: vendorId,
       });
       return this.activation.unlock(

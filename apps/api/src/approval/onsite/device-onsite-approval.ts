@@ -140,7 +140,7 @@ export async function consumeDeviceOnsiteApproval(
   client: TxClient,
   req: Request,
   audit: AuditService,
-  target: { vendorSessionId: string; targetId: string },
+  target: { vendorSessionId: string | null; targetId: string },
 ): Promise<string> {
   const state = deviceOnsiteState(req);
   if (state.kind === 'refused') throw state.error;

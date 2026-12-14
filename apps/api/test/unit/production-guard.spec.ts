@@ -1,4 +1,5 @@
 // Aucun faux en production (règle du porteur du 13/10/2026, NFR-010) : un test par faux.
+import { TEST_VENDOR_CODE_HMAC_KEY, vendorCodeKey } from '../../src/vendors/vendor-codes';
 import { APP_CONFIG, loadConfig, type ExternalModes } from '../../src/config/config';
 import { CustomerAccessTokens } from '../../src/customer-identity/customer-access-token';
 import { createCustomerIdentity } from '../../src/customer-identity/customer-identity.module';
@@ -762,4 +763,27 @@ describe('mission 12b-2 : device-ca et device-token-signer, garde de production 
       new FakeKms(),
     );
   }
+
+  describe('VENDOR_CODE_HMAC_KEY : clé des codes d’activation des vendeurs (mission E, WP09)', () => {
+    const good = 'cd'.repeat(32);
+    it('production : absente, courte, de test ou égale à une autre clé HMAC → démarrage refusé', () => {
+      expect(() => vendorCodeKey({}, true)).toThrow(/VENDOR_CODE_HMAC_KEY manquant/);
+      expect(() => vendorCodeKey({ VENDOR_CODE_HMAC_KEY: 'ab'.repeat(8) }, true)).toThrow(
+        /32 octets/,
+      );
+      expect(() =>
+        vendorCodeKey({ VENDOR_CODE_HMAC_KEY: TEST_VENDOR_CODE_HMAC_KEY.toString('hex') }, true),
+      ).toThrow(/test refusé/);
+      expect(() =>
+        vendorCodeKey({ VENDOR_CODE_HMAC_KEY: good, CASHIER_CODE_HMAC_KEY: good }, true),
+      ).toThrow(/doit différer de CASHIER_CODE_HMAC_KEY/);
+      expect(() =>
+        vendorCodeKey({ VENDOR_CODE_HMAC_KEY: good, IDEMPOTENCY_HMAC_KEY: good }, true),
+      ).toThrow(/doit différer/);
+      expect(vendorCodeKey({ VENDOR_CODE_HMAC_KEY: good }, true).length).toBe(32);
+    });
+    it('hors production : la clé de test sert par défaut', () => {
+      expect(vendorCodeKey({}, false).equals(TEST_VENDOR_CODE_HMAC_KEY)).toBe(true);
+    });
+  });
 });

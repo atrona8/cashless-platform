@@ -107,4 +107,51 @@ describe('Mode du PIN des vendeurs (WP09)', () => {
     expect(res.status).toBe(201);
     expect(res.body.pin).toMatch(/^[0-9]{6}$/);
   });
+
+  it('SELF_CHOSEN : réinitialisation — code émis, blocage levé, sessions fermées, ancien PIN refusé, activation possible', async () => {
+    // posA est en SELF_CHOSEN (réglage posé plus haut). Vendeur créé puis activé avec un PIN choisi.
+    const created = await create(v.merchantAdminA.token, v.posA.merchantId);
+    expect(created.status).toBe(201);
+    const id = created.body.vendor_id as string;
+    const t = await v.enrolled();
+    const first = '735194';
+    expect(
+      (
+        await v.post(t, `/vendors/${id}/activate`, {
+          code: created.body.activation_code,
+          pin: first,
+        })
+      ).status,
+    ).toBe(204);
+    expect((await v.post(t, '/vendor-sessions', { vendor_id: id, pin: first })).status).toBe(201);
+    await withOwner((db) =>
+      db.query('UPDATE vendor SET failed_attempts = 5, locked_at = now() WHERE id = $1', [id]),
+    );
+    const reset = await request(v.app.getHttpServer())
+      .post(`/v1/vendors/${id}/pin`)
+      .set('Authorization', `Bearer ${v.merchantAdminA.token}`)
+      .set('Idempotency-Key', randomUUID())
+      .send({});
+    expect(reset.status).toBe(200);
+    expect(reset.body).not.toHaveProperty('pin');
+    expect(reset.body.locked).toBe(false);
+    const code = reset.body.activation_code as string;
+    expect(code).toMatch(/^[0-9]{8}$/);
+    const [row] = await ownerRows<{ pin_hash: string | null; failed_attempts: number }>(
+      'SELECT pin_hash, failed_attempts FROM vendor WHERE id = $1',
+      [id],
+    );
+    expect(row).toEqual({ pin_hash: null, failed_attempts: 0 });
+    const sessions = await ownerRows<{ closed_reason: string | null }>(
+      'SELECT closed_reason FROM vendor_session WHERE vendor_id = $1',
+      [id],
+    );
+    expect(sessions.map((s) => s.closed_reason)).toEqual(['PIN_CHANGED']);
+    // Ancien PIN refusé (plus d'empreinte), puis activation avec le nouveau code et un nouveau PIN.
+    expect((await v.post(t, '/vendor-sessions', { vendor_id: id, pin: first })).status).toBe(401);
+    const next = '286405';
+    expect((await v.post(t, `/vendors/${id}/activate`, { code, pin: next })).status).toBe(204);
+    expect((await v.post(t, '/vendor-sessions', { vendor_id: id, pin: first })).status).toBe(401);
+    expect((await v.post(t, '/vendor-sessions', { vendor_id: id, pin: next })).status).toBe(201);
+  });
 });
