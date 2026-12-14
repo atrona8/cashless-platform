@@ -174,3 +174,10 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   `cashless`. **WP08, WP10, WP11** : vérifier l'émetteur **et** le JWKS du royaume des terminaux (jamais l'audience
   seule) ; test de borne : un jeton du royaume `cashless` à même audience est refusé partout où un jeton du royaume des
   terminaux est attendu, et inversement.
+- **WP03, refus 1** (14/12/2026) : `staff_unlock` et `vendor_unlock` acceptent le `SUPERVISOR` (interfaces.md §1.1).
+  Caissier : `SUPERVISOR` actif de l'événement d'un rôle `CASHIER` actif de la cible. Vendeur (décision du porteur,
+  ADR-363, OP-N337) : `SUPERVISOR` actif d'un événement non clos de l'organisateur parent du commerçant du vendeur.
+  Toujours même prestataire, jamais la personne bloquée. `staff_mirror_mark_synced` gardée (ADR-364, OP-N338).
+  **WP07/WP08** : prouver en Jest la concurrence de 20 essais de PIN (la base ne la prouve qu'en série).
+  **WP08/WP10** : `approval_token_grant_check` ne reçoit pas le terminal : comparer le `device_id` du jeton.
+

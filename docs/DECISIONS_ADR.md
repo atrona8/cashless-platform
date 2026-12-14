@@ -6888,3 +6888,31 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Options écartées.** SPI Java maison dans Keycloak ; processus signeur séparé.
 - **Levée.** Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité.
 - **Report.** `POINTS_OUVERTS.md` (OP-N335), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-363 — Mission E : déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (relecture 1 de WP03) ; écart de sécurité consigné : OP-N337.
+- **Contexte.** `interfaces.md` §1.1 donne `unlockVendor` au « `SUPERVISOR` de l'événement du vendeur ». La base n'a
+  aucun lien vendeur → événement : seulement vendeur → commerçant → organisateur parent (`party.parent_id`).
+- **Décision.** `vendor_unlock` accepte un `SUPERVISOR` actif, portée `EVENT`, d'un événement non clos de
+  l'organisateur parent du commerçant du vendeur, du même prestataire, jamais la personne du vendeur ; revérifié en
+  base. `staff_unlock` accepte un `SUPERVISOR` actif de l'événement d'un rôle `CASHIER` actif de la cible.
+- **Risque.** Un superviseur d'un événement peut débloquer un vendeur qui travaille sur un autre événement du même
+  organisateur (débloquer ne change pas le PIN ; chaque déblocage est audité).
+- **Option écartée.** Restreindre aux vendeurs ayant une session ou un essai sur un terminal de l'événement.
+- **Bornes et tests.** pgTAP : `SUPERVISOR` d'un autre organisateur, d'un autre prestataire, d'un événement clos, ou
+  personne bloquée elle-même → refus.
+- **Levée.** Mission à fixer par le porteur ; condition : lien commerçant → événement en base.
+- **Report.** `POINTS_OUVERTS.md` (OP-N337), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-364 — Mission E : `staff_mirror_mark_synced` ajoutée hors de la liste fermée E12
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (relecture 1 de WP03) ; consignée : OP-N338.
+- **Contexte.** Le rapprochement des miroirs Keycloak doit noter l'état réellement appliqué ; `interfaces.md` E12 ne
+  prévoyait pas de fonction pour cela.
+- **Décision.** `staff_mirror_mark_synced` (DEFINER) ne pose que `synced_enabled` et `synced_at` ; EXECUTE à
+  `cashless_maint` seul, sans contrôle de prestataire, comme `staff_mirror_reconcile`.
+- **Risque.** Droit ajouté ; un compte `cashless_maint` compromis peut faire croire un miroir synchronisé.
+- **Bornes et tests.** `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
+- **Levée.** Aucune prévue (fonction de maintenance).
+- **Report.** `POINTS_OUVERTS.md` (OP-N338), `PROMPTS-A-ENVOYER.md` (mission E).
