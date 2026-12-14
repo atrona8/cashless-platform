@@ -190,3 +190,8 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   accepte aussi un `SUPERVISOR` (E9, commit feed2069d) ; `approval_token_grant_check` prend un 4e argument
   `p_device uuid` (commit dea58f17a, ADR-362) : un appelant **terminal** passe toujours son `device_id` (jamais NULL),
   NULL seulement pour un appelant personne. **WP08, WP09** : relancer `merge-deps.sh` pour les recevoir.
+- **WP11 approuvé** (14/12/2026). **WP14** : (1) banc e2e `apps/gateway/test/support/two-process-bench.ts` et `sc-001`
+  à adapter (déjà rouges avant E : `edge-admin register` → CL070, ADR-304) : `seedIdentityKey` en
+  `ON CONFLICT (issuer, kid)`, `GATEWAY_TERMINAL_IDENTITY_ISSUER`, jeton du royaume des terminaux lié à une session ;
+  fichiers hors des `owned_files`, à ajouter à la carte de WP14. (2) Test qui tue un repli
+  `terminalIdentityIssuer ?? identityIssuer` dans la passerelle (mutation survivante, inoffensive aujourd'hui).
