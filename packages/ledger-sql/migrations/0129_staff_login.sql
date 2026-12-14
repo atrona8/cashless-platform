@@ -871,7 +871,10 @@ REVOKE ALL ON FUNCTION approval_token_grant_create(text, uuid, uuid, uuid, text,
 -- pas expirée, act et act_hash sont ceux de la requête, la ligne d'usage porte la même opération et
 -- le même valideur, et le rôle SUPERVISOR du valideur est encore actif sur l'événement du terminal.
 -- Tout écart : CL091, même message. Rend le valideur.
-CREATE FUNCTION approval_token_grant_check(p_jti text, p_act text, p_act_hash text) RETURNS uuid
+-- p_device (ADR-362, borne ajoutée le 14/12/2026) : terminal appelant ; s'il est fourni, il doit
+-- être celui de la liaison. NULL : appelant personne (aucun terminal), sans borne de terminal.
+CREATE FUNCTION approval_token_grant_check(p_jti text, p_act text, p_act_hash text,
+                                           p_device uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_op uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
@@ -881,6 +884,7 @@ BEGIN
   SELECT * INTO g FROM approval_token_grant a WHERE a.jti = p_jti AND a.operator_id = v_op;
   IF p_jti IS NULL OR p_act IS NULL OR p_act_hash IS NULL OR NOT FOUND
      OR g.expires_at <= clock_timestamp() OR g.act <> p_act OR g.act_hash <> p_act_hash
+     OR (p_device IS NOT NULL AND g.device_id <> p_device)
      OR NOT EXISTS (SELECT 1 FROM approval_token_use t
                      WHERE t.jti = g.jti AND t.operator_id = v_op AND t.operation_id = g.act
                        AND t.approver_id = g.approver_id)
@@ -889,4 +893,4 @@ BEGIN
   END IF;
   RETURN g.approver_id;
 END $$;
-REVOKE ALL ON FUNCTION approval_token_grant_check(text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION approval_token_grant_check(text, text, text, uuid) FROM PUBLIC;

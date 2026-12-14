@@ -816,46 +816,52 @@ SELECT is(pg_temp.code(format($$SELECT approval_token_grant_create('g12', %L, %L
 SELECT is(pg_temp.grant_('g13', 'sup2', 'd1', NULL, 'closeEvent', 'corps-13', '3 minutes'), NULL,
   'appelant NULL permis (aucune personne connectée sur le terminal)');
 -- Vérification.
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091',
   'avant l''insertion dans approval_token_use : CL091 (la vérification suit l''usage unique)');
 SELECT pg_temp.use_('g1', 'closeEvent', 'sup', 'cas2');
-SELECT is(approval_token_grant_check('g1', 'closeEvent', pg_temp.hh('corps-1')),
+SELECT is(approval_token_grant_check('g1', 'closeEvent', pg_temp.hh('corps-1'), NULL),
   pg_temp.id('sup'), 'liaison valide : le valideur est rendu');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L)$$,
+SELECT is(approval_token_grant_check('g1', 'closeEvent', pg_temp.hh('corps-1'), pg_temp.id('d1')),
+  pg_temp.id('sup'), 'terminal appelant = terminal de la liaison : valide');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, %L)$$,
+  pg_temp.hh('corps-1'), pg_temp.id('d2'))), 'CL091',
+  'autre terminal que celui de la liaison : CL091 (ADR-362, borne du terminal)');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L, NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091', 'autre action : CL091');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('autre-corps'))), 'CL091', 'autre corps : CL091');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('inconnu', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('inconnu', 'closeEvent', %L,
+  NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091', 'jeton sans liaison : CL091');
-SELECT is(pg_temp.code($$SELECT approval_token_grant_check('g1', NULL, NULL)$$), 'CL091',
+SELECT is(pg_temp.code($$SELECT approval_token_grant_check('g1', NULL, NULL, NULL)$$), 'CL091',
   'paramètres absents : CL091');
-SELECT is(pg_temp.msg(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L)$$,
+SELECT is(pg_temp.msg(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L, NULL)$$,
   pg_temp.hh('corps-1'))), pg_temp.msg(format($$SELECT approval_token_grant_check('inconnu',
-  'closeEvent', %L)$$, pg_temp.hh('corps-1'))), 'même message pour toutes les causes');
+  'closeEvent', %L, NULL)$$, pg_temp.hh('corps-1'))), 'même message pour toutes les causes');
 -- Ligne d'usage d'une autre opération, ou d'un autre valideur.
 SELECT pg_temp.grant_('g14', 'sup2', 'd1', 'cas2', 'closeEvent', 'corps-14', '3 minutes');
 SELECT pg_temp.use_('g14', 'refundSale', 'sup2', 'cas2');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g14', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g14', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-14'))), 'CL091', 'approval_token_use.operation_id différent de act : CL091');
 -- Rôle du valideur retiré avant l'usage : revérifié.
 SELECT pg_temp.grant_('g15', 'sup2', 'd1', 'cas2', 'closeEvent', 'corps-15', '3 minutes');
 SELECT pg_temp.use_('g15', 'closeEvent', 'sup2', 'cas2');
-SELECT is(approval_token_grant_check('g15', 'closeEvent', pg_temp.hh('corps-15')),
+SELECT is(approval_token_grant_check('g15', 'closeEvent', pg_temp.hh('corps-15'), NULL),
   pg_temp.id('sup2'), 'avant le retrait : valide');
 UPDATE role_assignment SET revoked_at = now(), revoked_by = pg_temp.id('og')
  WHERE user_id = pg_temp.id('sup2') AND role = 'SUPERVISOR';
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g15', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g15', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-15'))), 'CL091', 'rôle SUPERVISOR retiré : la liaison n''est plus acceptée');
 -- Expiration.
 SELECT pg_temp.grant_('g16', 'sup', 'd1', 'cas2', 'closeEvent', 'corps-16', '1 second');
 SELECT pg_temp.use_('g16', 'closeEvent', 'sup', 'cas2');
 SELECT pg_sleep(1.3);
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g16', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g16', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-16'))), 'CL091', 'liaison expirée : CL091');
 -- Autre prestataire.
 SELECT pg_temp.b();
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091', 'sous le prestataire B : la liaison de A est invisible');
 SELECT pg_temp.a();
 -- Ajout seul.

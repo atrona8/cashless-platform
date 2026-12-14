@@ -168,7 +168,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'staff_session_open(text,uuid,uuid,timestamp with time zone)',
   'staff_session_check(text,uuid)', 'staff_session_revoke_user(uuid,text)',
   'approval_token_grant_create(text,uuid,uuid,uuid,text,text,timestamp with time zone)',
-  'approval_token_grant_check(text,text,text)',
+  'approval_token_grant_check(text,text,text,uuid)',
   'card_topups_today(uuid,text,timestamptz)', 'wallet_card_count(uuid,text)',
   -- contestations (0038)
   'record_chargeback(uuid,text,bigint,boolean)', 'attach_chargeback_tx(uuid,uuid)',
