@@ -217,3 +217,8 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
 - **Lane b, c34e73ba7** (14/12/2026) : `platform-admins-14k.spec.ts` rouge depuis `0128` (nettoyage du test hors de
   `user_reactivate`, refusé à raison par `app_user_reactivation_guard`) ; corrigé dans le test seul, la garde est
   intacte. Un nettoyage de test qui réactive une personne lève les deux gardes, ou appelle `user_reactivate`.
+- **WP09 approuvé** (14/12/2026). **WP14** : retirer de `vendor-pin.digester.ts` le contournement de l'empreinte
+  factice, devenu sans objet depuis b5ce7d497 ; le test du vendeur à activer (`401`, pas `500`) doit rester vert.
+  **WP13** : `createVendor` rend `pin` (mode `GENERATED`, une fois) **ou** `activation_code` et
+  `activation_expires_at` (`SELF_CHOSEN`) ; `setVendorPin` est sans corps et rend l'un ou l'autre de la même façon.
+  Ces secrets ne s'affichent qu'une fois, jamais dans une URL, un journal ou un état persistant du navigateur.
