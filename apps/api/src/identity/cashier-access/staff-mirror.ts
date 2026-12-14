@@ -1,5 +1,7 @@
-// Compte miroir du personnel de terrain dans le royaume `cashless-terminal` (mission E, WP07 ; R-15, ADR-365).
-// Le sujet Keycloak ne se lit que par `staff_mirror_subject` (NULL = pas de compte, jamais une réponse distincte).
+// Compte miroir du personnel de terrain dans le royaume `cashless-terminal` (mission E, WP07 ;
+// R-15, ADR-365).
+// Le sujet Keycloak ne se lit que par `staff_mirror_subject` (NULL = pas de compte, jamais une
+// réponse distincte).
 // Identifiant de connexion du miroir = `app_user.id` : ni e-mail ni nom. Aucun PIN ici.
 import { Inject, Injectable } from '@nestjs/common';
 import type { TxClient } from '../../db/tenant-tx';
@@ -18,7 +20,8 @@ export class StaffMirror {
   }
 
   /**
-   * Sujet du miroir, créé au besoin (idempotent : un miroir existant n'est jamais recréé). `null` si le royaume
+   * Sujet du miroir, créé au besoin (idempotent : un miroir existant n'est jamais recréé). `null`
+   * si le royaume
    * est indisponible ou refuse : le miroir reste en attente (le rapprochement de WP05 le rattrape).
    */
   async ensure(client: TxClient, userId: string, pinSet: boolean): Promise<string | null> {

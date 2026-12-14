@@ -1,5 +1,7 @@
-// `POST /cashiers/{cashier_id}/activate` (`activateCashier`, mission E, WP07 ; récit 5, FR-009, FR-010, NFR-001,
-// NFR-002) et renvoi de l'accès (`resendCashierAccess`, E9, ADR-365, ADR-366). Terminal de guichet réel (trois
+// `POST /cashiers/{cashier_id}/activate` (`activateCashier`, mission E, WP07 ; récit 5, FR-009,
+// FR-010, NFR-001,
+// NFR-002) et renvoi de l'accès (`resendCashierAccess`, E9, ADR-365, ADR-366). Terminal de guichet
+// réel (trois
 // preuves, HTTPS) ; royaume des terminaux : le faux (`FakeTerminalIdentity`), jamais un Keycloak.
 import { randomUUID } from 'node:crypto';
 import 'reflect-metadata';
@@ -7,10 +9,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import {
-  cashierCodeHash,
-  TEST_CASHIER_CODE_HMAC_KEY,
-} from '../../../src/identity/cashier-access/cashier-code';
 import { FakeDeviceCa } from '../../../src/device-ca/fake-device-ca';
 import { DeviceTokenService } from '../../../src/device-tokens/device-token.service';
 import {
@@ -87,7 +85,8 @@ describe('Activation du caissier (WP07)', () => {
     await withOwner(async (db) => {
       const organizer = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, 'ORGANIZER', $2, 'Organisateur W7', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
+         VALUES ($1, 'ORGANIZER', $2, 'Organisateur W7', 'SN')`,
         [organizer, w.ops.a],
       );
       otherOrganizerAdmin = await w.idp.createPerson(db, {
@@ -128,7 +127,7 @@ describe('Activation du caissier (WP07)', () => {
     await api?.close();
   });
 
-  it('code bon : 204, PIN posé chez le royaume, code consommé, miroir pin_set, audit sans secret', async () => {
+  it('code bon : 204, PIN posé, code consommé, miroir pin_set, audit sans secret', async () => {
     const { userId, code: c } = await issued();
     const m0 = await mirror(userId);
     expect(m0?.pin_set).toBe(false);
@@ -145,7 +144,8 @@ describe('Activation du caissier (WP07)', () => {
     // Ni code ni PIN dans l'audit, l'idempotence, les journaux.
     const audit = await ownerRows<{ n: string }>(
       `SELECT count(*)::text AS n FROM audit_log WHERE operator_id = $1
-          AND (coalesce(before::text,'') || coalesce(after::text,'') || coalesce(object_id,'') || coalesce(origin,''))
+          AND (coalesce(before::text,'') || coalesce(after::text,'') || coalesce(object_id,'')
+               || coalesce(origin,''))
               LIKE ANY ($2)`,
       [w.ops.a, [`%${c}%`, `%${PIN}%`]],
     );
@@ -170,33 +170,46 @@ describe('Activation du caissier (WP07)', () => {
     expect((await activate(userId, { code: c, pin: '271828' })).status).toBe(401);
   });
 
-  it('un superviseur s’active de même (E9) et un code fait pour un autre ne vaut pas', async () => {
-    // Amorçage : `cashier_activation_code_issue` (0120) ne sert que le rôle CASHIER ; le code du superviseur est posé
-    // par le propriétaire de la base (lacune d'E9 signalée à l'orchestrateur, hors des fichiers de WP07).
-    const sup = await person('SUPERVISOR');
-    const supCode = '48151623';
-    await ownerRows(
-      `INSERT INTO cashier_activation_code (operator_id, user_id, code_hmac, expires_at, created_by)
-       VALUES ($1, $2, $3, clock_timestamp() + interval '72 hours', $4)`,
-      [
-        w.ops.a,
-        sup.userId,
-        cashierCodeHash(sup.userId, supCode, TEST_CASHIER_CODE_HMAC_KEY),
-        w.organizerAdminA.userId,
-      ],
+  it('superviseur : code émis, miroir, activation, le renvoi retire le PIN', async () => {
+    const sup = await issued('SUPERVISOR');
+    const other = await issued();
+    const m0 = (await mirror(sup.userId))!;
+    expect(m0.pin_set).toBe(false);
+    expect((await activate(other.userId, { code: sup.code, pin: PIN })).status).toBe(401);
+    expect((await activate(sup.userId, { code: sup.code, pin: PIN })).status).toBe(204);
+    expect(identity.accounts.get(m0.kc_subject)?.pin).toBe(PIN);
+    expect((await mirror(sup.userId))?.pin_set).toBe(true);
+    const { rows } = await withOwner((db) =>
+      db.query<{ id: string }>(
+        `INSERT INTO staff_session (jti, operator_id, user_id, device_id, expires_at)
+         VALUES ($1, $2, $3, $4, clock_timestamp() + interval '1 hour') RETURNING id`,
+        [`jti-${randomUUID()}`, w.ops.a, sup.userId, desk.deviceId],
+      ),
     );
-    await withOwner(async (db) => {
-      await db.query("SELECT set_config('app.operator_id', $1, false)", [w.ops.a]);
-      const { subject } = await identity.createMirror(sup.userId);
-      await db.query('SELECT staff_mirror_upsert($1::uuid, $2, true, false)', [
-        sup.userId,
-        subject,
+    expect((await issue(sup.userId)).status).toBe(201);
+    expect(identity.accounts.get(m0.kc_subject)?.pin).toBeNull();
+    expect((await mirror(sup.userId))?.pin_set).toBe(false);
+    const session = await ownerRows<{ revoked_reason: string | null }>(
+      'SELECT revoked_reason FROM staff_session WHERE id = $1',
+      [rows[0]!.id],
+    );
+    expect(session[0]!.revoked_reason).toBe('ACCESS_RESENT');
+  });
+
+  it('deux activations concurrentes, bon code : une réussit, son PIN reste valide', async () => {
+    for (let round = 0; round < 3; round += 1) {
+      const { userId, code: c } = await issued();
+      const [r1, r2] = await Promise.all([
+        activate(userId, { code: c, pin: '314159' }),
+        activate(userId, { code: c, pin: '271828' }),
       ]);
-    });
-    const a = { userId: sup.userId, code: supCode };
-    const b = await issued();
-    expect((await activate(b.userId, { code: a.code, pin: PIN })).status).toBe(401);
-    expect((await activate(a.userId, { code: a.code, pin: PIN })).status).toBe(204);
+      expect([r1.status, r2.status].sort()).toEqual([204, 401]);
+      const winnerPin = r1.status === 204 ? '314159' : '271828';
+      const m = (await mirror(userId))!;
+      expect(m.pin_set).toBe(true);
+      expect(identity.accounts.get(m.kc_subject)?.pin).toBe(winnerPin);
+      expect((await code(userId)).used_at).not.toBeNull();
+    }
   });
 
   it('5 codes faux puis le bon : 401 au 6e (code épuisé), PIN jamais posé', async () => {
@@ -235,7 +248,7 @@ describe('Activation du caissier (WP07)', () => {
     expect((await code(userId)).attempts).toBe(0);
   });
 
-  it('refus uniforme : code faux, inconnu, caissier d’un autre événement, désactivé : même corps', async () => {
+  it('refus uniforme : code faux, inconnu, autre événement, désactivé : même corps', async () => {
     const { userId, code: c } = await issued();
     const other = await issue(otherOrganizerCashier.userId, otherOrganizerAdmin.token);
     expect(other.status).toBe(201);
@@ -258,7 +271,7 @@ describe('Activation du caissier (WP07)', () => {
     expect(cases[0]!.body.code).toBe('ACTIVATION_CODE_INVALID');
   });
 
-  it('20 essais parallèles : exactement 5 comptés, 0 dépassement, le bon code ne passe plus', async () => {
+  it('20 essais parallèles : 5 comptés, 0 dépassement, le bon code ne passe plus', async () => {
     const { userId, code: c } = await issued();
     const results = await Promise.all(
       Array.from({ length: 20 }, () => activate(userId, { code: WRONG, pin: PIN })),
@@ -271,7 +284,7 @@ describe('Activation du caissier (WP07)', () => {
     expect((await code(userId)).attempts).toBe(5);
   });
 
-  it('la comparaison d’empreintes est à temps constant et la recherche se fait par personne', () => {
+  it('comparaison d’empreintes à temps constant, recherche par personne', () => {
     const source = readFileSync(
       join(__dirname, '../../../src/identity/cashier-access/activate.service.ts'),
       'utf8',
@@ -281,7 +294,7 @@ describe('Activation du caissier (WP07)', () => {
     expect(source).not.toMatch(/WHERE[^;]*code_hmac\s*=/);
   });
 
-  it('NFR-001 : écart médian < 20 ms entre un code absent d’une personne connue et une personne inconnue', async () => {
+  it('NFR-001 : écart médian < 20 ms, code absent d’une personne connue ou inconnue', async () => {
     if (process.env.SKIP_LATENCY === '1') return;
     const p = await person();
     const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
@@ -395,7 +408,8 @@ describe('ADR-366 : seul IN_PERSON est servi', () => {
         )[0]!.kc_subject;
         identity.accounts.get(subject)!.pin = '314159';
         await ownerRows(
-          `INSERT INTO config_version (operator_id, scope_type, scope_id, version, valid_from, settings)
+          `INSERT INTO config_version
+             (operator_id, scope_type, scope_id, version, valid_from, settings)
            VALUES ($1, 'EVENT', $2, 0, clock_timestamp(), $3::jsonb)`,
           [w.ops.a, w.ids.eventA, JSON.stringify({ cashier_access_method: method })],
         );

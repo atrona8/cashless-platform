@@ -1,10 +1,15 @@
-// Activation du caissier ou du superviseur (`activateCashier`, mission E, WP07 ; FR-009, FR-010, NFR-001, NFR-002 ;
+// Activation du caissier ou du superviseur (`activateCashier`, mission E, WP07 ; FR-009, FR-010,
+// NFR-001, NFR-002 ;
 // interfaces.md §1.1, research R-26). Un seul appel : code d'activation et PIN. Ordre exact :
-//   forme, PIN trop simple (422, AVANT tout essai) ; essai compté en base et COMMITÉ avant la comparaison
-//   (`cashier_code_attempt`, verrou de ligne, CL087 au 6e) ; empreinte recalculée, comparée à temps constant ;
+//   forme, PIN trop simple (422, AVANT tout essai) ; essai compté en base et COMMITÉ avant la
+// comparaison
+//   (`cashier_code_attempt`, verrou de ligne, CL087 au 6e) ; empreinte recalculée, comparée à
+// temps constant ;
 //   pose du PIN chez le royaume des terminaux ; code consommé, miroir `pin_set`, audit.
-// Même corps `401 ACTIVATION_CODE_INVALID` pour tout refus ; le chemin d'un code absent fait le même travail
-// (empreinte factice, même requêtes). Ni code, ni empreinte, ni PIN dans un journal, l'audit ou une erreur.
+// Même corps `401 ACTIVATION_CODE_INVALID` pour tout refus ; le chemin d'un code absent fait le
+// même travail
+// (empreinte factice, même requêtes). Ni code, ni empreinte, ni PIN dans un journal, l'audit ou
+// une erreur.
 // A RELIRE PAR UNE PERSONNE (cryptographie, comptage des essais).
 import { timingSafeEqual } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
@@ -134,20 +139,21 @@ export class CashierActivationService {
       throw activationInvalid();
     }
 
-    // 3. Compte miroir (créé ici s'il manquait) puis PIN chez le royaume des terminaux (non temporaire).
+    // 3. Compte miroir (créé ici s'il manquait).
     const subject = await this.tenant.run(operatorId, (client) =>
       this.mirror.ensure(client, userId, false),
     );
     if (subject === null) throw new ProblemException('SERVICE_UNAVAILABLE');
-    try {
-      await this.identity.setPin(subject, input.pin);
-    } catch (error) {
-      // Le code reste ouvert, l'essai reste compté (R-26).
-      const unavailable = (error as { kind?: string }).kind === 'UNAVAILABLE';
-      throw unavailable ? new ProblemException('SERVICE_UNAVAILABLE') : activationInvalid();
-    }
 
-    // 4. Code consommé, miroir `pin_set`, audit : une seule transaction, réponse jamais conservée.
+    // 4. Une seule transaction : le code est consommé D'ABORD (verrou de ligne tenu jusqu'au
+    // COMMIT), puis le
+    //    PIN est posé. Deux activations concurrentes avec le bon code : la perdante échoue à la
+    // consommation
+    //    (CL087) AVANT de toucher au PIN, qui reste celui de la gagnante. Si la pose du PIN
+    // échoue, la
+    //    transaction est annulée : le code reste ouvert, l'essai reste compté (R-26). Réponse
+    // jamais conservée.
+    let pinSet = false;
     try {
       await tx.run(async (client) => {
         await client.query('SELECT cashier_code_consume($1::uuid, $2::uuid, $3::uuid)', [
@@ -155,6 +161,13 @@ export class CashierActivationService {
           attempt.codeId,
           userId,
         ]);
+        try {
+          await this.identity.setPin(subject, input.pin);
+        } catch (error) {
+          const unavailable = (error as { kind?: string }).kind === 'UNAVAILABLE';
+          throw unavailable ? new ProblemException('SERVICE_UNAVAILABLE') : activationInvalid();
+        }
+        pinSet = true;
         await client.query('SELECT staff_mirror_upsert($1::uuid, $2::text, true, true)', [
           userId,
           subject,
@@ -169,7 +182,9 @@ export class CashierActivationService {
         });
       });
     } catch (error) {
-      await this.identity.clearPin(subject).catch(() => undefined);
+      // Le PIN n'est retiré que s'il a été posé par CETTE requête et que la transaction a échoué
+      // après.
+      if (pinSet) await this.identity.clearPin(subject).catch(() => undefined);
       if (isCodeExhausted(error)) throw activationInvalid();
       throw error;
     }

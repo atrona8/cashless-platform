@@ -53,7 +53,7 @@ describe('pin-rules', () => {
 `);
   });
 
-  it('refuse 123456, les répétitions, les suites et la liste, en 422 PIN_TOO_WEAK sans écho', () => {
+  it('refuse 123456, répétitions, suites et liste : 422 PIN_TOO_WEAK sans écho', () => {
     for (const pin of [
       '123456',
       '000000',

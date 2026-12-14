@@ -1,11 +1,14 @@
-// Règles du PIN du personnel et des vendeurs (mission E, WP07 ; research R-19, interfaces.md §4.1) : source UNIQUE
-// (caissier, superviseur, vendeur). Module NEUTRE, comme `pin-pattern.ts` : ni argon2, ni secret, ni accès à la base.
+// Règles du PIN du personnel et des vendeurs (mission E, WP07 ; research R-19, interfaces.md §4.1)
+// : source UNIQUE
+// (caissier, superviseur, vendeur). Module NEUTRE, comme `pin-pattern.ts` : ni argon2, ni secret,
+// ni accès à la base.
 // Le PIN n'apparaît jamais dans un message d'erreur.
 import { randomInt } from 'node:crypto';
 import { ProblemException } from '../errors/problem';
 import { PIN_PATTERN } from './pin-pattern';
 
-/** Liste fermée des PIN refusés en plus des répétitions et des suites (instantané figé par `pin-rules.spec.ts`). */
+/** Liste fermée des PIN refusés en plus des répétitions et des suites (instantané figé par
+ * `pin-rules.spec.ts`). */
 export const WEAK_PINS: readonly string[] = [
   '123456',
   '654321',
@@ -51,7 +54,8 @@ export function isWeakPin(pin: string): boolean {
 }
 
 /**
- * Refuse un PIN trop simple (`422 PIN_TOO_WEAK`). La forme (six chiffres) se contrôle avant ; un PIN mal formé n'est
+ * Refuse un PIN trop simple (`422 PIN_TOO_WEAK`). La forme (six chiffres) se contrôle avant ; un
+ * PIN mal formé n'est
  * pas jugé ici et lève `VALIDATION_FAILED`, sans écho.
  */
 export function assertStrongPin(pin: string): void {

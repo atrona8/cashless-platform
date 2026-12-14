@@ -1,8 +1,13 @@
-// Émission du code d'activation d'un caissier (`resendCashierAccess`, mission 14m WP09 ; ORG-12, FR-016, NFR-006,
-// ADR-339). La base ne garde que l'empreinte HMAC (`cashier_activation_code_issue`, SECURITY DEFINER, qui annule le
-// code ouvert et revérifie l'auteur) ; le code n'existe que dans la réponse de la route `transient`. L'audit ne porte
-// ni le code ni l'empreinte. Mission E (WP07) : vaut pour un caissier ou un superviseur (E9) ; crée le compte miroir
-// au premier code ; retire le PIN (royaume des terminaux), ferme les sessions ; `IN_PERSON` seul (ADR-366 :
+// Émission du code d'activation d'un caissier (`resendCashierAccess`, mission 14m WP09 ; ORG-12,
+// FR-016, NFR-006,
+// ADR-339). La base ne garde que l'empreinte HMAC (`cashier_activation_code_issue`, SECURITY
+// DEFINER, qui annule le
+// code ouvert et revérifie l'auteur) ; le code n'existe que dans la réponse de la route
+// `transient`. L'audit ne porte
+// ni le code ni l'empreinte. Mission E (WP07) : vaut pour un caissier ou un superviseur (E9) ;
+// crée le compte miroir
+// au premier code ; retire le PIN (royaume des terminaux), ferme les sessions ; `IN_PERSON` seul
+// (ADR-366 :
 // `SMS` ou `EMAIL` → 409 avant toute émission ou retrait de PIN).
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../../audit/audit.service';
@@ -33,7 +38,8 @@ export class CashierAccessService {
 
   async issue(client: TxClient, actor: TenantActor, userId: string): Promise<IssuedCashierCode> {
     const organizers = scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER');
-    // Personne ayant un rôle CASHIER ou SUPERVISOR (E9) sur un événement (ou un organisateur) de ses organisateurs : sinon 404 neutre.
+    // Personne ayant un rôle CASHIER ou SUPERVISOR (E9) sur un événement (ou un organisateur) de
+    // ses organisateurs : sinon 404 neutre.
     const found = await client.query<{ status: string }>(
       `SELECT u.status
          FROM app_user u
@@ -58,7 +64,8 @@ export class CashierAccessService {
 
     await this.assertInPerson(client, userId, organizers);
 
-    // Retrait du PIN d'abord : si le royaume ne peut pas le retirer, rien n'est émis (l'ancien PIN resterait valable).
+    // Retrait du PIN d'abord : si le royaume ne peut pas le retirer, rien n'est émis (l'ancien PIN
+    // resterait valable).
     const subject = await this.mirror.subjectOf(client, userId);
     if (subject !== null) {
       try {
@@ -74,7 +81,8 @@ export class CashierAccessService {
       [userId, cashierCodeHash(userId, code, this.key), actor.principal.userId],
     );
     const expiresAt = rows[0]!.expires_at.toISOString();
-    // Miroir : créé au premier code (en attente si le royaume est indisponible, WP05 le rattrape) ; sinon `pin_set` retombe.
+    // Miroir : créé au premier code (en attente si le royaume est indisponible, WP05 le rattrape)
+    // ; sinon `pin_set` retombe.
     if (subject === null) await this.mirror.ensure(client, userId, false);
     else
       await client.query('SELECT staff_mirror_upsert($1::uuid, $2::text, true, false)', [
@@ -94,7 +102,8 @@ export class CashierAccessService {
     return { user_id: userId, code, expires_at: expiresAt };
   }
 
-  /** ADR-366 : seul `IN_PERSON` est servi ; tout autre mode d'un événement de la personne : 409, rien d'émis. */
+  /** ADR-366 : seul `IN_PERSON` est servi ; tout autre mode d'un événement de la personne : 409,
+   * rien d'émis. */
   private async assertInPerson(
     client: TxClient,
     userId: string,

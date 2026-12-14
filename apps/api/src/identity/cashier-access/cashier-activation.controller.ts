@@ -1,5 +1,7 @@
-// `POST /cashiers/{cashier_id}/activate` (`activateCashier`, mission E, WP07) : route du terminal du guichet
-// (`TOPUP_DESK`), trois preuves du terminal, réponse `204` sans corps, jamais conservée (`transient`) : un renvoi de la
+// `POST /cashiers/{cashier_id}/activate` (`activateCashier`, mission E, WP07) : route du terminal
+// du guichet
+// (`TOPUP_DESK`), trois preuves du terminal, réponse `204` sans corps, jamais conservée
+// (`transient`) : un renvoi de la
 // même clé reçoit `409`. Le corps (code, PIN) ne sert qu'à l'activation.
 import { Body, Controller, HttpCode, Param, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
