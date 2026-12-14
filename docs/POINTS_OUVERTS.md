@@ -320,6 +320,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N336 | Mission E : **valideur sur terminal : `SUPERVISOR` seul** ; la SPEC 2.0 §3.4 admet aussi l'`ORGANIZER_ADMIN`, qui n'a pas de PIN ; écart de forme, sans affaiblissement, décidé par le porteur le 13/12/2026 (`DM-01M9R3YFDDBRMMWMZQAGHPH3SD`) | Non | Non | Mission à fixer par le porteur ; condition : PIN de l'`ORGANIZER_ADMIN` choisi au back-office ; test : `createApprovalToken` pour un `ORGANIZER_ADMIN` → `403` |
 | OP-N337 | Mission E : **déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur** (pas de lien vendeur → événement en base), décidé par le porteur le 14/12/2026 (ADR-363) | Non | Non | Mission à fixer par le porteur ; condition : lien commerçant → événement en base ; tests pgTAP : superviseur d'un autre organisateur, prestataire, événement clos, ou personne bloquée elle-même → refus |
 | OP-N338 | Mission E : **`staff_mirror_mark_synced` hors de la liste fermée E12**, EXECUTE à `cashless_maint` seul, accepté par le porteur le 14/12/2026 (ADR-364) | Non | Non | Pas de levée prévue ; test : `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE |
+| OP-N339 | Mission E : **`staff_mirror_subject`** (sujet Keycloak du miroir lisible par l'API, prestataire de la session seul) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-365) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql` (autre prestataire → `NULL`), `tests_execute_grants.sql` |
+| OP-N340 | Mission E : **code d'accès du caissier en personne seulement** ; `SMS` et `EMAIL` → `409` (ADR-366), décidé par le porteur le 14/12/2026 | Non | Non | WP14 ou mission W ; condition : `code` facultatif au contrat, file de notification ; test Jest : `SMS`/`EMAIL` → `409`, aucun code émis |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4948,4 +4950,13 @@ Relecture 1 de WP03, décision du porteur. Décrit par **ADR-363**. Risque : un 
 ### OP-N338 — `staff_mirror_mark_synced` hors de la liste fermée E12 (14 décembre 2026)
 
 Relecture 1 de WP03, décision du porteur. Décrit par **ADR-364**. EXECUTE à `cashless_maint` seul. **Bloque la
+production : non.**
+
+### OP-N339 — `staff_mirror_subject` hors de la liste fermée E12 (14 décembre 2026)
+
+Blocage de WP07, décision du porteur. Décrit par **ADR-365**. **Bloque la production : non.**
+
+### OP-N340 — Code d'accès du caissier en personne seulement (14 décembre 2026)
+
+Blocage de WP07, décision du porteur. Décrit par **ADR-366**. Fonction en moins, sans affaiblissement. **Bloque la
 production : non.**

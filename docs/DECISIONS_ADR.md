@@ -6916,3 +6916,33 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Bornes et tests.** `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
 - **Levée.** Aucune prévue (fonction de maintenance).
 - **Report.** `POINTS_OUVERTS.md` (OP-N338), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-365 — Mission E : lecture du sujet Keycloak du miroir par l'API (`staff_mirror_subject`)
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (blocage de WP07) ; consignée : OP-N339.
+- **Contexte.** `TerminalIdentity.setPin`, `clearPin` et `setEnabled` prennent le sujet Keycloak ; aucune fonction de
+  `interfaces.md` §3 (liste fermée E12) ne le rendait à l'API, et `staff_mirror_account` n'a aucun droit direct.
+- **Décision.** `staff_mirror_subject(p_user) → text` (DEFINER, `search_path` figé), EXECUTE à `cashless_app` seul,
+  ajoutée dans `0129` ; rend `NULL` hors prestataire de la session ou sans miroir (aucun oracle). Qui peut agir sur la
+  personne reste décidé par l'API. `staff_mirror_reconcile` rend aussi `kc_subject` (processus de maintenance).
+- **Risque.** Droit de lecture ajouté ; un identifiant interne du royaume, sans secret, lisible par l'API.
+- **Option écartée.** Recherche du compte par nom chez Keycloak (`GET users?username=`), qui élargirait le compte de
+  service `cashless-terminal-admin`.
+- **Bornes et tests.** pgTAP `tests_staff_login.sql` (autre prestataire, sans session, inconnu → `NULL`) ;
+  `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N339), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-366 — Mission E : code d'accès du caissier remis en personne seulement ; SMS et e-mail refusés en `409`
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (blocage de WP07) ; consignée : OP-N340.
+- **Contexte.** `interfaces.md` §1.2 : `SMS` ou `EMAIL`, code « envoyé, non rendu ». Le contrat `CashierAccessCode` exige
+  `code` dans la réponse, `cashless_app` n'a pas accès au compte SMS du prestataire et l'envoi passe par le worker
+  `notifier`.
+- **Décision.** `resendCashierAccess` (et l'émission du code) ne fonctionne que pour `cashier_access_method = IN_PERSON` ;
+  `SMS` ou `EMAIL` rendent `409 CONFLICT_STATE` **avant** toute émission ou retrait de PIN.
+- **Risque.** Aucun affaiblissement : fonction en moins (envoi à distance du code).
+- **Bornes et tests.** Jest : `SMS` et `EMAIL` → `409`, aucun code émis, PIN intact.
+- **Levée.** Mission à fixer par le porteur (WP14 ou mission W) ; condition : `code` facultatif au contrat et file de
+  notification lue par le worker `notifier`.
+- **Report.** `POINTS_OUVERTS.md` (OP-N340), `PROMPTS-A-ENVOYER.md` (mission E).

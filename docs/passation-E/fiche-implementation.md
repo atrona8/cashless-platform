@@ -180,4 +180,9 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   Toujours même prestataire, jamais la personne bloquée. `staff_mirror_mark_synced` gardée (ADR-364, OP-N338).
   **WP07/WP08** : prouver en Jest la concurrence de 20 essais de PIN (la base ne la prouve qu'en série).
   **WP08/WP10** : `approval_token_grant_check` ne reçoit pas le terminal : comparer le `device_id` du jeton.
+- **Après WP07, blocage 1** (14/12/2026) : `staff_mirror_subject(p_user) → text` ajoutée à `0129` dans la lane c
+  (commit f2f482b05, ADR-365) : seule voie de lecture du sujet Keycloak du miroir (`NULL` hors prestataire ou sans
+  miroir : traiter `NULL` comme « pas de compte », jamais comme une erreur distincte). `staff_mirror_reconcile` rend
+  aussi `kc_subject`. Relance `merge-deps.sh <lettre>` pour la recevoir. **Code du caissier** : `IN_PERSON` seul ;
+  `SMS`/`EMAIL` → `409 CONFLICT_STATE` avant toute émission ou retrait de PIN (ADR-366), contrat inchangé.
 
