@@ -54,20 +54,21 @@ export class DebitCases {
   }
 
   /** Requête du terminal de guichet avec la personne du personnel (`cashierA`). */
-  private desked(
+  private async desked(
     method: 'POST',
     path: string,
     body: unknown,
     epoch?: number,
   ): Promise<TerminalResponse> {
     const { pw } = this.dw;
+    const bearer = await pw.w.idp.staffToken(pw.w.cashierA, this.desk.t.deviceId);
     return this.desk.t.request(
       pw.api.baseUrl,
       pw.api.tls.serverCaPem,
       { method, path, body, idempotencyKey: randomUUID() },
       {
         headers: {
-          'x-staff-authorization': `Bearer ${pw.w.cashierA.token}`,
+          'x-staff-authorization': `Bearer ${bearer}`,
           ...(epoch !== undefined ? { 'x-authority-epoch': String(epoch) } : {}),
         },
       },

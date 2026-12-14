@@ -246,6 +246,7 @@ export class DeviceConfigService {
     }));
 
     const { rows: clock } = await client.query<{ now: Date }>('SELECT clock_timestamp() AS now');
+    const cashiers = d.app_mode === 'TOPUP_DESK' ? await this.cashiers(client, d.event_id) : null;
 
     const body: DeviceConfigBody = {
       config_id: Number(s.config_id),
@@ -287,10 +288,51 @@ export class DeviceConfigService {
         next_seq_floor: exactSeq(s.next_seq_floor, 'next_seq_floor'),
         contiguous_acked_seq: exactSeq(d.contiguous_acked_seq, 'contiguous_acked_seq'),
       },
+      // Terminal de guichet seulement (E9) : le champ est absent pour tout autre mode.
+      ...(cashiers ? { cashiers } : {}),
       server_time: clock[0]!.now.toISOString(),
       clock_tolerance_seconds: this.config.clockToleranceSeconds,
     };
     return { body, etag: configEtag(body) };
+  }
+
+  /**
+   * Caissiers et superviseurs ACTIFS de l'événement du terminal (portée `EVENT`, E9), avec l'état de connexion
+   * (`staff_login_state`) : `LOCKED` (blocage non échu), `TO_ACTIVATE` (PIN pas encore posé), sinon `ACTIVE`.
+   * Jamais d'empreinte ni de PIN ; un rôle des deux sortes : `CASHIER` l'emporte (l'API les sépare par E9).
+   */
+  private async cashiers(
+    client: TxClient,
+    eventId: string,
+  ): Promise<NonNullable<DeviceConfigBody['cashiers']>> {
+    const { rows } = await client.query<{
+      user_id: string;
+      display_name: string;
+      role: 'CASHIER' | 'SUPERVISOR';
+      pin_set: boolean;
+      locked_until: Date | null;
+    }>(
+      `SELECT p.user_id, p.display_name, p.role, coalesce(st.pin_set, false) AS pin_set, st.locked_until
+         FROM (SELECT u.id AS user_id, u.display_name,
+                      (array_agg(ra.role ORDER BY (ra.role = 'CASHIER') DESC))[1] AS role
+                 FROM role_assignment ra JOIN app_user u ON u.id = ra.user_id
+                WHERE ra.scope_type = 'EVENT' AND ra.scope_id = $1 AND ra.revoked_at IS NULL
+                  AND ra.role IN ('CASHIER', 'SUPERVISOR') AND u.status = 'ACTIVE'
+                GROUP BY u.id, u.display_name) p
+         LEFT JOIN staff_login_state(ARRAY(
+                SELECT ra.user_id FROM role_assignment ra
+                 WHERE ra.scope_type = 'EVENT' AND ra.scope_id = $1 AND ra.revoked_at IS NULL
+                   AND ra.role IN ('CASHIER', 'SUPERVISOR'))) st ON st.user_id = p.user_id
+        ORDER BY p.display_name, p.user_id`,
+      [eventId],
+    );
+    return rows.map((r) => ({
+      cashier_id: r.user_id,
+      display_name: r.display_name,
+      role: r.role,
+      state: r.locked_until ? 'LOCKED' : r.pin_set ? 'ACTIVE' : 'TO_ACTIVATE',
+      ...(r.locked_until ? { locked_until: r.locked_until.toISOString() } : {}),
+    }));
   }
 }
 

@@ -9,6 +9,7 @@ import { ApprovalIssueModule } from './approval/issue/approval-issue.module';
 import { AuditModule } from './audit/audit.module';
 import { OperatorAuditReadModule } from './audit/operator-audit-read.module';
 import { CashierAccessModule } from './identity/cashier-access/cashier-access.module';
+import { StaffSessionModule } from './identity/staff-session/staff-session.module';
 import { ConfigResolverModule } from './configuration/config-resolver.module';
 import { ConfigurationCoreModule } from './configuration/configuration-core.module';
 import { CustomerAuthModule } from './customer-auth/customer-auth.module';
@@ -153,6 +154,7 @@ import { WorkerRegistry } from './processes/worker';
     // Mission 14m (lot WP09) : audit d'un prestataire par la plateforme (COM-06), code du caissier (ORG-12).
     OperatorAuditReadModule,
     CashierAccessModule,
+    StaffSessionModule,
     // Simulation du paiement PSP : développement seulement, absente en production (OP-N121).
     ...devPspSimulationImports(),
   ],

@@ -208,7 +208,7 @@ export const RequiresOnsiteApproval = (options: OnsiteApprovalOptions): MethodDe
 /** Appelant enregistré avec la consommation : une personne, ou un terminal et sa session de vendeur. */
 export type ApprovalCaller =
   | { userId: string }
-  | { deviceId: string; vendorSessionId: string; targetId: string };
+  | { deviceId: string; vendorSessionId: string | null; targetId: string };
 
 /**
  * Consommation COMMUNE (`approval_token_use`, usage unique) dans la transaction métier : `ON CONFLICT (jti) DO NOTHING`,
