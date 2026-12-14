@@ -26,6 +26,7 @@ import {
   type IdempotentTx,
 } from '../../idempotency/idempotent.decorator';
 import type { Role } from '../../identity/principal';
+import { RequireRecentAuth } from '../../identity/recent-auth.guard';
 import {
   contractDto,
   objectBody,
@@ -48,6 +49,8 @@ import { assertOrganizerScope, scopesHeld, TenantAccess, type TenantActor } from
 const SUPERVISORS: readonly Role[] = ['PLATFORM_ADMIN', 'OPERATOR_ADMIN'];
 const ORGANIZER_READERS: readonly Role[] = [...SUPERVISORS, 'ORGANIZER_ADMIN'];
 const MERCHANT_WRITERS: readonly Role[] = ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'];
+/** Créer un commerçant : l'organisateur seul, qui en devient le parent (« qui gère qui », renforcement). */
+const MERCHANT_CREATORS: readonly Role[] = ['ORGANIZER_ADMIN'];
 const SETTING_ROLES: readonly SettingRole[] = [
   'PLATFORM_ADMIN',
   'OPERATOR_ADMIN',
@@ -323,6 +326,7 @@ export class TenantController {
   }
 
   @Post('merchants')
+  @RequireRecentAuth()
   @Idempotent({ scope: 'bo:' })
   createMerchant(
     @Req() req: Request,
@@ -330,7 +334,7 @@ export class TenantController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    return this.createParty(req, res, 'MERCHANT', MERCHANT_WRITERS, body, tx);
+    return this.createParty(req, res, 'MERCHANT', MERCHANT_CREATORS, body, tx);
   }
 
   @Get('merchants/:merchant_id')
@@ -396,6 +400,18 @@ export class TenantController {
   ) {
     const actor = this.access.actor(req, roles);
     const fields = parsePartyCreate(body);
+    // Un commerçant a pour parent l'organisateur de son ORGANIZER_ADMIN ; plusieurs organisateurs : 422, jamais un
+    // choix silencieux (le contrat n'a pas de champ pour le désigner).
+    let parentId: string | null = null;
+    if (kind === 'MERCHANT') {
+      const held = scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER');
+      if (held.length !== 1)
+        throw new ProblemException('VALIDATION_FAILED', {
+          status: 422,
+          detail: 'Organisateur du commerçant non déterminé.',
+        });
+      parentId = held[0]!;
+    }
     return tx.run(async (client) => {
       const created = await this.parties.create(
         client,
@@ -403,6 +419,7 @@ export class TenantController {
         actor.operatorId,
         fields,
         actor.audit,
+        parentId,
       );
       const [segment, id] =
         'organizer_id' in created

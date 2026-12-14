@@ -21,6 +21,7 @@ import {
   type IdempotentTx,
 } from '../../idempotency/idempotent.decorator';
 import { TENANT_CONTEXT, type TenantContextProvider } from '../../tenancy/tenant-context';
+import { RequireRecentAuth } from '../recent-auth.guard';
 import { requestPrincipal } from '../principal';
 import type { RolesRequest } from '../roles.guard';
 import { staffAdminRole } from './role-rules';
@@ -54,6 +55,7 @@ export class UsersController {
   }
 
   @Post('users')
+  @RequireRecentAuth()
   @Idempotent({ scope: 'bo:' })
   create(
     @Req() req: Request,
@@ -79,6 +81,7 @@ export class UsersController {
    * annulée après la création du compte, le compte créé est supprimé (compensation, au mieux).
    */
   @Post('staff-accounts')
+  @RequireRecentAuth()
   @Idempotent({ scope: 'bo:', transient: true })
   async createAccount(
     @Req() req: Request,
@@ -125,6 +128,7 @@ export class UsersController {
   }
 
   @Post('users/:user_id/role-assignments')
+  @RequireRecentAuth()
   @Idempotent({ scope: 'bo:' })
   grant(
     @Req() req: Request,
@@ -133,7 +137,7 @@ export class UsersController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    // Droit selon le rôle donné et sa portée (role-rules) : contrôlé dans la transaction.
+    // Droit selon le rôle donné et sa portée (role-rules, « qui gère qui ») : contrôlé dans la transaction.
     const operatorId = this.tenant.current(req).operatorId;
     const principal = requestPrincipal(req);
     const input = parseRoleGrant(body);
@@ -148,6 +152,7 @@ export class UsersController {
   }
 
   @Post('role-assignments/:assignment_id/revoke')
+  @RequireRecentAuth()
   @HttpCode(200)
   @Idempotent({ scope: 'bo:' })
   revoke(

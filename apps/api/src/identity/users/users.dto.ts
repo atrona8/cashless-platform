@@ -42,6 +42,12 @@ export interface RoleAssignmentRow {
   revoked_at: Date | null;
 }
 
+/** Ligne de rôle lue avec l'organisateur de son événement ou de son commerçant (chaîne sans requête de plus). */
+export interface RoleAssignmentScopedRow extends RoleAssignmentRow {
+  event_organizer_id: string | null;
+  merchant_parent_id: string | null;
+}
+
 export interface AppUserRow {
   id: string;
   operator_id: string | null;
@@ -64,6 +70,14 @@ export interface RoleAssignmentDto {
   granted_by: string | null;
   granted_at: Date;
   revoked_at: Date | null;
+  /** L'appelant gère ce rôle ; sinon lecture seule (R-27). Absent des réponses d'écriture. */
+  managed?: boolean;
+}
+
+export interface UserAuditEntryDto {
+  action: string;
+  at: Date;
+  actor_display_name: string | null;
 }
 
 export interface StaffUserDto {
@@ -78,6 +92,11 @@ export interface StaffUserDto {
   created_at: Date;
   disabled_at: Date | null;
   role_assignments: RoleAssignmentDto[];
+  /** L'appelant gère au moins un rôle de la personne (R-27). Absent des réponses d'écriture. */
+  managed?: boolean;
+  can_disable?: boolean;
+  /** Seulement dans la réponse de `getUser` : jamais de `before` ni de `after`. */
+  recent_audit?: UserAuditEntryDto[];
 }
 
 const invalid = (detail: string): ProblemException =>
