@@ -160,7 +160,8 @@ SELECT is((SELECT string_agg(p.proname || ':' || coalesce(r.rolname, 'PUBLIC'), 
               AND p.proname IN ('cashier_code_attempt', 'cashier_code_consume', 'vendor_code_issue',
                 'vendor_code_attempt', 'vendor_activate', 'vendor_change_pin', 'vendor_unlock',
                 'begin_staff_pin_check', 'staff_pin_check_ok', 'staff_unlock',
-                'staff_mirror_upsert', 'staff_mirror_reconcile', 'staff_mirror_mark_synced',
+                'staff_mirror_upsert', 'staff_mirror_subject', 'staff_mirror_reconcile',
+                'staff_mirror_mark_synced',
                 'identify_staff_mirror', 'staff_session_open', 'staff_session_check',
                 'staff_session_revoke_user', 'approval_token_grant_create',
                 'approval_token_grant_check', 'staff_code_person_ok', 'staff_role_on_device',
@@ -170,6 +171,7 @@ SELECT is((SELECT string_agg(p.proname || ':' || coalesce(r.rolname, 'PUBLIC'), 
   'begin_staff_pin_check:cashless_app cashier_code_attempt:cashless_app '
   'cashier_code_consume:cashless_app identify_staff_mirror:cashless_app '
   'staff_mirror_mark_synced:cashless_maint staff_mirror_reconcile:cashless_maint '
+  'staff_mirror_subject:cashless_app '
   'staff_mirror_upsert:cashless_app staff_pin_check_ok:cashless_app '
   'staff_session_check:cashless_app staff_session_open:cashless_app '
   'staff_session_revoke_user:cashless_app staff_unlock:cashless_app '
@@ -181,14 +183,15 @@ SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.proname IN ('cashier_code_attempt', 'cashier_code_consume', 'vendor_code_issue',
                 'vendor_code_attempt', 'vendor_activate', 'vendor_change_pin', 'vendor_unlock',
                 'begin_staff_pin_check', 'staff_pin_check_ok', 'staff_unlock',
-                'staff_mirror_upsert', 'staff_mirror_reconcile', 'staff_mirror_mark_synced',
+                'staff_mirror_upsert', 'staff_mirror_subject', 'staff_mirror_reconcile',
+                'staff_mirror_mark_synced',
                 'identify_staff_mirror', 'staff_session_open', 'staff_session_check',
                 'staff_session_revoke_user', 'approval_token_grant_create',
                 'approval_token_grant_check', 'staff_code_person_ok', 'staff_role_on_device',
                 'event_closed_revoke_staff_sessions', 'role_revoked_revoke_staff_sessions')
               AND p.prosecdef
-              AND p.proconfig @> ARRAY['search_path=public, pg_temp']), 23,
-  'les 23 fonctions DEFINER de la mission : search_path = public, pg_temp figé');
+              AND p.proconfig @> ARRAY['search_path=public, pg_temp']), 24,
+  'les 24 fonctions DEFINER de la mission : search_path = public, pg_temp figé');
 SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.proname IN ('begin_staff_pin_check', 'cashier_code_attempt',
                                 'vendor_code_attempt')
@@ -309,6 +312,20 @@ SELECT pg_temp.none();
 SELECT is(pg_temp.code(format($$SELECT cashier_code_attempt(%L)$$, pg_temp.id('cas'))),
   'P0002', 'sans prestataire de session : refus (no_data_found)');
 SELECT pg_temp.a();
+
+-- E9 : émission du code pour un SUPERVISOR par la fonction de 0120 redéfinie dans 0129.
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('sup2'), repeat('e', 64), pg_temp.id('og'))), NULL,
+  'E9 : code émis pour un SUPERVISOR par l''ORGANIZER_ADMIN de son événement');
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('supo'), repeat('e', 64), pg_temp.id('og'))), 'CL041',
+  'E9 : SUPERVISOR d''un événement d''un autre organisateur : CL041');
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('ma'), repeat('e', 64), pg_temp.id('og'))), 'CL041',
+  'E9 : ni CASHIER ni SUPERVISOR (MERCHANT_ADMIN) : CL041');
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('sup2'), repeat('e', 64), pg_temp.id('sup'))), 'CL041',
+  'E9 : un SUPERVISOR n''émet pas de code (auteur = ORGANIZER_ADMIN seul)');
 
 -- 3. Vendeurs ------------------------------------------------------------------------------------
 SELECT set_config('t.v1', create_vendor(pg_temp.id('m1'), 'Awa', NULL, pg_temp.id('ma'))::text,
@@ -621,6 +638,19 @@ SELECT is(pg_temp.code(format($$SELECT staff_mirror_upsert(%L, 'sub-cas', true, 
 SELECT is((SELECT desired_enabled || '/' || coalesce(synced_enabled::text, 'NULL') || '/' || pin_set
              FROM staff_mirror_account WHERE user_id = pg_temp.id('cas')), 'true/true/false',
   'miroir : état voulu posé par la base, état confirmé = celui fourni');
+SELECT is(staff_mirror_subject(pg_temp.id('cas')), 'sub-cas',
+  'staff_mirror_subject : sujet du miroir du prestataire de la session (ADR-365)');
+SELECT is(staff_mirror_subject(pg_temp.id('x')), NULL,
+  'staff_mirror_subject : personne sans miroir -> NULL');
+SELECT is(staff_mirror_subject(gen_random_uuid()), NULL,
+  'staff_mirror_subject : personne inconnue -> NULL (même résultat, aucun oracle)');
+SELECT pg_temp.b();
+SELECT is(staff_mirror_subject(pg_temp.id('cas')), NULL,
+  'staff_mirror_subject : miroir d''un autre prestataire -> NULL');
+SELECT pg_temp.none();
+SELECT is(staff_mirror_subject(pg_temp.id('cas')), NULL,
+  'staff_mirror_subject : sans session de prestataire -> NULL');
+SELECT pg_temp.a();
 SELECT is((SELECT count(*)::int FROM staff_mirror_reconcile()), 0,
   'rapprochement : rien à faire quand voulu = confirmé');
 UPDATE app_user SET status = 'DISABLED', disabled_at = now() WHERE id = pg_temp.id('cas');
@@ -786,46 +816,52 @@ SELECT is(pg_temp.code(format($$SELECT approval_token_grant_create('g12', %L, %L
 SELECT is(pg_temp.grant_('g13', 'sup2', 'd1', NULL, 'closeEvent', 'corps-13', '3 minutes'), NULL,
   'appelant NULL permis (aucune personne connectée sur le terminal)');
 -- Vérification.
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091',
   'avant l''insertion dans approval_token_use : CL091 (la vérification suit l''usage unique)');
 SELECT pg_temp.use_('g1', 'closeEvent', 'sup', 'cas2');
-SELECT is(approval_token_grant_check('g1', 'closeEvent', pg_temp.hh('corps-1')),
+SELECT is(approval_token_grant_check('g1', 'closeEvent', pg_temp.hh('corps-1'), NULL),
   pg_temp.id('sup'), 'liaison valide : le valideur est rendu');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L)$$,
+SELECT is(approval_token_grant_check('g1', 'closeEvent', pg_temp.hh('corps-1'), pg_temp.id('d1')),
+  pg_temp.id('sup'), 'terminal appelant = terminal de la liaison : valide');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, %L)$$,
+  pg_temp.hh('corps-1'), pg_temp.id('d2'))), 'CL091',
+  'autre terminal que celui de la liaison : CL091 (ADR-362, borne du terminal)');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L, NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091', 'autre action : CL091');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('autre-corps'))), 'CL091', 'autre corps : CL091');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('inconnu', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('inconnu', 'closeEvent', %L,
+  NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091', 'jeton sans liaison : CL091');
-SELECT is(pg_temp.code($$SELECT approval_token_grant_check('g1', NULL, NULL)$$), 'CL091',
+SELECT is(pg_temp.code($$SELECT approval_token_grant_check('g1', NULL, NULL, NULL)$$), 'CL091',
   'paramètres absents : CL091');
-SELECT is(pg_temp.msg(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L)$$,
+SELECT is(pg_temp.msg(format($$SELECT approval_token_grant_check('g1', 'autreAction', %L, NULL)$$,
   pg_temp.hh('corps-1'))), pg_temp.msg(format($$SELECT approval_token_grant_check('inconnu',
-  'closeEvent', %L)$$, pg_temp.hh('corps-1'))), 'même message pour toutes les causes');
+  'closeEvent', %L, NULL)$$, pg_temp.hh('corps-1'))), 'même message pour toutes les causes');
 -- Ligne d'usage d'une autre opération, ou d'un autre valideur.
 SELECT pg_temp.grant_('g14', 'sup2', 'd1', 'cas2', 'closeEvent', 'corps-14', '3 minutes');
 SELECT pg_temp.use_('g14', 'refundSale', 'sup2', 'cas2');
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g14', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g14', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-14'))), 'CL091', 'approval_token_use.operation_id différent de act : CL091');
 -- Rôle du valideur retiré avant l'usage : revérifié.
 SELECT pg_temp.grant_('g15', 'sup2', 'd1', 'cas2', 'closeEvent', 'corps-15', '3 minutes');
 SELECT pg_temp.use_('g15', 'closeEvent', 'sup2', 'cas2');
-SELECT is(approval_token_grant_check('g15', 'closeEvent', pg_temp.hh('corps-15')),
+SELECT is(approval_token_grant_check('g15', 'closeEvent', pg_temp.hh('corps-15'), NULL),
   pg_temp.id('sup2'), 'avant le retrait : valide');
 UPDATE role_assignment SET revoked_at = now(), revoked_by = pg_temp.id('og')
  WHERE user_id = pg_temp.id('sup2') AND role = 'SUPERVISOR';
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g15', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g15', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-15'))), 'CL091', 'rôle SUPERVISOR retiré : la liaison n''est plus acceptée');
 -- Expiration.
 SELECT pg_temp.grant_('g16', 'sup', 'd1', 'cas2', 'closeEvent', 'corps-16', '1 second');
 SELECT pg_temp.use_('g16', 'closeEvent', 'sup', 'cas2');
 SELECT pg_sleep(1.3);
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g16', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g16', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-16'))), 'CL091', 'liaison expirée : CL091');
 -- Autre prestataire.
 SELECT pg_temp.b();
-SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L)$$,
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g1', 'closeEvent', %L, NULL)$$,
   pg_temp.hh('corps-1'))), 'CL091', 'sous le prestataire B : la liaison de A est invisible');
 SELECT pg_temp.a();
 -- Ajout seul.
