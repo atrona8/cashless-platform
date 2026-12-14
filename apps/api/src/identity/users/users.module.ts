@@ -5,6 +5,8 @@ import { PlatformModule } from '../../organization/platform/platform.module';
 import { PlatformAdminsListController } from './platform-admins.list.controller';
 import { PlatformAdminsController } from './platform-admins.controller';
 import { PlatformAdminsService } from './platform-admins.service';
+import { UserLifecycleController } from './user-lifecycle.controller';
+import { UserLifecycleService } from './user-lifecycle.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { APP_CONFIG } from '../../config/config';
@@ -12,9 +14,15 @@ import { createIdentityAccounts, IDENTITY_ACCOUNTS } from '../staff-accounts/ide
 
 @Module({
   imports: [PlatformModule],
-  controllers: [UsersController, PlatformAdminsController, PlatformAdminsListController],
+  controllers: [
+    UsersController,
+    UserLifecycleController,
+    PlatformAdminsController,
+    PlatformAdminsListController,
+  ],
   providers: [
     UsersService,
+    UserLifecycleService,
     PlatformAdminsService,
     { provide: IDENTITY_ACCOUNTS, inject: [APP_CONFIG], useFactory: createIdentityAccounts },
   ],

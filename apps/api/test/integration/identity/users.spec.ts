@@ -536,18 +536,18 @@ describe('gestion des personnes et des rôles', () => {
       expect((await grant(orgAdmin1, userId, 'SUPERVISOR', 'EVENT', ids.event1)).status).toBe(409);
     });
 
-    it('désactivation par un ORGANIZER_ADMIN : 403 ; autre prestataire : 404', async () => {
+    it('désactivation par un ORGANIZER_ADMIN : 403 ; autre prestataire : 403 (WP05, sans oracle)', async () => {
       const userId = await newUser();
       expect((await post(orgAdmin1, `${base(ops.a)}/users/${userId}/disable`)).status).toBe(403);
-      expect((await post(opAdminB, `${base(ops.b)}/users/${userId}/disable`)).status).toBe(404);
+      expect((await post(opAdminB, `${base(ops.b)}/users/${userId}/disable`)).status).toBe(403);
     });
 
-    it('administrateur de la plateforme : hors de portée des routes d’un prestataire (404)', async () => {
+    it('administrateur de la plateforme : hors de portée des routes d’un prestataire (403, WP05 : refus générique sans oracle)', async () => {
       expect((await post(opAdminA, `${base(ops.a)}/users/${platform.userId}/disable`)).status).toBe(
-        404,
+        403,
       );
       expect((await post(platform, `${base(ops.a)}/users/${platform.userId}/disable`)).status).toBe(
-        404,
+        403,
       );
     });
   });
