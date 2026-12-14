@@ -456,6 +456,47 @@ UPDATE vendor SET pin_hash = NULL WHERE id = current_setting('t.v1')::uuid;
 SELECT is(pg_temp.code(format($$SELECT vendor_change_pin(%L, %L)$$, current_setting('t.v1')::uuid,
   pg_temp.ph('888888'))), 'P0002', 'vendor_change_pin : vendeur sans PIN : refusé');
 UPDATE vendor SET pin_hash = pg_temp.ph('654321') WHERE id = current_setting('t.v1')::uuid;
+-- set_vendor_pin avec NULL : réinitialisation SELF_CHOSEN (blocage levé, sessions fermées).
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('x'))), 'P0002',
+  'set_vendor_pin NULL : auteur hors périmètre : P0002');
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, NULL)$$,
+  current_setting('t.v2')::uuid)), 'P0002', 'set_vendor_pin NULL : sans auteur : P0002');
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, 'pas-phc', %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('ma'))), 'CL001',
+  'set_vendor_pin : empreinte non PHC toujours refusée : CL001');
+SELECT is((SELECT pin_hash FROM vendor WHERE id = current_setting('t.v2')::uuid),
+  pg_temp.ph('777777'), 'set_vendor_pin refusé : pin_hash intact');
+SELECT set_config('t.chk', (SELECT check_id::text
+  FROM begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d2'))), true);
+SELECT set_config('t.sess', (SELECT vendor_session_id::text
+  FROM open_vendor_session(current_setting('t.chk')::uuid, pg_temp.id('d2'))), true);
+UPDATE vendor SET failed_attempts = 5, locked_at = now()
+ WHERE id = current_setting('t.v2')::uuid;
+SELECT pg_temp.b();
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('ma'))), 'P0002',
+  'set_vendor_pin NULL : autre prestataire : P0002');
+SELECT pg_temp.a();
+SELECT is(pg_temp.code(format($$SELECT set_vendor_pin(%L, NULL, %L)$$,
+  current_setting('t.v2')::uuid, pg_temp.id('ma'))), NULL,
+  'set_vendor_pin NULL : accepté pour le MERCHANT_ADMIN');
+SELECT is((SELECT pin_hash IS NULL AND failed_attempts = 0 AND locked_at IS NULL
+             FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
+  'set_vendor_pin NULL : pin_hash vidé, compteur à 0, blocage levé');
+SELECT is((SELECT closed_reason FROM vendor_session WHERE id = current_setting('t.sess')::uuid),
+  'PIN_CHANGED', 'set_vendor_pin NULL : session ouverte fermée');
+SELECT vendor_code_issue(current_setting('t.v2')::uuid, repeat('f', 64), pg_temp.id('ma'));
+SELECT vendor_code_attempt(current_setting('t.v2')::uuid);
+SELECT is(pg_temp.code(format($$SELECT vendor_activate(%L, %L, %L)$$, current_setting('t.v2')::uuid,
+  (SELECT id FROM vendor_activation_code WHERE vendor_id = current_setting('t.v2')::uuid
+      AND used_at IS NULL AND cancelled_at IS NULL), pg_temp.ph('555555'))), NULL,
+  'vendor_activate possible après la réinitialisation');
+SELECT is((SELECT pin_hash FROM vendor WHERE id = current_setting('t.v2')::uuid),
+  pg_temp.ph('555555'), 'PIN choisi posé après réinitialisation');
+SELECT set_vendor_pin(current_setting('t.v2')::uuid, pg_temp.ph('777777'), pg_temp.id('ma'));
+SELECT is((SELECT pin_hash FROM vendor WHERE id = current_setting('t.v2')::uuid),
+  pg_temp.ph('777777'), 'set_vendor_pin non NULL : empreinte posée comme avant');
 -- Déblocage : pin_hash intact, auteur revérifié.
 SELECT begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d1'));
 SELECT begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d1'));
@@ -874,6 +915,103 @@ SELECT is((SELECT count(*)::int FROM pg_attribute
               AND attname IN ('jti', 'approver_id', 'device_id', 'caller_user_id', 'act',
                               'act_hash', 'issued_at', 'expires_at', 'operator_id')), 9,
   'approval_token_grant : colonnes de data-model §1.5');
+
+-- Appelant terminal sans session (ADR-367) : seulement unlockVendor et unlockCashier. ------------
+INSERT INTO vendor_session (id, operator_id, vendor_id, device_id, expires_at)
+VALUES (pg_temp.id('s367'), pg_temp.id('a1'), current_setting('t.v2')::uuid, pg_temp.id('d3'),
+        now() + interval '12 hours');
+CREATE FUNCTION pg_temp.use_dev(p_jti text, p_act text, p_dev text, p_sess boolean, p_op text)
+RETURNS void LANGUAGE sql AS $$
+  INSERT INTO approval_token_use (jti, operator_id, operation_id, approver_id, caller_device_id,
+    caller_vendor_session_id, expires_at)
+  VALUES (p_jti, pg_temp.id(p_op), p_act, pg_temp.id('sup'), pg_temp.id(p_dev),
+          CASE WHEN p_sess THEN pg_temp.id('s367') END, clock_timestamp() + interval '1 hour')
+$$;
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-1', 'unlockVendor', 'd1', false, 'a1')$$),
+  NULL, 'terminal sans session : unlockVendor accepté (ADR-367)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-2', 'unlockCashier', 'd1', false, 'a1')$$),
+  NULL, 'terminal sans session : unlockCashier accepté (ADR-367)');
+-- Borne : toute autre opération sans session reste refusée (la liste ne s'élargit pas).
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-3', 'reversePayment', 'd1', false, 'a1')$$),
+  '23514', 'terminal sans session : reversePayment refusé (borne ADR-367)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-4', 'releaseMedia', 'd1', false, 'a1')$$),
+  '23514', 'terminal sans session : releaseMedia refusé (borne ADR-367)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-5', 'closeEvent', 'd1', false, 'a1')$$),
+  '23514', 'terminal sans session : closeEvent refusé (borne ADR-367)');
+SELECT is((SELECT array_agg(o ORDER BY o) FROM (VALUES ('unlockVendor'), ('unlockCashier'),
+    ('reversePayment'), ('releaseMedia'), ('closeEvent'), ('refundSale'), ('activateCashier'),
+    ('createApprovalToken'), ('x'), ('')) v(o)
+  WHERE pg_temp.code(format($$SELECT pg_temp.use_dev('t367-b-' || %L, %L, 'd1', false, 'a1')$$,
+    o, o)) IS NULL), ARRAY['unlockCashier', 'unlockVendor'],
+  'terminal sans session : exactement unlockVendor et unlockCashier acceptés (borne ADR-367)');
+-- Terminal d'un autre prestataire : refusé (clé composite terminal x prestataire).
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-6', 'unlockVendor', 'db', false, 'a1')$$),
+  '23503', 'terminal sans session : terminal d''un autre prestataire refusé (clé composite)');
+-- Inchangés : appelant personne, terminal avec session.
+SELECT is(pg_temp.code($$SELECT pg_temp.use_('t367-7', 'unlockVendor', 'sup', 'cas2')$$), NULL,
+  'appelant personne : inchangé');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-8', 'reversePayment', 'd3', true, 'a1')$$),
+  NULL, 'terminal avec session : inchangé (reversePayment accepté)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-9', 'reversePayment', 'd1', true, 'a1')$$),
+  '23503', 'terminal avec session d''un autre terminal : refusé (clé composite)');
+SELECT is(pg_temp.code($$INSERT INTO approval_token_use (jti, operator_id, operation_id,
+    approver_id, caller_id, caller_device_id, expires_at)
+  VALUES ('t367-10', pg_temp.id('a1'), 'unlockVendor', pg_temp.id('sup'), pg_temp.id('cas2'),
+    pg_temp.id('d1'), clock_timestamp() + interval '1 hour')$$), '23514',
+  'personne et terminal ensemble : refusé');
+SELECT is(pg_temp.code($$INSERT INTO approval_token_use (jti, operator_id, operation_id,
+    approver_id, expires_at)
+  VALUES ('t367-11', pg_temp.id('a1'), 'unlockVendor', pg_temp.id('sup'),
+    clock_timestamp() + interval '1 hour')$$), '23514', 'aucun appelant : refusé');
+-- La liaison au terminal reste la preuve (approval_token_grant_check, 4e argument).
+SELECT is(pg_temp.grant_('g367', 'sup', 'd1', NULL, 'unlockVendor', 'corps-367', '3 minutes'),
+  NULL, 'liaison sans personne connectée (déblocage par terminal) : acceptée');
+SELECT pg_temp.use_dev('g367', 'unlockVendor', 'd1', false, 'a1');
+SELECT is(approval_token_grant_check('g367', 'unlockVendor', pg_temp.hh('corps-367'),
+  pg_temp.id('d1')), pg_temp.id('sup'), 'déblocage sans session : terminal de la liaison, valide');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g367', 'unlockVendor', %L, %L)$$,
+  pg_temp.hh('corps-367'), pg_temp.id('d2'))), 'CL091',
+  'déblocage sans session : autre terminal que celui de la liaison : CL091');
+-- Ligne d'usage d'un terminal autre que celui de la liaison : CL091 même sans 4e argument.
+SELECT pg_temp.grant_('g368', 'sup', 'd1', NULL, 'unlockVendor', 'corps-368', '3 minutes');
+SELECT pg_temp.use_dev('g368', 'unlockVendor', 'd2', false, 'a1');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g368', 'unlockVendor', %L,
+  NULL)$$, pg_temp.hh('corps-368'))), 'CL091',
+  'usage par un terminal autre que celui de la liaison : CL091, sans dépendre du 4e argument');
+
+-- 7 bis. staff_login_state (ADR-369) : lecture seule, prestataire de la session seul. -------------
+DELETE FROM staff_mirror_account WHERE user_id IN (pg_temp.id('x'), pg_temp.id('dis'),
+  pg_temp.id('bx'));
+DELETE FROM staff_pin_lock WHERE user_id IN (pg_temp.id('x'), pg_temp.id('dis'), pg_temp.id('bx'));
+INSERT INTO staff_mirror_account (user_id, operator_id, realm, kc_subject, desired_enabled,
+  pin_set) VALUES
+ (pg_temp.id('x'), pg_temp.id('a1'), 'cashless-terminal', 'kc-369-x', true, true),
+ (pg_temp.id('bx'), pg_temp.id('a2'), 'cashless-terminal', 'kc-369-bx', true, true);
+INSERT INTO staff_pin_lock (user_id, operator_id, failed_attempts, locked_until) VALUES
+ (pg_temp.id('x'), pg_temp.id('a1'), 5, clock_timestamp() + interval '10 minutes'),
+ (pg_temp.id('dis'), pg_temp.id('a1'), 5, clock_timestamp() - interval '1 minute'),
+ (pg_temp.id('bx'), pg_temp.id('a2'), 5, clock_timestamp() + interval '10 minutes');
+SELECT pg_temp.a();
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('x'), pg_temp.id('dis'),
+  pg_temp.id('bx')])), 2,
+  'staff_login_state : une ligne par personne du prestataire de la session');
+SELECT is((SELECT pin_set FROM staff_login_state(ARRAY[pg_temp.id('x')])), true,
+  'staff_login_state : pin_set rendu');
+SELECT is((SELECT locked_until > clock_timestamp() FROM staff_login_state(ARRAY[pg_temp.id('x')])),
+  true, 'staff_login_state : locked_until rendu tant que le blocage court');
+SELECT is((SELECT locked_until FROM staff_login_state(ARRAY[pg_temp.id('dis')])), NULL,
+  'staff_login_state : blocage échu, locked_until NULL');
+SELECT is((SELECT pin_set FROM staff_login_state(ARRAY[pg_temp.id('dis')])), false,
+  'staff_login_state : sans miroir, pin_set faux');
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('bx')])), 0,
+  'staff_login_state : personne d''un autre prestataire, aucune ligne');
+SELECT pg_temp.b();
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('x')])), 0,
+  'staff_login_state : sous le prestataire B, personne de A : aucune ligne');
+SELECT pg_temp.none();
+SELECT is((SELECT count(*)::int FROM staff_login_state(ARRAY[pg_temp.id('x'), pg_temp.id('bx')])),
+  0, 'staff_login_state : session sans app.operator_id, aucune ligne');
+SELECT pg_temp.a();
 
 -- 8. Aucun nom de rôle ni code interdit dans la migration -----------------------------------------
 SELECT is((SELECT count(*)::int FROM pg_proc p

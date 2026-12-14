@@ -165,6 +165,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'begin_staff_pin_check(uuid,uuid)', 'staff_pin_check_ok(uuid)', 'staff_unlock(uuid,uuid)',
   'staff_mirror_upsert(uuid,text,boolean,boolean)', 'identify_staff_mirror(text,text)',
   'staff_mirror_subject(uuid)', -- ADR-365
+  'staff_login_state(uuid[])', -- ADR-369 : état de connexion (cashiers, audit du blocage)
   'staff_session_open(text,uuid,uuid,timestamp with time zone)',
   'staff_session_check(text,uuid)', 'staff_session_revoke_user(uuid,text)',
   'approval_token_grant_create(text,uuid,uuid,uuid,text,text,timestamp with time zone)',
