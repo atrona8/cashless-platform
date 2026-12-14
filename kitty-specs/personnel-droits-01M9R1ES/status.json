@@ -1,7 +1,7 @@
 {
-  "event_count": 63,
-  "last_event_id": "01M9T28EA86VYFFZDBMYMNE1J6",
-  "materialized_at": "2026-12-14T10:41:00.744578+00:00",
+  "event_count": 65,
+  "last_event_id": "01M9T29EX5WJS2GJDJ4E874693",
+  "materialized_at": "2026-12-14T10:41:34.063572+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "software-dev",
@@ -13,9 +13,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 1,
-    "in_progress": 1,
+    "in_progress": 2,
     "in_review": 1,
-    "planned": 5
+    "planned": 4
   },
   "work_packages": {
     "WP01": {
@@ -279,7 +279,13 @@
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 18703,
-      "shell_pid_created_at": "1797243342.799235"
+      "shell_pid_created_at": "1797243342.799235",
+      "subtasks": {
+        "T040": "done",
+        "T041": "done",
+        "T042": "done",
+        "T043": "done"
+      }
     },
     "WP11": {
       "actor": "claude",
@@ -307,11 +313,20 @@
       }
     },
     "WP12": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9RJ006FY3EPPC02PYETCRCV",
-      "last_transition_at": "2026-12-13T20:37:32.495555+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01M9T29EX5WJS2GJDJ4E874693",
+      "last_transition_at": "2026-12-14T10:41:34.063572+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 52850,
+      "shell_pid_created_at": "1797244852.11687"
     },
     "WP13": {
       "actor": "finalize-tasks",
