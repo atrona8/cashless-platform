@@ -18,6 +18,8 @@ export const EXTERNAL_SERVICES = [
   'whatsapp',
   // Création des comptes du personnel (ADR-346) : API d'administration de Keycloak, compte de service.
   'identity.keycloak-admin',
+  // Mission E (WP06) : royaume `cashless-terminal` (PIN du personnel), compte de service distinct ; hors liste de production.
+  'identity.keycloak-terminal',
 ] as const;
 export type ExternalService = (typeof EXTERNAL_SERVICES)[number];
 

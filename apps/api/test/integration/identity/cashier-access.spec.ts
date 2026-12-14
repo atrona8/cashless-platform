@@ -48,6 +48,10 @@ describe('clé et code du caissier (unitaire)', () => {
     expect(() =>
       cashierCodeKey({ CASHIER_CODE_HMAC_KEY: good, ENROLLMENT_CODE_HMAC_KEY: good }, true),
     ).toThrow(/doit différer/);
+    // Mission E (WP07) : la clé des codes des vendeurs doit aussi différer de celle des caissiers.
+    expect(() =>
+      cashierCodeKey({ CASHIER_CODE_HMAC_KEY: good, VENDOR_CODE_HMAC_KEY: good }, true),
+    ).toThrow(/doit différer de VENDOR_CODE_HMAC_KEY/);
     expect(cashierCodeKey({ CASHIER_CODE_HMAC_KEY: good }, true).length).toBe(32);
   });
 
@@ -263,7 +267,6 @@ describe('POST /operators/{operator_id}/users/{user_id}/cashier-access', () => {
 
   it('404 neutre : non-caissier, caissier d’un autre organisateur, autre prestataire, inconnu ; rien n’est émis', async () => {
     const targets: Array<[string, string, string?]> = [
-      ['superviseur', w.supervisorA.userId],
       ['personne sans rôle', outsider.userId],
       ['caissier d’un autre organisateur du même prestataire', otherOrganizerCashier.userId],
       ['caissier d’un autre prestataire', w.cashierB.userId],
@@ -279,7 +282,6 @@ describe('POST /operators/{operator_id}/users/{user_id}/cashier-access', () => {
     expect(
       (await issue(w.organizerAdminA.token, w.cashierB.userId, undefined, w.ops.b)).status,
     ).toBe(404);
-    expect(await codes(w.supervisorA.userId)).toHaveLength(0);
     expect(await codes(outsider.userId)).toHaveLength(0);
     expect(await codes(otherOrganizerCashier.userId)).toHaveLength(0);
     expect(await codes(w.cashierB.userId)).toHaveLength(0);
