@@ -28,6 +28,44 @@ UPDATE cashier_activation_code SET attempts = 5 WHERE attempts > 5;
 ALTER TABLE cashier_activation_code
   ADD CONSTRAINT cashier_code_attempts_max CHECK (attempts <= 5);
 
+-- E9 (décision du porteur, DM-01M9RHY1R4K37NDP6RW866BXBG) : le code d'activation s'émet aussi
+-- pour un SUPERVISOR ; 0120 n'acceptait que CASHIER. Seul changement : le rôle de la cible. Auteur
+-- inchangé : ORGANIZER_ADMIN actif de l'organisateur de l'événement de la cible.
+CREATE OR REPLACE FUNCTION cashier_activation_code_issue(p_user uuid, p_code_hmac text,
+                                                         p_actor uuid) RETURNS timestamptz
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE u app_user%ROWTYPE; v_exp timestamptz := clock_timestamp() + interval '72 hours';
+BEGIN
+  SELECT * INTO u FROM app_user WHERE id = p_user FOR UPDATE;
+  IF NOT FOUND OR u.operator_id IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  PERFORM assert_tenant(u.operator_id);
+  IF p_actor IS NULL OR p_code_hmac IS NULL OR p_code_hmac !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'Code caissier : paramètres invalides' USING ERRCODE = 'CL001';
+  END IF;
+  IF u.status <> 'ACTIVE' OR NOT EXISTS (
+       SELECT 1 FROM role_assignment c WHERE c.user_id = u.id AND c.operator_id = u.operator_id
+          AND c.role IN ('CASHIER', 'SUPERVISOR') AND c.revoked_at IS NULL
+          AND EXISTS (SELECT 1 FROM role_assignment o JOIN app_user au ON au.id = o.user_id
+                       WHERE o.user_id = p_actor AND o.operator_id = u.operator_id
+                         AND o.role = 'ORGANIZER_ADMIN' AND o.revoked_at IS NULL
+                         AND au.status = 'ACTIVE' AND au.operator_id = u.operator_id
+                         AND o.scope_type = 'ORGANIZER'
+                         AND o.scope_id = CASE c.scope_type WHEN 'ORGANIZER' THEN c.scope_id
+                               ELSE (SELECT e.organizer_id FROM event e
+                                      WHERE e.id = c.scope_id) END)) THEN
+    RAISE EXCEPTION 'Code caissier : personne ou auteur non autorisé' USING ERRCODE = 'CL041';
+  END IF;
+  UPDATE cashier_activation_code SET cancelled_at = clock_timestamp()
+   WHERE user_id = p_user AND used_at IS NULL AND cancelled_at IS NULL;
+  INSERT INTO cashier_activation_code (operator_id, user_id, code_hmac, expires_at, created_by)
+  VALUES (u.operator_id, p_user, p_code_hmac, v_exp, p_actor);
+  RETURN v_exp;
+END $$;
+REVOKE ALL ON FUNCTION cashier_activation_code_issue(uuid, text, uuid) FROM PUBLIC;
+
 -- Une personne du prestataire de la session, ACTIVE, avec un rôle CASHIER ou SUPERVISOR actif.
 CREATE FUNCTION staff_code_person_ok(p_op uuid, p_user uuid) RETURNS boolean
 LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$
