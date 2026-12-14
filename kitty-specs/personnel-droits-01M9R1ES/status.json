@@ -92,7 +92,7 @@
     },
     "WP03": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -105,6 +105,7 @@
         "0129 + tests_staff_login (205 tests) verts ; gardes transverses vertes. Retouches hors carte : post-roles.sql (section 27), tests_execute_grants, tests_11a_bounds, tests_11a_rights, tests_definer_trigger_writers, tests_offline_rights, tests_payment_rights (listes figees). tests_vendors ajuste (vendeur sans PIN) ; tests_approvals, tests_identity, tests_14m_rights inchanges. Hors liste E12 : staff_mirror_mark_synced. 31 mutations verifiees (annulation de chaque controle echoue), tests ajoutes pour consume annule et liaison expiree. Controles redondants (defense en profondeur) mutes par paires. Test des 20 essais : boucle serialisee par verrou de ligne, pas de dblink. Fichiers a faire relire : 0129, section 27 de post-roles.sql."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP03-base-connexion/review-cycle-1.md",
         "reference": "review-cycle://personnel-droits-01M9R1ES/WP03-base-connexion/review-cycle-1.md",
@@ -112,15 +113,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 10846,
-      "shell_pid_created_at": "1797242340.654149",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T014": "done",
-        "T015": "done",
-        "T016": "done",
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
+        "T014": "planned",
+        "T015": "planned",
+        "T016": "planned",
+        "T017": "planned",
+        "T018": "planned",
+        "T019": "planned"
       }
     },
     "WP04": {
