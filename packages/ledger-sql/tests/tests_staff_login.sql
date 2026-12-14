@@ -160,7 +160,8 @@ SELECT is((SELECT string_agg(p.proname || ':' || coalesce(r.rolname, 'PUBLIC'), 
               AND p.proname IN ('cashier_code_attempt', 'cashier_code_consume', 'vendor_code_issue',
                 'vendor_code_attempt', 'vendor_activate', 'vendor_change_pin', 'vendor_unlock',
                 'begin_staff_pin_check', 'staff_pin_check_ok', 'staff_unlock',
-                'staff_mirror_upsert', 'staff_mirror_reconcile', 'staff_mirror_mark_synced',
+                'staff_mirror_upsert', 'staff_mirror_subject', 'staff_mirror_reconcile',
+                'staff_mirror_mark_synced',
                 'identify_staff_mirror', 'staff_session_open', 'staff_session_check',
                 'staff_session_revoke_user', 'approval_token_grant_create',
                 'approval_token_grant_check', 'staff_code_person_ok', 'staff_role_on_device',
@@ -170,6 +171,7 @@ SELECT is((SELECT string_agg(p.proname || ':' || coalesce(r.rolname, 'PUBLIC'), 
   'begin_staff_pin_check:cashless_app cashier_code_attempt:cashless_app '
   'cashier_code_consume:cashless_app identify_staff_mirror:cashless_app '
   'staff_mirror_mark_synced:cashless_maint staff_mirror_reconcile:cashless_maint '
+  'staff_mirror_subject:cashless_app '
   'staff_mirror_upsert:cashless_app staff_pin_check_ok:cashless_app '
   'staff_session_check:cashless_app staff_session_open:cashless_app '
   'staff_session_revoke_user:cashless_app staff_unlock:cashless_app '
@@ -181,14 +183,15 @@ SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.proname IN ('cashier_code_attempt', 'cashier_code_consume', 'vendor_code_issue',
                 'vendor_code_attempt', 'vendor_activate', 'vendor_change_pin', 'vendor_unlock',
                 'begin_staff_pin_check', 'staff_pin_check_ok', 'staff_unlock',
-                'staff_mirror_upsert', 'staff_mirror_reconcile', 'staff_mirror_mark_synced',
+                'staff_mirror_upsert', 'staff_mirror_subject', 'staff_mirror_reconcile',
+                'staff_mirror_mark_synced',
                 'identify_staff_mirror', 'staff_session_open', 'staff_session_check',
                 'staff_session_revoke_user', 'approval_token_grant_create',
                 'approval_token_grant_check', 'staff_code_person_ok', 'staff_role_on_device',
                 'event_closed_revoke_staff_sessions', 'role_revoked_revoke_staff_sessions')
               AND p.prosecdef
-              AND p.proconfig @> ARRAY['search_path=public, pg_temp']), 23,
-  'les 23 fonctions DEFINER de la mission : search_path = public, pg_temp figé');
+              AND p.proconfig @> ARRAY['search_path=public, pg_temp']), 24,
+  'les 24 fonctions DEFINER de la mission : search_path = public, pg_temp figé');
 SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.proname IN ('begin_staff_pin_check', 'cashier_code_attempt',
                                 'vendor_code_attempt')
@@ -621,6 +624,19 @@ SELECT is(pg_temp.code(format($$SELECT staff_mirror_upsert(%L, 'sub-cas', true, 
 SELECT is((SELECT desired_enabled || '/' || coalesce(synced_enabled::text, 'NULL') || '/' || pin_set
              FROM staff_mirror_account WHERE user_id = pg_temp.id('cas')), 'true/true/false',
   'miroir : état voulu posé par la base, état confirmé = celui fourni');
+SELECT is(staff_mirror_subject(pg_temp.id('cas')), 'sub-cas',
+  'staff_mirror_subject : sujet du miroir du prestataire de la session (ADR-365)');
+SELECT is(staff_mirror_subject(pg_temp.id('x')), NULL,
+  'staff_mirror_subject : personne sans miroir -> NULL');
+SELECT is(staff_mirror_subject(gen_random_uuid()), NULL,
+  'staff_mirror_subject : personne inconnue -> NULL (même résultat, aucun oracle)');
+SELECT pg_temp.b();
+SELECT is(staff_mirror_subject(pg_temp.id('cas')), NULL,
+  'staff_mirror_subject : miroir d''un autre prestataire -> NULL');
+SELECT pg_temp.none();
+SELECT is(staff_mirror_subject(pg_temp.id('cas')), NULL,
+  'staff_mirror_subject : sans session de prestataire -> NULL');
+SELECT pg_temp.a();
 SELECT is((SELECT count(*)::int FROM staff_mirror_reconcile()), 0,
   'rapprochement : rien à faire quand voulu = confirmé');
 UPDATE app_user SET status = 'DISABLED', disabled_at = now() WHERE id = pg_temp.id('cas');
