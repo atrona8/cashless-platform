@@ -252,10 +252,14 @@ describe('administrateurs de la plateforme (listPlatformAdmins, revokePlatformAd
       expect([200, 403]).toContain(res.status);
       expect(await activeIds()).toContain(a.userId);
       await withOwner(async (db) => {
+        // remise en état sous le propriétaire, hors user_reactivate : les deux gardes (0128) sont
+        // levées le temps du nettoyage
         await db.query('ALTER TABLE app_user DISABLE TRIGGER app_user_guard');
+        await db.query('ALTER TABLE app_user DISABLE TRIGGER app_user_reactivation_guard');
         await db.query(`UPDATE app_user SET status = 'ACTIVE', disabled_at = NULL WHERE id = $1`, [
           b.userId,
         ]);
+        await db.query('ALTER TABLE app_user ENABLE TRIGGER app_user_reactivation_guard');
         await db.query('ALTER TABLE app_user ENABLE TRIGGER app_user_guard');
       });
       await setRevoked([rb], false, '');
