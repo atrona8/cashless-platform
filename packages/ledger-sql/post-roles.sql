@@ -1507,7 +1507,7 @@ REVOKE ALL ON FUNCTION cashier_code_attempt(uuid), cashier_code_consume(uuid, uu
   staff_session_open(text, uuid, uuid, timestamptz), staff_session_check(text, uuid),
   staff_session_revoke_user(uuid, text),
   approval_token_grant_create(text, uuid, uuid, uuid, text, text, timestamptz),
-  approval_token_grant_check(text, text, text), staff_code_person_ok(uuid, uuid),
+  approval_token_grant_check(text, text, text, uuid), staff_code_person_ok(uuid, uuid),
   staff_role_on_device(uuid, uuid, uuid, text[]), event_closed_revoke_staff_sessions(),
   role_revoked_revoke_staff_sessions(), approval_token_grant_append_only()
   FROM PUBLIC, cashless_app;
@@ -1519,7 +1519,7 @@ GRANT EXECUTE ON FUNCTION cashier_code_attempt(uuid), cashier_code_consume(uuid,
   staff_session_open(text, uuid, uuid, timestamptz), staff_session_check(text, uuid),
   staff_session_revoke_user(uuid, text),
   approval_token_grant_create(text, uuid, uuid, uuid, text, text, timestamptz),
-  approval_token_grant_check(text, text, text)
+  approval_token_grant_check(text, text, text, uuid)
   TO cashless_app;
 GRANT EXECUTE ON FUNCTION vendor_activate(uuid, uuid, text), vendor_change_pin(uuid, text)
   TO cashless_pin;
