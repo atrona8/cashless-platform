@@ -7,7 +7,7 @@ part of 'vendor_pin_change.dart';
 // **************************************************************************
 
 VendorPinChange _$VendorPinChangeFromJson(Map<String, dynamic> json) =>
-    VendorPinChange(pin: json['pin'] as String);
+    VendorPinChange();
 
 Map<String, dynamic> _$VendorPinChangeToJson(VendorPinChange instance) =>
-    <String, dynamic>{'pin': instance.pin};
+    <String, dynamic>{};

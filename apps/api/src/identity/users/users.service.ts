@@ -13,14 +13,16 @@ import { TenantTx, type TxClient } from '../../db/tenant-tx';
 import { ProblemException } from '../../errors/problem';
 import { isSqlError } from '../../errors/sqlstate-map';
 import type { Principal, Role } from '../principal';
-import { resolveChain } from '../scope-resolver';
+import { resolveChain, type ScopeLink } from '../scope-resolver';
 import {
-  administeredOrganizers,
-  canGrant,
-  GRANTABLE_ROLES,
+  assignmentChain,
+  canDisable,
+  canManage,
   grantTarget,
-  type GrantableRole,
+  manages,
+  managingRole,
   type GrantScope,
+  type ScopedRole,
 } from './role-rules';
 import {
   assignmentDto,
@@ -31,10 +33,12 @@ import {
   type AppUserRow,
   type RoleAssignmentDto,
   type RoleAssignmentRow,
+  type RoleAssignmentScopedRow,
   type RoleGrantInput,
   type StaffAccountCreate,
   type StaffUserCreate,
   type StaffUserDto,
+  type UserAuditEntryDto,
 } from './users.dto';
 
 export interface UserPage {
@@ -61,13 +65,35 @@ const sqlstate = (error: unknown): string | undefined =>
   isSqlError(error) ? error.code : undefined;
 
 /**
- * Visibilité : tout le prestataire si `$1` est NULL ; sinon (ORGANIZER_ADMIN) les personnes qui ont une
- * attribution active sur un des organisateurs `$1` ou sur un de leurs événements, et celles créées par `$2`.
+ * Descendance de l'administrateur (invariant 2), en une requête : `$1` tout le prestataire (OPERATOR_ADMIN,
+ * PLATFORM_ADMIN) ; sinon soi-même, les personnes créées par `$2`, celles qui ont une attribution active sur un
+ * organisateur `$3`, sur un de ses événements ou sur un de ses commerçants (`party.parent_id`), ou sur un
+ * commerçant `$4`. Même ensemble que `user_scope_check <> 'NONE'` (test `users-scope.spec.ts`).
  */
-const VISIBLE = `($1::uuid[] IS NULL OR u.created_by = $2::uuid OR EXISTS (
-    SELECT 1 FROM role_assignment ra LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
+const VISIBLE = `($1::boolean OR u.id = $2::uuid OR u.created_by = $2::uuid OR EXISTS (
+    SELECT 1 FROM role_assignment ra
+      LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
+      LEFT JOIN party m ON ra.scope_type = 'MERCHANT' AND m.id = ra.scope_id
      WHERE ra.user_id = u.id AND ra.revoked_at IS NULL
-       AND ((ra.scope_type = 'ORGANIZER' AND ra.scope_id = ANY($1::uuid[])) OR e.organizer_id = ANY($1::uuid[]))))`;
+       AND ((ra.scope_type = 'ORGANIZER' AND ra.scope_id = ANY($3::uuid[]))
+         OR e.organizer_id = ANY($3::uuid[]) OR m.parent_id = ANY($3::uuid[])
+         OR (ra.scope_type = 'MERCHANT' AND ra.scope_id = ANY($4::uuid[])))))`;
+
+/**
+ * Portée de l'appelant (`$2`) sur la personne `target` : `'MANAGES'`, `'READS'` ou `'NONE'` (inconnue ou hors
+ * périmètre : même résultat, même requête). Personne de la base : `user_scope_check` (0128). `PLATFORM_ADMIN` n'a
+ * pas de prestataire de session : même sens, calculé ici (il gère les `OPERATOR_ADMIN`, lit le reste du prestataire).
+ */
+const scopeSql = (platform: boolean, target: string): string =>
+  platform
+    ? `(CASE WHEN $2::uuid IS NULL THEN 'NONE'
+             WHEN EXISTS (SELECT 1 FROM role_assignment pr WHERE pr.user_id = ${target}
+                          AND pr.role = 'OPERATOR_ADMIN' AND pr.revoked_at IS NULL) THEN 'MANAGES'
+             WHEN EXISTS (SELECT 1 FROM app_user pu WHERE pu.id = ${target}) THEN 'READS'
+             ELSE 'NONE' END)`
+    : `user_scope_check($2::uuid, ${target})`;
+
+type Scope = 'MANAGES' | 'READS' | 'NONE';
 
 @Injectable()
 export class UsersService {
@@ -86,14 +112,30 @@ export class UsersService {
     limit: number,
   ): Promise<UserPage> {
     const after = decodeCursor(cursor);
+    const held = (role: Role, scopeType: string): string[] =>
+      actor.principal.assignments
+        .filter((a) => a.role === role && a.scopeType === scopeType && a.scopeId)
+        .map((a) => a.scopeId!);
+    const wide = actor.principal.assignments.some(
+      (a) =>
+        a.role === 'PLATFORM_ADMIN' || (a.role === 'OPERATOR_ADMIN' && a.scopeType === 'OPERATOR'),
+    );
     return this.tx.run(operatorId, async (client) => {
       const { rows } = await client.query<AppUserRow & { position: string }>(
         `SELECT u.*, u.created_at::text AS position FROM app_user u
           WHERE ${VISIBLE}
-            AND ($3::timestamptz IS NULL OR (u.created_at, u.id) > ($3::timestamptz, $4::uuid))
+            AND ($5::timestamptz IS NULL OR (u.created_at, u.id) > ($5::timestamptz, $6::uuid))
           ORDER BY u.created_at, u.id
-          LIMIT $5`,
-        [...this.visibility(actor), after?.[0] ?? null, after?.[1] ?? null, limit + 1],
+          LIMIT $7`,
+        [
+          wide,
+          actor.principal.userId,
+          held('ORGANIZER_ADMIN', 'ORGANIZER'),
+          held('MERCHANT_ADMIN', 'MERCHANT'),
+          after?.[0] ?? null,
+          after?.[1] ?? null,
+          limit + 1,
+        ],
       );
       const page = rows.slice(0, limit);
       const assignments = await this.activeAssignments(
@@ -102,26 +144,32 @@ export class UsersService {
       );
       const last = page[page.length - 1];
       return {
-        data: page.map((u) => staffUserDto(u, assignments.get(u.id) ?? [])),
+        data: page.map((u) =>
+          this.describe(actor.principal, operatorId, u, assignments.get(u.id) ?? []),
+        ),
         next_cursor: rows.length > limit && last ? encodeCursor(last.position, last.id) : null,
         has_more: rows.length > limit,
       };
     });
   }
 
+  /** Fiche d'une personne : hors descendance et inconnue rendent le même `404` (NFR-001). */
   get(operatorId: string, actor: Omit<Actor, 'audit'>, userId: string): Promise<StaffUserDto> {
-    if (!isUuid(userId)) throw notFound();
     return this.tx.run(operatorId, async (client) => {
-      const { rows } = await client.query<AppUserRow>(
-        `SELECT u.* FROM app_user u WHERE ${VISIBLE} AND u.id = $3`,
-        [...this.visibility(actor), userId],
-      );
+      // Première requête : la portée (même chemin de code que la personne existe ou non).
+      if ((await this.scopeOf(client, actor.principal, userId)) === 'NONE') throw notFound();
+      const { rows } = await client.query<AppUserRow>('SELECT * FROM app_user WHERE id = $1', [
+        userId,
+      ]);
       const user = rows[0];
       if (!user) throw notFound();
-      return staffUserDto(
+      const dto = this.describe(
+        actor.principal,
+        operatorId,
         user,
         (await this.activeAssignments(client, [user.id])).get(user.id) ?? [],
       );
+      return { ...dto, recent_audit: await this.recentAudit(client, user.id) };
     });
   }
 
@@ -256,11 +304,17 @@ export class UsersService {
     input: RoleGrantInput,
     actor: Omit<Actor, 'role'>,
   ): Promise<RoleAssignmentDto> {
+    // Forme du rôle et de la portée : sans lecture, donc sans rapport avec la personne visée.
     const target = grantTarget(input.role, input.scopeType, input.scopeId);
+    // Première requête : la portée (R-23). Inconnue et hors périmètre : le même 403, la même requête.
+    if ((await this.scopeOf(client, actor.principal, userId)) === 'NONE') throw forbidden();
     const user = await this.lockUser(client, userId);
-    if (user.id === actor.principal.userId)
-      throw forbidden('Attribution d’un rôle à soi-même interdite.');
-    const role = canGrant(actor.principal, target.role, await resolveChain(client, target));
+    if (user.id === actor.principal.userId) throw forbidden();
+    const role = canManage(
+      actor.principal,
+      target.role,
+      await this.grantChain(client, operatorId, target),
+    );
     if (!role) throw forbidden();
     if (user.status !== 'ACTIVE') throw conflict('Personne désactivée.');
     let assignment: RoleAssignmentRow;
@@ -294,21 +348,25 @@ export class UsersService {
     assignmentId: string,
     actor: Omit<Actor, 'role'>,
   ): Promise<RoleAssignmentDto> {
-    if (!isUuid(assignmentId)) throw notFound();
-    const { rows } = await client.query<RoleAssignmentRow>(
-      'SELECT * FROM role_assignment WHERE id = $1 FOR UPDATE',
+    const platform = actor.principal.assignments.some((a) => a.role === 'PLATFORM_ADMIN');
+    // Première requête : la portée sur la personne du rôle (une attribution inconnue passe par le même chemin).
+    const probe = await client.query<{ sc: Scope }>(
+      `SELECT ${scopeSql(platform, 'ra.user_id')} AS sc
+         FROM (SELECT $1::uuid AS id) a LEFT JOIN role_assignment ra ON ra.id = a.id`,
+      [isUuid(assignmentId) ? assignmentId : null, actor.principal.userId],
+    );
+    if ((probe.rows[0]?.sc ?? 'NONE') === 'NONE') throw forbidden();
+    const { rows } = await client.query<RoleAssignmentScopedRow>(
+      `SELECT ra.*, e.organizer_id AS event_organizer_id, m.parent_id AS merchant_parent_id
+         FROM role_assignment ra
+         LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
+         LEFT JOIN party m ON ra.scope_type = 'MERCHANT' AND m.id = ra.scope_id
+        WHERE ra.id = $1 FOR UPDATE OF ra`,
       [assignmentId],
     );
     const before = rows[0];
-    if (!before) throw notFound();
-    if (before.user_id === actor.principal.userId)
-      throw forbidden('Retrait de sa propre attribution interdit.');
-    if (!(GRANTABLE_ROLES as readonly string[]).includes(before.role)) throw forbidden();
-    const chain = await resolveChain(client, {
-      type: before.scope_type as GrantScope['type'],
-      id: before.scope_id!,
-    });
-    const role = canGrant(actor.principal, before.role as GrantableRole, chain);
+    if (!before) throw forbidden();
+    const role = managingRole(actor.principal, before.user_id, scopedRole(before), operatorId);
     if (!role) throw forbidden();
     if (before.revoked_at !== null) throw conflict('Attribution déjà retirée.');
     let after: RoleAssignmentRow;
@@ -365,11 +423,79 @@ export class UsersService {
 
   // ------------------------------------------------------------------ Aides
 
-  /** Paramètres `$1`, `$2` de VISIBLE : restriction seulement pour un ORGANIZER_ADMIN. */
-  private visibility(actor: Omit<Actor, 'audit'>): [string[] | null, string | null] {
-    return actor.role === 'ORGANIZER_ADMIN'
-      ? [administeredOrganizers(actor.principal), actor.principal.userId]
-      : [null, null];
+  /** Portée de l'appelant sur la personne : une seule requête, la première de toute route qui la juge. */
+  private async scopeOf(client: TxClient, principal: Principal, userId: string): Promise<Scope> {
+    const platform = principal.assignments.some((a) => a.role === 'PLATFORM_ADMIN');
+    const { rows } = await client.query<{ sc: Scope }>(
+      `SELECT ${scopeSql(platform, '$1::uuid')} AS sc`,
+      [isUuid(userId) ? userId : null, principal.userId],
+    );
+    return rows[0]?.sc ?? 'NONE';
+  }
+
+  /** Chaîne de la portée visée par une attribution ; objet inconnu ou d'un autre prestataire : 403 sans oracle. */
+  private async grantChain(
+    client: TxClient,
+    operatorId: string,
+    target: GrantScope,
+  ): Promise<ScopeLink[]> {
+    if (target.type === 'MERCHANT') {
+      const { rows } = await client.query<{ parent_id: string | null }>(
+        "SELECT parent_id FROM party WHERE id = $1 AND kind = 'MERCHANT'",
+        [target.id],
+      );
+      if (!rows[0]) throw forbidden();
+      return assignmentChain(
+        {
+          role: '',
+          scopeType: 'MERCHANT',
+          scopeId: target.id,
+          merchantParentId: rows[0].parent_id,
+        },
+        operatorId,
+      );
+    }
+    try {
+      return await resolveChain(client, target);
+    } catch (error) {
+      if (error instanceof ProblemException && error.code === 'NOT_FOUND') throw forbidden();
+      throw error;
+    }
+  }
+
+  /** `managed`, `can_disable` et `managed` de chaque rôle : calculés ici, jamais par l'écran (E5, R-27). */
+  private describe(
+    principal: Principal,
+    operatorId: string,
+    user: AppUserRow,
+    rows: RoleAssignmentScopedRow[],
+  ): StaffUserDto {
+    const flags = rows.map((r) => manages(principal, user.id, scopedRole(r), operatorId));
+    const dto = staffUserDto(user, rows);
+    dto.role_assignments.forEach((a, i) => {
+      a.managed = flags[i]!;
+    });
+    dto.managed = flags.some(Boolean);
+    dto.can_disable = canDisable(principal, {
+      userId: user.id,
+      roles: rows.map((r, i) => ({ role: r.role, managed: flags[i]! })),
+    });
+    return dto;
+  }
+
+  /** Les 10 dernières lignes d'audit qui concernent la personne : jamais `before`, `after` ni secret. */
+  private async recentAudit(client: TxClient, userId: string): Promise<UserAuditEntryDto[]> {
+    const { rows } = await client.query<UserAuditEntryDto>(
+      `SELECT l.action, l.occurred_at AS at, a.display_name AS actor_display_name
+         FROM audit_log l LEFT JOIN app_user a ON a.id = l.actor_id
+        WHERE (l.object_type = 'app_user' AND l.object_id = $1::text)
+           OR (l.object_type = 'role_assignment'
+               AND (l.object_id IN (SELECT ra.id::text FROM role_assignment ra WHERE ra.user_id = ($1::text)::uuid)
+                    OR l.before ->> 'user_id' = $1::text))
+        ORDER BY l.occurred_at DESC, l.id DESC LIMIT 10`,
+      [userId],
+    );
+    return rows;
   }
 
   private async lockUser(client: TxClient, userId: string): Promise<AppUserRow> {
@@ -385,14 +511,27 @@ export class UsersService {
   private async activeAssignments(
     client: TxClient,
     userIds: string[],
-  ): Promise<Map<string, RoleAssignmentRow[]>> {
-    const byUser = new Map<string, RoleAssignmentRow[]>();
+  ): Promise<Map<string, RoleAssignmentScopedRow[]>> {
+    const byUser = new Map<string, RoleAssignmentScopedRow[]>();
     if (userIds.length === 0) return byUser;
-    const { rows } = await client.query<RoleAssignmentRow>(
-      `SELECT * FROM role_assignment WHERE user_id = ANY($1::uuid[]) AND revoked_at IS NULL ORDER BY granted_at, id`,
+    const { rows } = await client.query<RoleAssignmentScopedRow>(
+      `SELECT ra.*, e.organizer_id AS event_organizer_id, m.parent_id AS merchant_parent_id
+         FROM role_assignment ra
+         LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
+         LEFT JOIN party m ON ra.scope_type = 'MERCHANT' AND m.id = ra.scope_id
+        WHERE ra.user_id = ANY($1::uuid[]) AND ra.revoked_at IS NULL ORDER BY ra.granted_at, ra.id`,
       [userIds],
     );
     for (const row of rows) byUser.set(row.user_id, [...(byUser.get(row.user_id) ?? []), row]);
     return byUser;
   }
 }
+
+/** Ligne de rôle → forme de `role-rules` (chaîne bâtie sans autre requête). */
+const scopedRole = (r: RoleAssignmentScopedRow): ScopedRole => ({
+  role: r.role,
+  scopeType: r.scope_type,
+  scopeId: r.scope_id,
+  eventOrganizerId: r.event_organizer_id,
+  merchantParentId: r.merchant_parent_id,
+});
