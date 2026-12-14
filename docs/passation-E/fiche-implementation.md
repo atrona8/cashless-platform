@@ -211,3 +211,6 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   **WP08 retire sa copie** de `0129`, `post-roles.sql` et `tests_execute_grants.sql`. **401 accepté** (décision du
   porteur) pour une personne d'un autre prestataire sur un terminal : la relecture vérifie qu'un 2xx fait toujours
   échouer la matrice et que le 401 ne dépend pas de l'existence de la personne.
+- **Lane c, b5ce7d497** (14/12/2026) : l'empreinte factice de `begin_vendor_pin_check` a un sel de 16 octets (le sel de
+  7 octets faisait lever argon2 : `500` au lieu de `401` pour un vendeur à activer). WP09 garde un contournement dans
+  `vendor-pin.digester.ts`, à juger en relecture.
