@@ -11,6 +11,8 @@
 --   5. staff_session (session liée au terminal) et sa révocation (clôture de l'événement,
 --      retrait du rôle CASHIER).
 --   6. approval_token_grant : liaison du jeton d'approbation à l'action, en ajout seul.
+--   7. approval_token_use : appelant terminal sans session pour unlockVendor et unlockCashier
+--      seulement (ADR-367, OP-N341).
 -- Règle (refus 1 de WP02) : une variable de session (set_config) n'est JAMAIS une preuve ; chaque
 -- fonction qui reçoit une identité (personne, auteur, vendeur, terminal, valideur) vérifie que
 -- l'objet appartient au prestataire de la session (app.operator_id) et ne rend pas de réponse
@@ -920,10 +922,33 @@ BEGIN
      OR (p_device IS NOT NULL AND g.device_id <> p_device)
      OR NOT EXISTS (SELECT 1 FROM approval_token_use t
                      WHERE t.jti = g.jti AND t.operator_id = v_op AND t.operation_id = g.act
-                       AND t.approver_id = g.approver_id)
+                       AND t.approver_id = g.approver_id
+                       AND (t.caller_device_id IS NULL OR t.caller_device_id = g.device_id))
      OR NOT staff_role_on_device(v_op, g.approver_id, g.device_id, ARRAY['SUPERVISOR']) THEN
     RAISE EXCEPTION 'Liaison du jeton d''approbation invalide' USING ERRCODE = 'CL091';
   END IF;
   RETURN g.approver_id;
 END $$;
 REVOKE ALL ON FUNCTION approval_token_grant_check(text, text, text, uuid) FROM PUBLIC;
+
+-- 7. approval_token_use : appelant terminal sans session (ADR-367, OP-N341)
+-- --------------------------------------------------------------------------------------------
+-- 0033 § 4 exige, pour un appelant terminal, le terminal ET la session de vendeur ouverte sur lui.
+-- Un vendeur bloqué n'a pas de session et un SUPERVISOR n'en ouvre pas : pour `unlockVendor` et
+-- `unlockCashier` SEULEMENT, le terminal seul est accepté. Toute autre opération garde la session
+-- (test de borne en pgTAP). La preuve de liaison reste approval_token_grant_check : jeton lié à
+-- l'action, au corps et au terminal (ADR-362), usage unique ; ci-dessus, la ligne d'usage d'un
+-- terminal doit aussi être celle du terminal de la liaison, quel que soit le 4e argument.
+-- Sans session, le terminal appartient au même prestataire : clé composite (id, operator_id) sur
+-- device (clé candidate triviale : id est déjà la clé primaire ; aucune ligne réécrite).
+ALTER TABLE device ADD CONSTRAINT device_id_operator_key UNIQUE (id, operator_id);
+ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_caller_device_fk
+  FOREIGN KEY (caller_device_id, operator_id) REFERENCES device (id, operator_id);
+ALTER TABLE approval_token_use DROP CONSTRAINT approval_token_use_one_caller;
+ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_one_caller
+  CHECK ((caller_id IS NOT NULL AND caller_device_id IS NULL AND caller_vendor_session_id IS NULL)
+         OR (caller_id IS NULL AND caller_device_id IS NOT NULL
+             AND caller_vendor_session_id IS NOT NULL)
+         OR (caller_id IS NULL AND caller_device_id IS NOT NULL
+             AND caller_vendor_session_id IS NULL
+             AND operation_id IN ('unlockVendor', 'unlockCashier')));

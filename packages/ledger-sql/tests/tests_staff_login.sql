@@ -916,6 +916,69 @@ SELECT is((SELECT count(*)::int FROM pg_attribute
                               'act_hash', 'issued_at', 'expires_at', 'operator_id')), 9,
   'approval_token_grant : colonnes de data-model §1.5');
 
+-- Appelant terminal sans session (ADR-367) : seulement unlockVendor et unlockCashier. ------------
+INSERT INTO vendor_session (id, operator_id, vendor_id, device_id, expires_at)
+VALUES (pg_temp.id('s367'), pg_temp.id('a1'), current_setting('t.v2')::uuid, pg_temp.id('d3'),
+        now() + interval '12 hours');
+CREATE FUNCTION pg_temp.use_dev(p_jti text, p_act text, p_dev text, p_sess boolean, p_op text)
+RETURNS void LANGUAGE sql AS $$
+  INSERT INTO approval_token_use (jti, operator_id, operation_id, approver_id, caller_device_id,
+    caller_vendor_session_id, expires_at)
+  VALUES (p_jti, pg_temp.id(p_op), p_act, pg_temp.id('sup'), pg_temp.id(p_dev),
+          CASE WHEN p_sess THEN pg_temp.id('s367') END, clock_timestamp() + interval '1 hour')
+$$;
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-1', 'unlockVendor', 'd1', false, 'a1')$$),
+  NULL, 'terminal sans session : unlockVendor accepté (ADR-367)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-2', 'unlockCashier', 'd1', false, 'a1')$$),
+  NULL, 'terminal sans session : unlockCashier accepté (ADR-367)');
+-- Borne : toute autre opération sans session reste refusée (la liste ne s'élargit pas).
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-3', 'reversePayment', 'd1', false, 'a1')$$),
+  '23514', 'terminal sans session : reversePayment refusé (borne ADR-367)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-4', 'releaseMedia', 'd1', false, 'a1')$$),
+  '23514', 'terminal sans session : releaseMedia refusé (borne ADR-367)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-5', 'closeEvent', 'd1', false, 'a1')$$),
+  '23514', 'terminal sans session : closeEvent refusé (borne ADR-367)');
+SELECT is((SELECT array_agg(o ORDER BY o) FROM (VALUES ('unlockVendor'), ('unlockCashier'),
+    ('reversePayment'), ('releaseMedia'), ('closeEvent'), ('refundSale'), ('activateCashier'),
+    ('createApprovalToken'), ('x'), ('')) v(o)
+  WHERE pg_temp.code(format($$SELECT pg_temp.use_dev('t367-b-' || %L, %L, 'd1', false, 'a1')$$,
+    o, o)) IS NULL), ARRAY['unlockCashier', 'unlockVendor'],
+  'terminal sans session : exactement unlockVendor et unlockCashier acceptés (borne ADR-367)');
+-- Terminal d'un autre prestataire : refusé (clé composite terminal x prestataire).
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-6', 'unlockVendor', 'db', false, 'a1')$$),
+  '23503', 'terminal sans session : terminal d''un autre prestataire refusé (clé composite)');
+-- Inchangés : appelant personne, terminal avec session.
+SELECT is(pg_temp.code($$SELECT pg_temp.use_('t367-7', 'unlockVendor', 'sup', 'cas2')$$), NULL,
+  'appelant personne : inchangé');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-8', 'reversePayment', 'd3', true, 'a1')$$),
+  NULL, 'terminal avec session : inchangé (reversePayment accepté)');
+SELECT is(pg_temp.code($$SELECT pg_temp.use_dev('t367-9', 'reversePayment', 'd1', true, 'a1')$$),
+  '23503', 'terminal avec session d''un autre terminal : refusé (clé composite)');
+SELECT is(pg_temp.code($$INSERT INTO approval_token_use (jti, operator_id, operation_id,
+    approver_id, caller_id, caller_device_id, expires_at)
+  VALUES ('t367-10', pg_temp.id('a1'), 'unlockVendor', pg_temp.id('sup'), pg_temp.id('cas2'),
+    pg_temp.id('d1'), clock_timestamp() + interval '1 hour')$$), '23514',
+  'personne et terminal ensemble : refusé');
+SELECT is(pg_temp.code($$INSERT INTO approval_token_use (jti, operator_id, operation_id,
+    approver_id, expires_at)
+  VALUES ('t367-11', pg_temp.id('a1'), 'unlockVendor', pg_temp.id('sup'),
+    clock_timestamp() + interval '1 hour')$$), '23514', 'aucun appelant : refusé');
+-- La liaison au terminal reste la preuve (approval_token_grant_check, 4e argument).
+SELECT is(pg_temp.grant_('g367', 'sup', 'd1', NULL, 'unlockVendor', 'corps-367', '3 minutes'),
+  NULL, 'liaison sans personne connectée (déblocage par terminal) : acceptée');
+SELECT pg_temp.use_dev('g367', 'unlockVendor', 'd1', false, 'a1');
+SELECT is(approval_token_grant_check('g367', 'unlockVendor', pg_temp.hh('corps-367'),
+  pg_temp.id('d1')), pg_temp.id('sup'), 'déblocage sans session : terminal de la liaison, valide');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g367', 'unlockVendor', %L, %L)$$,
+  pg_temp.hh('corps-367'), pg_temp.id('d2'))), 'CL091',
+  'déblocage sans session : autre terminal que celui de la liaison : CL091');
+-- Ligne d'usage d'un terminal autre que celui de la liaison : CL091 même sans 4e argument.
+SELECT pg_temp.grant_('g368', 'sup', 'd1', NULL, 'unlockVendor', 'corps-368', '3 minutes');
+SELECT pg_temp.use_dev('g368', 'unlockVendor', 'd2', false, 'a1');
+SELECT is(pg_temp.code(format($$SELECT approval_token_grant_check('g368', 'unlockVendor', %L,
+  NULL)$$, pg_temp.hh('corps-368'))), 'CL091',
+  'usage par un terminal autre que celui de la liaison : CL091, sans dépendre du 4e argument');
+
 -- 8. Aucun nom de rôle ni code interdit dans la migration -----------------------------------------
 SELECT is((SELECT count(*)::int FROM pg_proc p
             WHERE p.pronamespace = 'public'::regnamespace
