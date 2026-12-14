@@ -462,7 +462,8 @@ SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting(
 SELECT is((SELECT locked_at IS NOT NULL FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
   'les refus de superviseurs ne débloquent rien');
 SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
-  pg_temp.id('supe2'))), NULL, 'vendor_unlock par un SUPERVISOR d''un événement de l''organisateur');
+  pg_temp.id('supe2'))), NULL,
+  'vendor_unlock par un SUPERVISOR d''un événement de l''organisateur');
 SELECT is((SELECT locked_at IS NULL AND failed_attempts = 0 AND pin_hash = pg_temp.ph('777777')
              FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
   'vendor_unlock par le superviseur : compteur à zéro, pin_hash INTACT');
