@@ -31,5 +31,16 @@
   "action.OPERATOR_SMS_TEST_SENT": "SMS account test sent",
   "action.CASHIER_ACCESS_CODE_ISSUED": "Cashier activation code issued",
   "action.PROFILE_VIEWED": "Profile viewed",
-  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed"
+  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed",
+  "action.USER_ENABLED": "Person re-enabled",
+  "action.CASHIER_ACTIVATED": "Cashier activated",
+  "action.CASHIER_CODE_FAILED": "Wrong cashier activation code",
+  "action.STAFF_SESSION_OPENED": "Staff session opened",
+  "action.STAFF_PIN_FAILED": "Wrong staff PIN",
+  "action.STAFF_LOCKED": "Staff member locked after wrong PINs",
+  "action.CASHIER_UNLOCKED": "Cashier unlocked",
+  "action.VENDOR_ACTIVATED": "Vendor activated",
+  "action.VENDOR_PIN_CHANGED": "Vendor PIN changed",
+  "action.VENDOR_UNLOCKED": "Vendor unlocked",
+  "action.APPROVAL_TOKEN_ISSUED": "Approval token issued"
 }

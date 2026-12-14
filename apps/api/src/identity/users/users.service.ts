@@ -262,41 +262,6 @@ export class UsersService {
     return { user, login: input.login, temporary_password: temporaryPassword };
   }
 
-  async disable(
-    client: TxClient,
-    operatorId: string,
-    userId: string,
-    actor: Actor,
-  ): Promise<StaffUserDto> {
-    const before = await this.lockUser(client, userId);
-    if (before.status === 'DISABLED') throw conflict('Personne déjà désactivée.');
-    let after: AppUserRow;
-    try {
-      const { rows } = await client.query<AppUserRow>(
-        `UPDATE app_user SET status = 'DISABLED', disabled_at = clock_timestamp() WHERE id = $1 RETURNING *`,
-        [userId],
-      );
-      after = rows[0]!;
-    } catch (error) {
-      // Garde de la base : dernier administrateur de la plateforme.
-      if (sqlstate(error) === 'CL001')
-        throw forbidden('Dernier administrateur de la plateforme : désactivation interdite.');
-      throw error;
-    }
-    const assignments = (await this.activeAssignments(client, [userId])).get(userId) ?? [];
-    const dto = staffUserDto(after, assignments);
-    await this.audit.record(client, {
-      ...actor.audit,
-      operatorId,
-      action: 'USER_DISABLED',
-      objectType: 'app_user',
-      objectId: userId,
-      before: staffUserDto(before, assignments),
-      after: dto,
-    });
-    return dto;
-  }
-
   async grant(
     client: TxClient,
     operatorId: string,
@@ -424,7 +389,7 @@ export class UsersService {
   // ------------------------------------------------------------------ Aides
 
   /** Portée de l'appelant sur la personne : une seule requête, la première de toute route qui la juge. */
-  private async scopeOf(client: TxClient, principal: Principal, userId: string): Promise<Scope> {
+  async scopeOf(client: TxClient, principal: Principal, userId: string): Promise<Scope> {
     const platform = principal.assignments.some((a) => a.role === 'PLATFORM_ADMIN');
     const { rows } = await client.query<{ sc: Scope }>(
       `SELECT ${scopeSql(platform, '$1::uuid')} AS sc`,
@@ -464,7 +429,7 @@ export class UsersService {
   }
 
   /** `managed`, `can_disable` et `managed` de chaque rôle : calculés ici, jamais par l'écran (E5, R-27). */
-  private describe(
+  describe(
     principal: Principal,
     operatorId: string,
     user: AppUserRow,
@@ -498,7 +463,7 @@ export class UsersService {
     return rows;
   }
 
-  private async lockUser(client: TxClient, userId: string): Promise<AppUserRow> {
+  async lockUser(client: TxClient, userId: string): Promise<AppUserRow> {
     if (!isUuid(userId)) throw notFound();
     const { rows } = await client.query<AppUserRow>(
       'SELECT * FROM app_user WHERE id = $1 FOR UPDATE',
@@ -508,7 +473,7 @@ export class UsersService {
     return rows[0];
   }
 
-  private async activeAssignments(
+  async activeAssignments(
     client: TxClient,
     userIds: string[],
   ): Promise<Map<string, RoleAssignmentScopedRow[]>> {
@@ -528,7 +493,7 @@ export class UsersService {
 }
 
 /** Ligne de rôle → forme de `role-rules` (chaîne bâtie sans autre requête). */
-const scopedRole = (r: RoleAssignmentScopedRow): ScopedRole => ({
+export const scopedRole = (r: RoleAssignmentScopedRow): ScopedRole => ({
   role: r.role,
   scopeType: r.scope_type,
   scopeId: r.scope_id,

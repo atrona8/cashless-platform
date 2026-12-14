@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 193 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 198 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -477,8 +477,8 @@ export const BFF_OPERATIONS = {
   listVendors: get('/merchants/{merchant_id}/vendors', ['merchant_id'], ['status', ...PAGE]),
   createVendor: post('/merchants/{merchant_id}/vendors', ['merchant_id']),
   setVendorStatus: post('/vendors/{vendor_id}/status', ['vendor_id']),
-  // Le corps de la requête porte le PIN : jamais journalisé.
-  setVendorPin: post('/vendors/{vendor_id}/pin', ['vendor_id']),
+  // Mission E (ADR-307, R-28) : réinitialisation sans corps ; le PIN tiré ou le code est dans la réponse seulement.
+  setVendorPin: post('/vendors/{vendor_id}/pin', ['vendor_id'], 'none'),
   getOperatorDashboard: get(`${OP}/dashboard`, ['operator_id']),
   getOperatorAppLedger: get(`${OP}/app-ledger`, ['operator_id']),
   getOperatorEmailSettings: get(`${OP}/email-settings`, ['operator_id']),
@@ -613,6 +613,14 @@ export const BFF_OPERATIONS = {
     ['operator_id', 'user_id'],
     'none',
   ),
+  // Mission E (personnel et droits) : cinq opérations de l'écran Utilisateurs. Aucun secret ni PIN ici ; les cinq
+  // opérations du terminal (`activateCashier`, `createStaffSession`, `createApprovalToken`, `activateVendor`,
+  // `changeVendorPin`) n'entrent PAS au relais (terminal seul, interfaces.md 1.2).
+  getUser: get(`${OP}/users/{user_id}`, ['operator_id', 'user_id']),
+  disableUser: post(`${OP}/users/{user_id}/disable`, ['operator_id', 'user_id'], 'none'),
+  enableUser: post(`${OP}/users/{user_id}/enable`, ['operator_id', 'user_id'], 'none'),
+  unlockVendor: post('/vendors/{vendor_id}/unlock', ['vendor_id'], 'none'),
+  unlockCashier: post('/cashiers/{cashier_id}/unlock', ['cashier_id'], 'none'),
   // Mission K, profil de l'utilisateur : 16 opérations (les 7 du festivalier `/me/*` ne sont pas relayées).
   // Aucune donnée du profil dans une URL : seuls des identifiants opaques en chemin ; `log.ts` n'a aucun champ corps.
   getMyStaffUserProfile: get('/staff/me/profile', []),

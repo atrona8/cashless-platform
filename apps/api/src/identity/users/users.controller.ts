@@ -113,20 +113,6 @@ export class UsersController {
     }
   }
 
-  @Post('users/:user_id/disable')
-  @HttpCode(200)
-  @Idempotent({ scope: 'bo:' })
-  disable(
-    @Req() req: Request,
-    @Param('user_id') userId: string,
-    @IdempotentTransaction() tx: IdempotentTx,
-  ) {
-    const { operatorId, actor } = this.context(req, ['PLATFORM_ADMIN', 'OPERATOR_ADMIN']);
-    return tx.run((client) =>
-      this.users.disable(client, operatorId, userId, { ...actor, audit: auditContext(req) }),
-    );
-  }
-
   @Post('users/:user_id/role-assignments')
   @RequireRecentAuth()
   @Idempotent({ scope: 'bo:' })
