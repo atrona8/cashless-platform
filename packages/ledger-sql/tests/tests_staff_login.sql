@@ -313,6 +313,20 @@ SELECT is(pg_temp.code(format($$SELECT cashier_code_attempt(%L)$$, pg_temp.id('c
   'P0002', 'sans prestataire de session : refus (no_data_found)');
 SELECT pg_temp.a();
 
+-- E9 : émission du code pour un SUPERVISOR par la fonction de 0120 redéfinie dans 0129.
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('sup2'), repeat('e', 64), pg_temp.id('og'))), NULL,
+  'E9 : code émis pour un SUPERVISOR par l''ORGANIZER_ADMIN de son événement');
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('supo'), repeat('e', 64), pg_temp.id('og'))), 'CL041',
+  'E9 : SUPERVISOR d''un événement d''un autre organisateur : CL041');
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('ma'), repeat('e', 64), pg_temp.id('og'))), 'CL041',
+  'E9 : ni CASHIER ni SUPERVISOR (MERCHANT_ADMIN) : CL041');
+SELECT is(pg_temp.code(format($$SELECT cashier_activation_code_issue(%L, %L, %L)$$,
+  pg_temp.id('sup2'), repeat('e', 64), pg_temp.id('sup'))), 'CL041',
+  'E9 : un SUPERVISOR n''émet pas de code (auteur = ORGANIZER_ADMIN seul)');
+
 -- 3. Vendeurs ------------------------------------------------------------------------------------
 SELECT set_config('t.v1', create_vendor(pg_temp.id('m1'), 'Awa', NULL, pg_temp.id('ma'))::text,
   true);
