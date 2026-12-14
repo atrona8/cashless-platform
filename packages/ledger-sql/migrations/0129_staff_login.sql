@@ -396,9 +396,11 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION vendor_change_pin(uuid, text) FROM PUBLIC;
 
--- Déblocage : compteur et blocage à zéro, pin_hash INTACT. L'auteur est revérifié par
--- vendor_admin_allowed (administrateur du commerçant) : un vendeur n'est pas une personne
--- (aucun lien vendor -> app_user), il ne peut donc pas se débloquer lui-même.
+-- Déblocage : compteur et blocage à zéro, pin_hash INTACT. L'auteur est revérifié en base :
+-- administrateur du commerçant (vendor_admin_allowed) OU SUPERVISOR actif (portée EVENT) d'un
+-- événement non clos de l'organisateur parent du commerçant du vendeur (ADR-363, décision du
+-- porteur). Un vendeur n'est pas une personne (aucun lien vendor -> app_user) : il ne peut pas se
+-- débloquer lui-même.
 CREATE FUNCTION vendor_unlock(p_vendor uuid, p_actor uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
@@ -410,7 +412,15 @@ BEGIN
   END IF;
   SELECT * INTO v FROM vendor x WHERE x.id = p_vendor AND x.operator_id = v_op FOR UPDATE;
   IF NOT FOUND OR p_actor IS NULL
-     OR NOT vendor_admin_allowed(v_op, v.merchant_id, p_actor) THEN
+     OR (NOT vendor_admin_allowed(v_op, v.merchant_id, p_actor)
+         AND NOT EXISTS (
+           SELECT 1 FROM app_user a
+             JOIN role_assignment sr ON sr.user_id = a.id AND sr.operator_id = v_op
+             JOIN event ev ON ev.id = sr.scope_id AND ev.operator_id = v_op
+             JOIN party m ON m.id = v.merchant_id AND m.operator_id = v_op
+            WHERE a.id = p_actor AND a.operator_id = v_op AND a.status = 'ACTIVE'
+              AND sr.role = 'SUPERVISOR' AND sr.scope_type = 'EVENT' AND sr.revoked_at IS NULL
+              AND ev.status <> 'CLOSED' AND ev.organizer_id = m.parent_id)) THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
   END IF;
   UPDATE vendor x SET failed_attempts = 0, locked_at = NULL, updated_at = now()
@@ -497,16 +507,26 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION staff_pin_check_ok(uuid) FROM PUBLIC;
 
--- Déblocage par un tiers : jamais soi-même ; l'auteur doit gérer la personne (user_scope_check de
--- WP02, qui relit tout en base). Remet à zéro sans toucher au PIN (chez Keycloak).
+-- Déblocage par un tiers : jamais soi-même ; l'auteur gère la personne (user_scope_check de WP02,
+-- qui relit tout en base) OU est un SUPERVISOR actif (portée EVENT) de l'événement d'un rôle
+-- CASHIER actif de la cible (interfaces.md 1.1, ADR-363). Même prestataire, revérifié en base.
+-- Remet à zéro sans toucher au PIN (chez Keycloak).
 CREATE FUNCTION staff_unlock(p_user uuid, p_actor uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE v_op uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
 BEGIN
   IF v_op IS NULL THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
   IF p_user IS NULL OR p_actor IS NULL OR p_actor = p_user
-     OR user_scope_check(p_actor, p_user) <> 'MANAGES'
-     OR NOT EXISTS (SELECT 1 FROM app_user u WHERE u.id = p_user AND u.operator_id = v_op) THEN
+     OR NOT EXISTS (SELECT 1 FROM app_user u WHERE u.id = p_user AND u.operator_id = v_op)
+     OR (user_scope_check(p_actor, p_user) <> 'MANAGES'
+         AND NOT EXISTS (
+           SELECT 1 FROM app_user a
+             JOIN role_assignment sr ON sr.user_id = a.id AND sr.operator_id = v_op
+             JOIN role_assignment cr ON cr.user_id = p_user AND cr.operator_id = v_op
+            WHERE a.id = p_actor AND a.operator_id = v_op AND a.status = 'ACTIVE'
+              AND sr.role = 'SUPERVISOR' AND sr.scope_type = 'EVENT' AND sr.revoked_at IS NULL
+              AND cr.role = 'CASHIER' AND cr.scope_type = 'EVENT' AND cr.revoked_at IS NULL
+              AND cr.scope_id = sr.scope_id)) THEN
     RAISE EXCEPTION 'Déblocage refusé' USING ERRCODE = 'CL001';
   END IF;
   UPDATE staff_pin_lock k SET failed_attempts = 0, locked_until = NULL
@@ -590,7 +610,8 @@ REVOKE ALL ON FUNCTION staff_mirror_mark_synced(uuid, boolean) FROM PUBLIC;
 
 -- Identification d'un sujet du royaume des terminaux (modèle identify_person : appelée AVANT toute
 -- session de prestataire, donc non filtrée par app.operator_id). Rend la personne seulement si son
--- miroir est voulu actif ; p_issuer doit se terminer par /realms/cashless-terminal.
+-- miroir existe ; p_issuer doit se terminer par /realms/cashless-terminal. Le filtre sur
+-- desired_enabled n'est pas fait ici : l'API vérifie le statut de la personne (status rendu).
 CREATE FUNCTION identify_staff_mirror(p_issuer text, p_subject text)
 RETURNS TABLE (user_id uuid, operator_id uuid, status text, assignments jsonb)
 LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$

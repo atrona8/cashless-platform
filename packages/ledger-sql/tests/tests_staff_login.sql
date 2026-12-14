@@ -49,7 +49,8 @@ INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('a2'), 'OPERATOR', 'Prestataire B', 'CI');
 INSERT INTO party (id, kind, operator_id, legal_name) VALUES
  (pg_temp.id('o1'), 'ORGANIZER', pg_temp.id('a1'), 'Organisateur 1'),
- (pg_temp.id('ob'), 'ORGANIZER', pg_temp.id('a2'), 'Organisateur B');
+ (pg_temp.id('ob'), 'ORGANIZER', pg_temp.id('a2'), 'Organisateur B'),
+ (pg_temp.id('o2'), 'ORGANIZER', pg_temp.id('a1'), 'Organisateur 2');
 INSERT INTO party (id, kind, operator_id, parent_id, legal_name) VALUES
  (pg_temp.id('m1'), 'MERCHANT', pg_temp.id('a1'), pg_temp.id('o1'), 'Commerçant 1'),
  (pg_temp.id('mb'), 'MERCHANT', pg_temp.id('a2'), pg_temp.id('ob'), 'Commerçant B');
@@ -60,7 +61,7 @@ INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, juri
 SELECT pg_temp.id(e), pg_temp.id(op), pg_temp.id(o), 'Événement ' || e, 'XOF', 'Africa/Dakar',
        pg_temp.id('j1'), 'ORGANIZER'
   FROM (VALUES ('e1', 'a1', 'o1'), ('e2', 'a1', 'o1'), ('e3', 'a1', 'o1'),
-               ('eb', 'a2', 'ob')) v(e, op, o);
+               ('e4', 'a1', 'o2'), ('e5', 'a1', 'o1'), ('eb', 'a2', 'ob')) v(e, op, o);
 INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)
 VALUES (pg_temp.id('pp1'), pg_temp.id('a1'), pg_temp.id('e1'), pg_temp.id('m1'), 'INTERNAL',
         pg_temp.id('o1')),
@@ -83,6 +84,7 @@ SELECT pg_temp.id(u), pg_temp.id(o), 'https://idp.test', 's129' || u, u || '@tes
        'Personne ' || u
   FROM (VALUES ('oa', 'a1'), ('og', 'o1x'), ('cas', 'a1'), ('cas2', 'a1'), ('cas4', 'a1'),
                ('sup', 'a1'), ('sup2', 'a1'), ('sup3', 'a1'),
+               ('supe2', 'a1'), ('supo', 'a1'), ('supc', 'a1'), ('supr', 'a1'), ('supd', 'a1'),
                ('x', 'a1'), ('dis', 'a1'), ('ma', 'a1'),
                ('c3', 'a1'), ('bx', 'a2'), ('bs', 'a2'), ('ob', 'a2')) v(u, o)
  WHERE o <> 'o1x';
@@ -100,10 +102,25 @@ INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by) VA
  (pg_temp.id('sup'), 'SUPERVISOR', 'EVENT', pg_temp.id('e1'), pg_temp.id('og')),
  (pg_temp.id('sup2'), 'SUPERVISOR', 'EVENT', pg_temp.id('e1'), pg_temp.id('og')),
  (pg_temp.id('sup3'), 'SUPERVISOR', 'EVENT', pg_temp.id('e1'), pg_temp.id('og')),
+ (pg_temp.id('supe2'), 'SUPERVISOR', 'EVENT', pg_temp.id('e2'), pg_temp.id('og')),
+ (pg_temp.id('supo'), 'SUPERVISOR', 'EVENT', pg_temp.id('e4'), NULL),
+ (pg_temp.id('supc'), 'SUPERVISOR', 'EVENT', pg_temp.id('e5'), pg_temp.id('og')),
+ (pg_temp.id('supr'), 'SUPERVISOR', 'EVENT', pg_temp.id('e1'), pg_temp.id('og')),
+ (pg_temp.id('supd'), 'SUPERVISOR', 'EVENT', pg_temp.id('e1'), pg_temp.id('og')),
  (pg_temp.id('c3'), 'CASHIER', 'EVENT', pg_temp.id('e3'), pg_temp.id('og')),
  (pg_temp.id('bx'), 'CASHIER', 'EVENT', pg_temp.id('eb'), NULL),
  (pg_temp.id('bs'), 'SUPERVISOR', 'EVENT', pg_temp.id('eb'), NULL);
 UPDATE app_user SET status = 'DISABLED', disabled_at = now() WHERE id = pg_temp.id('dis');
+UPDATE app_user SET status = 'DISABLED', disabled_at = now() WHERE id = pg_temp.id('supd');
+UPDATE role_assignment SET revoked_at = now(), revoked_by = pg_temp.id('og')
+ WHERE user_id = pg_temp.id('supr');
+-- Événement clos (e5) : la clôture retire les rôles ; le rôle de supc est rétabli à la main pour
+-- prouver que le contrôle d'état de l'événement de vendor_unlock tient seul.
+SELECT pg_temp.close_event(pg_temp.id('e5'));
+SELECT set_config('session_replication_role', 'replica', true);
+UPDATE role_assignment SET revoked_at = NULL, revoked_by = NULL
+ WHERE user_id = pg_temp.id('supc');
+SELECT set_config('session_replication_role', 'origin', true);
 
 -- 1. Droits exacts ------------------------------------------------------------------------------
 CREATE FUNCTION pg_temp.tables() RETURNS text[] LANGUAGE sql AS $$
@@ -435,6 +452,23 @@ SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting(
 SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
   pg_temp.id('cas'))), 'P0002', 'vendor_unlock : un caissier ne débloque pas un vendeur');
 SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
+  pg_temp.id('supo'))), 'P0002', 'vendor_unlock : superviseur d''un autre organisateur refusé');
+SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
+  pg_temp.id('supc'))), 'P0002', 'vendor_unlock : superviseur d''un événement clos refusé');
+SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
+  pg_temp.id('supr'))), 'P0002', 'vendor_unlock : superviseur au rôle retiré refusé');
+SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
+  pg_temp.id('supd'))), 'P0002', 'vendor_unlock : superviseur désactivé refusé');
+SELECT is((SELECT locked_at IS NOT NULL FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
+  'les refus de superviseurs ne débloquent rien');
+SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
+  pg_temp.id('supe2'))), NULL, 'vendor_unlock par un SUPERVISOR d''un événement de l''organisateur');
+SELECT is((SELECT locked_at IS NULL AND failed_attempts = 0 AND pin_hash = pg_temp.ph('777777')
+             FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
+  'vendor_unlock par le superviseur : compteur à zéro, pin_hash INTACT');
+SELECT begin_vendor_pin_check(current_setting('t.v2')::uuid, pg_temp.id('d1'))
+  FROM generate_series(1, 5);
+SELECT is(pg_temp.code(format($$SELECT vendor_unlock(%L, %L)$$, current_setting('t.v2')::uuid,
   pg_temp.id('ma'))), NULL, 'vendor_unlock par le MERCHANT_ADMIN');
 SELECT is((SELECT locked_at IS NULL AND failed_attempts = 0 AND pin_hash = pg_temp.ph('777777')
              FROM vendor WHERE id = current_setting('t.v2')::uuid), true,
@@ -540,6 +574,28 @@ SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, gen_random_uuid()
   pg_temp.id('og'))), 'CL001', 'staff_unlock : personne inconnue : même refus');
 SELECT is((SELECT failed_attempts FROM staff_pin_lock WHERE user_id = pg_temp.id('cas2')), 5,
   'les refus ne débloquent rien');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('cas2'),
+  pg_temp.id('supe2'))), 'CL001', 'staff_unlock : superviseur d''un autre événement refusé');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('cas2'),
+  pg_temp.id('supo'))), 'CL001', 'staff_unlock : superviseur d''un autre organisateur refusé');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('cas2'),
+  pg_temp.id('supr'))), 'CL001', 'staff_unlock : superviseur au rôle retiré refusé');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('cas2'),
+  pg_temp.id('supd'))), 'CL001', 'staff_unlock : superviseur désactivé refusé');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('sup'),
+  pg_temp.id('sup'))), 'CL001', 'staff_unlock : superviseur = personne bloquée refusé');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('sup'),
+  pg_temp.id('sup2'))), 'CL001', 'staff_unlock : un superviseur ne débloque pas un superviseur');
+SELECT is((SELECT failed_attempts FROM staff_pin_lock WHERE user_id = pg_temp.id('cas2')), 5,
+  'les refus de superviseurs ne débloquent rien');
+SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('cas2'),
+  pg_temp.id('sup'))), NULL, 'staff_unlock par le SUPERVISOR de l''événement du caissier');
+SELECT is((SELECT failed_attempts || '/' || coalesce(locked_until::text, 'NULL')
+             FROM staff_pin_lock WHERE user_id = pg_temp.id('cas2')), '0/NULL',
+  'staff_unlock par le superviseur : compteur et blocage à zéro');
+SELECT begin_staff_pin_check(pg_temp.id('cas2'), pg_temp.id('d1')) FROM generate_series(1, 5);
+SELECT is((SELECT failed_attempts FROM staff_pin_lock WHERE user_id = pg_temp.id('cas2')), 5,
+  'caissier de nouveau bloqué');
 SELECT is(pg_temp.code(format($$SELECT staff_unlock(%L, %L)$$, pg_temp.id('cas2'),
   pg_temp.id('og'))), NULL, 'staff_unlock par l''ORGANIZER_ADMIN de l''événement');
 SELECT is((SELECT failed_attempts || '/' || coalesce(locked_until::text, 'NULL')
