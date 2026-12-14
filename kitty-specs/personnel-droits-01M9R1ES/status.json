@@ -1,21 +1,21 @@
 {
-  "event_count": 36,
-  "last_event_id": "01M9RN1QEA5EGMJ8S4GVPCY3D5",
-  "materialized_at": "2026-12-13T21:30:54.741890+00:00",
+  "event_count": 43,
+  "last_event_id": "01M9SZVT0ER53DSS6BA23AHAR4",
+  "materialized_at": "2026-12-14T09:59:09.582829+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 3,
+    "approved": 4,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 1,
-    "in_review": 0,
-    "planned": 10
+    "in_progress": 0,
+    "in_review": 1,
+    "planned": 9
   },
   "work_packages": {
     "WP01": {
@@ -97,21 +97,59 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01M9RN1QEA5EGMJ8S4GVPCY3D5",
-      "last_transition_at": "2026-12-13T21:30:54.741890+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9SZVT0ER53DSS6BA23AHAR4",
+      "last_transition_at": "2026-12-14T09:59:09.582829+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "0129 + tests_staff_login (205 tests) verts ; gardes transverses vertes. Retouches hors carte : post-roles.sql (section 27), tests_execute_grants, tests_11a_bounds, tests_11a_rights, tests_definer_trigger_writers, tests_offline_rights, tests_payment_rights (listes figees). tests_vendors ajuste (vendeur sans PIN) ; tests_approvals, tests_identity, tests_14m_rights inchanges. Hors liste E12 : staff_mirror_mark_synced. 31 mutations verifiees (annulation de chaque controle echoue), tests ajoutes pour consume annule et liaison expiree. Controles redondants (defense en profondeur) mutes par paires. Test des 20 essais : boucle serialisee par verrou de ligne, pas de dblink. Fichiers a faire relire : 0129, section 27 de post-roles.sql."
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 45957,
-      "shell_pid_created_at": "1797197422.408465"
+      "role": "reviewer",
+      "shell_pid": 10846,
+      "shell_pid_created_at": "1797242340.654149",
+      "subtasks": {
+        "T014": "done",
+        "T015": "done",
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done"
+      }
     },
     "WP04": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9RHZBF5CG3FYV2KJ6FRPQ2J",
-      "last_transition_at": "2026-12-13T20:37:11.269380+00:00"
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01M9SZE4T3DY3VAG03531A1Z7A",
+      "last_transition_at": "2026-12-14T09:51:41.891690+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP04 prêt. Tests changés exprès (droits retirés à l'OPERATOR_ADMIN) : users.spec.ts (grant CASHIER/SUPERVISOR/MERCHANT_ADMIN par organisateur, personnes créées par l'ORGANIZER_ADMIN, 404->403 sans oracle autre prestataire/objet inconnu, portée ORGANIZER 422) ; tenant.spec.ts (OPERATOR_ADMIN createMerchant 403, parent_id) ; role-rules.spec.ts. Hors carte : aucune. Mutations vérifiées : retrait user_scope_check (échec), SUPERVISOR portée ORGANIZER (échec), retrait RequireRecentAuth (échec). PLATFORM_ADMIN : user_scope_check rend NONE (cu exige le prestataire de session) donc calcul équivalent dans l'API. createUser/createStaffAccount : x-roles sans MERCHANT_ADMIN, donc il ne peut inviter. Libellés audit : à WP12/13. A relire : role-rules.ts.",
+        "Relecture WP04 : approuve. Jest users/users-scope/tenant/role-rules/architecture/sqlstate-map 377 verts, latence 39/39 hors SKIP_LATENCY, production-guard et errors 149 verts, eslint/prettier/tsc/contrat 0. Mutation : retrait de user_scope_check dans grant fait echouer 2 tests, rétabli (cmp ok). A faire relire par une personne : role-rules.ts."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP04-api-qui-gere-qui/review-cycle-1.md",
+        "reference": "review-cycle://personnel-droits-01M9R1ES/WP04-api-qui-gere-qui/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 1615,
+      "shell_pid_created_at": "1797241603.597944",
+      "subtasks": {
+        "T020": "done",
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done",
+        "T025": "done"
+      }
     },
     "WP05": {
       "actor": "finalize-tasks",
