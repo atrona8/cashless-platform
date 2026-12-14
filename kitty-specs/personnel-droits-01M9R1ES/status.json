@@ -1,7 +1,7 @@
 {
-  "event_count": 73,
-  "last_event_id": "01M9T2XSPYH34VGXYWKG7KE8M2",
-  "materialized_at": "2026-12-14T10:52:40.543327+00:00",
+  "event_count": 74,
+  "last_event_id": "01M9T30KXB7EQ3QKCTXB07GAPZ",
+  "materialized_at": "2026-12-14T10:54:12.908235+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 1,
-    "in_review": 1,
+    "in_review": 2,
     "planned": 4
   },
   "work_packages": {
@@ -231,9 +231,9 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01M9T2XSPYH34VGXYWKG7KE8M2",
-      "last_transition_at": "2026-12-14T10:52:40.543327+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9T30KXB7EQ3QKCTXB07GAPZ",
+      "last_transition_at": "2026-12-14T10:54:12.908235+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "- 2026-12-14T10:22:04Z – claude – shell_pid=18697 – Bloqué après T035 : aucune lecture de staff_mirror_account.kc_subject pour cashless_app (0129/post-roles), nécessaire à setPin/clearPin ; voir compte rendu",
@@ -248,7 +248,7 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "implementer",
+      "role": "reviewer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
