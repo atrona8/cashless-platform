@@ -3,15 +3,22 @@
 import { Module } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/config';
 import { TenantModule } from '../../organization/tenant/tenant.module';
+import { ConfigurationCoreModule } from '../../configuration/configuration-core.module';
+import { TerminalIdentityModule } from '../staff-accounts/terminal-identity.module';
+import { CashierActivationController } from './cashier-activation.controller';
+import { CashierActivationService } from './activate.service';
+import { StaffMirror } from './staff-mirror';
 import { CashierAccessController } from './cashier-access.controller';
 import { CashierAccessService } from './cashier-access.service';
 import { CASHIER_CODE_KEY, cashierCodeKey } from './cashier-code';
 
 @Module({
-  imports: [TenantModule],
-  controllers: [CashierAccessController],
+  imports: [TenantModule, TerminalIdentityModule, ConfigurationCoreModule],
+  controllers: [CashierAccessController, CashierActivationController],
   providers: [
     CashierAccessService,
+    CashierActivationService,
+    StaffMirror,
     {
       provide: CASHIER_CODE_KEY,
       inject: [APP_CONFIG],

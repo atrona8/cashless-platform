@@ -41,6 +41,9 @@ INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
 VALUES (pg_temp.id('11e001'), pg_temp.id('11a001'), 'https://idp.test', 's11a1', 'u@test', 'Personne A');
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
 VALUES (pg_temp.id('11e001'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('11a001'), NULL);
+-- Mission E : seul le MERCHANT_ADMIN du commerçant crée un vendeur (l'OPERATOR_ADMIN a perdu ce droit).
+INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
+VALUES (pg_temp.id('11e001'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('11b101'), NULL);
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, status)
 VALUES (pg_temp.id('11aa01'), pg_temp.id('11a001'), 'POS', 'KEYPAD_TPE', pg_temp.id('11d001'),
         pg_temp.id('11f101'), 'P11-AA01', 'ACTIVE');
@@ -108,7 +111,9 @@ SELECT is((SELECT array_agg(p.oid::regprocedure::text ORDER BY p.oid::regprocedu
               AND NOT EXISTS (SELECT 1 FROM pg_depend e WHERE e.classid = 'pg_proc'::regclass
                                  AND e.objid = p.oid AND e.deptype = 'e')
               AND has_function_privilege('cashless_pin', p.oid, 'EXECUTE')),
-  ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)'],
+  ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)',
+        -- mission E, WP03 : activation et changement de PIN du vendeur (colonne P, interfaces.md §3)
+        'vendor_activate(uuid,uuid,text)', 'vendor_change_pin(uuid,text)'],
   'cashless_pin : exactement begin_vendor_pin_check et open_vendor_session sur tout le schéma');
 -- Fonctions de la mission : SECURITY DEFINER avec search_path fixé (la section 4 de tests_definer_trigger_writers le
 -- vérifie pour tout le schéma ; ici les nouvelles fonctions nommément).

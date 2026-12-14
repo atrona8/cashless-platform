@@ -33,10 +33,10 @@ history:
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/test/integration/end-to-end/
-create_intent: [apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts, apps/api/test/integration/end-to-end/staff-login-journey.spec.ts, apps/api/test/integration/end-to-end/staff-secrets.spec.ts, apps/api/test/integration/end-to-end/staff-reauth.spec.ts, apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts, apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts, apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-e.cases.ts, apps/api/test/integration/invariants-cloture/consignation-e.spec.ts]
+create_intent: [packages/ledger-sql/migrations/0131_merchant_parent_check.sql, apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts, apps/api/test/integration/end-to-end/staff-login-journey.spec.ts, apps/api/test/integration/end-to-end/staff-secrets.spec.ts, apps/api/test/integration/end-to-end/staff-reauth.spec.ts, apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts, apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts, apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-e.cases.ts, apps/api/test/integration/invariants-cloture/consignation-e.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts, apps/api/test/integration/end-to-end/staff-login-journey.spec.ts, apps/api/test/integration/end-to-end/staff-secrets.spec.ts, apps/api/test/integration/end-to-end/staff-reauth.spec.ts, apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts, apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/people.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/vendors.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/approvals.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/registry.ts, apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-e.cases.ts, apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts, apps/api/test/support/mission-11b-operations.ts, apps/api/test/integration/invariants-cloture/consignation-e.spec.ts, apps/api/test/integration/invariants-cloture/consignation.spec.ts, tools/demo-data/seed-staff.ts, docs/SPECIFICATION.md, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, PRD.md, PROMPTS-A-ENVOYER.md]
+owned_files: [packages/ledger-sql/migrations/0131_merchant_parent_check.sql, packages/ledger-sql/gen_tests.py, packages/ledger-sql/gen_golden.py, apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts, apps/api/test/integration/end-to-end/staff-login-journey.spec.ts, apps/api/test/integration/end-to-end/staff-secrets.spec.ts, apps/api/test/integration/end-to-end/staff-reauth.spec.ts, apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts, apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/people.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/vendors.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/approvals.cases.ts, apps/api/test/integration/end-to-end/x-roles-cases/registry.ts, apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-e.cases.ts, apps/api/test/integration/end-to-end/backoffice-isolation-cases/registry.ts, apps/api/test/support/mission-11b-operations.ts, apps/api/test/integration/invariants-cloture/consignation-e.spec.ts, apps/api/test/integration/invariants-cloture/consignation.spec.ts, tools/demo-data/seed-staff.ts, docs/SPECIFICATION.md, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, PRD.md, PROMPTS-A-ENVOYER.md]
 role: implementer
 tags: []
 tracker_refs: []
@@ -129,6 +129,17 @@ réauthentification par opération (FR-017), données de démonstration, report 
   à SC-002 : `staff-demo-cleanup.spec.ts` compte les retraits et les lignes `ROLE_REVOKED_BY_RULE` (nombres égaux),
   témoin conforme intact. Aucun code ni PIN de démonstration dans un journal ; valeurs tirées, jamais fixes en dépôt
   si un secret réel s'en déduit.
+
+### T071b — Contrainte `MERCHANT ⇒ parent_id` (décision du porteur, `DM-01M9RKTC556XZ4C6CE2M4DEFK3`, `interfaces.md` E15)
+
+- WP02 remplit `party.parent_id` (`fill_merchant_parents()`) mais **ne pose pas** le CHECK : il cassait 15 suites
+  pgTAP sur 17 et ~28 fixtures Jest. Ce lot le pose, en dernier, dans `M/0131_merchant_parent_check.sql`
+  (`CHECK (kind <> 'MERCHANT' OR parent_id IS NOT NULL)`, nom de colonne réel à lire dans `0128`).
+- Avant : corrige `gen_tests.py`, `gen_golden.py` (et `scenario_reference.json` si besoin), régénère, puis toutes les
+  fixtures pgTAP, Jest et `tools/demo-data` qui créent un commerçant sans organisateur. **Jamais** les `.sql` générés à
+  la main. Liste des fixtures dans la note (retouches hors carte déclarées, au minimum : la fixture seule).
+- Test qui échoue si la contrainte disparaît (pgTAP : INSERT d'un commerçant sans parent → `23514`). Mutation vérifiée.
+- Gros volume : l'orchestrateur peut confier T071b à un agent à part, dans la même lane.
 
 ### T072 — Documents
 
