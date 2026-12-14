@@ -580,17 +580,29 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION staff_mirror_upsert(uuid, text, boolean, boolean) FROM PUBLIC;
 
+-- Ajout hors liste (ADR-365, décision du porteur du 14/12/2026) : sujet Keycloak du miroir d'une
+-- personne, seulement pour le prestataire de la session ; NULL sinon (aucun oracle). Identifiant
+-- interne du royaume, aucun secret. Qui peut agir sur la personne reste décidé par l'API.
+CREATE FUNCTION staff_mirror_subject(p_user uuid) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT m.kc_subject FROM staff_mirror_account m
+   WHERE m.user_id = p_user
+     AND m.operator_id = nullif(current_setting('app.operator_id', true), '')::uuid;
+$$;
+REVOKE ALL ON FUNCTION staff_mirror_subject(uuid) FROM PUBLIC;
+
 -- Rapprochement (processus de maintenance, sans session) : recalcule l'état voulu de chaque miroir
 -- (personne ACTIVE avec un rôle actif CASHIER ou SUPERVISOR, jamais ORGANIZER_ADMIN), puis rend
 -- les lignes dont l'état confirmé par Keycloak diffère.
 CREATE FUNCTION staff_mirror_reconcile()
-RETURNS TABLE (user_id uuid, desired_enabled boolean, pin_set boolean)
+RETURNS TABLE (user_id uuid, kc_subject text, desired_enabled boolean, pin_set boolean)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 #variable_conflict use_column
 BEGIN
   UPDATE staff_mirror_account m SET desired_enabled = staff_code_person_ok(m.operator_id, m.user_id)
    WHERE m.desired_enabled IS DISTINCT FROM staff_code_person_ok(m.operator_id, m.user_id);
-  RETURN QUERY SELECT m.user_id, m.desired_enabled, m.pin_set FROM staff_mirror_account m
+  RETURN QUERY SELECT m.user_id, m.kc_subject, m.desired_enabled, m.pin_set
+    FROM staff_mirror_account m
    WHERE m.synced_enabled IS DISTINCT FROM m.desired_enabled ORDER BY m.user_id;
 END $$;
 REVOKE ALL ON FUNCTION staff_mirror_reconcile() FROM PUBLIC;
