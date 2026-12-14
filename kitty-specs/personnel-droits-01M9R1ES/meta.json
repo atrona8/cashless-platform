@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-personnel-droits-01M9R1ES",
+  "created_at": "2026-12-13T15:48:31.082981+00:00",
+  "flattened": false,
+  "friendly_name": "Personnel et droits : gestion des utilisateurs selon qui gère qui, connexion du personnel",
+  "mid8": "01M9R1ES",
+  "mission_id": "01M9R1ES3TAGHZYQ87VN528CZ4",
+  "mission_number": null,
+  "mission_slug": "personnel-droits-01M9R1ES",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Mission E de la SPEC 2.0, élargie par le porteur le 13/12/2026 : aligner les droits sur la règle « qui attribue quoi » (SPEC 2.0 §3.2), donner à chaque niveau d'administration la gestion complète de ses utilisateurs (lister, créer, rôles, désactiver, renvoyer l'accès, débloquer), et livrer l'activation du caissier, le PIN, la session du personnel et le jeton d'approbation, dont dépend l'écran ORG-12 du back-office.",
+  "purpose_tldr": "Chaque administrateur gère au back-office les seules personnes de son périmètre, et le personnel se connecte et s'active de façon sûre.",
+  "slug": "personnel-droits-01M9R1ES",
+  "target_branch": "feat/personnel-droits",
+  "topology": "coord"
+}
