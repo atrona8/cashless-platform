@@ -102,9 +102,28 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
       jti,
       grantDeviceId: issuedAt,
     });
-    expect(code(res)).toEqual([422, 'REVERSAL_NOT_ALLOWED']);
+    // Renforcement (ADR-362) : le jeton est lié au terminal d'émission, refusé avant la règle du terminal.
+    expect(code(res)).toEqual([403, 'APPROVAL_INVALID']);
     expect(await rw.reversalsOf(sale.id)).toHaveLength(0);
     expect(await consumed(jti)).toEqual([]);
+  });
+
+  it('jeton émis au terminal A, présenté au terminal B du même événement : 403 APPROVAL_INVALID ; au même terminal : accepté', async () => {
+    const termA = await terminal();
+    const termB = await terminal();
+    const sale = await rw.sell(termB);
+    const jti = randomUUID();
+    const { res } = await rw.reverseWithToken(termB, sale.id, supervisor, {
+      jti,
+      grantDeviceId: termA.t.deviceId,
+    });
+    expect(code(res)).toEqual([403, 'APPROVAL_INVALID']);
+    expect(await rw.reversalsOf(sale.id)).toHaveLength(0);
+    expect(await consumed(jti)).toEqual([]);
+    const same = await rw.reverseWithToken(termB, sale.id, supervisor, {
+      grantDeviceId: termB.t.deviceId,
+    });
+    expect(same.res.status).toBe(201);
   });
 
   it('SUPERVISOR de l’événement du TERMINAL mais pas de celui de la VENTE : 403 APPROVAL_INVALID (portée = la vente)', async () => {

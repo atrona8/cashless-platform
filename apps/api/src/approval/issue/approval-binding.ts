@@ -28,18 +28,20 @@ export const approvalInvalid = (): ProblemException =>
 /**
  * Relit la liaison APRÈS l'INSERT de `approval_token_use` : ligne présente, non expirée, `act` et `act_hash` égaux à
  * ceux de la requête reçue, même valideur, rôle `SUPERVISOR` encore actif. Tout écart : `CL091` → 403.
- * Rend le valideur inscrit dans la ligne (la seule source).
+ * Un appelant terminal passe SON terminal : un jeton émis à un autre terminal est refusé. Rend le valideur inscrit dans la ligne (la seule source).
  */
 export async function checkApprovalGrant(
   client: TxClient,
   jti: string,
   act: string,
   actHash: string,
+  /** Terminal appelant ; `null` SEULEMENT pour un appelant personne (jamais pour un terminal : ADR-362). */
+  deviceId: string | null,
 ): Promise<string> {
   try {
     const { rows } = await client.query<{ approver_id: string }>(
-      'SELECT approval_token_grant_check($1, $2, $3) AS approver_id',
-      [jti, act, actHash],
+      'SELECT approval_token_grant_check($1, $2, $3, $4) AS approver_id',
+      [jti, act, actHash, deviceId],
     );
     const approver = rows[0]?.approver_id;
     if (!approver) throw approvalInvalid();

@@ -258,6 +258,7 @@ export async function recordApprovalUse(
     approval.jti,
     approval.operationId,
     approval.actHash,
+    byDevice ? caller.deviceId : null,
   );
   if (bound !== approval.approverId) throw invalid();
   await audit.record(client, {
