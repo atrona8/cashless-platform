@@ -694,28 +694,28 @@
     },
     "listVendors": {
       "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:45",
-      "note": "VENDOR_ADMINS (l.27)"
+      "source": "apps/api/src/vendors/vendors.controller.ts:47",
+      "note": "VENDOR_READERS (l.35)"
     },
     "createVendor": {
       "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:63",
-      "note": "VENDOR_ADMINS (l.27)"
+      "source": "apps/api/src/vendors/vendors.controller.ts:64",
+      "note": "VENDOR_ADMINS (l.37) ; commerçant interne pour l'ORGANIZER_ADMIN (vendor_admin_allowed)"
     },
     "getVendor": {
       "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:84",
-      "note": "VENDOR_ADMINS (l.27)"
+      "source": "apps/api/src/vendors/vendors.controller.ts:98",
+      "note": "VENDOR_READERS (l.35)"
     },
     "setVendorPin": {
       "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:100",
-      "note": "VENDOR_ADMINS (l.27)"
+      "source": "apps/api/src/vendors/vendors.controller.ts:108",
+      "note": "VENDOR_ADMINS (l.37)"
     },
     "setVendorStatus": {
       "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:115",
-      "note": "VENDOR_ADMINS (l.27)"
+      "source": "apps/api/src/vendors/vendors.controller.ts:134",
+      "note": "VENDOR_ADMINS (l.37)"
     },
     "listTerminalVendors": {
       "roles": ["DEVICE"],
@@ -1611,17 +1611,17 @@
     },
     "activateVendor": {
       "roles": ["DEVICE"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:1",
+      "source": "apps/api/src/vendors/vendor-activation.controller.ts:71",
       "note": "mission E, WP09 ; terminal du point de vente"
     },
     "changeVendorPin": {
       "roles": ["VENDOR", "DEVICE"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:1",
+      "source": "apps/api/src/vendors/vendor-activation.controller.ts:87",
       "note": "mission E, WP09 ; terminal ET session du vendeur"
     },
     "unlockVendor": {
       "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN", "SUPERVISOR", "DEVICE"],
-      "source": "apps/api/src/vendors/vendors.controller.ts:1",
+      "source": "apps/api/src/vendors/vendor-activation.controller.ts:111",
       "note": "mission E, WP09 ; personne, ou terminal avec X-Approval-Token (act = unlockVendor)"
     },
     "unlockCashier": {

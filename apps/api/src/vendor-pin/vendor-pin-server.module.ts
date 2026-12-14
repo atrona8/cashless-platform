@@ -9,6 +9,7 @@ import { vendorPinSettings } from '../config/config';
 import { runArgon2SelfTest } from './argon2-self-test';
 import { VendorPinCallGuard } from './vendor-pin-call.guard';
 import { VendorPinInternalController } from './vendor-pin-internal.controller';
+import { VendorPinChangeService } from './vendor-pin-change.service';
 import { VendorPinOpenService } from './vendor-pin-open.service';
 import { VendorPinDigester } from './vendor-pin.digester';
 import {
@@ -33,6 +34,7 @@ import {
     },
     VendorPinCallGuard,
     VendorPinOpenService,
+    VendorPinChangeService,
   ],
 })
 export class VendorPinServerModule implements OnModuleInit {

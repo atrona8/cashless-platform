@@ -17,6 +17,8 @@ export type VendorStatus = components['schemas']['VendorStatus'];
 export type VendorSession = components['schemas']['VendorSession'];
 export type TerminalVendor = components['schemas']['TerminalVendor'];
 export type TerminalVendorList = components['schemas']['TerminalVendorList'];
+export type VendorCreated = components['schemas']['VendorCreated'];
+export type VendorPinSelfChange = components['schemas']['VendorPinSelfChange'];
 
 export const VENDOR_STATUSES: readonly VendorStatus[] = ['ACTIVE', 'DISABLED'];
 /** Longueur maximale du nom (contrat et contrainte `vendor_display_name`). */
@@ -47,11 +49,17 @@ export function vendorDto(row: VendorRow): Vendor {
 export interface TerminalVendorRow {
   id: string;
   display_name: string;
+  locked: boolean;
+  pin_set: boolean;
 }
 
-/** Vendeur de l'écran de connexion : identifiant et nom, rien d'autre (A22). */
+/** Vendeur de l'écran de connexion : identifiant, nom et état, rien d'autre (A22 ; jamais d'empreinte). */
 export function terminalVendorDto(row: TerminalVendorRow): TerminalVendor {
-  return { vendor_id: row.id, display_name: row.display_name };
+  return {
+    vendor_id: row.id,
+    display_name: row.display_name,
+    state: row.locked ? 'LOCKED' : row.pin_set ? 'ACTIVE' : 'TO_ACTIVATE',
+  };
 }
 
 export interface VendorSessionRow {
@@ -96,21 +104,45 @@ function displayNameField(body: Record<string, unknown>): string {
 
 export interface VendorCreateInput {
   displayName: string;
-  pin: string;
 }
 
-/** Corps `VendorCreate`. */
+/**
+ * Corps `VendorCreate` : le nom seul (ADR-307). Un `pin` envoyé est un champ inconnu : `422`, sans écho. Un
+ * administrateur ne tape jamais le PIN d'un vendeur.
+ */
 export function parseVendorCreate(raw: unknown): VendorCreateInput {
   const body = objectBody(raw);
-  onlyFields(body, ['display_name', 'pin']);
-  return { displayName: displayNameField(body), pin: pinField(body) };
+  onlyFields(body, ['display_name']);
+  return { displayName: displayNameField(body) };
 }
 
-/** Corps `VendorPinChange` : rend le PIN. */
-export function parseVendorPinChange(raw: unknown): string {
+/** Corps `VendorPinChange` (réinitialisation, R-28) : aucun champ ; tout champ, `pin` compris, est refusé. */
+export function parseVendorPinReset(raw: unknown): void {
+  onlyFields(raw === undefined || raw === null ? {} : objectBody(raw), []);
+}
+
+const CODE_PATTERN = /^[0-9]{8}$/;
+
+/** Corps `VendorActivation` : `code` (8 chiffres) et `pin` (6 chiffres), rien d'autre ; sans écho. */
+export function parseVendorActivation(raw: unknown): { code: string; pin: string } {
   const body = objectBody(raw);
-  onlyFields(body, ['pin']);
-  return pinField(body);
+  onlyFields(body, ['code', 'pin']);
+  if (typeof body.code !== 'string' || !CODE_PATTERN.test(body.code))
+    throw unprocessable('code : exactement 8 chiffres attendus.');
+  return { code: body.code, pin: pinField(body) };
+}
+
+/** Corps `VendorPinSelfChange` : `old_pin` et `new_pin` (6 chiffres chacun) ; sans écho. */
+export function parseVendorPinSelfChange(raw: unknown): { oldPin: string; newPin: string } {
+  const body = objectBody(raw);
+  onlyFields(body, ['old_pin', 'new_pin']);
+  const one = (name: 'old_pin' | 'new_pin'): string => {
+    const value = body[name];
+    if (typeof value !== 'string' || !PIN_PATTERN.test(value))
+      throw unprocessable(`${name} : exactement 6 chiffres attendus.`);
+    return value;
+  };
+  return { oldPin: one('old_pin'), newPin: one('new_pin') };
 }
 
 /** Corps `VendorStatusChange`. */
