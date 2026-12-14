@@ -130,7 +130,12 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
   'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
   'customer_profile:customer_profile_guard '
-  'device_seq_registry:close_offline_batch_retry event:event_closed_royalty_line event:event_jurisdiction_bounds '
+  'device_seq_registry:close_offline_batch_retry event:event_closed_end_staff_roles '
+  -- Mission E (WP03, 0129) : révocation des staff_session à la clôture (EVENT_CLOSED) et au retrait
+  -- d'un rôle CASHIER (ROLE_REVOKED) ; seul écrivain nouveau : staff_session (revoked_at,
+  -- revoked_reason)
+  'event:event_closed_revoke_staff_sessions '
+  'event:event_closed_royalty_line event:event_jurisdiction_bounds '
   'event:event_references_guard event:sale_reversal_request_event_closed event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
   'external_statement_line:external_statement_line_update_guard fee_rule:fee_rule_guard '
@@ -158,7 +163,7 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'psp_topup:psp_topup_transition_guard '
   -- Mission B (WP02, 0105) : refund_request_scope_guard et anomaly_cash_due_guard supprimées avec
   -- leurs tables.
-  'role_assignment:role_assignment_guard '
+  'role_assignment:role_assignment_guard role_assignment:role_revoked_revoke_staff_sessions '
   'sale_reversal_request:sale_reversal_request_guard sale_reversal_request:sale_reversal_request_validated_has_tx '
   -- Mission 9b (WP06 ; 0083 à 0088) : les gardes de portée de account_mapping, closing_step,
   -- external_statement_line (insertion et mise à jour), payout et statement_import ne font que lire tenant_of_*()

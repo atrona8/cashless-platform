@@ -157,6 +157,17 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'staff_photo_delete(uuid,uuid)', 'staff_phone_challenge_create(uuid,uuid,text,text,bytea,integer)',
   'staff_phone_challenge_check(uuid,uuid,uuid,bytea)', 'event_audience_stats(uuid)',
   'customer_phone_apply(uuid,uuid,text)',
+  -- mission E, WP02 (§26) : portée d'une personne et réactivation, rien d'autre
+  'user_scope_check(uuid,uuid)', 'user_reactivate(uuid,uuid)',
+  -- mission E, WP03 (§27) : connexion du personnel (colonne « A » de interfaces.md §3)
+  'cashier_code_attempt(uuid)', 'cashier_code_consume(uuid,uuid,uuid)',
+  'vendor_code_issue(uuid,text,uuid)', 'vendor_code_attempt(uuid)', 'vendor_unlock(uuid,uuid)',
+  'begin_staff_pin_check(uuid,uuid)', 'staff_pin_check_ok(uuid)', 'staff_unlock(uuid,uuid)',
+  'staff_mirror_upsert(uuid,text,boolean,boolean)', 'identify_staff_mirror(text,text)',
+  'staff_session_open(text,uuid,uuid,timestamp with time zone)',
+  'staff_session_check(text,uuid)', 'staff_session_revoke_user(uuid,text)',
+  'approval_token_grant_create(text,uuid,uuid,uuid,text,text,timestamp with time zone)',
+  'approval_token_grant_check(text,text,text)',
   'card_topups_today(uuid,text,timestamptz)', 'wallet_card_count(uuid,text)',
   -- contestations (0038)
   'record_chargeback(uuid,text,bigint,boolean)', 'attach_chargeback_tx(uuid,uuid)',
@@ -392,7 +403,9 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   -- mission 14m, WP02 (§22) : la tâche des rappels de clôture, rien d'autre
   'ops_issue_closing_reminders(timestamptz)',
   -- mission K, WP03 (§24) : la purge des profils échus, rien d'autre
-  'purge_expired_profiles(integer)'
+  'purge_expired_profiles(integer)',
+  -- mission E, WP03 (§27) : rapprochement des comptes miroirs, rien d'autre
+  'staff_mirror_reconcile()', 'staff_mirror_mark_synced(uuid,boolean)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
   'remboursement, les quatorze ops_* (mission 9b) et les rappels de clôture (mission 14m), rien d''autre');
@@ -424,7 +437,9 @@ SELECT is(pg_temp.fns('cashless_edge'), pg_temp.sigs(ARRAY[
   'cashless_edge : liste exacte (24 fonctions, ni post_transaction ni fonction S12 brute)');
 -- Mission 11a, WP03 (post-roles.sql §13c) : processus vendor-pin. Liste figée : exactement deux fonctions.
 SELECT is(pg_temp.fns('cashless_pin'), pg_temp.sigs(ARRAY[
-  'begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)'
+  'begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)',
+  -- mission E, WP03 (§27) : activation et changement de PIN du vendeur (colonne « P »)
+  'vendor_activate(uuid,uuid,text)', 'vendor_change_pin(uuid,text)'
 ]::text[]::regprocedure[]),
   'cashless_pin : liste exacte (begin_vendor_pin_check et open_vendor_session, mission 11a WP03)');
 -- Mission 10a, WP04 (post-roles.sql §14d) : commande d'exploitation reissue-claim-codes. Liste figée : exactement trois.

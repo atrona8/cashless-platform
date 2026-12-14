@@ -1467,3 +1467,58 @@ GRANT EXECUTE ON FUNCTION staff_profile_get(uuid, uuid),
   customer_phone_apply(uuid, uuid, text)
   TO cashless_app;
 GRANT EXECUTE ON FUNCTION purge_expired_profiles(int) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 26. Mission E, droits du personnel (migration 0128 ; ADR-358, OP-N331 ; interfaces.md § 3).
+-- Rejouable. A FAIRE RELIRE PAR UNE PERSONNE (fonctions DEFINER sur les droits, post-roles.sql).
+-- cashless_app : EXECUTE user_scope_check et user_reactivate SEULEMENT. active_operator_admins
+-- (appui des gardes), retire_out_of_rule_roles et fill_merchant_parents (appelées une fois par la
+-- migration) : à personne.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION user_scope_check(uuid, uuid), user_reactivate(uuid, uuid),
+  active_operator_admins(uuid), retire_out_of_rule_roles(), fill_merchant_parents()
+  FROM PUBLIC, cashless_app;
+GRANT EXECUTE ON FUNCTION user_scope_check(uuid, uuid), user_reactivate(uuid, uuid) TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 27. Mission E, connexion du personnel (migration 0129 ; ADR-360 à ADR-362, OP-N333 à OP-N336 ;
+-- interfaces.md § 3). Rejouable. A FAIRE RELIRE PAR UNE PERSONNE (droits de la base : compteurs de
+-- PIN, sessions liées au terminal, liaison du jeton d'approbation).
+-- Tables nouvelles (vendor_activation_code, staff_pin_lock, staff_mirror_account, staff_session,
+-- approval_token_grant) : AUCUN droit direct, pour personne ; elles ne s'écrivent que par les
+-- fonctions DEFINER ci-dessous.
+-- cashless_app : EXECUTE sur les fonctions de la colonne « A » de § 3.
+-- cashless_pin : EXECUTE vendor_activate et vendor_change_pin SEULEMENT (colonne « P »).
+-- cashless_maint : EXECUTE staff_mirror_reconcile et staff_mirror_mark_synced SEULEMENT (« M »).
+-- Appui interne et déclencheurs (staff_code_person_ok, staff_role_on_device, event_closed_revoke_
+-- staff_sessions, role_revoked_revoke_staff_sessions, approval_token_grant_append_only) :
+-- à personne.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON vendor_activation_code, staff_pin_lock, staff_mirror_account, staff_session,
+  approval_token_grant FROM PUBLIC, cashless_app;
+REVOKE ALL ON FUNCTION cashier_code_attempt(uuid), cashier_code_consume(uuid, uuid, uuid),
+  vendor_code_issue(uuid, text, uuid), vendor_code_attempt(uuid),
+  vendor_activate(uuid, uuid, text), vendor_change_pin(uuid, text), vendor_unlock(uuid, uuid),
+  begin_staff_pin_check(uuid, uuid), staff_pin_check_ok(uuid), staff_unlock(uuid, uuid),
+  staff_mirror_upsert(uuid, text, boolean, boolean), staff_mirror_reconcile(),
+  staff_mirror_mark_synced(uuid, boolean), identify_staff_mirror(text, text),
+  staff_session_open(text, uuid, uuid, timestamptz), staff_session_check(text, uuid),
+  staff_session_revoke_user(uuid, text),
+  approval_token_grant_create(text, uuid, uuid, uuid, text, text, timestamptz),
+  approval_token_grant_check(text, text, text), staff_code_person_ok(uuid, uuid),
+  staff_role_on_device(uuid, uuid, uuid, text[]), event_closed_revoke_staff_sessions(),
+  role_revoked_revoke_staff_sessions(), approval_token_grant_append_only()
+  FROM PUBLIC, cashless_app;
+GRANT EXECUTE ON FUNCTION cashier_code_attempt(uuid), cashier_code_consume(uuid, uuid, uuid),
+  vendor_code_issue(uuid, text, uuid), vendor_code_attempt(uuid), vendor_unlock(uuid, uuid),
+  begin_staff_pin_check(uuid, uuid), staff_pin_check_ok(uuid), staff_unlock(uuid, uuid),
+  staff_mirror_upsert(uuid, text, boolean, boolean), identify_staff_mirror(text, text),
+  staff_session_open(text, uuid, uuid, timestamptz), staff_session_check(text, uuid),
+  staff_session_revoke_user(uuid, text),
+  approval_token_grant_create(text, uuid, uuid, uuid, text, text, timestamptz),
+  approval_token_grant_check(text, text, text)
+  TO cashless_app;
+GRANT EXECUTE ON FUNCTION vendor_activate(uuid, uuid, text), vendor_change_pin(uuid, text)
+  TO cashless_pin;
+GRANT EXECUTE ON FUNCTION staff_mirror_reconcile(), staff_mirror_mark_synced(uuid, boolean)
+  TO cashless_maint;
