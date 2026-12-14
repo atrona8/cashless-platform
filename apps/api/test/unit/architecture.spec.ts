@@ -620,6 +620,8 @@ describe('architecture', () => {
       .map((file) => file.path)
       .sort();
     expect(handlers).toEqual([
+      // Mission E (WP10) : PIN du valideur transmis au royaume des terminaux, jamais écrit ni journalisé.
+      'approval/issue/approval-token.service.ts',
       // Mission E (WP07) : activation du caissier, le PIN ne va qu'à `TerminalIdentity.setPin`.
       'identity/cashier-access/activate.service.ts',
       'vendors/vendor-pin.client.ts',

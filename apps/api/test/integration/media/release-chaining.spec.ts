@@ -12,6 +12,7 @@ import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { createTestDevice, type TestDevice } from '../../support/fake-device';
 import type { TestPerson } from '../../support/fake-idp';
+import { issueApproval } from '../../support/terminal-realm-tokens';
 import {
   createBatch,
   createMediaWorld,
@@ -61,8 +62,17 @@ describe('guichet de retour enchaîné', () => {
     if (options.language) req = req.set('Accept-Language', options.language);
     return req.send(body);
   };
+  /** Jeton du royaume des terminaux émis sur `device`, avec sa liaison en base (opération `act`, corps `body`). */
   const approval = (who: TestPerson, m: SeededMedia, body: object, act = 'releaseMedia') =>
-    w.idp.approvalToken({ subject: who.subject, act, actHash: actHash('POST', pathOf(m), body) });
+    withOwner((db) =>
+      issueApproval(w.idp.terminal, db, {
+        approver: who,
+        operatorId: w.ops.a,
+        deviceId: device.deviceId,
+        act,
+        actHash: actHash('POST', pathOf(m), body),
+      }),
+    );
   const fresh = (batchId: string) =>
     withOwner(
       async (db) =>

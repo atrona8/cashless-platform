@@ -14,6 +14,7 @@ import {
 import type { Client } from 'pg';
 import { loadConfig, type OidcConfig } from '../../src/config/config';
 import { IDENTITY_VERIFIER, JoseIdentityVerifier } from '../../src/identity/oidc-verifier';
+import { TerminalRealm } from './terminal-realm-tokens';
 import type { Role, ScopeType } from '../../src/identity/principal';
 
 const KID = 'fake-idp-key';
@@ -35,14 +36,6 @@ export const DEFECTIVE_KINDS: DefectiveKind[] = [
   'algNone',
   'malformed',
 ];
-
-export interface ApprovalTokenInput {
-  subject: string;
-  act: string;
-  actHash: string;
-  jti?: string;
-  ttlSeconds?: number;
-}
 
 export interface PersonInput {
   /** NULL : personne de la plateforme. */
@@ -68,6 +61,8 @@ export class FakeIdp {
     readonly config: OidcConfig,
     /** Clé publique de vérification (JWK), pour la copie locale d'une passerelle de banc (WP25). */
     readonly publicJwk: Record<string, unknown> = {},
+    /** Royaume `cashless-terminal` : jetons d'approbation et de session (mission E, WP10). */
+    readonly terminal: TerminalRealm = undefined as never,
   ) {}
 
   static async create(config: OidcConfig = loadConfig().oidc): Promise<FakeIdp> {
@@ -80,11 +75,12 @@ export class FakeIdp {
       createLocalJWKSet({ keys: [jwk] }),
       config,
       jwk,
+      await TerminalRealm.create(config),
     );
   }
 
   verifier(): JoseIdentityVerifier {
-    return new JoseIdentityVerifier(this.keys, this.config);
+    return new JoseIdentityVerifier(this.keys, this.config, this.terminal.verification());
   }
 
   provider(): Provider {
@@ -100,19 +96,6 @@ export class FakeIdp {
       { aud: this.config.audience, auth_time: authTime, ...overrides },
       subject,
       300,
-    );
-  }
-
-  approvalToken(input: ApprovalTokenInput): Promise<string> {
-    return this.sign(
-      {
-        aud: this.config.approvalAudience,
-        jti: input.jti ?? randomUUID(),
-        act: input.act,
-        act_hash: input.actHash,
-      },
-      input.subject,
-      input.ttlSeconds ?? 120,
     );
   }
 
@@ -172,7 +155,7 @@ export class FakeIdp {
     return { userId, subject, token: await this.accessToken(subject) };
   }
 
-  private sign(
+  sign(
     claims: JWTPayload,
     subject: string,
     ttlSeconds: number,
