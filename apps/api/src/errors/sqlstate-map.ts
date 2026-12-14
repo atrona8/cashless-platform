@@ -107,6 +107,18 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL083: { code: 'PROFILE_BIRTH_DATE_INVALID', status: 422 },
   CL084: { code: 'PHONE_UNAVAILABLE', status: 409 },
   CL085: { code: 'VALIDATION_FAILED', status: 422 },
+  // Mission E (migrations 0128 à 0130, personnel et droits ; jamais CL065 à CL085) : CL086 dernier OPERATOR_ADMIN
+  // actif ; CL087 code d'activation du caissier invalide ou épuisé (réponse unique) ; CL088 PIN du caissier ou du
+  // valideur verrouillé ; CL089 CASHIER et SUPERVISOR du même événement ; CL090 code d'activation du vendeur invalide
+  // ou épuisé ; CL091 liaison du jeton d'approbation absente ou différente ; CL092 rôle d'événement sur un événement
+  // CLOSED. Aucun message ne distingue les motifs d'un même code (NFR-001).
+  CL086: { code: 'CONFLICT_STATE', status: 409 },
+  CL087: { code: 'ACTIVATION_CODE_INVALID', status: 401 },
+  CL088: { code: 'STAFF_PIN_INVALID', status: 401 },
+  CL089: { code: 'CONFLICT_STATE', status: 409 },
+  CL090: { code: 'ACTIVATION_CODE_INVALID', status: 401 },
+  CL091: { code: 'APPROVAL_INVALID', status: 403 },
+  CL092: { code: 'CONFLICT_STATE', status: 409 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus

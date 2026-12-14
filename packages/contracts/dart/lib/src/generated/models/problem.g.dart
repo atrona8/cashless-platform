@@ -148,4 +148,7 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.profileBirthDateInvalid: 'PROFILE_BIRTH_DATE_INVALID',
   ProblemCode.profilePhotoInvalid: 'PROFILE_PHOTO_INVALID',
   ProblemCode.phoneUnavailable: 'PHONE_UNAVAILABLE',
+  ProblemCode.staffPinInvalid: 'STAFF_PIN_INVALID',
+  ProblemCode.activationCodeInvalid: 'ACTIVATION_CODE_INVALID',
+  ProblemCode.userHasOtherManagers: 'USER_HAS_OTHER_MANAGERS',
 };

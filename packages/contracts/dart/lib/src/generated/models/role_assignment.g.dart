@@ -17,6 +17,7 @@ RoleAssignment _$RoleAssignmentFromJson(Map<String, dynamic> json) =>
       revokedAt: json['revoked_at'] == null
           ? null
           : DateTime.parse(json['revoked_at'] as String),
+      managed: json['managed'] as bool?,
     );
 
 Map<String, dynamic> _$RoleAssignmentToJson(RoleAssignment instance) =>
@@ -28,6 +29,7 @@ Map<String, dynamic> _$RoleAssignmentToJson(RoleAssignment instance) =>
       'granted_by': instance.grantedBy,
       'granted_at': instance.grantedAt.toIso8601String(),
       'revoked_at': instance.revokedAt?.toIso8601String(),
+      'managed': instance.managed,
     };
 
 const _$StaffRoleEnumMap = {

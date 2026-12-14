@@ -6,17 +6,13 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'vendor_pin_change.g.dart';
 
+/// Sans champ (ADR-307, research R-28) : `setVendorPin` réinitialise le PIN, l'administrateur ne le tape plus.
 @JsonSerializable()
 class VendorPinChange {
-  const VendorPinChange({required this.pin});
+  const VendorPinChange();
 
   factory VendorPinChange.fromJson(Map<String, Object?> json) =>
       _$VendorPinChangeFromJson(json);
-
-  /// PIN du vendeur : exactement 6 chiffres. Jamais renvoyé, journalisé ni audité ; le serveur n'en garde.
-  /// que l'empreinte argon2id. Mal formé : `422 VALIDATION_FAILED`, sans écho de la valeur.
-  ///
-  final String pin;
 
   Map<String, Object?> toJson() => _$VendorPinChangeToJson(this);
 }
