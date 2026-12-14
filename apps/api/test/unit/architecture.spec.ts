@@ -620,6 +620,8 @@ describe('architecture', () => {
       .map((file) => file.path)
       .sort();
     expect(handlers).toEqual([
+      // Mission E (WP10) : PIN du valideur transmis au royaume des terminaux, jamais écrit ni journalisé.
+      'approval/issue/approval-token.service.ts',
       'vendors/vendor-pin.client.ts',
       'vendors/vendor-sessions.service.ts',
       'vendors/vendors.controller.ts',

@@ -4,7 +4,7 @@
 // ni annulation ni consommation, et le numéro du terminal est enregistré avec le refus.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { FakeIdp, type TestPerson } from '../../support/fake-idp';
+import type { TestPerson } from '../../support/fake-idp';
 import { commitWhileWaiting, withOwner } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
 import { ReversalWorld, type Sale } from './reversal-fixtures';
@@ -13,7 +13,6 @@ jest.setTimeout(300_000);
 
 describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
   let rw: ReversalWorld;
-  let otherIdp: FakeIdp;
   let supervisor: TestPerson;
   let supervisorOtherEvent: TestPerson;
   let supervisorOtherOperator: TestPerson;
@@ -23,7 +22,6 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
 
   beforeAll(async () => {
     rw = await ReversalWorld.create();
-    otherIdp = await FakeIdp.create();
     otherEvent = await rw.otherEvent();
     supervisor = await rw.supervisor();
     supervisorOtherEvent = await rw.supervisor({
@@ -98,7 +96,12 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
   it('terminal d’un autre événement : refusé même avec un jeton valide (rien consommé)', async () => {
     const sale = await rw.sell(await terminal());
     const jti = randomUUID();
-    const { res } = await rw.reverseWithToken(otherEvent.terminal, sale.id, supervisor, { jti });
+    // Jeton émis au terminal de l'événement du valideur (le seul où il est SUPERVISOR), présenté à un autre terminal.
+    const issuedAt = (await terminal()).t.deviceId;
+    const { res } = await rw.reverseWithToken(otherEvent.terminal, sale.id, supervisor, {
+      jti,
+      grantDeviceId: issuedAt,
+    });
     expect(code(res)).toEqual([422, 'REVERSAL_NOT_ALLOWED']);
     expect(await rw.reversalsOf(sale.id)).toHaveLength(0);
     expect(await consumed(jti)).toEqual([]);
@@ -126,6 +129,7 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
       hashed?: (body: Record<string, unknown>) => unknown;
       ttl?: number;
       path?: string;
+      bind?: boolean;
     },
   ];
   const refusals: Case[] = [
@@ -136,6 +140,7 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
       () => ({ hashed: (b) => ({ ...b, vendor_session_id: randomUUID() }) }),
     ],
     ['expiré', () => ({ ttl: -60 })],
+    ['sans liaison en base (claims seuls)', () => ({ bind: false })],
     ['sujet sans le rôle SUPERVISOR', () => ({ who: cashier })],
     ['sujet d’un autre prestataire', () => ({ who: supervisorOtherOperator })],
     ['sujet désactivé', () => ({ who: disabled })],
@@ -157,6 +162,8 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
         act: opts.act,
         ttlSeconds: opts.ttl,
         hashedBody: opts.hashed?.(body),
+        bind: opts.bind,
+        deviceId: term.t.deviceId,
       });
       const res = await term.t.request(
         rw.pw.api.baseUrl,
@@ -185,7 +192,7 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
     const sale = await rw.sell(term);
     const other = await rw.sell(term);
     const body = rw.reversalBody(term);
-    const token = await rw.token(supervisor, other.id, body);
+    const token = await rw.token(supervisor, other.id, body, { deviceId: term.t.deviceId });
     const res = await term.t.request(
       rw.pw.api.baseUrl,
       rw.pw.api.tls.serverCaPem,
@@ -201,22 +208,12 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
     expect(await rw.reversalsOf(sale.id)).toHaveLength(0);
   });
 
-  it('jeton signé par une autre clé, jeton d’accès (autre audience), sujet inconnu → 403 APPROVAL_INVALID', async () => {
+  it('jeton signé par une autre clé, jeton d’accès (autre royaume), sujet inconnu → 403 APPROVAL_INVALID', async () => {
     const term = await terminal();
     const sale = await rw.sell(term);
     const body = rw.reversalBody(term);
-    const hash = await rw.token(supervisor, sale.id, body); // seulement pour la forme du chemin
-    expect(hash).toBeTruthy();
     const tokens = [
-      await otherIdp.approvalToken({
-        subject: supervisor.subject,
-        act: 'reversePayment',
-        actHash: (await import('../../../src/approval/onsite/act-hash')).actHash(
-          'POST',
-          `/v1/payments/${sale.id}/reversal`,
-          body,
-        ),
-      }),
+      await rw.pw.w.idp.terminal.approvalToken({ subject: supervisor.subject, otherKey: true }),
       await rw.pw.w.idp.accessToken(supervisor.subject),
       await rw.token({ ...supervisor, subject: `inconnu-${randomUUID()}` }, sale.id, body),
     ];
@@ -251,7 +248,7 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
     const first = await rw.reverseWithToken(term, sale.id, supervisor, { jti });
     expect(first.res.status).toBe(201);
     // Même jeton, même requête (même corps), autre clé : consommation refusée.
-    const token = await rw.token(supervisor, sale.id, first.body, { jti });
+    const { token } = first;
     const replay = await term.t.request(
       rw.pw.api.baseUrl,
       rw.pw.api.tls.serverCaPem,
@@ -274,7 +271,7 @@ describe('reversePayment : le SUPERVISOR au terminal (WP12)', () => {
     const sale = await rw.sell(term);
     const jti = randomUUID();
     const body = rw.reversalBody(term);
-    const token = await rw.token(supervisor, sale.id, body, { jti });
+    const token = await rw.token(supervisor, sale.id, body, { jti, deviceId: term.t.deviceId });
     const send = () =>
       term.t.request(
         rw.pw.api.baseUrl,

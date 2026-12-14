@@ -20,7 +20,9 @@ import {
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { DemoApprovalModule } from '../../support/demo-approval-action';
+import { seedEventWithDevice } from '../../support/approval-event';
 import { FakeIdp } from '../../support/fake-idp';
+import { issueApproval } from '../../support/terminal-realm-tokens';
 
 const ONSITE_PATH = '/v1/__e2e/onsite';
 
@@ -32,15 +34,16 @@ class OnsiteE2eController {
   @Idempotent({ scope: 'bo:' })
   @RequiresOnsiteApproval({
     operationId: 'releaseMedia',
-    role: 'ORGANIZER_ADMIN',
+    // Sur terminal, le valideur est un SUPERVISOR seul, jamais un ORGANIZER_ADMIN (OP-N336).
+    role: 'SUPERVISOR',
     scope: (req) => ({
-      type: 'ORGANIZER',
-      id: String((req.body as { organizer_id: string }).organizer_id),
+      type: 'EVENT',
+      id: String((req.body as { event_id: string }).event_id),
     }),
   })
   onsite(
     @Req() req: Request,
-    @Body() _body: { organizer_id: string },
+    @Body() _body: { event_id: string },
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
     return tx.run(async (client) => ({
@@ -168,17 +171,30 @@ describe('parcours complet : identité, rôles, double validation, audit', () =>
     });
 
     // 5. Jeton sur place : utilisé une fois, refusé la seconde.
-    const payload = { organizer_id: organizerId };
-    const approvalToken = await idp.approvalToken({
-      subject: orgAdmin2.subject,
-      act: 'releaseMedia',
-      actHash: actHash('POST', ONSITE_PATH, payload),
+    // Le valideur est un SUPERVISOR de l'événement, jeton du royaume des terminaux lié à l'action en base.
+    const { eventId, deviceId, supervisor } = await withOwner(async (db) => {
+      const seeded = await seedEventWithDevice(db, operatorId, organizerId);
+      const who = await idp.createPerson(db, {
+        operatorId,
+        roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: seeded.eventId }],
+      });
+      return { ...seeded, supervisor: who };
     });
+    const payload = { event_id: eventId };
+    const approvalToken = await withOwner((db) =>
+      issueApproval(idp.terminal, db, {
+        approver: supervisor,
+        operatorId,
+        deviceId,
+        act: 'releaseMedia',
+        actHash: actHash('POST', ONSITE_PATH, payload),
+      }),
+    );
     const first = await as(orgAdmin1.token).post(ONSITE_PATH, payload, {
       'X-Approval-Token': approvalToken,
     });
     expect(first.status).toBe(201);
-    expect(first.body).toEqual({ approved_by: orgAdmin2.id });
+    expect(first.body).toEqual({ approved_by: supervisor.userId });
     expect(
       (await as(orgAdmin1.token).post(ONSITE_PATH, payload, { 'X-Approval-Token': approvalToken }))
         .status,

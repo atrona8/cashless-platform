@@ -2,7 +2,7 @@
 // Port `IdentityVerifier` : implémentation `jose` en production (JWKS distante), JWKS locale en test (faux serveur).
 // Le jeton ne prouve que l'identité (iss, sub) : les rôles annoncés ne sont jamais lus (R-11 A3).
 import { createRemoteJWKSet, errors, jwtVerify, type JWTPayload, type JWTVerifyGetKey } from 'jose';
-import type { OidcConfig } from '../config/config';
+import type { OidcConfig, TerminalIdentitySettings } from '../config/config';
 
 export const IDENTITY_VERIFIER = Symbol('IDENTITY_VERIFIER');
 
@@ -10,6 +10,8 @@ export const IDENTITY_VERIFIER = Symbol('IDENTITY_VERIFIER');
 export const ALLOWED_ALGORITHMS = ['RS256', 'ES256'];
 /** Durée de vie maximale d'un jeton d'approbation sur place (R-09). */
 export const APPROVAL_TOKEN_MAX_SECONDS = 300;
+/** Durée de vie maximale d'un jeton de session du personnel de terrain (ADR-361 : 12 h au plus). */
+export const STAFF_SESSION_MAX_SECONDS = 12 * 3600;
 
 export interface VerifiedToken {
   issuer: string;
@@ -25,16 +27,30 @@ export interface VerifiedToken {
   expiresAt: Date;
 }
 
+/**
+ * Jeton d'approbation du royaume `cashless-terminal` : il ne prouve que le valideur (`sub`) et son identifiant
+ * (`jti`). L'action et la requête visées ne sont PAS lues dans le jeton : elles sont dans `approval_token_grant`
+ * (ADR-362, OP-N335), relue en base à l'usage.
+ */
 export interface VerifiedApprovalToken extends VerifiedToken {
   jti: string;
-  act: string;
-  actHash: string;
   issuedAt: Date;
 }
 
 export interface IdentityVerifier {
+  /** Jeton d'accès d'une personne : royaume `cashless` seulement. */
   verifyAccess(token: string): Promise<VerifiedToken>;
+  /** Jeton d'approbation : royaume `cashless-terminal` seulement (émetteur ET clés de ce royaume). */
   verifyApproval(token: string): Promise<VerifiedApprovalToken>;
+  /** Jeton de session du personnel de terrain : royaume `cashless-terminal` seulement, `jti` exigé, 12 h au plus. */
+  verifyStaffSession(token: string): Promise<VerifiedToken>;
+}
+
+/** Second émetteur : le royaume `cashless-terminal` (émetteur, clés publiques, audience de session). */
+export interface TerminalRealmVerification {
+  keys: JWTVerifyGetKey;
+  issuer: string;
+  sessionAudience: string;
 }
 
 /** `INVALID` : jeton refusé (401/403) ; `UNAVAILABLE` : clés publiques injoignables (503, jamais d'acceptation). */
@@ -55,31 +71,33 @@ export class JoseIdentityVerifier implements IdentityVerifier {
   constructor(
     private readonly keys: JWTVerifyGetKey,
     private readonly config: OidcConfig,
-  ) {}
+    /** Absent : tout jeton du royaume des terminaux est refusé (jamais de repli sur le royaume `cashless`). */
+    private readonly terminal?: TerminalRealmVerification,
+  ) {
+    // Deux royaumes, deux émetteurs : un seul émetteur pour les deux ferait accepter un jeton d'un royaume pour l'autre.
+    if (terminal && sameIssuer(terminal.issuer, config.issuer))
+      throw new Error(
+        "L'émetteur du royaume des terminaux doit différer de celui du royaume cashless",
+      );
+  }
 
   async verifyAccess(token: string): Promise<VerifiedToken> {
-    return verified(await this.verify(token, this.config.audience, ['exp', 'sub']));
+    return verified(
+      await this.verify(token, this.keys, this.config.issuer, this.config.audience, ['exp', 'sub']),
+    );
   }
 
   async verifyApproval(token: string): Promise<VerifiedApprovalToken> {
-    const payload = await this.verify(token, this.config.approvalAudience, [
-      'exp',
-      'sub',
-      'iat',
-      'jti',
-      'act',
-      'act_hash',
-    ]);
-    const { jti, act, act_hash: actHash, iat, exp } = payload;
-    if (
-      typeof jti !== 'string' ||
-      jti === '' ||
-      typeof act !== 'string' ||
-      act === '' ||
-      typeof actHash !== 'string'
-    ) {
-      throw new IdentityError('INVALID');
-    }
+    const realm = this.realm();
+    const payload = await this.verify(
+      token,
+      realm.keys,
+      realm.issuer,
+      this.config.approvalAudience,
+      ['exp', 'sub', 'iat', 'jti'],
+    );
+    const { jti, iat, exp } = payload;
+    if (typeof jti !== 'string' || jti === '') throw new IdentityError('INVALID');
     if (
       typeof iat !== 'number' ||
       typeof exp !== 'number' ||
@@ -87,17 +105,39 @@ export class JoseIdentityVerifier implements IdentityVerifier {
     ) {
       throw new IdentityError('INVALID');
     }
-    return { ...verified(payload), jti, act, actHash, issuedAt: new Date(iat * 1000) };
+    return { ...verified(payload), jti, issuedAt: new Date(iat * 1000) };
+  }
+
+  async verifyStaffSession(token: string): Promise<VerifiedToken> {
+    const realm = this.realm();
+    const payload = await this.verify(token, realm.keys, realm.issuer, realm.sessionAudience, [
+      'exp',
+      'sub',
+      'iat',
+      'jti',
+    ]);
+    const { jti, iat, exp } = payload;
+    if (typeof jti !== 'string' || jti === '') throw new IdentityError('INVALID');
+    if (typeof iat !== 'number' || typeof exp !== 'number' || exp - iat > STAFF_SESSION_MAX_SECONDS)
+      throw new IdentityError('INVALID');
+    return verified(payload);
+  }
+
+  private realm(): TerminalRealmVerification {
+    if (!this.terminal) throw new IdentityError('INVALID');
+    return this.terminal;
   }
 
   private async verify(
     token: string,
+    keys: JWTVerifyGetKey,
+    issuer: string,
     audience: string,
     requiredClaims: string[],
   ): Promise<JWTPayload> {
     try {
-      const { payload } = await jwtVerify(token, this.keys, {
-        issuer: this.config.issuer,
+      const { payload } = await jwtVerify(token, keys, {
+        issuer,
         audience,
         algorithms: ALLOWED_ALGORITHMS,
         clockTolerance: this.config.clockToleranceSeconds,
@@ -108,6 +148,10 @@ export class JoseIdentityVerifier implements IdentityVerifier {
       throw new IdentityError(unavailable(error) ? 'UNAVAILABLE' : 'INVALID', { cause: error });
     }
   }
+}
+
+function sameIssuer(a: string, b: string): boolean {
+  return a.replace(/\/+$/, '') === b.replace(/\/+$/, '');
 }
 
 /** Clés injoignables : délai dépassé, réponse non 200 ou illisible, ou erreur réseau (hors erreurs `jose`). */
@@ -143,10 +187,20 @@ function verified(payload: JWTPayload): VerifiedToken {
 }
 
 /** Vérifieur de production : JWKS distante, mise en cache et rechargement limités par `jose`. */
-export function createIdentityVerifier(config: OidcConfig): IdentityVerifier {
-  const keys = createRemoteJWKSet(new URL(config.jwksUri), {
-    timeoutDuration: 2000,
-    cooldownDuration: 30000,
-  });
-  return new JoseIdentityVerifier(keys, config);
+export function createIdentityVerifier(
+  config: OidcConfig,
+  terminal?: Pick<TerminalIdentitySettings, 'issuer' | 'jwksUri' | 'sessionAudience'>,
+): IdentityVerifier {
+  const remote = (uri: string) =>
+    createRemoteJWKSet(new URL(uri), { timeoutDuration: 2000, cooldownDuration: 30000 });
+  // Réglage du royaume des terminaux absent (poste local sans Keycloak dédié) : approbation et session refusées.
+  const realm: TerminalRealmVerification | undefined =
+    terminal?.issuer && terminal.jwksUri
+      ? {
+          keys: remote(terminal.jwksUri),
+          issuer: terminal.issuer,
+          sessionAudience: terminal.sessionAudience,
+        }
+      : undefined;
+  return new JoseIdentityVerifier(remote(config.jwksUri), config, realm);
 }
