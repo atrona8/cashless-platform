@@ -469,6 +469,9 @@
       "last_event_id": "01M9WYSYX3S1Y66TART70RHEHK",
       "last_transition_at": "2026-12-15T13:38:23.779836+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "T071b (CHECK MERCHANT => parent_id, migration 0131) NON fait : 61 sites d'INSERT de commercant sans parent_id (liste: scratchpad party-files), soumis au porteur. ADR-370 (363 pris par OP-N337). Lacune: user_reactivate refuse PLATFORM_ADMIN (CL001), non codee. Retouches hors carte: x-roles-matrix.spec, x-roles-cases/{registry,world,audit-code-14m}, isolation-sweep, payment-isolation, backoffice-isolation.spec, terminal-realm-tokens (publicJwk), seed-demo (type), staff-rights-world.ts (nouveau), passerelle: two-process-bench, sc-001, staff-session-binding. Tests de PIN et createVendor/setVendorPin sans corps migres (payment-isolation). Mutations verifiees: cellule inversee, fuite console.log, retrait RequireRecentAuth, APPROVAL_OPERATIONS, outcome staff-session, repli passerelle, garde seed."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 26985,
