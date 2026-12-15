@@ -2109,6 +2109,45 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
+## Hors mission — Reprise de la PR #68 du collaborateur (audit UI/UX du back-office), après la mission E (décisions du porteur du 15/12/2026)
+
+> Le collaborateur a livré l'audit UI/UX du back-office (PR #69, fusionnée le 15/12/2026, `a6e553e3`,
+> `docs/audit-ui-ux/`) et ses corrections en brouillon (PR #68, branche `fix/audit-au7-coque`, 20 commits : lots AU-1
+> à AU-5 et début d'AU-7). Décisions du porteur du 15/12/2026 : **la mission E est fusionnée d'abord** ; la PR #68 est
+> ensuite reprise **par l'agent sur la branche du collaborateur** ; **menu en 7 thèmes** de l'audit adopté (commit
+> `2c60784`, la structure en 5 thèmes et ses maquettes sont abandonnées) ; écarts de sécurité **acceptés, avec la
+> réactivation en plus**.
+
+Travail à faire, dans l'ordre, une fois la mission E dans `main` :
+- [ ] Rebaser `fix/audit-au7-coque` sur `main` (après E).
+- [ ] **Renuméroter** ce que la PR #68 a pris à la mission E : ADR-358 à 361 → numéros libres après E ; OP-N331 à 333 →
+  suivants libres ; migrations `0128_settle_close_offline_approvals.sql` et `0129_rename_deposit_cash_return_single_max.sql`
+  → numéros après la dernière migration de E (`0131`). Mettre à jour toutes les références (ADR, OP, tests de
+  consignation, `post-roles.sql`, commentaires).
+- [ ] **Recouvrement avec la mission E (AU-3)** : désactivation, réactivation, invitation et renvoi d'accès existent dans
+  E (règle « qui gère qui », `disableUser`, `enableUser`, ADR-359). Garder une seule implémentation : la désactivation
+  de la PR #68 réutilise celle de E ; **réactivation obligatoire** (décision du porteur) pour tout compte désactivé
+  par un `ORGANIZER_ADMIN` ; garder de la PR #68 ce que E n'a pas (invitation par lien envoyé par e-mail, ADR-360 de la
+  PR), en respectant la règle « qui gère qui » de E.
+- [ ] **Écarts acceptés à consigner sous leurs nouveaux numéros** (règle 3 de CLAUDE.md : OP, ADR, test qui échoue si la
+  limite s'élargit) : règles à deux d'AU-1 (règlement, clôture, plafonds hors ligne) tenues par l'API, pas par la base ;
+  désactivation par l'`ORGANIZER_ADMIN` de son seul personnel, réactivable ; renvoi d'invitation sans limite de
+  fréquence, envoi par le SMTP de Keycloak à configurer avant le premier événement.
+- [ ] **CI** : régénérer les types Dart (`npm run generate:dart -w @cashless/contracts`, job `ledger` rouge) ; test de
+  consignation des OP (`invariants-cloture/consignation.spec.ts`, job `jest-api (4)` rouge) ; batterie complète.
+- [ ] Recouvrement avec la **mission G** : AU-1 livre `EVENT_SETTLE` et `EVENT_CLOSE` à deux ; recadrer G (rappels,
+  escalade, `liaison_drift`, alertes OPE-01) avant son specify.
+- [ ] Relecture humaine des fichiers sensibles listés dans la PR #68 (droits générés, `roles.json`, `action-roles.ts`,
+  migrations, `openapi.yaml`, `bff-client.ts`, `layout.tsx`) ; texte de l'écran « Session expirée » à valider.
+- [ ] Fusion dans `main` sur accord du porteur.
+
+Restes du plan de correction de l'audit (`docs/audit-ui-ux/PLAN_CORRECTION.md`), non couverts par la PR #68 : lot 4
+(terminaux à remonter avant règlement, état de l'import de journal, justificatif du versement unique), lot 5 (réglages
+sans écran : redevance, correspondances comptables, lots de bracelets, modèles de téléphone, clés, grand livre de l'app),
+lot 6 (nettoyage : `APP_USE_NOT_ALLOWED`, BO-01 à BO-17, carte PDF), lot 7 (revérification sur un serveur réel, avec
+captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q-E (autorité de débit), Q-F (branche
+`feat/back-office-maquettes-v2`), Q-G (opérations du guichet au back-office) ; Q-D tranchée par CLAUDE.md (5 langues).
+
 ## Mission 13 — Recette V1
 
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
