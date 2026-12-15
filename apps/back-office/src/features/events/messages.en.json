@@ -175,5 +175,9 @@
   "links.audience": "Audience",
   "admins.single": "This organizer does not have two active administrators. Going live, settlement and closure need two people: add a second administrator before the event.",
   "choice.version": "version {n}",
-  "choice.since": "since {date}"
+  "choice.since": "since {date}",
+  "condition.DESK_DEBT_OPEN": "Desk debt settled",
+  "condition.DESK_DEBT_OPEN.action": "Make a bank deposit, or write the debt off to the operator.",
+  "condition.ISSUANCE_COVERAGE": "UV covered by converted money",
+  "condition.ISSUANCE_COVERAGE.action": "Handle the open coverage anomaly."
 }

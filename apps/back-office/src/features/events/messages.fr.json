@@ -175,5 +175,9 @@
   "links.audience": "Public",
   "admins.single": "Cet organisateur n'a pas deux administrateurs actifs. La mise en service, le règlement et la clôture demandent deux personnes : ajoutez un second administrateur avant l'événement.",
   "choice.version": "version {n}",
-  "choice.since": "depuis le {date}"
+  "choice.since": "depuis le {date}",
+  "condition.DESK_DEBT_OPEN": "Dette du guichet soldée",
+  "condition.DESK_DEBT_OPEN.action": "Déposez les espèces à la banque, ou faites passer la dette en créance.",
+  "condition.ISSUANCE_COVERAGE": "UV couvertes par l’argent converti",
+  "condition.ISSUANCE_COVERAGE.action": "Traitez l’anomalie de couverture ouverte."
 }

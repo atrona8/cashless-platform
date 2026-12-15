@@ -175,5 +175,9 @@
   "links.audience": "Público",
   "admins.single": "Este organizador no tiene dos administradores activos. La puesta en servicio, la liquidación y el cierre requieren dos personas: añada un segundo administrador antes del evento.",
   "choice.version": "versión {n}",
-  "choice.since": "desde el {date}"
+  "choice.since": "desde el {date}",
+  "condition.DESK_DEBT_OPEN": "Deuda de la taquilla saldada",
+  "condition.DESK_DEBT_OPEN.action": "Ingrese el efectivo en el banco o convierta la deuda en crédito.",
+  "condition.ISSUANCE_COVERAGE": "UV cubiertas por el dinero convertido",
+  "condition.ISSUANCE_COVERAGE.action": "Trate la anomalía de cobertura abierta."
 }

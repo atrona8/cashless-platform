@@ -109,7 +109,8 @@ export function CatalogPanel({ eventId, pos }: { eventId: string; pos: PointOfSa
                   {
                     key: 'vat',
                     header: t('cat.col.vat'),
-                    cell: (i) => t('cat.vat', { pct: (i.vat_rate_bps / 100).toLocaleString(locale) }),
+                    cell: (i) =>
+                      t('cat.vat', { pct: (i.vat_rate_bps / 100).toLocaleString(locale) }),
                   },
                   {
                     key: 'state',

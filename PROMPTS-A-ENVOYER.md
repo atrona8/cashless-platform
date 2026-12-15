@@ -2116,6 +2116,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > `identity-accounts.ts`, `users.service.ts`, `users.controller.ts` et de la référence du contrat. À faire : configurer
 > le SMTP du royaume Keycloak et essayer un envoi réel.
 
+> **Audit du back-office, AU-4 (15/12/2026)** : UX-054, 055, 056, 060, 066, 067 faits et UX-027 en partie, sans
+> changement de contrat ; restent UX-040 (mission H), UX-044 et UX-046 (contrat à soumettre).
+
 > **Audit du back-office, AU-2 (15/12/2026)** : UX-051 et UX-068 faits, sans changement de contrat ; UX-053 retiré ;
 > UX-052 à décider (contrat et API, sans effet tant que la mission H ne lit pas le mode de l'app).
 

@@ -175,5 +175,9 @@
   "links.audience": "Público",
   "admins.single": "Este organizador não tem dois administradores ativos. A entrada em serviço, a liquidação e o encerramento exigem duas pessoas: adicione um segundo administrador antes do evento.",
   "choice.version": "versão {n}",
-  "choice.since": "desde {date}"
+  "choice.since": "desde {date}",
+  "condition.DESK_DEBT_OPEN": "Dívida da bilheteira saldada",
+  "condition.DESK_DEBT_OPEN.action": "Deposite o dinheiro no banco ou converta a dívida em crédito.",
+  "condition.ISSUANCE_COVERAGE": "UV cobertas pelo dinheiro convertido",
+  "condition.ISSUANCE_COVERAGE.action": "Trate a anomalia de cobertura aberta."
 }

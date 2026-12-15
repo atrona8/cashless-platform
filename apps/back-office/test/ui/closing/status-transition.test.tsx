@@ -151,7 +151,9 @@ describe('transition', () => {
 
   it('textes en anglais, aucun attribut style', async () => {
     const { container } = await open(world({ status: 'LIVE' }), { locale: 'en' });
-    expect(await screen.findByRole('button', { name: 'Move to "End of sales"' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Move to "End of sales"' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Proposed next state: End of sales')).toBeInTheDocument();
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
   });

@@ -172,7 +172,12 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
             {
               key: 'amount',
               header: t('col.amount'),
-              cell: (a) => (a.amount === null || !a.currency ? '—' : <Money minor={a.amount} currency={a.currency} />),
+              cell: (a) =>
+                a.amount === null || !a.currency ? (
+                  '—'
+                ) : (
+                  <Money minor={a.amount} currency={a.currency} />
+                ),
             },
             {
               key: 'event',

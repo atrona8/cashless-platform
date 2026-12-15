@@ -175,5 +175,9 @@
   "links.audience": "Pubblico",
   "admins.single": "Questo organizzatore non ha due amministratori attivi. La messa in servizio, il regolamento e la chiusura richiedono due persone: aggiungete un secondo amministratore prima dell'evento.",
   "choice.version": "versione {n}",
-  "choice.since": "dal {date}"
+  "choice.since": "dal {date}",
+  "condition.DESK_DEBT_OPEN": "Debito della cassa saldato",
+  "condition.DESK_DEBT_OPEN.action": "Versa il contante in banca o trasforma il debito in credito.",
+  "condition.ISSUANCE_COVERAGE": "UV coperte dal denaro convertito",
+  "condition.ISSUANCE_COVERAGE.action": "Gestisci l’anomalia di copertura aperta."
 }
