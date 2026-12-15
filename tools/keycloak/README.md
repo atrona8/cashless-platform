@@ -83,8 +83,8 @@ bash tools/keycloak/verifier-jeton.sh orga.demo --altere    # 401 (signature alt
 
 « Nouveau membre » avec un e-mail, et « Renvoyer l'invitation », demandent à Keycloak d'envoyer un lien de 72 h. Le
 royaume de démonstration n'a **aucun serveur d'envoi** : l'envoi répond `503` et l'écran propose le mot de passe
-provisoire. Pour l'activer : console d'administration → royaume « cashless » → *Realm settings* → *Email* (expéditeur,
-hôte, port, chiffrement, identifiants), puis *Test connection*. Ne mets aucun identifiant SMTP dans le dépôt.
+provisoire. Pour l'activer : console d'administration → royaume « cashless » → _Realm settings_ → _Email_ (expéditeur,
+hôte, port, chiffrement, identifiants), puis _Test connection_. Ne mets aucun identifiant SMTP dans le dépôt.
 
 ## Ce que contient le royaume
 
