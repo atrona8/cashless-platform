@@ -427,7 +427,7 @@
     },
     "WP13": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -440,6 +440,7 @@
         "Commit 53af6b6e4. T063 NewMemberDialog enchaîne grantRole(CASHIER) puis CashierAccessDialog (resendCashierAccess), code une fois, 'envoyé' sans code si absent ; T064 ORG-12 servi route /staff, SC-004 6/91 ; T065 pin-dialog sans PIN, secret une fois (pin ou activation_code), colonne État, Débloquer via UnlockDialog ; T066 clés config 5 langues. Retouches hors carte : docs/maquettes-backoffice-v2/carte-ecrans.md (régénéré) ; test d unicité de route de screen-map.test.ts assoupli pour ORG-12 (même route qu ORG-11, demandé par le lot) ; vendors.test.tsx réécrit (tests de PIN saisi retirés). Mutations vérifiées : stockage (vendeur et caissier), champ PIN, classement ORG-12. Contrat : CashierAccessCode.code est required alors que E/SMS/EMAIL ne rend pas de code : géré défensivement."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP13-bo-org12-vendeurs/review-cycle-1.md",
         "reference": "review-cycle://personnel-droits-01M9R1ES/WP13-bo-org12-vendeurs/review-cycle-1.md",
@@ -447,13 +448,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 16242,
-      "shell_pid_created_at": "1797338827.666029",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T063": "done",
-        "T064": "done",
-        "T065": "done",
-        "T066": "done"
+        "T063": "planned",
+        "T064": "planned",
+        "T065": "planned",
+        "T066": "planned"
       }
     },
     "WP14": {
