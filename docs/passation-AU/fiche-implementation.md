@@ -139,3 +139,21 @@ deux clics ; une violation axe-core grave ou critique.
 ## Consignes issues de l'analyse et des relectures
 
 (Complété par l'orchestrateur au fil de la mission.)
+
+- **WP02 approuvé** (15/12/2026). `0134` : `app_user_mark_kc_sync_pending(p_user)` (à `cashless_app`), `app_user_clear_kc_sync`,
+  `app_user_kc_sync_pending`, `staff_mirror_missing` (à `cashless_maint`) ; écriture directe de la marque refusée par le
+  déclencheur `app_user_kc_sync_guard` (`CL001`). **Limite acceptée en relecture, à consigner par WP15** : la pose ne
+  reçoit pas l'acteur ; en session de prestataire elle accepte toute personne `ACTIVE` du prestataire (effet : seulement
+  `setEnabled(true)` dans Keycloak d'une personne déjà active en base). **WP03** : ne l'appelle que depuis la réactivation.
+- **WP06 approuvé** (15/12/2026, cycle 1 : refus des valeurs faites uniquement de points). Relais : 230 opérations ;
+  `textParams` (`manufacturer`, `model`) refusés en `404` sans appel amont ; `route.ts` rend `404` pour un paramètre texte
+  refusé (les autres refus restent `400`). Les 25 opérations du §1 sont relayées : **aucun lot d'écran ne touche au relais**.
+- **WP01 approuvé** (15/12/2026, cycle 1). `carte-ecrans.md` est **généré** (`node apps/back-office/scripts/gen-screen-map-md.mjs`,
+  depuis `screen-map.json`) : ne jamais l'éditer à la main. Thèmes, écrans nouveaux et fusions :
+  `docs/maquettes-backoffice-v2/carte-ecrans-au.md`. Identifiant des vendeurs de l'organisateur : **ORG-24** (WP05, WP07).
+  **WP07** : `test/ui/nav/screen-map.test.ts` est rouge sur feat (attend 74 fiches dans `screens.json`, 95 maintenant) :
+  adapter le test, étendre le générateur (colonne thème) et régénérer `carte-ecrans.md`. Les autres lots ne lancent pas ce test.
+- **WP11** : `replaceFeeRule` (`x-roles` `[PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]`, « redevance de plateforme :
+  `PLATFORM_ADMIN` ») est l'opération de remplacement de PLT-12 ; **elle n'est pas relayée** par WP06 (absente du §1) :
+  vérifie si elle l'est déjà au BFF ; sinon, signale-le à l'orchestrateur (ajout au relais par une retouche validée), ne
+  l'ajoute pas toi-même. Un test d'intégration doit confirmer qu'une règle `PLATFORM_CONTRACT` se remplace par cette opération.
