@@ -1,0 +1,249 @@
+schema_version: 1
+mission_id: 01M9R1ES3TAGHZYQ87VN528CZ4
+mission_slug: personnel-droits-01M9R1ES
+mission_number: 27
+friendly_name: 'Personnel et droits : gestion des utilisateurs selon qui gère qui, connexion du personnel'
+mission_type: software-dev
+target_branch: feat/personnel-droits
+created_at: '2026-12-15T15:59:19.872087+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-15T15:59:19.872087+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped:
+- id: h-001
+  category: implementation
+  summary: WP01 completed without rejection cycles
+  evidence_refs:
+  - e-019
+- id: h-002
+  category: implementation
+  summary: WP04 completed without rejection cycles
+  evidence_refs:
+  - e-019
+- id: h-003
+  category: implementation
+  summary: WP05 completed without rejection cycles
+  evidence_refs:
+  - e-019
+- id: h-004
+  category: implementation
+  summary: WP06 completed without rejection cycles
+  evidence_refs:
+  - e-019
+- id: h-005
+  category: implementation
+  summary: WP10 completed without rejection cycles
+  evidence_refs:
+  - e-019
+- id: h-006
+  category: implementation
+  summary: WP11 completed without rejection cycles
+  evidence_refs:
+  - e-019
+- id: h-007
+  category: implementation
+  summary: WP12 completed without rejection cycles
+  evidence_refs:
+  - e-019
+not_helpful:
+- id: n-010
+  category: doc
+  summary: analysis-report.md records 7 finding(s)
+  evidence_refs:
+  - e-029
+  details: The analysis-report.md artifact for this mission records 7 finding(s) in its structured frontmatter. Review
+    them to understand documented issues and decisions.
+- id: n-006
+  category: process
+  summary: WP08 had 1 lane bounce(s) before approval
+  evidence_refs:
+  - e-025
+  details: WP WP08 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
+- id: n-008
+  category: process
+  summary: WP08 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-027
+  details: WP WP08 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-007
+  category: process
+  summary: WP09 had 1 lane bounce(s) before approval
+  evidence_refs:
+  - e-026
+  details: WP WP09 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
+- id: n-009
+  category: process
+  summary: WP09 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-028
+  details: WP WP09 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-001
+  category: review_loop
+  summary: WP02 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-020
+  details: WP WP02 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-002
+  category: review_loop
+  summary: WP03 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-021
+  details: WP WP03 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-003
+  category: review_loop
+  summary: WP07 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-022
+  details: WP WP07 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-004
+  category: review_loop
+  summary: WP13 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-023
+  details: WP WP13 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-005
+  category: review_loop
+  summary: WP14 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-024
+  details: WP WP14 was sent back to an earlier lane with documented review feedback 1 time(s).
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP01-contrat-registres.md
+- id: e-006
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP02-base-droits.md
+- id: e-007
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP03-base-connexion.md
+- id: e-008
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP04-api-qui-gere-qui.md
+- id: e-009
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP05-api-desactivation.md
+- id: e-010
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP06-royaume-terminaux.md
+- id: e-011
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP07-caissier-activation.md
+- id: e-012
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP08-caissier-session.md
+- id: e-013
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP09-vendeurs-pin.md
+- id: e-014
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP10-jeton-approbation.md
+- id: e-015
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP11-passerelle-session.md
+- id: e-016
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP12-bo-utilisateurs.md
+- id: e-017
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP13-bo-org12-vendeurs.md
+- id: e-018
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/tasks/WP14-bornes-docs.md
+- id: e-019
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+- id: e-020
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9RMA59SC4TX3WEX4BTWY134
+- id: e-021
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9T027BMRG4Y4HNHG1Q0PBQT
+- id: e-022
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9T2N3894JWFHWRD6BJ8C0K2
+- id: e-023
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9WW22HW8Z98VH4CPAGNKQS7
+- id: e-024
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9WZB5TE6N7SFK578NQ3ZBX8
+- id: e-025
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9V481KR20GEM0RHV8ZXXZA2
+- id: e-026
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9V452QV6Q44K2N1YS8FY0EQ
+- id: e-027
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9V481KR20GEM0RHV8ZXXZA2
+- id: e-028
+  kind: event_range
+  path: kitty-specs/personnel-droits-01M9R1ES/status.events.jsonl
+  range: 01M9V452QV6Q44K2N1YS8FY0EQ
+- id: e-029
+  kind: file
+  path: kitty-specs/personnel-droits-01M9R1ES/analysis-report.md
+generator_version: '1.0'
+provenance_history: []
