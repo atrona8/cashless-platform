@@ -196,6 +196,7 @@ export const AUDIT_OBJECT_TYPES = [
   { code: 'anomaly', source: 'api' },
   { code: 'app_user', source: 'api+migration' },
   { code: 'approval_request', source: 'api' },
+  { code: 'approval_token_grant', source: 'api' },
   { code: 'approval_token_use', source: 'api' },
   { code: 'cash_session', source: 'api' },
   { code: 'closed_day', source: 'api' },

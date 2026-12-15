@@ -345,12 +345,15 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
   const saved = process.env.DEVICE_IDENTITY_FAKE;
   // Mission 14m (WP09) : le graphe public exige en production la clé de l'empreinte des codes des caissiers.
   const cashierKeySaved = process.env.CASHIER_CODE_HMAC_KEY;
+  // Mission E (WP09) : et celle des codes d'activation des vendeurs, distincte de la précédente.
+  const vendorKeySaved = process.env.VENDOR_CODE_HMAC_KEY;
   // Gabarits RÉELS du faisceau et du JWKS (`DEVICE_KEYS` vaut `real` en production) : sans eux, le refus viendrait d'un
   // réglage illisible, non du faux que chaque cas pose.
   let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
   let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
   beforeAll(async () => {
     process.env.CASHIER_CODE_HMAC_KEY = 'c3'.repeat(32);
+    process.env.VENDOR_CODE_HMAC_KEY = 'c4'.repeat(32);
     authorities = await makeAuthorityBundle(1);
     tokenKeys = await makeTokenJwks(1);
   });
@@ -373,6 +376,8 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     tokenKeys.dispose();
     if (cashierKeySaved === undefined) delete process.env.CASHIER_CODE_HMAC_KEY;
     else process.env.CASHIER_CODE_HMAC_KEY = cashierKeySaved;
+    if (vendorKeySaved === undefined) delete process.env.VENDOR_CODE_HMAC_KEY;
+    else process.env.VENDOR_CODE_HMAC_KEY = vendorKeySaved;
     if (saved === undefined) delete process.env.DEVICE_IDENTITY_FAKE;
     else process.env.DEVICE_IDENTITY_FAKE = saved;
   });
