@@ -8,6 +8,7 @@ import { withOwner } from '../../support/db';
 import { goLive, ownerRows } from '../../support/media-fixtures';
 import { TestTerminal } from '../../support/test-terminal';
 import type { TestPerson } from '../../support/fake-idp';
+import { issueApproval } from '../../support/terminal-realm-tokens';
 import type { TerminalResponse } from '../../support/test-terminal';
 import { asOperator, seedPos, seedVendor } from '../vendors/vendor-fixtures';
 import { PIN, PaymentWorld, type PayMedia, type PayTerminal } from '../payments/payments-fixtures';
@@ -88,24 +89,49 @@ export class ReversalWorld {
     );
   }
 
-  /** Jeton du `SUPERVISOR` pour la requête EXACTE (`body` compris) ; `act` et `jti` remplaçables. */
+  /**
+   * Jeton du `SUPERVISOR` (royaume des terminaux) et sa liaison en base pour la requête EXACTE (`body` compris) ;
+   * `act`, `jti` et le corps lié (`hashedBody`) remplaçables. `deviceId` : terminal où le jeton a été émis.
+   */
   async token(
     who: TestPerson,
     transactionId: string,
     body: unknown,
-    overrides: { act?: string; jti?: string; hashedBody?: unknown; ttlSeconds?: number } = {},
+    overrides: {
+      act?: string;
+      jti?: string;
+      hashedBody?: unknown;
+      ttlSeconds?: number;
+      deviceId?: string;
+      /** Jeton sans ligne de liaison (claims seuls). */
+      bind?: boolean;
+    } = {},
   ): Promise<string> {
-    return this.pw.w.idp.approvalToken({
-      subject: who.subject,
-      act: overrides.act ?? 'reversePayment',
-      actHash: actHash(
-        'POST',
-        `/v1/payments/${transactionId}/reversal`,
-        overrides.hashedBody ?? body,
-      ),
-      jti: overrides.jti ?? randomUUID(),
-      ttlSeconds: overrides.ttlSeconds,
-    });
+    const { w } = this.pw;
+    const deviceId =
+      overrides.deviceId ??
+      (
+        await ownerRows<{ id: string }>(
+          "SELECT id FROM device WHERE event_id = $1 AND status = 'ACTIVE' LIMIT 1",
+          [w.ids.eventA],
+        )
+      )[0]!.id;
+    return withOwner((db) =>
+      issueApproval(w.idp.terminal, db, {
+        approver: who,
+        operatorId: w.ops.a,
+        deviceId,
+        act: overrides.act ?? 'reversePayment',
+        actHash: actHash(
+          'POST',
+          `/v1/payments/${transactionId}/reversal`,
+          overrides.hashedBody ?? body,
+        ),
+        jti: overrides.jti ?? randomUUID(),
+        ttlSeconds: overrides.ttlSeconds,
+        bind: overrides.bind,
+      }),
+    );
   }
 
   /**
@@ -121,10 +147,15 @@ export class ReversalWorld {
       act?: string;
       hashedBody?: unknown;
       ttlSeconds?: number;
+      /** Terminal où le jeton a été émis (défaut : le terminal de l'appel). */
+      grantDeviceId?: string;
     } = {},
-  ): Promise<{ res: TerminalResponse; body: Record<string, unknown> }> {
+  ): Promise<{ res: TerminalResponse; body: Record<string, unknown>; token: string }> {
     const body = this.reversalBody(terminal, options);
-    const token = await this.token(who, transactionId, body, options);
+    const token = await this.token(who, transactionId, body, {
+      ...options,
+      deviceId: options.grantDeviceId ?? terminal.t.deviceId,
+    });
     const res = await terminal.t.request(
       this.pw.api.baseUrl,
       this.pw.api.tls.serverCaPem,
@@ -141,7 +172,7 @@ export class ReversalWorld {
         },
       },
     );
-    return { res, body };
+    return { res, body, token };
   }
 
   /** SUPERVISOR de l'événement du jeu d'essai (ou d'un autre : `eventId`), actif ou non. */

@@ -109,12 +109,16 @@ describe('Back-office des terminaux (WP16)', () => {
       path: '/media/auth-keys',
       body: { nfc_uid: media.uid, key_index: MEDIA_KEY_INDEX },
     });
-  const counterRead = (who: TestTerminal) =>
+  const counterRead = async (who: TestTerminal) =>
     who.request(
       api.baseUrl,
       api.tls.serverCaPem,
       { method: 'GET', path: `/media/${media.id}` },
-      { headers: { 'X-Staff-Authorization': `Bearer ${w.cashierA.token}` } },
+      {
+        headers: {
+          'X-Staff-Authorization': `Bearer ${await w.idp.staffToken(w.cashierA, who.deviceId)}`,
+        },
+      },
     );
   const tapsOf = async (deviceId: string): Promise<number> =>
     (

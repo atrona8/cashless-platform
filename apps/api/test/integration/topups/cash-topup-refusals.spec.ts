@@ -164,7 +164,8 @@ describe('recharge en espèces : refus', () => {
     for (const person of [c.w.operatorAdminA, c.w.organizerAdminA, c.w.personalizerA])
       expect((await c.topup(c.topupBody(m, 2000), { person })).status).toBe(403);
     expect((await c.topup(c.topupBody(m, 2000), { person: null })).status).toBe(401);
-    expect((await c.topup(c.topupBody(m, 2000), { person: c.w.cashierB })).status).toBe(404);
+    // E10 (WP08) : la session d'un autre prestataire n'est jamais liée à ce terminal : 401 (plus fort que 404).
+    expect((await c.topup(c.topupBody(m, 2000), { person: c.w.cashierB })).status).toBe(401);
     await expectNothingWritten(before, m);
   });
 

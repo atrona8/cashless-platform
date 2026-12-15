@@ -639,7 +639,7 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       label,
       headers: async () => ({
         ...device.headers,
-        'X-Staff-Authorization': `Bearer ${person.token}`,
+        'X-Staff-Authorization': `Bearer ${await w.idp.staffToken(person, device.deviceId)}`,
       }),
     });
     switch (c.who) {
@@ -801,7 +801,15 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
         if (c.check) {
           const problem = c.check(res, label);
           if (problem) problems.push(problem);
-        } else if (!refused.includes(res.status)) {
+        } else if (
+          // E10 (WP08) : un terminal d'un prestataire avec la personne de l'autre : sa session n'est jamais liée à
+          // ce terminal en base, 401 (plus fort que 403 ou 404).
+          !(
+            caller.label.includes('terminal de') && /CASHIER de [AB]$/.test(caller.label)
+              ? [...refused, 401]
+              : refused
+          ).includes(res.status)
+        ) {
           problems.push(`${label} : ${res.status} (attendu ${refused.join(' ou ')}) ${res.text}`);
         }
         if (res.status === 422 && res.body?.code !== 'MEDIA_CLAIM_INVALID') {

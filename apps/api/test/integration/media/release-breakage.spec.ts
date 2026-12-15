@@ -33,12 +33,12 @@ describe('casse à la restitution', () => {
   let separate: string;
   let counter = 0;
   const next = () => (counter += 1);
-  const post = (path: string, body: object = {}, key = randomUUID()) =>
+  const post = async (path: string, body: object = {}, key = randomUUID()) =>
     request(app.getHttpServer())
       .post(path)
       .set(device.headers)
       .set('Idempotency-Key', key)
-      .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+      .set('X-Staff-Authorization', `Bearer ${await w.idp.staffToken(w.cashierA, device.deviceId)}`)
       .send(body);
   const fresh = (batchId: string) =>
     withOwner(

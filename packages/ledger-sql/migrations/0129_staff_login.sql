@@ -11,6 +11,8 @@
 --   5. staff_session (session liée au terminal) et sa révocation (clôture de l'événement,
 --      retrait du rôle CASHIER).
 --   6. approval_token_grant : liaison du jeton d'approbation à l'action, en ajout seul.
+--   7. approval_token_use : appelant terminal sans session pour unlockVendor et unlockCashier
+--      seulement (ADR-367, OP-N341).
 -- Règle (refus 1 de WP02) : une variable de session (set_config) n'est JAMAIS une preuve ; chaque
 -- fonction qui reçoit une identité (personne, auteur, vendeur, terminal, valideur) vérifie que
 -- l'objet appartient au prestataire de la session (app.operator_id) et ne rend pas de réponse
@@ -27,6 +29,44 @@
 UPDATE cashier_activation_code SET attempts = 5 WHERE attempts > 5;
 ALTER TABLE cashier_activation_code
   ADD CONSTRAINT cashier_code_attempts_max CHECK (attempts <= 5);
+
+-- E9 (décision du porteur, DM-01M9RHY1R4K37NDP6RW866BXBG) : le code d'activation s'émet aussi
+-- pour un SUPERVISOR ; 0120 n'acceptait que CASHIER. Seul changement : le rôle de la cible. Auteur
+-- inchangé : ORGANIZER_ADMIN actif de l'organisateur de l'événement de la cible.
+CREATE OR REPLACE FUNCTION cashier_activation_code_issue(p_user uuid, p_code_hmac text,
+                                                         p_actor uuid) RETURNS timestamptz
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE u app_user%ROWTYPE; v_exp timestamptz := clock_timestamp() + interval '72 hours';
+BEGIN
+  SELECT * INTO u FROM app_user WHERE id = p_user FOR UPDATE;
+  IF NOT FOUND OR u.operator_id IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  PERFORM assert_tenant(u.operator_id);
+  IF p_actor IS NULL OR p_code_hmac IS NULL OR p_code_hmac !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'Code caissier : paramètres invalides' USING ERRCODE = 'CL001';
+  END IF;
+  IF u.status <> 'ACTIVE' OR NOT EXISTS (
+       SELECT 1 FROM role_assignment c WHERE c.user_id = u.id AND c.operator_id = u.operator_id
+          AND c.role IN ('CASHIER', 'SUPERVISOR') AND c.revoked_at IS NULL
+          AND EXISTS (SELECT 1 FROM role_assignment o JOIN app_user au ON au.id = o.user_id
+                       WHERE o.user_id = p_actor AND o.operator_id = u.operator_id
+                         AND o.role = 'ORGANIZER_ADMIN' AND o.revoked_at IS NULL
+                         AND au.status = 'ACTIVE' AND au.operator_id = u.operator_id
+                         AND o.scope_type = 'ORGANIZER'
+                         AND o.scope_id = CASE c.scope_type WHEN 'ORGANIZER' THEN c.scope_id
+                               ELSE (SELECT e.organizer_id FROM event e
+                                      WHERE e.id = c.scope_id) END)) THEN
+    RAISE EXCEPTION 'Code caissier : personne ou auteur non autorisé' USING ERRCODE = 'CL041';
+  END IF;
+  UPDATE cashier_activation_code SET cancelled_at = clock_timestamp()
+   WHERE user_id = p_user AND used_at IS NULL AND cancelled_at IS NULL;
+  INSERT INTO cashier_activation_code (operator_id, user_id, code_hmac, expires_at, created_by)
+  VALUES (u.operator_id, p_user, p_code_hmac, v_exp, p_actor);
+  RETURN v_exp;
+END $$;
+REVOKE ALL ON FUNCTION cashier_activation_code_issue(uuid, text, uuid) FROM PUBLIC;
 
 -- Une personne du prestataire de la session, ACTIVE, avec un rôle CASHIER ou SUPERVISOR actif.
 CREATE FUNCTION staff_code_person_ok(p_op uuid, p_user uuid) RETURNS boolean
@@ -395,6 +435,39 @@ BEGIN
    WHERE s.vendor_id = v.id AND s.operator_id = v_op AND s.closed_at IS NULL;
 END $$;
 REVOKE ALL ON FUNCTION vendor_change_pin(uuid, text) FROM PUBLIC;
+
+-- set_vendor_pin est une REINITIALISATION (setVendorPin) : un hash NULL remet le vendeur « à
+-- activer » (SELF_CHOSEN : pin_hash NULL, vendor_activate possible ensuite) ; un hash non NULL
+-- garde exactement le comportement de 0031. Dans les deux cas : blocage levé, compteur à 0,
+-- essais non utilisés retirés, sessions ouvertes fermées (PIN_CHANGED).
+-- Contrôles d'auteur et de prestataire inchangés (hors périmètre : no_data_found
+-- sans oracle). Droits inchangés (REPLACE les garde).
+CREATE OR REPLACE FUNCTION set_vendor_pin(p_vendor uuid, p_pin_hash text, p_actor uuid)
+RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  v vendor%ROWTYPE;
+BEGIN
+  IF v_operator IS NULL OR p_vendor IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF p_pin_hash IS NOT NULL
+     AND (p_pin_hash NOT LIKE '$argon2id$v=19$%' OR length(p_pin_hash) > 200) THEN
+    RAISE EXCEPTION 'Vendeur : empreinte du PIN invalide' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO v FROM vendor WHERE id = p_vendor AND operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF p_actor IS NULL OR NOT vendor_admin_allowed(v_operator, v.merchant_id, p_actor) THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  UPDATE vendor SET pin_hash = p_pin_hash, failed_attempts = 0, locked_at = NULL, updated_at = now()
+   WHERE id = v.id AND operator_id = v_operator;
+  DELETE FROM vendor_pin_check
+   WHERE vendor_id = v.id AND operator_id = v_operator AND used_at IS NULL;
+  UPDATE vendor_session SET closed_at = now(), closed_reason = 'PIN_CHANGED'
+   WHERE vendor_id = v.id AND operator_id = v_operator AND closed_at IS NULL;
+END $$;
 
 -- Déblocage : compteur et blocage à zéro, pin_hash INTACT. L'auteur est revérifié en base :
 -- administrateur du commerçant (vendor_admin_allowed) OU SUPERVISOR actif (portée EVENT) d'un
@@ -833,7 +906,10 @@ REVOKE ALL ON FUNCTION approval_token_grant_create(text, uuid, uuid, uuid, text,
 -- pas expirée, act et act_hash sont ceux de la requête, la ligne d'usage porte la même opération et
 -- le même valideur, et le rôle SUPERVISOR du valideur est encore actif sur l'événement du terminal.
 -- Tout écart : CL091, même message. Rend le valideur.
-CREATE FUNCTION approval_token_grant_check(p_jti text, p_act text, p_act_hash text) RETURNS uuid
+-- p_device (ADR-362, borne ajoutée le 14/12/2026) : terminal appelant ; s'il est fourni, il doit
+-- être celui de la liaison. NULL : appelant personne (aucun terminal), sans borne de terminal.
+CREATE FUNCTION approval_token_grant_check(p_jti text, p_act text, p_act_hash text,
+                                           p_device uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   v_op uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
@@ -843,12 +919,55 @@ BEGIN
   SELECT * INTO g FROM approval_token_grant a WHERE a.jti = p_jti AND a.operator_id = v_op;
   IF p_jti IS NULL OR p_act IS NULL OR p_act_hash IS NULL OR NOT FOUND
      OR g.expires_at <= clock_timestamp() OR g.act <> p_act OR g.act_hash <> p_act_hash
+     OR (p_device IS NOT NULL AND g.device_id <> p_device)
      OR NOT EXISTS (SELECT 1 FROM approval_token_use t
                      WHERE t.jti = g.jti AND t.operator_id = v_op AND t.operation_id = g.act
-                       AND t.approver_id = g.approver_id)
+                       AND t.approver_id = g.approver_id
+                       AND (t.caller_device_id IS NULL OR t.caller_device_id = g.device_id))
      OR NOT staff_role_on_device(v_op, g.approver_id, g.device_id, ARRAY['SUPERVISOR']) THEN
     RAISE EXCEPTION 'Liaison du jeton d''approbation invalide' USING ERRCODE = 'CL091';
   END IF;
   RETURN g.approver_id;
 END $$;
-REVOKE ALL ON FUNCTION approval_token_grant_check(text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION approval_token_grant_check(text, text, text, uuid) FROM PUBLIC;
+
+-- 7. approval_token_use : appelant terminal sans session (ADR-367, OP-N341)
+-- --------------------------------------------------------------------------------------------
+-- 0033 § 4 exige, pour un appelant terminal, le terminal ET la session de vendeur ouverte sur lui.
+-- Un vendeur bloqué n'a pas de session et un SUPERVISOR n'en ouvre pas : pour `unlockVendor` et
+-- `unlockCashier` SEULEMENT, le terminal seul est accepté. Toute autre opération garde la session
+-- (test de borne en pgTAP). La preuve de liaison reste approval_token_grant_check : jeton lié à
+-- l'action, au corps et au terminal (ADR-362), usage unique ; ci-dessus, la ligne d'usage d'un
+-- terminal doit aussi être celle du terminal de la liaison, quel que soit le 4e argument.
+-- Sans session, le terminal appartient au même prestataire : clé composite (id, operator_id) sur
+-- device (clé candidate triviale : id est déjà la clé primaire ; aucune ligne réécrite).
+ALTER TABLE device ADD CONSTRAINT device_id_operator_key UNIQUE (id, operator_id);
+ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_caller_device_fk
+  FOREIGN KEY (caller_device_id, operator_id) REFERENCES device (id, operator_id);
+ALTER TABLE approval_token_use DROP CONSTRAINT approval_token_use_one_caller;
+ALTER TABLE approval_token_use ADD CONSTRAINT approval_token_use_one_caller
+  CHECK ((caller_id IS NOT NULL AND caller_device_id IS NULL AND caller_vendor_session_id IS NULL)
+         OR (caller_id IS NULL AND caller_device_id IS NOT NULL
+             AND caller_vendor_session_id IS NOT NULL)
+         OR (caller_id IS NULL AND caller_device_id IS NOT NULL
+             AND caller_vendor_session_id IS NULL
+             AND operation_id IN ('unlockVendor', 'unlockCashier')));
+
+-- 8. staff_login_state (ADR-369, OP-N343)
+-- --------------------------------------------------------------------------------------------
+-- État de connexion de personnes du prestataire de la session, pour `DeviceConfig.cashiers` et pour
+-- l'audit du blocage. Lecture seule, une ligne par personne demandée (PIN posé au miroir, fin de
+-- blocage non échue) ; aucun compteur, aucun secret. Aucune ligne pour une personne d'un autre
+-- prestataire ni sans `app.operator_id`.
+CREATE FUNCTION staff_login_state(p_users uuid[])
+RETURNS TABLE (user_id uuid, pin_set boolean, locked_until timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT u.id, coalesce(m.pin_set, false),
+         CASE WHEN k.locked_until > clock_timestamp() THEN k.locked_until END
+    FROM app_user u
+    LEFT JOIN staff_mirror_account m ON m.user_id = u.id AND m.operator_id = u.operator_id
+    LEFT JOIN staff_pin_lock k ON k.user_id = u.id AND k.operator_id = u.operator_id
+   WHERE u.id = ANY (p_users)
+     AND u.operator_id = nullif(current_setting('app.operator_id', true), '')::uuid;
+$$;
+REVOKE ALL ON FUNCTION staff_login_state(uuid[]) FROM PUBLIC;

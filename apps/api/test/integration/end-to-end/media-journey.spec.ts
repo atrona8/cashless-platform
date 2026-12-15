@@ -124,7 +124,7 @@ describe('parcours complet d’un bracelet : de la clé à la clôture du lot', 
 
   // ----- Accès HTTP -----
   type Who = { person?: TestPerson | null; device?: TestDevice | null; customer?: TestCustomer };
-  const send = (
+  const send = async (
     target: INestApplication,
     method: 'get' | 'post',
     path: string,
@@ -138,7 +138,7 @@ describe('parcours complet d’un bracelet : de la clé à la clôture du lot', 
     if (who.person)
       req = req.set(
         who.device ? 'X-Staff-Authorization' : 'Authorization',
-        `Bearer ${who.person.token}`,
+        `Bearer ${who.device ? await w.idp.staffToken(who.person, who.device.deviceId) : who.person.token}`,
       );
     if (method === 'get') return req;
     return req.set('Idempotency-Key', randomUUID()).send(body ?? {});

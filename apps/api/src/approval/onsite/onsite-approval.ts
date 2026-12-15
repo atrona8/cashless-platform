@@ -34,13 +34,19 @@ import {
 import type { StaffRole } from '../../identity/roles.decorator';
 import { exercisedRole, resolveChain, type ScopeRef } from '../../identity/scope-resolver';
 import { TENANT_CONTEXT, type TenantContextProvider } from '../../tenancy/tenant-context';
-import { requestActHash, sameHash } from './act-hash';
+import {
+  approvalInvalid,
+  checkApprovalGrant,
+  identifyStaffMirror,
+  isApprovalOperation,
+} from '../issue/approval-binding';
+import { requestActHash } from './act-hash';
 
 export const APPROVAL_TOKEN_HEADER = 'X-Approval-Token';
 const ONSITE = 'approval:onsite';
 
 export interface OnsiteApprovalOptions {
-  /** operationId du contrat, attendu dans le claim `act`. */
+  /** operationId du contrat : doit figurer dans `APPROVAL_OPERATIONS` et dans la liaison en base. */
   operationId: string;
   /** Rôle exigé du valideur, sur la portée de l'opération (ou une portée englobante). */
   role: StaffRole;
@@ -58,12 +64,14 @@ export interface OnsiteApproval {
   approverId: string;
   jti: string;
   operationId: string;
+  /** Empreinte de la requête REÇUE (recalculée côté serveur), comparée à la liaison en base à la consommation. */
+  actHash: string;
   expiresAt: Date;
 }
 
 export type OnsiteRequest = Request & { onsiteApproval?: OnsiteApproval };
 
-const invalid = (): ProblemException => new ProblemException('APPROVAL_INVALID', { status: 403 });
+const invalid = approvalInvalid;
 
 @Injectable()
 export class OnsiteApprovalGuard implements CanActivate {
@@ -119,10 +127,10 @@ export interface ApprovalVerifierDeps {
 
 export interface ApprovalVerification {
   token: string;
-  /** operationId du contrat, attendu dans le claim `act`. */
+  /** operationId du contrat, comparé à la liaison en base (`act`). */
   operationId: string;
   role: StaffRole;
-  /** Empreinte de la requête exacte (`requestActHash`), comparée au claim `act_hash`. */
+  /** Empreinte de la requête exacte (`requestActHash`), comparée à la liaison en base (`act_hash`). */
   actHash: string;
   /** Appelant personne : le valideur ne peut pas être lui. Absent : appelant terminal (aucune personne). */
   callerUserId?: string;
@@ -134,9 +142,11 @@ export interface ApprovalVerification {
 
 /**
  * Vérification COMMUNE du jeton d'approbation, pour la garde d'un appelant personne et pour celle d'un appelant
- * terminal (`device-onsite-approval.ts`) : signature, émetteur, audience, durée ; `act` ; `act_hash` ; valideur
- * connu, `ACTIVE`, distinct de l'appelant personne, du même prestataire ; rôle exercé sur la portée. Toute
- * anomalie → 403 APPROVAL_INVALID (raison au journal seulement) ; identité indisponible → 503.
+ * terminal (`device-onsite-approval.ts`) : signature, émetteur ET clés du royaume `cashless-terminal`, audience,
+ * durée ; opération de la liste fermée ; valideur (compte miroir) connu, `ACTIVE`, distinct de l'appelant personne,
+ * du même prestataire ; rôle exercé sur la portée. Le jeton ne porte NI `act` NI `act_hash` : leur comparaison à la
+ * requête reçue se fait en base, après l'INSERT d'usage (`recordApprovalUse` → `approval_token_grant_check`), dans la
+ * transaction métier. Toute anomalie → 403 APPROVAL_INVALID (raison au journal seulement) ; identité indisponible → 503.
  */
 export async function verifyOnsiteApproval(
   deps: ApprovalVerifierDeps,
@@ -155,14 +165,15 @@ export async function verifyOnsiteApproval(
       throw new ProblemException('SERVICE_UNAVAILABLE');
     return reject('signature, émetteur, audience ou durée');
   }
-  if (verified.act !== input.operationId) return reject(`act ${verified.act}`);
-  if (!sameHash(verified.actHash, input.actHash)) return reject('act_hash différent de la requête');
+  if (!isApprovalOperation(input.operationId)) return reject('opération hors liste');
 
-  const person = await deps.tx.identify(verified.issuer, verified.subject);
+  const operatorId = input.operatorId();
+  const person = await deps.tx.run(operatorId, (client) =>
+    identifyStaffMirror(client, verified.issuer, verified.subject),
+  );
   if (!person || person.status !== 'ACTIVE') return reject('valideur inconnu ou désactivé');
   if (input.callerUserId !== undefined && person.user_id === input.callerUserId)
     return reject('valideur = appelant');
-  const operatorId = input.operatorId();
   if (person.operator_id !== operatorId) return reject("valideur d'un autre prestataire");
 
   const approver: Principal = {
@@ -184,7 +195,8 @@ export async function verifyOnsiteApproval(
   return {
     approverId: person.user_id,
     jti: verified.jti,
-    operationId: verified.act,
+    operationId: input.operationId,
+    actHash: input.actHash,
     expiresAt: verified.expiresAt,
   };
 }
@@ -196,7 +208,7 @@ export const RequiresOnsiteApproval = (options: OnsiteApprovalOptions): MethodDe
 /** Appelant enregistré avec la consommation : une personne, ou un terminal et sa session de vendeur. */
 export type ApprovalCaller =
   | { userId: string }
-  | { deviceId: string; vendorSessionId: string; targetId: string };
+  | { deviceId: string; vendorSessionId: string | null; targetId: string };
 
 /**
  * Consommation COMMUNE (`approval_token_use`, usage unique) dans la transaction métier : `ON CONFLICT (jti) DO NOTHING`,
@@ -240,6 +252,15 @@ export async function recordApprovalUse(
     throw error;
   }
   if (consumed !== 1) throw invalid();
+  // Liaison en base (ADR-362) : seule source de `act`, `act_hash` et du valideur ; tout écart annule le travail.
+  const bound = await checkApprovalGrant(
+    client,
+    approval.jti,
+    approval.operationId,
+    approval.actHash,
+    byDevice ? caller.deviceId : null,
+  );
+  if (bound !== approval.approverId) throw invalid();
   await audit.record(client, {
     ...auditContext(req),
     operatorId,

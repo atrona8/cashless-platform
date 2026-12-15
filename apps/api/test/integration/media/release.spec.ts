@@ -34,7 +34,7 @@ describe('restitution d’un bracelet', () => {
   let pool: string; // lot réattribuable
   let counter = 0;
   const next = () => (counter += 1);
-  const post = (
+  const post = async (
     path: string,
     body: object = {},
     options: {
@@ -44,12 +44,17 @@ describe('restitution d’un bracelet', () => {
       language?: string;
     } = {},
   ) => {
+    const dev = options.device ?? device;
     let req = request(app.getHttpServer())
       .post(path)
-      .set((options.device ?? device).headers)
+      .set(dev.headers)
       .set('Idempotency-Key', options.key ?? randomUUID());
     const person = options.person === undefined ? w.cashierA : options.person;
-    if (person) req = req.set('X-Staff-Authorization', `Bearer ${person.token}`);
+    if (person)
+      req = req.set(
+        'X-Staff-Authorization',
+        `Bearer ${await w.idp.staffToken(person, dev.deviceId)}`,
+      );
     if (options.language) req = req.set('Accept-Language', options.language);
     return req.send(body);
   };
@@ -436,9 +441,11 @@ describe('restitution d’un bracelet', () => {
         { person: w.cashierB },
       ),
     ];
+    // E10 (WP08) : une personne d'un autre prestataire sur CE terminal n'a pas de session liée : 401 (plus fort que 404).
+    const crossOperator = new Set([refusals[1], refusals[3]]);
     for (const res of refusals) {
-      expect(res.status).toBe(404);
-      expect(res.body.code).toBe('NOT_FOUND');
+      expect(res.status).toBe(crossOperator.has(res) ? 401 : 404);
+      expect(res.body.code).toBe(crossOperator.has(res) ? 'UNAUTHENTICATED' : 'NOT_FOUND');
       expect(JSON.stringify(res.body)).not.toContain(m.id);
     }
     expect(await status(m.id)).toBe('ACTIVE');

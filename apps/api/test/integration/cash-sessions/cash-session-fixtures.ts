@@ -225,7 +225,7 @@ export class CashWorld {
   // ----- requêtes
 
   /** Requête du terminal (trois preuves) avec la personne `staff` dans `X-Staff-Authorization`. */
-  term(
+  async term(
     t: TestTerminal,
     method: 'GET' | 'POST',
     path: string,
@@ -233,6 +233,8 @@ export class CashWorld {
     body?: unknown,
     key?: string,
   ): Promise<TerminalResponse> {
+    // Jeton de SESSION du royaume des terminaux, lié à CE terminal en base (E10, ADR-361).
+    const bearer = staff ? await this.w.idp.staffToken(staff, t.deviceId) : null;
     return t.request(
       this.api.baseUrl,
       this.api.tls.serverCaPem,
@@ -241,7 +243,7 @@ export class CashWorld {
         path,
         ...(method === 'POST' ? { body: body ?? {}, idempotencyKey: key ?? t.seqKey() } : {}),
       },
-      { headers: staff ? { 'x-staff-authorization': `Bearer ${staff.token}` } : {} },
+      { headers: bearer ? { 'x-staff-authorization': `Bearer ${bearer}` } : {} },
     );
   }
 

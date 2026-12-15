@@ -149,11 +149,13 @@ describe('latence des routes des bracelets', () => {
       .send({ nfc_uid: m.uid, key_index: MEDIA_KEY_INDEX });
   const tap = (m: SeededMedia) => () =>
     request(app.getHttpServer()).post('/v1/taps').set(device.headers).send(tapBody(m, next()));
+  // Jeton de session lié au terminal, posé avant les mesures (hors du temps mesuré).
+  let counterBearer = '';
   const activate = (m: SeededMedia) => () =>
     request(app.getHttpServer())
       .post('/v1/media/activations')
       .set(device.headers)
-      .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+      .set('X-Staff-Authorization', `Bearer ${counterBearer}`)
       .set('Idempotency-Key', randomUUID())
       .send({ tap: tapBody(m, next()), channel: 'DESK', occurred_at: new Date().toISOString() });
   const tapOk = (body: Record<string, unknown>) => body.result === 'OK';
@@ -177,6 +179,7 @@ describe('latence des routes des bracelets', () => {
     `${AUTH_KEY_SAMPLES} mots de passe et ${TAP_SAMPLES} lectures : p95 ≤ 200 ms, ` +
       `p99 ≤ 500 ms ; ${ACTIVATION_SAMPLES} activations : p95 ≤ 500 ms`,
     async () => {
+      counterBearer = await w.idp.staffToken(w.cashierA, device.deviceId);
       // Mise en route (connexions, compilation des requêtes, clé de données en cache),
       // hors mesure.
       for (let n = 0; n < 5; n += 1) {

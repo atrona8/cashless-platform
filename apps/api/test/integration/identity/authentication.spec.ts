@@ -172,7 +172,13 @@ describe('authentification OIDC et prestataire de la transaction', () => {
     beforeAll(async () => {
       const unavailable = () => Promise.reject(new IdentityError('UNAVAILABLE'));
       down = await createTestApp({
-        identity: { verifier: () => ({ verifyAccess: unavailable, verifyApproval: unavailable }) },
+        identity: {
+          verifier: () => ({
+            verifyAccess: unavailable,
+            verifyApproval: unavailable,
+            verifyStaffSession: unavailable,
+          }),
+        },
         imports: [WhoAmIModule],
       });
     });

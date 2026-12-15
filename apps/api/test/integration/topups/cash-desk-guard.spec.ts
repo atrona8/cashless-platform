@@ -25,12 +25,15 @@ describe('garde de caisse : la session ouverte du terminal, par l’API', () => 
     await c.close();
   });
 
-  const post = (path: string, body: object, device = c.device) =>
+  const post = async (path: string, body: object, device = c.device) =>
     request(c.app.getHttpServer())
       .post(path)
       .set(device.headers)
       .set('Idempotency-Key', randomUUID())
-      .set('X-Staff-Authorization', `Bearer ${c.w.cashierA.token}`)
+      .set(
+        'X-Staff-Authorization',
+        `Bearer ${await c.w.idp.staffToken(c.w.cashierA, device.deviceId)}`,
+      )
       .send(body);
   const attached = (tx: string) =>
     rows<{ cash_session_id: string }>(
