@@ -1,10 +1,12 @@
 // Unitaires : qui peut attribuer quoi (contracts/identity.md « Attribution des rôles ») — table de vérité de
-// canGrant, compatibilité rôle ↔ portée, rôles non attribuables.
+// canManage, compatibilité rôle ↔ portée, rôles non attribuables.
 import type { Assignment, Principal } from '../../../src/identity/principal';
 import type { ScopeLink } from '../../../src/identity/scope-resolver';
 import {
-  canGrant,
+  canDisable,
+  canManage,
   grantTarget,
+  manages,
   staffAdminRole,
   type GrantableRole,
 } from '../../../src/identity/users/role-rules';
@@ -46,11 +48,10 @@ const chains: Record<'operator' | 'organizer' | 'event' | 'merchant', ScopeLink[
     { scope: { type: 'OPERATOR', id: OP } },
     PLATFORM,
   ],
-  // Commerçant qui participe à un événement de ORG.
+  // Commerçant dont ORG est l'organisateur parent (party.parent_id), sans autre englobement.
   merchant: [
     { scope: { type: 'MERCHANT', id: MER } },
-    { scope: { type: 'EVENT', id: EVT }, viaParticipation: true },
-    { scope: { type: 'ORGANIZER', id: ORG }, viaParticipation: true },
+    { scope: { type: 'ORGANIZER', id: ORG } },
     { scope: { type: 'OPERATOR', id: OP } },
     PLATFORM,
   ],
@@ -87,9 +88,10 @@ const TRUTH: Array<[string, Principal, Record<GrantableRole, boolean>]> = [
     {
       OPERATOR_ADMIN: true,
       ORGANIZER_ADMIN: true,
-      SUPERVISOR: true,
-      CASHIER: true,
-      MERCHANT_ADMIN: true,
+      // Droits retirés exprès à l'OPERATOR_ADMIN (SPEC 2.0 §3.2, décision du 13/12/2026) : lecture seule.
+      SUPERVISOR: false,
+      CASHIER: false,
+      MERCHANT_ADMIN: false,
       PERSONALIZER: true,
     },
   ],
@@ -131,31 +133,36 @@ const TRUTH: Array<[string, Principal, Record<GrantableRole, boolean>]> = [
   ],
 ];
 
-describe('canGrant : table de vérité', () => {
+describe('canManage : table de vérité', () => {
   for (const [label, granter, expected] of TRUTH) {
     for (const role of Object.keys(expected) as GrantableRole[]) {
       it(`${label} → ${role} : ${expected[role] ? 'permis' : 'refusé'}`, () => {
-        expect(canGrant(granter, role, target[role]) !== undefined).toBe(expected[role]);
+        expect(canManage(granter, role, target[role]) !== undefined).toBe(expected[role]);
       });
     }
   }
 
-  it('ORGANIZER_ADMIN : SUPERVISOR sur tout son organisateur aussi', () => {
-    expect(canGrant(organizerAdmin, 'SUPERVISOR', chains.organizer)).toBe('ORGANIZER_ADMIN');
-  });
-
-  it('ORGANIZER_ADMIN : MERCHANT_ADMIN refusé pour un commerçant sans participation à ses événements', () => {
-    const notParticipating: ScopeLink[] = [
+  it('ORGANIZER_ADMIN : MERCHANT_ADMIN refusé pour un commerçant d’un autre organisateur', async () => {
+    const foreign: ScopeLink[] = [
       { scope: { type: 'MERCHANT', id: MER } },
+      { scope: { type: 'ORGANIZER', id: OTHER_ORG } },
       { scope: { type: 'OPERATOR', id: OP } },
       PLATFORM,
     ];
-    expect(canGrant(organizerAdmin, 'MERCHANT_ADMIN', notParticipating)).toBeUndefined();
+    expect(canManage(organizerAdmin, 'MERCHANT_ADMIN', foreign)).toBeUndefined();
+  });
+
+  it('MERCHANT_ADMIN : MERCHANT_ADMIN de son commerçant seulement', () => {
+    const own = person({ role: 'MERCHANT_ADMIN', scopeType: 'MERCHANT', scopeId: MER });
+    const other = person({ role: 'MERCHANT_ADMIN', scopeType: 'MERCHANT', scopeId: 'mer-2' });
+    expect(canManage(own, 'MERCHANT_ADMIN', chains.merchant)).toBe('MERCHANT_ADMIN');
+    expect(canManage(other, 'MERCHANT_ADMIN', chains.merchant)).toBeUndefined();
+    expect(canManage(own, 'CASHIER', chains.event)).toBeUndefined();
   });
 
   it('OPERATOR_ADMIN d’un autre prestataire : refusé', () => {
     const foreign = person({ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: 'op-2' });
-    expect(canGrant(foreign, 'CASHIER', chains.event)).toBeUndefined();
+    expect(canManage(foreign, 'CASHIER', chains.event)).toBeUndefined();
   });
 
   it('rôle exercé rendu : le plus spécifique qui autorise', () => {
@@ -163,8 +170,8 @@ describe('canGrant : table de vérité', () => {
       { role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: OP },
       { role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: ORG },
     );
-    expect(canGrant(both, 'ORGANIZER_ADMIN', chains.organizer)).toBe('OPERATOR_ADMIN');
-    expect(canGrant(both, 'CASHIER', chains.event)).toBe('OPERATOR_ADMIN');
+    expect(canManage(both, 'ORGANIZER_ADMIN', chains.organizer)).toBe('OPERATOR_ADMIN');
+    expect(canManage(both, 'CASHIER', chains.event)).toBe('ORGANIZER_ADMIN');
   });
 });
 
@@ -172,7 +179,6 @@ describe('grantTarget : rôle et portée', () => {
   it.each([
     ['OPERATOR_ADMIN', 'OPERATOR'],
     ['ORGANIZER_ADMIN', 'ORGANIZER'],
-    ['SUPERVISOR', 'ORGANIZER'],
     ['SUPERVISOR', 'EVENT'],
     ['CASHIER', 'EVENT'],
     ['MERCHANT_ADMIN', 'MERCHANT'],
@@ -185,6 +191,9 @@ describe('grantTarget : rôle et portée', () => {
     ['OPERATOR_ADMIN', 'ORGANIZER'],
     ['MERCHANT_ADMIN', 'EVENT'],
     ['ORGANIZER_ADMIN', 'PLATFORM'],
+    // ADR-358, OP-N331 : SUPERVISOR et CASHIER, portée EVENT seule.
+    ['SUPERVISOR', 'ORGANIZER'],
+    ['CASHIER', 'ORGANIZER'],
   ])('%s sur %s : 422', (role, scope) => {
     expect(() => grantTarget(role, scope, 'x')).toThrow(
       expect.objectContaining({ code: 'VALIDATION_FAILED', status: 422 }),
@@ -201,6 +210,52 @@ describe('grantTarget : rôle et portée', () => {
     expect(() => grantTarget('CASHIER', 'EVENT', null)).toThrow(
       expect.objectContaining({ status: 422 }),
     );
+  });
+});
+
+describe('canDisable et manages', () => {
+  const row = { role: 'CASHIER', scopeType: 'EVENT', scopeId: EVT, eventOrganizerId: ORG };
+  it('manages : jamais soi-même, rôle hors règle ou portée non permise refusés', () => {
+    expect(manages(organizerAdmin, 'autre', row, OP)).toBe(true);
+    expect(manages(organizerAdmin, 'granter', row, OP)).toBe(false);
+    expect(manages(operatorAdmin, 'autre', row, OP)).toBe(false);
+    expect(
+      manages(organizerAdmin, 'autre', { ...row, scopeType: 'ORGANIZER', scopeId: ORG }, OP),
+    ).toBe(false);
+    expect(manages(platformAdmin, 'autre', { ...row, role: 'PLATFORM_ADMIN' }, OP)).toBe(false);
+  });
+
+  it('canDisable : OPERATOR_ADMIN sur tout le prestataire sauf lui-même et la plateforme', () => {
+    const roles = [{ role: 'CASHIER', managed: false }];
+    expect(canDisable(operatorAdmin, { userId: 'x', roles })).toBe(true);
+    expect(canDisable(operatorAdmin, { userId: 'granter', roles })).toBe(false);
+    expect(
+      canDisable(operatorAdmin, {
+        userId: 'x',
+        roles: [{ role: 'PLATFORM_ADMIN', managed: false }],
+      }),
+    ).toBe(false);
+  });
+
+  it('canDisable : les autres, seulement si TOUS les rôles sont gérés (et au moins un)', () => {
+    const all = [
+      { role: 'CASHIER', managed: true },
+      { role: 'SUPERVISOR', managed: true },
+    ];
+    expect(canDisable(organizerAdmin, { userId: 'x', roles: all })).toBe(true);
+    expect(
+      canDisable(organizerAdmin, {
+        userId: 'x',
+        roles: [...all, { role: 'ORGANIZER_ADMIN', managed: false }],
+      }),
+    ).toBe(false);
+    expect(canDisable(organizerAdmin, { userId: 'x', roles: [] })).toBe(false);
+    expect(
+      canDisable(platformAdmin, {
+        userId: 'x',
+        roles: [{ role: 'OPERATOR_ADMIN', managed: true }],
+      }),
+    ).toBe(true);
   });
 });
 

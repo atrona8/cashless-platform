@@ -5,6 +5,7 @@
 import { Module } from '@nestjs/common';
 import { MaintenanceDbModule } from '../db/maintenance-db.module';
 import { DeviceMaintenanceModule } from '../device-identity/device-maintenance';
+import { StaffMirrorReconcileModule } from '../identity/staff-mirror/staff-mirror-reconcile.worker';
 import { EdgeMaintenanceModule } from '../edge/maintenance/edge-maintenance.module';
 import { ClosingRemindersModule } from '../notifications/closing-reminders.worker';
 import { ProfilePurgeModule } from '../profile/purge/profile-purge.worker';
@@ -25,6 +26,8 @@ import { ProcessBaseModule } from './process-base';
     ClosingRemindersModule,
     // Mission K (WP09) : purge des profils échus (`purge_expired_profiles`).
     ProfilePurgeModule,
+    // Mission E (WP05) : comptes miroirs du royaume des terminaux (`staff_mirror_reconcile`).
+    StaffMirrorReconcileModule,
   ],
 })
 export class MaintenanceProcessModule {}
