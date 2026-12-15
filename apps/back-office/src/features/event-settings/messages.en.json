@@ -66,5 +66,8 @@
   "invalid.modes": "Choose at least one activation mode.",
   "violation": "Value refused ({rule}), limit: {limit}.",
   "help.operator": "Editable fields are the operator's settings. The others, set by the organizer, are read-only.",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "choice.version": "version {n}",
+  "choice.since": "since {date}",
+  "choice.none": "None"
 }

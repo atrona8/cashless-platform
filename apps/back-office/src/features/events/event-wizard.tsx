@@ -17,6 +17,7 @@ import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
+import { contractLabel, jurisdictionLabel } from './reference-choices';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -340,13 +341,11 @@ function WizardForm({
   const zoneChoices = useMemo(() => timezoneOptions(), []);
   const jurisdictionChoices = jurisdictions.items.map((j) => ({
     value: j.profile_id,
-    label: `${j.country_code} · v${j.version}`,
-    hint: j.profile_id.slice(0, 8),
+    label: jurisdictionLabel(j, t, locale),
   }));
   const contractChoices = contracts.items.map((c) => ({
     value: c.contract_id,
-    label: `${c.kind} · v${c.version}`,
-    hint: c.contract_id.slice(0, 8),
+    label: contractLabel(c, t, locale),
   }));
   const listFailed = jurisdictions.error || (can('listOrganizerContracts') && contracts.error);
 

@@ -3,6 +3,7 @@
 // (jamais dans l'adresse, le stockage, la console ni le cache de requêtes) et s'efface à la fermeture. Après une
 // erreur qui n'est pas un refus définitif (réseau, 5xx, délai), la demande a peut-être abouti : l'API refuse le rejeu
 // de la même clé, donc aucun nouvel envoi n'est offert ; la personne repart d'un formulaire neuf (nouvelle clé).
+import { useObjectNames } from '@/lib/names/use-object-name';
 import { useSaleFilterData } from '@/features/sales/use-sale-filters';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -247,9 +248,12 @@ function EnrollmentForm({
     e.preventDefault();
     if (!pending && !lost) void submit();
   };
+  const [chosenName] = useObjectNames(
+    form.eventId ? [{ type: 'event' as const, id: form.eventId }] : [],
+  );
   const eventOptions = [
     ...(form.eventId && !events.items.some((ev) => ev.event_id === form.eventId)
-      ? [{ value: form.eventId, label: form.eventId.slice(0, 8) }]
+      ? [{ value: form.eventId, label: chosenName ?? form.eventId.slice(0, 8) }]
       : []),
     ...events.items.map((ev) => ({
       value: ev.event_id,

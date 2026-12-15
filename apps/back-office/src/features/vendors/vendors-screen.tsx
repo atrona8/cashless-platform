@@ -1,6 +1,7 @@
 'use client';
 // MCH-04/05 : vendeurs d'un commerçant, création, statut et PIN. Le commerçant est celui de la personne
 // (attribution `MERCHANT`) ; le prestataire choisit parmi les commerçants de son périmètre (`listMerchants`).
+import { useObjectNames } from '@/lib/names/use-object-name';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { DataTable } from '@/components/data-table';
@@ -65,6 +66,7 @@ function Screen() {
 function OwnMerchants({ ids }: { ids: string[] }) {
   const t = useT(VENDOR_MESSAGES);
   const [picked, setPicked] = useState(ids[0] ?? '');
+  const names = useObjectNames(ids.map((id) => ({ type: 'merchant' as const, id })));
   return (
     <>
       {ids.length > 1 ? (
@@ -72,7 +74,7 @@ function OwnMerchants({ ids }: { ids: string[] }) {
           <Combobox
             id="vendor-merchant"
             label={t('merchant')}
-            options={ids.map((m) => ({ value: m, label: m.slice(0, 8) }))}
+            options={ids.map((m, i) => ({ value: m, label: names[i] ?? m.slice(0, 8) }))}
             value={picked || null}
             onChange={(v) => setPicked(v ?? '')}
             emptyText={t('combo.empty')}

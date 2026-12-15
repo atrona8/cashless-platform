@@ -66,5 +66,8 @@
   "invalid.modes": "Elija al menos un modo de activación.",
   "violation": "Valor rechazado ({rule}), límite: {limit}.",
   "help.operator": "Los campos modificables son los del prestador. Los demás, ajustados por el organizador, son de solo lectura.",
-  "combo.empty": "Ninguna opción disponible."
+  "combo.empty": "Ninguna opción disponible.",
+  "choice.version": "versión {n}",
+  "choice.since": "desde el {date}",
+  "choice.none": "Ninguno"
 }

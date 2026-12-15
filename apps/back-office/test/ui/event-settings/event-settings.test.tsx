@@ -372,3 +372,31 @@ describe('droits, langue, CSP', () => {
     expect(container.querySelector('[style]')).toBeNull();
   });
 });
+
+describe('références nommées (UX-056)', () => {
+  it('la législation se lit et se choisit par pays et version, sans identifiant', async () => {
+    const profile = (profile_id: string, version: number) => ({
+      profile_id,
+      country_code: 'SN',
+      version,
+      valid_from: '2026-01-01T00:00:00Z',
+    });
+    const OTHER = '99999999-9999-4999-8999-888888888888';
+    get.mockImplementation((op: string) => {
+      if (op === 'getEvent') return Promise.resolve(baseEvent);
+      if (op === 'listJurisdictionProfiles')
+        return Promise.resolve({ data: [profile(JUR, 1), profile(OTHER, 2)] });
+      return Promise.resolve(op === 'getResolvedEventConfig' ? resolved : { data: [] });
+    });
+    post.mockResolvedValue(baseEvent);
+    await open();
+    const field = await screen.findByRole('combobox', { name: /législation/i });
+    expect(field).toHaveValue('Sénégal · version 1 · depuis le 1 janvier 2026');
+    expect(screen.queryByDisplayValue(JUR)).toBeNull();
+    await userEvent.click(field);
+    await userEvent.click(await screen.findByRole('option', { name: /version 2/ }));
+    await userEvent.click(screen.getByRole('button', { name: SAVE }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect(body()).toEqual({ jurisdiction_id: OTHER });
+  });
+});

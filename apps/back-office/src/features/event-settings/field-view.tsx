@@ -24,6 +24,7 @@ export function FieldView({
   disabled,
   hint,
   showReadonly,
+  choices,
   onChange,
 }: {
   def: FieldDef;
@@ -34,6 +35,8 @@ export function FieldView({
   hint?: string;
   /** Étiquette « lecture seule » : par défaut pour les clés qui ne sont pas à l'organisateur. */
   showReadonly?: boolean;
+  /** Valeurs nommées d'un champ de référence (législation, contrat) : liste de choix au lieu d'un identifiant. */
+  choices?: readonly { value: string; label: string }[];
   onChange: (v: unknown) => void;
 }) {
   const t = useT(M);
@@ -53,12 +56,31 @@ export function FieldView({
           className="font-medium break-all text-ink sm:col-span-2"
           data-testid={`ro-${def.key}`}
         >
-          {show(value, t('empty'))}
+          {choices?.find((c) => c.value === value)?.label ?? show(value, t('empty'))}
           {(showReadonly ?? !def.organizer) ? (
             <span className="ml-2 text-xs font-normal text-ink3">{t('readonly')}</span>
           ) : null}
         </span>
         {hint ? <span className="text-xs text-ink3 sm:col-span-3">{hint}</span> : null}
+      </div>
+    );
+  }
+
+  if (choices && choices.length > 0) {
+    const current = value === null || value === undefined ? '' : String(value);
+    return (
+      <div>
+        <Combobox
+          id={id}
+          label={label}
+          options={[...(def.nullable ? [{ value: '', label: t('choice.none') }] : []), ...choices]}
+          value={current}
+          onChange={(v) => onChange(v ? v : def.nullable ? null : '')}
+          placeholder={t('empty')}
+          emptyText={t('combo.empty')}
+          disabled={disabled}
+        />
+        {err}
       </div>
     );
   }

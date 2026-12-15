@@ -18,13 +18,19 @@ import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
 import { bffGet, bffPost, type ApiFailure } from '@/lib/api/bff-client';
 import { isDefinitiveRefusal } from '@/lib/api/refusal';
-import type { Ok } from '@/lib/api/types';
+import type { CursorPage, Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { keysOf, updateBody, type SettingsRole, type Values } from './diff';
 import { DATE_RE, TABS, UUID_RE, type FieldDef } from './fields';
+import {
+  contractLabel,
+  jurisdictionLabel,
+  type ContractRow,
+  type JurisdictionRow,
+} from '@/features/events/reference-choices';
 import { FieldView } from './field-view';
 import { EVENT_SETTINGS_MESSAGES as M } from './messages';
 
@@ -54,6 +60,40 @@ function OrganizerOrOperator({ children }: { children: React.ReactNode }) {
   return roleOf(roles) ? <>{children}</> : <AccessDenied />;
 }
 
+/** Listes nommées des champs de référence ; sans droit ou sans liste, le champ reste tel qu'avant. */
+function useReferenceFieldChoices(
+  organizerId: string | undefined,
+): Record<string, { value: string; label: string }[] | undefined> {
+  const t = useT(M);
+  const locale = useLocale();
+  const { operatorId, can } = useStaff();
+  const jurisdictions = useQuery({
+    queryKey: ['listJurisdictionProfiles', 'choices'],
+    queryFn: () => bffGet<CursorPage<JurisdictionRow>>('listJurisdictionProfiles', { limit: 100 }),
+    enabled: can('listJurisdictionProfiles'),
+  });
+  const contracts = useQuery({
+    queryKey: ['listOrganizerContracts', operatorId, organizerId, 'choices'],
+    queryFn: () =>
+      bffGet<CursorPage<ContractRow>>('listOrganizerContracts', {
+        operator_id: operatorId,
+        organizer_id: organizerId,
+        limit: 100,
+      }),
+    enabled: Boolean(organizerId) && can('listOrganizerContracts'),
+  });
+  return {
+    jurisdiction_id: jurisdictions.data?.data?.map((j) => ({
+      value: j.profile_id,
+      label: jurisdictionLabel(j, t, locale),
+    })),
+    contract_id: contracts.data?.data?.map((c) => ({
+      value: c.contract_id,
+      label: contractLabel(c, t, locale),
+    })),
+  };
+}
+
 function Body({ eventId }: { eventId: string }) {
   const t = useT(M);
   const locale = useLocale();
@@ -73,6 +113,7 @@ function Body({ eventId }: { eventId: string }) {
     queryKey: ['event-config', operatorId, eventId],
     queryFn: () => bffGet<Ok<'getResolvedEventConfig'>>('getResolvedEventConfig', params),
   });
+  const choices = useReferenceFieldChoices(ev.data?.organizer_id);
   const error = ev.error ?? cfg.error;
   if (error) {
     return (
@@ -143,6 +184,7 @@ function Body({ eventId }: { eventId: string }) {
       <Form
         key={version}
         eventId={eventId}
+        choices={choices}
         status={status}
         role={role}
         locked={locked}
@@ -168,7 +210,9 @@ function Form({
   valueOf,
   onConflict,
   onResult,
+  choices,
 }: {
+  choices: Record<string, { value: string; label: string }[] | undefined>;
   eventId: string;
   status: string;
   role: SettingsRole;
@@ -291,6 +335,7 @@ function Form({
                 editable={editable(f)}
                 value={mine(f) ? current[f.key] : valueOf(f.key)}
                 showReadonly={!mine(f)}
+                choices={choices[f.key]}
                 error={local[f.key] ?? apiError(f.key)}
                 disabled={pending}
                 hint={

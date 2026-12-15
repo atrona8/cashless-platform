@@ -59,7 +59,7 @@ async function fillRequired() {
   await userEvent.type(screen.getByLabelText('Nom'), 'Festival X');
   await pick(/^Devise/, /XOF/);
   await pick(/^Fuseau horaire/, 'Africa/Dakar');
-  await pick('Profil de législation', /SN · v1/);
+  await pick('Profil de législation', /Sénégal · version 1/);
   await userEvent.selectOptions(screen.getByLabelText('Détenteur des fonds'), 'ORGANIZER');
 }
 
