@@ -53,9 +53,9 @@ export async function seedPos(
   const posId = randomUUID();
   if (!input.merchantId)
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
-       VALUES ($1, 'MERCHANT', $2, $3, 'SN')`,
-      [merchantId, input.operatorId, input.name ?? 'Commerçant de test'],
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+       VALUES ($1, 'MERCHANT', $2, $3, 'SN', (SELECT organizer_id FROM event WHERE id = $4))`,
+      [merchantId, input.operatorId, input.name ?? 'Commerçant de test', input.eventId],
     );
   await db.query(
     `INSERT INTO merchant_participation

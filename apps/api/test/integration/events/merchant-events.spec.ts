@@ -34,10 +34,19 @@ describe('événements du commerçant (listMerchantEvents)', () => {
     events = { e1: randomUUID(), e2: randomUUID(), e3: randomUUID() };
     await withOwner(async (db) => {
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES
-           ($1, 'MERCHANT', $5, 'Commerçant 1'), ($2, 'MERCHANT', $5, 'Commerçant 2'),
-           ($3, 'MERCHANT', $5, 'Commerçant isolé'), ($4, 'MERCHANT', $6, 'Commerçant de B')`,
-        [merchant1, merchant2, lonely, merchantB, w.ops.a, w.ops.b],
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+           ($1, 'MERCHANT', $5, 'Commerçant 1', $7), ($2, 'MERCHANT', $5, 'Commerçant 2', $7),
+           ($3, 'MERCHANT', $5, 'Commerçant isolé', $7), ($4, 'MERCHANT', $6, 'Commerçant de B', $8)`,
+        [
+          merchant1,
+          merchant2,
+          lonely,
+          merchantB,
+          w.ops.a,
+          w.ops.b,
+          w.ids.organizerA,
+          w.ids.organizerB,
+        ],
       );
       const insertEvent = (id: string, name: string, startsAt: string | null, status: string) =>
         db.query(

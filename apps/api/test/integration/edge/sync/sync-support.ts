@@ -142,8 +142,9 @@ export async function seedSite(
   const deviceSerial = `TPE-${siteCounter}-${randomUUID().slice(0, 6)}`;
   await owner.query(`SELECT set_config('app.operator_id', $1, false)`, [world.operatorId]);
   await owner.query(
-    `INSERT INTO party (id, kind, operator_id, legal_name) VALUES ($1, 'MERCHANT', $2, 'Commerçant')`,
-    [merchant, world.operatorId],
+    `INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+     VALUES ($1, 'MERCHANT', $2, 'Commerçant', $3)`,
+    [merchant, world.operatorId, organizerId],
   );
   await owner.query(
     `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)

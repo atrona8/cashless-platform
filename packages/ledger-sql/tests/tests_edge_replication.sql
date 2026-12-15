@@ -44,12 +44,12 @@ INSERT INTO party (id, kind, legal_name, country_code) VALUES
 -- Mission A (WP01, ADR-308) : interrupteur ouvert, en propriétaire, pour les prestataires de la suite.
 INSERT INTO gateway_v2_switch (operator_id, enabled)
   VALUES (pg_temp.id('63a001'), true), (pg_temp.id('63a002'), true);
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('63b001'), 'ORGANIZER', pg_temp.id('63a001'), 'Organisateur A'),
- (pg_temp.id('63b011'), 'ORGANIZER', pg_temp.id('63a002'), 'Organisateur B'),
- (pg_temp.id('63b101'), 'MERCHANT', pg_temp.id('63a001'), 'Commerçant 1'),
- (pg_temp.id('63b102'), 'MERCHANT', pg_temp.id('63a001'), 'Commerçant 2'),
- (pg_temp.id('63b111'), 'MERCHANT', pg_temp.id('63a002'), 'Commerçant B');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('63b001'), 'ORGANIZER', pg_temp.id('63a001'), 'Organisateur A', NULL),
+ (pg_temp.id('63b011'), 'ORGANIZER', pg_temp.id('63a002'), 'Organisateur B', NULL),
+ (pg_temp.id('63b101'), 'MERCHANT', pg_temp.id('63a001'), 'Commerçant 1', pg_temp.id('63b001')),
+ (pg_temp.id('63b102'), 'MERCHANT', pg_temp.id('63a001'), 'Commerçant 2', pg_temp.id('63b001')),
+ (pg_temp.id('63b111'), 'MERCHANT', pg_temp.id('63a002'), 'Commerçant B', pg_temp.id('63b011'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination, max_wallet_balance,
                                   unidentified_max_balance, identified_monthly_limit, unidentified_monthly_limit)
 VALUES (pg_temp.id('63c001'), 'SN', 630063, '2026-01-01', 'ORGANIZER', 1000000, 200000, 900000, 150000);

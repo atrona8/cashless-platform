@@ -69,9 +69,9 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
       merchantA2 = (await seedPos(db, { operatorId: w.ops.a, eventId: w.ids.eventA })).merchantId;
       merchantB = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
-         VALUES ($1, 'MERCHANT', $2, 'Commerçant B', 'SN')`,
-        [merchantB, w.ops.b],
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+         VALUES ($1, 'MERCHANT', $2, 'Commerçant B', 'SN', $3)`,
+        [merchantB, w.ops.b, w.ids.organizerB],
       );
       merchantAdminA = await w.idp.createPerson(db, {
         operatorId: w.ops.a,

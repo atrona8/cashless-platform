@@ -33,10 +33,10 @@ INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)'
  WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM');
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('64a001'), 'OPERATOR', 'Prestataire A', 'SN'), (pg_temp.id('64a002'), 'OPERATOR', 'Prestataire B', 'CI');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('64b001'), 'ORGANIZER', pg_temp.id('64a001'), 'Organisateur A'),
- (pg_temp.id('64b011'), 'ORGANIZER', pg_temp.id('64a002'), 'Organisateur B'),
- (pg_temp.id('64b101'), 'MERCHANT', pg_temp.id('64a001'), 'Commerçant 1');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('64b001'), 'ORGANIZER', pg_temp.id('64a001'), 'Organisateur A', NULL),
+ (pg_temp.id('64b011'), 'ORGANIZER', pg_temp.id('64a002'), 'Organisateur B', NULL),
+ (pg_temp.id('64b101'), 'MERCHANT', pg_temp.id('64a001'), 'Commerçant 1', pg_temp.id('64b001'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('64c001'), 'SN', 640064, '2026-01-01', 'ORGANIZER');
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)

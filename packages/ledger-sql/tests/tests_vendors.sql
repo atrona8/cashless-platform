@@ -35,8 +35,8 @@ INSERT INTO party (id, kind, operator_id, legal_name) VALUES
 INSERT INTO party (id, kind, operator_id, parent_id, legal_name) VALUES
  (pg_temp.id('31b101'), 'MERCHANT', pg_temp.id('31a001'), pg_temp.id('31b001'), 'Commerçant M1'),
  (pg_temp.id('31b102'), 'MERCHANT', pg_temp.id('31a001'), pg_temp.id('31b001'), 'Commerçant M2');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('31b111'), 'MERCHANT', pg_temp.id('31a002'), 'Commerçant MB');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('31b111'), 'MERCHANT', pg_temp.id('31a002'), 'Commerçant MB', pg_temp.id('31b011'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('31c001'), 'SN', 310031, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,

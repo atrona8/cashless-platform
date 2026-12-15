@@ -38,9 +38,9 @@ async function openCall(fx: XRolesFixture): Promise<string> {
     const pos = randomUUID();
     const device = randomUUID();
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
-       VALUES ($1, 'MERCHANT', $2, 'Commerçant matrice appels', 'SN')`,
-      [merchant, fx.ids.operator_id],
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+       VALUES ($1, 'MERCHANT', $2, 'Commerçant matrice appels', 'SN', $3)`,
+      [merchant, fx.ids.operator_id, fx.ids.organizer_id],
     );
     await db.query(
       `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)

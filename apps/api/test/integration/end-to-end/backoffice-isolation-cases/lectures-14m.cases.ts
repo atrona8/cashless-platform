@@ -11,8 +11,9 @@ async function prepareMerchant(fx: BackofficeFixture): Promise<void> {
   const merchantId = randomUUID();
   await withOwner(async (db) => {
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name) VALUES ($1, 'MERCHANT', $2, 'Commerçant lectures 14m')`,
-      [merchantId, fx.w.ops.a],
+      `INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+       VALUES ($1, 'MERCHANT', $2, 'Commerçant lectures 14m', $3)`,
+      [merchantId, fx.w.ops.a, fx.w.ids.organizerA],
     );
   });
   fx.data.lectures14mMerchantId = merchantId;

@@ -105,6 +105,15 @@ describe('Déblocage du vendeur (WP09)', () => {
         v.w.ids.organizerA,
       ]),
     );
+    // Le commerçant de posB dépend d'un AUTRE organisateur du prestataire (un commerçant a toujours un parent, 0131).
+    await withOwner(async (db) => {
+      const other = randomUUID();
+      await db.query(
+        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES ($1, 'ORGANIZER', $2, 'Autre organisateur')`,
+        [other, v.w.ops.a],
+      );
+      await db.query('UPDATE party SET parent_id = $2 WHERE id = $1', [v.posB.merchantId, other]);
+    });
     supervisor = await staff('SUPERVISOR');
     // SUPERVISOR d'un autre événement (autre organisateur) : hors périmètre du commerçant.
     otherSupervisor = await withOwner((db) =>
@@ -161,7 +170,7 @@ describe('Déblocage du vendeur (WP09)', () => {
       const { instance: _i, request_id: _r, ...rest } = b;
       return JSON.stringify(rest);
     };
-    // posB n'a pas d'organisateur parent : ni son MERCHANT_ADMIN d'ailleurs, ni un SUPERVISOR n'y touchent.
+    // posB dépend d'un autre organisateur : ni le MERCHANT_ADMIN d'ailleurs, ni un SUPERVISOR n'y touchent.
     for (const token of [v.merchantAdminA.token, supervisor.token, otherSupervisor.token]) {
       const res = await unlock(token, foreign);
       expect(res.status).toBe(404);

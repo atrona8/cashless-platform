@@ -39,10 +39,12 @@ describe('participations et points de vente', () => {
         `INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)' WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM')`,
       );
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES
-           ($1, 'ORGANIZER', $7, 'Organisateur A1'), ($2, 'ORGANIZER', $7, 'Organisateur A2'),
-           ($3, 'MERCHANT', $7, 'Bar'), ($4, 'MERCHANT', $7, 'Food truck'), ($5, 'MERCHANT', $7, 'Tee-shirts'), ($6, 'MERCHANT', $8, 'Commerçant de B')`,
-        [ids.a1, ids.a2, ids.m1, ids.m2, ids.m3, ids.mB, ops.a, ops.b],
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+           ($1, 'ORGANIZER', $7, 'Organisateur A1', NULL), ($2, 'ORGANIZER', $7, 'Organisateur A2', NULL),
+           ($9, 'ORGANIZER', $8, 'Organisateur B1', NULL),
+           ($3, 'MERCHANT', $7, 'Bar', $1), ($4, 'MERCHANT', $7, 'Food truck', $1), ($5, 'MERCHANT', $7, 'Tee-shirts', $1),
+           ($6, 'MERCHANT', $8, 'Commerçant de B', $9)`,
+        [ids.a1, ids.a2, ids.m1, ids.m2, ids.m3, ids.mB, ops.a, ops.b, randomUUID()],
       );
       await db.query(
         `INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination) VALUES ($1, 'SN', (1000000 + floor(random() * 1000000000))::int, '2026-01-01', 'ORGANIZER')`,

@@ -56,12 +56,12 @@ CREATE FUNCTION pg_temp.g(p text) RETURNS uuid LANGUAGE sql STABLE AS
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('52a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('52a002'), 'OPERATOR', 'Prestataire B', 'CI');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('52b001'), 'ORGANIZER', pg_temp.id('52a001'), 'Organisateur A'),
- (pg_temp.id('52b011'), 'ORGANIZER', pg_temp.id('52a002'), 'Organisateur B'),
- (pg_temp.id('52b101'), 'MERCHANT', pg_temp.id('52a001'), 'Commerçant M1'),
- (pg_temp.id('52b111'), 'MERCHANT', pg_temp.id('52a002'), 'Commerçant MB'),
- (pg_temp.id('52c211'), 'CUSTOMER', pg_temp.id('52a002'), 'Festivalier B');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('52b001'), 'ORGANIZER', pg_temp.id('52a001'), 'Organisateur A', NULL),
+ (pg_temp.id('52b011'), 'ORGANIZER', pg_temp.id('52a002'), 'Organisateur B', NULL),
+ (pg_temp.id('52b101'), 'MERCHANT', pg_temp.id('52a001'), 'Commerçant M1', pg_temp.id('52b001')),
+ (pg_temp.id('52b111'), 'MERCHANT', pg_temp.id('52a002'), 'Commerçant MB', pg_temp.id('52b011')),
+ (pg_temp.id('52c211'), 'CUSTOMER', pg_temp.id('52a002'), 'Festivalier B', NULL);
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('52c001'), 'SN', 520052, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,

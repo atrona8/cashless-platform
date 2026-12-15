@@ -180,9 +180,9 @@ describe('Back-office des terminaux (WP16)', () => {
       );
       const jurisdiction = event[0]!.jurisdiction_id;
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $3, 'Organisateur A2', 'SN'),
-           ($2, 'MERCHANT', $3, 'Commerçant A', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $3, 'Organisateur A2', 'SN', NULL),
+           ($2, 'MERCHANT', $3, 'Commerçant A', 'SN', $1)`,
         [ids.organizerA2, ids.merchantA, w.ops.a],
       );
       await db.query(

@@ -280,6 +280,11 @@ RESET ROLE;
 
 -- 7. party.parent_id (fill_merchant_parents)
 -- ------------------------------------------------------------------------
+-- Données héritées : des commerçants SANS organisateur parent, que `fill_merchant_parents()` (0128) a pour
+-- objet de traiter. Depuis 0131 le CHECK `party_merchant_has_parent` les interdit : il est retiré le temps de
+-- cette section (la transaction de la suite est annulée à la fin, rien n'est conservé ; la présence de la
+-- contrainte est prouvée par `tests_platform_reactivate.sql`).
+ALTER TABLE party DROP CONSTRAINT party_merchant_has_parent;
 INSERT INTO party (id, kind, operator_id, legal_name) VALUES
  (pg_temp.id('f0'), 'MERCHANT', pg_temp.id('a1'), 'Sans organisateur'),
  (pg_temp.id('f1'), 'MERCHANT', pg_temp.id('a1'), 'Un organisateur'),

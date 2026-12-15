@@ -16,9 +16,9 @@ BEGIN EXECUTE p_sql; RETURN 'ok'; EXCEPTION WHEN OTHERS THEN RETURN SQLERRM; END
 
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('90a001'), 'OPERATOR', 'Prestataire A', 'SN');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('90b001'), 'ORGANIZER', pg_temp.id('90a001'), 'Organisateur A'),
- (pg_temp.id('90b101'), 'MERCHANT', pg_temp.id('90a001'), 'Commerçant M1');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('90b001'), 'ORGANIZER', pg_temp.id('90a001'), 'Organisateur A', NULL),
+ (pg_temp.id('90b101'), 'MERCHANT', pg_temp.id('90a001'), 'Commerçant M1', pg_temp.id('90b001'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('90c001'), 'SN', 900090, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,

@@ -77,9 +77,9 @@ describe('désactiver et réactiver une personne', () => {
       );
       const org2 = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $4, 'Organisateur 1', 'SN'), ($5, 'ORGANIZER', $4, 'Organisateur 2', 'SN'),
-           ($2, 'MERCHANT', $4, 'Commerçant 1', 'SN'), ($3, 'MERCHANT', $4, 'Commerçant 2', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $4, 'Organisateur 1', 'SN', NULL), ($5, 'ORGANIZER', $4, 'Organisateur 2', 'SN', NULL),
+           ($2, 'MERCHANT', $4, 'Commerçant 1', 'SN', $1), ($3, 'MERCHANT', $4, 'Commerçant 2', 'SN', $5)`,
         [ids.org1, ids.merchant1, ids.merchant2, ops.a, org2],
       );
       await db.query('UPDATE party SET parent_id = $1 WHERE id = $2', [ids.org1, ids.merchant1]);

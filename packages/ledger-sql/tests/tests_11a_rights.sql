@@ -24,9 +24,9 @@ CREATE FUNCTION pg_temp.a() RETURNS void LANGUAGE sql AS
 INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)'
  WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM');
 INSERT INTO party (id, kind, legal_name, country_code) VALUES (pg_temp.id('11a001'), 'OPERATOR', 'Prestataire A', 'SN');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('11b001'), 'ORGANIZER', pg_temp.id('11a001'), 'Organisateur A'),
- (pg_temp.id('11b101'), 'MERCHANT', pg_temp.id('11a001'), 'Commerçant A');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('11b001'), 'ORGANIZER', pg_temp.id('11a001'), 'Organisateur A', NULL),
+ (pg_temp.id('11b101'), 'MERCHANT', pg_temp.id('11a001'), 'Commerçant A', pg_temp.id('11b001'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('11c001'), 'SN', 110011, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, status)

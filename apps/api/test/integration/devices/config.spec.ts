@@ -134,9 +134,9 @@ describe('configuration servie aux terminaux (T079, T080, T082)', () => {
       const merchant = randomUUID();
       const participation = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name)
-         VALUES ($1, 'MERCHANT', $2, 'Food truck A')`,
-        [merchant, w.ops.a],
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+         VALUES ($1, 'MERCHANT', $2, 'Food truck A', $3)`,
+        [merchant, w.ops.a, w.ids.organizerA],
       );
       await db.query(
         `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type)

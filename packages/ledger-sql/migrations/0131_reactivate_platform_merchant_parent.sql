@@ -44,3 +44,7 @@ BEGIN
   PERFORM set_config('app.reactivating', '', true);
 END $$;
 REVOKE ALL ON FUNCTION user_reactivate(uuid, uuid) FROM PUBLIC;
+
+-- 2. Un commerçant a toujours un organisateur parent
+ALTER TABLE party ADD CONSTRAINT party_merchant_has_parent
+  CHECK (kind <> 'MERCHANT' OR parent_id IS NOT NULL);

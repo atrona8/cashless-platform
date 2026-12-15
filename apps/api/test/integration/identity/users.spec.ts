@@ -37,9 +37,9 @@ describe('gestion des personnes et des rôles', () => {
         [jurisdiction, randomInt(1_000_000, 2_000_000_000)],
       );
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $5, 'Organisateur 1', 'SN'), ($2, 'ORGANIZER', $5, 'Organisateur 2', 'SN'),
-           ($3, 'MERCHANT', $5, 'Commerçant 1', 'SN'), ($4, 'MERCHANT', $5, 'Commerçant 2', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $5, 'Organisateur 1', 'SN', NULL), ($2, 'ORGANIZER', $5, 'Organisateur 2', 'SN', NULL),
+           ($3, 'MERCHANT', $5, 'Commerçant 1', 'SN', $2), ($4, 'MERCHANT', $5, 'Commerçant 2', 'SN', $2)`,
         [ids.org1, ids.org2, ids.merchant1, ids.merchant2, ops.a],
       );
       // Un commerçant a un organisateur parent (« qui gère qui ») ; le commerçant 2 n'en a pas.
