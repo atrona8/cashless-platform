@@ -195,6 +195,28 @@ describe('état et déblocage', () => {
     });
   });
 
+  it('OPERATOR_ADMIN voit la liste sans droit unlockVendor : aucun bouton Débloquer', async () => {
+    rows = [vendor({ state: 'LOCKED', locked: true })];
+    get.mockImplementation(async (op: string) =>
+      op === 'listVendors'
+        ? { data: rows, has_more: false, next_cursor: null }
+        : op === 'listMerchants'
+          ? {
+              data: [{ merchant_id: MERCHANT, legal_name: 'Chez Awa' }],
+              has_more: false,
+              next_cursor: null,
+            }
+          : { data: [], has_more: false, next_cursor: null },
+    );
+    const user = userEvent.setup();
+    renderWithShell(<VendorsScreen />, { roles: ['OPERATOR_ADMIN'] });
+    await user.click(await screen.findByRole('combobox', { name: 'Commerçant' }));
+    await user.click(await screen.findByRole('option', { name: /Chez Awa/ }));
+    expect(await screen.findByText('Awa')).toBeVisible();
+    expect(screen.getByText(/Bloqué/, { selector: 'p' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Débloquer' })).toBeNull();
+  });
+
   it('rôle sans droit de déblocage : aucun bouton', async () => {
     rows = [vendor({ state: 'LOCKED', locked: true })];
     renderWithShell(<VendorsScreen />, { roles: ['CASHIER'] });
