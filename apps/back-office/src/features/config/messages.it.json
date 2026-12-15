@@ -111,5 +111,14 @@
   "error.outOfRange": "Valore fuori dai limiti ammessi.",
   "amount.unit": "importo in unità minori della valuta di ciascun evento",
   "amount.help": "Numero intero in unità minori, senza decimali inseriti. Esempio: 100000 = 100 000 XOF (0 decimali) oppure 1 000,00 EUR (2 decimali).",
-  "ref.inherited.unknown": "Valore ereditato sconosciuto"
+  "ref.inherited.unknown": "Valore ereditato sconosciuto",
+  "setting.vendor_pin_mode.label": "PIN dei venditori",
+  "setting.vendor_pin_mode.help": "Il server genera il PIN, oppure il venditore lo sceglie con un codice di attivazione.",
+  "enum.vendor_pin_mode.GENERATED": "Generato dal server",
+  "enum.vendor_pin_mode.SELF_CHOSEN": "Scelto dal venditore",
+  "setting.cashier_access_method.label": "Accesso dei cassieri",
+  "setting.cashier_access_method.help": "Come il cassiere riceve il suo codice di attivazione.",
+  "enum.cashier_access_method.IN_PERSON": "Consegnato di persona",
+  "enum.cashier_access_method.SMS": "Via SMS",
+  "enum.cashier_access_method.EMAIL": "Via e-mail"
 }

@@ -111,5 +111,14 @@
   "error.outOfRange": "Valeur hors des bornes admises.",
   "amount.unit": "montant en unités mineures de la devise de chaque événement",
   "amount.help": "Entier en unités mineures, sans décimale saisie. Exemple : 100000 = 100 000 XOF (0 décimale) ou 1 000,00 EUR (2 décimales).",
-  "ref.inherited.unknown": "Valeur héritée inconnue"
+  "ref.inherited.unknown": "Valeur héritée inconnue",
+  "setting.vendor_pin_mode.label": "PIN des vendeurs",
+  "setting.vendor_pin_mode.help": "Le serveur tire le PIN, ou le vendeur le choisit avec un code d'activation.",
+  "enum.vendor_pin_mode.GENERATED": "Tiré par le serveur",
+  "enum.vendor_pin_mode.SELF_CHOSEN": "Choisi par le vendeur",
+  "setting.cashier_access_method.label": "Accès des caissiers",
+  "setting.cashier_access_method.help": "Comment le code d'activation d'un caissier lui parvient.",
+  "enum.cashier_access_method.IN_PERSON": "Remis en personne",
+  "enum.cashier_access_method.SMS": "Par SMS",
+  "enum.cashier_access_method.EMAIL": "Par e-mail"
 }

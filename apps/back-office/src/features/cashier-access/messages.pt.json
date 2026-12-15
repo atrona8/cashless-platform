@@ -12,5 +12,8 @@
   "copyFailed": "A cópia falhou: copie o código à mão.",
   "print": "Imprimir",
   "print.title": "Código de ativação de {name}",
-  "done": "Entreguei o código"
+  "done": "Entreguei o código",
+  "sent.title": "Acesso enviado",
+  "sent.body": "O acesso foi enviado a {name}; nenhum código é apresentado aqui.",
+  "sent.done": "Concluído"
 }

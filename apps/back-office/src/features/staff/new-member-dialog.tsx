@@ -17,6 +17,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
 import { GrantRoleForm } from './grant-role-dialog';
 import { STAFF_MESSAGES } from './messages';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
@@ -41,6 +42,8 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
   const t = useT(STAFF_MESSAGES);
   const [created, setCreated] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
+  const [access, setAccess] = useState<{ id: string; name: string } | null>(null);
+  const { operatorId, can } = useStaff();
   const root = useRef<HTMLDivElement>(null);
   // Mot de passe affiché : pas d'Échap, fermer sans l'avoir transmis le perdrait (il ne sera plus rendu).
   useModalFocus(root, onClose, !busy && created?.kind !== 'account');
@@ -50,6 +53,17 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
       : created
         ? { id: created.user.user_id, name: created.user.display_name }
         : null;
+  // ORG-12 : après `grantRole` d'un CASHIER, dernière étape `resendCashierAccess` (le code vient de cet appel).
+  if (access) {
+    return (
+      <CashierAccessDialog
+        operatorId={operatorId}
+        userId={access.id}
+        userName={access.name}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <div
       ref={root}
@@ -72,7 +86,11 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
               userId={person.id}
               heading={t('grant.title', { name: person.name })}
               cancelLabel={t('grant.later')}
-              onDone={onClose}
+              onDone={(granted) =>
+                granted.role === 'CASHIER' && can('resendCashierAccess')
+                  ? setAccess(person)
+                  : onClose()
+              }
               onCancel={onClose}
               onBusy={setBusy}
             />
