@@ -84,7 +84,7 @@ describe('catalogue des réglages', () => {
       expect.arrayContaining([
         'spend_order',
         'psp_fee_bearer',
-        'cash_refund_single_max',
+        'deposit_cash_return_single_max',
         'sync_deadline_hours',
       ]),
     );
@@ -114,7 +114,7 @@ describe('catalogue des réglages', () => {
       'identity_mode',
       'activation_modes',
       'lost_media_policy',
-      'cash_refund_single_max',
+      'deposit_cash_return_single_max',
       'reversal_window_minutes',
       'funds_holder',
       'spend_order',
@@ -144,7 +144,7 @@ describe('catalogue des réglages', () => {
     expect(regulatingRole(spendOrder, 'EVENT')).toBe('ORGANIZER_ADMIN');
     expect(regulatingRole(settingOf('wallet_scope')!, 'EVENT')).toBe('ORGANIZER_ADMIN');
     expect(settingOf('cash_refund_single_max_cap')?.levels).toEqual(['OPERATOR']);
-    expect(settingOf('cash_refund_single_max')?.cappedBy).toBe('cash_refund_single_max_cap');
+    expect(settingOf('deposit_cash_return_single_max')?.cappedBy).toBe('cash_refund_single_max_cap');
   });
 
   it('wallet_scope : seul EVENT est accepté dans cette mission (C-007)', () => {

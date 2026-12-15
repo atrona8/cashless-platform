@@ -182,7 +182,8 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // audit du back-office AU-1 (ADR-358) : 3 réponses 202 et 4 descriptions = 545 ;
   // AU-3 (ADR-359) : 1 description de plus (disableUser) = 546 ;
   // invitation par lien (ADR-360) : 2 chemins = 548.
-  assert.match(out, /548 admise\(s\), 0 refusée/);
+  // renommage deposit_cash_return_single_max (ADR-361) : 3 retraits, 3 ajouts, 1 description = 555.
+  assert.match(out, /555 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

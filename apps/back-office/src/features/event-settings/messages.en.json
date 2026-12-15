@@ -23,7 +23,7 @@
   "field.identity_mode": "Identity mode",
   "field.activation_modes": "Activation modes",
   "field.lost_media_policy": "Lost wristband policy",
-  "field.cash_refund_single_max": "Maximum cash refund (per operation)",
+  "field.deposit_cash_return_single_max": "Maximum deposit returned in cash by one person",
   "field.reversal_window_minutes": "Reversal window (minutes, 0 to 60)",
   "field.tap_replay_window_seconds": "Tap replay window (seconds)",
   "field.sync_deadline_hours": "Synchronization deadline (hours)",

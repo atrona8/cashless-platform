@@ -23,7 +23,7 @@
   "field.identity_mode": "Modalità di identità",
   "field.activation_modes": "Modalità di attivazione",
   "field.lost_media_policy": "Politica dei braccialetti smarriti",
-  "field.cash_refund_single_max": "Rimborso massimo in contanti (per operazione)",
+  "field.deposit_cash_return_single_max": "Cauzione massima restituita in contanti da una sola persona",
   "field.reversal_window_minutes": "Finestra di annullamento (minuti, da 0 a 60)",
   "field.tap_replay_window_seconds": "Finestra di ripetizione di un passaggio (secondi)",
   "field.sync_deadline_hours": "Termine di sincronizzazione (ore)",

@@ -127,7 +127,7 @@ const DEFINITIONS: readonly SettingDefinition[] = [
   column('lost_media_policy', oneOf('END_OF_LIFE', 'REACTIVATE'), 'ORGANIZER_ADMIN', {
     default: 'END_OF_LIFE',
   }),
-  column('cash_refund_single_max', { kind: 'amount' }, 'ORGANIZER_ADMIN', {
+  column('deposit_cash_return_single_max', { kind: 'amount' }, 'ORGANIZER_ADMIN', {
     default: 50000,
     cappedBy: 'cash_refund_single_max_cap',
   }),
@@ -174,7 +174,7 @@ const DEFINITIONS: readonly SettingDefinition[] = [
       default: 'ORGANIZER',
     },
   ),
-  // Maximum fixé par le prestataire pour `cash_refund_single_max` des événements (§4.2).
+  // Maximum fixé par le prestataire pour `deposit_cash_return_single_max` des événements (§4.2).
   setting('cash_refund_single_max_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN'),
   // Mode de l'app cliente du prestataire (OP-B3) : `NONE` par défaut, seul `NONE` en production. Aucun usage ne
   // le lit encore (contrôles `APP_USE_NOT_ALLOWED` : mission H).

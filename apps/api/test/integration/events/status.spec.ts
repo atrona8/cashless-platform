@@ -317,7 +317,7 @@ describe('statuts d’un événement', () => {
       expect(
         (
           await send('patch', organizerAdmin, `${EVENTS()}/${eventId}`, {
-            cash_refund_single_max: 10000,
+            deposit_cash_return_single_max: 10000,
           })
         ).status,
       ).toBe(200);

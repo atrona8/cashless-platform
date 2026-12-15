@@ -32,7 +32,7 @@ EventCreate _$EventCreateFromJson(Map<String, dynamic> json) => EventCreate(
     _$EventCreateLostMediaPolicyEnumMap,
     json['lost_media_policy'],
   ),
-  cashRefundSingleMax: (json['cash_refund_single_max'] as num?)?.toInt(),
+  depositCashReturnSingleMax: (json['deposit_cash_return_single_max'] as num?)?.toInt(),
   reversalWindowMinutes: (json['reversal_window_minutes'] as num?)?.toInt(),
 );
 
@@ -51,7 +51,7 @@ Map<String, dynamic> _$EventCreateToJson(EventCreate instance) =>
       'identity_mode': instance.identityMode,
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
-      'cash_refund_single_max': instance.cashRefundSingleMax,
+      'deposit_cash_return_single_max': instance.depositCashReturnSingleMax,
       'reversal_window_minutes': instance.reversalWindowMinutes,
     };
 

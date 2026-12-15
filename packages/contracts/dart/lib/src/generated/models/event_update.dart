@@ -13,7 +13,7 @@ part 'event_update.g.dart';
 
 /// Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,.
 /// `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,.
-/// `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,.
+/// `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,.
 /// `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
 /// Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est.
 /// l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
@@ -31,7 +31,7 @@ class EventUpdate {
     this.identityMode,
     this.activationModes,
     this.lostMediaPolicy,
-    this.cashRefundSingleMax,
+    this.depositCashReturnSingleMax,
     this.reversalWindowMinutes,
     this.tapReplayWindowSeconds,
     this.syncDeadlineHours,
@@ -68,8 +68,8 @@ class EventUpdate {
   final List<EventUpdateActivationModes>? activationModes;
   @JsonKey(name: 'lost_media_policy')
   final EventUpdateLostMediaPolicy? lostMediaPolicy;
-  @JsonKey(name: 'cash_refund_single_max')
-  final int? cashRefundSingleMax;
+  @JsonKey(name: 'deposit_cash_return_single_max')
+  final int? depositCashReturnSingleMax;
   @JsonKey(name: 'reversal_window_minutes')
   final int? reversalWindowMinutes;
   @JsonKey(name: 'tap_replay_window_seconds')

@@ -24,7 +24,7 @@ const event = {
   identity_mode: 'ANONYMOUS_ALLOWED',
   activation_modes: ['DESK'],
   lost_media_policy: 'END_OF_LIFE',
-  cash_refund_single_max: 10000,
+  deposit_cash_return_single_max: 10000,
   reversal_window_minutes: 5,
 };
 const entry = (value: unknown) => ({

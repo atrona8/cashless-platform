@@ -216,11 +216,11 @@ export class ReleaseService {
       });
 
     // 1. Caution détenue (`refund_deposit_by`), seule somme qui sort. Seuil de la seconde personne sur les espèces
-    // de la caution seule (`cash_refund_single_max`), contrôlé avant l'écriture ; au-delà (`>`), un jeton est exigé.
+    // de la caution seule (`deposit_cash_return_single_max`), contrôlé avant l'écriture ; au-delà (`>`), un jeton est exigé.
     if (media.deposit_status === 'HELD') {
       const plan = await client.query<{ mode: string | null; single_max: bigint | null }>(
         `SELECT b.deposit_mode AS mode,
-                (SELECT e.cash_refund_single_max FROM ledger l JOIN event e ON l.scope_type = 'EVENT' AND e.id = l.scope_id WHERE l.id = $2) AS single_max
+                (SELECT e.deposit_cash_return_single_max FROM ledger l JOIN event e ON l.scope_type = 'EVENT' AND e.id = l.scope_id WHERE l.id = $2) AS single_max
            FROM media m LEFT JOIN media_batch b ON b.id = m.batch_id WHERE m.id = $1`,
         [mediaId, actor.ledgerId],
       );

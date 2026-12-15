@@ -373,7 +373,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   UX-052 (`app_load_allowed`, `app_qr_allowed`) en attente d'une décision du porteur.
 - **Audit du back-office, AU-4** (15/12/2026) : lisibilité des écrans (UX-027 dans les filtres, UX-054, 055, 056, 060,
   066, 067), sans changement de contrat ; traductions es, it, pt de vingt écrans enfin chargées. Restent : UX-027 (autres
-  écrans), UX-040 (avec la mission H), UX-044 et UX-046 (contrat : accord du porteur d'abord).
+  écrans), UX-040 (avec la mission H) et UX-046 (contrat : accord du porteur d'abord). UX-044 fait (ADR-361).
+- **Audit du back-office, AU-5 (début)** (15/12/2026) : le catalogue se modifie, se désactive et se délègue au
+  commerçant au back-office (UX-013), sans changement de contrat.
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
   catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
   terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.

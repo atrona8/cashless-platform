@@ -126,7 +126,7 @@ describe('résolution de la cascade', () => {
 
   it('événement sans version (créé hors de l’API) : ses colonnes font foi', async () => {
     const view = await service.resolve(
-      fakeClient({ event: { sync_deadline_hours: 24, cash_refund_single_max: 75000n } }),
+      fakeClient({ event: { sync_deadline_hours: 24, deposit_cash_return_single_max: 75000n } }),
       target,
       AT,
     );
@@ -137,7 +137,7 @@ describe('résolution de la cascade', () => {
       config_version_id: null,
       provisional: false,
     });
-    expect(view.cash_refund_single_max?.value).toBe(75000);
+    expect(view.deposit_cash_return_single_max?.value).toBe(75000);
   });
 
   it('refund_deadline : plus un réglage (ADR-302), ni valeur ni repli à 30 jours', async () => {
@@ -159,12 +159,12 @@ describe('instantané d’un événement', () => {
       name: 'Festival',
       funds_holder: 'ORGANIZER',
       sync_deadline_hours: 72,
-      cash_refund_single_max: 50000n,
+      deposit_cash_return_single_max: 50000n,
       activation_modes: ['DESK'],
     });
     expect(snapshot).toMatchObject({
       sync_deadline_hours: 72,
-      cash_refund_single_max: 50000,
+      deposit_cash_return_single_max: 50000,
       activation_modes: ['DESK'],
     });
     expect(snapshot).not.toHaveProperty('name');

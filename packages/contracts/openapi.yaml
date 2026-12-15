@@ -47,7 +47,7 @@ info:
         l'action (`act` = operationId, `act_hash` = SHA-256 de la requête canonique). Le valideur transmis à la
         base est le `sub` du jeton. Jeton absent quand il est requis : `403 APPROVAL_REQUIRED` ; jeton refusé :
         `403 APPROVAL_INVALID`. Opération : `releaseMedia`, pour la caution rendue au-delà de
-        `event.cash_refund_single_max`.
+        `event.deposit_cash_return_single_max`.
       - Au back-office (asynchrone) : demande puis approbation. L'appel d'une opération à deux personnes ne
         l'exécute pas : il crée une demande (`ApprovalRequest`, expiration 24 h, paramètres figés) et répond
         `202 Accepted`. Une seconde personne connectée, avec le rôle exigé par l'action, l'approuve
@@ -1640,7 +1640,7 @@ paths:
         la session `OPEN` du terminal (sans session ouverte, ou session fournie différente : `409 CONFLICT_STATE`).
         La réponse renvoie `cash_session_id`. Une caution `SEPARATE` payée par mobile money se rend par
         `refundDeposit`.
-        Caution rendue en espèces au-delà de `event.cash_refund_single_max` (ADR-53) : seconde personne obligatoire, par
+        Caution rendue en espèces au-delà de `event.deposit_cash_return_single_max` (ADR-53) : seconde personne obligatoire, par
         jeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,
         jeton refusé `403 APPROVAL_INVALID`. Le valideur écrit est le `sub` du jeton.
         Indisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).
@@ -15781,7 +15781,7 @@ components:
         (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
         Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
         rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
-        l'exige (au-delà de `event.cash_refund_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+        l'exige (au-delà de `event.deposit_cash_return_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
         (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
         nécessité, il est vérifié puis consommé de la même façon.
       schema:
@@ -16439,7 +16439,7 @@ components:
             properties:
               field:
                 type: string
-                description: Réglage refusé (`cash_refund_single_max`…).
+                description: Réglage refusé (`deposit_cash_return_single_max`…).
               rule:
                 type: string
                 description: Identifiant stable de la règle (`catalog.range`, `operator.cash_refund_single_max_cap`…).
@@ -22402,12 +22402,12 @@ components:
       description: |
         Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par
         l'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,
-        `lost_media_policy`, `cash_refund_single_max`, `reversal_window_minutes`. Réglés
+        `lost_media_policy`, `deposit_cash_return_single_max`, `reversal_window_minutes`. Réglés
         par l'`OPERATOR_ADMIN` : les réglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`,
         `card_*`.
       required: [event_id, operator_id, organizer_id, name, currency, timezone, status, starts_at, ends_at,
                  jurisdiction_id, contract_id, funds_holder, funds_holder_party_id, identity_mode,
-                 activation_modes, lost_media_policy, tap_replay_window_seconds, cash_refund_single_max,
+                 activation_modes, lost_media_policy, tap_replay_window_seconds,
                  sync_deadline_hours, card_topup_daily_max_per_card, card_alert_cards_per_wallet,
                  online_connect_timeout_ms, online_total_timeout_ms, online_retries, pending_sync_seconds,
                  reconcile_sync_seconds, heartbeat_seconds, reversal_window_minutes, local_retention_days, ledger_id,
@@ -22477,7 +22477,7 @@ components:
           type: integer
           minimum: 0
           maximum: 600
-        cash_refund_single_max:
+        deposit_cash_return_single_max:
           type: integer
           format: int64
           minimum: 0
@@ -22592,7 +22592,7 @@ components:
         lost_media_policy:
           type: string
           enum: [END_OF_LIFE, REACTIVATE]
-        cash_refund_single_max:
+        deposit_cash_return_single_max:
           type: integer
           format: int64
           minimum: 0
@@ -22605,7 +22605,7 @@ components:
       description: |
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
         `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,
-        `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,
+        `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
         `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
         Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
@@ -22654,7 +22654,7 @@ components:
         lost_media_policy:
           type: string
           enum: [END_OF_LIFE, REACTIVATE]
-        cash_refund_single_max:
+        deposit_cash_return_single_max:
           type: integer
           format: int64
           minimum: 0

@@ -52,7 +52,7 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
   entry('lost_media_policy', ev, oneOf('END_OF_LIFE', 'REACTIVATE'), ORG, {
     default: 'END_OF_LIFE',
   }),
-  entry('cash_refund_single_max', ev, amount, ORG, {
+  entry('deposit_cash_return_single_max', ev, amount, ORG, {
     default: 50000,
     cappedBy: 'cash_refund_single_max_cap',
   }),

@@ -619,7 +619,7 @@ export type paths = {
          *     la session `OPEN` du terminal (sans session ouverte, ou session fournie différente : `409 CONFLICT_STATE`).
          *     La réponse renvoie `cash_session_id`. Une caution `SEPARATE` payée par mobile money se rend par
          *     `refundDeposit`.
-         *     Caution rendue en espèces au-delà de `event.cash_refund_single_max` (ADR-53) : seconde personne obligatoire, par
+         *     Caution rendue en espèces au-delà de `event.deposit_cash_return_single_max` (ADR-53) : seconde personne obligatoire, par
          *     jeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,
          *     jeton refusé `403 APPROVAL_INVALID`. Le valideur écrit est le `sub` du jeton.
          *     Indisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).
@@ -6665,7 +6665,7 @@ export type components = {
              *     cite la même règle, traduit selon `Accept-Language`.
              */
             violations?: {
-                /** @description Réglage refusé (`cash_refund_single_max`…). */
+                /** @description Réglage refusé (`deposit_cash_return_single_max`…). */
                 field: string;
                 /** @description Identifiant stable de la règle (`catalog.range`, `operator.cash_refund_single_max_cap`…). */
                 rule: string;
@@ -10365,7 +10365,7 @@ export type components = {
         /**
          * @description Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par
          *     l'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,
-         *     `lost_media_policy`, `cash_refund_single_max`, `reversal_window_minutes`. Réglés
+         *     `lost_media_policy`, `deposit_cash_return_single_max`, `reversal_window_minutes`. Réglés
          *     par l'`OPERATOR_ADMIN` : les réglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`,
          *     `card_*`.
          */
@@ -10409,7 +10409,7 @@ export type components = {
              * Format: int64
              * @description Remboursement en espèces par une seule personne jusqu'à ce montant (ADR-53), plafonné par le prestataire.
              */
-            cash_refund_single_max: number;
+            deposit_cash_return_single_max?: number;
             sync_deadline_hours: number;
             /** Format: int64 */
             card_topup_daily_max_per_card: number;
@@ -10461,13 +10461,13 @@ export type components = {
             /** @enum {string} */
             lost_media_policy?: "END_OF_LIFE" | "REACTIVATE";
             /** Format: int64 */
-            cash_refund_single_max?: number;
+            deposit_cash_return_single_max?: number;
             reversal_window_minutes?: number;
         };
         /**
          * @description Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
          *     `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,
-         *     `identity_mode`, `activation_modes`, `lost_media_policy`, `cash_refund_single_max`,
+         *     `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
          *     `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
          *     Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
          *     l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
@@ -10491,7 +10491,7 @@ export type components = {
             /** @enum {string} */
             lost_media_policy?: "END_OF_LIFE" | "REACTIVATE";
             /** Format: int64 */
-            cash_refund_single_max?: number;
+            deposit_cash_return_single_max?: number;
             reversal_window_minutes?: number;
             tap_replay_window_seconds?: number;
             sync_deadline_hours?: number;
@@ -12187,7 +12187,7 @@ export type components = {
          *     (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
          *     Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
          *     rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
-         *     l'exige (au-delà de `event.cash_refund_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+         *     l'exige (au-delà de `event.deposit_cash_return_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
          *     (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
          *     nécessité, il est vérifié puis consommé de la même façon.
          */
@@ -13959,7 +13959,7 @@ export interface operations {
                  *     (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
                  *     Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
                  *     rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
-                 *     l'exige (au-delà de `event.cash_refund_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+                 *     l'exige (au-delà de `event.deposit_cash_return_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
                  *     (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
                  *     nécessité, il est vérifié puis consommé de la même façon.
                  */
@@ -14405,7 +14405,7 @@ export interface operations {
                  *     (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
                  *     Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
                  *     rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
-                 *     l'exige (au-delà de `event.cash_refund_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+                 *     l'exige (au-delà de `event.deposit_cash_return_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
                  *     (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
                  *     nécessité, il est vérifié puis consommé de la même façon.
                  */

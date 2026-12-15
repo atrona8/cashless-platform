@@ -63,11 +63,11 @@ describe('bornes fixes du catalogue', () => {
 
   it('montants : entiers en unités mineures, jamais négatifs ni flottants', () => {
     expect(
-      rules({ cash_refund_single_max: 0, card_topup_daily_max_per_card: '900000000000' }),
+      rules({ deposit_cash_return_single_max: 0, card_topup_daily_max_per_card: '900000000000' }),
     ).toEqual([]);
-    expect(rules({ cash_refund_single_max: -1 })).toEqual(['cash_refund_single_max:catalog.range']);
-    expect(rules({ cash_refund_single_max: 10.5 })).toEqual([
-      'cash_refund_single_max:catalog.type',
+    expect(rules({ deposit_cash_return_single_max: -1 })).toEqual(['deposit_cash_return_single_max:catalog.range']);
+    expect(rules({ deposit_cash_return_single_max: 10.5 })).toEqual([
+      'deposit_cash_return_single_max:catalog.type',
     ]);
     expect(rules({ card_topup_daily_max_per_card: '12e3' })).toEqual([
       'card_topup_daily_max_per_card:catalog.type',
@@ -152,13 +152,13 @@ describe('maximum du prestataire', () => {
   };
 
   it('au plafond : accepté ; au-delà : refusé, avec la borne et sa source', () => {
-    expect(findViolations({ cash_refund_single_max: 40000 }, { level: 'EVENT', resolved })).toEqual(
+    expect(findViolations({ deposit_cash_return_single_max: 40000 }, { level: 'EVENT', resolved })).toEqual(
       [],
     );
-    expect(findViolations({ cash_refund_single_max: 40001 }, { level: 'EVENT', resolved })).toEqual(
+    expect(findViolations({ deposit_cash_return_single_max: 40001 }, { level: 'EVENT', resolved })).toEqual(
       [
         {
-          field: 'cash_refund_single_max',
+          field: 'deposit_cash_return_single_max',
           rule: 'operator.cash_refund_single_max_cap',
           requested: 40001,
           limit: 40000,
@@ -179,7 +179,7 @@ describe('maximum du prestataire', () => {
       },
     };
     expect(
-      findViolations({ cash_refund_single_max: 9_000_000 }, { level: 'EVENT', resolved: none }),
+      findViolations({ deposit_cash_return_single_max: 9_000_000 }, { level: 'EVENT', resolved: none }),
     ).toEqual([]);
   });
 });

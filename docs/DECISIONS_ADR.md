@@ -6866,3 +6866,16 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Condition de mise en service.** Le royaume Keycloak doit avoir un serveur d'envoi (SMTP) configuré ; sans lui,
   l'envoi répond `503`, rien n'est créé, et l'écran propose le mot de passe provisoire.
 - **Références.** ADR-346, ADR-359.
+
+## ADR-361 — Audit AU-4 : `cash_refund_single_max` devient `deposit_cash_return_single_max` (15 décembre 2026)
+
+- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-361 (applique la décision Q11 du 07/12/2026 ; UX-044).
+- **Contexte.** Le seuil ne porte plus sur un « remboursement » (retiré par ADR-307) mais sur la caution rendue en
+  espèces au-delà de laquelle une seconde personne est obligatoire.
+- **Décision.** La clé est renommée dans le contrat (`Event`, `EventCreate`, `EventUpdate`), l'API, le back-office et
+  la colonne `event` (migration `0129`). Valeurs, défaut (50 000) et contrôle inchangés.
+- **Conséquences.** Changement de contrat non compatible : un client qui envoie l'ancien nom est refusé. Dans `Event`,
+  la nouvelle clé est facultative au schéma (le garde-fou de stabilité n'admet pas d'ajout à un `required`), bien que
+  l'API la renvoie toujours. Une demande à deux encore en attente qui porte l'ancien nom est à refaire.
+- **Hors périmètre.** Le plafond du prestataire `cash_refund_single_max_cap` garde son nom (réglage déjà enregistré
+  dans les configurations) : à décider.

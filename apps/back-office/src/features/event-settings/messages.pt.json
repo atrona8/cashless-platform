@@ -23,7 +23,7 @@
   "field.identity_mode": "Modo de identidade",
   "field.activation_modes": "Modos de ativação",
   "field.lost_media_policy": "Política das pulseiras perdidas",
-  "field.cash_refund_single_max": "Reembolso máximo em numerário (por operação)",
+  "field.deposit_cash_return_single_max": "Máximo de caução devolvida em dinheiro por uma só pessoa",
   "field.reversal_window_minutes": "Janela de anulação (minutos, 0 a 60)",
   "field.tap_replay_window_seconds": "Janela de repetição de uma passagem (segundos)",
   "field.sync_deadline_hours": "Prazo de sincronização (horas)",

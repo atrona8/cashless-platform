@@ -64,9 +64,9 @@ const TEMPLATES: Record<string, Record<Language, Template>> = {
   },
   'operator.cash_refund_single_max_cap': {
     fr: (v) =>
-      `cash_refund_single_max : ${v.requested} dépasse le maximum fixé par le prestataire, ${v.limit} (${v.source}).`,
+      `deposit_cash_return_single_max : ${v.requested} dépasse le maximum fixé par le prestataire, ${v.limit} (${v.source}).`,
     en: (v) =>
-      `cash_refund_single_max: ${v.requested} exceeds the maximum set by the operator, ${v.limit} (${v.source}).`,
+      `deposit_cash_return_single_max: ${v.requested} exceeds the maximum set by the operator, ${v.limit} (${v.source}).`,
   },
 };
 

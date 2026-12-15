@@ -272,7 +272,7 @@ function Form({
       )
         e[key] = t('invalid.date');
       if (
-        (key === 'cash_refund_single_max' ||
+        (key === 'deposit_cash_return_single_max' ||
           key === 'reversal_window_minutes' ||
           role === 'OPERATOR') &&
         typeof v !== 'number'

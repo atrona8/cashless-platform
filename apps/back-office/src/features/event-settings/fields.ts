@@ -46,7 +46,7 @@ export const TABS: ReadonlyArray<{ key: string; fields: readonly FieldDef[] }> =
         options: ['ORGANIZER', 'OPERATOR', 'THIRD_PARTY'],
       },
       { key: 'funds_holder_party_id', kind: 'uuid', organizer: true, nullable: true },
-      { key: 'cash_refund_single_max', kind: 'int', organizer: true },
+      { key: 'deposit_cash_return_single_max', kind: 'int', organizer: true },
       { key: 'reversal_window_minutes', kind: 'int', organizer: true },
     ],
   },

@@ -251,7 +251,7 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
 
     // 5. Modification pendant LIVE : à deux ; la configuration résolue à une date antérieure rend l'ancienne valeur.
     const change = await organizerAdmin.patch(`${O}/events/${eventId}`, {
-      cash_refund_single_max: 80000,
+      deposit_cash_return_single_max: 80000,
     });
     expect(change.status).toBe(202);
     expect(change.body.action).toBe('EVENT_SETTINGS_CHANGE');
@@ -260,7 +260,7 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
     );
     expect(applied.body).toMatchObject({
       status: 'EXECUTED',
-      result: { cash_refund_single_max: 80000 },
+      result: { deposit_cash_return_single_max: 80000 },
     });
     const [first] = await rows<{ valid_from: Date }>(
       `SELECT valid_from FROM config_version WHERE scope_type = 'EVENT' AND scope_id = $1 AND version = 1`,
@@ -269,13 +269,13 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
     const earlier = await organizerAdmin.get(
       `${O}/events/${eventId}/config?at=${encodeURIComponent(new Date(first!.valid_from.getTime() + 1).toISOString())}`,
     );
-    expect(earlier.body.cash_refund_single_max).toMatchObject({
+    expect(earlier.body.deposit_cash_return_single_max).toMatchObject({
       value: 50000,
       level: 'EVENT',
       version: 1,
     });
     const later = await organizerAdmin.get(`${O}/events/${eventId}/config?at=2027-01-01T00:00:00Z`);
-    expect(later.body.cash_refund_single_max).toMatchObject({
+    expect(later.body.deposit_cash_return_single_max).toMatchObject({
       value: 80000,
       level: 'EVENT',
       version: 2,
