@@ -93,7 +93,10 @@ describe('buildNav : groupe événement et paramètres', () => {
   });
 
   it('hors événement, le groupe garde seulement les écrans sans paramètre', () => {
-    const items = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/events').filter((i) => i.group === 'event');
+    const EVENT_THEMES = ['event', 'people', 'field', 'money', 'settings'];
+    const items = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/events').filter(
+      (i) => EVENT_THEMES.includes(i.group) && i.id.startsWith('ORG-') && i.state === 'active',
+    );
     expect(items.map((i) => i.id).sort()).toEqual([
       'ORG-09',
       'ORG-11',
@@ -104,8 +107,8 @@ describe('buildNav : groupe événement et paramètres', () => {
       'ORG-23',
     ]);
     expect(items.every((i) => i.state === 'active')).toBe(true);
-    const inEvent = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`).filter(
-      (i) => i.group === 'event',
+    const inEvent = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`).filter((i) =>
+      EVENT_THEMES.includes(i.group),
     );
     expect(inEvent.length).toBeGreaterThan(items.length);
     expect(byId(inEvent, 'ORG-06')?.state).toBe('active');
@@ -352,7 +355,7 @@ describe('14m : écrans nouveaux atteignables depuis le menu', () => {
     expect(byId(denied, 'OPE-14')).toMatchObject({ state: 'forbidden', href: null });
   });
 
-  it('SUP-08 : demandes d’annulation, dans le groupe événement du superviseur', () => {
+  it('SUP-08 : demandes d’annulation, dans le thème Argent du superviseur', () => {
     expect(byId(nav('SUP', ['SUPERVISOR'], '/fr'), 'SUP-08')).toBeUndefined();
     const inEvent = nav('SUP', ['SUPERVISOR'], `/fr/events/${EV}/sale-reversal-requests`);
     expect(byId(inEvent, 'SUP-08')).toMatchObject({

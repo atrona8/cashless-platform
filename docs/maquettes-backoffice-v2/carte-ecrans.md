@@ -129,22 +129,22 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | Id | Titre | Route actuelle | Opérations | Barre latérale |
 | --- | --- | --- | --- | --- |
 | BO-01 | Accueil (tableau de bord actuel) | `/[locale]` | — | main 20 (PLT, OPE, ORG, SUP, MCH, STAFF) |
-| BO-02 | Recherche par téléphone ou bracelet | `/[locale]/search` | `searchMedia` | main 21 (OPE, ORG, SUP, MCH, STAFF) |
-| BO-03 | Bracelets (liste actuelle) | `/[locale]/media` | `listMedia` | main 22 (OPE, ORG, SUP, STAFF) |
+| BO-02 | Recherche par téléphone ou bracelet | `/[locale]/search` | `searchMedia` | field 0 (OPE, ORG, SUP, MCH, STAFF) |
+| BO-03 | Bracelets (liste actuelle) | `/[locale]/media` | `listMedia` | field 1 (OPE, ORG, SUP, STAFF) |
 | BO-04 | Fiche d'un bracelet | `/[locale]/media/[mediaId]` | `getMediaAdmin`, `getWalletOverview`, `blacklistMedia`, `reportMediaLost`, `recoverMedia`, `requestMediaReinstatement` | — |
-| BO-05 | Modèles de téléphone | `/[locale]/phone-models` | `listPhoneModels` | main 23 (PLT, OPE, ORG) |
-| BO-06 | Configuration à trois niveaux | `/[locale]/config` | `listOrganizerConfigVersions` | main 24 (PLT, OPE, ORG) |
+| BO-05 | Modèles de téléphone | `/[locale]/phone-models` | `listPhoneModels` | settings 9 (PLT, OPE, ORG) |
+| BO-06 | Configuration à trois niveaux | `/[locale]/config` | `listOrganizerConfigVersions` | settings 6 (PLT, OPE, ORG) |
 | BO-07 | Configuration d'un niveau | `/[locale]/config/[level]` | `listPlatformConfigVersions`, `listOperatorConfigVersions`, `listOrganizerConfigVersions`, `createPlatformConfigVersion`, `createOperatorConfigVersion`, `createOrganizerConfigVersion` | — |
 | BO-08 | Configuration d'un organisateur | `/[locale]/config/[level]/[organizerId]` | `listOrganizerConfigVersions`, `listOrganizers`, `createOrganizerConfigVersion` | — |
-| BO-09 | Moyens de paiement (PSP) | `/[locale]/psp` | `listPspConfigurations` | main 25 (OPE, ORG) |
+| BO-09 | Moyens de paiement (PSP) | `/[locale]/psp` | `listPspConfigurations` | settings 2 (OPE, ORG) |
 | BO-10 | PSP d'un organisateur | `/[locale]/psp/[organizerId]` | `listPspConfigurations`, `listOrganizers`, `createPspConfiguration`, `storePspSecret`, `listApprovalRequests` | — |
 | BO-11 | Configuration PSP | `/[locale]/psp/config/[pspConfigId]` | `getPspConfiguration`, `requestPspConfigurationChange` | — |
 | BO-12 | Finances d'un événement | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
 | BO-13 | Session de caisse | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
 | BO-14 | Mes événements | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
-| BO-15 | Redevance de la plateforme (vue du prestataire) | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | main 26 (OPE) |
-| BO-16 | Choix des moyens de paiement de l’événement | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | event 14 (ORG) |
-| BO-17 | Relevé du commerçant pour un événement | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | event 4 (MCH) |
+| BO-15 | Redevance de la plateforme (vue du prestataire) | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | money 1 (OPE) |
+| BO-16 | Choix des moyens de paiement de l’événement | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | settings 2 (ORG) |
+| BO-17 | Relevé du commerçant pour un événement | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | money 1 (MCH) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 

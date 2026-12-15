@@ -78,7 +78,16 @@ describe('carte des écrans : conformité au schéma', () => {
     if (e.classement !== 'servi') expect(e.manques.length).toBeGreaterThan(0);
     if (e.classement === 'manquant') expect(e.route).toBeNull();
     if (e.nav !== null) {
-      expect(['main', 'event', 'control', 'staff']).toContain(e.nav.group);
+      expect([
+        'main',
+        'event',
+        'people',
+        'field',
+        'money',
+        'control',
+        'settings',
+        'staff',
+      ]).toContain(e.nav.group);
       expect(Number.isInteger(e.nav.order) && e.nav.order >= 0).toBe(true);
       expect(e.nav.profiles.length).toBeGreaterThan(0);
       for (const p of e.nav.profiles) expect(NAV_PROFILES).toContain(p);

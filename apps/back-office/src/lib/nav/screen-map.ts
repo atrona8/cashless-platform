@@ -3,7 +3,15 @@ import data from './screen-map.json';
 
 export type MapProfile = 'COM' | 'PLT' | 'OPE' | 'ORG' | 'SUP' | 'MCH' | 'STAFF';
 export type NavProfile = Exclude<MapProfile, 'COM'>;
-export type NavGroup = 'main' | 'event' | 'control' | 'staff';
+export type NavGroup =
+  | 'main'
+  | 'event'
+  | 'people'
+  | 'field'
+  | 'money'
+  | 'control'
+  | 'settings'
+  | 'staff';
 export type Classement = 'servi' | 'partiel' | 'manquant';
 
 export interface NavPlacement {

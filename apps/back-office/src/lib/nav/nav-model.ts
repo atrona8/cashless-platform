@@ -17,7 +17,16 @@ export interface NavItem {
   group: NavGroup;
 }
 
-const GROUP_ORDER: readonly NavGroup[] = ['main', 'event', 'control', 'staff'];
+const GROUP_ORDER: readonly NavGroup[] = [
+  'main',
+  'event',
+  'people',
+  'field',
+  'money',
+  'control',
+  'settings',
+  'staff',
+];
 
 /** Icône de chaque entrée de barre : table fixe, l'identifiant vient de la carte des écrans. */
 export const NAV_ICONS: Readonly<Record<string, IconName>> = {
@@ -218,6 +227,7 @@ export function buildNav(
   const sharedId = entries.find((e) => SHARED_ROUTE[e.id] && cur?.route === SHARED_ROUTE[e.id])?.id;
   const curId = sharedId ?? currentId(entries, path);
 
+  const needsEvent = new Set<string>();
   const items = entries.map((e): NavItem => {
     const base = { id: e.id, label: label(e, t), icon: NAV_ICONS[e.id] ?? 'file-text' };
     const group = e.nav!.group;
@@ -231,7 +241,11 @@ export function buildNav(
       : e.operations;
     if ((e.classement === 'manquant' && !served) || route === null) return soon();
     const href = resolveRoute(route, locale, eventId);
-    if (href === null) return soon();
+    if (href === null) {
+      if (eventId === undefined && !served && !shared && route.includes('[eventId]'))
+        needsEvent.add(e.id);
+      return soon();
+    }
     if (!ops.every((op) => can(op))) return { ...base, group, href: null, state: 'forbidden' };
     const target = served ? `${href}?tab=${served.tab}` : href;
     const isCurrent = served
@@ -240,9 +254,14 @@ export function buildNav(
     return { ...base, group, href: target, state: isCurrent ? 'current' : 'active' };
   });
 
-  // Sans événement choisi, le groupe `event` ne garde que les écrans qui n'en demandent pas.
+  // Sans événement choisi, une entrée qui en demande un (quel que soit son thème) ne figure pas au menu ;
+  // le groupe `event` ne garde que les écrans qui n'en demandent pas.
   return items.filter(
     (i) =>
-      i.group !== 'event' || eventId !== undefined || i.state === 'active' || i.state === 'current',
+      !needsEvent.has(i.id) &&
+      (i.group !== 'event' ||
+        eventId !== undefined ||
+        i.state === 'active' ||
+        i.state === 'current'),
   );
 }
