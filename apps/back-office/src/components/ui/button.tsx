@@ -1,6 +1,7 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { forwardRef, useContext, type ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { OfflineContext } from '@/components/ui/offline-context';
 
 // L'or n'est jamais une variante de bouton (interfaces §0.3).
 export type ButtonVariant = 'default' | 'secondary' | 'ghost' | 'destructive' | 'ok';
@@ -27,9 +28,22 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = 'default', size = 'md', type = 'button', icon, children, ...props },
+  {
+    className,
+    variant = 'default',
+    size = 'md',
+    type = 'button',
+    icon,
+    children,
+    disabled,
+    ...props
+  },
   ref,
 ) {
+  // Hors connexion, seules les actions (principales, destructives, de validation) sont inactives : « Annuler »
+  // et « Fermer » restent utilisables.
+  const offline = useContext(OfflineContext);
+  const writes = variant !== 'secondary' && variant !== 'ghost';
   return (
     <button
       ref={ref}
@@ -42,6 +56,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         SIZES[size],
         className,
       )}
+      disabled={disabled || (offline && writes)}
       {...props}
     >
       {icon ? <Icon name={icon} size={16} /> : null}

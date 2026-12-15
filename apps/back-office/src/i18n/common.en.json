@@ -7,6 +7,7 @@
   "nav.search": "Search",
   "nav.phoneModels": "Phone models",
   "nav.label": "Main navigation",
+  "offline.banner": "Connection lost. The data shown is from {time}. Your changes are not sent.",
   "actions.retry": "Retry",
   "actions.loadMore": "Load more",
   "actions.logout": "Sign out",

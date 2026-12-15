@@ -15,11 +15,23 @@ interface ServerStrings {
   reauthDone: string;
   reauthRequiredTitle: string;
   relayTitles: Readonly<Record<RelayStatus, string>>;
+  notFoundTitle: string;
+  notFoundText: string;
+  backHome: string;
+  expiredTitle: string;
+  expiredText: string;
+  signInAgain: string;
 }
 
 export const SERVER_STRINGS: Readonly<Record<Locale, ServerStrings>> = {
   fr: {
     documentTitle: 'Cashless — back-office',
+    notFoundTitle: 'Page introuvable',
+    notFoundText: 'Cette adresse ne correspond à aucune page.',
+    backHome: "Retour à l'accueil",
+    expiredTitle: 'Session expirée',
+    expiredText: 'Votre session a expiré. Reconnectez-vous : vous reviendrez sur cette page.',
+    signInAgain: 'Se reconnecter',
     reauthDone: 'Authentification confirmée. Vous pouvez fermer cette fenêtre.',
     reauthRequiredTitle: 'Authentification récente requise',
     relayTitles: {
@@ -32,6 +44,12 @@ export const SERVER_STRINGS: Readonly<Record<Locale, ServerStrings>> = {
   },
   en: {
     documentTitle: 'Cashless — back office',
+    notFoundTitle: 'Page not found',
+    notFoundText: 'This address does not match any page.',
+    backHome: 'Back to home',
+    expiredTitle: 'Session expired',
+    expiredText: 'Your session has expired. Sign in again: you will return to this page.',
+    signInAgain: 'Sign in again',
     reauthDone: 'Sign-in confirmed. You can close this window.',
     reauthRequiredTitle: 'Recent sign-in required',
     relayTitles: {
@@ -44,6 +62,12 @@ export const SERVER_STRINGS: Readonly<Record<Locale, ServerStrings>> = {
   },
   es: {
     documentTitle: 'Cashless — back-office',
+    notFoundTitle: 'Página no encontrada',
+    notFoundText: 'Esta dirección no corresponde a ninguna página.',
+    backHome: 'Volver al inicio',
+    expiredTitle: 'Sesión caducada',
+    expiredText: 'Su sesión ha caducado. Vuelva a conectarse: regresará a esta página.',
+    signInAgain: 'Volver a conectarse',
     reauthDone: 'Autenticación confirmada. Puede cerrar esta ventana.',
     reauthRequiredTitle: 'Se requiere una autenticación reciente',
     relayTitles: {
@@ -56,6 +80,12 @@ export const SERVER_STRINGS: Readonly<Record<Locale, ServerStrings>> = {
   },
   it: {
     documentTitle: 'Cashless — back-office',
+    notFoundTitle: 'Pagina non trovata',
+    notFoundText: 'Questo indirizzo non corrisponde a nessuna pagina.',
+    backHome: 'Torna alla home',
+    expiredTitle: 'Sessione scaduta',
+    expiredText: 'La sessione è scaduta. Acceda di nuovo: tornerà a questa pagina.',
+    signInAgain: 'Accedi di nuovo',
     reauthDone: 'Autenticazione confermata. Può chiudere questa finestra.',
     reauthRequiredTitle: 'Autenticazione recente richiesta',
     relayTitles: {
@@ -68,6 +98,12 @@ export const SERVER_STRINGS: Readonly<Record<Locale, ServerStrings>> = {
   },
   pt: {
     documentTitle: 'Cashless — back-office',
+    notFoundTitle: 'Página não encontrada',
+    notFoundText: 'Este endereço não corresponde a nenhuma página.',
+    backHome: 'Voltar ao início',
+    expiredTitle: 'Sessão expirada',
+    expiredText: 'A sua sessão expirou. Volte a iniciar sessão: regressará a esta página.',
+    signInAgain: 'Iniciar sessão',
     reauthDone: 'Autenticação confirmada. Pode fechar esta janela.',
     reauthRequiredTitle: 'Autenticação recente necessária',
     relayTitles: {

@@ -7,6 +7,7 @@
   "nav.search": "Búsqueda",
   "nav.phoneModels": "Modelos de teléfono",
   "nav.label": "Navegación principal",
+  "offline.banner": "Conexión perdida. Los datos mostrados son de las {time}. Sus cambios no se envían.",
   "actions.retry": "Reintentar",
   "actions.loadMore": "Cargar más",
   "actions.logout": "Cerrar sesión",
