@@ -239,6 +239,8 @@ export async function makeBench(
     failpoint: null,
     allowFailpoints: null,
     identityJwksUrl: null,
+    terminalIdentityIssuer: null,
+    terminalIdentityJwksUrl: null,
     identityVerifier: null,
     adminPort: 0,
     edgeCa: null,

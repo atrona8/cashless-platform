@@ -1,4 +1,5 @@
 // Aucun faux en production (règle du porteur du 13/10/2026, NFR-010) : un test par faux.
+import { TEST_VENDOR_CODE_HMAC_KEY, vendorCodeKey } from '../../src/vendors/vendor-codes';
 import { APP_CONFIG, loadConfig, type ExternalModes } from '../../src/config/config';
 import { CustomerAccessTokens } from '../../src/customer-identity/customer-access-token';
 import { createCustomerIdentity } from '../../src/customer-identity/customer-identity.module';
@@ -20,6 +21,12 @@ import { createDeviceIdentity } from '../../src/device-identity/device-identity.
 import { FakeDeviceIdentity } from '../../src/device-identity/fake-device-identity';
 import { RealDeviceIdentity } from '../../src/device-identity/real-device-identity';
 import { FakeKms } from '../../src/kms/fake-kms';
+import {
+  createTerminalIdentity,
+  FakeTerminalIdentity,
+  KeycloakTerminalIdentity,
+  TERMINAL_IDENTITY,
+} from '../../src/identity/staff-accounts/terminal-identity';
 import { FakeSealCopy } from '../../src/sealing/fake-seal-copy';
 import { FakeMailSender } from '../../src/operator-settings/mail/fake-mail-sender';
 import {
@@ -238,6 +245,34 @@ describe('aucun faux en production', () => {
     ).not.toThrow();
   });
 
+  // Mission E (règle 2) : l'identité du terminal du personnel (royaume `cashless-terminal`).
+  it('identité du terminal du personnel : la garde de démarrage nomme FakeTerminalIdentity', () => {
+    expect(() =>
+      assertProcessIsSafe(
+        processWith(true, TERMINAL_IDENTITY, new FakeTerminalIdentity()) as never,
+      ),
+    ).toThrow(/l’identité du terminal du personnel est un faux/);
+    expect(() =>
+      assertProcessIsSafe(
+        processWith(false, TERMINAL_IDENTITY, new FakeTerminalIdentity()) as never,
+      ),
+    ).not.toThrow();
+    expect(() =>
+      assertProcessIsSafe(processWith(true, TERMINAL_IDENTITY, {}) as never),
+    ).not.toThrow();
+  });
+
+  it('identité du terminal du personnel : la fabrique rend le faux sauf mode real, et le réel en production', () => {
+    expect(createTerminalIdentity({ production: false }).isFake).toBe(true);
+    expect(createTerminalIdentity({ production: true })).toBeInstanceOf(KeycloakTerminalIdentity);
+    const fakeMode = loadConfig({ NODE_ENV: 'test' });
+    expect(createTerminalIdentity(fakeMode)).toBeInstanceOf(FakeTerminalIdentity);
+    const real = loadConfig({ NODE_ENV: 'test', TERMINAL_IDENTITY_MODE: 'real' });
+    expect(createTerminalIdentity(real)).toBeInstanceOf(KeycloakTerminalIdentity);
+    // `fake` posé en production : refus au chargement de la configuration.
+    expect(() => loadConfig({ NODE_ENV: 'production', TERMINAL_IDENTITY_MODE: 'fake' })).toThrow();
+  });
+
   it.each([
     ['le service de clés', new FakeKms()],
     ['la copie externe des scellements', new FakeSealCopy()],
@@ -251,6 +286,7 @@ describe('aucun faux en production', () => {
     ['l’envoi des codes, FakeProvider', new FakeWhatsAppProvider()],
     ['l’envoi des e-mails d’essai', new FakeMailSender()],
     ['la création des comptes du personnel', new FakeIdentityAccounts()],
+    ['l’identité du terminal du personnel', new FakeTerminalIdentity()],
   ])('garde de démarrage : %s en production fait échouer le démarrage', (name, fake) => {
     expect(() => assertNoFakeInProduction(true, { [name]: fake })).toThrow(new RegExp(name));
     expect(() => assertNoFakeInProduction(false, { [name]: fake })).not.toThrow();
@@ -727,4 +763,27 @@ describe('mission 12b-2 : device-ca et device-token-signer, garde de production 
       new FakeKms(),
     );
   }
+
+  describe('VENDOR_CODE_HMAC_KEY : clé des codes d’activation des vendeurs (mission E, WP09)', () => {
+    const good = 'cd'.repeat(32);
+    it('production : absente, courte, de test ou égale à une autre clé HMAC → démarrage refusé', () => {
+      expect(() => vendorCodeKey({}, true)).toThrow(/VENDOR_CODE_HMAC_KEY manquant/);
+      expect(() => vendorCodeKey({ VENDOR_CODE_HMAC_KEY: 'ab'.repeat(8) }, true)).toThrow(
+        /32 octets/,
+      );
+      expect(() =>
+        vendorCodeKey({ VENDOR_CODE_HMAC_KEY: TEST_VENDOR_CODE_HMAC_KEY.toString('hex') }, true),
+      ).toThrow(/test refusé/);
+      expect(() =>
+        vendorCodeKey({ VENDOR_CODE_HMAC_KEY: good, CASHIER_CODE_HMAC_KEY: good }, true),
+      ).toThrow(/doit différer de CASHIER_CODE_HMAC_KEY/);
+      expect(() =>
+        vendorCodeKey({ VENDOR_CODE_HMAC_KEY: good, IDEMPOTENCY_HMAC_KEY: good }, true),
+      ).toThrow(/doit différer/);
+      expect(vendorCodeKey({ VENDOR_CODE_HMAC_KEY: good }, true).length).toBe(32);
+    });
+    it('hors production : la clé de test sert par défaut', () => {
+      expect(vendorCodeKey({}, false).equals(TEST_VENDOR_CODE_HMAC_KEY)).toBe(true);
+    });
+  });
 });

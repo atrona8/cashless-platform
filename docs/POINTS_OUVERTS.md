@@ -312,6 +312,20 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N328 | Mission K : **anonymisation du compte festivalier** (numéro, historique nominatif) à l'échéance de `rules.retention_days` : lacune antérieure à K, rendue visible par elle ; K n'anonymise que les champs du profil et laisse le téléphone au compte (ADR-353) | Non | **Oui** (données personnelles conservées sans fin) | Mission à fixer par le porteur ; test : anonymisation du numéro et de l'historique nominatif à l'échéance |
 | OP-N329 | Mission K : **cinq routes du personnel hors de la garde d'idempotence RISK-2** (enregistrement d'idempotence hors de la transaction métier), écart accepté par le porteur le 13/12/2026 (ADR-356) | Non | Non | Mission à fixer par le porteur ; test : `RISK2_EXCEPTIONS` (liste fermée de 5) dans `idempotency-guard.spec.ts`, vide à la levée |
 | OP-N330 | Mission K : **fonctions DEFINER du personnel (`staff_*`) et `customer_phone_apply` : la base croit l'API sur l'identité de l'appelant** (limite héritée des `ops_*`), consignée à la revue post-fusion le 13/12/2026 (ADR-357) | Non | Non | Mission à fixer par le porteur, avec les `ops_*` ; tests : `tests_execute_grants.sql`, `tests_user_profile_functions.sql` (EXECUTE à `cashless_app` seul) |
+| OP-N331 | Mission E : **portée `EVENT` de `SUPERVISOR` et `CASHIER` imposée par l'API, contrainte en base inchangée**, écart accepté par le porteur le 13/12/2026 (ADR-358) | Non | Non | Mission à fixer par le porteur ; condition : `role_assignment_role_scope` n'accepte plus `ORGANIZER` pour ces rôles. ; tests : pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORGANIZER` pour ces rôles ; liste des portées figée) ; Jest : `grantRole` portée `ORGANIZER` → `422`. |
+| OP-N332 | Mission E : **compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel**, écart accepté par le porteur le 13/12/2026 (ADR-359) | Non | Non | Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même. ; tests : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. |
+| OP-N333 | Mission E : **PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct**, écart accepté par le porteur le 13/12/2026 (ADR-360) | Non | Non | Mission à fixer par le porteur ; condition : le terminal s'authentifie lui-même chez Keycloak ; tests : `terminal-realm.spec.ts` : `cashless-terminal-session` et `cashless-terminal-approval` seuls clients à *direct grant*, aucun autre flux ; Jest : essai compté avant l'appel, 0 dépassement sur 20 essais parallèles. |
+| OP-N334 | Mission E : **jeton du caissier lié au terminal en base, et non par certificat (RFC 8705)**, écart accepté par le porteur le 13/12/2026 (ADR-361) | Non | Non | Mission à fixer par le porteur ; condition : jetons de personne émis avec `cnf.x5t#S256` et vérifiés. ; tests : Jest : jeton présenté par un autre terminal → `401` ; passerelle : idem sur `edge_staff_session`. |
+| OP-N335 | Mission E : **jeton d'approbation signé par Keycloak, liaison à l'action tenue en base**, écart accepté par le porteur le 13/12/2026 (ADR-362) | Non | Non | Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité. ; tests : Jest : jeton sans liaison, d'une autre action, d'un autre corps ou de la même personne → `403 APPROVAL_INVALID` ; pgTAP : écriture de `approval_token_grant` par fonction DEFINER seule. |
+| OP-N336 | Mission E : **valideur sur terminal : `SUPERVISOR` seul** ; la SPEC 2.0 §3.4 admet aussi l'`ORGANIZER_ADMIN`, qui n'a pas de PIN ; écart de forme, sans affaiblissement, décidé par le porteur le 13/12/2026 (`DM-01M9R3YFDDBRMMWMZQAGHPH3SD`) | Non | Non | Mission à fixer par le porteur ; condition : PIN de l'`ORGANIZER_ADMIN` choisi au back-office ; test : `createApprovalToken` pour un `ORGANIZER_ADMIN` → `403` |
+| OP-N337 | Mission E : **déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur** (pas de lien vendeur → événement en base), décidé par le porteur le 14/12/2026 (ADR-363) | Non | Non | Mission à fixer par le porteur ; condition : lien commerçant → événement en base ; tests pgTAP : superviseur d'un autre organisateur, prestataire, événement clos, ou personne bloquée elle-même → refus |
+| OP-N338 | Mission E : **`staff_mirror_mark_synced` hors de la liste fermée E12**, EXECUTE à `cashless_maint` seul, accepté par le porteur le 14/12/2026 (ADR-364) | Non | Non | Pas de levée prévue ; test : `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE |
+| OP-N339 | Mission E : **`staff_mirror_subject`** (sujet Keycloak du miroir lisible par l'API, prestataire de la session seul) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-365) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql` (autre prestataire → `NULL`), `tests_execute_grants.sql` |
+| OP-N340 | Mission E : **code d'accès du caissier en personne seulement** ; `SMS` et `EMAIL` → `409` (ADR-366), décidé par le porteur le 14/12/2026 | Non | Non | WP14 ou mission W ; condition : `code` facultatif au contrat, file de notification ; test Jest : `SMS`/`EMAIL` → `409`, aucun code émis |
+| OP-N341 | Mission E : **déblocage depuis un terminal sans session** (`unlockVendor`, `unlockCashier`) : reste le jeton du `SUPERVISOR` lié en base à l'action, au corps et au terminal, décidé par le porteur le 14/12/2026 (ADR-367) | Non | Non | Pas de levée prévue ; tests : `vendor-unlock.spec.ts`, `cashier-unlock.spec.ts` (jeton d'un autre terminal, d'une autre action → `403 APPROVAL_INVALID`) |
+| OP-N342 | Mission E : **mode du PIN d'un vendeur à plusieurs participations** : `SELF_CHOSEN` si toutes les participations non closes le demandent, sinon `GENERATED`, décidé par le porteur le 14/12/2026 (ADR-368) | Non | Non | Pas de levée prévue ; test : `vendors.spec.ts` |
+| OP-N343 | Mission E : **`staff_login_state`** (état de connexion du personnel, lecture seule, prestataire de la session) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-369) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql`, `tests_execute_grants.sql` |
+| OP-N344 | Mission E : **réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux personnes dont il gère tous les rôles** (aujourd'hui `OPERATOR_ADMIN` seul) : droit ajouté à `user_reactivate`, décidé par le porteur le 15/12/2026 (ADR-371) | Non | Non | Pas de levée prévue ; tests : pgTAP `tests_platform_reactivate.sql` (toute autre cible → `CL001`, sans oracle), `staff-rights-matrix.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4894,3 +4908,82 @@ numéro. **Bloque la production : non** (même limite que les `ops_*`, déjà ac
 s'élargit : `packages/ledger-sql/tests/tests_execute_grants.sql` et `tests_user_profile_functions.sql` (EXECUTE à
 `cashless_app` seul, `search_path` fixé). Levée : mission à fixer par le porteur, avec les `ops_*` ; condition : aucune
 fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
+
+### OP-N331 — Portée `EVENT` de `SUPERVISOR` et `CASHIER` imposée par l'API, contrainte en base inchangée (13 décembre 2026)
+
+Décrit par **ADR-358** (plan de la mission E). Risque : Une écriture qui contourne l'API (connexion `cashless_app` compromise, fonction future) peut encore poser une portée `ORGANIZER` ; la personne agirait alors sur tous les événements de l'organisateur. **Bloque la production : non.** Tests qui échouent si la
+limite s'élargit : pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORGANIZER` pour ces rôles ; liste des portées figée) ; Jest : `grantRole` portée `ORGANIZER` → `422`. Levée : Mission à fixer par le porteur ; condition : `role_assignment_role_scope` n'accepte plus `ORGANIZER` pour ces rôles.
+
+### OP-N332 — Compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel (13 décembre 2026)
+
+Décrit par **ADR-359** (plan de la mission E). Risque : Le secret du compte de service permet de bloquer ou de réinitialiser le PIN de tout le personnel de la plateforme (pas des comptes d'administration de Keycloak). **Bloque la production : non.** Tests qui échouent si la
+limite s'élargit : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. Levée : Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même.
+
+Extension du 13/12/2026 (WP06, décision du porteur `DM-01M9RMJG31W4Y0GK06YK2D8HX7`) : `cashless-terminal-admin` lit aussi
+`GET users/<id>/credentials` (métadonnées, cible unique) pour retirer le PIN ; `manage-users` couvre tout le royaume
+`cashless-terminal`, qui ne contient que les comptes miroirs. Test : `terminal-admin-bounds.spec.ts` (liste fermée).
+
+### OP-N333 — PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct (13 décembre 2026)
+
+Décrit par **ADR-360** (plan de la mission E). Risque : Le PIN transite par l'API (jamais journalisé ni stocké) ; le *direct grant*, déconseillé par OAuth 2.1, est ouvert dans ce royaume. **Bloque la production : non.** Tests qui échouent si la
+limite s'élargit : `terminal-realm.spec.ts` : `cashless-terminal-session` et `cashless-terminal-approval` seuls clients à *direct grant*, aucun autre flux ; Jest : essai compté avant l'appel, 0 dépassement sur 20 essais parallèles. Levée : Mission à fixer par le porteur ; condition : le terminal s'authentifie lui-même chez Keycloak.
+
+### OP-N334 — Jeton du caissier lié au terminal en base, et non par certificat (RFC 8705) (13 décembre 2026)
+
+Décrit par **ADR-361** (plan de la mission E). Risque : La passerelle hors ligne s'appuie sur sa dernière réplication : un retrait fait pendant la coupure n'y vaut qu'à la réplication suivante (comme SPEC §3.3). **Bloque la production : non.** Tests qui échouent si la
+limite s'élargit : Jest : jeton présenté par un autre terminal → `401` ; passerelle : idem sur `edge_staff_session`. Levée : Mission à fixer par le porteur ; condition : jetons de personne émis avec `cnf.x5t#S256` et vérifiés.
+
+### OP-N335 — Jeton d'approbation signé par Keycloak, liaison à l'action tenue en base (13 décembre 2026)
+
+Décrit par **ADR-362** (plan de la mission E). Risque : La liaison à l'action dépend de la base de l'API et non de la signature ; qui écrit dans `approval_token_grant` peut lier un jeton valide à une autre action. **Bloque la production : non.** Tests qui échouent si la
+limite s'élargit : Jest : jeton sans liaison, d'une autre action, d'un autre corps ou de la même personne → `403 APPROVAL_INVALID` ; pgTAP : écriture de `approval_token_grant` par fonction DEFINER seule. Levée : Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité.
+
+### OP-N336 — Valideur sur terminal : `SUPERVISOR` seul (13 décembre 2026)
+
+Plan de la mission E, décision du porteur `DM-01M9R3YFDDBRMMWMZQAGHPH3SD`. La SPEC 2.0 §3.4 admet comme valideur sur
+place un `SUPERVISOR` de l'événement ou un `ORGANIZER_ADMIN` ; ce dernier n'a pas de PIN dans le royaume des terminaux.
+E n'accepte que le `SUPERVISOR` sur le terminal ; l'`ORGANIZER_ADMIN` valide au back-office. Écart de forme, sans
+affaiblissement (moins de comptes à PIN). **Bloque la production : non.** Test : `createApprovalToken` pour un
+`ORGANIZER_ADMIN` → `403`. Levée : PIN de l'`ORGANIZER_ADMIN` choisi au back-office (opération à ajouter au contrat).
+
+### OP-N337 — Déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur (14 décembre 2026)
+
+Relecture 1 de WP03, décision du porteur. Décrit par **ADR-363**. Risque : un superviseur débloque un vendeur d'un autre
+événement du même organisateur (sans toucher au PIN, audité). **Bloque la production : non.**
+
+### OP-N338 — `staff_mirror_mark_synced` hors de la liste fermée E12 (14 décembre 2026)
+
+Relecture 1 de WP03, décision du porteur. Décrit par **ADR-364**. EXECUTE à `cashless_maint` seul. **Bloque la
+production : non.**
+
+### OP-N339 — `staff_mirror_subject` hors de la liste fermée E12 (14 décembre 2026)
+
+Blocage de WP07, décision du porteur. Décrit par **ADR-365**. **Bloque la production : non.**
+
+### OP-N340 — Code d'accès du caissier en personne seulement (14 décembre 2026)
+
+Blocage de WP07, décision du porteur. Décrit par **ADR-366**. Fonction en moins, sans affaiblissement. **Bloque la
+production : non.**
+
+### OP-N341 — Déblocage depuis un terminal sans session (14 décembre 2026)
+
+Fin de WP09, décision du porteur. Décrit par **ADR-367**. Pour `unlockVendor` et `unlockCashier` seulement, l'appelant
+terminal n'a plus de session ; reste le jeton du `SUPERVISOR` lié en base à l'action, au corps et au terminal. Risque :
+terminal volé + PIN de superviseur. **Bloque la production : non.**
+
+### OP-N342 — Mode du PIN d'un vendeur à plusieurs participations (14 décembre 2026)
+
+Fin de WP09, décision du porteur. Décrit par **ADR-368**. `SELF_CHOSEN` si toutes les participations non closes le
+demandent, sinon `GENERATED`. **Bloque la production : non.**
+
+### OP-N343 — `staff_login_state` hors de la liste fermée E12 (14 décembre 2026)
+
+Fin de WP08, décision du porteur. Décrit par **ADR-369**. Lecture seule, EXECUTE à `cashless_app` seul. **Bloque la
+production : non.**
+
+### OP-N344 — Réactivation par un `PLATFORM_ADMIN`, bornée (15 décembre 2026)
+
+Fin de WP14, décision du porteur (« autoriser, borné »). Décrit par **ADR-371**. `user_reactivate` (migration `0131`) accepte un
+acteur ACTIF de la plateforme seulement pour une personne dont tous les rôles actifs (au moins un) sont `OPERATOR_ADMIN`,
+comme la désactivation ; toute autre cible rend `CL001`, le même refus qu'une cible inconnue. Risque : un compte
+`PLATFORM_ADMIN` compromis peut rendre l'accès à un `OPERATOR_ADMIN` désactivé. **Bloque la production : non.**

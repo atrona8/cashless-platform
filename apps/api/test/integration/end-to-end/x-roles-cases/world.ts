@@ -13,12 +13,11 @@ import { withOwner } from '../../../support/db';
 import { seedPersonalizedMedia } from '../../../support/media-fixtures';
 import request from 'supertest';
 import { tapBody, type SeededMedia } from '../../../support/media-fixtures';
+import type { TestPerson } from '../../../support/fake-idp';
 import type { PreparedCall, StaffRole, XRolesFixture } from './registry';
 
-export interface XRolesPerson {
-  userId: string;
-  token: string;
-}
+/** Personne du monde de test (jeton du royaume `cashless` et sujet : `staffToken` lie sa session au terminal). */
+export type XRolesPerson = TestPerson;
 
 export interface XRolesWorld extends XRolesFixture {
   media: SeededMedia;
@@ -105,6 +104,7 @@ export async function createXRolesWorld(): Promise<XRolesWorld> {
     tap: () => tapBody(media, (counter += 1)),
     owner: withOwner,
     call,
+    userOf: (role) => people[role].userId,
     newTargetUser: () =>
       withOwner(
         async (db) => (await w.idp.createPerson(db, { operatorId: w.ops.a, roles: [] })).userId,

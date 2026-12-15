@@ -77,9 +77,9 @@ describe('lecture du profil par le support (/customers, /users, /operators/{id}/
       platform = await createProfileStaff(w.idp, db, null);
       const merchant = (
         await db.query<{ id: string }>(
-          `INSERT INTO party (kind, operator_id, legal_name, country_code) VALUES ('MERCHANT', $1,
-            'Commerçant A', 'SN') RETURNING id`,
-          [w.ops.a],
+          `INSERT INTO party (kind, operator_id, legal_name, country_code, parent_id) VALUES ('MERCHANT', $1,
+            'Commerçant A', 'SN', $2) RETURNING id`,
+          [w.ops.a, w.ids.organizerA],
         )
       ).rows[0]!.id;
       merchantAdminA = await w.idp.createPerson(db, {

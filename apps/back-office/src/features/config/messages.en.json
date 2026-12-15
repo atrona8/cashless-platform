@@ -111,5 +111,14 @@
   "error.outOfRange": "Value outside the allowed range.",
   "amount.unit": "amount in minor units of each event's currency",
   "amount.help": "Whole number in minor units, no decimal point. Example: 100000 = 100,000 XOF (0 decimals) or 1,000.00 EUR (2 decimals).",
-  "ref.inherited.unknown": "Inherited value unknown"
+  "ref.inherited.unknown": "Inherited value unknown",
+  "setting.vendor_pin_mode.label": "Vendor PIN",
+  "setting.vendor_pin_mode.help": "The server draws the PIN, or the vendor chooses it with an activation code.",
+  "enum.vendor_pin_mode.GENERATED": "Drawn by the server",
+  "enum.vendor_pin_mode.SELF_CHOSEN": "Chosen by the vendor",
+  "setting.cashier_access_method.label": "Cashier access",
+  "setting.cashier_access_method.help": "How a cashier's activation code reaches them.",
+  "enum.cashier_access_method.IN_PERSON": "Handed over in person",
+  "enum.cashier_access_method.SMS": "By SMS",
+  "enum.cashier_access_method.EMAIL": "By e-mail"
 }

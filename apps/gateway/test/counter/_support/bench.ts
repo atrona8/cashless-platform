@@ -205,8 +205,10 @@ export async function makeBench(
     allowFailpoints: null,
     identityJwksUrl: null,
     identityVerifier: null,
-    identityIssuer: ISSUER,
+    identityIssuer: 'https://royaume-cashless.test/realm',
     identityAudience: AUDIENCE,
+    terminalIdentityIssuer: ISSUER,
+    terminalIdentityJwksUrl: null,
     adminPort: 0,
     edgeCa: null,
     devKeyFile: null,
@@ -512,9 +514,15 @@ export async function seedIdentityKey(bench: Bench): Promise<void> {
   const jwk = { ...publicKey.export({ format: 'jwk' }), kid: bench.identity.kid, alg: 'ES256' };
   await bench.q(
     `INSERT INTO edge_identity_key (kid, jwk, issuer) VALUES ($1, $2, $3)
-     ON CONFLICT (kid) DO NOTHING`,
+     ON CONFLICT (issuer, kid) DO NOTHING`,
     [bench.identity.kid, JSON.stringify(jwk), ISSUER],
   );
+}
+
+/** Identifiant de personne déterministe d'un `sub` de test (la liaison porte un `user_id`). */
+export function userIdOf(sub: string): string {
+  const h = createHash('sha1').update(`staff:${sub}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
 export async function seedStaff(
@@ -523,9 +531,29 @@ export async function seedStaff(
   o: { status?: string; roles?: string[] } = {},
 ): Promise<void> {
   await bench.q(
-    `INSERT INTO edge_staff (iss, sub, status, roles) VALUES ($1, $2, $3, $4)
+    `INSERT INTO edge_staff (iss, sub, status, roles, user_id) VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (iss, sub) DO UPDATE SET status = EXCLUDED.status, roles = EXCLUDED.roles`,
-    [ISSUER, sub, o.status ?? 'ACTIVE', o.roles ?? ['CASHIER']],
+    [ISSUER, sub, o.status ?? 'ACTIVE', o.roles ?? ['CASHIER'], userIdOf(sub)],
+  );
+}
+
+/**
+ * Lie le jeton `token` au terminal `device` (ligne `edge_staff_session`, ADR-361) : la personne est celle
+ * de `sub`, l'échéance celle du jeton. Une ligne déjà posée (autre terminal, révoquée) n'est pas touchée.
+ */
+export async function bindToken(bench: Bench, token: string, device: TestDevice): Promise<void> {
+  let claims: { jti?: unknown; sub?: unknown; exp?: unknown };
+  try {
+    claims = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8'));
+  } catch {
+    return;
+  }
+  if (typeof claims.jti !== 'string' || typeof claims.sub !== 'string') return;
+  const exp = typeof claims.exp === 'number' ? claims.exp : 9_999_999_999;
+  await bench.q(
+    `INSERT INTO edge_staff_session (jti, user_id, device_id, expires_at) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (jti) DO NOTHING`,
+    [claims.jti, userIdOf(claims.sub), device.deviceId, new Date(exp * 1000)],
   );
 }
 
@@ -561,8 +589,8 @@ export async function seedSession(
   const accountId = randomUUID();
   await bench.q(
     `INSERT INTO edge_cash_session (cash_session_id, device_id, cash_account_id, opened_by_iss,
-        opened_by_sub, opened_at, status, usable_on_edge, closed_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        opened_by_sub, opened_at, status, usable_on_edge, closed_at, opened_by_user_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
     [
       id,
       device.deviceId,
@@ -573,6 +601,7 @@ export async function seedSession(
       o.status ?? 'OPEN',
       o.usable ?? true,
       o.closedAt ?? null,
+      userIdOf(o.openedBy ?? 'cashier-1'),
     ],
   );
   return { id, accountId };
@@ -665,9 +694,14 @@ export async function counterRequest(
     epoch?: number;
     headers?: Record<string, string>;
     nonce?: string;
+    /** Faux : le jeton n'est PAS lié au terminal (aucune ligne `edge_staff_session` posée). */
+    bind?: boolean;
   },
 ): Promise<Response> {
   const staff = o.staff === undefined ? await staffToken(bench) : o.staff;
+  // Le jeton est lié au terminal appelant (la réplication de `staff_session` en prod) ; sans effet
+  // sur une ligne déjà posée.
+  if (staff !== null && o.bind !== false) await bindToken(bench, staff, device);
   return bench.request(device, {
     method: 'POST',
     path: o.path,
@@ -718,6 +752,7 @@ export async function postTopup(
     body?: Record<string, unknown>;
     key?: string;
     epoch?: number;
+    bind?: boolean;
   } = {},
 ): Promise<Response> {
   sequence += 1;
@@ -726,6 +761,7 @@ export async function postTopup(
     key: o.key ?? `${device.serial}:${sequence}`,
     epoch: o.epoch ?? 3,
     staff: o.staff,
+    bind: o.bind,
     body: {
       amount: o.amount ?? 1000,
       currency: 'XOF',

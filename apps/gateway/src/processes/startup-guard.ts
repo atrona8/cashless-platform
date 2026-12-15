@@ -183,10 +183,16 @@ const BUILT_IN: Array<{ name: string; check: ProductionCheck }> = [
   },
   {
     name: 'GATEWAY_IDENTITY_JWKS_URL',
-    check: ({ config }) =>
-      config.identityJwksUrl !== null && !config.identityJwksUrl.startsWith('https://')
-        ? 'GATEWAY_IDENTITY_JWKS_URL : https obligatoire en production'
-        : null,
+    check: ({ config }) => {
+      if (config.identityJwksUrl !== null && !config.identityJwksUrl.startsWith('https://')) {
+        return 'GATEWAY_IDENTITY_JWKS_URL : https obligatoire en production';
+      }
+      // E14 (mission E, WP11) : le JWKS du royaume des terminaux est tenu au même régime.
+      const terminalUrl = config.terminalIdentityJwksUrl ?? null;
+      return terminalUrl !== null && !terminalUrl.startsWith('https://')
+        ? 'GATEWAY_TERMINAL_IDENTITY_JWKS_URL : https obligatoire en production'
+        : null;
+    },
   },
 ];
 

@@ -233,7 +233,11 @@ describe('SC-001 : parcours complet d’un terminal, tout par l’API', () => {
         },
         idempotencyKey: randomUUID(),
       },
-      { headers: { 'x-staff-authorization': `Bearer ${w.cashierA.token}` } },
+      {
+        headers: {
+          'x-staff-authorization': `Bearer ${await w.idp.staffToken(w.cashierA, android.deviceId)}`,
+        },
+      },
     );
     expect(activation.status).toBe(201);
     expect(activation.body).toMatchObject({ media_id: media.id, media_status: 'ACTIVE' });

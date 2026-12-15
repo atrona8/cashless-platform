@@ -31,12 +31,12 @@ CREATE FUNCTION pg_temp.att(p_tx text, p_session text, p_channel text, p_actor u
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('33a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('33a002'), 'OPERATOR', 'Prestataire B', 'CI');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('33b001'), 'ORGANIZER', pg_temp.id('33a001'), 'Organisateur A'),
- (pg_temp.id('33b011'), 'ORGANIZER', pg_temp.id('33a002'), 'Organisateur B'),
- (pg_temp.id('33b101'), 'MERCHANT', pg_temp.id('33a001'), 'Commerçant M1'),
- (pg_temp.id('33b111'), 'MERCHANT', pg_temp.id('33a002'), 'Commerçant MB'),
- (pg_temp.id('33b201'), 'CUSTOMER', pg_temp.id('33a001'), 'Festivalier A');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('33b001'), 'ORGANIZER', pg_temp.id('33a001'), 'Organisateur A', NULL),
+ (pg_temp.id('33b011'), 'ORGANIZER', pg_temp.id('33a002'), 'Organisateur B', NULL),
+ (pg_temp.id('33b101'), 'MERCHANT', pg_temp.id('33a001'), 'Commerçant M1', pg_temp.id('33b001')),
+ (pg_temp.id('33b111'), 'MERCHANT', pg_temp.id('33a002'), 'Commerçant MB', pg_temp.id('33b011')),
+ (pg_temp.id('33b201'), 'CUSTOMER', pg_temp.id('33a001'), 'Festivalier A', NULL);
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('33c001'), 'SN', 330033, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,

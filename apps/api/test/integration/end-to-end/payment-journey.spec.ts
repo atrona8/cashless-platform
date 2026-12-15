@@ -22,13 +22,12 @@ import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import { send, TestTerminal, type TerminalResponse } from '../../support/test-terminal';
 import { QrWorld } from '../payment-requests/qr-fixtures';
-import { PIN, PaymentWorld, type PayMedia, type PayTerminal } from '../payments/payments-fixtures';
+import { PaymentWorld, type PayMedia, type PayTerminal } from '../payments/payments-fixtures';
 import { ReversalWorld } from '../reversals/reversal-fixtures';
 import { asOperator, seedPos } from '../vendors/vendor-fixtures';
 
 jest.setTimeout(300_000);
 
-const NEW_PIN = '864202';
 const WRONG_PIN = '000001';
 
 describe('SC-001, SC-002, SC-004 : parcours complet des paiements, tout par l’API', () => {
@@ -40,6 +39,8 @@ describe('SC-001, SC-002, SC-004 : parcours complet des paiements, tout par l’
   let posId: string;
   let merchantId: string;
   const vendors: string[] = [];
+  // Mission E (ADR-307) : PIN tiré par le serveur (mode `GENERATED`, défaut), rendu une seule fois à la création.
+  const pins: string[] = [];
   const items: Array<{ id: string; price: number }> = [];
   let categoryId: string;
   let catalogVersion = 0;
@@ -153,16 +154,17 @@ describe('SC-001, SC-002, SC-004 : parcours complet des paiements, tout par l’
     await pw?.close();
   });
 
-  it('1. le MERCHANT_ADMIN crée deux vendeurs (PIN jamais rendu)', async () => {
+  it('1. le MERCHANT_ADMIN crée deux vendeurs (PIN tiré par le serveur, rendu une fois)', async () => {
     for (const name of ['Awa', 'Moussa']) {
       const res = await admin(merchantAdmin).post(`/merchants/${merchantId}/vendors`, {
         display_name: name,
-        pin: PIN,
       });
       expect([name, res.status]).toEqual([name, 201]);
-      expect(contractViolations('Vendor', res.body)).toEqual([]);
-      expect(res.text).not.toContain(PIN);
+      expect(contractViolations('VendorCreated', res.body)).toEqual([]);
+      expect(String(res.body.pin)).toMatch(/^[0-9]{6}$/);
+      expect(res.body.activation_code).toBeUndefined();
       vendors.push(String(res.body.vendor_id));
+      pins.push(String(res.body.pin));
     }
     const list = await admin(merchantAdmin).get(`/merchants/${merchantId}/vendors`);
     expect(list.status).toBe(200);
@@ -242,7 +244,7 @@ describe('SC-001, SC-002, SC-004 : parcours complet des paiements, tout par l’
     expect(listed.text).toContain(vendors[0]!);
     const opened = await call(desk, 'POST', '/vendor-sessions', {
       vendor_id: vendors[0],
-      pin: PIN,
+      pin: pins[0],
     });
     expect(opened.status).toBe(201);
     expect(contractViolations('VendorSession', opened.body)).toEqual([]);
@@ -333,22 +335,32 @@ describe('SC-001, SC-002, SC-004 : parcours complet des paiements, tout par l’
     const victim = vendors[1]!;
     const open = (t: PayTerminal, pin: string) =>
       call(t, 'POST', '/vendor-sessions', { vendor_id: victim, pin });
+    expect(pins[1]).not.toBe(WRONG_PIN);
     for (let i = 0; i < 5; i += 1) expect((await open(desk, WRONG_PIN)).status).toBe(401);
-    // Bloqué : le bon PIN est refusé sur le second terminal, et le vendeur a quitté la liste.
-    const blocked = await open(desk2, PIN);
+    // Bloqué : le bon PIN est refusé sur le second terminal ; le vendeur reste listé, à l'état LOCKED (mission E :
+    // déblocage sur place par un SUPERVISOR).
+    const blocked = await open(desk2, pins[1]!);
     expect([blocked.status, blocked.body.code]).toEqual([401, 'VENDOR_PIN_INVALID']);
-    expect((await call(desk2, 'GET', '/vendor-sessions/vendors')).text).not.toContain(victim);
+    const stateOf = async (t: PayTerminal) =>
+      (
+        (await call(t, 'GET', '/vendor-sessions/vendors')).body.data as Array<{
+          vendor_id: string;
+          state: string;
+        }>
+      ).find((v) => v.vendor_id === victim)?.state;
+    expect(await stateOf(desk2)).toBe('LOCKED');
     const state = await admin(merchantAdmin).get(`/vendors/${victim}`);
     expect(state.body.locked).toBe(true);
-    // Un nouveau PIN (merchant admin) débloque.
-    expect(
-      (await admin(merchantAdmin).post(`/vendors/${victim}/pin`, { pin: NEW_PIN })).status,
-    ).toBe(200);
-    expect((await open(desk2, PIN)).status).toBe(401);
-    const unlocked = await open(desk2, NEW_PIN);
+    // Un nouveau PIN, tiré par le serveur à la demande du merchant admin, débloque.
+    const reset = await admin(merchantAdmin).post(`/vendors/${victim}/pin`, {});
+    expect(reset.status).toBe(200);
+    const newPin = String(reset.body.pin);
+    expect(newPin).toMatch(/^[0-9]{6}$/);
+    expect((await open(desk2, pins[1]!)).status).toBe(401);
+    const unlocked = await open(desk2, newPin);
     expect(unlocked.status).toBe(201);
     desk2.sessionId = String(unlocked.body.vendor_session_id);
-    expect((await call(desk, 'GET', '/vendor-sessions/vendors')).text).toContain(victim);
+    expect(await stateOf(desk)).toBe('ACTIVE');
   });
 
   it('11. changement de prix pendant que la caisse a l’ancienne configuration : l’ancien prix est accepté', async () => {

@@ -1,7 +1,7 @@
 'use client';
 // ORG-11 : personnel et rôles. Liste par nom d'affichage seulement (ni e-mail ni téléphone) ; retrait d'un rôle
 // avec confirmation (`WriteDialog` : `useWrite`, réauthentification) ; attribution et création en dialogue.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
@@ -9,31 +9,30 @@ import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
-import { WriteDialog } from '@/components/write-dialog';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
-import { Combobox } from '@/components/ui/combobox';
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { useOptionsFrom } from '@/components/ui/use-options';
 import type { components } from '@cashless/contracts';
 import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
 import { CASHIER_ACCESS_MESSAGES } from '@/features/cashier-access/messages';
 import { GrantRoleDialog } from './grant-role-dialog';
-import { canManageAssignment } from './role-scope';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
+import { RevokeRoleDialog, activeAssignments, allowedActions } from './user-actions';
+import { UserDetail } from './user-detail';
 
 type Operator = components['schemas']['Operator'];
 type User = components['schemas']['StaffUser'];
 type Assignment = components['schemas']['RoleAssignment'];
-/** Attributions en cours : une attribution retirée (`revoked_at`) n'a plus d'action possible (409). */
-const active = (u: User): Assignment[] => u.role_assignments.filter((a) => !a.revoked_at);
-/** Caissier : une attribution en cours du rôle CASHIER (le code d'activation ne concerne que lui). */
-const isCashier = (u: User): boolean => active(u).some((a) => a.role === 'CASHIER');
+const active = activeAssignments;
+const ALL = 'ALL';
+const MANAGED = 'MANAGED';
+const READONLY = 'READONLY';
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
 
 export function StaffScreen() {
@@ -102,15 +101,41 @@ function StaffList() {
   const tk = useT(CASHIER_ACCESS_MESSAGES);
   const qc = useQueryClient();
   const locale = useLocale();
-  const { can, operatorId, roles, profile } = useStaff();
+  const { can, operatorId, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
   const [creating, setCreating] = useState(false);
   const [codeFor, setCodeFor] = useState<User | null>(null);
   const [granting, setGranting] = useState<User | null>(null);
   const [revoking, setRevoking] = useState<{ user: User; assignment: Assignment } | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  // Filtres LOCAUX à la page chargée ; la pagination reste celle de l'API.
+  const [fManaged, setFManaged] = useState(ALL);
+  const [fRole, setFRole] = useState(ALL);
+  const [fStatus, setFStatus] = useState(ALL);
+  const rows = useMemo(
+    () =>
+      list.items.filter((u) => {
+        if (fManaged === MANAGED && u.managed !== true) return false;
+        if (fManaged === READONLY && u.managed === true) return false;
+        if (fStatus !== ALL && u.status !== fStatus) return false;
+        if (fRole !== ALL && !active(u).some((a) => a.role === fRole)) return false;
+        return true;
+      }),
+    [list.items, fManaged, fRole, fStatus],
+  );
+  const roleOptions = useMemo<ComboboxOption[]>(() => {
+    const seen = new Set<string>();
+    for (const u of list.items) for (const a of active(u)) seen.add(a.role);
+    return [
+      { value: ALL, label: t('filter.all') },
+      ...[...seen].sort().map((r) => ({ value: r, label: enumLabel(t, 'role', r) })),
+    ];
+  }, [list.items, t]);
   if (!operatorId) return <Banner tone="info">{t('noOperator')}</Banner>;
   const roleText = (a: Assignment): string =>
     `${enumLabel(t, 'role', a.role)} (${enumLabel(t, 'scope', a.scope_type)})`;
+  const options = (labels: Record<string, string>): ComboboxOption[] =>
+    Object.entries(labels).map(([value, label]) => ({ value, label }));
   return (
     <>
       <PageHeader
@@ -122,13 +147,58 @@ function StaffList() {
           ) : undefined
         }
       />
+      <div className="mb-4 grid max-w-3xl grid-cols-1 gap-3 md:grid-cols-3">
+        <Combobox
+          id="staff-filter-managed"
+          label={t('filter.managed')}
+          options={options({
+            [ALL]: t('filter.all'),
+            [MANAGED]: t('managed.yes'),
+            [READONLY]: t('managed.no'),
+          })}
+          value={fManaged}
+          onChange={(v) => setFManaged(v ?? ALL)}
+          emptyText={t('combo.empty')}
+          searchable={false}
+        />
+        <Combobox
+          id="staff-filter-role"
+          label={t('filter.role')}
+          options={roleOptions}
+          value={fRole}
+          onChange={(v) => setFRole(v ?? ALL)}
+          emptyText={t('combo.empty')}
+          searchable={false}
+        />
+        <Combobox
+          id="staff-filter-status"
+          label={t('filter.status')}
+          options={options({
+            [ALL]: t('filter.all'),
+            ACTIVE: enumLabel(t, 'status', 'ACTIVE'),
+            DISABLED: enumLabel(t, 'status', 'DISABLED'),
+          })}
+          value={fStatus}
+          onChange={(v) => setFStatus(v ?? ALL)}
+          emptyText={t('combo.empty')}
+          searchable={false}
+        />
+      </div>
+      {detailId ? (
+        <UserDetail
+          key={detailId}
+          operatorId={operatorId}
+          userId={detailId}
+          onClose={() => setDetailId(null)}
+        />
+      ) : null}
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
         <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<User>
           emptyText={t('empty')}
-          rows={list.items}
+          rows={rows}
           rowKey={(u) => u.user_id}
           columns={[
             { key: 'name', header: t('col.name'), cell: (u) => u.display_name },
@@ -142,19 +212,30 @@ function StaffList() {
               ),
             },
             {
+              key: 'managed',
+              header: t('col.managed'),
+              cell: (u) => (
+                <Badge tone={u.managed === true ? 'info' : 'neutral'}>
+                  {u.managed === true ? t('managed.yes') : t('managed.no')}
+                </Badge>
+              ),
+            },
+            {
               key: 'roles',
               header: t('col.roles'),
-              cell: (u) =>
-                active(u).length === 0 ? (
+              cell: (u) => {
+                const allowed = allowedActions(u, profile.user_id, can as (op: never) => boolean);
+                return active(u).length === 0 ? (
                   t('noRole')
                 ) : (
                   <ul className="space-y-1">
                     {active(u).map((a) => (
                       <li key={a.assignment_id} className="flex items-center gap-2">
                         <span>{roleText(a)}</span>
-                        {can('revokeRole') &&
-                        u.user_id !== profile.user_id &&
-                        canManageAssignment(roles, a.role, a.scope_type) ? (
+                        {a.managed === true ? null : (
+                          <span className="text-xs text-ink3">{t('assignment.readonly')}</span>
+                        )}
+                        {allowed.revoke.has(a.assignment_id) ? (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -167,50 +248,64 @@ function StaffList() {
                       </li>
                     ))}
                   </ul>
-                ),
+                );
+              },
             },
             {
               key: 'actions',
               header: t('col.actions'),
-              cell: (u) => (
-                <div className="flex flex-wrap gap-2">
-                  {(can('getStaffUserProfile') || can('getOperatorStaffUserProfile')) &&
-                  u.user_id !== profile.user_id ? (
-                    <Link
-                      className="inline-flex h-[30px] items-center rounded-r border border-line2 px-3 text-[13px] font-medium"
-                      aria-label={`${t('profile.open')} : ${u.display_name}`}
-                      href={profileHref(
-                        locale,
-                        u.user_id,
-                        operatorId,
-                        profile.operator_id === null,
-                      )}
-                    >
-                      {t('profile.open')}
-                    </Link>
-                  ) : null}
-                  {can('grantRole') && u.status === 'ACTIVE' && u.user_id !== profile.user_id ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      aria-label={`${t('grant.open')} : ${u.display_name}`}
-                      onClick={() => setGranting(u)}
-                    >
-                      {t('grant.open')}
-                    </Button>
-                  ) : null}
-                  {can('resendCashierAccess') && u.status === 'ACTIVE' && isCashier(u) ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      aria-label={`${tk('open')} : ${u.display_name}`}
-                      onClick={() => setCodeFor(u)}
-                    >
-                      {tk('open')}
-                    </Button>
-                  ) : null}
-                </div>
-              ),
+              cell: (u) => {
+                const allowed = allowedActions(u, profile.user_id, can as (op: never) => boolean);
+                return (
+                  <div className="flex flex-wrap gap-2">
+                    {can('getUser') ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={`${t('detail.open')} : ${u.display_name}`}
+                        onClick={() => setDetailId(u.user_id)}
+                      >
+                        {t('detail.open')}
+                      </Button>
+                    ) : null}
+                    {(can('getStaffUserProfile') || can('getOperatorStaffUserProfile')) &&
+                    u.user_id !== profile.user_id ? (
+                      <Link
+                        className="inline-flex h-[30px] items-center rounded-r border border-line2 px-3 text-[13px] font-medium"
+                        aria-label={`${t('profile.open')} : ${u.display_name}`}
+                        href={profileHref(
+                          locale,
+                          u.user_id,
+                          operatorId,
+                          profile.operator_id === null,
+                        )}
+                      >
+                        {t('profile.open')}
+                      </Link>
+                    ) : null}
+                    {allowed.grant ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={`${t('grant.open')} : ${u.display_name}`}
+                        onClick={() => setGranting(u)}
+                      >
+                        {t('grant.open')}
+                      </Button>
+                    ) : null}
+                    {allowed.resendAccess ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={`${tk('open')} : ${u.display_name}`}
+                        onClick={() => setCodeFor(u)}
+                      >
+                        {tk('open')}
+                      </Button>
+                    ) : null}
+                  </div>
+                );
+              },
             },
           ]}
         />
@@ -233,25 +328,13 @@ function StaffList() {
         />
       ) : null}
       {revoking ? (
-        <WriteDialog<unknown>
-          title={t('revoke.title')}
-          summary={t('revoke.summary', {
-            role: enumLabel(t, 'role', revoking.assignment.role),
-            scope: enumLabel(t, 'scope', revoking.assignment.scope_type),
-            name: revoking.user.display_name,
-          })}
-          destructive
-          confirmLabel={t('revoke.confirm')}
-          run={(idempotencyKey) =>
-            bffPost(
-              'revokeRole',
-              { operator_id: operatorId, assignment_id: revoking.assignment.assignment_id },
-              undefined,
-              { idempotencyKey },
-            )
-          }
+        <RevokeRoleDialog
+          operatorId={operatorId}
+          user={revoking.user}
+          assignment={revoking.assignment}
           onDone={() => {
             void qc.invalidateQueries({ queryKey: ['listUsers'] });
+            void qc.invalidateQueries({ queryKey: ['getUser'] });
             setRevoking(null);
           }}
           onClose={() => setRevoking(null)}

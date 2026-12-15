@@ -41,13 +41,13 @@ import {
   type TerminalMode,
   type TerminalResponse,
 } from '../../support/test-terminal';
+import type { TestPerson } from '../../support/fake-idp';
 import { seedPos, seedVendor, type SeededPos } from './vendor-fixtures';
 
 jest.setTimeout(120_000);
 
 const PIN = '314159';
 const WRONG = '000000';
-const NEW_PIN = '271828';
 const REASON = 'Terminal signalé perdu par le commerçant, en recherche.';
 
 /** Problème sans ce qui varie d'une requête à l'autre (NFR-004). */
@@ -68,6 +68,7 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
   let pinDigester: VendorPinDigester;
   let posA: SeededPos;
   let posA2: SeededPos;
+  let merchantAdminA: TestPerson;
 
   const enrolled = async (
     options: { posId?: string | null; mode?: TerminalMode } = {},
@@ -122,10 +123,15 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
     });
 
   // ----- Back-office (personne) -----
+  // Mission E : les écritures sur les vendeurs sont au MERCHANT_ADMIN (l'OPERATOR_ADMIN n'écrit plus) ; les
+  // routes de terminal (suspension, révocation) restent à l'OPERATOR_ADMIN.
   const asAdmin = (path: string, body: unknown) =>
     request(app.getHttpServer())
       .post(`/v1${path}`)
-      .set('Authorization', `Bearer ${w.operatorAdminA.token}`)
+      .set(
+        'Authorization',
+        `Bearer ${(path.startsWith('/vendors') || path.startsWith('/merchants') ? merchantAdminA : w.operatorAdminA).token}`,
+      )
       .set('Idempotency-Key', randomUUID())
       .send(body as object);
 
@@ -189,6 +195,12 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
         name: 'Commerçant A2',
       });
     });
+    merchantAdminA = await withOwner((db) =>
+      w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        roles: [{ role: 'MERCHANT_ADMIN', scopeType: 'MERCHANT', scopeId: posA.merchantId }],
+      }),
+    );
     pin = await startVendorPinServer();
     pinDigester = pin.app.get(VendorPinDigester, { strict: false });
     digester = testPinDigester();
@@ -305,12 +317,15 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
       expect([res.status, res.body.code]).toEqual([401, 'VENDOR_PIN_INVALID']);
     }
     expect((await vendorRow(v)).failed_attempts).toBe(5);
-    // Bloqué : absent de la liste du terminal.
-    const listed = (await list(t1)).body.data as Array<{ vendor_id: string }>;
-    expect(listed.map((x) => x.vendor_id)).not.toContain(v);
-    await asAdmin(`/vendors/${v}/pin`, { pin: NEW_PIN }).expect(200);
+    // Bloqué : listé avec l'état LOCKED (mission E).
+    const listed = (await list(t1)).body.data as Array<{ vendor_id: string; state: string }>;
+    expect(listed.find((x) => x.vendor_id === v)?.state).toBe('LOCKED');
+    // Réinitialisation (mode GENERATED par défaut) : le serveur tire le PIN, rendu une fois.
+    const reset = await asAdmin(`/vendors/${v}/pin`, {}).expect(200);
+    const drawn = reset.body.pin as string;
+    expect(drawn).toMatch(/^[0-9]{6}$/);
     expect((await open(t2, v, PIN)).status).toBe(401);
-    expect((await open(t2, v, NEW_PIN)).status).toBe(201);
+    expect((await open(t2, v, drawn)).status).toBe(201);
   });
 
   it('compter d’abord : 4 PIN faux puis le bon PIN bloquent le vendeur (5e essai bloqué avant vérification)', async () => {
@@ -546,14 +561,7 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
     )[0]?.request_hash;
   const clearHash = (path: string, caller: object, body: unknown) =>
     requestHash('POST', path, caller, body, loadConfig({ NODE_ENV: 'test' }).idempotencyHmacKey);
-  const adminWithKey = (path: string, key: string, body: unknown) =>
-    request(app.getHttpServer())
-      .post(`/v1${path}`)
-      .set('Authorization', `Bearer ${w.operatorAdminA.token}`)
-      .set('Idempotency-Key', key)
-      .send(body as object);
-
-  it('ADR-126 : l’empreinte (ouverture, nouveau PIN, création de vendeur) n’est pas le HMAC du corps en clair mais celui du corps dérivé', async () => {
+  it('ADR-126 : l’empreinte (ouverture de session) n’est pas le HMAC du corps en clair mais celui du corps dérivé', async () => {
     const t = await enrolled();
     const v = await vendor();
     const hmacKey = loadConfig({ NODE_ENV: 'test' }).idempotencyHmacKey;
@@ -571,7 +579,6 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
         await hasher.idempotencyBody(body, ['pin'], scope, key),
         hmacKey,
       );
-    const person = { person: w.operatorAdminA.userId };
     const cases: Array<{
       name: string;
       key: string;
@@ -592,29 +599,6 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
       body: openBody,
       send: () => open(t, v, WRONG, openKey),
     });
-    const pinKey = randomUUID();
-    const pinBody = { pin: NEW_PIN };
-    cases.push({
-      name: 'nouveau PIN',
-      key: pinKey,
-      path: `/v1/vendors/${v}/pin`,
-      caller: person,
-      scope: 'bo:',
-      body: pinBody,
-      send: () => adminWithKey(`/vendors/${v}/pin`, pinKey, pinBody).expect(200),
-    });
-    const createKey = randomUUID();
-    const createBody = { display_name: 'Témoin', pin: '161803' };
-    cases.push({
-      name: 'création de vendeur',
-      key: createKey,
-      path: `/v1/merchants/${posA.merchantId}/vendors`,
-      caller: person,
-      scope: 'bo:',
-      body: createBody,
-      send: () =>
-        adminWithKey(`/merchants/${posA.merchantId}/vendors`, createKey, createBody).expect(201),
-    });
     for (const c of cases) {
       await c.send();
       const stored = await storedHash(c.key);
@@ -630,7 +614,7 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
     }
   });
 
-  it('ADR-126 : même clé, autre PIN → 409 IDEMPOTENCY_KEY_REUSED, jamais un rejeu ; même PIN → rejeu', async () => {
+  it('ADR-126 : même clé, autre PIN → 409 IDEMPOTENCY_KEY_REUSED, jamais un rejeu ; même PIN → rejeu (ouverture)', async () => {
     const t = await enrolled();
     const v = await vendor();
     // Ouverture de session (terminal).
@@ -642,27 +626,6 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
     expect(await sessionsOf(t.deviceId)).toEqual([]);
     const same = await open(t, v, WRONG, key);
     expect([same.status, same.headers['idempotency-replayed']]).toEqual([401, 'true']);
-    // Nouveau PIN (back-office).
-    const pinKey = randomUUID();
-    const done = await adminWithKey(`/vendors/${v}/pin`, pinKey, { pin: NEW_PIN }).expect(200);
-    const reused = await adminWithKey(`/vendors/${v}/pin`, pinKey, { pin: '111111' });
-    expect([reused.status, reused.body.code]).toEqual([409, 'IDEMPOTENCY_KEY_REUSED']);
-    const replay = await adminWithKey(`/vendors/${v}/pin`, pinKey, { pin: NEW_PIN }).expect(200);
-    expect([replay.headers['idempotency-replayed'], replay.body]).toEqual(['true', done.body]);
-    // Le PIN refusé n'a rien changé : NEW_PIN ouvre toujours.
-    expect((await open(await enrolled(), v, NEW_PIN)).status).toBe(201);
-    // Création de vendeur (back-office).
-    const createKey = randomUUID();
-    const create = (pin: string) =>
-      adminWithKey(`/merchants/${posA.merchantId}/vendors`, createKey, {
-        display_name: 'Awa',
-        pin,
-      });
-    const created = await create(PIN).expect(201);
-    const createdAgain = await create('222222');
-    expect([createdAgain.status, createdAgain.body.code]).toEqual([409, 'IDEMPOTENCY_KEY_REUSED']);
-    const createdReplay = await create(PIN).expect(201);
-    expect(createdReplay.body.vendor_id).toBe(created.body.vendor_id);
   });
 
   it('Idempotency-Key non UUID sur l’ouverture et la fermeture → 422, rien enregistré ni compté', async () => {
@@ -709,11 +672,7 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
         (_t, v) => asAdmin(`/vendors/${v}/status`, { status: 'DISABLED' }).expect(200),
         'VENDOR_DISABLED',
       ],
-      [
-        'nouveau PIN',
-        (_t, v) => asAdmin(`/vendors/${v}/pin`, { pin: NEW_PIN }).expect(200),
-        'PIN_CHANGED',
-      ],
+      ['nouveau PIN', (_t, v) => asAdmin(`/vendors/${v}/pin`, {}).expect(200), 'PIN_CHANGED'],
       [
         'suspension',
         (t) => asAdmin(`/devices/${t.deviceId}/suspend`, { reason: REASON }).expect(200),
@@ -802,7 +761,7 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
 
   // ------------------------------------------------------------------ T040 : liste du terminal
 
-  it('A22, NFR-007 : liste = vendeurs actifs non bloqués de SON commerçant, id et nom seulement', async () => {
+  it('A22, NFR-007 : liste = vendeurs actifs de SON commerçant, id, nom et état seulement', async () => {
     const t = await enrolled();
     const t2 = await enrolled({ posId: posA2.posId });
     const active = await vendor(posA.merchantId, 'AAA actif');
@@ -818,7 +777,7 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
     expect(ids).not.toContain(disabled);
     expect(ids).not.toContain(other);
     for (const item of data)
-      expect(Object.keys(item).sort()).toEqual(['display_name', 'vendor_id']);
+      expect(Object.keys(item).sort()).toEqual(['display_name', 'state', 'vendor_id']);
     const names = data.map((x) => x.display_name);
     expect(names).toEqual([...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
     const ids2 = ((await list(t2)).body.data as Array<{ vendor_id: string }>).map(
@@ -981,16 +940,17 @@ describe('Sessions de vendeur (WP09, T040 à T043)', () => {
     }
   });
 
-  it('création de vendeur et nouveau PIN : l’empreinte vient du processus et ouvre la session', async () => {
+  it('création de vendeur et réinitialisation : le PIN tiré est haché par le processus et ouvre la session', async () => {
     const t = await enrolled();
     const created = await asAdmin(`/merchants/${posA.merchantId}/vendors`, {
       display_name: 'Via processus',
-      pin: '161803',
     }).expect(201);
     const id = created.body.vendor_id as string;
-    expect((await open(t, id, '161803')).status).toBe(201);
-    await asAdmin(`/vendors/${id}/pin`, { pin: NEW_PIN }).expect(200);
-    expect((await open(t, id, '161803')).status).toBe(401);
-    expect((await open(t, id, NEW_PIN)).status).toBe(201);
+    const first = created.body.pin as string;
+    expect((await open(t, id, first)).status).toBe(201);
+    const reset = await asAdmin(`/vendors/${id}/pin`, {}).expect(200);
+    const next = reset.body.pin as string;
+    expect((await open(t, id, first)).status).toBe(401);
+    expect((await open(t, id, next)).status).toBe(201);
   });
 });

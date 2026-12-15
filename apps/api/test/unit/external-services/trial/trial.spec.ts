@@ -527,7 +527,8 @@ describe('essai : bac à sable et garde de production', () => {
     const all = EXTERNAL_SERVICES.length;
     // 8 + `mail.smtp` (14f, WP05) + `sms.operator` (14m, WP07), sans essai livré, + `whatsapp` (mission W)
     // + `identity.keycloak-admin` (ADR-346, sans essai livré)
-    expect(all).toBe(12);
+    // + `identity.keycloak-terminal` (mission E, WP06, sans essai livré)
+    expect(all).toBe(13);
   });
 });
 

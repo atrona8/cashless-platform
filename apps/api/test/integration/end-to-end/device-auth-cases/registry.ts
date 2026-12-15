@@ -39,6 +39,8 @@ export interface RouteCase {
   server: 'api' | 'keys';
   /** Route de guichet : jeton de la personne dans `X-Staff-Authorization` (`staffBearer`). */
   counter?: boolean;
+  /** Route de terminal qui ACCEPTE (sans l'exiger) la session du personnel : `X-Staff-Authorization` y est admis. */
+  staffOptional?: boolean;
   /** Route « terminal ou personne / festivalier » (garde exclusive `DeviceOrCallerGuard`). */
   exclusive?: 'person' | 'customer' | 'psp';
   path: () => string;

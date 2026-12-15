@@ -154,8 +154,9 @@ export async function createSearchPeople(
   const merchant = async (): Promise<string> => {
     const id = randomUUID();
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, 'MERCHANT', $2, 'Commerçant test', 'SN')`,
-      [id, w.ops.a],
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+       VALUES ($1, 'MERCHANT', $2, 'Commerçant test', 'SN', $3)`,
+      [id, w.ops.a, w.ids.organizerA],
     );
     return id;
   };

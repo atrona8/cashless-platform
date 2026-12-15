@@ -35,11 +35,11 @@ VALUES (pg_temp.id('108a00'), 'PLATFORM', 'Plateforme 0108', '1900-01-01');
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
   (pg_temp.id('108a01'), 'OPERATOR', 'Prestataire A 0108', 'SN'),
   (pg_temp.id('108a02'), 'OPERATOR', 'Prestataire B 0108', 'SN');
-INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-  (pg_temp.id('108b01'), 'ORGANIZER', pg_temp.id('108a01'), 'Organisateur A', 'SN'),
-  (pg_temp.id('108b02'), 'ORGANIZER', pg_temp.id('108a02'), 'Organisateur B', 'SN'),
-  (pg_temp.id('108c01'), 'MERCHANT', pg_temp.id('108a01'), 'Commerçant 1', 'SN'),
-  (pg_temp.id('108c02'), 'MERCHANT', pg_temp.id('108a01'), 'Commerçant 2', 'SN');
+INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+  (pg_temp.id('108b01'), 'ORGANIZER', pg_temp.id('108a01'), 'Organisateur A', 'SN', NULL),
+  (pg_temp.id('108b02'), 'ORGANIZER', pg_temp.id('108a02'), 'Organisateur B', 'SN', NULL),
+  (pg_temp.id('108c01'), 'MERCHANT', pg_temp.id('108a01'), 'Commerçant 1', 'SN', pg_temp.id('108b01')),
+  (pg_temp.id('108c02'), 'MERCHANT', pg_temp.id('108a01'), 'Commerçant 2', 'SN', pg_temp.id('108b01'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('108d00'), 'SN', 108001, '2026-01-01', 'ORGANIZER'),
        (pg_temp.id('108d01'), 'SN', 108002, '2026-01-01', 'LEGAL_ACCOUNT');

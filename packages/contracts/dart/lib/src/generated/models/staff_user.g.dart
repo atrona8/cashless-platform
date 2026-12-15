@@ -22,6 +22,11 @@ StaffUser _$StaffUserFromJson(Map<String, dynamic> json) => StaffUser(
       .toList(),
   email: json['email'] as String?,
   phone: json['phone'] as String?,
+  managed: json['managed'] as bool?,
+  canDisable: json['can_disable'] as bool?,
+  recentAudit: (json['recent_audit'] as List<dynamic>?)
+      ?.map((e) => UserAuditEntry.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$StaffUserToJson(StaffUser instance) => <String, dynamic>{
@@ -36,6 +41,9 @@ Map<String, dynamic> _$StaffUserToJson(StaffUser instance) => <String, dynamic>{
   'created_at': instance.createdAt.toIso8601String(),
   'disabled_at': instance.disabledAt?.toIso8601String(),
   'role_assignments': instance.roleAssignments,
+  'managed': instance.managed,
+  'can_disable': instance.canDisable,
+  'recent_audit': instance.recentAudit,
 };
 
 const _$StaffUserStatusEnumMap = {

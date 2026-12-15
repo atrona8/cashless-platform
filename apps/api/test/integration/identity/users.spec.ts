@@ -37,11 +37,13 @@ describe('gestion des personnes et des rôles', () => {
         [jurisdiction, randomInt(1_000_000, 2_000_000_000)],
       );
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $5, 'Organisateur 1', 'SN'), ($2, 'ORGANIZER', $5, 'Organisateur 2', 'SN'),
-           ($3, 'MERCHANT', $5, 'Commerçant 1', 'SN'), ($4, 'MERCHANT', $5, 'Commerçant 2', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $5, 'Organisateur 1', 'SN', NULL), ($2, 'ORGANIZER', $5, 'Organisateur 2', 'SN', NULL),
+           ($3, 'MERCHANT', $5, 'Commerçant 1', 'SN', $2), ($4, 'MERCHANT', $5, 'Commerçant 2', 'SN', $2)`,
         [ids.org1, ids.org2, ids.merchant1, ids.merchant2, ops.a],
       );
+      // Un commerçant a un organisateur parent (« qui gère qui ») ; le commerçant 2 n'en a pas.
+      await db.query('UPDATE party SET parent_id = $1 WHERE id = $2', [ids.org1, ids.merchant1]);
       await db.query(
         `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
            ($1, $3, $4, 'Festival 1', 'XOF', 'Africa/Dakar', $6, 'ORGANIZER'),
@@ -342,17 +344,19 @@ describe('gestion des personnes et des rôles', () => {
       expect((await grant(platform, userId, 'CASHIER', 'EVENT', ids.event1)).status).toBe(403);
     });
 
-    it('ORGANIZER_ADMIN → CASHIER / SUPERVISOR sur ses événements : 201 ; sur un autre organisateur : 403', async () => {
-      const userId = await newUser();
+    it('ORGANIZER_ADMIN → CASHIER sur ses événements : 201 ; portée ORGANIZER : 422 ; autre organisateur : 403', async () => {
+      const userId = await newUser(ops.a, orgAdmin1);
       expect((await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event1)).status).toBe(201);
       expect((await grant(orgAdmin1, userId, 'SUPERVISOR', 'ORGANIZER', ids.org1)).status).toBe(
-        201,
+        422,
       );
+      // CASHIER et SUPERVISOR du même événement : 409 (CL089).
+      expect((await grant(orgAdmin1, userId, 'SUPERVISOR', 'EVENT', ids.event1)).status).toBe(409);
       expect((await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event2)).status).toBe(403);
     });
 
-    it('ORGANIZER_ADMIN → MERCHANT_ADMIN : commerçant participant 201 ; non participant 403', async () => {
-      const userId = await newUser();
+    it('ORGANIZER_ADMIN → MERCHANT_ADMIN : commerçant de sa descendance 201 ; sans parent 403', async () => {
+      const userId = await newUser(ops.a, orgAdmin1);
       expect(
         (await grant(orgAdmin1, userId, 'MERCHANT_ADMIN', 'MERCHANT', ids.merchant1)).status,
       ).toBe(201);
@@ -361,8 +365,17 @@ describe('gestion des personnes et des rôles', () => {
       ).toBe(403);
     });
 
-    it('escalade : ORGANIZER_ADMIN ne donne ni OPERATOR_ADMIN ni ORGANIZER_ADMIN (403, aucun audit)', async () => {
+    it('droits retirés à l’OPERATOR_ADMIN : ni CASHIER, ni SUPERVISOR, ni MERCHANT_ADMIN (403)', async () => {
       const userId = await newUser();
+      expect((await grant(opAdminA, userId, 'CASHIER', 'EVENT', ids.event1)).status).toBe(403);
+      expect((await grant(opAdminA, userId, 'SUPERVISOR', 'EVENT', ids.event1)).status).toBe(403);
+      expect(
+        (await grant(opAdminA, userId, 'MERCHANT_ADMIN', 'MERCHANT', ids.merchant1)).status,
+      ).toBe(403);
+    });
+
+    it('escalade : ORGANIZER_ADMIN ne donne ni OPERATOR_ADMIN ni ORGANIZER_ADMIN (403, aucun audit)', async () => {
+      const userId = await newUser(ops.a, orgAdmin1);
       const res = await grant(orgAdmin1, userId, 'OPERATOR_ADMIN', 'OPERATOR', ops.a);
       expect(res.status).toBe(403);
       expect(await auditOf(res.headers['x-request-id'] as string)).toEqual([]);
@@ -393,25 +406,35 @@ describe('gestion des personnes et des rôles', () => {
     });
 
     it('attribution active identique : 409 CONFLICT_STATE', async () => {
-      const userId = await newUser();
-      expect((await grant(opAdminA, userId, 'CASHIER', 'EVENT', ids.event1)).status).toBe(201);
-      const again = await grant(opAdminA, userId, 'CASHIER', 'EVENT', ids.event1);
+      const userId = await newUser(ops.a, orgAdmin1);
+      expect((await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event1)).status).toBe(201);
+      const again = await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event1);
       expect(again.status).toBe(409);
       expect(code(again)).toBe('CONFLICT_STATE');
     });
 
-    it('objet de portée d’un autre prestataire : 404 ; personne d’un autre prestataire : 404', async () => {
+    it('objet de portée ou personne d’un autre prestataire : 403 sans oracle (même corps que l’inconnu)', async () => {
       const userB = await newUser(ops.b, opAdminB);
-      expect(
-        (await grant(opAdminB, userB, 'ORGANIZER_ADMIN', 'ORGANIZER', ids.org1, ops.b)).status,
-      ).toBe(404);
-      expect((await grant(opAdminA, userB, 'CASHIER', 'EVENT', ids.event1)).status).toBe(404);
+      const foreignScope = await grant(
+        opAdminB,
+        userB,
+        'ORGANIZER_ADMIN',
+        'ORGANIZER',
+        ids.org1,
+        ops.b,
+      );
+      const foreignUser = await grant(opAdminA, userB, 'CASHIER', 'EVENT', ids.event1);
+      const unknownUser = await grant(opAdminA, randomUUID(), 'CASHIER', 'EVENT', ids.event1);
+      expect([foreignScope.status, foreignUser.status, unknownUser.status]).toEqual([
+        403, 403, 403,
+      ]);
+      expect({ ...foreignUser.body, instance: 0 }).toEqual({ ...unknownUser.body, instance: 0 });
     });
   });
 
   describe('revokeRole et disableUser', () => {
     it('retrait par qui peut attribuer : 200, audit ROLE_REVOKED ; déjà retirée : 409', async () => {
-      const userId = await newUser();
+      const userId = await newUser(ops.a, orgAdmin1);
       const granted = await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event1);
       const requestId = randomUUID();
       const res = await http()
@@ -437,7 +460,7 @@ describe('gestion des personnes et des rôles', () => {
       expect(again.status).toBe(409);
     });
 
-    it('retrait sans le droit d’attribuer ce rôle : 403 ; sa propre attribution : 403 ; autre prestataire : 404', async () => {
+    it('retrait sans le droit d’attribuer ce rôle : 403 ; sa propre attribution : 403 ; autre prestataire : 403 sans oracle', async () => {
       const userId = await newUser();
       const granted = await grant(opAdminA, userId, 'ORGANIZER_ADMIN', 'ORGANIZER', ids.org1);
       expect(
@@ -464,19 +487,19 @@ describe('gestion des personnes et des rôles', () => {
             `${base(ops.b)}/role-assignments/${granted.body.assignment_id}/revoke`,
           )
         ).status,
-      ).toBe(404);
+      ).toBe(403);
     });
 
     it('désactivation : 200, audit USER_DISABLED, la personne ne s’authentifie plus ; déjà désactivée : 409', async () => {
       const subject = `staff-${randomUUID()}`;
-      const created = await post(opAdminA, `${base(ops.a)}/users`, {
+      const created = await post(orgAdmin1, `${base(ops.a)}/users`, {
         issuer: idp.config.issuer,
         subject,
         display_name: 'Partante',
         email: 'p@test.local',
       });
       const userId = created.body.user_id as string;
-      await grant(opAdminA, userId, 'CASHIER', 'EVENT', ids.event1);
+      await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event1);
       const token = await idp.accessToken(subject);
       expect(
         (
@@ -510,21 +533,21 @@ describe('gestion des personnes et des rôles', () => {
         ).status,
       ).toBe(401);
       expect((await post(opAdminA, `${base(ops.a)}/users/${userId}/disable`)).status).toBe(409);
-      expect((await grant(opAdminA, userId, 'SUPERVISOR', 'EVENT', ids.event1)).status).toBe(409);
+      expect((await grant(orgAdmin1, userId, 'SUPERVISOR', 'EVENT', ids.event1)).status).toBe(409);
     });
 
-    it('désactivation par un ORGANIZER_ADMIN : 403 ; autre prestataire : 404', async () => {
+    it('désactivation par un ORGANIZER_ADMIN : 403 ; autre prestataire : 403 (WP05, sans oracle)', async () => {
       const userId = await newUser();
       expect((await post(orgAdmin1, `${base(ops.a)}/users/${userId}/disable`)).status).toBe(403);
-      expect((await post(opAdminB, `${base(ops.b)}/users/${userId}/disable`)).status).toBe(404);
+      expect((await post(opAdminB, `${base(ops.b)}/users/${userId}/disable`)).status).toBe(403);
     });
 
-    it('administrateur de la plateforme : hors de portée des routes d’un prestataire (404)', async () => {
+    it('administrateur de la plateforme : hors de portée des routes d’un prestataire (403, WP05 : refus générique sans oracle)', async () => {
       expect((await post(opAdminA, `${base(ops.a)}/users/${platform.userId}/disable`)).status).toBe(
-        404,
+        403,
       );
       expect((await post(platform, `${base(ops.a)}/users/${platform.userId}/disable`)).status).toBe(
-        404,
+        403,
       );
     });
   });

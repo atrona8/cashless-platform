@@ -17,12 +17,12 @@ INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)'
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('85a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('85a002'), 'OPERATOR', 'Prestataire B', 'SN');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('85b001'), 'ORGANIZER', pg_temp.id('85a001'), 'Organisateur A'),
- (pg_temp.id('85b002'), 'ORGANIZER', pg_temp.id('85a002'), 'Organisateur B'),
- (pg_temp.id('85b003'), 'ORGANIZER', pg_temp.id('85a001'), 'Organisateur A2'),
- (pg_temp.id('85c001'), 'MERCHANT', pg_temp.id('85a001'), 'Commerçant 1'),
- (pg_temp.id('85c002'), 'MERCHANT', pg_temp.id('85a001'), 'Commerçant 2');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('85b001'), 'ORGANIZER', pg_temp.id('85a001'), 'Organisateur A', NULL),
+ (pg_temp.id('85b002'), 'ORGANIZER', pg_temp.id('85a002'), 'Organisateur B', NULL),
+ (pg_temp.id('85b003'), 'ORGANIZER', pg_temp.id('85a001'), 'Organisateur A2', NULL),
+ (pg_temp.id('85c001'), 'MERCHANT', pg_temp.id('85a001'), 'Commerçant 1', pg_temp.id('85b001')),
+ (pg_temp.id('85c002'), 'MERCHANT', pg_temp.id('85a001'), 'Commerçant 2', pg_temp.id('85b001'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination) VALUES
  (pg_temp.id('85d001'), 'SN', 850085, '2026-01-01', 'ORGANIZER'),
  (pg_temp.id('85d002'), 'SN', 850086, '2026-01-01', 'LEGAL_ACCOUNT');

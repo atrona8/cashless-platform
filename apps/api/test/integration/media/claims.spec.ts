@@ -45,11 +45,11 @@ describe('rattachement par code imprimé', () => {
       .set(options.headers ?? who.headers)
       .set('Idempotency-Key', options.key ?? randomUUID())
       .send({ claim_code: code });
-  const confirm = (body: object, person: TestPerson = w.cashierA, dev: TestDevice = device) =>
+  const confirm = async (body: object, person: TestPerson = w.cashierA, dev: TestDevice = device) =>
     request(app.getHttpServer())
       .post('/v1/media/claims/confirmations')
       .set(dev.headers)
-      .set('X-Staff-Authorization', `Bearer ${person.token}`)
+      .set('X-Staff-Authorization', `Bearer ${await w.idp.staffToken(person, dev.deviceId)}`)
       .set('Idempotency-Key', randomUUID())
       .send(body);
   const lookup = (code: string, ip = '203.0.113.7') =>
@@ -518,8 +518,9 @@ describe('rattachement par code imprimé', () => {
       // Personne d'un autre prestataire que le terminal : traitée comme un terminal inconnu
       // (`CounterAccess.authorize`), 404, sans rien dire du bracelet.
       const crossPerson = await confirm(body, w.cashierB);
-      expect(crossPerson.status).toBe(404);
-      expect(crossPerson.body.code).toBe('NOT_FOUND');
+      // E10 (WP08) : la session d'un autre prestataire n'est jamais liée à ce terminal en base : 401 (plus fort que 404).
+      expect(crossPerson.status).toBe(401);
+      expect(crossPerson.body.code).toBe('UNAUTHENTICATED');
       expect(JSON.stringify(crossPerson.body)).not.toContain(p.media.id);
       // Terminal d'un autre prestataire, affecté à un événement de B, tenu par un caissier de B :
       // la lecture de A est introuvable pour ce terminal (`TapService.byId`) : 409 TAP_UNUSABLE.

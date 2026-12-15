@@ -16,7 +16,10 @@ import { createTestCustomer, type TestCustomer } from '../../support/fake-custom
 import { createTestDevice, type TestDevice } from '../../support/fake-device';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
-import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
+import {
+  MISSION_11B_OPERATIONS,
+  MISSION_E_STAFF_OPERATIONS,
+} from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14K_OPERATIONS } from '../../support/mission-14k-operations';
 import {
@@ -115,6 +118,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_14M_STAFF_OPERATIONS,
     // Mission K (WP09) : les 9 lectures du profil par le support et les statistiques du public.
     ...MISSION_K_SWEPT_OPERATIONS,
+    // Mission E (WP14) : 5 opérations de personne (fiche, désactivation, réactivation, déblocages).
+    ...MISSION_E_STAFF_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -199,7 +204,9 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_14M_CONTRACT_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_K_SWEPT_OPERATIONS).toHaveLength(9);
     expect(MISSION_K_SWEPT_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(59);
+    expect(MISSION_E_STAFF_OPERATIONS).toHaveLength(5);
+    expect(MISSION_E_STAFF_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(64);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);

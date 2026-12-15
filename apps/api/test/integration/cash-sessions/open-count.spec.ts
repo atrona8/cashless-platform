@@ -185,9 +185,10 @@ describe('ouverture et comptage d’une session de caisse (WP08)', () => {
       403,
       'FORBIDDEN',
     ]);
+    // E10 (WP08) : une session d'un autre prestataire ne se lie pas à ce terminal (liaison en base) : 401.
     expect(problem(await cw.term(t, 'POST', '/cash-sessions', cw.w.cashierB))).toEqual([
-      404,
-      'NOT_FOUND',
+      401,
+      'UNAUTHENTICATED',
     ]);
     expect(
       await ownerRows('SELECT 1 FROM cash_session WHERE device_id = $1', [t.deviceId]),
@@ -271,7 +272,8 @@ describe('ouverture et comptage d’une session de caisse (WP08)', () => {
     const { t, id } = await cw.ready({ expected: 0, counted: null });
     expect((await cw.count(t, id, cw.w.operatorAdminA, 100)).status).toBe(403);
     expect(problem(await cw.count(t, id, cw.supervisorOfB, 100))).toEqual([403, 'FORBIDDEN']);
-    expect(problem(await cw.count(t, id, cw.w.cashierB, 100))).toEqual([404, 'NOT_FOUND']);
+    // E10 (WP08) : même borne, la session d'un autre prestataire n'est jamais liée à ce terminal.
+    expect(problem(await cw.count(t, id, cw.w.cashierB, 100))).toEqual([401, 'UNAUTHENTICATED']);
     expect(await cw.counts(id)).toEqual([]);
   });
 

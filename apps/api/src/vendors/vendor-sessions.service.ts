@@ -48,16 +48,16 @@ export class VendorSessionsService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Vendeurs `ACTIVE`, non bloqués, du commerçant du point de vente du terminal (A22). */
+  /** Vendeurs `ACTIVE` du commerçant du point de vente du terminal, avec leur état (A22 ; mission E : `state`). */
   async listForTerminal(device: DeviceContext): Promise<TerminalVendorList> {
     // Terminal sans point de vente (ou point de vente sans commerçant) : liste vide.
     if (!device.merchantId) return { data: [] };
     const rows = await this.tx.run(device.operatorId, async (client) => {
       const result = await client.query<TerminalVendorRow>(
-        `SELECT v.id, v.display_name
+        `SELECT v.id, v.display_name, v.locked, v.pin_set
            FROM vendor_public v
           WHERE v.operator_id = $1 AND v.merchant_id = $2
-            AND v.status = 'ACTIVE' AND NOT v.locked
+            AND v.status = 'ACTIVE'
           ORDER BY v.display_name, v.id`,
         [device.operatorId, device.merchantId],
       );

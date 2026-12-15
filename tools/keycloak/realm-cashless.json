@@ -61,7 +61,8 @@
       "serviceAccountsEnabled": true,
       "frontchannelLogout": false,
       "redirectUris": [],
-      "webOrigins": []
+      "webOrigins": [],
+      "defaultClientScopes": ["kc-admin-api", "basic", "roles", "service_account"]
     }
   ],
   "users": [

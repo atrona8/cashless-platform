@@ -340,9 +340,50 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Gestion des personnes et des rôles par portée (plateforme, prestataire, organisateur, événement, commerçant) via
   des routes du back-office ajoutées au contrat, chaque action journalisée ; amorçage du premier
   `PLATFORM_ADMIN` par une commande d'exploitation. (décidé le 08/10/2026, mission 2)
+- **Gestion des utilisateurs selon « qui gère qui »** (mission E élargie, décision du porteur du 13/12/2026). Chaque
+  administrateur gère, depuis le back-office, les personnes qu'il a le droit de gérer, et elles seules :
+  `PLATFORM_ADMIN` → `OPERATOR_ADMIN` ; `OPERATOR_ADMIN` → `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `PERSONALIZER` de son
+  prestataire ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` de ses événements (portée `EVENT` seule), `MERCHANT_ADMIN`
+  de ses commerçants, vendeurs de ses commerçants internes ; `MERCHANT_ADMIN` → autres `MERCHANT_ADMIN` et vendeurs de son
+  commerçant (SPEC 2.0 §3.2 « Qui attribue quoi », ADR-291). Gérer = lister, créer ou inviter, attribuer et retirer un
+  rôle, désactiver et réactiver, renvoyer l'accès (code d'activation, invitation), débloquer ; jamais soi-même, jamais
+  hors de son périmètre (`403`, sans révéler l'existence de la personne). Le code et le contrat s'alignent sur la SPEC :
+  l'`OPERATOR_ADMIN` perd l'attribution de `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN` et la création de commerçants et
+  de vendeurs (réduction de droits, Q1). Le détail (actions exactes par niveau, visibilité des personnes d'un niveau
+  inférieur, sort des rôles déjà attribués par un `OPERATOR_ADMIN`) se tranche au specify de la mission E.
+  Tranché au specify et au plan de E (13/12/2026) : descendance en lecture, niveau direct en gestion ; rôles hors règle
+  retirés par migration, audités ; désactivation par qui gère tous les rôles de la personne, ou l'`OPERATOR_ADMIN`.
+- Connexion du personnel (mission E, plan du 13/12/2026) : PIN des caissiers et superviseurs dans un royaume Keycloak
+  dédié aux terminaux (ADR-360), session du caissier liée au terminal en base (ADR-361), jeton d'approbation lié à
+  l'action en base (ADR-362) ; portée `EVENT` imposée par l'API (ADR-358) ; compte de service élargi au personnel
+  (ADR-359). Écarts consignés OP-N331 à OP-N336 (plan) puis OP-N337 à OP-N344 (ADR-363 à ADR-371, décidés
+  pendant l'implémentation : déblocage d'un vendeur par tout `SUPERVISOR` de l'organisateur, fonctions `staff_mirror_*` et
+  `staff_login_state`, code du caissier en personne seulement, déblocage depuis un terminal sans session, mode du PIN
+  d'un vendeur). Réductions de droits de l'`OPERATOR_ADMIN` : renforcement, ADR-370, sans OP. Réactivation par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN` : OP-N344, ADR-371. Contrainte `MERCHANT ⇒ parent_id` posée (`0131`, ADR-372, renforcement). Preuves de clôture (WP14,
+  15/12/2026) : matrice SC-001 (`staff-rights-matrix.spec.ts`), parcours (`staff-login-journey.spec.ts`), zéro secret
+  (`staff-secrets.spec.ts`), réauthentification (`staff-reauth.spec.ts`), consignation (`consignation-e.spec.ts`).
+  `OFFLINE_LIMITS_CHANGE` et les réglages `enrollment_*` : mission G.
 - Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)
+- Audit UI/UX du back-office (PR #69, 15/12/2026) et ses corrections (PR #68 du collaborateur, à reprendre après la
+  mission E ; décisions du porteur du 15/12/2026) : barre latérale en **7 thèmes** (Accueil, Événement, Personnes,
+  Terrain, Argent, Contrôle, Réglages), mêmes thèmes pour tous les rôles ; règlement, clôture et plafonds hors ligne
+  à deux personnes, tenus par l'API (écart accepté) ; l'`ORGANIZER_ADMIN` désactive son personnel **et peut le
+  réactiver** ; invitation des administrateurs par lien envoyé par e-mail, renvoi sans limite de fréquence (écart
+  accepté) ; `cash_refund_single_max` renommé `deposit_cash_return_single_max`. Détail : `PROMPTS-A-ENVOYER.md`,
+  « Hors mission — Reprise de la PR #68 ».
+- **Mission AU — corrections issues de l'audit UI/UX** (demande du porteur du 15/12/2026) : une seule mission reprend tout
+  le travail de correction de l'audit encore à faire, la reprise de la PR #68 en premier lot, plus les défauts qui
+  étaient rattachés aux missions restantes (G : écrans des plafonds hors ligne et de la politique de l'organisateur,
+  terminaux à remonter avant le règlement ; F : justificatif du versement unique ; H : message `APP_USE_NOT_ALLOWED` et
+  écran des actions du grand livre de l'app, dont le serveur reste à H) et ceux jamais rattachés : fiches modifiables
+  (prestataire, organisateur, commerçant, participation, point de vente), règles de redevance de la plateforme,
+  correspondances comptables, lots de bracelets (codes de rattachement, rattrapage du préchargement), modèles de
+  téléphone modifiables, travaux de clé, résultat de l'import de journal, lectures de détail, fusion des écrans en
+  double (accueils, réglages à trois niveaux), sortie de liste noire, carte PDF, puis revérification de tous les
+  scénarios de l'audit (Playwright, accessibilité AA sur tous les écrans). À trancher au specify : Q-C, Q-E, Q-F, Q-G,
+  champs et approbation des règles de redevance, format des montants. Détail : `PROMPTS-A-ENVOYER.md`, « Mission AU ».
 
 ### 2.11 Sécurité et données personnelles (§13)
 - **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K, spécifiée le 12/12/2026) : festivaliers
@@ -745,7 +786,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier
-  à affichage unique, attendu par l'écran ORG-12 de la 14f ;
+  à affichage unique, attendu par l'écran ORG-12 de la 14f ; **gestion des utilisateurs selon « qui gère qui »** (§2.10,
+  ajoutée par le porteur le 13/12/2026) ;
 - F. Versements préparés, validés par celui qui paie, et compensation entre détenteurs ; **rapprochement de la redevance de la
   plateforme** (lignes `royalty_line` de la 14i, payées hors système, avec le versement `payout` au bénéficiaire
   `PLATFORM` : risque de double paiement, OP-N292, ADR-328) ; **calendrier des versements** (ADR-295 §5 : fin + délai

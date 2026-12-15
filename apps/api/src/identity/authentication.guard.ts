@@ -6,6 +6,7 @@
 import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { TenantTx } from '../db/tenant-tx';
+import type { DeviceContext, DeviceRequest } from '../device-identity/device-identity.port';
 import { ProblemException } from '../errors/problem';
 import {
   IDENTITY_VERIFIER,
@@ -15,7 +16,18 @@ import {
 } from './oidc-verifier';
 import type { Assignment, Principal, PrincipalRequest, Role, ScopeType } from './principal';
 import { IS_PUBLIC } from './public.decorator';
-import { STAFF_AUTHORIZATION_HEADER, STAFF_TOKEN_ROUTE } from './staff-token.decorator';
+import {
+  STAFF_AUTHORIZATION_HEADER,
+  STAFF_TOKEN_ROUTE,
+  type StaffBindingRequest,
+} from './staff-token.decorator';
+
+interface IdentifiedStaff {
+  user_id: string;
+  operator_id: string | null;
+  status: string;
+  assignments: Array<{ role: string; scope_type: string; scope_id: string | null }>;
+}
 
 const BEARER = /^Bearer\s+(\S+)\s*$/i;
 
@@ -38,8 +50,68 @@ export class AuthenticationGuard implements CanActivate {
       throw new ProblemException('UNAUTHENTICATED');
     if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets)) return true;
 
-    const source = staffRoute ? STAFF_AUTHORIZATION_HEADER : 'authorization';
-    req.principal = await this.authenticate(req.header(source));
+    if (staffRoute) return this.authenticateStaff(req);
+    req.principal = await this.authenticate(req.header('authorization'));
+    return true;
+  }
+
+  /**
+   * Route de guichet (E10, ADR-361) : jeton de SESSION du royaume `cashless-terminal` (émetteur ET clés de ce royaume,
+   * jamais un jeton du royaume `cashless`), personne retrouvée par son compte miroir, puis liaison au terminal
+   * appelant relue en base (`staff_session_check`). `req.principal` n'est posé qu'après cette liaison.
+   */
+  private async authenticateStaff(req: PrincipalRequest): Promise<boolean> {
+    const token = BEARER.exec(req.header(STAFF_AUTHORIZATION_HEADER) ?? '')?.[1];
+    if (!token) throw new ProblemException('UNAUTHENTICATED');
+    let verified: VerifiedToken;
+    try {
+      verified = await this.verifier.verifyStaffSession(token);
+    } catch (error) {
+      if (error instanceof IdentityError && error.kind === 'UNAVAILABLE')
+        throw new ProblemException('SERVICE_UNAVAILABLE');
+      throw new ProblemException('UNAUTHENTICATED');
+    }
+    const jti = verified.tokenId;
+    if (!jti) throw new ProblemException('UNAUTHENTICATED');
+    const person = await this.tx.withoutTenant(async (client) => {
+      const { rows } = await client.query<IdentifiedStaff>(
+        'SELECT user_id, operator_id, status, assignments FROM identify_staff_mirror($1, $2)',
+        [verified.issuer, verified.subject],
+      );
+      return rows[0] ?? null;
+    });
+    if (!person || person.status !== 'ACTIVE' || person.operator_id === null)
+      throw new ProblemException('UNAUTHENTICATED');
+    const operatorId = person.operator_id;
+    const principal: Principal = {
+      userId: person.user_id,
+      operatorId,
+      assignments: person.assignments.map(
+        (a): Assignment => ({
+          role: a.role as Role,
+          scopeType: a.scope_type as ScopeType,
+          scopeId: a.scope_id,
+        }),
+      ),
+      issuer: verified.issuer,
+      subject: verified.subject,
+    };
+    const bind = async (device: DeviceContext): Promise<void> => {
+      if (device.operatorId !== operatorId) throw new ProblemException('UNAUTHENTICATED');
+      const user = await this.tx.run(operatorId, async (client) => {
+        const { rows } = await client.query<{ user_id: string | null }>(
+          'SELECT staff_session_check($1, $2) AS user_id',
+          [jti, device.deviceId],
+        );
+        return rows[0]?.user_id ?? null;
+      });
+      // Session absente, révoquée, expirée ou d'un autre terminal : même 401 que pour un jeton invalide.
+      if (user !== principal.userId) throw new ProblemException('UNAUTHENTICATED');
+      req.principal = principal;
+    };
+    const device = (req as DeviceRequest).device;
+    if (device) await bind(device);
+    else (req as StaffBindingRequest).staffSessionBinding = bind;
     return true;
   }
 

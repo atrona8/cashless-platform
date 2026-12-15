@@ -12,7 +12,9 @@
 // Les PIN (6 chiffres exactement) sont tirés au hasard et propres à la suite ; pour qu'un PIN n'ait aucune chance
 // de coïncider avec un chiffre d'une autre ligne (microsecondes d'une date, numéro), le tirage écarte tout PIN
 // déjà lisible dans la base avant le parcours, et la recherche d'un PIN exige qu'il ne soit ni précédé ni suivi
-// d'un chiffre ni précédé d'un point. Écritures directes en base : amorçage seulement (jeu d'essai commun).
+// d'un chiffre ni précédé d'un point. Mission E (ADR-307) : les PIN des vendeurs sont tirés par le serveur et rendus
+// une seule fois, dans la réponse qui les émet (seule réponse où leur présence est admise) ; un PIN tiré déjà lisible
+// en base est remplacé par un nouveau tirage. Les PIN faux restent tirés par le test. Écritures directes en base : amorçage seulement (jeu d'essai commun).
 import 'reflect-metadata';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
@@ -37,6 +39,8 @@ interface Secret {
   forms: string[];
   /** PIN : recherche par expression régulière (voir l'en-tête), à la place des formes littérales. */
   pin?: string;
+  /** Étape dont la réponse rend légitimement ce secret, une seule fois (PIN tiré par le serveur, mission E). */
+  issuedIn?: string;
 }
 
 describe('NFR-002, NFR-008, SC-003 : aucun PIN, jeton ni secret en clair après le parcours', () => {
@@ -52,7 +56,8 @@ describe('NFR-002, NFR-008, SC-003 : aucun PIN, jeton ni secret en clair après 
     responses.push({ step, res });
     return res;
   };
-  const pinSecret = (label: string, pin: string) => secrets.push({ label, forms: [hex(pin)], pin });
+  const pinSecret = (label: string, pin: string, issuedIn?: string) =>
+    secrets.push({ label, forms: [hex(pin)], pin, issuedIn });
   const tokenSecret = (label: string, token: string) =>
     secrets.push({ label, forms: [token, hex(token)] });
 
@@ -104,55 +109,65 @@ describe('NFR-002, NFR-008, SC-003 : aucun PIN, jeton ni secret en clair après 
       }),
     );
     const admin = asPerson(server, merchantAdmin.token);
+    /**
+     * PIN tiré par le serveur (mission E, ADR-307 : jamais tapé par l'administrateur). S'il apparaît déjà en base comme
+     * nombre isolé (hasard d'un identifiant), le balayage ne prouverait rien : on en fait tirer un autre.
+     */
+    async function freshDrawn(vendorId: string, pin: string): Promise<string> {
+      expect(pin).toMatch(/^[0-9]{6}$/);
+      for (;;) {
+        const hits = await ownerRows<{ n: number }>(pinCountSql(), [pin, pin]);
+        if (hits[0]!.n === 0) return pin;
+        const again = await admin.post(`/vendors/${vendorId}/pin`, {});
+        expect(again.status).toBe(200);
+        pin = String(again.body.pin);
+      }
+    }
 
-    // Vendeurs créés par la route (PIN d'origine), puis PIN changé par la route.
-    const pin1 = await freshPin();
-    const pin2 = await freshPin();
+    // Vendeur créé par la route (PIN d'origine tiré par le serveur), puis PIN changé par la route.
     const wrong = await freshPin();
     const wrong2 = await freshPin();
     const created = note(
       'création du vendeur',
       await admin.post(`/merchants/${pw.pos.merchantId}/vendors`, {
         display_name: 'Vendeur des secrets',
-        pin: pin1,
       }),
     );
     expect(created.status).toBe(201);
     const vendorId = String(created.body.vendor_id);
     myVendors.push(vendorId);
-    pinSecret('PIN d’origine', pin1);
+    const pin1 = await freshDrawn(vendorId, String(created.body.pin));
+    pinSecret('PIN d’origine', pin1, 'création du vendeur');
     pinSecret('PIN faux 1', wrong);
     pinSecret('PIN faux 2', wrong2);
-    const changed = note(
-      'changement de PIN',
-      await admin.post(`/vendors/${vendorId}/pin`, { pin: pin2 }),
-    );
+    const changed = note('changement de PIN', await admin.post(`/vendors/${vendorId}/pin`, {}));
     expect(changed.status).toBe(200);
-    pinSecret('PIN changé', pin2);
-    // Création rejouée avec la même clé : le PIN est dans le corps et dans l'empreinte d'idempotence.
+    const pin2 = await freshDrawn(vendorId, String(changed.body.pin));
+    pinSecret('PIN changé', pin2, 'changement de PIN');
+    // Création rejouée avec la même clé : la réponse est transitoire (E3), jamais conservée ni rejouée.
     const key = randomUUID();
-    const pin3 = await freshPin();
-    pinSecret('PIN d’une création rejouée', pin3);
     const first = await admin.post(
       `/merchants/${pw.pos.merchantId}/vendors`,
-      { display_name: 'Vendeur rejoué', pin: pin3 },
+      { display_name: 'Vendeur rejoué' },
       { key },
     );
     expect(first.status).toBe(201);
     myVendors.push(String(first.body.vendor_id));
+    const pin3 = await freshDrawn(String(first.body.vendor_id), String(first.body.pin));
+    pinSecret('PIN d’une création rejouée', pin3);
     note(
       'création rejouée',
       await admin.post(
         `/merchants/${pw.pos.merchantId}/vendors`,
-        { display_name: 'Vendeur rejoué', pin: pin3 },
+        { display_name: 'Vendeur rejoué' },
         { key },
       ),
     );
     note(
-      'création : même clé, autre PIN',
+      'création : même clé, autre corps',
       await admin.post(
         `/merchants/${pw.pos.merchantId}/vendors`,
-        { display_name: 'Vendeur rejoué', pin: wrong2 },
+        { display_name: 'Vendeur rejoué, autre nom' },
         { key },
       ),
     );
@@ -344,8 +359,10 @@ describe('NFR-002, NFR-008, SC-003 : aucun PIN, jeton ni secret en clair après 
   it('réponses, y compris d’erreur : aucun PIN, jeton ni secret hors de la création du jeton', () => {
     const leaks = responses.flatMap(({ step, res }) =>
       secrets
-        // Un jeton de QR est rendu UNE fois, dans la réponse de sa création (et nulle part ailleurs).
+        // Un jeton de QR est rendu UNE fois, dans la réponse de sa création (et nulle part ailleurs) ; un PIN tiré par
+        // le serveur, dans la seule réponse qui l'a émis.
         .filter((s) => !(s.label.startsWith('jeton') && /création/.test(step)))
+        .filter((s) => s.issuedIn !== step)
         .filter((s) => inText(s, res.text))
         .map((s) => `${step} : ${s.label}`),
     );

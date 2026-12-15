@@ -7,5 +7,32 @@
     "control": "liste",
     "source": "listOperators",
     "justification": null
+  },
+  {
+    "screen": "staff (filtres locaux de la liste Utilisateurs)",
+    "file": "src/features/staff/staff-screen.tsx",
+    "field": "staff-filter-managed",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:GESTION",
+    "justification": null
+  },
+  {
+    "screen": "staff (filtres locaux de la liste Utilisateurs)",
+    "file": "src/features/staff/staff-screen.tsx",
+    "field": "staff-filter-role",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:ROLES_DE_LA_PAGE",
+    "justification": null
+  },
+  {
+    "screen": "staff (filtres locaux de la liste Utilisateurs)",
+    "file": "src/features/staff/staff-screen.tsx",
+    "field": "staff-filter-status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "local:ETATS",
+    "justification": null
   }
 ]

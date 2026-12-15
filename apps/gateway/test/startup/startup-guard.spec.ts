@@ -395,6 +395,8 @@ describe('registre des règles de production des lots suivants', () => {
         databaseUrl: 'postgres://u@h/d',
         centralUrl: null,
         identityJwksUrl: null,
+        terminalIdentityIssuer: null,
+        terminalIdentityJwksUrl: null,
       } as never,
       env: {},
     });

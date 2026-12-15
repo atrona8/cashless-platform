@@ -60,8 +60,9 @@ export async function createMiniFixture(): Promise<MiniFixture> {
       [f.operatorId],
     );
     await q(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-         ($1, 'ORGANIZER', $3, 'Organisateur (moteur)', 'SN'), ($2, 'MERCHANT', $3, 'Food truck (moteur)', 'SN')`,
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+         ($1, 'ORGANIZER', $3, 'Organisateur (moteur)', 'SN', NULL),
+         ($2, 'MERCHANT', $3, 'Food truck (moteur)', 'SN', $1)`,
       [f.organizerId, f.merchantId, f.operatorId],
     );
     await q(

@@ -83,10 +83,11 @@ describe('processus maintenance : purges des terminaux sous cashless_maint', () 
           'device-purge',
           'closing-reminders', // mission 14m (WP05) : rappels de clôture
           'profile-purge', // mission K (WP09) : purge des profils échus
+          'staff-mirror-reconcile', // mission E (WP05) : rapprochement des miroirs du personnel
         ].sort(),
       );
       const lines = await workers.describe();
-      expect(lines).toHaveLength(13);
+      expect(lines).toHaveLength(14);
       expect(lines.filter((l) => /device-purge|nonces expirés/.test(l))).toHaveLength(1);
       expect(await present(stale)).toBe(1);
     } finally {
