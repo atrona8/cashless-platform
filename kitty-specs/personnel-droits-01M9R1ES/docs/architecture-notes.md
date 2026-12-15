@@ -1,6 +1,6 @@
 # Notes d'architecture : mission personnel-droits-01M9R1ES
 
-> État : **livrée, 14 lots approuvés le 15/12/2026** (acceptée le 15/12/2026 (`b7882bffb`) et consolidée sur `feat/personnel-droits` (squash `67e7c81b1`), non mergée dans `main`) ; recalé sur le code le 15/12/2026. Aucun diagramme dans ce fichier (routage : prose et tableau seuls).
+> État : **livrée, 14 lots approuvés le 15/12/2026** (acceptée le 15/12/2026 (`b7882bffb`) et consolidée sur `feat/personnel-droits` (squash `67e7c81b1`), dans `main` par la PR #70 le 15/12/2026 (`8a858bedd`)) ; recalé sur le code le 15/12/2026. Aucun diagramme dans ce fichier (routage : prose et tableau seuls).
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission (livrés)
 

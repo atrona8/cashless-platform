@@ -1,6 +1,6 @@
 # Séquences : mission personnel-droits-01M9R1ES
 
-> État : **livrée, 14 lots approuvés le 15/12/2026** (acceptée le 15/12/2026 (`b7882bffb`) et consolidée sur `feat/personnel-droits` (squash `67e7c81b1`), non mergée dans `main`). Deux diagrammes `/illustre`, police sans empattement, bandeau « Livré, relu le 15/12/2026 », régénérés par [`diagrams/generate.py`](diagrams/generate.py) et relus en image. Sources dans [`diagrams/`](diagrams/).
+> État : **livrée, 14 lots approuvés le 15/12/2026** (acceptée le 15/12/2026 (`b7882bffb`) et consolidée sur `feat/personnel-droits` (squash `67e7c81b1`), dans `main` par la PR #70 le 15/12/2026 (`8a858bedd`)). Deux diagrammes `/illustre`, police sans empattement, bandeau « Livré, relu le 15/12/2026 », régénérés par [`diagrams/generate.py`](diagrams/generate.py) et relus en image. Sources dans [`diagrams/`](diagrams/).
 
 ## Flux internes propres à cette mission
 
