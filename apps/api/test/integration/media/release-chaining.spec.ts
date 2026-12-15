@@ -53,16 +53,15 @@ describe('guichet de retour enchaîné', () => {
     } = {},
   ) => {
     const dev = options.device ?? device;
+    const person = options.person === undefined ? w.cashierA : options.person;
+    // Jeton obtenu AVANT de créer la requête : supertest démarre le serveur à la création et le ferme à la fin de
+    // chaque requête ; une attente entre les deux laisse un appel simultané fermer le serveur commun (`address` nul).
+    const staffToken = person ? await w.idp.staffToken(person, dev.deviceId) : null;
     let req = request(app.getHttpServer())
       .post(pathOf(m))
       .set(dev.headers)
       .set('Idempotency-Key', options.key ?? randomUUID());
-    const person = options.person === undefined ? w.cashierA : options.person;
-    if (person)
-      req = req.set(
-        'X-Staff-Authorization',
-        `Bearer ${await w.idp.staffToken(person, dev.deviceId)}`,
-      );
+    if (staffToken) req = req.set('X-Staff-Authorization', `Bearer ${staffToken}`);
     if (options.token) req = req.set('X-Approval-Token', options.token);
     if (options.language) req = req.set('Accept-Language', options.language);
     return req.send(body);
