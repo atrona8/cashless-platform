@@ -626,9 +626,10 @@ describe('architecture', () => {
       'identity/cashier-access/activate.service.ts',
       // Mission E (WP08) : PIN du caissier transmis au royaume des terminaux (session), jamais écrit ni journalisé.
       'identity/staff-session/staff-session.service.ts',
+      // Mission E (WP09) : l'activation lit `pin` du corps et le confie au processus `vendor-pin`.
+      'vendors/vendor-activation.service.ts',
       'vendors/vendor-pin.client.ts',
       'vendors/vendor-sessions.service.ts',
-      'vendors/vendors.controller.ts',
       'vendors/vendors.dto.ts',
     ]);
   });

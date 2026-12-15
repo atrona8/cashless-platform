@@ -24,6 +24,7 @@ import {
   type HttpsTestApp,
 } from '../../support/app';
 import { withOwner } from '../../support/db';
+import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
 import { TestTerminal } from '../../support/test-terminal';
 import { seedPos, seedVendor, type SeededPos } from './vendor-fixtures';
@@ -33,10 +34,8 @@ jest.setTimeout(180_000);
 // PIN reconnaissables (aucun ne figure dans une valeur fixe du code ni d'un test voisin).
 const OPEN_PIN = '418263';
 const REFUSED_PIN = '905174';
-const CREATED_PIN = '630852';
-const CHANGED_PIN = '274619';
 const CRASH_PIN = '857031';
-const ALL_PINS = [OPEN_PIN, REFUSED_PIN, CREATED_PIN, CHANGED_PIN, CRASH_PIN];
+const ALL_PINS = [OPEN_PIN, REFUSED_PIN, CRASH_PIN];
 
 describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () => {
   let w: MediaWorld;
@@ -48,6 +47,8 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
   let pinDigester: VendorPinDigester;
   let digester: VendorPinDigester;
   let posA: SeededPos;
+  // Mission E : l'OPERATOR_ADMIN n'écrit plus les vendeurs ; création et réinitialisation par le MERCHANT_ADMIN.
+  let merchantAdmin: TestPerson;
 
   const enrolled = async (): Promise<TestTerminal> => {
     const t = await withOwner((db) =>
@@ -84,7 +85,7 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
   const admin = (path: string, body: unknown) =>
     request(backOffice.getHttpServer())
       .post(`/v1${path}`)
-      .set('Authorization', `Bearer ${w.operatorAdminA.token}`)
+      .set('Authorization', `Bearer ${merchantAdmin.token}`)
       .set('Idempotency-Key', randomUUID())
       .send(body as object);
 
@@ -125,6 +126,12 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
     w = await createMediaWorld();
     posA = await withOwner((db) =>
       seedPos(db, { operatorId: w.ops.a, eventId: w.ids.eventA, name: 'Commerçant bornes' }),
+    );
+    merchantAdmin = await withOwner((db) =>
+      w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        roles: [{ role: 'MERCHANT_ADMIN', scopeType: 'MERCHANT', scopeId: posA.merchantId }],
+      }),
     );
     pin = await startVendorPinServer();
     pinDigester = pin.app.get(VendorPinDigester, { strict: false });
@@ -225,6 +232,7 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
     it('ouverture réussie, refusée, plantée, création et changement de PIN : le PIN n’est ni en base ni dans un journal', async () => {
       const logs = captureLogs();
       let displayName = '';
+      const drawn: string[] = [];
       let openedDevice = '';
       try {
         const t = await enrolled();
@@ -244,17 +252,15 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
         } finally {
           spy.mockRestore();
         }
-        // Création de vendeur (corps portant le PIN, empreinte du processus) puis changement de PIN.
+        // Création de vendeur (PIN tiré par le serveur, rendu une fois, empreinte du processus) puis réinitialisation.
         const created = await admin(`/merchants/${posA.merchantId}/vendors`, {
           display_name: 'Vendeur créé',
-          pin: CREATED_PIN,
         });
         expect(created.status).toBe(201);
-        const changed = await admin(`/vendors/${created.body.vendor_id as string}/pin`, {
-          pin: CHANGED_PIN,
-        });
+        const changed = await admin(`/vendors/${created.body.vendor_id as string}/pin`, {});
         expect(changed.status).toBe(200);
-        // Corps de la création et du changement : jamais le PIN rendu au client.
+        // Les PIN tirés ne vivent que dans la réponse transitoire : ni en base ni dans un journal.
+        drawn.push(created.body.pin as string, changed.body.pin as string);
         expect(created.text + changed.text).not.toMatch(new RegExp(ALL_PINS.join('|')));
       } finally {
         logs.restore();
@@ -264,13 +270,14 @@ describe('Bornes des écarts de la mission 11a (OP-N151, OP-N158, OP-N159)', () 
       expect(captured).toContain('/v1/vendor-sessions');
       expect(captured).toContain('INTERNAL_ERROR');
       expect(captured).toContain('/v1/internal/vendor-pin/open');
-      for (const p of ALL_PINS) expect([p, captured.includes(p)]).toEqual([p, false]);
+      for (const p of [...ALL_PINS, ...drawn])
+        expect([p, captured.includes(p)]).toEqual([p, false]);
 
       // Témoin : la recherche en base atteint bien les données (nom du vendeur, motif du PIN absent).
       expect(await findInDatabase([displayName])).toContain('public.vendor.display_name');
       expect((await sessionsOf(openedDevice)).length).toBeGreaterThan(0);
       // Aucune table texte, json ou jsonb ne contient un PIN (audit_log, api_idempotency, …).
-      expect(await findInDatabase(ALL_PINS)).toEqual([]);
+      expect(await findInDatabase([...ALL_PINS, ...drawn])).toEqual([]);
     });
   });
 

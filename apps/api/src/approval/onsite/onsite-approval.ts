@@ -208,6 +208,7 @@ export const RequiresOnsiteApproval = (options: OnsiteApprovalOptions): MethodDe
 /** Appelant enregistré avec la consommation : une personne, ou un terminal et sa session de vendeur. */
 export type ApprovalCaller =
   | { userId: string }
+  // Session nulle : `unlockVendor` et `unlockCashier` seulement (ADR-367) ; la base refuse toute autre opération.
   | { deviceId: string; vendorSessionId: string | null; targetId: string };
 
 /**
