@@ -3105,5 +3105,94 @@
       "Cinq langues sans clé manquante (NFR-006)"
     ],
     "source": "kitty-specs/personnel-droits-01M9R1ES/spec.md"
+  },
+  {
+    "mission": "corrections-audit-01M9XGQ7",
+    "titre_cas_usage": "Corrections issues de l'audit UI/UX du back-office",
+    "statut": "planifiée (plan finalisé le 15/12/2026, non implémentée)",
+    "user_stories": [
+      {
+        "titre": "Chaque administrateur invite et retire ses administrateurs",
+        "detail": "Depuis la fiche du prestataire, de l'organisateur ou du commerçant, l'administrateur invite par lien envoyé par e-mail, renvoie une invitation expirée et retire avec une confirmation ; le dernier administrateur est signalé."
+      },
+      {
+        "titre": "Le menu mène à chaque tâche en deux clics",
+        "detail": "Mêmes 7 thèmes dans le même ordre pour tous les rôles, un accueil par rôle, un seul endroit par réglage ; aucune route sans entrée."
+      },
+      {
+        "titre": "Les réglages et fiches se modifient là où on les lit",
+        "detail": "Plafond et politique hors ligne, redevance, modèles de téléphone, correspondances comptables, travaux de clé, lots de bracelets, fiches et catalogue modifiables au rôle du contrat."
+      },
+      {
+        "titre": "La clôture et le terrain montrent ce qui manque",
+        "detail": "Terminaux à remonter avant le règlement, résultat d'un import de journal, justificatif du versement unique, détails ouverts depuis les listes."
+      },
+      {
+        "titre": "L'organisateur voit les vendeurs de ses commerçants internes",
+        "detail": "Liste et fiche des vendeurs, rien au-delà de ses commerçants internes (404 sinon)."
+      },
+      {
+        "titre": "Les comptes du personnel restent cohérents malgré une panne du serveur d'identité",
+        "detail": "Compte miroir orphelin retrouvé, réactivation rattrapée, changement de PIN cohérent après une coupure."
+      },
+      {
+        "titre": "Tous les scénarios de l'audit passent",
+        "detail": "CU-01 à CU-31 joués de bout en bout avec deux comptes par rôle ; accessibilité AA sur tous les écrans ; rapport d'audit mis à jour."
+      }
+    ],
+    "entites_cles": [
+      "Écran",
+      "Invitation",
+      "Règle de redevance",
+      "Correspondance comptable",
+      "Lot de bracelets",
+      "Défaut UX-nnn"
+    ],
+    "resultat_mesurable": "31 scénarios de l'audit passent de bout en bout (aujourd'hui 5 bloqués, 24 non vérifiables) ; 0 route sans entrée ; chaque tâche fréquente en 2 clics ; 0 violation d'accessibilité grave ; chaque défaut UX-nnn levé ou rattaché à une mission",
+    "hypotheses": [
+      "Mission E dans main",
+      "SMTP de Keycloak configuré avant le premier événement ; envoi simulé en test",
+      "Écran du grand livre de l'app en lecture seule tant que la mission H n'a pas livré son serveur",
+      "Renumérotation de la PR #68 par table explicite"
+    ],
+    "contraintes": [
+      "Contrat stable : seul ajout, ORGANIZER_ADMIN dans les x-roles de listVendors et getVendor",
+      "Règles 1 à 4 de CLAUDE.md",
+      "Aucun faux en production",
+      "Fichiers générés jamais modifiés à la main",
+      "Maquette avant le code des écrans nouveaux",
+      "Q-C, Q-E, Q-G et format des montants hors code"
+    ],
+    "cas_limites": [
+      "Invitation déjà acceptée : 409",
+      "Dernier administrateur signalé ; dernier OPERATOR_ADMIN refusé par la base",
+      "Écriture concurrente d'une fiche : 409 puis relecture",
+      "Connexion perdue pendant une saisie : saisie gardée, écriture désactivée",
+      "Lot d'un événement clos en lecture seule",
+      "Réactivation par un PLATFORM_ADMIN d'un profil mixte refusée, même sans session de prestataire"
+    ],
+    "fonctionnel": [
+      "Reprise de la PR #68 alignée sur la mission E (FR-001)",
+      "Invitation, renvoi et retrait des administrateurs (FR-002, FR-003)",
+      "Menu en 7 thèmes, un accueil, un endroit par réglage, coque (FR-004 à FR-006)",
+      "Réglages hors ligne et clôture (FR-007, FR-008)",
+      "Justificatif, grand livre de l'app, APP_USE_NOT_ALLOWED (FR-009 à FR-011)",
+      "Fiches modifiables et catalogue (FR-012, FR-013)",
+      "Redevance, correspondances, lots, téléphones, clés, import de journal, détails (FR-014 à FR-020)",
+      "Lecture des vendeurs par l'organisateur (FR-021)",
+      "Suites de la revue de E (FR-022 à FR-025)",
+      "Décisions Q-C, Q-E, Q-G, carte et branche des maquettes (FR-026, FR-027)",
+      "Revérification de l'audit (FR-028)"
+    ],
+    "non_fonctionnel": [
+      "Tâche fréquente en 2 clics au plus (NFR-001)",
+      "0 violation axe-core grave ou critique, clavier, contraste AA (NFR-002)",
+      "0 clé manquante en cinq langues (NFR-003)",
+      "États vide, chargement, erreur, 409, lecture seule (NFR-004)",
+      "Cas d'isolement pour chaque opération servie (NFR-005)",
+      "Rattrapage en 2 passes (NFR-006)",
+      "Délai réseau garanti par un test (NFR-007)"
+    ],
+    "source": "kitty-specs/corrections-audit-01M9XGQ7/spec.md"
   }
 ]

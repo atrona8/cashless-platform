@@ -252,6 +252,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "corrections-audit-01M9XGQ7": {
+      "statut": "planifiée : plan finalisé le 15/12/2026 (plan d7b653bf3, artefacts 138826b4c), non implémentée ; ADR-377, ADR-378, OP-N348, OP-N349",
+      "verifie_le": "2026-12-15T19:37:40Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": false,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {
