@@ -36,5 +36,10 @@
   "operator.event": "Événement",
   "operator.empty": "Aucun événement.",
   "operator.pick": "Choisissez un événement pour voir ses droits et ses versements.",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "request.amountIn": "Montant ({unit})",
+  "method.BANK_TRANSFER": "Virement bancaire",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Espèces"
 }

@@ -22,5 +22,8 @@
   "config.setBy.OPERATOR_ADMIN": "Impostazione riservata all'amministratore del fornitore: sola lettura per lei.",
   "config.setBy.ORGANIZER_ADMIN": "Impostazione riservata all'amministratore dell'organizzatore: sola lettura per lei.",
   "config.setBy.PLATFORM_ADMIN": "Impostazione riservata all'amministratore della piattaforma: sola lettura per lei.",
-  "kyc.revocationOpen": "Revoca richiesta, in attesa di una seconda persona."
+  "kyc.revocationOpen": "Revoca richiesta, in attesa di una seconda persona.",
+  "party.ORGANIZER": "Organizzatore",
+  "party.OPERATOR": "Operatore",
+  "party.MERCHANT": "Esercente"
 }

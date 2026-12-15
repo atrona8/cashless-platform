@@ -146,8 +146,8 @@ describe('versements : rôle selon le bénéficiaire', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Bénéficiaire' }));
     const options = within(screen.getByRole('listbox')).getAllByRole('option');
     expect(options.map((o) => o.textContent)).toEqual([
-      expect.stringContaining('OPERATOR'),
-      expect.stringContaining('PLATFORM'),
+      expect.stringContaining('Prestataire'),
+      'Plateforme',
     ]);
   });
 

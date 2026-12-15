@@ -36,5 +36,10 @@
   "operator.event": "Evento",
   "operator.empty": "Nessun evento.",
   "operator.pick": "Scelga un evento per vedere i relativi diritti e pagamenti.",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "request.amountIn": "Importo ({unit})",
+  "method.BANK_TRANSFER": "Bonifico bancario",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Contanti"
 }

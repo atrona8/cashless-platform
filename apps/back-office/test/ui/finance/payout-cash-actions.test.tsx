@@ -78,7 +78,7 @@ describe('versements : actions', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     await userEvent.click(screen.getByRole('combobox', { name: 'Moyen' }));
-    await userEvent.click(await screen.findByRole('option', { name: 'CASH' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Espèces' }));
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer pour approbation' }));
     await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(1));
     const [op, params, body] = mockPost.mock.calls[0]!;

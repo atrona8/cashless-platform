@@ -36,5 +36,10 @@
   "operator.event": "Event",
   "operator.empty": "No event.",
   "operator.pick": "Pick an event to see its entitlements and payouts.",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "request.amountIn": "Amount ({unit})",
+  "method.BANK_TRANSFER": "Bank transfer",
+  "method.WAVE": "Wave",
+  "method.ORANGE_MONEY": "Orange Money",
+  "method.CASH": "Cash"
 }

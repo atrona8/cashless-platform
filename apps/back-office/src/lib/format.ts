@@ -36,6 +36,9 @@ export function formatUv(minor: number, locale: Locale): string {
   return withMinus(`${formatNumber(minor, 0, locale)}${NBSP}UV`);
 }
 
+/** Nom de la devise dans un libellé de saisie, comme `formatMoney` l'écrit. */
+export const currencyUnit = (currency: string): string => (currency === 'XOF' ? 'FCFA' : currency);
+
 /** Unités mineures du contrat ; décimales selon la devise ; XOF → « FCFA », négatif préfixé de U+2212. */
 export function formatMoney(minor: number, currency: string, locale: Locale): string {
   const digits = fractionDigits(currency, locale);

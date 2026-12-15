@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { bffGet } from '@/lib/api/bff-client';
 import type { BffOperationId, CursorPage } from '@/lib/api/types';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -87,4 +87,24 @@ export function useObjectName(type: ObjectType, id: string): string | undefined 
   if (!enabled || query.data === undefined) return undefined;
   const name = typeof query.data === 'string' ? query.data : query.data[id];
   return name ? name : undefined;
+}
+
+/** Noms de plusieurs objets (libellés d'une liste de choix) : mêmes droits et même mémoire que `useObjectName`. */
+export function useObjectNames(
+  items: readonly { type: Exclude<ObjectType, 'user'>; id: string }[],
+): (string | undefined)[] {
+  const { can, operatorId } = useStaff();
+  return useQueries({
+    queries: items.map(({ type, id }) => {
+      const operationId = NAME_SOURCES[type].operationId;
+      return {
+        queryKey: ['name', type, id],
+        queryFn: () => readName(type, id, operatorId),
+        enabled:
+          operationId !== null && can(operationId) && pathParams(type, id, operatorId) !== null,
+        staleTime: STALE_MS,
+        retry: false,
+      };
+    }),
+  }).map((q) => q.data || undefined);
 }
