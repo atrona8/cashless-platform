@@ -1264,10 +1264,13 @@ vendeurs et le catalogue : la mission les ajoute.
   Écarts acceptés en cours d'implémentation (14/12/2026, relecture 1 de WP03) : ADR-363 / OP-N337 (déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur), ADR-364 / OP-N338 (`staff_mirror_mark_synced`, `cashless_maint` seul). Puis ADR-365 / OP-N339 (`staff_mirror_subject`), ADR-366 / OP-N340 (code du caissier en personne seulement, `SMS`/`EMAIL` → `409`, envoi à distance à reprendre en WP14 ou mission W). Puis ADR-367 / OP-N341 (déblocage depuis un terminal sans session, `unlockVendor` et `unlockCashier` seulement), ADR-368 / OP-N342 (mode du PIN : `SELF_CHOSEN` si toutes les participations non closes du commerçant le demandent). Puis ADR-369 / OP-N343 (`staff_login_state`, lecture seule, `cashless_app` seul).
 - [x] /spec-kitty.tasks (13/12/2026, `f86e797df` ; 14 lots, 72 sous-tâches, 14 lanes ; DM du porteur `01M9RHY1R4K37NDP6RW866BXBG` : PIN du superviseur par le même parcours que le caissier ; arbitrages E9 à E14 dans `interfaces.md`)
 - [x] implémentation des 14 lots (15/12/2026, WP14 : clôture) : matrice SC-001, balayages d'isolement et `x-roles`, zéro secret, réauthentification, données de démonstration, SPECIFICATION §3.2 à §3.4, ADR-370 (réductions de droits, renforcement ; le numéro 363 annoncé au plan est pris par OP-N337) ; écarts à porter à la revue post-fusion : OP-N331, OP-N332, OP-N333, OP-N334, OP-N335, OP-N336, OP-N337, OP-N338, OP-N339, OP-N340, OP-N341, OP-N342, OP-N343, OP-N344 (réactivation par un `PLATFORM_ADMIN`, bornée, ADR-371 ; contrainte `MERCHANT ⇒ parent_id` posée, ADR-372)
-- [ ] spec-kitty next --agent claude --mission [slug réel : personnel-droits-…]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty consolidate --mission [slug réel]
+- [x] spec-kitty next --agent claude --mission personnel-droits-01M9R1ES (boucle CLI, 14 lots)
+- [x] /spec-kitty.review (15/12/2026 : 14/14 lots approuvés, relecteurs distincts)
+- [x] /spec-kitty.accept (15/12/2026, `b7882bffb`, après la batterie locale complète)
+- [x] spec-kitty consolidate (15/12/2026, squash `67e7c81b1`) ; dans `main` par la PR #70 (`8a858bedd`)
+- [x] revue post-fusion (15/12/2026, `kitty-specs/personnel-droits-01M9R1ES/mission-review-report.md`, PASS WITH NOTES, aucun CRITICAL ni HIGH)
+- [ ] relecture humaine des fichiers sensibles (liste dans le rapport de revue et la PR #70)
+- [ ] **Suites de la revue post-fusion** (à faire avant ou avec la mission AU) : DRIFT-1 resserrer `user_reactivate` pour un acteur de la plateforme sans session de prestataire + test pgTAP (renforcement, OP-N344) ; DRIFT-2 **décision du porteur** : ouvrir `listVendors`/`getVendor` à `ORGANIZER_ADMIN` (droit élargi, règle 1) ou consigner ; RISK-1 miroir orphelin (`staff-mirror.ts`, ligne écrite avant l'appel Keycloak, erreur SQL non avalée) ; RISK-2 rattrapage de la réactivation dans le royaume `cashless` ; RISK-3 test du délai réseau du royaume des terminaux ; RISK-4 coupure à 2 s après validation dans `vendor-pin`
 
 ---
 
