@@ -3013,7 +3013,7 @@
   {
     "mission": "personnel-droits-01M9R1ES",
     "titre_cas_usage": "Personnel et droits : « qui gère qui » et connexion du personnel",
-    "statut": "planifiée (plan finalisé le 13/12/2026, rien n'est codé)",
+    "statut": "relue (14 lots approuvés le 15/12/2026, lane n ; non acceptée, non consolidée, non mergée dans main)",
     "user_stories": [
       {
         "titre": "Organisateur gère son personnel",
@@ -3057,12 +3057,11 @@
       "Jeton d'approbation",
       "Ligne d'audit"
     ],
-    "resultat_mesurable": "100 % des cas interdits refusés et 100 % des cas autorisés réussis sur la matrice rôle administrateur × rôle visé × action ; 0 attribution hors règle après installation, chaque retrait audité ; un caissier neuf de la création à une session ouverte en moins de 2 minutes ; écran ORG-12 servi (6 écrans partiels sur 91) ; 0 secret (code, PIN, jeton) dans les journaux d'un parcours complet",
+    "resultat_mesurable": "100 % des cas interdits refusés et 100 % des cas autorisés réussis sur la matrice rôle administrateur × rôle visé × action ; 0 attribution hors règle après installation, chaque retrait audité ; un caissier neuf de la création à une session ouverte en moins de 2 minutes ; écran ORG-12 servi (85 écrans servis, 6 partiels sur 91) ; 0 secret (code, PIN, jeton) dans les journaux d'un parcours complet",
     "hypotheses": [
       "Keycloak sait vérifier un PIN pour une session de caissier et signer un jeton d'approbation, sinon option la plus étroite soumise au porteur",
-      "Le code d'activation du caissier est déjà émis par la 14m (resendCashierAccess, cashier_activation_code)",
+      "Le code d'activation du caissier est émis par la 14m (resendCashierAccess, cashier_activation_code) ; remis en personne seulement, SMS et e-mail refusés en 409 (ADR-366)",
       "Le processus vendor-pin reste le seul lecteur du secret des PIN de vendeur",
-      "Les envois par SMS et e-mail réutilisent les comptes d'envoi existants (ADR-287, ADR-288, mission W)",
       "La base de démonstration est rejouable : la migration de retrait y est vérifiée avant la fusion"
     ],
     "contraintes": [
@@ -3071,7 +3070,8 @@
       "Tout écart qui affaiblit la sécurité soumis au porteur avant d'être codé",
       "Aucun faux en production, prouvé par un test",
       "Migrations au premier numéro libre, SQLSTATE pris dans sqlstate-map.ts, droits par fonctions étroites",
-      "VENDOR et CUSTOMER non attribuables par grantRole ; PLATFORM_ADMIN seulement par la commande d'exploitation"
+      "VENDOR et CUSTOMER non attribuables par grantRole ; PLATFORM_ADMIN seulement par la commande d'exploitation",
+      "Quatorze écarts consignés (OP-N331 à OP-N344), dont déblocage depuis un terminal sans session (ADR-367) et réactivation par PLATFORM_ADMIN bornée aux OPERATOR_ADMIN (ADR-371)"
     ],
     "cas_limites": [
       "Personne ne gère ni ne désactive son propre compte",
@@ -3081,7 +3081,9 @@
       "Renvoyer l'accès annule le code précédent et retire le PIN",
       "Réponse hors périmètre identique que la personne existe ou non",
       "Hors ligne : une opération faite dans une session ouverte avant un retrait reste acceptée",
-      "Rôles retirés par la migration pendant un événement LIVE : accès perdu à la requête suivante"
+      "Rôles retirés par la migration pendant un événement LIVE : accès perdu à la requête suivante",
+      "Déblocage d'un vendeur depuis un terminal sans session, avec le jeton du superviseur lié à l'action, au corps et au terminal",
+      "Commerçant à plusieurs participations : mode du PIN le plus contrôlé (GENERATED sauf accord de toutes)"
     ],
     "fonctionnel": [
       "Règle « qui gère qui » appliquée à toutes les écritures du personnel (FR-001)",
@@ -3089,7 +3091,7 @@
       "Commerçants et vendeurs créés par l'organisateur ou le commerçant (FR-003)",
       "Liste et fiche par descendance avec mention géré ou lecture seule (FR-004, FR-005)",
       "Créer ou inviter, désactiver et réactiver, renvoyer l'accès (FR-006, FR-007, FR-009)",
-      "Retrait des rôles hors règle à l'installation (FR-008)",
+      "Retrait des rôles hors règle à l'installation, migrations 0128 à 0131 (FR-008)",
       "Activation du caissier, PIN des vendeurs, règles du PIN, session du caissier (FR-010 à FR-013)",
       "Blocage, déblocage, jeton d'approbation (FR-014, FR-015)",
       "Écran ORG-12 complet, réauthentification récente, écrans Utilisateurs en cinq langues (FR-016 à FR-018)"

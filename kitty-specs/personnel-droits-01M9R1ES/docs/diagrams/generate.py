@@ -1,4 +1,4 @@
-# Diagrammes de la mission E (personnel-droits), plan du 13/12/2026, rien n'est codé (rendu du skill /illustre, police sans-serif).
+# Diagrammes de la mission E (personnel-droits), plan du 13/12/2026, recalés sur le code livré le 15/12/2026 (addendum post-review) (rendu du skill /illustre, police sans-serif).
 # Usage : python3 generate.py <dossier de sortie> <render_excalidraw.py>
 import json, sys, os, importlib.util
 OUT = sys.argv[1]; RENDER = sys.argv[2]
@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Livré, relu le 15/12/2026','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Livré, relu le 15/12/2026','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -97,7 +97,7 @@ u=[x[0] for x in U]
 files.append(usecase('usecase-qui-gere-qui','Qui gère qui, et connexion du personnel','Chaque administrateur agit sur son niveau direct et lit seulement le reste de sa descendance ; le personnel se connecte au guichet par PIN',
  [A1,A2,A3,A4,A5],U,
  [(A1,u[0]),(A2,u[0]),(A2,u[1]),(A3,u[2]),(A3,u[3]),(A4,u[3]),(A1,u[4]),(A2,u[4]),(A3,u[4]),(A2,u[5]),(A3,u[5]),(A4,u[5]),(A5,u[6]),(A5,u[7])],
- note="Mission E, plan du 13/12/2026 (ADR-358 à ADR-362) : rien n'est codé. Hors niveau direct, une action rend 403 sans dire si la personne existe.\nSeul le superviseur valide sur place (OP-N336). Un gestionnaire partiel ne peut pas désactiver un compte qui a d'autres rôles (USER_HAS_OTHER_MANAGERS)."))
+ note="Mission E livrée (ADR-358 à ADR-372). Hors niveau direct, une action rend 403 sans dire si la personne existe.\nSeul le superviseur valide sur place (OP-N336). Un gestionnaire partiel ne peut pas désactiver un compte qui a d'autres rôles.\nUn admin plateforme réactive un OPERATOR_ADMIN seul (ADR-371)."))
 files.append(sequence('sequence-session-caissier','Session du caissier au guichet (createStaffSession)','Le PIN est compté en base avant tout appel à Keycloak ; la session est liée au terminal en base',
  [P('t','Terminal (guichet)','data'),P('a','API centrale','primary'),P('d','Base'),P('k','Keycloak (terminal)','second')],
  [('t','a','createStaffSession : caissier et PIN'),
@@ -109,7 +109,7 @@ files.append(sequence('sequence-session-caissier','Session du caissier au guiche
   ('a','t','201 : jeton pour X-Staff-Authorization','ret'),
   ('a','t','401 STAFF_PIN_INVALID, même corps pour toute cause','bad'),
   ('d','d','5e PIN faux : blocage 15 min sur tous les terminaux','self')],
- note="Plan du 13/12/2026 (ADR-360, ADR-361 ; OP-N333, OP-N334), non implémenté. Le jeton n'est accepté que du terminal de sa ligne staff_session, par l'API et par la passerelle (edge_staff_session).\nL'échec garde l'essai compté ; le déblocage par unlockCashier ne touche pas au PIN. Le PIN n'est jamais journalisé."))
+ note="Livré (ADR-360, ADR-361 ; OP-N333, OP-N334). Le jeton n'est accepté que du terminal de sa ligne staff_session, par l'API et par la passerelle (edge_staff_session).\nL'échec garde l'essai compté ; le déblocage par unlockCashier ne touche pas au PIN. Le PIN n'est jamais journalisé."))
 files.append(sequence('sequence-jeton-approbation','Jeton d\'approbation et déblocage sur place','Le superviseur valide sur le terminal d\'un autre ; le jeton sert une fois, pour une action précise',
  [P('t','Terminal','data'),P('a','API centrale','primary'),P('d','Base'),P('k','Keycloak (terminal)','second')],
  [('t','a','createApprovalToken : superviseur, PIN, opération, act_hash'),
@@ -118,9 +118,9 @@ files.append(sequence('sequence-jeton-approbation','Jeton d\'approbation et déb
   ('k','a','Jeton de 5 min (jti)','ret'),
   ('a','d','approval_token_grant_create (jti, act, act_hash)'),
   ('a','t','201 : approval_token','ret'),
-  ('t','a','unlockCashier avec X-Approval-Token'),
-  ('a','d','approval_token_grant_check puis insert approval_token_use'),
+  ('t','a','unlockCashier avec X-Approval-Token (terminal sans session)'),
+  ('a','d','approval_token_grant_check (action, corps, terminal) puis approval_token_use'),
   ('a','t','204 : blocage levé, PIN intact, audit','ret'),
   ('a','t','403 APPROVAL_INVALID : rejoué, autre action, même personne','bad')],
- note="Plan du 13/12/2026 (ADR-362, OP-N335, OP-N336), non implémenté. Le jeton Keycloak ne porte pas la liaison à l'action : elle est en base (approval_token_grant).\nOpérations admises, liste fermée : releaseMedia, reversePayment, unlockVendor, unlockCashier ; les opérations qui utilisent déjà le jeton passent au nouveau mode sans période mixte."))
+ note="Livré (ADR-362, ADR-367 ; OP-N335, OP-N336, OP-N341). Le jeton Keycloak ne porte pas la liaison à l'action : elle est en base (approval_token_grant).\nOpérations admises, liste fermée : releaseMedia, reversePayment, unlockVendor, unlockCashier ; les opérations qui utilisent déjà le jeton passent au nouveau mode sans période mixte."))
 for f in files: print(r.render(f))

@@ -29,7 +29,7 @@
 <rect x="943.3333333333333" y="913.288888888889" width="550" height="56" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Session du caissier au guichet (createStaffSession)</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le PIN est compté en base avant tout appel à Keycloak ; la session est liée au terminal en base</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Livré, relu le 15/12/2026</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal (guichet)</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
@@ -52,7 +52,7 @@
 <text x="34.0" y="865.2277777777778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
 <text x="1218.3333333333333" y="945.563888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">5e PIN faux : blocage 15 min sur tous les terminaux</text>
 <text x="34.0" y="946.338888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
-<text x="60" y="1023.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 13/12/2026 (ADR-360, ADR-361 ; OP-N333, OP-N334), non implémenté. Le jeton n&#x27;est accepté que du terminal de sa ligne staff_session, par l&#x27;API et par la passerelle (edge_staff_session).</text>
+<text x="60" y="1023.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Livré (ADR-360, ADR-361 ; OP-N333, OP-N334). Le jeton n&#x27;est accepté que du terminal de sa ligne staff_session, par l&#x27;API et par la passerelle (edge_staff_session).</text>
 <text x="60" y="1048.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">L&#x27;échec garde l&#x27;essai compté ; le déblocage par unlockCashier ne touche pas au PIN. Le PIN n&#x27;est jamais journalisé.</text>
 </g>
 </svg>

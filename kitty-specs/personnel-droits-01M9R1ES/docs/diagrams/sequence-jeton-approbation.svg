@@ -23,16 +23,16 @@
 <polyline points="695.6666666666666,670.72 193.0,670.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,670.72 212.3068163615882,660.1726381507076 212.3068163615882,681.2673618492925" fill="#047857" stroke="#047857" stroke-width="1"/>
 <rect x="329.3333333333333" y="633.72" width="228.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="191.0,746.72 693.6666666666666,746.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="693.6666666666666,746.72 674.3598503050785,757.2673618492925 674.3598503050785,736.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
-<rect x="251.33333333333331" y="709.72" width="384.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="126.5333333333333" y="709.72" width="633.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="707.6666666666666,822.72 1210.3333333333333,822.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1210.3333333333333,822.72 1191.026516971745,833.2673618492925 1191.026516971745,812.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
-<rect x="653.5999999999999" y="785.72" width="612.8000000000001" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="554.8" y="785.72" width="810.4" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="695.6666666666666,898.72 193.0,898.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,898.72 212.3068163615882,888.1726381507076 212.3068163615882,909.2673618492925" fill="#047857" stroke="#047857" stroke-width="1"/>
 <rect x="240.9333333333333" y="861.72" width="404.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="695.6666666666666,974.72 193.0,974.72" fill="none" stroke="#DC2626" stroke-width="2"/><polygon points="193.0,974.72 212.3068163615882,964.1726381507076 212.3068163615882,985.2673618492925" fill="#DC2626" stroke="#DC2626" stroke-width="1"/>
 <rect x="131.7333333333333" y="937.72" width="623.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Jeton d&#x27;approbation et déblocage sur place</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le superviseur valide sur le terminal d&#x27;un autre ; le jeton sert une fois, pour une action précise</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Livré, relu le 15/12/2026</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
@@ -49,15 +49,15 @@
 <text x="34.0" y="597.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
 <text x="443.3333333333333" y="651.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">201 : approval_token</text>
 <text x="34.0" y="673.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
-<text x="443.3333333333333" y="727.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">unlockCashier avec X-Approval-Token</text>
+<text x="443.3333333333333" y="727.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">unlockCashier avec X-Approval-Token (terminal sans session)</text>
 <text x="34.0" y="749.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
-<text x="960.0" y="803.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">approval_token_grant_check puis insert approval_token_use</text>
+<text x="960.0" y="803.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">approval_token_grant_check (action, corps, terminal) puis approval_token_use</text>
 <text x="34.0" y="825.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
 <text x="443.3333333333333" y="879.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">204 : blocage levé, PIN intact, audit</text>
 <text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
 <text x="443.3333333333333" y="955.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">403 APPROVAL_INVALID : rejoué, autre action, même personne</text>
 <text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
-<text x="60" y="1053.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 13/12/2026 (ADR-362, OP-N335, OP-N336), non implémenté. Le jeton Keycloak ne porte pas la liaison à l&#x27;action : elle est en base (approval_token_grant).</text>
+<text x="60" y="1053.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Livré (ADR-362, ADR-367 ; OP-N335, OP-N336, OP-N341). Le jeton Keycloak ne porte pas la liaison à l&#x27;action : elle est en base (approval_token_grant).</text>
 <text x="60" y="1078.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Opérations admises, liste fermée : releaseMedia, reversePayment, unlockVendor, unlockCashier ; les opérations qui utilisent déjà le jeton passent au nouveau mode sans période mixte.</text>
 </g>
 </svg>

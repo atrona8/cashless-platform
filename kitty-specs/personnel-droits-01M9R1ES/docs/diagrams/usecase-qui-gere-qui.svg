@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1206" viewBox="0 0 1960 1206">
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1238" viewBox="0 0 1960 1238">
 <rect width="100%" height="100%" fill="#FFFFFF"/>
 <g transform="translate(20,50)">
 <rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
@@ -31,7 +31,7 @@
 <polyline points="448,908.0 1000,938.75" fill="none" stroke="#0052D6" stroke-width="2"/><polygon points="1000,938.75 980.1364234125741,948.2071837856448 981.3097180134096,927.1451148535743" fill="#0052D6" stroke="#0052D6" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Qui gère qui, et connexion du personnel</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Chaque administrateur agit sur son niveau direct et lit seulement le reste de sa descendance ; le personnel se connecte au guichet par PIN</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan finalisé, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Livré, relu le 15/12/2026</text>
 <text x="275.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Acteurs</text>
 <text x="1225.0" y="145.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0061FF" text-anchor="middle">Cas d&#x27;usage</text>
 <text x="275.0" y="256.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Admin plateforme</text>
@@ -47,7 +47,8 @@
 <text x="1225.0" y="738.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#374151" text-anchor="middle">Voir sa descendance en lecture</text>
 <text x="1225.0" y="841.2" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Ouvrir une session au guichet</text>
 <text x="1225.0" y="943.7" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F172A" text-anchor="middle">Valider une action sur place</text>
-<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Mission E, plan du 13/12/2026 (ADR-358 à ADR-362) : rien n&#x27;est codé. Hors niveau direct, une action rend 403 sans dire si la personne existe.</text>
-<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Seul le superviseur valide sur place (OP-N336). Un gestionnaire partiel ne peut pas désactiver un compte qui a d&#x27;autres rôles (USER_HAS_OTHER_MANAGERS).</text>
+<text x="60" y="1031.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Mission E livrée (ADR-358 à ADR-372). Hors niveau direct, une action rend 403 sans dire si la personne existe.</text>
+<text x="60" y="1063.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Seul le superviseur valide sur place (OP-N336). Un gestionnaire partiel ne peut pas désactiver un compte qui a d&#x27;autres rôles.</text>
+<text x="60" y="1095.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Un admin plateforme réactive un OPERATOR_ADMIN seul (ADR-371).</text>
 </g>
 </svg>

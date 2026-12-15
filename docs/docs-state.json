@@ -247,19 +247,19 @@
       "spec_index_a_jour": true
     },
     "personnel-droits-01M9R1ES": {
-      "statut": "plan finalisé le 13/12/2026 (plan 1d383a55b, artefacts 9bacb2e8f), non implémenté ; ADR-358 à ADR-362, OP-N331 à OP-N336",
-      "verifie_le": "2026-12-13T17:00:00Z",
+      "statut": "relue : 14 lots approuvés le 15/12/2026 (lane n), non acceptée, non consolidée, non mergée dans main ; ADR-358 à ADR-372, OP-N331 à OP-N344",
+      "verifie_le": "2026-12-15T18:00:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   },
   "derniere_passe": {
-    "date": "2026-12-13T17:00:00Z",
-    "declencheur": "jalon plan finalisé de la mission E (personnel-droits-01M9R1ES)",
+    "date": "2026-12-15T18:00:00Z",
+    "declencheur": "jalon review terminée de la mission E (personnel-droits-01M9R1ES)",
     "dossiers_kitty_specs": 36,
     "cles_missions": 36,
-    "resultat": "Addendum post-plan appliqué : docs locaux et 3 diagrammes /illustre, 01, 02, 04, 05, 07 et 09 (03 et 08 non touchés), spec-index.json, ligne de journal de 06. Autres missions non réinterrogées.",
+    "resultat": "Addendum post-review appliqué : docs locaux et 3 diagrammes /illustre recalés sur le code de la lane n, 01, 02, 04, 05, 07 et 09 (03 et 08 non touchés), spec-index.json, ligne de journal de 06. Autres missions non réinterrogées.",
     "reste_a_faire": "Rattrapage de la prose des documents globaux 01, 02, 04, 05, 07, 09 et des lignes de 06 pour les 12 missions désormais dans main (statut « non mergée » encore écrit) : audit périodique ou passe dédiée. Mission K : accept, consolidation, reports de la lane a (PRD, PROMPTS, ADR, points ouverts), dettes d'idempotence et de RLS de la purge à consigner."
   }
 }
