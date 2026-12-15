@@ -360,6 +360,13 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)
+- Audit UI/UX du back-office (PR #69, 15/12/2026) et ses corrections (PR #68 du collaborateur, à reprendre après la
+  mission E ; décisions du porteur du 15/12/2026) : barre latérale en **7 thèmes** (Accueil, Événement, Personnes,
+  Terrain, Argent, Contrôle, Réglages), mêmes thèmes pour tous les rôles ; règlement, clôture et plafonds hors ligne
+  à deux personnes, tenus par l'API (écart accepté) ; l'`ORGANIZER_ADMIN` désactive son personnel **et peut le
+  réactiver** ; invitation des administrateurs par lien envoyé par e-mail, renvoi sans limite de fréquence (écart
+  accepté) ; `cash_refund_single_max` renommé `deposit_cash_return_single_max`. Détail : `PROMPTS-A-ENVOYER.md`,
+  « Hors mission — Reprise de la PR #68 ».
 
 ### 2.11 Sécurité et données personnelles (§13)
 - **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K, spécifiée le 12/12/2026) : festivaliers
