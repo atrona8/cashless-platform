@@ -110,7 +110,7 @@ export class UsersController {
     }
   }
 
-  /** Compte sans mot de passe et lien d'invitation (ADR-360) ; envoi raté : le compte créé est supprimé. */
+  /** Compte sans mot de passe et lien d'invitation (ADR-375) ; envoi raté : le compte créé est supprimé. */
   @Post('staff-invitations')
   @Idempotent({ scope: 'bo:' })
   async createInvitation(

@@ -191,17 +191,17 @@
     "createStaffInvitation": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/identity/users/users.controller.ts:219",
-      "note": "context() -> STAFF_ADMINS ; ADR-360"
+      "note": "context() -> STAFF_ADMINS ; ADR-375"
     },
     "sendUserInvitation": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/identity/users/users.controller.ts:219",
-      "note": "context() -> STAFF_ADMINS ; ADR-360"
+      "note": "context() -> STAFF_ADMINS ; ADR-375"
     },
     "disableUser": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/identity/users/users.controller.ts:219",
-      "note": "context() -> STAFF_ADMINS ; ORGANIZER_ADMIN borné à son personnel (assertOwnStaff) ; ADR-359"
+      "note": "context() -> STAFF_ADMINS ; ORGANIZER_ADMIN borné à son personnel (assertOwnStaff) ; ADR-374"
     },
     "grantRole": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],

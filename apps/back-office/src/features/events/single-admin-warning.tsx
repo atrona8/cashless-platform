@@ -1,5 +1,5 @@
 'use client';
-// Mise en service, règlement et clôture demandent deux administrateurs de l'organisateur (ADR-82, ADR-358). Prévenir
+// Mise en service, règlement et clôture demandent deux administrateurs de l'organisateur (ADR-82, ADR-373). Prévenir
 // tôt quand il n'y en a qu'un. Liste incomplète (page suivante) ou illisible : rien n'est affirmé.
 import { useQuery } from '@tanstack/react-query';
 import { Banner } from '@/components/ui/banner';

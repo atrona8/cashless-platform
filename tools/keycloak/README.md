@@ -79,7 +79,7 @@ bash tools/keycloak/verifier-jeton.sh plateforme.demo       # 200, rôle PLATFOR
 bash tools/keycloak/verifier-jeton.sh orga.demo --altere    # 401 (signature altérée)
 ```
 
-### Invitation par lien (ADR-360)
+### Invitation par lien (ADR-375)
 
 « Nouveau membre » avec un e-mail, et « Renvoyer l'invitation », demandent à Keycloak d'envoyer un lien de 72 h. Le
 royaume de démonstration n'a **aucun serveur d'envoi** : l'envoi répond `503` et l'écran propose le mot de passe

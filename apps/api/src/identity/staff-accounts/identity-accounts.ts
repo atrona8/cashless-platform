@@ -20,7 +20,7 @@ export interface NewAccount {
   login: string;
   email: string | null;
   displayName: string;
-  /** Absent : compte sans mot de passe, la personne le choisit par le lien d'invitation (ADR-360). */
+  /** Absent : compte sans mot de passe, la personne le choisit par le lien d'invitation (ADR-375). */
   temporaryPassword?: string;
 }
 
@@ -43,7 +43,7 @@ export interface IdentityAccounts {
   removeCreated(subject: string): Promise<boolean>;
   /**
    * E-mail envoyé PAR le serveur d'identité à l'adresse du compte, avec un lien pour choisir son mot de passe
-   * (ADR-360). L'appelant ne choisit ni le destinataire ni le contenu. Lève `IdentityAccountError`.
+   * (ADR-375). L'appelant ne choisit ni le destinataire ni le contenu. Lève `IdentityAccountError`.
    */
   sendInvitation(subject: string): Promise<void>;
 }

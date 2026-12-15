@@ -55,7 +55,7 @@ const ADDED_BY_J = [
   '/components/schemas/IssuanceCoverageItem : ajouté',
   '/components/schemas/Anomaly/properties/kind/enum/21 : élément ajouté',
 ];
-// Audit du back-office, UX-044 (ADR-361) : `cash_refund_single_max` renommée, vue ici comme trois ajouts.
+// Audit du back-office, UX-044 (ADR-376) : `cash_refund_single_max` renommée, vue ici comme trois ajouts.
 const ADDED_BY_ADR_361 = ['Event', 'EventCreate', 'EventUpdate'].map(
   (name) => `/components/schemas/${name}/properties/deposit_cash_return_single_max : ajouté`,
 );
@@ -205,7 +205,7 @@ const WORDS_FORBIDDEN = [
  * pointeur par texte. Ni valeur, ni clé, ni type ne change ailleurs.
  */
 export const REWRITTEN_TEXTS = [
-  // ADR-361 : le texte nomme la clé renommée.
+  // ADR-376 : le texte nomme la clé renommée.
   '/components/parameters/ApprovalToken/description',
   // Mission J (ADR-313) : « détenteur du guichet ».
   '/components/schemas/FundsHolder/description',

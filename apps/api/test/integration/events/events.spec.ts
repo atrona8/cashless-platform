@@ -363,7 +363,7 @@ describe('événements', () => {
       );
     });
 
-    it('ADR-361 : un plafond enregistré sous l’ancien nom continue de s’appliquer', async () => {
+    it('ADR-376 : un plafond enregistré sous l’ancien nom continue de s’appliquer', async () => {
       // Version écrite avant le renommage : mêmes réglages, clé d'origine, valeur distincte pour la reconnaître.
       const store = (key: string, value: number) =>
         withOwner((db) =>

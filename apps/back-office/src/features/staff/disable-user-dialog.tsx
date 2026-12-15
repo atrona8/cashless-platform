@@ -1,6 +1,6 @@
 'use client';
 // UX-045 : désactivation d'un compte (`disableUser`), définitive. L'API juge : un ORGANIZER_ADMIN ne désactive que
-// son propre personnel (ADR-359).
+// son propre personnel (ADR-374).
 import { useQueryClient } from '@tanstack/react-query';
 import { WriteDialog } from '@/components/write-dialog';
 import { bffPost } from '@/lib/api/bff-client';

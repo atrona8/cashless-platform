@@ -77,7 +77,7 @@ function accountProblem(error: unknown): unknown {
  * Visibilité : tout le prestataire si `$1` est NULL ; sinon (ORGANIZER_ADMIN) les personnes qui ont une attribution
  * active sur un des organisateurs `$1`, sur un de leurs événements ou sur un commerçant qui y participe, celles
  * créées par `$2`, et les personnes sans attribution créées par un administrateur de ces organisateurs : tout
- * administrateur voit tout le personnel (ADR-359).
+ * administrateur voit tout le personnel (ADR-374).
  */
 const VISIBLE = `($1::uuid[] IS NULL OR u.created_by = $2::uuid OR EXISTS (
     SELECT 1 FROM role_assignment ra LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
@@ -229,7 +229,7 @@ export class UsersService {
   }
 
   /**
-   * `createStaffInvitation` (ADR-360) : compte créé SANS mot de passe, personne enregistrée, puis lien d'invitation
+   * `createStaffInvitation` (ADR-375) : compte créé SANS mot de passe, personne enregistrée, puis lien d'invitation
    * envoyé par le serveur d'identité. Envoi impossible : `503`, rien ne reste (le contrôleur supprime le compte).
    */
   async createInvitation(
@@ -273,7 +273,7 @@ export class UsersService {
   }
 
   /**
-   * `sendUserInvitation` (UX-012, ADR-360) : renvoie le lien à l'adresse DU COMPTE, sans limite de fréquence
+   * `sendUserInvitation` (UX-012, ADR-375) : renvoie le lien à l'adresse DU COMPTE, sans limite de fréquence
    * (décision du porteur). Un ORGANIZER_ADMIN ne l'envoie qu'à son propre personnel, comme pour la désactivation.
    */
   async sendInvitation(
@@ -480,7 +480,7 @@ export class UsersService {
   }
 
   /**
-   * `disableUser` par un ORGANIZER_ADMIN (ADR-359) : seulement une personne qu'il voit, qui n'est pas lui, et dont
+   * `disableUser` par un ORGANIZER_ADMIN (ADR-374) : seulement une personne qu'il voit, qui n'est pas lui, et dont
    * chaque attribution active est une qu'il pourrait retirer lui-même, sans travail pour un autre organisateur.
    * La désactivation coupe tout le compte : sinon il retire ses propres rôles (`403`).
    */

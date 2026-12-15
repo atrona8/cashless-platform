@@ -155,7 +155,7 @@ describe('catalogue des réglages', () => {
   });
 });
 
-describe('ADR-361 : ancien nom du plafond dans une version enregistrée', () => {
+describe('ADR-376 : ancien nom du plafond dans une version enregistrée', () => {
   it('lu sous le nom actuel ; le nom actuel l’emporte ; le reste est inchangé', () => {
     expect(withCurrentKeys({ cash_refund_single_max_cap: 100000, wallet_scope: 'EVENT' })).toEqual({
       deposit_cash_return_single_max_cap: 100000,

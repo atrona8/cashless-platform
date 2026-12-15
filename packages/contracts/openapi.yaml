@@ -8607,7 +8607,7 @@ paths:
         Comme `createStaffAccount`, mais le compte est créé sans mot de passe : le serveur d'identité envoie à
         l'adresse e-mail un lien valable 72 heures pour le choisir. `email` obligatoire (sinon `422`). Envoi
         impossible : `503 SERVICE_UNAVAILABLE`, rien n'est créé. Journalisé (`USER_CREATED`,
-        `USER_INVITATION_SENT`). Rôles : comme `createUser`. (ADR-360)
+        `USER_INVITATION_SENT`). Rôles : comme `createUser`. (ADR-375)
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -8665,7 +8665,7 @@ paths:
         Le serveur d'identité renvoie, à l'adresse du compte, un lien valable 72 heures pour choisir le mot de passe.
         Sans limite de fréquence. `ORGANIZER_ADMIN` : son propre personnel seulement (comme `disableUser`, sinon
         `403`). Personne désactivée ou compte d'un autre serveur d'identité : `409` ; sans e-mail : `422` ; envoi
-        impossible : `503`. Journalisé (`USER_INVITATION_SENT`). (ADR-360)
+        impossible : `503`. Journalisé (`USER_INVITATION_SENT`). (ADR-375)
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/UserId'
@@ -8736,7 +8736,7 @@ paths:
         conservées pour l'historique. Désactiver le dernier `PLATFORM_ADMIN` : `403 FORBIDDEN`. Déjà désactivée :
         `409 CONFLICT_STATE`. Journalisé (`USER_DISABLED`). Rôles : `PLATFORM_ADMIN`, `OPERATOR_ADMIN`, et
         `ORGANIZER_ADMIN` pour une personne qu'il voit dont toutes les attributions relèvent de son seul organisateur
-        (sinon `403` ; jamais lui-même) (ADR-359).
+        (sinon `403` ; jamais lui-même) (ADR-374).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/UserId'
@@ -10593,7 +10593,7 @@ paths:
         ADR-305) ; à l'approbation les conditions sont revérifiées. Autres passages : immédiats (`200`). Passage non prévu : `409 EVENT_TRANSITION_INVALID` ;
         condition non remplie : `409 CLOSING_CONDITION_NOT_MET`, le `detail` nomme la condition. Journalisé
         (`EVENT_STATUS_CHANGED`, avant, après, valideur). Rôle : `ORGANIZER_ADMIN` de l'organisateur ; le
-        prestataire consulte mais ne change pas le statut (ADR-358).
+        prestataire consulte mais ne change pas le statut (ADR-373).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/EventPathId'

@@ -52,7 +52,7 @@ export function canManageAssignment(
 
 /**
  * Proposer « Désactiver » ? La désactivation coupe tout le compte : un ORGANIZER_ADMIN seul ne la voit que si chaque
- * rôle actif est un de ceux qu'il peut retirer (ADR-359). L'API juge encore (autre organisateur du même événement).
+ * rôle actif est un de ceux qu'il peut retirer (ADR-374). L'API juge encore (autre organisateur du même événement).
  */
 export function canDisableUser(
   roles: ReadonlySet<string>,

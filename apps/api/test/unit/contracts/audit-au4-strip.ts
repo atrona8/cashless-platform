@@ -1,4 +1,4 @@
-// Audit du back-office, mission AU-4 (ADR-361) : le renommage `cash_refund_single_max` → `deposit_cash_return_single_max`
+// Audit du back-office, mission AU-4 (ADR-376) : le renommage `cash_refund_single_max` → `deposit_cash_return_single_max`
 // (et son plafond `…_cap`) est annulé ici avant les comparaisons « rien d'autre ne change » des missions antérieures.
 // La propriété renommée n'est plus dans `Event.required` (la garde de stabilité n'admet pas un ajout à `required`) :
 // l'ancienne y est remise à sa place d'origine. Gardé par `tools/contract-stability` (référence épinglée).

@@ -322,7 +322,7 @@ const ADDED_OPERATIONS_11B = [
  * Mission J (conversion en UV, ADR-313, WP04) : ajouts et retraits décidés par le porteur le 03/12/2026 ; le
  * retrait d'`issuer` est une entrée `admitted_removals` de `contract-baseline.json`.
  */
-// Audit du back-office, UX-044 (ADR-361) : clé renommée dans les trois schémas de l'événement, et le texte qui la nomme.
+// Audit du back-office, UX-044 (ADR-376) : clé renommée dans les trois schémas de l'événement, et le texte qui la nomme.
 const CHANGED_BY_ADR_361 = [
   'components.parameters.ApprovalToken.description : valeur modifiée',
   ...['Event', 'EventCreate', 'EventUpdate'].flatMap((name) => [

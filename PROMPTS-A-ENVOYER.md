@@ -2109,22 +2109,22 @@ vendeurs et le catalogue : la mission les ajoute.
 > reçoivent l'identité de l'appelant de l'API ; à lever avec les `ops_*` (identité prouvée à la base). Clé des photos
 > resserrée au processus public (ADR-354, garde `profile-keyring-scope.spec.ts`).
 
-> **Audit du back-office, AU-3 (15/12/2026, ADR-359, OP-N332)** : relecture humaine de `users.service.ts`
+> **Audit du back-office, AU-3 (15/12/2026, ADR-374, OP-N346)** : relecture humaine de `users.service.ts`
 > (`VISIBLE`, `assertOwnStaff`) et de la référence du contrat.
 
-> **Audit du back-office, AU-3 bis (15/12/2026, ADR-360, OP-N333)** : invitation par lien (UX-012) ; relecture humaine de
+> **Audit du back-office, AU-3 bis (15/12/2026, ADR-375, OP-N347)** : invitation par lien (UX-012) ; relecture humaine de
 > `identity-accounts.ts`, `users.service.ts`, `users.controller.ts` et de la référence du contrat. À faire : configurer
 > le SMTP du royaume Keycloak et essayer un envoi réel.
 
 > **Audit du back-office, AU-4 (15/12/2026)** : UX-054, 055, 056, 060, 066, 067 faits et UX-027 en partie, sans
-> changement de contrat ; restent UX-040 (mission H) et UX-046 (contrat à soumettre). UX-044 fait ensuite (ADR-361,
-> migration `0129`) ; UX-013 (AU-5) fait. Le plafond du prestataire est renommé aussi (`deposit_cash_return_single_max_cap`).
+> changement de contrat ; restent UX-040 (mission H) et UX-046 (contrat à soumettre). UX-044 fait ensuite (ADR-376,
+> migration `0133`) ; UX-013 (AU-5) fait. Le plafond du prestataire est renommé aussi (`deposit_cash_return_single_max_cap`).
 
 > **Audit du back-office, AU-2 (15/12/2026)** : UX-051 et UX-068 faits, sans changement de contrat ; UX-053 retiré ;
 > UX-052 à décider (contrat et API, sans effet tant que la mission H ne lit pas le mode de l'app).
 
-> **Audit du back-office, AU-1 (14/12/2026, ADR-358, OP-N331)** : `EVENT_SETTLE`, `EVENT_CLOSE` et
-> `OFFLINE_LIMITS_CHANGE` sont à deux, tenues par l'API ; relecture humaine de `0128`, `closing-actions.ts`,
+> **Audit du back-office, AU-1 (14/12/2026, ADR-373, OP-N345)** : `EVENT_SETTLE`, `EVENT_CLOSE` et
+> `OFFLINE_LIMITS_CHANGE` sont à deux, tenues par l'API ; relecture humaine de `0132`, `closing-actions.ts`,
 > `offline-limits-action.ts`, `action-registry.ts` et de la référence du contrat.
 
 > **Hérité de la 14k (09/12/2026, ADR-330 et ADR-331, OP-N297 à OP-N301)** : OP-N298 (relecture native des traductions

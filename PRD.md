@@ -362,18 +362,18 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   **OP-N329** (cinq routes du personnel hors de la garde d'idempotence RISK-2, écart accepté le 13/12/2026) ;
   **ADR-357** et **OP-N330** (revue post-fusion du 13/12/2026 : fonctions DEFINER du personnel et du numéro, la base
   croit l'API sur l'identité de l'appelant, comme les `ops_*`) ; clé des photos lue par le seul processus public.
-- **Audit du back-office, AU-1** (14/12/2026, **ADR-358**) : règlement, clôture et plafonds hors ligne à deux personnes ;
-  le prestataire ne change plus le statut d'un événement ; **OP-N331** (règle tenue par l'API, pas par la base). Il faut
+- **Audit du back-office, AU-1** (14/12/2026, **ADR-373**) : règlement, clôture et plafonds hors ligne à deux personnes ;
+  le prestataire ne change plus le statut d'un événement ; **OP-N345** (règle tenue par l'API, pas par la base). Il faut
   deux administrateurs par organisateur et par prestataire avant le premier événement.
-- **Audit du back-office, AU-3** (15/12/2026, **ADR-359**, **OP-N332**) : onglets Administrateurs (prestataire,
-  organisateur, commerçant), désactivation d'un compte, personnel filtré par événement. Invitation par lien envoyée par e-mail (**ADR-360**,
-  **OP-N333**) ; serveur d'envoi à configurer dans Keycloak avant le premier événement.
+- **Audit du back-office, AU-3** (15/12/2026, **ADR-374**, **OP-N346**) : onglets Administrateurs (prestataire,
+  organisateur, commerçant), désactivation d'un compte, personnel filtré par événement. Invitation par lien envoyée par e-mail (**ADR-375**,
+  **OP-N347**) ; serveur d'envoi à configurer dans Keycloak avant le premier événement.
 - **Audit du back-office, AU-2** (15/12/2026) : demande d'annulation d'une vente depuis sa fiche (UX-051) et lien depuis
   les annulations des stands (UX-068) ; UX-053 retiré (la fermeture de caisse existait, après comptage au terminal) ;
   UX-052 (`app_load_allowed`, `app_qr_allowed`) en attente d'une décision du porteur.
 - **Audit du back-office, AU-4** (15/12/2026) : lisibilité des écrans (UX-027 dans les filtres, UX-054, 055, 056, 060,
   066, 067), sans changement de contrat ; traductions es, it, pt de vingt écrans enfin chargées. Restent : UX-027 (autres
-  écrans), UX-040 (avec la mission H) et UX-046 (contrat : accord du porteur d'abord). UX-044 fait (ADR-361).
+  écrans), UX-040 (avec la mission H) et UX-046 (contrat : accord du porteur d'abord). UX-044 fait (ADR-376).
 - **Audit du back-office, AU-5 (début)** (15/12/2026) : le catalogue se modifie, se désactive et se délègue au
   commerçant au back-office (UX-013), sans changement de contrat.
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au

@@ -1,4 +1,4 @@
-// Opérations à deux personnes dans les essais (ADR-358) : si la route répond 202, la seconde personne approuve et
+// Opérations à deux personnes dans les essais (ADR-373) : si la route répond 202, la seconde personne approuve et
 // l'appelant reçoit le résultat exécuté (200), ou 409 avec le code d'échec. Toute autre réponse est rendue telle quelle.
 import type { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';

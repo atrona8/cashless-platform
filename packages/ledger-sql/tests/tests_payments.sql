@@ -279,7 +279,7 @@ SELECT is((SELECT count(*)::int FROM unnest(ARRAY[
 SELECT is((SELECT (length(d) - length(replace(d, '::text', ''))) / 6 FROM
             (SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint
               WHERE conname = 'approval_request_action_check') c), 28,
-  'approval_request_action_check : aucune autre action (WALLET_UNBLOCK et CASH_DEPOSIT depuis 0038, DESK_DEBT_WRITEOFF depuis 0107, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE depuis 0128)');
+  'approval_request_action_check : aucune autre action (WALLET_UNBLOCK et CASH_DEPOSIT depuis 0038, DESK_DEBT_WRITEOFF depuis 0107, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE depuis 0132)');
 
 -- 1. record_sale_attribution (A11) ---------------------------------------------------------------
 SELECT pg_temp.a();

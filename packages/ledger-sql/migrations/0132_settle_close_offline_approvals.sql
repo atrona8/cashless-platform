@@ -1,4 +1,4 @@
--- Audit du back-office, mission AU-1 (ADR-358 ; SPEC 2.0 §3.4 ; UX-049, UX-050) : trois actions à deux personnes
+-- Audit du back-office, mission AU-1 (ADR-373 ; SPEC 2.0 §3.4 ; UX-049, UX-050) : trois actions à deux personnes
 -- prévues par la SPEC entrent dans la liste fermée de la base : EVENT_SETTLE, EVENT_CLOSE, OFFLINE_LIMITS_CHANGE.
 -- Aucune valeur retirée ; les autres sont reprises à l'identique. NOT VALID comme en 0104 (lignes passées lisibles).
 ALTER TABLE approval_request DROP CONSTRAINT approval_request_action_check;

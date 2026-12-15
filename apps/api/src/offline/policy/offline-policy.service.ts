@@ -296,7 +296,7 @@ export class OfflinePolicyService {
       const view = await this.apply(client, actor.operatorId, type, id, change, ctx);
       return { view, role: rights.role };
     }
-    // Plafond du prestataire, politique de l'organisateur ou de l'événement : deux personnes (ADR-305, ADR-358).
+    // Plafond du prestataire, politique de l'organisateur ou de l'événement : deux personnes (ADR-305, ADR-373).
     // Essai annulé d'abord : une valeur refusée par la base est rendue à l'auteur, sans créer de demande.
     await client.query('SAVEPOINT offline_dry_run');
     await this.write(client, type, id, change, actor.principal.userId);

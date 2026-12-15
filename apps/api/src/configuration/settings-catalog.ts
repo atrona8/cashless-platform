@@ -227,7 +227,7 @@ export type ResolvedConfigView = Record<string, ResolvedValue>;
 
 /** Anciens noms de clés encore présents dans des versions enregistrées (jamais réécrites : historique immuable). */
 const RENAMED_KEYS: Readonly<Record<string, string>> = {
-  // ADR-361 (UX-044).
+  // ADR-376 (UX-044).
   cash_refund_single_max_cap: 'deposit_cash_return_single_max_cap',
 };
 

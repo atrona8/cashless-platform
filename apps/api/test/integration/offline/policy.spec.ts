@@ -38,7 +38,7 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
   let supervisor: TestPerson;
   let platformAdmin: TestPerson;
   let opAdminB: TestPerson;
-  /** Seconde personne de chaque rédacteur (deux personnes, ADR-358). */
+  /** Seconde personne de chaque rédacteur (deux personnes, ADR-373). */
   const second = new Map<TestPerson, TestPerson>();
 
   beforeAll(async () => {
@@ -161,7 +161,7 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
       [scope],
     );
 
-  it('deux personnes : un seul admin ne change ni plafond ni politique (ADR-358)', async () => {
+  it('deux personnes : un seul admin ne change ni plafond ni politique (ADR-373)', async () => {
     const cases: [string, string, TestPerson, TestPerson][] = [
       [P.ceiling(), ops.a, opAdmin, org1Admin],
       [P.org(id.org2), id.org2, org2Admin, opAdmin],

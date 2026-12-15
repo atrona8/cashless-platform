@@ -220,14 +220,14 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, règl
     ]);
   });
 
-  it('méthodes : ni PATCH ni GET ; PUT pour la seule invitation (ADR-360)', () => {
+  it('méthodes : ni PATCH ni GET ; PUT pour la seule invitation (ADR-375)', () => {
     expect(source).not.toMatch(/'(PATCH|GET)'/);
     expect(source.match(/this\.call\(\s*'[a-z]+',\s*'PUT'/g)).toHaveLength(1);
     expect(source).not.toMatch(/role-mappings|reset-password|groups|sessions|impersonation/);
   });
 });
 
-describe('invitation par lien (ADR-360)', () => {
+describe('invitation par lien (ADR-375)', () => {
   it('compte sans mot de passe, puis PUT execute-actions-email : lien de 72 h, seule action UPDATE_PASSWORD', async () => {
     const sent: Reply = { status: 204, headers: {}, json: null };
     const { calls, http } = server(token(), created, sent);

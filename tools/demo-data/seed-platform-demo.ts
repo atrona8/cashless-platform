@@ -353,7 +353,7 @@ async function main(): Promise<void> {
       operatorAdmin: await make('OPERATOR_ADMIN', 'OPERATOR', OP),
       operatorAdmin2: await make('OPERATOR_ADMIN', 'OPERATOR', OP),
       organizerAdmin: await make('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
-      // Seconde personne du règlement (deux personnes, ADR-358).
+      // Seconde personne du règlement (deux personnes, ADR-373).
       organizerAdmin2: await make('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
       supervisor: await make('SUPERVISOR', 'EVENT', EVENT_P),
       cashier: await make('CASHIER', 'EVENT', EVENT_P),
@@ -596,7 +596,7 @@ async function main(): Promise<void> {
         { to },
       );
       if (res.status !== 202) return res;
-      // Règlement et clôture : la seconde personne approuve (ADR-358).
+      // Règlement et clôture : la seconde personne approuve (ADR-373).
       const approved = await person(
         'POST',
         `/approval-requests/${String(res.body.approval_request_id)}/approve`,

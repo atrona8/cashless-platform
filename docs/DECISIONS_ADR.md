@@ -6815,15 +6815,15 @@ Décision du porteur : 10/12/2026 ADR-341.
   ou rôle par personne). Condition : aucune fonction DEFINER de K ne prend l'identité de l'appelant en paramètre.
 - **Report.** `POINTS_OUVERTS.md` (OP-N330), `PRD.md` §2.11, `PROMPTS-A-ENVOYER.md`. **Références.** ADR-353 à ADR-356.
 
-## ADR-358 — Audit du back-office, AU-1 : règlement, clôture et plafonds hors ligne à deux personnes
+## ADR-373 — Audit du back-office, AU-1 : règlement, clôture et plafonds hors ligne à deux personnes
 
-- **Statut** : Acceptée. Décision du porteur : 14/12/2026 ADR-358.
+- **Statut** : Acceptée. Décision du porteur : 14/12/2026 ADR-373.
 - **Contexte.** ADR-305 (SPEC 2.0 §3.4) prévoit `EVENT_SETTLE`, `EVENT_CLOSE` et `OFFLINE_LIMITS_CHANGE`, « à ajouter
   par migration » : elles ne l'étaient pas. Une personne seule réglait, clôturait ou relevait un plafond hors ligne
   (audit UX-049, UX-050) et le prestataire changeait le statut à la place de l'organisateur (UX-063).
 - **Décision.** `transitionEventStatus` vers `SETTLING` et `CLOSED`, `setOfflineCeiling`, `setOrganizerOfflinePolicy`
   et `setEventOfflinePolicy` répondent `202` : rien ne change avant l'approbation d'une seconde personne du même rôle.
-  `transitionEventStatus` est réservé à `ORGANIZER_ADMIN` (renforcement : `OPERATOR_ADMIN` retiré). Migration `0128`.
+  `transitionEventStatus` est réservé à `ORGANIZER_ADMIN` (renforcement : `OPERATOR_ADMIN` retiré). Migration `0132`.
 - **Niveau terminal.** `setDeviceOfflinePolicy` reste immédiat : absent d'ADR-305, il ne peut que restreindre les
   niveaux supérieurs et sert de coupure d'urgence.
 - **Limite.** Comme `EVENT_GO_LIVE`, la règle est tenue par l'API : `set_event_status` et `set_offline_policy` ne
@@ -6833,10 +6833,10 @@ Décision du porteur : 10/12/2026 ADR-341.
   hors ligne d'un événement demande aussi deux personnes (la coupure par terminal reste immédiate).
 - **Références.** ADR-82, ADR-305 ; `docs/SPECIFICATION-2.0-CIBLE.md` §3.4 (inchangée).
 
-## ADR-359 — Audit AU-3 : l'organisateur désactive son personnel et tout administrateur le voit (15 décembre 2026)
+## ADR-374 — Audit AU-3 : l'organisateur désactive son personnel et tout administrateur le voit (15 décembre 2026)
 
-- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-359. **Écart qui élargit un droit**, consigné
-  (CLAUDE.md, règle 1) ; reste ouvert comme OP-N332.
+- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-374. **Écart qui élargit un droit**, consigné
+  (CLAUDE.md, règle 1) ; reste ouvert comme OP-N346.
 - **Décision.** `disableUser` est ouvert à `ORGANIZER_ADMIN` pour une personne qu'il voit, autre que lui, dont chaque
   attribution active est un rôle qu'il peut retirer (superviseur, caissier, administrateur de commerçant) et dont aucun
   commerçant ne participe à l'événement d'un autre organisateur. Sinon `403` : il retire seulement ses rôles. Tout
@@ -6849,10 +6849,10 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Non fait.** Le renvoi d'invitation (UX-012) attend l'invitation par lien (décision du porteur du 15/12, plan à
   présenter) ; l'administrateur de la plateforme par e-mail (UX-057) est reporté ; UX-004 abandonné (14/12).
 
-## ADR-360 — Audit AU-3 : invitation par lien envoyée par e-mail (15 décembre 2026)
+## ADR-375 — Audit AU-3 : invitation par lien envoyée par e-mail (15 décembre 2026)
 
-- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-360. **Écart qui élargit ADR-346**, consigné
-  (CLAUDE.md, règle 1) ; suivi par OP-N333.
+- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-375. **Écart qui élargit ADR-346**, consigné
+  (CLAUDE.md, règle 1) ; suivi par OP-N347.
 - **Décision.** Une personne créée avec un e-mail ne reçoit plus de mot de passe provisoire : Keycloak lui envoie un
   lien, valable 72 h, pour choisir son mot de passe (`createStaffInvitation`). « Renvoyer l'invitation »
   (`sendUserInvitation`) refait cet envoi à un compte actif ; les mêmes rôles que pour créer (prestataire,
@@ -6865,15 +6865,15 @@ Décision du porteur : 10/12/2026 ADR-341.
   Chaque envoi réussi est journalisé (`USER_INVITATION_SENT`).
 - **Condition de mise en service.** Le royaume Keycloak doit avoir un serveur d'envoi (SMTP) configuré ; sans lui,
   l'envoi répond `503`, rien n'est créé, et l'écran propose le mot de passe provisoire.
-- **Références.** ADR-346, ADR-359.
+- **Références.** ADR-346, ADR-374.
 
-## ADR-361 — Audit AU-4 : `cash_refund_single_max` devient `deposit_cash_return_single_max` (15 décembre 2026)
+## ADR-376 — Audit AU-4 : `cash_refund_single_max` devient `deposit_cash_return_single_max` (15 décembre 2026)
 
-- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-361 (applique la décision Q11 du 07/12/2026 ; UX-044).
+- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-376 (applique la décision Q11 du 07/12/2026 ; UX-044).
 - **Contexte.** Le seuil ne porte plus sur un « remboursement » (retiré par ADR-307) mais sur la caution rendue en
   espèces au-delà de laquelle une seconde personne est obligatoire.
 - **Décision.** La clé est renommée dans le contrat (`Event`, `EventCreate`, `EventUpdate`), l'API, le back-office et
-  la colonne `event` (migration `0129`). Valeurs, défaut (50 000) et contrôle inchangés.
+  la colonne `event` (migration `0133`). Valeurs, défaut (50 000) et contrôle inchangés.
 - **Conséquences.** Changement de contrat non compatible : un client qui envoie l'ancien nom est refusé. Dans `Event`,
   la nouvelle clé est facultative au schéma (le garde-fou de stabilité n'admet pas d'ajout à un `required`), bien que
   l'API la renvoie toujours. Une demande à deux encore en attente qui porte l'ancien nom est à refaire.

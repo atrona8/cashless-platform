@@ -1,4 +1,4 @@
-// Action à deux personnes `OFFLINE_LIMITS_CHANGE` (SPEC 2.0 §3.4, ADR-305, ADR-358) : plafond du prestataire (deux
+// Action à deux personnes `OFFLINE_LIMITS_CHANGE` (SPEC 2.0 §3.4, ADR-305, ADR-373) : plafond du prestataire (deux
 // OPERATOR_ADMIN), politique de l'organisateur ou de l'événement (deux ORGANIZER_ADMIN). La charge fige les valeurs et
 // la version attendue : si le niveau a changé entre-temps, la base refuse et la demande passe FAILED.
 import { Injectable } from '@nestjs/common';

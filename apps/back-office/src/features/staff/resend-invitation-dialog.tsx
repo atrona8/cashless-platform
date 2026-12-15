@@ -1,5 +1,5 @@
 'use client';
-// UX-012 : renvoi du lien d'invitation (`sendUserInvitation`, ADR-360), à l'adresse du compte.
+// UX-012 : renvoi du lien d'invitation (`sendUserInvitation`, ADR-375), à l'adresse du compte.
 import { useState } from 'react';
 import { WriteDialog } from '@/components/write-dialog';
 import { Banner } from '@/components/ui/banner';

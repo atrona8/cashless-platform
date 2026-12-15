@@ -1,4 +1,4 @@
-// Actions à deux personnes `EVENT_SETTLE` et `EVENT_CLOSE` (SPEC 2.0 §3.4, ADR-305, ADR-358) : passages d'un
+// Actions à deux personnes `EVENT_SETTLE` et `EVENT_CLOSE` (SPEC 2.0 §3.4, ADR-305, ADR-373) : passages d'un
 // événement au règlement puis à la clôture. ORGANIZER_ADMIN de l'organisateur, auteur comme valideur. À l'exécution,
 // les conditions sont recontrôlées (sinon la demande passe FAILED) ; `set_event_status` reçoit l'auteur de la
 // demande et l'audit porte le valideur.

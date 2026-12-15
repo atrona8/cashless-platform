@@ -7,7 +7,7 @@ export const cases: XRolesCase[] = [
   { operationId: 'createUser' },
   {
     operationId: 'createStaffInvitation',
-    note: 'ADR-360 : e-mail distinct à chaque appel.',
+    note: 'ADR-375 : e-mail distinct à chaque appel.',
     prepare: (fx) =>
       Promise.resolve({
         method: 'POST',

@@ -1,4 +1,4 @@
-// Audit du back-office, mission AU-1 (ADR-358) : ses changements du contrat sont retirés ici avant les comparaisons
+// Audit du back-office, mission AU-1 (ADR-373) : ses changements du contrat sont retirés ici avant les comparaisons
 // « rien d'autre ne change » des missions antérieures. Gardés par `tools/contract-stability` (référence épinglée).
 type Obj = Record<string, unknown>;
 

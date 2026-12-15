@@ -218,7 +218,7 @@ function CreateForm({
         const payload: Record<string, string> = { display_name: name };
         if (email) payload.email = email;
         if (phone) payload.phone = phone;
-        // Avec un e-mail : lien d'invitation, personne ne voit de mot de passe (ADR-360).
+        // Avec un e-mail : lien d'invitation, personne ne voit de mot de passe (ADR-375).
         if (email && !fallbackKey.current) {
           try {
             const invited = await bffPost<Invited>(

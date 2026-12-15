@@ -583,7 +583,7 @@ async function main(): Promise<void> {
     const statut = async (c: Ctx) =>
       (await q<{ s: string }>('SELECT status::text AS s FROM event WHERE id = $1', [c.eventId]))[0]!
         .s;
-    /** Changement d'état par l'organisateur seul (ADR-358). */
+    /** Changement d'état par l'organisateur seul (ADR-373). */
     const passer = async (c: Ctx, to: string) => {
       const chemin = `/operators/${OP}/events/${c.eventId}/status-transitions`;
       let r = await person('POST', chemin, c.orgAdmin, { to });

@@ -624,7 +624,7 @@ describe('gestion des personnes et des rôles', () => {
     });
   });
 
-  describe('invitation par lien (ADR-360)', () => {
+  describe('invitation par lien (ADR-375)', () => {
     const invite = (who: TestPerson, email: string | null, key: string = randomUUID()) =>
       post(
         who,

@@ -131,7 +131,7 @@ describe('statuts d’un événement', () => {
     return res.body as Condition[];
   };
   const unmet = (list: Condition[]) => list.filter((c) => c.met === false).map((c) => c.code);
-  /** Passage par l'organisateur ; approuvé par une seconde personne quand il est à deux (ADR-358). */
+  /** Passage par l'organisateur ; approuvé par une seconde personne quand il est à deux (ADR-373). */
   const advance = async (eventId: string, to: string) =>
     settled(await transition(organizerAdmin, eventId, to), (id) =>
       post(organizerAdmin2, `/v1/approval-requests/${id}/approve`),
@@ -376,7 +376,7 @@ describe('statuts d’un événement', () => {
       ).toEqual([
         { actor_id: organizerAdmin.userId, actor_role: 'ORGANIZER_ADMIN', approver_id: null },
       ]);
-      // Le prestataire consulte mais ne change pas le statut (ADR-358).
+      // Le prestataire consulte mais ne change pas le statut (ADR-373).
       expect((await transition(adminA, eventId, 'RECONCILING')).status).toBe(403);
       expect((await transition(organizerAdmin, eventId, 'RECONCILING')).body).toMatchObject({
         status: 'RECONCILING',
@@ -462,7 +462,7 @@ describe('statuts d’un événement', () => {
     });
   });
 
-  describe('règlement et clôture à deux (ADR-305, ADR-358)', () => {
+  describe('règlement et clôture à deux (ADR-305, ADR-373)', () => {
     const statusOf = async (eventId: string) =>
       (await rows<{ status: string }>('SELECT status FROM event WHERE id = $1', [eventId]))[0]!
         .status;
@@ -572,7 +572,7 @@ describe('statuts d’un événement', () => {
       const eventId = await newEvent();
       for (const root of [EVENTS(), `/v1/operators/${ops.b}/events`]) {
         expect((await get(adminB, `${root}/${eventId}/status-conditions`)).status).toBe(404);
-        // OPERATOR_ADMIN n'a plus le rôle du passage (ADR-358) : refus identique que l'événement existe ou non.
+        // OPERATOR_ADMIN n'a plus le rôle du passage (ADR-373) : refus identique que l'événement existe ou non.
         const passage = async (id: string) =>
           (await post(adminB, `${root}/${id}/status-transitions`, { to: 'LIVE' })).status;
         const real = await passage(eventId);

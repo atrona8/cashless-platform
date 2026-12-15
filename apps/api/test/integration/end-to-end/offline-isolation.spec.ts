@@ -126,7 +126,7 @@ describe('SC-011, NFR-007 : isolation des routes hors ligne', () => {
       await role('ORGANIZER_ADMIN'),
       await role('SUPERVISOR'),
     ];
-    // Seconde personne des politiques à deux (ADR-358).
+    // Seconde personne des politiques à deux (ADR-373).
     const admin2 = await role('ORGANIZER_ADMIN');
     if (key === 'B') {
       eventId = randomUUID();

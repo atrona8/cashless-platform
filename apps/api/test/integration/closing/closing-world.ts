@@ -41,7 +41,7 @@ export interface ClosingWorld {
   payOutMerchants(): Promise<void>;
   /** Nombre de transactions écrites par les étapes (clés `closing:*`) et de transactions en tout. */
   counts(): Promise<{ closing: number; total: number }>;
-  /** Passage de statut par l'organisateur, approuvé par une seconde personne s'il est à deux (ADR-358). */
+  /** Passage de statut par l'organisateur, approuvé par une seconde personne s'il est à deux (ADR-373). */
   transition(to: string): Promise<Outcome>;
   get(path: string, token?: string): request.Test;
   post(path: string, token?: string, key?: string): request.Test;
