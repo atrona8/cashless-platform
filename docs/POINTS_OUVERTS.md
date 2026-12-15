@@ -5004,9 +5004,8 @@ garde dans la base exigeant la demande `APPROVED` ; condition : les deux fonctio
 
 Couvert par la mission E à la reprise de la PR #68 (ADR-374 remplacée) : `disableUser` et `enableUser` de E, règle
 « qui gère qui » de l'API, réactivation proposée partout où la désactivation l'est. Texte d'origine : droit élargi et
-accepté (ADR-374). La borne (son seul personnel, jamais lui-même ni un autre administrateur) est tenue
-par `assertOwnStaff` (API) ; échoue si elle tombe : `apps/api/test/integration/identity/users.spec.ts`, « audit AU-3 ».
-Levée : réactivation d'un compte, ou désactivation à deux ; condition : une erreur se répare sans la console Keycloak.
+accepté (ADR-374), dont la condition de levée (réactivation d'un compte) est remplie par `enableUser`. Les bornes
+sont celles de E (`apps/api/test/integration/identity/users.spec.ts`) ; le code propre à la PR est retiré.
 
 ### OP-N347 — Invitation par lien (15 décembre 2026)
 

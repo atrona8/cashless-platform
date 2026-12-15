@@ -342,6 +342,10 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-370 | Mission E : réductions de droits (renforcements) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, commerçants et vendeurs | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
 | ADR-371 | Mission E : réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN` | Acceptée, 15 décembre 2026 ; écart consigné : OP-N344 |
 | ADR-372 | Mission E : contrainte `MERCHANT => parent_id` posée (migration `0131`) | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
+| ADR-373 | Audit AU-1 : règlement, clôture et plafonds hors ligne à deux personnes (règle tenue par l'API) | Acceptée, 14 décembre 2026 ; écart consigné : OP-N345 |
+| ADR-374 | Audit AU-3 : désactivation par l'organisateur, remplacée par celle de la mission E à la reprise de la PR #68 | Remplacée, 15 décembre 2026 ; OP-N346 sans objet |
+| ADR-375 | Audit AU-3 : invitation par lien envoyée par e-mail, renvoi sans limite de fréquence | Acceptée, 15 décembre 2026 ; écart consigné : OP-N347 |
+| ADR-376 | Audit AU-4 : `cash_refund_single_max` devient `deposit_cash_return_single_max` | Acceptée, 15 décembre 2026 ; aucun OP |
 | ADR-377 | Mission AU : `listVendors` et `getVendor` ouverts à l'`ORGANIZER_ADMIN` pour les vendeurs des commerçants internes de son organisateur | Acceptée, 15 décembre 2026 ; écart consigné : OP-N348 |
 | ADR-378 | Mission AU : recherche d'un compte par identifiant dans la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré | Acceptée, 15 décembre 2026 ; écart consigné : OP-N349 |
 
@@ -7069,6 +7073,13 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** Un organisateur avec un seul `ORGANIZER_ADMIN`, ou un prestataire avec un seul `OPERATOR_ADMIN`,
   ne peut plus clôturer ni changer son plafond : il faut un second compte avant le premier événement. Restreindre le
   hors ligne d'un événement demande aussi deux personnes (la coupure par terminal reste immédiate).
+- **Risque.** Qui contrôle la connexion `cashless_app` (API compromise) peut régler, clôturer ou changer un plafond
+  hors ligne seul : la base n'exige pas la demande approuvée (OP-N345).
+- **Bornes et tests.** `apps/api/test/integration/events/status.spec.ts` et
+  `apps/api/test/integration/offline/policy.spec.ts` échouent si l'API rouvre le passage à une seule personne.
+- **Levée.** Garde dans la base exigeant la demande `APPROVED` ; condition : `set_event_status` et
+  `set_offline_policy` refusent un appel sans elle.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, reprise de la PR #68).
 - **Références.** ADR-82, ADR-305 ; `docs/SPECIFICATION-2.0-CIBLE.md` §3.4 (inchangée).
 
 ## ADR-374 — Audit AU-3 : l'organisateur désactive son personnel et tout administrateur le voit (15 décembre 2026)
@@ -7091,6 +7102,9 @@ Décision du porteur : 10/12/2026 ADR-341.
   qui vole sa session, peut fermer pour toujours les comptes de son personnel. Les adresses et téléphones des
   administrateurs d'un commerçant partagé sont visibles de chaque organisateur chez qui il participe. Un compte sans
   rôle créé par une personne qui administre deux organisateurs est visible, et désactivable, par les deux.
+- **Levée.** Levée le 15/12/2026 par la reprise : la désactivation est celle de E, avec réactivation ; aucun test
+  propre à cet ADR (les bornes sont celles de E, `apps/api/test/integration/identity/users.spec.ts`).
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, reprise de la PR #68).
 - **Non fait.** Le renvoi d'invitation (UX-012) attend l'invitation par lien (décision du porteur du 15/12, plan à
   présenter) ; l'administrateur de la plateforme par e-mail (UX-057) est reporté ; UX-004 abandonné (14/12).
 
@@ -7102,7 +7116,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   lien, valable 72 h, pour choisir son mot de passe (`createStaffInvitation`). « Renvoyer l'invitation »
   (`sendUserInvitation`) refait cet envoi à un compte actif, jamais à soi-même, et seulement pour une personne que
   l'appelant gère au sens de la mission E (même droit que `disableUser` : `can_disable`, `role-rules.ts` ; une personne
-  encore sans rôle, de la descendance ou créée par l'appelant) ; sinon `403`. Mêmes rôles d'administration que pour
+  encore sans rôle n'est atteinte que par l'`OPERATOR_ADMIN`) ; sinon `403`. Mêmes rôles d'administration que pour
   créer (prestataire, organisateur, plateforme), authentification récente exigée. Sans e-mail, le mot de passe provisoire reste (`createStaffAccount`) ;
   il sert aussi de repli quand l'envoi échoue. Deux opérations ajoutées, aucune réponse existante modifiée.
 - **Élargissement.** Le compte de service de l'API (`manage-users`) appelle désormais aussi
@@ -7112,6 +7126,11 @@ Décision du porteur : 10/12/2026 ADR-341.
   Chaque envoi réussi est journalisé (`USER_INVITATION_SENT`).
 - **Condition de mise en service.** Le royaume Keycloak doit avoir un serveur d'envoi (SMTP) configuré ; sans lui,
   l'envoi répond `503`, rien n'est créé, et l'écran propose le mot de passe provisoire.
+- **Bornes et tests.** Seule l'action `UPDATE_PASSWORD`, lien de 72 h :
+  `apps/api/test/unit/identity/staff-accounts.spec.ts` ; renvoi borné par `can_disable` (une personne sans rôle,
+  par l'`OPERATOR_ADMIN` seul), compte désactivé refusé : `apps/api/test/integration/identity/users.spec.ts`.
+- **Levée.** Envoi réel reçu avec le serveur SMTP du royaume, et limite de fréquence posée ou refusée à la recette.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, reprise de la PR #68).
 - **Références.** ADR-346, ADR-358 à ADR-372 (mission E), ADR-374.
 
 ## ADR-376 — Audit AU-4 : `cash_refund_single_max` devient `deposit_cash_return_single_max` (15 décembre 2026)
@@ -7140,6 +7159,8 @@ Décision du porteur : 10/12/2026 ADR-341.
   vendeur) a pour organisateur parent celui de la portée de l'administrateur ; sinon `404`, sans oracle.
 - **Bornes et tests.** Balayages `x-roles-cases` et `backoffice-isolation-cases` (commerçant externe, autre
   organisateur, autre prestataire : `404`) ; test d'intégration `vendors.spec.ts`.
+- **Risque.** Un compte `ORGANIZER_ADMIN` compromis voit les noms et états des vendeurs des commerçants internes de
+  son organisateur (aucun PIN ni code).
 - **Levée.** Sans objet (droit voulu).
 - **Report.** `PRD.md` §2.10 (puce « Mission AU »), `PROMPTS-A-ENVOYER.md` (mission AU).
 
@@ -7156,5 +7177,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   sur un 409 à la création, et le travailleur de rapprochement le fait pour une personne qui a un accès sans miroir.
 - **Bornes et tests.** `terminal-admin-bounds.spec.ts` (liste exacte des chemins appelés, recherche limitée au
   royaume et à un `username` exact) ; test d'intégration du rattrapage.
+- **Risque.** Un secret du compte de service volé permettrait d'énumérer les comptes du royaume par identifiant
+  (des UUID, sans donnée personnelle).
 - **Levée.** Sans objet.
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU).

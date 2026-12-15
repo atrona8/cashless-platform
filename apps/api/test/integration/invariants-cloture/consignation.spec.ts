@@ -214,7 +214,9 @@ describe('consignation de la mission 12b-1', () => {
     // Mission C : OP-N324, OP-N325 (ADR-351, ADR-352). Mission K : OP-N326 à OP-N328 (ADR-353 à ADR-355),
     // OP-N329 (ADR-356), OP-N330 (revue post-fusion, ADR-357).
     // Mission E (personnel et droits) : OP-N331 à OP-N344 (ADR-358 à ADR-371) ; consignés par `consignation-e.spec.ts`.
-    expect(rows.filter((r) => Number(r.slice(4)) > 344)).toEqual([]);
+    // Mission AU : OP-N345 à OP-N347 (reprise de la PR #68, ADR-373 à ADR-375), OP-N348 et OP-N349 (ADR-377,
+    // ADR-378) ; consignés par `consignation-au.spec.ts`.
+    expect(rows.filter((r) => Number(r.slice(4)) > 349)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
