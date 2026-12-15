@@ -190,7 +190,7 @@ describe('configuration', () => {
   it('montant : saisi en unités mineures (aucune devise connue), libellé et exemple explicites', async () => {
     await openOperator();
     expect(
-      screen.getByLabelText(/montant en unités mineures de la devise de chaque événement/),
+      screen.getByLabelText(/montant en plus petite unité \(franc CFA ou centime\) de la devise de chaque événement/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/100000 = 100 000 XOF \(0 décimale\) ou 1 000,00 EUR/),

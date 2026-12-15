@@ -101,7 +101,7 @@ describe('transition', () => {
 
   it.each([409, 422])('%i : la condition manquante est nommée', async (status) => {
     const { user } = await open(world({ status: 'LIVE' }));
-    await user.click(await screen.findByRole('button', { name: 'Passer à « Clôture ouverte »' }));
+    await user.click(await screen.findByRole('button', { name: 'Passer à « Fin des ventes »' }));
     post.mockRejectedValueOnce(
       new ApiFailure({
         status,
@@ -110,7 +110,7 @@ describe('transition', () => {
       }),
     );
     await user.click(
-      screen.getByRole('button', { name: 'Confirmer le passage à « Clôture ouverte »' }),
+      screen.getByRole('button', { name: 'Confirmer le passage à « Fin des ventes »' }),
     );
     expect(
       await screen.findByText('Condition non remplie : Appareils non synchronisés'),
@@ -121,23 +121,23 @@ describe('transition', () => {
   it("réauthentification récente, même clé d'idempotence (NFR-002)", async () => {
     const opened = jest.spyOn(window, 'open').mockReturnValue(null);
     const { user } = await open(world({ status: 'LIVE' }));
-    await user.click(await screen.findByRole('button', { name: 'Passer à « Clôture ouverte »' }));
+    await user.click(await screen.findByRole('button', { name: 'Passer à « Fin des ventes »' }));
     post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
     post.mockResolvedValueOnce({ event_id: EVENT_ID, status: 'CLOSING' });
     await user.click(
-      screen.getByRole('button', { name: 'Confirmer le passage à « Clôture ouverte »' }),
+      screen.getByRole('button', { name: 'Confirmer le passage à « Fin des ventes »' }),
     );
     expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
     reauthDone();
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     expect(post.mock.calls[1]![3].idempotencyKey).toBe(post.mock.calls[0]![3].idempotencyKey);
-    expect(await screen.findByText(/maintenant : Clôture ouverte/)).toBeInTheDocument();
+    expect(await screen.findByText(/maintenant : Fin des ventes/)).toBeInTheDocument();
     opened.mockRestore();
   });
 
   it("annuler n'écrit rien", async () => {
     const { user } = await open(world({ status: 'LIVE' }));
-    await user.click(await screen.findByRole('button', { name: 'Passer à « Clôture ouverte »' }));
+    await user.click(await screen.findByRole('button', { name: 'Passer à « Fin des ventes »' }));
     await user.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(post).not.toHaveBeenCalled();
   });
@@ -151,8 +151,8 @@ describe('transition', () => {
 
   it('textes en anglais, aucun attribut style', async () => {
     const { container } = await open(world({ status: 'LIVE' }), { locale: 'en' });
-    expect(await screen.findByRole('button', { name: 'Move to "Closing"' })).toBeInTheDocument();
-    expect(screen.getByText('Proposed next state: Closing')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Move to "End of sales"' })).toBeInTheDocument();
+    expect(screen.getByText('Proposed next state: End of sales')).toBeInTheDocument();
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
   });
 });
@@ -160,11 +160,11 @@ describe('transition', () => {
 describe("clé d'idempotence de la transition", () => {
   async function ready() {
     const o = await open(world({ status: 'LIVE' }));
-    await o.user.click(await screen.findByRole('button', { name: 'Passer à « Clôture ouverte »' }));
+    await o.user.click(await screen.findByRole('button', { name: 'Passer à « Fin des ventes »' }));
     return o;
   }
   const confirm = () =>
-    screen.getByRole('button', { name: 'Confirmer le passage à « Clôture ouverte »' });
+    screen.getByRole('button', { name: 'Confirmer le passage à « Fin des ventes »' });
   const OK = { event_id: EVENT_ID, status: 'CLOSING' };
 
   it.each([409, 422])('%i définitif : nouvelle clé, message conservé', async (status) => {
@@ -176,7 +176,7 @@ describe("clé d'idempotence de la transition", () => {
     expect(await screen.findByText('Condition non remplie : Appareils')).toBeInTheDocument();
     post.mockResolvedValueOnce(OK);
     await user.click(confirm());
-    await screen.findByText(/maintenant : Clôture ouverte/);
+    await screen.findByText(/maintenant : Fin des ventes/);
     expect(post.mock.calls[1]![3].idempotencyKey).not.toBe(post.mock.calls[0]![3].idempotencyKey);
   });
 

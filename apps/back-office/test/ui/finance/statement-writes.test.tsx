@@ -176,7 +176,7 @@ describe('import du relevé', () => {
   test('solde décimal ou texte refusé, date future refusée : aucun appel', async () => {
     await fillImport({ balance: '12,5', date: '2999-01-01' });
     await userEvent.click(importButton());
-    expect(await screen.findByText(/entier en unités mineures/)).toBeVisible();
+    expect(await screen.findByText(/entier en plus petite unité/)).toBeVisible();
     expect(screen.getByText(/date passée ou du jour/)).toBeVisible();
     expect(mockPost).not.toHaveBeenCalled();
   });

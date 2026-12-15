@@ -4,7 +4,7 @@
   "request.help": "The batch needs approval from a second person: nothing is paid until it is approved.",
   "request.line": "Payout {n}",
   "request.beneficiary": "Beneficiary",
-  "request.amount": "Amount (minor unit)",
+  "request.amount": "Amount (CFA franc or cent)",
   "request.method": "Method",
   "request.msisdn": "Mobile number (+221…)",
   "request.iban": "IBAN",

@@ -57,7 +57,7 @@ describe('EventTrack', () => {
       'Fin des ventes',
       'Rapprochement',
       'Règlement',
-      'Clôturé',
+      'Clos',
     ])
       expect(screen.getByText(l)).toBeInTheDocument();
     expect(screen.getByText('Étape 1 sur 6')).toBeInTheDocument();

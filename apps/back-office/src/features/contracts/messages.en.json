@@ -21,7 +21,7 @@
   "form.feeMode": "Platform fee mode",
   "form.offlineLoss": "Offline losses borne by",
   "form.cashDiff": "Cash differences borne by",
-  "form.breakage": "Organizer share of unclaimed balances (basis points, 0 to 10000)",
+  "form.breakage": "Organizer share of unclaimed balances (in hundredths of a percent: 10000 = 100%)",
   "form.breakage.invalid": "Enter an integer between 0 and 10000.",
   "form.feeBasis": "Operator fee basis",
   "form.chargeback": "Chargebacks borne by",

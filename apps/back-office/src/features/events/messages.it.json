@@ -70,7 +70,7 @@
   "field.identity_mode": "Modalità di identità",
   "field.activation_modes": "Modalità di attivazione",
   "field.lost_media_policy": "Politica dei braccialetti smarriti",
-  "field.cash_refund_single_max": "Rimborso massimo in contanti (unità minori)",
+  "field.cash_refund_single_max": "Rimborso massimo in contanti (franchi CFA o centesimi)",
   "field.reversal_window_minutes": "Termine di annullamento (minuti, da 0 a 60)",
   "funds.ORGANIZER": "Organizzatore",
   "funds.OPERATOR": "Operatore",

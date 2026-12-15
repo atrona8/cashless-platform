@@ -70,7 +70,7 @@
   "field.identity_mode": "Identity mode",
   "field.activation_modes": "Activation modes",
   "field.lost_media_policy": "Lost wristband policy",
-  "field.cash_refund_single_max": "Maximum cash refund (minor units)",
+  "field.cash_refund_single_max": "Maximum cash refund (CFA francs or cents)",
   "field.reversal_window_minutes": "Reversal window (minutes, 0 to 60)",
   "funds.ORGANIZER": "Organizer",
   "funds.OPERATOR": "Operator",

@@ -138,7 +138,7 @@ describe('ajout ORG-07', () => {
 
     // Participation refusée : le commerçant reste retenu.
     await pick('Type de lien', /^Interne/);
-    await user.type(screen.getByLabelText(/Droit de place \(unités/), '2500');
+    await user.type(screen.getByLabelText(/Droit de place \(francs/), '2500');
     post.mockRejectedValueOnce(
       new ApiFailure({
         status: 422,
@@ -282,7 +282,7 @@ describe('points de vente et catalogue ORG-08', () => {
     await user.click(within(dialog).getByRole('button', { name: "Créer l'article" }));
     expect(await within(dialog).findByText('Ce champ est obligatoire.')).toBeVisible();
     expect(post).toHaveBeenCalledTimes(1);
-    await user.type(within(dialog).getByLabelText(/Taxe \(points/), '1800');
+    await user.type(within(dialog).getByLabelText(/Taxe \(en centièmes/), '1800');
     post.mockResolvedValueOnce({ item: {}, catalog_version: 5 });
     await user.click(within(dialog).getByRole('button', { name: "Créer l'article" }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));

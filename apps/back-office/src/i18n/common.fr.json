@@ -76,7 +76,7 @@
   "event.status.CLOSING": "Fin des ventes",
   "event.status.RECONCILING": "Rapprochement",
   "event.status.SETTLING": "Règlement",
-  "event.status.CLOSED": "Clôturé",
+  "event.status.CLOSED": "Clos",
   "language.es": "Español",
   "language.it": "Italiano",
   "language.pt": "Português",

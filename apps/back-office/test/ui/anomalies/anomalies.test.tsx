@@ -73,7 +73,7 @@ describe('liste des anomalies', () => {
     expect(screen.getByText('Motif : Erreur de comptage')).toBeInTheDocument();
     expect(screen.getByText('ffffffff')).toBeInTheDocument();
     expect(screen.getByText(/^Par\s*$/)).toBeInTheDocument();
-    expect(screen.getAllByText(/2\s500\sUV/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2\s500\sF\s?CFA/).length).toBeGreaterThan(0);
   });
 
   it('« À traiter » (or) seulement si la personne peut classer, sans attribut style', async () => {

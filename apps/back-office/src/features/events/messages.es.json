@@ -70,7 +70,7 @@
   "field.identity_mode": "Modo de identidad",
   "field.activation_modes": "Modos de activación",
   "field.lost_media_policy": "Política de pulseras perdidas",
-  "field.cash_refund_single_max": "Reembolso máximo en efectivo (unidades menores)",
+  "field.cash_refund_single_max": "Reembolso máximo en efectivo (francos CFA o céntimos)",
   "field.reversal_window_minutes": "Plazo de anulación (minutos, 0 a 60)",
   "funds.ORGANIZER": "Organizador",
   "funds.OPERATOR": "Prestador",

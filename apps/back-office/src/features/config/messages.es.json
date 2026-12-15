@@ -109,7 +109,7 @@
   "unknown.badge": "Ajuste desconocido",
   "unknown.help": "Esta clave no figura en el catálogo (dato antiguo): no puede modificarse, solo eliminarse.",
   "error.outOfRange": "Valor fuera de los límites admitidos.",
-  "amount.unit": "importe en unidades menores de la moneda de cada evento",
-  "amount.help": "Entero en unidades menores, sin decimales introducidos. Ejemplo: 100000 = 100 000 XOF (0 decimales) o 1000,00 EUR (2 decimales).",
+  "amount.unit": "importe en la unidad más pequeña (franco CFA o céntimo) de la moneda de cada evento",
+  "amount.help": "Entero en la unidad más pequeña (franco CFA o céntimo), sin decimales introducidos. Ejemplo: 100000 = 100 000 XOF (0 decimales) o 1000,00 EUR (2 decimales).",
   "ref.inherited.unknown": "Valor heredado desconocido"
 }
