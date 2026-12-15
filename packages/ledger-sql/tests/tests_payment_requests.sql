@@ -69,14 +69,14 @@ END $$;
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('34a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('34a002'), 'OPERATOR', 'Prestataire B', 'CI');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('34b001'), 'ORGANIZER', pg_temp.id('34a001'), 'Organisateur A'),
- (pg_temp.id('34b011'), 'ORGANIZER', pg_temp.id('34a002'), 'Organisateur B'),
- (pg_temp.id('34b101'), 'MERCHANT', pg_temp.id('34a001'), 'Commerçant M1'),
- (pg_temp.id('34b111'), 'MERCHANT', pg_temp.id('34a002'), 'Commerçant MB'),
- (pg_temp.id('34c201'), 'CUSTOMER', pg_temp.id('34a001'), 'Festivalier 1'),
- (pg_temp.id('34c202'), 'CUSTOMER', pg_temp.id('34a001'), 'Festivalier 2'),
- (pg_temp.id('34c211'), 'CUSTOMER', pg_temp.id('34a002'), 'Festivalier B');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('34b001'), 'ORGANIZER', pg_temp.id('34a001'), 'Organisateur A', NULL),
+ (pg_temp.id('34b011'), 'ORGANIZER', pg_temp.id('34a002'), 'Organisateur B', NULL),
+ (pg_temp.id('34b101'), 'MERCHANT', pg_temp.id('34a001'), 'Commerçant M1', pg_temp.id('34b001')),
+ (pg_temp.id('34b111'), 'MERCHANT', pg_temp.id('34a002'), 'Commerçant MB', pg_temp.id('34b011')),
+ (pg_temp.id('34c201'), 'CUSTOMER', pg_temp.id('34a001'), 'Festivalier 1', NULL),
+ (pg_temp.id('34c202'), 'CUSTOMER', pg_temp.id('34a001'), 'Festivalier 2', NULL),
+ (pg_temp.id('34c211'), 'CUSTOMER', pg_temp.id('34a002'), 'Festivalier B', NULL);
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('34c001'), 'SN', 340034, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,

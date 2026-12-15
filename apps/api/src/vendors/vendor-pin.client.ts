@@ -26,6 +26,8 @@ const MAX_RESPONSE_BYTES = 16 * 1024;
 
 export const OPEN_PATH = `/${API_PREFIX}/internal/vendor-pin/open`;
 export const HASH_PATH = `/${API_PREFIX}/internal/vendor-pin/hash`;
+export const ACTIVATE_PATH = `/${API_PREFIX}/internal/vendor-pin/activate`;
+export const CHANGE_PATH = `/${API_PREFIX}/internal/vendor-pin/change`;
 
 export interface VendorPinOpenCall {
   operatorId: string;
@@ -33,6 +35,25 @@ export interface VendorPinOpenCall {
   vendorId: string;
   pin: string;
   /** `X-Request-Id` de la requête, repris dans l'audit du processus. */
+  requestId: string | null;
+}
+
+export interface VendorPinActivateCall {
+  operatorId: string;
+  deviceId: string;
+  vendorId: string;
+  /** Code essayé et reconnu (`vendor_code_attempt`) : consommé par `vendor_activate`. */
+  codeId: string;
+  pin: string;
+  requestId: string | null;
+}
+
+export interface VendorPinChangeCall {
+  operatorId: string;
+  deviceId: string;
+  vendorId: string;
+  oldPin: string;
+  newPin: string;
   requestId: string | null;
 }
 
@@ -89,6 +110,45 @@ export class VendorPinClient implements OnModuleDestroy {
       return { kind: 'refused' };
     if (response.status === 409 && outcomeOf(response.body) === 'CONCURRENT')
       return { kind: 'concurrent' };
+    throw unavailable();
+  }
+
+  /** Activation : le processus hache le PIN et exécute `vendor_activate` (rôle `cashless_pin`). */
+  async activate(call: VendorPinActivateCall): Promise<'activated' | 'refused'> {
+    const response = await this.post(
+      ACTIVATE_PATH,
+      {
+        vendorId: call.vendorId,
+        deviceId: call.deviceId,
+        operatorId: call.operatorId,
+        codeId: call.codeId,
+        pin: call.pin,
+      },
+      call.requestId,
+    );
+    if (response.status === 200 && outcomeOf(response.body) === 'ACTIVATED') return 'activated';
+    if (response.status === 403 && outcomeOf(response.body) === 'CODE_REFUSED') return 'refused';
+    throw unavailable();
+  }
+
+  /**
+   * Changement du PIN par le vendeur : le processus compte l'essai AVANT de vérifier `oldPin`, puis exécute
+   * `vendor_change_pin`. Aucune relance, aucun repli.
+   */
+  async change(call: VendorPinChangeCall): Promise<'changed' | 'refused'> {
+    const response = await this.post(
+      CHANGE_PATH,
+      {
+        vendorId: call.vendorId,
+        deviceId: call.deviceId,
+        operatorId: call.operatorId,
+        oldPin: call.oldPin,
+        newPin: call.newPin,
+      },
+      call.requestId,
+    );
+    if (response.status === 200 && outcomeOf(response.body) === 'CHANGED') return 'changed';
+    if (response.status === 403 && outcomeOf(response.body) === 'PIN_REFUSED') return 'refused';
     throw unavailable();
   }
 

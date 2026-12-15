@@ -27,11 +27,11 @@ BEGIN EXECUTE p_sql; RETURN 'ok'; EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE; EN
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('91a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('91a002'), 'OPERATOR', 'Prestataire B', 'CI');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('91b001'), 'ORGANIZER', pg_temp.id('91a001'), 'Organisateur A'),
- (pg_temp.id('91b002'), 'ORGANIZER', pg_temp.id('91a001'), 'Organisateur A2'),
- (pg_temp.id('91b011'), 'ORGANIZER', pg_temp.id('91a002'), 'Organisateur B'),
- (pg_temp.id('91b101'), 'MERCHANT', pg_temp.id('91a001'), 'Commerçant A');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('91b001'), 'ORGANIZER', pg_temp.id('91a001'), 'Organisateur A', NULL),
+ (pg_temp.id('91b002'), 'ORGANIZER', pg_temp.id('91a001'), 'Organisateur A2', NULL),
+ (pg_temp.id('91b011'), 'ORGANIZER', pg_temp.id('91a002'), 'Organisateur B', NULL),
+ (pg_temp.id('91b101'), 'MERCHANT', pg_temp.id('91a001'), 'Commerçant A', pg_temp.id('91b001'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('91c001'), 'SN', 910091, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,

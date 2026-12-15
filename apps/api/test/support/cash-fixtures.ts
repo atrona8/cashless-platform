@@ -47,7 +47,7 @@ export interface CashWorld {
   topup(
     body: object,
     options?: { device?: TestDevice; person?: TestPerson | null; key?: string },
-  ): request.Test;
+  ): Promise<request.Response>;
   /** Corps valide d'une recharge. */
   topupBody(media: SeededMedia, amount: number, extra?: Record<string, unknown>): object;
   /** Compteurs d'écriture du grand livre de l'événement. */
@@ -131,7 +131,7 @@ export async function createCashWorld(): Promise<CashWorld> {
       .post('/v1/media/activations')
       .set(who.headers)
       .set('Idempotency-Key', randomUUID())
-      .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+      .set('X-Staff-Authorization', `Bearer ${await w.idp.staffToken(w.cashierA, who.deviceId)}`)
       .send({
         tap: tapBody(media, next()),
         channel: 'DESK',
@@ -139,15 +139,19 @@ export async function createCashWorld(): Promise<CashWorld> {
       });
     return { walletId: String(res.body.wallet?.wallet_id), status: res.status };
   };
-  const topup: CashWorld['topup'] = (body, options = {}) => {
+  const topup: CashWorld['topup'] = async (body, options = {}) => {
     const d = options.device ?? device;
     const person = options.person === undefined ? w.cashierA : options.person;
     let req = request(app.getHttpServer())
       .post('/v1/topups/cash')
       .set(d.headers)
       .set('Idempotency-Key', options.key ?? seqKey(d));
-    if (person) req = req.set('X-Staff-Authorization', `Bearer ${person.token}`);
-    return req.send(body);
+    if (person)
+      req = req.set(
+        'X-Staff-Authorization',
+        `Bearer ${await w.idp.staffToken(person, d.deviceId)}`,
+      );
+    return await req.send(body);
   };
   return {
     w,

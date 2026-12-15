@@ -14,6 +14,7 @@ import { ADDED_14H } from './added-14h';
 import { ADDED_14I } from './added-14i';
 import { ADDED_14K } from './added-14k';
 import { ADDED_14M } from './added-14m';
+import { ADDED_E, TERMINAL_ONLY_E } from './added-e';
 import { ADDED_K } from './added-k';
 import { ADDED_UV } from './added-uv';
 import { ADDED_STAFF_ACCOUNT } from './added-staff-account';
@@ -95,7 +96,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J + 1 du compte du personnel + 1 du dépôt de secret PSP + 16 de la mission K + 1 de l’audit AU-1 + 3 de l’AU-3, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J + 1 du compte du personnel + 1 du dépôt de secret PSP + 16 de la mission K + 5 de la mission E + 1 de l’audit AU-1 + 1 de l’AU-2 + 3 de l’AU-5 + 2 de l’AU-3, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -106,6 +107,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14I.map((a) => a[0]),
       ...ADDED_14K.map((a) => a[0]),
       ...ADDED_14M.map((a) => a[0]),
+      ...ADDED_E.map((a) => a[0]),
       ...ADDED_UV.map((a) => a[0]),
       ...ADDED_STAFF_ACCOUNT.map((a) => a[0]),
       ...ADDED_PSP_SECRET.map((a) => a[0]),
@@ -116,12 +118,12 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_AU5.map((a) => a[0]),
       ...ADDED_AU3.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(201);
-    expect(new Set(expected).size).toBe(201);
+    expect(expected).toHaveLength(205);
+    expect(new Set(expected).size).toBe(205);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 199e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 206e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -132,6 +134,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_14I.map((a) => a[0]),
       ...ADDED_14K.map((a) => a[0]),
       ...ADDED_14M.map((a) => a[0]),
+      ...ADDED_E.map((a) => a[0]),
       ...ADDED_UV.map((a) => a[0]),
       ...ADDED_STAFF_ACCOUNT.map((a) => a[0]),
       ...ADDED_PSP_SECRET.map((a) => a[0]),
@@ -143,7 +146,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_AU3.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(202);
+    expect(withExtra).toHaveLength(206);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -316,6 +319,23 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       'statement_date',
       'closing_balance',
     ]);
+  });
+});
+
+describe('mission E : personnel et droits', () => {
+  it.each(ADDED_E)('%s est %s %s, sous garde si POST', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    expect([op.method, op.path, op.write === true, op.idempotent === true]).toEqual([
+      method,
+      path,
+      method === 'POST',
+      method === 'POST',
+    ]);
+    if (method === 'POST') expect(op.body).toBe('none');
+  });
+
+  it.each(TERMINAL_ONLY_E)('%s (terminal seul) n’entre pas au relais', (name) => {
+    expect(Object.keys(BFF_OPERATIONS)).not.toContain(name);
   });
 });
 

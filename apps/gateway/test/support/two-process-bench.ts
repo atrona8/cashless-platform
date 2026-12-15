@@ -39,6 +39,7 @@ import {
   type TerminalRequest,
   type TerminalResponse,
 } from '../../../api/test/support/test-terminal';
+import { TERMINAL_ISSUER } from '../../../api/test/support/terminal-realm-tokens';
 import { refreshProofMessage } from '../../src/device/dto';
 import { orderBytes, type OrderPayload } from '../../src/authority/site-order';
 import { main as edgeAdminMain } from '../../../../tools/edge-admin/src/main';
@@ -240,16 +241,17 @@ export class TwoProcessBench {
   }
 
   /**
-   * Copie locale de la clé publique du faux serveur d'identité du banc (`edge_identity_key`) : la passerelle de
-   * production la tient d'une adresse JWKS en HTTPS (`GATEWAY_IDENTITY_JWKS_URL`) ; le banc pose la même ligne.
-   * Banc seulement : le faux d'identité n'existe pas en production.
+   * Copie locale de la clé publique du faux royaume des TERMINAUX du banc (`edge_identity_key`, émetteur
+   * `GATEWAY_TERMINAL_IDENTITY_ISSUER`) : la passerelle de production la tient d'une adresse JWKS en HTTPS
+   * (`GATEWAY_TERMINAL_IDENTITY_JWKS_URL`) ; le banc pose la même ligne. Jamais la clé du royaume `cashless` : un jeton de
+   * ce royaume est refusé par la passerelle (mission E, WP11, E14). Banc seulement : le faux n'existe pas en production.
    */
   private async seedIdentityKey(): Promise<void> {
-    const idp = this.world.w.idp;
+    const realm = this.world.w.idp.terminal;
     await this.edgeDb.pool.query(
       `INSERT INTO edge_identity_key (kid, jwk, issuer) VALUES ($1, $2::jsonb, $3)
-       ON CONFLICT (kid) DO NOTHING`,
-      [String(idp.publicJwk.kid), JSON.stringify(idp.publicJwk), idp.config.issuer],
+       ON CONFLICT (issuer, kid) DO NOTHING`,
+      [String(realm.publicJwk.kid), JSON.stringify(realm.publicJwk), TERMINAL_ISSUER],
     );
   }
 
@@ -304,6 +306,8 @@ export class TwoProcessBench {
       GATEWAY_DEV_KEY_FILE: keyFile,
       GATEWAY_PURGE_MARKER_FILE: join(this.dir, 'purge.marker'),
       GATEWAY_IDENTITY_ISSUER: this.world.w.idp.config.issuer,
+      // Royaume des terminaux (E14) : seul émetteur des jetons de session du personnel ; jamais déduit de l'autre.
+      GATEWAY_TERMINAL_IDENTITY_ISSUER: TERMINAL_ISSUER,
       GATEWAY_IDENTITY_AUDIENCE: this.world.w.idp.config.audience,
     };
     const serial = `GW-${this.id}`;

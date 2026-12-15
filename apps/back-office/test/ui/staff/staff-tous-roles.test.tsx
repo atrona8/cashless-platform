@@ -27,6 +27,8 @@ const person = (user_id: string, display_name: string) => ({
   status: 'ACTIVE',
   created_at: '2026-12-01T08:00:00Z',
   disabled_at: null,
+  managed: true,
+  can_disable: true,
   role_assignments: [],
 });
 
@@ -106,6 +108,25 @@ describe('personnel : plateforme', () => {
 describe('personnel : rôles attribuables', () => {
   it('OPERATOR_ADMIN peut attribuer PERSONALIZER sur le prestataire', () => {
     expect(grantableFor(new Set(['OPERATOR_ADMIN'])).PERSONALIZER).toEqual(['OPERATOR']);
+  });
+
+  it('OPERATOR_ADMIN : niveau direct seulement, jamais SUPERVISOR, CASHIER ni MERCHANT_ADMIN', () => {
+    expect(Object.keys(grantableFor(new Set(['OPERATOR_ADMIN']))).sort()).toEqual([
+      'OPERATOR_ADMIN',
+      'ORGANIZER_ADMIN',
+      'PERSONALIZER',
+    ]);
+  });
+
+  it('SUPERVISOR et CASHIER : portée EVENT seule, jamais ORGANIZER', () => {
+    const offer = grantableFor(new Set(['ORGANIZER_ADMIN']));
+    expect(offer.SUPERVISOR).toEqual(['EVENT']);
+    expect(offer.CASHIER).toEqual(['EVENT']);
+    for (const scopes of Object.values(
+      grantableFor(new Set(['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'])),
+    )) {
+      expect(scopes).not.toContain('PLATFORM');
+    }
   });
 
   it('ORGANIZER_ADMIN : inchangé, sans PERSONALIZER ni OPERATOR_ADMIN', () => {

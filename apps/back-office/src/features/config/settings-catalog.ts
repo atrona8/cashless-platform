@@ -16,7 +16,7 @@ export interface CatalogEntry {
   key: string;
   levels: readonly CatalogLevel[];
   type: CatalogType;
-  setBy: 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN';
+  setBy: 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' | 'MERCHANT_ADMIN';
   default?: unknown;
   cappedBy?: string;
 }
@@ -95,6 +95,16 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
     OPE,
     { default: 'NONE' },
   ),
+  entry(
+    'vendor_pin_mode',
+    ['EVENT', 'PARTICIPATION'],
+    oneOf('GENERATED', 'SELF_CHOSEN'),
+    'MERCHANT_ADMIN',
+    { default: 'GENERATED' },
+  ),
+  entry('cashier_access_method', ev, oneOf('IN_PERSON', 'SMS', 'EMAIL'), ORG, {
+    default: 'IN_PERSON',
+  }),
 ];
 
 /**
@@ -134,7 +144,7 @@ export function notAllowedInProduction(key: string, value: unknown): boolean {
 export function regulatingRole(
   entry: CatalogEntry,
   level: ConfigLevelName,
-): 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' {
+): 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' | 'MERCHANT_ADMIN' {
   if (level === 'platform') return 'PLATFORM_ADMIN';
   // ADR-349 : le prestataire règle aussi la configuration de chacun de ses organisateurs.
   if (level === 'operator' || level === 'organizer') return 'OPERATOR_ADMIN';

@@ -38,7 +38,7 @@ describe('remplacement, perte et bracelet retrouvé', () => {
   let eventA2: string; // second événement du même organisateur
   let counter = 0;
   const next = () => (counter += 1);
-  const post = (
+  const post = async (
     path: string,
     body: object = {},
     options: {
@@ -56,7 +56,10 @@ describe('remplacement, perte et bracelet retrouvé', () => {
     const person = options.person === undefined ? w.cashierA : options.person;
     // Terminal ET personne : route de guichet, jeton de la personne dans X-Staff-Authorization.
     if (person)
-      req = req.set(dev ? 'X-Staff-Authorization' : 'Authorization', `Bearer ${person.token}`);
+      req = req.set(
+        dev ? 'X-Staff-Authorization' : 'Authorization',
+        `Bearer ${dev ? await w.idp.staffToken(person, dev.deviceId) : person.token}`,
+      );
     if (options.language) req = req.set('Accept-Language', options.language);
     return req.send(body);
   };
@@ -404,12 +407,13 @@ describe('remplacement, perte et bracelet retrouvé', () => {
       // Personne d'un autre prestataire que le terminal : comme un terminal inconnu. Réponse
       // neutre, sans aucun des identifiants.
       const deviceB = await foreignDevice();
-      for (const res of [
-        await replace(old, neu, { person: w.cashierB, device: deviceB }),
-        await replace(old, neu, { person: w.cashierB }),
-      ]) {
-        expect(res.status).toBe(404);
-        expect(res.body.code).toBe('NOT_FOUND');
+      const own = await replace(old, neu, { person: w.cashierB, device: deviceB });
+      expect(own.status).toBe(404);
+      expect(own.body.code).toBe('NOT_FOUND');
+      // E10 (WP08) : la session d'un autre prestataire n'est jamais liée à ce terminal en base : 401 (plus fort).
+      const cross = await replace(old, neu, { person: w.cashierB });
+      expect(cross.status).toBe(401);
+      for (const res of [own, cross]) {
         expect(JSON.stringify(res.body)).not.toContain(old.id);
         expect(JSON.stringify(res.body)).not.toContain(neu.id);
       }

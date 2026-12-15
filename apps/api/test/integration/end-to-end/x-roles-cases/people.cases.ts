@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 // Cas de la matrice x-roles : people (mission routes-backoffice, WP10 ; interfaces.md §3, research D3).
+import { freshAssignment, managedTarget, personCreatedBy } from './mission-e.cases';
 import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
@@ -25,46 +26,43 @@ export const cases: XRolesCase[] = [
         body: { display_name: 'Compte matrice', email: `matrice-${randomUUID()}@festival.test` },
       }),
   },
-  { operationId: 'getUser' },
-  { operationId: 'disableUser' },
-  { operationId: 'sendUserInvitation' },
   {
-    operationId: 'grantRole',
-    note: 'Personne cible distincte à chaque appel. PLATFORM_ADMIN n’attribue que OPERATOR_ADMIN (role-rules.ts GRANTERS) : son corps l’attribue ; les autres attribuent CASHIER sur l’événement.',
+    operationId: 'getUser',
+    note: 'Personne que le rôle gère (mission E : hors descendance, 404 identique à une personne inconnue).',
     prepare: async (fx, role) => ({
-      method: 'POST',
-      path: `/operators/${fx.ids.operator_id}/users/${await fx.newTargetUser()}/role-assignments`,
-      body:
-        role === 'PLATFORM_ADMIN'
-          ? { role: 'OPERATOR_ADMIN', scope_type: 'OPERATOR', scope_id: fx.ids.operator_id }
-          : { role: 'CASHIER', scope_type: 'EVENT', scope_id: fx.ids.event_id },
+      method: 'GET',
+      path: `/operators/${fx.ids.operator_id}/users/${(await freshAssignment(fx, managedTarget(fx, role))).userId}`,
     }),
   },
   {
-    operationId: 'revokeRole',
-    note: 'Attribution fraîche (OPERATOR_ADMIN pour PLATFORM_ADMIN, qui n’attribue que ce rôle ; CASHIER sinon) à chaque appel (créée en propriétaire) : un appel déclaré la consomme.',
+    operationId: 'disableUser',
+    note: 'Personne neuve que le rôle gère à chaque appel (PLATFORM_ADMIN : un OPERATOR_ADMIN ; les autres : un CASHIER de l’événement).',
+    prepare: async (fx, role) => ({
+      method: 'POST',
+      path: `/operators/${fx.ids.operator_id}/users/${(await freshAssignment(fx, managedTarget(fx, role))).userId}/disable`,
+      body: {},
+    }),
+  },
+  {
+    operationId: 'grantRole',
+    note: 'Personne cible distincte à chaque appel, rôle que l’appelant gère (matrice §2 : PLATFORM_ADMIN → OPERATOR_ADMIN, OPERATOR_ADMIN → PERSONALIZER, ORGANIZER_ADMIN → CASHIER de l’événement, MERCHANT_ADMIN → MERCHANT_ADMIN de son commerçant). Les autres rôles reçoivent le même corps que ORGANIZER_ADMIN.',
     prepare: async (fx, role) => {
-      const user = await fx.newTargetUser();
-      const [granted, type, scope] =
-        role === 'PLATFORM_ADMIN'
-          ? ['OPERATOR_ADMIN', 'OPERATOR', fx.ids.operator_id]
-          : ['CASHIER', 'EVENT', fx.ids.event_id];
-      const id = await fx.owner(
-        async (db) =>
-          (
-            await db.query<{ id: string }>(
-              `INSERT INTO role_assignment (user_id, role, scope_type, scope_id)
-               VALUES ($1, $2, $3, $4) RETURNING id`,
-              [user, granted, type, scope],
-            )
-          ).rows[0]!.id,
-      );
+      const t = managedTarget(fx, role);
       return {
         method: 'POST',
-        path: `/operators/${fx.ids.operator_id}/role-assignments/${id}/revoke`,
-        body: {},
+        path: `/operators/${fx.ids.operator_id}/users/${await personCreatedBy(fx, role)}/role-assignments`,
+        body: { role: t.role, scope_type: t.scopeType, scope_id: t.scopeId },
       };
     },
+  },
+  {
+    operationId: 'revokeRole',
+    note: 'Attribution fraîche que l’appelant gère (même table que grantRole), créée en propriétaire à chaque appel : un appel déclaré la consomme.',
+    prepare: async (fx, role) => ({
+      method: 'POST',
+      path: `/operators/${fx.ids.operator_id}/role-assignments/${(await freshAssignment(fx, managedTarget(fx, role), role)).assignmentId}/revoke`,
+      body: {},
+    }),
   },
   { operationId: 'createPlatformAdmin' },
 ];

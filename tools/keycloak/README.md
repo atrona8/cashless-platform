@@ -157,3 +157,22 @@ Constat du 02/12/2026 sur une base neuve, pour l'événement A (`16f8cb90-4cfd-4
 
 Limites : les ventes portent la date du lancement (le serveur n'accepte pas l'horodatage libre) ; la recharge PSP est
 simulée par la même fonction que `seed-demo.ts` (2 bracelets) et non par un webhook ; aucune anomalie non classable.
+
+## Royaume des terminaux (mission E)
+
+`realm-cashless-terminal.json` est importé à côté de `realm-cashless.json` (second volume de `docker-compose.yml`) : le
+PIN du caissier ou du superviseur y est le mot de passe de son compte miroir (6 chiffres exactement, différent de
+l'identifiant ; la liste des PIN faibles est dans l'API). Force brute : seconde couche (10 échecs, 15 min) ; la base de
+l'API bloque à 5 avant. Trois clients confidentiels, flux navigateur fermé : `cashless-terminal-session` (direct grant,
+jeton de 12 h, audience `cashless-api`), `cashless-terminal-approval` (direct grant, 5 min, audience
+`cashless-approval`), `cashless-terminal-admin` (compte de service `manage-users`, borné côté API à six actions :
+`createUser`, `setEnabled`, `setPassword`, `deleteCredential`, `getBruteForceStatus`, `clearBruteForce`). Secrets :
+`CASHLESS_TERMINAL_*_CLIENT_SECRET` (`.env.example`), jamais écrits dans le fichier. Un Keycloak déjà démarré n'a pas ce
+royaume : l'importer (`--import-realm` sur une base neuve) ou le créer par la console d'administration. Keycloak 26.8
+refuse l'API d'administration à un jeton sans l'étendue `kc-admin-api` : elle est posée par défaut sur
+`cashless-terminal-admin` (et sera à poser de même sur `cashless-staff-admin`, mission E WP05). Le fichier de
+`docker-compose.yml` exige les trois nouveaux secrets dans `.env` : copier les lignes de `.env.example`.
+
+```
+bash tools/keycloak/verifier-pin.sh    # PIN juste, formes refusées, durées 12 h et 5 min, client étranger refusé
+```

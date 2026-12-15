@@ -289,7 +289,7 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
     }
   });
 
-  it('classement : 20 servis, ORG-12 et OPE-12 partiels avec leurs manques nommés', () => {
+  it('classement : 21 servis, OPE-12 seul partiel avec ses manques nommés', () => {
     const ids = [
       'ORG-06',
       'ORG-07',
@@ -315,9 +315,9 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
       'OPE-12',
     ];
     const entries = ids.map((id) => SCREEN_MAP.find((e) => e.id === id)!);
-    expect(entries.filter((e) => e.classement === 'servi')).toHaveLength(20);
+    expect(entries.filter((e) => e.classement === 'servi')).toHaveLength(21);
     const partiels = entries.filter((e) => e.classement === 'partiel').map((e) => e.id);
-    expect(partiels.sort()).toEqual(['OPE-12', 'ORG-12']);
+    expect(partiels.sort()).toEqual(['OPE-12']);
     for (const e of entries.filter((x) => x.classement === 'partiel')) {
       expect(e.manques.length).toBeGreaterThan(0);
     }
@@ -376,7 +376,7 @@ describe('14m : écrans nouveaux atteignables depuis le menu', () => {
     expect(byId(nav('MCH', ['MERCHANT_ADMIN'], href), id)?.state).toBe('current');
   });
 
-  it('chaque écran de la mission est servi, sauf OPE-12 (mission H) et ORG-12 (mission E)', () => {
+  it('chaque écran de la mission est servi, sauf OPE-12 (mission H) ; ORG-12 est servi par la mission E', () => {
     const IDS = [
       'SUP-08',
       'OPE-14',
@@ -394,7 +394,9 @@ describe('14m : écrans nouveaux atteignables depuis le menu', () => {
     const ope12 = SCREEN_MAP.find((e) => e.id === 'OPE-12')!;
     const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
     expect(ope12.manques.join(' ')).toContain('mission H');
-    expect(org12.manques.join(' ')).toContain('mission E');
+    expect(org12.classement).toBe('servi');
+    expect(org12.route).toBe('/[locale]/staff');
+    expect(org12.manques).toEqual([]);
   });
 
   it('OPE-14 : l’ancienne note « réservée à ORGANIZER_ADMIN » a disparu', () => {

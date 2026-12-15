@@ -29,7 +29,7 @@ describe('activation d’un bracelet au guichet', () => {
   let preloaded: string;
   let counter = 0;
   const next = () => (counter += 1);
-  const call = (
+  const call = async (
     method: 'get' | 'post',
     who: { device?: TestDevice | null; person?: TestPerson | null },
     path: string,
@@ -43,7 +43,7 @@ describe('activation d’un bracelet au guichet', () => {
     if (who.person)
       req = req.set(
         who.device ? 'X-Staff-Authorization' : 'Authorization',
-        `Bearer ${who.person.token}`,
+        `Bearer ${who.device ? await w.idp.staffToken(who.person, who.device.deviceId) : who.person.token}`,
       );
     if (key !== null && method === 'post') req = req.set('Idempotency-Key', key);
     if (language) req = req.set('Accept-Language', language);
@@ -425,11 +425,12 @@ describe('activation d’un bracelet au guichet', () => {
           (await call('post', { device, person }, '/v1/media/activations', body())).status,
         ).toBe(403);
       // Personne d'un autre prestataire avec ce terminal, ou terminal d'un autre prestataire : rien.
-      expect([403, 404]).toContain(
+      // E10 (WP08) : la session d'un autre prestataire n'est jamais liée à ce terminal : 401.
+      expect([401, 403, 404]).toContain(
         (await call('post', { device, person: w.cashierB }, '/v1/media/activations', body()))
           .status,
       );
-      expect([403, 404, 409]).toContain(
+      expect([401, 403, 404, 409]).toContain(
         (
           await call(
             'post',

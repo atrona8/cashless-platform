@@ -1,0 +1,359 @@
+{
+  "mission_slug": "personnel-droits-01M9R1ES",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "C-001",
+      "description": "Verify C-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts ; apps/api/test/integration/end-to-end/staff-login-journey.spec.ts ; apps/api/test/integration/end-to-end/staff-secrets.spec.ts ; apps/api/test/integration/end-to-end/staff-reauth.spec.ts ; apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "C-002",
+      "description": "Verify C-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "C-003",
+      "description": "Verify C-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP02, WP05, WP08, WP10, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "C-004",
+      "description": "Verify C-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/identity/staff-accounts.spec.ts ; apps/api/test/integration/identity/staff-accounts.spec.ts ; apps/api/test/integration/identity/user-lifecycle.spec.ts ; apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts ; apps/api/test/integration/identity/user-lifecycle.spec.ts ; apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP05, WP06, WP07, WP08, WP09, WP10, WP11, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "C-005",
+      "description": "Verify C-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_execute_grants.sql ; packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_staff_login.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP02, WP03, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "C-006",
+      "description": "Verify C-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/identity/role-rules.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts ; apps/api/test/integration/identity/users.spec.ts ; apps/api/test/integration/identity/users-scope.spec.ts ; apps/api/test/integration/organization/tenant.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP04, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP02, WP04, WP05, WP12, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_execute_grants.sql ; packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; apps/api/test/unit/identity/role-rules.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP02, WP04, WP12, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP02, WP04, WP09, WP13, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP04, WP12. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP04, WP12. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/identity/role-rules.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts ; apps/api/test/integration/identity/users.spec.ts ; apps/api/test/integration/identity/users-scope.spec.ts ; apps/api/test/integration/organization/tenant.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP04, WP12, WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_execute_grants.sql ; packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; apps/api/test/unit/identity/staff-accounts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP02, WP05, WP12. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_execute_grants.sql ; packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP02, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP03, WP07, WP12, WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_login.sql ; packages/ledger-sql/tests/tests_vendors.sql ; packages/ledger-sql/tests/tests_approvals.sql ; packages/ledger-sql/tests/tests_identity.sql ; packages/ledger-sql/tests/tests_14m_rights.sql ; packages/ledger-sql/tests/tests_staff_login.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP03, WP06, WP07. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP03, WP09, WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/common/pin-rules.spec.ts ; apps/api/test/integration/identity/cashier-activation.spec.ts ; apps/api/test/integration/identity/cashier-access.spec.ts ; apps/api/test/unit/common/pin-rules.spec.ts ; apps/api/test/integration/identity/cashier-activation.spec.ts ; apps/api/test/integration/vendors/vendors.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP07, WP09. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP03, WP06, WP08, WP11. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP03, WP08, WP09, WP10, WP12, WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/contracts/mission-e-strip.ts ; apps/api/test/unit/contracts/mission-e-contract.spec.ts ; apps/api/test/unit/contracts/staff-accounts-strip.ts ; apps/api/test/unit/errors/sqlstate-map.spec.ts ; apps/api/test/unit/configuration/settings-catalog.spec.ts ; apps/api/test/unit/contracts/mission-e-strip.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP01, WP03, WP06, WP10. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/cashier-access/cashier-access.test.tsx ; apps/back-office/test/ui/cashier-access/org12-flow.test.tsx ; apps/back-office/test/ui/cashier-access/org12-secrets.test.tsx ; apps/back-office/test/ui/vendors/vendors.test.tsx ; apps/back-office/test/ui/vendors/vendors-pin-mode.test.tsx ; apps/back-office/test/ui/config/pin-settings.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/identity/role-rules.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts ; apps/api/test/integration/identity/users.spec.ts ; apps/api/test/integration/identity/users-scope.spec.ts ; apps/api/test/integration/organization/tenant.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP04, WP05, WP07, WP08, WP09, WP13, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/server/bff/added-e.ts ; apps/back-office/test/ui/staff/staff.test.tsx ; apps/back-office/test/ui/staff/staff-coherence.test.tsx ; apps/back-office/test/ui/staff/staff-tous-roles.test.tsx ; apps/back-office/test/ui/staff/staff-managed.test.tsx ; apps/back-office/test/ui/staff/staff-detail.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP12. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Verify NFR-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_execute_grants.sql ; packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; apps/api/test/unit/identity/role-rules.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP02, WP04, WP05, WP07, WP08, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "Verify NFR-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_login.sql ; packages/ledger-sql/tests/tests_vendors.sql ; packages/ledger-sql/tests/tests_approvals.sql ; packages/ledger-sql/tests/tests_identity.sql ; packages/ledger-sql/tests/tests_14m_rights.sql ; packages/ledger-sql/tests/tests_staff_login.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP03, WP07, WP08, WP09, WP10, WP13, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Verify NFR-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_execute_grants.sql ; packages/ledger-sql/tests/tests_staff_rights.sql ; packages/ledger-sql/tests/tests_role_scope_bound.sql ; packages/ledger-sql/tests/tests_staff_login.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP02, WP03, WP04, WP05, WP08, WP10, WP11, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "Verify NFR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/identity/role-rules.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts ; apps/api/test/integration/identity/users.spec.ts ; apps/api/test/integration/identity/users-scope.spec.ts ; apps/api/test/integration/organization/tenant.spec.ts ; apps/api/test/unit/identity/role-rules-bounds.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP04. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "NFR-005",
+      "description": "Verify NFR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "packages/ledger-sql/tests/tests_staff_login.sql ; packages/ledger-sql/tests/tests_vendors.sql ; packages/ledger-sql/tests/tests_approvals.sql ; packages/ledger-sql/tests/tests_identity.sql ; packages/ledger-sql/tests/tests_14m_rights.sql ; packages/ledger-sql/tests/tests_staff_login.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP03, WP05, WP06, WP07, WP08, WP09, WP10, WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "NFR-006",
+      "description": "Verify NFR-006 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/server/bff/added-e.ts ; apps/back-office/test/ui/staff/staff.test.tsx ; apps/back-office/test/ui/staff/staff-coherence.test.tsx ; apps/back-office/test/ui/staff/staff-tous-roles.test.tsx ; apps/back-office/test/ui/staff/staff-managed.test.tsx ; apps/back-office/test/ui/staff/staff-detail.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP12, WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "Verify SC-001 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts ; apps/api/test/integration/end-to-end/staff-login-journey.spec.ts ; apps/api/test/integration/end-to-end/staff-secrets.spec.ts ; apps/api/test/integration/end-to-end/staff-reauth.spec.ts ; apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Verify SC-002 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts ; apps/api/test/integration/end-to-end/staff-login-journey.spec.ts ; apps/api/test/integration/end-to-end/staff-secrets.spec.ts ; apps/api/test/integration/end-to-end/staff-reauth.spec.ts ; apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "Verify SC-003 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts ; apps/api/test/integration/end-to-end/staff-login-journey.spec.ts ; apps/api/test/integration/end-to-end/staff-secrets.spec.ts ; apps/api/test/integration/end-to-end/staff-reauth.spec.ts ; apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "Verify SC-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/cashier-access/cashier-access.test.tsx ; apps/back-office/test/ui/cashier-access/org12-flow.test.tsx ; apps/back-office/test/ui/cashier-access/org12-secrets.test.tsx ; apps/back-office/test/ui/vendors/vendors.test.tsx ; apps/back-office/test/ui/vendors/vendors-pin-mode.test.tsx ; apps/back-office/test/ui/config/pin-settings.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP13. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    },
+    {
+      "criterion_id": "SC-005",
+      "description": "Verify SC-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/end-to-end/staff-rights-matrix.spec.ts ; apps/api/test/integration/end-to-end/staff-login-journey.spec.ts ; apps/api/test/integration/end-to-end/staff-secrets.spec.ts ; apps/api/test/integration/end-to-end/staff-reauth.spec.ts ; apps/api/test/integration/end-to-end/staff-demo-cleanup.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/mission-e.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-15T15:49:21+00:00",
+      "notes": "Lots : WP14. Batterie locale sur la t\u00eate int\u00e9gr\u00e9e 92c9e1781 (lane n) le 15/12/2026 : CI locale ledger 1 \u00e0 31 et jest-api 4/4 ; relectures distinctes WP01 \u00e0 WP14 approuv\u00e9es. Six suites d'autres missions ou g\u00e9n\u00e9r\u00e9es non recal\u00e9es par la mission (check.test.mjs T11 bis, audit-codes.ts, device-latency, payment-secrets, payment-journey, replay, purge) corrig\u00e9es sur feat apr\u00e8s la consolidation."
+    }
+  ],
+  "negative_invariants": []
+}

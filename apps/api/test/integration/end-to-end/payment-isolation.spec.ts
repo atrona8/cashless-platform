@@ -167,12 +167,10 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 5b 
     // ----- Vendeurs -----
     listVendors: () => asPersons('GET', `/merchants/${pw.pos.merchantId}/vendors`),
     createVendor: () =>
-      asPersons('POST', `/merchants/${pw.pos.merchantId}/vendors`, {
-        display_name: 'Intrus',
-        pin: '246802',
-      }),
+      asPersons('POST', `/merchants/${pw.pos.merchantId}/vendors`, { display_name: 'Intrus' }),
     getVendor: () => asPersons('GET', `/vendors/${pw.vendorId}`),
-    setVendorPin: () => asPersons('POST', `/vendors/${pw.vendorId}/pin`, { pin: '246802' }),
+    // Mission E (WP14) : plus de PIN dans les corps de `createVendor` et `setVendorPin` (ADR-307).
+    setVendorPin: () => asPersons('POST', `/vendors/${pw.vendorId}/pin`),
     setVendorStatus: () =>
       asPersons('POST', `/vendors/${pw.vendorId}/status`, { status: 'DISABLED' }),
     listTerminalVendors: () => [
@@ -198,6 +196,44 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 5b 
             idempotencyKey: randomUUID(),
           }) as Promise<Reply>,
       },
+    ],
+    // Mission E (WP14) : activation, changement de PIN, déblocage d'un vendeur de A par le terminal et le personnel de B.
+    activateVendor: () => [
+      {
+        who: 'terminal de B, vendeur de A',
+        call: () =>
+          termB.t.request(pw.api.baseUrl, pw.api.tls.serverCaPem, {
+            method: 'POST',
+            path: `/vendors/${pw.vendorId}/activate`,
+            body: { code: '12345678', pin: '135791' },
+            idempotencyKey: randomUUID(),
+          }) as Promise<Reply>,
+      },
+    ],
+    changeVendorPin: () => [
+      {
+        who: 'terminal de B, vendeur de A',
+        call: () =>
+          termB.t.request(pw.api.baseUrl, pw.api.tls.serverCaPem, {
+            method: 'POST',
+            path: `/vendors/${pw.vendorId}/pin-change`,
+            body: { old_pin: PIN, new_pin: '135791' },
+            idempotencyKey: randomUUID(),
+          }) as Promise<Reply>,
+      },
+    ],
+    unlockVendor: () => [
+      {
+        who: 'terminal de B, vendeur de A, sans jeton d’approbation',
+        call: () =>
+          termB.t.request(pw.api.baseUrl, pw.api.tls.serverCaPem, {
+            method: 'POST',
+            path: `/vendors/${pw.vendorId}/unlock`,
+            body: {},
+            idempotencyKey: randomUUID(),
+          }) as Promise<Reply>,
+      },
+      ...asPersons('POST', `/vendors/${pw.vendorId}/unlock`),
     ],
     closeVendorSession: () => [
       {
@@ -545,7 +581,7 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 5b 
     for (const res of [
       await own.call('GET', `/merchants/${merchant2.pos.merchantId}/vendors`),
       await own.call('GET', `/vendors/${merchant2.vendorId}`),
-      await own.call('POST', `/vendors/${merchant2.vendorId}/pin`, { pin: '246802' }),
+      await own.call('POST', `/vendors/${merchant2.vendorId}/pin`),
       await own.call('POST', `/vendors/${merchant2.vendorId}/status`, { status: 'DISABLED' }),
       await own.call('GET', `/points-of-sale/${merchant2.pos.posId}/catalog`),
       await own.call('PATCH', `/catalog-items/${merchant2.items[0]!.id}`, { unit_price: 1 }),

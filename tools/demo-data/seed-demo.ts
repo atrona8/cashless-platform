@@ -281,8 +281,9 @@ async function catalog(
     const participation = demoId(`participation:${name}`);
     const pos = demoId(`pos:${name}`);
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, 'MERCHANT', $2, $3, 'SN')`,
-      [merchant, operatorId, label],
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+       VALUES ($1, 'MERCHANT', $2, $3, 'SN', (SELECT organizer_id FROM event WHERE id = $4))`,
+      [merchant, operatorId, label, eventId],
     );
     await db.query(
       `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)
@@ -532,7 +533,7 @@ async function seedPspConfigurations(idp: FakeIdp): Promise<number> {
           if (exists.rowCount === 1) continue;
           // Deux personnes distinctes (créateur et valideur), créées une fois par événement au besoin.
           if (authors === null) {
-            const roles = [
+            const roles: NonNullable<Parameters<FakeIdp['createPerson']>[1]['roles']> = [
               { role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: side.operatorId },
             ];
             authors = [

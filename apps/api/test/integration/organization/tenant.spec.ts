@@ -34,9 +34,10 @@ describe('organisation d’un prestataire', () => {
     ops = await createOperators();
     await withOwner(async (db) => {
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $6, 'Organisateur A1', 'SN'), ($2, 'ORGANIZER', $6, 'Organisateur A2', 'SN'),
-           ($3, 'ORGANIZER', $7, 'Organisateur B1', 'CI'), ($4, 'MERCHANT', $6, 'Commerçant M1', 'SN'), ($5, 'MERCHANT', $6, 'Commerçant M2', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $6, 'Organisateur A1', 'SN', NULL), ($2, 'ORGANIZER', $6, 'Organisateur A2', 'SN', NULL),
+           ($3, 'ORGANIZER', $7, 'Organisateur B1', 'CI', NULL), ($4, 'MERCHANT', $6, 'Commerçant M1', 'SN', $1),
+           ($5, 'MERCHANT', $6, 'Commerçant M2', 'SN', $1)`,
         [ids.a1, ids.a2, ids.b1, ids.m1, ids.m2, ops.a, ops.b],
       );
       // Le contrôle de tax_code lit le dernier profil du pays du prestataire. D'autres suites publient des profils
@@ -287,7 +288,7 @@ describe('organisation d’un prestataire', () => {
   });
 
   describe('commerçants', () => {
-    it('créés et modifiés par OPERATOR_ADMIN et ORGANIZER_ADMIN, sans condition commerciale', async () => {
+    it('créés par l’ORGANIZER_ADMIN seul (parent_id), modifiés par lui et l’OPERATOR_ADMIN, sans condition commerciale', async () => {
       const byOrganizer = await post(organizerAdmin, `${A()}/merchants`, {
         legal_name: 'Bar du Port',
         country_code: 'SN',
@@ -301,9 +302,13 @@ describe('organisation d’un prestataire', () => {
         'operator_id',
         'tax_id',
       ]);
+      // Droit retiré exprès à l'OPERATOR_ADMIN (« qui gère qui », 13/12/2026) : il ne crée plus de commerçant.
       expect((await post(adminA, `${A()}/merchants`, { legal_name: 'Food truck' })).status).toBe(
-        201,
+        403,
       );
+      expect(
+        await rows(`SELECT parent_id FROM party WHERE id = $1`, [byOrganizer.body.merchant_id]),
+      ).toEqual([{ parent_id: ids.a1 }]);
       const updated = await patch(
         organizerAdmin,
         `${A()}/merchants/${byOrganizer.body.merchant_id}`,

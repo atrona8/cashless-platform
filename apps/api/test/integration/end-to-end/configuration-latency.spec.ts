@@ -65,8 +65,9 @@ describe('latence des routes de configuration', () => {
         [operatorId, ids.organizer, ids.profile, EVENTS],
       );
       await db.query(
-        `INSERT INTO party (kind, operator_id, legal_name) SELECT 'MERCHANT', $1, 'Commerçant de charge ' || n FROM generate_series(1, $2) n`,
-        [operatorId, MERCHANTS],
+        `INSERT INTO party (kind, operator_id, legal_name, parent_id)
+         SELECT 'MERCHANT', $1, 'Commerçant de charge ' || n, $3 FROM generate_series(1, $2) n`,
+        [operatorId, MERCHANTS, ids.organizer],
       );
       await db.query(
         `INSERT INTO merchant_participation (operator_id, event_id, merchant_id, link_type)

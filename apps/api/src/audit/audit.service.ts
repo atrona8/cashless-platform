@@ -193,7 +193,19 @@ export type AuditAction =
   | 'CASHIER_ACCESS_CODE_ISSUED'
   // Mission K (WP08) : lecture nominative d'un profil ou de sa photo par un tiers (identifiants seuls)
   | 'PROFILE_VIEWED'
-  | 'PROFILE_PHOTO_VIEWED';
+  | 'PROFILE_PHOTO_VIEWED'
+  // Mission E (personnel et droits) : jamais de code, de PIN ni de jeton (le type d'objet seul).
+  | 'USER_ENABLED'
+  | 'CASHIER_ACTIVATED'
+  | 'CASHIER_CODE_FAILED'
+  | 'STAFF_SESSION_OPENED'
+  | 'STAFF_PIN_FAILED'
+  | 'STAFF_LOCKED'
+  | 'CASHIER_UNLOCKED'
+  | 'VENDOR_ACTIVATED'
+  | 'VENDOR_PIN_CHANGED'
+  | 'VENDOR_UNLOCKED'
+  | 'APPROVAL_TOKEN_ISSUED';
 
 /** Qui agit, avec quel rôle, d'où, pour quelle requête (voir `auditContext`). */
 export interface AuditContext {

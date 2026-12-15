@@ -12,5 +12,8 @@
   "copyFailed": "Copia non riuscita: ricopia il codice a mano.",
   "print": "Stampa",
   "print.title": "Codice di attivazione di {name}",
-  "done": "Ho consegnato il codice"
+  "done": "Ho consegnato il codice",
+  "sent.title": "Accesso inviato",
+  "sent.body": "L'accesso è stato inviato a {name}; qui non viene mostrato alcun codice.",
+  "sent.done": "Fatto"
 }

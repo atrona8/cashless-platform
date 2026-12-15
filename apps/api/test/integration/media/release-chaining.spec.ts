@@ -12,6 +12,7 @@ import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { createTestDevice, type TestDevice } from '../../support/fake-device';
 import type { TestPerson } from '../../support/fake-idp';
+import { issueApproval } from '../../support/terminal-realm-tokens';
 import {
   createBatch,
   createMediaWorld,
@@ -40,7 +41,7 @@ describe('guichet de retour enchaîné', () => {
   let counter = 0;
   const next = () => (counter += 1);
   const pathOf = (m: SeededMedia) => `/v1/media/${m.id}/release`;
-  const post = (
+  const post = async (
     m: SeededMedia,
     body: object,
     options: {
@@ -51,18 +52,31 @@ describe('guichet de retour enchaîné', () => {
       language?: string;
     } = {},
   ) => {
+    const dev = options.device ?? device;
+    const person = options.person === undefined ? w.cashierA : options.person;
+    // Jeton obtenu AVANT de créer la requête : supertest démarre le serveur à la création et le ferme à la fin de
+    // chaque requête ; une attente entre les deux laisse un appel simultané fermer le serveur commun (`address` nul).
+    const staffToken = person ? await w.idp.staffToken(person, dev.deviceId) : null;
     let req = request(app.getHttpServer())
       .post(pathOf(m))
-      .set((options.device ?? device).headers)
+      .set(dev.headers)
       .set('Idempotency-Key', options.key ?? randomUUID());
-    const person = options.person === undefined ? w.cashierA : options.person;
-    if (person) req = req.set('X-Staff-Authorization', `Bearer ${person.token}`);
+    if (staffToken) req = req.set('X-Staff-Authorization', `Bearer ${staffToken}`);
     if (options.token) req = req.set('X-Approval-Token', options.token);
     if (options.language) req = req.set('Accept-Language', options.language);
     return req.send(body);
   };
+  /** Jeton du royaume des terminaux émis sur `device`, avec sa liaison en base (opération `act`, corps `body`). */
   const approval = (who: TestPerson, m: SeededMedia, body: object, act = 'releaseMedia') =>
-    w.idp.approvalToken({ subject: who.subject, act, actHash: actHash('POST', pathOf(m), body) });
+    withOwner((db) =>
+      issueApproval(w.idp.terminal, db, {
+        approver: who,
+        operatorId: w.ops.a,
+        deviceId: device.deviceId,
+        act,
+        actHash: actHash('POST', pathOf(m), body),
+      }),
+    );
   const fresh = (batchId: string) =>
     withOwner(
       async (db) =>
@@ -82,7 +96,7 @@ describe('guichet de retour enchaîné', () => {
       .post('/v1/media/activations')
       .set(device.headers)
       .set('Idempotency-Key', randomUUID())
-      .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+      .set('X-Staff-Authorization', `Bearer ${await w.idp.staffToken(w.cashierA, device.deviceId)}`)
       .send({
         tap: tapBody(m, next()),
         channel: 'DESK',
@@ -291,7 +305,7 @@ describe('guichet de retour enchaîné', () => {
       .post(`/v1/media/${m.id}/deposit`)
       .set(device.headers)
       .set('Idempotency-Key', randomUUID())
-      .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+      .set('X-Staff-Authorization', `Bearer ${await w.idp.staffToken(w.cashierA, device.deviceId)}`)
       .send({ tap: tapBody(m, next()) });
     expect(taken.status).toBe(200);
     expect(taken.body.status).toBe('HELD');
@@ -511,7 +525,8 @@ describe('guichet de retour enchaîné', () => {
       expect(await txCount(m)).toBe(0);
       expect(await status(m)).toBe('SUSPENDED');
       const foreign = await post(m, {}, { person: w.cashierB });
-      expect(foreign.status).toBe(404);
+      // E10 (WP08) : session d'un autre prestataire non liée à ce terminal : 401 (plus fort que 404).
+      expect(foreign.status).toBe(401);
       expect(JSON.stringify(foreign.body)).not.toContain(m.id);
     });
 

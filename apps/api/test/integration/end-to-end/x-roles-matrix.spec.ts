@@ -131,6 +131,20 @@ describe('x-roles : les rôles déclarés sont les rôles réellement admis (FR-
     body: c?.validBody ? bodyOf(contractDoc, op.path, op.method) : {},
   });
 
+  /** Jeton de session (royaume des terminaux) de la personne du rôle joué, lié au terminal en base. */
+  const sessionToken = (role: StaffRole, deviceId: string): Promise<string> =>
+    // Une personne de la plateforme n'a pas de prestataire, donc pas de session de terminal : son jeton ordinaire
+    // est présenté tel quel, et le terminal le refuse (401, accepté par le porteur, WP08).
+    role === 'PLATFORM_ADMIN'
+      ? Promise.resolve(world.people[role].token)
+      : world.cash.w.idp.staffToken(world.people[role], deviceId);
+
+  /** Route de terminal et personne de la plateforme : sans session possible, `401` vaut refus (E10). */
+  const platformOnTerminal = (c: XRolesCase, role: StaffRole, status: number): boolean =>
+    status === 401 &&
+    role === 'PLATFORM_ADMIN' &&
+    (typeof c.device === 'function' ? c.device(role) : c.device === true);
+
   const send = async (
     c: XRolesCase,
     call: PreparedCall,
@@ -145,9 +159,11 @@ describe('x-roles : les rôles déclarés sont les rôles réellement admis (FR-
     const viaDevice = typeof c.device === 'function' ? c.device(role!) : c.device === true;
     if (viaDevice) {
       const terminal = call.terminal === 'other' ? world.cash.other : world.cash.device;
+      // E10 (mission E) : `X-Staff-Authorization` n'accepte que le jeton de SESSION lié au terminal.
+      const staff = token === null ? null : await sessionToken(role!, terminal.deviceId);
       req = req
         .set(terminal.headers)
-        .set(token === null ? {} : { 'X-Staff-Authorization': `Bearer ${token}` })
+        .set(staff === null ? {} : { 'X-Staff-Authorization': `Bearer ${staff}` })
         .set('Idempotency-Key', world.cash.seqKey(terminal));
     } else {
       req = req.set(person);
@@ -295,7 +311,7 @@ describe('x-roles : les rôles déclarés sont les rôles réellement admis (FR-
               `${where} : rôle NON déclaré ${role} réussi ou en erreur serveur (${r.status}), preuve partielle`,
             );
           else stats.partial.push(`${op.operationId}:${role}`);
-        } else if (!refusedForRight(c, r)) {
+        } else if (!refusedForRight(c, r) && !platformOnTerminal(c, role, r.status)) {
           problems.push(
             `${where} : rôle NON déclaré ${role} non refusé (obtenu ${r.status} ${r.code ?? ''} ${r.detail ?? ''})`,
           );

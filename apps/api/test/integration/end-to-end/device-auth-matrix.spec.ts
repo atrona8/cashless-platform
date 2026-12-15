@@ -221,12 +221,19 @@ describe('NFR-002, SC-002, OP-N70 : chaque route de terminal, chaque preuve', ()
   const serverOf = (route: string): HttpsTestApp => (CASES[route]!.server === 'api' ? api : keys);
   const methodOf = (route: string) => route.split(' ')[0] as RouteMethod;
 
+  /** Jetons de session (E10) : un par terminal de la suite, lié à lui en base (`enrolled` et `beforeAll`). */
+  const staffTokens = new Map<string, string>();
+  const staffOf = (who: TestTerminal): string => staffTokens.get(who.deviceId) ?? w.cashierA.token;
+  const bindStaff = async (who: TestTerminal): Promise<void> => {
+    staffTokens.set(who.deviceId, await w.idp.staffToken(w.cashierA, who.deviceId));
+  };
+
   /** Requête de `who` sur la route ; route de guichet : jeton du caissier (sauf `staff: null`). */
   const prepare = (
     route: string,
     who: TestTerminal,
     proofs: ProofOptions = {},
-    staff: string | null = w.cashierA.token,
+    staff: string | null = staffOf(who),
   ): PreparedRequest => {
     const c = CASES[route]!;
     const method = methodOf(route);
@@ -255,6 +262,7 @@ describe('NFR-002, SC-002, OP-N70 : chaque route de terminal, chaque preuve', ()
       new TestTerminal(os).enroll(db, { operatorId: w.ops.a, eventId: w.ids.eventA, ca }),
     );
     await t.issueToken(tokens);
+    await bindStaff(t);
     return t;
   };
 
@@ -411,7 +419,7 @@ describe('NFR-002, SC-002, OP-N70 : chaque route de terminal, chaque preuve', ()
             body: BODY_METHODS.has(method) ? {} : undefined,
             idempotencyKey: WRITE_METHODS.has(method) ? randomUUID() : undefined,
           },
-          { headers: { 'x-staff-authorization': `Bearer ${w.cashierA.token}` } },
+          { headers: { 'x-staff-authorization': `Bearer ${staffOf(terminal)}` } },
         );
         // Une route du contrat servie sans la garde des terminaux répondrait autre chose
         // (401 de la garde des personnes, 2xx…) : elle doit recevoir un cas ci-dessus.
@@ -573,11 +581,11 @@ describe('NFR-002, SC-002, OP-N70 : chaque route de terminal, chaque preuve', ()
   it('X-Staff-Authorization : exigé au guichet, refusé ailleurs', async () => {
     const wrong: string[] = [];
     const before = await noncesOf(terminal.deviceId);
-    for (const route of ROUTES) {
+    for (const route of ROUTES.filter((r) => !CASES[r]!.staffOptional)) {
       const res = CASES[route]!.counter
         ? await sendTo(route, prepare(route, terminal, {}, null))
         : await call(route, terminal, {
-            headers: { 'x-staff-authorization': `Bearer ${w.cashierA.token}` },
+            headers: { 'x-staff-authorization': `Bearer ${staffOf(terminal)}` },
           });
       if (res.status !== 401 || res.body.code !== 'UNAUTHENTICATED')
         wrong.push(`${route} : ${res.status} ${String(res.body.code)}`);

@@ -21,7 +21,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import { ProblemException } from '../errors/problem';
 import { Public } from '../identity/public.decorator';
-import { STAFF_AUTHORIZATION_HEADER, STAFF_TOKEN_ROUTE } from '../identity/staff-token.decorator';
+import {
+  STAFF_AUTHORIZATION_HEADER,
+  STAFF_TOKEN_ROUTE,
+  type StaffBindingRequest,
+} from '../identity/staff-token.decorator';
 import {
   DEVICE_DIRECTORY,
   DEVICE_IDENTITY,
@@ -84,6 +88,8 @@ export class DeviceGuard implements CanActivate {
       ...(device.merchantId !== undefined ? { merchantId: device.merchantId } : {}),
       ...(device.participationId !== undefined ? { participationId: device.participationId } : {}),
     };
+    // Jeton de session du personnel présenté (WP08, ADR-361) : lié à CE terminal en base, sinon 401.
+    await (req as StaffBindingRequest).staffSessionBinding?.(req.device);
     return true;
   }
 

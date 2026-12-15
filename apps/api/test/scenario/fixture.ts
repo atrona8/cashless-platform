@@ -59,9 +59,13 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
       { kind: string; name: string },
     ][]) {
       const tenant = party.kind === 'PLATFORM' || party.kind === 'OPERATOR' ? null : op;
+      // Mission E (0131, `party_merchant_has_parent`) : un commerçant a toujours l'organisateur pour parent (ORG
+      // précède les commerçants dans le scénario).
+      const parent = party.kind === 'MERCHANT' ? parties.ORG : null;
       await q(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, $2, $3, $4, 'SN')`,
-        [parties[key], party.kind, tenant, party.name],
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+         VALUES ($1, $2, $3, $4, 'SN', $5)`,
+        [parties[key], party.kind, tenant, party.name, parent],
       );
     }
     await q(

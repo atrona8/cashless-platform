@@ -1,0 +1,1 @@
+Aucune capture : l'audit a été fait par lecture du code, sans parcours dans l'application (adresse et comptes de test non fournis). Les captures seront ajoutées au lot 7 du plan de correction, nommées `UX-nnn.png` ou `CU-nn-etape-k.png`.

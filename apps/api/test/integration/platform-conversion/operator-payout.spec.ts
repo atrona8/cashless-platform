@@ -110,8 +110,9 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     const participationId = randomUUID();
     await withOwner(async (db) => {
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES ($1, 'MERCHANT', $2, $3)`,
-        [partyId, x.w.ops.a, `Stand ${partyId.slice(0, 8)}`],
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+         VALUES ($1, 'MERCHANT', $2, $3, $4)`,
+        [partyId, x.w.ops.a, `Stand ${partyId.slice(0, 8)}`, x.w.ids.organizerA],
       );
       await db.query(
         `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)

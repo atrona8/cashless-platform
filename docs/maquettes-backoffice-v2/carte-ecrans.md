@@ -13,10 +13,10 @@
 | COM Communs | 5 | 3 | 0 | 8 |
 | PLT Plateforme | 11 | 0 | 0 | 11 |
 | OPE Prestataire | 15 | 1 | 0 | 16 |
-| ORG Organisateur | 20 | 2 | 0 | 22 |
+| ORG Organisateur | 21 | 1 | 0 | 22 |
 | SUP Superviseur | 8 | 1 | 0 | 9 |
 | MCH Commerçant | 8 | 0 | 0 | 8 |
-| **Total maquettes** | 67 | 7 | 0 | 74 |
+| **Total maquettes** | 68 | 6 | 0 | 74 |
 
 Entrées hors maquette (pages servies sans écran équivalent) : 17.
 
@@ -39,7 +39,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | --- | --- | --- | --- | --- | --- |
 | PLT-01 | Vue d’ensemble de la plateforme | servi | `/[locale]/platform` | `getPlatformCashPosition`, `listIssuanceCoverage` | — |
 | PLT-02 | Prestataires | servi | `/[locale]/operators` | `listOperators`, `createOperator` | — |
-| PLT-03 | Fiche d’un prestataire | servi | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
+| PLT-03 | Fiche d’un prestataire | servi | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
 | PLT-04 | Nouvelle version du contrat plateforme–prestataire | servi | — | `createPlatformContractVersion` | — |
 | PLT-05 | Profils de législation | servi | `/[locale]/jurisdictions` | `listJurisdictionProfiles`, `getJurisdictionProfile`, `createJurisdictionProfile` | — |
 | PLT-06 | Nouvelle version d’un profil de législation | servi | — | `createJurisdictionProfileVersion` | — |
@@ -56,7 +56,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | OPE-01 | Tableau de bord du prestataire | servi | `/[locale]/dashboard` | `getOperatorDashboard` | — |
 | OPE-02 | Organisateurs | servi | `/[locale]/organizers` | `listOrganizers`, `createOrganizer` | — |
 | OPE-03 | Nouvel organisateur | servi | — | `createOrganizer` | — |
-| OPE-04 | Fiche d’un organisateur | servi | `/[locale]/organizers/[organizerId]` | `getOrganizer`, `listOrganizerContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
+| OPE-04 | Fiche d’un organisateur | servi | `/[locale]/organizers/[organizerId]` | `getOrganizer`, `listOrganizerContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
 | OPE-05 | Nouvelle version du contrat prestataire–organisateur | servi | — | `createOrganizerContractVersion` | — |
 | OPE-06 | App festivalier : mode et moyens de paiement | servi | `/[locale]/app-mode` | `listOperatorConfigVersions`, `createOperatorConfigVersion` | — |
 | OPE-07 | Réglages des événements (prestataire) | servi | — | `getResolvedEventConfig`, `updateEvent` | — |
@@ -82,11 +82,11 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | ORG-05 | Politique hors ligne | servi | `/[locale]/events/[eventId]/offline` | `getEventOfflinePolicy`, `setEventOfflinePolicy`, `getEventOfflineRisk`, `getDeviceOfflinePolicy`, `setDeviceOfflinePolicy` | — |
 | ORG-06 | Commerçants | servi | `/[locale]/events/[eventId]/merchants` | `listMerchants`, `listParticipations` | — |
 | ORG-07 | Ajouter un commerçant | servi | — | `createMerchant`, `createParticipation` | — |
-| ORG-08 | Points de vente et catalogue | servi | `/[locale]/events/[eventId]/merchants/[participationId]` | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `updateCatalogItem`, `updateCatalogCategory`, `setCatalogPolicy`, `createPointOfSale`, `listParticipations`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
+| ORG-08 | Points de vente et catalogue | servi | `/[locale]/events/[eventId]/merchants/[participationId]` | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `updateCatalogItem`, `updateCatalogCategory`, `setCatalogPolicy`, `createPointOfSale`, `listParticipations`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
 | ORG-09 | Terminaux | servi | `/[locale]/devices` | `listDevices`, `listPhoneModels`, `createDeviceEnrollmentCode` | — |
 | ORG-10 | Code d’enrôlement | servi | `/[locale]/devices/enrollment-codes` | `createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes` | — |
-| ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
-| ORG-12 | Nouveau caissier : code d’activation | partiel | — | `createStaffAccount`, `createUser` | activation : mission E (connexion du personnel) ; le code est affiché une fois à la création |
+| ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
+| ORG-12 | Nouveau caissier : code d’activation | servi | `/[locale]/staff` | `createUser`, `grantRole`, `resendCashierAccess` | — |
 | ORG-13 | Bracelets : lots et inventaire | servi | `/[locale]/media/batches` | `listMediaBatches`, `createMediaBatch`, `setMediaBatchStatus`, `getMediaBatchInventory` | — |
 | ORG-15 | Anomalies | servi | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-16 | Détail d’une anomalie et résolution | servi | `/[locale]/anomalies/[anomalyId]` | `listAnomalies`, `classifyAnomaly` | — |
@@ -150,7 +150,6 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 
 Liste dédoublonnée des manques, avec les écrans concernés.
 
-- activation : mission E (connexion du personnel) ; le code est affiché une fois à la création (ORG-12)
 - attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran (OPE-12)
 - le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)

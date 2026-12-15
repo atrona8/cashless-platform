@@ -1,6 +1,7 @@
 'use client';
 // Administrateurs d'un prestataire, d'un organisateur ou d'un commerçant, sur sa fiche (UX-001, UX-002, UX-003) :
-// liste, invitation (compte puis rôle fixé), retrait du rôle et désactivation. L'API juge chaque action.
+// liste, invitation (compte puis rôle fixé), retrait du rôle, désactivation et réactivation. La règle « qui gère qui »
+// vit dans l'API (mission E) : les boutons reflètent ses réponses (`can_disable`, `managed`), jamais une copie.
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataTable } from '@/components/data-table';
@@ -16,11 +17,11 @@ import { useBoundedItems } from '@/lib/api/bounded-count';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
-import { DisableUserDialog } from './disable-user-dialog';
 import { ResendInvitationDialog } from './resend-invitation-dialog';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
-import { canDisableUser, canManageAssignment } from './role-scope';
+import { grantableFor, type GrantableScope } from './role-scope';
+import { allowedActions } from './user-actions';
 
 type User = Ok<'listUsers'>['data'][number];
 export type AdminRole = 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' | 'MERCHANT_ADMIN';
@@ -57,9 +58,12 @@ function Admins({
   const users = useBoundedItems<User>('listUsers', { operator_id: operatorId });
   const [inviting, setInviting] = useState(false);
   const [revoking, setRevoking] = useState<{ user: User; assignment: string } | null>(null);
-  const [disabling, setDisabling] = useState<User | null>(null);
+  const [toggling, setToggling] = useState<{ user: User; op: 'disableUser' | 'enableUser' } | null>(
+    null,
+  );
   const [resending, setResending] = useState<User | null>(null);
-  const manage = canManageAssignment(roles, role, scope);
+  // Inviter : seulement pour un rôle que l'appelant peut attribuer (l'API juge `grantRole`, règle de la mission E).
+  const manage = grantableFor(roles)[role]?.includes(scope as GrantableScope) === true;
   const rows = (users.data?.items ?? []).flatMap((user) => {
     const found = user.role_assignments.find(
       (a) => !a.revoked_at && a.role === role && a.scope_type === scope && a.scope_id === scopeId,
@@ -107,10 +111,16 @@ function Admins({
                 {
                   key: 'actions',
                   header: t('col.actions'),
-                  cell: (r) =>
-                    r.user.user_id === profile.user_id ? null : (
+                  cell: (r) => {
+                    if (r.user.user_id === profile.user_id) return null;
+                    const allowed = allowedActions(
+                      r.user,
+                      profile.user_id,
+                      can as (op: never) => boolean,
+                    );
+                    return (
                       <div className="flex flex-wrap gap-2">
-                        {manage && can('revokeRole') ? (
+                        {allowed.revoke.has(r.assignment) ? (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -120,10 +130,7 @@ function Admins({
                             {t('revoke.open')}
                           </Button>
                         ) : null}
-                        {can('sendUserInvitation') &&
-                        r.user.status === 'ACTIVE' &&
-                        r.user.email &&
-                        canDisableUser(roles, r.user.role_assignments) ? (
+                        {allowed.resendInvitation ? (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -133,20 +140,29 @@ function Admins({
                             {t('invite.resend.open')}
                           </Button>
                         ) : null}
-                        {can('disableUser') &&
-                        r.user.status === 'ACTIVE' &&
-                        canDisableUser(roles, r.user.role_assignments) ? (
+                        {allowed.disable ? (
                           <Button
                             size="sm"
                             variant="ghost"
                             aria-label={`${t('disable.open')} : ${r.user.display_name}`}
-                            onClick={() => setDisabling(r.user)}
+                            onClick={() => setToggling({ user: r.user, op: 'disableUser' })}
                           >
                             {t('disable.open')}
                           </Button>
                         ) : null}
+                        {allowed.enable ? (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`${t('enable.open')} : ${r.user.display_name}`}
+                            onClick={() => setToggling({ user: r.user, op: 'enableUser' })}
+                          >
+                            {t('enable.open')}
+                          </Button>
+                        ) : null}
                       </div>
-                    ),
+                    );
+                  },
                 },
               ]}
             />
@@ -190,12 +206,28 @@ function Admins({
           onClose={() => setResending(null)}
         />
       ) : null}
-      {disabling ? (
-        <DisableUserDialog
-          operatorId={operatorId}
-          userId={disabling.user_id}
-          userName={disabling.display_name}
-          onClose={() => setDisabling(null)}
+      {toggling ? (
+        <WriteDialog<unknown>
+          title={t(toggling.op === 'disableUser' ? 'disable.title' : 'enable.title')}
+          summary={t(toggling.op === 'disableUser' ? 'disable.summary' : 'enable.summary', {
+            name: toggling.user.display_name,
+          })}
+          destructive={toggling.op === 'disableUser'}
+          confirmLabel={t(toggling.op === 'disableUser' ? 'disable.confirm' : 'enable.confirm')}
+          run={(idempotencyKey) =>
+            bffPost(
+              toggling.op,
+              { operator_id: operatorId, user_id: toggling.user.user_id },
+              undefined,
+              { idempotencyKey },
+            )
+          }
+          onDone={() => {
+            void qc.invalidateQueries({ queryKey: ['listUsers'] });
+            void qc.invalidateQueries({ queryKey: ['bounded', 'listUsers'] });
+            setToggling(null);
+          }}
+          onClose={() => setToggling(null)}
         />
       ) : null}
     </Card>

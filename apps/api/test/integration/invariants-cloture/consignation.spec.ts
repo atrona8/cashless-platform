@@ -213,7 +213,8 @@ describe('consignation de la mission 12b-1', () => {
     // OP-N323 : identifiants PSP saisis dans le back-office (ADR-348).
     // Mission C : OP-N324, OP-N325 (ADR-351, ADR-352). Mission K : OP-N326 à OP-N328 (ADR-353 à ADR-355),
     // OP-N329 (ADR-356), OP-N330 (revue post-fusion, ADR-357).
-    expect(rows.filter((r) => Number(r.slice(4)) > 330)).toEqual([]);
+    // Mission E (personnel et droits) : OP-N331 à OP-N344 (ADR-358 à ADR-371) ; consignés par `consignation-e.spec.ts`.
+    expect(rows.filter((r) => Number(r.slice(4)) > 344)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -706,7 +707,16 @@ describe('consignation de la mission 14f', () => {
       'apps/api/src/operator-settings/sms/sms-account.controller.ts',
       'apps/api/src/sale-reversal-requests/sale-reversal-requests.controller.ts',
     ];
-    const allowed = new Set([...existing, ...planned14m]);
+    // Mission E (WP14, FR-017) : créer, attribuer, retirer, désactiver, réactiver (`users`, `user-lifecycle`), PIN et
+    // création de vendeur (`vendors`), création de commerçant (`tenant`). Le renvoi du code (`cashier-access`) est déjà
+    // listé ci-dessus ; `consignation-e.spec.ts` rejoue chaque opération sans authentification récente.
+    const plannedE = [
+      'apps/api/src/identity/users/user-lifecycle.controller.ts',
+      'apps/api/src/identity/users/users.controller.ts',
+      'apps/api/src/organization/tenant/tenant.controller.ts',
+      'apps/api/src/vendors/vendors.controller.ts',
+    ];
+    const allowed = new Set([...existing, ...planned14m, ...plannedE]);
     expect(using.filter((f) => !allowed.has(f))).toEqual([]);
     expect([...allowed].filter((f) => !using.includes(f))).toEqual([]);
   });

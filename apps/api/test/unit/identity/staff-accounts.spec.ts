@@ -202,28 +202,60 @@ describe('client Keycloak des comptes du personnel', () => {
   });
 });
 
-describe('borne des droits exercés sur le serveur d’identité (ADR-346, règle 3)', () => {
-  // Échoue si l'adaptateur gagne un appel : lecture, modification, mot de passe, rôles, groupes, sessions…
+describe('borne des droits exercés sur le serveur d’identité (ADR-346, ADR-359, règle 3)', () => {
+  // Échoue si l'adaptateur gagne un appel : lecture, rôles, groupes, sessions, suppression d'un compte existant…
   const source = readFileSync(
     join(__dirname, '../../../src/identity/staff-accounts/identity-accounts.ts'),
     'utf8',
   );
 
-  it('chemins d’administration appelés : `users` (création), `users/<sujet>` (suppression) et l’envoi de l’invitation', () => {
-    const paths = [...source.matchAll(/adminUrl\(([^)]*)\)/g)].map((m) =>
-      m[1]!.trim().replace(/,$/, ''),
+  it('liste fermée de cinq actions : create, sendInvitation, removeCreated, setEnabled, resetPassword', () => {
+    const methods = [...source.matchAll(/^ {2}async (\w+)\(/gm)].map((m) => m[1]);
+    const declared = [
+      ...source.matchAll(/^ {2}(?:async )?(create|sendInvitation|removeCreated|setEnabled|resetPassword)\(/gm),
+    ];
+    expect(new Set(declared.map((m) => m[1]))).toEqual(
+      new Set(['create', 'sendInvitation', 'removeCreated', 'setEnabled', 'resetPassword']),
     );
-    expect(paths.filter((p) => !p.startsWith('path'))).toEqual([
+    // Aucune autre méthode publique d'action sur le serveur d'identité.
+    expect(
+      methods.filter(
+        (m) =>
+          ![
+            'create',
+            'sendInvitation',
+            'removeCreated',
+            'setEnabled',
+            'resetPassword',
+            'existing',
+            'call',
+            'accessToken',
+          ].includes(m!),
+      ),
+    ).toEqual([]);
+  });
+
+  it('chemins d’administration : `users`, l’envoi de l’invitation, `users/<sujet>` et `users/<sujet>/reset-password` seulement', () => {
+    const paths = [
+      ...[...source.matchAll(/adminUrl\(([^)]*)\)/g)].map((m) => m[1]!.trim().replace(/,$/, '')),
+      ...[...source.matchAll(/this\.existing\(\s*'\w+',\s*subject,\s*target,\s*([^,]+),/g)].map(
+        (m) => m[1]!.trim(),
+      ),
+    ].filter((p) => p !== 'path' && p !== 'path: string');
+    expect(paths).toEqual([
       "'users'",
       '`users/${subject}/execute-actions-email?lifespan=${INVITATION_LIFESPAN_SECONDS}`',
       '`users/${subject}`',
+      '`users/${subject}`',
+      '`users/${subject}/reset-password`',
     ]);
   });
 
-  it('méthodes : ni PATCH ni GET ; PUT pour la seule invitation (ADR-375)', () => {
+  it('méthodes : POST, PUT et DELETE (aucun GET, aucun PATCH vers l’administration)', () => {
     expect(source).not.toMatch(/'(PATCH|GET)'/);
-    expect(source.match(/this\.call\(\s*'[a-z]+',\s*'PUT'/g)).toHaveLength(1);
-    expect(source).not.toMatch(/role-mappings|reset-password|groups|sessions|impersonation/);
+    expect(source).not.toMatch(/role-mappings|groups|sessions|impersonation|\/credentials/);
+    // execute-actions-email : un seul appel, l'invitation (ADR-375).
+    expect(source.match(/execute-actions-email/g)).toHaveLength(1);
   });
 });
 
@@ -256,6 +288,95 @@ describe('invitation par lien (ADR-375)', () => {
       new KeycloakIdentityAccounts(settings(), none.http).sendInvitation('../users'),
     ).rejects.toMatchObject({ kind: 'UNAVAILABLE' });
     expect(none.calls).toHaveLength(0);
+  });
+});
+
+describe('setEnabled et resetPassword (compte de service cashless-staff-admin)', () => {
+  const put = { status: 204, headers: {}, json: null } satisfies Reply;
+
+  it('setEnabled : PUT users/<sujet> avec enabled seul ; resetPassword : mot de passe temporaire', async () => {
+    const { calls, http } = server(token(), put, put);
+    const client = new KeycloakIdentityAccounts(settings(), http);
+    await client.setEnabled(SUBJECT, false, { platformAdmin: false });
+    await client.resetPassword(SUBJECT, PASSWORD, { platformAdmin: false });
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      'POST https://id.cashless.example/realms/cashless/protocol/openid-connect/token',
+      `PUT https://id.cashless.example/admin/realms/cashless/users/${SUBJECT}`,
+      `PUT https://id.cashless.example/admin/realms/cashless/users/${SUBJECT}/reset-password`,
+    ]);
+    expect(JSON.parse(calls[1]!.data!)).toEqual({ enabled: false });
+    expect(JSON.parse(calls[2]!.data!)).toEqual({
+      type: 'password',
+      value: PASSWORD,
+      temporary: true,
+    });
+  });
+
+  it('toute cible PLATFORM_ADMIN est refusée par le client, SANS aucun appel (ADR-359)', async () => {
+    const none = server();
+    const client = new KeycloakIdentityAccounts(settings(), none.http);
+    await expect(client.setEnabled(SUBJECT, false, { platformAdmin: true })).rejects.toEqual(
+      new IdentityAccountError('REJECTED'),
+    );
+    await expect(client.resetPassword(SUBJECT, PASSWORD, { platformAdmin: true })).rejects.toEqual(
+      new IdentityAccountError('REJECTED'),
+    );
+    expect(none.calls).toHaveLength(0);
+    const fake = new FakeIdentityAccounts();
+    const { subject } = await fake.create(account);
+    await expect(fake.setEnabled(subject, false, { platformAdmin: true })).rejects.toEqual(
+      new IdentityAccountError('REJECTED'),
+    );
+    expect(fake.enabled.has(subject)).toBe(false);
+  });
+
+  it('sujet douteux : aucun appel ; 404 = REJECTED ; 5xx, 403 : UNAVAILABLE ; réseau coupé : jamais de nouvel essai', async () => {
+    const none = server();
+    await expect(
+      new KeycloakIdentityAccounts(settings(), none.http).setEnabled('../roles', true, {
+        platformAdmin: false,
+      }),
+    ).rejects.toEqual(new IdentityAccountError('REJECTED'));
+    expect(none.calls).toHaveLength(0);
+    const missing = server(token(), { status: 404, headers: {}, json: null });
+    await expect(
+      new KeycloakIdentityAccounts(settings(), missing.http).setEnabled(SUBJECT, true, {
+        platformAdmin: false,
+      }),
+    ).rejects.toEqual(new IdentityAccountError('REJECTED'));
+    for (const status of [403, 500]) {
+      const { http } = server(token(), { status, headers: {}, json: null });
+      await expect(
+        new KeycloakIdentityAccounts(settings(), http).setEnabled(SUBJECT, true, {
+          platformAdmin: false,
+        }),
+      ).rejects.toEqual(new IdentityAccountError('UNAVAILABLE'));
+    }
+    const down = server(token(), new Error('timeout'));
+    await expect(
+      new KeycloakIdentityAccounts(settings(), down.http).setEnabled(SUBJECT, true, {
+        platformAdmin: false,
+      }),
+    ).rejects.toEqual(new IdentityAccountError('UNAVAILABLE'));
+    expect(down.calls).toHaveLength(2);
+  });
+
+  it('journaux : ni mot de passe, ni sujet, ni jeton', async () => {
+    const lines: string[] = [];
+    const spy = jest.spyOn(Logger.prototype, 'log').mockImplementation((m: unknown) => {
+      lines.push(String(m));
+    });
+    try {
+      const ok = server(token(), put, put);
+      const client = new KeycloakIdentityAccounts(settings(), ok.http);
+      await client.setEnabled(SUBJECT, false, { platformAdmin: false });
+      await client.resetPassword(SUBJECT, PASSWORD, { platformAdmin: false });
+    } finally {
+      spy.mockRestore();
+    }
+    const all = lines.join('\n');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const leak of [PASSWORD, SECRET, 'jeton-admin', SUBJECT]) expect(all).not.toContain(leak);
   });
 });
 

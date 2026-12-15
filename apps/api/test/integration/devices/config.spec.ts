@@ -134,9 +134,9 @@ describe('configuration servie aux terminaux (T079, T080, T082)', () => {
       const merchant = randomUUID();
       const participation = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name)
-         VALUES ($1, 'MERCHANT', $2, 'Food truck A')`,
-        [merchant, w.ops.a],
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+         VALUES ($1, 'MERCHANT', $2, 'Food truck A', $3)`,
+        [merchant, w.ops.a, w.ids.organizerA],
       );
       await db.query(
         `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type)
@@ -360,6 +360,50 @@ describe('configuration servie aux terminaux (T079, T080, T082)', () => {
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('DEVICE_REVOKED');
     expect(await served(t.deviceId)).toHaveLength(0);
+  });
+
+  it('guichet : cashiers (caissiers et superviseurs de l événement, état, sans secret) ; absent hors guichet', async () => {
+    const people = await withOwner(async (db) => {
+      const make = async (role: 'CASHIER' | 'SUPERVISOR') =>
+        w.idp.createPerson(db, {
+          operatorId: w.ops.a,
+          roles: [{ role, scopeType: 'EVENT', scopeId: w.ids.eventA }],
+        });
+      const active = await make('CASHIER');
+      const toActivate = await make('CASHIER');
+      const locked = await make('CASHIER');
+      const supervisor = await make('SUPERVISOR');
+      // Hors liste : personne désactivée.
+      const elsewhere = await w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        status: 'DISABLED',
+        roles: [{ role: 'CASHIER', scopeType: 'EVENT', scopeId: w.ids.eventA }],
+      });
+      for (const person of [active, locked, supervisor])
+        await w.idp.terminal.mirror(db, { userId: person.userId, subject: randomUUID() }, w.ops.a);
+      await db.query(
+        `INSERT INTO staff_pin_lock (user_id, operator_id, failed_attempts, locked_until)
+         VALUES ($1, $2, 5, clock_timestamp() + interval '10 minutes')`,
+        [locked.userId, w.ops.a],
+      );
+      return { active, toActivate, locked, supervisor, elsewhere };
+    });
+    const desk = await enrolled({ mode: 'TOPUP_DESK' });
+    const res = await getConfig(desk);
+    expect(res.status).toBe(200);
+    expect(contractViolations('DeviceConfig', res.body)).toEqual([]);
+    const cashiers = (res.body as DeviceConfig).cashiers ?? [];
+    const byId = new Map(cashiers.map((c) => [c.cashier_id, c]));
+    expect(byId.get(people.active.userId)).toMatchObject({ role: 'CASHIER', state: 'ACTIVE' });
+    expect(byId.get(people.toActivate.userId)).toMatchObject({ state: 'TO_ACTIVATE' });
+    expect(byId.get(people.locked.userId)).toMatchObject({ state: 'LOCKED' });
+    expect(byId.get(people.locked.userId)!.locked_until).toEqual(expect.any(String));
+    expect(byId.get(people.supervisor.userId)).toMatchObject({ role: 'SUPERVISOR' });
+    expect(byId.has(people.elsewhere.userId)).toBe(false);
+    expect(JSON.stringify(res.body)).not.toMatch(/hmac|pin_hash|code_hmac/i);
+    // Un terminal d'un autre mode : le champ est absent.
+    const pos = await enrolled({ mode: 'CATALOG_POS', posId: posA });
+    expect((await getConfig(pos)).body).not.toHaveProperty('cashiers');
   });
 
   it('isolation : chaque prestataire reçoit sa configuration, sur son grand livre', async () => {

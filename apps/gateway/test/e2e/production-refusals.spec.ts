@@ -139,6 +139,10 @@ const CONFIG_CASES: Record<string, Case[]> = {
   ],
   GATEWAY_IDENTITY_JWKS_URL: [
     cfg({ GATEWAY_IDENTITY_JWKS_URL: 'http://idp.example.test/jwks' }, /GATEWAY_IDENTITY_JWKS_URL/),
+    cfg(
+      { GATEWAY_TERMINAL_IDENTITY_JWKS_URL: 'http://idp.example.test/terminal/jwks' },
+      /GATEWAY_TERMINAL_IDENTITY_JWKS_URL/,
+    ),
   ],
   GATEWAY_ADMIN_TLS: [
     cfg(

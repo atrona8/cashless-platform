@@ -16,3 +16,17 @@ export const MISSION_11B_OPERATIONS: readonly string[] = [
   'upsertPhoneModel',
   'deletePhoneModel',
 ];
+
+// Mission E (personnel et droits, WP14) : opérations de PERSONNE ajoutées ou modifiées par la mission, balayées par
+// `backoffice-isolation.spec.ts` (`backoffice-isolation-cases/mission-e.cases.ts`). Les cinq opérations de TERMINAL de la
+// mission (`activateCashier`, `createStaffSession`, `createApprovalToken`, `activateVendor`, `changeVendorPin`) ne sont
+// PAS du back-office : le balayage d'une personne ne les atteint pas ; leurs preuves sont `device-auth-matrix`
+// (`device-auth-cases/staff-login.cases.ts` : preuves de terminal des cinq), `payment-isolation` (vendeurs) et
+// `staff-login-journey`. Liste figée, tenue à la main.
+export const MISSION_E_STAFF_OPERATIONS: readonly string[] = [
+  'getUser',
+  'disableUser',
+  'enableUser',
+  'unlockCashier',
+  'unlockVendor',
+];

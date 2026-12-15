@@ -1,0 +1,644 @@
+[
+ {
+  "id": "PLT-03",
+  "profil": "PLT",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Fiche d'un prestataire : onglet Administrateurs",
+  "statut": "à compléter",
+  "url": "/plateforme/prestataires/{ope}?onglet=administrateurs",
+  "etats": [
+   "Vide : aucun administrateur, bouton Inviter",
+   "Liste (nom, e-mail, état invitation)",
+   "Invitation expirée",
+   "Un seul administrateur (bandeau)"
+  ],
+  "actions": [
+   {
+    "action": "Inviter le premier OPERATOR_ADMIN",
+    "cible": "createUser puis grantRole",
+    "condition": "PLATFORM_ADMIN"
+   },
+   {
+    "action": "Retirer",
+    "cible": "revokeRole",
+    "condition": "sans approbation (Q2)"
+   },
+   {
+    "action": "Renvoyer l'invitation",
+    "cible": "à décider",
+    "condition": "contrat sans opération (Q-A)"
+   }
+  ],
+  "erreurs": [
+   "409 CONFLICT_STATE : adresse déjà administratrice"
+  ],
+  "cas_usage": [
+   "CU-02",
+   "CU-22"
+  ],
+  "defauts": [
+   "UX-001",
+   "UX-012"
+  ],
+  "note": ""
+ },
+ {
+  "id": "OPE-04",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Fiche d'un organisateur : onglet Administrateurs",
+  "statut": "à compléter (décision Q1)",
+  "url": "/prestataire/organisateurs/{org}?onglet=administrateurs",
+  "etats": [
+   "Vide",
+   "Liste",
+   "Un seul administrateur : bandeau « les passages à deux sont impossibles »",
+   "Invitation expirée"
+  ],
+  "actions": [
+   {
+    "action": "Inviter",
+    "cible": "createUser puis grantRole ORGANIZER_ADMIN",
+    "condition": "sans approbation (Q1)"
+   },
+   {
+    "action": "Retirer",
+    "cible": "revokeRole",
+    "condition": "confirmation : conséquences sur les demandes en attente"
+   },
+   {
+    "action": "Renvoyer",
+    "cible": "à décider",
+    "condition": "Q-A"
+   }
+  ],
+  "erreurs": [
+   "409 CONFLICT_STATE"
+  ],
+  "cas_usage": [
+   "CU-04",
+   "CU-22"
+  ],
+  "defauts": [
+   "UX-002",
+   "UX-012"
+  ],
+  "note": ""
+ },
+ {
+  "id": "ORG-07",
+  "profil": "ORG",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Ajouter un commerçant : premier administrateur",
+  "statut": "à compléter",
+  "url": "fenêtre de /organisateur/evenements/{evt}/commercants",
+  "etats": [
+   "Formulaire",
+   "Succès : invitation envoyée"
+  ],
+  "actions": [
+   {
+    "action": "Créer le commerçant et inviter son premier MERCHANT_ADMIN",
+    "cible": "createMerchant, createParticipation, createUser, grantRole",
+    "condition": "à deux si l'événement est en cours (PARTICIPATION_CHANGE)"
+   }
+  ],
+  "erreurs": [
+   "422 VALIDATION_FAILED sous le champ e-mail"
+  ],
+  "cas_usage": [
+   "CU-07"
+  ],
+  "defauts": [
+   "UX-003"
+  ],
+  "note": ""
+ },
+ {
+  "id": "MCH-08",
+  "profil": "MCH",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Administrateurs du commerçant : inviter et retirer",
+  "statut": "à compléter",
+  "url": "/commercant/{mch}/administrateurs",
+  "etats": [
+   "Lecture seule actuelle",
+   "Liste",
+   "Un seul administrateur"
+  ],
+  "actions": [
+   {
+    "action": "Inviter",
+    "cible": "createUser, grantRole",
+    "condition": "contrat à corriger (Q4)"
+   },
+   {
+    "action": "Retirer",
+    "cible": "revokeRole",
+    "condition": "pas soi-même ; pas le dernier"
+   }
+  ],
+  "erreurs": [
+   "409 CONFLICT_STATE : dernier administrateur (à décider)"
+  ],
+  "cas_usage": [
+   "CU-09",
+   "CU-22"
+  ],
+  "defauts": [
+   "UX-004"
+  ],
+  "note": "Corriger d'abord le contrat : operation-roles.ts:161,294,298"
+ },
+ {
+  "id": "PLT-09",
+  "profil": "PLT",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Identité et SMS",
+  "statut": "entrée de menu à ajouter",
+  "url": "/plateforme/identite-sms",
+  "etats": [
+   "Lecture",
+   "Compte SMS à autoriser"
+  ],
+  "actions": [
+   {
+    "action": "Autoriser le compte SMS d'un prestataire",
+    "cible": "existante",
+    "condition": "PLATFORM_ADMIN"
+   }
+  ],
+  "erreurs": [],
+  "cas_usage": [
+   "CU-24"
+  ],
+  "defauts": [
+   "UX-010"
+  ],
+  "note": ""
+ },
+ {
+  "id": "COM-09",
+  "profil": "COM",
+  "role": "tous",
+  "titre": "États de la coque : connexion perdue, session expirée",
+  "statut": "nouveau (composants, Q6)",
+  "url": "(bandeau et page de la coque)",
+  "etats": [
+   "Connexion perdue : « Les données affichées datent de HH:MM »",
+   "Session expirée : retour à la connexion avec ?retour="
+  ],
+  "actions": [
+   {
+    "action": "Réessayer",
+    "cible": "page courante",
+    "condition": "connexion rétablie"
+   }
+  ],
+  "erreurs": [
+   "texte de la session expirée : à décider"
+  ],
+  "cas_usage": [
+   "CU-25"
+  ],
+  "defauts": [
+   "UX-011"
+  ],
+  "note": ""
+ },
+ {
+  "id": "MCH-06",
+  "profil": "MCH",
+  "role": "MERCHANT_ADMIN, ORGANIZER_ADMIN",
+  "titre": "Catalogue : modifier, désactiver, versions, délégation",
+  "statut": "à compléter",
+  "url": "/commercant/{mch}/catalogue et ORG-08",
+  "etats": [
+   "Délégué au commerçant",
+   "Géré par l'organisateur (lecture seule)",
+   "Historique des versions"
+  ],
+  "actions": [
+   {
+    "action": "Modifier un article ou une catégorie",
+    "cible": "updateCatalogItem, updateCatalogCategory",
+    "condition": "catalogue géré par le rôle"
+   },
+   {
+    "action": "Déléguer ou reprendre",
+    "cible": "setCatalogPolicy",
+    "condition": "ORGANIZER_ADMIN ; contrat à décider pour MERCHANT_ADMIN"
+   }
+  ],
+  "erreurs": [
+   "409 CONFLICT_STATE : événement en lecture seule"
+  ],
+  "cas_usage": [
+   "CU-20"
+  ],
+  "defauts": [
+   "UX-013"
+  ],
+  "note": ""
+ },
+ {
+  "id": "PLT-03b",
+  "profil": "PLT",
+  "role": "PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN",
+  "titre": "Fiches modifiables (prestataire, organisateur, commerçant, participation, point de vente)",
+  "statut": "à compléter",
+  "url": "(boutons Modifier sur PLT-03, OPE-04, ORG-08)",
+  "etats": [
+   "Lecture",
+   "Édition"
+  ],
+  "actions": [
+   {
+    "action": "Modifier la fiche",
+    "cible": "updateOperator, updateOrganizer, updateMerchant, updateParticipation, renamePointOfSale",
+    "condition": "participation en cours : à deux"
+   }
+  ],
+  "erreurs": [
+   "422 VALIDATION_FAILED"
+  ],
+  "cas_usage": [
+   "CU-06"
+  ],
+  "defauts": [
+   "UX-014"
+  ],
+  "note": "Code proposé à décider"
+ },
+ {
+  "id": "OPE-18",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN, ORGANIZER_ADMIN",
+  "titre": "Plafond hors ligne du prestataire et politique de l'organisateur",
+  "statut": "à compléter OPE-07 et ORG-05",
+  "url": "/prestataire/evenements/{evt}/reglages (onglet) et /organisateur/.../hors-ligne",
+  "etats": [
+   "Valeur héritée",
+   "Valeur posée",
+   "Effacer"
+  ],
+  "actions": [
+   {
+    "action": "Poser ou effacer le plafond",
+    "cible": "setOfflineCeiling",
+    "condition": "à deux en cours"
+   },
+   {
+    "action": "Poser ou effacer la politique",
+    "cible": "setOrganizerOfflinePolicy",
+    "condition": "ORGANIZER_ADMIN"
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-06"
+  ],
+  "defauts": [
+   "UX-015"
+  ],
+  "note": ""
+ },
+ {
+  "id": "PLT-12",
+  "profil": "PLT",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Règles de redevance",
+  "statut": "nouveau",
+  "url": "/plateforme/redevance/regles",
+  "etats": [
+   "Vide",
+   "Liste",
+   "Création"
+  ],
+  "actions": [
+   {
+    "action": "Créer une règle",
+    "cible": "createPlatformFeeRule",
+    "condition": "à décider (à deux ?)"
+   },
+   {
+    "action": "Voir une ligne",
+    "cible": "getRoyaltyLine",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-16"
+  ],
+  "defauts": [
+   "UX-016"
+  ],
+  "note": "SPEC à relire pour les champs"
+ },
+ {
+  "id": "OPE-19",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN, ORGANIZER_ADMIN",
+  "titre": "Correspondances comptables",
+  "statut": "nouveau",
+  "url": "/prestataire/correspondances-comptables",
+  "etats": [
+   "Vide",
+   "Version courante",
+   "Historique"
+  ],
+  "actions": [
+   {
+    "action": "Publier une version",
+    "cible": "createAccountMappingVersion",
+    "condition": "OPERATOR_ADMIN"
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-16"
+  ],
+  "defauts": [
+   "UX-017"
+  ],
+  "note": "Dépend d'OP-N3 (expert-comptable)"
+ },
+ {
+  "id": "ORG-13b",
+  "profil": "ORG",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Lots : codes de rattachement et rattrapage",
+  "statut": "à compléter ORG-13",
+  "url": "/organisateur/evenements/{evt}/bracelets/lots/{lot}",
+  "etats": [
+   "Lot commandé",
+   "Codes commandés",
+   "Correspondance importée",
+   "Rattrapage en cours"
+  ],
+  "actions": [
+   {
+    "action": "Produire le fichier de commande des codes",
+    "cible": "issueClaimCodeOrder",
+    "condition": "une seule fois (OP-N48)"
+   },
+   {
+    "action": "Importer la correspondance",
+    "cible": "importClaimCodeAssociations",
+    "condition": ""
+   },
+   {
+    "action": "Modifier un lot commandé",
+    "cible": "updateMediaBatch",
+    "condition": "statut commandé"
+   },
+   {
+    "action": "Rattraper le préchargement",
+    "cible": "catchUpBatchPreload",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-31"
+  ],
+  "defauts": [
+   "UX-018"
+  ],
+  "note": ""
+ },
+ {
+  "id": "ORG-17",
+  "profil": "ORG",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Clôture : terminaux à remonter",
+  "statut": "à compléter",
+  "url": "/organisateur/evenements/{evt}/cloture",
+  "etats": [
+   "Tous remontés",
+   "Terminaux manquants (liste)"
+  ],
+  "actions": [
+   {
+    "action": "Voir la remontée",
+    "cible": "getEventDeviceSyncStatus",
+    "condition": "avant la demande de règlement"
+   }
+  ],
+  "erreurs": [],
+  "cas_usage": [
+   "CU-13"
+  ],
+  "defauts": [
+   "UX-019"
+  ],
+  "note": ""
+ },
+ {
+  "id": "BO-05",
+  "profil": "PLT",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Modèles de téléphone : ajouter, modifier, retirer",
+  "statut": "à compléter",
+  "url": "/plateforme/modeles-telephone",
+  "etats": [
+   "Lecture",
+   "Édition"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter ou modifier",
+    "cible": "upsertPhoneModel",
+    "condition": "PLATFORM_ADMIN"
+   },
+   {
+    "action": "Retirer",
+    "cible": "deletePhoneModel",
+    "condition": "confirmation"
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-29"
+  ],
+  "defauts": [
+   "UX-020"
+  ],
+  "note": ""
+ },
+ {
+  "id": "OPE-08",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Clés : relancer un travail, contrôles quotidiens",
+  "statut": "à compléter",
+  "url": "/prestataire/cles",
+  "etats": [
+   "Travail en échec",
+   "Comptes rendus du contrôle"
+  ],
+  "actions": [
+   {
+    "action": "Relancer",
+    "cible": "retryTagKeyJob",
+    "condition": "travail en échec"
+   },
+   {
+    "action": "Lire les contrôles",
+    "cible": "listTagKeyCheckRuns",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-30"
+  ],
+  "defauts": [
+   "UX-021"
+  ],
+  "note": ""
+ },
+ {
+  "id": "SUP-04",
+  "profil": "SUP",
+  "role": "SUPERVISOR",
+  "titre": "Terminal : résultat de l'import de journal",
+  "statut": "à compléter",
+  "url": "/supervision/{evt}/terminaux/{serial}",
+  "etats": [
+   "Import en cours",
+   "Import terminé",
+   "Import refusé"
+  ],
+  "actions": [
+   {
+    "action": "Suivre l'import",
+    "cible": "getDeviceJournalImport",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-19"
+  ],
+  "defauts": [
+   "UX-022"
+  ],
+  "note": ""
+ },
+ {
+  "id": "OPE-09",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN, PLATFORM_ADMIN",
+  "titre": "Versements : justificatif",
+  "statut": "à compléter",
+  "url": "/prestataire/versements",
+  "etats": [
+   "Ligne avec justificatif"
+  ],
+  "actions": [
+   {
+    "action": "Voir le justificatif",
+    "cible": "getOperatorPayoutJustification",
+    "condition": ""
+   }
+  ],
+  "erreurs": [],
+  "cas_usage": [
+   "CU-16"
+  ],
+  "defauts": [
+   "UX-023"
+  ],
+  "note": ""
+ },
+ {
+  "id": "OPE-12",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Grand livre de l'app : actions",
+  "statut": "à compléter (mission H)",
+  "url": "/prestataire/grand-livre-app",
+  "etats": [
+   "Lecture",
+   "Demande de remboursement à la main"
+  ],
+  "actions": [
+   {
+    "action": "Demander une écriture",
+    "cible": "à décider",
+    "condition": "à deux"
+   }
+  ],
+  "erreurs": [
+   "à décider"
+  ],
+  "cas_usage": [
+   "CU-21"
+  ],
+  "defauts": [
+   "UX-024"
+  ],
+  "note": ""
+ },
+ {
+  "id": "COM-10",
+  "profil": "COM",
+  "role": "tous",
+  "titre": "Menus : arborescence par thème",
+  "statut": "à maquetter",
+  "url": "(barre latérale)",
+  "etats": [
+   "Thèmes : Accueil, Événement, Personnes, Terrain, Argent, Contrôle, Réglages"
+  ],
+  "actions": [],
+  "erreurs": [],
+  "cas_usage": [
+   "tous"
+  ],
+  "defauts": [
+   "UX-025",
+   "UX-026"
+  ],
+  "note": "Voir AUDIT_UI_UX_BACK-OFFICE.md §5"
+ },
+ {
+  "id": "à décider",
+  "profil": "OPE",
+  "role": "OPERATOR_ADMIN, PLATFORM_ADMIN",
+  "titre": "Désactiver une personne",
+  "statut": "à décider (Q-B)",
+  "url": "à décider",
+  "etats": [],
+  "actions": [
+   {
+    "action": "Désactiver",
+    "cible": "disableUser",
+    "condition": "à décider"
+   }
+  ],
+  "erreurs": [],
+  "cas_usage": [
+   "CU-22"
+  ],
+  "defauts": [
+   "UX-045"
+  ],
+  "note": ""
+ }
+]

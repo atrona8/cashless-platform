@@ -37,7 +37,7 @@ describe('caution d’un bracelet', () => {
   let cashDesk: string;
   let counter = 0;
   const next = () => (counter += 1);
-  const post = (
+  const post = async (
     who: { device: TestDevice; person: TestPerson | null },
     path: string,
     body: object = {},
@@ -48,7 +48,11 @@ describe('caution d’un bracelet', () => {
       .post(path)
       .set(who.device.headers)
       .set('Idempotency-Key', key);
-    if (who.person) req = req.set('X-Staff-Authorization', `Bearer ${who.person.token}`);
+    if (who.person)
+      req = req.set(
+        'X-Staff-Authorization',
+        `Bearer ${await w.idp.staffToken(who.person, who.device.deviceId)}`,
+      );
     if (language) req = req.set('Accept-Language', language);
     return req.send(body);
   };

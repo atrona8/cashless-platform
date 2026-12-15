@@ -620,9 +620,16 @@ describe('architecture', () => {
       .map((file) => file.path)
       .sort();
     expect(handlers).toEqual([
+      // Mission E (WP10) : PIN du valideur transmis au royaume des terminaux, jamais écrit ni journalisé.
+      'approval/issue/approval-token.service.ts',
+      // Mission E (WP07) : activation du caissier, le PIN ne va qu'à `TerminalIdentity.setPin`.
+      'identity/cashier-access/activate.service.ts',
+      // Mission E (WP08) : PIN du caissier transmis au royaume des terminaux (session), jamais écrit ni journalisé.
+      'identity/staff-session/staff-session.service.ts',
+      // Mission E (WP09) : l'activation lit `pin` du corps et le confie au processus `vendor-pin`.
+      'vendors/vendor-activation.service.ts',
       'vendors/vendor-pin.client.ts',
       'vendors/vendor-sessions.service.ts',
-      'vendors/vendors.controller.ts',
       'vendors/vendors.dto.ts',
     ]);
   });
@@ -774,8 +781,10 @@ describe('architecture', () => {
     expect(importersOf(adapters, 'axios', 'psp/http/')).toEqual([]);
     // Mission W : le client de l'API Cloud de Meta (`whatsapp/whatsapp-client.ts`) est le seul autre importateur.
     // ADR-346 : le client d'administration de Keycloak (`identity/staff-accounts/identity-accounts.ts`) aussi.
+    // Mission E : le client du royaume des terminaux (`terminal-identity.ts`) aussi.
     expect(importersOf(files, 'axios', 'psp/http/')).toEqual([
       'identity/staff-accounts/identity-accounts.ts',
+      'identity/staff-accounts/terminal-identity.ts',
       'whatsapp/whatsapp-client.ts',
     ]);
     expect(

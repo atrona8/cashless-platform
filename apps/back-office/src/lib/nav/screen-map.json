@@ -150,7 +150,8 @@
       "sendUserInvitation",
       "grantRole",
       "revokeRole",
-      "disableUser"
+      "disableUser",
+      "enableUser"
     ],
     "manques": [],
     "nav": null
@@ -335,7 +336,8 @@
       "sendUserInvitation",
       "grantRole",
       "revokeRole",
-      "disableUser"
+      "disableUser",
+      "enableUser"
     ],
     "manques": [],
     "nav": null
@@ -682,7 +684,8 @@
       "sendUserInvitation",
       "grantRole",
       "revokeRole",
-      "disableUser"
+      "disableUser",
+      "enableUser"
     ],
     "manques": [],
     "nav": null
@@ -728,7 +731,8 @@
       "sendUserInvitation",
       "grantRole",
       "revokeRole",
-      "disableUser"
+      "disableUser",
+      "enableUser"
     ],
     "manques": [],
     "nav": {
@@ -742,12 +746,10 @@
     "profile": "ORG",
     "title_fr": "Nouveau caissier : code d’activation",
     "title_en": "New cashier: activation code",
-    "classement": "partiel",
-    "route": null,
-    "operations": ["createStaffAccount", "createUser"],
-    "manques": [
-      "activation : mission E (connexion du personnel) ; le code est affiché une fois à la création"
-    ],
+    "classement": "servi",
+    "route": "/[locale]/staff",
+    "operations": ["createUser", "grantRole", "resendCashierAccess"],
+    "manques": [],
     "nav": null
   },
   {

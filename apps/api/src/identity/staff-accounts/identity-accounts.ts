@@ -1,8 +1,10 @@
 // Comptes de connexion du personnel sur le serveur d'identité (décision du porteur du 10/12/2026, ADR-346) : l'API crée
 // le compte Keycloak d'une personne avec un mot de passe provisoire, par un compte de service limité à « gérer les
-// utilisateurs » du royaume. Deux appels seulement : créer un compte, supprimer un compte QUE l'API vient de créer
-// (compensation quand l'enregistrement échoue). Jamais de lecture, de modification, de mot de passe changé ni de rôle
-// donné sur un compte existant (test de borne : test/unit/identity/staff-accounts.spec.ts).
+// utilisateurs » du royaume. LISTE FERMÉE de quatre actions (ADR-359, OP-N332, mission E) : créer un compte, supprimer un
+// compte QUE l'API vient de créer (compensation), `setEnabled` (activer ou désactiver) et `resetPassword` (mot de passe
+// provisoire). Jamais de lecture, de rôle donné ni de groupe, et JAMAIS sur une personne de la plateforme : le client
+// refuse toute cible `PLATFORM_ADMIN` avant tout appel (test de borne : test/unit/identity/staff-accounts.spec.ts).
+// À FAIRE RELIRE PAR UNE PERSONNE (compte de service).
 // Règles : aucune redirection suivie, réponse bornée à 64 Kio, aucun nouvel essai (une création a pu aboutir), jamais de
 // mot de passe, de secret, de jeton ni d'identifiant de connexion dans un journal ou une erreur.
 import { randomInt, randomUUID } from 'node:crypto';
@@ -35,6 +37,11 @@ export class IdentityAccountError extends Error {
   }
 }
 
+/** Cible d'une action sur un compte existant : le client refuse toute personne de la plateforme (ADR-359). */
+export interface AccountTarget {
+  platformAdmin: boolean;
+}
+
 export interface IdentityAccounts {
   readonly isFake: boolean;
   /** Crée le compte ; rend son identifiant (`sub` des jetons). Lève `IdentityAccountError`. */
@@ -46,6 +53,10 @@ export interface IdentityAccounts {
    * (ADR-375). L'appelant ne choisit ni le destinataire ni le contenu. Lève `IdentityAccountError`.
    */
   sendInvitation(subject: string): Promise<void>;
+  /** Active ou désactive le compte. `REJECTED` si la cible est une personne de la plateforme (aucun appel). */
+  setEnabled(subject: string, enabled: boolean, target: AccountTarget): Promise<void>;
+  /** Pose un mot de passe provisoire (à changer à la première connexion). Même refus de la plateforme. */
+  resetPassword(subject: string, password: string, target: AccountTarget): Promise<void>;
 }
 
 const PASSWORD_ALPHABETS = [
@@ -82,6 +93,9 @@ export class FakeIdentityAccounts implements IdentityAccounts {
   readonly invitations: string[] = [];
   readonly accounts = new Map<string, { subject: string; account: NewAccount }>();
   readonly removed: string[] = [];
+  /** État voulu par sujet (dernier `setEnabled`) et mots de passe provisoires posés. */
+  readonly enabled = new Map<string, boolean>();
+  readonly passwords = new Map<string, string>();
 
   create(account: NewAccount): Promise<{ subject: string }> {
     if (this.behavior === 'UNAVAILABLE')
@@ -108,11 +122,29 @@ export class FakeIdentityAccounts implements IdentityAccounts {
       }
     return Promise.resolve(false);
   }
+
+  setEnabled(subject: string, enabled: boolean, target: AccountTarget): Promise<void> {
+    return this.act(subject, target, () => this.enabled.set(subject, enabled));
+  }
+
+  resetPassword(subject: string, password: string, target: AccountTarget): Promise<void> {
+    return this.act(subject, target, () => this.passwords.set(subject, password));
+  }
+
+  private act(subject: string, target: AccountTarget, apply: () => void): Promise<void> {
+    if (target.platformAdmin) return Promise.reject(new IdentityAccountError('REJECTED'));
+    if (this.behavior === 'UNAVAILABLE')
+      return Promise.reject(new IdentityAccountError('UNAVAILABLE'));
+    const known = [...this.accounts.values()].some((entry) => entry.subject === subject);
+    if (!known) return Promise.reject(new IdentityAccountError('REJECTED'));
+    apply();
+    return Promise.resolve();
+  }
 }
 
 /** Requête sortante, isolée pour le test de borne (méthodes et chemins appelés). */
 export type IdentityAdminHttp = (request: {
-  method: 'POST' | 'DELETE' | 'PUT';
+  method: 'POST' | 'PUT' | 'DELETE';
   url: string;
   headers: Record<string, string>;
   data?: string;
@@ -243,10 +275,51 @@ export class KeycloakIdentityAccounts implements IdentityAccounts {
     }
   }
 
+  /** Action 3 : `setEnabled` (mise à jour partielle `enabled`). Jamais sur une personne de la plateforme. */
+  async setEnabled(subject: string, enabled: boolean, target: AccountTarget): Promise<void> {
+    await this.existing('setEnabled', subject, target, `users/${subject}`, { enabled });
+  }
+
+  /** Action 4 : `resetPassword`, mot de passe provisoire. Jamais sur une personne de la plateforme. */
+  async resetPassword(subject: string, password: string, target: AccountTarget): Promise<void> {
+    await this.existing('resetPassword', subject, target, `users/${subject}/reset-password`, {
+      type: 'password',
+      value: password,
+      temporary: true,
+    });
+  }
+
+  private async existing(
+    operation: string,
+    subject: string,
+    target: AccountTarget,
+    path: string,
+    body: object,
+  ): Promise<void> {
+    if (target.platformAdmin || !/^[0-9a-f-]{36}$/i.test(subject)) {
+      this.journal(operation, null, 'REJECTED');
+      throw new IdentityAccountError('REJECTED');
+    }
+    if (!this.isConfigured()) {
+      this.journal(operation, null, 'UNCONFIGURED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    const res = await this.call(operation, 'PUT', this.adminUrl(path), JSON.stringify(body));
+    if (res.status === 404) {
+      this.journal(operation, 404, 'REJECTED');
+      throw new IdentityAccountError('REJECTED');
+    }
+    if (res.status !== 204) {
+      this.journal(operation, res.status, 'UNEXPECTED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    this.journal(operation, 204, 'OK');
+  }
+
   /** Appel authentifié ; un 401 renouvelle le jeton une fois (jeton révoqué avant sa fin). */
   private async call(
     operation: string,
-    method: 'POST' | 'DELETE' | 'PUT',
+    method: 'POST' | 'PUT' | 'DELETE',
     url: string,
     data?: string,
   ): Promise<{ status: number; headers: Record<string, string | undefined> }> {

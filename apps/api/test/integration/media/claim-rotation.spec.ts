@@ -70,11 +70,11 @@ describe('codes de rattachement : rotation du secret', () => {
       .set(who.headers)
       .set('Idempotency-Key', randomUUID())
       .send({ claim_code: code });
-  const confirm = (app: INestApplication, body: object) =>
+  const confirm = async (app: INestApplication, body: object) =>
     request(app.getHttpServer())
       .post('/v1/media/claims/confirmations')
       .set(device.headers)
-      .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+      .set('X-Staff-Authorization', `Bearer ${await w.idp.staffToken(w.cashierA, device.deviceId)}`)
       .set('Idempotency-Key', randomUUID())
       .send(body);
   const lookup = (app: INestApplication, code: string, ip: string) =>

@@ -180,9 +180,9 @@ async function seedMerchants(db: Db, actor: string): Promise<World['stands']> {
     const participation = demoId(`participation:P:${s.key}`);
     const posId = demoId(`pos:P:${s.key}`);
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
-       VALUES ($1, 'MERCHANT', $2, $3, 'SN')`,
-      [merchant, OP, s.name],
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+       VALUES ($1, 'MERCHANT', $2, $3, 'SN', $4)`,
+      [merchant, OP, s.name, ORG],
     );
     await db.query(
       `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)

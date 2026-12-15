@@ -22,6 +22,8 @@ const input = (production: boolean) => ({
     databaseUrl: 'postgres://u:Zk9-Longue-Phrase-8hQw3@h/d',
     centralUrl: 'https://central.example.test',
     identityJwksUrl: null,
+    terminalIdentityIssuer: null,
+    terminalIdentityJwksUrl: null,
   } as never,
   env: {},
 });

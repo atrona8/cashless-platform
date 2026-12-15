@@ -99,7 +99,9 @@ op = PARTIES["OPE"][0]
 out.append(f"SET app.operator_id = '{op}';")
 for k, (pid, kind, name) in PARTIES.items():
     opcol = "NULL" if kind in ("PLATFORM", "OPERATOR") else f"'{op}'"
-    out.append(f"INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ('{pid}','{kind}',{opcol},{q(name)},'SN');")
+    # Mission E (0131) : un commerçant a toujours un organisateur parent (CHECK party_merchant_has_parent).
+    parent = f"'{PARTIES['ORG'][0]}'" if kind == "MERCHANT" else "NULL"
+    out.append(f"INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES ('{pid}','{kind}',{opcol},{q(name)},'SN',{parent});")
 org = PARTIES["ORG"][0]
 EVENT, JUR = "60000000-0000-0000-0000-00000000a001", "50000000-0000-0000-0000-00000000a001"
 out.append(f"INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination) "

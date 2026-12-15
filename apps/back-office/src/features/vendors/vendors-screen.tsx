@@ -22,6 +22,7 @@ import type { components } from '@cashless/contracts';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { VENDOR_MESSAGES } from './messages';
+import { UnlockDialog } from '@/features/staff/user-actions';
 import { PinDialog } from './pin-dialog';
 
 type Vendor = components['schemas']['Vendor'];
@@ -128,6 +129,7 @@ type Dialog =
   | { kind: 'create' }
   | { kind: 'pin'; vendor: Vendor }
   | { kind: 'status'; vendor: Vendor }
+  | { kind: 'unlock'; vendor: Vendor }
   | null;
 
 function Vendors({ merchantId }: { merchantId: string }) {
@@ -192,6 +194,11 @@ function Vendors({ merchantId }: { merchantId: string }) {
                   <Badge tone={v.status === 'ACTIVE' ? 'ok' : 'neutral'}>
                     {t(`status.${v.status}`)}
                   </Badge>
+                  {v.state ? (
+                    <Badge tone={v.state === 'ACTIVE' ? 'ok' : 'neutral'} className="ml-1">
+                      {t(`state.${v.state}`)}
+                    </Badge>
+                  ) : null}
                   {v.locked ? <p className="mt-1 text-xs text-orange">{t('locked')}</p> : null}
                 </>
               ),
@@ -207,6 +214,14 @@ function Vendors({ merchantId }: { merchantId: string }) {
                       onClick={() => setDialog({ kind: 'pin', vendor: v })}
                     >
                       {t('pin.open')}
+                    </Button>
+                  ) : null}
+                  {can('unlockVendor') && (v.state === 'LOCKED' || v.locked) ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setDialog({ kind: 'unlock', vendor: v })}
+                    >
+                      {t('unlock.open')}
                     </Button>
                   ) : null}
                   {can('setVendorStatus') ? (
@@ -239,12 +254,26 @@ function Vendors({ merchantId }: { merchantId: string }) {
         <PinDialog
           kind="pin"
           vendorId={dialog.vendor.vendor_id}
+          vendorName={dialog.vendor.display_name}
           onClose={() => setDialog(null)}
           onDone={() => {
-            // Message sans le PIN.
+            // Message sans le secret.
             setNotice(t('pin.done'));
             setDialog(null);
           }}
+        />
+      ) : null}
+      {dialog?.kind === 'unlock' ? (
+        <UnlockDialog
+          kind="vendor"
+          id={dialog.vendor.vendor_id}
+          name={dialog.vendor.display_name}
+          onDone={() => {
+            setNotice(t('unlock.done'));
+            setDialog(null);
+            reload();
+          }}
+          onClose={() => setDialog(null)}
         />
       ) : null}
       {dialog?.kind === 'status' ? (

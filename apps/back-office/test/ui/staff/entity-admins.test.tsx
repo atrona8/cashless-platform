@@ -20,8 +20,18 @@ const admin = (role: string, scopeType: string, scopeId: string) => ({
   user_id: USER,
   display_name: 'Awa Ndiaye',
   status: 'ACTIVE',
+  // « Qui gère qui » vient de l'API (mission E) : l'écran reflète `managed` et `can_disable`.
+  managed: true,
+  can_disable: true,
   role_assignments: [
-    { assignment_id: 'a-1', role, scope_type: scopeType, scope_id: scopeId, revoked_at: null },
+    {
+      assignment_id: 'a-1',
+      role,
+      scope_type: scopeType,
+      scope_id: scopeId,
+      revoked_at: null,
+      managed: true,
+    },
   ],
 });
 
@@ -113,13 +123,13 @@ describe('administrateurs d’un organisateur', () => {
     ]);
   });
 
-  it('désactiver : confirmation « définitif » puis appel', async () => {
+  it('désactiver : confirmation puis appel (disableUser de la mission E)', async () => {
     post.mockResolvedValue({});
     const user = userEvent.setup();
     render(['OPERATOR_ADMIN']);
     await user.click(await screen.findByRole('button', { name: /Désactiver : Awa/ }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/définitif/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/ne pourra plus se connecter/)).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole('button', { name: 'Désactiver le compte' }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -129,9 +139,66 @@ describe('administrateurs d’un organisateur', () => {
     ]);
   });
 
-  it('un organisateur ne peut ni inviter, ni retirer, ni désactiver un autre administrateur', async () => {
+  it('réactiver : proposé pour un compte désactivé, avec le même droit, puis appel enableUser', async () => {
+    get.mockResolvedValue({
+      data: [{ ...admin('ORGANIZER_ADMIN', 'ORGANIZER', ORG), status: 'DISABLED' }],
+      has_more: false,
+      next_cursor: null,
+    });
+    post.mockResolvedValue({});
+    const user = userEvent.setup();
+    render(['OPERATOR_ADMIN']);
+    expect(await screen.findByRole('button', { name: /Réactiver : Awa/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Désactiver : Awa/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Réactiver : Awa/ }));
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Réactiver le compte' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0]!.slice(0, 2)).toEqual([
+      'enableUser',
+      { operator_id: OP, user_id: USER },
+    ]);
+  });
+
+  it('sans can_disable (l’API ne gère pas tous les rôles de la personne) : ni désactiver, ni réactiver, ni renvoyer', async () => {
+    get.mockResolvedValue({
+      data: [
+        { ...admin('ORGANIZER_ADMIN', 'ORGANIZER', ORG), can_disable: false, email: 'a@b.test' },
+      ],
+      has_more: false,
+      next_cursor: null,
+    });
+    render(['OPERATOR_ADMIN']);
+    expect(await screen.findByText('Awa Ndiaye')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Désactiver|Réactiver|Renvoyer/ })).toBeNull();
+  });
+
+  it('un organisateur ne peut ni inviter, ni retirer, ni désactiver un autre administrateur (l’API ne le gère pas)', async () => {
+    get.mockResolvedValue({
+      data: [
+        {
+          ...admin('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
+          managed: false,
+          can_disable: false,
+          role_assignments: [
+            {
+              assignment_id: 'a-1',
+              role: 'ORGANIZER_ADMIN',
+              scope_type: 'ORGANIZER',
+              scope_id: ORG,
+              revoked_at: null,
+              managed: false,
+            },
+          ],
+        },
+      ],
+      has_more: false,
+      next_cursor: null,
+    });
     render(['ORGANIZER_ADMIN']);
     expect(await screen.findByText('Awa Ndiaye')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Désactiver|Retirer|Inviter/ })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: /Désactiver|Réactiver|Retirer|Inviter/ }),
+    ).toBeNull();
   });
 });

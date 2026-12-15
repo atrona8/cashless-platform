@@ -2,12 +2,18 @@
 // décision 3 du porteur, `OP-N103`, `ADR-158`. FICHIER À FAIRE RELIRE PAR UNE PERSONNE
 // (cryptographie, ordre des conditions, borne de 12 h).
 //
+// Mission E (WP11) : le jeton vient du royaume `cashless-terminal` (émetteur et JWKS DÉDIÉS,
+// `GATEWAY_TERMINAL_IDENTITY_*`, jamais l'audience seule : un jeton du royaume `cashless` à même audience
+// est refusé). Il n'est accepté que si sa liaison au terminal (`edge_staff_session`, ADR-361) existe, est
+// celle du terminal appelant et n'est pas révoquée : `assertSessionBound`, AVANT les conditions 2 à 6. La
+// personne est celle de la liaison (`user_id`), non le `sub` du royaume des terminaux.
+//
 // Jeton NON expiré : règle normale, aucune tolérance (signature, `iss`, `aud`, `exp`, puis
 // personne relue dans `edge_staff` : `ACTIVE`, rôle `CASHIER` ou `SUPERVISOR`).
 // Jeton EXPIRÉ : sept conditions, TOUTES exigées, dans cet ordre, la première qui échoue refuse
 // (`401`, comme un jeton expiré au central) :
 //   1. signature valide, `kid` dans la copie répliquée, `iss`, `aud` attendus ;
-//   2. `sub` + `iss` = la personne qui a OUVERT la session de caisse citée ;
+//   2. la personne de la liaison (`user_id`) = celle qui a OUVERT la session de caisse citée ;
 //   3. le terminal de la requête est celui de la session ;
 //   4. session `OPEN` et `usable_on_edge` ;
 //   5. `iat <= activated_at`, `exp >= activated_at` (A15), maintenant <= `activated_at + 12 h`
@@ -37,6 +43,7 @@ import { requestDevice, type AuthenticatedDevice } from '../device-proofs/device
 import { ProblemException } from '../device-proofs/problem';
 import { SERVED_OPERATION_KEY } from '../processes/served-operations';
 import { IdentityKeys } from './identity-keys.service';
+import { assertSessionBound } from './staff-session-binding';
 import { TOLERANCE_ROUTES, type ToleranceRoute, type ToleranceUse } from './tolerance-audit';
 
 export const COUNTER_ROLES: readonly string[] = ['CASHIER', 'SUPERVISOR'];
@@ -76,6 +83,7 @@ export interface CashSessionRow {
   cash_account_id: string | null;
   opened_by_iss: string | null;
   opened_by_sub: string | null;
+  opened_by_user_id: string | null;
   status: string;
   usable_on_edge: boolean;
   closed_at: Date | null;
@@ -99,7 +107,7 @@ export interface AuthorizeContext {
 }
 
 const SESSION_COLUMNS = `cash_session_id, device_id, cash_account_id, opened_by_iss, opened_by_sub,
-  status, usable_on_edge, closed_at`;
+  opened_by_user_id, status, usable_on_edge, closed_at`;
 
 @Injectable()
 export class StaffAuthorizer {
@@ -114,9 +122,10 @@ export class StaffAuthorizer {
 
   /** Condition 1 : signature, `kid` répliqué, `iss`, `aud`. Classe le jeton expiré ou non. */
   async verify(token: string): Promise<StaffPrincipal> {
-    const issuer = this.config.identityIssuer;
+    const issuer = this.config.terminalIdentityIssuer;
     const audience = this.config.identityAudience;
-    // Sans émetteur et audience configurés, aucun jeton de personne n'est accepté (échec fermé).
+    // Sans émetteur du royaume des terminaux et audience configurés, aucun jeton de personne n'est
+    // accepté (échec fermé) ; l'émetteur du royaume `cashless` n'est JAMAIS un repli.
     if (issuer === null || audience === null)
       throw new StaffTokenRefused(1, 'identité non configurée');
     let kid: string | undefined;
@@ -129,10 +138,10 @@ export class StaffAuthorizer {
       throw new StaffTokenRefused(1, 'en-tête illisible');
     }
     if (!kid || !alg || !ALGORITHMS.includes(alg)) throw new StaffTokenRefused(1, 'kid ou alg');
-    let row = await this.gatewayTx.run((tx) => this.keys.find(tx, kid));
+    let row = await this.gatewayTx.run((tx) => this.keys.find(tx, issuer, kid));
     if (row === null) {
       await this.keys.refreshIfStale(Date.now());
-      row = await this.gatewayTx.run((tx) => this.keys.find(tx, kid));
+      row = await this.gatewayTx.run((tx) => this.keys.find(tx, issuer, kid));
     }
     if (row === null) throw new StaffTokenRefused(1, 'kid inconnu');
     if (row.issuer !== issuer) throw new StaffTokenRefused(1, 'émetteur de la clé');
@@ -155,13 +164,15 @@ export class StaffAuthorizer {
     const { sub, exp, iat, nbf, jti } = payload;
     if (typeof sub !== 'string' || sub === '') throw new StaffTokenRefused(1, 'sub');
     if (typeof exp !== 'number' || !Number.isFinite(exp)) throw new StaffTokenRefused(1, 'exp');
+    // La liaison au terminal est indexée par `jti` : un jeton sans `jti` ne peut être lié, donc refusé.
+    if (typeof jti !== 'string' || jti === '') throw new StaffTokenRefused(1, 'jti');
     const nowMs = this.clock.now().getTime();
     if (typeof nbf === 'number' && nbf * 1000 > nowMs) throw new StaffTokenRefused(1, 'nbf');
     return {
       claims: {
         issuer,
         subject: sub,
-        jti: typeof jti === 'string' && jti !== '' ? jti : null,
+        jti,
         exp,
         iat: typeof iat === 'number' && Number.isFinite(iat) ? iat : null,
       },
@@ -179,11 +190,15 @@ export class StaffAuthorizer {
     ctx: AuthorizeContext,
   ): Promise<StaffAuthorization> {
     const { claims } = principal;
-    const session = await this.findSession(tx, ctx);
     // Expiré ou non : jugé à l'instant de l'écriture, pas à celui du garde.
     const expired = claims.exp * 1000 <= this.clock.now().getTime();
+    // Liaison au terminal AVANT toute autre condition (ADR-361) : la personne vient de la liaison.
+    const userId = await assertSessionBound(tx, claims.jti, ctx.device.deviceId, this.clock.now(), {
+      tokenExpired: expired,
+    });
+    const session = await this.findSession(tx, ctx);
     if (!expired) {
-      await this.assertPerson(tx, claims, false);
+      await this.assertPerson(tx, userId, false);
       return { claims, session, tolerated: null };
     }
     // --- jeton expiré : tolérance R-20, dans l'ordre -------------------------------------------
@@ -191,10 +206,8 @@ export class StaffAuthorizer {
     // 2. la personne qui a ouvert la session citée.
     if (
       session === null ||
-      session.opened_by_sub === null ||
-      session.opened_by_iss === null ||
-      session.opened_by_sub !== claims.subject ||
-      session.opened_by_iss !== claims.issuer
+      session.opened_by_user_id === null ||
+      session.opened_by_user_id.toLowerCase() !== userId.toLowerCase()
     ) {
       throw new StaffTokenRefused(2, 'autre personne que celle qui a ouvert la session');
     }
@@ -227,7 +240,7 @@ export class StaffAuthorizer {
     }
     if (nowMs > limitMs) throw new StaffTokenRefused(5, 'au-delà de 12 h après la bascule');
     // 6. personne encore habilitée dans l'état répliqué.
-    await this.assertPerson(tx, claims, true);
+    await this.assertPerson(tx, userId, true);
     // 7. (écrite par l'opération) : `jti` obligatoire pour pouvoir auditer.
     if (claims.jti === null) throw new StaffTokenRefused(7, 'jti absent : audit impossible');
     return {
@@ -265,10 +278,10 @@ export class StaffAuthorizer {
     return open.rows[0] ?? null;
   }
 
-  private async assertPerson(tx: TxClient, claims: StaffClaims, tolerated: boolean): Promise<void> {
+  private async assertPerson(tx: TxClient, userId: string, tolerated: boolean): Promise<void> {
     const { rows } = await tx.query<{ status: string; roles: string[] }>(
-      'SELECT status, roles FROM edge_staff WHERE iss = $1 AND sub = $2',
-      [claims.issuer, claims.subject],
+      'SELECT status, roles FROM edge_staff WHERE user_id = $1',
+      [userId],
     );
     const person = rows[0];
     const allowed =

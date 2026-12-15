@@ -358,7 +358,8 @@ describe('SC-007 : les routes de terminal de la mission 4 servies par l’identi
     );
 
   it('guichet : trois preuves du terminal et X-Staff-Authorization de la personne servis', async () => {
-    const res = await counterRead(terminal, w.cashierA.token);
+    const own = await w.idp.staffToken(w.cashierA, terminal.deviceId);
+    const res = await counterRead(terminal, own);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ media_id: media.id });
   });
@@ -366,9 +367,16 @@ describe('SC-007 : les routes de terminal de la mission 4 servies par l’identi
   it('guichet : sans X-Staff-Authorization, jeton de personne invalide ou rôle non autorisé : refus', async () => {
     const without = await counterRead(terminal, null);
     expect([without.status, without.body.code]).toEqual([401, 'UNAUTHENTICATED']);
-    const forged = await counterRead(terminal, `${w.cashierA.token.slice(0, -4)}AAAA`);
+    const own = await w.idp.staffToken(w.cashierA, terminal.deviceId);
+    const forged = await counterRead(terminal, `${own.slice(0, -4)}AAAA`);
     expect([forged.status, forged.body.code]).toEqual([401, 'UNAUTHENTICATED']);
-    const wrongRole = await counterRead(terminal, w.organizerAdminA.token);
+    const wrongRole = await counterRead(
+      terminal,
+      await w.idp.staffToken(w.organizerAdminA, terminal.deviceId),
+    );
+    // Jeton du royaume `cashless` (E10) : refusé dans cet en-tête, même valide.
+    const cashless = await counterRead(terminal, w.cashierA.token);
+    expect(cashless.status).toBe(401);
     expect([wrongRole.status, wrongRole.body.code]).toEqual([403, 'FORBIDDEN']);
   });
 
@@ -376,7 +384,11 @@ describe('SC-007 : les routes de terminal de la mission 4 servies par l’identi
     const swapped = await counterRead(terminal, null, { token: w.cashierA.token });
     expect([swapped.status, swapped.body.code]).toEqual([401, 'UNAUTHENTICATED']);
     // Les deux en-têtes portent le jeton de la personne : toujours aucun jeton d'appareil.
-    const both = await counterRead(terminal, w.cashierA.token, { token: w.cashierA.token });
+    const both = await counterRead(
+      terminal,
+      await w.idp.staffToken(w.cashierA, terminal.deviceId),
+      { token: w.cashierA.token },
+    );
     expect(both.status).toBe(401);
   });
 

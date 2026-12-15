@@ -54,6 +54,11 @@ import { RealDeviceIdentity } from '../../../src/device-identity/real-device-ide
 import { DeviceTokenService } from '../../../src/device-tokens/device-token.service';
 import { FakeTokenSigner } from '../../../src/device-tokens/fake-token-signer';
 import { PRODUCTION_ENABLED_SERVICES } from '../../../src/external-services/production-enabled';
+import {
+  FakeTerminalIdentity,
+  TERMINAL_IDENTITY,
+  TERMINAL_IDENTITY_SERVICE,
+} from '../../../src/identity/staff-accounts/terminal-identity';
 import { FakeInProductionError, UntriedInProductionError } from '../../../src/kms/production-guard';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { PublicProcessModule } from '../../../src/processes/public.module';
@@ -345,12 +350,15 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
   const saved = process.env.DEVICE_IDENTITY_FAKE;
   // Mission 14m (WP09) : le graphe public exige en production la clé de l'empreinte des codes des caissiers.
   const cashierKeySaved = process.env.CASHIER_CODE_HMAC_KEY;
+  // Mission E (WP09) : et celle des codes d'activation des vendeurs, distincte de la précédente.
+  const vendorKeySaved = process.env.VENDOR_CODE_HMAC_KEY;
   // Gabarits RÉELS du faisceau et du JWKS (`DEVICE_KEYS` vaut `real` en production) : sans eux, le refus viendrait d'un
   // réglage illisible, non du faux que chaque cas pose.
   let authorities: Awaited<ReturnType<typeof makeAuthorityBundle>>;
   let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
   beforeAll(async () => {
     process.env.CASHIER_CODE_HMAC_KEY = 'c3'.repeat(32);
+    process.env.VENDOR_CODE_HMAC_KEY = 'c4'.repeat(32);
     authorities = await makeAuthorityBundle(1);
     tokenKeys = await makeTokenJwks(1);
   });
@@ -365,6 +373,8 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       'whatsapp',
       // ADR-346 : comptes du personnel, réel neutre de ce fichier (la vraie liste reste vide).
       'identity.keycloak-admin',
+      // Mission E (WP06) : royaume des terminaux du personnel, réel neutre de ce fichier (même raison).
+      TERMINAL_IDENTITY_SERVICE,
     );
   });
   afterEach(() => mockEnabled.splice(0, mockEnabled.length));
@@ -373,6 +383,8 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     tokenKeys.dispose();
     if (cashierKeySaved === undefined) delete process.env.CASHIER_CODE_HMAC_KEY;
     else process.env.CASHIER_CODE_HMAC_KEY = cashierKeySaved;
+    if (vendorKeySaved === undefined) delete process.env.VENDOR_CODE_HMAC_KEY;
+    else process.env.VENDOR_CODE_HMAC_KEY = vendorKeySaved;
     if (saved === undefined) delete process.env.DEVICE_IDENTITY_FAKE;
     else process.env.DEVICE_IDENTITY_FAKE = saved;
   });
@@ -398,6 +410,9 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       deviceTokenPublicKeysFile: tokenKeys.file,
       deviceTokenActiveKid: tokenKeys.activeKid,
       deviceTokenKeyRef: 'arn:aws:kms:eu-west-3:1:key/device-token',
+      // Mission E (WP06) : sans réglage, le royaume des terminaux est réel en production (`createTerminalIdentity`) ;
+      // `loadConfig()` de l'environnement de test le mettrait en faux.
+      terminalIdentity: undefined,
     };
     const builder = Test.createTestingModule({ imports: [PublicProcessModule] })
       .overrideProvider(APP_CONFIG)
@@ -435,6 +450,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       () => new FakeSmsFallbackProvider(),
     ],
     ['l’envoi des e-mails d’essai', MAIL_SENDER, () => new FakeMailSender()],
+    ['l’identité du terminal du personnel', TERMINAL_IDENTITY, () => new FakeTerminalIdentity()],
   ])('faux de %s seul : démarrage refusé, et seul ce faux est nommé', async (name, token, make) => {
     const app = await compile({ token, provider: await make() });
     try {
@@ -477,6 +493,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
           'sms.operator',
           'whatsapp',
           'identity.keycloak-admin',
+          TERMINAL_IDENTITY_SERVICE,
         );
         let error: unknown;
         try {

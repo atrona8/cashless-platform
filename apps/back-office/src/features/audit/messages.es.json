@@ -193,6 +193,7 @@
   "objectType.anomaly": "Anomalía",
   "objectType.app_user": "Persona",
   "objectType.approval_request": "Solicitud de aprobación",
+  "objectType.approval_token_grant": "Emisión de un token de aprobación",
   "objectType.approval_token_use": "Uso de un token de aprobación",
   "objectType.cash_session": "Sesión de caja",
   "objectType.closed_day": "Día de cierre",

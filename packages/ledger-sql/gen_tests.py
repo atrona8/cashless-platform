@@ -27,9 +27,9 @@ def tap(tok, uid, counter, occurred="now()", device="NULL", mode="ONLINE", op=SN
 run(f"SET app.operator_id = '{SN}'")
 run(f"""INSERT INTO party (id, kind, legal_name) VALUES ('00000000-0000-0000-0000-000000000001','PLATFORM','Plateforme');
 INSERT INTO party (id, kind, legal_name, country_code) VALUES ('{SN}','OPERATOR','Prestataire SN','SN'), ('{CI}','OPERATOR','Prestataire CI','CI');
-INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
- ('{ORG}','ORGANIZER','{SN}','Organisateur','SN'), ('00000000-0000-0000-0000-000000000004','MERCHANT','{SN}','Food truck','SN'),
- ('{ORG2}','ORGANIZER','{SN}','Autre organisateur','SN');
+INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+ ('{ORG}','ORGANIZER','{SN}','Organisateur','SN',NULL), ('00000000-0000-0000-0000-000000000004','MERCHANT','{SN}','Food truck','SN','{ORG}'),
+ ('{ORG2}','ORGANIZER','{SN}','Autre organisateur','SN',NULL);
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('{L}','{SN}','EVENT','{EV}','XOF','{ORG}','{ORG}');
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES

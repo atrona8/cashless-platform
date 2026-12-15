@@ -94,6 +94,15 @@ describe('carte des écrans : conformité au schéma', () => {
     }
   });
 
+  it('SC-004 : 6 écrans partiels sur 91, ORG-12 servi sur la route du personnel', () => {
+    expect(SCREEN_MAP).toHaveLength(91);
+    expect(SCREEN_MAP.filter((e) => e.classement === 'partiel')).toHaveLength(6);
+    const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
+    expect(org12.classement).toBe('servi');
+    expect(org12.route).toBe('/[locale]/staff');
+    expect(org12.operations).toEqual(['createUser', 'grantRole', 'resendCashierAccess']);
+  });
+
   it('COM-01 à COM-03 et les cas connus', () => {
     for (const id of ['COM-01', 'COM-02', 'COM-03']) {
       const e = SCREEN_MAP.find((x) => x.id === id)!;
@@ -115,9 +124,13 @@ describe('carte des écrans : routes et opérations', () => {
     }
   });
 
-  it('chaque route est portée par une seule entrée', () => {
-    const routes = SCREEN_MAP.flatMap((e) => (e.route === null ? [] : [e.route]));
+  it('chaque route est portée par une seule entrée, sauf ORG-12 qui s ouvre depuis ORG-11', () => {
+    // ORG-12 n'a pas d'écran propre : le parcours caissier est un dialogue de l'écran du personnel (ORG-11).
+    const routes = SCREEN_MAP.filter((e) => e.id !== 'ORG-12').flatMap((e) =>
+      e.route === null ? [] : [e.route],
+    );
     expect(new Set(routes).size).toBe(routes.length);
+    expect(findByRoute('/staff')?.id).toBe('ORG-11');
   });
 
   it('chaque opération citée existe dans le contrat', () => {

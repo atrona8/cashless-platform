@@ -193,6 +193,7 @@
   "objectType.anomaly": "Anomalie",
   "objectType.app_user": "Personne",
   "objectType.approval_request": "Demande d'approbation",
+  "objectType.approval_token_grant": "Émission d'un jeton d'approbation",
   "objectType.approval_token_use": "Utilisation d'un jeton d'approbation",
   "objectType.cash_session": "Session de caisse",
   "objectType.closed_day": "Jour de fermeture",

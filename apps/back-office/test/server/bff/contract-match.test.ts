@@ -9,6 +9,7 @@ import { ADDED_14F } from './added-14f';
 import { ADDED_14I } from './added-14i';
 import { ADDED_14K } from './added-14k';
 import { ADDED_14M } from './added-14m';
+import { ADDED_E } from './added-e';
 
 type Param = { name: string; in: string; $ref?: string };
 type Oper = { operationId: string; parameters?: Param[]; requestBody?: unknown };
@@ -191,6 +192,24 @@ describe('14m : correspondance des 18 ajouts au contrat', () => {
     // L'en-tête `X-Audit-Reason` n'est relayé que pour l'opération dont le contrat le déclare.
     expect(op.auditReason === true).toBe(
       found!.params.some((p) => p.in === 'header' && /audit-reason/i.test(p.name)),
+    );
+    if (op.method === 'POST') expect(op.body === 'none').toBe(!found!.hasBody);
+  });
+});
+
+describe('mission E : correspondance des 5 ajouts au contrat', () => {
+  it.each(ADDED_E)('%s (%s %s) correspond à openapi.yaml', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    const found = find(name);
+    expect(found).toBeDefined();
+    expect([found!.method, found!.path]).toEqual([method, path]);
+    expect([op.upstream ?? op.method, op.path]).toEqual([method, path]);
+    const pathNames = found!.params.filter((p) => p.in === 'path').map((p) => p.name);
+    expect([...op.pathParams].sort()).toEqual([...pathNames].sort());
+    const queryNames = found!.params.filter((p) => p.in === 'query').map((p) => p.name);
+    expect([...op.query].sort()).toEqual([...queryNames].sort());
+    expect(op.idempotent === true).toBe(
+      found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name)),
     );
     if (op.method === 'POST') expect(op.body === 'none').toBe(!found!.hasBody);
   });

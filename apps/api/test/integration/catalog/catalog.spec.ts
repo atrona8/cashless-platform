@@ -98,11 +98,11 @@ describe('Back-office du catalogue (WP10)', () => {
       );
       const jurisdiction = event[0]!.jurisdiction_id;
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $4, 'Organisateur A2', 'SN'),
-           ($2, 'MERCHANT', $4, 'Commerçant M', 'SN'),
-           ($3, 'MERCHANT', $4, 'Commerçant N', 'SN')`,
-        [ids.organizerA2, ids.merchantM, ids.merchantN, w.ops.a],
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $4, 'Organisateur A2', 'SN', NULL),
+           ($2, 'MERCHANT', $4, 'Commerçant M', 'SN', $5),
+           ($3, 'MERCHANT', $4, 'Commerçant N', 'SN', $5)`,
+        [ids.organizerA2, ids.merchantM, ids.merchantN, w.ops.a, w.ids.organizerA],
       );
       await db.query(
         `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone,

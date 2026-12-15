@@ -205,6 +205,19 @@ export async function applyReference(
     );
   }
 
+  // Liaison des jetons de session du personnel (0130) : une révocation reçue ne se défait jamais
+  // (revoked_at ne revient pas à NULL, même si une page rejouée porte une ligne plus ancienne).
+  for (const s of ref.staff_sessions) {
+    await tx.query(
+      `INSERT INTO edge_staff_session (jti, user_id, device_id, expires_at, revoked_at)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (jti) DO UPDATE SET user_id = EXCLUDED.user_id, device_id = EXCLUDED.device_id,
+         expires_at = EXCLUDED.expires_at,
+         revoked_at = COALESCE(edge_staff_session.revoked_at, EXCLUDED.revoked_at)`,
+      [s.jti, s.user_id, s.device_id, s.expires_at, s.revoked_at],
+    );
+  }
+
   for (const c of ref.catalogs) {
     await tx.query('DELETE FROM edge_catalog_item WHERE pos_id = $1', [c.pos_id]);
     for (const it of c.items) {

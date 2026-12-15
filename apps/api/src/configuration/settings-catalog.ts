@@ -22,7 +22,11 @@ export const CUSTOMER_APP_MODES = ['NONE', 'MEDIA_TOPUP', 'MEDIA_TOPUP_QR', 'APP
 export type CustomerAppMode = (typeof CUSTOMER_APP_MODES)[number];
 
 /** Rôles qui règlent une configuration. */
-export type SettingRole = 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN';
+export type SettingRole =
+  | 'PLATFORM_ADMIN'
+  | 'OPERATOR_ADMIN'
+  | 'ORGANIZER_ADMIN'
+  | 'MERCHANT_ADMIN';
 
 export type SettingType =
   | { kind: 'enum'; values: readonly string[] }
@@ -45,7 +49,7 @@ export interface SettingDefinition {
   levels: readonly ConfigLevel[];
   type: SettingType;
   /** Rôle qui la règle aux niveaux organisateur, événement et participation (§4.2, §9.8, FR-010). */
-  setBy: 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN';
+  setBy: 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' | 'MERCHANT_ADMIN';
   /** Valeur par défaut (celle du schéma pour une colonne) ; `undefined` : aucune. */
   default?: unknown;
   /** Défaut provisoire de §17.2 : à confirmer, et par qui. */
@@ -181,6 +185,27 @@ const DEFINITIONS: readonly SettingDefinition[] = [
   setting('customer_app_mode', ['OPERATOR'], oneOf(...CUSTOMER_APP_MODES), 'OPERATOR_ADMIN', {
     default: 'NONE',
   }),
+  // Mission E (R-24, E13) : mode du PIN des vendeurs, réglé par l'organisateur (événement) et par le MERCHANT_ADMIN
+  // (participation), sans double validation en LIVE (exception nommée de la SPEC §4.2). Seule clé à `MERCHANT_ADMIN`.
+  setting(
+    'vendor_pin_mode',
+    ['EVENT', 'PARTICIPATION'],
+    oneOf('GENERATED', 'SELF_CHOSEN'),
+    'MERCHANT_ADMIN',
+    {
+      default: 'GENERATED',
+    },
+  ),
+  // Mission E (R-24) : envoi du code d'activation du caissier, réglé par l'organisateur à l'événement.
+  setting(
+    'cashier_access_method',
+    ['EVENT'],
+    oneOf('IN_PERSON', 'SMS', 'EMAIL'),
+    'ORGANIZER_ADMIN',
+    {
+      default: 'IN_PERSON',
+    },
+  ),
 ];
 
 export const SETTINGS_CATALOG: ReadonlyMap<string, SettingDefinition> = new Map(
@@ -209,6 +234,8 @@ export function eventColumnKeys(): SettingDefinition[] {
 export function regulatingRole(definition: SettingDefinition, level: ConfigLevel): SettingRole {
   if (level === 'PLATFORM') return 'PLATFORM_ADMIN';
   if (level === 'OPERATOR' || level === 'ORGANIZER') return 'OPERATOR_ADMIN';
+  // `MERCHANT_ADMIN` ne règle qu'à la participation ; à l'événement, c'est l'organisateur (E13).
+  if (definition.setBy === 'MERCHANT_ADMIN' && level === 'EVENT') return 'ORGANIZER_ADMIN';
   return definition.setBy;
 }
 
