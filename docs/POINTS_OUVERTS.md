@@ -326,6 +326,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N342 | Mission E : **mode du PIN d'un vendeur à plusieurs participations** : `SELF_CHOSEN` si toutes les participations non closes le demandent, sinon `GENERATED`, décidé par le porteur le 14/12/2026 (ADR-368) | Non | Non | Pas de levée prévue ; test : `vendors.spec.ts` |
 | OP-N343 | Mission E : **`staff_login_state`** (état de connexion du personnel, lecture seule, prestataire de la session) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-369) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql`, `tests_execute_grants.sql` |
 | OP-N344 | Mission E : **réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux personnes dont il gère tous les rôles** (aujourd'hui `OPERATOR_ADMIN` seul) : droit ajouté à `user_reactivate`, décidé par le porteur le 15/12/2026 (ADR-371) | Non | Non | Pas de levée prévue ; tests : pgTAP `tests_platform_reactivate.sql` (toute autre cible → `CL001`, sans oracle), `staff-rights-matrix.spec.ts` **Revue post-fusion du 15/12/2026 (DRIFT-1)** : en base, sans session de prestataire (`app.operator_id` vide), `user_scope_check` donne `MANAGES` à un `PLATFORM_ADMIN` pour toute cible ayant un rôle `OPERATOR_ADMIN`, même avec d'autres rôles : la borne ne tient que par l'API, qui pose toujours le prestataire ; resserrement et test sans session à faire (renforcement). |
+| OP-N348 | Mission AU : **lecture des vendeurs par l'`ORGANIZER_ADMIN`** (`listVendors`, `getVendor`) pour les commerçants internes de son organisateur, décidée par le porteur le 15/12/2026 (ADR-377) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, `vendors.spec.ts` |
+| OP-N349 | Mission AU : **recherche d'un compte par identifiant** ajoutée à la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré (même nombre d'actions), décidée par le porteur le 15/12/2026 (ADR-378) | Non | Non | Pas de levée prévue ; tests : `terminal-admin-bounds.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4987,3 +4989,19 @@ Fin de WP14, décision du porteur (« autoriser, borné »). Décrit par **ADR-3
 acteur ACTIF de la plateforme seulement pour une personne dont tous les rôles actifs (au moins un) sont `OPERATOR_ADMIN`,
 comme la désactivation ; toute autre cible rend `CL001`, le même refus qu'une cible inconnue. Risque : un compte
 `PLATFORM_ADMIN` compromis peut rendre l'accès à un `OPERATOR_ADMIN` désactivé. **Bloque la production : non.**
+
+### OP-N348 — Lecture des vendeurs par l'`ORGANIZER_ADMIN` (15 décembre 2026)
+
+Mission AU, décision du porteur (DRIFT-2 de la revue post-fusion de E). Décrit par **ADR-377**. L'`ORGANIZER_ADMIN`
+lit la liste et la fiche des vendeurs des commerçants internes de son organisateur, avec la même borne que ses
+écritures. Risque : un compte `ORGANIZER_ADMIN` compromis voit les noms et états des vendeurs de ses commerçants (aucun
+PIN ni code). **Bloque la production : non.** Un test échoue si la lecture s'étend à un commerçant externe ou à un
+autre organisateur.
+
+### OP-N349 — Recherche par identifiant dans le royaume des terminaux (15 décembre 2026)
+
+Mission AU, décision du porteur (RISK-1 de la revue post-fusion de E). Décrit par **ADR-378**. Le compte de service
+du royaume `cashless-terminal` peut chercher un compte par son identifiant exact, en lecture seule ; `bruteForceStatus`
+est retiré. Risque : un secret du compte de service volé permettrait d'énumérer les comptes du royaume par identifiant
+(des UUID, sans donnée personnelle). **Bloque la production : non.** `terminal-admin-bounds.spec.ts` échoue si la
+liste des chemins s'élargit.

@@ -342,6 +342,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-370 | Mission E : réductions de droits (renforcements) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, commerçants et vendeurs | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
 | ADR-371 | Mission E : réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN` | Acceptée, 15 décembre 2026 ; écart consigné : OP-N344 |
 | ADR-372 | Mission E : contrainte `MERCHANT => parent_id` posée (migration `0131`) | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
+| ADR-377 | Mission AU : `listVendors` et `getVendor` ouverts à l'`ORGANIZER_ADMIN` pour les vendeurs des commerçants internes de son organisateur | Acceptée, 15 décembre 2026 ; écart consigné : OP-N348 |
+| ADR-378 | Mission AU : recherche d'un compte par identifiant dans la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré | Acceptée, 15 décembre 2026 ; écart consigné : OP-N349 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7050,3 +7052,34 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Bornes et tests.** pgTAP `tests_platform_reactivate.sql` (INSERT d'un commerçant sans parent : `23514`).
 - **Levée.** Sans objet.
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-377 — Mission AU : lecture des vendeurs par l'`ORGANIZER_ADMIN`
+
+- **Statut** : Acceptée par le porteur le 15/12/2026 (revue post-fusion de la mission E, DRIFT-2 : « ouvrir la
+  lecture ») ; **écart consigné : OP-N348** (droit de lecture plus large).
+- **Contexte.** Depuis la mission E, l'`ORGANIZER_ADMIN` crée les vendeurs des commerçants internes de son
+  organisateur, règle leur PIN et leur statut, mais `listVendors` et `getVendor` ne lui sont pas ouverts : il écrit
+  sans pouvoir relire.
+- **Décision.** `x-roles` de `listVendors` et `getVendor` : `[OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]`.
+  Côté API, la borne de l'`ORGANIZER_ADMIN` est celle de ses écritures : le commerçant (celui de la route, ou celui du
+  vendeur) a pour organisateur parent celui de la portée de l'administrateur ; sinon `404`, sans oracle.
+- **Bornes et tests.** Balayages `x-roles-cases` et `backoffice-isolation-cases` (commerçant externe, autre
+  organisateur, autre prestataire : `404`) ; test d'intégration `vendors.spec.ts`.
+- **Levée.** Sans objet (droit voulu).
+- **Report.** `PRD.md` §2.10 (puce « Mission AU »), `PROMPTS-A-ENVOYER.md` (mission AU).
+
+## ADR-378 — Mission AU : recherche par identifiant dans le royaume des terminaux
+
+- **Statut** : Acceptée par le porteur le 15/12/2026 (`DM-01M9XJYXK5V6FNVWPWXVESP5EW`) ; **écart consigné :
+  OP-N349** (action ajoutée à une liste fermée).
+- **Contexte.** Revue post-fusion de la mission E, RISK-1 : si Keycloak crée le compte miroir d'un caissier mais que
+  l'enregistrement en base échoue, le compte devient orphelin. Chaque nouvel essai reçoit 409, et le caissier reste
+  bloqué.
+- **Décision.** La liste fermée du compte de service du royaume `cashless-terminal` (ADR-359, OP-N332) gagne une
+  **recherche en lecture seule d'un compte par identifiant** (`username` = `app_user.id`, sans donnée personnelle).
+  `bruteForceStatus`, sans aucun appelant, en sort : la liste garde le même nombre d'actions. L'API cherche le compte
+  sur un 409 à la création, et le travailleur de rapprochement le fait pour une personne qui a un accès sans miroir.
+- **Bornes et tests.** `terminal-admin-bounds.spec.ts` (liste exacte des chemins appelés, recherche limitée au
+  royaume et à un `username` exact) ; test d'intégration du rattrapage.
+- **Levée.** Sans objet.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU).
