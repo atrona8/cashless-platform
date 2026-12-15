@@ -610,14 +610,17 @@ describe('gestion des personnes et des rôles', () => {
       expect((await invite(cashier, `inv-${randomUUID()}@test.local`)).status).toBe(403);
     });
 
-    it('renvoi : selon « qui gère qui » (mission E) ; soi-même 403 ; désactivée 409 ; autre prestataire 403', async () => {
+    it('renvoi : selon « qui gère qui » (mission E) ; soi-même 403 ; désactivée 409 ; autre prestataire 404', async () => {
       const created = await invite(orgAdmin1, `inv-${randomUUID()}@test.local`);
       const userId = created.body.user.user_id as string;
       const before = accounts.invitations.length;
+      // Sans rôle, seul l'OPERATOR_ADMIN atteint la personne (même droit que disableUser, pas un de plus).
+      expect((await resend(orgAdmin1, userId)).status).toBe(403);
+      expect((await grant(orgAdmin1, userId, 'CASHIER', 'EVENT', ids.event1)).status).toBe(201);
       expect((await resend(orgAdmin1, userId)).status).toBe(200);
       expect((await resend(opAdminA, userId)).status).toBe(200);
       expect(accounts.invitations.length).toBe(before + 2);
-      expect((await resend(opAdminB, userId)).status).toBe(403);
+      expect((await resend(opAdminB, userId)).status).toBe(404);
       expect((await resend(orgAdmin1, opAdminA.userId)).status).toBe(403);
       expect((await resend(orgAdmin1, orgAdmin1.userId)).status).toBe(403);
       await post(opAdminA, `${base(ops.a)}/users/${userId}/disable`);
@@ -627,8 +630,10 @@ describe('gestion des personnes et des rôles', () => {
     it('renvoi : refusé (403) à qui n’est pas géré par l’appelant, sans compter d’envoi', async () => {
       const created = await invite(opAdminA, `inv-${randomUUID()}@test.local`);
       const userId = created.body.user.user_id as string;
-      // Un rôle sur un événement d'un autre organisateur : l'organisateur 1 ne gère pas toute la personne.
-      expect((await grant(opAdminA, userId, 'CASHIER', 'EVENT', ids.event2)).status).toBe(201);
+      // Administrateur d'un autre organisateur : l'organisateur 1 ne gère pas cette personne.
+      expect((await grant(opAdminA, userId, 'ORGANIZER_ADMIN', 'ORGANIZER', ids.org2)).status).toBe(
+        201,
+      );
       const before = accounts.invitations.length;
       expect((await resend(orgAdmin1, userId)).status).toBe(403);
       expect(accounts.invitations.length).toBe(before);

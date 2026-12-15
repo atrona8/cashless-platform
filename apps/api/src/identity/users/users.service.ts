@@ -315,8 +315,8 @@ export class UsersService {
    * `sendUserInvitation` (UX-012, ADR-375) : renvoie le lien à l'adresse DU COMPTE, sans limite de fréquence
    * (décision du porteur). Règle « qui gère qui » de la mission E : la portée d'abord (inconnue et hors périmètre
    * rendent le même 403), jamais soi-même, puis `can_disable` (qui gère TOUS les rôles de la personne, ou l'
-   * `OPERATOR_ADMIN` du prestataire) ; une personne encore sans rôle ne reçoit le renvoi que de qui la gère (créée
-   * par l'appelant ou dans sa descendance). Aucun droit plus large que celui de `disableUser`.
+   * `OPERATOR_ADMIN` du prestataire). Même droit que `disableUser`, pas un de plus : une personne encore sans rôle ne
+   * reçoit le renvoi que d'un `OPERATOR_ADMIN` (attribuer d'abord son rôle à la création).
    */
   async sendInvitation(
     client: TxClient,
@@ -325,8 +325,7 @@ export class UsersService {
     actor: Actor,
     accounts: IdentityAccounts,
   ): Promise<StaffUserDto> {
-    const scope = await this.scopeOf(client, actor.principal, userId);
-    if (scope === 'NONE') throw forbidden();
+    if ((await this.scopeOf(client, actor.principal, userId)) === 'NONE') throw forbidden();
     const user = await this.lockUser(client, userId).catch((error: unknown) => {
       if (error instanceof ProblemException && error.code === 'NOT_FOUND') throw forbidden();
       throw error;
@@ -334,8 +333,7 @@ export class UsersService {
     if (user.id === actor.principal.userId) throw forbidden();
     const assignments = (await this.activeAssignments(client, [user.id])).get(user.id) ?? [];
     const dto = this.describe(actor.principal, operatorId, user, assignments);
-    if (!(dto.can_disable || (assignments.length === 0 && scope === 'MANAGES')))
-      throw new ProblemException('USER_HAS_OTHER_MANAGERS', { status: 403 });
+    if (!dto.can_disable) throw new ProblemException('USER_HAS_OTHER_MANAGERS', { status: 403 });
     if (user.status !== 'ACTIVE') throw conflict('Personne désactivée.');
     if (user.issuer !== this.config.oidc.issuer)
       throw conflict('Compte d’un autre serveur d’identité : invitation impossible.');
