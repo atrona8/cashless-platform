@@ -3013,7 +3013,7 @@
   {
     "mission": "personnel-droits-01M9R1ES",
     "titre_cas_usage": "Personnel et droits : « qui gère qui » et connexion du personnel",
-    "statut": "relue (14 lots approuvés le 15/12/2026, lane n ; non acceptée, non consolidée, non mergée dans main)",
+    "statut": "acceptée le 15/12/2026 et consolidée sur feat/personnel-droits (squash 67e7c81b1) ; non mergée dans main",
     "user_stories": [
       {
         "titre": "Organisateur gère son personnel",

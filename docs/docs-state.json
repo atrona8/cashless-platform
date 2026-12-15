@@ -247,8 +247,8 @@
       "spec_index_a_jour": true
     },
     "personnel-droits-01M9R1ES": {
-      "statut": "relue : 14 lots approuvés le 15/12/2026 (lane n), non acceptée, non consolidée, non mergée dans main ; ADR-358 à ADR-372, OP-N331 à OP-N344",
-      "verifie_le": "2026-12-15T18:00:00Z",
+      "statut": "acceptée (b7882bffb) et consolidée sur feat/personnel-droits (squash 67e7c81b1) le 15/12/2026, non mergée dans main ; ADR-358 à ADR-372, OP-N331 à OP-N344",
+      "verifie_le": "2026-12-15T16:05:56Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true

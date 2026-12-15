@@ -1,6 +1,6 @@
 # Cas d'usage : mission personnel-droits-01M9R1ES
 
-> État : **livrée, 14 lots approuvés le 15/12/2026** (lane `n`, non acceptée, non consolidée, non mergée dans `main`). Mission E : gestion des utilisateurs selon « qui gère qui » et connexion du personnel. Doc écrite au plan le 13/12/2026, **recalée sur le code livré le 15/12/2026** (addendum post-review). Décisions du porteur : 4 au specify, 11 au plan, puis celles des relectures (14 et 15/12/2026) ; ADR-358 à ADR-372, OP-N331 à OP-N344. Diagramme `/illustre` régénéré (bandeau « Livré, relu le 15/12/2026 ») et relu en image.
+> État : **livrée, 14 lots approuvés le 15/12/2026** (acceptée le 15/12/2026 (`b7882bffb`) et consolidée sur `feat/personnel-droits` (squash `67e7c81b1`), non mergée dans `main`). Mission E : gestion des utilisateurs selon « qui gère qui » et connexion du personnel. Doc écrite au plan le 13/12/2026, **recalée sur le code livré le 15/12/2026** (addendum post-review). Décisions du porteur : 4 au specify, 11 au plan, puis celles des relectures (14 et 15/12/2026) ; ADR-358 à ADR-372, OP-N331 à OP-N344. Diagramme `/illustre` régénéré (bandeau « Livré, relu le 15/12/2026 ») et relu en image.
 
 ## Cas d'usage propres à cette mission (livrés)
 
