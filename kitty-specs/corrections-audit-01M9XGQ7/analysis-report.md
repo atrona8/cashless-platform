@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: corrections-audit-01M9XGQ7
 mission_id: 01M9XGQ769CPA2A63N2AJ7PH4M
-generated_at: '2026-12-15T21:28:16.388931+00:00'
+generated_at: '2026-12-15T21:45:25.117390+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
@@ -15,30 +15,18 @@ input_artifacts:
     sha256: 36e590638d7df4533d3c2cdef4089159ec089822c95db7b6b1413c781a047946
   tasks.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/tasks.md
-    sha256: c260a7563133a92c557e64c26abae8b709a04986204ad4ee401d7ca8d495096e
+    sha256: 5409e7641cd03de0eb14589a3d7d327fb2818ea29a419383c3349769fd5bf000
   charter:
     path:
     sha256:
-verdict: blocked
+verdict: ready
 issue_counts:
-  critical: 0
-  high: 2
   low: 3
-  medium: 3
+  medium: 2
+  high: 0
+  critical: 0
   info: 0
 findings:
-- id: I1
-  severity: high
-  category: inconsistency
-  summary: "interfaces §2.1 : app_user_mark_kc_sync refuse une personne d'un prestataire hors session de ce prestataire, alors que le travailleur (cashless_maint, sans prestataire) et la réactivation par un PLATFORM_ADMIN (session sans prestataire, cible OPERATOR_ADMIN) doivent l'appeler : FR-024 inatteignable."
-- id: U1
-  severity: high
-  category: underspecification
-  summary: 'WP03 T012 (a) liste les personnes qui ont un accès de caissier ou de superviseur sans compte miroir, mais aucune fonction SQL ne les rend (staff_mirror_reconcile ne lit que staff_mirror_account) et WP03 ne possède aucune migration : FR-023 inatteignable sans une fonction dans 0134 (WP02).'
-- id: U2
-  severity: medium
-  category: underspecification
-  summary: "WP13 T060 : lien vers le détail d'une recharge PSP depuis les anomalies (profils OPE et ORG), mais getPspTopup n'est lisible que par l'ORGANIZER_ADMIN de l'événement : l'OPERATOR_ADMIN suivrait un lien vers un 404."
 - id: I2
   severity: medium
   category: inconsistency
@@ -63,14 +51,14 @@ findings:
 
 ## Specification Analysis Report
 
-Mission `corrections-audit-01M9XGQ7`, 15/12/2026. Pas de charte Spec Kitty (`.kittify/charter/` absent) : contrôle de
+Mission `corrections-audit-01M9XGQ7`, 15/12/2026, **seconde passe** après les correctifs `7f094c15c` (I1 : pose par `app_user_mark_kc_sync_pending` à `cashless_app`, effacement par `app_user_clear_kc_sync` à `cashless_maint` ; U1 : `staff_mirror_missing` dans `0134` (WP02) ; U2 : lien de recharge selon `operation-roles.ts`). I1, U1, U2 sont gardés dans le tableau pour la traçabilité, marqués résolus. Pas de charte Spec Kitty (`.kittify/charter/` absent) : contrôle de
 charte sans objet ; règles de `CLAUDE.md` vérifiées à la place (règles 1 à 4 portées par la fiche commune et WP15).
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| I1 | Inconsistency | HIGH | interfaces.md §2.1, §2.2 ; WP02 T006 ; WP03 T012, T013 | La borne de `app_user_mark_kc_sync` (prestataire de la session, ou personne de la plateforme sans prestataire) refuse les deux appelants prévus : le travailleur de maintenance (aucune session de prestataire) et la réactivation d'un `OPERATOR_ADMIN` par un `PLATFORM_ADMIN` | Borne par appelant : `cashless_app` doit avoir la session du prestataire de la personne, ou être un acteur de la plateforme pour une personne dont tous les rôles sont `OPERATOR_ADMIN` (même borne que `user_reactivate`) ; `cashless_maint` : `p_pending = false` seulement. Corriger `interfaces.md` §2.1 (pas spec, plan ni tasks) |
-| U1 | Underspecification | HIGH | interfaces.md §2.2 (a) ; WP03 T012 ; WP02 | Aucune fonction ne liste les personnes qui ont un accès du personnel sans miroir ; WP03 n'a pas de migration | Ajouter à `0134` (WP02) `staff_mirror_missing(p_limit int) RETURNS TABLE(user_id uuid, operator_id uuid)`, DEFINER, EXECUTE à `cashless_maint` seul, test pgTAP ; l'inscrire dans `interfaces.md` §2.1 et dans le prompt de WP02 |
-| U2 | Underspecification | MEDIUM | WP13 T060 ; interfaces §3 | Lien depuis les anomalies (OPE, ORG) vers une lecture réservée à l'`ORGANIZER_ADMIN` | Afficher le lien seulement quand `operation-roles.ts` donne `getPspTopup` au rôle actif ; un test le prouve |
+| I1 | Inconsistency | RÉSOLU | interfaces.md §2.1, §2.2 ; WP02 T006 ; WP03 T012, T013 | La borne de `app_user_mark_kc_sync` (prestataire de la session, ou personne de la plateforme sans prestataire) refuse les deux appelants prévus : le travailleur de maintenance (aucune session de prestataire) et la réactivation d'un `OPERATOR_ADMIN` par un `PLATFORM_ADMIN` | Borne par appelant : `cashless_app` doit avoir la session du prestataire de la personne, ou être un acteur de la plateforme pour une personne dont tous les rôles sont `OPERATOR_ADMIN` (même borne que `user_reactivate`) ; `cashless_maint` : `p_pending = false` seulement. Corriger `interfaces.md` §2.1 (pas spec, plan ni tasks) |
+| U1 | Underspecification | RÉSOLU | interfaces.md §2.2 (a) ; WP03 T012 ; WP02 | Aucune fonction ne liste les personnes qui ont un accès du personnel sans miroir ; WP03 n'a pas de migration | Ajouter à `0134` (WP02) `staff_mirror_missing(p_limit int) RETURNS TABLE(user_id uuid, operator_id uuid)`, DEFINER, EXECUTE à `cashless_maint` seul, test pgTAP ; l'inscrire dans `interfaces.md` §2.1 et dans le prompt de WP02 |
+| U2 | Underspecification | RÉSOLU | WP13 T060 ; interfaces §3 | Lien depuis les anomalies (OPE, ORG) vers une lecture réservée à l'`ORGANIZER_ADMIN` | Afficher le lien seulement quand `operation-roles.ts` donne `getPspTopup` au rôle actif ; un test le prouve |
 | I2 | Inconsistency | MEDIUM | research.md R-04 ; interfaces A8 | Visibilité de la marque dans la fiche | Garder A8 (C-002) ; question au porteur, réponse consignée par WP15 |
 | I3 | Inconsistency | MEDIUM | spec.md récit 7 ; plan.md (DM du plan) | « en CI » contre « en local » | Lire « en CI » comme « par le banc local » (décision du porteur) ; aucun job ajouté |
 | I4 | Inconsistency | LOW | plan.md IC-03 ; interfaces A1 | FR-008 déjà livré en partie | WP09 vérifie et comble l'écart |
@@ -114,12 +102,10 @@ charte sans objet ; règles de `CLAUDE.md` vérifiées à la place (règles 1 à
 **Unmapped Tasks** : aucune.
 
 **Metrics** : 28 FR, 7 NFR, 7 C, 6 SC ; 70 sous-tâches dans 15 lots ; couverture des FR 100 % ; ambiguïtés 0 ;
-duplications 0 ; problèmes critiques 0 ; élevés 2 (I1, U1, tous deux dans `interfaces.md`, corrigibles sans toucher à
-la spec, au plan ni aux tâches).
+duplications 0 ; problèmes critiques 0 ; élevés 0 (I1, U1 résolus) ; moyens 2 (I2, I3) ; faibles 3.
 
 ## Next Actions
 
-- I1 et U1 : corriger `interfaces.md` §2.1 et §2.2 et le prompt de WP02 (fonction `staff_mirror_missing`, borne de
-  `app_user_mark_kc_sync` par appelant), puis relancer `/spec-kitty.analyze`.
-- U2 : ajouter la condition du lien au prompt de WP13 (T060).
-- I2, I3 : aucune modification ; décision du porteur appliquée (A8, Playwright local).
+- Aucun point bloquant. I2 (marque non exposée, question au porteur) et I3 (« en CI » lu comme banc local, décision du
+  porteur) restent consignés ; I4 à I6 sans effet sur l'exécution.
+- Suite : boucle d'implémentation et de relecture (`spec-kitty next`), départ par WP01, WP02, WP04, WP06.
