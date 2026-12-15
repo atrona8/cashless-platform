@@ -73,7 +73,7 @@ async function choose(name: string, option: string) {
   await userEvent.click(screen.getByRole('option', { name: new RegExp(option) }));
 }
 const amount = () =>
-  screen.getByLabelText(/Plafond du remboursement en espèces/) as HTMLInputElement;
+  screen.getByLabelText(/Plafond de la caution rendue en espèces/) as HTMLInputElement;
 
 describe('configuration', () => {
   it('préremplit depuis la première version de la page, selon la nature de chaque réglage', async () => {
@@ -329,7 +329,7 @@ describe('configuration', () => {
     serve({ operator: { deposit_cash_return_single_max_cap: 100 } });
     renderWithShell(<ConfigLevel level="operator" />, { roles: ['OPERATOR_ADMIN'], locale: 'en' });
     await screen.findByText(/Current version: 3/);
-    const input = screen.getByLabelText(/Cash refund ceiling/);
+    const input = screen.getByLabelText(/Ceiling for deposit returned in cash/);
     await userEvent.clear(input);
     await userEvent.type(input, '2');
     post.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
