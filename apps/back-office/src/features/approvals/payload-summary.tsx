@@ -46,7 +46,7 @@ const AMOUNTS: ReadonlySet<string> = new Set([
   'max_per_media_per_device',
   'max_total_per_device',
   'deposit_cash_return_single_max',
-  'cash_refund_single_max_cap',
+  'deposit_cash_return_single_max_cap',
   'card_topup_daily_max_per_card',
 ]);
 

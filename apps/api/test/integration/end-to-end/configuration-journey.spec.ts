@@ -141,7 +141,7 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
     expect(
       (
         await operatorAdmin.post(`${O}/config-versions`, {
-          settings: { cash_refund_single_max_cap: 100000 },
+          settings: { deposit_cash_return_single_max_cap: 100000 },
         })
       ).status,
     ).toBe(201);
@@ -280,7 +280,7 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
       level: 'EVENT',
       version: 2,
     });
-    expect(later.body.cash_refund_single_max_cap).toMatchObject({
+    expect(later.body.deposit_cash_return_single_max_cap).toMatchObject({
       value: 100000,
       level: 'OPERATOR',
     });

@@ -9,6 +9,7 @@ import {
   resolvedKeys,
   SETTINGS_CATALOG,
   settingOf,
+  withCurrentKeys,
 } from '../../../src/configuration/settings-catalog';
 
 const contract = parse(
@@ -143,11 +144,30 @@ describe('catalogue des réglages', () => {
     // À l'événement, le catalogue décide toujours (l'organisateur garde ses clés : décision du 11/12/2026).
     expect(regulatingRole(spendOrder, 'EVENT')).toBe('ORGANIZER_ADMIN');
     expect(regulatingRole(settingOf('wallet_scope')!, 'EVENT')).toBe('ORGANIZER_ADMIN');
-    expect(settingOf('cash_refund_single_max_cap')?.levels).toEqual(['OPERATOR']);
-    expect(settingOf('deposit_cash_return_single_max')?.cappedBy).toBe('cash_refund_single_max_cap');
+    expect(settingOf('deposit_cash_return_single_max_cap')?.levels).toEqual(['OPERATOR']);
+    expect(settingOf('deposit_cash_return_single_max')?.cappedBy).toBe(
+      'deposit_cash_return_single_max_cap',
+    );
   });
 
   it('wallet_scope : seul EVENT est accepté dans cette mission (C-007)', () => {
     expect(settingOf('wallet_scope')?.type).toEqual({ kind: 'enum', values: ['EVENT'] });
+  });
+});
+
+describe('ADR-361 : ancien nom du plafond dans une version enregistrée', () => {
+  it('lu sous le nom actuel ; le nom actuel l’emporte ; le reste est inchangé', () => {
+    expect(withCurrentKeys({ cash_refund_single_max_cap: 100000, wallet_scope: 'EVENT' })).toEqual({
+      deposit_cash_return_single_max_cap: 100000,
+      wallet_scope: 'EVENT',
+    });
+    expect(
+      withCurrentKeys({
+        cash_refund_single_max_cap: 1,
+        deposit_cash_return_single_max_cap: 2,
+      }),
+    ).toEqual({ deposit_cash_return_single_max_cap: 2 });
+    const same = { wallet_scope: 'EVENT' };
+    expect(withCurrentKeys(same)).toBe(same);
   });
 });

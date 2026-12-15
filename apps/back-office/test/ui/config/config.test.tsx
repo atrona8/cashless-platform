@@ -56,7 +56,7 @@ function serve(levels: Record<string, Record<string, unknown> | undefined>) {
 async function openOperator(
   settings: Record<string, unknown> = {
     spend_order: 'PAID_FIRST',
-    cash_refund_single_max_cap: 100000,
+    deposit_cash_return_single_max_cap: 100000,
   },
   o = {},
   others: Record<string, Record<string, unknown> | undefined> = {},
@@ -80,7 +80,7 @@ describe('configuration', () => {
     get.mockImplementation(() =>
       Promise.resolve(
         page(
-          version(3, { spend_order: 'PAID_FIRST', cash_refund_single_max_cap: 100000 }),
+          version(3, { spend_order: 'PAID_FIRST', deposit_cash_return_single_max_cap: 100000 }),
           version(2, {}),
         ),
       ),
@@ -157,7 +157,7 @@ describe('configuration', () => {
     await openOperator();
     await choose('Ordre de dépense', 'Promotionnel');
     post.mockResolvedValue(
-      version(4, { spend_order: 'PROMO_FIRST', cash_refund_single_max_cap: 100000 }),
+      version(4, { spend_order: 'PROMO_FIRST', deposit_cash_return_single_max_cap: 100000 }),
     );
     await userEvent.click(publishBtn());
     expect(within(screen.getByRole('dialog')).getByText('Modifiés (1)')).toBeInTheDocument();
@@ -167,7 +167,7 @@ describe('configuration', () => {
     expect(op).toBe('createOperatorConfigVersion');
     expect(params).toEqual({ operator_id: DEMO_OPERATOR_ID });
     expect(body).toEqual({
-      settings: { spend_order: 'PROMO_FIRST', cash_refund_single_max_cap: 100000 },
+      settings: { spend_order: 'PROMO_FIRST', deposit_cash_return_single_max_cap: 100000 },
     });
     expect(Object.keys(body)).toEqual(['settings']);
     expect(typeof opts.idempotencyKey).toBe('string');
@@ -200,12 +200,12 @@ describe('configuration', () => {
     await userEvent.clear(amount());
     await userEvent.type(amount(), '2500');
     post.mockResolvedValue(
-      version(4, { spend_order: 'PAID_FIRST', cash_refund_single_max_cap: 2500 }),
+      version(4, { spend_order: 'PAID_FIRST', deposit_cash_return_single_max_cap: 2500 }),
     );
     await userEvent.click(publishBtn());
     await confirm();
     await waitFor(() => expect(post).toHaveBeenCalled());
-    expect(post.mock.calls[0][2].settings.cash_refund_single_max_cap).toBe(2500);
+    expect(post.mock.calls[0][2].settings.deposit_cash_return_single_max_cap).toBe(2500);
     await screen.findByText('Version 4 publiée.');
     await userEvent.clear(amount());
     await userEvent.type(amount(), '12,5');
@@ -259,7 +259,7 @@ describe('configuration', () => {
   it('422 avec violations : chaque message sous sa clé ; ligne retirée : bandeau ; focus', async () => {
     await openOperator({
       spend_order: 'PAID_FIRST',
-      cash_refund_single_max_cap: 100,
+      deposit_cash_return_single_max_cap: 100,
       customer_app_mode: 'NONE',
     });
     await choose('Ordre de dépense', 'Promotionnel');
@@ -278,7 +278,7 @@ describe('configuration', () => {
             source: 'catalog',
           },
           {
-            field: 'cash_refund_single_max_cap',
+            field: 'deposit_cash_return_single_max_cap',
             rule: 'operator.cap',
             requested: 88,
             limit: 10,
@@ -303,11 +303,11 @@ describe('configuration', () => {
   });
 
   it('409 : message, rechargement, modifications gardées, clé renouvelée au nouvel essai', async () => {
-    await openOperator({ spend_order: 'PAID_FIRST', cash_refund_single_max_cap: 100 });
+    await openOperator({ spend_order: 'PAID_FIRST', deposit_cash_return_single_max_cap: 100 });
     await userEvent.clear(amount());
     await userEvent.type(amount(), '5');
     get.mockResolvedValue(
-      page(version(4, { spend_order: 'PROMO_FIRST', cash_refund_single_max_cap: 100 })),
+      page(version(4, { spend_order: 'PROMO_FIRST', deposit_cash_return_single_max_cap: 100 })),
     );
     post.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
     await userEvent.click(publishBtn());
@@ -320,13 +320,13 @@ describe('configuration', () => {
     await confirm();
     await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
     expect(post.mock.calls[1][2]).toEqual({
-      settings: { spend_order: 'PROMO_FIRST', cash_refund_single_max_cap: 5 },
+      settings: { spend_order: 'PROMO_FIRST', deposit_cash_return_single_max_cap: 5 },
     });
     expect(post.mock.calls[1][3].idempotencyKey).not.toBe(post.mock.calls[0][3].idempotencyKey);
   });
 
   it('409 en anglais', async () => {
-    serve({ operator: { cash_refund_single_max_cap: 100 } });
+    serve({ operator: { deposit_cash_return_single_max_cap: 100 } });
     renderWithShell(<ConfigLevel level="operator" />, { roles: ['OPERATOR_ADMIN'], locale: 'en' });
     await screen.findByText(/Current version: 3/);
     const input = screen.getByLabelText(/Cash refund ceiling/);
@@ -341,12 +341,12 @@ describe('configuration', () => {
   });
 
   it('REAUTH_REQUIRED : reprise avec la même clé et le même contenu', async () => {
-    await openOperator({ cash_refund_single_max_cap: 1 });
+    await openOperator({ deposit_cash_return_single_max_cap: 1 });
     await userEvent.clear(amount());
     await userEvent.type(amount(), '2');
     post
       .mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }))
-      .mockResolvedValueOnce(version(4, { cash_refund_single_max_cap: 2 }));
+      .mockResolvedValueOnce(version(4, { deposit_cash_return_single_max_cap: 2 }));
     await userEvent.click(publishBtn());
     await confirm();
     await screen.findByRole('button', { name: 'Se réauthentifier' });
@@ -421,7 +421,7 @@ describe('configuration', () => {
   });
 
   it('rôle en lecture seule : ni Publier, ni ajout, champs inertes', async () => {
-    serve({ operator: { cash_refund_single_max_cap: 1 } });
+    serve({ operator: { deposit_cash_return_single_max_cap: 1 } });
     renderWithShell(<ConfigLevel level="operator" />, { roles: ['PLATFORM_ADMIN'] });
     await screen.findByText(/Version en vigueur : 3/);
     expect(screen.queryByRole('button', { name: 'Publier' })).toBeNull();

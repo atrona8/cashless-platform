@@ -322,6 +322,14 @@ const ADDED_OPERATIONS_11B = [
  * Mission J (conversion en UV, ADR-313, WP04) : ajouts et retraits décidés par le porteur le 03/12/2026 ; le
  * retrait d'`issuer` est une entrée `admitted_removals` de `contract-baseline.json`.
  */
+// Audit du back-office, UX-044 (ADR-361) : clé renommée dans les trois schémas de l'événement, et le texte qui la nomme.
+const CHANGED_BY_ADR_361 = [
+  'components.parameters.ApprovalToken.description : valeur modifiée',
+  ...['Event', 'EventCreate', 'EventUpdate'].flatMap((name) => [
+    `components.schemas.${name}.properties.cash_refund_single_max : retiré`,
+    `components.schemas.${name}.properties.deposit_cash_return_single_max : clé ajoutée`,
+  ]),
+];
 const ADDED_BY_J = [
   'components.schemas.FundsHolder.description : valeur modifiée',
   'components.schemas.Event.properties.issuer : retiré',
@@ -512,7 +520,8 @@ describe('contrat de la mission 9b (C-002)', () => {
           !ADDED_BY_12B1.includes(entry) &&
           !ADDED_BY_12B2.includes(entry) &&
           !ADDED_BY_A.includes(entry) &&
-          !ADDED_BY_J.includes(entry),
+          !ADDED_BY_J.includes(entry) &&
+          !CHANGED_BY_ADR_361.includes(entry),
       ),
     ).toEqual([]);
   });

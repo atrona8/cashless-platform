@@ -365,7 +365,10 @@ describe('guichet de retour enchaîné', () => {
 
   describe('FR-016 : seconde personne au-delà du maximum de l’événement, sur la caution seule', () => {
     const setMax = (amount: number) =>
-      rows(`UPDATE event SET deposit_cash_return_single_max = $2 WHERE id = $1`, [w.ids.eventA, amount]);
+      rows(`UPDATE event SET deposit_cash_return_single_max = $2 WHERE id = $1`, [
+        w.ids.eventA,
+        amount,
+      ]);
 
     it('sans jeton : 403 APPROVAL_REQUIRED, rien d’écrit ; jetons invalides : 403 APPROVAL_INVALID ; jeton valide : valideur sur la caution seule', async () => {
       await setMax(5000);

@@ -1,6 +1,7 @@
 // Routes /platform/config-versions (contrat, tag Configuration) : niveau PLATFORM de la cascade (§4.2). Réservé à
 // PLATFORM_ADMIN, par la transaction de la plateforme. Chaque écriture est le contenu complet du niveau : clé
 // inconnue, clé non réglable à ce niveau ou valeur hors bornes ⇒ 422 avec `violations`.
+import { withCurrentKeys } from './settings-catalog';
 import { Body, Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { auditContext } from '../audit/audit-context';
@@ -36,7 +37,7 @@ const versionDto = (row: VersionRow): ConfigVersionDto => ({
   scope_id: row.scope_id,
   version: row.version,
   valid_from: row.valid_from.toISOString(),
-  settings: row.settings,
+  settings: withCurrentKeys(row.settings),
 });
 
 @Controller('platform/config-versions')

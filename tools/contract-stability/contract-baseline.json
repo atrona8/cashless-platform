@@ -718,7 +718,7 @@
       "pointer": "/components/schemas/Problem/properties/violations/items/properties/rule/description",
       "kind": "description",
       "before": "Identifiant stable de la règle (`jurisdiction.min_refund_window_days`, `catalog.range`, `operator.cash_refund_single_max_cap`…).",
-      "sha256": "00e2ec7692e83e41dd527e3ac78f0f2a28584fc7bcc69a960f0adb84bedd0d6a"
+      "sha256": "747af6d85ecfd4e344ee845db75e702a09115fc264e8df51c004565092278e16"
     },
     {
       "pointer": "/components/schemas/Balance/properties/paid/description",

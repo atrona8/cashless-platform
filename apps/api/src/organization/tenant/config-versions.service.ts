@@ -2,6 +2,7 @@
 // prestataire et organisateur ici ; l'événement et la participation réutilisent ce service. Chaque écriture est le
 // contenu complet du niveau. Contrôles, dans l'ordre : qui règle les clés modifiées (403, ou 422 si elles relèvent de
 // deux rôles), puis bornes (422 avec `violations`), puis écriture de la version n+1 et de sa ligne d'audit.
+import { withCurrentKeys } from '../../configuration/settings-catalog';
 import { Inject, Injectable } from '@nestjs/common';
 import type { AuditContext } from '../../audit/audit.service';
 import { assertSettableBy, assertWithinBounds } from '../../configuration/bounds-validator';
@@ -69,7 +70,7 @@ export class ConfigVersionsService {
       scope_id: row.scope_id,
       version: row.version,
       valid_from: row.valid_from.toISOString(),
-      settings: row.settings,
+      settings: withCurrentKeys(row.settings),
     }));
   }
 

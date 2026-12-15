@@ -54,7 +54,7 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
   }),
   entry('deposit_cash_return_single_max', ev, amount, ORG, {
     default: 50000,
-    cappedBy: 'cash_refund_single_max_cap',
+    cappedBy: 'deposit_cash_return_single_max_cap',
   }),
   entry('reversal_window_minutes', ev, int(0, 60), ORG, { default: 15 }),
   entry('tap_replay_window_seconds', ev, int(0, 600), OPE, { default: 120 }),
@@ -87,7 +87,7 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
       default: 'ORGANIZER',
     },
   ),
-  entry('cash_refund_single_max_cap', ['OPERATOR'], amount, OPE),
+  entry('deposit_cash_return_single_max_cap', ['OPERATOR'], amount, OPE),
   entry(
     'customer_app_mode',
     ['OPERATOR'],

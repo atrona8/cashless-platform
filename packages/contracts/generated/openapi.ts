@@ -6667,7 +6667,7 @@ export type components = {
             violations?: {
                 /** @description Réglage refusé (`deposit_cash_return_single_max`…). */
                 field: string;
-                /** @description Identifiant stable de la règle (`catalog.range`, `operator.cash_refund_single_max_cap`…). */
+                /** @description Identifiant stable de la règle (`catalog.range`, `operator.deposit_cash_return_single_max_cap`…). */
                 rule: string;
                 /** @description Valeur demandée. */
                 requested: unknown;

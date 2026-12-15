@@ -2118,7 +2118,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Audit du back-office, AU-4 (15/12/2026)** : UX-054, 055, 056, 060, 066, 067 faits et UX-027 en partie, sans
 > changement de contrat ; restent UX-040 (mission H) et UX-046 (contrat à soumettre). UX-044 fait ensuite (ADR-361,
-> migration `0129`) ; UX-013 (AU-5) fait. À décider : renommer aussi `cash_refund_single_max_cap`.
+> migration `0129`) ; UX-013 (AU-5) fait. Le plafond du prestataire est renommé aussi (`deposit_cash_return_single_max_cap`).
 
 > **Audit du back-office, AU-2 (15/12/2026)** : UX-051 et UX-068 faits, sans changement de contrat ; UX-053 retiré ;
 > UX-052 à décider (contrat et API, sans effet tant que la mission H ne lit pas le mode de l'app).

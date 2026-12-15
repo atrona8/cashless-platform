@@ -65,7 +65,7 @@ describe('résolution de la cascade', () => {
       provisional: false,
     });
     expect(view.sync_deadline_hours?.value).toBe(72);
-    expect(view.cash_refund_single_max_cap?.value).toBeNull();
+    expect(view.deposit_cash_return_single_max_cap?.value).toBeNull();
     expect(view.funds_holder).toBeUndefined();
   });
 
@@ -76,7 +76,7 @@ describe('résolution de la cascade', () => {
           PLATFORM: { version: 4, settings: { spend_order: 'PAID_FIRST' } },
           OPERATOR: {
             version: 2,
-            settings: { psp_fee_bearer: 'OPERATOR', cash_refund_single_max_cap: 40000 },
+            settings: { psp_fee_bearer: 'OPERATOR', deposit_cash_return_single_max_cap: 40000 },
           },
           ORGANIZER: { version: 7, settings: { psp_fee_bearer: 'CUSTOMER' } },
           EVENT: { version: 3, settings: { sync_deadline_hours: 48 } },
@@ -98,7 +98,7 @@ describe('résolution de la cascade', () => {
       level: 'ORGANIZER',
       version: 7,
     });
-    expect(view.cash_refund_single_max_cap).toMatchObject({
+    expect(view.deposit_cash_return_single_max_cap).toMatchObject({
       value: 40000,
       level: 'OPERATOR',
       version: 2,
@@ -113,7 +113,7 @@ describe('résolution de la cascade', () => {
         versions: {
           PLATFORM: {
             version: 1,
-            settings: { psp_fee_bearer: 'CUSTOMER', cash_refund_single_max_cap: 1 },
+            settings: { psp_fee_bearer: 'CUSTOMER', deposit_cash_return_single_max_cap: 1 },
           },
         },
       }),
@@ -121,7 +121,7 @@ describe('résolution de la cascade', () => {
       AT,
     );
     expect(view.psp_fee_bearer).toMatchObject({ value: 'ORGANIZER', level: null });
-    expect(view.cash_refund_single_max_cap?.level).toBeNull();
+    expect(view.deposit_cash_return_single_max_cap?.level).toBeNull();
   });
 
   it('événement sans version (créé hors de l’API) : ses colonnes font foi', async () => {

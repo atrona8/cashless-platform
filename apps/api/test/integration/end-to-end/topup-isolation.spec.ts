@@ -35,9 +35,9 @@ function missionOperations(): string[] {
     paths: Record<string, Record<string, { operationId?: string }>>;
   };
   const ids: string[] = [];
+  // Mission W : le webhook de Meta (GATEWAY, jeton de vérification ou signature) a sa preuve dans la matrice `x-roles`
+  // (`x-roles-cases/psp-webhooks.cases.ts`) et `test/integration/whatsapp/webhook.spec.ts`, pas dans ce balayage.
   for (const [path, operations] of Object.entries(contract.paths))
-    // Mission W : le webhook de Meta (GATEWAY, jeton de vérification ou signature) a sa preuve dans la matrice `x-roles`
-    // (`x-roles-cases/psp-webhooks.cases.ts`) et `test/integration/whatsapp/webhook.spec.ts`, pas dans ce balayage.
     if (MISSION_PATH.test(path) && !path.startsWith('/webhooks/whatsapp'))
       for (const operation of Object.values(operations))
         if (

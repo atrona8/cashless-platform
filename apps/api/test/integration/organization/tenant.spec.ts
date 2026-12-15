@@ -176,14 +176,14 @@ describe('organisation d’un prestataire', () => {
       });
 
       const config = await post(adminA, `${A()}/config-versions`, {
-        settings: { cash_refund_single_max_cap: 40000, psp_fee_bearer: 'OPERATOR' },
+        settings: { deposit_cash_return_single_max_cap: 40000, psp_fee_bearer: 'OPERATOR' },
       });
       expect(config.status).toBe(201);
       expect(config.body).toMatchObject({
         operator_id: ops.a,
         scope_type: 'OPERATOR',
         scope_id: ops.a,
-        settings: { cash_refund_single_max_cap: 40000 },
+        settings: { deposit_cash_return_single_max_cap: 40000 },
       });
 
       const rule = await post(adminA, `${A()}/fee-rules`, feeRule(contract.body.contract_id));
@@ -455,18 +455,18 @@ describe('organisation d’un prestataire', () => {
         settings: { spend_order: 'PAID_FIRST' },
       });
       const second = await post(adminA, `${A()}/config-versions`, {
-        settings: { spend_order: 'PAID_FIRST', cash_refund_single_max_cap: 30000 },
+        settings: { spend_order: 'PAID_FIRST', deposit_cash_return_single_max_cap: 30000 },
       });
       expect(second.body.version).toBe(first.body.version + 1);
       const list = await get(adminA, `${A()}/config-versions?limit=1`);
       expect(list.body).toMatchObject({ has_more: true });
       expect(list.body.data[0].version).toBe(second.body.version);
       const refused = await post(adminA, `${A()}/config-versions`, {
-        settings: { cash_refund_single_max_cap: -5, sync_deadline_hours: 72 },
+        settings: { deposit_cash_return_single_max_cap: -5, sync_deadline_hours: 72 },
       });
       expect(refused.status).toBe(422);
       expect(problem(refused).violations?.map((v) => `${v.field}:${v.rule}`)).toEqual([
-        'cash_refund_single_max_cap:catalog.range',
+        'deposit_cash_return_single_max_cap:catalog.range',
         'sync_deadline_hours:catalog.level',
       ]);
       expect((await post(adminA, `${A()}/config-versions`, {})).status).toBe(400);
@@ -480,13 +480,13 @@ describe('organisation d’un prestataire', () => {
       expect(
         (
           await post(organizerAdmin, `${A()}/config-versions`, {
-            settings: { cash_refund_single_max_cap: 999999 },
+            settings: { deposit_cash_return_single_max_cap: 999999 },
           })
         ).status,
       ).toBe(403);
       // Glissée dans la configuration de son organisateur, la clé reste celle du prestataire : 403, rien n'est écrit.
       const level = await post(organizerAdmin, `${A()}/organizers/${ids.a1}/config-versions`, {
-        settings: { cash_refund_single_max_cap: 999999 },
+        settings: { deposit_cash_return_single_max_cap: 999999 },
       });
       expect(level.status).toBe(403);
       expect(

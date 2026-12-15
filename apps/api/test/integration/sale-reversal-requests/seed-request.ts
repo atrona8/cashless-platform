@@ -60,7 +60,14 @@ export async function seedPendingRequest(
         `INSERT INTO journal_transaction (id, operator_id, ledger_id, event_id, type, idempotency_key, request_hash,
                                           occurred_at, recorded_at, source, device_id)
          VALUES ($1, $2, $3, $4, 'PURCHASE', $5, 'synthetique', now(), now() - interval '2 hours', 'ONLINE', $6)`,
-        [transactionId, input.operatorId, input.ledgerId, input.eventId, `srr:${transactionId}`, deviceId],
+        [
+          transactionId,
+          input.operatorId,
+          input.ledgerId,
+          input.eventId,
+          `srr:${transactionId}`,
+          deviceId,
+        ],
       );
     } finally {
       await db.query('ALTER TABLE journal_transaction ENABLE TRIGGER USER');
