@@ -87,5 +87,6 @@
   "move.reason": "Reason",
   "combo.empty": "No choice available.",
   "combo.error": "The list of choices could not be loaded.",
-  "create.event.none": "No reserved event"
+  "create.event.none": "No reserved event",
+  "create.keyIndex.hint": "Number of the active wristband key. Ask the operator for it."
 }

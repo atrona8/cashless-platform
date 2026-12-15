@@ -87,5 +87,6 @@
   "move.reason": "Motivo",
   "combo.empty": "Ninguna opción disponible.",
   "combo.error": "No se pudo cargar la lista de opciones.",
-  "create.event.none": "Ningún evento reservado"
+  "create.event.none": "Ningún evento reservado",
+  "create.keyIndex.hint": "Número de la clave activa de las pulseras. Pídaselo al operador."
 }

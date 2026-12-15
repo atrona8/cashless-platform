@@ -87,5 +87,6 @@
   "move.reason": "Motivo",
   "combo.empty": "Nessuna scelta disponibile.",
   "combo.error": "Non è stato possibile caricare l'elenco di scelte.",
-  "create.event.none": "Nessun evento riservato"
+  "create.event.none": "Nessun evento riservato",
+  "create.keyIndex.hint": "Numero della chiave attiva dei braccialetti. Chiedilo all'operatore."
 }

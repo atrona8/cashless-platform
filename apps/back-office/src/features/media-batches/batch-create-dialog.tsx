@@ -66,6 +66,15 @@ function fieldFailure(pointer: string, message: string): ApiFailure {
   });
 }
 
+/** Erreur de champ tirée du détail d'un `422` de règle des lots ; `null` si le détail ne nomme aucun champ. */
+function fromDetail(failure: ApiFailure | null): { pointer: string; message: string } | null {
+  if (failure?.status !== 422 || failure.fieldErrors.length > 0) return null;
+  const match = /^([a-z_]+) ?: (.+)$/s.exec(failure.detail ?? '');
+  if (!match || !FIELDS.includes(`/${match[1]}`)) return null;
+  const text = match[2]!;
+  return { pointer: `/${match[1]}`, message: text.charAt(0).toUpperCase() + text.slice(1) };
+}
+
 /** Entier décimal strict (pas de signe, d'exposant ni de décimale) dans l'intervalle donné. */
 function intIn(text: string, min: number, max: number): number | null {
   if (!/^\d+$/.test(text.trim())) return null;
@@ -97,7 +106,7 @@ export function BatchCreateDialog({
     organizerId: organizers[0] ?? '',
     kind: 'PUBLIC' as string,
     quantity: '',
-    keyIndex: '0',
+    keyIndex: '',
     keyMode: 'SHARED' as string,
     reuse: 'SINGLE_USE' as string,
     eventId: '',
@@ -189,8 +198,11 @@ export function BatchCreateDialog({
   const root = useRef<HTMLDivElement>(null);
   useModalFocus(root, onClose, !pending);
 
+  // UX-060 : un refus de règle des lots commence par le nom du champ (« key_index : … »), sans `errors[]`.
+  const ruled = fromDetail(failure);
+  const errors = ruled ? [ruled] : (failure?.fieldErrors ?? []);
   const fe = (pointer: string): string | undefined =>
-    failure?.fieldErrors.find((x) => x.pointer === pointer)?.message;
+    errors.find((x) => x.pointer === pointer)?.message;
   const err = (pointer: string) => {
     const text = fe(pointer);
     return (
@@ -200,9 +212,7 @@ export function BatchCreateDialog({
     );
   };
   const showBanner =
-    failure !== null &&
-    !needsReauth &&
-    !failure.fieldErrors.some((e) => FIELDS.includes(e.pointer));
+    failure !== null && !needsReauth && !errors.some((e) => FIELDS.includes(e.pointer));
   const set = (patch: Partial<typeof form>): void => setForm((f) => ({ ...f, ...patch }));
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
@@ -291,6 +301,7 @@ export function BatchCreateDialog({
           {select('kind', t('create.kind'), KINDS, 'kind', '/kind')}
           {input('quantity', t('create.quantity'), '/quantity', { numeric: true })}
           {input('keyIndex', t('create.keyIndex'), '/key_index', { numeric: true })}
+          <p className="text-xs text-ink2">{t('create.keyIndex.hint')}</p>
           {select('keyMode', t('create.keyMode'), KEY_MODES, 'keyMode', '/key_mode')}
           {select('reuse', t('create.reuse'), REUSE, 'reuse', '/reuse_policy')}
           <div className="mt-3">

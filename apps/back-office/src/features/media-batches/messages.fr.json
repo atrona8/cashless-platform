@@ -87,5 +87,6 @@
   "move.reason": "Motif",
   "combo.empty": "Aucun choix disponible.",
   "combo.error": "La liste de choix n'a pas pu être chargée.",
-  "create.event.none": "Aucun événement réservé"
+  "create.event.none": "Aucun événement réservé",
+  "create.keyIndex.hint": "Numéro de la clé active des bracelets. Demandez-le au prestataire."
 }
