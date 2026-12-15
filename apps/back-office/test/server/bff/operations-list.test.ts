@@ -7,6 +7,7 @@ import { BFF_OPERATIONS, type BffOperation } from '@/server/bff/operations';
 import { ADDED_14E } from './added-14e';
 import { ADDED_AU1 } from './added-au1';
 import { ADDED_AU2 } from './added-au2';
+import { ADDED_AU5 } from './added-au5';
 import { ADDED_AU3 } from './added-au3';
 import { ADDED_14F } from './added-14f';
 import { ADDED_14H } from './added-14h';
@@ -112,10 +113,11 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_K.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
       ...ADDED_AU2.map((a) => a[0]),
+      ...ADDED_AU5.map((a) => a[0]),
       ...ADDED_AU3.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(198);
-    expect(new Set(expected).size).toBe(198);
+    expect(expected).toHaveLength(201);
+    expect(new Set(expected).size).toBe(201);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
@@ -137,10 +139,11 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_K.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
       ...ADDED_AU2.map((a) => a[0]),
+      ...ADDED_AU5.map((a) => a[0]),
       ...ADDED_AU3.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(199);
+    expect(withExtra).toHaveLength(202);
     expect(withExtra).not.toEqual(expected);
   });
 

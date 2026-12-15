@@ -442,6 +442,9 @@ export const BFF_OPERATIONS = {
   getCatalog: get('/points-of-sale/{pos_id}/catalog', ['pos_id']),
   createCatalogCategory: post('/points-of-sale/{pos_id}/catalog/categories', ['pos_id']),
   createCatalogItem: post('/catalog-categories/{category_id}/items', ['category_id']),
+  updateCatalogItem: postAs('PATCH', '/catalog-items/{item_id}', ['item_id']),
+  updateCatalogCategory: postAs('PATCH', '/catalog-categories/{category_id}', ['category_id']),
+  setCatalogPolicy: postAs('PUT', '/points-of-sale/{pos_id}/catalog-policy', ['pos_id']),
   // Le corps de la réponse porte le code d'enrôlement : jamais journalisé (log.ts n'a pas de champ corps).
   createDeviceEnrollmentCode: post('/device-enrollment-codes', []),
   listDeviceEnrollmentCodes: get('/device-enrollment-codes', [], ['event_id', ...PAGE]),

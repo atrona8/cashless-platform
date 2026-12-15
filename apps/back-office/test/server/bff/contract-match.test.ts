@@ -86,6 +86,7 @@ describe('14e : correspondance des 15 ajouts au contrat', () => {
       'putMyStaffProfilePhoto',
       'putMyStaffUserProfile',
       'removeClosedDay',
+      'setCatalogPolicy',
       'setDeviceOfflinePolicy',
       'setEventOfflinePolicy',
       'setEventPspSelection',
@@ -93,6 +94,8 @@ describe('14e : correspondance des 15 ajouts au contrat', () => {
       'setOperatorSmsAccount',
       'setOperatorSmsAccountState',
       'setRoyaltyContestDelay',
+      'updateCatalogCategory',
+      'updateCatalogItem',
       'updateEvent',
     ]);
   });

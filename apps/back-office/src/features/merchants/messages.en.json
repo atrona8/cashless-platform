@@ -76,5 +76,20 @@
   "cat.vatRate": "Tax (in hundredths of a percent: 1800 = 18%)",
   "cat.vatRate.hint": "From 0 to 10000; 1800 is 18 %.",
   "combo.empty": "No choice available.",
-  "combo.error": "The list of choices could not be loaded."
+  "combo.error": "The list of choices could not be loaded.",
+  "cat.edit": "Edit",
+  "cat.editNamed": "Edit {name}",
+  "cat.disable": "Disable",
+  "cat.disableNamed": "Disable {name}",
+  "cat.enable": "Enable again",
+  "cat.enableNamed": "Enable {name} again",
+  "cat.disable.notice": "It will no longer be offered for sale. You can enable it again. Past sales do not change.",
+  "cat.enable.notice": "It will be offered for sale again.",
+  "cat.save": "Save",
+  "cat.confirm": "Confirm",
+  "cat.delegate": "Let the merchant manage",
+  "cat.takeBack": "Take back management",
+  "cat.delegate.notice": "The merchant will be able to add and edit the items of this point of sale, prices included.",
+  "cat.takeBack.notice": "The merchant will no longer be able to edit the catalogue of this point of sale.",
+  "cat.col.actions": "Actions"
 }

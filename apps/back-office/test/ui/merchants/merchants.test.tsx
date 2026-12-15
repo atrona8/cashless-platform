@@ -296,6 +296,67 @@ describe('points de vente et catalogue ORG-08', () => {
     });
   });
 
+  it('catalogue : un prix faux se corrige, seul le champ changé part (UX-013)', async () => {
+    const user = userEvent.setup();
+    renderWithShell(<PointsOfSaleScreen {...props} />, ORGANIZER);
+    await user.click(await screen.findByRole('button', { name: /Voir le catalogue de Comptoir/ }));
+    await user.click(await screen.findByRole('button', { name: 'Modifier Bière' }));
+    const dialog = screen.getByRole('dialog');
+    const price = within(dialog).getByLabelText(/Prix unitaire/);
+    expect(price).toHaveValue('1500');
+    await user.clear(price);
+    await user.type(price, '1200');
+    post.mockResolvedValueOnce({ item: {}, catalog_version: 4 });
+    await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(post.mock.calls[0]!.slice(0, 3)).toEqual([
+      'updateCatalogItem',
+      { item_id: 'a' },
+      { unit_price: 1200 },
+    ]);
+  });
+
+  it('catalogue : rien de changé, aucun appel ; désactivation et délégation confirmées (UX-013)', async () => {
+    const user = userEvent.setup();
+    renderWithShell(<PointsOfSaleScreen {...props} />, ORGANIZER);
+    await user.click(await screen.findByRole('button', { name: /Voir le catalogue de Comptoir/ }));
+    await user.click(await screen.findByRole('button', { name: 'Modifier Boissons' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(post).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Désactiver Bière' }));
+    post.mockResolvedValueOnce({ item: {}, catalog_version: 4 });
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Désactiver' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(post.mock.calls[0]!.slice(0, 3)).toEqual([
+      'updateCatalogItem',
+      { item_id: 'a' },
+      { active: false },
+    ]);
+
+    await user.click(screen.getByRole('button', { name: 'Reprendre la gestion' }));
+    post.mockResolvedValueOnce({ merchant_manages: false });
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmer' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(post.mock.calls[1]!.slice(0, 3)).toEqual([
+      'setCatalogPolicy',
+      { pos_id: POS },
+      { merchant_manages: false },
+    ]);
+  });
+
+  it('catalogue : un commerçant sans délégation n’a aucun bouton de modification', async () => {
+    serve({ getCatalog: catalog({ merchant_manages: false }) });
+    const user = userEvent.setup();
+    renderWithShell(<PointsOfSaleScreen {...props} />, { roles: ['MERCHANT_ADMIN'] });
+    await user.click(await screen.findByRole('button', { name: /Voir le catalogue de Comptoir/ }));
+    expect(await screen.findByText('Bière')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Modifier|Désactiver|gestion/ })).toBeNull();
+  });
+
   it('rôle sans droit de lecture : accès refusé, aucune écriture', async () => {
     renderWithShell(<PointsOfSaleScreen {...props} />, { roles: ['CASHIER'] });
     expect(await screen.findByText(/accès|droit/i)).toBeInTheDocument();

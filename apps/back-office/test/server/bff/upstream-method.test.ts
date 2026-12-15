@@ -35,6 +35,10 @@ const UPSTREAM_14E = {
   putMyStaffUserProfile: 'PUT',
   putMyStaffProfilePhoto: 'PUT',
   deleteMyStaffProfilePhoto: 'DELETE',
+  // Audit AU-5 : le catalogue (deux PATCH, un PUT du contrat).
+  updateCatalogItem: 'PATCH',
+  updateCatalogCategory: 'PATCH',
+  setCatalogPolicy: 'PUT',
 } as const;
 
 const mockToken = getAccessToken as jest.Mock;

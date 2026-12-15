@@ -76,5 +76,20 @@
   "cat.vatRate": "Taxe (en centièmes de pour cent : 1800 = 18 %)",
   "cat.vatRate.hint": "De 0 à 10000 ; 1800 correspond à 18 %.",
   "combo.empty": "Aucun choix disponible.",
-  "combo.error": "La liste de choix n'a pas pu être chargée."
+  "combo.error": "La liste de choix n'a pas pu être chargée.",
+  "cat.edit": "Modifier",
+  "cat.editNamed": "Modifier {name}",
+  "cat.disable": "Désactiver",
+  "cat.disableNamed": "Désactiver {name}",
+  "cat.enable": "Réactiver",
+  "cat.enableNamed": "Réactiver {name}",
+  "cat.disable.notice": "Il ne sera plus proposé à la vente. Vous pourrez le réactiver. Les ventes déjà faites ne changent pas.",
+  "cat.enable.notice": "Il sera de nouveau proposé à la vente.",
+  "cat.save": "Enregistrer",
+  "cat.confirm": "Confirmer",
+  "cat.delegate": "Confier au commerçant",
+  "cat.takeBack": "Reprendre la gestion",
+  "cat.delegate.notice": "Le commerçant pourra ajouter et modifier les articles, prix compris, de ce point de vente.",
+  "cat.takeBack.notice": "Le commerçant ne pourra plus modifier le catalogue de ce point de vente.",
+  "cat.col.actions": "Actions"
 }

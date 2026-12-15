@@ -76,5 +76,20 @@
   "cat.vatRate": "Imposto (em centésimos de por cento: 1800 = 18%)",
   "cat.vatRate.hint": "De 0 a 10000; 1800 corresponde a 18 %.",
   "combo.empty": "Nenhuma opção disponível.",
-  "combo.error": "Não foi possível carregar a lista de opções."
+  "combo.error": "Não foi possível carregar a lista de opções.",
+  "cat.edit": "Alterar",
+  "cat.editNamed": "Alterar {name}",
+  "cat.disable": "Desativar",
+  "cat.disableNamed": "Desativar {name}",
+  "cat.enable": "Reativar",
+  "cat.enableNamed": "Reativar {name}",
+  "cat.disable.notice": "Deixará de estar à venda. Poderá reativá-lo. As vendas já feitas não mudam.",
+  "cat.enable.notice": "Voltará a estar à venda.",
+  "cat.save": "Guardar",
+  "cat.confirm": "Confirmar",
+  "cat.delegate": "Confiar ao comerciante",
+  "cat.takeBack": "Retomar a gestão",
+  "cat.delegate.notice": "O comerciante poderá adicionar e alterar os artigos, preços incluídos, deste ponto de venda.",
+  "cat.takeBack.notice": "O comerciante deixará de poder alterar o catálogo deste ponto de venda.",
+  "cat.col.actions": "Ações"
 }

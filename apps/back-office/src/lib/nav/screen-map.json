@@ -667,6 +667,9 @@
       "listPointsOfSale",
       "getCatalog",
       "createCatalogItem",
+      "updateCatalogItem",
+      "updateCatalogCategory",
+      "setCatalogPolicy",
       "createPointOfSale",
       "listParticipations",
       "listUsers",
@@ -1102,7 +1105,13 @@
     "title_en": "Catalogue (if allowed)",
     "classement": "servi",
     "route": "/[locale]/merchant/catalog",
-    "operations": ["getCatalog", "createCatalogCategory", "createCatalogItem"],
+    "operations": [
+      "getCatalog",
+      "createCatalogCategory",
+      "createCatalogItem",
+      "updateCatalogCategory",
+      "updateCatalogItem"
+    ],
     "manques": [],
     "nav": {
       "group": "main",

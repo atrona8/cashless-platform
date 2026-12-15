@@ -82,7 +82,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | ORG-05 | Politique hors ligne | servi | `/[locale]/events/[eventId]/offline` | `getEventOfflinePolicy`, `setEventOfflinePolicy`, `getEventOfflineRisk`, `getDeviceOfflinePolicy`, `setDeviceOfflinePolicy` | — |
 | ORG-06 | Commerçants | servi | `/[locale]/events/[eventId]/merchants` | `listMerchants`, `listParticipations` | — |
 | ORG-07 | Ajouter un commerçant | servi | — | `createMerchant`, `createParticipation` | — |
-| ORG-08 | Points de vente et catalogue | servi | `/[locale]/events/[eventId]/merchants/[participationId]` | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `createPointOfSale`, `listParticipations`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
+| ORG-08 | Points de vente et catalogue | servi | `/[locale]/events/[eventId]/merchants/[participationId]` | `listPointsOfSale`, `getCatalog`, `createCatalogItem`, `updateCatalogItem`, `updateCatalogCategory`, `setCatalogPolicy`, `createPointOfSale`, `listParticipations`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
 | ORG-09 | Terminaux | servi | `/[locale]/devices` | `listDevices`, `listPhoneModels`, `createDeviceEnrollmentCode` | — |
 | ORG-10 | Code d’enrôlement | servi | `/[locale]/devices/enrollment-codes` | `createDeviceEnrollmentCode`, `listDeviceEnrollmentCodes` | — |
 | ORG-11 | Personnel de l’événement | servi | `/[locale]/staff` | `listUsers`, `createUser`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser` | — |
@@ -120,7 +120,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | MCH-03 | Détail d’une vente | servi | `/[locale]/sales/[transactionId]` | `getSale`, `listVendors`, `reversePayment` | — |
 | MCH-04 | Vendeurs | servi | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | — |
 | MCH-05 | Ajouter un vendeur | servi | — | `createVendor` | — |
-| MCH-06 | Catalogue (si autorisé) | servi | `/[locale]/merchant/catalog` | `getCatalog`, `createCatalogCategory`, `createCatalogItem` | — |
+| MCH-06 | Catalogue (si autorisé) | servi | `/[locale]/merchant/catalog` | `getCatalog`, `createCatalogCategory`, `createCatalogItem`, `updateCatalogCategory`, `updateCatalogItem` | — |
 | MCH-07 | Relevés et versements | servi | `/[locale]/merchant/payouts` | `listMerchantPayouts` | — |
 | MCH-08 | Administrateurs du commerçant | servi | `/[locale]/merchant/admins` | `listMerchantAdmins` | — |
 
