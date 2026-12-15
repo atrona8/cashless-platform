@@ -7,6 +7,7 @@ import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { holdsActionRole, rolesForAction } from './action-roles';
 import { canDecide } from './can-decide';
+import { PayloadSummary } from './payload-summary';
 import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { enumLabel, APPROVALS_MESSAGES } from './messages';
 import {
@@ -96,7 +97,7 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
       {decidable && !mine && mode === 'approve' && canApprove ? (
         <WriteDialog<DecisionOutcome>
           title={t('decision.approve.title')}
-          summary={<Frozen text={t('decision.approve.summary', vars)} payload={request.payload} />}
+          summary={<Frozen text={t('decision.approve.summary', vars)} request={request} />}
           reason={{
             label: t('decision.noteOptional'),
             required: false,
@@ -130,14 +131,14 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   );
 }
 
-/** Paramètres figés : contenu libre de l'API, rendu en texte seulement. */
-function Frozen({ text, payload }: { text: string; payload: ApprovalRequest['payload'] }) {
+/** Paramètres figés, lisibles (UX-054) ; contenu de l'API rendu en texte seulement. */
+function Frozen({ text, request }: { text: string; request: ApprovalRequest }) {
   return (
     <>
       <p>{text}</p>
-      <pre className="mt-2 max-h-40 overflow-auto rounded-r bg-sunk p-2 text-xs">
-        {JSON.stringify(payload ?? {}, null, 1)}
-      </pre>
+      <div className="mt-2 max-h-72 overflow-auto rounded-r bg-sunk p-2 text-sm text-ink">
+        <PayloadSummary action={request.action} payload={request.payload} />
+      </div>
     </>
   );
 }

@@ -1,0 +1,250 @@
+'use client';
+// UX-054 : une demande à deux se lit champ par champ, avec des libellés, des noms et des montants. Règle de sûreté :
+// TOUT champ de la charge est montré ; un champ inconnu garde son nom brut. Seuls les champs techniques de premier
+// niveau (`TECHNICAL`) sont laissés au volet « Détails techniques », qui montre la charge entière, telle que reçue.
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { DateTime } from '@/components/date-time';
+import { Money } from '@/components/money';
+import { ObjectLabel } from '@/components/object-label';
+import { useAccountLabel } from '@/features/accounts/account-label';
+import { CONFIG_MESSAGES } from '@/features/config/messages';
+import { useEvent } from '@/features/events/use-event';
+import { PartyLabel } from '@/features/payouts/payee-label';
+import { useLocale, useT } from '@/lib/i18n';
+import type { ObjectType } from '@/lib/names/types';
+import { APPROVALS_MESSAGES } from './messages';
+
+type Json = Record<string, unknown>;
+
+/** Repères de la base, sans sens pour la personne qui décide. `iban` est une enveloppe chiffrée (`iban_mask` se lit). */
+export const TECHNICAL: ReadonlySet<string> = new Set([
+  'ledger_id',
+  'config_version_id',
+  'contract_id',
+  'profile_id',
+  'version',
+  'blacklist_history_id',
+  'batches_sha256',
+  'import_id',
+  'scope_type',
+]);
+
+const AMOUNTS: ReadonlySet<string> = new Set([
+  'amount',
+  'pitch_fee',
+  'sales_total',
+  'fixed_amount',
+  'min_amount',
+  'max_amount',
+  'max_wallet_balance',
+  'kyc_threshold',
+  'unidentified_max_balance',
+  'unidentified_monthly_limit',
+  'identified_monthly_limit',
+  'max_per_sale',
+  'max_per_media_per_device',
+  'max_total_per_device',
+  'cash_refund_single_max',
+  'cash_refund_single_max_cap',
+  'card_topup_daily_max_per_card',
+]);
+
+const OBJECTS: Record<string, ObjectType> = {
+  event_id: 'event',
+  dedicated_event_id: 'event',
+  organizer_id: 'organizer',
+  operator_id: 'operator',
+  merchant_id: 'merchant',
+  device_id: 'device',
+};
+
+const SCOPES: Record<string, ObjectType> = {
+  EVENT: 'event',
+  ORGANIZER: 'organizer',
+  OPERATOR: 'operator',
+  OPERATOR_CEILING: 'operator',
+};
+
+const isRecord = (v: unknown): v is Json =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Événement dont viennent la devise et le fuseau : celui de la charge, sinon sa portée. */
+function eventOf(payload: Json): string | undefined {
+  if (typeof payload.event_id === 'string') return payload.event_id;
+  const scope = payload.scope_type ?? payload.level;
+  if (scope === 'EVENT' && typeof payload.scope_id === 'string') return payload.scope_id;
+  return undefined;
+}
+
+export function PayloadSummary({ action, payload }: { action: string; payload: unknown }) {
+  const t = useT(APPROVALS_MESSAGES);
+  const data: Json = isRecord(payload) ? payload : {};
+  const event = useEvent(eventOf(data)).data;
+  // `FORCE_CENTRAL_AUTHORITY` fige `scope_id` sans `scope_type` : c'est l'événement du grand livre.
+  const scope = String(
+    data.scope_type ?? data.level ?? (action === 'FORCE_CENTRAL_AUTHORITY' ? 'EVENT' : ''),
+  );
+  const entries = Object.entries(data).filter(([k, v]) => {
+    if (TECHNICAL.has(k) || k === 'iban') return false;
+    // La portée n'est montrée que si elle nomme quelque chose que les autres champs ne disent pas.
+    if (k === 'scope_id') return Object.hasOwn(SCOPES, scope) && v !== data.event_id;
+    return true;
+  });
+  return (
+    <>
+      {entries.length === 0 ? (
+        <span>—</span>
+      ) : (
+        <Entries entries={entries} scope={scope} currency={event?.currency} />
+      )}
+      {Object.keys(data).length > 0 ? (
+        <details className="mt-2 text-xs text-ink2">
+          <summary className="cursor-pointer">{t('technical')}</summary>
+          <pre className="mt-1 max-h-48 overflow-auto rounded-r bg-sunk p-2 whitespace-pre-wrap break-all">
+            {JSON.stringify(data, null, 1)}
+          </pre>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
+function Entries({
+  entries,
+  scope,
+  currency,
+}: {
+  entries: [string, unknown][];
+  scope: string;
+  currency: string | undefined;
+}) {
+  const label = useFieldLabel();
+  const siblings = Object.fromEntries(entries);
+  return (
+    <dl className="space-y-1">
+      {entries.map(([k, v]) => (
+        <div key={k} className="flex flex-wrap gap-x-2">
+          <dt className="font-semibold">{label(k)}</dt>
+          <dd className="min-w-0 break-words">
+            <Value field={k} value={v} siblings={siblings} scope={scope} currency={currency} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function useFieldLabel(): (key: string) => string {
+  const t = useT(APPROVALS_MESSAGES);
+  const config = useT(CONFIG_MESSAGES);
+  return (key) => {
+    const own = t(`field.${key}`);
+    if (own !== `field.${key}`) return own;
+    const setting = config(`setting.${key}.label`);
+    return setting !== `setting.${key}.label` ? setting : key;
+  };
+}
+
+function Value({
+  field,
+  value,
+  siblings,
+  scope,
+  currency,
+}: {
+  field: string;
+  value: unknown;
+  siblings: Json;
+  scope: string;
+  currency: string | undefined;
+}): ReactNode {
+  const t = useT(APPROVALS_MESSAGES);
+  const config = useT(CONFIG_MESSAGES);
+  const account = useAccountLabel();
+  const locale = useLocale();
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return t(value ? 'yes' : 'no');
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '—';
+    if (!value.some(isRecord))
+      return value.map((v) => scalarLabel(t, config, field, String(v))).join(', ');
+    return (
+      <ol className="space-y-2">
+        {value.map((item, i) => (
+          <li key={i} className="rounded-r border border-line px-2 py-1">
+            <p className="text-ink2">{t('item', { n: i + 1 })}</p>
+            {isRecord(item) ? (
+              <Entries
+                entries={Object.entries(item).filter(([k]) => k !== 'iban')}
+                scope={scope}
+                currency={currency}
+              />
+            ) : (
+              String(item)
+            )}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  if (isRecord(value))
+    return (
+      <Entries
+        entries={Object.entries(value).filter(([k]) => k !== 'iban')}
+        scope={scope}
+        currency={currency}
+      />
+    );
+  const text = String(value);
+  if (AMOUNTS.has(field) && /^-?\d+$/.test(text))
+    return currency ? (
+      <Money minor={Number(text)} currency={currency} />
+    ) : (
+      new Intl.NumberFormat(locale).format(Number(text))
+    );
+  if (field.endsWith('_bps') && typeof value === 'number')
+    return `${new Intl.NumberFormat(locale).format(value / 100)} %`;
+  const type = OBJECTS[field];
+  if (type) return <ObjectLabel type={type} id={text} />;
+  if (field === 'scope_id' && SCOPES[scope]) return <ObjectLabel type={SCOPES[scope]} id={text} />;
+  if (field === 'beneficiary_party_id')
+    return <PartyLabel kind={String(siblings.beneficiary_kind ?? '')} id={text} />;
+  if (field === 'payer_purpose' || field === 'beneficiary_purpose') return account(text);
+  if (field === 'transaction_id' || field === 'reverses_id')
+    return (
+      <Link className="underline" href={`/${locale}/sales/${text}`} title={text}>
+        {t('see.sale')}
+      </Link>
+    );
+  if (field === 'media_id')
+    return (
+      <Link className="underline" href={`/${locale}/media/${text}`} title={text}>
+        {t('see.media')}
+      </Link>
+    );
+  if (/^\d{4}-\d{2}-\d{2}T/.test(text)) return <DateTime iso={text} />;
+  // Autre identifiant : aucun nom à lire, les huit premiers caractères (entier au survol).
+  if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(text))
+    return <span title={text}>{text.slice(0, 8)}</span>;
+  return scalarLabel(t, config, field, text);
+}
+
+/** Valeur d'énumération traduite ; tout autre texte est rendu tel quel. */
+function scalarLabel(
+  t: (key: string) => string,
+  config: (key: string) => string,
+  field: string,
+  value: string,
+): string {
+  if (!/^[A-Z][A-Z_]+$/.test(value)) return value;
+  for (const [tr, key] of [
+    [t, `value.${field}.${value}`],
+    [t, `value.${value}`],
+    [config, `enum.${field}.${value}`],
+  ] as const) {
+    const text = tr(key);
+    if (text !== key) return text;
+  }
+  return value;
+}
