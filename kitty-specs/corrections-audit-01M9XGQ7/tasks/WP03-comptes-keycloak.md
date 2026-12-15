@@ -88,16 +88,16 @@ plus du travailleur (NFR-006) ; le délai réseau du royaume des terminaux est g
 
 ### T012 — Travailleur de rapprochement (NFR-006)
 
-- (a) Personnes qui ont un rôle `CASHIER` ou `SUPERVISOR` actif et un code ou un PIN sans miroir : recherche, puis
-  enregistrement (même chemin que T011).
+- (a) `staff_mirror_missing(…)` (WP02) : personnes qui ont un rôle `CASHIER` ou `SUPERVISOR` actif et un code émis
+  sans miroir : recherche, puis enregistrement (même chemin que T011).
 - (b) `app_user_kc_sync_pending(…)` (WP02) : `setEnabled(true)` dans le royaume `cashless` par `identity-accounts.ts`,
-  puis `app_user_mark_kc_sync(user, false)` et audit `USER_KC_SYNC_RECOVERED`. Relis `status` juste avant l'appel :
+  puis `app_user_clear_kc_sync(user)` et audit `USER_KC_SYNC_RECOVERED`. Relis `status` juste avant l'appel :
   une personne désactivée entre-temps n'est **jamais** réactivée dans Keycloak.
 - Compteurs par type d'erreur (réseau, `4xx`, `5xx`, base) au lieu d'un compteur unique.
 
 ### T013 — Marque à l'échec ; code d'audit
 
-- `user-lifecycle.service.ts` : à l'échec de l'appel Keycloak de réactivation, `app_user_mark_kc_sync(user, true)` dans
+- `user-lifecycle.service.ts` : à l'échec de l'appel Keycloak de réactivation, `app_user_mark_kc_sync_pending(user)` dans
   la transaction de la réactivation ; l'alerte existante reste ; la réponse reste un succès (A8).
 - `USER_KC_SYNC_RECOVERED` au registre d'`audit.service.ts` ; régénère `apps/back-office/src/generated/audit-codes.ts`
   par son script (`scripts/gen-audit-codes.mjs`) ; jamais à la main. Les libellés du back-office sont pour WP15.

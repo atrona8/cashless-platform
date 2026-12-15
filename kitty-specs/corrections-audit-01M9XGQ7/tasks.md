@@ -27,7 +27,7 @@ Playwright et axe-core en local (WP14, WP15).
 | T003 | Fiches des écrans hors maquette et des écrans fondus ou ajoutés (OPE-07, vendeurs ORG) | WP01 | |
 | T004 | `carte-ecrans.md` et carte PDF régénérée (UX-042, UX-043) | WP01 | |
 | T005 | `user_reactivate` resserré pour un acteur de la plateforme (DRIFT-1) | WP02 | |
-| T006 | `kc_sync_pending`, `app_user_mark_kc_sync`, `app_user_kc_sync_pending`, remise à zéro à la désactivation | WP02 | |
+| T006 | `kc_sync_pending`, pose et effacement de la marque, `app_user_kc_sync_pending`, `staff_mirror_missing`, remise à zéro à la désactivation | WP02 | |
 | T007 | Droits dans `post-roles.sql` (EXECUTE seulement) | WP02 | |
 | T008 | pgTAP `tests_au_corrections.sql` et gardes transverses | WP02 | |
 | T009 | `findMirrorSubject` ; `bruteForceStatus` retiré ; liste fermée de même taille | WP03 | |

@@ -82,7 +82,9 @@ de journal (SUP-04, FR-019) ; un paiement et une recharge PSP s'ouvrent en déta
 - Paiement : depuis la liste des ventes, le détail utilise `getPayment` quand la transaction est un paiement (champs du
   contrat ; aucun identifiant de bracelet en clair au-delà de ce que montre déjà la fiche de vente).
 - Recharge PSP : `psp-topup-detail.tsx` et route `topups/psp/[topupId]`, ouverte depuis une anomalie `PSP_TOPUP_*`
-  (lien dans `features/anomalies/`) ; `404` neutre affiché « Recharge introuvable ».
+  (lien dans `features/anomalies/`) ; le lien n'apparaît que si `operation-roles.ts` donne `getPspTopup` au rôle actif
+  (l'`OPERATOR_ADMIN`, qui voit aussi les anomalies, ne l'a pas : analyse, U2), un test le prouve ; `404` neutre
+  affiché « Recharge introuvable ».
 
 ### T061 — Tests et textes
 

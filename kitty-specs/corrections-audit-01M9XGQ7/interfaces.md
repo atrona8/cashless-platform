@@ -102,12 +102,20 @@ fichier est à faire relire par une personne (liste fermée du relais).
 ### 2.1 Base, `M/0134_audit_corrections.sql` (WP02)
 
 - `ALTER TABLE app_user ADD COLUMN kc_sync_pending boolean NOT NULL DEFAULT false`.
-- `app_user_mark_kc_sync(p_user uuid, p_pending boolean) RETURNS void` — SECURITY DEFINER, `search_path` fixé ; la
-  personne doit appartenir au prestataire de la session (`app.operator_id`) ou être une personne de la plateforme
-  quand la session n'a pas de prestataire ; sinon `CL001`. `p_pending = true` seulement si `status = 'ACTIVE'`.
-  EXECUTE à `cashless_app` et `cashless_maint` (`post-roles.sql`).
+- Deux fonctions SECURITY DEFINER, `search_path` fixé (analyse du 15/12/2026, I1 : une seule fonction à deux sens
+  aurait refusé ses appelants) :
+  - `app_user_mark_kc_sync_pending(p_user uuid) RETURNS void`, EXECUTE à `cashless_app` seul (réactivation) : même
+    borne que `user_reactivate` — personne d'un rôle du prestataire de la session (`app.operator_id`) pour un acteur
+    de prestataire ; pour un acteur de la plateforme, personne dont **tous** les rôles actifs sont `OPERATOR_ADMIN`,
+    avec ou sans `app.operator_id` ; exige `status = 'ACTIVE'`. Sinon `CL001`, même refus pour l'inexistant.
+  - `app_user_clear_kc_sync(p_user uuid) RETURNS void`, EXECUTE à `cashless_maint` seul (travailleur, sans session
+    de prestataire) : efface la marque si elle est posée, sans effet sinon ; aucune autre colonne touchée.
 - `app_user_kc_sync_pending(p_limit int) RETURNS TABLE(user_id uuid, issuer text, subject text)` — SECURITY DEFINER,
   EXECUTE à `cashless_maint` seul ; personnes `ACTIVE` avec `kc_sync_pending`, `p_limit` borné à 1..500.
+- `staff_mirror_missing(p_limit int) RETURNS TABLE(user_id uuid, operator_id uuid)` (analyse, U1) — SECURITY DEFINER,
+  EXECUTE à `cashless_maint` seul ; personnes `ACTIVE` qui ont un rôle `CASHIER` ou `SUPERVISOR` actif **et** un code
+  d'activation du personnel déjà émis (tables de `0129`), **sans** ligne `staff_mirror_account` ; `p_limit` 1..500,
+  ordre `user_id`. Aucune donnée personnelle rendue.
 - Une désactivation (`status` → `DISABLED`) remet `kc_sync_pending` à `false` (dans le garde existant ou un
   déclencheur ; pas d'UPDATE direct accordé).
 - `user_reactivate(p_user uuid, p_actor uuid)` (redéfinie) : un acteur de la plateforme (aucun rôle de prestataire)
@@ -125,10 +133,11 @@ fichier est à faire relire par une personne (liste fermée du relais).
 - `staff-mirror.ts` : une erreur SQL n'est plus avalée ; un `409` de Keycloak à la création déclenche
   `findMirrorSubject`, puis `staff_mirror_upsert` ; toute autre erreur remonte (pas de `null` silencieux).
 - `staff-mirror-reconcile.worker.ts` : à chaque passe, (a) personnes qui ont un accès de caissier ou de superviseur
-  sans miroir → recherche, puis enregistrement ; (b) `app_user_kc_sync_pending` → `setEnabled(true)` dans le royaume
-  `cashless` (`identity-accounts.ts`), puis `app_user_mark_kc_sync(user, false)` et audit `USER_KC_SYNC_RECOVERED`.
+  sans miroir (`staff_mirror_missing`) → recherche, puis enregistrement ; (b) `app_user_kc_sync_pending` →
+  `setEnabled(true)` dans le royaume `cashless` (`identity-accounts.ts`), puis `app_user_clear_kc_sync(user)` et audit
+  `USER_KC_SYNC_RECOVERED`.
   Rattrapage en 2 passes au plus (NFR-006). Compteurs par type d'erreur (rapport de E, ligne 173).
-- `user-lifecycle.service.ts` : à l'échec de l'appel Keycloak de réactivation, `app_user_mark_kc_sync(user, true)`
+- `user-lifecycle.service.ts` : à l'échec de l'appel Keycloak de réactivation, `app_user_mark_kc_sync_pending(user)`
   dans la même transaction que la réactivation en base ; la réponse reste un succès (la base fait foi, A8).
 - Processus `vendor-pin` (WP04) : en-tête interne `Idempotency-Key` (UUID) sur `activate` et `change` ; le processus
   garde `{status, code}` sous cette clé 10 min en mémoire (**jamais** de PIN, d'empreinte ni de code) ; un rejeu de la
