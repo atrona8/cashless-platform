@@ -70,6 +70,7 @@ describe('balayage d’isolation des routes de la mission', () => {
     }),
     getUser: () => ({}),
     disableUser: () => ({}),
+    sendUserInvitation: () => ({}),
     grantRole: () => ({ role: 'CASHIER', scope_type: 'ORGANIZER', scope_id: organizerA }),
     revokeRole: () => ({}),
     createPlatformAdmin: () => ({

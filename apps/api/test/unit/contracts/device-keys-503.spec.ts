@@ -3,6 +3,7 @@
 // Rien d'autre ne change dans le contrat.
 import { withoutAuditAu1 } from './audit-au1-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
+import { withoutAuditAu4 } from './audit-au4-strip';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,7 +71,9 @@ const load = (): Obj =>
             withoutMission14m(
               withoutMissionW(
                 withoutStaffAccounts(
-                  withoutAuditAu3(withoutAuditAu1(parse(readFileSync(CONTRACT, 'utf8')))) as Obj,
+                  withoutAuditAu4(
+                    withoutAuditAu3(withoutAuditAu1(parse(readFileSync(CONTRACT, 'utf8')))),
+                  ) as Obj,
                 ) as never,
               ) as never,
             ),
