@@ -373,6 +373,17 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   réactiver** ; invitation des administrateurs par lien envoyé par e-mail, renvoi sans limite de fréquence (écart
   accepté) ; `cash_refund_single_max` renommé `deposit_cash_return_single_max`. Détail : `PROMPTS-A-ENVOYER.md`,
   « Hors mission — Reprise de la PR #68 ».
+- **Mission AU — corrections issues de l'audit UI/UX** (demande du porteur du 15/12/2026) : une seule mission reprend tout
+  le travail de correction de l'audit encore à faire, la reprise de la PR #68 en premier lot, plus les défauts qui
+  étaient rattachés aux missions restantes (G : écrans des plafonds hors ligne et de la politique de l'organisateur,
+  terminaux à remonter avant le règlement ; F : justificatif du versement unique ; H : message `APP_USE_NOT_ALLOWED` et
+  écran des actions du grand livre de l'app, dont le serveur reste à H) et ceux jamais rattachés : fiches modifiables
+  (prestataire, organisateur, commerçant, participation, point de vente), règles de redevance de la plateforme,
+  correspondances comptables, lots de bracelets (codes de rattachement, rattrapage du préchargement), modèles de
+  téléphone modifiables, travaux de clé, résultat de l'import de journal, lectures de détail, fusion des écrans en
+  double (accueils, réglages à trois niveaux), sortie de liste noire, carte PDF, puis revérification de tous les
+  scénarios de l'audit (Playwright, accessibilité AA sur tous les écrans). À trancher au specify : Q-C, Q-E, Q-F, Q-G,
+  champs et approbation des règles de redevance, format des montants. Détail : `PROMPTS-A-ENVOYER.md`, « Mission AU ».
 
 ### 2.11 Sécurité et données personnelles (§13)
 - **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K, spécifiée le 12/12/2026) : festivaliers

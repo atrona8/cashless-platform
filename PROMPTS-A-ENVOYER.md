@@ -1273,6 +1273,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission F — Versements et compensation (SPEC 2.0)
 
+> **Audit UI/UX (15/12/2026)** : le lien « Justificatif » du versement unique (UX-023) est **passé à la mission AU** ; F garde le `403` opposé au `PLATFORM_ADMIN` (OP-N237) et le reste de son périmètre.
+>
 > Dépend de : C.
 
 > **Hérité de la mission J (ADR-313, livré le 04/12/2026)** : en `PLATFORM`, **plus de
@@ -1315,6 +1317,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission G — Clôture à deux et rappels (SPEC 2.0)
 
+> **Audit UI/UX (15/12/2026)** : les écrans des plafonds hors ligne du prestataire et de la politique de l'organisateur (UX-015) et le bloc « Terminaux à remonter » de la clôture ORG-17 (UX-019) sont **passés à la mission AU**, avec la règle à deux livrée par la reprise de la PR #68 (AU-1) ; G garde les rappels, l'escalade, `liaison_drift`, les alertes d'OPE-01 et recadre `EVENT_SETTLE`/`EVENT_CLOSE` sur ce que la PR #68 a livré.
+>
 > Dépend de : F.
 
 > **Reporté de la mission E (plan du 13/12/2026, `DM-01M9R3AW0PA4QB2FAYBDA2VMR8`)** : l'action à deux personnes
@@ -1337,6 +1341,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
 
+> **Audit UI/UX (15/12/2026)** : le message de `APP_USE_NOT_ALLOWED` (UX-040) et l'**écran** des actions à deux du grand livre de l'app dans OPE-12 (UX-024) sont **passés à la mission AU** ; H garde les **opérations du serveur** de ces actions, dont l'écran d'AU dépend.
+>
 > **Hérité de la 14m (10/12/2026, OP-N304, ADR-334)** : OPE-12 (liaisons et remboursements de l'app) reste à cette mission ;
 > la 14m ne livre que le déblocage à deux `OPERATOR_ADMIN` des portefeuilles bloqués de l'app (`listBlockedAppWallets`,
 > `requestWalletUnblock`, `ORGANIZER_ADMIN` écarté). **Les portefeuilles hors événement** (grand livre de l'app) arrivent ici :
@@ -2111,6 +2117,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Hors mission — Reprise de la PR #68 du collaborateur (audit UI/UX du back-office), après la mission E (décisions du porteur du 15/12/2026)
 
+> **15/12/2026 : devient le lot 1 de la mission AU** (corrections issues de l'audit, plus bas). La liste ci-dessous fait foi pour ce lot.
+
 > Le collaborateur a livré l'audit UI/UX du back-office (PR #69, fusionnée le 15/12/2026, `a6e553e3`,
 > `docs/audit-ui-ux/`) et ses corrections en brouillon (PR #68, branche `fix/audit-au7-coque`, 20 commits : lots AU-1
 > à AU-5 et début d'AU-7). Décisions du porteur du 15/12/2026 : **la mission E est fusionnée d'abord** ; la PR #68 est
@@ -2147,6 +2155,81 @@ sans écran : redevance, correspondances comptables, lots de bracelets, modèles
 lot 6 (nettoyage : `APP_USE_NOT_ALLOWED`, BO-01 à BO-17, carte PDF), lot 7 (revérification sur un serveur réel, avec
 captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q-E (autorité de débit), Q-F (branche
 `feat/back-office-maquettes-v2`), Q-G (opérations du guichet au back-office) ; Q-D tranchée par CLAUDE.md (5 langues).
+
+## Mission AU — Corrections issues de l'audit UI/UX du back-office (demande du porteur du 15/12/2026)
+
+> **Demande du porteur du 15/12/2026** : une mission qui reprend **tout le travail de correction issu de l'audit** qui
+> n'est pas encore fait, **y compris celui qu'on devait faire dans les missions restantes** (précision du porteur du même
+> jour). Sources : `docs/audit-ui-ux/` (rapport `AUDIT_UI_UX_BACK-OFFICE.md`, `PLAN_CORRECTION.md`, `SCENARIOS_TEST.md`,
+> `ecrans_manquants.json`), PR #69 (audit, fusionnée), PR #68 (corrections du collaborateur, en brouillon). Besoin
+> consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`). **Dépend de** : mission E dans `main`.
+> **Déjà fait, hors d'AU** : UX-029 (activation du caissier) et UX-045 (désactiver et réactiver une personne), livrés
+> par la mission E ; UX-041 (langues) tranché : cinq langues (`CLAUDE.md`).
+>
+> **Lot 1 — Reprise de la PR #68** (la section « Hors mission — Reprise de la PR #68 » ci-dessus devient ce lot, sa liste
+> fait foi) : rebase sur `main`, renumérotation des ADR, OP et migrations prises à E, recouvrement AU-3 / E (une seule
+> désactivation, réactivation obligatoire), écarts acceptés consignés sous leurs nouveaux numéros, CI. Défauts levés :
+> UX-001 à UX-004 et UX-012 (invitation et retrait des administrateurs, renvoi), UX-010 (Identité et SMS au menu),
+> UX-011 (connexion perdue, session expirée), UX-013 (catalogue), UX-025 et une partie d'UX-026 (menu en 7 thèmes),
+> UX-027 (noms au lieu d'identifiants), UX-044 (`deposit_cash_return_single_max`), UX-054 et UX-055 (lisibilité), et
+> AU-1 de la PR (règlement, clôture et plafonds hors ligne à deux, tenus par l'API).
+>
+> **Repris des missions restantes** (ces défauts y étaient rattachés ; ils passent à AU, les missions gardent le reste
+> de leur périmètre) :
+> - **de G** : écrans des plafonds hors ligne du prestataire et de la politique de l'organisateur (UX-015, OPE-18 :
+>   `getOfflineCeiling`, `setOfflineCeiling`, `getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`, dans OPE-07 et
+>   ORG-05, avec la règle à deux livrée au lot 1) ; bloc « Terminaux à remonter » dans la clôture ORG-17 avant la
+>   demande de règlement (UX-019, `getEventDeviceSyncStatus`, CU-13). G garde les rappels, l'escalade, `liaison_drift`
+>   et les alertes d'OPE-01 ;
+> - **de F** : lien « Justificatif » du versement unique au prestataire dans OPE-09 et PLT-07 (UX-023,
+>   `getOperatorPayoutJustification`, CU-16) ; le `403` opposé au `PLATFORM_ADMIN` (OP-N237) reste à F ou à P ;
+> - **de H** : message de `APP_USE_NOT_ALLOWED` (UX-040) ; actions à deux du grand livre de l'app dans OPE-12 (UX-024,
+>   CU-21) : **l'écran est à AU, les opérations du serveur restent à H** ; si AU passe avant H, ce lot attend H.
+>
+> **Le reste de l'audit, jamais rattaché à une mission** :
+> 1. **Fiches modifiables** (UX-014, PLT-03b) : `updateOperator`, `updateOrganizer`, `updateMerchant`,
+>    `updateParticipation`, `renamePointOfSale`, dans les fiches existantes, au rôle du contrat.
+> 2. **Règles de redevance de la plateforme** (UX-016, PLT-12, nouveau) : `listPlatformFeeRules`,
+>    `createPlatformFeeRule`, `getRoyaltyLine` ; la SPEC est muette sur les champs et l'approbation.
+> 3. **Correspondances comptables** (UX-017, OPE-19, nouveau) : `listAccountMappings`, `createAccountMappingVersion`.
+> 4. **Lots de bracelets** (UX-018, ORG-13b) : `updateMediaBatch`, `issueClaimCodeOrder`, `importClaimCodeAssociations`,
+>    `catchUpBatchPreload`.
+> 5. **Modèles de téléphone modifiables** (UX-020, BO-05) : `upsertPhoneModel`, `deletePhoneModel` (`PLATFORM_ADMIN`).
+> 6. **Travaux de clé** (UX-021, OPE-08) : `retryTagKeyJob`, `listTagKeyCheckRuns`.
+> 7. **Résultat de l'import de journal** (UX-022, SUP-04) : `getDeviceJournalImport`.
+> 8. **Lectures de détail** (UX-046) : `getPayment`, `getVendor`, `getPspTopup`, `getParticipation`, `getPointOfSale`,
+>    ouvertes depuis les listes qui les citent.
+> 9. **Écrans hors maquette et doublons** (reste d'UX-026, UX-042, §4.4 du rapport) : BO-01 fondu dans les accueils des
+>    rôles ; BO-06, BO-07, BO-08 fondus avec OPE-07, ORG-04, PLT-05 (un seul endroit par réglage) ; BO-16 fondu dans
+>    ORG-20 ; BO-09 à BO-11 renommés « Prestataires de paiement » ; fiche `screens.json` et maquette pour chaque écran
+>    gardé (BO-14, accueil du commerçant, compris) et pour chaque écran nouveau (PLT-12, OPE-19, ORG-13b).
+> 10. **Sortie de liste noire** (UX-028) : selon Q-C.
+> 11. **Autorité de débit** (UX-047) : selon Q-E (recommandation de l'audit : hors V1, consigné sans code).
+> 12. **Mineurs** : montants « F » au lieu de « FCFA » (UX-048, à confirmer) ; carte PDF des écrans régénérée avec les
+>     numéros d'ADR actuels (UX-043).
+> 13. **Branche `feat/back-office-maquettes-v2`** : selon Q-F (recommandation : la fermer).
+> 14. **Revérification** (lot 7 du plan) : tous les scénarios de `SCENARIOS_TEST.md` (CU-01 à CU-31) en Playwright, deux
+>     comptes par rôle ; axe-core et clavier (focus, contraste AA) sur **tous** les écrans (aujourd'hui ceux de la 14k et
+>     de la 14m seulement) ; captures `docs/audit-ui-ux/captures/UX-nnn.png` à chaque rupture ; rapport d'audit mis à
+>     jour : chaque UX-nnn levé, ou porté par une mission nommée.
+>
+> **À trancher au specify** (§7 du rapport et points restés ouverts) : **Q-C** sortie de liste noire (A : fusion avec
+> BO-02 et BO-04 gardée ; B : écran dédié) ; **Q-E** autorité de débit (A : hors V1) ; **Q-F** branche des maquettes v2
+> (A : la fermer) ; **Q-G** opérations du guichet au back-office (A : terminal seulement) ; règles de redevance (champs,
+> approbation à deux ou non) ; format des montants (« F » ou « FCFA ») ; ordre avec G, F et H si elles partent avant AU.
+> Q-A, Q-B et Q-D sont tranchées (renvoi d'invitation par la PR #68, désactivation par E, cinq langues).
+> **Contraintes** : contrat partagé stable (implémenter ce que `openapi.yaml` déclare ; tout ajout rétrocompatible soumis
+> au porteur avant d'être codé) ; règle 1 de `CLAUDE.md` pour tout écart qui élargit un droit ; textes en fr, en, es,
+> it, pt ; chaque écran a ses états vide, chargement, erreur, 409 et lecture seule ; aucun appel par URL tapée ; relecture
+> humaine des fichiers sensibles listés dans la PR #68.
+
+- [ ] /spec-kitty.specify Corrections issues de l'audit UI/UX du back-office (`docs/audit-ui-ux/`) : lot 1 reprise de la PR #68 ; défauts repris de G (UX-015, UX-019), de F (UX-023), de H (UX-024 écran, UX-040) ; reste de l'audit (UX-014, UX-016 à UX-018, UX-020 à UX-022, UX-026, UX-028, UX-042, UX-043, UX-046 à UX-048) ; revérification CU-01 à CU-31 ; questions Q-C, Q-E, Q-F, Q-G, redevance, format des montants posées au porteur
+- [ ] /spec-kitty.plan Back-office Next.js existant (`apps/back-office`, `screen-map.json`, `nav-model.ts`, BFF `operations.ts`) ; lot 1 sur la branche du collaborateur `fix/audit-au7-coque` rebasée ; opérations déjà au contrat, x-roles inchangés sauf décision ; fiche `screens.json` et maquette avant le code de chaque écran nouveau ; Playwright des scénarios de `SCENARIOS_TEST.md` ; axe-core sur tous les écrans ; un lot par thème (reprise, réglages hors ligne et clôture, fiches, réglages de la plateforme, terrain, détails, nettoyage, revérification)
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty consolidate --mission [slug réel]
 
 ## Mission 13 — Recette V1
 
