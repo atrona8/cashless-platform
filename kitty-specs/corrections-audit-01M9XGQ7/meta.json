@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-corrections-audit-01M9XGQ7",
+  "created_at": "2026-12-15T18:51:28.438327+00:00",
+  "flattened": false,
+  "friendly_name": "Corrections issues de l'audit UI/UX du back-office",
+  "mid8": "01M9XGQ7",
+  "mission_id": "01M9XGQ769CPA2A63N2AJ7PH4M",
+  "mission_number": null,
+  "mission_slug": "corrections-audit-01M9XGQ7",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "L'audit UI/UX du 15/12/2026 a relevé des tâches impossibles ou introuvables dans le back-office (inviter un administrateur, régler un plafond, modifier une fiche, suivre une clôture). Cette mission reprend toutes les corrections encore à faire, y compris celles qui devaient être faites dans les missions F, G et H, et les suites de la revue de la mission E, puis revérifie tous les scénarios de l'audit.",
+  "purpose_tldr": "Lever les défauts de l'audit UI/UX du back-office encore ouverts : invitations, menus, réglages, fiches, écrans manquants, et suites de la revue de la mission E.",
+  "slug": "corrections-audit-01M9XGQ7",
+  "target_branch": "feat/corrections-audit",
+  "topology": "coord"
+}
