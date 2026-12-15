@@ -164,6 +164,7 @@ export const AUDIT_ACTIONS = [
   { code: 'TAG_KEY_RETIRED', source: 'union' },
   { code: 'USER_CREATED', source: 'union' },
   { code: 'USER_DISABLED', source: 'union' },
+  { code: 'USER_INVITATION_SENT', source: 'union' },
   { code: 'VENDOR_CREATED', source: 'union' },
   { code: 'VENDOR_DISABLED', source: 'union' },
   { code: 'VENDOR_LOCKED', source: 'union' },

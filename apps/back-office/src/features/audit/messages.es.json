@@ -173,6 +173,7 @@
   "action.TAG_KEY_RETIRED": "Clave de los chips retirada",
   "action.USER_CREATED": "Persona creada",
   "action.USER_DISABLED": "Persona desactivada",
+  "action.USER_INVITATION_SENT": "Invitación enviada",
   "action.VENDOR_CREATED": "Vendedor creado",
   "action.VENDOR_DISABLED": "Vendedor desactivado",
   "action.VENDOR_LOCKED": "Vendedor bloqueado",

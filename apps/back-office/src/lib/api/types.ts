@@ -106,6 +106,8 @@ export type BffOperationId = Extract<
   | 'getMerchant'
   | 'listUsers'
   | 'disableUser'
+  | 'createStaffInvitation'
+  | 'sendUserInvitation'
   | 'listMerchants'
   | 'createMerchant'
   | 'listParticipations'

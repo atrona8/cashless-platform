@@ -2110,7 +2110,11 @@ vendeurs et le catalogue : la mission les ajoute.
 > resserrée au processus public (ADR-354, garde `profile-keyring-scope.spec.ts`).
 
 > **Audit du back-office, AU-3 (15/12/2026, ADR-359, OP-N332)** : relecture humaine de `users.service.ts`
-> (`VISIBLE`, `assertOwnStaff`) et de la référence du contrat ; invitation par lien (UX-012) à concevoir.
+> (`VISIBLE`, `assertOwnStaff`) et de la référence du contrat.
+
+> **Audit du back-office, AU-3 bis (15/12/2026, ADR-360, OP-N333)** : invitation par lien (UX-012) ; relecture humaine de
+> `identity-accounts.ts`, `users.service.ts`, `users.controller.ts` et de la référence du contrat. À faire : configurer
+> le SMTP du royaume Keycloak et essayer un envoi réel.
 
 > **Audit du back-office, AU-1 (14/12/2026, ADR-358, OP-N331)** : `EVENT_SETTLE`, `EVENT_CLOSE` et
 > `OFFLINE_LIMITS_CHANGE` sont à deux, tenues par l'API ; relecture humaine de `0128`, `closing-actions.ts`,

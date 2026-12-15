@@ -60,6 +60,19 @@ const notFound = (): ProblemException => new ProblemException('NOT_FOUND');
 const sqlstate = (error: unknown): string | undefined =>
   isSqlError(error) ? error.code : undefined;
 
+/** Erreur du serveur d'identité traduite pour l'appelant ; toute autre erreur passe telle quelle. */
+function accountProblem(error: unknown): unknown {
+  if (!(error instanceof IdentityAccountError)) return error;
+  if (error.kind === 'EXISTS')
+    return conflict('Un compte existe déjà avec cet identifiant sur le serveur d’identité.');
+  if (error.kind === 'REJECTED')
+    return new ProblemException('VALIDATION_FAILED', {
+      status: 400,
+      detail: 'Compte refusé par le serveur d’identité.',
+    });
+  return new ProblemException('SERVICE_UNAVAILABLE');
+}
+
 /**
  * Visibilité : tout le prestataire si `$1` est NULL ; sinon (ORGANIZER_ADMIN) les personnes qui ont une attribution
  * active sur un des organisateurs `$1`, sur un de leurs événements ou sur un commerçant qui y participe, celles
@@ -197,15 +210,7 @@ export class UsersService {
         temporaryPassword,
       }));
     } catch (error) {
-      if (!(error instanceof IdentityAccountError)) throw error;
-      if (error.kind === 'EXISTS')
-        throw conflict('Un compte existe déjà avec cet identifiant sur le serveur d’identité.');
-      if (error.kind === 'REJECTED')
-        throw new ProblemException('VALIDATION_FAILED', {
-          status: 400,
-          detail: 'Compte refusé par le serveur d’identité.',
-        });
-      throw new ProblemException('SERVICE_UNAVAILABLE');
+      throw accountProblem(error);
     }
     onCreated(subject);
     const user = await this.create(
@@ -221,6 +226,98 @@ export class UsersService {
       actor,
     );
     return { user, login: input.login, temporary_password: temporaryPassword };
+  }
+
+  /**
+   * `createStaffInvitation` (ADR-360) : compte créé SANS mot de passe, personne enregistrée, puis lien d'invitation
+   * envoyé par le serveur d'identité. Envoi impossible : `503`, rien ne reste (le contrôleur supprime le compte).
+   */
+  async createInvitation(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; login: string }> {
+    if (input.email === null)
+      throw new ProblemException('VALIDATION_FAILED', {
+        status: 422,
+        detail: 'Une invitation par lien demande une adresse e-mail.',
+      });
+    let subject: string;
+    try {
+      ({ subject } = await accounts.create({
+        login: input.login,
+        email: input.email,
+        displayName: input.displayName,
+      }));
+    } catch (error) {
+      throw accountProblem(error);
+    }
+    onCreated(subject);
+    const user = await this.create(
+      client,
+      operatorId,
+      {
+        issuer: this.config.oidc.issuer,
+        subject,
+        displayName: input.displayName,
+        email: input.email,
+        phone: input.phone,
+      },
+      actor,
+    );
+    await this.deliverInvitation(client, operatorId, user.user_id, subject, actor, accounts);
+    return { user, login: input.login };
+  }
+
+  /**
+   * `sendUserInvitation` (UX-012, ADR-360) : renvoie le lien à l'adresse DU COMPTE, sans limite de fréquence
+   * (décision du porteur). Un ORGANIZER_ADMIN ne l'envoie qu'à son propre personnel, comme pour la désactivation.
+   */
+  async sendInvitation(
+    client: TxClient,
+    operatorId: string,
+    userId: string,
+    actor: Actor,
+    accounts: IdentityAccounts,
+  ): Promise<StaffUserDto> {
+    const user = await this.lockUser(client, userId);
+    if (actor.role === 'ORGANIZER_ADMIN') await this.assertOwnStaff(client, user.id, actor);
+    if (user.status !== 'ACTIVE') throw conflict('Personne désactivée.');
+    if (user.issuer !== this.config.oidc.issuer)
+      throw conflict('Compte d’un autre serveur d’identité : invitation impossible.');
+    if (user.email === null)
+      throw new ProblemException('VALIDATION_FAILED', {
+        status: 422,
+        detail: 'Cette personne n’a pas d’adresse e-mail.',
+      });
+    await this.deliverInvitation(client, operatorId, user.id, user.subject, actor, accounts);
+    const assignments = (await this.activeAssignments(client, [user.id])).get(user.id) ?? [];
+    return staffUserDto(user, assignments);
+  }
+
+  private async deliverInvitation(
+    client: TxClient,
+    operatorId: string,
+    userId: string,
+    subject: string,
+    actor: Actor,
+    accounts: IdentityAccounts,
+  ): Promise<void> {
+    try {
+      await accounts.sendInvitation(subject);
+    } catch (error) {
+      throw accountProblem(error);
+    }
+    await this.audit.record(client, {
+      ...actor.audit,
+      operatorId,
+      action: 'USER_INVITATION_SENT',
+      objectType: 'app_user',
+      objectId: userId,
+    });
   }
 
   async disable(

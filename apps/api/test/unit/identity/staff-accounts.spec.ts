@@ -209,16 +209,53 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, règl
     'utf8',
   );
 
-  it('chemins d’administration appelés : `users` (création) et `users/<sujet>` (suppression) seulement', () => {
-    const paths = [...source.matchAll(/adminUrl\(([^)]*)\)/g)].map((m) => m[1]!.trim());
-    expect(paths.filter((p) => !p.startsWith('path'))).toEqual(["'users'", '`users/${subject}`']);
+  it('chemins d’administration appelés : `users` (création), `users/<sujet>` (suppression) et l’envoi de l’invitation', () => {
+    const paths = [...source.matchAll(/adminUrl\(([^)]*)\)/g)].map((m) =>
+      m[1]!.trim().replace(/,$/, ''),
+    );
+    expect(paths.filter((p) => !p.startsWith('path'))).toEqual([
+      "'users'",
+      '`users/${subject}/execute-actions-email?lifespan=${INVITATION_LIFESPAN_SECONDS}`',
+      '`users/${subject}`',
+    ]);
   });
 
-  it('méthodes : POST et DELETE seulement (aucun PUT ni GET vers l’administration)', () => {
-    expect(source).not.toMatch(/'(PUT|PATCH|GET)'/);
-    expect(source).not.toMatch(
-      /role-mappings|reset-password|execute-actions-email|groups|sessions|impersonation/,
+  it('méthodes : ni PATCH ni GET ; PUT pour la seule invitation (ADR-360)', () => {
+    expect(source).not.toMatch(/'(PATCH|GET)'/);
+    expect(source.match(/this\.call\(\s*'[a-z]+',\s*'PUT'/g)).toHaveLength(1);
+    expect(source).not.toMatch(/role-mappings|reset-password|groups|sessions|impersonation/);
+  });
+});
+
+describe('invitation par lien (ADR-360)', () => {
+  it('compte sans mot de passe, puis PUT execute-actions-email : lien de 72 h, seule action UPDATE_PASSWORD', async () => {
+    const sent: Reply = { status: 204, headers: {}, json: null };
+    const { calls, http } = server(token(), created, sent);
+    const client = new KeycloakIdentityAccounts(settings(), http);
+    const { temporaryPassword: _unused, ...invited } = account;
+    await client.create(invited);
+    await client.sendInvitation(SUBJECT);
+    expect(JSON.parse(calls[1]!.data!)).not.toHaveProperty('credentials');
+    expect(`${calls[2]!.method} ${calls[2]!.url}`).toBe(
+      `PUT https://id.cashless.example/admin/realms/cashless/users/${SUBJECT}/execute-actions-email?lifespan=259200`,
     );
+    expect(JSON.parse(calls[2]!.data!)).toEqual(['UPDATE_PASSWORD']);
+  });
+
+  it('refus du serveur : REJECTED ; envoi d’e-mail en panne (500) : UNAVAILABLE ; sujet douteux : aucun appel', async () => {
+    const refused = server(token(), { status: 400, headers: {}, json: null });
+    await expect(
+      new KeycloakIdentityAccounts(settings(), refused.http).sendInvitation(SUBJECT),
+    ).rejects.toMatchObject({ kind: 'REJECTED' });
+    const down = server(token(), { status: 500, headers: {}, json: null });
+    await expect(
+      new KeycloakIdentityAccounts(settings(), down.http).sendInvitation(SUBJECT),
+    ).rejects.toMatchObject({ kind: 'UNAVAILABLE' });
+    const none = server();
+    await expect(
+      new KeycloakIdentityAccounts(settings(), none.http).sendInvitation('../users'),
+    ).rejects.toMatchObject({ kind: 'UNAVAILABLE' });
+    expect(none.calls).toHaveLength(0);
   });
 });
 

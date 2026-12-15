@@ -92,5 +92,12 @@
   "grant.preset": "Rôle donné : {role}.",
   "filter.event": "Filtrer par événement",
   "filter.event.all": "Tout le personnel",
-  "filter.event.clear": "Voir tout le personnel"
+  "filter.event.clear": "Voir tout le personnel",
+  "invite.sent": "{name} a été ajouté. Un lien pour choisir son mot de passe a été envoyé à {email} (valable 72 heures). Attribuez-lui maintenant un rôle.",
+  "invite.fallback": "Créer avec un mot de passe provisoire",
+  "invite.resend.open": "Renvoyer l'invitation",
+  "invite.resend.title": "Renvoyer l'invitation ?",
+  "invite.resend.summary": "{name} recevra par e-mail un nouveau lien pour choisir son mot de passe (valable 72 heures).",
+  "invite.resend.confirm": "Envoyer le lien",
+  "invite.resent": "Invitation envoyée à {name}."
 }

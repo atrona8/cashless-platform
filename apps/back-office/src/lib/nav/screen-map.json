@@ -146,6 +146,8 @@
       "listPlatformContracts",
       "listUsers",
       "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
       "grantRole",
       "revokeRole",
       "disableUser"
@@ -325,6 +327,8 @@
       "listOrganizerContracts",
       "listUsers",
       "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
       "grantRole",
       "revokeRole",
       "disableUser"
@@ -667,6 +671,8 @@
       "listParticipations",
       "listUsers",
       "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
       "grantRole",
       "revokeRole",
       "disableUser"
@@ -711,6 +717,8 @@
       "listUsers",
       "createUser",
       "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
       "grantRole",
       "revokeRole",
       "disableUser"

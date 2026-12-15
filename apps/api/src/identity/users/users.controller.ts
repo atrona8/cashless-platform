@@ -110,6 +110,59 @@ export class UsersController {
     }
   }
 
+  /** Compte sans mot de passe et lien d'invitation (ADR-360) ; envoi raté : le compte créé est supprimé. */
+  @Post('staff-invitations')
+  @Idempotent({ scope: 'bo:' })
+  async createInvitation(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body: unknown,
+    @IdempotentTransaction() tx: IdempotentTx,
+  ) {
+    const { operatorId, actor } = this.context(req);
+    const input = parseStaffAccountCreate(body);
+    let created: string | null = null;
+    try {
+      return await tx.run(async (client) => {
+        const result = await this.users.createInvitation(
+          client,
+          operatorId,
+          input,
+          { ...actor, audit: auditContext(req) },
+          this.accounts,
+          (subject) => {
+            created = subject;
+          },
+        );
+        res.setHeader('Location', `/v1/operators/${operatorId}/users/${result.user.user_id}`);
+        return result;
+      });
+    } catch (error) {
+      if (created !== null) await this.accounts.removeCreated(created);
+      throw error;
+    }
+  }
+
+  @Post('users/:user_id/invitation')
+  @HttpCode(200)
+  @Idempotent({ scope: 'bo:' })
+  sendInvitation(
+    @Req() req: Request,
+    @Param('user_id') userId: string,
+    @IdempotentTransaction() tx: IdempotentTx,
+  ) {
+    const { operatorId, actor } = this.context(req);
+    return tx.run((client) =>
+      this.users.sendInvitation(
+        client,
+        operatorId,
+        userId,
+        { ...actor, audit: auditContext(req) },
+        this.accounts,
+      ),
+    );
+  }
+
   @Post('users/:user_id/disable')
   @HttpCode(200)
   @Idempotent({ scope: 'bo:' })

@@ -8,6 +8,7 @@ import type { TxClient } from '../db/tenant-tx';
 export type AuditAction =
   | 'USER_CREATED'
   | 'USER_DISABLED'
+  | 'USER_INVITATION_SENT'
   | 'ROLE_GRANTED'
   | 'ROLE_REVOKED'
   | 'PLATFORM_ADMIN_CREATED'

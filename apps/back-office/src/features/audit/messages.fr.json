@@ -173,6 +173,7 @@
   "action.TAG_KEY_RETIRED": "Clé des puces retirée",
   "action.USER_CREATED": "Personne créée",
   "action.USER_DISABLED": "Personne désactivée",
+  "action.USER_INVITATION_SENT": "Invitation envoyée",
   "action.VENDOR_CREATED": "Vendeur créé",
   "action.VENDOR_DISABLED": "Vendeur désactivé",
   "action.VENDOR_LOCKED": "Vendeur verrouillé",

@@ -6,6 +6,16 @@ export const cases: XRolesCase[] = [
   { operationId: 'listUsers' },
   { operationId: 'createUser' },
   {
+    operationId: 'createStaffInvitation',
+    note: 'ADR-360 : e-mail distinct à chaque appel.',
+    prepare: (fx) =>
+      Promise.resolve({
+        method: 'POST',
+        path: `/operators/${fx.ids.operator_id}/staff-invitations`,
+        body: { display_name: 'Invitée matrice', email: `matrice-${randomUUID()}@festival.test` },
+      }),
+  },
+  {
     operationId: 'createStaffAccount',
     note: 'ADR-346 : e-mail distinct à chaque appel (le faux des comptes refuse un identifiant déjà créé).',
     prepare: (fx) =>
@@ -17,6 +27,7 @@ export const cases: XRolesCase[] = [
   },
   { operationId: 'getUser' },
   { operationId: 'disableUser' },
+  { operationId: 'sendUserInvitation' },
   {
     operationId: 'grantRole',
     note: 'Personne cible distincte à chaque appel. PLATFORM_ADMIN n’attribue que OPERATOR_ADMIN (role-rules.ts GRANTERS) : son corps l’attribue ; les autres attribuent CASHIER sur l’événement.',

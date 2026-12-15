@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
-import { useWrite } from '@/lib/api/use-write';
+import { newIdempotencyKey, useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -23,7 +23,11 @@ import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Created = Ok<'createUser'>;
 type AccountCreated = Ok<'createStaffAccount'>;
-type Outcome = { kind: 'user'; user: Created } | { kind: 'account'; account: AccountCreated };
+type Invited = Ok<'createStaffInvitation'>;
+type Outcome =
+  | { kind: 'user'; user: Created }
+  | { kind: 'account'; account: AccountCreated }
+  | { kind: 'invited'; invited: Invited; email: string };
 const LOCAL = 'LOCAL';
 const PHONE = /^\+[1-9][0-9]{6,14}$/;
 const FIELDS = ['/issuer', '/subject', '/display_name', '/email', '/phone'];
@@ -52,12 +56,13 @@ export function NewMemberDialog({
   const root = useRef<HTMLDivElement>(null);
   // Mot de passe affiché : pas d'Échap, fermer sans l'avoir transmis le perdrait (il ne sera plus rendu).
   useModalFocus(root, onClose, !busy && created?.kind !== 'account');
-  const person =
+  const made =
     created?.kind === 'account'
-      ? { id: created.account.user.user_id, name: created.account.user.display_name }
-      : created
-        ? { id: created.user.user_id, name: created.user.display_name }
-        : null;
+      ? created.account.user
+      : created?.kind === 'invited'
+        ? created.invited.user
+        : created?.user;
+  const person = made ? { id: made.user_id, name: made.display_name } : null;
   return (
     <div
       ref={root}
@@ -73,7 +78,9 @@ export function NewMemberDialog({
               <Credentials account={created.account} />
             ) : (
               <Banner tone="success" className="mb-4">
-                {t('new.created', { name: person.name })}
+                {created.kind === 'invited'
+                  ? t('invite.sent', { name: person.name, email: created.email })
+                  : t('new.created', { name: person.name })}
               </Banner>
             )}
             <GrantRoleForm
@@ -193,6 +200,9 @@ function CreateForm({
   };
   const onCreatedRef = useRef(onCreated);
   onCreatedRef.current = onCreated;
+  // Secours si l'e-mail ne part pas (503) : mot de passe provisoire, sous sa propre clé (autre opération).
+  const [canFallBack, setCanFallBack] = useState(false);
+  const fallbackKey = useRef<string | null>(null);
 
   const { state, submit, reauthenticate } = useWrite(
     async (idempotencyKey: string): Promise<Outcome> => {
@@ -208,11 +218,26 @@ function CreateForm({
         const payload: Record<string, string> = { display_name: name };
         if (email) payload.email = email;
         if (phone) payload.phone = phone;
+        // Avec un e-mail : lien d'invitation, personne ne voit de mot de passe (ADR-360).
+        if (email && !fallbackKey.current) {
+          try {
+            const invited = await bffPost<Invited>(
+              'createStaffInvitation',
+              { operator_id: operatorId },
+              payload,
+              { idempotencyKey },
+            );
+            return { kind: 'invited', invited, email };
+          } catch (e) {
+            if (e instanceof ApiFailure && e.status === 503) setCanFallBack(true);
+            throw e;
+          }
+        }
         const account = await bffPost<AccountCreated>(
           'createStaffAccount',
           { operator_id: operatorId },
           payload,
-          { idempotencyKey },
+          { idempotencyKey: fallbackKey.current ?? idempotencyKey },
         );
         return { kind: 'account', account };
       }
@@ -311,6 +336,21 @@ function CreateForm({
         <Banner tone="danger" className="mt-3">
           {accountMessage() ?? messageForFailure(failure, tc)}
         </Banner>
+      ) : null}
+      {canFallBack ? (
+        <div className="mt-3">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={pending}
+            onClick={() => {
+              fallbackKey.current ??= newIdempotencyKey();
+              void submit();
+            }}
+          >
+            {t('invite.fallback')}
+          </Button>
+        </div>
       ) : null}
       {canAccount && canUser ? (
         <div className="mt-3">

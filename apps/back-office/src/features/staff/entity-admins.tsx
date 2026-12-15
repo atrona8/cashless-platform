@@ -17,6 +17,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { DisableUserDialog } from './disable-user-dialog';
+import { ResendInvitationDialog } from './resend-invitation-dialog';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
 import { canDisableUser, canManageAssignment } from './role-scope';
@@ -57,6 +58,7 @@ function Admins({
   const [inviting, setInviting] = useState(false);
   const [revoking, setRevoking] = useState<{ user: User; assignment: string } | null>(null);
   const [disabling, setDisabling] = useState<User | null>(null);
+  const [resending, setResending] = useState<User | null>(null);
   const manage = canManageAssignment(roles, role, scope);
   const rows = (users.data?.items ?? []).flatMap((user) => {
     const found = user.role_assignments.find(
@@ -118,6 +120,19 @@ function Admins({
                             {t('revoke.open')}
                           </Button>
                         ) : null}
+                        {can('sendUserInvitation') &&
+                        r.user.status === 'ACTIVE' &&
+                        r.user.email &&
+                        canDisableUser(roles, r.user.role_assignments) ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label={`${t('invite.resend.open')} : ${r.user.display_name}`}
+                            onClick={() => setResending(r.user)}
+                          >
+                            {t('invite.resend.open')}
+                          </Button>
+                        ) : null}
                         {can('disableUser') &&
                         r.user.status === 'ACTIVE' &&
                         canDisableUser(roles, r.user.role_assignments) ? (
@@ -165,6 +180,14 @@ function Admins({
             setRevoking(null);
           }}
           onClose={() => setRevoking(null)}
+        />
+      ) : null}
+      {resending ? (
+        <ResendInvitationDialog
+          operatorId={operatorId}
+          userId={resending.user_id}
+          userName={resending.display_name}
+          onClose={() => setResending(null)}
         />
       ) : null}
       {disabling ? (

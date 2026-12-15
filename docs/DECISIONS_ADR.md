@@ -6848,3 +6848,21 @@ Décision du porteur : 10/12/2026 ADR-341.
   rôle créé par une personne qui administre deux organisateurs est visible, et désactivable, par les deux.
 - **Non fait.** Le renvoi d'invitation (UX-012) attend l'invitation par lien (décision du porteur du 15/12, plan à
   présenter) ; l'administrateur de la plateforme par e-mail (UX-057) est reporté ; UX-004 abandonné (14/12).
+
+## ADR-360 — Audit AU-3 : invitation par lien envoyée par e-mail (15 décembre 2026)
+
+- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-360. **Écart qui élargit ADR-346**, consigné
+  (CLAUDE.md, règle 1) ; suivi par OP-N333.
+- **Décision.** Une personne créée avec un e-mail ne reçoit plus de mot de passe provisoire : Keycloak lui envoie un
+  lien, valable 72 h, pour choisir son mot de passe (`createStaffInvitation`). « Renvoyer l'invitation »
+  (`sendUserInvitation`) refait cet envoi à un compte actif ; les mêmes rôles que pour créer (prestataire,
+  organisateur sur son seul personnel, plateforme). Sans e-mail, le mot de passe provisoire reste (`createStaffAccount`) ;
+  il sert aussi de repli quand l'envoi échoue. Deux opérations ajoutées, aucune réponse existante modifiée.
+- **Élargissement.** Le compte de service de l'API (`manage-users`) appelle désormais aussi
+  `execute-actions-email` avec la seule action `UPDATE_PASSWORD`.
+- **Risque.** Le renvoi n'a **pas de limite de fréquence** (choix du porteur) : un administrateur, ou qui vole sa
+  session, peut remplir la boîte d'une personne de son personnel. Le lien donne le compte à qui lit la boîte e-mail.
+  Chaque envoi réussi est journalisé (`USER_INVITATION_SENT`).
+- **Condition de mise en service.** Le royaume Keycloak doit avoir un serveur d'envoi (SMTP) configuré ; sans lui,
+  l'envoi répond `503`, rien n'est créé, et l'écran propose le mot de passe provisoire.
+- **Références.** ADR-346, ADR-359.

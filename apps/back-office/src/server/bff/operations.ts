@@ -447,6 +447,8 @@ export const BFF_OPERATIONS = {
   listDeviceEnrollmentCodes: get('/device-enrollment-codes', [], ['event_id', ...PAGE]),
   createUser: post(`${OP}/users`, ['operator_id']),
   createStaffAccount: post(`${OP}/staff-accounts`, ['operator_id']),
+  createStaffInvitation: post(`${OP}/staff-invitations`, ['operator_id']),
+  sendUserInvitation: post(`${OP}/users/{user_id}/invitation`, ['operator_id', 'user_id'], 'none'),
   disableUser: post(`${OP}/users/{user_id}/disable`, ['operator_id', 'user_id'], 'none'),
   grantRole: post(`${OP}/users/{user_id}/role-assignments`, ['operator_id', 'user_id']),
   revokeRole: post(

@@ -92,5 +92,12 @@
   "grant.preset": "Role given: {role}.",
   "filter.event": "Filter by event",
   "filter.event.all": "All staff",
-  "filter.event.clear": "Show all staff"
+  "filter.event.clear": "Show all staff",
+  "invite.sent": "{name} has been added. A link to choose a password was sent to {email} (valid for 72 hours). Now give them a role.",
+  "invite.fallback": "Create with a temporary password",
+  "invite.resend.open": "Resend invitation",
+  "invite.resend.title": "Resend the invitation?",
+  "invite.resend.summary": "{name} will receive a new link by e-mail to choose a password (valid for 72 hours).",
+  "invite.resend.confirm": "Send the link",
+  "invite.resent": "Invitation sent to {name}."
 }

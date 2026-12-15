@@ -92,5 +92,12 @@
   "grant.preset": "Função atribuída: {role}.",
   "filter.event": "Filtrar por evento",
   "filter.event.all": "Todo o pessoal",
-  "filter.event.clear": "Ver todo o pessoal"
+  "filter.event.clear": "Ver todo o pessoal",
+  "invite.sent": "{name} foi adicionado. Foi enviado para {email} um link para escolher a palavra-passe (válido 72 horas). Atribua-lhe agora uma função.",
+  "invite.fallback": "Criar com uma palavra-passe provisória",
+  "invite.resend.open": "Reenviar o convite",
+  "invite.resend.title": "Reenviar o convite?",
+  "invite.resend.summary": "{name} receberá por e-mail um novo link para escolher a palavra-passe (válido 72 horas).",
+  "invite.resend.confirm": "Enviar o link",
+  "invite.resent": "Convite enviado a {name}."
 }

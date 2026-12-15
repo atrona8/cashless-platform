@@ -92,5 +92,12 @@
   "grant.preset": "Rol asignado: {role}.",
   "filter.event": "Filtrar por evento",
   "filter.event.all": "Todo el personal",
-  "filter.event.clear": "Ver todo el personal"
+  "filter.event.clear": "Ver todo el personal",
+  "invite.sent": "Se ha añadido a {name}. Se envió a {email} un enlace para elegir su contraseña (válido 72 horas). Asígnele ahora un rol.",
+  "invite.fallback": "Crear con una contraseña provisional",
+  "invite.resend.open": "Reenviar la invitación",
+  "invite.resend.title": "¿Reenviar la invitación?",
+  "invite.resend.summary": "{name} recibirá por correo un nuevo enlace para elegir su contraseña (válido 72 horas).",
+  "invite.resend.confirm": "Enviar el enlace",
+  "invite.resent": "Invitación enviada a {name}."
 }

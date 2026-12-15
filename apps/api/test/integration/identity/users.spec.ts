@@ -3,6 +3,10 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import {
+  FakeIdentityAccounts,
+  IDENTITY_ACCOUNTS,
+} from '../../../src/identity/staff-accounts/identity-accounts';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
@@ -10,6 +14,7 @@ import { createOperators, type Operators } from '../transverse/fixtures';
 
 describe('gestion des personnes et des rôles', () => {
   let idp: FakeIdp;
+  const accounts = new FakeIdentityAccounts();
   let app: INestApplication;
   let ops: Operators;
   const ids = {
@@ -75,7 +80,10 @@ describe('gestion des personnes et des rôles', () => {
         roles: [{ role: 'CASHIER', scopeType: 'EVENT', scopeId: ids.event1 }],
       });
     });
-    app = await createTestApp({ identity: idp });
+    app = await createTestApp({
+      identity: idp,
+      overrides: [{ provide: IDENTITY_ACCOUNTS, useValue: accounts }],
+    });
   });
 
   afterAll(async () => {
@@ -613,6 +621,70 @@ describe('gestion des personnes et des rôles', () => {
 
     it('ne se désactive pas lui-même (403)', async () => {
       expect((await disable(orgAdmin1, orgAdmin1.userId)).status).toBe(403);
+    });
+  });
+
+  describe('invitation par lien (ADR-360)', () => {
+    const invite = (who: TestPerson, email: string | null, key: string = randomUUID()) =>
+      post(
+        who,
+        `${base(ops.a)}/staff-invitations`,
+        { display_name: 'Invitée', ...(email ? { email } : { phone: '+221770000000' }) },
+        key,
+      );
+    const resend = (who: TestPerson, userId: string) =>
+      post(who, `${base(ops.a)}/users/${userId}/invitation`);
+    const actions = (userId: string) =>
+      withOwner(async (db) =>
+        (
+          await db.query<{ action: string }>(
+            'SELECT action FROM audit_log WHERE object_id = $1 ORDER BY seq',
+            [userId],
+          )
+        ).rows.map((r) => r.action),
+      );
+
+    it('201 sans mot de passe, un e-mail envoyé ; rejeu : même réponse, aucun second envoi', async () => {
+      const before = accounts.invitations.length;
+      const key = randomUUID();
+      const email = `inv-${randomUUID()}@test.local`;
+      const res = await invite(orgAdmin1, email, key);
+      expect(res.status).toBe(201);
+      expect(res.body).toEqual({ user: expect.any(Object), login: email });
+      expect((await invite(orgAdmin1, email, key)).body).toEqual(res.body);
+      expect(accounts.invitations.length).toBe(before + 1);
+      expect(await actions(res.body.user.user_id)).toEqual([
+        'USER_CREATED',
+        'USER_INVITATION_SENT',
+      ]);
+    });
+
+    it('envoi d’e-mail en panne : 503, ni compte ni personne ne restent', async () => {
+      const email = `inv-${randomUUID()}@test.local`;
+      accounts.behavior = 'MAIL_DOWN';
+      const res = await invite(opAdminA, email);
+      accounts.behavior = 'OK';
+      expect(res.status).toBe(503);
+      expect(accounts.accounts.has(email)).toBe(false);
+      expect((await invite(opAdminA, email)).status).toBe(201);
+    });
+
+    it('sans e-mail : 422 ; sans rôle d’administration : 403', async () => {
+      expect((await invite(opAdminA, null)).status).toBe(422);
+      expect((await invite(cashier, `inv-${randomUUID()}@test.local`)).status).toBe(403);
+    });
+
+    it('renvoi : à son personnel seulement pour l’organisateur ; désactivée 409 ; autre prestataire 404', async () => {
+      const created = await invite(orgAdmin1, `inv-${randomUUID()}@test.local`);
+      const userId = created.body.user.user_id as string;
+      const before = accounts.invitations.length;
+      expect((await resend(orgAdmin1, userId)).status).toBe(200);
+      expect((await resend(opAdminA, userId)).status).toBe(200);
+      expect(accounts.invitations.length).toBe(before + 2);
+      expect((await resend(opAdminB, userId)).status).toBe(404);
+      expect((await resend(orgAdmin1, opAdminA.userId)).status).toBe(404);
+      await post(opAdminA, `${base(ops.a)}/users/${userId}/disable`);
+      expect((await resend(opAdminA, userId)).status).toBe(409);
     });
   });
 

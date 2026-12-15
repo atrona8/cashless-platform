@@ -314,6 +314,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N330 | Mission K : **fonctions DEFINER du personnel (`staff_*`) et `customer_phone_apply` : la base croit l'API sur l'identité de l'appelant** (limite héritée des `ops_*`), consignée à la revue post-fusion le 13/12/2026 (ADR-357) | Non | Non | Mission à fixer par le porteur, avec les `ops_*` ; tests : `tests_execute_grants.sql`, `tests_user_profile_functions.sql` (EXECUTE à `cashless_app` seul) |
 | OP-N331 | Audit AU-1 : **règlement, clôture et plafonds hors ligne à deux : la règle est tenue par l'API, pas par la base** (comme `EVENT_GO_LIVE`) (ADR-358) | Non | Non | À accepter ou à renforcer par le porteur ; tests : `events/status.spec.ts`, `offline/policy.spec.ts` |
 | OP-N332 | Audit AU-3 : **un administrateur d'organisateur peut désactiver définitivement son personnel**, sans seconde personne ni réactivation (ADR-359) | Non | Non | Décision du porteur à revoir avec une réactivation ; test : `identity/users.spec.ts` |
+| OP-N333 | Audit AU-3 : **renvoi d'invitation sans limite de fréquence**, et envoi par e-mail à configurer dans Keycloak (ADR-360) | Non | Non | SMTP avant le premier événement ; limite à revoir ; test : `identity/users.spec.ts` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4909,3 +4910,11 @@ garde dans la base exigeant la demande `APPROVED` ; condition : les deux fonctio
 Droit élargi et accepté (ADR-359). La borne (son seul personnel, jamais lui-même ni un autre administrateur) est tenue
 par `assertOwnStaff` (API) ; échoue si elle tombe : `apps/api/test/integration/identity/users.spec.ts`, « audit AU-3 ».
 Levée : réactivation d'un compte, ou désactivation à deux ; condition : une erreur se répare sans la console Keycloak.
+
+### OP-N333 — Invitation par lien (15 décembre 2026)
+
+Élargissement accepté d'ADR-346 (ADR-360). Bornes tenues et testées : seule l'action `UPDATE_PASSWORD`, lien de 72 h
+(`apps/api/test/unit/identity/staff-accounts.spec.ts`) ; l'organisateur n'invite que son personnel, compte désactivé
+refusé (`apps/api/test/integration/identity/users.spec.ts`, « invitation par lien »). Non fait : limite de fréquence du
+renvoi (choix du porteur) ; serveur SMTP du royaume, à configurer et à essayer avec une vraie boîte avant le premier
+événement. Levée : envoi réel reçu, et limite posée ou refusée à la recette.

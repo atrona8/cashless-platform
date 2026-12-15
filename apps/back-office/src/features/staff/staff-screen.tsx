@@ -24,6 +24,7 @@ import type { components } from '@cashless/contracts';
 import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
 import { CASHIER_ACCESS_MESSAGES } from '@/features/cashier-access/messages';
 import { DisableUserDialog } from './disable-user-dialog';
+import { ResendInvitationDialog } from './resend-invitation-dialog';
 import { GrantRoleDialog } from './grant-role-dialog';
 import { canDisableUser, canManageAssignment } from './role-scope';
 import { STAFF_MESSAGES, enumLabel } from './messages';
@@ -133,6 +134,7 @@ function StaffList() {
     label: e.name,
   }));
   const [disabling, setDisabling] = useState<User | null>(null);
+  const [resending, setResending] = useState<User | null>(null);
   const [creating, setCreating] = useState(false);
   const [codeFor, setCodeFor] = useState<User | null>(null);
   const [granting, setGranting] = useState<User | null>(null);
@@ -249,6 +251,20 @@ function StaffList() {
                       {t('grant.open')}
                     </Button>
                   ) : null}
+                  {can('sendUserInvitation') &&
+                  u.status === 'ACTIVE' &&
+                  u.email &&
+                  u.user_id !== profile.user_id &&
+                  canDisableUser(roles, u.role_assignments) ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`${t('invite.resend.open')} : ${u.display_name}`}
+                      onClick={() => setResending(u)}
+                    >
+                      {t('invite.resend.open')}
+                    </Button>
+                  ) : null}
                   {can('disableUser') &&
                   u.status === 'ACTIVE' &&
                   u.user_id !== profile.user_id &&
@@ -283,6 +299,14 @@ function StaffList() {
       )}
       {creating ? (
         <NewMemberDialog defaultEventId={eventId || undefined} onClose={() => setCreating(false)} />
+      ) : null}
+      {resending ? (
+        <ResendInvitationDialog
+          operatorId={operatorId}
+          userId={resending.user_id}
+          userName={resending.display_name}
+          onClose={() => setResending(null)}
+        />
       ) : null}
       {disabling ? (
         <DisableUserDialog
