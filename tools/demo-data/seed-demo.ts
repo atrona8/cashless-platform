@@ -532,7 +532,7 @@ async function seedPspConfigurations(idp: FakeIdp): Promise<number> {
           if (exists.rowCount === 1) continue;
           // Deux personnes distinctes (créateur et valideur), créées une fois par événement au besoin.
           if (authors === null) {
-            const roles = [
+            const roles: NonNullable<Parameters<FakeIdp['createPerson']>[1]['roles']> = [
               { role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: side.operatorId },
             ];
             authors = [

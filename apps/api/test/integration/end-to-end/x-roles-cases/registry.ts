@@ -56,6 +56,8 @@ export interface XRolesFixture {
   ): Promise<{ status: number; body: Record<string, unknown> }>;
   /** Prestataire A, personne cible d'une attribution de rôle, créée à la demande. */
   newTargetUser(): Promise<string>;
+  /** Identifiant de la personne qui joue `role` dans le monde de test (mission E : `created_by` d'une cible). */
+  userOf(role: StaffRole): string;
 }
 
 export interface PreparedCall {

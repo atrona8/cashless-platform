@@ -55,6 +55,8 @@ export class TerminalRealm {
     private readonly otherPrivateKey: CryptoKey,
     private readonly keys: ReturnType<typeof createLocalJWKSet>,
     readonly oidc: OidcConfig,
+    /** Clé publique du royaume (JWK, `kid` posé) : copie répliquée de la passerelle (`edge_identity_key`, banc). */
+    readonly publicJwk: Record<string, unknown> = {},
   ) {}
 
   static async create(oidc: OidcConfig): Promise<TerminalRealm> {
@@ -66,6 +68,7 @@ export class TerminalRealm {
       other.privateKey,
       createLocalJWKSet({ keys: [jwk] }),
       oidc,
+      jwk,
     );
   }
 

@@ -151,6 +151,33 @@ describe('émetteur du royaume des terminaux (E14)', () => {
     expect(await status(token)).toBe(201);
   });
 
+  it('sans émetteur du royaume des terminaux : l’émetteur `cashless` n’est JAMAIS un repli (WP14, mutation `terminalIdentityIssuer ?? identityIssuer`)', async () => {
+    // Un jeton du royaume `cashless` (même audience), sa clé répliquée sous l'émetteur `cashless`, sa session liée au
+    // terminal : accepté seulement si la garde retombait sur `identityIssuer` quand le royaume des terminaux manque.
+    const other = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const kid = `cashless-fallback-${randomUUID()}`;
+    const jwk = {
+      ...createPublicKey(other.privateKey).export({ format: 'jwk' }),
+      kid,
+      alg: 'ES256',
+    };
+    const cashlessIssuer = bench.config.identityIssuer as string;
+    await bench.q(`INSERT INTO edge_identity_key (kid, jwk, issuer) VALUES ($1, $2, $3)`, [
+      kid,
+      JSON.stringify(jwk),
+      cashlessIssuer,
+    ]);
+    const token = await staffToken(bench, { iss: cashlessIssuer, kid, key: other.privateKey });
+    await bindToken(bench, token, device);
+    const saved = bench.config.terminalIdentityIssuer;
+    bench.config.terminalIdentityIssuer = null;
+    try {
+      expect(await status(token)).toBe(401);
+    } finally {
+      bench.config.terminalIdentityIssuer = saved;
+    }
+  });
+
   it('sans émetteur du royaume des terminaux : aucun jeton, même lié', async () => {
     const token = await bound();
     const saved = bench.config.terminalIdentityIssuer;

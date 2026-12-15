@@ -19,9 +19,6 @@ import { ProblemException } from '../errors/problem';
 import { PIN_PATTERN } from '../common/pin-pattern';
 import { VENDOR_PIN_PARAMS, VendorPinHashError, type Argon2Impl } from './vendor-pin.hasher';
 
-/** Début de l'empreinte factice rendue par la base pour un vendeur sans PIN (migration 0129). */
-const SQL_DUMMY_PREFIX = '$argon2id$v=19$m=19456,t=2,p=1$c2VsMDAzMQ$';
-
 export class VendorPinDigester {
   private dummy?: Promise<string>;
 
@@ -51,10 +48,10 @@ export class VendorPinDigester {
    * calcul argon2, y compris sans empreinte ou avec un PIN hors motif.
    */
   async verify(pinHash: string | null, pin: string): Promise<boolean> {
-    // Vendeur sans PIN : `begin_vendor_pin_check` rend une empreinte factice de la base (0129), au sel trop court pour
-    // argon2 (qui lèverait : 500, et le vendeur « à activer » se distinguerait). Même calcul sur notre factice.
-    const unusable = pinHash === null || pinHash.startsWith(SQL_DUMMY_PREFIX);
-    const digest = unusable || pinHash === null ? await this.dummyHash() : pinHash;
+    // Vendeur sans PIN : `begin_vendor_pin_check` rend une empreinte factice de la base (sel de 16 octets, lane c
+    // b5ce7d497) que `argon2.verify` calcule comme une vraie : même durée, jamais égale à un PIN.
+    const unusable = pinHash === null;
+    const digest = pinHash === null ? await this.dummyHash() : pinHash;
     const candidate = typeof pin === 'string' ? pin : '';
     let matches: boolean;
     try {
