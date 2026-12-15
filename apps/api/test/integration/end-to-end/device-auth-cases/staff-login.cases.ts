@@ -14,11 +14,32 @@ export const controllers: CaseFile['controllers'] = [
   'CashierUnlockController',
   'CashierActivationController',
   'ApprovalTokenController',
+  // WP14 (refus 1) : routes de terminal des vendeurs ajoutées par la mission E.
+  'VendorActivationController',
 ];
 
 export function cases(): Record<string, RouteCase> {
   const cashier = randomUUID();
+  const vendor = randomUUID();
   return {
+    'POST /vendors/{}/activate': {
+      server: 'api',
+      path: () => `/vendors/${vendor}/activate`,
+      // PIN trop simple : `422 PIN_TOO_WEAK` AVANT de compter l'essai de code (aucun amorçage, preuves seules).
+      body: () => ({ code: '12345678', pin: '111111' }),
+    },
+    'POST /vendors/{}/pin-change': {
+      server: 'api',
+      path: () => `/vendors/${vendor}/pin-change`,
+      // Nouveau PIN trop simple : refusé après la garde, sans session de vendeur à amorcer.
+      body: () => ({ old_pin: '482915', new_pin: '111111' }),
+    },
+    'POST /vendors/{}/unlock': {
+      server: 'api',
+      exclusive: 'person',
+      path: () => `/vendors/${vendor}/unlock`,
+      idempotencyKey: (c, who) => c.seqKey(who),
+    },
     'POST /staff-sessions': {
       server: 'api',
       path: () => '/staff-sessions',
