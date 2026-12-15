@@ -181,7 +181,8 @@ SELECT is((SELECT count(*)::int FROM pg_proc p, pg_roles r WHERE p.pronamespace 
             AND r.rolname ~ '^cashless_' AND has_function_privilege(r.oid, p.oid, 'EXECUTE')), 0,
   'internes de 0063 (edge_ref_*, gardes, edge_ts, edge_b64) : exécutables par aucun rôle');
 SELECT is((SELECT count(*)::int FROM pg_trigger WHERE tgname LIKE 'edge\_ref\_%' AND tgconstraint <> 0
-            AND tgdeferrable AND tginitdeferred), 30, 'déclencheurs du journal : tous DIFFERES (30 contraintes)');
+            AND tgdeferrable AND tginitdeferred), 32,
+  'déclencheurs du journal : tous DIFFERES (32 contraintes dont les 2 de staff_session, 0130)');
 SELECT ok((SELECT NOT tgdeferrable FROM pg_trigger WHERE tgname = 'edge_ref_ledger'), 'amorce du grand livre : non différée');
 
 -- 2. Journal : amorce, numéros contigus, colonnes servies seulement -------------------------------------------------

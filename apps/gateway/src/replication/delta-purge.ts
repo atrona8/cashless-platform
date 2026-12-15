@@ -10,6 +10,9 @@
 //  - REJECTED, VOID : annulés dès le résultat.
 import type { TxClient } from '../db/gateway-tx';
 
+/** Durée de garde d'une liaison de session du personnel après son expiration (valeur par défaut). */
+export const STAFF_SESSION_RETENTION_HOURS = 36;
+
 export type CentralOpStatus =
   | 'ACCEPTED'
   | 'ACCEPTED_WITH_SHORTFALL'
@@ -53,7 +56,13 @@ export class DeltaPurge {
    * Dans la transaction de la page (portefeuilles de la page DÉJÀ écrits) : purge des ACCEPTED
    * couverts. Page non finale : par portefeuille seulement. Page finale : par `edge_seq_applied`.
    */
-  async onPageApplied(tx: TxClient, edgeSeqApplied: number, finalPage: boolean): Promise<void> {
+  async onPageApplied(
+    tx: TxClient,
+    edgeSeqApplied: number,
+    finalPage: boolean,
+    now?: Date,
+  ): Promise<void> {
+    if (now !== undefined) await this.purgeStaffSessions(tx, now);
     if (finalPage) {
       await tx.query(
         `DELETE FROM edge_op_delta d USING edge_op o
@@ -69,6 +78,15 @@ export class DeltaPurge {
           AND d.edge_seq <= w.applied_edge_seq
           AND o.central_status IN ('ACCEPTED', 'ACCEPTED_WITH_SHORTFALL')`,
     );
+  }
+
+  /**
+   * Liaisons de session du personnel expirées depuis plus de `STAFF_SESSION_RETENTION_HOURS` : une
+   * session encore valable (ou expirée depuis moins longtemps) n'est jamais touchée.
+   */
+  async purgeStaffSessions(tx: TxClient, now: Date): Promise<void> {
+    const limit = new Date(now.getTime() - STAFF_SESSION_RETENTION_HOURS * 3_600_000);
+    await tx.query('DELETE FROM edge_staff_session WHERE expires_at < $1', [limit]);
   }
 
   /**

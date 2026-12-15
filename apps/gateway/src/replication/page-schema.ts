@@ -197,6 +197,14 @@ export interface Reference {
     expires_at: string;
     closed_at: string | null;
   }>;
+  /** Liaison jeton de session du personnel / terminal (0130, ADR-361) ; jamais le jeton. */
+  staff_sessions: Array<{
+    jti: string;
+    user_id: string;
+    device_id: string;
+    expires_at: string;
+    revoked_at: string | null;
+  }>;
   staff: Array<{
     user_id: string;
     issuer: string;
@@ -390,6 +398,13 @@ function parseReference(value: unknown): Reference {
       device_id: uuid(s.device_id, `${path}.device_id`),
       expires_at: str(s.expires_at, `${path}.expires_at`),
       closed_at: strOrNull(s.closed_at, `${path}.closed_at`),
+    })),
+    staff_sessions: list('staff_sessions', (s, path) => ({
+      jti: str(s.jti, `${path}.jti`),
+      user_id: uuid(s.user_id, `${path}.user_id`),
+      device_id: uuid(s.device_id, `${path}.device_id`),
+      expires_at: str(s.expires_at, `${path}.expires_at`),
+      revoked_at: strOrNull(s.revoked_at, `${path}.revoked_at`),
     })),
     staff: list('staff', (s, path) => ({
       user_id: uuid(s.user_id, `${path}.user_id`),

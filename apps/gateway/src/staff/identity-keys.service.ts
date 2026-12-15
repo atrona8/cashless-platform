@@ -3,9 +3,10 @@
 // elle-même, tant que le serveur d'identité est joignable, et ne vérifie que ce qu'elle tient.
 //
 // Règles (fichier à faire relire par une personne) :
-//  - une clé n'est acceptée que de l'URL configurée (`GATEWAY_IDENTITY_JWKS_URL`), sans suivre de
-//    redirection, et seulement si l'émetteur attendu (`GATEWAY_IDENTITY_ISSUER`) est configuré :
-//    l'émetteur est rangé avec la clé, un jeton d'un autre émetteur est refusé ;
+//  - une clé n'est acceptée que de l'URL du royaume `cashless-terminal`
+//    (`GATEWAY_TERMINAL_IDENTITY_JWKS_URL`), sans suivre de redirection, et seulement si l'émetteur
+//    de ce royaume (`GATEWAY_TERMINAL_IDENTITY_ISSUER`) est configuré : l'émetteur fait partie de la
+//    clé de rangement (émetteur, kid), une clé d'un autre royaume ne vérifie jamais ce jeton ;
 //  - une clé sans `kid` est refusée ; une clé privée (`d`, `p`, `q`, `k`...) n'est JAMAIS rangée ;
 //  - une erreur réseau ou une réponse illisible ne supprime ni ne modifie aucune clé connue ;
 //  - aucune clé ni jeton n'entre dans un journal.
@@ -67,16 +68,16 @@ export class IdentityKeys implements OnApplicationBootstrap, OnApplicationShutdo
     @Inject(GATEWAY_CONFIG) private readonly config: GatewayConfig,
   ) {}
 
-  async find(tx: TxClient, kid: string): Promise<IdentityKeyRow | null> {
+  async find(tx: TxClient, issuer: string, kid: string): Promise<IdentityKeyRow | null> {
     const { rows } = await tx.query<IdentityKeyRow>(
-      'SELECT kid, jwk, issuer FROM edge_identity_key WHERE kid = $1',
-      [kid],
+      'SELECT kid, jwk, issuer FROM edge_identity_key WHERE issuer = $1 AND kid = $2',
+      [issuer, kid],
     );
     return rows[0] ?? null;
   }
 
   onApplicationBootstrap(): void {
-    if (this.config.identityJwksUrl === null) return;
+    if (this.config.terminalIdentityJwksUrl === null) return;
     void this.refresh();
     this.timer = setInterval(() => void this.refresh(), REFRESH_EVERY_MS);
     this.timer.unref();
@@ -95,8 +96,8 @@ export class IdentityKeys implements OnApplicationBootstrap, OnApplicationShutdo
 
   /** Rafraîchit depuis l'URL configurée ; ne lève jamais, ne retire jamais une clé connue. */
   async refresh(nowMs: number = Date.now()): Promise<number> {
-    const url = this.config.identityJwksUrl;
-    const issuer = this.config.identityIssuer;
+    const url = this.config.terminalIdentityJwksUrl;
+    const issuer = this.config.terminalIdentityIssuer;
     if (url === null || issuer === null) return 0;
     this.lastAttemptMs = nowMs;
     let keys: Array<Record<string, unknown>>;
@@ -124,7 +125,7 @@ export class IdentityKeys implements OnApplicationBootstrap, OnApplicationShutdo
       for (const jwk of keys) {
         await tx.query(
           `INSERT INTO edge_identity_key (kid, jwk, issuer) VALUES ($1, $2, $3)
-           ON CONFLICT (kid) DO UPDATE SET jwk = EXCLUDED.jwk, issuer = EXCLUDED.issuer`,
+           ON CONFLICT (issuer, kid) DO UPDATE SET jwk = EXCLUDED.jwk`,
           [jwk.kid, JSON.stringify(jwk), issuer],
         );
       }

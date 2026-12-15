@@ -200,10 +200,13 @@ describe('condition 1 : signature, kid, émetteur, audience', () => {
     await bench.q(`UPDATE edge_identity_key SET issuer = $1`, [ISSUER]);
   });
   it('aucune configuration d’identité : aucun jeton de personne n’est accepté', async () => {
-    const saved = [bench.config.identityIssuer, bench.config.identityAudience];
-    bench.config.identityIssuer = null;
+    const saved = [bench.config.terminalIdentityIssuer, bench.config.identityAudience];
+    bench.config.terminalIdentityIssuer = null;
     await refused(await staffToken(bench));
-    [bench.config.identityIssuer, bench.config.identityAudience] = saved as [string, string];
+    [bench.config.terminalIdentityIssuer, bench.config.identityAudience] = saved as [
+      string,
+      string,
+    ];
   });
 });
 
@@ -232,7 +235,7 @@ describe('copie des clés d’identité (identity-keys.service)', () => {
   const service = () =>
     new IdentityKeys(new GatewayTx(bench.db.pool), {
       ...bench.config,
-      identityJwksUrl: url,
+      terminalIdentityJwksUrl: url,
     });
   const jwkFor = (kid?: string, extra: Record<string, unknown> = {}) => ({
     ...generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({ format: 'jwk' }),
@@ -284,7 +287,7 @@ describe('copie des clés d’identité (identity-keys.service)', () => {
     expect(await kids()).toEqual(before);
     const down = new IdentityKeys(new GatewayTx(bench.db.pool), {
       ...bench.config,
-      identityJwksUrl: 'http://127.0.0.1:1/jwks',
+      terminalIdentityJwksUrl: 'http://127.0.0.1:1/jwks',
     });
     expect(await down.refresh()).toBe(0);
     expect(await kids()).toEqual(before);
@@ -301,13 +304,13 @@ describe('copie des clés d’identité (identity-keys.service)', () => {
     reply = { status: 200, body: JSON.stringify({ keys: [jwkFor('sans-emetteur')] }) };
     const noIssuer = new IdentityKeys(new GatewayTx(bench.db.pool), {
       ...bench.config,
-      identityJwksUrl: url,
-      identityIssuer: null,
+      terminalIdentityJwksUrl: url,
+      terminalIdentityIssuer: null,
     });
     expect(await noIssuer.refresh()).toBe(0);
     const noUrl = new IdentityKeys(new GatewayTx(bench.db.pool), {
       ...bench.config,
-      identityJwksUrl: null,
+      terminalIdentityJwksUrl: null,
     });
     const hitsBefore = hits;
     expect(await noUrl.refresh()).toBe(0);
@@ -325,7 +328,7 @@ describe('copie des clés d’identité (identity-keys.service)', () => {
     };
     const refreshing = new IdentityKeys(new GatewayTx(bench.db.pool), {
       ...bench.config,
-      identityJwksUrl: url,
+      terminalIdentityJwksUrl: url,
     });
     await refreshing.refreshIfStale(1_000_000);
     const hitsAfterFirst = hits;
@@ -356,6 +359,7 @@ describe('production : pas de clés d’identité en mémoire', () => {
           databaseUrl: 'postgres://u:Zx9-long-secret-Qw7@h/d',
           centralUrl: 'https://c.test',
           identityJwksUrl: null,
+          terminalIdentityJwksUrl: null,
           devKeyFile: null,
         }) as never;
       const out = guard.evaluateConfigRules({ config: config(true, 'test'), env: {} });

@@ -11,6 +11,7 @@ import {
   seedMedia,
   seedSession,
   seedStaff,
+  userIdOf,
   staffToken,
   toleratedToken,
   type Bench,
@@ -136,10 +137,11 @@ describe('chaque condition échoue seule', () => {
     expect(await attempt(other)).toBe(401);
   });
 
-  it('même sub, autre émetteur de session : refusé', async () => {
-    await bench.q('UPDATE edge_cash_session SET opened_by_iss = $1', ['https://autre.test']);
+  it('même sub, session ouverte par une autre personne (user_id) : refusé', async () => {
+    // Depuis la mission E, la personne est celle de la liaison (user_id), non le couple iss/sub.
+    await bench.q('UPDATE edge_cash_session SET opened_by_user_id = gen_random_uuid()');
     expect(await attempt(await toleratedToken(bench, activatedAt))).toBe(401);
-    await bench.q('UPDATE edge_cash_session SET opened_by_iss = $1', ['https://id.test/realm']);
+    await bench.q('UPDATE edge_cash_session SET opened_by_user_id = $1', [userIdOf('cashier-1')]);
   });
 
   it('autre terminal : refusé (session d’un autre terminal citée, ou aucune session)', async () => {
