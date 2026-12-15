@@ -52,7 +52,10 @@ describe('SC-001 : parcours de bout en bout', () => {
   let media: PayMedia[];
   let deskSessionId = '';
   let freshMedia: Awaited<ReturnType<typeof seedPersonalizedMedia>>;
-  const staff = () => ({ 'x-staff-authorization': `Bearer ${bench.world.w.cashierA.token}` });
+  // Mission E (E10, E14) : jeton de SESSION du royaume des terminaux, lié en base au terminal du guichet (`staff_session`,
+  // répliquée sur la passerelle) ; le jeton du royaume `cashless` n'est plus accepté pour `X-Staff-Authorization`.
+  let staffBearer = '';
+  const staff = () => ({ 'x-staff-authorization': `Bearer ${staffBearer}` });
   let deskSeq = 0;
   const deskKey = () => `${desk.t.serial}:${String((deskSeq += 1)).padStart(4, '0')}`;
   const deskRequest = (path: string, body: unknown, key = deskKey()) =>
@@ -70,6 +73,7 @@ describe('SC-001 : parcours de bout en bout', () => {
     expect(rows[0]).toMatchObject({ status: 'ACTIVE', role: 'PRIMARY' });
     till = await bench.world.terminal();
     desk = await bench.world.terminal({ mode: 'TOPUP_DESK', session: false });
+    staffBearer = await bench.world.w.idp.staffToken(bench.world.w.cashierA, desk.t.deviceId);
     media = await bench.world.media(2, 100_000);
   });
 

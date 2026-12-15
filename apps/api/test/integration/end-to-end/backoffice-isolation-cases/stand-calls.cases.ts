@@ -15,9 +15,9 @@ async function prepare(fx: BackofficeFixture): Promise<void> {
     const pos = randomUUID();
     const merchant = randomUUID();
     await db.query(
-      `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
-       VALUES ($1, 'MERCHANT', $2, 'Commerçant isolement appels', 'SN')`,
-      [merchant, fx.w.ops.a],
+      `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+       VALUES ($1, 'MERCHANT', $2, 'Commerçant isolement appels', 'SN', $3)`,
+      [merchant, fx.w.ops.a, fx.w.ids.organizerA],
     );
     await db.query(
       `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)

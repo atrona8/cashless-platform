@@ -16,9 +16,9 @@ BEGIN EXECUTE p_sql; RETURN 'ok'; EXCEPTION WHEN OTHERS THEN RETURN SQLERRM; END
 
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('90a001'), 'OPERATOR', 'Prestataire A', 'SN');
-INSERT INTO party (id, kind, operator_id, legal_name) VALUES
- (pg_temp.id('90b001'), 'ORGANIZER', pg_temp.id('90a001'), 'Organisateur A'),
- (pg_temp.id('90b101'), 'MERCHANT', pg_temp.id('90a001'), 'Commerçant M1');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('90b001'), 'ORGANIZER', pg_temp.id('90a001'), 'Organisateur A', NULL),
+ (pg_temp.id('90b101'), 'MERCHANT', pg_temp.id('90a001'), 'Commerçant M1', pg_temp.id('90b001'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('90c001'), 'SN', 900090, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
@@ -35,6 +35,9 @@ VALUES (pg_temp.id('90e001'), pg_temp.id('90a001'), 'https://idp.test', 's0090',
        (pg_temp.id('90e002'), pg_temp.id('90a001'), 'https://idp.test', 's0091', 'u2@test', 'Admin 2');
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
 VALUES (pg_temp.id('90e001'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('90a001'), NULL);
+-- Mission E : seul le MERCHANT_ADMIN du commerçant crée un vendeur (l'OPERATOR_ADMIN a perdu ce droit).
+INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
+VALUES (pg_temp.id('90e001'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('90b101'), NULL);
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, status) VALUES
  (pg_temp.id('90aa01'), pg_temp.id('90a001'), 'POS', 'KEYPAD_TPE', pg_temp.id('90d001'),
   pg_temp.id('90f101'), 'P90-AA01', 'ACTIVE'),

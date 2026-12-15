@@ -35,8 +35,9 @@ describe('règles de frais d’événement', () => {
         `INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)' WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM')`,
       );
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES
-           ($1, 'ORGANIZER', $5, 'Organisateur A1'), ($2, 'ORGANIZER', $5, 'Organisateur A2'), ($3, 'MERCHANT', $5, 'Bar'), ($4, 'MERCHANT', $5, 'Food truck')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+           ($1, 'ORGANIZER', $5, 'Organisateur A1', NULL), ($2, 'ORGANIZER', $5, 'Organisateur A2', NULL),
+           ($3, 'MERCHANT', $5, 'Bar', $1), ($4, 'MERCHANT', $5, 'Food truck', $1)`,
         [ids.a1, ids.a2, ids.m1, ids.m2, ops.a],
       );
       // Profil de l'événement : ses taxes font foi pour les règles de l'événement.

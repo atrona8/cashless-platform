@@ -40,6 +40,7 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
   let merchantAdminA: TestPerson;
   let merchantAdminA2: TestPerson;
   let operatorAdminB: TestPerson;
+  let merchantAdminB: TestPerson;
 
   const as = (person: { token: string }) => ({
     get: (path: string) =>
@@ -51,8 +52,8 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
         .set('Idempotency-Key', key)
         .send(body as object),
   });
-  const create = (person: TestPerson, merchant: string, name = 'Awa (bar)', pin = PIN) =>
-    as(person).post(`/merchants/${merchant}/vendors`, { display_name: name, pin });
+  const create = (person: TestPerson, merchant: string, name = 'Awa (bar)') =>
+    as(person).post(`/merchants/${merchant}/vendors`, { display_name: name });
 
   const auditOf = (vendorId: string) =>
     ownerRows<{ action: string; actor_id: string | null; before: unknown; after: unknown }>(
@@ -68,9 +69,9 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
       merchantA2 = (await seedPos(db, { operatorId: w.ops.a, eventId: w.ids.eventA })).merchantId;
       merchantB = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
-         VALUES ($1, 'MERCHANT', $2, 'Commerçant B', 'SN')`,
-        [merchantB, w.ops.b],
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+         VALUES ($1, 'MERCHANT', $2, 'Commerçant B', 'SN', $3)`,
+        [merchantB, w.ops.b, w.ids.organizerB],
       );
       merchantAdminA = await w.idp.createPerson(db, {
         operatorId: w.ops.a,
@@ -79,6 +80,10 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
       merchantAdminA2 = await w.idp.createPerson(db, {
         operatorId: w.ops.a,
         roles: [{ role: 'MERCHANT_ADMIN', scopeType: 'MERCHANT', scopeId: merchantA2 }],
+      });
+      merchantAdminB = await w.idp.createPerson(db, {
+        operatorId: w.ops.b,
+        roles: [{ role: 'MERCHANT_ADMIN', scopeType: 'MERCHANT', scopeId: merchantB }],
       });
       operatorAdminB = await w.idp.createPerson(db, {
         operatorId: w.ops.b,
@@ -102,36 +107,60 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     await app?.close();
   });
 
-  it('FR-001 : création par le MERCHANT_ADMIN, 201 + Location, Vendor sans PIN ni empreinte', async () => {
+  it('FR-001, ADR-307 : création par le MERCHANT_ADMIN, 201 + Location, PIN tiré rendu une fois', async () => {
     const res = await create(merchantAdminA, merchantA);
     expect(res.status).toBe(201);
-    expect(contractViolations('Vendor', res.body)).toEqual([]);
+    expect(contractViolations('VendorCreated', res.body)).toEqual([]);
     expect(res.body).toMatchObject({
       merchant_id: merchantA,
       display_name: 'Awa (bar)',
       status: 'ACTIVE',
       locked: false,
     });
+    expect(res.body.pin).toMatch(/^[0-9]{6}$/);
+    expect(res.body).not.toHaveProperty('activation_code');
     expect(res.headers.location).toBe(`/v1/vendors/${res.body.vendor_id}`);
-    expect(res.text).not.toContain(PIN);
     expect(res.text).not.toContain('$argon2');
-    // Empreinte en base : argon2id PHC, jamais le PIN.
+    // Empreinte en base : argon2id PHC, jamais le PIN ; elle correspond au PIN rendu.
     const [row] = await ownerRows<{ pin_hash: string }>(
       'SELECT pin_hash FROM vendor WHERE id = $1',
       [res.body.vendor_id],
     );
     expect(row!.pin_hash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
-    expect(row!.pin_hash).not.toContain(PIN);
+    expect(await testPinDigester().verify(row!.pin_hash, res.body.pin)).toBe(true);
   });
 
-  it('FR-026, NFR-002 : audit VENDOR_CREATED et registre d’idempotence sans PIN ni empreinte', async () => {
+  it('ADR-307 : un PIN envoyé par l’administrateur est refusé (champ inconnu), rien écrit', async () => {
+    const before = await ownerRows<{ n: number }>(
+      'SELECT count(*)::int AS n FROM vendor WHERE merchant_id = $1',
+      [merchantA],
+    );
+    const res = await as(merchantAdminA).post(`/merchants/${merchantA}/vendors`, {
+      display_name: 'Avec PIN',
+      pin: PIN,
+    });
+    expect([res.status, res.body.code]).toEqual([422, 'VALIDATION_FAILED']);
+    expect(res.text).not.toContain(PIN);
+    const id = (await create(merchantAdminA, merchantA, 'Cible')).body.vendor_id as string;
+    const reset = await as(merchantAdminA).post(`/vendors/${id}/pin`, { pin: NEW_PIN });
+    expect([reset.status, reset.body.code]).toEqual([422, 'VALIDATION_FAILED']);
+    expect(reset.text).not.toContain(NEW_PIN);
+    const after = await ownerRows<{ n: number }>(
+      'SELECT count(*)::int AS n FROM vendor WHERE merchant_id = $1',
+      [merchantA],
+    );
+    expect(after[0]!.n).toBe(before[0]!.n + 1);
+  });
+
+  it('FR-026, NFR-002 : audit VENDOR_CREATED sans PIN ni empreinte ; rejeu de la clé : 409, jamais le PIN', async () => {
     const key = randomUUID();
     const res = await as(merchantAdminA).post(
       `/merchants/${merchantA}/vendors`,
-      { display_name: 'Moussa', pin: PIN },
+      { display_name: 'Moussa' },
       key,
     );
     expect(res.status).toBe(201);
+    const pin = res.body.pin as string;
     const audit = await auditOf(res.body.vendor_id);
     expect(audit.map((a) => [a.action, a.actor_id])).toEqual([
       ['VENDOR_CREATED', merchantAdminA.userId],
@@ -142,22 +171,23 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     );
     expect(stored).toHaveLength(1);
     for (const text of [JSON.stringify(audit), stored[0]!.text]) {
-      expect(text).not.toContain(PIN);
+      expect(text).not.toContain(pin);
       expect(text).not.toContain('$argon2');
     }
-    // Rejeu de la même clé : la réponse enregistrée, sans second vendeur.
+    // Réponse transitoire (E3) : le rejeu de la même clé reçoit 409, jamais le PIN.
     const replay = await as(merchantAdminA).post(
       `/merchants/${merchantA}/vendors`,
-      { display_name: 'Moussa', pin: PIN },
+      { display_name: 'Moussa' },
       key,
     );
-    expect([replay.status, replay.headers['idempotency-replayed']]).toEqual([201, 'true']);
-    expect(replay.body).toEqual(res.body);
+    expect([replay.status, replay.body.code]).toEqual([409, 'CONFLICT_STATE']);
+    expect(replay.text).not.toContain(pin);
   });
 
   it('liste et fiche : MERCHANT_ADMIN et OPERATOR_ADMIN ; filtre de statut ; pagination', async () => {
     const created = await create(merchantAdminA, merchantA, 'Zoé');
     for (const person of [merchantAdminA, w.operatorAdminA]) {
+      // OPERATOR_ADMIN : lecture seule.
       const list = await as(person).get(`/merchants/${merchantA}/vendors?limit=200`);
       expect(list.status).toBe(200);
       expect(contractViolations('VendorPage', list.body)).toEqual([]);
@@ -166,7 +196,8 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
       );
       expect(JSON.stringify(list.body)).not.toMatch(/pin|failed_attempts|locked_at/);
       const one = await as(person).get(`/vendors/${created.body.vendor_id}`);
-      expect([one.status, one.body]).toEqual([200, created.body]);
+      const { pin: _pin, ...expected } = created.body;
+      expect([one.status, one.body]).toEqual([200, expected]);
     }
     const page = await as(merchantAdminA).get(`/merchants/${merchantA}/vendors?limit=1`);
     expect([page.body.data.length, page.body.has_more]).toEqual([1, true]);
@@ -176,7 +207,7 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     expect(disabled.body.data).toEqual([]);
   });
 
-  it('FR-002 : nouveau PIN (OPERATOR_ADMIN) débloque, audit « débloqué », sans PIN', async () => {
+  it('FR-002, R-28 : réinitialisation par le MERCHANT_ADMIN : PIN tiré, blocage levé, audit sans PIN ; OPERATOR_ADMIN refusé', async () => {
     const created = await create(merchantAdminA, merchantA, 'Bloqué');
     const id = created.body.vendor_id as string;
     // Amorçage : blocage posé à la main (5 essais comptés).
@@ -184,11 +215,15 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
       db.query(`UPDATE vendor SET failed_attempts = 5, locked_at = now() WHERE id = $1`, [id]),
     );
     expect((await as(merchantAdminA).get(`/vendors/${id}`)).body.locked).toBe(true);
-    const res = await as(w.operatorAdminA).post(`/vendors/${id}/pin`, { pin: NEW_PIN });
+    // WP02 a retiré exprès le droit à l'OPERATOR_ADMIN : 403 (rôle non admis), rien changé.
+    const refused = await as(w.operatorAdminA).post(`/vendors/${id}/pin`, {});
+    expect([refused.status, refused.body.code]).toEqual([403, 'FORBIDDEN']);
+    const res = await as(merchantAdminA).post(`/vendors/${id}/pin`, {});
     expect(res.status).toBe(200);
-    expect(contractViolations('Vendor', res.body)).toEqual([]);
+    expect(contractViolations('VendorCreated', res.body)).toEqual([]);
     expect(res.body.locked).toBe(false);
-    expect(res.text).not.toContain(NEW_PIN);
+    const drawn = res.body.pin as string;
+    expect(drawn).toMatch(/^[0-9]{6}$/);
     const [row] = await ownerRows<{ failed_attempts: number; locked_at: Date | null }>(
       'SELECT failed_attempts, locked_at FROM vendor WHERE id = $1',
       [id],
@@ -197,18 +232,18 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     const audit = await auditOf(id);
     expect(audit.at(-1)).toMatchObject({
       action: 'VENDOR_PIN_CHANGED',
-      actor_id: w.operatorAdminA.userId,
+      actor_id: merchantAdminA.userId,
       before: { locked: true },
       after: { locked: false, unlocked: true },
     });
-    expect(JSON.stringify(audit)).not.toMatch(new RegExp(`${NEW_PIN}|\\$argon2`));
-    // Le nouveau PIN est bien celui en base (empreinte rendue par le processus `vendor-pin`, vérifiée par son digesteur).
+    expect(JSON.stringify(audit)).not.toMatch(new RegExp(`${drawn}|\\$argon2`));
+    // Le PIN rendu est bien celui en base.
     const [hash] = await ownerRows<{ pin_hash: string }>(
       'SELECT pin_hash FROM vendor WHERE id = $1',
       [id],
     );
     const hasher = testPinDigester();
-    expect(await hasher.verify(hash!.pin_hash, NEW_PIN)).toBe(true);
+    expect(await hasher.verify(hash!.pin_hash, drawn)).toBe(true);
     expect(await hasher.verify(hash!.pin_hash, PIN)).toBe(false);
   });
 
@@ -217,7 +252,7 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     const id = created.body.vendor_id as string;
     const off = await as(merchantAdminA).post(`/vendors/${id}/status`, { status: 'DISABLED' });
     expect([off.status, off.body.status]).toEqual([200, 'DISABLED']);
-    const on = await as(w.operatorAdminA).post(`/vendors/${id}/status`, { status: 'ACTIVE' });
+    const on = await as(merchantAdminA).post(`/vendors/${id}/status`, { status: 'ACTIVE' });
     expect([on.status, on.body.status]).toEqual([200, 'ACTIVE']);
     expect((await auditOf(id)).map((a) => [a.action, a.before, a.after])).toEqual([
       ['VENDOR_CREATED', null, expect.anything()],
@@ -226,27 +261,11 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     ]);
   });
 
-  it('NFR-002 : PIN mal formé → 422 sans écho, rien écrit', async () => {
-    const before = await ownerRows<{ n: number }>(
-      'SELECT count(*)::int AS n FROM vendor WHERE merchant_id = $1',
-      [merchantA],
-    );
-    const vendor = (await create(merchantAdminA, merchantA, 'PIN')).body.vendor_id as string;
-    for (const pin of ['12345', '1234567', 'abcdef', ' 98765', 987654]) {
-      const made = await create(merchantAdminA, merchantA, 'Refus', pin as string);
-      const changed = await as(merchantAdminA).post(`/vendors/${vendor}/pin`, { pin });
-      for (const res of [made, changed]) {
-        expect([res.status, res.body.code]).toEqual([422, 'VALIDATION_FAILED']);
-        expect(res.text).not.toContain(String(pin).trim());
-      }
-    }
-    const after = await ownerRows<{ n: number }>(
-      'SELECT count(*)::int AS n FROM vendor WHERE merchant_id = $1',
-      [merchantA],
-    );
-    expect(after[0]!.n).toBe(before[0]!.n + 1);
+  it('NFR-002 : nom invalide → 422 ; l’OPERATOR_ADMIN ne crée plus de vendeur (403)', async () => {
     const name = await create(merchantAdminA, merchantA, 'x'.repeat(81));
     expect([name.status, name.body.code]).toEqual([422, 'VALIDATION_FAILED']);
+    const operator = await create(w.operatorAdminA, merchantA);
+    expect([operator.status, operator.body.code]).toEqual([403, 'FORBIDDEN']);
   });
 
   it('NFR-007 : hors périmètre ou autre prestataire → 404 neutre, rien écrit', async () => {
@@ -258,22 +277,22 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
       ['A2 liste A', () => as(merchantAdminA2).get(`/merchants/${merchantA}/vendors`)],
       ['A2 crée chez A', () => create(merchantAdminA2, merchantA)],
       ['A2 fiche A', () => as(merchantAdminA2).get(`/vendors/${vendorA}`)],
-      ['A2 PIN A', () => as(merchantAdminA2).post(`/vendors/${vendorA}/pin`, { pin: NEW_PIN })],
+      ['A2 PIN A', () => as(merchantAdminA2).post(`/vendors/${vendorA}/pin`, {})],
       [
         'A2 statut A',
         () => as(merchantAdminA2).post(`/vendors/${vendorA}/status`, { status: 'DISABLED' }),
       ],
       ['B liste A', () => as(operatorAdminB).get(`/merchants/${merchantA}/vendors`)],
-      ['B crée chez A', () => create(operatorAdminB, merchantA)],
+      ['B crée chez A', () => create(merchantAdminB, merchantA)],
       ['B fiche A', () => as(operatorAdminB).get(`/vendors/${vendorA}`)],
-      ['B PIN A', () => as(operatorAdminB).post(`/vendors/${vendorA}/pin`, { pin: NEW_PIN })],
+      ['B PIN A', () => as(merchantAdminB).post(`/vendors/${vendorA}/pin`, {})],
       ['A fiche B', () => as(w.operatorAdminA).get(`/vendors/${vendorB}`)],
       ['A liste B', () => as(w.operatorAdminA).get(`/merchants/${merchantB}/vendors`)],
       [
         'A statut B',
-        () => as(w.operatorAdminA).post(`/vendors/${vendorB}/status`, { status: 'DISABLED' }),
+        () => as(merchantAdminA).post(`/vendors/${vendorB}/status`, { status: 'DISABLED' }),
       ],
-      ['A commerçant inconnu', () => create(w.operatorAdminA, randomUUID())],
+      ['A commerçant inconnu', () => create(merchantAdminA, randomUUID())],
     ];
     const wrong: string[] = [];
     for (const [name, send] of attempts) {
@@ -295,12 +314,13 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     expect((await auditOf(vendorA)).map((x) => x.action)).toEqual(['VENDOR_CREATED']);
   });
 
-  it('rôle non admis (CASHIER, ORGANIZER_ADMIN) → 403 ; sans jeton → 401', async () => {
-    for (const person of [w.cashierA, w.organizerAdminA]) {
-      const list = await as(person).get(`/merchants/${merchantA}/vendors`);
-      const made = await create(person, merchantA);
-      expect([list.status, made.status]).toEqual([403, 403]);
-    }
+  it('rôle non admis → 403 ; ORGANIZER_ADMIN sans commerçant interne → 404 ; sans jeton → 401', async () => {
+    const list = await as(w.cashierA).get(`/merchants/${merchantA}/vendors`);
+    const made = await create(w.cashierA, merchantA);
+    expect([list.status, made.status]).toEqual([403, 403]);
+    // L'ORGANIZER_ADMIN écrit (matrice §2) mais le commerçant n'est pas de sa descendance : 404 neutre.
+    expect((await as(w.organizerAdminA).get(`/merchants/${merchantA}/vendors`)).status).toBe(403);
+    expect((await create(w.organizerAdminA, merchantA)).status).toBe(404);
     expect(
       (await request(app.getHttpServer()).get(`/v1/merchants/${merchantA}/vendors`)).status,
     ).toBe(401);

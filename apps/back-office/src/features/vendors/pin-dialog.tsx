@@ -1,9 +1,10 @@
 'use client';
-// Création d'un vendeur (nom + PIN) et nouveau PIN : le PIN est un secret à saisie unique (interfaces §0.5).
-// Il vit dans l'état local seulement : champ `password`, envoyé une fois, VIDÉ dès la réponse quelle qu'elle soit
-// (succès, refus ou erreur), jamais relu, affiché, gardé (adresse, stockage, console, cache) ni écrit dans un
-// message. Un `422` ne l'affiche pas : message générique sous le champ. Après une réauthentification, la reprise
-// automatique de `useWrite` trouve le champ vide : la personne le ressaisit (aucun PIN gardé en attente).
+// Création d'un vendeur (nom seul) et réinitialisation de son PIN (sans corps) : l'administrateur ne tape jamais de
+// PIN (ADR-307, R-28). Le serveur rend, une seule fois, soit `pin` (mode `GENERATED`), soit `activation_code` et
+// `activation_expires_at` (`SELF_CHOSEN`) ; le mode n'est jamais deviné ici, seule la forme de la réponse compte.
+// Le secret vit dans l'état local de `SecretView` seulement : jamais d'adresse, de stockage, de cookie, de console,
+// de cache de requêtes ni de titre de page ; il disparaît à la fermeture. Aucune reprise : un renvoi de la même clé
+// reçoit `409` (réponse transitoire, E3) et la personne relance la réinitialisation.
 // À faire relire par une personne.
 import { useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState, type FormEvent } from 'react';
@@ -12,29 +13,33 @@ import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
-import { useCommonT, useT } from '@/lib/i18n';
+import { formatDateTime } from '@/lib/format';
+import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { VENDOR_MESSAGES } from './messages';
-import { useModalFocus } from '@/components/ui/use-modal-focus';
 
-const PIN_RE = /^[0-9]{6}$/;
 const LOCAL = 'LOCAL';
-
-function localFailure(pointer: string): ApiFailure {
-  // Aucun texte du serveur ni de la saisie : seul le pointeur ; le message vient de la table de l'écran.
-  return new ApiFailure({
-    status: 400,
-    code: 'VALIDATION_FAILED',
-    reason: LOCAL,
-    fieldErrors: [{ pointer, message: '' }],
-  });
-}
 
 export type PinDialogProps =
   | { kind: 'create'; merchantId: string; onClose: () => void; onDone: () => void }
-  | { kind: 'pin'; vendorId: string; onClose: () => void; onDone: () => void };
+  | { kind: 'pin'; vendorId: string; vendorName: string; onClose: () => void; onDone: () => void };
+
+interface Secret {
+  name: string;
+  pin: string | null;
+  code: string | null;
+  expiresAt: string | null;
+}
+
+interface Answer {
+  display_name?: string;
+  pin?: string;
+  activation_code?: string;
+  activation_expires_at?: string;
+}
 
 export function PinDialog(props: PinDialogProps) {
   const t = useT(VENDOR_MESSAGES);
@@ -43,55 +48,51 @@ export function PinDialog(props: PinDialogProps) {
   const qc = useQueryClient();
   const creating = props.kind === 'create';
   const [name, setName] = useState('');
-  const [pin, setPin] = useState('');
-  const [reenter, setReenter] = useState(false);
+  const [secret, setSecret] = useState<Secret | null>(null);
   const nameRef = useRef(name);
   nameRef.current = name;
-  const pinRef = useRef(pin);
-  pinRef.current = pin;
-  const sent = useRef(false);
   const propsRef = useRef(props);
   propsRef.current = props;
 
   const { state, submit, reauthenticate } = useWrite(
-    async (idempotencyKey: string): Promise<unknown> => {
+    async (idempotencyKey: string): Promise<Answer | undefined> => {
       const p = propsRef.current;
-      const secret = pinRef.current;
-      const label = nameRef.current.trim();
-      if (p.kind === 'create' && (label.length < 1 || label.length > 80)) {
-        throw localFailure('/display_name');
+      if (p.kind === 'create') {
+        const label = nameRef.current.trim();
+        if (label.length < 1 || label.length > 80) {
+          throw new ApiFailure({
+            status: 400,
+            code: 'VALIDATION_FAILED',
+            reason: LOCAL,
+            fieldErrors: [{ pointer: '/display_name', message: '' }],
+          });
+        }
+        return bffPost<Answer>(
+          'createVendor',
+          { merchant_id: p.merchantId },
+          { display_name: label },
+          { idempotencyKey },
+        );
       }
-      if (!PIN_RE.test(secret)) {
-        // Pas d'envoi ; si le champ est vide parce qu'il vient d'être vidé, on le dit.
-        if (secret === '' && sent.current) setReenter(true);
-        throw localFailure('/pin');
-      }
-      setReenter(false);
-      try {
-        return p.kind === 'create'
-          ? await bffPost(
-              'createVendor',
-              { merchant_id: p.merchantId },
-              { display_name: label, pin: secret },
-              { idempotencyKey },
-            )
-          : await bffPost(
-              'setVendorPin',
-              { vendor_id: p.vendorId },
-              { pin: secret },
-              { idempotencyKey },
-            );
-      } finally {
-        // Quelle que soit la réponse, le secret quitte l'état.
-        sent.current = true;
-        pinRef.current = '';
-        setPin('');
-      }
+      return bffPost<Answer>('setVendorPin', { vendor_id: p.vendorId }, undefined, {
+        idempotencyKey,
+      });
     },
     {
-      onSuccess: () => {
+      onSuccess: (answer) => {
+        // Rechargement de la liste seulement : la réponse (secret) n'entre jamais dans le cache.
         void qc.invalidateQueries({ queryKey: ['listVendors'] });
-        propsRef.current.onDone();
+        const p = propsRef.current;
+        if (answer?.pin || answer?.activation_code) {
+          setSecret({
+            name: answer.display_name ?? (p.kind === 'pin' ? p.vendorName : nameRef.current.trim()),
+            pin: answer.pin ?? null,
+            code: answer.activation_code ?? null,
+            expiresAt: answer.activation_expires_at ?? null,
+          });
+        } else {
+          p.onDone();
+        }
       },
     },
   );
@@ -99,15 +100,22 @@ export function PinDialog(props: PinDialogProps) {
   const { onClose } = props;
 
   const root = useRef<HTMLDivElement>(null);
-  useModalFocus(root, onClose, !pending);
+  useModalFocus(root, onClose, !pending && !secret);
 
-  const hasPointer = (pointer: string): boolean =>
-    failure?.fieldErrors.some((e) => e.pointer === pointer) ?? false;
-  const nameBad = hasPointer('/display_name');
-  const pinBad = hasPointer('/pin') || hasPointer('/pin/0');
-  // Jamais le texte du serveur pour le PIN : message de l'écran seulement.
-  const pinMessage = pinBad ? (reenter ? t('pin.reenter') : t('pin.invalid')) : '';
-  const showBanner = failure !== null && !needsReauth && !nameBad && !pinBad;
+  if (secret) {
+    return (
+      <SecretView
+        secret={secret}
+        onDone={() => {
+          setSecret(null);
+          propsRef.current.onDone();
+        }}
+      />
+    );
+  }
+
+  const nameBad = failure?.fieldErrors.some((e) => e.pointer === '/display_name') ?? false;
+  const showBanner = failure !== null && !needsReauth && !nameBad;
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
     if (!pending) void submit();
@@ -129,7 +137,9 @@ export function PinDialog(props: PinDialogProps) {
         <h2 id={`${id}-title`} className="mb-2 text-[17px] font-semibold">
           {creating ? t('create.title') : t('pin.title')}
         </h2>
-        <p className="mb-4 text-sm text-ink2">{t('pin.help')}</p>
+        <p className="mb-4 text-sm text-ink2">
+          {creating ? t('create.help') : t('pin.help', { name: props.vendorName })}
+        </p>
         {creating ? (
           <>
             <Label htmlFor={`${id}-name`}>{t('create.name')}</Label>
@@ -146,24 +156,6 @@ export function PinDialog(props: PinDialogProps) {
             </div>
           </>
         ) : null}
-        <Label htmlFor={`${id}-pin`}>{t('pin.label')}</Label>
-        <Input
-          id={`${id}-pin`}
-          type="password"
-          autoComplete="new-password"
-          inputMode="numeric"
-          maxLength={6}
-          value={pin}
-          disabled={pending}
-          aria-invalid={pinBad}
-          onChange={(e) => {
-            setReenter(false);
-            setPin(e.target.value.replace(/\D/g, ''));
-          }}
-        />
-        <div role={pinBad ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">
-          {pinMessage}
-        </div>
         {needsReauth ? (
           <div className="mt-3">
             <ReauthPrompt onReauthenticate={reauthenticate} />
@@ -171,7 +163,7 @@ export function PinDialog(props: PinDialogProps) {
         ) : null}
         {showBanner ? (
           <Banner tone="danger" className="mt-3">
-            {messageForFailure(failure, tc)}
+            {failure.status === 409 ? t('secret.used') : messageForFailure(failure, tc)}
           </Banner>
         ) : null}
         <div className="mt-5 flex justify-end gap-2">
@@ -183,6 +175,75 @@ export function PinDialog(props: PinDialogProps) {
           </Button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function SecretView({ secret, onDone }: { secret: Secret; onDone: () => void }) {
+  const t = useT(VENDOR_MESSAGES);
+  const locale = useLocale();
+  const id = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  const [copy, setCopy] = useState<'idle' | 'ok' | 'failed'>('idle');
+  // Pas d'Échap : fermer sans l'avoir transmis perdrait le secret (il ne sera plus affiché).
+  useModalFocus(ref, onDone, false);
+  const value = secret.pin ?? secret.code ?? '';
+  const copyValue = (): void => {
+    const write = navigator.clipboard?.writeText(value);
+    if (!write) return setCopy('failed');
+    write.then(
+      () => setCopy('ok'),
+      () => setCopy('failed'),
+    );
+  };
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`${id}-title`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
+    >
+      <div className="w-full max-w-[520px] rounded-r2 bg-surface p-6">
+        <h2 id={`${id}-title`} className="mb-2 text-[17px] font-semibold">
+          {t('secret.title', { name: secret.name })}
+        </h2>
+        <Banner tone="warn" className="mb-4">
+          {t('secret.once')}
+        </Banner>
+        <p className="text-sm text-ink2">
+          {secret.pin !== null ? t('secret.pin') : t('secret.code')}
+        </p>
+        <p
+          className="my-2 select-all text-center font-mono text-3xl font-semibold tracking-[0.3em]"
+          data-testid="vendor-secret"
+        >
+          {value}
+        </p>
+        {secret.expiresAt ? (
+          <p className="text-sm text-ink2">
+            {t('secret.expires', { date: formatDateTime(secret.expiresAt, undefined, locale) })}
+          </p>
+        ) : null}
+        {copy === 'ok' ? (
+          <p role="status" className="mt-2 text-sm text-green">
+            {t('secret.copied')}
+          </p>
+        ) : null}
+        {copy === 'failed' ? (
+          <p role="alert" className="mt-2 text-sm text-red">
+            {t('secret.copyFailed')}
+          </p>
+        ) : null}
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={copyValue}>
+            {t('secret.copy')}
+          </Button>
+          <Button type="button" onClick={onDone}>
+            {t('secret.done')}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

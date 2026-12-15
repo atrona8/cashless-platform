@@ -111,5 +111,14 @@
   "error.outOfRange": "Valor fuera de los límites admitidos.",
   "amount.unit": "importe en unidades menores de la moneda de cada evento",
   "amount.help": "Entero en unidades menores, sin decimales introducidos. Ejemplo: 100000 = 100 000 XOF (0 decimales) o 1000,00 EUR (2 decimales).",
-  "ref.inherited.unknown": "Valor heredado desconocido"
+  "ref.inherited.unknown": "Valor heredado desconocido",
+  "setting.vendor_pin_mode.label": "PIN de los vendedores",
+  "setting.vendor_pin_mode.help": "El servidor genera el PIN, o el vendedor lo elige con un código de activación.",
+  "enum.vendor_pin_mode.GENERATED": "Generado por el servidor",
+  "enum.vendor_pin_mode.SELF_CHOSEN": "Elegido por el vendedor",
+  "setting.cashier_access_method.label": "Acceso de los cajeros",
+  "setting.cashier_access_method.help": "Cómo recibe el cajero su código de activación.",
+  "enum.cashier_access_method.IN_PERSON": "Entregado en persona",
+  "enum.cashier_access_method.SMS": "Por SMS",
+  "enum.cashier_access_method.EMAIL": "Por correo electrónico"
 }

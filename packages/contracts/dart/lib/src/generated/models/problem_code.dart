@@ -160,6 +160,12 @@ import 'package:json_annotation/json_annotation.dart';
 /// - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
 /// - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message.
 ///   neutre, le titulaire n'est jamais révélé.
+/// - `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,.
+///   désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).
+/// - `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur.
+///   (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).
+/// - `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de.
+///   l'appelant ; ces rôles ne sont pas listés (mission E).
 ///
 @JsonEnum()
 enum ProblemCode {
@@ -374,7 +380,13 @@ enum ProblemCode {
   @JsonValue('PROFILE_PHOTO_INVALID')
   profilePhotoInvalid('PROFILE_PHOTO_INVALID'),
   @JsonValue('PHONE_UNAVAILABLE')
-  phoneUnavailable('PHONE_UNAVAILABLE');
+  phoneUnavailable('PHONE_UNAVAILABLE'),
+  @JsonValue('STAFF_PIN_INVALID')
+  staffPinInvalid('STAFF_PIN_INVALID'),
+  @JsonValue('ACTIVATION_CODE_INVALID')
+  activationCodeInvalid('ACTIVATION_CODE_INVALID'),
+  @JsonValue('USER_HAS_OTHER_MANAGERS')
+  userHasOtherManagers('USER_HAS_OTHER_MANAGERS');
 
   const ProblemCode(this.json);
 

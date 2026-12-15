@@ -37,6 +37,10 @@ export const KNOWN_KEYS = [
   // WP22 : émetteur et audience attendus des jetons de personne au guichet (échec fermé si absents).
   'GATEWAY_IDENTITY_ISSUER',
   'GATEWAY_IDENTITY_AUDIENCE',
+  // Mission E (WP11, E14) : émetteur et JWKS du royaume `cashless-terminal`, seul royaume dont le jeton
+  // de session du personnel (`X-Staff-Authorization`) est accepté.
+  'GATEWAY_TERMINAL_IDENTITY_ISSUER',
+  'GATEWAY_TERMINAL_IDENTITY_JWKS_URL',
   'GATEWAY_ADMIN_PORT',
   'EDGE_CA',
   // Fichier de clés du faux du port matériel (développement et test seulement, refusé en production).
@@ -82,6 +86,13 @@ export interface GatewayConfig {
    * `aud` attendu des jetons de personne (WP22) ; absent : aucun jeton de personne n'est accepté.
    */
   identityAudience: string | null;
+  /**
+   * `iss` du royaume `cashless-terminal` (E14) : le SEUL émetteur accepté pour `X-Staff-Authorization`.
+   * Absent : aucun jeton de personne n'est accepté (échec fermé). Jamais déduit de `identityIssuer`.
+   */
+  terminalIdentityIssuer: string | null;
+  /** JWKS du royaume `cashless-terminal` ; https obligatoire en production (startup-guard). */
+  terminalIdentityJwksUrl: string | null;
   /** Port de l'écouteur d'administration local (boucle locale seule, WP17). */
   adminPort: number;
   /** `fake` : faux de l'autorité de certification, hors production seulement. */
@@ -238,6 +249,8 @@ export function loadConfig(env: Env = process.env): GatewayConfig {
     identityVerifier: text(env, 'GATEWAY_IDENTITY_VERIFIER'),
     identityIssuer: text(env, 'GATEWAY_IDENTITY_ISSUER'),
     identityAudience: text(env, 'GATEWAY_IDENTITY_AUDIENCE'),
+    terminalIdentityIssuer: text(env, 'GATEWAY_TERMINAL_IDENTITY_ISSUER'),
+    terminalIdentityJwksUrl: text(env, 'GATEWAY_TERMINAL_IDENTITY_JWKS_URL'),
     adminPort: port(env, 'GATEWAY_ADMIN_PORT', production, 8444),
     edgeCa: text(env, 'EDGE_CA'),
     devKeyFile: text(env, 'GATEWAY_DEV_KEY_FILE'),

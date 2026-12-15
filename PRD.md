@@ -356,7 +356,13 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Connexion du personnel (mission E, plan du 13/12/2026) : PIN des caissiers et superviseurs dans un royaume Keycloak
   dédié aux terminaux (ADR-360), session du caissier liée au terminal en base (ADR-361), jeton d'approbation lié à
   l'action en base (ADR-362) ; portée `EVENT` imposée par l'API (ADR-358) ; compte de service élargi au personnel
-  (ADR-359). Écarts consignés OP-N331 à OP-N335. `OFFLINE_LIMITS_CHANGE` et les réglages `enrollment_*` : mission G.
+  (ADR-359). Écarts consignés OP-N331 à OP-N336 (plan) puis OP-N337 à OP-N344 (ADR-363 à ADR-371, décidés
+  pendant l'implémentation : déblocage d'un vendeur par tout `SUPERVISOR` de l'organisateur, fonctions `staff_mirror_*` et
+  `staff_login_state`, code du caissier en personne seulement, déblocage depuis un terminal sans session, mode du PIN
+  d'un vendeur). Réductions de droits de l'`OPERATOR_ADMIN` : renforcement, ADR-370, sans OP. Réactivation par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN` : OP-N344, ADR-371. Contrainte `MERCHANT ⇒ parent_id` posée (`0131`, ADR-372, renforcement). Preuves de clôture (WP14,
+  15/12/2026) : matrice SC-001 (`staff-rights-matrix.spec.ts`), parcours (`staff-login-journey.spec.ts`), zéro secret
+  (`staff-secrets.spec.ts`), réauthentification (`staff-reauth.spec.ts`), consignation (`consignation-e.spec.ts`).
+  `OFFLINE_LIMITS_CHANGE` et les réglages `enrollment_*` : mission G.
 - Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)

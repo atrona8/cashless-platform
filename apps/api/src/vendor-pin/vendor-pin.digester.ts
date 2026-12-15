@@ -48,7 +48,10 @@ export class VendorPinDigester {
    * calcul argon2, y compris sans empreinte ou avec un PIN hors motif.
    */
   async verify(pinHash: string | null, pin: string): Promise<boolean> {
-    const digest = pinHash ?? (await this.dummyHash());
+    // Vendeur sans PIN : `begin_vendor_pin_check` rend une empreinte factice de la base (sel de 16 octets, lane c
+    // b5ce7d497) que `argon2.verify` calcule comme une vraie : même durée, jamais égale à un PIN.
+    const unusable = pinHash === null;
+    const digest = pinHash === null ? await this.dummyHash() : pinHash;
     const candidate = typeof pin === 'string' ? pin : '';
     let matches: boolean;
     try {
@@ -56,7 +59,7 @@ export class VendorPinDigester {
     } catch (error) {
       throw new VendorPinHashError('verify', error);
     }
-    return pinHash !== null && PIN_PATTERN.test(candidate) && matches;
+    return !unusable && PIN_PATTERN.test(candidate) && matches;
   }
 
   /** Calcule l'empreinte factice (appelé au démarrage par le module) ; idempotent. */

@@ -67,7 +67,9 @@ SELECT is((SELECT array_agg(p.oid::regprocedure::text ORDER BY p.oid::regprocedu
                                  AND e.deptype = 'e')
               AND p.pronamespace::regnamespace::text NOT LIKE 'pg\_temp%'
               AND has_function_privilege('cashless_pin', p.oid, 'EXECUTE')),
-  ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)'],
+  ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)',
+        -- mission E, WP03 : activation et changement de PIN du vendeur (colonne P, interfaces.md §3)
+        'vendor_activate(uuid,uuid,text)', 'vendor_change_pin(uuid,text)'],
   'OP-N157 : EXECUTE de cashless_pin : begin_vendor_pin_check et open_vendor_session seulement');
 SELECT is((SELECT array_agg(n.nspname::text || ':' || p ORDER BY n.nspname, p) FROM pg_namespace n
             CROSS JOIN unnest(ARRAY['USAGE','CREATE']) p

@@ -28,8 +28,23 @@ function setup() {
       expiresAt: new Date(Date.now() + 60_000),
     })),
     verifyApproval: jest.fn(),
+    verifyStaffSession: jest.fn(async (token: string) => ({
+      issuer: 'https://terminal-idp.test/realms/cashless-terminal',
+      subject: `staff-${token}`,
+      tokenId: `jti-${token}`,
+      expiresAt: new Date(Date.now() + 60_000),
+    })),
   };
-  const tx = { identify: jest.fn(async () => PERSON) };
+  const staffQuery = jest.fn(async (sql: string) =>
+    sql.includes('identify_staff_mirror')
+      ? { rows: [PERSON] }
+      : { rows: [{ user_id: PERSON.user_id }] },
+  );
+  const tx = {
+    identify: jest.fn(async () => PERSON),
+    withoutTenant: jest.fn(async (fn: (c: unknown) => unknown) => fn({ query: staffQuery })),
+    run: jest.fn(async (_op: string, fn: (c: unknown) => unknown) => fn({ query: staffQuery })),
+  };
   const guard = new AuthenticationGuard(
     new Reflector(),
     verifier as unknown as IdentityVerifier,
@@ -100,19 +115,51 @@ describe('AuthenticationGuard : X-Staff-Authorization hors des routes de guichet
     expect(await run('public', {}).result).toBe(true);
   });
 
-  it('route de guichet : le jeton de la personne est lu dans X-Staff-Authorization seulement', async () => {
-    const { verifier, run } = setup();
+  it('route de guichet : jeton de SESSION du royaume des terminaux, lu dans X-Staff-Authorization seulement', async () => {
+    const { verifier, tx, run } = setup();
     const ok = run('staff', {
       Authorization: 'Bearer jeton-appareil',
       'X-Staff-Authorization': 'Bearer guichet',
     });
     expect(await ok.result).toBe(true);
-    expect(verifier.verifyAccess).toHaveBeenCalledTimes(1);
-    expect(verifier.verifyAccess).toHaveBeenCalledWith('guichet');
+    // Jamais le vérifieur du royaume `cashless` pour cet en-tête (E10).
+    expect(verifier.verifyAccess).not.toHaveBeenCalled();
+    expect(verifier.verifyStaffSession).toHaveBeenCalledWith('guichet');
+    expect(tx.identify).not.toHaveBeenCalled();
     // Sans X-Staff-Authorization, le jeton d'Authorization n'est jamais pris pour celui de la personne.
     expect(await refused(run('staff', { Authorization: 'Bearer personne' }).result)).toBe(
       'UNAUTHENTICATED',
     );
-    expect(verifier.verifyAccess).toHaveBeenCalledTimes(1);
+    expect(verifier.verifyStaffSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('route de guichet : principal posé SEULEMENT après la liaison au terminal (fermé sans terminal prouvé)', async () => {
+    const { run } = setup();
+    const staff = run('staff', { 'X-Staff-Authorization': 'Bearer guichet' });
+    expect(await staff.result).toBe(true);
+    // Terminal pas encore prouvé : aucune personne, `DeviceGuard` doit appeler la liaison.
+    expect(staff.req.principal).toBeUndefined();
+    const binding = staff.req.staffSessionBinding as (d: unknown) => Promise<void>;
+    await binding({ deviceId: 'd1', operatorId: PERSON.operator_id });
+    expect(staff.req.principal).toMatchObject({ userId: PERSON.user_id });
+  });
+
+  it("liaison : session d'un autre terminal ou prestataire différent : 401, aucune personne", async () => {
+    const { tx, run } = setup();
+    const staff = run('staff', { 'X-Staff-Authorization': 'Bearer guichet' });
+    await staff.result;
+    const binding = staff.req.staffSessionBinding as (d: unknown) => Promise<void>;
+    // Prestataire du terminal différent de celui de la personne.
+    await expect(binding({ deviceId: 'd1', operatorId: 'autre' })).rejects.toBeInstanceOf(
+      ProblemException,
+    );
+    // `staff_session_check` ne rend personne (session d'un autre terminal, révoquée, expirée).
+    tx.run.mockImplementationOnce(async (_op: string, fn: (c: unknown) => unknown) =>
+      fn({ query: async () => ({ rows: [{ user_id: null }] }) }),
+    );
+    await expect(
+      binding({ deviceId: 'd2', operatorId: PERSON.operator_id }),
+    ).rejects.toBeInstanceOf(ProblemException);
+    expect(staff.req.principal).toBeUndefined();
   });
 });

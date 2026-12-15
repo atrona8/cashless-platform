@@ -31,5 +31,16 @@
   "action.OPERATOR_SMS_TEST_SENT": "Prova dell'account SMS inviata",
   "action.CASHIER_ACCESS_CODE_ISSUED": "Codice di attivazione di un cassiere emesso",
   "action.PROFILE_VIEWED": "Profilo consultato",
-  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata"
+  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata",
+  "action.USER_ENABLED": "Persona riattivata",
+  "action.CASHIER_ACTIVATED": "Cassiere attivato",
+  "action.CASHIER_CODE_FAILED": "Codice di attivazione cassiere errato",
+  "action.STAFF_SESSION_OPENED": "Sessione del personale aperta",
+  "action.STAFF_PIN_FAILED": "PIN del personale errato",
+  "action.STAFF_LOCKED": "Personale bloccato dopo PIN errati",
+  "action.CASHIER_UNLOCKED": "Cassiere sbloccato",
+  "action.VENDOR_ACTIVATED": "Venditore attivato",
+  "action.VENDOR_PIN_CHANGED": "PIN del venditore modificato",
+  "action.VENDOR_UNLOCKED": "Venditore sbloccato",
+  "action.APPROVAL_TOKEN_ISSUED": "Token di approvazione emesso"
 }

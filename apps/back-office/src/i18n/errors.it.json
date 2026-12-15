@@ -110,5 +110,8 @@
   "errors.SMS_ACCOUNT_NOT_TESTED": "L'account SMS non è stato testato con successo: invii prima un SMS di prova.",
   "errors.PROFILE_BIRTH_DATE_INVALID": "Data di nascita non valida.",
   "errors.PROFILE_PHOTO_INVALID": "Foto non valida (JPEG o PNG, massimo 2 MiB).",
-  "errors.PHONE_UNAVAILABLE": "Questo numero non può essere utilizzato."
+  "errors.PHONE_UNAVAILABLE": "Questo numero non può essere utilizzato.",
+  "errors.USER_HAS_OTHER_MANAGERS": "Non gestisce tutti i ruoli di questa persona: un altro gestore deve disattivare l'account.",
+  "errors.STAFF_PIN_INVALID": "Questo PIN non è valido.",
+  "errors.ACTIVATION_CODE_INVALID": "Questo codice di attivazione non è valido."
 }

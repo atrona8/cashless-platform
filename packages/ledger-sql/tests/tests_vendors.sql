@@ -30,10 +30,13 @@ INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('31a002'), 'OPERATOR', 'Prestataire B', 'CI');
 INSERT INTO party (id, kind, operator_id, legal_name) VALUES
  (pg_temp.id('31b001'), 'ORGANIZER', pg_temp.id('31a001'), 'Organisateur A'),
- (pg_temp.id('31b011'), 'ORGANIZER', pg_temp.id('31a002'), 'Organisateur B'),
- (pg_temp.id('31b101'), 'MERCHANT', pg_temp.id('31a001'), 'Commerçant M1'),
- (pg_temp.id('31b102'), 'MERCHANT', pg_temp.id('31a001'), 'Commerçant M2'),
- (pg_temp.id('31b111'), 'MERCHANT', pg_temp.id('31a002'), 'Commerçant MB');
+ (pg_temp.id('31b011'), 'ORGANIZER', pg_temp.id('31a002'), 'Organisateur B');
+-- Mission E : M1 et M2 sont des commerçants internes de l'organisateur A (parent_id).
+INSERT INTO party (id, kind, operator_id, parent_id, legal_name) VALUES
+ (pg_temp.id('31b101'), 'MERCHANT', pg_temp.id('31a001'), pg_temp.id('31b001'), 'Commerçant M1'),
+ (pg_temp.id('31b102'), 'MERCHANT', pg_temp.id('31a001'), pg_temp.id('31b001'), 'Commerçant M2');
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('31b111'), 'MERCHANT', pg_temp.id('31a002'), 'Commerçant MB', pg_temp.id('31b011'));
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('31c001'), 'SN', 310031, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
@@ -60,9 +63,10 @@ INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
 SELECT pg_temp.id(u), pg_temp.id(o), 'https://idp.test', 's0031' || u, u || '@test',
        'Personne ' || u
   FROM (VALUES ('31e001', '31a001'), ('31e002', '31a001'), ('31e003', '31a001'),
-               ('31e004', '31a001'), ('31e011', '31a002'), ('31e012', '31a002')) AS v(u, o);
+               ('31e004', '31a001'), ('31e005', '31a001'), ('31e011', '31a002'), ('31e012', '31a002')) AS v(u, o);
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by) VALUES
  (pg_temp.id('31e001'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('31a001'), NULL),
+ (pg_temp.id('31e005'), 'ORGANIZER_ADMIN', 'ORGANIZER', pg_temp.id('31b001'), NULL),
  (pg_temp.id('31e002'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('31b101'), NULL),
  (pg_temp.id('31e003'), 'MERCHANT_ADMIN', 'MERCHANT', pg_temp.id('31b102'), NULL),
  (pg_temp.id('31e011'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('31a002'), NULL),
@@ -174,8 +178,8 @@ SELECT ok((SELECT NOT coalesce(reloptions @> ARRAY['security_invoker=true'], fal
   'vendor_public : exécutée avec les droits du propriétaire (pas security_invoker)');
 SELECT is((SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
             WHERE attrelid = 'vendor_public'::regclass AND attnum > 0 AND NOT attisdropped),
-  ARRAY['id', 'operator_id', 'merchant_id', 'display_name', 'status', 'locked'],
-  'vendor_public : ni pin_hash, ni failed_attempts, ni locked_at');
+  ARRAY['id', 'operator_id', 'merchant_id', 'display_name', 'status', 'locked', 'pin_set'],
+  'vendor_public : ni pin_hash, ni failed_attempts, ni locked_at (pin_set : booléen, mission E)');
 SELECT ok(EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'vendor_session_open_per_device'
                      AND indexdef LIKE '%UNIQUE%' AND indexdef LIKE '%closed_at IS NULL%'),
   'index unique partiel : une session ouverte par terminal');
@@ -189,8 +193,11 @@ SELECT is((SELECT display_name || '|' || status || '|' || failed_attempts || '|'
              FROM vendor WHERE id = pg_temp.v('Awa')),
   'Awa|ACTIVE|0|true|' || pg_temp.id('31e002'),
   'create_vendor : nom sans blancs de bord, ACTIVE, compteur 0, non bloqué, auteur');
-SELECT isnt(create_vendor(pg_temp.id('31b101'), 'Binta', pg_temp.ph('binta'), pg_temp.id('31e001')),
-  NULL, 'create_vendor : OPERATOR_ADMIN du prestataire');
+SELECT isnt(create_vendor(pg_temp.id('31b101'), 'Binta', pg_temp.ph('binta'), pg_temp.id('31e005')),
+  NULL, 'create_vendor : ORGANIZER_ADMIN parent d''un commerçant interne');
+SELECT throws_ok($$SELECT create_vendor(pg_temp.id('31b101'), 'X', pg_temp.ph('x'),
+  pg_temp.id('31e001'))$$,
+  'P0002', NULL, 'create_vendor : OPERATOR_ADMIN refusé (mission E) -> P0002');
 SELECT isnt(create_vendor(pg_temp.id('31b102'), 'Coumba', pg_temp.ph('coumba'),
   pg_temp.id('31e003')),
   NULL, 'create_vendor : MERCHANT_ADMIN de M2 pour M2');
@@ -589,9 +596,9 @@ SELECT is(pg_temp.rows(pg_temp.v('Lock'), '31aa01'), 1,
 -- changement (vérifié par l'API contre l'ancienne empreinte) n'ouvre plus rien.
 INSERT INTO t_chk VALUES ('awa2', pg_temp.login('Awa', '31aa02'));
 INSERT INTO t_chk VALUES ('awa_old', pg_temp.chk('Awa', '31aa01'));
-SELECT set_vendor_pin(pg_temp.v('Awa'), pg_temp.ph('awa2'), pg_temp.id('31e001'));
+SELECT set_vendor_pin(pg_temp.v('Awa'), pg_temp.ph('awa2'), pg_temp.id('31e005'));
 SELECT is(pg_temp.reason((SELECT id FROM t_chk WHERE name = 'awa2')), 'PIN_CHANGED',
-  'set_vendor_pin : sessions ouvertes du vendeur fermées (PIN_CHANGED), auteur OPERATOR_ADMIN');
+  'set_vendor_pin : sessions ouvertes du vendeur fermées (PIN_CHANGED), auteur ORGANIZER_ADMIN');
 SELECT throws_ok($$SELECT * FROM open_vendor_session((SELECT id FROM t_chk WHERE name = 'awa_old'),
   pg_temp.id('31aa01'))$$,
   'CL033', 'Ouverture de session refusée',

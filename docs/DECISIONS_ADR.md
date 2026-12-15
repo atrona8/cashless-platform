@@ -332,6 +332,16 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-360 | Mission E : PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct | Acceptée, 13 décembre 2026 ; écart consigné : OP-N333 |
 | ADR-361 | Mission E : jeton du caissier lié au terminal en base, et non par certificat (RFC 8705) | Acceptée, 13 décembre 2026 ; écart consigné : OP-N334 |
 | ADR-362 | Mission E : jeton d'approbation signé par Keycloak, liaison à l'action tenue en base | Acceptée, 13 décembre 2026 ; écart consigné : OP-N335 |
+| ADR-363 | Mission E : déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur | Acceptée, 14 décembre 2026 ; écart consigné : OP-N337 |
+| ADR-364 | Mission E : `staff_mirror_mark_synced` ajoutée hors de la liste fermée E12 | Acceptée, 14 décembre 2026 ; consignée : OP-N338 |
+| ADR-365 | Mission E : lecture du sujet Keycloak du miroir par l'API (`staff_mirror_subject`) | Acceptée, 14 décembre 2026 ; consignée : OP-N339 |
+| ADR-366 | Mission E : code d'accès du caissier remis en personne seulement ; SMS et e-mail refusés en `409` | Acceptée, 14 décembre 2026 ; consignée : OP-N340 |
+| ADR-367 | Mission E : déblocage depuis un terminal sans session (`unlockVendor`, `unlockCashier`) | Acceptée, 14 décembre 2026 ; consignée : OP-N341 |
+| ADR-368 | Mission E : mode du PIN d'un vendeur quand son commerçant a plusieurs participations | Acceptée, 14 décembre 2026 ; consignée : OP-N342 |
+| ADR-369 | Mission E : état de connexion du personnel lisible par l'API (`staff_login_state`) | Acceptée, 14 décembre 2026 ; consignée : OP-N343 |
+| ADR-370 | Mission E : réductions de droits (renforcements) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, commerçants et vendeurs | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
+| ADR-371 | Mission E : réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN` | Acceptée, 15 décembre 2026 ; écart consigné : OP-N344 |
+| ADR-372 | Mission E : contrainte `MERCHANT => parent_id` posée (migration `0131`) | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -6846,6 +6856,11 @@ Décision du porteur : 10/12/2026 ADR-341.
   de service, `cashless-terminal-admin`, au secret distinct, borné à une liste fermée testée (créer, activer et
   désactiver, poser le PIN à l'activation seulement, retirer le PIN, lire et lever le blocage de force brute) ; faux
   refusé en production. Risque propre : avec ce secret, poser un PIN connu puis ouvrir une session au nom d'un caissier.
+- **Extension (porteur, 13/12/2026, WP06, `DM-01M9RMJG31W4Y0GK06YK2D8HX7`).** Pour retirer le PIN, Keycloak exige
+  l'identifiant de l'authentifiant : `cashless-terminal-admin` lit `GET users/<id>/credentials` (métadonnées, aucun
+  secret), pour cette seule cible, puis le supprime. La liste fermée gagne cette lecture ; `terminal-admin-bounds.spec.ts`
+  la borne à ce chemin. Constaté au même lot : le rôle `manage-users` du compte vaut pour tout le royaume
+  `cashless-terminal` (qui ne contient que les comptes miroirs du personnel) ; la borne est la liste fermée de l'API.
 - **Report.** `POINTS_OUVERTS.md` (OP-N332), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
 
 ## ADR-360 — Mission E : PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct
@@ -6883,3 +6898,155 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Options écartées.** SPI Java maison dans Keycloak ; processus signeur séparé.
 - **Levée.** Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité.
 - **Report.** `POINTS_OUVERTS.md` (OP-N335), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-363 — Mission E : déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (relecture 1 de WP03) ; écart de sécurité consigné : OP-N337.
+- **Contexte.** `interfaces.md` §1.1 donne `unlockVendor` au « `SUPERVISOR` de l'événement du vendeur ». La base n'a
+  aucun lien vendeur → événement : seulement vendeur → commerçant → organisateur parent (`party.parent_id`).
+- **Décision.** `vendor_unlock` accepte un `SUPERVISOR` actif, portée `EVENT`, d'un événement non clos de
+  l'organisateur parent du commerçant du vendeur, du même prestataire, jamais la personne du vendeur ; revérifié en
+  base. `staff_unlock` accepte un `SUPERVISOR` actif de l'événement d'un rôle `CASHIER` actif de la cible.
+- **Risque.** Un superviseur d'un événement peut débloquer un vendeur qui travaille sur un autre événement du même
+  organisateur (débloquer ne change pas le PIN ; chaque déblocage est audité).
+- **Option écartée.** Restreindre aux vendeurs ayant une session ou un essai sur un terminal de l'événement.
+- **Bornes et tests.** pgTAP : `SUPERVISOR` d'un autre organisateur, d'un autre prestataire, d'un événement clos, ou
+  personne bloquée elle-même → refus.
+- **Levée.** Mission à fixer par le porteur ; condition : lien commerçant → événement en base.
+- **Report.** `POINTS_OUVERTS.md` (OP-N337), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-364 — Mission E : `staff_mirror_mark_synced` ajoutée hors de la liste fermée E12
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (relecture 1 de WP03) ; consignée : OP-N338.
+- **Contexte.** Le rapprochement des miroirs Keycloak doit noter l'état réellement appliqué ; `interfaces.md` E12 ne
+  prévoyait pas de fonction pour cela.
+- **Décision.** `staff_mirror_mark_synced` (DEFINER) ne pose que `synced_enabled` et `synced_at` ; EXECUTE à
+  `cashless_maint` seul, sans contrôle de prestataire, comme `staff_mirror_reconcile`.
+- **Risque.** Droit ajouté ; un compte `cashless_maint` compromis peut faire croire un miroir synchronisé.
+- **Bornes et tests.** `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
+- **Levée.** Aucune prévue (fonction de maintenance).
+- **Report.** `POINTS_OUVERTS.md` (OP-N338), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-365 — Mission E : lecture du sujet Keycloak du miroir par l'API (`staff_mirror_subject`)
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (blocage de WP07) ; consignée : OP-N339.
+- **Contexte.** `TerminalIdentity.setPin`, `clearPin` et `setEnabled` prennent le sujet Keycloak ; aucune fonction de
+  `interfaces.md` §3 (liste fermée E12) ne le rendait à l'API, et `staff_mirror_account` n'a aucun droit direct.
+- **Décision.** `staff_mirror_subject(p_user) → text` (DEFINER, `search_path` figé), EXECUTE à `cashless_app` seul,
+  ajoutée dans `0129` ; rend `NULL` hors prestataire de la session ou sans miroir (aucun oracle). Qui peut agir sur la
+  personne reste décidé par l'API. `staff_mirror_reconcile` rend aussi `kc_subject` (processus de maintenance).
+- **Risque.** Droit de lecture ajouté ; un identifiant interne du royaume, sans secret, lisible par l'API.
+- **Option écartée.** Recherche du compte par nom chez Keycloak (`GET users?username=`), qui élargirait le compte de
+  service `cashless-terminal-admin`.
+- **Bornes et tests.** pgTAP `tests_staff_login.sql` (autre prestataire, sans session, inconnu → `NULL`) ;
+  `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N339), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-366 — Mission E : code d'accès du caissier remis en personne seulement ; SMS et e-mail refusés en `409`
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (blocage de WP07) ; consignée : OP-N340.
+- **Contexte.** `interfaces.md` §1.2 : `SMS` ou `EMAIL`, code « envoyé, non rendu ». Le contrat `CashierAccessCode` exige
+  `code` dans la réponse, `cashless_app` n'a pas accès au compte SMS du prestataire et l'envoi passe par le worker
+  `notifier`.
+- **Décision.** `resendCashierAccess` (et l'émission du code) ne fonctionne que pour `cashier_access_method = IN_PERSON` ;
+  `SMS` ou `EMAIL` rendent `409 CONFLICT_STATE` **avant** toute émission ou retrait de PIN.
+- **Risque.** Aucun affaiblissement : fonction en moins (envoi à distance du code).
+- **Bornes et tests.** Jest : `SMS` et `EMAIL` → `409`, aucun code émis, PIN intact.
+- **Levée.** Mission à fixer par le porteur (WP14 ou mission W) ; condition : `code` facultatif au contrat et file de
+  notification lue par le worker `notifier`.
+- **Report.** `POINTS_OUVERTS.md` (OP-N340), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-367 — Mission E : déblocage depuis un terminal sans session (`unlockVendor`, `unlockCashier`)
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (fin de WP09) ; écart de sécurité consigné : OP-N341.
+- **Contexte.** La consommation commune des jetons d'approbation (`approval_token_use`, 0033) exige qu'un appelant
+  terminal présente une session de vendeur ouverte sur ce terminal. Le vendeur bloqué n'en a pas et un `SUPERVISOR`
+  n'ouvre pas de session de terminal (`createStaffSession` réservé au `CASHIER`) : le déblocage par terminal exigeait
+  qu'un autre vendeur soit connecté.
+- **Décision.** Pour `unlockVendor` et `unlockCashier` **seulement**, l'appelant terminal est accepté sans session
+  (terminal seul). Ce qui reste : jeton signé par Keycloak après le PIN du `SUPERVISOR` (valideur `SUPERVISOR` seul,
+  OP-N336), lié en base à l'action, au corps et au terminal appelant (`approval_token_grant_check`, ADR-362), à usage
+  unique ; la personne bloquée ne se débloque jamais elle-même ; débloquer ne change pas le PIN ; audit.
+- **Risque.** Contrôle retiré : un terminal volé sans personne connectée peut servir à débloquer, mais seulement avec
+  un PIN de `SUPERVISOR` valide, sur ce terminal, pour cette action.
+- **Options écartées.** Session du superviseur (inexistante) ; toute session ouverte du terminal (déblocage impossible
+  sur un terminal de vendeur seul) ; garder la limite.
+- **Bornes et tests.** pgTAP : une autre opération (`reversePayment`, `releaseMedia`) sans session reste refusée ;
+  Jest : déblocage par terminal sans session accepté, jeton d'un autre terminal ou d'une autre action refusé.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N341), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-368 — Mission E : mode du PIN d'un vendeur quand son commerçant a plusieurs participations
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (fin de WP09) ; consignée : OP-N342.
+- **Contexte.** `vendor_pin_mode` se règle par participation (commerçant × événement, E13) alors qu'un vendeur
+  appartient au commerçant entier.
+- **Décision.** `SELF_CHOSEN` seulement si **toutes** les participations non closes du commerçant le demandent ; sinon
+  `GENERATED` (PIN tiré par le serveur).
+- **Risque.** Aucun affaiblissement : en cas de désaccord, le mode le plus contrôlé s'applique.
+- **Bornes et tests.** Jest (WP09) : une participation `SELF_CHOSEN` et une `GENERATED` → `GENERATED`.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N342), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-369 — Mission E : état de connexion du personnel lisible par l'API (`staff_login_state`)
+
+- **Statut** : Acceptée par le porteur le 14/12/2026 (fin de WP08) ; consignée : OP-N343.
+- **Contexte.** `DeviceConfig.cashiers` rend l'état (`LOCKED`, à activer) des caissiers et superviseurs, et l'API doit
+  détecter le 5e essai faux pour l'audit `STAFF_LOCKED` ; `cashless_app` n'a aucun droit sur `staff_pin_lock` ni
+  `staff_mirror_account`.
+- **Décision.** `staff_login_state(p_users uuid[]) → (user_id, pin_set, locked_until)` (DEFINER, lecture seule,
+  `search_path` figé), EXECUTE à `cashless_app` seul, dans `0129` ; aucune ligne hors prestataire de la session ;
+  aucun compteur ni secret.
+- **Risque.** Droit de lecture ajouté : l'API lit si un PIN est posé et la fin d'un blocage.
+- **Bornes et tests.** pgTAP : autre prestataire ou session sans prestataire → aucune ligne ;
+  `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE.
+- **Levée.** Aucune prévue.
+- **Report.** `POINTS_OUVERTS.md` (OP-N343), `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-370 — Mission E : réductions de droits (renforcements) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, la création de commerçants et de vendeurs
+
+- **Statut** : Acceptée, 15/12/2026 (clôture de la mission E, WP14) ; **renforcement** : aucun écart de sécurité, donc
+  aucun OP. Numéro 370 : le numéro 363, annoncé au plan, a été pris par la décision du porteur sur `unlockVendor`
+  (OP-N337) pendant la mission.
+- **Contexte.** La SPEC 2.0 §3.2 (ADR-280, ADR-284, ADR-291, décisions Q1 du 24/11/2026) retire à l'`OPERATOR_ADMIN` ce
+  que le dépôt lui laissait : attribuer `SUPERVISOR`, `CASHIER` et `MERCHANT_ADMIN`, créer des commerçants et des
+  vendeurs. `SUPERVISOR` et `CASHIER` ne s'attribuaient pas encore par événement seul.
+- **Décision.** `grantRole`, `revokeRole`, `createMerchant`, `createVendor`, `setVendorPin`, `setVendorStatus` suivent la
+  table « qui gère qui » de `interfaces.md` §2 (`role-rules.ts`, seule copie de la règle) : `OPERATOR_ADMIN` →
+  `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `PERSONALIZER` ; `ORGANIZER_ADMIN` → `SUPERVISOR`, `CASHIER` (portée `EVENT`
+  seule, `422` sinon), `MERCHANT_ADMIN`, vendeurs d'un commerçant interne ; `MERCHANT_ADMIN` → `MERCHANT_ADMIN` et
+  vendeurs de son commerçant. La migration `0128` retire les rôles hors règle (auteur = la personne, audit `actor_id`
+  NULL, origine `MIGRATION_0128`). Désactiver : qui gère tous les rôles de la personne, ou l'`OPERATOR_ADMIN` de son
+  prestataire. Réauthentification ajoutée aux écritures sur le personnel (FR-017).
+- **Risque.** Aucun droit élargi. Conséquence fonctionnelle : un `OPERATOR_ADMIN` qui gérait des caissiers doit passer
+  par l'`ORGANIZER_ADMIN` ; les rôles hors règle disparaissent à la migration (retrait audité, réattribuables).
+- **Bornes et tests.** `role-rules-bounds.spec.ts` ; matrice complète SC-001 (`staff-rights-matrix.spec.ts`, table de
+  référence écrite dans le test) ; `staff-reauth.spec.ts` ; `x-roles-matrix.spec.ts` ; pgTAP `tests_staff_rights.sql`.
+- **Levée.** Sans objet (renforcement).
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E), `SPECIFICATION.md` §3.2 à §3.4.
+
+## ADR-371 — Mission E : réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN`
+
+- **Statut** : Acceptée par le porteur le 15/12/2026 (refus 1 de WP14) ; écart consigné : OP-N344.
+- **Contexte.** Le contrat (`enableUser`) et `interfaces.md` §2 donnent la réactivation au `PLATFORM_ADMIN` pour les
+  `OPERATOR_ADMIN` ; `user_reactivate` (`0128`) la refusait (`CL001`).
+- **Décision.** `0131` : `user_reactivate` accepte un acteur ACTIF de la plateforme (sans prestataire, rôle
+  `PLATFORM_ADMIN` actif) seulement pour une personne dont tous les rôles actifs, au moins un, sont `OPERATOR_ADMIN` ;
+  tout le reste : `CL001`, même message que pour une cible inconnue.
+- **Risque.** Un compte `PLATFORM_ADMIN` compromis peut réactiver un `OPERATOR_ADMIN` désactivé.
+- **Options écartées.** Laisser le refus (la matrice SC-001 restait avec une lacune) ; réactivation de toute personne.
+- **Bornes et tests.** pgTAP `tests_platform_reactivate.sql` (mixte, `ORGANIZER_ADMIN`, `CASHIER`, sans rôle, autre
+  `PLATFORM_ADMIN`, rôle retiré : refusés) ; `staff-rights-matrix.spec.ts`.
+- **Levée.** Sans objet (droit voulu) ; à revoir si un rôle de plateforme s'ajoute.
+- **Report.** `POINTS_OUVERTS.md` (OP-N344), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-372 — Mission E : contrainte `MERCHANT => parent_id` posée (migration `0131`)
+
+- **Statut** : Acceptée par le porteur le 15/12/2026 (T071b, interfaces.md E15) ; **renforcement**, aucun OP : le
+  contrôle reporté par WP02 est posé.
+- **Décision.** `party_merchant_has_parent` : `kind <> 'MERCHANT' OR parent_id IS NOT NULL`. Les créations de commerçant
+  des tests, fixtures, seeds de démonstration et générateurs pgTAP portent un organisateur parent.
+- **Bornes et tests.** pgTAP `tests_platform_reactivate.sql` (INSERT d'un commerçant sans parent : `23514`).
+- **Levée.** Sans objet.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).

@@ -12,5 +12,8 @@
   "copyFailed": "La copie a échoué : recopiez le code à la main.",
   "print": "Imprimer",
   "print.title": "Code d'activation de {name}",
-  "done": "J'ai transmis le code"
+  "done": "J'ai transmis le code",
+  "sent.title": "Accès envoyé",
+  "sent.body": "L'accès a été envoyé à {name} ; aucun code n'est affiché ici.",
+  "sent.done": "Terminé"
 }

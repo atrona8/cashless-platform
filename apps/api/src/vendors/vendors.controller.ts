@@ -1,9 +1,13 @@
-// Routes du back-office des vendeurs (mission 5b, lot WP09, T039) : `listVendors`, `createVendor`,
-// `getVendor`, `setVendorPin`, `setVendorStatus`. Personne authentifiée (garde globale) ;
-// prestataire de la transaction : celui de la personne. Rôles : `OPERATOR_ADMIN` (tout le
-// prestataire), `MERCHANT_ADMIN` (ses commerçants) ; autre rôle : 403 ; hors portée : 404.
-// Écritures idempotentes (`bo:`) ; l'empreinte du PIN est calculée AVANT la transaction par le processus
-// `vendor-pin` (aucune transaction ouverte pendant argon2 ; mission 11a, WP07) ; la réponse enregistrée ne contient ni PIN ni empreinte.
+// Routes du back-office des vendeurs (mission 5b, lot WP09, T039 ; mission E, WP09, T049) : `listVendors`,
+// `createVendor`, `getVendor`, `setVendorPin`, `setVendorStatus`. Personne authentifiée (garde globale) ;
+// prestataire de la transaction : celui de la personne. Lecture : `OPERATOR_ADMIN` (tout le prestataire) et
+// `MERCHANT_ADMIN` (ses commerçants). Écriture : `ORGANIZER_ADMIN` (commerçant interne de son organisateur) et
+// `MERCHANT_ADMIN` seulement ; l'`OPERATOR_ADMIN` n'écrit plus (ADR-307 et SPEC 2.0 §3.2) ; hors portée : 404.
+// Le PIN d'un vendeur n'est JAMAIS tapé par l'administrateur (ADR-307) : en `GENERATED` le serveur tire le PIN
+// (`drawPin`, rendu une fois), en `SELF_CHOSEN` il émet un code d'activation (le vendeur choisit son PIN sur le
+// terminal). Écritures idempotentes (`bo:`), réponses TRANSITOIRES (E3 : jamais conservées ni rejouées) ;
+// authentification récente exigée avant l'idempotence (FR-017). L'empreinte du PIN est calculée AVANT la
+// transaction par le processus `vendor-pin` (aucune transaction ouverte pendant argon2).
 import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import {
@@ -14,17 +18,23 @@ import {
 import type { Role } from '../identity/principal';
 import { pageOf, pageRequest, requireUuid } from '../organization/platform/platform.dto';
 import { TenantAccess } from '../organization/tenant/tenant-access';
+import { drawPin } from '../common/pin-rules';
+import { RequireRecentAuth } from '../identity/recent-auth.guard';
 import {
   parseVendorCreate,
-  parseVendorPinChange,
+  parseVendorPinReset,
   parseVendorStatusChange,
   parseVendorStatusFilter,
   vendorDto,
+  type VendorCreated,
 } from './vendors.dto';
 import { VendorPinClient } from './vendor-pin.client';
-import { assertMerchantInScope, VendorsService } from './vendors.service';
+import { VendorsService } from './vendors.service';
 
-const VENDOR_ADMINS: readonly Role[] = ['OPERATOR_ADMIN', 'MERCHANT_ADMIN'];
+/** Lecture (contrat : `listVendors`, `getVendor`). */
+const VENDOR_READERS: readonly Role[] = ['OPERATOR_ADMIN', 'MERCHANT_ADMIN'];
+/** Écriture (contrat : `createVendor`, `setVendorPin`, `setVendorStatus`) : jamais l'`OPERATOR_ADMIN`. */
+const VENDOR_ADMINS: readonly Role[] = ['ORGANIZER_ADMIN', 'MERCHANT_ADMIN'];
 
 @Controller()
 export class VendorsController {
@@ -42,7 +52,7 @@ export class VendorsController {
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
   ) {
-    const actor = this.access.actor(req, VENDOR_ADMINS);
+    const actor = this.access.actor(req, VENDOR_READERS);
     const merchant = requireUuid(merchantId);
     const filter = parseVendorStatusFilter(status);
     const page = pageRequest(cursor, limit);
@@ -52,20 +62,25 @@ export class VendorsController {
   }
 
   @Post('merchants/:merchant_id/vendors')
-  @Idempotent({ scope: 'bo:', pinFields: ['pin'] })
+  @RequireRecentAuth()
+  @Idempotent({ scope: 'bo:', transient: true })
   async create(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Param('merchant_id') merchantId: string,
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
-  ) {
+  ): Promise<VendorCreated> {
     const actor = this.access.actor(req, VENDOR_ADMINS);
     const merchant = requireUuid(merchantId);
     const input = parseVendorCreate(body);
-    // Hors portée : 404 avant tout calcul d'empreinte.
-    assertMerchantInScope(actor, merchant);
-    const pinHash = await this.pinClient.hash(input.pin);
+    // Hors portée : 404 avant tout calcul d'empreinte ; le mode du PIN se lit avant la transaction (argon2).
+    const mode = await this.access.read(actor, async (client) => {
+      await this.vendors.assertMerchant(client, actor, merchant);
+      return this.vendors.pinMode(client, merchant);
+    });
+    const pin = mode === 'GENERATED' ? drawPin() : null;
+    const pinHash = pin === null ? null : await this.pinClient.hash(pin);
     return tx.run(async (client) => {
       const created = await this.vendors.create(
         client,
@@ -75,32 +90,45 @@ export class VendorsController {
         pinHash,
       );
       res.setHeader('Location', `/v1/vendors/${created.vendor_id}`);
-      return created;
+      if (pin !== null) return { ...created, pin };
+      return { ...created, ...(await this.vendors.issueCode(client, actor, created.vendor_id)) };
     });
   }
 
   @Get('vendors/:vendor_id')
   async get(@Req() req: Request, @Param('vendor_id') vendorId: string) {
-    const actor = this.access.actor(req, VENDOR_ADMINS);
+    const actor = this.access.actor(req, VENDOR_READERS);
     const id = requireUuid(vendorId);
     return vendorDto(
       await this.access.read(actor, (client) => this.vendors.find(client, actor, id)),
     );
   }
 
+  /** Réinitialisation (R-28) : aucun PIN dans le corps ; rend le PIN tiré ou le code d'activation, une fois. */
   @Post('vendors/:vendor_id/pin')
   @HttpCode(200)
-  @Idempotent({ scope: 'bo:', pinFields: ['pin'] })
+  @RequireRecentAuth()
+  @Idempotent({ scope: 'bo:', transient: true })
   async setPin(
     @Req() req: Request,
     @Param('vendor_id') vendorId: string,
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
-  ) {
+  ): Promise<VendorCreated> {
     const actor = this.access.actor(req, VENDOR_ADMINS);
     const id = requireUuid(vendorId);
-    const pinHash = await this.pinClient.hash(parseVendorPinChange(body));
-    return tx.run((client) => this.vendors.setPin(client, actor, id, pinHash));
+    parseVendorPinReset(body);
+    const mode = await this.access.read(actor, async (client) => {
+      const vendor = await this.vendors.find(client, actor, id);
+      return this.vendors.pinMode(client, vendor.merchant_id);
+    });
+    const pin = mode === 'GENERATED' ? drawPin() : null;
+    const pinHash = pin === null ? null : await this.pinClient.hash(pin);
+    return tx.run(async (client) => {
+      const vendor = await this.vendors.setPin(client, actor, id, pinHash);
+      if (pin !== null) return { ...vendor, pin };
+      return { ...vendor, ...(await this.vendors.issueCode(client, actor, id)) };
+    });
   }
 
   @Post('vendors/:vendor_id/status')

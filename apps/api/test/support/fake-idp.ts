@@ -14,6 +14,8 @@ import {
 import type { Client } from 'pg';
 import { loadConfig, type OidcConfig } from '../../src/config/config';
 import { IDENTITY_VERIFIER, JoseIdentityVerifier } from '../../src/identity/oidc-verifier';
+import { withOwner } from './db';
+import { TerminalRealm } from './terminal-realm-tokens';
 import type { Role, ScopeType } from '../../src/identity/principal';
 
 const KID = 'fake-idp-key';
@@ -36,14 +38,6 @@ export const DEFECTIVE_KINDS: DefectiveKind[] = [
   'malformed',
 ];
 
-export interface ApprovalTokenInput {
-  subject: string;
-  act: string;
-  actHash: string;
-  jti?: string;
-  ttlSeconds?: number;
-}
-
 export interface PersonInput {
   /** NULL : personne de la plateforme. */
   operatorId: string | null;
@@ -54,7 +48,10 @@ export interface PersonInput {
 export interface TestPerson {
   userId: string;
   subject: string;
+  /** Jeton d'accès du royaume `cashless` (route de personne, `Authorization`). Jamais pour `X-Staff-Authorization`. */
   token: string;
+  /** Prestataire de la personne (NULL : plateforme) ; lu par `staffToken`. */
+  operatorId?: string | null;
 }
 
 const base64url = (value: object): string =>
@@ -68,6 +65,8 @@ export class FakeIdp {
     readonly config: OidcConfig,
     /** Clé publique de vérification (JWK), pour la copie locale d'une passerelle de banc (WP25). */
     readonly publicJwk: Record<string, unknown> = {},
+    /** Royaume `cashless-terminal` : jetons d'approbation et de session (mission E, WP10). */
+    readonly terminal: TerminalRealm = undefined as never,
   ) {}
 
   static async create(config: OidcConfig = loadConfig().oidc): Promise<FakeIdp> {
@@ -80,11 +79,12 @@ export class FakeIdp {
       createLocalJWKSet({ keys: [jwk] }),
       config,
       jwk,
+      await TerminalRealm.create(config),
     );
   }
 
   verifier(): JoseIdentityVerifier {
-    return new JoseIdentityVerifier(this.keys, this.config);
+    return new JoseIdentityVerifier(this.keys, this.config, this.terminal.verification());
   }
 
   provider(): Provider {
@@ -100,19 +100,6 @@ export class FakeIdp {
       { aud: this.config.audience, auth_time: authTime, ...overrides },
       subject,
       300,
-    );
-  }
-
-  approvalToken(input: ApprovalTokenInput): Promise<string> {
-    return this.sign(
-      {
-        aud: this.config.approvalAudience,
-        jti: input.jti ?? randomUUID(),
-        act: input.act,
-        act_hash: input.actHash,
-      },
-      input.subject,
-      input.ttlSeconds ?? 120,
     );
   }
 
@@ -169,10 +156,79 @@ export class FakeIdp {
         [userId],
       );
     }
-    return { userId, subject, token: await this.accessToken(subject) };
+    return {
+      userId,
+      subject,
+      token: await this.accessToken(subject),
+      operatorId: input.operatorId,
+    };
   }
 
-  private sign(
+  private readonly staffSessions = new Map<string, string>();
+  private readonly staffInFlight = new Map<string, Promise<string>>();
+
+  /**
+   * Jeton de SESSION du personnel de terrain (mission E, WP08, E10) : jeton du royaume `cashless-terminal` lié en
+   * base au terminal `deviceId` (`staff_session`), comme `createStaffSession` le fait. Pour `X-Staff-Authorization`,
+   * qui n'accepte plus le jeton du royaume `cashless`. Compte miroir créé au besoin ; un même couple (personne,
+   * terminal) reçoit le même jeton tant que sa session est ouverte.
+   */
+  staffToken(person: TestPerson, deviceId: string): Promise<string> {
+    // Appels simultanés du même couple : une seule session (index unique `staff_session_one_open`).
+    const key = `${person.userId}:${deviceId}`;
+    const previous = this.staffInFlight.get(key) ?? Promise.resolve('');
+    const next = previous.catch(() => '').then(() => this.openStaffSession(person, deviceId, key));
+    this.staffInFlight.set(key, next);
+    return next;
+  }
+
+  private openStaffSession(person: TestPerson, deviceId: string, key: string): Promise<string> {
+    return withOwner(async (db) => {
+      const cached = this.staffSessions.get(key);
+      if (cached) {
+        const { rows } = await db.query(
+          `SELECT 1 FROM staff_session WHERE user_id = $1 AND device_id = $2 AND revoked_at IS NULL
+              AND expires_at > clock_timestamp() + interval '1 minute'`,
+          [person.userId, deviceId],
+        );
+        if (rows.length > 0) return cached;
+      }
+      const { rows: owner } = await db.query<{ operator_id: string }>(
+        'SELECT operator_id FROM app_user WHERE id = $1',
+        [person.userId],
+      );
+      const operatorId = owner[0]!.operator_id;
+      await this.terminal.mirror(
+        db,
+        { userId: person.userId, subject: person.subject },
+        operatorId,
+      );
+      const { rows: mirror } = await db.query<{ kc_subject: string }>(
+        'SELECT kc_subject FROM staff_mirror_account WHERE user_id = $1',
+        [person.userId],
+      );
+      const jti = randomUUID();
+      await db.query(
+        `UPDATE staff_session SET revoked_at = clock_timestamp(), revoked_reason = 'REPLACED'
+          WHERE user_id = $1 AND device_id = $2 AND revoked_at IS NULL`,
+        [person.userId, deviceId],
+      );
+      await db.query(
+        `INSERT INTO staff_session (jti, operator_id, user_id, device_id, expires_at)
+         VALUES ($1, $2, $3, $4, clock_timestamp() + interval '11 hours')`,
+        [jti, operatorId, person.userId, deviceId],
+      );
+      const token = await this.terminal.sessionToken({
+        subject: mirror[0]!.kc_subject,
+        jti,
+        ttlSeconds: 11 * 3600,
+      });
+      this.staffSessions.set(key, token);
+      return token;
+    });
+  }
+
+  sign(
     claims: JWTPayload,
     subject: string,
     ttlSeconds: number,

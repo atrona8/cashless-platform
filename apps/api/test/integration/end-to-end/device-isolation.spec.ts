@@ -411,7 +411,6 @@ describe('NFR-007, SC-006 : aucune fuite entre prestataires, routes de la missio
 
   it('guichet (mission 4) : terminal et caissier de B sur un bracelet de A', async () => {
     const cashierB = w.cashierB;
-    const staff = { 'x-staff-authorization': `Bearer ${cashierB.token}` };
     const wrong: string[] = [];
     const calls: Array<[string, 'GET' | 'POST', string, unknown]> = [
       ['GET /media/{}', 'GET', `/media/${mediaA.id}`, undefined],
@@ -435,6 +434,9 @@ describe('NFR-007, SC-006 : aucune fuite entre prestataires, routes de la missio
     const mediaBefore = await rows('SELECT status, wallet_id FROM media WHERE id = $1', [
       mediaA.id,
     ]);
+    const staff = {
+      'x-staff-authorization': `Bearer ${await w.idp.staffToken(cashierB, renewedB.deviceId)}`,
+    };
     for (const [route, method, path, body] of calls) {
       const res = await renewedB.request(
         api.baseUrl,

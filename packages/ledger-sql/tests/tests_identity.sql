@@ -11,10 +11,10 @@ SELECT no_plan();
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-0000000f1d01','OPERATOR','Prestataire A','SN'),
  ('00000000-0000-0000-0000-0000000f1d02','OPERATOR','Prestataire B','CI');
-INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
- ('00000000-0000-0000-0000-0000000f1d11','ORGANIZER','00000000-0000-0000-0000-0000000f1d01','Organisateur A','SN'),
- ('00000000-0000-0000-0000-0000000f1d12','ORGANIZER','00000000-0000-0000-0000-0000000f1d02','Organisateur B','CI'),
- ('00000000-0000-0000-0000-0000000f1d21','MERCHANT','00000000-0000-0000-0000-0000000f1d01','Commerçant A','SN');
+INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+ ('00000000-0000-0000-0000-0000000f1d11','ORGANIZER','00000000-0000-0000-0000-0000000f1d01','Organisateur A','SN', NULL),
+ ('00000000-0000-0000-0000-0000000f1d12','ORGANIZER','00000000-0000-0000-0000-0000000f1d02','Organisateur B','CI', NULL),
+ ('00000000-0000-0000-0000-0000000f1d21','MERCHANT','00000000-0000-0000-0000-0000000f1d01','Commerçant A','SN', '00000000-0000-0000-0000-0000000f1d11');
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES ('00000000-0000-0000-0000-0000000f1d31','SN', 77001, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES

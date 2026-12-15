@@ -239,12 +239,15 @@ describe('NFR-002 : aucune sortie d’argent d’un solde vers le festivalier', 
 
   describe('4. restitution : seule la caution sort de la caisse', () => {
     it('3 000 UV et une caution de 1 000 : 1 000 sortent de la caisse, aucun solde ne ressort', async () => {
-      const post = (device: TestDevice, path: string, body: object) =>
+      const post = async (device: TestDevice, path: string, body: object) =>
         request(app.getHttpServer())
           .post(path)
           .set(device.headers)
           .set('Idempotency-Key', randomUUID())
-          .set('X-Staff-Authorization', `Bearer ${w.cashierA.token}`)
+          .set(
+            'X-Staff-Authorization',
+            `Bearer ${await w.idp.staffToken(w.cashierA, device.deviceId)}`,
+          )
           .send(body);
       let device!: TestDevice;
       let sessionId = '';

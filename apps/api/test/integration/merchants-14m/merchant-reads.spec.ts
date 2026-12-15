@@ -30,9 +30,10 @@ describe('lectures du commerçant (versements, administrateurs)', () => {
     [m1, m2, mB] = [randomUUID(), randomUUID(), randomUUID()];
     await withOwner(async (db) => {
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES
-           ($1, 'MERCHANT', $4, 'Commerçant 1'), ($2, 'MERCHANT', $4, 'Commerçant 2'), ($3, 'MERCHANT', $5, 'Commerçant B')`,
-        [m1, m2, mB, w.ops.a, w.ops.b],
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+           ($1, 'MERCHANT', $4, 'Commerçant 1', $6), ($2, 'MERCHANT', $4, 'Commerçant 2', $6),
+           ($3, 'MERCHANT', $5, 'Commerçant B', $7)`,
+        [m1, m2, mB, w.ops.a, w.ops.b, w.ids.organizerA, w.ids.organizerB],
       );
       const person = (
         operatorId: string,

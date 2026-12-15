@@ -11,6 +11,7 @@
 // Isolation (constat N1 de la relecture) : chaque test enrôle depuis sa propre adresse
 // (`X-Forwarded-For`, un répartiteur de confiance pour cette suite seulement) et n'emploie que des
 // codes neufs ; la suite n'efface que les essais de ses propres codes, jamais toute la table.
+import { TERMINAL_IDENTITY } from '../../../src/identity/staff-accounts/terminal-identity';
 import 'reflect-metadata';
 import {
   createHash,
@@ -877,15 +878,20 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
   let tokenKeys: Awaited<ReturnType<typeof makeTokenJwks>>;
   // Mission 14m (WP09) : le graphe public exige en production la clé de l'empreinte des codes des caissiers ; une
   // clé valide, propre à ce fichier, pour que le refus visé reste celui du vérificateur d'attestation.
+  // Mission E (WP14) : idem pour la clé de l'empreinte des codes des vendeurs (WP09), distincte de la précédente.
   const cashierKeyBefore = process.env.CASHIER_CODE_HMAC_KEY;
+  const vendorKeyBefore = process.env.VENDOR_CODE_HMAC_KEY;
   beforeAll(async () => {
     process.env.CASHIER_CODE_HMAC_KEY = 'c3'.repeat(32);
+    process.env.VENDOR_CODE_HMAC_KEY = 'd4'.repeat(32);
     authorities = await makeAuthorityBundle(1);
     tokenKeys = await makeTokenJwks(1);
   });
   afterAll(() => {
     if (cashierKeyBefore === undefined) delete process.env.CASHIER_CODE_HMAC_KEY;
     else process.env.CASHIER_CODE_HMAC_KEY = cashierKeyBefore;
+    if (vendorKeyBefore === undefined) delete process.env.VENDOR_CODE_HMAC_KEY;
+    else process.env.VENDOR_CODE_HMAC_KEY = vendorKeyBefore;
     authorities.dispose();
     tokenKeys.dispose();
   });
@@ -931,6 +937,9 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
       // Envoi des e-mails d'essai (mission 14f) : « réel » neutre, pour que seul le vérificateur d'attestation soit visé.
       .overrideProvider(MAIL_SENDER)
       .useValue({ send: () => Promise.reject(new Error('non appelé')) })
+      // Identité du terminal du personnel (mission E, WP06) : « réelle » neutre, pour que seul le vérificateur soit visé.
+      .overrideProvider(TERMINAL_IDENTITY)
+      .useValue({ isFake: false })
       // Envoi des SMS du prestataire (mission 14m) : « réel » neutre, pour que seul le vérificateur soit visé.
       .overrideProvider(SMS_SENDER)
       .useValue({

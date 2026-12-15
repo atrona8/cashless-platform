@@ -45,8 +45,8 @@ describe('ventes du back-office', () => {
       const org2 = randomUUID();
       const lonely = randomUUID();
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name) VALUES
-           ($1, 'ORGANIZER', $3, 'Organisateur 2'), ($2, 'MERCHANT', $3, 'Commerçant isolé')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+           ($1, 'ORGANIZER', $3, 'Organisateur 2', NULL), ($2, 'MERCHANT', $3, 'Commerçant isolé', $1)`,
         [org2, lonely, w.ops.a],
       );
       const person = (

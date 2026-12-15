@@ -311,7 +311,8 @@ describe('relevés des parties : scénario de référence rejoué par le moteur'
       expect((await w.get(unknownEvent, food)).status).toBe(403);
       // Un commerçant qui ne participe pas à l'événement : 404.
       const [stray] = await w.owner<{ id: string }>(
-        `INSERT INTO party (kind, operator_id, legal_name) VALUES ('MERCHANT', $1, 'Sans stand') RETURNING id`,
+        `INSERT INTO party (kind, operator_id, legal_name, parent_id)
+         VALUES ('MERCHANT', $1, 'Sans stand', (SELECT id FROM party WHERE kind = 'ORGANIZER' AND operator_id = $1 ORDER BY id LIMIT 1)) RETURNING id`,
         [OPE],
       );
       expect((await w.get(path('MERCHANT', `?party_id=${stray!.id}`))).status).toBe(404);

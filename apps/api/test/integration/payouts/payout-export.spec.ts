@@ -188,8 +188,9 @@ describe('export du lot', () => {
       await db.query("SET LOCAL session_replication_role = 'replica'");
       await db.query(
         `WITH np AS (
-           INSERT INTO party (id, kind, operator_id, legal_name)
-           SELECT gen_random_uuid(), 'MERCHANT', $2, 'Stand ' || g FROM generate_series(1, 499) g
+           INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+           SELECT gen_random_uuid(), 'MERCHANT', $2, 'Stand ' || g,
+                  (SELECT id FROM party WHERE kind = 'ORGANIZER' AND operator_id = $2 ORDER BY id LIMIT 1) FROM generate_series(1, 499) g
            RETURNING id)
          INSERT INTO payout (operator_id, ledger_id, beneficiary_id, amount, method, status, iban,
                              initiated_by, approved_by, initiated_tx_id, approval_request_id,

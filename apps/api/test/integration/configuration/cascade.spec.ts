@@ -45,8 +45,9 @@ describe('cœur de la configuration', () => {
         )
       ).rows[0]!.id;
       await db.query(
-        `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
-           ($1, 'ORGANIZER', $4, 'Organisateur A', 'SN'), ($2, 'ORGANIZER', $5, 'Organisateur B', 'CI'), ($3, 'MERCHANT', $4, 'Commerçant A', 'SN')`,
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) VALUES
+           ($1, 'ORGANIZER', $4, 'Organisateur A', 'SN', NULL), ($2, 'ORGANIZER', $5, 'Organisateur B', 'CI', NULL),
+           ($3, 'MERCHANT', $4, 'Commerçant A', 'SN', $1)`,
         [ids.organizer, ids.organizerB, ids.merchant, ops.a, ops.b],
       );
       await db.query(
