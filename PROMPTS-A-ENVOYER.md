@@ -1268,7 +1268,9 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.review (15/12/2026 : 14/14 lots approuvés, relecteurs distincts)
 - [x] /spec-kitty.accept (15/12/2026, `b7882bffb`, après la batterie locale complète)
 - [x] spec-kitty consolidate (15/12/2026, squash `67e7c81b1`) ; dans `main` par la PR #70 (`8a858bedd`)
-- [ ] revue post-fusion (`/spec-kitty-mission-review`) et relecture humaine des fichiers sensibles (liste dans la PR #70)
+- [x] revue post-fusion (15/12/2026, `kitty-specs/personnel-droits-01M9R1ES/mission-review-report.md`, PASS WITH NOTES, aucun CRITICAL ni HIGH)
+- [ ] relecture humaine des fichiers sensibles (liste dans le rapport de revue et la PR #70)
+- [ ] **Suites de la revue post-fusion** (à faire avant ou avec la mission AU) : DRIFT-1 resserrer `user_reactivate` pour un acteur de la plateforme sans session de prestataire + test pgTAP (renforcement, OP-N344) ; DRIFT-2 **décision du porteur** : ouvrir `listVendors`/`getVendor` à `ORGANIZER_ADMIN` (droit élargi, règle 1) ou consigner ; RISK-1 miroir orphelin (`staff-mirror.ts`, ligne écrite avant l'appel Keycloak, erreur SQL non avalée) ; RISK-2 rattrapage de la réactivation dans le royaume `cashless` ; RISK-3 test du délai réseau du royaume des terminaux ; RISK-4 coupure à 2 s après validation dans `vendor-pin`
 
 ---
 
