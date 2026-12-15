@@ -436,6 +436,9 @@
       "last_event_id": "01M9WVTE4P794JNPSCZHE9E2FR",
       "last_transition_at": "2026-12-15T12:46:13.654581+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 53af6b6e4. T063 NewMemberDialog enchaîne grantRole(CASHIER) puis CashierAccessDialog (resendCashierAccess), code une fois, 'envoyé' sans code si absent ; T064 ORG-12 servi route /staff, SC-004 6/91 ; T065 pin-dialog sans PIN, secret une fois (pin ou activation_code), colonne État, Débloquer via UnlockDialog ; T066 clés config 5 langues. Retouches hors carte : docs/maquettes-backoffice-v2/carte-ecrans.md (régénéré) ; test d unicité de route de screen-map.test.ts assoupli pour ORG-12 (même route qu ORG-11, demandé par le lot) ; vendors.test.tsx réécrit (tests de PIN saisi retirés). Mutations vérifiées : stockage (vendeur et caissier), champ PIN, classement ORG-12. Contrat : CashierAccessCode.code est required alors que E/SMS/EMAIL ne rend pas de code : géré défensivement."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 7923,
