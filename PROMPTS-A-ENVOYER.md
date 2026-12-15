@@ -2216,6 +2216,22 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >     de la 14m seulement) ; captures `docs/audit-ui-ux/captures/UX-nnn.png` à chaque rupture ; rapport d'audit mis à
 >     jour : chaque UX-nnn levé, ou porté par une mission nommée.
 >
+> **Suites de la revue post-fusion de la mission E** (décision du porteur du 15/12/2026 : « dans la mission AU » ;
+> rapport `kitty-specs/personnel-droits-01M9R1ES/mission-review-report.md`) :
+> - **DRIFT-2, décision du porteur du 15/12/2026 : ouvrir la lecture** : `listVendors` et `getVendor` ouverts à
+>   `ORGANIZER_ADMIN` pour les vendeurs des commerçants internes de son organisateur (même borne que ses écritures
+>   `createVendor`, `setVendorPin`, `setVendorStatus`), entrée de menu et écran des vendeurs pour le profil ORG ;
+>   changement de `x-roles` (ajout rétrocompatible au contrat, accordé par cette décision) ; test d'isolement : un
+>   autre organisateur ou un commerçant externe répond 404 ;
+> - **DRIFT-1** : `user_reactivate` resserré pour un acteur de la plateforme sans session de prestataire (la borne
+>   d'ADR-371 tenue en base seule), test pgTAP sans `app.operator_id` (renforcement, OP-N344) ;
+> - **RISK-1** : miroir orphelin (`staff-mirror.ts`) : ligne écrite avant l'appel Keycloak ou compte retrouvé sur 409,
+>   erreur SQL jamais avalée ;
+> - **RISK-2** : rattrapage de la réactivation dans le royaume `cashless` (travailleur ou état « à synchroniser ») ;
+> - **RISK-3** : test qui échoue si `timeout` disparaît de l'appel au royaume des terminaux ;
+> - **RISK-4** : coupure à 2 s après validation dans le processus `vendor-pin` (réponse idempotente ou délai revu) ;
+> - LOW L1 à L13 du rapport quand AU touche les fichiers concernés.
+>
 > **À trancher au specify** (§7 du rapport et points restés ouverts) : **Q-C** sortie de liste noire (A : fusion avec
 > BO-02 et BO-04 gardée ; B : écran dédié) ; **Q-E** autorité de débit (A : hors V1) ; **Q-F** branche des maquettes v2
 > (A : la fermer) ; **Q-G** opérations du guichet au back-office (A : terminal seulement) ; règles de redevance (champs,
@@ -2226,7 +2242,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > it, pt ; chaque écran a ses états vide, chargement, erreur, 409 et lecture seule ; aucun appel par URL tapée ; relecture
 > humaine des fichiers sensibles listés dans la PR #68.
 
-- [ ] /spec-kitty.specify Corrections issues de l'audit UI/UX du back-office (`docs/audit-ui-ux/`) : lot 1 reprise de la PR #68 ; défauts repris de G (UX-015, UX-019), de F (UX-023), de H (UX-024 écran, UX-040) ; reste de l'audit (UX-014, UX-016 à UX-018, UX-020 à UX-022, UX-026, UX-028, UX-042, UX-043, UX-046 à UX-048) ; revérification CU-01 à CU-31 ; questions Q-C, Q-E, Q-F, Q-G, redevance, format des montants posées au porteur
+- [ ] /spec-kitty.specify Corrections issues de l'audit UI/UX du back-office (`docs/audit-ui-ux/`) : lot 1 reprise de la PR #68 ; suites de la revue de la mission E (DRIFT-1, DRIFT-2 lecture des vendeurs par l'organisateur, RISK-1 à RISK-4) ; défauts repris de G (UX-015, UX-019), de F (UX-023), de H (UX-024 écran, UX-040) ; reste de l'audit (UX-014, UX-016 à UX-018, UX-020 à UX-022, UX-026, UX-028, UX-042, UX-043, UX-046 à UX-048) ; revérification CU-01 à CU-31 ; questions Q-C, Q-E, Q-F, Q-G, redevance, format des montants posées au porteur
 - [ ] /spec-kitty.plan Back-office Next.js existant (`apps/back-office`, `screen-map.json`, `nav-model.ts`, BFF `operations.ts`) ; lot 1 sur la branche du collaborateur `fix/audit-au7-coque` rebasée ; opérations déjà au contrat, x-roles inchangés sauf décision ; fiche `screens.json` et maquette avant le code de chaque écran nouveau ; Playwright des scénarios de `SCENARIOS_TEST.md` ; axe-core sur tous les écrans ; un lot par thème (reprise, réglages hors ligne et clôture, fiches, réglages de la plateforme, terrain, détails, nettoyage, revérification)
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]

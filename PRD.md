@@ -383,7 +383,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   téléphone modifiables, travaux de clé, résultat de l'import de journal, lectures de détail, fusion des écrans en
   double (accueils, réglages à trois niveaux), sortie de liste noire, carte PDF, puis revérification de tous les
   scénarios de l'audit (Playwright, accessibilité AA sur tous les écrans). À trancher au specify : Q-C, Q-E, Q-F, Q-G,
-  champs et approbation des règles de redevance, format des montants. Détail : `PROMPTS-A-ENVOYER.md`, « Mission AU ».
+  champs et approbation des règles de redevance, format des montants. AU reprend aussi les suites de la revue de la
+  mission E, dont la décision du porteur du 15/12/2026 : l'organisateur **lit** les vendeurs des commerçants internes
+  de son organisateur (`listVendors`, `getVendor`), comme il les crée et règle leur PIN. Détail : `PROMPTS-A-ENVOYER.md`,
+  « Mission AU ».
 
 ### 2.11 Sécurité et données personnelles (§13)
 - **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K, spécifiée le 12/12/2026) : festivaliers

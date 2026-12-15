@@ -65,6 +65,7 @@
 | 12/12/2026 | Mission K spécifiée (`profil-utilisateur-01M9MNK0`, 9 décisions) ; contrôle d'âge à la vente sorti de K par le porteur → mission KA consignée | §2.11 Sécurité et données personnelles (K, KA) | Oui (mission K mise à jour, mission KA ajoutée) |
 | 13/12/2026 | Mission E élargie par le porteur : **gestion des utilisateurs selon « qui gère qui »** (chaque administrateur gère les seules personnes de son périmètre, SPEC 2.0 §3.2) ; prochaine mission du back-office | §2.10 Double validation et rôles ; liste des missions (E) | Oui (mission E mise à jour dans `PROMPTS-A-ENVOYER.md`) |
 | 15/12/2026 | Mission AU (demande du porteur du 15/12/2026, précisée le même jour) : une mission pour toutes les corrections issues de l'audit UI/UX du back-office encore à faire, reprise de la PR #68 en lot 1, défauts repris de G (UX-015, UX-019), F (UX-023) et H (UX-024 écran, UX-040), reste de l'audit et revérification ; Q-C, Q-E, Q-F, Q-G, redevance et format des montants à trancher au specify | §2.10 (puce « Mission AU ») | Oui (« Mission AU », renvois dans F, G, H et dans « Reprise de la PR #68 ») |
+| 15/12/2026 | Mission AU élargie par le porteur : suites de la revue post-fusion de la mission E (DRIFT-1, RISK-1 à RISK-4) et décision DRIFT-2 (l'organisateur lit les vendeurs de ses commerçants internes) | §2.10 (puce « Mission AU ») | Oui (« Mission AU », bloc « Suites de la revue post-fusion de la mission E ») |
 
 ## Documents globaux
 
