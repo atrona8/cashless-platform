@@ -460,7 +460,7 @@
     },
     "WP14": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -473,6 +473,7 @@
         "T071b (CHECK MERCHANT => parent_id, migration 0131) NON fait : 61 sites d'INSERT de commercant sans parent_id (liste: scratchpad party-files), soumis au porteur. ADR-370 (363 pris par OP-N337). Lacune: user_reactivate refuse PLATFORM_ADMIN (CL001), non codee. Retouches hors carte: x-roles-matrix.spec, x-roles-cases/{registry,world,audit-code-14m}, isolation-sweep, payment-isolation, backoffice-isolation.spec, terminal-realm-tokens (publicJwk), seed-demo (type), staff-rights-world.ts (nouveau), passerelle: two-process-bench, sc-001, staff-session-binding. Tests de PIN et createVendor/setVendorPin sans corps migres (payment-isolation). Mutations verifiees: cellule inversee, fuite console.log, retrait RequireRecentAuth, APPROVAL_OPERATIONS, outcome staff-session, repli passerelle, garde seed."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP14-bornes-docs/review-cycle-1.md",
         "reference": "review-cycle://personnel-droits-01M9R1ES/WP14-bornes-docs/review-cycle-1.md",
@@ -480,15 +481,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 40773,
-      "shell_pid_created_at": "1797341960.724592",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T067": "done",
-        "T068": "done",
-        "T069": "done",
-        "T070": "done",
-        "T071": "done",
-        "T072": "done"
+        "T067": "planned",
+        "T068": "planned",
+        "T069": "planned",
+        "T070": "planned",
+        "T071": "planned",
+        "T072": "planned"
       }
     }
   }
