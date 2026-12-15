@@ -318,10 +318,6 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N334 | Mission E : **jeton du caissier lié au terminal en base, et non par certificat (RFC 8705)**, écart accepté par le porteur le 13/12/2026 (ADR-361) | Non | Non | Mission à fixer par le porteur ; condition : jetons de personne émis avec `cnf.x5t#S256` et vérifiés. ; tests : Jest : jeton présenté par un autre terminal → `401` ; passerelle : idem sur `edge_staff_session`. |
 | OP-N335 | Mission E : **jeton d'approbation signé par Keycloak, liaison à l'action tenue en base**, écart accepté par le porteur le 13/12/2026 (ADR-362) | Non | Non | Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité. ; tests : Jest : jeton sans liaison, d'une autre action, d'un autre corps ou de la même personne → `403 APPROVAL_INVALID` ; pgTAP : écriture de `approval_token_grant` par fonction DEFINER seule. |
 | OP-N336 | Mission E : **valideur sur terminal : `SUPERVISOR` seul** ; la SPEC 2.0 §3.4 admet aussi l'`ORGANIZER_ADMIN`, qui n'a pas de PIN ; écart de forme, sans affaiblissement, décidé par le porteur le 13/12/2026 (`DM-01M9R3YFDDBRMMWMZQAGHPH3SD`) | Non | Non | Mission à fixer par le porteur ; condition : PIN de l'`ORGANIZER_ADMIN` choisi au back-office ; test : `createApprovalToken` pour un `ORGANIZER_ADMIN` → `403` |
-| OP-N337 | Mission E : **déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur** (pas de lien vendeur → événement en base), décidé par le porteur le 14/12/2026 (ADR-363) | Non | Non | Mission à fixer par le porteur ; condition : lien commerçant → événement en base ; tests pgTAP : superviseur d'un autre organisateur, prestataire, événement clos, ou personne bloquée elle-même → refus |
-| OP-N338 | Mission E : **`staff_mirror_mark_synced` hors de la liste fermée E12**, EXECUTE à `cashless_maint` seul, accepté par le porteur le 14/12/2026 (ADR-364) | Non | Non | Pas de levée prévue ; test : `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE |
-| OP-N339 | Mission E : **`staff_mirror_subject`** (sujet Keycloak du miroir lisible par l'API, prestataire de la session seul) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-365) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql` (autre prestataire → `NULL`), `tests_execute_grants.sql` |
-| OP-N340 | Mission E : **code d'accès du caissier en personne seulement** ; `SMS` et `EMAIL` → `409` (ADR-366), décidé par le porteur le 14/12/2026 | Non | Non | WP14 ou mission W ; condition : `code` facultatif au contrat, file de notification ; test Jest : `SMS`/`EMAIL` → `409`, aucun code émis |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4915,10 +4911,6 @@ limite s'élargit : pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORG
 Décrit par **ADR-359** (plan de la mission E). Risque : Le secret du compte de service permet de bloquer ou de réinitialiser le PIN de tout le personnel de la plateforme (pas des comptes d'administration de Keycloak). **Bloque la production : non.** Tests qui échouent si la
 limite s'élargit : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. Levée : Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même.
 
-Extension du 13/12/2026 (WP06, décision du porteur `DM-01M9RMJG31W4Y0GK06YK2D8HX7`) : `cashless-terminal-admin` lit aussi
-`GET users/<id>/credentials` (métadonnées, cible unique) pour retirer le PIN ; `manage-users` couvre tout le royaume
-`cashless-terminal`, qui ne contient que les comptes miroirs. Test : `terminal-admin-bounds.spec.ts` (liste fermée).
-
 ### OP-N333 — PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct (13 décembre 2026)
 
 Décrit par **ADR-360** (plan de la mission E). Risque : Le PIN transite par l'API (jamais journalisé ni stocké) ; le *direct grant*, déconseillé par OAuth 2.1, est ouvert dans ce royaume. **Bloque la production : non.** Tests qui échouent si la
@@ -4941,38 +4933,3 @@ place un `SUPERVISOR` de l'événement ou un `ORGANIZER_ADMIN` ; ce dernier n'a 
 E n'accepte que le `SUPERVISOR` sur le terminal ; l'`ORGANIZER_ADMIN` valide au back-office. Écart de forme, sans
 affaiblissement (moins de comptes à PIN). **Bloque la production : non.** Test : `createApprovalToken` pour un
 `ORGANIZER_ADMIN` → `403`. Levée : PIN de l'`ORGANIZER_ADMIN` choisi au back-office (opération à ajouter au contrat).
-
-### OP-N337 — Déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur (14 décembre 2026)
-
-Relecture 1 de WP03, décision du porteur. Décrit par **ADR-363**. Risque : un superviseur débloque un vendeur d'un autre
-événement du même organisateur (sans toucher au PIN, audité). **Bloque la production : non.**
-
-### OP-N338 — `staff_mirror_mark_synced` hors de la liste fermée E12 (14 décembre 2026)
-
-Relecture 1 de WP03, décision du porteur. Décrit par **ADR-364**. EXECUTE à `cashless_maint` seul. **Bloque la
-production : non.**
-
-### OP-N339 — `staff_mirror_subject` hors de la liste fermée E12 (14 décembre 2026)
-
-Blocage de WP07, décision du porteur. Décrit par **ADR-365**. **Bloque la production : non.**
-
-### OP-N340 — Code d'accès du caissier en personne seulement (14 décembre 2026)
-
-Blocage de WP07, décision du porteur. Décrit par **ADR-366**. Fonction en moins, sans affaiblissement. **Bloque la
-production : non.**
-
-### OP-N341 — Déblocage depuis un terminal sans session (14 décembre 2026)
-
-Fin de WP09, décision du porteur. Décrit par **ADR-367**. Pour `unlockVendor` et `unlockCashier` seulement, l'appelant
-terminal n'a plus de session ; reste le jeton du `SUPERVISOR` lié en base à l'action, au corps et au terminal. Risque :
-terminal volé + PIN de superviseur. **Bloque la production : non.**
-
-### OP-N342 — Mode du PIN d'un vendeur à plusieurs participations (14 décembre 2026)
-
-Fin de WP09, décision du porteur. Décrit par **ADR-368**. `SELF_CHOSEN` si toutes les participations non closes le
-demandent, sinon `GENERATED`. **Bloque la production : non.**
-
-### OP-N343 — `staff_login_state` hors de la liste fermée E12 (14 décembre 2026)
-
-Fin de WP08, décision du porteur. Décrit par **ADR-369**. Lecture seule, EXECUTE à `cashless_app` seul. **Bloque la
-production : non.**

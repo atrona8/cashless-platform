@@ -1261,8 +1261,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 - [x] /spec-kitty.specify (13/12/2026, `personnel-droits-01M9R1ES`, `666cbf923` ; 4 DM : descendance en lecture, rôles hors règle retirés par migration, désactivation par qui gère tous les rôles, tout dans E) Personnel et droits, **gestion des utilisateurs selon « qui gère qui »** (PRD §2.10, 13/12/2026), (SPEC 2.0 §3 ; ADR-291, Q1 et Q2) : commerçant rattaché à l'organisateur (`party.parent_id`) ; l'organisateur seul crée commerçants, superviseurs et caissiers, portée `EVENT` seule (réduction de droits) ; rôle `PERSONALIZER` ; connexion du personnel (`activateVendor`, `changeVendorPin`, `unlockVendor`, `createStaffSession`, `resendCashierAccess`, `unlockCashier`) ; `createApprovalToken` ; `WALLET_UNBLOCK` à deux `OPERATOR_ADMIN` ; action `OFFLINE_LIMITS_CHANGE` ; nouveaux réglages (`vendor_pin_mode`, `cashier_access_method`, `staff_session_*`, `vendor_idle_minutes`, `enrollment_*_failures_per_hour`).
 - [x] /spec-kitty.plan (13/12/2026 ; 7 DM du plan : PIN dans un royaume Keycloak `cashless-terminal`, jeton d'approbation signé par Keycloak et lié en base, portée `EVENT` par l'API seule, `party.parent_id` rempli, compte de service élargi au personnel, session du caissier liée au terminal en base, `OFFLINE_LIMITS_CHANGE` et `enrollment_*` reportés à G ; écarts consignés ADR-358 à ADR-362, OP-N331 à OP-N335 ; migrations `0128` à `0130`, SQLSTATE dès `CL086` ; contrat à soumettre avant code : `kitty-specs/personnel-droits-01M9R1ES/contracts/operations.md`) Étape 0 ; peut aller en parallèle. Point de sécurité §7.4 à soumettre : `vendor_pin_mode` réglé par le commerçant seul, même en `LIVE` (exception aux deux personnes, ADR-291). Méthode commune (ADR-307, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
-  Écarts acceptés en cours d'implémentation (14/12/2026, relecture 1 de WP03) : ADR-363 / OP-N337 (déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur), ADR-364 / OP-N338 (`staff_mirror_mark_synced`, `cashless_maint` seul). Puis ADR-365 / OP-N339 (`staff_mirror_subject`), ADR-366 / OP-N340 (code du caissier en personne seulement, `SMS`/`EMAIL` → `409`, envoi à distance à reprendre en WP14 ou mission W). Puis ADR-367 / OP-N341 (déblocage depuis un terminal sans session, `unlockVendor` et `unlockCashier` seulement), ADR-368 / OP-N342 (mode du PIN : `SELF_CHOSEN` si toutes les participations non closes du commerçant le demandent). Puis ADR-369 / OP-N343 (`staff_login_state`, lecture seule, `cashless_app` seul).
-- [x] /spec-kitty.tasks (13/12/2026, `f86e797df` ; 14 lots, 72 sous-tâches, 14 lanes ; DM du porteur `01M9RHY1R4K37NDP6RW866BXBG` : PIN du superviseur par le même parcours que le caissier ; arbitrages E9 à E14 dans `interfaces.md`)
+- [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : personnel-droits-…]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
@@ -2107,45 +2106,6 @@ vendeurs et le catalogue : la mission les ajoute.
 - [ ] spec-kitty merge --mission [slug réel]
 
 ---
-
-## Hors mission — Reprise de la PR #68 du collaborateur (audit UI/UX du back-office), après la mission E (décisions du porteur du 15/12/2026)
-
-> Le collaborateur a livré l'audit UI/UX du back-office (PR #69, fusionnée le 15/12/2026, `a6e553e3`,
-> `docs/audit-ui-ux/`) et ses corrections en brouillon (PR #68, branche `fix/audit-au7-coque`, 20 commits : lots AU-1
-> à AU-5 et début d'AU-7). Décisions du porteur du 15/12/2026 : **la mission E est fusionnée d'abord** ; la PR #68 est
-> ensuite reprise **par l'agent sur la branche du collaborateur** ; **menu en 7 thèmes** de l'audit adopté (commit
-> `2c60784`, la structure en 5 thèmes et ses maquettes sont abandonnées) ; écarts de sécurité **acceptés, avec la
-> réactivation en plus**.
-
-Travail à faire, dans l'ordre, une fois la mission E dans `main` :
-- [ ] Rebaser `fix/audit-au7-coque` sur `main` (après E).
-- [ ] **Renuméroter** ce que la PR #68 a pris à la mission E : ADR-358 à 361 → numéros libres après E ; OP-N331 à 333 →
-  suivants libres ; migrations `0128_settle_close_offline_approvals.sql` et `0129_rename_deposit_cash_return_single_max.sql`
-  → numéros après la dernière migration de E (`0131`). Mettre à jour toutes les références (ADR, OP, tests de
-  consignation, `post-roles.sql`, commentaires).
-- [ ] **Recouvrement avec la mission E (AU-3)** : désactivation, réactivation, invitation et renvoi d'accès existent dans
-  E (règle « qui gère qui », `disableUser`, `enableUser`, ADR-359). Garder une seule implémentation : la désactivation
-  de la PR #68 réutilise celle de E ; **réactivation obligatoire** (décision du porteur) pour tout compte désactivé
-  par un `ORGANIZER_ADMIN` ; garder de la PR #68 ce que E n'a pas (invitation par lien envoyé par e-mail, ADR-360 de la
-  PR), en respectant la règle « qui gère qui » de E.
-- [ ] **Écarts acceptés à consigner sous leurs nouveaux numéros** (règle 3 de CLAUDE.md : OP, ADR, test qui échoue si la
-  limite s'élargit) : règles à deux d'AU-1 (règlement, clôture, plafonds hors ligne) tenues par l'API, pas par la base ;
-  désactivation par l'`ORGANIZER_ADMIN` de son seul personnel, réactivable ; renvoi d'invitation sans limite de
-  fréquence, envoi par le SMTP de Keycloak à configurer avant le premier événement.
-- [ ] **CI** : régénérer les types Dart (`npm run generate:dart -w @cashless/contracts`, job `ledger` rouge) ; test de
-  consignation des OP (`invariants-cloture/consignation.spec.ts`, job `jest-api (4)` rouge) ; batterie complète.
-- [ ] Recouvrement avec la **mission G** : AU-1 livre `EVENT_SETTLE` et `EVENT_CLOSE` à deux ; recadrer G (rappels,
-  escalade, `liaison_drift`, alertes OPE-01) avant son specify.
-- [ ] Relecture humaine des fichiers sensibles listés dans la PR #68 (droits générés, `roles.json`, `action-roles.ts`,
-  migrations, `openapi.yaml`, `bff-client.ts`, `layout.tsx`) ; texte de l'écran « Session expirée » à valider.
-- [ ] Fusion dans `main` sur accord du porteur.
-
-Restes du plan de correction de l'audit (`docs/audit-ui-ux/PLAN_CORRECTION.md`), non couverts par la PR #68 : lot 4
-(terminaux à remonter avant règlement, état de l'import de journal, justificatif du versement unique), lot 5 (réglages
-sans écran : redevance, correspondances comptables, lots de bracelets, modèles de téléphone, clés, grand livre de l'app),
-lot 6 (nettoyage : `APP_USE_NOT_ALLOWED`, BO-01 à BO-17, carte PDF), lot 7 (revérification sur un serveur réel, avec
-captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q-E (autorité de débit), Q-F (branche
-`feat/back-office-maquettes-v2`), Q-G (opérations du guichet au back-office) ; Q-D tranchée par CLAUDE.md (5 langues).
 
 ## Mission 13 — Recette V1
 
