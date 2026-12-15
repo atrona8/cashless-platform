@@ -54,6 +54,11 @@ import { RealDeviceIdentity } from '../../../src/device-identity/real-device-ide
 import { DeviceTokenService } from '../../../src/device-tokens/device-token.service';
 import { FakeTokenSigner } from '../../../src/device-tokens/fake-token-signer';
 import { PRODUCTION_ENABLED_SERVICES } from '../../../src/external-services/production-enabled';
+import {
+  FakeTerminalIdentity,
+  TERMINAL_IDENTITY,
+  TERMINAL_IDENTITY_SERVICE,
+} from '../../../src/identity/staff-accounts/terminal-identity';
 import { FakeInProductionError, UntriedInProductionError } from '../../../src/kms/production-guard';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { PublicProcessModule } from '../../../src/processes/public.module';
@@ -368,6 +373,8 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       'whatsapp',
       // ADR-346 : comptes du personnel, réel neutre de ce fichier (la vraie liste reste vide).
       'identity.keycloak-admin',
+      // Mission E (WP06) : royaume des terminaux du personnel, réel neutre de ce fichier (même raison).
+      TERMINAL_IDENTITY_SERVICE,
     );
   });
   afterEach(() => mockEnabled.splice(0, mockEnabled.length));
@@ -403,6 +410,9 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       deviceTokenPublicKeysFile: tokenKeys.file,
       deviceTokenActiveKid: tokenKeys.activeKid,
       deviceTokenKeyRef: 'arn:aws:kms:eu-west-3:1:key/device-token',
+      // Mission E (WP06) : sans réglage, le royaume des terminaux est réel en production (`createTerminalIdentity`) ;
+      // `loadConfig()` de l'environnement de test le mettrait en faux.
+      terminalIdentity: undefined,
     };
     const builder = Test.createTestingModule({ imports: [PublicProcessModule] })
       .overrideProvider(APP_CONFIG)
@@ -440,6 +450,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
       () => new FakeSmsFallbackProvider(),
     ],
     ['l’envoi des e-mails d’essai', MAIL_SENDER, () => new FakeMailSender()],
+    ['l’identité du terminal du personnel', TERMINAL_IDENTITY, () => new FakeTerminalIdentity()],
   ])('faux de %s seul : démarrage refusé, et seul ce faux est nommé', async (name, token, make) => {
     const app = await compile({ token, provider: await make() });
     try {
@@ -482,6 +493,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
           'sms.operator',
           'whatsapp',
           'identity.keycloak-admin',
+          TERMINAL_IDENTITY_SERVICE,
         );
         let error: unknown;
         try {
