@@ -14,6 +14,7 @@ import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { bffPost } from '@/lib/api/bff-client';
+import { useBoundedItems } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
@@ -22,8 +23,9 @@ import { useOptionsFrom } from '@/components/ui/use-options';
 import type { components } from '@cashless/contracts';
 import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
 import { CASHIER_ACCESS_MESSAGES } from '@/features/cashier-access/messages';
+import { DisableUserDialog } from './disable-user-dialog';
 import { GrantRoleDialog } from './grant-role-dialog';
-import { canManageAssignment } from './role-scope';
+import { canDisableUser, canManageAssignment } from './role-scope';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
 
@@ -35,6 +37,14 @@ const active = (u: User): Assignment[] => u.role_assignments.filter((a) => !a.re
 /** Caissier : une attribution en cours du rôle CASHIER (le code d'activation ne concerne que lui). */
 const isCashier = (u: User): boolean => active(u).some((a) => a.role === 'CASHIER');
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
+type Event = components['schemas']['Event'];
+/** Personnel d'un événement : un rôle sur cet événement, ou sur tout son organisateur. */
+const worksOn = (u: User, e: Event): boolean =>
+  active(u).some(
+    (a) =>
+      (a.scope_type === 'EVENT' && a.scope_id === e.event_id) ||
+      (a.scope_type === 'ORGANIZER' && a.scope_id === e.organizer_id),
+  );
 
 export function StaffScreen() {
   return (
@@ -104,6 +114,25 @@ function StaffList() {
   const locale = useLocale();
   const { can, operatorId, roles, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
+  const events = useBoundedItems<Event>(
+    'listEvents',
+    { operator_id: operatorId },
+    { enabled: Boolean(operatorId) && can('listEvents') },
+  );
+  const [eventId, setEventId] = useState('');
+  const event = events.data?.items.find((e) => e.event_id === eventId);
+  // Filtre actif : toutes les pages sont lues, un filtre sur la seule page affichée cacherait des personnes.
+  const everyone = useBoundedItems<User>(
+    'listUsers',
+    { operator_id: operatorId || undefined },
+    { enabled: Boolean(event) },
+  );
+  const rows = event ? (everyone.data?.items ?? []).filter((u) => worksOn(u, event)) : list.items;
+  const eventOptions = useOptionsFrom(events.data?.items ?? [], (e: Event) => ({
+    value: e.event_id,
+    label: e.name,
+  }));
+  const [disabling, setDisabling] = useState<User | null>(null);
   const [creating, setCreating] = useState(false);
   const [codeFor, setCodeFor] = useState<User | null>(null);
   const [granting, setGranting] = useState<User | null>(null);
@@ -122,13 +151,34 @@ function StaffList() {
           ) : undefined
         }
       />
+      {can('listEvents') ? (
+        <div className="mb-4 max-w-sm">
+          <Combobox
+            id="staff-event"
+            label={t('filter.event')}
+            placeholder={t('filter.event.all')}
+            options={eventOptions}
+            value={eventId || null}
+            onChange={(v) => setEventId(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
+          {eventId ? (
+            <Button type="button" variant="ghost" className="mt-1" onClick={() => setEventId('')}>
+              {t('filter.event.clear')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
-      {list.loading && list.items.length === 0 ? (
+      {event && everyone.isError ? (
+        <ErrorBanner error={everyone.error} onRetry={() => void everyone.refetch()} />
+      ) : null}
+      {(list.loading && list.items.length === 0) || (event && everyone.isPending) ? (
         <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<User>
           emptyText={t('empty')}
-          rows={list.items}
+          rows={rows}
           rowKey={(u) => u.user_id}
           columns={[
             { key: 'name', header: t('col.name'), cell: (u) => u.display_name },
@@ -199,6 +249,19 @@ function StaffList() {
                       {t('grant.open')}
                     </Button>
                   ) : null}
+                  {can('disableUser') &&
+                  u.status === 'ACTIVE' &&
+                  u.user_id !== profile.user_id &&
+                  canDisableUser(roles, u.role_assignments) ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`${t('disable.open')} : ${u.display_name}`}
+                      onClick={() => setDisabling(u)}
+                    >
+                      {t('disable.open')}
+                    </Button>
+                  ) : null}
                   {can('resendCashierAccess') && u.status === 'ACTIVE' && isCashier(u) ? (
                     <Button
                       size="sm"
@@ -215,8 +278,20 @@ function StaffList() {
           ]}
         />
       ) : null}
-      <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
-      {creating ? <NewMemberDialog onClose={() => setCreating(false)} /> : null}
+      {event ? null : (
+        <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+      )}
+      {creating ? (
+        <NewMemberDialog defaultEventId={eventId || undefined} onClose={() => setCreating(false)} />
+      ) : null}
+      {disabling ? (
+        <DisableUserDialog
+          operatorId={operatorId}
+          userId={disabling.user_id}
+          userName={disabling.display_name}
+          onClose={() => setDisabling(null)}
+        />
+      ) : null}
       {codeFor ? (
         <CashierAccessDialog
           operatorId={operatorId}
@@ -252,6 +327,7 @@ function StaffList() {
           }
           onDone={() => {
             void qc.invalidateQueries({ queryKey: ['listUsers'] });
+            void qc.invalidateQueries({ queryKey: ['bounded', 'listUsers'] });
             setRevoking(null);
           }}
           onClose={() => setRevoking(null)}

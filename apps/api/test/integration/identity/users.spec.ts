@@ -513,9 +513,9 @@ describe('gestion des personnes et des rôles', () => {
       expect((await grant(opAdminA, userId, 'SUPERVISOR', 'EVENT', ids.event1)).status).toBe(409);
     });
 
-    it('désactivation par un ORGANIZER_ADMIN : 403 ; autre prestataire : 404', async () => {
+    it('désactivation par un ORGANIZER_ADMIN d’une personne qu’il ne voit pas : 404 ; autre prestataire : 404', async () => {
       const userId = await newUser();
-      expect((await post(orgAdmin1, `${base(ops.a)}/users/${userId}/disable`)).status).toBe(403);
+      expect((await post(orgAdmin1, `${base(ops.a)}/users/${userId}/disable`)).status).toBe(404);
       expect((await post(opAdminB, `${base(ops.b)}/users/${userId}/disable`)).status).toBe(404);
     });
 
@@ -526,6 +526,93 @@ describe('gestion des personnes et des rôles', () => {
       expect((await post(platform, `${base(ops.a)}/users/${platform.userId}/disable`)).status).toBe(
         404,
       );
+    });
+  });
+
+  describe('audit AU-3 : second administrateur et désactivation par l’organisateur', () => {
+    let second: TestPerson; // second ORGANIZER_ADMIN de org1
+
+    beforeAll(async () => {
+      await withOwner(async (db) => {
+        second = await idp.createPerson(db, {
+          operatorId: ops.a,
+          roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: ids.org1 }],
+        });
+      });
+    });
+
+    const seenBy = async (who: TestPerson): Promise<string[]> => {
+      const res = await get(who, `${base(ops.a)}/users?limit=200`);
+      return res.body.data.map((u: { user_id: string }) => u.user_id);
+    };
+    const disable = (who: TestPerson, userId: string) =>
+      post(who, `${base(ops.a)}/users/${userId}/disable`);
+
+    it('UX-059 : il voit l’administrateur commerçant et la personne sans rôle créés par le premier', async () => {
+      const merchantAdmin = await newUser(ops.a, orgAdmin1);
+      expect(
+        (await grant(orgAdmin1, merchantAdmin, 'MERCHANT_ADMIN', 'MERCHANT', ids.merchant1)).status,
+      ).toBe(201);
+      const roleless = await newUser(ops.a, orgAdmin1);
+      expect(await seenBy(second)).toEqual(expect.arrayContaining([merchantAdmin, roleless]));
+    });
+
+    it('il ne voit ni les personnes d’un autre organisateur, ni l’admin d’un commerçant qui ne participe pas', async () => {
+      const elsewhere = await newUser();
+      await grant(opAdminA, elsewhere, 'CASHIER', 'EVENT', ids.event2);
+      const otherMerchant = await newUser();
+      await grant(opAdminA, otherMerchant, 'MERCHANT_ADMIN', 'MERCHANT', ids.merchant2);
+      const seen = await seenBy(second);
+      expect(seen).not.toContain(elsewhere);
+      expect(seen).not.toContain(otherMerchant);
+    });
+
+    it('désactive son caissier, son admin commerçant et un compte sans rôle créé par son collègue', async () => {
+      const own = await newUser(ops.a, orgAdmin1);
+      await grant(orgAdmin1, own, 'CASHIER', 'EVENT', ids.event1);
+      const merchantAdmin = await newUser();
+      await grant(opAdminA, merchantAdmin, 'MERCHANT_ADMIN', 'MERCHANT', ids.merchant1);
+      const roleless = await newUser(ops.a, orgAdmin1);
+      for (const id of [own, merchantAdmin, roleless]) {
+        const res = await disable(second, id);
+        expect(res.status).toBe(200);
+        expect(res.body.status).toBe('DISABLED');
+      }
+    });
+
+    it('refuse (403) dès qu’un rôle sort de son organisation, et le compte reste actif', async () => {
+      const shared = await newUser();
+      await grant(opAdminA, shared, 'CASHIER', 'EVENT', ids.event1);
+      await grant(opAdminA, shared, 'CASHIER', 'EVENT', ids.event2);
+      const colleague = second.userId;
+      for (const id of [shared, colleague]) {
+        expect((await disable(orgAdmin1, id)).status).toBe(403);
+        expect((await get(opAdminA, `${base(ops.a)}/users/${id}`)).body.status).toBe('ACTIVE');
+      }
+    });
+
+    it('refuse (403) l’admin d’un commerçant qui travaille aussi pour un autre organisateur', async () => {
+      const merchant = randomUUID();
+      await withOwner(async (db) => {
+        await db.query(
+          `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
+           VALUES ($1, 'MERCHANT', $2, 'Commerçant partagé', 'SN')`,
+          [merchant, ops.a],
+        );
+        for (const event of [ids.event1, ids.event2])
+          await db.query(
+            `INSERT INTO merchant_participation (operator_id, event_id, merchant_id, link_type, payout_to)
+             VALUES ($1, $2, $3, 'EXTERNAL', $3)`,
+            [ops.a, event, merchant],
+          );
+      });
+      const userId = await newUser();
+      await grant(opAdminA, userId, 'MERCHANT_ADMIN', 'MERCHANT', merchant);
+      expect((await disable(orgAdmin1, userId)).status).toBe(403);
+    });
+
+    it('ne se désactive pas lui-même (403)', async () => {
+      expect((await disable(orgAdmin1, orgAdmin1.userId)).status).toBe(403);
     });
   });
 

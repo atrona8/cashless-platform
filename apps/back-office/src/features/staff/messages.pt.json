@@ -80,5 +80,17 @@
   "new.account.copyFailed": "A cópia falhou: copie à mão.",
   "new.account.conflict": "Já existe uma conta com este e-mail ou telefone.",
   "new.account.unavailable": "Servidor de identidade indisponível, tente novamente dentro de instantes. Nada foi criado.",
-  "profile.open": "Perfil"
+  "profile.open": "Perfil",
+  "disable.open": "Desativar",
+  "disable.title": "Desativar esta conta?",
+  "disable.summary": "{name} nunca mais poderá iniciar sessão. É definitivo. Se esta pessoa também trabalha para outra organização, retire antes a sua função.",
+  "disable.confirm": "Desativar a conta",
+  "admins.title": "Administradores",
+  "admins.invite": "Convidar um administrador",
+  "admins.empty": "Nenhum administrador.",
+  "admins.needTwo": "São necessários pelo menos dois administradores ativos: sem o segundo, as alterações a dois (lançamento, liquidação, encerramento, limites) são impossíveis.",
+  "grant.preset": "Função atribuída: {role}.",
+  "filter.event": "Filtrar por evento",
+  "filter.event.all": "Todo o pessoal",
+  "filter.event.clear": "Ver todo o pessoal"
 }

@@ -365,6 +365,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Audit du back-office, AU-1** (14/12/2026, **ADR-358**) : règlement, clôture et plafonds hors ligne à deux personnes ;
   le prestataire ne change plus le statut d'un événement ; **OP-N331** (règle tenue par l'API, pas par la base). Il faut
   deux administrateurs par organisateur et par prestataire avant le premier événement.
+- **Audit du back-office, AU-3** (15/12/2026, **ADR-359**, **OP-N332**) : onglets Administrateurs (prestataire,
+  organisateur, commerçant), désactivation d'un compte, personnel filtré par événement ; invitation par lien à concevoir.
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
   catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
   terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.

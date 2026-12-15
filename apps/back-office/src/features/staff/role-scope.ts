@@ -49,3 +49,17 @@ export function canManageAssignment(
   if (grantableFor(roles)[role]?.includes(scopeType as GrantableScope)) return true;
   return role === 'PERSONALIZER' && scopeType === 'OPERATOR' && roles.has('OPERATOR_ADMIN');
 }
+
+/**
+ * Proposer « Désactiver » ? La désactivation coupe tout le compte : un ORGANIZER_ADMIN seul ne la voit que si chaque
+ * rôle actif est un de ceux qu'il peut retirer (ADR-359). L'API juge encore (autre organisateur du même événement).
+ */
+export function canDisableUser(
+  roles: ReadonlySet<string>,
+  assignments: readonly { role: string; scope_type: string; revoked_at?: string | null }[],
+): boolean {
+  if (roles.has('PLATFORM_ADMIN') || roles.has('OPERATOR_ADMIN')) return true;
+  return assignments
+    .filter((a) => !a.revoked_at)
+    .every((a) => canManageAssignment(roles, a.role, a.scope_type));
+}

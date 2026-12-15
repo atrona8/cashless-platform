@@ -6,6 +6,7 @@
 // (`e5cd2052`, correctif de la mission A). `main` ne la remplace pas : il n'a pas encore les missions A et 12b-2,
 // dont les ajouts sont déjà dans la cible. Base absente : le test ÉCHOUE (il ne passe jamais en silence).
 import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAu3 } from './audit-au3-strip';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { withoutMission14f } from './mission-14f-strip';
@@ -382,7 +383,9 @@ const next = withoutContractStep1(
           withoutMission14m(
             withoutMissionW(
               withoutStaffAccounts(
-                withoutAuditAu1(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))) as Obj,
+                withoutAuditAu3(
+                  withoutAuditAu1(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                ) as Obj,
               ) as never,
             ) as never,
           ),

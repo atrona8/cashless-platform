@@ -189,9 +189,9 @@
       "note": "context() -> staffAdminRole STAFF_ADMINS (role-rules.ts:121) ; ADR-346"
     },
     "disableUser": {
-      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
-      "source": "apps/api/src/identity/users/users.controller.ts:77",
-      "note": "context(req, ['PLATFORM_ADMIN','OPERATOR_ADMIN'])"
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/identity/users/users.controller.ts:166",
+      "note": "context() -> STAFF_ADMINS ; ORGANIZER_ADMIN borné à son personnel (assertOwnStaff) ; ADR-359"
     },
     "grantRole": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],

@@ -10,7 +10,9 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Button } from '@/components/ui/button';
 import { bffPost } from '@/lib/api/bff-client';
+import { useBoundedItems } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
+import { EntityAdmins } from '@/features/staff/entity-admins';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -20,6 +22,7 @@ import { FieldsDialog } from './fields-dialog';
 import { MERCHANT_MESSAGES } from './messages';
 
 type PointOfSale = components['schemas']['PointOfSale'];
+type Participation = components['schemas']['Participation'];
 
 export function PointsOfSaleScreen({
   eventId,
@@ -60,6 +63,15 @@ function Screen({
     operator_id: operatorId,
     participation_id: participationId,
   });
+  // Le commerçant de la participation, pour ses administrateurs (UX-003).
+  const participations = useBoundedItems<Participation>(
+    'listParticipations',
+    { operator_id: operatorId, event_id: eventId },
+    { enabled: can('listParticipations') },
+  );
+  const merchantId = participations.data?.items.find(
+    (p) => p.participation_id === participationId,
+  )?.merchant_id;
   return (
     <>
       <PageHeader
@@ -104,6 +116,11 @@ function Screen({
       ) : null}
       <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
       {selected ? <CatalogPanel eventId={eventId} pos={selected} /> : null}
+      {merchantId ? (
+        <div className="mt-6">
+          <EntityAdmins operatorId={operatorId} role="MERCHANT_ADMIN" scopeId={merchantId} />
+        </div>
+      ) : null}
       {creating ? (
         <FieldsDialog<Ok<'createPointOfSale'>>
           title={t('pos.create.title')}

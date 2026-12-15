@@ -7,5 +7,14 @@
     "control": "liste",
     "source": "listOperators",
     "justification": null
+  },
+  {
+    "screen": "staff (filtre du personnel par événement)",
+    "file": "src/features/staff/staff-screen.tsx",
+    "field": "event_id",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
   }
 ]

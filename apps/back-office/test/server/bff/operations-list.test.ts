@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { BFF_OPERATIONS, type BffOperation } from '@/server/bff/operations';
 import { ADDED_14E } from './added-14e';
 import { ADDED_AU1 } from './added-au1';
+import { ADDED_AU3 } from './added-au3';
 import { ADDED_14F } from './added-14f';
 import { ADDED_14H } from './added-14h';
 import { ADDED_14I } from './added-14i';
@@ -92,7 +93,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J + 1 du compte du personnel + 1 du dépôt de secret PSP + 16 de la mission K + 1 de l’audit AU-1, ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J + 1 du compte du personnel + 1 du dépôt de secret PSP + 16 de la mission K + 1 de l’audit AU-1 + 1 de l’AU-3, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -109,13 +110,14 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_DESK_DEBT.map((a) => a[0]),
       ...ADDED_K.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
+      ...ADDED_AU3.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(194);
-    expect(new Set(expected).size).toBe(194);
+    expect(expected).toHaveLength(195);
+    expect(new Set(expected).size).toBe(195);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 195e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 196e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -132,9 +134,10 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_DESK_DEBT.map((a) => a[0]),
       ...ADDED_K.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
+      ...ADDED_AU3.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(195);
+    expect(withExtra).toHaveLength(196);
     expect(withExtra).not.toEqual(expected);
   });
 

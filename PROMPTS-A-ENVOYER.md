@@ -2109,6 +2109,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > reçoivent l'identité de l'appelant de l'API ; à lever avec les `ops_*` (identité prouvée à la base). Clé des photos
 > resserrée au processus public (ADR-354, garde `profile-keyring-scope.spec.ts`).
 
+> **Audit du back-office, AU-3 (15/12/2026, ADR-359, OP-N332)** : relecture humaine de `users.service.ts`
+> (`VISIBLE`, `assertOwnStaff`) et de la référence du contrat ; invitation par lien (UX-012) à concevoir.
+
 > **Audit du back-office, AU-1 (14/12/2026, ADR-358, OP-N331)** : `EVENT_SETTLE`, `EVENT_CLOSE` et
 > `OFFLINE_LIMITS_CHANGE` sont à deux, tenues par l'API ; relecture humaine de `0128`, `closing-actions.ts`,
 > `offline-limits-action.ts`, `action-registry.ts` et de la référence du contrat.

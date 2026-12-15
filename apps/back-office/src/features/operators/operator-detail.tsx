@@ -13,7 +13,8 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
-import { useStaff } from '@/lib/staff/staff-context';
+import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
+import { EntityAdmins } from '@/features/staff/entity-admins';
 import { OPERATOR_MESSAGES } from './messages';
 
 type Organizer = Ok<'getOrganizer'>;
@@ -60,6 +61,9 @@ function Detail({ operatorId }: { operatorId: string }) {
             />
           </CardContent>
         </Card>
+        <StaffOperatorScope operatorId={operatorId}>
+          <EntityAdmins operatorId={operatorId} role="OPERATOR_ADMIN" scopeId={operatorId} />
+        </StaffOperatorScope>
         <ContractsPanel kind="platform" operatorId={operatorId} />
         {can('listOrganizers') ? <OrganizersCard operatorId={operatorId} /> : null}
       </div>

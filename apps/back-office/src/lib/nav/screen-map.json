@@ -140,7 +140,16 @@
     "title_en": "Operator detail",
     "classement": "servi",
     "route": "/[locale]/operators/[operatorId]",
-    "operations": ["getOperator", "listOrganizers", "listPlatformContracts"],
+    "operations": [
+      "getOperator",
+      "listOrganizers",
+      "listPlatformContracts",
+      "listUsers",
+      "createStaffAccount",
+      "grantRole",
+      "revokeRole",
+      "disableUser"
+    ],
     "manques": [],
     "nav": null
   },
@@ -311,7 +320,15 @@
     "title_en": "Organizer detail",
     "classement": "servi",
     "route": "/[locale]/organizers/[organizerId]",
-    "operations": ["getOrganizer", "listOrganizerContracts"],
+    "operations": [
+      "getOrganizer",
+      "listOrganizerContracts",
+      "listUsers",
+      "createStaffAccount",
+      "grantRole",
+      "revokeRole",
+      "disableUser"
+    ],
     "manques": [],
     "nav": null
   },
@@ -642,7 +659,18 @@
     "title_en": "Points of sale and catalogue",
     "classement": "servi",
     "route": "/[locale]/events/[eventId]/merchants/[participationId]",
-    "operations": ["listPointsOfSale", "getCatalog", "createCatalogItem", "createPointOfSale"],
+    "operations": [
+      "listPointsOfSale",
+      "getCatalog",
+      "createCatalogItem",
+      "createPointOfSale",
+      "listParticipations",
+      "listUsers",
+      "createStaffAccount",
+      "grantRole",
+      "revokeRole",
+      "disableUser"
+    ],
     "manques": [],
     "nav": null
   },
@@ -679,7 +707,14 @@
     "title_en": "Event staff",
     "classement": "servi",
     "route": "/[locale]/staff",
-    "operations": ["listUsers", "createUser", "createStaffAccount", "grantRole", "revokeRole"],
+    "operations": [
+      "listUsers",
+      "createUser",
+      "createStaffAccount",
+      "grantRole",
+      "revokeRole",
+      "disableUser"
+    ],
     "manques": [],
     "nav": {
       "group": "event",

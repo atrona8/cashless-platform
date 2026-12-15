@@ -118,7 +118,7 @@ export class UsersController {
     @Param('user_id') userId: string,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    const { operatorId, actor } = this.context(req, ['PLATFORM_ADMIN', 'OPERATOR_ADMIN']);
+    const { operatorId, actor } = this.context(req);
     return tx.run((client) =>
       this.users.disable(client, operatorId, userId, { ...actor, audit: auditContext(req) }),
     );
@@ -163,10 +163,10 @@ export class UsersController {
   }
 
   /** Prestataire du chemin et rôle d'administration exercé (posé sur la requête pour l'audit). */
-  private context(req: Request, allowed?: Parameters<typeof staffAdminRole>[1]) {
+  private context(req: Request) {
     const operatorId = this.tenant.current(req).operatorId;
     const principal = requestPrincipal(req);
-    const role = staffAdminRole(principal, allowed);
+    const role = staffAdminRole(principal);
     (req as RolesRequest).exercisedRole = role;
     return { operatorId, actor: { principal, role } };
   }

@@ -11,6 +11,7 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { EntityAdmins } from '@/features/staff/entity-admins';
 import { ContractsPanel } from '@/features/contracts/contracts-panel';
 import { ORGANIZER_MESSAGES } from './messages';
 
@@ -67,6 +68,9 @@ function Detail({ operatorId, organizerId }: { operatorId: string; organizerId: 
           />
         </CardContent>
       </Card>
+      <div className="mb-6">
+        <EntityAdmins operatorId={operatorId} role="ORGANIZER_ADMIN" scopeId={organizerId} />
+      </div>
       <ContractsPanel kind="organizer" operatorId={operatorId} organizerId={organizerId} />
     </>
   );

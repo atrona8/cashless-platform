@@ -6832,3 +6832,19 @@ Décision du porteur : 10/12/2026 ADR-341.
   ne peut plus clôturer ni changer son plafond : il faut un second compte avant le premier événement. Restreindre le
   hors ligne d'un événement demande aussi deux personnes (la coupure par terminal reste immédiate).
 - **Références.** ADR-82, ADR-305 ; `docs/SPECIFICATION-2.0-CIBLE.md` §3.4 (inchangée).
+
+## ADR-359 — Audit AU-3 : l'organisateur désactive son personnel et tout administrateur le voit (15 décembre 2026)
+
+- **Statut** : accepted. Décision du porteur : 15/12/2026 ADR-359. **Écart qui élargit un droit**, consigné
+  (CLAUDE.md, règle 1) ; reste ouvert comme OP-N332.
+- **Décision.** `disableUser` est ouvert à `ORGANIZER_ADMIN` pour une personne qu'il voit, autre que lui, dont chaque
+  attribution active est un rôle qu'il peut retirer (superviseur, caissier, administrateur de commerçant) et dont aucun
+  commerçant ne participe à l'événement d'un autre organisateur. Sinon `403` : il retire seulement ses rôles. Tout
+  administrateur d'un organisateur voit tout son personnel (UX-059) : aussi les administrateurs des commerçants qui
+  participent à ses événements et les comptes sans rôle créés par un de ses administrateurs.
+- **Risque.** La désactivation est définitive et aucune opération ne la défait : un administrateur d'organisateur, ou
+  qui vole sa session, peut fermer pour toujours les comptes de son personnel. Les adresses et téléphones des
+  administrateurs d'un commerçant partagé sont visibles de chaque organisateur chez qui il participe. Un compte sans
+  rôle créé par une personne qui administre deux organisateurs est visible, et désactivable, par les deux.
+- **Non fait.** Le renvoi d'invitation (UX-012) attend l'invitation par lien (décision du porteur du 15/12, plan à
+  présenter) ; l'administrateur de la plateforme par e-mail (UX-057) est reporté ; UX-004 abandonné (14/12).

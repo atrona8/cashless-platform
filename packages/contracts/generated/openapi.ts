@@ -3552,7 +3552,9 @@ export type paths = {
          * Désactiver une personne
          * @description Définitif : la personne ne peut plus s'authentifier (`401` dès la requête suivante) ; ses attributions sont
          *     conservées pour l'historique. Désactiver le dernier `PLATFORM_ADMIN` : `403 FORBIDDEN`. Déjà désactivée :
-         *     `409 CONFLICT_STATE`. Journalisé (`USER_DISABLED`). Rôles : `PLATFORM_ADMIN`, `OPERATOR_ADMIN`.
+         *     `409 CONFLICT_STATE`. Journalisé (`USER_DISABLED`). Rôles : `PLATFORM_ADMIN`, `OPERATOR_ADMIN`, et
+         *     `ORGANIZER_ADMIN` pour une personne qu'il voit dont toutes les attributions relèvent de son seul organisateur
+         *     (sinon `403` ; jamais lui-même) (ADR-359).
          */
         post: operations["disableUser"];
         delete?: never;

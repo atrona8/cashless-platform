@@ -22,6 +22,13 @@ import { grantableFor, type GrantableScope } from './role-scope';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Granted = Ok<'grantRole'>;
+
+/** Rôle et portée fixés par l'écran appelant (fiche d'une entité) : rien à choisir. */
+export interface GrantPreset {
+  role: string;
+  scope: GrantableScope;
+  scopeId: string;
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOCAL = 'LOCAL';
 
@@ -58,7 +65,12 @@ export function GrantRoleForm({
   onCancel,
   cancelLabel,
   onBusy,
+  preset,
+  defaultEventId,
 }: {
+  preset?: GrantPreset;
+  /** Événement filtré à l'écran : proposé d'office à la portée « événement » (UX-061). */
+  defaultEventId?: string;
   userId: string;
   heading: string;
   onDone: (granted: Granted) => void;
@@ -73,12 +85,18 @@ export function GrantRoleForm({
   const { operatorId, roles, can } = useStaff();
   const grantable = useMemo(() => grantableFor(roles), [roles]);
   const roleNames = Object.keys(grantable);
-  const [role, setRole] = useState(roleNames[0] ?? '');
+  const [role, setRole] = useState<string>(preset?.role ?? roleNames[0] ?? '');
   const scopes: readonly GrantableScope[] = grantable[role] ?? [];
   const [scope, setScope] = useState<string>('');
-  const [picked, setPicked] = useState({ scope: '', id: '' });
+  const [picked, setPicked] = useState(
+    preset
+      ? { scope: preset.scope as string, id: preset.scopeId }
+      : { scope: defaultEventId ? 'EVENT' : '', id: defaultEventId ?? '' },
+  );
   const [manualFor, setManualFor] = useState('');
-  const scopeValue = scopes.includes(scope as GrantableScope) ? scope : (scopes[0] ?? '');
+  // Un caissier ou un superviseur travaille d'abord sur un événement : portée proposée d'office (UX-061).
+  const fallback = scopes.includes('EVENT') ? 'EVENT' : (scopes[0] ?? '');
+  const scopeValue = preset?.scope ?? (scopes.includes(scope as GrantableScope) ? scope : fallback);
   // La sélection appartient à la portée où elle a été faite : changer de portée la réinitialise.
   const scopeId = picked.scope === scopeValue ? picked.id : '';
   const setScopeId = (id: string): void => setPicked({ scope: scopeValue, id });
@@ -127,6 +145,7 @@ export function GrantRoleForm({
     {
       onSuccess: (granted) => {
         void qc.invalidateQueries({ queryKey: ['listUsers'] });
+        void qc.invalidateQueries({ queryKey: ['bounded', 'listUsers'] });
         onDoneRef.current(granted);
       },
     },
@@ -150,108 +169,122 @@ export function GrantRoleForm({
   return (
     <form onSubmit={onSubmit} autoComplete="off">
       <h2 className="mb-3 text-lg font-semibold">{heading}</h2>
-      <Combobox
-        id={`${id}-role`}
-        label={t('grant.role')}
-        options={roleNames.map((r) => ({ value: r, label: enumLabel(t, 'role', r) }))}
-        value={role || null}
-        onChange={(v) => {
-          setRole(v ?? '');
-          setPicked({ scope: '', id: '' });
-        }}
-        disabled={pending}
-        emptyText={t('combo.empty')}
-      />
-      <div className="mt-4">
-        <Combobox
-          id={`${id}-scope`}
-          label={t('grant.scope')}
-          options={scopes.map((sc) => ({ value: sc, label: enumLabel(t, 'scope', sc) }))}
-          value={scopeValue || null}
-          onChange={(v) => {
-            setScope(v ?? '');
-            setPicked({ scope: '', id: '' });
-          }}
-          disabled={pending}
-          emptyText={t('combo.empty')}
-        />
-      </div>
-      {scopeValue === 'OPERATOR' ? (
-        <p className="mt-2 text-xs text-ink3">{t('grant.operatorScope')}</p>
+      {preset ? (
+        <p className="text-sm text-ink2">
+          {t('grant.preset', { role: enumLabel(t, 'role', role) })}
+        </p>
       ) : (
-        <div className="mt-4">
-          {picker && !manual ? (
-            <>
-              {list.isPending ? (
-                <p className="text-xs text-ink3">{t('grant.pick.loading')}</p>
-              ) : choices.length === 0 ? (
-                <p className="text-xs text-ink3">{t('grant.pick.empty')}</p>
-              ) : (
-                <Combobox
-                  id={`${id}-pick`}
-                  label={enumLabel(t, 'grant.pick', scopeValue)}
-                  placeholder={t('grant.pick.placeholder')}
-                  options={choices.map((c) => ({ value: c.id, label: c.label }))}
-                  value={scopeId || null}
-                  onChange={(v) => setScopeId(v ?? '')}
-                  disabled={pending}
-                  emptyText={t('grant.pick.empty')}
-                />
-              )}
-              {list.data?.capped ? (
-                <Banner tone="warn" className="mt-2">
-                  {t('grant.pick.capped', { count: MAX_PAGES * PAGE })}
+        <>
+          <Combobox
+            id={`${id}-role`}
+            label={t('grant.role')}
+            options={roleNames.map((r) => ({ value: r, label: enumLabel(t, 'role', r) }))}
+            value={role || null}
+            onChange={(v) => {
+              setRole(v ?? '');
+              setPicked({ scope: '', id: '' });
+            }}
+            disabled={pending}
+            emptyText={t('combo.empty')}
+          />
+          <div className="mt-4">
+            <Combobox
+              id={`${id}-scope`}
+              label={t('grant.scope')}
+              options={scopes.map((sc) => ({ value: sc, label: enumLabel(t, 'scope', sc) }))}
+              value={scopeValue || null}
+              onChange={(v) => {
+                setScope(v ?? '');
+                setPicked({ scope: '', id: '' });
+              }}
+              disabled={pending}
+              emptyText={t('combo.empty')}
+            />
+          </div>
+          {scopeValue === 'OPERATOR' ? (
+            <p className="mt-2 text-xs text-ink3">{t('grant.operatorScope')}</p>
+          ) : (
+            <div className="mt-4">
+              {picker && !manual ? (
+                <>
+                  {list.isPending ? (
+                    <p className="text-xs text-ink3">{t('grant.pick.loading')}</p>
+                  ) : choices.length === 0 ? (
+                    <p className="text-xs text-ink3">{t('grant.pick.empty')}</p>
+                  ) : (
+                    <Combobox
+                      id={`${id}-pick`}
+                      label={enumLabel(t, 'grant.pick', scopeValue)}
+                      placeholder={t('grant.pick.placeholder')}
+                      options={choices.map((c) => ({ value: c.id, label: c.label }))}
+                      value={scopeId || null}
+                      onChange={(v) => setScopeId(v ?? '')}
+                      disabled={pending}
+                      emptyText={t('grant.pick.empty')}
+                    />
+                  )}
+                  {list.data?.capped ? (
+                    <Banner tone="warn" className="mt-2">
+                      {t('grant.pick.capped', { count: MAX_PAGES * PAGE })}
+                    </Banner>
+                  ) : null}
+                  {list.data?.capped ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="mt-1"
+                      disabled={pending}
+                      onClick={() => setManualFor(scopeValue)}
+                    >
+                      {t('grant.pick.manual')}
+                    </Button>
+                  ) : null}
+                </>
+              ) : null}
+              {picker && manual && listFailed ? (
+                <Banner tone="danger" className="mb-2">
+                  {t('grant.pick.error')}
+                  {listError ? ` ${messageForFailure(listError, tc)}` : ''}
                 </Banner>
               ) : null}
-              {list.data?.capped ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="mt-1"
-                  disabled={pending}
-                  onClick={() => setManualFor(scopeValue)}
+              {manual ? (
+                <>
+                  <Label htmlFor={`${id}-scopeId`}>{t('grant.scopeId')}</Label>
+                  <Input
+                    id={`${id}-scopeId`}
+                    value={scopeId}
+                    disabled={pending}
+                    aria-invalid={Boolean(fieldText)}
+                    onChange={(e) => setScopeId(e.target.value)}
+                  />
+                  <div
+                    role={fieldText ? 'alert' : undefined}
+                    className="mt-1 min-h-4 text-xs text-red"
+                  >
+                    {fieldText ?? ''}
+                  </div>
+                  {picker && manualFor === scopeValue && !listFailed && listAllowed ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={pending}
+                      onClick={() => setManualFor('')}
+                    >
+                      {t('grant.pick.fromList')}
+                    </Button>
+                  ) : null}
+                </>
+              ) : (
+                <div
+                  role={fieldText ? 'alert' : undefined}
+                  className="mt-1 min-h-4 text-xs text-red"
                 >
-                  {t('grant.pick.manual')}
-                </Button>
-              ) : null}
-            </>
-          ) : null}
-          {picker && manual && listFailed ? (
-            <Banner tone="danger" className="mb-2">
-              {t('grant.pick.error')}
-              {listError ? ` ${messageForFailure(listError, tc)}` : ''}
-            </Banner>
-          ) : null}
-          {manual ? (
-            <>
-              <Label htmlFor={`${id}-scopeId`}>{t('grant.scopeId')}</Label>
-              <Input
-                id={`${id}-scopeId`}
-                value={scopeId}
-                disabled={pending}
-                aria-invalid={Boolean(fieldText)}
-                onChange={(e) => setScopeId(e.target.value)}
-              />
-              <div role={fieldText ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">
-                {fieldText ?? ''}
-              </div>
-              {picker && manualFor === scopeValue && !listFailed && listAllowed ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={pending}
-                  onClick={() => setManualFor('')}
-                >
-                  {t('grant.pick.fromList')}
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <div role={fieldText ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">
-              {fieldText ?? ''}
+                  {fieldText ?? ''}
+                </div>
+              )}
             </div>
           )}
-        </div>
+        </>
       )}
       {needsReauth ? (
         <div className="mt-3">

@@ -79,7 +79,7 @@ export const OPERATION_ROLES = {
     'PERSONALIZER',
   ],
   deletePhoneModel: ['PLATFORM_ADMIN'],
-  disableUser: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN'],
+  disableUser: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   enrollDevice: ['PUBLIC'],
   exchangeCustomerOtp: ['PUBLIC'],
   executeEventClosingStep: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],

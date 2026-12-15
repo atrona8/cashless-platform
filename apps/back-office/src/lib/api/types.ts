@@ -105,6 +105,7 @@ export type BffOperationId = Extract<
   | 'setDeviceOfflinePolicy'
   | 'getMerchant'
   | 'listUsers'
+  | 'disableUser'
   | 'listMerchants'
   | 'createMerchant'
   | 'listParticipations'

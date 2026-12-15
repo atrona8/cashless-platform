@@ -61,13 +61,22 @@ const sqlstate = (error: unknown): string | undefined =>
   isSqlError(error) ? error.code : undefined;
 
 /**
- * Visibilité : tout le prestataire si `$1` est NULL ; sinon (ORGANIZER_ADMIN) les personnes qui ont une
- * attribution active sur un des organisateurs `$1` ou sur un de leurs événements, et celles créées par `$2`.
+ * Visibilité : tout le prestataire si `$1` est NULL ; sinon (ORGANIZER_ADMIN) les personnes qui ont une attribution
+ * active sur un des organisateurs `$1`, sur un de leurs événements ou sur un commerçant qui y participe, celles
+ * créées par `$2`, et les personnes sans attribution créées par un administrateur de ces organisateurs : tout
+ * administrateur voit tout le personnel (ADR-359).
  */
 const VISIBLE = `($1::uuid[] IS NULL OR u.created_by = $2::uuid OR EXISTS (
     SELECT 1 FROM role_assignment ra LEFT JOIN event e ON ra.scope_type = 'EVENT' AND e.id = ra.scope_id
      WHERE ra.user_id = u.id AND ra.revoked_at IS NULL
-       AND ((ra.scope_type = 'ORGANIZER' AND ra.scope_id = ANY($1::uuid[])) OR e.organizer_id = ANY($1::uuid[]))))`;
+       AND ((ra.scope_type = 'ORGANIZER' AND ra.scope_id = ANY($1::uuid[])) OR e.organizer_id = ANY($1::uuid[])
+            OR (ra.scope_type = 'MERCHANT' AND EXISTS (
+                  SELECT 1 FROM merchant_participation mp JOIN event pe ON pe.id = mp.event_id
+                   WHERE mp.merchant_id = ra.scope_id AND pe.organizer_id = ANY($1::uuid[])))))
+  OR (NOT EXISTS (SELECT 1 FROM role_assignment x WHERE x.user_id = u.id AND x.revoked_at IS NULL)
+      AND EXISTS (SELECT 1 FROM role_assignment c
+                   WHERE c.user_id = u.created_by AND c.revoked_at IS NULL AND c.role = 'ORGANIZER_ADMIN'
+                     AND c.scope_type = 'ORGANIZER' AND c.scope_id = ANY($1::uuid[]))))`;
 
 @Injectable()
 export class UsersService {
@@ -221,6 +230,7 @@ export class UsersService {
     actor: Actor,
   ): Promise<StaffUserDto> {
     const before = await this.lockUser(client, userId);
+    if (actor.role === 'ORGANIZER_ADMIN') await this.assertOwnStaff(client, before.id, actor);
     if (before.status === 'DISABLED') throw conflict('Personne déjà désactivée.');
     let after: AppUserRow;
     try {
@@ -370,6 +380,38 @@ export class UsersService {
     return actor.role === 'ORGANIZER_ADMIN'
       ? [administeredOrganizers(actor.principal), actor.principal.userId]
       : [null, null];
+  }
+
+  /**
+   * `disableUser` par un ORGANIZER_ADMIN (ADR-359) : seulement une personne qu'il voit, qui n'est pas lui, et dont
+   * chaque attribution active est une qu'il pourrait retirer lui-même, sans travail pour un autre organisateur.
+   * La désactivation coupe tout le compte : sinon il retire ses propres rôles (`403`).
+   */
+  private async assertOwnStaff(client: TxClient, userId: string, actor: Actor): Promise<void> {
+    const organizers = administeredOrganizers(actor.principal);
+    const { rowCount } = await client.query(
+      `SELECT 1 FROM app_user u WHERE ${VISIBLE} AND u.id = $3`,
+      [...this.visibility(actor), userId],
+    );
+    if (!rowCount) throw notFound();
+    if (userId === actor.principal.userId)
+      throw forbidden('Désactivation de son propre compte interdite.');
+    const outside = forbidden(
+      'Cette personne a un rôle hors de votre organisation : retirez seulement vos attributions.',
+    );
+    for (const a of (await this.activeAssignments(client, [userId])).get(userId) ?? []) {
+      if (!(GRANTABLE_ROLES as readonly string[]).includes(a.role)) throw outside;
+      const scope = { type: a.scope_type as GrantScope['type'], id: a.scope_id! };
+      const chain = await resolveChain(client, scope);
+      if (!canGrant(actor.principal, a.role as GrantableRole, chain)) throw outside;
+      if (scope.type !== 'MERCHANT') continue;
+      const elsewhere = await client.query(
+        `SELECT 1 FROM merchant_participation mp JOIN event e ON e.id = mp.event_id
+          WHERE mp.merchant_id = $1 AND e.organizer_id <> ALL($2::uuid[]) LIMIT 1`,
+        [scope.id, organizers],
+      );
+      if (elsewhere.rowCount) throw outside;
+    }
   }
 
   private async lockUser(client: TxClient, userId: string): Promise<AppUserRow> {

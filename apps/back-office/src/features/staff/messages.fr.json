@@ -80,5 +80,17 @@
   "new.account.copyFailed": "La copie a échoué : recopiez à la main.",
   "new.account.conflict": "Un compte existe déjà avec cet e-mail ou ce téléphone.",
   "new.account.unavailable": "Serveur d'identité indisponible, réessayez dans un instant. Rien n'a été créé.",
-  "profile.open": "Profil"
+  "profile.open": "Profil",
+  "disable.open": "Désactiver",
+  "disable.title": "Désactiver ce compte ?",
+  "disable.summary": "{name} ne pourra plus jamais se connecter. C'est définitif. Si cette personne travaille aussi pour une autre organisation, retirez plutôt son rôle.",
+  "disable.confirm": "Désactiver le compte",
+  "admins.title": "Administrateurs",
+  "admins.invite": "Inviter un administrateur",
+  "admins.empty": "Aucun administrateur.",
+  "admins.needTwo": "Il faut au moins deux administrateurs actifs : sans le second, les changements à deux (lancement, règlement, clôture, plafonds) sont impossibles.",
+  "grant.preset": "Rôle donné : {role}.",
+  "filter.event": "Filtrer par événement",
+  "filter.event.all": "Tout le personnel",
+  "filter.event.clear": "Voir tout le personnel"
 }

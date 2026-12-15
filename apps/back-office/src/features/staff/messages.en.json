@@ -80,5 +80,17 @@
   "new.account.copyFailed": "Copy failed: copy it by hand.",
   "new.account.conflict": "An account already exists with this email or phone.",
   "new.account.unavailable": "Identity server unavailable, try again in a moment. Nothing was created.",
-  "profile.open": "Profile"
+  "profile.open": "Profile",
+  "disable.open": "Disable",
+  "disable.title": "Disable this account?",
+  "disable.summary": "{name} will never be able to sign in again. This is permanent. If this person also works for another organisation, remove their role instead.",
+  "disable.confirm": "Disable account",
+  "admins.title": "Administrators",
+  "admins.invite": "Invite an administrator",
+  "admins.empty": "No administrator.",
+  "admins.needTwo": "At least two active administrators are needed: without a second one, two-person changes (go-live, settlement, closure, limits) are impossible.",
+  "grant.preset": "Role given: {role}.",
+  "filter.event": "Filter by event",
+  "filter.event.all": "All staff",
+  "filter.event.clear": "Show all staff"
 }

@@ -17,7 +17,7 @@ import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
-import { GrantRoleForm } from './grant-role-dialog';
+import { GrantRoleForm, type GrantPreset } from './grant-role-dialog';
 import { STAFF_MESSAGES } from './messages';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
 
@@ -37,7 +37,15 @@ function fieldFailure(pointer: string, message: string): ApiFailure {
   });
 }
 
-export function NewMemberDialog({ onClose }: { onClose: () => void }) {
+export function NewMemberDialog({
+  onClose,
+  preset,
+  defaultEventId,
+}: {
+  onClose: () => void;
+  preset?: GrantPreset;
+  defaultEventId?: string;
+}) {
   const t = useT(STAFF_MESSAGES);
   const [created, setCreated] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,6 +77,8 @@ export function NewMemberDialog({ onClose }: { onClose: () => void }) {
               </Banner>
             )}
             <GrantRoleForm
+              preset={preset}
+              defaultEventId={defaultEventId}
               userId={person.id}
               heading={t('grant.title', { name: person.name })}
               cancelLabel={t('grant.later')}
@@ -227,6 +237,7 @@ function CreateForm({
     {
       onSuccess: (outcome) => {
         void qc.invalidateQueries({ queryKey: ['listUsers'] });
+        void qc.invalidateQueries({ queryKey: ['bounded', 'listUsers'] });
         onCreatedRef.current(outcome);
       },
     },
