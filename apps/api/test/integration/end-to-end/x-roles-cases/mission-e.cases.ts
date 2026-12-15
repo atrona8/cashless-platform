@@ -98,8 +98,7 @@ async function eventCashier(fx: XRolesFixture): Promise<string> {
 export const cases: XRolesCase[] = [
   {
     operationId: 'enableUser',
-    conditionalRoles: ['PLATFORM_ADMIN'],
-    note: 'ÉCART À SOUMETTRE AU PORTEUR (WP14) : user_reactivate (0128) refuse PLATFORM_ADMIN (CL001, 403) alors que le contrat et interfaces.md §2 l’admettent ; le rôle n’est donc pas exigé admis ici (staff-rights-matrix.spec.ts nomme la cellule). Personne désactivée à chaque appel (PLATFORM_ADMIN : un OPERATOR_ADMIN ; les autres : un CASHIER de l’événement, qu’il gère).',
+    note: 'Personne désactivée à chaque appel (PLATFORM_ADMIN : un OPERATOR_ADMIN ; les autres : un CASHIER de l’événement, qu’il gère).',
     prepare: async (fx, role) => ({
       method: 'POST',
       path: `/operators/${fx.ids.operator_id}/users/${await disabledPerson(fx, role)}/enable`,

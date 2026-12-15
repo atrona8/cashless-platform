@@ -1,4 +1,4 @@
-// Mission E (personnel et droits), WP14 (règles 2, 3 et 4 de CLAUDE.md) : OP-N331 à OP-N343 et ADR-358 à ADR-370. Aucune
+// Mission E (personnel et droits), WP14 (règles 2, 3 et 4 de CLAUDE.md) : OP-N331 à OP-N344 et ADR-358 à ADR-372. Aucune
 // base : lit les documents et quelques fichiers de code dont l'état est une limite consignée. Échoue si :
 //   - un OP ou un ADR de la mission manque dans le tableau ou en fiche, ou une fiche n'a pas son risque, sa levée ou son
 //     test de borne ;
@@ -16,8 +16,8 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-const OPS = range(331, 343).map((n) => `OP-N${n}`);
-const ADRS = range(358, 370).map((n) => `ADR-${n}`);
+const OPS = range(331, 344).map((n) => `OP-N${n}`);
+const ADRS = range(358, 372).map((n) => `ADR-${n}`);
 /** Écarts qui affaiblissent la sécurité ou gardent une limite : OP -> ADR qui le porte (règle 3). */
 const ADR_OF: Record<string, string> = {
   'OP-N331': 'ADR-358',
@@ -32,6 +32,7 @@ const ADR_OF: Record<string, string> = {
   'OP-N341': 'ADR-367',
   'OP-N342': 'ADR-368',
   'OP-N343': 'ADR-369',
+  'OP-N344': 'ADR-371',
 };
 
 const ops = read('docs/POINTS_OUVERTS.md');
@@ -81,8 +82,9 @@ describe('consignation de la mission E : points ouverts', () => {
       'OP-N331',
       'OP-N336',
       'OP-N337',
-      'OP-N343',
+      'OP-N344',
       'ADR-370',
+      'ADR-372',
       'staff-rights-matrix.spec.ts',
     ])
       expect(section).toContain(token);

@@ -95,7 +95,7 @@ const TABLE: Record<Admin, Record<Col, 'G' | 'L' | '-' | 'U'>> = {
     PLATFORM_ADMIN: '-',
   },
 };
-// Désactiver, réactiver (§2, compléments) : OPERATOR_ADMIN toute personne de son prestataire (hors PLATFORM_ADMIN) ;
+// Désactiver, réactiver (§2, compléments ; réactivation par PLATFORM_ADMIN : ADR-371, borne en base 0131) : OPERATOR_ADMIN toute personne de son prestataire (hors PLATFORM_ADMIN) ;
 // PLATFORM_ADMIN sur qui n'a que OPERATOR_ADMIN ; ORGANIZER_ADMIN sur ce qu'il gère entièrement.
 const DISABLE: Record<Admin, Col[]> = {
   PLATFORM_ADMIN: ['OPERATOR_ADMIN'],
@@ -116,12 +116,6 @@ const DISABLE: Record<Admin, Col[]> = {
 const UNLOCK_CASHIER: Admin[] = ['ORGANIZER_ADMIN', 'SUPERVISOR'];
 const UNLOCK_VENDOR_INTERNAL: Admin[] = ['ORGANIZER_ADMIN', 'MERCHANT_ADMIN', 'SUPERVISOR'];
 const UNLOCK_VENDOR_EXTERNAL: Admin[] = ['SUPERVISOR'];
-
-/** Lacunes constatées, soumises au porteur (écart non codé) : la cellule attend le refus ACTUEL, et un test nomme la lacune. */
-const KNOWN_GAPS: Record<string, string> = {
-  'PLATFORM_ADMIN|OPERATOR_ADMIN|réactiver':
-    'user_reactivate (0128) refuse un acteur de la plateforme (CL001, 403) alors que §2 et x-roles l’admettent',
-};
 
 interface Cell {
   admin: Admin;
@@ -262,9 +256,8 @@ describe('SC-001 : matrice « qui gère qui » (administrateur × rôle visé ×
     let permitted = 0;
     let forbidden = 0;
     for (const c of cells()) {
-      const gap = KNOWN_GAPS[`${c.admin}|${c.col}|${c.action}`];
       const r = await play(c);
-      const expectOk = c.allowed && gap === undefined;
+      const expectOk = c.allowed;
       if (expectOk) {
         permitted += 1;
         if (r.status >= 300)
@@ -278,14 +271,6 @@ describe('SC-001 : matrice « qui gère qui » (administrateur × rôle visé ×
     expect(problems).toEqual([]);
     expect(permitted).toBeGreaterThan(20);
     expect(forbidden).toBeGreaterThan(100);
-  });
-
-  it('lacunes nommées : elles ne sont pas levées en silence (à retirer de KNOWN_GAPS à la levée)', async () => {
-    for (const key of Object.keys(KNOWN_GAPS)) {
-      const [admin, col, action] = key.split('|') as [Admin, Col, Action];
-      const r = await play({ admin, col, action, allowed: true });
-      expect({ key, status: r.status }).toEqual({ key, status: 403 });
-    }
   });
 
   describe('cas de portée (lignes à part)', () => {

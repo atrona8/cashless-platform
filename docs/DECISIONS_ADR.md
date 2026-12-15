@@ -340,6 +340,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-368 | Mission E : mode du PIN d'un vendeur quand son commerçant a plusieurs participations | Acceptée, 14 décembre 2026 ; consignée : OP-N342 |
 | ADR-369 | Mission E : état de connexion du personnel lisible par l'API (`staff_login_state`) | Acceptée, 14 décembre 2026 ; consignée : OP-N343 |
 | ADR-370 | Mission E : réductions de droits (renforcements) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, commerçants et vendeurs | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
+| ADR-371 | Mission E : réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN` | Acceptée, 15 décembre 2026 ; écart consigné : OP-N344 |
+| ADR-372 | Mission E : contrainte `MERCHANT => parent_id` posée (migration `0131`) | Acceptée, 15 décembre 2026 ; renforcement, aucun OP |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7023,3 +7025,28 @@ Décision du porteur : 10/12/2026 ADR-341.
   référence écrite dans le test) ; `staff-reauth.spec.ts` ; `x-roles-matrix.spec.ts` ; pgTAP `tests_staff_rights.sql`.
 - **Levée.** Sans objet (renforcement).
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E), `SPECIFICATION.md` §3.2 à §3.4.
+
+## ADR-371 — Mission E : réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux `OPERATOR_ADMIN`
+
+- **Statut** : Acceptée par le porteur le 15/12/2026 (refus 1 de WP14) ; écart consigné : OP-N344.
+- **Contexte.** Le contrat (`enableUser`) et `interfaces.md` §2 donnent la réactivation au `PLATFORM_ADMIN` pour les
+  `OPERATOR_ADMIN` ; `user_reactivate` (`0128`) la refusait (`CL001`).
+- **Décision.** `0131` : `user_reactivate` accepte un acteur ACTIF de la plateforme (sans prestataire, rôle
+  `PLATFORM_ADMIN` actif) seulement pour une personne dont tous les rôles actifs, au moins un, sont `OPERATOR_ADMIN` ;
+  tout le reste : `CL001`, même message que pour une cible inconnue.
+- **Risque.** Un compte `PLATFORM_ADMIN` compromis peut réactiver un `OPERATOR_ADMIN` désactivé.
+- **Options écartées.** Laisser le refus (la matrice SC-001 restait avec une lacune) ; réactivation de toute personne.
+- **Bornes et tests.** pgTAP `tests_platform_reactivate.sql` (mixte, `ORGANIZER_ADMIN`, `CASHIER`, sans rôle, autre
+  `PLATFORM_ADMIN`, rôle retiré : refusés) ; `staff-rights-matrix.spec.ts`.
+- **Levée.** Sans objet (droit voulu) ; à revoir si un rôle de plateforme s'ajoute.
+- **Report.** `POINTS_OUVERTS.md` (OP-N344), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
+
+## ADR-372 — Mission E : contrainte `MERCHANT => parent_id` posée (migration `0131`)
+
+- **Statut** : Acceptée par le porteur le 15/12/2026 (T071b, interfaces.md E15) ; **renforcement**, aucun OP : le
+  contrôle reporté par WP02 est posé.
+- **Décision.** `party_merchant_has_parent` : `kind <> 'MERCHANT' OR parent_id IS NOT NULL`. Les créations de commerçant
+  des tests, fixtures, seeds de démonstration et générateurs pgTAP portent un organisateur parent.
+- **Bornes et tests.** pgTAP `tests_platform_reactivate.sql` (INSERT d'un commerçant sans parent : `23514`).
+- **Levée.** Sans objet.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission E).
