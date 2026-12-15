@@ -44,6 +44,15 @@ export const cases: XRolesCase[] = [
     }),
   },
   {
+    operationId: 'sendUserInvitation',
+    note: 'ADR-375 : même personne neuve et même droit que disableUser (règle « qui gère qui » de la mission E).',
+    prepare: async (fx, role) => ({
+      method: 'POST',
+      path: `/operators/${fx.ids.operator_id}/users/${(await freshAssignment(fx, managedTarget(fx, role))).userId}/invitation`,
+      body: {},
+    }),
+  },
+  {
     operationId: 'grantRole',
     note: 'Personne cible distincte à chaque appel, rôle que l’appelant gère (matrice §2 : PLATFORM_ADMIN → OPERATOR_ADMIN, OPERATOR_ADMIN → PERSONALIZER, ORGANIZER_ADMIN → CASHIER de l’événement, MERCHANT_ADMIN → MERCHANT_ADMIN de son commerçant). Les autres rôles reçoivent le même corps que ORGANIZER_ADMIN.',
     prepare: async (fx, role) => {
