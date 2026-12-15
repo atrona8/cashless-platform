@@ -24,7 +24,8 @@ export interface WriteDialogProps<T> {
   onClose: () => void;
 }
 
-const FOCUSABLE = 'button:not([disabled]), textarea:not([disabled]), [href], input:not([disabled])';
+const FOCUSABLE =
+  'button:not([disabled]), textarea:not([disabled]), [href], input:not([disabled]), select:not([disabled])';
 
 export function WriteDialog<T>({
   title,

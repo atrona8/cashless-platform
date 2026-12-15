@@ -2116,6 +2116,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > `identity-accounts.ts`, `users.service.ts`, `users.controller.ts` et de la référence du contrat. À faire : configurer
 > le SMTP du royaume Keycloak et essayer un envoi réel.
 
+> **Audit du back-office, AU-2 (15/12/2026)** : UX-051 et UX-068 faits, sans changement de contrat ; UX-053 retiré ;
+> UX-052 à décider (contrat et API, sans effet tant que la mission H ne lit pas le mode de l'app).
+
 > **Audit du back-office, AU-1 (14/12/2026, ADR-358, OP-N331)** : `EVENT_SETTLE`, `EVENT_CLOSE` et
 > `OFFLINE_LIMITS_CHANGE` sont à deux, tenues par l'API ; relecture humaine de `0128`, `closing-actions.ts`,
 > `offline-limits-action.ts`, `action-registry.ts` et de la référence du contrat.

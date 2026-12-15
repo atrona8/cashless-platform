@@ -50,6 +50,14 @@ const serve = (rows: unknown[]) => get.mockImplementation(async () => page(rows)
 beforeEach(() => jest.clearAllMocks());
 
 describe('SUP-08 : file des demandes', () => {
+  it('mène aux ventes de l’événement, d’où une annulation se demande (UX-068)', async () => {
+    serve([]);
+    renderWithShell(<SaleReversalRequestsScreen eventId={EVENT} />, { profile: sup });
+    expect(
+      await screen.findByRole('link', { name: 'Demander l’annulation d’une vente' }),
+    ).toHaveAttribute('href', `/fr/sales?eventId=${EVENT}`);
+  });
+
   it('montre la vente, le vendeur, le montant, le motif et l’attente ; lit la file de l’événement', async () => {
     serve([request()]);
     const { container } = renderWithShell(<SaleReversalRequestsScreen eventId={EVENT} />, {

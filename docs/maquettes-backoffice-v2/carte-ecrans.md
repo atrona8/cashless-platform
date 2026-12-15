@@ -117,7 +117,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | --- | --- | --- | --- | --- | --- |
 | MCH-01 | Tableau de bord du commerçant | servi | `/[locale]/merchant/events/[eventId]` | `listEventSales`, `listPointsOfSale` | — |
 | MCH-02 | Ventes | servi | `/[locale]/sales` | `listEventSales`, `listParticipations`, `listPointsOfSale`, `listVendors` | — |
-| MCH-03 | Détail d’une vente | servi | `/[locale]/sales/[transactionId]` | `getSale`, `listVendors` | — |
+| MCH-03 | Détail d’une vente | servi | `/[locale]/sales/[transactionId]` | `getSale`, `listVendors`, `reversePayment` | — |
 | MCH-04 | Vendeurs | servi | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | — |
 | MCH-05 | Ajouter un vendeur | servi | — | `createVendor` | — |
 | MCH-06 | Catalogue (si autorisé) | servi | `/[locale]/merchant/catalog` | `getCatalog`, `createCatalogCategory`, `createCatalogItem` | — |

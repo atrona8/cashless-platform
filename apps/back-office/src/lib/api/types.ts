@@ -135,6 +135,7 @@ export type BffOperationId = Extract<
   | 'confirmPayout'
   | 'exportPayoutBatch'
   | 'closeCashSession'
+  | 'reversePayment'
   | 'listVendors'
   | 'createVendor'
   | 'setVendorStatus'

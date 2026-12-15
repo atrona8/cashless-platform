@@ -304,6 +304,14 @@ describe('SUP-09 fermeture de caisse', () => {
     expect(screen.queryByRole('button', { name: 'Fermer la session' })).not.toBeInTheDocument();
   });
 
+  test('session ouverte sans comptage : dit que le comptage se fait au terminal', async () => {
+    routeGet(mockGet, { getCashSession: session({ last_count: null }) });
+    renderWithShell(<CashSessionPage eventId={EVENT_ID} cashSessionId={CS} />, {
+      roles: ['SUPERVISOR'],
+    });
+    expect(await screen.findByText(/Comptez d’abord la caisse au terminal/)).toBeInTheDocument();
+  });
+
   test('session non comptée ou déjà fermée : pas de bouton', async () => {
     routeGet(mockGet, { getCashSession: session({ last_count: null }) });
     renderWithShell(<CashSessionPage eventId={EVENT_ID} cashSessionId={CS} />, {

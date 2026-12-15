@@ -44,5 +44,6 @@
   "refuse.label": "Motivo del rifiuto (da 10 a 200 caratteri)",
   "refuse.confirm": "Rifiuta la richiesta",
   "refuse.tooShort": "Il motivo deve avere da 10 a 200 caratteri.",
-  "refuse.done": "Richiesta rifiutata."
+  "refuse.done": "Richiesta rifiutata.",
+  "toSales": "Richiedere l’annullamento di una vendita"
 }

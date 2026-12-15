@@ -44,5 +44,19 @@
   "filter.allVendors": "Tutti",
   "filter.posPartial": "Elenco dei punti vendita parziale.",
   "filter.vendorPartial": "Elenco dei venditori parziale.",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "cancel.button": "Richiedere l’annullamento",
+  "cancel.title": "Richiedere l’annullamento di questa vendita",
+  "cancel.summary": "Una seconda persona (supervisore o amministratore dell’organizzatore) deve approvare prima che la vendita sia annullata.",
+  "cancel.reason": "Motivo",
+  "cancel.reason.choose": "Scegli un motivo",
+  "cancel.reason.INPUT_ERROR": "Errore di inserimento",
+  "cancel.reason.CUSTOMER_CANCELLED": "Annullamento chiesto dal cliente",
+  "cancel.reason.PRODUCT_UNAVAILABLE": "Prodotto non disponibile",
+  "cancel.reason.DUPLICATE": "Vendita doppia",
+  "cancel.reason.OTHER": "Altro",
+  "cancel.comment": "Commento (facoltativo)",
+  "cancel.send": "Invia la richiesta",
+  "cancel.sent": "Richiesta inviata. La vendita resta valida finché non è approvata.",
+  "cancel.view": "Vedi la richiesta"
 }

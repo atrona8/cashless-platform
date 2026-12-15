@@ -1065,7 +1065,7 @@
     "title_en": "Sale detail",
     "classement": "servi",
     "route": "/[locale]/sales/[transactionId]",
-    "operations": ["getSale", "listVendors"],
+    "operations": ["getSale", "listVendors", "reversePayment"],
     "manques": [],
     "nav": null
   },

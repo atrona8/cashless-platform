@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { BFF_OPERATIONS, type BffOperation } from '@/server/bff/operations';
 import { ADDED_14E } from './added-14e';
 import { ADDED_AU1 } from './added-au1';
+import { ADDED_AU2 } from './added-au2';
 import { ADDED_AU3 } from './added-au3';
 import { ADDED_14F } from './added-14f';
 import { ADDED_14H } from './added-14h';
@@ -110,14 +111,15 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_DESK_DEBT.map((a) => a[0]),
       ...ADDED_K.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
+      ...ADDED_AU2.map((a) => a[0]),
       ...ADDED_AU3.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(197);
-    expect(new Set(expected).size).toBe(197);
+    expect(expected).toHaveLength(198);
+    expect(new Set(expected).size).toBe(198);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 198e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 199e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -134,10 +136,11 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_DESK_DEBT.map((a) => a[0]),
       ...ADDED_K.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
+      ...ADDED_AU2.map((a) => a[0]),
       ...ADDED_AU3.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(198);
+    expect(withExtra).toHaveLength(199);
     expect(withExtra).not.toEqual(expected);
   });
 

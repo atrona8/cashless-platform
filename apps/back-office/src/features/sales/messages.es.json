@@ -44,5 +44,19 @@
   "filter.allVendors": "Todos",
   "filter.posPartial": "Lista de puntos de venta parcial.",
   "filter.vendorPartial": "Lista de vendedores parcial.",
-  "combo.empty": "Ninguna opción disponible."
+  "combo.empty": "Ninguna opción disponible.",
+  "cancel.button": "Solicitar la anulación",
+  "cancel.title": "Solicitar la anulación de esta venta",
+  "cancel.summary": "Una segunda persona (supervisor o administrador del organizador) debe aprobar antes de que se anule la venta.",
+  "cancel.reason": "Motivo",
+  "cancel.reason.choose": "Elija un motivo",
+  "cancel.reason.INPUT_ERROR": "Error de registro",
+  "cancel.reason.CUSTOMER_CANCELLED": "Anulación pedida por el cliente",
+  "cancel.reason.PRODUCT_UNAVAILABLE": "Producto no disponible",
+  "cancel.reason.DUPLICATE": "Venta duplicada",
+  "cancel.reason.OTHER": "Otro",
+  "cancel.comment": "Comentario (opcional)",
+  "cancel.send": "Enviar la solicitud",
+  "cancel.sent": "Solicitud enviada. La venta sigue siendo válida hasta que se apruebe.",
+  "cancel.view": "Ver la solicitud"
 }

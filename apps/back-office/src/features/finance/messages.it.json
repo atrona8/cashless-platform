@@ -184,5 +184,6 @@
   "cash.close.done": "Sessione chiusa.",
   "combo.empty": "Nessuna scelta disponibile.",
   "statement.type.TOPUP.uv": "Ricarica in UV (conversione)",
-  "download.xlsx": "Scarica in Excel"
+  "download.xlsx": "Scarica in Excel",
+  "cash.close.notCounted": "Conta prima la cassa sul terminale. Poi potrà essere chiusa qui, da una persona che non ha contato."
 }

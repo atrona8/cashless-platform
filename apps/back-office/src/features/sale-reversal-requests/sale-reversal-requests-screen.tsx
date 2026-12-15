@@ -4,6 +4,7 @@
 // La file se relit toutes les 5 s, suspendue quand l'onglet est caché. L'API reste seule juge (déjà décidée, vente
 // déjà annulée, événement clos) et ses refus sont affichés dans le dialogue.
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { DataTable } from '@/components/data-table';
 import { DateTime } from '@/components/date-time';
@@ -96,6 +97,13 @@ function Screen({ eventId }: { eventId: string }) {
         back={{ href: `/${locale}/events/${eventId}`, label: t('back') }}
       />
       <p className="mb-3 text-[15px] text-ink2">{t('live')}</p>
+      {can('reversePayment') && can('listEventSales') ? (
+        <p className="mb-3 text-sm">
+          <Link className="underline" href={`/${locale}/sales?eventId=${eventId}`}>
+            {t('toSales')}
+          </Link>
+        </p>
+      ) : null}
       {canDecide ? null : (
         <Banner tone="info" className="mb-4">
           {t('readonly')}

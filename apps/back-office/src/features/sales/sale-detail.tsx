@@ -18,6 +18,7 @@ import { salesMessages } from './messages';
 import { ShortId } from './short-id';
 import { useVendorName } from './use-sale-filters';
 import { ObjectLabel } from '@/components/object-label';
+import { SaleCancellation } from './sale-cancellation';
 
 type Line = Ok<'getSale'>['lines'][number];
 
@@ -109,6 +110,7 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
           ) : null}
         </CardContent>
       </Card>
+      {s.status === 'VALID' ? <SaleCancellation transactionId={s.transaction_id} /> : null}
       <Card>
         <CardHeader>
           <CardTitle>{t('detail.lines')}</CardTitle>

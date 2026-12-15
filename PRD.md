@@ -368,6 +368,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Audit du back-office, AU-3** (15/12/2026, **ADR-359**, **OP-N332**) : onglets Administrateurs (prestataire,
   organisateur, commerçant), désactivation d'un compte, personnel filtré par événement. Invitation par lien envoyée par e-mail (**ADR-360**,
   **OP-N333**) ; serveur d'envoi à configurer dans Keycloak avant le premier événement.
+- **Audit du back-office, AU-2** (15/12/2026) : demande d'annulation d'une vente depuis sa fiche (UX-051) et lien depuis
+  les annulations des stands (UX-068) ; UX-053 retiré (la fermeture de caisse existait, après comptage au terminal) ;
+  UX-052 (`app_load_allowed`, `app_qr_allowed`) en attente d'une décision du porteur.
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
   catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
   terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.

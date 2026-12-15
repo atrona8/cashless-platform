@@ -478,6 +478,8 @@ export const BFF_OPERATIONS = {
     csv: true,
   },
   closeCashSession: post('/cash-sessions/{cash_session_id}/close', ['cash_session_id'], 'none'),
+  // Audit AU-2 (UX-051) : au back-office, l'annulation d'une vente est une demande à deux (`202`).
+  reversePayment: post('/payments/{transaction_id}/reversal', ['transaction_id']),
   listVendors: get('/merchants/{merchant_id}/vendors', ['merchant_id'], ['status', ...PAGE]),
   createVendor: post('/merchants/{merchant_id}/vendors', ['merchant_id']),
   setVendorStatus: post('/vendors/{vendor_id}/status', ['vendor_id']),

@@ -184,5 +184,6 @@
   "cash.close.done": "Session fermée.",
   "combo.empty": "Aucun choix disponible.",
   "statement.type.TOPUP.uv": "Recharge en UV (conversion)",
-  "download.xlsx": "Télécharger en Excel"
+  "download.xlsx": "Télécharger en Excel",
+  "cash.close.notCounted": "Comptez d’abord la caisse au terminal. La fermeture sera ensuite possible ici, par une personne qui n’a pas compté."
 }

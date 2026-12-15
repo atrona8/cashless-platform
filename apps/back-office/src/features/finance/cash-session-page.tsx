@@ -198,6 +198,11 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
           ) : null}
         </div>
       ) : null}
+      {s && s.status === 'OPEN' && !s.last_count && can('closeCashSession') ? (
+        <Banner tone="info" className="mt-4 max-w-2xl">
+          {t('cash.close.notCounted')}
+        </Banner>
+      ) : null}
       {closed ? (
         <Banner tone="success" className="mt-4 max-w-2xl" role="status">
           {t('cash.close.done')}

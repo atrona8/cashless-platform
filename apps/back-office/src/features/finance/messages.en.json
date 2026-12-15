@@ -184,5 +184,6 @@
   "cash.close.done": "Session closed.",
   "combo.empty": "No choice available.",
   "statement.type.TOPUP.uv": "Top-up in UV (conversion)",
-  "download.xlsx": "Download as Excel"
+  "download.xlsx": "Download as Excel",
+  "cash.close.notCounted": "Count the cash drawer on the terminal first. It can then be closed here, by someone who did not count."
 }

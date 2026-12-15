@@ -44,5 +44,6 @@
   "refuse.label": "Reason for the refusal (10 to 200 characters)",
   "refuse.confirm": "Refuse the request",
   "refuse.tooShort": "The reason must be between 10 and 200 characters.",
-  "refuse.done": "Request refused."
+  "refuse.done": "Request refused.",
+  "toSales": "Request cancellation of a sale"
 }
