@@ -206,3 +206,10 @@ describe('carte lisible', () => {
     expect(read('docs/maquettes-backoffice-v2/carte-ecrans.md')).toBe(expected);
   });
 });
+
+describe('UX-010 : Identité et SMS atteint par le menu', () => {
+  it('PLT-09 a une entrée de menu pour la plateforme', () => {
+    const screen = SCREEN_MAP.find((s) => s.id === 'PLT-09');
+    expect(screen?.nav?.profiles).toContain('PLT');
+  });
+});
