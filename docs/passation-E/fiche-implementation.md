@@ -225,3 +225,13 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
 - **WP08 approuvé** (15/12/2026). **WP14** : mutation survivante dans `staff-session.service.ts` (retrait de
   `if (outcome !== 'OK') return this.refuse(...)` après `begin_staff_pin_check`) : ajouter un test qui fait rendre
   `REFUSED` à la base sans passer par le pré-contrôle `cashierSubject` ni par `CL088`, et constater l'échec sous mutation.
+- **WP14, refus 1 et décisions du porteur** (15/12/2026). (1) `device-auth-matrix.spec.ts` : ajouter `activateVendor`,
+  `changeVendorPin`, `unlockVendor` (et `/vendors/{}/unlock` aux cas `exclusive`), corriger le commentaire de
+  `mission-11b-operations.ts`. (2) **T071b fait dans la mission E** (décision du porteur) : CHECK `MERCHANT ⇒
+  parent_id` en migration nouvelle `0131`, les ~61 créations de commerçant sans parent corrigées (tests, pgTAP écrits à
+  la main, seeds ; les `.sql` générés par `gen_tests.py`/`gen_golden.py` ou `scenario_reference.json` : modifier le
+  générateur, régénérer, jamais le `.sql` à la main). (3) **Réactivation par `PLATFORM_ADMIN`** (décision du porteur,
+  « autoriser, borné ») : `user_reactivate` accepte un `PLATFORM_ADMIN` **seulement** pour une personne dont il gère
+  tous les rôles (aujourd'hui `OPERATOR_ADMIN` seul), comme pour la désactivation ; même migration `0131` ; tests de
+  borne (refus pour toute autre cible, sans oracle) ; écart consigné (ADR suivant libre, OP suivant libre, report
+  PRD/PROMPTS). (4) PRD §2.10 : retirer « en cours d'implémentation ».
