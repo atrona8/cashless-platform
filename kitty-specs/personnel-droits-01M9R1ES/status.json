@@ -1,19 +1,19 @@
 {
-  "event_count": 94,
-  "last_event_id": "01M9V4ZK0N7MJHQKRYNV2QS3NJ",
-  "materialized_at": "2026-12-14T20:47:50.265235+00:00",
+  "event_count": 97,
+  "last_event_id": "01M9WVWBWTMQJ3H2RWETPEKZMM",
+  "materialized_at": "2026-12-15T12:47:16.890829+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 11,
+    "approved": 12,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 1,
+    "in_progress": 0,
     "in_review": 1,
     "planned": 1
   },
@@ -266,15 +266,22 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01M9V4QPGP2VSAMX03TEBWBJFD",
-      "last_transition_at": "2026-12-14T20:43:32.247204+00:00",
+      "lane": "approved",
+      "last_event_id": "01M9WVNRA029XQPF4QRVT6ZBMP",
+      "last_transition_at": "2026-12-15T12:43:40.224623+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Hors carte : device.guard.ts (appel de la liaison), onsite-approval.ts et device-onsite-approval.ts (vendorSessionId nullable), app.module.ts (import), 0129 + post-roles.sql + tests_execute_grants.sql (staff_login_state, lecture seule), fake-idp.ts (staffToken), fixtures et ~20 specs migrés vers la session liée (E10), registre device-auth-cases (staff-login.cases.ts). Liaison : AuthenticationGuard pose le principal après staff_session_check, DeviceGuard appelle req.staffSessionBinding. Mutations vérifiées : sans staff_session_check, essai compté après Keycloak, sans verrou de terminal, sans exigence du jeton, verifyAccess au lieu de verifyStaffSession. Point soumis : unlockCashier par terminal fermé (contrainte approval_token_use_one_caller exige une session de vendeur).",
-        "Reprise : copie de staff_login_state retiree (diff vide contre lane c, ADR-369) ; lane c fusionnee (merge-deps h c, h ne depend pas de c dans lanes.json) ; voie terminal de unlockCashier ouverte sans session (ADR-367) : test reel (usage inscrit avec caller_device_id et session NULL), refus autre terminal, autre action, autre cible, jeton manquant. Mutations : cible de l'usage faussee, terminal non transmis a la liaison : echecs. Specs E10 relancees (x-roles-matrix, topup-isolation, psp-request, get-payment, staff-profile, approval, matrices) : vertes. platform-admins-14k (user_reactivate / app_user_guard, WP02) rouge, hors E10."
+        "Reprise : copie de staff_login_state retiree (diff vide contre lane c, ADR-369) ; lane c fusionnee (merge-deps h c, h ne depend pas de c dans lanes.json) ; voie terminal de unlockCashier ouverte sans session (ADR-367) : test reel (usage inscrit avec caller_device_id et session NULL), refus autre terminal, autre action, autre cible, jeton manquant. Mutations : cible de l'usage faussee, terminal non transmis a la liaison : echecs. Specs E10 relancees (x-roles-matrix, topup-isolation, psp-request, get-payment, staff-profile, approval, matrices) : vertes. platform-admins-14k (user_reactivate / app_user_guard, WP02) rouge, hors E10.",
+        "Relecture 15/12 : approuve. Tests cibles 163 verts + matrice/isolation/cash-sessions 347 verts, pgTAP gardes + staff_login/rights/role_scope verts, stability, tsc, eslint, prettier OK. staff_login_state : une seule copie (lane c). Mutations tuees : liaison terminal, jeton d'approbation. Survivant mineur : branche REFUSED de begin_staff_pin_check non couverte (CL088 couvre le blocage). A faire relire par une personne : staff-session.service.ts, authentication.guard.ts."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/personnel-droits-01M9R1ES-coord/kitty-specs/personnel-droits-01M9R1ES/tasks/WP08-caissier-session/review-cycle-1.md",
+        "reference": "review-cycle://personnel-droits-01M9R1ES/WP08-caissier-session/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 7915,
       "shell_pid_created_at": "1797338253.748271",
@@ -425,14 +432,23 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01M9V4ZK0N7MJHQKRYNV2QS3NJ",
-      "last_transition_at": "2026-12-14T20:47:50.265235+00:00",
+      "lane": "in_review",
+      "last_event_id": "01M9WVWBWTMQJ3H2RWETPEKZMM",
+      "last_transition_at": "2026-12-15T12:47:16.890829+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 53af6b6e4. T063 NewMemberDialog enchaîne grantRole(CASHIER) puis CashierAccessDialog (resendCashierAccess), code une fois, 'envoyé' sans code si absent ; T064 ORG-12 servi route /staff, SC-004 6/91 ; T065 pin-dialog sans PIN, secret une fois (pin ou activation_code), colonne État, Débloquer via UnlockDialog ; T066 clés config 5 langues. Retouches hors carte : docs/maquettes-backoffice-v2/carte-ecrans.md (régénéré) ; test d unicité de route de screen-map.test.ts assoupli pour ORG-12 (même route qu ORG-11, demandé par le lot) ; vendors.test.tsx réécrit (tests de PIN saisi retirés). Mutations vérifiées : stockage (vendeur et caissier), champ PIN, classement ORG-12. Contrat : CashierAccessCode.code est required alors que E/SMS/EMAIL ne rend pas de code : géré défensivement."
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 7923,
-      "shell_pid_created_at": "1797338255.526924"
+      "role": "reviewer",
+      "shell_pid": 16242,
+      "shell_pid_created_at": "1797338827.666029",
+      "subtasks": {
+        "T063": "done",
+        "T064": "done",
+        "T065": "done",
+        "T066": "done"
+      }
     },
     "WP14": {
       "actor": "finalize-tasks",
