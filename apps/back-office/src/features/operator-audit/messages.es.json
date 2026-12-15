@@ -31,5 +31,16 @@
   "action.OPERATOR_SMS_TEST_SENT": "Prueba de la cuenta SMS enviada",
   "action.CASHIER_ACCESS_CODE_ISSUED": "Código de activación de cajero emitido",
   "action.PROFILE_VIEWED": "Perfil consultado",
-  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
+  "action.USER_ENABLED": "Persona reactivada",
+  "action.CASHIER_ACTIVATED": "Cajero activado",
+  "action.CASHIER_CODE_FAILED": "Código de activación de cajero erróneo",
+  "action.STAFF_SESSION_OPENED": "Sesión del personal abierta",
+  "action.STAFF_PIN_FAILED": "PIN del personal erróneo",
+  "action.STAFF_LOCKED": "Personal bloqueado tras PIN erróneos",
+  "action.CASHIER_UNLOCKED": "Cajero desbloqueado",
+  "action.VENDOR_ACTIVATED": "Vendedor activado",
+  "action.VENDOR_PIN_CHANGED": "PIN del vendedor modificado",
+  "action.VENDOR_UNLOCKED": "Vendedor desbloqueado",
+  "action.APPROVAL_TOKEN_ISSUED": "Token de aprobación emitido"
 }

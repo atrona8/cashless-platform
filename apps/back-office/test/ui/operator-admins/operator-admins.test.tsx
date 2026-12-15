@@ -41,6 +41,7 @@ const assignment = (
   granted_by: null,
   granted_at: '2026-12-02T08:00:00Z',
   revoked_at: revoked,
+  managed: true,
 });
 const person = (id: string, name: string, assignments: unknown[], status = 'ACTIVE') => ({
   user_id: id,

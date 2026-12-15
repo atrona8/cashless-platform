@@ -23,7 +23,6 @@ import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
-import { canManageAssignment } from '@/features/staff/role-scope';
 import { OPERATOR_ADMINS_MESSAGES, enumLabel } from './messages';
 
 type User = components['schemas']['StaffUser'];
@@ -142,7 +141,7 @@ function OperatorAdmins() {
               cell: (r) =>
                 can('revokeRole') &&
                 r.user.user_id !== profile.user_id &&
-                canManageAssignment(roles, r.assignment.role, r.assignment.scope_type) ? (
+                r.assignment.managed === true ? (
                   <Button
                     size="sm"
                     variant="ghost"

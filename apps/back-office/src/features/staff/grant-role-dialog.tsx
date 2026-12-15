@@ -22,6 +22,8 @@ import { grantableFor, type GrantableScope } from './role-scope';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
 
 type Granted = Ok<'grantRole'>;
+/** Ce que `onDone` rend de l'attribution réussie (WP13 enchaîne `resendCashierAccess` pour `CASHIER`). */
+export type GrantedScope = Pick<Granted, 'role' | 'scope_type' | 'scope_id'>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LOCAL = 'LOCAL';
 
@@ -38,10 +40,17 @@ interface Choice {
   name: string;
 }
 
-function asChoices(items: readonly unknown[], idKey: string, nameKey: string): Choice[] {
+function asChoices(
+  items: readonly unknown[],
+  idKey: string,
+  nameKey: string,
+  skipClosed = false,
+): Choice[] {
   const out: Choice[] = [];
   for (const item of items) {
     const rec = item as Record<string, unknown>;
+    // Aucun rôle d'événement n'est attribuable sur un événement clos (l'API refuse : 409).
+    if (skipClosed && rec.status === 'CLOSED') continue;
     const id = rec[idKey];
     if (typeof id !== 'string' || !id) continue;
     const raw = rec[nameKey];
@@ -61,7 +70,7 @@ export function GrantRoleForm({
 }: {
   userId: string;
   heading: string;
-  onDone: (granted: Granted) => void;
+  onDone: (granted: GrantedScope) => void;
   onCancel: () => void;
   cancelLabel?: string;
   onBusy?: (busy: boolean) => void;
@@ -90,8 +99,11 @@ export function GrantRoleForm({
     { enabled: listAllowed },
   );
   const choices = useMemo(
-    () => (picker && list.data ? asChoices(list.data.items, picker.idKey, picker.nameKey) : []),
-    [picker, list.data],
+    () =>
+      picker && list.data
+        ? asChoices(list.data.items, picker.idKey, picker.nameKey, scopeValue === 'EVENT')
+        : [],
+    [picker, list.data, scopeValue],
   );
   const listFailed = listAllowed && list.isError;
   const manual = !picker || !listAllowed || listFailed || manualFor === scopeValue;
@@ -127,7 +139,11 @@ export function GrantRoleForm({
     {
       onSuccess: (granted) => {
         void qc.invalidateQueries({ queryKey: ['listUsers'] });
-        onDoneRef.current(granted);
+        onDoneRef.current({
+          role: granted?.role ?? stateRef.current.role,
+          scope_type: granted?.scope_type ?? stateRef.current.scope,
+          scope_id: granted?.scope_id ?? stateRef.current.scopeId,
+        } as GrantedScope);
       },
     },
   );

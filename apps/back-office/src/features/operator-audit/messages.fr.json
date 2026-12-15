@@ -31,5 +31,16 @@
   "action.OPERATOR_SMS_TEST_SENT": "Essai du compte SMS envoyé",
   "action.CASHIER_ACCESS_CODE_ISSUED": "Code d'activation d'un caissier émis",
   "action.PROFILE_VIEWED": "Profil consulté",
-  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée"
+  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée",
+  "action.USER_ENABLED": "Personne réactivée",
+  "action.CASHIER_ACTIVATED": "Caissier activé",
+  "action.CASHIER_CODE_FAILED": "Code d'activation de caissier erroné",
+  "action.STAFF_SESSION_OPENED": "Session du personnel ouverte",
+  "action.STAFF_PIN_FAILED": "PIN du personnel erroné",
+  "action.STAFF_LOCKED": "Personnel bloqué après des PIN erronés",
+  "action.CASHIER_UNLOCKED": "Caissier débloqué",
+  "action.VENDOR_ACTIVATED": "Vendeur activé",
+  "action.VENDOR_PIN_CHANGED": "PIN du vendeur modifié",
+  "action.VENDOR_UNLOCKED": "Vendeur débloqué",
+  "action.APPROVAL_TOKEN_ISSUED": "Jeton d'approbation émis"
 }

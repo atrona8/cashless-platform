@@ -12,5 +12,8 @@
   "copyFailed": "Copy failed: copy the code by hand.",
   "print": "Print",
   "print.title": "Activation code of {name}",
-  "done": "I have handed over the code"
+  "done": "I have handed over the code",
+  "sent.title": "Access sent",
+  "sent.body": "The access was sent to {name}; no code is shown here.",
+  "sent.done": "Done"
 }

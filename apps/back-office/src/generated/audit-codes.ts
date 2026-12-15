@@ -138,7 +138,7 @@ export const AUDIT_ACTIONS = [
   { code: 'PSP_TOPUP_NOT_CREDITED', source: 'union' },
   { code: 'PSP_TOPUP_REQUESTED', source: 'union' },
   { code: 'ROLE_GRANTED', source: 'union' },
-  { code: 'ROLE_REVOKED', source: 'union' },
+  { code: 'ROLE_REVOKED', source: 'migration+union' },
   { code: 'ROYALTY_CONTEST_DELAY_SET', source: 'union' },
   { code: 'ROYALTY_LINE_BLOCKED', source: 'union' },
   { code: 'ROYALTY_LINE_CONTESTED', source: 'union' },
