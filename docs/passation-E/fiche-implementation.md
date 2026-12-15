@@ -222,3 +222,6 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   **WP13** : `createVendor` rend `pin` (mode `GENERATED`, une fois) **ou** `activation_code` et
   `activation_expires_at` (`SELF_CHOSEN`) ; `setVendorPin` est sans corps et rend l'un ou l'autre de la même façon.
   Ces secrets ne s'affichent qu'une fois, jamais dans une URL, un journal ou un état persistant du navigateur.
+- **WP08 approuvé** (15/12/2026). **WP14** : mutation survivante dans `staff-session.service.ts` (retrait de
+  `if (outcome !== 'OK') return this.refuse(...)` après `begin_staff_pin_check`) : ajouter un test qui fait rendre
+  `REFUSED` à la base sans passer par le pré-contrôle `cashierSubject` ni par `CL088`, et constater l'échec sous mutation.
