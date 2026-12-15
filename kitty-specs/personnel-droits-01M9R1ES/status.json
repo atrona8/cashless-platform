@@ -1,7 +1,7 @@
 {
-  "event_count": 103,
-  "last_event_id": "01M9WWA7JT6MSPDWJX5MJT5V3C",
-  "materialized_at": "2026-12-15T12:54:51.226303+00:00",
+  "event_count": 105,
+  "last_event_id": "01M9WWDPS26GC307J1XNEE68F4",
+  "materialized_at": "2026-12-15T12:56:44.698887+00:00",
   "mission_number": "",
   "mission_slug": "personnel-droits-01M9R1ES",
   "mission_type": "",
@@ -13,9 +13,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 1
+    "planned": 0
   },
   "work_packages": {
     "WP01": {
@@ -459,11 +459,20 @@
       }
     },
     "WP14": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01M9RJ05CD62732BR03JXG75T5",
-      "last_transition_at": "2026-12-13T20:37:37.805272+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01M9WWDPS26GC307J1XNEE68F4",
+      "last_transition_at": "2026-12-15T12:56:44.698887+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 26985,
+      "shell_pid_created_at": "1797339381.436842"
     }
   }
 }
