@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/corrections-audit
 merge_target_branch: feat/corrections-audit
 branch_strategy: Planning artifacts for this mission were generated on feat/corrections-audit. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/corrections-audit unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-corrections-audit-01M9XGQ7
+base_commit: f610abcfb61b544358d118cb14f542dab13bb349
+created_at: '2026-12-16T10:17:18.064039+00:00'
 subtasks: [T048, T049, T050, T051]
 phase: Phase 3 - Écrans
 agent: claude
