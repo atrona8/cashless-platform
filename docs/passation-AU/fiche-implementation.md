@@ -167,3 +167,11 @@ deux clics ; une violation axe-core grave ou critique.
 - **WP13 approuvé** (16/12/2026, cycle 1). Route nouvelle `topups/psp/[topupId]` (`getPspTopup`, lien entrant depuis
   une anomalie `PSP_TOPUP_*`) ; ORG-13b dans `batch-detail` ; SUP-04 dans la fiche d'un terminal `REVOKED` ; carte de
   paiement dans la fiche de vente. 6 identifiants de plus dans `BffOperationId` (même conflit que WP09 au merge).
+- **WP03 approuvé** (16/12/2026, après correction accélérée) ; **WP04 approuvé** (16/12, après décision du porteur :
+  le cache `vendor-pin` ne garde que `{status, code, scope, expiresAt}`, rien qui dérive du PIN) ; **WP10 approuvé**
+  (16/12) **sans T047** : MCH-08 passe au **lot WP16** (opérations dédiées `/merchants/{merchantId}/admins`, ADR-380,
+  OP-N351) ; **WP07 et WP14 dépendent de WP16**.
+- **WP08, décision du porteur (16/12)** : le niveau de configuration ORGANIZER est publié depuis un onglet
+  « Configuration » de **OPE-04** (fiche de l'organisateur, OPERATOR_ADMIN) ; ORG-04 l'affiche à l'organisateur ;
+  `config/organizer[/id]` redirige vers `organizers/[organizerId]?onglet=config`. Corrige la fusion de BO-08 de
+  `carte-ecrans-au.md` (**WP07** : en tenir compte dans `screen-map.json`).

@@ -349,6 +349,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-377 | Mission AU : `listVendors` et `getVendor` ouverts à l'`ORGANIZER_ADMIN` pour les vendeurs des commerçants internes de son organisateur | Acceptée, 15 décembre 2026 ; écart consigné : OP-N348 |
 | ADR-378 | Mission AU : recherche d'un compte par identifiant dans la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré | Acceptée, 15 décembre 2026 ; écart consigné : OP-N349 |
 | ADR-379 | Mission AU : `cashless_maint` enregistre un compte miroir retrouvé chez Keycloak (`staff_mirror_register_missing`) et la base journalise le rattrapage de la marque Keycloak | Acceptée, 16 décembre 2026 ; écart consigné : OP-N350 |
+| ADR-380 | Mission AU : le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08) | Acceptée, 16 décembre 2026 ; écart consigné : OP-N351 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7207,3 +7208,24 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Sans objet. **Relecture humaine** : `0134_audit_corrections.sql`, `post-roles.sql`,
   `staff-mirror-reconcile.worker.ts`.
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU).
+
+## ADR-380 — Mission AU : administrateurs du commerçant gérés par le `MERCHANT_ADMIN` (MCH-08)
+
+- **Statut** : Acceptée par le porteur le 16/12/2026 (WP10, T047) ; **écart consigné : OP-N351** (droits élargis du
+  `MERCHANT_ADMIN`, ajout rétrocompatible au contrat). Mise en œuvre : lot **WP16** de la mission AU.
+- **Contexte.** FR-002 et FR-003 (spec AU) demandent qu'un `MERCHANT_ADMIN` invite, relance une invitation et retire
+  les administrateurs de son commerçant depuis MCH-08. La décision Q4 de l'audit (UX-004) l'autorisait déjà, mais le
+  contrat ne l'a jamais reçue : `listMerchantAdmins` ne rend aucun identifiant ; `grantRole`, `revokeRole`,
+  `createStaffInvitation`, `sendUserInvitation` et `disableUser` excluent le `MERCHANT_ADMIN`.
+- **Décision.** Pas d'ouverture des opérations génériques. **Opérations dédiées** sous `/merchants/{merchantId}/admins`
+  (inviter par lien, relancer une invitation, retirer un administrateur), réservées au `MERCHANT_ADMIN` du commerçant
+  et aux rôles qui le gèrent déjà ; `listMerchantAdmins` rend les identifiants utiles à ces actions. Hors portée
+  (autre commerçant, inexistant) : `404` identique. Retrait du dernier administrateur actif refusé. Écritures à
+  réauthentification récente et clé d'idempotence ; audit de chaque action.
+- **Bornes et tests.** Balayages `x-roles-cases` et `backoffice-isolation-cases` (aucun autre rôle ni autre
+  commerçant) ; test d'intégration qui échoue si un `MERCHANT_ADMIN` agit hors de son commerçant ou retire le dernier
+  administrateur ; stabilité du contrat (`tools/contract-stability/check.mjs`) : seulement des ajouts.
+- **Risque.** Un compte `MERCHANT_ADMIN` compromis peut inviter un complice comme administrateur de ce commerçant, ou
+  en retirer les autres administrateurs (pas le dernier).
+- **Levée.** Sans objet.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, WP16).

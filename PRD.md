@@ -388,7 +388,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   de son organisateur (`listVendors`, `getVendor`), comme il les crée et règle leur PIN (**ADR-377**, **OP-N348**) ; le
   compte de service des terminaux cherche un compte par identifiant, `bruteForceStatus` retiré (**ADR-378**,
   **OP-N349**) ; décision du 16/12/2026 : la maintenance enregistre le compte miroir retrouvé d'une personne
-  sans miroir, et la base journalise le rattrapage de Keycloak (**ADR-379**, **OP-N350**). Détail :
+  sans miroir, et la base journalise le rattrapage de Keycloak (**ADR-379**, **OP-N350**) ; le `MERCHANT_ADMIN`
+  invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08, **ADR-380**,
+  **OP-N351**, lot WP16). Détail :
   `PROMPTS-A-ENVOYER.md`, « Mission AU ».
 
 ### 2.11 Sécurité et données personnelles (§13)

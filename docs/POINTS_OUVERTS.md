@@ -332,6 +332,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N348 | Mission AU : **lecture des vendeurs par l'`ORGANIZER_ADMIN`** (`listVendors`, `getVendor`) pour les commerçants internes de son organisateur, décidée par le porteur le 15/12/2026 (ADR-377) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, `vendors.spec.ts` |
 | OP-N349 | Mission AU : **recherche d'un compte par identifiant** ajoutée à la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré (même nombre d'actions), décidée par le porteur le 15/12/2026 (ADR-378) | Non | Non | Pas de levée prévue ; tests : `terminal-admin-bounds.spec.ts` |
 | OP-N350 | Mission AU : **`cashless_maint` enregistre un compte miroir retrouvé** (`staff_mirror_register_missing`, limité aux personnes de `staff_mirror_missing`), audit du rattrapage écrit par la base, décidé par le porteur le 16/12/2026 (ADR-379) | Non | Non | Pas de levée prévue ; tests : `tests_au_corrections.sql`, `tests_execute_grants.sql` |
+| OP-N351 | Mission AU : **le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant** par des opérations dédiées `/merchants/{merchantId}/admins` (MCH-08), décidé par le porteur le 16/12/2026 (ADR-380) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, intégration de WP16 |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5039,3 +5040,11 @@ retrouvé chez Keycloak d'une personne que `staff_mirror_missing` rend, et seule
 compromis pourrait rattacher un sujet Keycloak arbitraire à une personne éligible sans miroir. **Bloque la
 production : non.** `tests_execute_grants.sql` échoue si les fonctions de `cashless_maint` s'élargissent ;
 `tests_au_corrections.sql` échoue si une personne hors de `staff_mirror_missing` est acceptée.
+
+### OP-N351 — Administrateurs du commerçant gérés par le `MERCHANT_ADMIN` (16 décembre 2026)
+
+Mission AU, décision du porteur (WP10, T047 transféré à WP16). Décrit par **ADR-380**. Le `MERCHANT_ADMIN` invite,
+relance et retire les administrateurs de **son** commerçant par des opérations dédiées ; aucune opération générique
+(`grantRole`, `revokeRole`, invitations, `disableUser`) ne lui est ouverte. Risque : un compte `MERCHANT_ADMIN`
+compromis peut faire entrer un complice ou retirer les autres administrateurs (jamais le dernier). **Bloque la
+production : non.** Les balayages d'isolement et le test d'intégration de WP16 échouent si la portée s'élargit.
