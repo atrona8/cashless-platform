@@ -54,6 +54,11 @@ Un écart se signale dans la note du lot ; il ne se tranche jamais en silence. O
   écrivent dans leur note le texte à consigner (risque, bornes, test). `PRD.md` et `PROMPTS-A-ENVOYER.md` restent à
   l'orchestrateur.
 - **A14 — Numéros libres** : ADR-379 et suivants ; OP-N350 et suivants ; migration `0134` (une seule).
+- **A15 — Exception du 16/12/2026 (ADR-380, OP-N351)** : WP16 ajoute au contrat trois opérations dédiées
+  (`inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`, `x-roles: [MERCHANT_ADMIN]`) et étend
+  `MerchantAdmin` (`assignment_id`, indicateurs d'action) ; il les relaie au BFF (exception à A2 et A5). MCH-08 (§3) passe
+  de WP10 à WP16. Délta : `wp16-contrat.md` ; décisions : `wp16-questions.md`. ADR-379, ADR-380, OP-N350, OP-N351 sont
+  déjà écrits par l'orchestrateur : WP15 les complète, ne les duplique pas (exception à A13).
 
 ## 1. Opérations relayées par WP06 (aucune n'existe au BFF le 15/12/2026)
 
@@ -161,7 +166,7 @@ l'administrateur) ; sinon `404` identique à l'inexistant. `MERCHANT_ADMIN` et `
 | ORG-17 clôture | `ORGANIZER_ADMIN` | WP09 | `closing/` | existante |
 | Fiches PLT-03, OPE-04, ORG-07 | rôles du contrat | WP10 | `operators/`, `organizers/`, `merchants/` | existantes |
 | Participation, point de vente | rôles du contrat | WP10 | `events/`, `merchants/` | existantes (panneaux de détail) |
-| MCH-08 administrateurs | `MERCHANT_ADMIN` | WP10 | `merchant-admins/` | `merchant/admins` (existante) |
+| MCH-08 administrateurs | `MERCHANT_ADMIN` | WP16 | `merchant-admins/` | `merchant/admins` (existante) |
 | PLT-12 règles de redevance | `PLATFORM_ADMIN` | WP11 | `platform-fee-rules/` (nouveau) | `platform/fee-rules` (nouvelle) |
 | PLT-07 ligne de redevance | `PLATFORM_ADMIN` | WP11 | `royalty/` | existante (détail en panneau) |
 | BO-05 modèles de téléphone | `PLATFORM_ADMIN` | WP11 | `devices/phone-models-screen.tsx` | `phone-models` (existante) |

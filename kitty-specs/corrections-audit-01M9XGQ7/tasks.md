@@ -68,7 +68,7 @@ Playwright et axe-core en local (WP14, WP15).
 | T044 | Fiche du commerçant modifiable (`updateMerchant`) | WP10 | |
 | T045 | Participation : détail et modification (`getParticipation`, `updateParticipation`, `202`) | WP10 | |
 | T046 | Point de vente : détail et renommage (`getPointOfSale`, `renamePointOfSale`) | WP10 | |
-| T047 | MCH-08 : invitation, renvoi et retrait par le `MERCHANT_ADMIN` | WP10 | |
+| T047 | MCH-08 : transféré à WP16 (T071 à T079), décision du porteur du 16/12/2026 | WP16 | |
 | T048 | PLT-12 : règles de redevance (liste, création, remplacement) | WP11 | |
 | T049 | PLT-07 : détail d'une ligne de redevance ; justificatif masqué (A10) | WP11 | |
 | T050 | BO-05 : ajouter, modifier, retirer un modèle de téléphone | WP11 | |
@@ -92,6 +92,15 @@ Playwright et axe-core en local (WP14, WP15).
 | T068 | Passage complet, résultats et captures dans `docs/audit-ui-ux/` | WP15 | |
 | T069 | Rapport d'audit : chaque UX-nnn levé ou rattaché ; décisions Q-C, Q-E, Q-G | WP15 | |
 | T070 | Consignation : ADR, OP, libellés d'audit, `consignation-au.spec.ts` | WP15 | |
+| T071 | Contrat : `inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`, `MerchantAdmin` étendu ; fichiers dérivés | WP16 | |
+| T072 | Briques de `UsersService` réutilisées (aucune règle recopiée) | WP16 | |
+| T073 | API des administrateurs du commerçant (portée, réauth, idempotence, dernier administrateur) | WP16 | |
+| T074 | Tests de l'API (écriture, concurrence, `404` sans oracle) | WP16 | |
+| T075 | Balayages `x-roles` et isolement | WP16 | |
+| T076 | Relais du back-office (trois opérations) | WP16 | |
+| T077 | Écran MCH-08 : inviter, relancer, retirer | WP16 | |
+| T078 | Tests d'interface et textes (cinq langues) | WP16 | |
+| T079 | Revérifications, mutations, note du lot | WP16 | |
 
 ---
 
@@ -191,7 +200,7 @@ Playwright et axe-core en local (WP14, WP15).
 - **Goal** : FR-012, FR-020 (participation, point de vente), reste de FR-002/FR-003 (MCH-08).
 - **Priority** : P1. **Independent test** : pour chaque écriture, un essai réussi au bon rôle, un refusé à un autre
   rôle, un refusé chez un autre prestataire ou organisateur (récit 3).
-- **Subtasks** : T042, T043, T044, T045, T046, T047.
+- **Subtasks** : T042, T043, T044, T045, T046 (T047 transféré à WP16 le 16/12/2026).
 - **Dependencies** : WP06.
 - **Risks** : champ modifiable hors schéma ; `409` qui écrase ; dernier administrateur retiré sans avertissement.
 - **Estimated prompt** : ~210 lignes.
@@ -226,6 +235,16 @@ Playwright et axe-core en local (WP14, WP15).
 - **Risks** : code de rattachement gardé dans le navigateur (A11) ; boucle de rattrapage sans fin.
 - **Estimated prompt** : ~190 lignes.
 
+### WP16 — Administrateurs du commerçant par le `MERCHANT_ADMIN` (`WP16-admins-commercant.md`)
+
+- **Goal** : reste de FR-002/FR-003 (MCH-08) ; ajouté le 16/12/2026 par décision du porteur (ADR-380, OP-N351).
+- **Priority** : P1. **Independent test** : inviter, relancer, retirer dans son commerçant ; `404` identique ailleurs ;
+  dernier administrateur protégé sous concurrence.
+- **Subtasks** : T071, T072, T073, T074, T075, T076, T077, T078, T079.
+- **Dependencies** : WP05, WP06, WP10.
+- **Risks** : portée élargie ; oracle d'existence de compte (accepté, message neutre) ; course sur le dernier administrateur.
+- **Estimated prompt** : ~300 lignes.
+
 ## Phase 4 — Navigation
 
 ### WP07 — Menu et navigation (`WP07-navigation.md`)
@@ -233,7 +252,7 @@ Playwright et axe-core en local (WP14, WP15).
 - **Goal** : FR-004 (reste), NFR-001, SC-003.
 - **Priority** : P1. **Independent test** : test des routes sans entrée ; test des deux clics.
 - **Subtasks** : T028, T029, T030, T031.
-- **Dependencies** : WP05, WP08, WP10, WP11, WP12, WP13.
+- **Dependencies** : WP05, WP08, WP10, WP11, WP12, WP13, WP16.
 - **Risks** : thèmes qui divergent selon le rôle ; entrée vers une route qui n'existe plus.
 - **Estimated prompt** : ~160 lignes.
 
@@ -264,5 +283,6 @@ Playwright et axe-core en local (WP14, WP15).
 
 - Départ simultané : WP01, WP02, WP04, WP06.
 - Après WP06 : WP05, WP09, WP10, WP11 (+WP01), WP12 (+WP01), WP13 (+WP01). Après WP02 : WP03. Après WP01 et WP09 : WP08.
-- Chemin critique : WP06 → WP13 → WP07 → WP14 → WP15. Trois sessions au plus en parallèle (base partagée).
+- Après WP05, WP06 et WP10 : WP16 (ajouté le 16/12/2026).
+- Chemin critique : WP06 → WP13 → WP07 → WP14 → WP15 ; WP16 → WP07. Trois sessions au plus en parallèle (base partagée).
 - **MVP** : WP06 puis WP09 et WP10 (tâches impossibles de l'audit : plafond hors ligne, fiches).

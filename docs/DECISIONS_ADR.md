@@ -7215,17 +7215,23 @@ Décision du porteur : 10/12/2026 ADR-341.
   `MERCHANT_ADMIN`, ajout rétrocompatible au contrat). Mise en œuvre : lot **WP16** de la mission AU.
 - **Contexte.** FR-002 et FR-003 (spec AU) demandent qu'un `MERCHANT_ADMIN` invite, relance une invitation et retire
   les administrateurs de son commerçant depuis MCH-08. La décision Q4 de l'audit (UX-004) l'autorisait déjà, mais le
-  contrat ne l'a jamais reçue : `listMerchantAdmins` ne rend aucun identifiant ; `grantRole`, `revokeRole`,
-  `createStaffInvitation`, `sendUserInvitation` et `disableUser` excluent le `MERCHANT_ADMIN`.
-- **Décision.** Pas d'ouverture des opérations génériques. **Opérations dédiées** sous `/merchants/{merchantId}/admins`
-  (inviter par lien, relancer une invitation, retirer un administrateur), réservées au `MERCHANT_ADMIN` du commerçant
-  et aux rôles qui le gèrent déjà ; `listMerchantAdmins` rend les identifiants utiles à ces actions. Hors portée
+  contrat ne l'a reçue qu'en partie : `listMerchantAdmins` ne rend aucun identifiant ; `createStaffInvitation`,
+  `sendUserInvitation` et `disableUser` excluent le `MERCHANT_ADMIN`. (Correction du 16/12/2026 : `grantRole` et
+  `revokeRole` lui sont **déjà** ouverts depuis la mission E ; ils restent inchangés, sans garde du dernier
+  administrateur.)
+- **Décision.** Aucune opération générique de plus n'est ouverte. **Opérations dédiées** sous
+  `/merchants/{merchant_id}/admins` (`inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`),
+  `x-roles: [MERCHANT_ADMIN]` seul ; `listMerchantAdmins` rend `assignment_id` et des indicateurs d'action (jamais
+  d'identifiant de personne). Retirer = révoquer l'attribution `MERCHANT_ADMIN` de ce commerçant (le compte reste).
+  L'invitation d'une adresse qui a déjà un compte rend `409` avec un message neutre (oracle d'existence accepté). Hors portée
   (autre commerçant, inexistant) : `404` identique. Retrait du dernier administrateur actif refusé. Écritures à
-  réauthentification récente et clé d'idempotence ; audit de chaque action.
+  réauthentification récente et clé d'idempotence ; audit de chaque action. Garde du dernier administrateur dans
+  l'API (verrou de transaction par commerçant et décompte), sans migration.
 - **Bornes et tests.** Balayages `x-roles-cases` et `backoffice-isolation-cases` (aucun autre rôle ni autre
   commerçant) ; test d'intégration qui échoue si un `MERCHANT_ADMIN` agit hors de son commerçant ou retire le dernier
   administrateur ; stabilité du contrat (`tools/contract-stability/check.mjs`) : seulement des ajouts.
-- **Risque.** Un compte `MERCHANT_ADMIN` compromis peut inviter un complice comme administrateur de ce commerçant, ou
-  en retirer les autres administrateurs (pas le dernier).
+- **Risque.** Un compte `MERCHANT_ADMIN` compromis peut inviter un complice comme administrateur de ce commerçant, en
+  retirer les autres administrateurs (pas le dernier par les opérations dédiées ; `revokeRole`, déjà ouvert, n'a pas
+  cette garde), ou tester si une adresse a déjà un compte sur la plateforme.
 - **Levée.** Sans objet.
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, WP16).

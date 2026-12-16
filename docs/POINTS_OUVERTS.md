@@ -5044,7 +5044,9 @@ production : non.** `tests_execute_grants.sql` échoue si les fonctions de `cash
 ### OP-N351 — Administrateurs du commerçant gérés par le `MERCHANT_ADMIN` (16 décembre 2026)
 
 Mission AU, décision du porteur (WP10, T047 transféré à WP16). Décrit par **ADR-380**. Le `MERCHANT_ADMIN` invite,
-relance et retire les administrateurs de **son** commerçant par des opérations dédiées ; aucune opération générique
-(`grantRole`, `revokeRole`, invitations, `disableUser`) ne lui est ouverte. Risque : un compte `MERCHANT_ADMIN`
-compromis peut faire entrer un complice ou retirer les autres administrateurs (jamais le dernier). **Bloque la
+relance et retire (révocation du rôle) les administrateurs de **son** commerçant par trois opérations dédiées
+(`x-roles: [MERCHANT_ADMIN]`) ; les invitations et `disableUser` restent fermés ; `grantRole` et `revokeRole` lui étaient
+déjà ouverts (mission E) et restent inchangés. Risque : un compte `MERCHANT_ADMIN` compromis peut faire entrer un
+complice, retirer les autres administrateurs (jamais le dernier par les opérations dédiées ; `revokeRole` n'a pas cette
+garde) ou tester si une adresse a déjà un compte (`409` neutre à l'invitation, décision du porteur). **Bloque la
 production : non.** Les balayages d'isolement et le test d'intégration de WP16 échouent si la portée s'élargit.

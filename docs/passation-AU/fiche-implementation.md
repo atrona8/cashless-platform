@@ -175,3 +175,9 @@ deux clics ; une violation axe-core grave ou critique.
   « Configuration » de **OPE-04** (fiche de l'organisateur, OPERATOR_ADMIN) ; ORG-04 l'affiche à l'organisateur ;
   `config/organizer[/id]` redirige vers `organizers/[organizerId]?onglet=config`. Corrige la fusion de BO-08 de
   `carte-ecrans-au.md` (**WP07** : en tenir compte dans `screen-map.json`).
+- **WP05, WP08 approuvés** (16/12/2026). WP05 : la règle « commerçant interne » est recopiée dans `vendors.service.ts`
+  (identique à `vendor_admin_allowed`, aucune seconde barrière en lecture) : **WP15** la consigne comme limite.
+- **WP16 ajouté le 16/12/2026** (MCH-08, ADR-380, OP-N351 ; T047 de WP10 transféré ; lane-o après d, e, i ; WP07 en
+  dépend). Exception A15 de `interfaces.md` : trois opérations au contrat et au relais. **WP14** ajoute un scénario MCH-08
+  (inviter, relancer, retirer) aux scénarios du `MERCHANT_ADMIN`. **WP15** : ADR-379, ADR-380, OP-N350, OP-N351 sont
+  déjà écrits ; les compléter, ne pas les dupliquer.

@@ -1,7 +1,7 @@
 ---
 work_package_id: WP07
 title: 'Menu et navigation : sept thèmes, aucune route orpheline, deux clics'
-dependencies: [WP05, WP08, WP10, WP11, WP12, WP13]
+dependencies: [WP05, WP08, WP10, WP11, WP12, WP13, WP16]
 requirement_refs:
 - FR-004
 - NFR-001

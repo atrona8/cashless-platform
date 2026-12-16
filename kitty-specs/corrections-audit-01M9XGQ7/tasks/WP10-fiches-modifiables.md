@@ -14,7 +14,7 @@ branch_strategy: Planning artifacts for this mission were generated on feat/corr
 base_branch: kitty/mission-corrections-audit-01M9XGQ7
 base_commit: db113bc7fe2bec9144910bbc601e9ecc37d09b89
 created_at: '2026-12-16T09:53:44.965181+00:00'
-subtasks: [T042, T043, T044, T045, T046, T047]
+subtasks: [T042, T043, T044, T045, T046]
 phase: Phase 3 - Écrans
 agent: claude
 history:
@@ -26,7 +26,7 @@ authoritative_surface: apps/back-office/src/features/operators/
 create_intent: [apps/back-office/src/features/operators/edit-operator-dialog.tsx, apps/back-office/src/features/organizers/edit-organizer-dialog.tsx, apps/back-office/src/features/merchants/edit-merchant-dialog.tsx, apps/back-office/src/features/events/participation-detail.tsx, apps/back-office/src/features/merchants/pos-detail.tsx, apps/back-office/test/ui/operators/edit-operator.test.tsx, apps/back-office/test/ui/organizers/edit-organizer.test.tsx, apps/back-office/test/ui/merchants/edit-merchant.test.tsx, apps/back-office/test/ui/events/participation-detail.test.tsx, apps/back-office/test/ui/merchants/pos-detail.test.tsx]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/back-office/src/features/operators/**, apps/back-office/src/features/organizers/**, apps/back-office/src/features/merchants/**, apps/back-office/src/features/events/**, apps/back-office/src/features/merchant-admins/**, apps/back-office/src/features/staff/**, 'apps/back-office/src/app/[locale]/(staff)/operators/**', 'apps/back-office/src/app/[locale]/(staff)/organizers/**', 'apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/**', 'apps/back-office/src/app/[locale]/(staff)/merchant/admins/**', apps/back-office/test/ui/operators/**, apps/back-office/test/ui/organizers/**, apps/back-office/test/ui/merchants/**, apps/back-office/test/ui/events/**, apps/back-office/test/ui/merchant-admins/**, apps/back-office/test/ui/staff/**]
+owned_files: [apps/back-office/src/features/operators/**, apps/back-office/src/features/organizers/**, apps/back-office/src/features/merchants/**, apps/back-office/src/features/events/**, apps/back-office/src/features/staff/**, 'apps/back-office/src/app/[locale]/(staff)/operators/**', 'apps/back-office/src/app/[locale]/(staff)/organizers/**', 'apps/back-office/src/app/[locale]/(staff)/events/[eventId]/merchants/**', apps/back-office/test/ui/operators/**, apps/back-office/test/ui/organizers/**, apps/back-office/test/ui/merchants/**, apps/back-office/test/ui/events/**, apps/back-office/test/ui/staff/**]
 role: implementer
 tags: []
 ---
@@ -83,7 +83,7 @@ de FR-002 et FR-003).
 - `pos-detail.tsx` : `getPointOfSale` depuis la liste des points de vente (`pos-screen.tsx`) ; renommage par
   l'`ORGANIZER_ADMIN` (`renamePointOfSale`), mêmes règles.
 
-### T047 — MCH-08
+### T047 — MCH-08 (transféré à WP16 le 16/12/2026, décision du porteur, ADR-380)
 
 - `merchant-admins-screen.tsx` : le `MERCHANT_ADMIN` invite (invitation par lien), renvoie une invitation expirée et
   retire un administrateur de son commerçant, en réutilisant `EntityAdmins` (ou ses briques) ; confirmation qui dit les
