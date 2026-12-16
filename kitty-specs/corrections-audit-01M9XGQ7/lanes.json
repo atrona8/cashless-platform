@@ -336,31 +336,32 @@
         "WP16"
       ],
       "write_scope": [
-        "apps/api/src/merchants/**",
-        "apps/api/src/identity/users/users.service.ts",
-        "apps/api/src/identity/users/users.module.ts",
         "apps/api/src/identity/users/merchant-admin-rules.ts",
-        "apps/api/test/integration/merchants-14m/merchant-reads.spec.ts",
-        "apps/api/test/integration/merchant-admins/**",
-        "apps/api/test/unit/merchants/**",
-        "apps/api/test/support/mission-au-merchant-admins-operations.ts",
-        "apps/api/test/integration/end-to-end/x-roles-cases/merchant-admins.cases.ts",
+        "apps/api/src/identity/users/users.module.ts",
+        "apps/api/src/identity/users/users.service.ts",
+        "apps/api/src/merchants/**",
         "apps/api/test/integration/end-to-end/backoffice-isolation-cases/merchant-admins-au.cases.ts",
         "apps/api/test/integration/end-to-end/backoffice-isolation.spec.ts",
-        "apps/back-office/src/lib/api/types.ts",
-        "apps/back-office/src/features/merchant-admins/**",
+        "apps/api/test/integration/end-to-end/x-roles-cases/merchant-admins.cases.ts",
+        "apps/api/test/integration/merchant-admins/**",
+        "apps/api/test/integration/merchants-14m/merchant-reads.spec.ts",
+        "apps/api/test/support/mission-au-merchant-admins-operations.ts",
+        "apps/api/test/unit/merchants/**",
         "apps/back-office/src/app/[locale]/(staff)/merchant/admins/**",
+        "apps/back-office/src/features/merchant-admins/**",
+        "apps/back-office/src/lib/api/types.ts",
         "apps/back-office/test/ui/merchant-admins/**"
       ],
       "predicted_surfaces": [
-        "api"
+        "api",
+        "legacy-cleanup"
       ],
       "depends_on_lanes": [
         "lane-d",
         "lane-e",
         "lane-i"
       ],
-      "parallel_group": 1
+      "parallel_group": 2
     },
     {
       "lane_id": "lane-f",
@@ -438,10 +439,10 @@
       "parallel_group": 5
     }
   ],
-  "computed_at": "2026-12-15T21:24:08.423699+00:00",
+  "computed_at": "2026-12-16T10:35:21.617958+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [
     "WP01"
   ],
-  "planning_commit_sha": "7ae9874b1030857ff4e4625e8d30ec56bca3f1ee"
+  "planning_commit_sha": "8079252e8fe4058c4c2a4fad4f1f0465166ff9c8"
 }
