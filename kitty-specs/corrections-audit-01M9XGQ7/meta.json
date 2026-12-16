@@ -1,8 +1,11 @@
 {
+  "baseline_merge_commit": "dcf348e14bc62f90cefed38e17aa50a693d1b589",
   "coordination_branch": "kitty/mission-corrections-audit-01M9XGQ7",
   "created_at": "2026-12-15T18:51:28.438327+00:00",
   "flattened": false,
   "friendly_name": "Corrections issues de l'audit UI/UX du back-office",
+  "merged_at": "2026-12-16T21:57:48.760597+00:00",
+  "merged_commit": "ae4b3bdf9d1ac6ee9415fd58690a46be76e157b4",
   "mid8": "01M9XGQ7",
   "mission_id": "01M9XGQ769CPA2A63N2AJ7PH4M",
   "mission_number": 28,

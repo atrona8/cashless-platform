@@ -1,11 +1,10 @@
 {
-  "event_count": 181,
+  "event_count": 186,
   "last_event_id": "01MA0DRJGVKH7ZG3H2324Z13PE",
   "materialized_at": "2026-12-16T21:57:30.268123+00:00",
-  "mission_number": "28",
+  "mission_number": "",
   "mission_slug": "corrections-audit-01M9XGQ7",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,642 +20,319 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQ1EM4414P3JWS05MQ6KQ",
       "last_transition_at": "2026-12-16T21:56:40.020887+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "4 écrans ajoutés (PLT-12, OPE-19, ORG-13b, ORG-24 + états), 17 fiches BO-01 à BO-17 (5 fusions), 7 fiches modifiées; branche v2 = ancêtre, rien à reprendre; carte PDF nouvelle Carte_ecrans_back-office_v2.pdf (Chrome headless), ancien PDF laissé. ATTENTION WP07: screen-map.test.ts (74 écrans, carte-ecrans.md = sortie du générateur) échoue tant que non adapté.",
-        "cycle 1 : carte-ecrans.md remis à la sortie du générateur ; thèmes, écrans nouveaux et fusions dans carte-ecrans-au.md ; PDF régénéré depuis ce document ; section Pour WP07 dans LISEZ_MOI. Reste rouge : le compte de 74 fiches de screen-map.test.ts (WP07).",
-        "Cycle 1 vérifié par l'orchestrateur : carte-ecrans.md identique à la sortie de gen-screen-map-md.mjs (diff vide), thèmes et fusions dans carte-ecrans-au.md (6393ca6a5). Reste rouge 1 test de screen-map.test.ts (compte de 74 fiches de screens.json, 95 maintenant) : à lever par WP07 (propriétaire du test). Branche v2 contenue dans feat : suppression soumise au porteur."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP01-fiches-maquettes/review-cycle-2.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP01-fiches-maquettes/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 37437,
-      "shell_pid_created_at": "1797372233.606758",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done"
-      }
+      "shell_pid": 34464,
+      "shell_pid_created_at": "1797372026.903375"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DPQPH7DVQMYRV9Y8TDN4J",
       "last_transition_at": "2026-12-16T21:56:30.033500+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Pour WP15 : T005 est un RENFORCEMENT (precision d'OP-N344 et d'ADR-371) : user_reactivate refuse en base, avec ou sans app.operator_id, qu'un acteur de la plateforme reactive un profil autre que OPERATOR_ADMIN seul ; test tests_au_corrections.sql. Marque kc_sync_pending : droit direct ferme par declencheur INVOKER app_user_kc_sync_guard (roles.sql accorde UPDATE de toute table a cashless_app, un droit de colonne n'aurait rien retire). Limite : app_user_mark_kc_sync_pending ne recoit pas l'acteur, donc en session de prestataire elle ne distingue pas un acteur de la plateforme (effet : marquer une personne ACTIVE du prestataire, sans elargir de droit). app_user_guard redefini dans 0134 (remise a false). Suites vertes sur cashless_auwp02 : au_corrections 48, platform_reactivate, staff_rights, staff_login, execute_grants, definer_search_path, default_acl. Mutations : MANAGES remis pour la plateforme (echec tests 1,7), controle hors prestataire retire (echec 12,14). A relire : 0134 et fin de post-roles.sql.",
-        "Relecture OK : pgTAP 7 suites vertes (au_corrections, platform_reactivate, staff_rights, staff_login, execute_grants, definer_search_path, default_acl). Garde INVOKER: UPDATE, INSERT et ON CONFLICT refuses, desactivation d'une personne marquee et creation/reactivation intactes. DRIFT-1 ferme avec et sans app.operator_id. Pour WP15 (ecart consigne, non affaiblissant): app_user_mark_kc_sync_pending ne recoit pas l'acteur (conforme a interfaces 2.1), en session de prestataire elle accepte toute personne ACTIVE du prestataire, y compris si l'appelant est un acteur plateforme; effet limite a setEnabled(true) Keycloak d'une personne deja active en base. Fichiers a faire relire par une personne: fonctions DEFINER et droits de 0134."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP02-base-0134/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP02-base-0134/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 30325,
-      "shell_pid_created_at": "1797371737.591377",
-      "subtasks": {
-        "T005": "done",
-        "T006": "done",
-        "T007": "done",
-        "T008": "done"
-      }
+      "shell_pid": 23558,
+      "shell_pid_created_at": "1797371145.24052"
     },
     "WP03": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 2,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQ4PT0J8M2HXCKGY3JVNZ",
       "last_transition_at": "2026-12-16T21:56:43.354593+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP03 (852ff362b). INCOMPLET, 2 points bloques par des droits de cashless_maint absents de WP02 (post-roles.sql) et soumis au porteur, rien code : (1) T012a, enregistrement du miroir retrouve par le travailleur : maint n'a pas EXECUTE staff_mirror_upsert ; (2) audit USER_KC_SYNC_RECOVERED : maint n'a aucune ecriture d'audit_log ; le travailleur ne journalise donc que des compteurs. Options : fonction DEFINER etroite staff_mirror_register_missing(user, subject) limitee aux lignes de staff_mirror_missing, et ecriture de l'audit dans app_user_clear_kc_sync (migration 0134 / post-roles, WP02). Ecart de forme : la marque est posee DANS la transaction de reactivation (avant l'appel Keycloak, qui suit apres COMMIT) pour toute personne de prestataire suivie, pas seulement a l'echec : seul moyen de respecter 'dans la transaction' ; le travailleur rejoue setEnabled(true) (idempotent) et efface. Compteurs : refused (4xx), unavailable (reseau ou 5xx, le client ne les distingue pas), database. Droits Keycloak : aucun elargissement, manage-users suffit a la recherche (test terminal-realm). Pour WP15 : OP-N349 leve par test de borne (liste fermee, 7 chemins, bruteForceStatus retire) ; RISK-3 leve (timeout 1..15 s, test) ; RISK-1 leve pour la creation/409 ; RISK-2 leve sauf audit. Question A8 au porteur : montrer la marque dans la fiche demande un champ StaffUser (contrat), rien code. A relire par une personne : terminal-identity.ts, staff-mirror-reconcile.worker.ts, realm-cashless-terminal.json (inchange). Retouche hors carte : aucune. Mutations verifiees : timeout retire, recherche non exacte, plage elargie, catch avaleur, marque non posee, marque jamais effacee.",
-        "WP03 repris : travailleur staff-mirror-reconcile branché sur staff_mirror_register_missing (miroir manquant : création ou recherche exacte sur 409, CL001 = plus éligible, compte neuf désactivé, jamais de boucle) ; audit USER_KC_SYNC_RECOVERED écrit par app_user_clear_kc_sync, vérifié par user-lifecycle.spec ; rattrapage en 2 passes testé ; mutation 'enregistrement retiré' = 2 tests rouges. A consigner WP15 : OP-N349, OP-N350 (ADR-379), RISK-1 à RISK-3 ; limite acceptée : la pose de marque ne reçoit pas l'acteur. Question A8 pour le porteur. A relire par une personne : staff-mirror-reconcile.worker.ts (rattrapage de comptes d'identité).",
-        "Rejet cycle 2 : audit-codes.ts périmé (source migration+union), test audit-codes du back-office rouge",
-        "Cycle 2 : audit-codes.ts régénéré (gen-audit-codes, --check 0, jest audit-codes vert) ; StaffMirror.ensure fait remonter toute erreur du royaume sauf 409 ; test unitaire staff-mirror-ensure.spec.ts (mutation 'null rendu' = 2 rouges). Côté API : activation caissier -> 503 (inchangé) ; émission de code d'accès -> tolère l'erreur du royaume (succès, miroir rattrapé par le travailleur), comme avant : à confirmer.",
-        "Approuve par l'orchestrateur apres rejet cycle 2 (correction acceleree, sans 2e relecture) : audit-codes.ts regenere (--check 0, 7/7), StaffMirror.ensure ne rend plus null (erreur du royaume remonte ; seule tolerance : emission du code d'acces, comportement inchange, rattrapage par le travailleur), test staff-mirror-ensure + mutation. Verifie : tests unitaires 21/21, audit-codes 7/7. Pour WP15 : OP-N349, OP-N350 (ADR-379), RISK-1 a RISK-3 leves ; fenetre etroite relecture/setEnabled (desactivation concurrente la referme) ; question A8 au porteur."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP03-comptes-keycloak/review-cycle-3.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T009": "done",
-        "T010": "done",
-        "T011": "done",
-        "T012": "done",
-        "T013": "done",
-        "T014": "done"
-      }
+      "shell_pid": 18590,
+      "shell_pid_created_at": "1797415325.46719"
     },
     "WP04": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DPV1NXK8ZY66J2HBWCJC2",
       "last_transition_at": "2026-12-16T21:56:33.461916+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP04 : Idempotency-Key signee sur activate/change, resultat {statut,code} garde 10 min (HMAC du corps a cle de processus, jamais de PIN), client : un rejeu puis 503. Hors carte : aucune. Mutations verifiees : M1 execution au lieu du garde, M2 corps dans le cache, M3 cle hors signature (serveur et client), TTL, borne de taille, autre corps, attente du meme appel, UUID, cle exigee, rejeu, 503, autre cle. WP15 : RISK-4 leve (FR-025).",
-        "Revue WP04 ok: 130 tests verts (7 suites), tsc 0, 2 mutations vues rouges puis retablies (cle hors signature; resultat garde ignore). A porter au porteur/WP15: le cache garde un HMAC-SHA256 (cle aleatoire du processus) du chemin et du corps brut, donc derive du PIN pendant 10 min; admis par le prompt du lot, mais interfaces.md 2.2 dit 'jamais d empreinte': contradiction a consigner (ADR/OP). Limite: redemarrage du processus vide le cache.",
-        "Correction du 16/12 : cache = statut, code, portee (chemin + vendeur, terminal, prestataire en clair), echeance ; plus aucun HMAC ni derive du corps/PIN. Meme cle + autre PIN : refuse par la signature (401) ou resultat garde si signature valide ; autres identifiants : refuse par le cache. Mutations : corps dans la portee, identifiants retires, cle hors signature, rouges.",
-        "Approuve par l'orchestrateur apres rejet (decision du porteur 16/12 : identifiants seuls). Cache vendor-pin : {status, code, scope, expiresAt}, scope = chemin + vendorId/deviceId/operatorId en clair, plus aucun HMAC du corps (interfaces 2.2). Verifie : grep (aucun hachage du corps dans le cache), tests unitaires 41/41, tsc 0 ; mutations de l'implementeur (corps remis dans la portee -> rouge). Pour WP15 : RISK-4 leve (FR-025) ; limite : cache en memoire, un rejeu apres redemarrage du processus re-execute. A relire par une personne : vendor-pin-idempotency.ts, vendor-pin-call-signature.ts."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP04-pin-idempotent/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T015": "done",
-        "T016": "done",
-        "T017": "done"
-      }
+      "shell_pid": 6718,
+      "shell_pid_created_at": "1797414618.561486"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQ7XW4R5T7KCR2ZG3XD7B",
       "last_transition_at": "2026-12-16T21:56:46.653335+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "ORG-24 vendeurs de l'organisateur (ADR-377/OP-N348). WP07 : ecran existant vendors (VendorsScreen) + fiche en panneau vendor-detail (pas de route nouvelle), profil ORG, theme Personnes ; screen-map.json MCH-04 liste profiles [MCH] seulement : ajouter ORG. Roles : listVendors/getVendor OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN. Hors carte : audit-au-vendors-strip chaine dans 5 specs de contrat ; vendors.cases.ts (notes). Mutations (rouges puis rétablies, cmp) : sans !hasExternalLink, sans borne parent, controleur sans ORGANIZER_ADMIN, roles du contrat, bande retiree de mission-e, 404 liste et can() de l'ecran. Texte WP15 : la lecture reprend la regle interne de createVendor (parent_id + aucune participation EXTERNAL) ; assertMerchant l'applique aussi a l'ecriture (renforcement). Aucune migration.",
-        "Relecture WP05 : regle API identique a vendor_admin_allowed (0128) ; 404 identique ; contrat limite aux 2 x-roles ; generes identiques ; mutation !hasExternalLink detectee (2 tests rouges) ; tests API 127, back-office 1294, tsc 0/0, contract-stability OK. Reserve non bloquante : lecture bornee par l'API seule (RLS vendor_public = prestataire)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP05-vendeurs-organisateur/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP05-vendeurs-organisateur/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 39415,
-      "shell_pid_created_at": "1797416582.852847",
-      "subtasks": {
-        "T018": "done",
-        "T019": "done",
-        "T020": "done",
-        "T021": "done",
-        "T022": "done"
-      }
+      "shell_pid": 21679,
+      "shell_pid_created_at": "1797415436.410521"
     },
     "WP06": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DPY8ZMJWXAH7B1994676G",
       "last_transition_at": "2026-12-16T21:56:36.767715+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "25 relais (operations.ts), textParams (validate.ts, 404), route.ts 404 pour refus texte (hors carte), backoffice-isolation.spec.ts (hors carte: 3 lectures balayees), cas audit-corrections.cases.ts (getParticipation, getPointOfSale, listPlatformFeeRules); 22 autres ops deja couvertes (isolation-9b, configuration-isolation, media-isolation, offline-isolation, payment-isolation, topup-isolation, phone-models.cases). Mutations: retrait de / et de .. refuses, tests rouges.",
-        "cycle 1 : B1 corrige (points seuls refuses en 404, tests pour . et ..., mutation = 4 tests rouges)",
-        "Cycle 1 vérifié par l'orchestrateur (missions accélérées) : B1 corrigé en 381562ce7, refus des valeurs faites uniquement de points (^\\.+$) en 404 sans appel amont ; text-params 68/68 ; relecture d'origine sans autre constat."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP06-relais-bff/review-cycle-2.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP06-relais-bff/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 36704,
-      "shell_pid_created_at": "1797372137.523384",
-      "subtasks": {
-        "T023": "done",
-        "T024": "done",
-        "T025": "done",
-        "T026": "done",
-        "T027": "done"
-      }
+      "shell_pid": 34018,
+      "shell_pid_created_at": "1797371993.133524"
     },
     "WP07": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DR1WJGEKMAQJJN95EWJ06",
       "last_transition_at": "2026-12-16T21:57:13.234863+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Écrans inscrits : PLT-12 platform/fee-rules (Argent, PLT), OPE-19 account-mappings (Argent, OPE+ORG lecture), ORG-24 vendors (Personnes, ORG), OPE-07 operator-settings (Réglages, OPE), ORG-13b media/batches/[batchId] (lien depuis ORG-13), MCH-08 4 opérations, détail recharge PSP topups/psp/[topupId] (lien entrant anomalie). Fondus sans menu : BO-06/07/08/16 ; BO-01 gardé pour STAFF seul. Retouches hors carte : common.*.json (nav.*), test/ui/shell (2 fichiers, config et tableau de bord retirés exprès), carte-ecrans.md et gen-screen-map-md.mjs. Écart connu : SUP-09 à 3 clics (test). Mutations : page orpheline fait échouer T030 ; ORG-11 retiré du menu fait échouer T031.",
-        "Review passed: menu 7 themes, routes sans orphelin, deux clics ; ecart SUP-09 (3 clics) a signaler au porteur"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP07-navigation/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP07-navigation/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 75727,
-      "shell_pid_created_at": "1797422564.002942",
-      "subtasks": {
-        "T028": "done",
-        "T029": "done",
-        "T030": "done",
-        "T031": "done"
-      }
+      "shell_pid": 72626,
+      "shell_pid_created_at": "1797421573.907709"
     },
     "WP08": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQVE32ED1QDA1NMC75QZ9",
       "last_transition_at": "2026-12-16T21:57:06.627935+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Écrans/routes pour WP07 : accueils par rôle (BO-01 redirige: PLT-01 /platform, OPE-01 /dashboard, ORG-01 /events, SUP-01 /supervision, MCH-01 /merchant ; fallback accès rapides pour STAFF). Nouvelle route OPE-07 = operator-settings (OPERATOR_ADMIN écrit, PLATFORM_ADMIN lit ; menu Réglages ; listOperatorConfigVersions). Fondus : BO-06/07/08 (config, config/[level], config/[level]/[organizerId]) redirigés (PLT-05 /jurisdictions, OPE-07, ORG-01 avec ?level&organizerId) ; niveau PLATFORM dans PLT-05, niveau ORGANIZER dans ORG-04 (onglet Général) ; BO-16 (events/[eventId]/psp) redirigé vers events/[id]/settings?onglet=app (ORG-20). BO-09 à BO-11 : Prestataires de paiement (messages psp). SUP-01 : lien vers /search (Q-C). Retouches hors carte : test/ui/i18n-keys.test.ts (APP_USE_NOT_ALLOWED admis hors contrat, hors énumération ProblemCode). shell/dashboard.tsx non modifié, gardé en repli. config-home.tsx supprimé. Mutations vérifiées (21, cmp ok). À consigner WP15 : aucun écart de sécurité.",
-        "Cycle 1 corrigé. Pour WP07 : OPE-04 (organizers/[organizerId]) gagne l'onglet Configuration (?onglet=config, niveau ORGANIZER, écriture createOrganizerConfigVersion OPERATOR_ADMIN, lecture listOrganizerConfigVersions). config/organizer redirige vers /organizers, config/organizer/[id] vers /organizers/[id]?onglet=config. Reste inchangé : operator-settings (OPE-07), PLT-05 niveau PLATFORM, ORG-04 niveau ORGANIZER en lecture, events/[id]/psp vers settings?onglet=app. Retouches hors carte : features/organizers/** (organizer-detail + messages), test/ui/i18n-keys.test.ts. OrganizerPicker retiré avec ses tests et clés. Mutations vérifiées (5, cmp ok), dont requestMediaReinstatement.",
-        "Approuve par l'orchestrateur apres rejet cycle 1 (correction acceleree) : niveau ORGANIZER publie depuis l'onglet Configuration d'OPE-04 (decision du porteur 16/12), config/organizer -> /organizers, config/organizer/[id] -> organizers/[id]?onglet=config (UUID valide), OrganizerPicker retire, lien liste noire teste sans droit (mutation). Verifie : 14 suites, 477 tests (config, organizers, supervision, psp, i18n), tsc 0. Pour WP07 : OPE-04 gagne l'onglet config ; OPE-07 operator-settings ; PLT-05 niveau PLATFORM ; ORG-04 lecture du niveau ORGANIZER ; events/[id]/psp -> settings?onglet=app. Pour WP15/mission H : APP_USE_NOT_ALLOWED admis hors contrat dans i18n-keys (a retirer a la mission H)."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP08-accueils-reglages/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T032": "done",
-        "T033": "done",
-        "T034": "done",
-        "T035": "done",
-        "T036": "done",
-        "T037": "done"
-      }
+      "shell_pid": 35784,
+      "shell_pid_created_at": "1797416417.349692"
     },
     "WP09": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQB4W1JCHEB577Y3CB0XZ",
       "last_transition_at": "2026-12-16T21:56:49.948744+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Plafond prestataire (OperatorCeilingPanel), politique organisateur dans ORG-05, DeviceSync verifie + etat chargement, tests et i18n 5 langues; ids BFF ajoutes a lib/api/types.ts",
-        "Relecture WP09 : jest offline-policy/closing/i18n 417 verts, tsc code 0, mutations (canWrite=true, retrait du chemin d'effacement) : 3 echecs puis retablies (cmp, git status propre). types.ts : 4 ids BFF requis par le typage de bffPost/bffGet, droits lus dans operation-roles.ts, aucune URL tapee, 202 non presente comme applique, 409 saisie gardee, cash_topup_offline non propose."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP09-hors-ligne-cloture/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP09-hors-ligne-cloture/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 1884,
-      "shell_pid_created_at": "1797414275.011963",
-      "subtasks": {
-        "T038": "done",
-        "T039": "done",
-        "T040": "done",
-        "T041": "done"
-      }
+      "shell_pid": 38018,
+      "shell_pid_created_at": "1797372303.585225"
     },
     "WP10": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQEDH8HNW7J5031FBX81C",
       "last_transition_at": "2026-12-16T21:56:53.298020+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ecrans WP07: aucune route nouvelle. PLT-03 operators/[operatorId] (updateOperator: PLATFORM_ADMIN); OPE-04 organizers/[organizerId] (updateOrganizer: OPERATOR_ADMIN); ORG-07 fiche commercant en carte sur events/[eventId]/merchants/[participationId] (updateMerchant: OPERATOR_ADMIN, ORGANIZER_ADMIN); detail participation (getParticipation tous lecteurs; updateParticipation ORGANIZER_ADMIN, 202 en demande a deux) et detail point de vente (getPointOfSale; renamePointOfSale ORGANIZER_ADMIN) sur la meme route. Retouches hors carte: aucune (fields-dialog.tsx est dans merchants/). Tests existants adaptes: merchants.test.tsx (getParticipation). Mutations: 13 verifiees (gates de role x5, patch partiel, no-op, 409 relecture et message, 202, reference PREPAID), fichiers restitues (cmp). MCH-08 NON LIVRE (T047): besoin de contrat, voir compte rendu; FR-002 PLT-03, OPE-04, ORG-07 presents, MCH-08 manquant. A consigner WP15: contrat sans 409 sur updateOperator/Organizer/Merchant/rename (gere par le client quand meme).",
-        "Approuve par l'orchestrateur sur le verdict du relecteur (T042-T046 conformes, 526 tests, mutations 409/202). T047 (MCH-08) TRANSFERE au lot WP16 (decision du porteur du 16/12/2026 : operations dediees /merchants/{id}/admins, ajout de contrat). Pour WP07 : aucune route nouvelle (PLT-03, OPE-04, ORG-07 sur routes existantes). Pour WP15 : updateOperator/updateOrganizer/updateMerchant/renamePointOfSale sans 409 declare au contrat (client le gere)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP10-fiches-modifiables/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP10-fiches-modifiables/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 24563,
-      "shell_pid_created_at": "1797415559.884509",
-      "subtasks": {
-        "T042": "done",
-        "T043": "done",
-        "T044": "done",
-        "T045": "done",
-        "T046": "done",
-        "T047": "done"
-      }
+      "shell_pid": 10044,
+      "shell_pid_created_at": "1797414787.22497"
     },
     "WP11": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQHQG3KPT0TF4DDSEYPGR",
       "last_transition_at": "2026-12-16T21:56:56.689047+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP11 prêt. WP07 : PLT-12 = route platform/fee-rules (nouvelle), PLATFORM_ADMIN (lecture OPERATOR_ADMIN via listPlatformFeeRules), thème Argent, profil PLT ; PLT-07 = détail en panneau sur platform/royalty (inchangé), BO-05 = route phone-models inchangée (écriture PLATFORM_ADMIN, lecture listPhoneModels). replaceFeeRule déjà relayée au BFF (operations.ts, added-14k) ; test API fee-rules.spec.ts confirme le remplacement PLATFORM_CONTRACT. Hors carte : aucune retouche ; apps/back-office/node_modules de la lane remplacé par le lien du dépôt principal (non versionné). Mutations vérifiées (rôles, bouton de remplacement par règle en vigueur, contrat requis, proposition de remplacement 409, portée, op replace, scope_id d'origine, validation du nom / .. longueur, lecture seule, retrait 404, justificatif absent, bouton détail). Textes WP15 : aucun écart ; le justificatif plateforme reste masqué (OP-N237).",
-        "Cycle 1 corrigé : contrat plateforme = version la plus haute avec valid_from passé (sinon contract.missing, bouton désactivé), 2 tests + mutation ; modification d'un modèle : clé non rognée, 1 test + mutation.",
-        "Approuve par l'orchestrateur apres rejet cycle 1 (correction acceleree) : contrat de plateforme = version la plus haute deja effective (valid_from <= maintenant, comme le moteur), bandeau contract.missing et bouton desactive sinon ; cle du modele de telephone envoyee telle que rendue par l'API. Verifie : 29 tests (platform-fee-rules, phone-models), tsc 0 ; mutations de l'implementeur (filtre retire -> 2 rouges). Pour WP07 : PLT-12 platform/fee-rules (theme Argent), PLT-07 detail dans platform/royalty, BO-05 phone-models. Pour WP15 : justificatif absent pour PLATFORM_ADMIN (A10, OP-N237)."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP11-plateforme/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T048": "done",
-        "T049": "done",
-        "T050": "done",
-        "T051": "done"
-      }
+      "shell_pid": 31724,
+      "shell_pid_created_at": "1797416200.048217"
     },
     "WP12": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQMX5CVTMZDQ27J861MFJ",
       "last_transition_at": "2026-12-16T21:56:59.941711+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "OPE-19 : route account-mappings (nouvelle), features/account-mappings, profils OPE (écrit, createAccountMappingVersion) et ORG (lit), theme Argent. OPE-08/09/12 : routes existantes tag-keys, payouts, app-ledger, rôle OPERATOR_ADMIN ; justificatif visible OPERATOR_ADMIN seulement (A10). Retouches hors carte : aucune (aucun ajout à BffOperationId). Mutations vérifiées (11) : can(retry), statut FAILED, 409 retry, can(checks), rôle OPERATOR_ADMIN du justificatif, filtre bénéficiaire, can(create), contrôle champs, date future, message 409 saisie, bandeau mission H. Texte WP15 : aucun écart de sécurité ; courante = version la plus haute à date d'effet passée (calcul d'affichage).",
-        "Relecture (agent relecteur distinct) : approuve. 10 suites, 409 tests, tsc 0 ; mutation statut FAILED -> rouge. Justificatif absent pour PLATFORM_ADMIN (teste), total rendu par l'API, boutons selon can(), useWrite/WriteDialog. Enregistre par l'orchestrateur (garde kitty-specs bloquait le relecteur sur des fichiers de planification non commites). Pour WP07 : account-mappings sans entree de menu."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP12-prestataire/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP12-prestataire/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 49508,
-      "shell_pid_created_at": "1797417192.306977",
-      "subtasks": {
-        "T052": "done",
-        "T053": "done",
-        "T054": "done",
-        "T055": "done",
-        "T056": "done"
-      }
+      "shell_pid": 37471,
+      "shell_pid_created_at": "1797416508.200302"
     },
     "WP13": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQR6H0DQG464A2AX1BB14",
       "last_transition_at": "2026-12-16T21:57:03.313523+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP13 (commit b9578e14c). Pour WP07 : route nouvelle topups/psp/[topupId] (getPspTopup ; lien entrant depuis une anomalie PSP_TOPUP_*, saisie de l'identifiant, lien visible seulement si can('getPspTopup')) ; ORG-13b sous ORG-13 (batch-detail : modifier, commander codes, associations, rattrapage) ; SUP-04 bloc import de journal dans la fiche d'un terminal REVOQUE (SUPERVISOR, ORGANIZER_ADMIN) ; carte paiement dans la fiche de vente (getPayment). Retouches hors carte : src/lib/api/types.ts (6 ids dans BffOperationId, type seulement). device-actions.test.tsx adapte (bloc import monte sur terminal revoque). Mutations verifiees : PUBLIC, revocation du lien Blob, deja commande, processed<=0, borne 200, lecture seule evenement clos, lien PSP par role, 404 paiement, 404 recharge. A relire par une personne : claim-codes.tsx.",
-        "Relecture WP13: 470 tests verts, tsc code 0, 2 mutations detectees (revocation du Blob, cle d'idempotence du rattrapage), code de rattachement jamais garde, route getPspTopup sous RequireOperation avec 404 neutre, retrait de can(listApprovalRequests) sans effet (memes roles que getDeviceJournalImport)"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP13-terrain/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP13-terrain/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 6705,
-      "shell_pid_created_at": "1797414617.82047",
-      "subtasks": {
-        "T057": "done",
-        "T058": "done",
-        "T059": "done",
-        "T060": "done",
-        "T061": "done"
-      }
+      "shell_pid": 38018,
+      "shell_pid_created_at": "1797372303.585225"
     },
     "WP14": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DR53BHRF6MFNERZ94WAYB",
       "last_transition_at": "2026-12-16T21:57:16.523495+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Banc local (tools/audit-ui) et specs e2e/audit CU-01 à CU-15 + MCH-08. Passage complet local: 15 verts sur 17 au dernier passage complet; CU-14 rejoué vert ensuite (5/5 sur cu-05,11-14). Reste rouge: MCH-08 interne (défaut WP16: bouton Inviter affiché malgré le 404). Constats: CU-02 état 'invité' absent (Actif), CU-03 lien altéré sans message, CU-05 assistant à 2 étapes, CU-06 pas de 'en attente de [nom]', CU-15 idem; CU-10/13/14 partiels (enrôlement matériel, ISSUANCE_COVERAGE_GAP, versements non jouables). Aide de banc: expirePendingRequests suspend la garde d'immutabilité des demandes (session_replication_role local) sur la base locale seulement. Hors carte: aucune. Mutations: non faites sur les gardes du script (risque base partagée).",
-        "Cycle 2. Les 4 échecs avaient une cause de banc, non un défaut de l'application : CU-11/13/14 relisaient l'état par reload sur la fiche avant la fin de la navigation côté client vers Clôture (openClosing attend maintenant l'URL et le titre) ; CU-14 en découlait. CU-02 fiabilisé par le passage ordonné. CU-03 : lien réellement expiré joué ; DÉFAUT D'ÉCRAN consigné, non masqué : un lien d'invitation expiré renvoie sur la connexion sans message (constats.jsonl + annotation), à signaler à l'orchestrateur. Retours du cycle 1 traités : assertions exactes, refus croisés CU-04/CU-07, état invité CU-02 consigné, garde de base en liste d'autorisation (guards.sh + test), traces off. Preuve : 17 passés en série (rapport5, rapport7), eslint/prettier/tsc verts, guards.test.mjs 6/6.",
-        "Cycle 2 approuve: 17 scenarios verts (base cashless_aurv14), assertions exactes (etat evenement relu en session neuve), refus croises CU-04/CU-07, garde de base en liste d'autorisation (3 mutations constatees rouges, cmp ok), traces/videos/captures auto off, tsc/eslint/prettier OK. CU-03: defaut d'ecran (lien d'invitation expire sans message) consigne dans constats.jsonl + annotation, a traiter/consigner par WP15."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP14-banc-scenarios-1/review-cycle-2.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP14-banc-scenarios-1/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 32736,
-      "shell_pid_created_at": "1797433818.133828",
-      "subtasks": {
-        "T062": "done",
-        "T063": "done",
-        "T064": "done",
-        "T065": "done"
-      }
+      "shell_pid": 21587,
+      "shell_pid_created_at": "1797429240.515528"
     },
     "WP15": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DR8DGKTHK6FYSWRTKP9VZ",
       "last_transition_at": "2026-12-16T21:57:19.921003+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP15 : CU-16 à CU-31 (support-wp15.ts), a11y axe-core (89 pages, 0 grave/critique), T080 (clés expiredActionToken*/invalidCodeMessage, 5 langues, CU-03 strict + mutation), passage complet en série exit 0 (45 tests : 44 conformes dont 3 défauts test.fail, 1 fixme CU-24). Retouches hors carte : seed.ts (jetons expirés), support.ts + guards.sh + guards.test.mjs (cashless_auwp15 + test de comparaison), features/audit/messages.*.json (libellé USER_KC_SYNC_RECOVERED), consignation.spec.ts (OP-N350 à 353, contrôleur MCH-08). Écarts de sécurité ouverts : OP-N344 à N353 (aucun nouveau) ; limites consignées : marque sans acteur (WP02), règle interne copiée (WP05). A relire par une personne : 0134_audit_corrections.sql, post-roles.sql, staff-mirror-reconcile.worker.ts, thème Keycloak (messages) à reprendre sur le Keycloak partagé au redémarrage. Défauts app : MCH-06 sans modification d'article ni version, taxe affichée {pct}, OPE-13 focus. Question A8 non tranchée.",
-        "Relecture WP15 : banc rejoue en serie sur cashless_aurv15 (45 tests : 44 conformes dont 3 test.fail aux points d'echec attendus, 1 fixme CU-24) ; axe-core sans regle desactivee ni exclude ; T080 : cles reelles de Keycloak 26.8.2, 5 langues, capture du message ; consignation jest 243 verts, mutation OP-N351 rouge ; guards.test 7/7 ; eslint, prettier, tsc (code 0), i18n 351 verts. Observations non bloquantes : UX-013 et UX-047 sans mission nommee (a trancher par le porteur) ; OP-N352 sans ADR propre ; UX-022 sans preuve jouee ; mutation CU-03 non rejouee (raisonnement statique)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP15-scenarios-2-rapport/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP15-scenarios-2-rapport/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 51147,
-      "shell_pid_created_at": "1797439715.599635",
-      "subtasks": {
-        "T066": "done",
-        "T067": "done",
-        "T068": "done",
-        "T069": "done",
-        "T070": "done",
-        "T080": "done"
-      }
+      "shell_pid": 36110,
+      "shell_pid_created_at": "1797434755.574451"
     },
     "WP16": {
       "actor": "merge",
-      "agent": null,
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
+      "agent": "claude",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DQYN9YJK3ABW8RC0W2HKA",
       "last_transition_at": "2026-12-16T21:57:09.929648+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "WP16 prêt. Retouches hors carte A15 : openapi.yaml, generated/** et dart/**, contract-baseline.json (2 re-épinglées + 3 ajoutées = 607 admises), roles.json (3 entrées), check.test.mjs (604 -> 607), operation-roles.ts (généré), bande audit-au-merchant-admins-strip.ts (restaure aussi la description de la liste et le schéma MerchantAdmin d'avant, exigés par mission-e-contract.spec) et son test, 6 specs de contrat (chaîne), operations.ts, test/server/bff/**. Hors carte non listé : merchants-14m/merchant-reads.spec.ts est dans owned_files. Relais 235. Mutations prouvées rouges : 1 portée (write 8/9/11 et isolement), 2 verrou (race, 2 tests), 3 réauth (test 6), 4 lien avant grant (test 4), 5 x-roles élargi (test de contrat), 6 email au DTO (tests 1/9/11), 7 rôle du corps (test 2). Texte pour WP15 : ADR-380/OP-N351, risque compte MERCHANT_ADMIN compromis (complice ou retrait des autres sauf le dernier), bornes testées ; ADR-380 à corriger : grantRole/revokeRole ont déjà MERCHANT_ADMIN. Fuite acceptée : can_resend_invitation faux et 403 USER_HAS_OTHER_MANAGERS disent qu'une personne a un autre rôle. Relecture humaine : openapi.yaml, roles.json, contract-baseline.json, merchant-admins.controller/service, users.service, merchant-admin-rules, operations.ts. WP07 : aucune route nouvelle (merchant/admins). WP14 : scénario MCH-08. FR-002 : EntityAdmins présent en OPE (operator-detail), ORG (organizer-detail), pos-screen (merchant) ; MCH-08 ajouté.",
-        "Cycle 2, réponse au retour 1 : renforcement (ADR-284, décision du porteur du 16/12/2026) ; chemin grantRole hors WP16, point ouvert créé par l'orchestrateur. MerchantAdminsService.scope (entrée unique de liste, invitation, relance, retrait ; l'invitation le lit avant le corps) rend le même 404 qu'un inconnu pour un commerçant interne. Définition : participation INTERNAL et aucune EXTERNAL ; sans participation, non interne (vendor_admin_allowed le traite comme interne : écart de définition à trancher). Test 12 écrit rouge puis vert ; mutation (contrôle retiré) : test 12 rouge, restauré par cmp. Fixture merchants-14m passée en EXTERNE. Écran inchangé (404 lu depuis l'API, aucun texte nouveau). Tests ciblés, x-roles-matrix sans SKIP_LATENCY, tsc API et back-office : verts.",
-        "Cycle 2 vérifié par l'orchestrateur (missions de correction accélérées) : commerçant interne refusé en 404 identique (ADR-284, décision du porteur du 16/12/2026), test 12 et mutation ; définition « interne » retenue par le porteur (sans participation : pas interne), OP-N352 ; tests merchant-admins et unit/merchants 22/22 relancés."
-      ],
-      "provider": "__resolved_provider_absent__",
-      "review": null,
       "review_result": {
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP16-admins-commercant/review-cycle-2.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
-      "subtasks": {
-        "T071": "done",
-        "T072": "done",
-        "T073": "done",
-        "T074": "done",
-        "T075": "done",
-        "T076": "done",
-        "T077": "done",
-        "T078": "done",
-        "T079": "done"
-      }
+      "shell_pid": 53741,
+      "shell_pid_created_at": "1797417496.495479"
     },
     "WP17": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DRBMXENJCAJRGEF9FKE7G",
       "last_transition_at": "2026-12-16T21:57:23.229970+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "T081-T085 faits (31d4d3496). Retouches hors carte (admises 16/12) : features/merchants/catalog-panel.tsx (export du dialogue de modification, onConflict, notice) + messages.*.json (cat.edit.notice) ; features/jurisdictions/profile-detail.tsx + messages.*.json (libelles T085) ; components/write-dialog.tsx (useModalFocus, focus rendu pour tous les dialogues) ; server/bff/operations.ts + lib/api/types.ts (getCatalogVersion absente du relais, version 1..99999 car le contrat ne borne pas le maximum) ; test/server/bff (added-wp17, operations-wp17, compteurs 236 dans operations-list/contract, test contrat tolere l'absence de maximum pour getCatalogVersion seule) ; test/ui/components/dialog-focus-guard (write-dialog n'est plus une base exemptee) ; test/ui/jurisdictions (assert sur le libelle) ; test/ui/field-inventory/au-wp17.json. Mutations rouges: pct retire (T083), useModalFocus retire (T084), canCall ignore, CLOSED ignore, 409 sans relecture (T081), LABELS retire (T085), borne version, canCall version (T082). Pour WP19: retirer les test.fail OPE-13 et CU-20 x2 de e2e/a11y/ecrans-au.spec.ts et du banc (non lances ici); rejouer CU-20, OPE-13, legislation; UX-013 leve avec preuve (modifier + versions). sales-filters (2) et field-inventory/coverage (champs d'autres lots) rouges avant mon lot.",
-        "Relecture OK : MCH-06 modifier/versions/Taxe, useModalFocus, libelles 5 langues. eslint, prettier, tsc=0 ; bff+au-defauts+components+i18n 1401 verts ; 3 echecs (sales-filters x2, field-inventory/coverage) identiques sur lane n ; mutations pct, focus, CLOSED, 409 rouges puis retablies (cmp)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP17-defauts-back-office/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP17-defauts-back-office/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 64758,
-      "shell_pid_created_at": "1797441915.504832",
-      "subtasks": {
-        "T081": "done",
-        "T082": "done",
-        "T083": "done",
-        "T084": "done",
-        "T085": "done"
-      }
+      "shell_pid": 56140,
+      "shell_pid_created_at": "1797440902.740923"
     },
     "WP18": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DRF1N9C5EAY9Z3CRE05BE",
       "last_transition_at": "2026-12-16T21:57:26.710126+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Hors carte justifies: openapi.yaml + generated/** + dart (champ StaffUser.kc_sync_pending, A16); contract-baseline.json (empreinte epinglee, ADR-381); users.dto.ts et users.service.ts (describe, lecture seule); bande audit-au-kc-sync-strip.ts + 5 specs de contrat; user-detail.tsx + messages.*.json de features/staff (5 langues); DECISIONS_ADR.md, POINTS_OUVERTS.md, PRD.md, PROMPTS-A-ENVOYER.md (ADR-381, report regle 3); consignation-au.spec.ts. Ecart au prompt: champ HORS StaffUser.required (la garde de stabilite refuse un ajout a un required existant, comme managed et can_disable), l'API le rend toujours; a signaler au porteur. Mutations: service force a false -> 2 tests integration rouges; marque toujours affichee -> 2 tests UI rouges; champ ajoute a required -> spec de contrat rouge et check.mjs refuse; fichiers rétablis (cmp). ADR-381: champ lecture seule rendu par describe, hors required, aucune migration ni droit, risque accepte (un administrateur apprend l'echec Keycloak d'une personne qu'il gere deja), pas d'OP.",
-        "Relecture WP18 : approuve. Contrat (1 cle, hors required acceptable), derives a jour, API sans autre donnee, BO 5 langues, ADR-381 ok, mutations rouges puis retablies (cmp, git propre). Reserve non bloquante : la reponse de enable rend kc_sync_pending=false (describe avant la pose de la marque)."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-coord/kitty-specs/corrections-audit-01M9XGQ7/tasks/WP18-marque-a-synchroniser/review-cycle-1.md",
         "reference": "review-cycle://corrections-audit-01M9XGQ7/WP18-marque-a-synchroniser/review-cycle-1.md",
         "reviewer": "claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 66610,
-      "shell_pid_created_at": "1797445335.692948",
-      "subtasks": {
-        "T086": "done",
-        "T087": "done",
-        "T088": "done",
-        "T089": "done"
-      }
+      "shell_pid": 56146,
+      "shell_pid_created_at": "1797440902.805736"
     },
     "WP19": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MA0DRJGVKH7ZG3H2324Z13PE",
       "last_transition_at": "2026-12-16T21:57:30.268123+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Passage final complet en serie --a11y au premier plan sur cashless_auwp19 : 45 tests, 44 passes, 1 fixme (CU-24, mission G), 0 echec (9,7 min). Complets de bout en bout : CU-16 (jusqu'a Paye apres depot en banque a deux), 18, 19 (UX-022 par terminal revoque), 20, 26, 27 (contestation signee), 30 (cle par la commande des cles), 31 (import de correspondance : ligne inconnue refusee, association acceptee non jouee faute de puces du lot). PARTIEL, POINT SOUMIS AU PORTEUR : CU-28, ISSUANCE_COVERAGE_GAP n'a aucun chemin legitime (le test d'integration desk-debt le fabrique en desactivant les gardes du grand livre et en reecrivant une ecriture). Reprises : OP-N352 ADR-382 + test 13 (mutation rejouee : tests 12 et 13 echouent), UX-013 leve, UX-047 rattache a la mission passerelle locale V2, 3 test.fail retires, sales-filters corrige (ADR-377) et inventaire des champs (au-wp19.json), mutation de CU-03 rejouee (message Action expiree : echec attendu, restaure par cmp), enable : l'ecran ignore la reponse (relit la fiche), la reponse d'API decrit la personne avant la pose de la marque. Retouches hors carte : support.ts, guards.sh, guards.test.mjs, cu-16..31, ecrans-au.spec.ts, cu-17, sales-filters.test.tsx, au-wp19.json, ADR/OP/PRD/PROMPTS, docs/audit-ui-ux. Ecritures directes du seed, base du banc, hors grand livre (decision du porteur 16/12) : tag_key sans (cle creee par la commande), media_batch (lot ACTIVE du seed), catalog_category/catalog_item (create_catalog_* via fonctions), role_assignment (MERCHANT_ADMIN temporaire de seedVendor), party (clients, commercants du seed), customer_identity (telephone verifie), psp_configuration et fee_rule (PSP de test), app_user/role_assignment de l'enroleur de test, wallet/account/media des bracelets (fixtures). Faux dans le banc seulement : KMS de test, CA de terminal de test, PSP simulee et coffre de test, faux fournisseur d'identite pour les sessions de terminal. Ecarts de securite ouverts de la mission : OP-N345, OP-N347, OP-N348, OP-N349, OP-N350 (ADR-379, acteur non transmis a la pose de la marque), OP-N351, OP-N352 (ADR-382), OP-N353 (navigation). Fichiers a faire relire par une personne : aucun (ni cles, ni droits de base, ni cryptographie).",
-        "Revu par un agent distinct. Rejoue : guards.test 7/7, jest API merchant-admins-write + consignation-au 55/55 (base aurv19), jest back-office i18n/sales/field-inventory 425/425, tsc BO et API code 0, eslint 0, prettier propre. Aucune ecriture au grand livre (seed: party, wallet.customer_id, customer_identity, psp_configuration, fee_rule hors grand livre, consignes). UPDATE approval_request preexistant, non touche. CU-28 partiel (porteur). Reserves mineures: pas de test qui prouve le refus de config.production du seed; psp_configuration et fee_rule absents de la liste des ecritures directes de l'en-tete du seed; assertions CU-31 un peu lâches (Lot cree|Commande).",
-        "Commit e1b1e7ae9 de l'orchestrateur après approbation (texte seul : CU-28 partiel accepté par le porteur le 16/12, en-tête du seed complété par psp_configuration et fee_rule) ; relecture courte distincte demandée",
-        "Relecture courte de e1b1e7ae9 : texte seul (CU-28 partiel accepté, en-tête du seed), aucun code exécutable modifié"
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP19:20261216",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 90933,
-      "shell_pid_created_at": "1797456413.463007",
-      "subtasks": {
-        "T090": "done",
-        "T091": "done",
-        "T092": "done",
-        "T093": "done"
-      }
+      "shell_pid": 69666,
+      "shell_pid_created_at": "1797445719.655081"
     }
   }
 }
