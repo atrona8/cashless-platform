@@ -4,108 +4,101 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: corrections-audit-01M9XGQ7
 mission_id: 01M9XGQ769CPA2A63N2AJ7PH4M
-generated_at: '2026-12-15T21:45:25.117390+00:00'
+generated_at: '2026-12-16T10:37:26.821950+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/spec.md
-    sha256: 02e5fa3edfe2f0b4d7fe9602ea417506a2653620dcf671cef6c67e41327a78df
+    sha256: 09e9e4e72e121bc01703c6660c5dadc47cb0992f6ee62b8f6d9d9127c81683de
   plan.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/plan.md
     sha256: 36e590638d7df4533d3c2cdef4089159ec089822c95db7b6b1413c781a047946
   tasks.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/tasks.md
-    sha256: 5409e7641cd03de0eb14589a3d7d327fb2818ea29a419383c3349769fd5bf000
+    sha256: 825169d224f558d1fbdeb7a192b1a3d19050eb91e0192e88dfd50083be57b8c0
   charter:
     path:
     sha256:
 verdict: ready
 issue_counts:
-  low: 3
-  medium: 2
-  high: 0
   critical: 0
+  high: 0
+  medium: 4
+  low: 5
   info: 0
 findings:
 - id: I2
   severity: medium
   category: inconsistency
-  summary: research.md R-04 dit la marque « à synchroniser » visible dans la fiche de la personne ; interfaces A8 ne l'expose pas (C-002). Question au porteur notée, rien de codé.
+  summary: research.md R-04 dit la marque « à synchroniser » visible dans la fiche de la personne ; interfaces A8 ne l'expose pas (C-002). Question A8 toujours ouverte au porteur, rien de codé.
 - id: I3
   severity: medium
   category: inconsistency
-  summary: "spec.md récit 7 : « la suite de scénarios et la suite d'accessibilité passent en CI » ; décision du plan (DM-01M9XJWH…) : Playwright en local, sans job de CI. La décision du porteur prime ; formulation du récit à aligner."
+  summary: 'spec.md récit 7 parle de CI ; décision du plan : Playwright en local. La décision du porteur prime ; formulation à aligner.'
 - id: I4
   severity: low
   category: inconsistency
-  summary: plan.md IC-03 et FR-008 « à construire » alors que le bloc DeviceSync est déjà livré par la reprise (interfaces A1) ; WP09 T040 le vérifie seulement.
+  summary: plan.md IC-03 et FR-008 « à construire » alors que DeviceSync était livré par la reprise ; WP09 (approuvé) l'a vérifié.
 - id: I5
   severity: low
   category: inconsistency
-  summary: 'quickstart.md : reprise par rebase puis merge --no-ff ; faite par fusion de feat dans la branche du collaborateur puis avance rapide (historique gardé, même contenu).'
+  summary: 'quickstart.md : reprise par rebase ; faite par fusion puis avance rapide (même contenu).'
 - id: I6
   severity: low
   category: inconsistency
-  summary: 'FR-010 prévoit des actions à deux si le serveur de H existe ; aucune opération de H au contrat : WP12 livre la lecture seule annoncée (A9), conforme aux Hypothèses de la spec.'
+  summary: 'FR-010 : actions à deux si le serveur de H existe ; WP12 (approuvé) livre la lecture seule annoncée (A9).'
+- id: N1
+  severity: medium
+  category: inconsistency
+  summary: "plan.md (structure, « contracts/x-roles-vendors.md : seul changement de contrat ») ne connaît pas WP16 ni l'exception A15 (trois opérations dédiées, décision du 16/12/2026) ; interfaces.md A15 et spec.md C-002 font foi."
+- id: N2
+  severity: medium
+  category: coverage
+  summary: WP14 (banc et scénarios CU-01 à CU-15) n'a pas de sous-tâche pour un scénario MCH-08 (inviter, relancer, retirer) ; seule la fiche commune le demande. Le prompt de WP14 doit le citer avant son implémentation.
+- id: N3
+  severity: low
+  category: inconsistency
+  summary: tasks.md WP10 « Goal » cite encore « reste de FR-002/FR-003 (MCH-08) » alors que T047 est transféré à WP16 (la ligne Subtasks le dit).
+- id: N4
+  severity: low
+  category: inconsistency
+  summary: 'spec.md C-002 commence par « Seul ajout prévu » puis en énumère deux (listVendors/getVendor et les trois opérations de MCH-08) : formulation à reprendre.'
 ---
 
 ## Specification Analysis Report
 
-Mission `corrections-audit-01M9XGQ7`, 15/12/2026, **seconde passe** après les correctifs `7f094c15c` (I1 : pose par `app_user_mark_kc_sync_pending` à `cashless_app`, effacement par `app_user_clear_kc_sync` à `cashless_maint` ; U1 : `staff_mirror_missing` dans `0134` (WP02) ; U2 : lien de recharge selon `operation-roles.ts`). I1, U1, U2 sont gardés dans le tableau pour la traçabilité, marqués résolus. Pas de charte Spec Kitty (`.kittify/charter/` absent) : contrôle de
-charte sans objet ; règles de `CLAUDE.md` vérifiées à la place (règles 1 à 4 portées par la fiche commune et WP15).
+Mission `corrections-audit-01M9XGQ7`, 16/12/2026, **troisième passe**, après l'ajout du lot WP16 (MCH-08, décision du
+porteur du 16/12/2026, ADR-380, OP-N351 ; commits `8079252e8`, `595886d16`) : `spec.md` C-002 amendé, `tasks.md`
+(T047 transféré, T071 à T079, WP07 dépend de WP16), `interfaces.md` A15, `wp16-contrat.md`, `wp16-questions.md`
+(réponses du porteur Q1 à Q6). Les constats I1, U1, U2 de la passe précédente restent résolus. Pas de charte Spec Kitty
+(`.kittify/charter/` absent) ; règles de `CLAUDE.md` vérifiées à la place : l'écart de sécurité de WP16 est consigné
+(ADR-380, OP-N351, test de borne prévu, report PRD et PROMPTS), conforme aux règles 1 et 3.
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| I1 | Inconsistency | RÉSOLU | interfaces.md §2.1, §2.2 ; WP02 T006 ; WP03 T012, T013 | La borne de `app_user_mark_kc_sync` (prestataire de la session, ou personne de la plateforme sans prestataire) refuse les deux appelants prévus : le travailleur de maintenance (aucune session de prestataire) et la réactivation d'un `OPERATOR_ADMIN` par un `PLATFORM_ADMIN` | Borne par appelant : `cashless_app` doit avoir la session du prestataire de la personne, ou être un acteur de la plateforme pour une personne dont tous les rôles sont `OPERATOR_ADMIN` (même borne que `user_reactivate`) ; `cashless_maint` : `p_pending = false` seulement. Corriger `interfaces.md` §2.1 (pas spec, plan ni tasks) |
-| U1 | Underspecification | RÉSOLU | interfaces.md §2.2 (a) ; WP03 T012 ; WP02 | Aucune fonction ne liste les personnes qui ont un accès du personnel sans miroir ; WP03 n'a pas de migration | Ajouter à `0134` (WP02) `staff_mirror_missing(p_limit int) RETURNS TABLE(user_id uuid, operator_id uuid)`, DEFINER, EXECUTE à `cashless_maint` seul, test pgTAP ; l'inscrire dans `interfaces.md` §2.1 et dans le prompt de WP02 |
-| U2 | Underspecification | RÉSOLU | WP13 T060 ; interfaces §3 | Lien depuis les anomalies (OPE, ORG) vers une lecture réservée à l'`ORGANIZER_ADMIN` | Afficher le lien seulement quand `operation-roles.ts` donne `getPspTopup` au rôle actif ; un test le prouve |
-| I2 | Inconsistency | MEDIUM | research.md R-04 ; interfaces A8 | Visibilité de la marque dans la fiche | Garder A8 (C-002) ; question au porteur, réponse consignée par WP15 |
-| I3 | Inconsistency | MEDIUM | spec.md récit 7 ; plan.md (DM du plan) | « en CI » contre « en local » | Lire « en CI » comme « par le banc local » (décision du porteur) ; aucun job ajouté |
-| I4 | Inconsistency | LOW | plan.md IC-03 ; interfaces A1 | FR-008 déjà livré en partie | WP09 vérifie et comble l'écart |
-| I5 | Inconsistency | LOW | quickstart.md | Méthode de reprise différente | Sans effet ; note dans `PROMPTS-A-ENVOYER.md` |
-| I6 | Inconsistency | LOW | spec.md FR-010 ; interfaces A9 | Actions de H absentes du contrat | Conforme aux Hypothèses |
+| I2 | Inconsistency | MEDIUM | research.md R-04 ; interfaces A8 | Marque « à synchroniser » non exposée | Question A8 au porteur (en fin de mission) |
+| I3 | Inconsistency | MEDIUM | spec.md récit 7 | CI contre Playwright local | Aligner le récit sur la décision du plan |
+| I4 | Inconsistency | LOW | plan.md IC-03 | DeviceSync déjà livré | Sans action (WP09 approuvé) |
+| I5 | Inconsistency | LOW | quickstart.md | Mode de reprise | Sans action |
+| I6 | Inconsistency | LOW | spec.md FR-010 | Actions de H absentes | Sans action (A9) |
+| N1 | Inconsistency | MEDIUM | plan.md structure (l.128) | Plan ignorant de WP16/A15 | interfaces A15 et C-002 font foi ; noter dans WP15 (consignation) |
+| N2 | Coverage | MEDIUM | tasks/WP14 ; fiche commune | Scénario MCH-08 absent de WP14 | Ajouter le scénario au prompt de WP14 avant son lancement |
+| N3 | Inconsistency | LOW | tasks.md §WP10 Goal | MCH-08 encore cité | Reformuler à la prochaine retouche de tasks.md |
+| N4 | Inconsistency | LOW | spec.md C-002 | « Seul ajout » puis deux ajouts | Reformuler |
 
-**Coverage Summary Table**
+**Coverage Summary Table (delta) :**
 
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
-| FR-001 reprise PR #68 | Oui | IC-00 fait ; T062-T065 (vérification) | `85ea7eacc` |
-| FR-002, FR-003 inviter, renvoyer, retirer | Oui | IC-00 ; T047 (MCH-08) | |
-| FR-004 menu 7 thèmes | Oui | T028-T031 | |
-| FR-005 un accueil, un endroit | Oui | T032-T034, T037 | |
-| FR-006 connexion perdue | Oui | IC-00 ; WP14 | |
-| FR-007 hors ligne | Oui | T038, T039, T041 | |
-| FR-008 terminaux à remonter | Oui | T040 | I4 |
-| FR-009 justificatif | Oui | T054, T049 (masqué) | |
-| FR-010 grand livre de l'app | Oui | T055 | I6 |
-| FR-011 `APP_USE_NOT_ALLOWED` | Oui | T036 | |
-| FR-012 fiches modifiables | Oui | T042-T046 | |
-| FR-013 catalogue | Oui | IC-00 ; WP14 | |
-| FR-014 redevance | Oui | T048, T049 | |
-| FR-015 correspondances | Oui | T052 | |
-| FR-016 lots de bracelets | Oui | T057, T058 | |
-| FR-017 modèles de téléphone | Oui | T050 | |
-| FR-018 travaux de clé | Oui | T053 | |
-| FR-019 import de journal | Oui | T059 | |
-| FR-020 lectures de détail | Oui | T021, T045, T046, T060 | U2 |
-| FR-021 vendeurs pour l'organisateur | Oui | T018-T022 | |
-| FR-022 borne d'ADR-371 | Oui | T005, T008 | |
-| FR-023 miroir orphelin | Oui | T009, T011, T012, T014 | U1 |
-| FR-024 réactivation rattrapée | Oui | T006, T012, T013, T014 | I1 |
-| FR-025 PIN idempotent | Oui | T015-T017 | |
-| FR-026 Q-C, Q-E, Q-G | Oui | T035, T069 | |
-| FR-027 carte, branche v2 | Oui | T001-T004 | |
-| FR-028 revérification | Oui | T062-T068 | I3 |
-| NFR-001 à NFR-007 | Oui | T031 ; T067 ; tous les lots d'écran ; T027, T020 ; T012, T014 ; T010 | |
-| C-001 à C-007, SC-001 à SC-006 | Oui | fiche commune, WP05, WP15, WP01, WP08 | |
+| FR-002 (MCH-08) | Oui | T071-T079 (WP16) | PLT-03, OPE-04, ORG-07 livrés par WP10 (approuvé) |
+| FR-003 (MCH-08) | Oui | T073, T074, T077 (WP16) | Dernier administrateur : garde de l'API, test de concurrence |
+| NFR-003, NFR-004, NFR-005 | Oui | T074, T075, T078 (WP16) | `404` sans oracle, états d'écran, cinq langues |
+| C-002 | Oui | T071 (WP16), WP05 | Exception A15 décidée |
 
-**Unmapped Tasks** : aucune.
+**Unmapped Tasks :** aucune. T047 est marqué transféré (WP16).
 
-**Metrics** : 28 FR, 7 NFR, 7 C, 6 SC ; 70 sous-tâches dans 15 lots ; couverture des FR 100 % ; ambiguïtés 0 ;
-duplications 0 ; problèmes critiques 0 ; élevés 0 (I1, U1 résolus) ; moyens 2 (I2, I3) ; faibles 3.
+**Metrics :** exigences : 28 FR, 7 NFR (inchangé) ; sous-tâches : 79 (70 + 9) ; couverture : 100 % ;
+ambiguïtés : 0 ; doublons : 0 ; critiques : 0 ; hautes : 0.
 
-## Next Actions
-
-- Aucun point bloquant. I2 (marque non exposée, question au porteur) et I3 (« en CI » lu comme banc local, décision du
-  porteur) restent consignés ; I4 à I6 sans effet sur l'exécution.
-- Suite : boucle d'implémentation et de relecture (`spec-kitty next`), départ par WP01, WP02, WP04, WP06.
+**Next Actions :** aucun constat critique ou haut : WP16 peut être pris. N2 à traiter dans le prompt de WP14 avant son
+lancement (WP14 attend WP07) ; N1, N3, N4 et I3 en retouche de planification groupée.
