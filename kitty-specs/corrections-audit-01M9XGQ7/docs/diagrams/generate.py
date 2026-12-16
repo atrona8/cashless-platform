@@ -1,4 +1,4 @@
-# Diagrammes de la mission AU (corrections-audit), plan du 15/12/2026 (rendu du skill /illustre, police sans-serif).
+# Diagrammes de la mission AU (corrections-audit), plan du 15/12/2026, recalé sur le code le 16/12/2026 (rendu du skill /illustre, police sans-serif).
 # Usage : python3 generate.py <dossier de sortie> <render_excalidraw.py>
 import json, sys, os, importlib.util
 OUT = sys.argv[1]; RENDER = sys.argv[2]
@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revu, non fusionné','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan finalisé, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Implémenté, revu, non fusionné','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -99,21 +99,19 @@ files.append(usecase('usecase-corrections-audit','Corrections de l\'audit UI/UX 
  [A1,A2,A3,A4,A5],U,
  [(A1,u[0]),(A2,u[0]),(A3,u[0]),(A5,u[0]),(A1,u[1]),(A2,u[1]),(A3,u[1]),(A4,u[1]),(A5,u[1]),(A2,u[2]),(A3,u[2]),
   (A1,u[3]),(A2,u[3]),(A3,u[3]),(A1,u[4]),(A2,u[5]),(A3,u[6]),(A4,u[6]),(A3,u[7])],
- note="Mission AU, plan du 15/12/2026. En vert : repris de la PR #68 ; en jaune : droit de lecture ajouté (ADR-377, OP-N348).\nHors périmètre : écran dédié de la liste noire (Q-C), autorité de débit (Q-E), guichet au back-office (Q-G)."))
+ note="Mission AU, livré le 16/12/2026 (19 lots approuvés). En vert : repris de la PR #68 ; en jaune : droit de lecture ajouté (ADR-377, OP-N348).\nLe MERCHANT_ADMIN gère les admins de son commerçant externe par trois opérations dédiées (ADR-380, OP-N351) ; un commerçant interne répond 404.\nHors périmètre : écran dédié de la liste noire (Q-C), autorité de débit (Q-E), guichet au back-office (Q-G)."))
 files.append(sequence('sequence-rattrapage-comptes','Rattrapage des comptes du personnel','Un échec de Keycloak ne laisse ni compte orphelin ni réactivation perdue',
  [P('b','Back-office','data'),P('a','API centrale','primary'),P('d','Base'),P('k','Keycloak','second'),P('w','Travailleur')],
- [('b','a','Accès du caissier ou réactivation'),
-  ('a','k','Créer le compte miroir'),
-  ('k','a','409 : le compte existe déjà','bad'),
-  ('a','k','Chercher le compte par identifiant (ADR-378)'),
-  ('k','a','Sujet du compte','ret'),
-  ('a','d','Enregistrer le miroir'),
-  ('a','k','Réactiver le compte'),
+ [('b','a','Réactiver une personne ou accès du caissier'),
+  ('a','d','Réactiver et marquer « à synchroniser »'),
+  ('a','k','Réactiver le compte (cashless)'),
   ('k','a','Échec réseau','bad'),
-  ('a','d','Marquer « à synchroniser »'),
-  ('w','k','Réactiver, puis effacer la marque'),
-  ('a','b','Succès, ou état « à synchroniser » visible','ret')],
- note="Plan (FR-023, FR-024 ; RISK-1, RISK-2 de la revue de E). Le principal est relu en base : un retard de Keycloak ne donne jamais plus de droits.\nLa recherche remplace bruteForceStatus dans la liste fermée (même nombre d'actions)."))
+  ('a','b','Réactivée en base ; état « à synchroniser » (ADR-381)','ret'),
+  ('w','d','Lire les marques et les miroirs manquants'),
+  ('w','k','Rejouer l\'activation, ou chercher le compte par identifiant (ADR-378)'),
+  ('w','d','Enregistrer le miroir retrouvé (ADR-379)'),
+  ('w','d','Effacer la marque : audit USER_KC_SYNC_RECOVERED')],
+ note="Livré (FR-023, FR-024 ; RISK-1, RISK-2 de la revue de E). La marque est posée dans la transaction, avant l'appel à Keycloak ; la base garde la vérité.\nLa recherche remplace bruteForceStatus dans la liste fermée ; la maintenance n'enregistre que les personnes que staff_mirror_missing rend (OP-N349, OP-N350)."))
 files.append(sequence('sequence-pin-idempotent','Changement de PIN coupé à 2 s','Le rejeu avec la même clé rend le résultat déjà obtenu, sans nouvel essai compté',
  [P('t','Terminal','data'),P('a','API centrale','primary'),P('p','Processus PIN','second'),P('d','Base')],
  [('t','a','Changer son PIN'),
@@ -123,5 +121,5 @@ files.append(sequence('sequence-pin-idempotent','Changement de PIN coupé à 2 s
   ('a','p','Même clé, un seul rejeu'),
   ('p','a','Résultat gardé : OK ou refus','ret'),
   ('a','t','Réponse cohérente avec la base','ret')],
- note="Plan (FR-025 ; RISK-4 de la revue de E). Le processus garde le résultat 10 min sous la clé : jamais le PIN, ni son empreinte, ni un code."))
+ note="Livré (FR-025 ; RISK-4 de la revue de E). Le processus garde en mémoire le résultat 10 min sous la clé : jamais le PIN, ni son empreinte, ni un code."))
 for f in files: print(r.render(f))

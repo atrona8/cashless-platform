@@ -3109,7 +3109,7 @@
   {
     "mission": "corrections-audit-01M9XGQ7",
     "titre_cas_usage": "Corrections issues de l'audit UI/UX du back-office",
-    "statut": "planifiée (plan finalisé le 15/12/2026, non implémentée)",
+    "statut": "implémentée, revue (19 lots approuvés le 16/12/2026), non fusionnée",
     "user_stories": [
       {
         "titre": "Chaque administrateur invite et retire ses administrateurs",
@@ -3148,7 +3148,7 @@
       "Lot de bracelets",
       "Défaut UX-nnn"
     ],
-    "resultat_mesurable": "31 scénarios de l'audit passent de bout en bout (aujourd'hui 5 bloqués, 24 non vérifiables) ; 0 route sans entrée ; chaque tâche fréquente en 2 clics ; 0 violation d'accessibilité grave ; chaque défaut UX-nnn levé ou rattaché à une mission",
+    "resultat_mesurable": "Passage final du 16/12/2026 : 45 tests, 44 passés, 1 fixme (CU-24, mission G), 0 échec ; 0 violation d'accessibilité grave ou critique sur 89 pages analysées ; partiels : CU-16 (mission F), CU-21 (H), CU-28 (accepté par le porteur) ; SUP-09 à 3 clics (OP-N353) ; chaque défaut UX-nnn levé ou rattaché à une mission",
     "hypotheses": [
       "Mission E dans main",
       "SMTP de Keycloak configuré avant le premier événement ; envoi simulé en test",
@@ -3156,7 +3156,7 @@
       "Renumérotation de la PR #68 par table explicite"
     ],
     "contraintes": [
-      "Contrat stable : seul ajout, ORGANIZER_ADMIN dans les x-roles de listVendors et getVendor",
+      "Contrat stable : ajouts rétrocompatibles seulement (ORGANIZER_ADMIN sur listVendors et getVendor ; trois opérations MCH-08 ; StaffUser.kc_sync_pending)",
       "Règles 1 à 4 de CLAUDE.md",
       "Aucun faux en production",
       "Fichiers générés jamais modifiés à la main",
@@ -3169,7 +3169,8 @@
       "Écriture concurrente d'une fiche : 409 puis relecture",
       "Connexion perdue pendant une saisie : saisie gardée, écriture désactivée",
       "Lot d'un événement clos en lecture seule",
-      "Réactivation par un PLATFORM_ADMIN d'un profil mixte refusée, même sans session de prestataire"
+      "Réactivation par un PLATFORM_ADMIN d'un profil mixte refusée, même sans session de prestataire",
+      "Commerçant interne : 404 sur les opérations MCH-08 ; grantRole peut encore y poser MERCHANT_ADMIN (ADR-382)"
     ],
     "fonctionnel": [
       "Reprise de la PR #68 alignée sur la mission E (FR-001)",
@@ -3182,7 +3183,8 @@
       "Lecture des vendeurs par l'organisateur (FR-021)",
       "Suites de la revue de E (FR-022 à FR-025)",
       "Décisions Q-C, Q-E, Q-G, carte et branche des maquettes (FR-026, FR-027)",
-      "Revérification de l'audit (FR-028)"
+      "Revérification de l'audit (FR-028)",
+      "Administrateurs du commerçant gérés par le MERCHANT_ADMIN, trois opérations dédiées (ADR-380) ; marque « à synchroniser » affichée (ADR-381)"
     ],
     "non_fonctionnel": [
       "Tâche fréquente en 2 clics au plus (NFR-001)",

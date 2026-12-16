@@ -1,5 +1,5 @@
 {
-  "derniere_verification_globale": "2026-12-10T15:47:01Z",
+  "derniere_verification_globale": "2026-12-16T21:38:59Z",
   "missions": {
     "fondations-grand-livre-01M4AY8M": {
       "statut": "mergée",
@@ -254,10 +254,10 @@
       "spec_index_a_jour": true
     },
     "corrections-audit-01M9XGQ7": {
-      "statut": "planifiée : plan finalisé le 15/12/2026 (plan d7b653bf3, artefacts 138826b4c), non implémentée ; ADR-377, ADR-378, OP-N348, OP-N349",
-      "verifie_le": "2026-12-15T19:37:40Z",
+      "statut": "implémentée, revue : 19 lots approuvés le 16/12/2026, non fusionnée (ni acceptée ni consolidée) ; ADR-377 à ADR-382, OP-N348 à OP-N353",
+      "verifie_le": "2026-12-16T21:38:59Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   },
