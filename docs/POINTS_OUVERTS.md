@@ -334,6 +334,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N350 | Mission AU : **`cashless_maint` enregistre un compte miroir retrouvé** (`staff_mirror_register_missing`, limité aux personnes de `staff_mirror_missing`), audit du rattrapage écrit par la base, décidé par le porteur le 16/12/2026 (ADR-379) | Non | Non | Pas de levée prévue ; tests : `tests_au_corrections.sql`, `tests_execute_grants.sql` |
 | OP-N351 | Mission AU : **le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant** par des opérations dédiées `/merchants/{merchantId}/admins` (MCH-08), décidé par le porteur le 16/12/2026 (ADR-380) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, intégration de WP16 |
 | OP-N352 | Mission AU : **un `MERCHANT_ADMIN` peut encore être attribué sur un commerçant interne par `grantRole`** (ni la base, `user_scope_check` de 0128, ni `grantRole` ne vérifient le type ; ADR-284 : pas d'administrateur propre) ; les opérations MCH-08 de WP16 refusent déjà ce cas (`404`), décision du porteur du 16/12/2026 | Non | Non | Levée par une mission ultérieure (refus dans `grantRole` et/ou garde en base) ; tests : intégration de WP16 (commerçant interne) |
+| OP-N353 | Mission AU : **les caisses du superviseur (SUP-09, CU-19) restent à 3 clics** au lieu de deux (NFR-001, SC-003) : la barre ne les propose que depuis une page d'événement ; dette de navigation acceptée par le porteur le 16/12/2026, sans effet sur la sécurité | Non | Non | Mission ultérieure : la coque ou l'accueil SUP-01 connaît l'événement du superviseur ; test : `test/ui/nav/two-clicks.test.ts` (fige 3, échoue si l'écart change) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5065,3 +5066,13 @@ traite comme interne : écart de définition à résorber avec la levée. Reste 
 administrateur attribué ainsi agit sur les vendeurs et le catalogue d'un commerçant dont les recettes vont à
 l'organisateur, hors du modèle d'ADR-284. **Bloque la production : non.** Levée : mission ultérieure, refus dans
 `grantRole` (même `404`) et/ou garde en base, avec test qui échoue si l'attribution redevient possible.
+
+### OP-N353 — Caisses du superviseur à 3 clics (16 décembre 2026)
+
+Mission AU, WP07 (menu en sept thèmes). NFR-001 et SC-003 demandent tout écran à deux clics au plus ; SUP-09 (sessions
+de caisse du superviseur, scénario CU-19) en demande trois, car la barre ne l'offre que sur une page d'événement et
+l'accueil SUP-01 n'en est pas une. Le corriger demande que la coque (ou SUP-01) connaisse l'événement de l'espace du
+superviseur, hors du périmètre de WP07. **Décision du porteur du 16/12/2026** : dette de navigation acceptée pour AU,
+consignée ici et reportée à une mission ultérieure ; le rapport de WP15 note CU-19 à 3 clics. Aucun effet sur la
+sécurité. Test : `apps/back-office/test/ui/nav/two-clicks.test.ts` fige 3 clics et échoue si l'écart change.
+**Bloque la production : non.**
