@@ -196,3 +196,8 @@ deux clics ; une violation axe-core grave ou critique.
   **WP17** corrige, **WP19** les retire. **À reprendre par WP19 (T093)** : UX-013 et UX-047 rattachés à une mission
   **nommée** (SC-005) ; **OP-N352 sans ADR propre** (règle 3) : écrire l'ADR et étendre son test au refus par `grantRole` ;
   UX-022 « levé » sur la seule foi du code : le prouver par un scénario avec terminal ; mutation de CU-03 à rejouer.
+- **WP17 approuvé** (16/12/2026, cycle 1). `getCatalogVersion` relayée (236 opérations, `version` 1..99999) ;
+  `write-dialog.tsx` rend le focus pour tous les dialogues. **WP19** : retirer les 3 `test.fail` (OPE-13, CU-20 ×2) ; et,
+  **après fusion de toutes les lanes**, relancer `test/ui/sales/sales-filters*` (2 échecs, effet d'ADR-377 sur les
+  vendeurs de l'organisateur) et `test/ui/field-inventory/coverage` (10 fichiers non inventoriés) : rouges sur la lane n
+  avant WP17 ; s'ils le restent une fois tout fusionné, les corriger (retouche hors carte justifiée), la CI les lancera.
