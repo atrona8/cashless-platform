@@ -201,3 +201,7 @@ deux clics ; une violation axe-core grave ou critique.
   **après fusion de toutes les lanes**, relancer `test/ui/sales/sales-filters*` (2 échecs, effet d'ADR-377 sur les
   vendeurs de l'organisateur) et `test/ui/field-inventory/coverage` (10 fichiers non inventoriés) : rouges sur la lane n
   avant WP17 ; s'ils le restent une fois tout fusionné, les corriger (retouche hors carte justifiée), la CI les lancera.
+- **WP18 approuvé** (16/12/2026, cycle 1). `StaffUser.kc_sync_pending` (readOnly, hors `required` : garde de stabilité),
+  ADR-381. Réserve : la réponse de `enable` (`user-lifecycle.service.ts`) décrit la personne **avant** la pose de la
+  marque (rend `false`). **WP19** : vérifie si l'écran affiche cette réponse sans relire la fiche ; si oui, corrige
+  (décrire après la pose, retouche hors carte justifiée, test) ; sinon, consigne-le dans la note.
