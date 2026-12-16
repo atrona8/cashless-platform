@@ -333,6 +333,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N349 | Mission AU : **recherche d'un compte par identifiant** ajoutée à la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré (même nombre d'actions), décidée par le porteur le 15/12/2026 (ADR-378) | Non | Non | Pas de levée prévue ; tests : `terminal-admin-bounds.spec.ts` |
 | OP-N350 | Mission AU : **`cashless_maint` enregistre un compte miroir retrouvé** (`staff_mirror_register_missing`, limité aux personnes de `staff_mirror_missing`), audit du rattrapage écrit par la base, décidé par le porteur le 16/12/2026 (ADR-379) | Non | Non | Pas de levée prévue ; tests : `tests_au_corrections.sql`, `tests_execute_grants.sql` |
 | OP-N351 | Mission AU : **le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant** par des opérations dédiées `/merchants/{merchantId}/admins` (MCH-08), décidé par le porteur le 16/12/2026 (ADR-380) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, intégration de WP16 |
+| OP-N352 | Mission AU : **un `MERCHANT_ADMIN` peut encore être attribué sur un commerçant interne par `grantRole`** (ni la base, `user_scope_check` de 0128, ni `grantRole` ne vérifient le type ; ADR-284 : pas d'administrateur propre) ; les opérations MCH-08 de WP16 refusent déjà ce cas (`404`), décision du porteur du 16/12/2026 | Non | Non | Levée par une mission ultérieure (refus dans `grantRole` et/ou garde en base) ; tests : intégration de WP16 (commerçant interne) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5050,3 +5051,15 @@ déjà ouverts (mission E) et restent inchangés. Risque : un compte `MERCHANT_A
 complice, retirer les autres administrateurs (jamais le dernier par les opérations dédiées ; `revokeRole` n'a pas cette
 garde) ou tester si une adresse a déjà un compte (`409` neutre à l'invitation, décision du porteur). **Bloque la
 production : non.** Les balayages d'isolement et le test d'intégration de WP16 échouent si la portée s'élargit.
+
+### OP-N352 — Administrateur posé sur un commerçant interne par `grantRole` (16 décembre 2026)
+
+Mission AU, relevé à l'implémentation de WP16. ADR-284 : un commerçant interne (`INTERNAL`) n'a pas d'administrateur
+propre ; c'est l'`ORGANIZER_ADMIN` qui gère son catalogue et ses vendeurs. Or ni la base (`user_scope_check`, migration
+0128 : seule l'appartenance au prestataire est vérifiée) ni `grantRole` ne contrôlent le type du commerçant : un
+`MERCHANT_ADMIN` peut y être attribué. **Décision du porteur du 16/12/2026** : renforcement dans WP16, les trois
+opérations MCH-08 et la liste rendent pour un commerçant interne le même `404` qu'un commerçant inconnu (test et
+mutation dans WP16). Reste ouvert : le chemin `grantRole` (et une garde en base, migration nouvelle). Risque : un
+administrateur attribué ainsi agit sur les vendeurs et le catalogue d'un commerçant dont les recettes vont à
+l'organisateur, hors du modèle d'ADR-284. **Bloque la production : non.** Levée : mission ultérieure, refus dans
+`grantRole` (même `404`) et/ou garde en base, avec test qui échoue si l'attribution redevient possible.
