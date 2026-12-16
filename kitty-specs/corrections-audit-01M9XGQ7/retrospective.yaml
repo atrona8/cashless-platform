@@ -1,0 +1,283 @@
+schema_version: 1
+mission_id: 01M9XGQ769CPA2A63N2AJ7PH4M
+mission_slug: corrections-audit-01M9XGQ7
+mission_number: 28
+friendly_name: Corrections issues de l'audit UI/UX du back-office
+mission_type: software-dev
+target_branch: feat/corrections-audit
+created_at: '2026-12-16T21:58:12.925588+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-16T21:58:12.925588+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped:
+- id: h-001
+  category: implementation
+  summary: WP02 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-002
+  category: implementation
+  summary: WP05 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-003
+  category: implementation
+  summary: WP07 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-004
+  category: implementation
+  summary: WP09 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-005
+  category: implementation
+  summary: WP10 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-006
+  category: implementation
+  summary: WP12 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-007
+  category: implementation
+  summary: WP13 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-008
+  category: implementation
+  summary: WP15 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-009
+  category: implementation
+  summary: WP17 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-010
+  category: implementation
+  summary: WP18 completed without rejection cycles
+  evidence_refs:
+  - e-024
+- id: h-011
+  category: implementation
+  summary: WP19 completed without rejection cycles
+  evidence_refs:
+  - e-024
+not_helpful:
+- id: n-010
+  category: doc
+  summary: analysis-report.md records 11 finding(s)
+  evidence_refs:
+  - e-034
+  details: The analysis-report.md artifact for this mission records 11 finding(s) in its structured frontmatter. Review
+    them to understand documented issues and decisions.
+- id: n-009
+  category: process
+  summary: WP19 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-033
+  details: WP WP19 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-001
+  category: review_loop
+  summary: WP01 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-025
+  details: WP WP01 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-002
+  category: review_loop
+  summary: WP03 required 2 rejection cycle(s) before approval
+  evidence_refs:
+  - e-026
+  details: WP WP03 was sent back to an earlier lane with documented review feedback 2 time(s).
+- id: n-003
+  category: review_loop
+  summary: WP04 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-027
+  details: WP WP04 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-004
+  category: review_loop
+  summary: WP06 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-028
+  details: WP WP06 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-005
+  category: review_loop
+  summary: WP08 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-029
+  details: WP WP08 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-006
+  category: review_loop
+  summary: WP11 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-030
+  details: WP WP11 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-007
+  category: review_loop
+  summary: WP14 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-031
+  details: WP WP14 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-008
+  category: review_loop
+  summary: WP16 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-032
+  details: WP WP16 was sent back to an earlier lane with documented review feedback 1 time(s).
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP01-fiches-maquettes.md
+- id: e-006
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP02-base-0134.md
+- id: e-007
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP03-comptes-keycloak.md
+- id: e-008
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP04-pin-idempotent.md
+- id: e-009
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP05-vendeurs-organisateur.md
+- id: e-010
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP06-relais-bff.md
+- id: e-011
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP07-navigation.md
+- id: e-012
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP08-accueils-reglages.md
+- id: e-013
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP09-hors-ligne-cloture.md
+- id: e-014
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP10-fiches-modifiables.md
+- id: e-015
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP11-plateforme.md
+- id: e-016
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP12-prestataire.md
+- id: e-017
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP13-terrain.md
+- id: e-018
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP14-banc-scenarios-1.md
+- id: e-019
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP15-scenarios-2-rapport.md
+- id: e-020
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP16-admins-commercant.md
+- id: e-021
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP17-defauts-back-office.md
+- id: e-022
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP18-marque-a-synchroniser.md
+- id: e-023
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/tasks/WP19-banc-activite-passage-final.md
+- id: e-024
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+- id: e-025
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9XVFWM8X26VZTSQ5RN6MYY8
+- id: e-026
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9Z43EK6J00BVFPMYF9Q1KMQ..01M9Z4MHRYHYJVDAB9VG9FM7J0
+- id: e-027
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9Z5GNZZE147YQNSQNN3FWDM
+- id: e-028
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9XVFH5372S524VYX5JY0JTA
+- id: e-029
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9Z5QR5HMY5XVEVJQXQKFJ0K
+- id: e-030
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9Z6R1DTJ89TPD3NKPMV3N8W
+- id: e-031
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9ZJ1X55A8N43PVEZYCD69NM
+- id: e-032
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01M9ZA0A01G6F436M0ZZHCKN2D
+- id: e-033
+  kind: event_range
+  path: kitty-specs/corrections-audit-01M9XGQ7/status.events.jsonl
+  range: 01MA0D1HSCGM3GKFH0BJF49YYV
+- id: e-034
+  kind: file
+  path: kitty-specs/corrections-audit-01M9XGQ7/analysis-report.md
+generator_version: '1.0'
+provenance_history: []
