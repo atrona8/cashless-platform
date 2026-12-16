@@ -191,3 +191,8 @@ deux clics ; une violation axe-core grave ou critique.
   `StaffUser.kc_sync_pending`) ; le banc reçoit une activité réelle et les scénarios partiels sont joués de bout en bout
   (**WP19**, passage final après WP17 et WP18). Pour mettre au point un scénario chaîné : copie de base figée avant lui
   et scénarios indépendants en parallèle ; la preuve reste le passage complet en série.
+- **WP15 approuvé** (16/12/2026, cycle 1). Banc : `cashless_auwp15` et `cashless_aurv15` autorisées (`guards.sh` =
+  `BENCH_DB_ALLOWED`, test de comparaison). Trois `test.fail` (OPE-13, CU-20 ×2 : bouton « Modifier », « {pct} ») :
+  **WP17** corrige, **WP19** les retire. **À reprendre par WP19 (T093)** : UX-013 et UX-047 rattachés à une mission
+  **nommée** (SC-005) ; **OP-N352 sans ADR propre** (règle 3) : écrire l'ADR et étendre son test au refus par `grantRole` ;
+  UX-022 « levé » sur la seule foi du code : le prouver par un scénario avec terminal ; mutation de CU-03 à rejouer.
