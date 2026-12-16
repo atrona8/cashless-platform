@@ -1,6 +1,6 @@
 # Notes d'architecture — mission corrections-audit-01M9XGQ7 (mission AU)
 
-> État : **implémenté, revu (19 lots approuvés le 16/12/2026), non fusionné** (code dans les lanes `a` à `r`, mission ni acceptée ni consolidée) ; recalé sur la lane `r` le 16/12/2026.
+> État : **implémenté, revu (19 lots approuvés le 16/12/2026), accepté, consolidé et fusionné dans main (PR #72, 16/12/2026)** ; recalé sur la lane `r` le 16/12/2026.
 
 ## Composant(s) introduit(s) ou modifié(s) par cette mission
 
