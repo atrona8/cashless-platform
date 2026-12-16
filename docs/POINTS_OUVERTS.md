@@ -5059,7 +5059,9 @@ propre ; c'est l'`ORGANIZER_ADMIN` qui gère son catalogue et ses vendeurs. Or n
 0128 : seule l'appartenance au prestataire est vérifiée) ni `grantRole` ne contrôlent le type du commerçant : un
 `MERCHANT_ADMIN` peut y être attribué. **Décision du porteur du 16/12/2026** : renforcement dans WP16, les trois
 opérations MCH-08 et la liste rendent pour un commerçant interne le même `404` qu'un commerçant inconnu (test et
-mutation dans WP16). Reste ouvert : le chemin `grantRole` (et une garde en base, migration nouvelle). Risque : un
+mutation dans WP16). « Interne » y signifie : au moins une participation `INTERNAL` et aucune `EXTERNAL` ; un commerçant
+sans participation n'est pas interne (décision du porteur du 16/12/2026), alors que `vendor_admin_allowed` (0128) le
+traite comme interne : écart de définition à résorber avec la levée. Reste ouvert : le chemin `grantRole` (et une garde en base, migration nouvelle). Risque : un
 administrateur attribué ainsi agit sur les vendeurs et le catalogue d'un commerçant dont les recettes vont à
 l'organisateur, hors du modèle d'ADR-284. **Bloque la production : non.** Levée : mission ultérieure, refus dans
 `grantRole` (même `404`) et/ou garde en base, avec test qui échoue si l'attribution redevient possible.
