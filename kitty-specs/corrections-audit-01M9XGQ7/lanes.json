@@ -427,7 +427,8 @@
         "apps/back-office/src/features/operator-audit/**",
         "docs/DECISIONS_ADR.md",
         "docs/POINTS_OUVERTS.md",
-        "docs/audit-ui-ux/**"
+        "docs/audit-ui-ux/**",
+        "tools/keycloak/themes/cashless/login/messages/messages_*.properties"
       ],
       "predicted_surfaces": [
         "api",
@@ -437,12 +438,66 @@
         "lane-m"
       ],
       "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-p",
+      "wp_ids": [
+        "WP17"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/merchant-catalog/**",
+        "apps/back-office/test/ui/au-defauts/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-n"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-q",
+      "wp_ids": [
+        "WP18"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/identity/kc-sync-pending-field.spec.ts",
+        "apps/back-office/test/ui/kc-sync/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-n"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-r",
+      "wp_ids": [
+        "WP19"
+      ],
+      "write_scope": [
+        "apps/back-office/e2e/audit/seed-activite.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-n",
+        "lane-p",
+        "lane-q"
+      ],
+      "parallel_group": 7
     }
   ],
-  "computed_at": "2026-12-16T10:35:21.617958+00:00",
+  "computed_at": "2026-12-16T16:56:57.959790+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [
     "WP01"
   ],
-  "planning_commit_sha": "8079252e8fe4058c4c2a4fad4f1f0465166ff9c8"
+  "planning_commit_sha": "c4f2274a28b3bf2410b48661949f4c7f7cf336cd"
 }
