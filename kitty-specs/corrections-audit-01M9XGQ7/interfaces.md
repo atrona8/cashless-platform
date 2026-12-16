@@ -60,6 +60,11 @@ Un écart se signale dans la note du lot ; il ne se tranche jamais en silence. O
   de WP10 à WP16. Délta : `wp16-contrat.md` ; décisions : `wp16-questions.md`. ADR-379, ADR-380, OP-N350, OP-N351 sont
   déjà écrits par l'orchestrateur : WP15 les complète, ne les duplique pas (exception à A13).
 
+- **A16 — Exception du 16/12/2026 (question A8 tranchée, ADR-381)** : WP18 ajoute à `StaffUser` le champ en lecture
+  seule `kc_sync_pending` et l'affiche dans la fiche de la personne ; A8 est remplacé pour ce point. WP17 et WP19
+  (décisions du même jour) retouchent des fichiers de lots approuvés, listés dans leur prompt ; WP17 peut relayer
+  `getCatalogVersion` s'il manque (opération déjà au contrat, exception à A2).
+
 ## 1. Opérations relayées par WP06 (aucune n'existe au BFF le 15/12/2026)
 
 Forme de `operations.ts` (`get`, `post`, `upstream`, `write`, `idempotent`, `body`). Toute écriture : `write`,

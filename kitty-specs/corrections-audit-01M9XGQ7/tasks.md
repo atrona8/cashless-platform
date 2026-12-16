@@ -102,6 +102,19 @@ Playwright et axe-core en local (WP14, WP15).
 | T078 | Tests d'interface et textes (cinq langues) | WP16 | |
 | T079 | Revérifications, mutations, note du lot | WP16 | |
 | T080 | Lien d'invitation expiré ou altéré : message qui dit quoi faire (thème Keycloak, cinq langues), CU-03 strict (porteur, 16/12) | WP15 | |
+| T081 | MCH-06 : modifier un article (`updateCatalogItem`) | WP17 | |
+| T082 | MCH-06 : consulter une version passée (`getCatalogVersion`) | WP17 | |
+| T083 | Colonne Taxe : gabarit `{pct}` rempli | WP17 | |
+| T084 | Focus rendu après fermeture du dialogue d'OPE-13 | WP17 | |
+| T085 | Profil de législation : libellés au lieu des clés brutes | WP17 | |
+| T086 | Contrat : `StaffUser.kc_sync_pending` (lecture seule, ADR-381) | WP18 | |
+| T087 | API : valeur réelle, portée inchangée, `404` sans oracle | WP18 | |
+| T088 | Back-office : marque « À synchroniser » dans la fiche, cinq langues | WP18 | |
+| T089 | Consignation : ADR-381, A8 levé | WP18 | |
+| T090 | Activité au banc par les vrais chemins (terminal, ventes, caisse, liste noire, KYC, versement) | WP19 | |
+| T091 | Scénarios partiels de WP15 joués de bout en bout | WP19 | |
+| T092 | Passage final complet avec accessibilité, sans `test.fail` de défaut corrigé | WP19 | |
+| T093 | Rapport et consignation mis à jour | WP19 | |
 
 ---
 
@@ -280,10 +293,38 @@ Playwright et axe-core en local (WP14, WP15).
 - **Risks** : rapport qui déclare levé un défaut sans preuve ; écart de sécurité non consigné (constat bloquant).
 - **Estimated prompt** : ~190 lignes.
 
+### WP17 — Défauts du back-office du passage complet (`WP17-defauts-back-office.md`)
+
+- **Goal** : FR-002 (MCH-06), FR-028, NFR-002, NFR-004 ; ajouté le 16/12/2026 par décision du porteur (les quatre défauts de WP15 corrigés dans AU).
+- **Priority** : P1. **Independent test** : un test d'interface par défaut, rouge avant le code ; OPE-13 sans `test.fail` en accessibilité.
+- **Subtasks** : T081, T082, T083, T084, T085.
+- **Dependencies** : WP15.
+- **Risks** : bouton affiché hors droit ; retouches hors carte sur des lots approuvés (justifiées).
+- **Estimated prompt** : ~100 lignes.
+
+### WP18 — Marque « à synchroniser » dans la fiche (`WP18-marque-a-synchroniser.md`)
+
+- **Goal** : FR-024 (question A8 tranchée le 16/12/2026 : afficher), exception A16 au contrat (ADR-381).
+- **Priority** : P2. **Independent test** : réactivation non répercutée → marque visible ; après rattrapage → absente ; hors portée → `404`.
+- **Subtasks** : T086, T087, T088, T089.
+- **Dependencies** : WP15.
+- **Risks** : clé de plus dans `StaffUser` ; droit de base nécessaire (arrêt et signalement).
+- **Estimated prompt** : ~100 lignes.
+
+### WP19 — Banc avec activité réelle, passage final (`WP19-banc-activite-passage-final.md`)
+
+- **Goal** : FR-028, SC-001, SC-004, SC-005 (décision du porteur du 16/12/2026 : scénarios partiels joués de bout en bout dans AU).
+- **Priority** : P1. **Independent test** : passage final complet vert, scénarios partiels de WP15 complets (hors F, G, H).
+- **Subtasks** : T090, T091, T092, T093.
+- **Dependencies** : WP15, WP17, WP18.
+- **Risks** : activité écrite hors des vrais chemins ; faux atteignable hors du banc ; secret dans un rapport.
+- **Estimated prompt** : ~100 lignes.
+
 ## Parallélisme et chemin critique
 
 - Départ simultané : WP01, WP02, WP04, WP06.
 - Après WP06 : WP05, WP09, WP10, WP11 (+WP01), WP12 (+WP01), WP13 (+WP01). Après WP02 : WP03. Après WP01 et WP09 : WP08.
 - Après WP05, WP06 et WP10 : WP16 (ajouté le 16/12/2026).
+- Après WP15 : WP17 et WP18 en parallèle, puis WP19 (ajoutés le 16/12/2026, décisions du porteur).
 - Chemin critique : WP06 → WP13 → WP07 → WP14 → WP15 ; WP16 → WP07. Trois sessions au plus en parallèle (base partagée).
 - **MVP** : WP06 puis WP09 et WP10 (tâches impossibles de l'audit : plafond hors ligne, fiches).

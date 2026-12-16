@@ -186,3 +186,8 @@ deux clics ; une violation axe-core grave ou critique.
   `guards.sh` : **WP15** les garde identiques. **Décision du porteur du 16/12** : le message du lien d'invitation expiré
   (« Action expirée. », sans marche à suivre) est corrigé dans AU par **WP15, T080** (thème Keycloak, cinq langues,
   CU-03 strict ; `cu-03.spec.ts` transféré à WP15).
+- **Décisions du porteur du 16/12/2026 sur le rapport de WP15** : les quatre défauts du back-office sont corrigés dans AU
+  (**WP17**, MCH-06 compris) ; la marque « à synchroniser » est affichée (**WP18**, A16, ADR-381, champ
+  `StaffUser.kc_sync_pending`) ; le banc reçoit une activité réelle et les scénarios partiels sont joués de bout en bout
+  (**WP19**, passage final après WP17 et WP18). Pour mettre au point un scénario chaîné : copie de base figée avant lui
+  et scénarios indépendants en parallèle ; la preuve reste le passage complet en série.
