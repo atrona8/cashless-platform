@@ -387,7 +387,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   mission E, dont la décision du porteur du 15/12/2026 : l'organisateur **lit** les vendeurs des commerçants internes
   de son organisateur (`listVendors`, `getVendor`), comme il les crée et règle leur PIN (**ADR-377**, **OP-N348**) ; le
   compte de service des terminaux cherche un compte par identifiant, `bruteForceStatus` retiré (**ADR-378**,
-  **OP-N349**). Détail : `PROMPTS-A-ENVOYER.md`, « Mission AU ».
+  **OP-N349**) ; décision du 16/12/2026 : la maintenance enregistre le compte miroir retrouvé d'une personne
+  sans miroir, et la base journalise le rattrapage de Keycloak (**ADR-379**, **OP-N350**). Détail :
+  `PROMPTS-A-ENVOYER.md`, « Mission AU ».
 
 ### 2.11 Sécurité et données personnelles (§13)
 - **Profil de l'utilisateur** (besoin du porteur du 02/12/2026, mission K, spécifiée le 12/12/2026) : festivaliers

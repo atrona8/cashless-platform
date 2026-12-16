@@ -348,6 +348,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-376 | Audit AU-4 : `cash_refund_single_max` devient `deposit_cash_return_single_max` | Acceptée, 15 décembre 2026 ; aucun OP |
 | ADR-377 | Mission AU : `listVendors` et `getVendor` ouverts à l'`ORGANIZER_ADMIN` pour les vendeurs des commerçants internes de son organisateur | Acceptée, 15 décembre 2026 ; écart consigné : OP-N348 |
 | ADR-378 | Mission AU : recherche d'un compte par identifiant dans la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré | Acceptée, 15 décembre 2026 ; écart consigné : OP-N349 |
+| ADR-379 | Mission AU : `cashless_maint` enregistre un compte miroir retrouvé chez Keycloak (`staff_mirror_register_missing`) et la base journalise le rattrapage de la marque Keycloak | Acceptée, 16 décembre 2026 ; écart consigné : OP-N350 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7180,4 +7181,29 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque.** Un secret du compte de service volé permettrait d'énumérer les comptes du royaume par identifiant
   (des UUID, sans donnée personnelle).
 - **Levée.** Sans objet.
+- **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU).
+
+## ADR-379 — Mission AU : rattrapage du compte miroir et audit du rattrapage par la maintenance
+
+- **Statut** : Acceptée par le porteur le 16/12/2026 (question de WP03) ; **écart consigné : OP-N350** (droit
+  nouveau de `cashless_maint`).
+- **Contexte.** WP03 (RISK-1 et RISK-2 de la revue post-fusion de E) : le travailleur de rapprochement retrouve chez
+  Keycloak le compte miroir d'une personne sans miroir en base, mais `cashless_maint` ne peut ni l'enregistrer
+  (`staff_mirror_upsert` est à `cashless_app`) ni écrire l'audit `USER_KC_SYNC_RECOVERED` (aucun droit sur
+  `audit_log`).
+- **Décision.** (1) `staff_mirror_register_missing(personne, sujet)`, SECURITY DEFINER, EXECUTE à `cashless_maint`
+  seul : n'accepte que les personnes que `staff_mirror_missing` rendrait (ACTIVE, rôle `CASHIER` ou `SUPERVISOR`
+  actif, code d'activation émis, aucun miroir ; règle commune `staff_mirror_missing_op`), même refus `CL001` sinon,
+  inexistante comprise. (2) `app_user_clear_kc_sync` écrit elle-même `USER_KC_SYNC_RECOVERED` (acteur NULL, origine
+  `maintenance`) quand une marque est effectivement effacée ; aucun droit sur `audit_log`. (3) Renforcement validé le
+  même jour : la marque « à synchroniser » est posée dans la transaction de chaque réactivation d'une personne de
+  prestataire, avant l'appel Keycloak ; le travailleur rejoue `setEnabled(true)` (idempotent) puis efface.
+- **Bornes et tests.** `tests_au_corrections.sql` (§5 bis : acceptée seulement si rendue par `staff_mirror_missing`,
+  même message pour miroir présent, sans code, sans rôle, inexistante ; une seule ligne d'audit par marque
+  effacée) ; `tests_execute_grants.sql` (liste fermée des fonctions de `cashless_maint`, échoue si elle s'élargit).
+  Mutation vérifiée : garde retirée, 4 tests rouges.
+- **Risque.** Un processus de maintenance compromis pourrait rattacher un sujet Keycloak arbitraire à une personne
+  éligible sans miroir (compte miroir pointant vers un mauvais compte du royaume des terminaux).
+- **Levée.** Sans objet. **Relecture humaine** : `0134_audit_corrections.sql`, `post-roles.sql`,
+  `staff-mirror-reconcile.worker.ts`.
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU).

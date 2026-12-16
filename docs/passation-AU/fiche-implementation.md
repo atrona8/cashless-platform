@@ -157,3 +157,10 @@ deux clics ; une violation axe-core grave ou critique.
   `PLATFORM_ADMIN` ») est l'opération de remplacement de PLT-12 ; **elle n'est pas relayée** par WP06 (absente du §1) :
   vérifie si elle l'est déjà au BFF ; sinon, signale-le à l'orchestrateur (ajout au relais par une retouche validée), ne
   l'ajoute pas toi-même. Un test d'intégration doit confirmer qu'une règle `PLATFORM_CONTRACT` se remplace par cette opération.
+- **Décision du porteur du 16/12/2026 (ADR-379, OP-N350)** : retouche de `0134` dans la lane a (`2b36b2262`,
+  `697b6072b`) : `staff_mirror_register_missing(p_user uuid, p_subject text)` (à `cashless_maint` seul, refus `CL001`
+  hors `staff_mirror_missing`) et audit `USER_KC_SYNC_RECOVERED` écrit par `app_user_clear_kc_sync` elle-même.
+  **WP03** : `merge-deps.sh b`, puis branche le travailleur dessus (aucune écriture d'audit côté API pour ce code).
+  Marque posée dans la transaction de chaque réactivation : **gardée** (renforcement validé).
+- **WP09 approuvé** (16/12/2026, cycle 1). Ajout de 4 identifiants à `BffOperationId` (`lib/api/types.ts`), hors carte
+  mais admis : **les autres lanes qui étendent la même union auront un conflit à résoudre au merge** (garder les deux).

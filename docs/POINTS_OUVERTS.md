@@ -331,6 +331,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N347 | Audit AU-3 : **renvoi d'invitation sans limite de fréquence**, et envoi par e-mail à configurer dans Keycloak (ADR-375) | Non | Non | SMTP avant le premier événement ; limite à revoir ; test : `identity/users.spec.ts` |
 | OP-N348 | Mission AU : **lecture des vendeurs par l'`ORGANIZER_ADMIN`** (`listVendors`, `getVendor`) pour les commerçants internes de son organisateur, décidée par le porteur le 15/12/2026 (ADR-377) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, `vendors.spec.ts` |
 | OP-N349 | Mission AU : **recherche d'un compte par identifiant** ajoutée à la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré (même nombre d'actions), décidée par le porteur le 15/12/2026 (ADR-378) | Non | Non | Pas de levée prévue ; tests : `terminal-admin-bounds.spec.ts` |
+| OP-N350 | Mission AU : **`cashless_maint` enregistre un compte miroir retrouvé** (`staff_mirror_register_missing`, limité aux personnes de `staff_mirror_missing`), audit du rattrapage écrit par la base, décidé par le porteur le 16/12/2026 (ADR-379) | Non | Non | Pas de levée prévue ; tests : `tests_au_corrections.sql`, `tests_execute_grants.sql` |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5029,3 +5030,12 @@ du royaume `cashless-terminal` peut chercher un compte par son identifiant exact
 est retiré. Risque : un secret du compte de service volé permettrait d'énumérer les comptes du royaume par identifiant
 (des UUID, sans donnée personnelle). **Bloque la production : non.** `terminal-admin-bounds.spec.ts` échoue si la
 liste des chemins s'élargit.
+
+### OP-N350 — Compte miroir retrouvé enregistré par la maintenance (16 décembre 2026)
+
+Mission AU, décision du porteur (WP03). Décrit par **ADR-379**. `cashless_maint` peut enregistrer le compte miroir
+retrouvé chez Keycloak d'une personne que `staff_mirror_missing` rend, et seulement d'elle ; l'effacement de la marque
+« à synchroniser » écrit lui-même la ligne d'audit `USER_KC_SYNC_RECOVERED`. Risque : un processus de maintenance
+compromis pourrait rattacher un sujet Keycloak arbitraire à une personne éligible sans miroir. **Bloque la
+production : non.** `tests_execute_grants.sql` échoue si les fonctions de `cashless_maint` s'élargissent ;
+`tests_au_corrections.sql` échoue si une personne hors de `staff_mirror_missing` est acceptée.
