@@ -101,6 +101,7 @@ Playwright et axe-core en local (WP14, WP15).
 | T077 | Écran MCH-08 : inviter, relancer, retirer | WP16 | |
 | T078 | Tests d'interface et textes (cinq langues) | WP16 | |
 | T079 | Revérifications, mutations, note du lot | WP16 | |
+| T080 | Lien d'invitation expiré ou altéré : message qui dit quoi faire (thème Keycloak, cinq langues), CU-03 strict (porteur, 16/12) | WP15 | |
 
 ---
 
@@ -274,7 +275,7 @@ Playwright et axe-core en local (WP14, WP15).
   consignation (A13).
 - **Priority** : P1. **Independent test** : 31 scénarios verts ; 0 violation grave ou critique ; chaque UX-nnn levé ou
   rattaché ; `consignation-au.spec.ts` vert.
-- **Subtasks** : T066, T067, T068, T069, T070.
+- **Subtasks** : T066, T067, T068, T069, T070, T080.
 - **Dependencies** : WP14.
 - **Risks** : rapport qui déclare levé un défaut sans preuve ; écart de sécurité non consigné (constat bloquant).
 - **Estimated prompt** : ~190 lignes.

@@ -181,3 +181,8 @@ deux clics ; une violation axe-core grave ou critique.
   dépend). Exception A15 de `interfaces.md` : trois opérations au contrat et au relais. **WP14** ajoute un scénario MCH-08
   (inviter, relancer, retirer) aux scénarios du `MERCHANT_ADMIN`. **WP15** : ADR-379, ADR-380, OP-N350, OP-N351 sont
   déjà écrits ; les compléter, ne pas les dupliquer.
+- **WP14 approuvé** (16/12/2026, cycle 2). Banc : 17 scénarios verts en série ; `--only` sur une sélection partielle
+  échoue (scénarios chaînés) : lancer la suite complète. `BENCH_DB_ALLOWED` (`support.ts`) recopie la liste de
+  `guards.sh` : **WP15** les garde identiques. **Décision du porteur du 16/12** : le message du lien d'invitation expiré
+  (« Action expirée. », sans marche à suivre) est corrigé dans AU par **WP15, T080** (thème Keycloak, cinq langues,
+  CU-03 strict ; `cu-03.spec.ts` transféré à WP15).

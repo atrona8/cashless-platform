@@ -17,7 +17,7 @@ requirement_refs:
 planning_base_branch: feat/corrections-audit
 merge_target_branch: feat/corrections-audit
 branch_strategy: Planning artifacts for this mission were generated on feat/corrections-audit. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/corrections-audit unless the human explicitly redirects the landing branch.
-subtasks: [T066, T067, T068, T069, T070]
+subtasks: [T066, T067, T068, T069, T070, T080]
 phase: Phase 5 - Revérification
 agent: claude
 history:
@@ -29,7 +29,7 @@ authoritative_surface: docs/audit-ui-ux/
 create_intent: [apps/back-office/e2e/a11y/ecrans-au.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: ['apps/back-office/e2e/audit/cu-1[6-9].spec.ts', apps/back-office/e2e/audit/cu-2*.spec.ts, apps/back-office/e2e/audit/cu-3*.spec.ts, apps/back-office/e2e/a11y/ecrans-au.spec.ts, docs/audit-ui-ux/**, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, apps/back-office/src/features/operator-audit/**, apps/api/test/integration/invariants-cloture/consignation-au.spec.ts]
+owned_files: ['apps/back-office/e2e/audit/cu-1[6-9].spec.ts', apps/back-office/e2e/audit/cu-2*.spec.ts, apps/back-office/e2e/audit/cu-3*.spec.ts, apps/back-office/e2e/a11y/ecrans-au.spec.ts, docs/audit-ui-ux/**, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, apps/back-office/src/features/operator-audit/**, apps/api/test/integration/invariants-cloture/consignation-au.spec.ts, 'tools/keycloak/themes/cashless/login/messages/messages_*.properties', apps/back-office/e2e/audit/cu-03.spec.ts]
 role: implementer
 tags: []
 ---
@@ -101,6 +101,23 @@ levé ou rattaché à une mission nommée ; tout ce que la mission a changé est
 - `consignation-au.spec.ts` étendu à tout ADR ou OP nouveau ; vert. Liste, dans la note, des écarts de sécurité ouverts
   et des fichiers à faire relire par une personne (règle 4).
 
+### T080 — Lien d'invitation expiré ou altéré : dire quoi faire (décision du porteur du 16/12/2026)
+
+Constat de WP14 (CU-03) : un lien d'invitation réellement expiré affiche seulement « Nous sommes désolés… Action
+expirée. » (thème `tools/keycloak/themes/cashless`), sans dire quoi faire. Le porteur a choisi de le corriger dans AU.
+- Surcharger, dans les cinq `messages_*.properties` du thème, les messages Keycloak de lien d'action expiré ou invalide
+  (vérifie les clés réelles dans le thème parent de la version du banc, par exemple `expiredActionTokenNoSessionMessage`,
+  `expiredActionMessage`, `expiredActionTokenSessionExistsMessage`, et celle d'un jeton illisible) : le lien a expiré ou
+  n'est plus valable, et il faut demander une nouvelle invitation à la personne qui l'a envoyée. Aucune donnée du jeton,
+  de la personne ni de l'adresse dans le message (A11). Cinq langues, valeur non vide.
+- `e2e/audit/cu-03.spec.ts` (fichier de WP14, transféré à ce lot pour cette seule retouche) : le constat devient une
+  assertion stricte sur le **panneau du message** (et non les 300 premiers caractères de la page, qui sont le panneau de
+  gauche : c'est ce qui a fait croire à une absence de message), pour le lien réellement expiré et le lien altéré ;
+  retirer l'annotation `défaut` et le constat devenus sans objet. Mutation : retirer la surcharge fr → CU-03 rouge.
+- `tools/keycloak/verifier-theme.sh` si une vérification du thème doit suivre ; ne jamais toucher au Keycloak partagé du
+  porteur (`exports/keycloak`) : le thème y sera repris à son prochain redémarrage, à signaler dans la note.
+- Rapport (T069) : le défaut est noté levé, avec la capture du passage complet.
+
 ## Points de sécurité du lot
 
 - Un écart non consigné est un constat bloquant : le test de consignation le prouve. Aucun défaut déclaré levé sans
@@ -114,5 +131,5 @@ sans risque, levée ou test ; un code d'audit sans libellé dans une langue.
 
 ## Definition of Done
 
-- T066 à T070 faits ; passage complet joint ; `consignation-au.spec.ts`, `consignation.spec.ts`, tests i18n verts.
+- T066 à T070 et T080 faits ; passage complet joint ; `consignation-au.spec.ts`, `consignation.spec.ts`, tests i18n verts.
 - Commit `feat(WP15): …`, `mark-status`, `align-lane.sh`, `move-task … --to for_review`.
